@@ -1,0 +1,162 @@
+depth	title	url
+0	Basics	
+1	Notes for the Reader	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/helpsystem_k_hinweise.htm
+1	Using the Help System	
+2	The Help System	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/helpsystem_k_start.htm
+2	Using the Help System	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/helpsystem_h_nutzen.htm
+2	Backstage View: Help	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/helpsystem_d_backstagehilfe.htm
+2	User Interface	
+3	Basics	
+4	User Interface	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_start.htm
+4	User Interface Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_hintergrund.htm
+4	Backstage View	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_backstageview.htm
+4	Dialogs	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_dialoge.htm
+4	Special Features of the Navigators	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_besonderheitennavigatoren.htm
+4	Icons in the Navigators	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_iconsnavigatoren.htm
+4	Property overview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_eigenschaftenuebersicht.htm
+4	Drag & Drop	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_dragdropfunktionen.htm
+4	Filters	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_k_filter.htm
+4	Overview of Actions for the Ribbon	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_aktionenmenueband.htm
+4	Access to Eplan Cloud Products	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_k_cloudprodukte.htm
+3	Proceed as Follows	
+4	Operating Eplan with the Keyboard	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_h_eplanmittastaturbedienen.htm
+4	Customizing the Quick Access Toolbar	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_h_schnellzugriffanpassen.htm
+4	Customizing the Ribbon	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_h_menuebandanpassen.htm
+4	Docking / Undocking Control Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_h_bedienelementeandocken.htm
+4	Affecting Table Displays	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_h_anzeigesortierreihenfolgefestlegen.htm
+4	Working with Workspaces	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogs_h_mitarbeitsbereichenarbeiten.htm
+4	Configuring List and Tree Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_h_spaltenkonfigurieren.htm
+4	Creating User-Defined Property Configurations	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_h_benutzerdefeigenschaftskonfigurationen.htm
+3	Reference	
+4	Dialog Customize	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fp_d_anpassen.htm
+4	Dialog Customize shortcut keys	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fp_d_tastenkombinationen.htm
+4	Dialog Edit	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogs_d_befehleumbenennen.htm
+4	Dialog Filter	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_filternnach.htm
+4	Dialog Criteria selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_filterkriterium.htm
+4	Dialog Value selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_filterwerteauswahl.htm
+4	Dialog "Workspace" / Dialog "Settings: Workspace"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogs_d_arbeitsbereich.htm
+4	Dialog Configure representation (tree)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_baumkonfiguration.htm
+4	Dialog Configure representation (list) / Dialog Configure search	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_spaltenkonfiguration.htm
+4	Dialog Settings: Tree structure (...)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_einstellprjstruktur.htm
+4	Dialog Select path variable	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_pfadvariablen.htm
+4	Dialog Color selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/mf_d_farbauswahl.htm
+4	Dialog Graphical preview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_grafischevorschau.htm
+4	Dialog Property overview - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_eigenschaftenuebersicht.htm
+4	Dialog "Configure properties" / Dialog "Configure representation"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_eigenschaftskonfiguration.htm
+4	Dialog "Configure properties - main node" / Dialog "Configure representation - main node"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_eigenschaftskonfigurationhauptknoten.htm
+4	Dialog Configure properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_eigenschaftsanordnung.htm
+4	Dialog Configure search	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_suchekonfigurieren.htm
+4	Popup Menu Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userinterface_m_kontextmenu.htm
+1	Eplan View	
+2	Projects	
+3	Projects: Basics	
+4	Projects: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projects_k_prinzip.htm
+3	Projects: Proceed as Follows	
+4	Restoring Projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/bakrestoredlggui_h_projektewiederherstellen.htm
+3	Projects: Reference	
+4	Dialog Back up projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/bakbackupdlggui_d_projektesichern.htm
+4	Dialog Restore project	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/bakrestoredlggui_d_projektewiederherstellen.htm
+4	Dialog Contents of backup file	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/bakrestoredlggui_d_inhaltsicherungsdatei.htm
+4	Tab Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/prjmanagementgui_r_eigenschaften.htm
+4	Tab Statistics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/prjmanagementgui_r_statisitk.htm
+4	Tab Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/prjmanagementgui_r_struktur.htm
+2	Managing Pages	
+3	Page Navigator	
+4	Page Navigator: Basics	
+5	Project Page View	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_k_prinzip.htm
+5	Page Types	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_k_seitentypen.htm
+4	Page Navigator: Proceed as Follows	
+5	Opening and Closing Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenoeffnen.htm
+5	Showing the Graphical Preview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_h_seitenvorschau.htm
+5	Configuring a Page Filter	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_k_filter.htm
+4	Page Navigator: Reference	
+5	Dialog Pages - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seitenuebersicht.htm
+5	Dialog Page properties / New page	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pagebrowsergui_d_seiteneigenschaften.htm
+3	DXF / DWG Interface	
+4	DXF / DWG Interface: Proceed as Follows	
+5	Exporting Pages in DXF / DWG Format	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_h_seitendxfexportieren.htm
+4	DXF / DWG Interface: Reference	
+5	Dialog DXF / DWG export / Image file export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_export.htm
+5	Dialog Settings: DXF / DWG export and import	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_d_einstellungen.htm
+5	Tab Export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_export.htm
+5	Tab Layers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_ebenen.htm
+5	Tab Colors	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_farben.htm
+5	Tab Fonts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_schriftarten.htm
+5	Tab Line types	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_linientypen.htm
+5	Tab Block definition	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_blockdefinition.htm
+5	Tab Block attribute	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_r_blockattribut.htm
+5	Dialog Attribute definition	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdxfgui_d_attributdefinition.htm
+3	Exporting image files	
+4	Basics	
+5	Exporting image files	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedgraphicexportgui_k_start.htm
+4	Proceed as Follows	
+5	Outputting Pages as Image Files	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedgraphicexportgui_h_seitenexportieren.htm
+4	Reference	
+5	Dialog Settings: Image file export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedgraphicexportgui_d_exporteinstellungen.htm
+5	Dialog Image file export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_export.htm
+3	Print	
+4	Basics	
+5	Print	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_k_start.htm
+5	Printing: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_k_prinzip.htm
+4	Proceed as Follows	
+5	Printing Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_h_drucken.htm
+5	Printing Attached Documents	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_h_begleitdokumente.htm
+4	Reference	
+5	Dialog Print	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_d_drucken.htm
+5	Dialog Settings: Print	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_d_druckoptionen.htm
+5	Dialog Select attached documents	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/printgui_d_begleitdokumente.htm
+2	Graphical Editor	
+3	Graphical Editor: Basics	
+4	Graphical Editor Control Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_k_prinzip.htm
+4	Controlling the Cursor with the Keyboard	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_k_cursortastatur.htm
+4	Zoom Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_k_zoom.htm
+3	Graphical Editor: Proceed as Follows	
+4	Using the Orthogonal Function	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_h_orthogonalfunktion.htm
+4	Showing Invisible Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_h_unsichtbareelemente.htm
+4	Displaying Empty Texts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_h_texteanzeigen.htm
+4	Showing Property Names	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_h_eigenschaftsnamen.htm
+4	Using Zoom Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_h_zoom.htm
+4	Highlighting the Potentials, Signals, or Nets	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_h_potenzialverfolgung.htm
+3	Graphical Editor: Reference	
+4	Dialog Settings: General (Projects, Graphical Editing)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedviewer_d_einstellungenprojektallgemein.htm
+4	Dialog Settings: 2D	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedviewer_d_einstellungenbenutzerallgemein.htm
+4	Dialog Settings: Connection symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedviewer_d_einstellungenverbindungssymbole.htm
+2	Project Data	
+3	Device Navigator	
+4	Device Navigator: Proceed as Follows	
+5	Showing a Graphical View of the Placed Function	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/navigatorgui_h_grafischevorschau.htm
+4	Device Navigator: Reference	
+5	Dialog Devices - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/navigatorgui_d_navigator.htm
+3	Bills of Materials	
+4	Bills of Materials: Basics	
+5	Bills of Materials: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_k_start.htm
+4	Bills of Materials: Reference	
+5	Dialog Bill of materials - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_d_artikelstueckliste.htm
+5	Dialog Settings: Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_d_paramartikelauswertung.htm
+2	Find	
+3	Finding: Basics	
+4	Determining Search Terms	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_prinzip.htm
+4	Entries in the List of Results 	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_eintraegeergebnisliste.htm
+4	Using Placeholders	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_platzhalter.htm
+3	Finding: Proceed as Follows	
+4	Finding Project Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_suchen.htm
+3	Finding: Reference	
+4	Dialog Find	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchen.htm
+4	Dialog Search results - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchergebnisse.htm
+2	System Messages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/errorhelp_k_start.htm
+2	3D Mounting Layout	
+3	3D Mounting Layout: Basics	
+4	3D Mounting Layout with Eplan Pro Panel	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_start.htm
+3	3D Mounting Layout: Reference	
+4	Dialog Layout space - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_navigator.htm
+2	Model Views	
+3	Model Views: Basics	
+4	Model Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_k_start.htm
+3	Model Views: References	
+4	Tab View (model view)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_modell.htm
+4	Tab Display (model view)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_anzeige.htm
+0	Eplan Electric P8	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/EPLAN_Help_k_start.htm
+0	Eplan Pro Panel	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eplan_help_k_propanel_start.htm
+0	Eplan Preplanning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eplan_help_k_preplanning_start.htm
+0	Eplan Overviews	
+0	Eplan News	

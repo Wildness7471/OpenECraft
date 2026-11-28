@@ -1,0 +1,98 @@
+depth	title	url
+2	Synchronization and Correction Run	
+3	Basics	
+4	Synchronization and Correction Run	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/adjustdata_k_start.htm
+3	Proceed as Follows	
+4	Converting Auxiliary Functions into Main Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/adjustdata_h_nebenfunktionaendern.htm
+4	Converting Surplus Main Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/adjustdata_h_funktionkorrigieren.htm
+4	Synchronizing Functions Displayed in a Distributed Manner	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/adjustdata_h_funktionabgleichen.htm
+4	Synchronizing Connections Displayed in a Distributed Manner	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/adjustdata_h_verbindungenabgleichen.htm
+1	Working with Connections	
+2	Connection symbols	
+3	Basics	
+4	Connection symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_k_start.htm
+4	Connection Symbols: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_k_grundlagen.htm
+4	Connection Symbols: Representation of the Connection Direction	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_k_darstellungverbindungspunkte.htm
+4	Connection Symbols: Busbars	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_k_sammelschienen.htm
+4	Connection Symbols: Connection Splicers and Line Connectors	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_k_verteiler.htm
+4	Current Transformer with Mechanical Feedthrough	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_k_stromwandler.htm
+4	Interruption points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_k_start.htm
+4	Interruption Points: Cross-references	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_k_darstellungabbruchstellen.htm
+3	Proceed as Follows	
+4	Drawing Connection Symbols With Target Specification or as Point	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_knotenalspunktoderzieldarstellen.htm
+4	Specifying Settings for Displaying the Connection Symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_einstellungenanzeigeverdrahtung.htm
+4	Inserting Connection Symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_verbindungsstueckeeinfuegen.htm
+4	Inserting Dynamic Connection Symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_dynverbindungssymboleeinfuegen.htm
+4	Interrupting Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_verbindungenunterbrechen.htm
+4	Exchanging Connection Symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_verbindungsstueckeaustauschen.htm
+4	Inserting Interruption Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_h_abbruchstelleneinfuegen.htm
+4	Editing Interruption Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_h_abbruchstellenbearbeiten.htm
+4	Specifying the Default Positions for the Interruption Point Description	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_h_standardposabbruchstellenbeschrfestlegen.htm
+4	Inserting Busbars	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_h_sammelschieneneinfuegen.htm
+3	Reference	
+4	Dialog Settings: Connection symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedviewer_d_einstellungenverbindungssymbole.htm
+4	Dialog T-node "Direction"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_d_tstueck.htm
+4	Dialog Jumper	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_d_bruecke.htm
+4	Dialog Double junction	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_d_kreuzung.htm
+4	Tab Interruption point	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_abbruchstelle.htm
+4	Tab Bundle connection point	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_stranganschluss.htm
+4	Dialog Place existing interruption point	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_d_abbruchstellenabbuchen.htm
+4	Dialog Interruption points - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_d_projektdatenabbruchstellen.htm
+4	Dialog Sort interruption points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_d_abbruchstellensortieren.htm
+4	Dialog Place device	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_d_platzieren.htm
+4	Dialog Insert device	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/egedgui_d_geraeteinfuegen.htm
+2	Connections	
+3	Basics	
+4	Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_start.htm
+4	Connections: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_prinzipverbindungen.htm
+4	Source and Target of Connections: Overview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_quelleziel.htm
+4	Connection Definition Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_vdp.htm
+4	Connections: Operation	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_arbeitsweiseverbindungen.htm
+4	Connection Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_verbindungseigenschaften.htm
+4	Connections: Units for Lengths and Cross-sections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_einheitenverbindungen.htm
+4	Unplaced Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_k_npv.htm
+3	Proceed as Follows	
+4	Updating Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_verbindungenbearbeiten.htm
+4	Using Smart Connect	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_smartconnecting.htm
+4	Drawing Connection Definition Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_definitionspunktezeichnen.htm
+4	Predefining Connection Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_verbindungseigenschaftendefinieren.htm
+4	Specifying Connection Properties for the Potential	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_pdpeigenschaften.htm
+4	Specifying Connection Properties via Connection Definition Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_vdpeigenschaften.htm
+4	Viewing and Editing the Connection Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_eigenschaftenbearbeiten.htm
+4	Using Existing Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_abbuchen.htm
+4	Placing Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_h_verbindungenplatzieren.htm
+3	Reference	
+4	Dialog Connections - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionbrowsergui_d_verbindungen.htm
+4	Tab Connection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_verbindung.htm
+4	Tab Connection graphic	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_verbindungsgrafik.htm
+4	Tab Connection definition point	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_vdp.htm
+4	Tab Electrical engineering	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_r_projekteinstellungenelektrotechnik.htm
+4	Tabs "Hydraulics" / "Pneumatics" / "Cooling" / "Lubrication" / "Cooling lubricant" / "Gas engineering" / "Process engineering"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_r_projekteinstellungenhydraulik.htm
+4	Dialog "Cross-sections / diameters" / Dialog "Settings: Cross-sections / diameters"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_d_einstellungenquerschnitt.htm
+4	Dialog "Connection colors" / Dialog "Settings: Connection colors"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_d_einstellungenaderfarben.htm
+4	Dialog Settings: General (project, connections)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_d_einstellungenallgemein.htm
+4	Dialog Settings: Smart connect	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_d_einstellsmartconnecting.htm
+4	Dialog Settings: Interruption points for Smart connect	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/interruptionpointgui_d_einstellsmartabbruchstellen.htm
+4	Dialog Settings: Default symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_d_einstellungenstandardsymbole.htm
+2	Net-based Connections	
+3	Basics	
+4	Net-based Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/netbasedwires_k_start.htm
+4	Net-based Connections: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/netbasedwires_k_prinzip.htm
+4	Editing Nets	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/netbasedwires_k_netzbearbeiten.htm
+3	Proceed as Follows	
+4	Inserting Net Definition Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/netbasedwires_h_ndpzeichnen.htm
+4	Defining Daisy Chains	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/netbasedwires_h_verbindungsketten.htm
+4	Changing the Target Order of Net-Based Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/netbasedwires_h_zielreihenfolgeaendern.htm
+3	Reference	
+4	Tab Net definition	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_ndp.htm
+4	Tab Net connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_netzverbindung.htm
+2	Potentials and Signals	
+3	Basics	
+4	Potentials and Signals	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_k_start.htm
+4	Definition of Potentials and Signals	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_k_prinzippotenziale.htm
+3	Proceed as Follows	
+4	Drawing Potential Definition Points or Connection Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_h_pdpzeichnen.htm
+4	Highlighting the Potentials, Signals, or Nets	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_h_potenzialverfolgung.htm
+3	Reference	
+4	Dialog Potentials - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_d_potenziale.htm
+4	Tab Potential definition	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_pdp.htm

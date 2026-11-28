@@ -1,0 +1,105 @@
+depth	title	url
+0	Home	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_home.htm
+0	Basics	
+1	Roles and permissions	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_RolesRights.htm
+1	Software requirements	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_basicssoftwarerequirements.htm
+1	Eplan ID	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_Basic.htm
+1	Create Eplan ID	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_EplanID_create.htm
+1	Sign in to the Eplan Cloud	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_AccountSignIn.htm
+1	Cloud menu	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_ManagCenter.htm
+1	Microsoft Entra ID	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_AzureAD.htm
+1	Google Workspace	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_GoogleWS.htm
+1	Customer-focused improvement program	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_Settings_ImprovementProgram.htm
+0	Dashboard	
+1	User interface	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_basicsuserinterface.htm
+1	Add product to dashboard	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_AppAssign.htm
+1	Remove a product from the dashboard	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_AppRemove.htm
+0	Eplan Copilot	
+1	Eplan Copilot: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_k_ai.htm
+1	Open Eplan Copilot	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_ai_open.htm
+1	Begin chat	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_ai_chatcreate.htm
+1	Show, rename, or delete chats	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_ai_chatshow.htm
+1	Use prompt library	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_ai_promptlibshow.htm
+0	My settings	
+1	My settings: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_Settings.htm
+1	Open My settings	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_open.htm
+1	Change profile picture	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_overview.htm
+1	Edit profile	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_General.htm
+1	Sign-in	
+2	Change e-mail address	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_emailchange.htm
+2	Change password	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_Passwordreset.htm
+2	Create, add or remove account	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_Accounts.htm
+2	Delete Eplan account	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_settings_accountdelete.htm
+2	Delete Eplan ID	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_eplaniddelete.htm
+2	Two-factor authentication (2FA)	
+3	Sign in with a recovery code	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_2fa_recov_use.htm
+3	Enable two-factor authentication (2FA)	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_2FA.htm
+3	Disable two-factor authentication (2FA)	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_2fa_deactiv.htm
+2	Personal access token (PAT)	
+3	Add personal access token (PAT)	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_pat.htm
+3	Delete personal access token (PAT)	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_pat_delete.htm
+1	Change Privacy	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_privacychange.htm
+1	Language, Regional settings, change Appearance	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Settings_languageset.htm
+1	Change app-specific settings	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_settings_appspecific.htm
+0	Downloads	
+1	Downloads: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_Downloads.htm
+1	Open Downloads	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_open.htm
+1	Download product or update	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_productdownload.htm
+1	Download tools	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_toolsdownload.htm
+1	Download older product from archive	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_archivdownload.htm
+1	Manage Entitlement ID and serial number	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_EIDmanage.htm
+1	Request Entitlement ID	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_EIDrequest.htm
+1	Update licenses	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Download_licenseupdate.htm
+0	Organization	
+1	Organization and company organization: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_Organisation.htm
+1	Organization and company organization: Differences	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_OrganisationDifferences.htm
+1	Organization	
+2	Create, change and rename an organization	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Organisation_create.htm
+2	Leave, delete, restore organization	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_Organisation_delete.htm
+1	Company organization	
+2	Create, change, rename company organization	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_orgc_create.htm
+2	Leave, delete, restore company organization	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_orgc_delete.htm
+1	Contact main administrator	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_ManagCenter_mainadmin.htm
+0	User management	
+1	User management: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_userManage.htm
+1	Open User management	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_open.htm
+1	Grant Microsoft Entra ID permissions	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_Permission_azure.htm
+1	Change organization settings	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_Settings.htm
+1	Users	
+2	Invite users	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_userInvite.htm
+2	Invite users via Microsoft Entra ID	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_userInvite_azure.htm
+2	Filter and sort users	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_FilterUse.htm
+2	Add user to a team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_usermanage_TeamInvite.htm
+2	Remove users from a team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_usermanage_teamremove.htm
+2	Delete user	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_userdelete.htm
+1	Team	
+2	Create team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_usermanage_Teamcreate.htm
+2	Edit team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_TeamEdit.htm
+2	Sort team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_TeamSort.htm
+2	Delete team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_Teamdelete.htm
+2	Add user to a team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_usermanage_TeamInvite.htm
+2	Remove users from a team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_usermanage_teamremove.htm
+1	Manage roles and licenses	
+2	Assign roles and licenses	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_RolsRights.htm
+2	Hand over the "Main administrator” role	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_RoleAdmin.htm
+2	Revoke roles and licenses	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_h_userManage_RoleRemove.htm
+1	Role templates	
+2	Create role template	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_usermanage_roletcreate.htm
+2	Assign role template to a team	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_usermanage_roletadd.htm
+2	Edit role template	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_usermanage_roletedit.htm
+2	Delete role template	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_usermanage_roletdelete.htm
+0	Tickets	
+1	Tickets: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/Cloud_k_tickets.htm
+1	Open Tickets	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_tickets_open.htm
+1	Create Ticket	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_tickets_ticketcreate.htm
+1	Open Ticket details	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_tickets_ticketdetailsopen.htm
+1	Open Comments	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_tickets_ticketcommentopen.htm
+1	Reply to Tickets	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_tickets_ticketreply.htm
+0	Inbox	
+1	Inbox: Basics	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_k_inbox.htm
+1	Open Inbox	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_inbox_open.htm
+1	Filter Inbox	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_inbox_filter.htm
+1	Product change in eView	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_inbox_eview.htm
+1	Product change in data management	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_inbox_dataman.htm
+1	Affected element: Sort or change status	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_inbox_projectstate.htm
+1	Product change notification: Change status	https://www.eplan.help/en-us/Infoportal/Content/Cloud/Content/htm/cloud_h_inbox_pcnstate.htm

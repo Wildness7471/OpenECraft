@@ -1,0 +1,40 @@
+depth	title	url
+2	Project Structure	
+3	Basics	
+4	Project Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_start.htm
+4	Project Structure: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_hinterg.htm
+4	Examples of the Design of Structure Identifiers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_aufbaukennzeichnungsbl.htm
+4	Main and Sub-identifiers for Identifier Blocks	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_hauptkundunterk.htm
+4	Behavior of the Program when Copying Between Different Project Structures	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_verhkopinbmubauteilen.htm
+4	Structuring of Projects in Accordance with EN 81346	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_referenzkennzeichnung.htm
+4	Identification of Pages in Accordance with DIN EN 61355-1	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_k_objektkennzeichen.htm
+3	Proceed as Follows	
+4	Defining the Project Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_h_prjstrukturdefinieren.htm
+4	Defining a User-defined Project Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_h_frhierarchienerstellen.htm
+4	Specifying the Representation of the Tree Structure in the Navigators	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectstructure_h_kennzeichenausblenden.htm
+2	Structure Boxes	
+3	Basics	
+4	Structure Boxes	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/locationbox_k_start.htm
+4	Structure Boxes: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/locationbox_k_grundlagen.htm
+3	Proceed as Follows	
+4	Adding Structure Boxes	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/locationbox_h_einfuegen.htm
+4	Working with Nested Structure Boxes	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/locationbox_h_geschachtelte.htm
+3	Reference	
+4	Tab Identifier	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_locationbox.htm
+1	Managing Project Data	
+2	Structure Identifier Management	
+3	Basics	
+4	Structure Identifier Management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_k_start.htm
+4	Identifier Blocks for Pages and Devices	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_k_grundlagen.htm
+3	Proceed as Follows	
+4	Creating an Identifier	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_h_kennzanlegen.htm
+4	Creating an Identifier when Inserting New Pages, Device Tags, and Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_h_kennzanlegenbeineuerseite.htm
+4	Editing Identifiers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_h_kennzbearbeiten.htm
+4	Finding and Replacing Identifiers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_h_kennzsuchen.htm
+4	Checking Identifiers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_h_kennzpruefen.htm
+4	Deleting Identifiers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_h_kennzloeschen.htm
+3	Reference	
+4	Dialog Structure identifier management - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_d_kennzeichen.htm
+4	Dialog New identifier	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_d_neueskennzeichen.htm
+4	Dialog Settings: Identifier	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_d_einstellungenkennzeichen.htm
+4	Dialog "<Identifier block> (<Project name>)" / Dialog "Object identifier"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pleditorgui_d_kennzeichnungsblock.htm
