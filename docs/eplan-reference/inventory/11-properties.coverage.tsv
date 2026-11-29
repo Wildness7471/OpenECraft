@@ -1,17 +1,17 @@
 url	rows
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_start.htm	E-11-082
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_prinzip.htm	E-11-082,E-11-083,E-11-085
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_ergebnislisten.htm	E-11-087,E-11-088
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_ergebnislisten.htm	E-11-087,E-11-088,E-11-107
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_eintraegeergebnisliste.htm	E-11-087
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_platzhalter.htm	E-11-084
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_suchen.htm	skipped
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_suchen.htm	E-11-086,E-11-105
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_ersetzen.htm	E-11-089
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_bearbeiten.htm	skipped
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_bearbeiten.htm	E-11-106
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_auswahlsynchronisieren.htm	E-11-090
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchen.htm	E-11-085,E-11-086
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchergebnisse.htm	E-11-087,E-11-088
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchergebnisse.htm	E-11-087,E-11-088,E-11-107
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_ersetzen.htm	E-11-089
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_k_start.htm	skipped
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_k_start.htm	E-11-062,E-11-063
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_k_prinzip.htm	E-11-062,E-11-063,E-11-064,E-11-065
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_h_objekteblockbearbeitung.htm	E-11-066
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_k_start.htm	E-11-067
@@ -21,19 +21,19 @@ https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/funct
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_d_tabellarischbearbeiten.htm	E-11-067,E-11-068,E-11-069,E-11-070,E-11-072
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_start.htm	E-11-029
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_prinzip.htm	E-11-030,E-11-031,E-11-032,E-11-034,E-11-035,E-11-036
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_vordefinition.htm	E-11-033,E-11-045
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_h_blockeigenschaftendefinieren.htm	E-11-038,E-11-051
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_vordefinition.htm	E-11-033,E-11-045,E-11-102
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_h_blockeigenschaftendefinieren.htm	E-11-038,E-11-051,E-11-102
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_h_blockeigenschaftenanzeigen.htm	E-11-051,E-11-052
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_format.htm	E-11-035,E-11-037,E-11-038,E-11-039,E-11-040,E-11-050
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_format.htm	E-11-035,E-11-037,E-11-038,E-11-039,E-11-040,E-11-050,E-11-096
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formatblockeigenschaft.htm	E-11-041,E-11-042,E-11-043,E-11-044,E-11-045,E-11-046,E-11-047
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formattrennzeichen.htm	E-11-048
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formatkommentar.htm	E-11-049
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_start.htm	E-11-013,E-11-015
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_start.htm	E-11-013,E-11-015,E-11-093
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_prinzip.htm	E-11-020,E-11-021,E-11-025,E-11-027,E-11-028
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_zusatzfelder.htm	E-11-026
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_h_eigenschafterstellen.htm	E-11-013
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_h_eigenschaftloeschen.htm	E-11-022,E-11-023
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_konfigeigenschaften.htm	E-11-005,E-11-006,E-11-013,E-11-014,E-11-015,E-11-016,E-11-017,E-11-018,E-11-019,E-11-020,E-11-021,E-11-022,E-11-023,E-11-024,E-11-025,E-11-031
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_konfigeigenschaften.htm	E-11-005,E-11-006,E-11-013,E-11-014,E-11-015,E-11-016,E-11-017,E-11-018,E-11-019,E-11-020,E-11-021,E-11-022,E-11-023,E-11-024,E-11-025,E-11-031,E-11-092
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_k_modus.htm	E-11-073,E-11-074
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_k_reihenfolge.htm	E-11-075
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/Reverseengineering_k_start.htm	E-11-080,E-11-081
@@ -41,30 +41,30 @@ https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/rever
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_alledarstellungenbm.htm	E-11-074,E-11-077
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_alledarstellungenfunktion.htm	E-11-076
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_ausgewaehltefunktion.htm	E-11-078
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_h_bmkaendern.htm	E-11-079
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_h_bmkaendern.htm	E-11-079,E-04-047
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_uebergreifendesbearbeiten.htm	E-11-080,E-11-081
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/properties_k_prinzip.htm	E-11-001,E-11-002,E-11-004,E-11-006
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/properties_o_main.htm	E-11-002,E-11-003,E-11-004,E-11-026
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Helpers_namespace.html	E-11-012 (name only)
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/properties_o_main.htm	nav (see properties/)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Helpers_namespace.html	E-11-012
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.AnyPropertyId.html	E-11-009
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Block.html	E-11-054
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ContextPropertyPlacement.html	E-11-058,E-11-060
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ContextPropertyPlacement+Enums.html	E-11-058 (name only)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ContextPropertyPlacement.html	E-11-056,E-11-058,E-11-060
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ContextPropertyPlacement+Enums.html	nav (see E-11-058)
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.CurrentVariableValueClass.html	E-11-061
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.EmptyPropertyException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.IndexedPropertyException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.NoPropertyListException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.NotIndexedPropertyException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Properties.html	E-11-009 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyAlreadyExistsException.html	E-11-007 (name only)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.EmptyPropertyException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.IndexedPropertyException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.NoPropertyListException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.NotIndexedPropertyException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Properties.html	E-11-009
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyAlreadyExistsException.html	E-11-007
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyDefinition.html	E-11-007
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyNotFoundException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyReadOnlyException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyTypesMismachException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyValue.html	E-11-008
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyValueOutOfRangeException.html	E-11-007 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.html	E-11-019
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums.html	E-11-015 (name only)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyNotFoundException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyReadOnlyException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyTypesMismachException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyValue.html	E-11-004,E-11-008
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.PropertyValueOutOfRangeException.html	E-11-007
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition.html	E-11-019,E-11-094
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums.html	nav (see E-11-015)
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.IPropertyPlacementsContainer.html	E-11-059
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ContextPropertyPlacement+Enums+BasePoint.html	E-11-058
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Properties+Block.html	E-11-053
@@ -72,32 +72,37 @@ https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums+CategoryType.html	E-11-018
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums+ClientType.html	E-11-015
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums+InputAidType.html	E-11-016
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums+UnitGroup.html	E-11-006
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.UserDefinedPropertyDefinition+Enums+UnitGroup.html	E-11-006,E-11-095
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Graphics.PropertyPlacement.html	E-11-055,E-11-056
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Graphics.PropertyPlacement+RelationType.html	E-11-055
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Graphics.PropertyPlacement+TextDockingStyle.html	E-11-057
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Helpers.SettingPropertiesManager.html	E-11-012
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Helpers.SettingPropertiesStep.html	E-11-012 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDAnyPropertyId.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDEmptyPropertyException.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDIndexedPropertyException.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDNotIndexedPropertyException.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyAlreadyExistsException.html	E-11-091 (name only)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Helpers.SettingPropertiesStep.html	E-11-012
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDAnyPropertyId.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDEmptyPropertyException.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDIndexedPropertyException.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDNotIndexedPropertyException.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyAlreadyExistsException.html	E-11-091
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyDefinition.html	E-11-091
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyNotFoundException.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyReadOnlyException.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyValue.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyValueOutOfRangeException.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums.html	E-11-015 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyPosition.html	E-11-091
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.Properties.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.PropertiesAndHandleObject.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyDefinition+MDPropertyType.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+CategoryType.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+ClientType.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+InputAidType.html	E-11-091 (name only)
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+UnitGroup.html	E-11-091 (name only)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyNotFoundException.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyReadOnlyException.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyValue.html	E-11-008,E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyValueOutOfRangeException.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition.html	E-11-091,E-11-094
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums.html	nav (see E-11-091)
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyPosition.html	E-11-091,E-11-094
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.Properties.html	E-11-009,E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.PropertiesAndHandleObject.html	E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPropertyDefinition+MDPropertyType.html	E-11-005,E-11-091
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+CategoryType.html	E-11-018
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+ClientType.html	E-11-015
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+InputAidType.html	E-11-016
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDUserDefinedPropertyDefinition+Enums+UnitGroup.html	E-11-006,E-11-095
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_berechnung.htm	E-11-097,E-11-100
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_eigenschaftsanordnung.htm	E-11-103
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_ersetzungstexte.htm	E-11-101
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formatberechnung.htm	E-11-097,E-11-098,E-11-099,E-11-100
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_nummusteranschluesse.htm	E-11-104
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/RegisterCustomPropertyEditorAction.html	E-11-011
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsGetPagePropertyAction.html	E-11-010
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsGetProjectPropertyAction.html	E-11-010 (name only)
