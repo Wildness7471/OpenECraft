@@ -85,11 +85,12 @@ for (const r of sel) {
   const src = texts.join('\n');
   const srcW = words(src); const grams = new Set();
   for (let i = 0; i + 8 <= srcW.length; i++) grams.add(srcW.slice(i, i + 8).join(' '));
-  const mine = words(r.cells[1] + ' ' + r.cells[2]);
+  const noLinks = s => s.replace(/\]\((?:[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)/g, ']').replace(/https?:\/\/\S+/g, '');
+  const mine = words(noLinks(r.cells[1] + ' ' + r.cells[2]));
   const hits = [];
   for (let i = 0; i + 8 <= mine.length; i++) { const g = mine.slice(i, i + 8).join(' '); if (grams.has(g)) hits.push(g); }
   if (hits.length) copy.push(`${r.f}:${r.line} ${r.id}: "${hits[0]}"${hits.length > 1 ? ` (+${hits.length - 1})` : ''}`);
-  const how = r.cells[2].replace(/E-\d+[a-z]?-\d+/g, "");
+  const how = noLinks(r.cells[2]).replace(/E-\d+[a-z]?-\d+/g, "");
   const specifics = new Set([...how.matchAll(/`([^`]+)`/g)].map(m => m[1]).concat(how.match(/\b\d{3,}\b/g) || []).concat(how.match(/\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\b/g) || []).concat(how.match(/\b[A-Z0-9]+_[A-Z0-9_]+\b/g) || []));
   const srcFlat = src.replace(/\s+/g, ' ');
   const absent = [...specifics].filter(s => s.length > 2 && !srcFlat.includes(s));
