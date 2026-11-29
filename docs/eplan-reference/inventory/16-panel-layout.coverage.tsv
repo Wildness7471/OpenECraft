@@ -202,7 +202,7 @@ https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routi
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_start.htm	E-16-164
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_arbeitsweise.htm	E-16-164
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_verlaufskontur.htm	E-16-165
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferartikel.htm	E-16-165
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferartikel.htm	E-16-165, E-16-168
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferanschlusselement.htm	E-16-166
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferstrang.htm	E-16-167
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferbauteilbearbeiten.htm	E-16-167
@@ -299,36 +299,36 @@ https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.CopperBundle.html	E-16-202
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Drilling.html	E-16-203
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Duct.html	E-16-202
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Function3D.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.GridLineMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.GridMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Group3D.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.HandleMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InstallationSpace.html	E-16-201
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.LineMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate.html	E-16-201
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate+Enums.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MateEntry.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mesh.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingLineMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingPanel.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingPointMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingRail.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlaceHolder3D.html	skipped
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Function3D.html	E-16-208
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.GridLineMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.GridMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Group3D.html	E-16-210
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.HandleMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InstallationSpace.html	E-16-201, E-16-215
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.LineMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate.html	E-16-201, E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate+Enums.html	E-16-194, E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MateEntry.html	E-16-216
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mesh.html	E-16-216
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingLineMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingPanel.html	E-16-212
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingPointMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.MountingRail.html	E-16-212
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlaceHolder3D.html	E-16-214
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D.html	E-16-201
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D+CornersClass.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D+Enums.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlacementArea.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlacementAreaPointMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Plane.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlaneMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PointMate.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingAccessory.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingHose.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingSegment.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingSpline.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InternalMateContainer.html	skipped
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InternalMatePointer.html	skipped
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D+CornersClass.html	E-16-216
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D+Enums.html	E-16-211, E-16-216
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlacementArea.html	E-16-216
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlacementAreaPointMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Plane.html	E-16-211
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PlaneMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.PointMate.html	E-16-209
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingAccessory.html	E-16-213
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingHose.html	E-16-213
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingSegment.html	E-16-213
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.RoutingSpline.html	E-16-213
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InternalMateContainer.html	E-16-216
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InternalMatePointer.html	E-16-216
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.BasePointMate+Enums+Name.html	E-16-195
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.BusBar+Enums+BendingType.html	E-16-196
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Connection3D+Enums+RoutingType.html	E-16-196
@@ -336,22 +336,22 @@ https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate+Enums+PlacementOptions.html	E-16-194
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate+Enums+RotationType.html	E-16-194
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Mate+Enums+Type.html	E-16-194
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D+Enums+PlaneModeType.html	E-16-196
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Graphics.LockedMountingArea.html	E-16-201
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D+Enums+PlaneModeType.html	E-16-196, E-16-211
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Graphics.LockedMountingArea.html	E-16-201, E-16-215
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.ConnectionService3D.html	E-16-197
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Edit3D.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Export3D.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Import3D.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Insert3D.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.MountingPanelService.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.NameService3D.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Placement3DService.html	E-16-198
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Edit3D.html	E-16-198, E-16-217
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Export3D.html	E-16-198, E-16-061
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Import3D.html	E-16-198, E-16-217, E-16-061
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Insert3D.html	E-16-198, E-16-217
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.MountingPanelService.html	E-16-198, E-16-217
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.NameService3D.html	E-16-198, E-16-217
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Placement3DService.html	E-16-198, E-16-217
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.ConnectionService3D+BundleCriteria.html	E-16-197
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.ConnectionService3D+BundleOptions.html	E-16-197
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.ConnectionService3D+ImportMode.html	E-16-197
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Insert3D+MoveKind.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.MountingPanelService+NumberingDirection.html	E-16-198
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Placement3DService+AlignmentDirection.html	E-16-198
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Insert3D+MoveKind.html	E-16-198, E-16-217
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.MountingPanelService+NumberingDirection.html	E-16-198, E-16-217
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Placement3DService+AlignmentDirection.html	E-16-198, E-16-217
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/export3d.html	E-16-061, E-16-200
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/import3d.html	E-16-061, E-16-200
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/InsertModelViewAction.html	E-16-138, E-16-200
@@ -359,3 +359,4 @@ https://www.eplan.help/en-us/Infoportal/Content/api/2027/XCabCalculateEnclosureT
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_propanel_ifc_export.htm	E-16-058
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_propanel_baugruppenmakros.htm	E-16-050
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_propanel_ritherm_add_on.htm	E-16-190
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_navigationswuerfelsteuern.htm	E-16-207
