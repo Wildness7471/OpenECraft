@@ -79,7 +79,7 @@ const copy = [], fact = [], nocache = new Set(); const pageWords = {};
 const getText = u => { if (!textOf[u]) return null; if (!pageWords[u]) pageWords[u] = fs.readFileSync(textOf[u], 'utf8'); return pageWords[u]; };
 for (const r of sel) {
   if (r.cells.length !== 7) continue;
-  const urls = [...(r.cells[3].matchAll(/\]\((https?:[^)\s]+)\)/g))].map(m => norm(m[1]));
+  const urls = [...(r.cells[3].matchAll(/\]\((https?:[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)/g))].map(m => norm(m[1]));
   const texts = urls.map(u => { const t = getText(u); if (t === null) nocache.add(u); return t; }).filter(Boolean);
   if (!texts.length) continue;
   const src = texts.join('\n');
