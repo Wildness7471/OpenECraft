@@ -20,8 +20,9 @@ same job and why (`≠`), or why it is left out on purpose (`✗`).
 - **Correct above complete.** Every statement about EPLAN cites the page it comes from. Nothing is filled in from
   memory. What the sources do not confirm is marked `not confirmed`; each file ends with that list.
 - **Clean room** ([CONTRIBUTING.md](../../CONTRIBUTING.md)). Concepts and behaviour in our own words. No copied
-  sentences, dialog layouts, symbol drawings, form layouts, message texts or property databases. API identifiers,
-  property numbers and enumeration values are interface facts an importer needs and are listed.
+  sentences, dialog layouts, symbol drawings, form layouts or message texts. Interface names are listed in full:
+  API classes, members and signatures, enumeration values, and the property catalog (numbers, identifiers, display
+  names and the classes that carry each property). Their meanings are written in our own words.
 - **Sources.** The public 2027 user help and API reference on eplan.help, read in November 2026; the EPLAN RAG index of
   the 2026 API reference where noted. No EPLAN installation, no API access, no decompiling. See [sources.md](sources.md).
 
