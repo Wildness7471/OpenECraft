@@ -504,6 +504,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | --- | --- | --- | --- |
 | `FileName` | XML file to write, with path (marked optional by the page) | file path | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/MfExportRibbonBarAction.html): it describes the action as exporting the main ribbon customization to an XML file and does not mark `FileName` as optional (the help page does; the two pages differ).
 ### MfImportRibbonBarAction (E-24-141)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_mfimportribbonbaraction.htm).
@@ -512,6 +514,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | --- | --- | --- | --- |
 | `FileName` | XML file to read, with path | file path | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/MfImportRibbonBarAction.html): the same single parameter `FileName`; the page says the file holds ribbon customization of the main ribbon bar and is read in, nothing more.
 ### OpenWorkspaceAction (E-24-142)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xsvopenworkspaceaction.htm).
@@ -521,6 +525,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Workspacename` | Workspace to open | string | none |
 | `Silent` | Quiet mode for the call: no dialogs, error dialogs included | Boolean | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/OpenWorkspaceAction.html). It states what the help page leaves open: `Silent` is optional, takes 0 (dialogs shown, the default) or 1 (all dialogs, error dialogs included, suppressed). The action needs a main window. Giving `?` as the workspace name shows a message box that lists every available workspace.
 ### partslist (E-24-106)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_partslist.htm).
@@ -537,6 +543,16 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `ADDITIONAL_LANGUAGE` | Only with `IMPORTTOSYSTEM`: 1 adds the file's values as further languages of multi-language properties; left out, the file replaces those values | 1 | left out |
 | `CONFIGSCHEME` | Configuration scheme for deleting saved properties | scheme name | last configuration scheme |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/partslist.html). Additions and differences:
+
+- Besides parts the action moves other parts management items (addresses, constructions, terminals, accessory lists, accessory placements); it can also delete the saved properties of a project.
+- `FORMAT` is optional and may name a user-defined format as well as `XPalXmlExporter` and `XPalCSVConverter`; the parts management formats are `XPamImportXml` and `XPamExportXml`. The page points to the `XMLConverter` and `XMLConverterCategories` namespaces for the formats.
+- `FIELDASSIGNMENTSCHEME` is optional and assigns fields of some article properties.
+- `MODE` is optional; an invalid value counts as 0.
+- `CONFIGSCHEME` is optional, used only by `DELETESTOREDPROPERTIES`; an empty string also takes the most recently used scheme.
+- `PROJECTNAME` is optional; started from the Windows command line without it (and without a preceding `ProjectAction`) the call fails with an argument exception.
+- Any error during the operation raises a `BaseException`.
 ### partsmanagementapi (E-24-107)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_partsmanagementapi.htm).
@@ -573,6 +589,16 @@ To export several records of one kind, number the parameter of that kind (`PARTN
 property pairs let `EXPORTPARTS` select by property values; the page's example selects by two property numbers and their
 values. Property numbers: [properties/](properties/).
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/partsmanagementapi.html). Additions and differences:
+
+- `MODE` has a fourth value on the API page: 3 replaces existing records and appends new ones (0, 1 and 2 as in `partslist`; an invalid value counts as 0).
+- `INCLUDEREFERENCES` exports the referenced data completely; valid only for EDZ output.
+- `FILTERSCHEME` is a scheme that filters which items (parts, addresses, constructions and so on) are imported or exported.
+- `PARTNUMBER` accepts a wildcard: the page's example exports all parts to EDZ with `PARTNUMBER1` set to `*`.
+- The `EXPORTPARTS`, `EXPORTMANUFACTURERS`, `EXPORTCONSTRUCTIONS`, `EXPORTCONNECTIONPATTERNS`, `EXPORTACCESSORYLISTS` and `EXPORTACCESSORYPLACEMENTS` types select by pairs `PROPERTYIDn` / `PROPERTYVALUEn` (article property number and the value to match); the examples select parts by variant (22024) and manufacturer (22007), constructions by name (22931) and manufacturers by short name (22900). Property numbers: [properties/](properties/).
+- Without a `FORMAT` the output is the parts management XML; `IXPartsImportExportEdz` reads and writes `.edz`.
+- Any error during the operation raises a `BaseException`.
 ### plcservice (E-24-091)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_plcservice.htm).
@@ -628,6 +654,15 @@ Converter identifiers of `CONVERTERID` (the program and the interface version th
 | `PlcDcXMLExchangerSiemens` | Siemens SIMATIC STEP 7 5.6 |
 | `PlcDcXMLExchangerUniversal` | PLC standard exchange format |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/plcservice.html). Corrections to the section above:
+
+- The API page lists separate converters for TIA Portal versions: `PlcDcExchangerSiemensTIA19AML` (TIA Portal 19), `PlcDcExchangerSiemensTIA20AML` (20) and `PlcDcExchangerSiemensTIA21AML` (21), all with interface version 1.4.0. The remark above that 20 and 21 share one identifier is therefore wrong for the API page. `PlcDcAMLExchangerGeneral` is the AutomationML format of the product itself, `PlcDcXMLExchangerUniversal` the PLC standard exchange format.
+- `ASSIGNMENTLISTFILENAME` is used by the assignment-list example but is not in the parameter table of the API page either (not confirmed what it does beside `DESTINATIONFILE`).
+- `FORMAT` values for converters with several formats, as the API page lists them: `PlcDcExchangerRockwellArchitectAML` takes AutomationML AR APC V1.0.0, V1.1.0 or V1.2.0; `PlcDcXMLExchangerBandR` and `PlcDcXMLExchangerRexroth` take the PLC standard exchange format V1.0 or V2.0 (named "SPS-Standardaustauschformat" on the page); `PlcDcAMLExchangerGeneral` takes AutomationML AR APC V1.0.0 to V1.4.0 or the PLC standard exchange format V1.0 or V2.0; `PlcDcXMLExchangerSchneider` takes Schneider XEF, XHW, XSY or ZEF. The page says only some converters with several formats are listed.
+- `EXPORTADDRESSOVERVIEW` corresponds to the interface function that exports the address space assignment.
+- `PROJECTNAME` is described as the project with full path; the page does not mark it optional.
+- `LANGUAGE` applies to `BUSDATAEXPORT`, `BUSDATAIMPORT` and `EXPORTASSIGNMENTLIST` only; `CONVERTERID` to the first two only.
 ### preparemacros (E-24-102)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_preparemacros.htm).
@@ -642,6 +677,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 Only projects whose project type property is "macro project" are taken into account.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/preparemacros.html). Confirms the table above: `PROJECTNAME` is optional (from the Windows command line it must be given or `ProjectAction` run first, otherwise an argument exception is thrown), `PAGENAMEn` is optional, and the project's "type of project" property must be "macro project". Defaults: `GroupMacroBoxes` 1 (create groups), `GroupPageMacros` 0 (do nothing), `SetHandleActive` 0 (do nothing).
 ### print (E-24-079)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_print.htm).
@@ -662,6 +699,14 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 A page named by `PAGENAME` is the only one printed and `USEPAGEFILTER` is ignored; otherwise the filter, when on, limits
 the output to the filtered navigator pages and all pages print when it is off.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/print.html). Additions:
+
+- `PRINTCHANGEDPAGES` is described only as printing the changed pages only; no values are given.
+- `USEPAGEFILTER` corresponds to the "active" option of the page navigator filter.
+- The settings under the workstation's graphical editing print options override the parameters of the action, so the result can differ from the call.
+- An error during printing raises a `BaseException`.
+- `DESTINATIONFILE` defaults to the printer that is set or specified.
 ### ProjectAction (E-24-065)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xesprojectaction.htm).
@@ -673,6 +718,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `NOCLOSE` | 1 leaves the project open afterwards | 1 | the project is closed |
 | `OpenMode` | How the project is opened | `STANDARD` editable, several users may edit at once in multi-user operation; `READONLY`; `EXCLUSIVE` only for you, others cannot open it | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/ProjectAction.html). It names the project parameter `PROJECTNAME` in its table and `Project` in its remark ("without parameter Project the last opened project is used"), so the page contradicts itself as well as the help page. `OpenMode` takes `Standard`, `ReadOnly` or `Exclusive`; with a given mode the project opens in that mode or not at all (an error is reported). Without it, Standard is tried; a project that needs an upgrade then opens read-only or not at all. The mode actually used is added to the calling context as `OpenMode`. `EnableDialogs` set to `TRUE` stops the inner action from running in quiet mode.
 ### projectmanagement (E-24-066)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_projectmanagement.htm).
@@ -698,6 +745,15 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `PROJECTSDIRECTORY` | Directory to scan; empty or zero means the normal project directory | path | normal project directory |
 | `SCANSUBDIRECTORIES` | Also scan subdirectories | 0 or 1 | 1 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/projectmanagement.html). Additions:
+
+- The addressed project may be open or closed; a closed project is opened for the task and closed again afterwards.
+- `PROJECTNAME` is optional (without it from the Windows command line, and without a preceding `ProjectAction`, an argument exception is thrown).
+- `PROJECTSDIRECTORY`: when empty or null, the directory comes from the setting `USER.TrDMProject.Masterdata.Pathnames.Projects`.
+- `FILENAME` serves three purposes by `TYPE`: the XML file to import (`READPROJECTINFO`, `IMPORTPROPERTYPLACEMENTSSCHEMAS`), the file to write (`EXPORTPROPERTYPLACEMENTSSCHEMAS`, the examples) or publish, and the target project of a snapshot copy.
+- `SCHEME` takes a scheme name; the example for `CORRECTPROJECTITEMS` uses `Default`.
+- An error during the operation raises a `BaseException`.
 ### ProjectOpen (E-24-067)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_projectopen.htm).
@@ -707,6 +763,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Project` | The project to open (the page's example passes a full path) | file path | none |
 | `OpenMode` | Editing mode, optional | `STANDARD` editable, several users may edit at once in multi-user operation; `READONLY`; `EXCLUSIVE` only for you, others cannot open it | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/ProjectOpen.html). The parameter is `Project`; a path with blanks goes in quotation marks (the second example). `OpenMode` takes `Standard`, `ReadOnly` or `Exclusive`. With a given mode the project opens in that mode or not at all (error reported); without one Standard is tried, and a project that needs an upgrade opens read-only or not at all. The mode actually used is added to the calling context as `OpenMode`.
 ### RegisterCustomPropertyEditorAction (E-24-092)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_registercustompropertyeditoraction.htm).
@@ -728,6 +786,8 @@ The registered action receives a calling context with `PropertyId`, `PropertyInd
 or multi-language string). It returns `DialogModalResult` (1 for OK), `DialogModified` (1 for changed) and `Value` (the
 new display value or multi-language string). Property numbers: [properties/](properties/).
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/RegisterCustomPropertyEditorAction.html). The action registers or unregisters the editor for a property number (with an index) or for the identifying name of a user-defined property. `Register` and `Editable` accept `true` / `false` as well as 1 / 0 (the examples use both). `Editable` set to true lets the user also edit inside the cell that carries the button. To unregister, the same `Action` and property are passed with `Register` off; `Editable` is not needed then. Any property of a property grid can be replaced this way. The calling context given to the registered action contains `DbObjectId`, the object ID from the first data model.
 ### RegisterScript (E-24-058)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_registerscript.htm).
@@ -738,6 +798,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `RegisterAgain` | Allow registering the script again | 0 or 1 | not stated |
 | `ShowDecider` | Ask whether to register again; ignored when `RegisterAgain` is 1 | 0 or 1 | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/RegisterScript.html), which states the two switches more exactly than the section above: `RegisterAgain` set to true registers a script whose name is already known and then no decision dialog is shown; `ShowDecider` (true or false) shows a decision dialog when one is needed, and it is ignored in quiet mode, where `RegisterAgain` is forced to true. So the ignore rule is tied to quiet mode, not to `RegisterAgain` as written above. Only C# (`.cs`) and VB.NET (`.vb`) scripts can be registered.
 ### Renumber (E-24-149)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_renumber.htm).
@@ -782,6 +844,22 @@ dialog of the same name; each applies only to the types named in the third colum
 | `VISIBILITY` | Visibility of the designations | `CONNECTIONS` | 0 all visible (also hidden ones), 1 unchanged, 2 visible once per page and range (first graphically, others off) | 1 |
 | `MARKASMANUAL` | Mark designations as set manually; values not listed | `CONNECTIONS` | not stated | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/renumber.html). Corrections and additions to the table above:
+
+- `USESELECTION`: when set, only the objects selected in the interface are renumbered instead of all objects of the project. The API page does not tie it to a missing `PROJECTNAME`.
+- `PREFIX` and `SUFFIX` take text (the example uses `p_` and `_s`), not 0 or 1; `TERMINALS` only.
+- `FILTERSCHEME` default is the most recently used filter scheme; the page adds that a missing parameter means no filtering (not clear how the two statements fit; not confirmed).
+- `CONFIGSCHEME` left out: the last used scheme is selected again.
+- `IDENTIFIER` (for example `X*`): all devices matching it are taken, with or without `USESELECTION`.
+- `POSTNUMERATE` restricts numbering to invalid device tags (those containing a question mark); default 0 for `DEVICES`, 1 for `TERMINALS`.
+- `KEEPTEXT`: 1 keeps the alphabetic part of the page name.
+- `STRUCTUREORIENTED` takes true or false; the API page states no default for it, `KEEPINTERVAL`, `KEEPTEXT`, `SEQUENCE`, `EXTENT`, `POTENTIAL_N`, `POTENTIAL_PE`, `POTENTIAL_SH`, `MULTIPLETERMINALS`, `KEEPALPHA`, `OVERWRITE`, `AVOIDIDENTICALDESIGNATIONS`, `VISIBILITY` or `MARKASMANUAL`; the defaults for `VISIBILITY` (1) and `STARTVALUE_n` / `STEPVALUE_n` (1) given above are not confirmed by it. `MARKASMANUAL` is only described as marking the designations as set manually.
+- `SUBPAGES` 1 follows the project setting for the characters of subpages.
+- `OVERWRITE` 2 means no overwriting at all.
+- `AVOIDIDENTICALDESIGNATIONS` 3 works per counter reset range (structure or page).
+- The first example of the page passes `OMITNUMERATEDBYPLC`, a name that is not in the table (the table has `ALSONUMERATEDBYPLC`); not confirmed whether it is a leftover.
+- Any value outside the types named for a parameter is not used; the page says "only effective with" for each parameter.
 ### reports (E-24-113)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_reports.htm).
@@ -798,6 +876,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `TEMPLATEn` | Templates used to generate report pages | `CREATEMODELVIEWS`, `CREATECOPPERUNFOLDS`, `CREATEDRILLINGVIEWS` | names | none |
 | `REPLACEEXISTING` | Replace existing model views, copper unfolds or drilling views | same three | 0 or 1 | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/reports.html). Additions: `SELn` carries the object identifier of a page in the form the example shows (`38/4/12/0`, the text form of a storable object's identifier); `REPLACEEXISTING` set to 1 replaces existing model views, copper unfolds or drilling views; `PAGENAME` also limits the update to the one report the page belongs to; `USEPAGEFILTER` corresponds to the "active" option of the navigator filter. An error during the operation raises a `BaseException`.
 ### restore (E-24-068)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_restore.htm).
@@ -811,6 +891,15 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `UNPACKPROJECT` | Unzip a zipped project; set to 1 only for zipped projects | `PROJECT` | 0 or 1 | 0 |
 | `MODE` | 0 restores without the project information file, 1 includes it | `PROJECT` | 0 or 1 | 0 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/restore.html). Corrections and additions:
+
+- `MODE` defaults to 1 (the project information file `ProjectInfo.xml` is restored); 0 leaves it out. The table above says the default is 0; the API page says 1.
+- `UNPACKPROJECT` defaults to 0. The page's sentence on it contradicts itself (it says to set it to 0 "only if" packed projects are to be unpacked); how the flag works is not confirmed.
+- A restored project is upgraded automatically to the version in use.
+- Invalid or missing arguments (a missing project name, for example) raise an argument exception; other errors a `BaseException`.
+- `DESTINATIONPATH` is documented for `MASTERDATA` only; the examples restore a project archive with extension `.zw1` and a master data archive with `.zw2`.
+- `ARCHIVENAME` names the archive and is not marked optional.
 ### SaveWorkspaceAction (E-24-143)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xsvsaveworkspaceaction.htm).
@@ -820,6 +909,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Workspacename` | Name under which the workspace is saved | string | none |
 | `Silent` | Quiet mode for the call, all dialogs suppressed | Boolean | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/SaveWorkspaceAction.html). If the workspace exists its changes are saved, otherwise it is created and saved. `Silent` is optional, 0 (default) or 1 (all dialogs suppressed, error dialogs included). The action needs a main window.
 ### search (E-24-144)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_search.htm).
@@ -839,6 +930,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 The results appear in the search results dialog only when the searched project is the one currently open.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/search.html). Additions: the page lists a further parameter `SEARCHDB` and says it is not to be used any more. An error during the search raises a `BaseException`. The page's examples search texts (`TEXTS`) and page data (`PAGEDATA`) with the case, whole-text, logic page, report page and unplaced function switches set explicitly.
 ### selectionset (E-24-145)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_selectionset.htm).
@@ -851,6 +944,8 @@ The answer comes back in the calling context under the parameter named `PROJECT`
 Projects are full paths with extension, several separated by a semicolon; pages and layout spaces are names separated by
 a semicolon.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/selectionset.html). Confirms the section above; the examples show the shapes of the answers: projects as full paths with `.elk` extension, pages by their full page names (such as `=AP+ST1/1`), layout spaces by name (such as `A1`). An error raises a `BaseException`.
 ### SetProjectLanguage (E-24-135)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xessetprojectlanguageaction.htm).
@@ -865,6 +960,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 The action does not translate texts; it only changes which languages are shown. For a write-protected project the change
 is temporary and not saved.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/SetProjectLanguage.html). The page says the action works for projects that are writable and for read-only ones. `PROJECTNAME` is the full project name and the project has to be open. The example sets two displayed languages and the variable language to the first; a second example sets four displayed languages and picks the fourth by the index form `04_04`.
 ### subprojects (E-24-069)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_subprojects.htm).
@@ -877,6 +974,15 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `SPNR` | Subproject number | number | none |
 | `EXPANDONLY` | Only expand the subproject | not stated | no |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/subprojects.html). Corrections and additions to the table above:
+
+- The parameter is spelled `EXTENDONLY` on the API page (the table above has `EXPANDONLY`); optional, default `FALSE`, used by `FILEOFF` only.
+- `SUBPROJECTDIR` is missing above: the directory in which a stored subproject is placed; optional, default taken from the alias; used by `STORE` only.
+- `DESTINATIONPATH` is optional and used by `FILEOFF` only; default `$(MD_PROJECTS)`.
+- The project has to be opened in exclusive mode; after a `FILEOFF` the source project object is invalid.
+- An error raises a `BaseException`; an invalid project or parameter raises an argument exception.
+- Examples: file off subproject number 1 of a project, and store subproject 1 into a given directory.
 ### SwitchProjectType (E-24-070)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_switchprojecttype.htm).
@@ -886,6 +992,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `PROJECTNAME` | Project, as usual | file path | selected project (interface) |
 | `PROJECTTYPE` | New value of the project type property | 1 schematic project, 2 macro project | the other of the two types |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/SwitchProjectType.html). `PROJECTTYPE` is optional: 1 is schematic project, 2 is macro project; left out, the action switches to the other of the two. Confirms the table above.
 ### synchronize (E-24-123)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_synchronize.htm).
@@ -896,6 +1004,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `PROJECTNAME` | Project, as usual | file path | selected project (interface) |
 | `STOREMODE` | Only with `SYSTEMPARTSTOPROJECT`: 0 adds new parts only, 1 overwrites existing parts only, 2 overwrites existing parts and adds new ones | 0, 1, 2 | 0 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/synchronize.html). Confirms the table above; `STOREMODE` is optional and applies only to `SYSTEMPARTSTOPROJECT`. The page's example runs `PARTSTOSYSTEM`, described there as copying the parts of the project to the system parts database.
 ### Topology (E-24-088)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_Topology.htm).
@@ -905,6 +1015,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `PROJECTNAME` | Project, as usual | file path | selected project (interface) |
 | `TYPE` | The task | `RouteConnections` routes the selected topology connections, `CreateFunctions` generates topology functions automatically | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Topology.html). The action is available only with the cabling licence option. `RouteConnections` routes the given topology connections; `CreateFunctions` creates topology functions that are connected to structure routing fulcrums.
 ### translate (E-24-136)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_translate.htm).
@@ -926,6 +1038,15 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 The source language of a project cannot be removed. The page's missing-word example names a converter `XE5LanguageDbXmlConverterImpl`
 that is not among the defaults above (not confirmed what it is).
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/translate.html). Additions and differences:
+
+- A seventh `TYPE`, `CORRECT` (corrects translations), is on the API page, with the parameter `CONVERTTRANSLATEDTEXTS` (also convert texts that are already translated; applies to `CORRECT` only; default 0).
+- The page's table spells the page filter name parameter `PAGFILTERNAME` (a typo or the real name: not confirmed; the help page and the `reports` action write `PAGEFILTERNAME`).
+- Removing several languages: give them in one `LANGUAGE` value separated by commas (for example `en_US,fr_FR,da_DK`); the page says the main language of a project cannot be removed (the help page says source language; not confirmed whether the two are the same).
+- `PAGENAME` is optional; `USEPAGEFILTER`, the filter name, `PAGENAMEn` and `SELn` apply to `TRANSLATEPAGES` only.
+- The API page's missing-word example uses the converter `XTrLanguageDbXmlConverterImpl` (the native XML format), which differs from the converter named in the section above for that example; the defaults per type are as stated above.
+- `LANGUAGE` for `IMPORTTOTRANSDB` names the target language of the dictionary import (example: `de_DE`).
 ### UnregisterScript (E-24-059)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_unregisterscript.htm).
@@ -934,6 +1055,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | --- | --- | --- | --- |
 | `ScriptFile` | Script with full path, `.cs` or `.vb` | file path | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/UnregisterScript.html). Confirms the section above; only C# and VB.NET scripts are allowed.
 ### UpdateSegmentsFilling (E-24-089)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_UpdateSegmentsFilling.htm), [overview](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_eplanaktionen.htm).
@@ -945,6 +1068,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 The overview page says the action fills the fill capacity property (ID 20332) of all manual routing paths of the project,
 which tells you how much room is left in them.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/UpdateSegmentsFilling.html), which describes the result differently from the overview page: it calculates and sets the cabling segment fill property (identifier `CABLINGSEGMENT_FILLING`) for all segments of the project, while the overview page speaks of the manual routing paths. Whether the two mean the same set of objects is not confirmed.
 ### XAfActionSetting (E-24-071)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xafactionsetting.htm).
@@ -955,6 +1080,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Index` | Index of the setting | number | 0 |
 | `value` | New value | the setting's type | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XAfActionSetting.html). Parameters `set`, `index` (optional, 0 when missing) and `value`; the page's example sets the setting `USER.MacrosLog.Pxf.writeDebugInfo` to 1. Project settings are changed with `XAfActionSettingProject`.
 ### XAfActionSettingProject (E-24-072)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xafactionsettingproject.htm).
@@ -966,6 +1093,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Index` | Index of the setting | number | 0 |
 | `value` | New value | the setting's type | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XAfActionSettingProject.html). `Project` is the full name of the target project; when empty the selected project is used. The page's example sets the project setting `EsCrossReference.ContactImage.MotorSwitchDisplayBitMask` to 1. Settings that are not project settings are changed with `XAfActionSetting`.
 ### XAMlExportProductionData2RASCenterAction (E-24-152)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xamlexportproductiondata2rascenteraction.htm).
@@ -980,6 +1109,15 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 If the target file exists, a dialog asks whether to overwrite it.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XAMlExportProductionData2RASCenterAction.html). The page says the AutomationML file is meant for the processing centre software of one enclosure maker that drives the machines cutting openings, mounting rails and wiring channels. Additions and differences:
+
+- `ProjectPath`: the project must be open beforehand in the electrical product; an invalid path means the current project is used.
+- `FileName`: path plus file name of the output; empty means a dialog is shown (the same as above).
+- `DatabaseId` is the database ID of the project to export; the second example uses it instead of `ProjectPath`.
+- `WholeProject` is optional and decides whether the whole project is used as the input objects of the export; no values or default are stated.
+- `ConfigScheme` is optional; default the most recently used scheme.
+- An existing target file triggers an overwrite question dialog.
 ### XCabCalculateEnclosureTotalWeightAction (E-24-118)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xcabcalculateenclosuretotalweightaction.htm), [overview](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_eplanaktionen.htm).
@@ -992,6 +1130,11 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 The overview page says the result goes into the total weight property (ID 36108) of the part placement of each enclosure.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XCabCalculateEnclosureTotalWeightAction.html). The action has two modes:
+
+- "All cabinets": when the calling context names a project (`ProjectName` or `DatabaseId`), or the selected project is used, the total weight of every enclosure is calculated and written to the total weight property (number 36108, identifier `FUNCTION3D_CABINET_TOTALWEIGHT`, see [properties/](properties/)). An invalid project means the current one. A project that is not open is opened for the run and closed again (`ProjectName`); `DatabaseId` needs the project open beforehand and is ignored when `ProjectName` is given.
+- "One cabinet": a single enclosure object is handed in through a special object context instead of a project. The property is not written; the result is returned in the calling context as the output parameter `CabinetTotalWeight`. The project must be open beforehand. The page's code example takes the selected enclosure from the selection (type identifier 179) and reads the result back from the context.
 ### XCCreateGravingtextAction (E-24-090)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xccreategravingtextaction.htm).
@@ -1002,6 +1145,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 The text is built from the device tags of the cable's source and target.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XCCreateGravingtextAction.html). The designation is shortened by the rule of one car maker group's standard (VASS): structure identifiers that source and target share are removed, starting from the left. `Complete` is optional and defaults to 0. The project structure must follow that standard for the shortening to work correctly.
 ### XCMRemoveUnnecessaryNDPsAction (E-24-086)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XCMRemoveUnnecessaryNDPsAction.htm).
@@ -1010,6 +1155,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | --- | --- | --- | --- |
 | `Quiet` | 1 shows no messages | 1 | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XCMRemoveUnnecessaryNDPsAction.html). It works on the active project. `Quiet` set to true suppresses the message dialog (the example writes `true`). A net definition point is unnecessary when its connections equal those the net would have with target-based wiring instead of net-based wiring; where needed, connection definition points are placed on the net's connections first so that connection properties are not lost.
 ### XCMUserToolAction (E-24-154)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XCMUserToolAction.htm).
@@ -1031,6 +1178,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `ProjectId` | Project ID | number | none |
 | `PropertyIndex` | Index of the project parts, to be reduced to 1 to 50; 0 shows no project part | 0 to 50 | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XDLInsertDeviceAction.html). The action starts the interaction for inserting a device and can be used only interactively; it takes a special object context. `PropertyIndex` is the index of the project article and must be reduced to the range 1 to 50; 0 means no project article is set. The example uses part number `MOE.010042`, variant 1, index 0 and project ID 0.
 ### XEGActionInsertSymRef (E-24-083)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xegactioninsertsymref.htm).
@@ -1047,6 +1196,13 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 The action needs a main window. When the symbol is not found, the symbol selection dialog opens.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEGActionInsertSymRef.html). Additions and differences:
+
+- The API page does not list the values of `Placementmode`; it says the value is a string for the placement type that depends on the document type. The values above come from the help page only.
+- `CustomSymbols` names a setting that holds three entries identifying the custom symbol (library, number and variant; the page's example names are `XSbGui.CustomSymbols.CustomSymbols.lib`, `.id` and `.var`). When the parameter is not empty, the custom symbol is used and `SymbolLibName`, `SymbolId` and `VariantId` are ignored.
+- The action works correctly only when the user interface is initialised and can be used only interactively; it takes a special object context. It handles all kinds of symbol variants, function definitions, symbol data and symbol references.
+- The page's example inserts symbol 55, variant 0, of the library `IEC_symbol`.
 ### Property actions (E-24-093 to E-24-098)
 
 Sources: [XEsGetPagePropertyAction](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xesgetpagepropertyaction.htm),
@@ -1067,6 +1223,14 @@ selected project or the selected objects (E-24-096, E-24-097, E-24-098).
 | `PropertyIndex` | Index of the property | number, usually 0 | none |
 | `PropertyValue` | For the get actions the value read (an output); for the set actions the new value | text | none |
 
+
+Also read on the six API 2027 pages ([XEsGetPagePropertyAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsGetPagePropertyAction.html), [XEsGetProjectPropertyAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsGetProjectPropertyAction.html), [XEsGetPropertyAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsGetPropertyAction.html), [XEsSetPagePropertyAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsSetPagePropertyAction.html), [XEsSetProjectPropertyAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsSetProjectPropertyAction.html), [XEsSetPropertyAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsSetPropertyAction.html)). Additions and differences:
+
+- All four parameters are marked mandatory on the API pages (the value is an output parameter of the get actions, an input of the set actions); the identifier-name parameter is the alternative to the number, so one of the two is given in practice (the call examples show the two forms joined by "or").
+- `PropertyId` may be the property's identifier name or its number; the values are those of the property class of the data model ([properties/](properties/)).
+- The page-property and project-property set actions can only set page or project properties respectively; the get actions of the page and project read from the first selected page and the current project.
+- `XEsSetPagePropertyAction`, `XEsSetProjectPropertyAction` and `XEsSetPropertyAction` give a rule for the page property "last manual modification date" (identifier `PAGE_LASTMANUMODIFICATIONDATE`): the value is the number of seconds since 1 January 1970, as a text; the page's code calls it "milliseconds" but divides by the ticks per second, so the unit is not clear (not confirmed).
+- `XEsSetProjectPropertyAction` returns true when the run completed; error messages (a property that does not exist, for example) are read from the system message collection of the API.
 ### XEsUserPropertiesExportAction (E-24-099)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xesuserpropertiesexportaction.htm).
@@ -1076,6 +1240,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `XMLFile` | XML file to write, with full path | file path | none |
 | `Project` | Project whose user-defined properties are exported, complete name | file path | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsUserPropertiesExportAction.html). `Project` is optional: without it the selected project is used, or a project selection dialog opens. `XMLFile` is the full path of the XML file.
 ### XEsUserPropertiesImportAction (E-24-100)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xesuserpropertiesimportaction.htm).
@@ -1086,6 +1252,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Project` | Project that receives the properties | file path | the current project, or a file dialog |
 | `Overwrite` | Per the page, 0 overwrites user-defined properties of the same name; the stated default is 1, which opens a query dialog | 0 or 1 | 1 (query dialog) |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XEsUserPropertiesImportAction.html). All three parameters are optional: without `XMLFile` a file selection dialog opens; without `Project` the selected project is used, or a project selection dialog opens; without `Overwrite` the user is asked whether existing properties are overwritten. The API page gives no 0 or 1 values for `Overwrite`.
 ### XGedStartInteractionAction (E-24-147)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xgedstartinteractionaction.htm).
@@ -1139,6 +1307,8 @@ Parameters per interaction:
 | `XGedIaFormatText` | `language`; `height`; `color`; `justification`; `angle`; `font`; `visible`; `bold`; `italic`; `underline`; `showtextbox`; `setframeactive`; `showframe`; `framewidth`; `frameheight`; `adjustframe`; `sizefromsettings`; `leaderline`; `donttranslate` (1 do not translate automatically, 0 translate); `linespacing`; `layer` |
 | `XMIaInsertMacro` | `filename` (macro to insert; a macro selection dialog opens when empty); `variant` (0 to 15 for variants A to P); `RepresentationType` (1 multi-line, 2 single-line, 3 pair cross-reference, 4 overview, 5 graphic, 6 panel layout, 7 P and I diagram, 8 multi-line fluid, 9 topology, 10 3D mounting layout, 11 functional, 12 pre-planning, 13 function overview of fluid power) |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XGedStartInteractionAction.html). It names one parameter, `Name`, and says the action can be used only interactively and that interaction parameters are appended after the name, each with a slash. Its examples start the rectangle selection interaction `XGedIaSelectRectangle` (not in the list above) and `XMIaInsertMacro` with a macro file name. So the interactions are not limited to the five listed from the help page (not confirmed how many exist).
 ### XGedUpdateMacroAction (E-24-103)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xgedupdatemacroaction.htm).
@@ -1151,6 +1321,15 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 Without a project the action works on the object selected in the graphical editor, which must be a macro box or an object
 that belongs to one.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XGedUpdateMacroAction.html). Two parameters are missing from the table above:
+
+| Parameter | Meaning | Values | Default |
+| --- | --- | --- | --- |
+| `SchemeName` | The scheme used for updating; optional when called from a command line | scheme name | the last used scheme |
+| `NewVariant` | Replace one variant of a macro by another variant of the same macro; no values stated | not stated | not stated |
+
+`AutoAssignLastUsedRecord` is optional and, when set, overrides the value stored in the scheme. `ProjectName` is optional; the page's examples show an absolute path with or without the `.elk` extension and a path relative to the standard project folder, again with or without extension. Without a project the action takes the object selected in the graphical editor (a macro box or an object of one); in a program an object can also be handed in through a special object context, and that object may be a macro box, an object of a macro box, or a project.
 ### XMActionDCCommonExport (E-24-127)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XMActionDCCommonExport.htm).
@@ -1166,6 +1345,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `EXECUTIONMODE` | Output type | 0 export, 1 export and start the application, 2 edit in an external application and reload | not stated |
 | `IMMEDIATEIMPORT` | Skip the question whether to import after editing; only with `EXECUTIONMODE` 2 | 0 or 1 | 0 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMActionDCCommonExport.html). Differences: the page names the output formats `TXT`, `XLSX` and `XML` (the section above says `xls`); `LANGUAGE` may be `??_??` for all languages; `PROJECTNAME` is optional and a project that is not open is opened for the run and closed afterwards; without `PROJECTNAME` the selected project is used when started from the interface. The format is chosen by the extension set in the configuration scheme. The page's example exports the whole project to a `.xlsx` file in export mode 0.
 ### XMActionDCImport (E-24-128)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xmactiondcimport.htm).
@@ -1179,6 +1360,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 The import changes properties of functions, pages or connections. The page names the export under File, Export, project
 data, external editing, properties as a way to produce such a file.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMActionDCImport.html). Confirms the table above. The page says the import lets the properties of functions be changed, and the file can be made with the properties export of the external editing function of the file menu; the example's file has the extension `.edc`.
 ### XMDeleteReprTypeAction (E-24-104)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xmdeletereprtypeaction.htm).
@@ -1191,6 +1374,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 
 With only `RepresentationType` given, a dialog first selects the macros and a second one the target directory.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMDeleteReprTypeAction.html). Corrections and additions: the value range of `RepresentationType` is 0 to 13, so two more values than listed above: 12 pre-planning and 13 function overview of fluid power. `Source` is a file, a directory name or a pattern (one of them must be given). The action can only be used interactively. The page's example removes type 0 (neutral) from all `.ema` macros of one directory and writes them to another.
 ### XMExportConnectionsAction (E-24-129)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xmexportconnectionsaction.htm).
@@ -1207,6 +1392,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `ImmediateImport` | After editing, a query asks whether to import; only with `ExecutionMode` 2 | 0 or 1 | 0 |
 | `IncludeGraphicalConnections` | Output graphical connections too | 0 or 1 | 0 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportConnectionsAction.html). The page marks the action as kept for backward compatibility and points to `XMActionDCCommonExport` for new work. Differences: the output formats are `TXT`, `XLSX` and `XML`; `ConfigScheme` defaults to the most recently used scheme; `ProjectName` that is not open is opened and closed again by the action; the project is the selected one when started from the interface and the parameter is missing.
 ### XMExportDCArticleDataAction (E-24-108)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xmexportdcarticledataaction.htm).
@@ -1220,6 +1407,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `EXECUTIONMODE` | 0 export, 1 export and start the application, 2 edit in an external application and reload | 0, 1, 2 | not stated |
 | `IMMEDIATEIMPORT` | Skip the question whether to import after editing; only with `EXECUTIONMODE` 2 | 0 or 1 | 0 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportDCArticleDataAction.html). The output formats are `TXT`, `XLSX` and `XML` (not `xls`), chosen by the extension set in the scheme. `COMPLETEPROJECT` is optional (0 default) and exports the whole article database instead of the selected objects. Without `CONFIGSCHEME` a query dialog asks for the scheme. The example exports the whole database to a `.xlsx` file.
 ### XMExportFunctionAction (E-24-130) and XMExportPagesAction (E-24-132)
 
 Sources: [XMExportFunctionAction](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xmexportfunctionaction.htm),
@@ -1231,6 +1420,8 @@ exports all functions or all pages of the project instead of the selected ones. 
 `ProjectName`, `ConfigScheme`, `Language`, `Destination`, `ExecutionMode` and `ImmediateImport`, with the same values and
 defaults.
 
+
+Also read on the API 2027 pages ([XMExportFunctionAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportFunctionAction.html), [XMExportPagesAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportPagesAction.html)). Both are marked as kept for backward compatibility; `XMActionDCCommonExport` is named as the replacement. Output formats are `TXT`, `XLSX` and `XML`; `ConfigScheme` defaults to the most recently used scheme. For the function action `CompleteProject` exports all functions instead of the selected ones; for the pages action the page's description of the same parameter says all pages. The `ImmediateImport` rule is as for the connections action.
 ### XMImportDCArticleDataAction (E-24-109)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xmimportdcarticledataaction.htm).
@@ -1262,6 +1453,8 @@ Record types of the first column: 117 part, 156 drilling pattern, 157 connection
 A sub-record is written as its own type number followed by the owner type and the index in brackets, for example a
 function template in the first line of a part's function template tab; sub-records follow their owner directly in the file.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMImportDCArticleDataAction.html). Confirms the section above, with these details: `SHOWIMPORTMESSAGES` and `IMPORTMODE` are optional; the page says the import lets article properties be changed and that the data configuration file can be made with the properties export of the external editing function. The example passes the file as `DataConfigurationFile` (mixed case). Type 158 is called a cut-out and 159 a connection point on this page; the names above are our own wording of the same numbers.
 ### XPamsDeviceSelectionAction (E-24-082)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xpamsdeviceselectionaction.htm).
@@ -1272,6 +1465,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `MODE` | `selectDevice` picks a new device for the existing objects, deleting all device and part reference data and assigning it again; `updateDevice` only updates the device data of the parts, keeping part numbers and part reference data (same as the update device data item of the bill of materials navigator) | `selectDevice`, `updateDevice` | `selectDevice` |
 | `KeepSwappedConnPointInformation` | During an update, keep connection point designations or cable connection colours that differ in order from the part's function templates; only effective when all designations of the function, or all colours of the cable connection, match those templates | 0 or 1 | 0 |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XPamsDeviceSelectionAction.html). The action works on a project, a function or a connection. Besides a project path, an object can be handed in through a special object context (project, function or connection). `ProjectName` may be absolute, with or without the `.elk` extension, or relative to the standard project folder. The parameter is spelled `Mode` on the API page; values `selectDevice` (default) and `updateDevice` as above. `KeepSwappedConnPointInformation` is optional; the API page gives no values and no default (the 0 or 1 and default 0 above are not confirmed by it).
 ### XPamSelectPart (E-24-110)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XPamSelectPart.htm).
@@ -1284,6 +1479,18 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Variant(no)` | Returns the part variant of selected part no | number (output) | |
 | `PartType(no)` | Returns the part type of selected part no | value (output) | |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XPamSelectPart.html). Corrections and additions to the table above:
+
+| Parameter | Meaning | Values | Default |
+| --- | --- | --- | --- |
+| `SingleSelection` | Input, optional: 1 allows one part only, 0 allows several | 0 or 1 | 1 |
+| `SelectedPartsCount` | Output: number of selected parts; with `SingleSelection` 1 it is 0 or 1 | number | |
+| `PartNr<nr>` | Output: part number of the selected part with index nr (1, 2, ...) | text | |
+| `Variant<nr>` | Output: variant of that part | text | |
+| `PartType<nr>` | Output: part type of that part | text | |
+
+The output names are `PartNr`, `Variant` and `PartType` followed directly by the index (not `PartNo`). `DatabaseId` is an optional input. The results are read from the calling context after the action ran; the page's code example sets `SingleSelection` to false and reads the three values of the first part.
 ### XPartsSetDataSourceAction (E-24-111)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xpartssetdatasourceaction.htm).
@@ -1301,6 +1508,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `ContainerName` | Name of the cloud database | 3 | text | none |
 | `ContainerId` | ID of the cloud database | 3 | text | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XPartsSetDataSourceAction.html). `DataSourceType` 3 is called a "PartStore container" on the API page (the help page, as quoted above, speaks of a cloud database); `ContainerName` and `ContainerId` belong to it. `SqlFullName`, when set, replaces `SqlServer`, `SqlCatalog`, `SqlUserName` and `SqlPassword`; the remark says it is used only with `SqlLogin` 1. The page's example writes it as five values joined by a vertical bar: server, database, a number (2 in the example, meaning not explained: not confirmed), user and password. The password travels as a plain parameter of the call.
 ### XPlaUpdateDetailAction (E-24-122)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XPlaUpdateDetailAction.htm).
@@ -1313,6 +1522,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `UpdatePlaceholder` | 1 passes changed pre-planning data to the placeholder objects placed in detailed planning | 1 | not stated |
 | `UpdatePipedata` | 1 passes piping data from the piping planning objects to the matching pipings of the P and I diagram: pipe class, its properties and the substance to placed piping definition points and connections; on functions in the pipings only pipe class and its properties | 1 | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XPlaUpdateDetailAction.html). Corrections and additions: every switch is optional, takes 0 or 1 and defaults to 0. A fifth switch is missing above: `UpdateParts` (1 synchronises the pre-planning parts with the parts of the detailed planning: the part data at the main functions of the detailed planning is deleted and replaced with the part data of the assigned segments). `UpdateIdentifier` writes structure identifiers, symbolic addresses and pipe names to the functions or pipe definitions; `UpdatePipedata` writes pipe class and substance to pipe definition points and the related connections and functions; `UpdateMacros` removes and places again the macros that belong to the planning object; `UpdatePlaceholder` updates the placeholder records of those macros. `PROJECTNAME` is optional.
 ### XPrjActionUpgradeProjects (E-24-073)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XPrjActionUpgradeProjects.htm).
@@ -1338,6 +1549,8 @@ zipped back to `.zw1`; every project of a given folder is upgraded recursively a
 basic projects change only on a main version change; every upgraded project writes a system message with the result; with
 `FileTypes` given, `Archive`, `BaseProject` and `UpgradeWriteProtectedProjects` are ignored.
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XPrjActionUpgradeProjects.html). The flags are `true` / `false` there. Defaults the API page states: `PackOriginalProject` true, `UpdateConnections` false, `NoBackup` false, `IgnoreUpgradeBackups` false, `DoDataModelUpgrades` true; `FileDescription` 0 appends a new data backup description, 1 leaves it, 2 replaces it. The page says a backup of every project is made before changing, without naming the archive format (the `.zw1` named above is from the help page). Folder handling covers `.elk`, `.ell` and `.elp`. The example passes a project from the projects path variable.
 ### XPrjConvertBaseProjectsAction (E-24-074)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xprjconvertbaseprojectsaction.htm).
@@ -1348,6 +1561,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Folder` | Directory whose templates are converted into basic projects (`.zw9`), subdirectories included | path | none |
 | `FileTypes` | Which templates to convert | `*.*` all, `*.ept`, `*.epb` | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XPrjConvertBaseProjectsAction.html). Confirms the table above; the page points to the 2022 news chapter on basic projects replacing project templates. A folder is handled recursively; with `FileTypes` `*.ept` only that format is converted. The examples take the folder from the templates path variable.
 ### XSDPreviewAction (E-24-148)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xsdpreviewaction.htm).
@@ -1359,6 +1574,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `MACRONAME` | Window or page macro with extension; without a path the macros directory variable (`$(MD_MACROS)`) is used | file name or path | none |
 | `SHOW` | 1 opens the preview, 0 closes it | 0 or 1 | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XSDPreviewAction.html). When `PAGENAME` and `MACRONAME` are both empty, all pages of the project are shown in the preview. `MACRONAME` is a window or page macro. `SHOW` 1 opens and 0 closes the preview.
 ### XSettingsExport (E-24-075)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xsettingsexport.htm).
@@ -1369,6 +1586,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `XMLFile` | Target file with path; path variables allowed | file path | none |
 | `prj` | Name of the project whose settings are exported; the project must be open | project name | none |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XSettingsExport.html). The page differs from the section above on project settings: it says the node for project settings is given without the word `PROJECT`, and its example exports all project settings by giving only `prj` and `XMLFile`, with no node; a node such as `XSbGui.CustomSymbols` limits the export. `prj` is needed only for project settings and the project must be open. Examples of nodes: `USER`, `STATION`, `COMPANY`, `USER.DIALOGSETTINGS`. The `Node` parameter is spelled `node` here; a path variable is used in the last example.
 ### XSettingsImport (E-24-076)
 
 Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_xsettingsimport.htm).
@@ -1380,6 +1599,8 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `Project` | Target project; required for, and used only for, importing project settings | file path | none |
 | `Option` | How the import treats existing values: `INSERT` adds settings not yet present, `OVERWRITE` overwrites settings and default values, `UPDATE` overwrites settings | `INSERT`, `OVERWRITE`, `UPDATE` | not stated |
 
+
+Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XSettingsImport.html). The API page lists only `XmlFile` (a file selection dialog appears when it is empty), `Node` and `Project`; the `Option` parameter above is not on it (not confirmed which page is current). Project settings can be imported only with a target project; `/Node:PROJECT` without a project is not possible. Examples: all station, company and user settings from a file; one node (`User.XSbGui.CustomSymbols`); project settings into a target project, all or one node (`XSbGui.CustomSymbols`).
 ### XSettingsRegisterAction (E-24-060) and XSettingsUnregisterAction (E-24-061)
 
 Sources: [XSettingsRegisterAction](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/availableactions_o_XSettingsRegisterAction.htm),
@@ -1394,3 +1615,21 @@ Register adds the add-on and unregister removes it; the parameters are the same.
 with a lower-case first letter while the examples of both pages write `Path` and `InstallFile`, so the capitals are not
 consistent on the pages (not confirmed which spelling the program accepts).
 
+
+Also read on the API 2027 pages ([register](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XSettingsRegisterAction.html), [unregister](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XSettingsUnregisterAction.html)). `path` (for example a versioned add-on folder) and `installFile` are alternatives to each other. The tables spell the names with a small first letter, the examples with a capital; the unregister page's examples still say "registering" in their captions. Nothing else beyond the two parameters.
+
+### XCMUniteNetDefinitionPointsAction (E-24-087)
+
+Source: [API 2027](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XCMUniteNetDefinitionPointsAction.html).
+
+No parameters. The action works on the active project: where several net definition points sit on one net, they are merged into one that holds all net-based connections, so afterwards each net has at most one such point.
+
+### XMExportLocationBoxesAction (E-24-131), XMExportPipeLineDefsAction (E-24-133) and XMExportPotentialDefsAction (E-24-134)
+
+Sources: [XMExportLocationBoxesAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportLocationBoxesAction.html), [XMExportPipeLineDefsAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportPipeLineDefsAction.html), [XMExportPotentialDefsAction](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XMExportPotentialDefsAction.html).
+
+The three actions export the location boxes, the pipeline definitions and the potential definitions of a project. Like `XMExportFunctionAction` they are marked as kept for backward compatibility, with `XMActionDCCommonExport` named as the replacement. They take the parameters of `XMExportPagesAction` ([E-24-132](#xmexportfunctionaction-e-24-130-and-xmexportpagesaction-e-24-132)): `DatabaseId`, `ProjectName`, `CompleteProject`, `ConfigScheme` (default: most recently used), `Language`, `Destination`, `ExecutionMode` (0 export, 1 export and edit, 2 edit and return) and `ImmediateImport` (0 default, only with mode 2). Differences between the pages:
+
+- `CompleteProject` of the location box action exports all pages of the project (as the page words it), not all location boxes; not confirmed whether that is a copy error.
+- The formats are `TXT`, `XLSX` and `XML` for the pipeline and potential actions and `TXT`, `XLS` and `XML` for the location box action.
+- The location box page says "button bar" where the others say ribbon bar.

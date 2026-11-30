@@ -421,7 +421,7 @@ Read from their class pages ([API 2027](https://www.eplan.help/en-us/Infoportal/
 
 ## Version 2027 changes of the API
 
-The 2027 news page lists 19 additions. It does not label them as 2027 (its only version mark is 2026 Update 5 for
+The 2027 news page lists 20 additions, itemised below the table. It does not label them as 2027 (its only version mark is 2026 Update 5 for
 one of them), so they are listed as the page gives them
 ([help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_api_2027.htm)).
 
@@ -431,6 +431,32 @@ one of them), so they are listed as the page gives them
 | E-24-052 | Ribbon API additions | Large ribbon buttons, drop-down roots and split buttons (button with a menu that also acts) | [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_api_2027.htm) | ☐ | roadmap 2.12 | Ribbon buttons for plugins are part of roadmap 2.12; ribbon see [23](23-ui.md) |
 | E-24-053 | Other 2027 API additions | Mounting grids (GridMate); project-wide report update through the reports action (new value of the type parameter); parts export to EDZ with all referenced data; report block tie to a form; deleting property comparison data of revisions; creating several unplaced functions for a device type with a numbering pattern; current value of a placeholder variable; a project created and opened in standard mode; subordinate segment templates and placeholder value sets of planning segments; handle mates on grouped 3D items; removing unused user-defined property definitions of a project or the parts database; routing 3D connections through ducts or freely; exact choice of bundled 3D connections (2026 Update 5); AML export for the Rittal RiPanel centre; placing complex mounting layout items and assemblies; three new document types for pair cross-references (values -14, -15, -16) | [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_api_2027.htm) | ? | see area files | Each belongs to a topic area; only the pair cross-reference types are cited there: [07](07-cross-references.md) |
 
+### The 2027 additions itemised (E-24-051 to E-24-053)
+
+Source for every line: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/news_p_api_2027.htm). Class pages are linked where the cache index holds them (base `https://www.eplan.help/en-us/Infoportal/Content/api/2027/`); `Update`, `ExportPartsToEdz` and `Placeholder` have no page in the index and are named without a link.
+
+| What | Class and member |
+| --- | --- |
+| A second API build on modern .NET beside the .NET Framework one; scripts use only the new runtime and the current C# language version | whole API ([E-24-051](#version-2027-changes-of-the-api)) |
+| Generate mounting grids and read existing ones | [GridMate](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.GridMate.html) |
+| Update only the reports of a project; the `reports` action gets the `TYPE` value `UPDATEPROJECT` | `Update.Reports`; action [E-24-113](24b-actions.md#actions-of-area-14-reports-forms) |
+| Export parts to EDZ with all referenced data (the interface option "export referenced data completely") | `ExportPartsToEdz`, method `MDPartsDatabase` |
+| Switch a report block to "update using this form" | [ReportBlock](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ReportBlock.html), property `UpdateUsingThisForm` |
+| Delete the revision data of a property comparison | [Revision](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Revision.html), method `RemovePropertyComparisionData` (spelled so on the page) |
+| Generate several unplaced functions for a device tag by a numbering pattern, as the generate functions dialog does | [DeviceService](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.DeviceService.html), method `CreateFunctions` |
+| Current value of a variable in the selected value set of a placeholder object, also for user-defined value sets | `Placeholder`, property `CurrentVariableValue` |
+| Create a project from a basic project and open it in standard mode (before: always exclusive) | [ProjectManager](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.ProjectManager.html), new overload of `CreateProject` |
+| Large ribbon buttons | [RibbonIcon](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.Guiu~Eplan.EplApi.Gui.RibbonIcon.html), property `IsLarge` |
+| Drop-down buttons: the button acts itself or only opens a list of commands | [RibbonCommandInfo](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.Guiu~Eplan.EplApi.Gui.RibbonCommandInfo.html), properties `IsDropdownRoot`, `IsSplitButton` |
+| Placeholder value sets of pre-planning segments, loops and loop functions; the older property of planning objects is outdated | [PlanningSegment](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Planning.PlanningSegment.html), property `MacroPlaceHolders` (replaces `MacroPlaceHolderValueSets`) |
+| Add a handle to grouped 3D items | [HandleMate](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.HandleMate.html) method `Create`, then [Group3D](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Group3D.html) method `AddMate` |
+| Remove user-defined property definitions that are no longer used, in a project and in the parts database | [Project](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Project.html) and [MDPartsDatabase](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.MasterDatau~Eplan.EplApi.MasterData.MDPartsDatabase.html), method `RemoveUnusedUserPropertyDefinitions` |
+| Route 3D connections through ducts or freely | [ConnectionService3D](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.ConnectionService3D.html), new `RouteConnections` overload with a `routingType` parameter |
+| Export enclosure machining data as an AutomationML file for one maker's processing centre | [Export3D](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Export3D.html), method `ExportForRittalRiPanelProcCtr` |
+| Assign subordinate segment templates to a segment template and read them | [SegmentTemplate](https://www.eplan.help/en-us/Infoportal/Content/api/2027/SegmentTemplate.html), property `SubordinateSegmentTemplates` |
+| Three further pair cross-reference document types: electric -14, fluid power -15, P and I diagram -16 | [DocumentTypeManager](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.DocumentTypeManager.html), values `PairCrossReferenceElectric`, `PairCrossReferenceFluid`, `PairCrossReferenceProcessAndInstrumentation` |
+| Place complex mounting layout items and assemblies in a layout space | [Placement3D](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3D.html), methods `Place`, `PlaceAssembly` |
+| Choose exactly which 3D connections are bundled (from version 2026 update 5) | `ConnectionService3D_`, new `BundleConnections` overload |
 
 ## Not confirmed
 
