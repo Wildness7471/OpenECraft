@@ -17,20 +17,23 @@ public pages only.
 
 The per-topic record is in [inventory/](inventory/README.md): each area has a coverage map
 (`inventory/<area>.coverage.tsv`) that gives, for every topic, API item and action of the area, the rows that cite it,
-`nav` (a container or navigation page) or `skipped` (not read). The summary in [README.md](README.md#summary) counts
+`nav` (a container or navigation page, or a page identical to another one) or `excluded` with the reason (a page that
+no longer exists). No page is `skipped`. The summary in [README.md](README.md#summary) counts
 them per area.
 
 ## Reading method
 
-- Help and API pages were read with a web fetch that returns the page text. Long pages were read in parts. Where a part
-  was not read, the area file says so, for example for the property overview (area 11) and the placeholder overview
-  (area 14).
-- The inventory was taken from the tables of contents of the help trees (MadCap `Data/Tocs/*.js`) and from the
-  namespace and action pages of the API reference, read in the browser. Only titles, tree positions, names and URLs
-  were kept.
-- Each area was written by a separate agent from the pages it read, and checked by the main session. The pilot area,
-  [08-terminals-plugs.md](08-terminals-plugs.md), was checked fact by fact against its pages (nine facts, all
-  confirmed, no copied wording).
+- First pass (2026-11-28 to 29): pages read with a web fetch that returns a summary of the page text.
+- Full pass (2026-11-29 to 12-01): every page of the inventory, 215 help pages found through links but missing from the
+  tables of contents, and every API page reachable from them (about 56,000) were fetched once into a local cache and
+  turned into plain text (`tools/fetch.sh`, `tools/crawl-api.sh`, `tools/html2text.js`). The cache is EPLAN's text and is not
+  part of the repository. Every page was then read in full from the cache, area by area, and every row checked against
+  it. Pages identical to another page (Cable proD twins of Harness proD pages) were compared word for word and only
+  their differences read.
+- `tools/check.js` checks every row: format, source links, coverage of the inventory, runs of eight words shared with
+  the cited pages, and numbers or identifiers missing from them.
+- `api/` and `properties/` are generated from the cached pages by `tools/gen-api.js`; only names, signatures,
+  numbers, the columns of the property overview without its descriptions, and links are taken.
 
 ## Not used
 

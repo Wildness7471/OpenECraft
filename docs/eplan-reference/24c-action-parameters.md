@@ -113,7 +113,7 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `USEPAGEFILTER` | Check only the pages passing the page navigator filter instead of all pages | 0 or 1 | 0 |
 | `PAGENAME` | Pages to check | page names | none |
 | `SELn` | Pages to check by object ID (n is a running number, for example one value written as three numbers separated by slashes). Alternative to `PAGENAME`; only has an effect with the page type | object ID | none |
-| `INSTALLATIONSPACENAME` | Layout space to check; the value is stored in the layout space name property (ID 36452) | layout space name | none |
+| `INSTALLATIONSPACENAME` | Layout space to check; the value is stored in the layout space name property (ID [36452](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.InstallationSpacePropertyList~INSTALLATIONSPACE_DESIGNATION()) | layout space name | none |
 
 Rules: a page given by `PAGENAME` is the only one checked and `USEPAGEFILTER` is then ignored. Without a page name the
 pages come from the project: with `USEPAGEFILTER` set to 1 (a navigator scheme is active) the filtered pages, otherwise
@@ -420,7 +420,7 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `TABLENAME` | For Excel: the sheet or data area to read | name | none |
 | `DELIMITER` | For a text file: the column separator | character | none |
 | `HEADER` | Excel only: 1 shows the sheet's column headings in the "external field" column of the assignment table | 0 or 1 | 0 |
-| `TARGETNAME` | Object (full designation, property ID 44009) under which the data is inserted; empty means below the project name | designation | project name |
+| `TARGETNAME` | Object (full designation, property ID [44009](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.MergedArticleReferencePropertyList~DMPLAOBJECT_FULLDESIGNATION()) under which the data is inserted; empty means below the project name | designation | project name |
 | `SKIPERRORS` | 1 does not abort on faults and messages | 0 or 1 | 1 |
 | `OVERWRITE` | 1 overwrites pre-planning data of the same name | 0 or 1 | 1 |
 | `UPDATEONLY` | 1 only updates existing structure segments and planning data | 0 or 1 | 0 |
@@ -1065,7 +1065,7 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | --- | --- | --- | --- |
 | `PROJECTNAME` | Project, as usual | file path | selected project (interface) |
 
-The overview page says the action fills the fill capacity property (ID 20332) of all manual routing paths of the project,
+The overview page says the action fills the fill capacity property (ID [20332](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.Topology.SegmentPropertyList~CABLINGSEGMENT_FILLING()) of all manual routing paths of the project,
 which tells you how much room is left in them.
 
 
@@ -1128,12 +1128,12 @@ Source: [help 2027](https://www.eplan.help/en-us/Infoportal/Content/Plattform/20
 | `DatabaseId` | Project ID; the project must be open first; ignored when `ProjectName` is given | number | the open project |
 | `CabinetTotalWeight` | Total weight of one enclosure | number | none |
 
-The overview page says the result goes into the total weight property (ID 36108) of the part placement of each enclosure.
+The overview page says the result goes into the total weight property (ID [36108](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3DPropertyList~FUNCTION3D_CABINET_TOTALWEIGHT()) of the part placement of each enclosure.
 
 
 Also read on the [API 2027 page](https://www.eplan.help/en-us/Infoportal/Content/api/2027/XCabCalculateEnclosureTotalWeightAction.html). The action has two modes:
 
-- "All cabinets": when the calling context names a project (`ProjectName` or `DatabaseId`), or the selected project is used, the total weight of every enclosure is calculated and written to the total weight property (number 36108, identifier `FUNCTION3D_CABINET_TOTALWEIGHT`, see [properties/](properties/)). An invalid project means the current one. A project that is not open is opened for the run and closed again (`ProjectName`); `DatabaseId` needs the project open beforehand and is ignored when `ProjectName` is given.
+- "All cabinets": when the calling context names a project (`ProjectName` or `DatabaseId`), or the selected project is used, the total weight of every enclosure is calculated and written to the total weight property (number [[36108](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3DPropertyList~FUNCTION3D_CABINET_TOTALWEIGHT()](https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.DataModelu~Eplan.EplApi.DataModel.E3D.Placement3DPropertyList~FUNCTION3D_CABINET_TOTALWEIGHT(), identifier `FUNCTION3D_CABINET_TOTALWEIGHT`, see [properties/](properties/)). An invalid project means the current one. A project that is not open is opened for the run and closed again (`ProjectName`); `DatabaseId` needs the project open beforehand and is ignored when `ProjectName` is given.
 - "One cabinet": a single enclosure object is handed in through a special object context instead of a project. The property is not written; the result is returned in the calling context as the output parameter `CabinetTotalWeight`. The project must be open beforehand. The page's code example takes the selected enclosure from the selection (type identifier 179) and reads the result back from the context.
 ### XCCreateGravingtextAction (E-24-090)
 
