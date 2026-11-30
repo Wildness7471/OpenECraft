@@ -20,7 +20,7 @@ https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wiren
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_formateigenschaften.htm	E-25-018
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_formatseite.htm	E-25-019
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_formattrennzeichen.htm	E-25-020
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_formatzaehler.htm	E-25-014,E-25-021
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_formatzaehler.htm	E-25-014,E-25-021,E-25-022,E-25-073
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_netzerweiterung.htm	E-25-016
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_verbnumbezeichnen.htm	E-25-005,E-25-026,E-25-027
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/wirenumberinggui_d_ergebnisbezeichnen.htm	E-25-028
@@ -41,7 +41,7 @@ https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numer
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_h_kopierenimged.htm	E-25-034
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_einstellnummerierung.htm	E-25-032,E-25-034,E-25-036,E-25-039,E-25-046
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_nummerierungsformate.htm	E-25-042,E-25-043,E-25-044
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_bmkformat.htm	E-25-036,E-25-038,E-25-040
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_bmkformat.htm	E-25-036,E-25-038,E-25-040,E-25-074
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formatelement.htm	E-25-041
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formattrennzklein.htm	E-25-041
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/numerationgui_d_einfuegemodus.htm	E-25-035,E-25-036
@@ -60,13 +60,13 @@ https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offli
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_k_geschachteltebmk.htm	E-25-064
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_h_formatfestlegen.htm	E-25-054,E-25-065
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_h_formatbearbeiten.htm	E-25-058
-https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_d_nummerieren.htm	E-25-054,E-25-056,E-25-057
+https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_d_nummerieren.htm	E-25-054,E-25-056,E-25-057,E-25-075
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_d_nummerierungsformate.htm	E-25-058,E-25-059,E-25-061
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_d_zaehler.htm	E-25-060
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_d_trennzeichen.htm	E-25-060
 https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/offlinenumerationgui_d_ergebnisvorschau.htm	E-25-065
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber.html	E-25-066,E-25-068,E-25-072
-https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber+Enums.html	E-25-068
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber.html	E-25-066,E-25-068,E-25-072,E-25-076
+https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber+Enums.html	E-25-068,E-25-076
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber+Enums+DeviceTags.html	E-25-068
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber+Enums+DeviceTagsWithPLCOverwrition.html	E-25-068
 https://www.eplan.help/en-us/Infoportal/Content/api/2027/Eplan.EplApi.HEServicesu~Eplan.EplApi.HEServices.Renumber+Enums+Extent.html	E-25-068
