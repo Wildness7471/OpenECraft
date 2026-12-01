@@ -191,7 +191,7 @@ pub struct Project {
     pub default_layers: graphics::DefaultLayers,
     /// Plot style table (imported `.ctb` / `.stb`) applied to the printed output.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub plot_table: Option<crate::plotstyle::PlotTable>,
+    pub plot_table: Option<graphics::PlotTable>,
     /// Approvers of revisions (release workflow).
     #[serde(skip_serializing_if = "revision::Workflow::is_default")]
     pub workflow: revision::Workflow,

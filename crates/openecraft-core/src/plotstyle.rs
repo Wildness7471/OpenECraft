@@ -10,7 +10,6 @@ use crate::model::{Project, VAnchor};
 use crate::render::{Draw, Ink, TextStyle};
 use crate::symbols::Anchor;
 use openecraft_i18n::tr;
-use serde::{Deserialize, Serialize};
 
 /// How the printed lines are coloured.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -33,28 +32,7 @@ impl OutputMode {
     }
 }
 
-/// One plot style: what a colour (`.ctb`) or a name (`.stb`) is printed as.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct PlotStyle {
-    pub name: String,
-    /// Printed colour; None = the colour of the object.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub color: Option<[u8; 3]>,
-    /// Line weight in mm; None = the weight of the object.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub weight: Option<f32>,
-    /// Ink in per cent (100 = full colour, less blends toward the paper).
-    pub screen: u8,
-}
-
-/// A plot style table of a project.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct PlotTable {
-    /// Colour-dependent: style `n` is for the AutoCAD colour index `n + 1`; otherwise the
-    /// styles are named and layers choose them (`Layer::plot_style`).
-    pub color_dependent: bool,
-    pub styles: Vec<PlotStyle>,
-}
+pub use crate::model::graphics::{PlotStyle, PlotTable};
 
 /// Reads a `.ctb` or `.stb` file (compressed or plain text).
 pub fn parse(bytes: &[u8]) -> Result<PlotTable, String> {
