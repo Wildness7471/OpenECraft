@@ -795,9 +795,9 @@ fn cable_core_texts_are_placed_and_reset() {
 fn wire_settings_are_shown_and_changed() {
     let mut s = new_session();
     let shown = run(&mut s, "wire_settings", json!({})).unwrap();
-    assert_eq!(shown, json!({ "jump": "none", "jump_wire": "vertical", "tee": "dot", "reroute": false }));
-    let changed = run(&mut s, "wire_settings", json!({ "jump": "Arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true })).unwrap();
-    assert_eq!(changed, json!({ "jump": "arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true }));
+    assert_eq!(shown, json!({ "jump": "none", "jump_wire": "vertical", "tee": "dot", "reroute": false, "warn_moved": false }));
+    let changed = run(&mut s, "wire_settings", json!({ "jump": "Arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true })).unwrap();
+    assert_eq!(changed, json!({ "jump": "arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true }));
     let w = &s.project().unwrap().wire_settings;
     assert_eq!((w.jump, w.jump_wire, w.tee, w.reroute), (JumpStyle::Arc, JumpWire::Horizontal, TeeStyle::LargeDot, true));
     assert!(run(&mut s, "wire_settings", json!({ "jump": "loop" })).is_err());

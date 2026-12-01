@@ -939,8 +939,10 @@ Light source	Leuchtmittel	Source lumineuse	Fuente de luz
 Lighting outlet	Leuchtenauslass	Point d'éclairage	Punto de luz
 Limit switch NC (NFPA)	Endschalter Öffner (NFPA)	Fin de course NF (NFPA)	Final de carrera NC (NFPA)
 Limit switch NO (NFPA)	Endschalter Schließer (NFPA)	Fin de course NO (NFPA)	Final de carrera NA (NFPA)
+Line left open at {} after its device moved	Linie offen bei {}, nachdem ihr Gerät verschoben wurde	Ligne laissée ouverte en {} après le déplacement de son appareil	Línea abierta en {} tras mover su aparato
 Line reactor	Netzdrossel	Inductance de ligne	Reactancia de red
 Linear motor 3-phase	Linearmotor 3-phasig	Moteur linéaire triphasé	Motor lineal trifásico
+Lines left by a move	Durch Verschieben zurückgelassene Linien	Lignes laissées par un déplacement	Líneas dejadas por un movimiento
 Link {} joins two building entries of the same room	Verbindung {} verbindet zwei Gebäudeeinführungen desselben Raums	La liaison {} relie deux entrées de bâtiment de la même pièce	El enlace {} une dos entradas de edificio de la misma sala
 Link {}: a building entry it joins no longer exists	Verbindung {}: eine verbundene Gebäudeeinführung existiert nicht mehr	Liaison {} : une entrée de bâtiment qu'elle relie n'existe plus	Enlace {}: una entrada de edificio que une ya no existe
 Literal braces	Geschweifte Klammern (wörtlich)	Accolades littérales	Llaves literales

@@ -1168,3 +1168,47 @@ fn a_wire_drawn_in_line_joins_the_wire_it_continues() {
     let w = the_wire(&prj, old);
     assert_eq!((w.a.x.min(w.b.x), w.a.x.max(w.b.x)), (40.0, 100.0));
 }
+
+#[test]
+fn a_move_reconnects_the_lines_or_lists_a_warning_per_line_by_the_setting() {
+    let moved_open = |warn: bool| {
+        let (mut prj, id) = contact_with_wires();
+        prj.wire_settings.warn_moved = warn;
+        move_selection(&mut prj, 0, &BTreeSet::from([id]), p(40.0, 0.0));
+        let found = crate::checks::check_moved_lines(&prj);
+        (prj, id, found)
+    };
+    let (prj, id, found) = moved_open(false);
+    assert!(all_attached(&prj, id) && prj.pages[0].moved_lines.is_empty() && found.is_empty());
+
+    let (prj, id, found) = moved_open(true);
+    assert!(!all_attached(&prj, id), "the lines stay where they were");
+    assert_eq!(prj.pages[0].wires.len(), 6);
+    assert_eq!(prj.pages[0].moved_lines.len(), 6);
+    assert_eq!(found.len(), 6, "a warning per line: {found:?}");
+    assert!(found.iter().all(|i| i.severity == crate::issue::Severity::Warning));
+
+    // A line drawn to the device again is no longer listed.
+    let (mut prj, id, _) = moved_open(true);
+    let symbols = prj.symbol_table();
+    let q = symbol_pins(&prj, &symbols, id)[0];
+    let line = prj.pages[0].moved_lines[0];
+    let w = prj.pages[0].wires.iter_mut().find(|w| w.id == line.wire).unwrap();
+    *(if w.a.same(line.at) { &mut w.a } else { &mut w.b }) = q;
+    assert_eq!(crate::checks::check_moved_lines(&prj).len(), 5);
+}
+
+#[test]
+fn a_moved_wire_leaving_what_stays_is_listed_once() {
+    let mut prj = Project::default();
+    let a = sym(&mut prj, "main3", p(100.0, 100.0));
+    let b = sym(&mut prj, "main3", p(300.0, 100.0));
+    let symbols = prj.symbol_table();
+    let (qa, qb) = (symbol_pins(&prj, &symbols, a)[0], symbol_pins(&prj, &symbols, b)[0]);
+    let w = wire(&mut prj, qa, qb);
+    prj.wire_settings.warn_moved = true;
+    move_selection(&mut prj, 0, &BTreeSet::from([a, w]), p(0.0, 40.0));
+    let found = crate::checks::check_moved_lines(&prj);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(prj.pages[0].moved_lines.len(), 1);
+}

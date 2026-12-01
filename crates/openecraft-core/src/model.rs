@@ -781,6 +781,17 @@ pub struct Page {
     /// the page's (`crate::structure::scope`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub structure_boxes: Vec<structure::StructureBox>,
+    /// Lines left open by a move of their device ([`WireSettings::warn_moved`]): the
+    /// check "Lines left by a move" lists those that still end open.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub moved_lines: Vec<MovedLine>,
+}
+
+/// An end of a wire that a move left where it was.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MovedLine {
+    pub wire: u64,
+    pub at: P,
 }
 
 /// What an installation plan page ([`PageKind::InstallationPlan`]) shows besides the
@@ -987,6 +998,7 @@ impl Page {
             values: BTreeMap::new(),
             macro_boxes: Vec::new(),
             structure_boxes: Vec::new(),
+            moved_lines: Vec::new(),
         }
     }
 
@@ -1869,6 +1881,10 @@ pub struct WireSettings {
     /// and crossings) instead of stretching the wires.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub reroute: bool,
+    /// Moving a device leaves its lines where they are and lists a warning per line
+    /// to review ([`crate::checks`]) instead of reconnecting them with corners.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub warn_moved: bool,
 }
 
 impl WireSettings {
