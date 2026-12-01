@@ -81,6 +81,9 @@ impl PaneWindow {
 #[serde(default)]
 pub struct PaneWindows {
     pub list: Vec<PaneWindow>,
+    /// The start page was docked in the main window for the page that left it alone
+    /// (`keep_document`); it goes again when a document comes back.
+    pub start_for_page: bool,
 }
 
 impl PaneWindows {
@@ -120,9 +123,20 @@ impl PaneWindows {
 
     /// The main window keeps a document: when the page left it alone, the start page
     /// takes its place.
-    fn keep_document(main: &mut Tree<Pane>) {
+    fn keep_document(&mut self, main: &mut Tree<Pane>) {
         if !dock::panes(main).iter().any(|p| p.is_document()) {
             dock::show(main, Pane::Tool(ToolPane::Start));
+            self.start_for_page = true;
+        }
+    }
+
+    /// A document is back in the main window: the start page that took its place goes.
+    fn drop_start(&mut self, main: &mut Tree<Pane>) {
+        let start = Pane::Tool(ToolPane::Start);
+        if let (true, Some(id)) = (std::mem::take(&mut self.start_for_page), dock::find(main, start)) {
+            if dock::panes(main).iter().any(|p| p.is_document() && *p != start) {
+                main.remove_recursively(id);
+            }
         }
     }
 
@@ -152,7 +166,7 @@ impl PaneWindows {
             }
         }
         self.detach(main, pane);
-        Self::keep_document(main);
+        self.keep_document(main);
         let id = self.list.iter().map(|w| w.id).max().unwrap_or(1) + 1;
         self.list.push(PaneWindow::new(id, pane));
         Some(id)
@@ -164,7 +178,7 @@ impl PaneWindows {
             return false;
         }
         self.detach(main, pane);
-        Self::keep_document(main);
+        self.keep_document(main);
         // The window may have closed because the pane was its last one.
         match self.get_mut(id) {
             Some(w) => dock::show(&mut w.tree, pane),
@@ -178,6 +192,7 @@ impl PaneWindows {
         if self.find(pane).is_some() {
             self.detach(main, pane);
             dock::show(main, pane);
+            self.drop_start(main);
         }
     }
 
@@ -190,6 +205,7 @@ impl PaneWindows {
         for p in w.panes() {
             dock::show(main, p);
         }
+        self.drop_start(main);
         // The panes seen in the window are the ones seen after it closed.
         for p in shown {
             main.make_active(|_, tile| matches!(tile, Tile::Pane(q) if *q == p));

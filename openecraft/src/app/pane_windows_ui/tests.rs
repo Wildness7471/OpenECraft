@@ -202,6 +202,37 @@ fn the_main_window_opens_where_it_was_before_it_was_minimized() {
     assert_eq!(storage.get_string("window").as_deref(), Some("on the first monitor"));
 }
 
+/// The ribbon of a window is drawn with its tree in place: `windows` and `pane_shown`
+/// answer for the panes of that same window.
+fn ribbon_frame(app: &mut App, ctx: &egui::Context) {
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() }, |ui| {
+        app.ribbon_window = true;
+        egui::Panel::top("ribbon_test").show(ui, |ui| app.ribbon_bar(ui));
+        app.ribbon_window = false;
+    })
+    .drop_without_applying_deltas();
+}
+
+#[test]
+fn the_ribbon_of_a_window_sees_the_panes_of_its_window() {
+    let (mut app, ctx) = app();
+    app.set_workspace(Workspace::Schematic);
+    app.run(&ctx, Cmd::PageInWindow);
+    let id = app.shell.windows.find(Pane::Page).unwrap();
+    ribbon_frame(&mut app, &ctx);
+    // While the window's tree is drawn only that tree is out, the ribbon is not.
+    let swapped = std::mem::replace(&mut app.shell.windows.get_mut(id).unwrap().tree, egui_tiles::Tree::empty(egui::Id::unique("t")));
+    assert!(!app.cmd_enabled(Cmd::PageToMainWindow), "the swap is what the ribbon must not see");
+    app.shell.windows.get_mut(id).unwrap().tree = swapped;
+    assert!(app.cmd_enabled(Cmd::PageToMainWindow));
+
+    // The layout tab stays while the 3D view is in a window.
+    app.run(&ctx, Cmd::View3dInWindow);
+    app.ribbon.tab = TabId::LayoutSpace;
+    ribbon_frame(&mut app, &ctx);
+    assert_eq!(app.ribbon.tab, TabId::LayoutSpace);
+}
+
 #[test]
 fn the_page_opens_in_a_window_with_the_ribbon_and_goes_back() {
     let (mut app, ctx) = app();

@@ -41,7 +41,19 @@ fn the_page_opens_in_a_window_and_the_main_window_keeps_a_document() {
     w.back(&mut main, Pane::Page);
     assert!(w.is_empty());
     assert!(dock::find(&main, Pane::Page).is_some());
+    assert!(dock::find(&main, Pane::Tool(ToolPane::Start)).is_none(), "the start page was only there for the page");
     assert_once(&main, &w);
+    // Closing its window does the same, however often the page goes and comes.
+    for _ in 0..2 {
+        let id = w.open(&mut main, Pane::Page).unwrap();
+        w.close(&mut main, id);
+    }
+    assert!(dock::find(&main, Pane::Tool(ToolPane::Start)).is_none());
+    // A start page the user opened stays.
+    dock::show(&mut main, Pane::Tool(ToolPane::Start));
+    let id = w.open(&mut main, Pane::Page).unwrap();
+    w.close(&mut main, id);
+    assert!(dock::find(&main, Pane::Tool(ToolPane::Start)).is_some());
 
     let mut wiring = default_tree_for(Workspace::Wiring);
     assert_eq!(w.open(&mut wiring, Pane::WiringWorkbench), None, "the only document of the workspace");
