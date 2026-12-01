@@ -16,6 +16,7 @@ State on 2026-12-01.
 | 2.6 PR 6 | | | Blocked: needs PR 5 |
 | 2.6 PR 7 | | | Blocked: needs PR 4 |
 | 2.6 PR 8 | | | Blocked: needs PR 5 and 7 |
+| 2.9 | #33 | `feat/property-catalog-pages` | Claimed while blocked, building |
 
 ## Notes
 
