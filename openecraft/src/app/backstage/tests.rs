@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn home_lists_recent_and_example_projects_and_a_click_opens_one() {
+fn home_draws_and_opening_the_chosen_example_replaces_the_project() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.recent = vec!["C:/projects/plant.oecp".to_string()];
