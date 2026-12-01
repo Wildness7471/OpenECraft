@@ -131,3 +131,34 @@ fn every_commit_is_one_undo_step() {
     assert!(s.redo().unwrap());
     assert_eq!(s.project().unwrap().info.name, "A");
 }
+
+#[test]
+fn project_folders_open_and_save_through_their_manifest() {
+    let dir = temp_dir("session-oecproj");
+    let mut s = session();
+    s.replace(openecraft_core::sample::demo_project(), None);
+    ProjectFolder::create(&dir.join("plant"), s.project().unwrap()).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert!(!s.unsaved());
+    s.project_mut().unwrap().info.name = "Changed".into();
+    s.write_back().unwrap();
+    assert!(!s.unsaved());
+    let mut other = session();
+    other.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(other.project().unwrap().info.name, "Changed");
+    assert!(ProjectFolder::open(&file).is_ok(), "the manifest is still a manifest");
+}
+
+#[test]
+fn saving_to_a_new_manifest_makes_a_project_folder() {
+    let dir = temp_dir("session-new-oecproj");
+    let mut s = session();
+    s.replace(openecraft_core::sample::demo_project(), None);
+    let path = s.save(Some(dir.join("plant.oecproj").to_str().unwrap())).unwrap();
+    assert!(path.is_file() && dir.join("project.json").is_file() && dir.join("pages").is_dir());
+    assert!(!s.unsaved());
+    let mut other = session();
+    other.open(path.to_str().unwrap()).unwrap();
+    assert_eq!(other.project().unwrap().pages.len(), s.project().unwrap().pages.len());
+}

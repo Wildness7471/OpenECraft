@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Project folder (`.oecproj`):** a project can live in a folder with `Name.oecproj` (name,
+  file format, project ID, standards), `project.json`, `pages/`, `data/`, `documents/` (embedded
+  files by their hash) and `models/`. `convert_project` (command line, MCP) turns `.oec`, `.oecp`
+  and `.oecz` files into one (a backup of a converted original stays beside it) and a folder
+  exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
+  and the project list open and save `.oecproj` files; a save keeps files that another program
+  (a pull) changed meanwhile and tells so; old files open unchanged.
 - **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
   database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
 - **Model view pages with section, exploded view and hand dimensions:** *Layout

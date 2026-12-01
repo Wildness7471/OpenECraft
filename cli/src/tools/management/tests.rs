@@ -110,6 +110,12 @@ fn projects_are_converted_between_file_folder_split_and_archive() {
     let other = dir.join("other").join("p.oecp").display().to_string();
     run(&mut s, "convert_project", json!({ "path": archive, "output": other })).unwrap();
     assert!(openecraft_core::store::FolderStore::open(Path::new(&other)).unwrap().load().unwrap().project == demo);
+    // A project folder: a folder of its own next to the file, opened through its manifest.
+    let manifest = dir.join("folder").join("demo.oecproj");
+    let c = run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "output": manifest.display().to_string() })).unwrap();
+    assert_eq!(c["output"], manifest.display().to_string());
+    run(&mut s, "open_project", json!({ "path": manifest.display().to_string() })).unwrap();
+    assert!(s.project().unwrap() == &demo);
     assert!(run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "format": "zip" })).unwrap_err().contains("zip"));
 
     // Split projects are found and changed like project files.

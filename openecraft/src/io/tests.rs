@@ -102,3 +102,23 @@ fn the_worker_of_the_web_page_searches_with_the_module() {
     // The routings of the examples come with a release build of the page.
     assert!(read("Trunk.toml").contains("command_arguments = [\"run\", \"--release\", \"-p\", \"openecraft-core\", \"--example\", \"routings\"]"));
 }
+
+#[test]
+fn project_folders_are_opened_and_saved_through_their_manifest() {
+    for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject] {
+        assert!(purpose.filter().1.contains(&layout::EXT), "{purpose:?}");
+    }
+    let dir = temp_dir("io-oecproj");
+    let io = FileIo::default();
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let name = manifest.display().to_string();
+    let (back, conv, archive, tracked) = open_project(&name, &std::fs::read(&manifest).unwrap()).unwrap();
+    assert!(back == prj && !archive && !conv.converted() && tracked.is_none());
+    // Saving writes the folder, never the project over the manifest.
+    let mut ours = prj.clone();
+    ours.info.name = "Ours".into();
+    assert_eq!(write_project(&io, &name, &ours, &mut None), Ok(0));
+    assert!(ProjectFolder::open(&manifest).is_ok() && folder.load().unwrap().project.info.name == "Ours");
+}

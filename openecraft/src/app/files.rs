@@ -75,7 +75,13 @@ impl App {
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
     fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
-        let path = if io::is_split(&path) { openecraft_core::store::split_folder::place(std::path::Path::new(&path)).display().to_string() } else { path };
+        let path = if io::is_split(&path) {
+            openecraft_core::store::split_folder::place(std::path::Path::new(&path)).display().to_string()
+        } else if openecraft_core::store::layout::is_manifest(std::path::Path::new(&path)) {
+            openecraft_core::store::layout::place(std::path::Path::new(&path)).display().to_string()
+        } else {
+            path
+        };
         io::write_project(&self.io, &path, &self.session.prj, &mut self.session.tracked).map(|foreign| (path, foreign))
     }
 
@@ -86,7 +92,8 @@ impl App {
         match result {
             Ok(Some((path, foreign))) => {
                 self.remember_recent(&path);
-                if io::is_split(&path) {
+                let folder = openecraft_core::store::layout::is_manifest(std::path::Path::new(&path));
+                if io::is_split(&path) || folder {
                     // Other copies of the folder may be edited from now on.
                     self.session.prj.scatter_ids();
                 }
@@ -96,6 +103,10 @@ impl App {
                 self.recovery = None;
                 if foreign == 0 {
                     self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
+                    return;
+                }
+                if folder {
+                    self.notify_warning(ctx, tr_fmt!("Saved {}. Another program changed files of the project meanwhile ({}): they were kept; open the project again to see them", io::short_name(&path), foreign));
                     return;
                 }
                 // The files of others are read in; the undo steps keep them.
@@ -751,7 +762,9 @@ pub(super) fn opened_note(name: &str, bytes: &[u8], conv: &openecraft_core::arch
     if is_archive {
         return note;
     }
-    match openecraft_core::archive::backup_original(std::path::Path::new(name), bytes, conv) {
+    let path = std::path::Path::new(name);
+    let backup = if openecraft_core::store::layout::is_manifest(path) { openecraft_core::store::layout::backup_original(path, conv) } else { openecraft_core::archive::backup_original(path, bytes, conv) };
+    match backup {
         Ok(Some(b)) => tr_fmt!("{} (original kept as {})", note, io::short_name(&b.display().to_string())),
         Ok(None) => note,
         Err(e) => tr_fmt!("{} (the original could not be kept: {})", note, e),
