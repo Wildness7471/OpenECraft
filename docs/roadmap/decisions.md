@@ -50,3 +50,18 @@ The questions of [open-questions.md](../architecture/open-questions.md):
 | <a id="d-oq5"></a>5 | Support window: see 0.7 | 2026-11-30 |
 | <a id="d-oq6"></a>6 | Full history on by default, with a clean-up command; exports leave it out unless asked | 2026-11-30 |
 | <a id="d-oq7"></a>7 | Exports carry stable IDs derived from the project and object IDs (name-based UUIDs) in every format with an ID field; imports match by ID first, then by tag | 2026-11-30 |
+
+## Provisional defaults
+
+Chosen so that work can go on; each waits for the maintainer's confirmation and is changed if he decides otherwise.
+They answer the open questions of the [implementation plans](plans/).
+
+| ID | Question | Provisional default |
+| --- | --- | --- |
+| <a id="p-1"></a>P-1 | 2.3: may an interim coarse `Op::Legacy` exist? | Yes, until every area writes typed operations; the last pull request of 2.3 deletes it |
+| <a id="p-2"></a>P-2 | 2.3: where does the operation engine live? | A module of `openecraft-core`; a crate of its own only if the layer rules require it |
+| <a id="p-3"></a>P-3 | 2.3: operations from external plugins | External plugins keep calling commands; the engine records what they change as operations; the protocol stays compatible |
+| <a id="p-4"></a>P-4 | 2.4: own query engine or `salsa` | A small engine of our own in a generic crate `openecraft-query`: deterministic, cancellable, the same in WASM |
+| <a id="p-5"></a>P-5 | 2.4: old checks and reports that read the whole project | Allowed behind a coarse "reads everything" wrapper until they are converted |
+| <a id="p-6"></a>P-6 | 2.6: units and IDs of built-in properties | Built-in properties get a fixed ID range; stored values keep their current units until a conversion step moves them to SI |
+| <a id="p-7"></a>P-7 | 3.1: order and first schema | Pull requests 1 to 3 may start before 2.1; the first SQLite schema holds JSON rows, typed tables follow as migrations; the `.oecp` split folder stays readable, not written; the project server keeps its storage until phase 5; the browser keeps its autosave until 3.14 |
