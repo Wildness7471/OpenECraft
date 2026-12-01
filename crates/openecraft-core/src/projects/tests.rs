@@ -20,7 +20,7 @@ fn entries_are_read_from_files_and_archives() {
     assert!(a.archive && a.verified.is_none() && a.error.is_empty());
     let bad = Entry::read("/p/bad.oec", b"nope", false);
     assert!(!bad.error.is_empty());
-    assert!(is_project_file("/x/A.OEC") && is_project_file("b.oecz") && !is_project_file("c.json"));
+    assert!(is_project_file("/x/A.OEC") && is_project_file("b.oecz") && is_project_file("d/Plant.OECPROJ") && !is_project_file("c.json"));
 }
 
 #[test]

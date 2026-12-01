@@ -13,6 +13,9 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub mod conformance;
+pub mod layout;
+
+pub use layout::ProjectFolder;
 
 /// The split project folder with the tracking of foreign changes (`Tracked`). The one
 /// place that names `storage::folder`: callers reach it here (a convention test). A save

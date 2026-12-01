@@ -4,6 +4,7 @@
 pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
+use openecraft_core::store::layout::{self, ProjectFolder};
 use openecraft_core::store::split_folder::{self as folder, Tracked};
 use openecraft_i18n::tr;
 use std::path::Path;
@@ -91,9 +92,9 @@ pub enum Purpose {
 impl FileKind for Purpose {
     fn filter(self) -> (&'static str, &'static [&'static str]) {
         match self {
-            Purpose::Project | Purpose::ProjectInWindow => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
-            Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, "json"]),
-            Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, "json"]),
+            Purpose::Project | Purpose::ProjectInWindow => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
+            Purpose::ProjectTemplate => (tr("OpenECraft project template"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
+            Purpose::Compare | Purpose::Subproject => (tr("OpenECraft project"), &[PROJECT_EXT, INDEX_EXT, layout::EXT, "json"]),
             Purpose::OutputTarget => (tr("OpenECraft project"), &[PROJECT_EXT, "json"]),
             Purpose::ChangeRequests => (tr("Change requests (CSV, JSON)"), &["csv", "json", "txt"]),
             Purpose::PdfComments => (tr("PDF with comments"), &["pdf"]),
@@ -149,6 +150,13 @@ pub fn read_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bo
 /// Like [`read_project`], for the project to edit: with the files of a split
 /// project as they were read, for saving it.
 pub fn open_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bool, Option<Tracked>), String> {
+    if layout::is_manifest(Path::new(name)) {
+        if !openecraft_ui::io::has_file_system() {
+            return Err(tr("A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.").into());
+        }
+        let loaded = ProjectFolder::open(Path::new(name))?.load()?;
+        return Ok((loaded.project, loaded.conversion, false, None));
+    }
     if !is_split(name) {
         let (prj, conv) = archive::read_project(bytes)?;
         return Ok((prj, conv, archive::is_archive(bytes), None));
@@ -165,7 +173,12 @@ pub fn open_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bo
 /// see [`folder::save_tracked`]). Returns the number of files of the folder another
 /// program changed meanwhile: they were kept and are not in `prj`.
 pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>) -> Result<usize, String> {
-    if is_split(path) {
+    if layout::is_manifest(Path::new(path)) {
+        let file = Path::new(path);
+        // A manifest that is not there yet makes a project folder.
+        let saved = if file.is_file() { ProjectFolder::open(file)?.save(prj)? } else { ProjectFolder::create_at(file, prj).map(|_| Default::default())? };
+        Ok(saved.foreign)
+    } else if is_split(path) {
         folder::save_tracked(Path::new(path), prj, tracked).map(|saved| saved.foreign)
     } else {
         io.save_to(path, &prj.to_json()).map(|_| 0)

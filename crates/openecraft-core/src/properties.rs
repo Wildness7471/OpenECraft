@@ -384,9 +384,7 @@ impl Library {
 }
 
 fn builtin_def(key: &str) -> Option<&'static PropDef> {
-    static INDEX: OnceLock<HashMap<&'static str, usize>> = OnceLock::new();
-    let index = INDEX.get_or_init(|| builtin().iter().enumerate().map(|(i, d)| (d.key.as_str(), i)).collect());
-    index.get(key).map(|&i| &builtin()[i])
+    crate::schema::builtin_by_name(key)
 }
 
 /// A user key must not look like a built-in one and must be usable in placeholders.
@@ -415,7 +413,7 @@ pub fn split_key(key: &str) -> (&str, Option<u16>) {
 /// with or without index.
 pub fn def<'a>(prj: &'a Project, key: &str) -> Option<&'a PropDef> {
     let base = split_key(key).0;
-    builtin_def(base).or_else(|| prj.property_db.properties.iter().find(|d| d.key == base))
+    crate::schema::Schema::of(prj).by_name(base)
 }
 
 /// A key with an index that the definition does not have is not a property.
@@ -430,7 +428,7 @@ pub fn valid_key<'a>(prj: &'a Project, key: &str) -> Option<&'a PropDef> {
 
 /// All definitions: built-in, then the project's own.
 pub fn all_defs(prj: &Project) -> impl Iterator<Item = &PropDef> {
-    builtin().iter().chain(prj.property_db.properties.iter())
+    crate::schema::Schema::of(prj).iter()
 }
 
 /// Adds or replaces a user defined property.
