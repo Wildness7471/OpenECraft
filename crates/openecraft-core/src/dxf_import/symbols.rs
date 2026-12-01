@@ -163,9 +163,13 @@ pub(super) fn place(prj: &mut Project, at: usize, d: &Drawing, inserts: &[Insert
         }
         if !s.tag.is_empty() {
             let dev = prj.devices.entry(s.tag.clone()).or_default();
-            dev.values.extend(device);
+            for (k, v) in device {
+                dev.values.entry(k).or_insert(v);
+            }
             if let Some(number) = part {
-                dev.parts.push(PartRef { number, ..Default::default() });
+                if !dev.parts.iter().any(|r| r.number == number) {
+                    dev.parts.push(PartRef { number, ..Default::default() });
+                }
             }
         }
         prj.pages[at].symbols.push(s);

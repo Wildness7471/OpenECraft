@@ -44,7 +44,7 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "import_dwg",
-        help: tr_const!("Imports a DWG drawing (AutoCAD R12 â€¦ 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page"),
+        help: tr_const!("Imports a DWG drawing (AutoCAD R12 … 2018) as graphics (lines, arcs, texts, blocks) on a new schematic page"),
         params: &[
             param("path", Kind::Str, tr_const!("DWG file")),
             optional("after", Kind::Str, tr_const!("Insert after this page (default: at the end)")),

@@ -213,3 +213,17 @@ fn scaled_references_stay_graphics() {
     assert_eq!((r.symbols, prj.symbols.len()), (0, 0));
     assert!(r.lines > 0);
 }
+
+#[test]
+fn import_keeps_existing_device_data_and_parts_once() {
+    let ins = |x: i32| format!("0 INSERT\n2 MOTOR\n66 1\n10 {x}\n20 0\n0 ATTRIB\n1 -M1\n2 TAG\n0 ATTRIB\n1 5.5 kW\n2 RATING\n0 ATTRIB\n1 ABC-1\n2 PART\n0 SEQEND");
+    let text = dxf("", BLOCKS, &format!("{}\n{}", ins(0), ins(50)));
+    let mut prj = Project::default();
+    prj.devices.entry("-M1".into()).or_default().values.insert("device.technical".into(), "7.5 kW".into());
+    let opts = || DxfOptions { fit: false, symbols: Some(AttMap::default()) };
+    import_page(&mut prj, &text, "x", 0, opts()).unwrap();
+    import_page(&mut prj, &text, "x", 0, opts()).unwrap();
+    let dev = &prj.devices["-M1"];
+    assert_eq!(dev.values["device.technical"], "7.5 kW");
+    assert_eq!(dev.parts.iter().filter(|r| r.number == "ABC-1").count(), 1);
+}
