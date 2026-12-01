@@ -228,9 +228,9 @@ fn the_ribbon_of_a_window_sees_the_panes_of_its_window() {
 
     // The layout tab stays while the 3D view is in a window.
     app.run(&ctx, Cmd::View3dInWindow);
-    app.ribbon.tab = TabId::LayoutSpace;
+    app.ribbon.tab = crate::ribbon::TabId::LayoutSpace;
     ribbon_frame(&mut app, &ctx);
-    assert_eq!(app.ribbon.tab, TabId::LayoutSpace);
+    assert_eq!(app.ribbon.tab, crate::ribbon::TabId::LayoutSpace);
 }
 
 #[test]
