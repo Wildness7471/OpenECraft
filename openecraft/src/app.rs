@@ -309,7 +309,7 @@ pub struct App {
     session: Session,
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
-    opened: Option<openecraft_core::storage::folder::Tracked>,
+    opened: Option<openecraft_core::store::split_folder::Tracked>,
     editor: Editor,
     io: FileIo,
     /// Arrangement of the panes of the current workspace.
@@ -793,7 +793,7 @@ impl App {
         if unsaved {
             app.session.mark_unsaved();
         } else if let Some(path) = app.session.file_name.clone().filter(|f| io::is_split(f)) {
-            if let Ok((prj, _, read)) = openecraft_core::storage::folder::open_tracked(std::path::Path::new(&path)) {
+            if let Ok((prj, _, read)) = openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
                 app.session.replace(prj, Some(path), Some(read));
             }
         }

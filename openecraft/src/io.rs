@@ -4,7 +4,7 @@
 pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
-use openecraft_core::storage::folder::{self, Tracked};
+use openecraft_core::store::split_folder::{self as folder, Tracked};
 use openecraft_i18n::tr;
 use std::path::Path;
 use openecraft_ui::io::FileKind;

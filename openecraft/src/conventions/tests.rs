@@ -14,6 +14,23 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
+/// The split project folder is reached through `store` (`ProjectStore`, `store::split_folder`):
+/// only `store` itself and `storage` name the folder module, so storage logic outside fails here.
+#[test]
+fn the_storage_folder_module_is_named_only_inside_store() {
+    let (module, needle) = ("folder", format!("{}::{}", "storage", "folder"));
+    let mut found = Vec::new();
+    for file in all_rust_files() {
+        let text = std::fs::read_to_string(&file).unwrap();
+        let inside = file.strip_prefix(core_src()).is_ok_and(|p| p.starts_with("storage") || p.starts_with("store") || p == Path::new("store.rs"));
+        let names_it = text.lines().any(|l| !l.trim_start().starts_with("//") && (l.contains(&needle) || (l.contains("storage::{") && l.contains(module))));
+        if !inside && names_it {
+            found.push(file.display().to_string());
+        }
+    }
+    assert!(found.is_empty(), "use store::split_folder instead of the storage folder module in:\n{}", found.join("\n"));
+}
+
 fn all_rust_files() -> Vec<PathBuf> {
     source_dirs().iter().flat_map(|d| rust_files(d)).collect()
 }
@@ -273,7 +290,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("archive", &["document", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
     ("store", &["archive", "model", "storage"]),
-    ("projects", &["archive", "index", "issue", "model", "properties", "storage", "verify"]),
+    ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
     ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),

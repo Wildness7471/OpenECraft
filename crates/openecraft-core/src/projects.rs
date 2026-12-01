@@ -7,7 +7,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
 use crate::model::Project;
 use crate::properties::{self, Object};
-use crate::storage::folder;
+use crate::store::split_folder as folder;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 

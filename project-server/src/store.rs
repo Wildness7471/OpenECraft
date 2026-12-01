@@ -7,7 +7,7 @@
 
 use openecraft_core::collab::{name_key, stored_name, CopySource, ProjectMeta, ID_BLOCK};
 use openecraft_core::model::Project;
-use openecraft_core::storage::folder::{self, Tracked};
+use openecraft_core::store::split_folder::{self as folder, Tracked};
 use openecraft_core::storage::INDEX_EXT;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, VecDeque};

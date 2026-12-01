@@ -8,7 +8,7 @@ use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
-use openecraft_core::storage::folder;
+use openecraft_core::store::split_folder as folder;
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 
