@@ -124,6 +124,7 @@ mod testkit;
 pub mod translation;
 pub mod unplaced;
 pub mod ttf;
+pub mod wire_machines;
 pub mod wirenum;
 pub mod wiring;
 pub mod xlsx;
