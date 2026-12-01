@@ -161,6 +161,10 @@ impl App {
                 }));
                 // The keys of the commands work in the window too.
                 self.window_keys(&vctx);
+                // Every window has the ribbon: its commands act on the shared session.
+                self.ribbon_window = true;
+                egui::Panel::top("ribbon").show(ui, |ui| self.ribbon_bar(ui));
+                self.ribbon_window = false;
                 egui::CentralPanel::default().frame(egui::Frame::NONE.fill(fill)).show(ui, |ui| request = self.tree_ui(ui, idx, &mut tree, Some(id)));
             });
             self.in_dock = false;

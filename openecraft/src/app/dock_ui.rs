@@ -146,8 +146,7 @@ impl egui_tiles::Behavior<Pane> for Docked<'_> {
                 self.request = Some(PaneRequest::Float(pane));
                 ui.close();
             }
-            // The page stays in the main window with the ribbon.
-            if own_windows && closable && pane != Pane::Page {
+            if own_windows && (closable || pane == Pane::Page) {
                 let alone = self.host.is_some() && tabs.children.len() == 1 && self.documents_in_window(tiles) == 1;
                 if !alone && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Show the pane in a window of its own, to move to another monitor and maximize")).clicked() {
                     self.request = Some(PaneRequest::NewWindow(pane));
@@ -261,6 +260,11 @@ impl App {
                     self.shell.placement.set(p, true);
                     self.show_pane(p);
                 }
+            }
+            // The page is never closed: its window's close button puts it back.
+            PaneRequest::Close(Pane::Page) if host.is_some() => {
+                self.shell.windows.back(&mut self.dock, Pane::Page);
+                self.show_pane(Pane::Page);
             }
             PaneRequest::Close(p) if host.is_some() => self.shell.windows.remove(p),
             PaneRequest::Close(p) => dock::close(&mut self.dock, p),

@@ -249,6 +249,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   come back from the saved document (`.FCStd`). Both tools have a connector in the
   enterprise integration, with the review of changes and the conflict detection of
   the others ([#264](https://github.com/nilres/OpenECraft/issues/264)).
+- **Page in a window of its own:** *View › Page in new window* (or the pane menu of the
+  page tab) shows the page in a window with its own ribbon, to move to another monitor;
+  every command works there and edits stay in step with the main window, which keeps
+  the start page when the page was its only document. *Page back to main window* (or
+  closing the window) puts it back. Dragging a tab out of the window is not done yet.
 - **Several monitors:** pane menu › *Open in new window* shows a pane in a window of
   its own that moves to another monitor, maximizes and goes full screen (`F11`,
   *View › Full screen*); a window holds several panes as tabs or side by side, *Move to
