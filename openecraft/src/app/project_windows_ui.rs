@@ -96,13 +96,16 @@ impl App {
     }
 
     /// Opens a project in a window of its own beside the others.
-    pub(super) fn open_project_window(&mut self, mut prj: Project, file_name: Option<String>, tracked: Option<openecraft_core::storage::folder::Tracked>) {
+    pub(super) fn open_project_window(&mut self, mut prj: Project, file_name: Option<String>) {
         parts::link_unassigned_plc_parts(&mut prj, &self.parts_db, None);
         if let Some(p) = &file_name {
             self.remember_recent(p);
         }
         let mut session = Session::new(prj, file_name);
-        session.tracked = tracked;
+        // The files of a split project as they were just read.
+        if let Some(t) = self.opened.take() {
+            session.tracked = Some(t);
+        }
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
         editor.gestures = self.editor.gestures.clone();
@@ -120,7 +123,7 @@ impl App {
         if open {
             self.io.open(ctx, Purpose::ProjectInWindow);
         } else {
-            self.open_project_window(Project::new_default(), None, None);
+            self.open_project_window(Project::new_default(), None);
         }
     }
 

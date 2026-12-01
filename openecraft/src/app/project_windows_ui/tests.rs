@@ -12,7 +12,7 @@ fn app() -> (App, egui::Context) {
 fn second(app: &mut App, name: &str) -> u32 {
     let mut prj = Project::new_default();
     prj.info.name = name.into();
-    app.open_project_window(prj, None, None);
+    app.open_project_window(prj, None);
     *app.projects.ids().last().unwrap()
 }
 

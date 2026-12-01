@@ -614,8 +614,7 @@ impl App {
                 // An archive is opened like a new project: saving writes a project file.
                 let file = (!is_archive).then(|| loaded.name.clone());
                 if new_window {
-                    let tracked = self.opened.take();
-                    self.open_project_window(prj, file, tracked);
+                    self.open_project_window(prj, file);
                 } else {
                     self.replace_project(prj, file);
                 }

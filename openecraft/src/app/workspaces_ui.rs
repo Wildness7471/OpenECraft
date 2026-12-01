@@ -5,14 +5,14 @@ use super::*;
 use crate::workspaces::{self, Layout};
 
 impl App {
-    fn current_layout(&mut self, name: &str) -> Layout {
+    pub(super) fn current_layout(&mut self, name: &str) -> Layout {
         let left_tab = crate::dock::active_tab(&self.dock).unwrap_or(LeftTab::Pages).key().to_string();
         let ribbon = if self.ribbon.custom == crate::ribbon::Custom::default() { String::new() } else { self.ribbon.custom.to_json() };
         let pane_windows = if self.shell.windows.is_empty() { String::new() } else { self.shell.windows.to_json() };
         Layout { name: name.into(), workspace: self.workspace.key().to_string(), left_tab, windows: Vec::new(), dock: crate::dock::to_json(&self.dock), pane_windows, ribbon }
     }
 
-    fn apply_layout(&mut self, layout: &Layout) {
+    pub(super) fn apply_layout(&mut self, layout: &Layout) {
         if let Some(w) = Workspace::from_key(&layout.workspace) {
             self.set_workspace(w);
         }
