@@ -3029,3 +3029,27 @@ fn the_view_bar_switches_the_settings_of_the_show_group() {
     let old: Prefs3d = serde_json::from_str(r#"{"door_angle":120.0}"#).unwrap();
     assert!(old.view_bar, "kept settings of before get the row");
 }
+
+#[test]
+fn faces_of_objects_outside_the_view_are_left_out_and_none_in_view() {
+    let mut prj = openecraft_core::sample::example("pump_room").unwrap();
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let mut ui = PanelUi::default();
+    room_shapes(&mut ui, &mut prj, &an, 0.5);
+    let scene = ui.scene.clone().unwrap();
+    let (eye, right, up, fwd) = ui.cam.unwrap().basis();
+    let size = egui::vec2(1200.0, 800.0);
+    // Zoomed in, so that part of the equipment is out of the view.
+    let camera = gpu3d::Camera { eye, right, up, fwd, f: size.y * 6.0 };
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), size);
+    let seen = view3d::visible_objects(&scene, &camera, rect);
+    assert_eq!(seen.len(), scene.objects.len());
+    assert!(seen.iter().any(|&s| !s), "something is out of the view");
+    for face in scene.faces.iter().filter(|f| f.obj.is_some_and(|o| !seen[o])) {
+        let pts: Vec<_> = face.pts[..face.n as usize].iter().filter_map(|&q| camera.project(rect.center(), q)).collect();
+        if pts.len() == face.n as usize {
+            let hull = egui::Rect::from_points(&pts.iter().map(|p| p.0).collect::<Vec<_>>());
+            assert!(!hull.intersects(rect), "face {:?} is in view", face.pts);
+        }
+    }
+}

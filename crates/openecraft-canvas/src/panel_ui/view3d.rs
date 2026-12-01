@@ -797,6 +797,14 @@ impl ScreenGrid {
     }
 }
 
+/// Which of the objects of the scene may show in `rect` (a few points of margin for the
+/// width of lines and edges).
+pub(super) fn visible_objects(scene: &Scene3d, camera: &Camera, rect: Rect) -> Vec<bool> {
+    let mut seen = Vec::new();
+    scene.bvh.cull(&camera.frustum(rect.size(), 24.0), &mut seen);
+    seen
+}
+
 /// The scene projected for the camera, in painting order: layer by layer, far to near,
 /// the equipment object by object in the order of their boxes (walls and plate are
 /// always behind the equipment when looking through the open door).
@@ -815,6 +823,8 @@ pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32
         let obj = obj.map_or(0, |(i, part)| 1 + rank[i] as u64 * 4 + part as u64);
         (layer as u64) << 56 | obj << 32 | (!z.to_bits()) as u64
     };
+    // Faces of equipment outside the view are not projected at all.
+    let in_view = visible_objects(scene, camera, rect);
     let mut prims: Vec<Prim> = Vec::new();
     let mut keys: Vec<(u64, u32)> = Vec::new();
     let mut push = |prims: &mut Vec<Prim>, k: u64, prim: Prim| {
@@ -829,8 +839,8 @@ pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32
             },
             None => face.layer,
         };
-        if dot(face.normal, sub(eye, face.pts[0])) <= 0.0 {
-            continue; // back face
+        if dot(face.normal, sub(eye, face.pts[0])) <= 0.0 || face.obj.is_some_and(|o| !in_view[o]) {
+            continue; // back face, or outside the view
         }
         let n = face.n as usize;
         let (mut pts, mut zs) = ([Pos2::ZERO; 4], [0.0; 4]);
