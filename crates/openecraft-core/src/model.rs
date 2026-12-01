@@ -189,6 +189,9 @@ pub struct Project {
     /// Layers that new graphics, texts, dimensions and images land on.
     #[serde(skip_serializing_if = "graphics::DefaultLayers::is_default")]
     pub default_layers: graphics::DefaultLayers,
+    /// Plot style table (imported `.ctb` / `.stb`) applied to the printed output.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plot_table: Option<crate::plotstyle::PlotTable>,
     /// Approvers of revisions (release workflow).
     #[serde(skip_serializing_if = "revision::Workflow::is_default")]
     pub workflow: revision::Workflow,
@@ -283,6 +286,7 @@ impl Default for Project {
             page_templates: Vec::new(),
             layers: Vec::new(),
             default_layers: Default::default(),
+            plot_table: None,
             workflow: Default::default(),
             baselines: Vec::new(),
             review: Default::default(),

@@ -70,6 +70,8 @@ pub enum Purpose {
     CheckScheme,
     /// Settings scheme (JSON) of a project.
     SettingsScheme,
+    /// Plot style table (.ctb, .stb) of AutoCAD.
+    PlotStyles,
     /// Customer rule sets (JSON) to add to the project.
     RuleSets,
     /// Property library (JSON) to merge into the project.
@@ -96,6 +98,7 @@ impl FileKind for Purpose {
             Purpose::Preplanning => (tr("Pre-planning (CSV, Excel)"), &["csv", "xlsx", "txt"]),
             Purpose::CheckScheme => (tr("Check scheme (JSON)"), &["json"]),
             Purpose::SettingsScheme => (tr("Settings scheme (JSON)"), &["json"]),
+            Purpose::PlotStyles => (tr("Plot style table (CTB, STB)"), &["ctb", "stb"]),
             Purpose::Parts => (tr("Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)"), &["csv", "json", "xml", "txt", "edz", "zip"]),
             Purpose::Model(kind) => kind.filter(),
             Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "edz"]),

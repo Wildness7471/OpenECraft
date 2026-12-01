@@ -490,6 +490,13 @@ impl App {
                 }
                 Err(e) => self.notify_error(ctx, e),
             },
+            Purpose::PlotStyles => match openecraft_core::plotstyle::parse(&loaded.bytes) {
+                Ok(table) => {
+                    self.session.prj.plot_table = Some(table);
+                    self.notify(ctx, tr("Plot style table taken over; the PDF and SVG exports use it"));
+                }
+                Err(e) => self.notify_error(ctx, e),
+            },
             Purpose::CheckScheme => match openecraft_core::checks::apply_scheme(&mut self.session.prj, &loaded.text()) {
                 Ok(()) => self.notify(ctx, tr("Check scheme taken over")),
                 Err(e) => self.notify_error(ctx, e),

@@ -213,7 +213,7 @@ fn plain_export_has_neither_layers_nor_metadata() {
 fn layers_become_optional_content_groups() {
     let mut prj = demo_project();
     prj.pages[0].texts.push(crate::model::TextItem { layer: "Notes".into(), text: "hello".into(), ..Default::default() });
-    let pdf = export(&prj, Options { pdfa: false, layers: true });
+    let pdf = export(&prj, Options { pdfa: false, layers: true, ..Default::default() });
     assert!(pdf.starts_with("%PDF-1.5\n"));
     assert!(pdf.contains("/OCProperties << /OCGs [") && pdf.contains("/Type /OCG /Name (Notes)"));
     assert!(pdf.contains("/Type /OCG /Name (Wires)"));
@@ -227,7 +227,7 @@ fn layers_become_optional_content_groups() {
 fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
     let mut prj = demo_project();
     prj.info.name = "Pumpe & <Co>".into();
-    let pdf = export(&prj, Options { pdfa: true, layers: true });
+    let pdf = export(&prj, Options { pdfa: true, layers: true, ..Default::default() });
     assert!(pdf.starts_with("%PDF-1.7\n%"));
     assert!(pdf.contains("<pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>"));
     assert!(pdf.contains("Pumpe &amp; &lt;Co&gt;"));
@@ -245,7 +245,7 @@ fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
 
 #[test]
 fn pdfa_streams_have_exact_lengths_and_the_table_is_valid() {
-    let pdf = export(&demo_project(), Options { pdfa: true, layers: false });
+    let pdf = export(&demo_project(), Options { pdfa: true, layers: false, ..Default::default() });
     let start: usize = pdf.rsplit("startxref\n").next().unwrap().lines().next().unwrap().parse().unwrap();
     assert!(pdf[start..].starts_with("xref\n"));
     let table: Vec<&str> = pdf[start..].lines().skip(3).take_while(|l| !l.starts_with("trailer")).collect();
@@ -273,7 +273,7 @@ fn with_document(pdfa: bool) -> String {
     doc.document = Some(crate::document::Document::new("S\u{e4}ule \u{20ac}.pdf", b"%PDF-1.4 test"));
     prj.pages.push(doc);
     prj.baselines.push(Default::default());
-    export(&prj, Options { pdfa, layers: false })
+    export(&prj, Options { pdfa, layers: false, ..Default::default() })
 }
 
 #[test]
@@ -291,7 +291,7 @@ fn pdfa_never_references_notdef() {
     let mut prj = demo_project();
     // No bundled or fallback font has a private use character.
     prj.pages[0].texts.push(crate::model::TextItem { text: "a\u{e000}b".into(), ..Default::default() });
-    let pdf = export(&prj, Options { pdfa: true, layers: false });
+    let pdf = export(&prj, Options { pdfa: true, layers: false, ..Default::default() });
     let mut shown = 0;
     for line in pdf.lines().filter(|l| l.contains(" Tj")) {
         for run in line.split('<').skip(1).filter_map(|r| r.split('>').next()) {
@@ -313,7 +313,7 @@ fn colored_lines_of_the_frame_are_not_wires() {
 #[ignore]
 fn pdfa_passes_verapdf() {
     let path = std::env::temp_dir().join("openecraft-pdfa-check.pdf");
-    std::fs::write(&path, export(&demo_project(), Options { pdfa: true, layers: true })).unwrap();
+    std::fs::write(&path, export(&demo_project(), Options { pdfa: true, layers: true, ..Default::default() })).unwrap();
     let out = std::process::Command::new("verapdf").args(["--flavour", "3b", "--format", "text"]).arg(&path).output().expect("verapdf on the PATH");
     let report = String::from_utf8_lossy(&out.stdout);
     assert!(report.starts_with("PASS"), "{report}");

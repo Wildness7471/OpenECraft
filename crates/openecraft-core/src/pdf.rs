@@ -16,6 +16,7 @@
 
 use crate::geom::{p, P};
 use crate::model::{PageKind, Project};
+use crate::plotstyle::{OutputMode, PlotDraw};
 use crate::render::{draw_page, Draw, Ink, Opts, TextStyle, VAnchor};
 use crate::analysis::Analysis;
 use crate::symbols::Anchor;
@@ -122,6 +123,8 @@ pub struct Options {
     pub pdfa: bool,
     /// Optional content groups (layers) a viewer can switch.
     pub layers: bool,
+    /// Colour, grey or black and white (the plot style table of the project applies).
+    pub output: OutputMode,
 }
 
 /// Points per millimetre.
@@ -862,13 +865,17 @@ pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
 
 /// The PDF of the pages `sel` with the `options` (PDF/A, layers).
 pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options: Options) -> String {
-    let Options { pdfa, layers } = options;
+    let Options { pdfa, layers, output } = options;
     let idx = &an.index;
     let pages: Vec<PdfDraw> = sel
         .iter()
         .map(|&i| {
             let mut d = PdfDraw { h: crate::frame::of_page(prj, i).height(), pdfa, layers, ..Default::default() };
-            draw_page(&mut d, prj, idx, an, i, &Opts::default());
+            if PlotDraw::needed(prj, output) {
+                draw_page(&mut PlotDraw::new(&mut d, prj, output), prj, idx, an, i, &Opts::default());
+            } else {
+                draw_page(&mut d, prj, idx, an, i, &Opts::default());
+            }
             d.leave();
             d
         })

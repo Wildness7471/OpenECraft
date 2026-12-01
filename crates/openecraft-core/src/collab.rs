@@ -897,6 +897,7 @@ fn with_data(out: &mut Project, src: &Project) {
         page_templates,
         layers,
         default_layers,
+        plot_table,
         workflow,
         baselines,
         electrical,
@@ -951,6 +952,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.page_templates = page_templates.clone();
     out.layers = layers.clone();
     out.default_layers = default_layers.clone();
+    out.plot_table = plot_table.clone();
     out.workflow = workflow.clone();
     out.baselines = baselines.clone();
     out.electrical = electrical.clone();
@@ -1004,6 +1006,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         page_templates,
         layers,
         default_layers,
+        plot_table,
         workflow,
         baselines,
         electrical,
@@ -1059,6 +1062,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *page_templates == b.page_templates
         && *layers == b.layers
         && *default_layers == b.default_layers
+        && *plot_table == b.plot_table
         && *workflow == b.workflow
         && *baselines == b.baselines
         && *electrical == b.electrical

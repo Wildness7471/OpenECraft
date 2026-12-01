@@ -30,6 +30,7 @@ pub enum Cmd {
     ImportDrawing,
     ImportKicadBoard,
     ImportSettings,
+    ImportPlotStyles,
     ExportSettings,
     ImportParts,
     ImportMacros,
@@ -511,6 +512,7 @@ pub static ALL: &[Def] = &[
     d(C::ImportKicadBoard, "import_kicad_board", tr_const!("Import KiCad board as device…"), I::Download)
         .tip(tr_const!("A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist")),
     d(C::ImportSettings, "import_settings", tr_const!("Import settings…"), I::Download),
+    d(C::ImportPlotStyles, "import_plot_styles", tr_const!("Import plot styles…"), I::Download),
     d(C::ExportSettings, "export_settings", tr_const!("Export settings…"), I::Upload)
         .tip(tr_const!("Wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references and the check scheme as one file")),
     d(C::ImportParts, "import_parts", tr_const!("Import parts…"), I::Parts),
