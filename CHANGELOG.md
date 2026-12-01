@@ -5,6 +5,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **DXF / DWG import as symbols:** `import_dxf` and `import_dwg` with `symbols` turn the
+  blocks of a drawing into user symbols (library DXF), their references into placed
+  symbols and their attributes into the device tag, function text, label, article and
+  properties of the device (`TAG` and `NAME` set the tag by default; `attributes` chooses
+  the mapping, e.g. `NAME=tag,RATING=device.technical`). Scaled or mirrored references
+  stay graphics.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
