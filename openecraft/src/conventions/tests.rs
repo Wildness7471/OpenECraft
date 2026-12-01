@@ -165,6 +165,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("netlist", &["device_boxes", "geom", "harness", "issue", "model", "panel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
     ("structure", &["geom", "model", "ops", "sections"]),
     ("sections", &["model"]),
+    ("engine", &["model"]),
     ("page_tree", &["model", "sections", "structure"]),
     ("frame", &["geom", "model"]),
     ("text", &["frame", "geom", "model", "symbols"]),

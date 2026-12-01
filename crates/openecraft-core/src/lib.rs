@@ -24,6 +24,7 @@ pub mod epr;
 pub mod electrical;
 pub mod electrofluid;
 pub mod emc;
+pub mod engine;
 pub mod ext;
 pub mod field;
 pub mod export3d;
