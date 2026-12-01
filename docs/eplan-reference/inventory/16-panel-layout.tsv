@@ -1,0 +1,327 @@
+depth	title	url
+2	2D Panel Layout	
+3	Basics	
+4	2D panel layout	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_k_start.htm
+4	2D Panel Layout: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_k_grundlagen.htm
+4	2D Panel Layout: Placement Types	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_k_platzierungsarten.htm
+4	2D Panel Layout: Legends	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_k_legenden.htm
+3	Proceed as Follows	
+4	Placing mounting panels (2D)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_montageplattenplatzieren.htm
+4	Placing Items on the Mounting Panel	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_bauteileplatzieren.htm
+4	Placing Items Without Schematic	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_bauteileohneschaltplan.htm
+4	Placing Items on the Mounting Rail	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_hutschienenplatzierung.htm
+4	Plotting Locked Areas	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_sperrflaechenzeichnen.htm
+4	Editing and Displaying Part Placement Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_eigenschaftenartikelplatzierungenbearbeiten.htm
+4	Checking Part Placements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_artikelplatzierungenueberpruefen.htm
+4	Generating Enclosure Legends	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_legendenanlegen.htm
+4	Editing Legend Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_legendenaktualisieren.htm
+4	Updating Main Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_hauptbauteileaktualisieren.htm
+4	Updating Part Dimensions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_artikelabmessungenaktualisieren.htm
+4	Using Jump Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_sprungfunktionen.htm
+4	Generating Connection Diagrams	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_h_verbindungsdiagramme.htm
+3	Reference	
+4	Dialog 2D panel layout - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_d_schaltschrankaufbaupdd.htm
+4	Dialog Settings: 2D panel layout	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_d_schaltschrankaufbaueinstellungen.htm
+4	Dialog Extension and distance	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_d_ausdehnungabstand.htm
+4	Tab Mounting panel (panel layout)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_montageplatte.htm
+4	Tab Part placement	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_artikelplatzierung.htm
+4	Dialog Number	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_d_nummerieren.htm
+4	Dialog Edit legend item	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/panellayoutgui_d_legendenposbearbeiten.htm
+2	Outline Editor	
+3	Basics	
+4	Outline Editor	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_k_start.htm
+4	Outline Editor: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_k_grundlagen.htm
+4	Outline Editor: Outline Origin	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_k_nullpunkt.htm
+4	Outline Editor: Logical Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_k_logikelemente.htm
+3	Proceed as Follows	
+4	Creating Outlines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_konturenerzeugen.htm
+4	Editing Outline Definition Point Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_konturdefseigenschaftenbearbeiten.htm
+4	Defining Wiring Cut-outs at Wiring Combs	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_durchbrverdrahtungskaemdefinieren.htm
+4	Generating and Editing NC Outline Records	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_nckonturdatenbearbeiten.htm
+4	Editing Outlines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_konturenkopieren.htm
+4	Checking Outlines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_konturenpruefen.htm
+4	Cleaning up Outlines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_h_konturenbereinigen.htm
+3	Reference	
+4	Dialog Outline properties - <Outline name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_d_kontureigenschaften.htm
+4	Dialog NC record	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_d_ncdatensatz.htm
+4	Dialog Drill hole	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_d_bohrung.htm
+4	Tab Data (outline definition point)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_r_daten.htm
+4	Tab Display (outline definition point)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_r_anzeige.htm
+1	3D Mounting Layout	
+2	Basics	
+3	3D Mounting Layout with Eplan Pro Panel	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_start.htm
+3	3D Mounting Layout: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_prinzip.htm
+3	3D Macro Technique: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_3dmakros.htm
+3	Device Logic: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_betriebsmittellogik.htm
+3	Base Points: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_bezugspunkte.htm
+3	Automatic Interpretation: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_schrankinterpretation.htm
+3	Mounting Lists: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_auswertungmontageliste.htm
+3	Busbar Systems	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_sammelschienensystem.htm
+3	Exporting and Importing 3D Graphic Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_exportimport3Dgrafikdaten.htm
+3	Layout Space Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_bauraumansichten.htm
+3	Navigation Cube	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_navigationswuerfel.htm
+2	Proceed as Follows	
+3	Working with Layout Spaces	
+4	Changing the 3D View of the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_bauraumansichten.htm
+4	Setting the Navigation Cube	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_navigationswuerfeleinstellen.htm
+4	Managing Layout Space Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_bauraumansichtenverwalten.htm
+4	Exporting 3D Graphic Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_exportierenstep.htm
+4	Creating an IFC Export Scheme	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_ifcexportschemaerstellen.htm
+4	Importing 3D Graphic Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_3dgrafikimportieren.htm
+4	Adjusting the Layout Space Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_bauraumstrukturanpassen.htm
+3	Placing Components	
+4	Activating Mounting Surfaces	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_aktivierenautomatisch.htm
+4	Placing Enclosures	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_schaltschrankplatzieren.htm
+4	Placing Mounting Panels	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_montageplattenplatzieren.htm
+4	Placing Length-variable Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_varbtplatzieren.htm
+4	Inserting Cut-outs	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_durchbrucheinfuegen.htm
+4	Drawing and Changing Restricted Placing Areas	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_sperrflaechenzeichnen.htm
+4	Drawing and changing restricted cut-out areas	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_bohrsperrflaechenzeichnen.htm
+4	Placing a Device	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_geraetplatzieren.htm
+3	Editing Components Graphically	
+4	Duplicating Objects in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_objekteduplizieren.htm
+4	Rotating Objects around Axis	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_drehenxyz.htm
+4	Changing the Length of Objects in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_laengeaendern.htm
+4	Fitting Length-variable Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_einpassen.htm
+3	Editing the Device Logic	
+4	Uniting Objects in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_vereinigen.htm
+4	Defining a Mounting Surface	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_montageflaechedefinieren.htm
+4	Aligning the X-Axis / Y-Axis of Mounting Surfaces	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_xyachseausrichten.htm
+4	Modifying the Size of Mounting Surfaces	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_mfgroesseaendern.htm
+4	Defining the Field Size of Mounting Surfaces	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_feldgroesseaendern.htm
+4	Defining a Handle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_anfasspunktdefinieren.htm
+4	Defining a Handle for Grouped 3D Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_uebergeordnetenanfasspunktdefinieren.htm
+4	Defining Mounting Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_zielmatesdefinieren.htm
+4	Defining Mounting Lines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_montageliniedefinieren.htm
+4	Defining and Using a Mounting Grid	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_montagerasterdefinieren.htm
+4	Defining and Changing Placement Areas	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_einbauflaeche.htm
+4	Defining a Base Point	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_bezugspunktdefinieren.htm
+4	Interpreting and Carrying over Enclosure Logic	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_schrankinterpretation.htm
+4	Defining Connection Point Pattern in Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_anschlussdefinieren.htm
+4	Transferring a Local Connection Point Pattern to Parts Management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_anschlussbildnachartvw.htm
+4	Changing the Routing Direction	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_anschlussrichtungaendern.htm
+3	Using Checking and Positioning Aids	
+4	Working with Grids in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_raster.htm
+4	Aligning Elements Horizontally / Vertically in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_horverausrichten.htm
+4	Distributing Elements Evenly in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_gleichmaessigverteilen.htm
+4	Lining up 3D Part Placements without Gaps	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_lueckenlosaufreihen.htm
+4	Using Collision Check	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_kollisionskontrolle.htm
+4	Displaying Mounting Clearances	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_einbauabstaende.htm
+4	Displaying Mounting Aids	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_montagehilfenanzeigen.htm
+4	Drawing Auxiliary Lines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_hilfslinienzeichnen.htm
+4	Using Connection Preview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_verbindungsvorschau.htm
+4	Measuring in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_messen.htm
+4	Updating Main Elements	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_hauptbauteileaktualisieren.htm
+4	Updating the Part Placement	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_artikelabmessungenaktualisieren.htm
+4	Exchanging Parts (Enclosure)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_artikeltauschen.htm
+4	Exchanging a Mounting Surface	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_montageflaechetauschen.htm
+4	Editing Legend Item	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_legendenpositionbearbeiten.htm
+3	Working with 3D Macros	
+4	Creating 3D Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_3dmakroerstellen.htm
+4	Placing 3D Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_3dmakroplatzieren.htm
+4	Changing the Rotation Angle when Inserting 3D Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_3dmakrodrehwinkelaendern.htm
+2	Reference	
+3	Dialog Layout space - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_navigator.htm
+3	Dialog 3D mounting layout navigator - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_navigator3dschaltschrankaufbau.htm
+3	Dialog Properties (components): Layout space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_bauraumeigenschaften.htm
+3	Dialog Adapt Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_strukturanpassen.htm
+3	Dialog Placement options	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_platzieroptionen.htm
+3	Dialog Mounting grid	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ged3dmateeditorgui_d_montageraster.htm
+3	Dialog "Mounting point" / Dialog "Mounting line"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ged3dmateeditorgui_d_montagepunkt_montagelinie.htm
+3	Tab "Handle" / Tab "Mounting grid"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ged3dmateeditorgui_r_anfasspunktmontageraster.htm
+3	Tab Logic (Handle)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ged3dmateeditorgui_r_anfasspunkt_logik.htm
+3	Tab Format (mounting grid)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ged3dmateeditorgui_r_montageraster_format.htm
+3	Dialog Dimensions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_abmessungen.htm
+3	Dialog Select interpretation template	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_musterschrankwaehlen.htm
+3	Dialog Matching results	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_trefferliste.htm
+3	Tab Part placement (3D)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_artikelplatzierung3d.htm
+3	Tab Format (3D part placement)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_format3d.htm
+3	Tab Connection point pattern (3D Part Placement)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_anschlussbild.htm
+3	Tab Format (device)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_format.htm
+3	Tab Dimension (mounting panel)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_abmessung3d.htm
+3	Dialog Measuring result	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedviewer_d_messergebnis.htm
+3	Dialog Save as (3D macro)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/macrosgui_d_speichernunter3d.htm
+3	Dialog Layout space views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/insertergui_d_bauraumansichten.htm
+3	Dialog Settings: 3D navigation cube	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gedviewer_d_einstellungennavigationswuerfel3d.htm
+3	Dialog "STEP export" / Dialog "VRML export" / Dialog "IFC export" / Dialog "JT export"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_stepexport.htm
+3	Dialog "Settings: STEP export" / Dialog "Settings: VRML export" / Dialog "Settings: IFC export" / Dialog "Settings: JT export"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_einstellungenstepexport.htm
+3	Dialog Settings: 3D import	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xstepgui_d_einstellungen3dimport.htm
+3	Dialog Cut-out <Type>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_durchbrueche.htm
+1	Model Views	
+2	Basics	
+3	Model Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_k_start.htm
+3	Automatic Generation of Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_k_autoansichterstellen.htm
+3	Enclosure Legends of Model Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_k_legende.htm
+3	Automatic Dimensioning in Model Views, 2D Drilling Views and Copper Unfolds	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_k_autobemassung.htm
+2	Proceed as Follows	
+3	Inserting Model Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_h_bearbeiten.htm
+3	Changing Model Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_h_veraendern.htm
+3	Generating Pages with Views Automatically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_h_autoansichterstellen.htm
+3	Moving Property Texts to Model Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_h_eigenschaftstexteverschieben.htm
+2	Reference	
+3	Tab View (model view)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_modell.htm
+3	Dialog Settings: Item selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_einstellbauteilauswahl.htm
+3	Tab Display (model view)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_anzeige.htm
+3	Dialog 3D object selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_3dobjektauswahl.htm
+3	Dialog Show / hide 3D objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_3dobjekteeinausblenden.htm
+3	Dialog Settings: Labeling	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_einstellbeschriftung.htm
+3	Dialog "Model views - <Project name>" / Dialog "Copper unfolds - <Project name>" / Dialog "Drilling views - <Project name>"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_modellansichten.htm
+3	Tab Templates (Dialog Model views, Copper unfolds, Drilling views)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_vorlagen.htm
+3	Dialog Number Views	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_ansichtennummerieren.htm
+3	Dialog Settings: Automatic dimensioning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_einstellautobemassung.htm
+3	Tab Dimensioning (automatic dimensioning)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_bemassung.htm
+3	Tab Items (automatic dimensioning)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_bauteile.htm
+1	Routing Connections (Layout Space)	
+2	Basics	
+3	Routing Connections (Layout Space)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_start.htm
+3	Routing Connections: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_prinzip.htm
+3	Wire Termination Processing	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_verbindungsendebehandlung.htm
+3	Management of Routing Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_verdrahtungsmanager.htm
+3	Routing Connections: Distances between Routing Paths and Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_abstaende.htm
+3	Routing Accessories: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_verlegezubehoer.htm
+3	Phase Busbar Connections: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_phasenschienenverbdg.htm
+3	Routing Connections in a Wiring System	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_k_verdrahtungssystem.htm
+2	Proceed as Follows	
+3	Displaying Connection Points Graphically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_anschlussansicht.htm
+3	Inserting Routing Paths	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_streckeeinfuegen.htm
+3	Inserting Curves	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_kurveeinfuegen.htm
+3	Inserting New Control Point in Curves	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_kurveneuerstuetzpunkt.htm
+3	Changing a Curve Run	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_kurvenverlaufaendern.htm
+3	Aligning a Curve Run Tangentially	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_kurvenverlauftangential.htm
+3	Inserting and Changing Routing Ranges	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_verlegebereicheinfuegen.htm
+3	Inserting and Changing Wiring Cut-Outs	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_verdrahtungsdurchbrucheinfuegen.htm
+3	Using Connection Filters	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_verbindungsfilter.htm
+3	Generating a Routing Path Network	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_streckennetzerzeugen.htm
+3	Deleting Automatic Routing Paths	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_autostreckenloeschen.htm
+3	Optimizing Nets Automatically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_netzautooptimieren.htm
+3	Optimizing Nets Manually	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_netzmanuelloptimieren.htm
+3	Displaying Routing Path View	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_streckenansicht.htm
+3	Highlighting Routing Path Networks	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_streckennetzverfolgung.htm
+3	Routing Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_verlegen.htm
+3	Routing Connections Freely	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_freiverlegen.htm
+3	Inserting a Routing Connection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_verlegeverbindungeinfuegen.htm
+3	Specifying Entry Point into Routing Path Network	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_eintrittinsstreckennetz.htm
+3	Changing a Route	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_verlegewegaendern.htm
+3	Displaying Fill Capacity	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_fuellgradanzeigen.htm
+3	Bundling Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_autobuendeln.htm
+3	Generating Phase Busbar Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_phasenschienenvbdgerzg.htm
+3	Inserting a Phase Busbar	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_h_phasenschieneneinfg.htm
+2	Reference	
+3	Dialog Wiring manager	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_verdrahtungsmanager.htm
+3	Dialog Optimize nets automatically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_netzeoptimieren.htm
+3	Dialog Optimize nets automatically: Preview of result	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_netzeoptimierenvorschau.htm
+3	Dialog Optimize net manually	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_netzmanuelloptimieren.htm
+3	Tab Wire termination processing	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_r_einstellungenverbindungsende.htm
+3	Tab Connection filter	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_r_einstellungenverbindungsfilter.htm
+3	Tab Route	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_r_einstellungenverlegung.htm
+3	Tab Global extra length	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/connectionsettingsgui_r_einstellungenglobalerlaengenzuschlag.htm
+3	Dialog Bundle routing connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_autobuendeln.htm
+3	Dialog Bundle connections: Preview of result	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_verbindungenbuendelnvorschau.htm
+3	Dialog Settings: Bundle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_einstellungenbuendeln.htm
+4	Dialog Sorting (bundles)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_sortierungbuendeln.htm
+4	Dialog New bundle if property value has changed	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_neuesbuendeleigenschaft.htm
+3	Dialog Routing connection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_verlegeverbindung.htm
+3	Tab Curve	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_kurve.htm
+3	Dialog Change routing direction	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_verlegerichtungaendern.htm
+3	Dialog Generate phase busbar connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_phasenschienenvbdgerzg.htm
+3	Dialog Assign phase busbar	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/routinggui_d_phasenschienezuweisen.htm
+1	Enclosure Engineering with Copper Items	
+2	Basics	
+3	Enclosure Engineering with Copper Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_start.htm
+3	Enclosure Engineering with Copper Items: Operation	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_arbeitsweise.htm
+3	Form for Bent Copper Rails: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_verlaufskontur.htm
+3	Copper Parts: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferartikel.htm
+3	Busbar (Bending): Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferanschlusselement.htm
+3	Copper Bundle: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferstrang.htm
+3	Editing a Copper Item: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_kupferbauteilbearbeiten.htm
+3	Copper unfold: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_abwicklung.htm
+3	Copper Bundles in Mounting Lists	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_k_auswertungmontageliste.htm
+2	Proceed as Follows	
+3	Creating a Form for Bent Copper Rails	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_verlaufskonturerstellen.htm
+3	Defining a Copper Part	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferartikeldefinieren.htm
+3	Placing a Copper Rail	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferschieneplatzieren.htm
+3	Editing a Copper Rail	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferteilbearbeiten.htm
+4	Copper Rail: Changing the Length	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferteillaengeaendern.htm
+4	Copper Rail: Changing the Angle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferteilwinkelaendern.htm
+4	Copper Rail: Changing the Bending Positions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferteilbiegestelleaendern.htm
+4	Copper Rail: Adding a New Bending Position	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferteilneuebiegestelle.htm
+3	Inheriting Drilling Pattern Automatically or Manually	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_bohrbildvererben.htm
+3	Creating a Copper Unfold	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferabwicklungerstellen.htm
+3	Exporting a Copper Unfold	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/copper_h_kupferabwicklungexportieren.htm
+2	Reference	
+3	Settings: Copper bending (Company)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_einstellungenkupferbiegung.htm
+3	Settings: Copper bending (User)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_einstellungenkupferbiegungbenutzer.htm
+3	Dialog Properties Form (copper) - <Form name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/contoureditorgui_d_kontureigenschaften.htm
+3	Dialog Busbar (bending)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_sammelschienegebogen.htm
+3	Tab Copper bundle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_kupferstrang.htm
+3	Tab Busbar	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_sammelschiene.htm
+3	Tab Bending positions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_biegestellen.htm
+3	Tab View (Unfold)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_r_ansichtabwicklung.htm
+3	Dialog Copper unfolds – <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededit3dgui_d_modellansichten.htm
+3	Dialog Export: NC - copper	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_d_exportkupfernc.htm
+3	Dialog Settings: Export NC - copper	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_d_einstellungenkupferexportnc.htm
+3	Tab Item (Settings: Export NC - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_bauteilkupferexportnc.htm
+3	Tab General (Settings: Export NC - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_allgemeinkupferexportnc.htm
+3	Dialog Export: DXF - copper	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_d_exportkupferdxf.htm
+3	Dialog Settings: Export DXF - copper	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_d_einstellungenncexportperdxf.htm
+3	Tab DXF general (Settings: Export DXF - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_dxfallgemein.htm
+3	Tab Items (Settings: Export DXF - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_dxfbauteile.htm
+3	Tab Drill holes (Settings: Export DXF - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_dxfbohrungen.htm
+3	Tab Thread (Settings: Export DXF - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_dxfgewinde.htm
+3	Tab Outlines (Settings: Export DXF - copper)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_r_dxfkonturen.htm
+1	Master Data for Eplan Pro Panel	
+2	Importing Devices and Routing Connections	
+3	Basics	
+4	Importing Devices and Routing Connections into a Project	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_k_start.htm
+4	Importing Devices and Routing Connections into a Project: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_k_prinzip.htm
+3	Proceed as Follows	
+4	Importing Device Data and Devices	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_h_betriebsmittelimportieren.htm
+4	Importing Connection Data and Routing Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_h_verlegeverbindungenimportieren.htm
+3	Reference	
+4	Dialog Import device data / Dialog Import IFC properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_d_bmdatenimport.htm
+4	Dialog Import connection data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_d_verbindungsdatenimport.htm
+4	Dialog Select data source	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_d_datenquelleauswaehlen.htm
+4	Dialog "Field assignment" (Import devices / routing connections / IFC properties) / Dialog "Settings: Import"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_d_feldzuordnung.htm
+4	Dialog "Synchronize devices" / Dialog "Synchronize routing connections"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectprocessinggui_d_abgleich.htm
+2	Generating Drilling Patterns	
+3	Basics	
+4	Drilling Patterns from Machine Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/propanelmasterdata_k_start.htm
+3	Proceed as Follows	
+4	Generating Drilling Patterns from NC Files	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/propanelmasterdata_h_bohrbildausncdaten.htm
+4	Inserting Drilling Pattern Frames	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/propanelmasterdata_h_bohrbildkasteneinfuegen.htm
+4	Generating Drilling Patterns from DXF Files	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/propanelmasterdata_h_bohrbildausdxfdaten.htm
+4	Defining Drilling Patterns Graphically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/propanelmasterdata_h_bohrbildgrafischdefinieren.htm
+3	Reference	
+4	Dialog Generate drilling patterns / outlines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_bohrbilderzeugen.htm
+4	Tab Drilling pattern frame	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_r_bohrbildkasten.htm
+1	Design Space Import and Export	
+2	Basics	
+3	Design Space Import and Export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_k_start.htm
+3	Design Space Import and Export: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_k_prinzip.htm
+2	Proceed as Follows	
+3	Import Design Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_h_konstraumimportieren.htm
+3	Export Design Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_h_konstraumexportieren.htm
+2	Reference	
+3	Dialog Design space import	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_d_konstruktionsraumimport.htm
+3	Dialog Design space import - define items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_d_konstruktionsraumimportbauteiledefinieren.htm
+3	Dialog Design space export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_d_konstruktionsraumexport.htm
+3	Tab Settings: Design space import	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_r_einstellungenstepimport.htm
+3	Tab Settings: Design space export	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_r_einstellungenstepexport.htm
+3	Tab Settings: Design space - function definitions (import)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xdesignspaceimportgui_r_einstellungenstepimportfunktionsdefinitionen.htm
+1	Thermal Design of Switch Gears	
+2	Basics	
+3	Thermal Design Integration	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_thermischeauslegung.htm
+3	Views for the Thermal Design	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_lueftungspfeile.htm
+3	Calculation of the Total Power Dissipation of Switch Gears	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_verlustleistung.htm
+3	Calculation of the Total Power Dissipation of Switch Gears: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_verlustleistungprinzip.htm
+2	Proceed as Follows	
+3	Calculating the Total Power Dissipation of Switch Gears	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_verlustleistungberechnen.htm
+3	Determining Climate Control Solutions for Switch Gears with the "Rittal - RiTherm" Add-on	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_klimatisierungsloesungmitrithermermitteln.htm
+3	Determining Unequal Power Dissipation Layout in an Air-conditioning Field	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_verlustleistungsverteilung.htm
+2	Reference	
+3	Dialog Calculate power dissipation	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_d_verlustleistungberechnen.htm
+1	Total Weight Calculation of Enclosures	
+2	Basics	
+3	Calculation of the Total Weight of Enclosures	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_k_schrankgesamtgewicht.htm
+2	Proceed as Follows	
+3	Calculating the Total Weight of Enclosures	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cabinetgui_h_schrankgesamtgewichtberechnen.htm

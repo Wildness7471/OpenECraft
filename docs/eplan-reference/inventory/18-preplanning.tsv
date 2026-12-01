@@ -1,0 +1,106 @@
+depth	title	url
+1	Pre-planning	
+2	Basics	
+3	Pre-planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_start.htm
+3	Pre-planning: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_prinzip.htm
+3	PCT Loops in Pre-planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_pltstellen.htm
+3	Connection Planning Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_verbindungsvorplanung.htm
+3	Pre-planning: Procedure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_vorgehensweise.htm
+3	Pre-planning: DT Numbering	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_bmknummerierung.htm
+3	Graphical Pre-planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_grafischevorplanung.htm
+3	Cross-references in the Graphical Pre-planning and in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_querverweise.htm
+3	Creating the Detail Planning from Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_grafikausmakros.htm
+3	Extension of Pre-planning with Graphical Representations and P&I Diagrams	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_vorplanungerweitern.htm
+3	Pre-planning: PLC Devices	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_spsdaten.htm
+3	Segment Templates	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_segmentvorlagen.htm
+3	Templates for Pipe Classes and Substances	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_rohrleitungsvorlagen.htm
+3	Protected Segments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_geschuetztesegmente.htm
+3	Pre-planning: Links	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_verknuepfungen.htm
+3	Pre-planning: Reports	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_auswertungen.htm
+3	Pre-planning: Hook-ups	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_montageanordnungen.htm
+3	Building Automation	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_k_gebaeudeautomation.htm
+2	Proceed as Follows	
+3	Creating and Editing Structure Segments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_struktursegmenteerstlbearb.htm
+3	Creating Planning Objects, PCT Loops, PCT Loop Functions, Containers and Connection Planning Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_planungsobjekteerstellen.htm
+3	Creating planning objects as devices	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_planungsobjektmitartikel.htm
+3	Creating Links in Pre-Planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_verknuepfungenerstellen.htm
+3	Displaying Links to Connection Planning Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_verknuepfungenanzeigen.htm
+3	Creating and Inserting Pre-planning Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_vorplanmakroserstl.htm
+3	Placing Function Templates and PLC Addresses of Planning Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_objekteplatzieren.htm
+3	Assigning Segments / Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_objektezuweisen.htm
+3	Creating Graphical Pre-planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_grafvorplanungerstellen.htm
+3	Creating Detail Planning with Drag and Drop	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_makrosdragdrop.htm
+3	Linking Segments with Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_seitenzuordnen.htm
+3	Synchronizing Pre-planning Parts with the Detailed Planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_artikelabgleichen.htm
+3	Creating Segment Templates	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_segmentvorlageeerstellen.htm
+3	Assigning a Segment Template	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_segmentvorlagezuordnen.htm
+3	Creating and Editing Pipe Classes and Substances	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_rohrklasseerstellen.htm
+3	Predefining Identifiers for Processing Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_verfunktionvordef.htm
+3	Defining Unique PCT Loop Numbers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_gueltigkeitfestlegen.htm
+3	Preparing an Excel Table for Import (Pre-planning)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_excelimportvorbereiten.htm
+3	Importing Pre-planning Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_importvorplanung.htm
+3	Outputting Hook-Ups for Planning Objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_h_montageanordnungenausgeben.htm
+2	Reference	
+3	Dialog Pre-planning - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_navigator.htm
+3	Dialog Segment templates - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_vorlagennavigator.htm
+3	Tab <Structure segment - displayed name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_struktursegment.htm
+3	Tab <Planning object - displayed name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_planungsobjekt.htm
+3	Tab <Piping planning object - displayed name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_rohrleitungsobjekt.htm
+3	Tab "<PCT loop>" / Tab "<PCT loop function>"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_messverbraucherstelle.htm
+3	Tab PLC	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_sps.htm
+3	Tab Documents / Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_dokumente.htm
+3	Tab Macro	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_makro.htm
+3	Tab Templates	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_schablonen.htm
+3	Dialog Configure segment definitions - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_konfigsegmentdef.htm
+3	Tab Segment template	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_segmentvorlage.htm
+3	Tab "<Pipe class - displayed name>" / Tab "<Substance - displayed name>"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_rohrklassestoff.htm
+3	Dialog Import pre-planning data - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_importvorplanung.htm
+3	Dialog Select data source (Pre-planning, Excel Import)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_datenquelleexcel.htm
+3	Dialog Select data source (Pre-planning, Text File Import)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_datenquelletext.htm
+3	Dialog Field assignment (Pre-planning)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_feldzuordnung.htm
+3	Dialog Synchronize pre-planning data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_importabgleich.htm
+3	Dialog Update detailed planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_detailplanungaktualisieren.htm
+3	Dialog Settings: General (Pre-planning)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_einstellallgemein.htm
+3	Dialog Settings: Measurands (PCE category)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_einstellmessgroessen.htm
+3	Dialog Settings: Numbering / PCT loops	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_einstellpltstellen.htm
+3	Dialog Settings: P&I diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_einstellrifliessbild.htm
+3	Dialog Settings: Processing functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_einstellverarbeitfunktion.htm
+3	Dialog Settings: Pre-planning depth	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_einstellplanungstiefe.htm
+1	P&I Diagrams in Pre-planning	
+2	Basics	
+3	P&I Diagrams in Pre-planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_start.htm
+3	PCT Loops / PCT Loop Functions in P&I Diagrams	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_risymbole.htm
+3	Structure Segments in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_struktursegmente.htm
+3	Piping Definitions in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_rdp.htm
+3	Transferring Piping Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_rohrleitungsdaten.htm
+3	Piping-oriented Connection Logic	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_verbindungslogik.htm
+3	Junctions for Pipings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_rohrleitungen.htm
+3	Containers and Container Connection Points in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_rifliessbild.htm
+3	Fill Pattern in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_fuellmuster.htm
+3	Exchanging Macro Variants in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_k_variantentauschen.htm
+2	Proceed as Follows	
+3	Assigning the PCT Type of a PCT Loop / PCT Loop Function	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_plttypzuordnen.htm
+3	Placing PCT Loops / PCT Loop Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_pltobjektplatzieren.htm
+3	Inserting PCT Loops via the Insert Center	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_pltstelleeinfuegen.htm
+3	Defining Pipings in a P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_rohrleitungdefinieren.htm
+3	Marking and Editing the Piping Route	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_rohrleitungmarkieren.htm
+3	Inserting Interruptions for Pipings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_rohrleitungunterbrechen.htm
+3	Coloring Components and Pipings with Linked Segments in the P&I Diagram	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_objekteeinfaerben.htm
+3	Inserting a Window Macro with P&I Diagram Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_makroeinfuegen.htm
+3	Defining Block Properties for PCT Loops / PCT Loop Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningri_h_blockeigenschaft.htm
+2	Reference	
+3	Dialog Pipings - <Project name> 	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/potentialbrowsergui_d_rohrleitungen.htm
+3	Tab Piping definition	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_rohrleitungsdp.htm
+3	Tab Symbol data (PCT Loops / PCT Loop Functions)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_risymbol.htm
+3	Tab Symbol data (junctions)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_r_junctionsymbol.htm
+3	Dialog Select structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_strukturauswahl.htm
+3	Dialog Delete planning objects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planninggui_d_planungsobjekteloeschen.htm
+1	Connection Pre-planning	
+2	Basics	
+3	Connection Pre-planning	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningconnections_k_start.htm
+2	Proceed as Follows	
+3	Automatically Generating Functions Using a Numbering Pattern	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/navigatorgui_h_mehrerfunktionerzeugen.htm
+3	Generating Unplaced Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningconnections_h_createconnections.htm
+3	Placing Connected Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/planningconnections_h_platzieren.htm
+2	Reference	
+3	Dialog Interconnect devices	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xesconnectdevicegui_d_geraeteverschalten.htm

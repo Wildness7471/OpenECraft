@@ -1,0 +1,73 @@
+depth	title	url
+1	Eplan Fluid	
+2	Basics	
+3	Introduction to Eplan Fluid	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_start.htm
+3	Page Types for Eplan Fluid	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_seitentyp_fluid.htm
+3	Eplan Fluid: Device Structure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_betriebsmittelstruktur.htm
+3	Eplan Fluid: Fluid DT Syntax Checking	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_syntaxueberpruefung.htm
+3	Eplan Fluid: DT Numbering	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_bmknummerierung.htm
+3	Displaying Fluid Device Tags in the Schematic	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_darstellungbmkanschlussb.htm
+3	Eplan Fluid: Trades	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_gewerke_an_schaltzeichen.htm
+3	Eplan Fluid: Cross-references to Valve Actuations	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_querverweise.htm
+3	Eplan Fluid: Complex Devices	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_geraetekaesten_anschluesse.htm
+3	Eplan Fluid: PLC Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_sps.htm
+3	Eplan Fluid: Connection Point Logic of Fluid Power Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_anschlusslogik_fluidfunktionen.htm
+3	Eplan Fluid: Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_verbindungen.htm
+3	Eplan Fluid: Default Fluid Connection Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_einstellungen_fluidverbindungen.htm
+3	Eplan Fluid: Connection Symbols	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_verbindungssymbole.htm
+3	Eplan Fluid: Definition of Hose Conduits	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_schlauchpakete.htm
+3	Eplan Fluid: Routing of Fluid Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_verlegen.htm
+3	Eplan Fluid: Generation of Interruption Points to DIN ISO 1219-2	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_abbruchstellen.htm
+3	Eplan Fluid: Special Features when Working with Macros in Mixed Projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_makros.htm
+3	Eplan Fluid: Parts Management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_verwaltung_artikelstammdaten.htm
+3	Tabular Editing of Fluid DTs Identified to DIN ISO 1219-2	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_tabellarische_bearbeitung.htm
+3	Eplan Fluid: Reports	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_auswertungen.htm
+3	Reporting and Outputting Piping and Tubing Lists	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_verrohrungs_verschlauchungslisten.htm
+3	Fluid Power-specific Project Checks	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_k_prueflaeufe.htm
+2	Proceed as Follows	
+3	Online Numbering of Fluid DTs (DIN ISO 1219-2)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_fluidbetriebsmittel_online_nummerieren.htm
+3	Offline Numbering of Fluid DTs (DIN ISO 1219-2)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_fluidbetriebsmittel_offline_nummerieren.htm
+3	Selecting Fluid DTs (DIN ISO 1219-2)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_bmk_auswaehlen.htm
+3	Editing Fluid DTs as per DIN ISO 1219-2 in Tables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_bmk_tabellarisch_bearbeiten.htm
+3	Reporting and Outputting Piping and Tubing Lists	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_verrohrungsliste_auswerten_ausgeben.htm
+3	Inserting Conduits, Piping and Hose Lines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_paketedefinieren.htm
+3	Defining and Coloring Fluid Lines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ftechnic_h_fluidleitungen_farblich_hervorheben.htm
+2	Reference	
+3	Tab Conduit	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_paket.htm
+3	Dialog Settings: Conduit	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_einstellungenpaket.htm
+1	Eplan Fluid Hose Configurator	
+2	Basics	
+3	Eplan Fluid Hose Configurator: Introduction	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_k_start.htm
+3	Work process	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_k_arbeitsweisenundanwendungsmoeglichkeiten.htm
+3	Exchange of Hose Line Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_k_datenaustausch.htm
+3	Transfer of Configuration Data to Eplan Fluid	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_k_verbindungseigenschaften.htm
+3	The Hose Line Configurator in Interaction with the Free Routing of Hose Lines in the Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_k_typencodeaus3d.htm
+2	Proceed as Follows	
+3	Reading in Hose Line Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_h_schlauchleitungeneinlesen.htm
+3	Configure hose lines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_h_schlauchleitungenbearbeiten.htm
+3	Selecting Fittings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_h_armaturenauswaehlen.htm
+2	Reference	
+3	Dialog Configure hose lines	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_d_schlauchleitungen.htm
+3	Dialog Edit <...>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_d_schlauchleitungenbearbeiten.htm
+3	Dialog Select manufacturer	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_d_herstellerauswahl.htm
+3	Dialog Select fitting	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_d_armaturauswahl.htm
+3	Dialog Settings: Hose line configurator	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_d_einstellungen.htm
+3	Dialog Format: Property	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_d_formattypencode.htm
+3	Tab General	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_nummerierung.htm
+3	Tab Nominal diameter	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_nenndurchmesser.htm
+3	Tab Manufacturer	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_hersteller.htm
+3	Tab Fittings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_armaturen.htm
+3	Tab Hose groups	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_schlauchgruppen.htm
+3	Tab Hose assignments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_schlauchzuordnungen.htm
+3	Tab Further properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/fluidhoseconfiggui_r_weitereeigenschaften.htm
+1	Pipings	
+2	Basics	
+3	Pipings in a Layout Space	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/piping_k_start.htm
+2	Proceed as Follows	
+3	Routing Pipings Freely	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/piping_h_freiverlegen.htm
+3	Changing Pipings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/piping_h_rohrleitungaendern.htm
+3	Changing Piping Elbows	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/piping_h_rohrbogenaendern.htm
+3	Exporting Piping	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/piping_h_rohrleitungexportieren.htm
+2	Reference	
+3	Dialog Settings: Export pipe bending	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_d_einstellungenrohrbiegung.htm
+3	Dialog Export pipe bending	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/ncgui_d_exportpipefab.htm

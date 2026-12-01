@@ -1,0 +1,133 @@
+depth	title	url
+2	Bills of materials	
+3	Basics	
+4	Bills of materials	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_k_start.htm
+4	Bill of Materials Groups	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_k_stuecklistengruppen.htm
+4	Parts References from the Mounting Panel	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_k_artikelreferenzenausmontageplatte.htm
+4	Bills of Materials: Export File Fields	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_k_felderexportdatei.htm
+3	Proceed as Follows	
+4	Editing Bill of Materials Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_artikelbearbeiten.htm
+4	Adding Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_artikelhinzufuegen.htm
+4	Adding Project Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_projektartikelhinzufuegen.htm
+4	Renumbering Items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_positionenneunummerieren.htm
+4	Exporting Bills of Materials	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_stuecklistenexportieren.htm
+4	Importing Bills of Materials	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_stuecklistenimportieren.htm
+4	Taking Parts on Connections into Account	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_h_artikelanverbindungen.htm
+3	Reference	
+4	Dialog Bill of materials - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_d_artikelstueckliste.htm
+4	Dialog Settings: Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_d_paramartikelauswertung.htm
+4	Dialog Number items	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_d_positionsnummerierung.htm
+4	Dialog Number items: Preview of result	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partslistgui_d_nummerierungsvorschau.htm
+1	Managing Master Data	
+2	Master Data	
+3	Basics	
+4	Master Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_k_start.htm
+4	Master Data: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_k_grundlagen.htm
+4	Master Data: Data Storage	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_k_datenablage.htm
+4	Master Data in the Eplan Cloud	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_k_cloudstammdaten.htm
+4	Preview Images for Master Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_k_vorschaubilder.htm
+3	Proceed as Follows	
+4	Managing Master Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_h_stammdatenverwalten.htm
+4	Master Data: Managing Parts Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_h_artikeldatenverwalten.htm
+4	Master Data: Managing Macros	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_h_makrosverwalten.htm
+4	Master Data: Defining Form Settings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_h_formulareinstellungenfestlegen.htm
+4	Finding and Storing Missing Project Master Data, Updating Projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_h_stammdatenprojektvervollstaendigen.htm
+4	Synchronizing Master Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_h_stammdatenabgleichen.htm
+3	Reference	
+4	Dialog Master data synchronization - system master data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_stammdatenabgleich.htm
+4	Dialog Master data synchronization - Eplan Cloud	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_stammdatenabgleichcloud.htm
+4	Dialog Settings: Directories	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogs_d_einstellungenverzeichnisse.htm
+4	Dialog Settings: General (projects, management)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_d_einstellungenstammdatenallg.htm
+4	Dialog Settings: Symbol libraries	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmasterdatasettingsgui_d_einstellungensymbolbibl.htm
+4	Dialog Settings: Preview images	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_vorschaubildereinstellungen.htm
+4	Dialog Generate preview images	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_vorschaubildererzeugen.htm
+2	Parts Management	
+3	Basics	
+4	Parts Management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_k_start.htm
+4	Parts Management: Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_k_grundlagen.htm
+4	Parts Management: Accessories Management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_k_zubehoerlisten.htm
+4	Parts Management: Modules	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_k_module.htm
+4	Parts Management: Supplemental Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_k_ergaenzungsteile.htm
+4	Eplan Cloud As a Database Source	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_k_clouddatenbank.htm
+3	Proceed as Follows	
+4	Creating Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_artikelerstellen.htm
+4	Copying Parts and Pasting Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_artikelkopieren.htm
+4	Creating Assemblies	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_baugruppenanlegen.htm
+4	Creating Modules	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_moduleanlegen.htm
+4	Creating Supplemental Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_ergaenzungsteileanlegen.htm
+4	Creating an Accessory List and Assigning a Main Part	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_zubehoerlisteerstellen.htm
+4	Create master person data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_kundenerstellen.htm
+4	Comparing Parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_artikelvergleichen.htm
+4	Checking Part Master Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_artikelstammdatenpruefen.htm
+4	Exporting Parts Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_artikelexportieren.htm
+4	Importing Parts Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_artikelimportieren.htm
+4	Assigning Function Templates	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_funktionsschablonenzuweisen.htm
+4	Managing Multilingual Parts Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_mehrsprachigeartikelverwalten.htm
+4	Creating Configurations for the Tree View	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_h_baumkonfiguration.htm
+3	Reference	
+4	Dialog Parts management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_artverw.htm
+4	Tab Info	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_info.htm
+4	Tab Messages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_meldungen.htm
+4	Tab Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_eigenschaften.htm
+4	Parts	
+5	Tab Overview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_uebersicht.htm
+5	Tab User-defined properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_benutzdefeigenschaften.htm
+5	Dialog Configure schemes	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_schematakonfig.htm
+5	Dialog Free properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_freieeigenschaften.htm
+5	Dialog Migrate free properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_migrationfreieeigenschaften.htm
+5	Tab Function templates	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_funktionsschablone.htm
+5	Tab Accessories	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_zubehoer.htm
+5	Tab Manufacturing	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_fertigung.htm
+5	Tab Safety-related values	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_sicherheitskennwerte.htm
+5	Dialog Use case	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_anwendungsfall.htm
+5	Tab Locked areas	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_sperrflaeche.htm
+5	Tab Mounting rails	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_tragschienen.htm
+5	Tab Doors	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_tueren.htm
+5	Tab Mounting panels (Parts Management)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_montageplatten.htm
+5	Tab Assembly	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_baugruppe.htm
+5	Tab Module	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_modul.htm
+5	Dialog Compare parts	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_artikelvergleichen.htm
+5	Dialog Configure write protection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_schreibschutzkonfig.htm
+4	Accessory List	
+5	Tab Parts (Accessory List)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_zubehoerlisteartikel.htm
+4	Accessory Placement	
+5	Tab Placement (accessory placement)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_platzierung.htm
+4	Drilling Pattern	
+5	Tab Cut-outs (drilling pattern)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_durchbrueche.htm
+4	Connection Point Pattern	
+5	Tab Connection points (connection point pattern)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_r_anschluesse.htm
+5	Dialog Settings: Column configuration	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_schemaspaltenkonfiguration.htm
+5	Dialog Settings: Connection category	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_einstanschlussausf.htm
+4	Settings and Other	
+5	Dialog Settings: Parts (user)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partselectiongui_d_datenauswahlbenutzer.htm
+5	Dialog Settings: Parts management	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_einstellungenartverw.htm
+5	Dialog "SQL Server setting" / Dialog "Generate SQL Server database"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/modaldialogsdb_d_sqlserver.htm
+5	Dialog Settings: Parts pre-filtering	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsextensiongui_d_artikelvorfilterung.htm
+5	Dialog Tree configuration	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_baumkonfiguration.htm
+5	Dialog Tree configuration - main node	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_baumkonfigurationhauptknoten.htm
+5	Dialog Paste data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_dateneinfuegen.htm
+5	Dialog Export records	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_artikelexport.htm
+5	Dialog Import records	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_artikelimport.htm
+5	Dialog "Field assignment" / Dialog "Protect fields" (parts management)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_feldzuordnung.htm
+5	Dialog Assignment VDMA 66413	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportsafetyrelatedvaluesgui_d_vdmaimport.htm
+5	Dialog Select trade	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsmanagementgui_d_gewerkauswaehlen.htm
+5	Dialog Upload parts data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_uploadtopartstore.htm
+5	Dialog Upload local parts database to the Eplan Cloud	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/articlesgui_d_datenbankupload.htm
+2	Importing Parts Data to the ECLASS Standard	
+3	Basics	
+4	Parts Management: Importing Parts Data to the ECLASS Standard	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_k_start.htm
+4	Parts management: Assignment of ECLASS properties to Eplan part properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_k_mappingdetails.htm
+3	Reference	
+4	Dialog Settings: ECLASS import	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_d_einstellungeneclass.htm
+4	Tab BMEcat data field assignment	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_r_BMEcatFeldzuordnung.htm
+4	Tab Class structure assignment	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_r_klassenzuordnung.htm
+4	Tab Property assignment	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_r_Merkmalzuordnung.htm
+4	Tab Settings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/partsimportbmecatgui_r_Eigenschaften.htm
+1	XML Export / Import (Eplan Parts Management)	
+2	Basics	
+3	XML Export / Import: Overview of Tags and Attributes	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmlexport_k_start.htm
+2	Overview	
+3	XML Export / Import: Tags and Associated Attributes	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmlexport_o_tags.htm
+3	XML Export / Import: Overview of the Function Definitions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmlexport_o_funcdef.htm
+3	XML Export / Import: Overview of the Selection Lists	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmlexport_o_sellists.htm
+3	XML Export / Import: Overview of the Product Groups	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/xmlexport_o_productgroups.htm

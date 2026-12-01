@@ -1,0 +1,58 @@
+depth	title	url
+2	Comments	
+3	Basics	
+4	Comments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_k_start.htm
+4	Comment: Procedure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_k_vorgehensweise.htm
+3	Proceed as Follows	
+4	Importing PDF Comments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_h_kommentareimportieren.htm
+4	Inserting Comments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_h_kommentareeinfuegen.htm
+4	Creating and Placing Unplaced Comments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_h_kommentareplatzieren.htm
+4	Editing Comments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_h_kommentarebearbeiten.htm
+4	Deleting Comments	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/projectcomments_h_kommentareloeschen.htm
+3	Reference	
+4	Dialog Comments - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/pdfexportgui_d_kommentarenavigator.htm
+4	Tab Comment	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_r_kommentareigenschaften.htm
+4	Tab History	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/gededitgui_r_kommentarhistorie.htm
+2	Revision Control	
+3	Basics	
+4	Revision Control	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_k_start.htm
+4	Revision Control: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_k_prinzip.htm
+4	Revisioning Defined Working Sections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_k_revteilprojekte.htm
+4	Displaying Revision Markers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_k_markierungen.htm
+4	Alternative Identification	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_k_alternativeidentifizierung.htm
+3	Proceed as Follows	
+4	Completing Projects / Defined Working Sections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_projektabschliessen.htm
+4	Completing Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_seitenabschliessen.htm
+4	Generating Revisions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_reverzeugen.htm
+4	Generating Reference Projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_vergleichsprojekterzeugen.htm
+4	Comparing Properties of Projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_revvergleichen.htm
+4	Specifying Comparison Settings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_vergleichseinstellungen.htm
+4	Displaying or Hiding Revision Markers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_revmarkierungen_anzeigen.htm
+4	Editing Deletion Markers in Revision Projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_loeschzeichenbearbeiten.htm
+4	Deleting Deletion Markers in Projects with Property Comparison	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_loeschzeichenentfernen.htm
+4	Deleting Revisions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_revmarkierungenentfernen.htm
+4	Restoring Deleted Revision Markers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_revmarkierungenerzeugen.htm
+4	Removing Write Protection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_h_schreibschutzentfernen.htm
+3	Reference	
+4	Dialog Settings: Revision (change tracking)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_einstellungenaenderung.htm
+4	Dialog Settings: Revision (property comparison of projects)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_d_einstellungen.htm
+4	Dialog Settings: Revision (graphical representation)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_d_einstellungengrafisch.htm
+4	Dialog Settings: Change tracking (numbering of the revision index)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_einstellungenseitenindex.htm
+4	Dialog Format: Counter (numbering of the revision index)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_formatzaehler.htm
+4	Dialog Format: Separator (numbering of the revision index)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_formattrennzeichen.htm
+4	Dialog Generate revision	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_revisionerzeugen.htm
+4	Dialog Select revision	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_revauswaehlen.htm
+4	Dialog Generate reference project	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_d_vergleichsprojekterzeugen.htm
+4	Dialog Compare properties of projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_d_revvergleichen.htm
+4	Dialog Settings: Property comparison of projects	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_d_vergleichseinstellungen.htm
+4	Dialog Structure identifier settings	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtcomparegui_d_einstellungenstrukturkennzeichen.htm
+4	Dialog Results of property comparison - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtcomparegui_d_ergebnisseprojektvergleich.htm
+4	Dialog Description of page modification	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_beschreibungseitenaenderung.htm
+4	Dialog "Complete project" / Dialog "Complete defined working section"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_projektabschliessen.htm
+4	Dialog Select revision index	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_indexauswaehlen.htm
+4	Dialog Edit revision marker	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_markierungstexte.htm
+4	Dialog Delete revision (change tracking)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_revisionloeschenaenderung.htm
+4	Dialog Delete revision (property comparison)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionmgtgui_d_revisionloeschenvergleich.htm
+4	Dialog Edit revision data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_revisionsdatennachbearbeiten.htm
+4	Tab Deletion markers	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_loeschzeichen.htm
+4	Dialog Deleted pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/revisionlogmgtgui_d_geloeschteseiten.htm
