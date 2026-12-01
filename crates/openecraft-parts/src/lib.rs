@@ -23,6 +23,7 @@ pub mod api;
 pub mod base64;
 mod bmecat;
 pub mod bundled;
+pub mod bvh;
 mod catalog;
 pub mod changelog;
 mod connection;
