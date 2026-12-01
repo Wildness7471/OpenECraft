@@ -153,6 +153,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("ttf", &[]),
     ("parallel", &[]),
     ("qr", &[]),
+    ("units", &[]),
     ("raster", &[]),
     ("wallscan", &["raster"]),
     // 2 symbols

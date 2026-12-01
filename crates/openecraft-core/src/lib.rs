@@ -127,6 +127,7 @@ mod testkit;
 pub mod translation;
 pub mod unplaced;
 pub mod ttf;
+pub mod units;
 pub mod wirenum;
 pub mod wiring;
 pub mod xlsx;
