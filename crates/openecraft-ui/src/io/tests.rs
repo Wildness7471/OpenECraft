@@ -85,10 +85,15 @@ fn the_print_script_goes_before_the_end_of_the_body() {
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn printing_opens_the_document_with_the_system_opener() {
-    let (program, args) = open_command("p.html");
-    assert_eq!(args.last().map(String::as_str), Some("p.html"));
-    let expected = if cfg!(target_os = "windows") { "cmd" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
-    assert_eq!(program, expected);
+    let (program, args) = open_command("a&b.html");
+    assert_eq!(args.last().map(String::as_str), Some("a&b.html"));
+    if cfg!(target_os = "windows") {
+        assert_eq!((program, args.len(), args[0].as_str()), ("rundll32", 2, "url.dll,FileProtocolHandler"));
+    } else if cfg!(target_os = "macos") {
+        assert_eq!((program, args.len()), ("open", 1));
+    } else {
+        assert_eq!((program, args.len()), ("xdg-open", 1));
+    }
 }
 
 #[test]
