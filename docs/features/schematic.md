@@ -208,7 +208,9 @@ MCP: `add_text`, `update_text`.
 Lines, rectangles, circles, ellipses, arcs, polylines and
 polygons (width, colour, dashed, filled), dimensions (aligned / horizontal / vertical,
 scale, unit), PNG / JPEG images (also in the PDF and SVG export). **Layers**
-(navigator › Layers): visible, locked, printed, colour; DXF / DWG export per layer.
+(navigator › Layers): visible, locked, printed, colour, line type, line weight, text height,
+bold / italic, transparency and plot style name; new items land on the default layer of their kind;
+DXF / DWG export per layer.
 *Export…* and *Import…* of the Layers pane carry the layers with their settings to
 other projects as a settings scheme (the whole scheme carries them too).
 

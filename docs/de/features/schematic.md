@@ -240,7 +240,9 @@ MCP: `add_text`, `update_text`.
 Linien, Rechtecke, Kreise, Ellipsen, Bögen, Polylinien und
 Polygone (Breite, Farbe, gestrichelt, gefüllt), Bemaßungen (ausgerichtet / horizontal /
 vertikal, Maßstab, Einheit), PNG- / JPEG-Bilder (auch im PDF- und SVG-Export). **Ebenen**
-(Navigator › Ebenen): sichtbar, gesperrt, gedruckt, Farbe; DXF- / DWG-Export je Ebene.
+(Navigator › Ebenen): sichtbar, gesperrt, gedruckt, Farbe, Linienart, Linienstärke, Texthöhe,
+fett / kursiv, Transparenz und Plotstil-Name; neue Elemente kommen auf die Standardebene ihrer Art;
+DXF- / DWG-Export je Ebene.
 *Exportieren…* und *Importieren…* des Ebenen-Bereichs tragen die Ebenen mit ihren
 Einstellungen als Einstellungsschema in andere Projekte (das ganze Schema trägt sie auch).
 

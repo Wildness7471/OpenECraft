@@ -238,8 +238,9 @@ MCP: `add_text`, `update_text`.
 Líneas, rectángulos, círculos, elipses, arcos, polilíneas y
 polígonos (grosor, color, discontinuo, relleno), cotas (alineadas / horizontales /
 verticales, escala, unidad), imágenes PNG / JPEG (también en la exportación PDF y SVG).
-**Capas** (navegador › Capas): visible, bloqueada, impresa, color; exportación DXF / DWG
-por capa. *Exportar…* e *Importar…* del panel Capas llevan las capas con sus ajustes a
+**Capas** (navegador › Capas): visible, bloqueada, impresa, color, tipo de línea, grosor, altura de texto,
+negrita / cursiva, transparencia y nombre del estilo de trazado; los elementos nuevos van a la capa
+predeterminada de su tipo; exportación DXF / DWG por capa. *Exportar…* e *Importar…* del panel Capas llevan las capas con sus ajustes a
 otros proyectos como esquema de ajustes (el esquema completo también las incluye).
 
 Un elemento seleccionado muestra **tiradores** que cambian su tamaño o su forma al

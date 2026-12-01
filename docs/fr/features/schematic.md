@@ -238,8 +238,9 @@ MCP : `add_text`, `update_text`.
 Lignes, rectangles, cercles, ellipses, arcs, polylignes et
 polygones (épaisseur, couleur, pointillé, rempli), cotations (alignées / horizontales /
 verticales, échelle, unité), images PNG / JPEG (aussi dans l'export PDF et SVG).
-**Calques** (navigateur › Calques) : visible, verrouillé, imprimé, couleur ; export DXF /
-DWG par calque. *Exporter…* et *Importer…* du volet Calques transmettent les calques avec
+**Calques** (navigateur › Calques) : visible, verrouillé, imprimé, couleur, type de trait, épaisseur, hauteur de texte,
+gras / italique, transparence et nom du style de tracé ; les nouveaux éléments vont sur le calque par
+défaut de leur type ; export DXF / DWG par calque. *Exporter…* et *Importer…* du volet Calques transmettent les calques avec
 leurs paramètres à d'autres projets sous forme de schéma de paramètres (le schéma complet
 les contient aussi).
 
