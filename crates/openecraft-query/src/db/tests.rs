@@ -212,6 +212,41 @@ fn a_query_that_is_cancelled_while_running_leaves_no_result() {
     assert_eq!(db.recomputed("stopper"), 2, "not kept as a result");
 }
 
+#[test]
+fn a_query_that_swallows_a_cancelled_child_keeps_no_result() {
+    fn swallow(db: &Db, _: u64) -> Result<u64, Error> {
+        db.cancel_token().cancel();
+        Ok(db.get(&BASE, 0).map(|v| *v).unwrap_or(99))
+    }
+    const SWALLOW: Query<u64, u64> = Query { name: "swallow", run: swallow };
+    let mut db = db_ab();
+    assert_eq!(db.get(&SWALLOW, 0), Err(Error::Cancelled));
+    db.set_cancel(Cancel::new());
+    assert_eq!(db.get(&SWALLOW, 0), Err(Error::Cancelled));
+    assert_eq!(db.recomputed("swallow"), 2);
+}
+
+#[test]
+fn an_input_that_drops_its_durability_invalidates_readers() {
+    let mut db = Db::new();
+    db.set_input("a", &(), 1u64, HIGH);
+    assert_eq!(*db.get(&BASE, 0).unwrap(), 1);
+    db.set_input("a", &(), 2u64, LOW);
+    assert_eq!(*db.get(&BASE, 0).unwrap(), 2);
+}
+
+#[test]
+fn a_failed_read_is_a_dependency() {
+    fn optional(db: &Db, _: u64) -> Result<u64, Error> {
+        Ok(x(db, "late").unwrap_or(0))
+    }
+    const OPTIONAL: Query<u64, u64> = Query { name: "optional", run: optional };
+    let mut db = Db::new();
+    assert_eq!(*db.get(&OPTIONAL, 0).unwrap(), 0);
+    db.set_input("late", &(), 7u64, HIGH);
+    assert_eq!(*db.get(&OPTIONAL, 0).unwrap(), 7);
+}
+
 /// Random graphs: every query reads a few earlier nodes, chosen by the value of an
 /// earlier one (so reads change with the data), and returns a small number (so equal
 /// results occur). After random edits the incremental values equal a fresh database.

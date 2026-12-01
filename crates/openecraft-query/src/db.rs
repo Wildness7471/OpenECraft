@@ -140,8 +140,9 @@ impl Db {
                 return;
             }
         }
+        let was_high = s.inputs.get(&key).is_some_and(|o| o.durability == Durability::High);
         s.rev.0 += 1;
-        if durability == Durability::High {
+        if durability == Durability::High || was_high {
             s.last_high = s.rev;
         }
         s.inputs.insert(key, InputSlot { value: Arc::new(value), changed_at: s.rev, durability });
@@ -151,7 +152,11 @@ impl Db {
     pub fn input<A: StableKey + ?Sized, V: Send + Sync + 'static>(&self, name: &'static str, arg: &A) -> Result<Arc<V>, Error> {
         let key = Key::new(name, arg);
         let mut s = self.0.borrow_mut();
-        let slot = s.inputs.get(&key).ok_or(Error::MissingInput(name))?;
+        let Some(slot) = s.inputs.get(&key) else {
+            // A failed read is a dependency too: setting the input later must invalidate the reader.
+            s.record(key, Durability::Low);
+            return Err(Error::MissingInput(name));
+        };
         let (value, durability) = (slot.value.clone(), slot.durability);
         s.record(key, durability);
         Ok(value.downcast::<V>().expect("input read with another type than it was set"))
@@ -162,12 +167,17 @@ impl Db {
     pub fn get<A: StableKey + Clone + Send + Sync + 'static, V: PartialEq + Send + Sync + 'static>(&self, q: &Query<A, V>, arg: A) -> Result<Arc<V>, Error> {
         let key = Key::new(q.name, &arg);
         let exists = self.0.borrow().memos.contains_key(&key);
-        if exists {
-            self.refresh(key)?;
+        let done = if exists {
+            self.refresh(key)
         } else {
             let run_fn = q.run;
             let run: Run = Arc::new(move |db| run_fn(db, arg.clone()).map(|v| Arc::new(v) as Value));
-            self.compute(key, q.name, run, same::<V>)?;
+            self.compute(key, q.name, run, same::<V>)
+        };
+        if let Err(e) = done {
+            // Recorded so a caller that swallows the error is still rerun when this changes.
+            self.0.borrow_mut().record(key, Durability::Low);
+            return Err(e);
         }
         let mut s = self.0.borrow_mut();
         let m = &s.memos[&key];
@@ -273,6 +283,10 @@ impl Db {
         let mut s = self.0.borrow_mut();
         let frame = s.frames.pop().expect("frame");
         let value = result?;
+        drop(s);
+        // A query that swallowed a cancelled child must not leave a partial result.
+        self.cancelled()?;
+        let mut s = self.0.borrow_mut();
         let rev = s.rev;
         let mut deps = frame.deps;
         let mut seen = std::collections::HashSet::new();
