@@ -9,6 +9,7 @@ is in [architecture-analysis.md](architecture-analysis.md).
 ```
 openecraft-i18n ──┐
 openecraft-fonts ─┤
+openecraft-query (generic engine, no dependencies; no caller yet)
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
                   └─► openecraft-core ─► openecraft-api ─► editor, cli
                            │                 ▲
