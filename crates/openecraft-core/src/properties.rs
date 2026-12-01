@@ -181,7 +181,10 @@ impl DataType {
     ];
 
     pub fn from_key(key: &str) -> Option<DataType> {
-        DataType::KNOWN.into_iter().find(|t| t.key() == key.trim())
+        let key = key.trim();
+        // "decimal" is the name other tools give a real number.
+        let key = if key.eq_ignore_ascii_case("decimal") { "number" } else { key };
+        DataType::KNOWN.into_iter().find(|t| t.key() == key)
     }
 }
 
