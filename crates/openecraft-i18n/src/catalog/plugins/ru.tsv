@@ -189,7 +189,6 @@ Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
 Date of the acceptance	Дата принятия
 Default property values	Значения свойств по умолчанию
 Default symbol key	Ключ символа по умолчанию
-Default value	Значение по умолчанию
 Define the identifiers in use (default: true)	Определить используемые идентификаторы (по умолчанию: true)
 Defines a reusable project function definition or changes it	Определяет многократно используемое определение функции проекта или изменяет его
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Определяет идентификатор структуры или код аспекта листа (вид документа) либо изменяет его описание

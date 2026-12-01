@@ -128,6 +128,7 @@ Dark	Donker
 Data portal	Dataportaal
 Data type	Gegevenstype
 Date	Datum
+Default value	Standaardwaarde
 Delete	Verwijderen
 Deny	Weigeren
 Depth	Diepte
@@ -508,6 +509,7 @@ Range	Bereik
 Rated current	Nominale stroom
 Rated power	Nominaal vermogen
 Rated voltage	Nominale spanning
+Read only	Alleen-lezen
 Rear wall	Achterwand
 Reason for the test	Reden van de test
 Rectangle	Rechthoek
@@ -574,6 +576,7 @@ Section	Sectie
 Segment	Segment
 Select	Selecteren
 Select a part in the tree or create a new one.	Selecteer een artikel in de structuur of maak een nieuw artikel.
+Selection list	Keuzelijst
 Sensor	Sensor
 Sensors, switches, pushbuttons	Sensoren, schakelaars, drukknoppen
 Server	Server

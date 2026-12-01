@@ -128,6 +128,7 @@ Dark	Тёмная
 Data portal	Портал данных
 Data type	Тип данных
 Date	Дата
+Default value	Значение по умолчанию
 Delete	Удалить
 Deny	Запретить
 Depth	Глубина
@@ -508,6 +509,7 @@ Range	Диапазон
 Rated current	Номинальный ток
 Rated power	Номинальная мощность
 Rated voltage	Номинальное напряжение
+Read only	Только чтение
 Rear wall	Задняя стенка
 Reason for the test	Причина испытания
 Rectangle	Прямоугольник
@@ -574,6 +576,7 @@ Section	Раздел
 Segment	Участок
 Select	Выбрать
 Select a part in the tree or create a new one.	Выберите изделие в дереве или создайте новое.
+Selection list	Список выбора
 Sensor	Датчик
 Sensors, switches, pushbuttons	Датчики, выключатели, кнопки
 Server	Сервер

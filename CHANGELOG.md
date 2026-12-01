@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Property catalog on the website:** `reference/properties/` lists every built-in property by object
+  class and category, and a page for every property (`reference/property-<key>/`, in English,
+  German, French and Spanish) gives its key, permanent id, object classes, data type, unit,
+  selection list and whether it is read only; a new property gets its page with the next
+  build, a test fails otherwise.
 - **Several projects open at once:** *File › Open › Open project in new window…* and
   *View › New project in new window* open a project in a window of its own beside the
   open ones; each window names its project (and marks unsaved changes with a star), the
