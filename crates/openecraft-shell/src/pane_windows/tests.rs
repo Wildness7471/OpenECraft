@@ -201,3 +201,27 @@ fn windows_on_a_monitor_that_is_gone_come_onto_the_first_monitor() {
     w.clamp(&[]);
     assert_eq!(w, before);
 }
+
+#[test]
+fn the_places_of_project_windows_come_back_onto_the_windows_taken_out() {
+    let mut main = default_tree_for(Workspace::Panel);
+    let mut w = PaneWindows::default();
+    let a = w.open(&mut main, Pane::Project(1)).unwrap();
+    w.open(&mut main, Pane::Project(2)).unwrap();
+    w.open(&mut main, Pane::LayoutView).unwrap();
+    w.get_mut(a).unwrap().geometry = Some(Geometry::of([2500.0, 100.0], [800.0, 600.0], 1.0));
+    w.get_mut(a).unwrap().maximized = true;
+    let places = w.project_places();
+    assert_eq!(places.len(), 2, "windows of panes have no project");
+    // The windows are moved by the system, then the saved places are given back.
+    let mut projects = w.take_projects();
+    for p in &mut projects {
+        p.geometry = None;
+        p.maximized = false;
+    }
+    PaneWindows::place_projects(&mut projects, &places);
+    let one = projects.iter().find(|p| p.project() == Some(1)).unwrap();
+    assert_eq!(one.geometry, Some(Geometry::of([2500.0, 100.0], [800.0, 600.0], 1.0)));
+    assert!(one.maximized);
+    assert_eq!(projects.iter().find(|p| p.project() == Some(2)).unwrap().geometry, None);
+}

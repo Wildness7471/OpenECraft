@@ -87,3 +87,36 @@ fn a_point_is_on_a_monitor_by_its_pixels() {
     assert!(!LEFT.holds([1920.0, 0.0]));
     assert!(!LEFT.holds([-1.0, 5.0]));
 }
+
+#[test]
+fn the_places_of_the_main_window_and_of_project_windows_are_in_the_file() {
+    let mut files = Mem::default();
+    let mut f = Follower::default();
+    let place = WindowPlace { geometry: Some(crate::pane_windows::Geometry::of([2000.0, 40.0], [1200.0, 800.0], 1.0)), maximized: true, fullscreen: false };
+    let mut now = layout("x");
+    now.main_window = Some(place);
+    now.project_windows = vec![(3, place)];
+    f.update(&[LEFT, RIGHT], &mut files, &mut || now.clone());
+    f.update(&[LEFT, RIGHT], &mut files, &mut || now.clone());
+    f.update(&[LEFT], &mut files, &mut || layout("one"));
+    let back = f.update(&[LEFT, RIGHT], &mut files, &mut || layout("one")).expect("the file");
+    assert_eq!(back.main_window, Some(place));
+    assert_eq!(back.project_windows, vec![(3, place)]);
+}
+
+#[test]
+fn the_main_window_goes_to_its_place_or_onto_a_monitor_that_exists() {
+    use egui::ViewportCommand as C;
+    let g = crate::pane_windows::Geometry::of([2000.0, 40.0], [1200.0, 800.0], 1.0);
+    let place = WindowPlace { geometry: Some(g), maximized: true, fullscreen: false };
+    let both = main_window_commands(&place, &[LEFT, RIGHT], 1.0);
+    assert!(both.contains(&C::OuterPosition(egui::pos2(2000.0, 40.0))) && both.contains(&C::InnerSize(egui::vec2(1200.0, 800.0))));
+    assert_eq!(both.last(), Some(&C::Maximized(true)));
+    // The monitor of the place is gone: on the first one, not maximized.
+    let one = main_window_commands(&place, &[Monitor { w: 1280, h: 720, ..LEFT }], 1.0);
+    assert!(one.contains(&C::OuterPosition(egui::pos2(48.0, 48.0))));
+    assert!(one.contains(&C::InnerSize(egui::vec2(960.0, 540.0))));
+    assert!(!one.contains(&C::Maximized(true)));
+    // No place saved: nothing is sent.
+    assert!(main_window_commands(&WindowPlace::default(), &[LEFT], 1.0).is_empty());
+}

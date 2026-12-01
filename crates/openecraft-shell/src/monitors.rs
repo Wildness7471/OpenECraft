@@ -4,6 +4,7 @@
 //! plugged in again). No UI code: the editor feeds in the monitors the system reports
 //! and a place for the files (`Files`).
 
+use crate::pane_windows::WindowPlace;
 use crate::workspaces::Layout;
 
 /// A monitor in pixels of the system (position of its top left corner and size).
@@ -33,6 +34,23 @@ pub fn setup_key(monitors: &[Monitor]) -> String {
 /// The file of a setup.
 pub fn file_name(key: &str) -> String {
     format!("workspace-{key}.json")
+}
+
+/// What to tell the main window to put it where a workspace file has it, within the
+/// monitors that exist now (`ppp`: its pixels per point now); nothing for no place.
+pub fn main_window_commands(place: &WindowPlace, monitors: &[Monitor], ppp: f32) -> Vec<egui::ViewportCommand> {
+    let Some(mut g) = place.geometry else { return Vec::new() };
+    let moved = g.clamp(monitors, 0);
+    let [x, y] = g.position(ppp);
+    let mut sent = vec![egui::ViewportCommand::Fullscreen(false), egui::ViewportCommand::Maximized(false)];
+    sent.push(egui::ViewportCommand::OuterPosition(egui::pos2(x, y)));
+    sent.push(egui::ViewportCommand::InnerSize(egui::vec2(g.size[0], g.size[1])));
+    if !moved && place.fullscreen {
+        sent.push(egui::ViewportCommand::Fullscreen(true));
+    } else if !moved && place.maximized {
+        sent.push(egui::ViewportCommand::Maximized(true));
+    }
+    sent
 }
 
 /// Where the files of the setups are kept.

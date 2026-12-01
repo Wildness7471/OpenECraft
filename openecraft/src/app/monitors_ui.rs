@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::monitors::{Files, Follower, Monitor};
+use crate::pane_windows::{Geometry, WindowPlace};
 
 /// The files of the setups in a folder of the data of the app.
 struct Folder(String);
@@ -26,10 +27,15 @@ pub(super) struct MonitorSetups {
     follower: Follower,
     /// Frames until the monitors are asked again.
     wait: u8,
+    /// Where the main window was last when it was neither maximized nor full screen.
+    normal: Option<Geometry>,
 }
 
 /// Frames between two questions to the system for its monitors.
 const EVERY: u8 = 15;
+
+/// Frames to leave the main window alone after it was put in its place.
+const AFTER_RESTORE: u8 = 60;
 
 impl App {
     /// Every frame: keeps the places of the windows in the file of the setup and
@@ -43,20 +49,37 @@ impl App {
             return;
         }
         self.monitor_setups.wait = EVERY;
-        let Some(folder) = openecraft_ui::io::data_folder("workspaces") else { return };
-        let mut monitors: Vec<Monitor> = openecraft_ui::io::monitors().into_iter().map(|[x, y, w, h]| Monitor { x, y, w: w.max(0) as u32, h: h.max(0) as u32 }).collect();
-        if monitors.is_empty() {
-            // Where the system lists none, the monitor of the main window is the setup.
-            let (size, ppp) = ctx.input(|i| (i.viewport().monitor_size, i.pixels_per_point));
-            monitors = size.map(|s| Monitor { x: 0, y: 0, w: (s.x * ppp) as u32, h: (s.y * ppp) as u32 }).into_iter().collect();
+        // Only where the system lists its monitors: the size of one monitor beside the
+        // window changes with the zoom of the UI and would tell setups apart wrongly.
+        let monitors: Vec<Monitor> = openecraft_ui::io::monitors().into_iter().map(|[x, y, w, h]| Monitor { x, y, w: w.max(0) as u32, h: h.max(0) as u32 }).collect();
+        let Some(folder) = openecraft_ui::io::data_folder("workspaces").filter(|_| !monitors.is_empty()) else { return };
+        let (outer, inner, maximized, fullscreen, minimized, ppp) = ctx.input(|i| {
+            let v = i.viewport();
+            (v.outer_rect, v.inner_rect, v.maximized == Some(true), v.fullscreen == Some(true), v.minimized == Some(true), i.pixels_per_point)
+        });
+        if let (Some(o), Some(i), false, false, false) = (outer, inner, maximized, fullscreen, minimized) {
+            self.monitor_setups.normal = Some(Geometry::of([o.min.x, o.min.y], [i.width(), i.height()], ppp));
         }
+        let main = WindowPlace { geometry: self.monitor_setups.normal, maximized, fullscreen };
         let mut files = Folder(folder);
         let mut follower = std::mem::take(&mut self.monitor_setups.follower);
-        let restored = follower.update(&monitors, &mut files, &mut || self.current_layout(""));
+        let restored = follower.update(&monitors, &mut files, &mut || {
+            let mut layout = self.current_layout("");
+            layout.main_window = Some(main);
+            layout
+        });
         self.monitor_setups.follower = follower;
         if let Some(layout) = restored {
-            self.apply_layout(&layout);
+            // Only the places: the workspace, ribbon and navigator tab stay as they are.
+            self.apply_windows(&layout);
             self.shell.windows.clamp(&monitors);
+            if let Some(place) = layout.main_window {
+                for c in crate::monitors::main_window_commands(&place, &monitors, ppp) {
+                    ctx.send_viewport_cmd(c);
+                }
+                self.monitor_setups.normal = place.geometry;
+                self.monitor_setups.wait = AFTER_RESTORE;
+            }
         }
     }
 }
