@@ -51,7 +51,7 @@ fn ray_pick_equals_brute_force() {
             if dir == [0.0; 3] {
                 continue;
             }
-            let accept = |i: usize| k % 3 != 0 || i % 2 == 0;
+            let accept = |i: usize| k % 3 != 0 || i.is_multiple_of(2);
             assert_eq!(bvh.ray(origin, dir, accept), brute(&boxes, origin, dir, accept), "n {n} ray {k}");
         }
     }
