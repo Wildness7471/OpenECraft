@@ -14,6 +14,12 @@ use std::path::{Path, PathBuf};
 
 pub mod conformance;
 
+/// The split project folder with the tracking of foreign changes (`Tracked`). The one
+/// place that names `storage::folder`: callers reach it here (a convention test). A save
+/// that compares with the files read (`save_tracked`) is not a commit of the trait yet.
+/// shortcut: facade over the folder functions, fold `Tracked` into `FolderStore` with the session commit (PR 5)
+pub use crate::storage::folder as split_folder;
+
 /// Counts the commits of a store; a store opened from storage starts at 0.
 pub type Revision = u64;
 

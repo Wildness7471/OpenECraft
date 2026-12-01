@@ -75,7 +75,7 @@ impl App {
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
     fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
-        let path = if io::is_split(&path) { openecraft_core::storage::folder::place(std::path::Path::new(&path)).display().to_string() } else { path };
+        let path = if io::is_split(&path) { openecraft_core::store::split_folder::place(std::path::Path::new(&path)).display().to_string() } else { path };
         io::write_project(&self.io, &path, &self.session.prj, &mut self.session.tracked).map(|foreign| (path, foreign))
     }
 
@@ -100,7 +100,7 @@ impl App {
                 }
                 // The files of others are read in; the undo steps keep them.
                 let names = self.session.tracked.as_ref().map(|t| t.foreign().clone()).unwrap_or_default();
-                match openecraft_core::storage::folder::open_tracked(std::path::Path::new(&path)) {
+                match openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
                     Ok((disk, _, tracked)) => {
                         self.session.take_over(&disk, &names, tracked);
                         self.editor.selection.clear();

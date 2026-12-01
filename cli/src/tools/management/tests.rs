@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::store::ProjectStore;
 use crate::testing::*;
 use openecraft_core::model::Project;
 
@@ -108,7 +109,7 @@ fn projects_are_converted_between_file_split_folder_and_archive() {
     assert_eq!(run(&mut s, "archive_info", json!({ "path": archive })).unwrap()["name"], demo.info.name.as_str());
     let other = dir.join("other").join("p.oecp").display().to_string();
     run(&mut s, "convert_project", json!({ "path": archive, "output": other })).unwrap();
-    assert!(openecraft_core::storage::folder::open(Path::new(&other)).unwrap().0 == demo);
+    assert!(openecraft_core::store::FolderStore::open(Path::new(&other)).unwrap().load().unwrap().project == demo);
     assert!(run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "format": "zip" })).unwrap_err().contains("zip"));
 
     // Split projects are found and changed like project files.
@@ -118,7 +119,7 @@ fn projects_are_converted_between_file_split_folder_and_archive() {
     assert_eq!((found[0]["path"].as_str(), found[0]["pages"].as_u64()), (index.to_str(), Some(demo.pages.len() as u64)));
     let out = run(&mut s, "batch_project_properties", json!({ "files": index.display().to_string(), "set": { "creator": "NS" } })).unwrap();
     assert_eq!(out[0]["written"], true);
-    assert_eq!(openecraft_core::storage::folder::open(&index).unwrap().0.info.creator, "NS");
+    assert_eq!(openecraft_core::store::FolderStore::open(&index).unwrap().load().unwrap().project.info.creator, "NS");
     let out = run(&mut s, "batch_project_properties", json!({ "files": index.display().to_string(), "set": { "creator": "NS" } })).unwrap();
     assert_eq!(out[0]["written"], false);
 

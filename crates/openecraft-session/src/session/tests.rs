@@ -489,7 +489,7 @@ fn a_device_moved_into_a_structure_box_takes_its_structure_in_the_same_undo_step
 
 #[test]
 fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
-    use openecraft_core::storage::folder;
+    use openecraft_core::store::split_folder as folder;
     let dir = std::env::temp_dir().join(format!("openecraft-session-foreign-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let index = dir.join("p.oecp");
