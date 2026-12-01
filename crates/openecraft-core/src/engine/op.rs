@@ -1,0 +1,203 @@
+//! Operations. `Legacy` is the interim one: what snapshot comparison finds.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use serde::{Deserialize, Serialize};
+
+use crate::model::*;
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Op {
+    Legacy(Box<Patch>),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum EngineError {
+    /// The field is not what the op expects (changed by someone else).
+    Stale(String),
+}
+
+impl fmt::Display for EngineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            EngineError::Stale(n) => write!(f, "project field {n} changed meanwhile"),
+        }
+    }
+}
+
+impl std::error::Error for EngineError {}
+
+/// One changed top-level field of the project.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Change {
+    pub before: FieldValue,
+    pub after: FieldValue,
+}
+
+impl Change {
+    /// Name of the changed project field.
+    pub fn field(&self) -> &'static str {
+        self.after.name()
+    }
+}
+
+/// The changed top-level fields of a project, with their old and new values.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Patch {
+    pub changes: Vec<Change>,
+}
+
+/// The one list of the fields of `Project` with their types (all but `id_floor` and
+/// `symbol_cache`, whose `PartialEq` is always true, as `history.rs` relies on). It makes
+/// `FieldValue`, a field's value with its own type: nothing passes through serde on the
+/// way, so runtime data such as `PageTable::targets` survives. The destructuring has no
+/// `..`, so a new model field does not compile until it is listed here.
+macro_rules! project_fields {
+    ($($f:ident: $t:ty),* $(,)?) => {
+        // Variants are the project's own fields, sized as they are; each value lives in a patch only.
+        #[allow(non_camel_case_types, clippy::large_enum_variant)]
+        #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+        pub enum FieldValue {
+            $($f($t)),*
+        }
+
+        impl FieldValue {
+            pub fn name(&self) -> &'static str {
+                match self { $(FieldValue::$f(_) => stringify!($f)),* }
+            }
+
+            /// The value of the same field of `p` now.
+            fn current(&self, p: &Project) -> FieldValue {
+                match self { $(FieldValue::$f(_) => FieldValue::$f(p.$f.clone())),* }
+            }
+
+            fn is_in(&self, p: &Project) -> bool {
+                match self { $(FieldValue::$f(v) => p.$f == *v),* }
+            }
+
+            fn put(&self, p: &mut Project) {
+                match self { $(FieldValue::$f(v) => p.$f = v.clone()),* }
+            }
+        }
+
+        /// The changed fields of `b` against `a`, in the order of the list.
+        fn changed(a: &Project, b: &Project) -> Vec<Change> {
+            let Project { $($f: _,)* id_floor: _, symbol_cache: _ } = a;
+            let mut out = Vec::new();
+            $(if a.$f != b.$f {
+                out.push(Change { before: FieldValue::$f(a.$f.clone()), after: FieldValue::$f(b.$f.clone()) });
+            })*
+            out
+        }
+    };
+}
+
+project_fields!(
+    format: u32,
+    info: ProjectInfo,
+    pages: Vec<Page>,
+    sections: Vec<Section>,
+    parts: Vec<Part>,
+    import_sources: BTreeMap<String, openecraft_parts::Shared<serde_json::Value>>,
+    devices: BTreeMap<String, DeviceData>,
+    layout: Layout,
+    cables: Vec<Cable>,
+    wire_numbering: WireNumbering,
+    potentials: Vec<potentials::PotentialDef>,
+    wire_defaults: potentials::WireDefaults,
+    wire_colors: bool,
+    wire_settings: WireSettings,
+    strips: BTreeMap<String, StripData>,
+    plugs: BTreeMap<String, plugs::PlugData>,
+    plc_cards: BTreeMap<String, PlcCard>,
+    plc: plc_hw::Hardware,
+    revisions: Vec<revision::Revision>,
+    harnesses: Vec<harness::Harness>,
+    symbols: symlib::SymbolList,
+    forms: forms::Forms,
+    report_blocks: Vec<report_blocks::ReportBlock>,
+    configuration: config::Configuration,
+    template: project_template::TemplateDefinition,
+    marking: marking::Settings,
+    fluid: fluid::FluidSettings,
+    pct_loops: Vec<process::PctLoop>,
+    languages: translation::Languages,
+    wiring_marks: Vec<wiring::WiringMark>,
+    mounting_marks: Vec<mounting::MountingMark>,
+    preplanning: preplanning::Preplanning,
+    structures: structure::Structures,
+    page_templates: Vec<page_templates::PageTemplate>,
+    layers: Vec<graphics::Layer>,
+    default_layers: graphics::DefaultLayers,
+    workflow: revision::Workflow,
+    baselines: Vec<compare::Baseline>,
+    review: review::Review,
+    inspection: inspection::Inspection,
+    electrical: electrical::Electrical,
+    property_db: properties::Library,
+    field: field::Field,
+    subprojects: subproject::Subprojects,
+    model_options: options::ModelOptions,
+    xref: CrossRefs,
+    check_settings: checks::CheckSettings,
+    integration: integration::Integration,
+    clients: crate::objectid::Clients,
+    device_ids: BTreeMap<String, u64>,
+    next_id: u64,
+    client: u16,
+);
+
+impl Patch {
+    /// The patch from `before` to `after`; `None` exactly when the projects are equal.
+    pub fn between(before: &Project, after: &Project) -> Option<Patch> {
+        let changes = changed(before, after);
+        (!changes.is_empty()).then_some(Patch { changes })
+    }
+
+    pub fn inverse(&self) -> Patch {
+        Patch { changes: self.changes.iter().rev().map(|c| Change { before: c.after.clone(), after: c.before.clone() }).collect() }
+    }
+
+    fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
+        for c in &self.changes {
+            if !c.before.is_in(p) {
+                return Err(EngineError::Stale(c.field().into()));
+            }
+            c.after.put(p);
+        }
+        Ok(())
+    }
+}
+
+impl Op {
+    pub fn inverse(&self) -> Op {
+        match self {
+            Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
+        }
+    }
+
+    /// What the fields this op changes hold in `p` now, to put back when a later op fails.
+    pub(super) fn saved(&self, p: &Project) -> Vec<FieldValue> {
+        match self {
+            Op::Legacy(patch) => patch.changes.iter().map(|c| c.before.current(p)).collect(),
+        }
+    }
+
+    pub(super) fn restore(saved: Vec<FieldValue>, p: &mut Project) {
+        for v in saved.iter().rev() {
+            v.put(p);
+        }
+    }
+
+    pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
+        match self {
+            Op::Legacy(patch) => patch.apply(p),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

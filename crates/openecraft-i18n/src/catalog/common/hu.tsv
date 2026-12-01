@@ -671,6 +671,7 @@ Undo	Visszavonás
 Unexpected argument: {}	Váratlan argumentum: {}
 Unit	Egység
 Unknown column: {}	Ismeretlen oszlop: {}
+Unknown command: {}	Ismeretlen parancs: {}
 Unknown connector: {}	Ismeretlen összekötő: {}
 Unknown enclosure system: {}	Ismeretlen szekrényrendszer: {}
 Unknown face: {}	Ismeretlen felület: {}

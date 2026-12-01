@@ -14,6 +14,7 @@ use super::OUTER_WALLS;
 use eframe::egui_glow;
 use eframe::glow::{self, HasContext};
 use egui::{Color32, Pos2, Rect, Vec2};
+use openecraft_core::parts::bvh::Frustum;
 use openecraft_core::parts::vec3::{dot, sub, V3};
 use std::sync::{Arc, Mutex};
 
@@ -57,6 +58,16 @@ impl Camera {
     /// one in depth.
     pub fn ray(&self, at: Vec2) -> V3 {
         std::array::from_fn(|i| self.fwd[i] + (self.right[i] * at.x - self.up[i] * at.y) / self.f)
+    }
+
+    /// What a view of `size` points sees from the nearest depth on, widened by `pad` points
+    /// on every side.
+    pub fn frustum(&self, size: Vec2, pad: f32) -> Frustum {
+        let (hx, hy) = ((size.x / 2.0 + pad) / self.f, (size.y / 2.0 + pad) / self.f);
+        let plane = |n: V3| (n, -dot(n, self.eye));
+        let side = |d: V3, h: f32, s: f32| plane(std::array::from_fn(|i| d[i] * s + self.fwd[i] * h));
+        let (n, d) = plane(self.fwd);
+        Frustum(vec![side(self.right, hx, 1.0), side(self.right, hx, -1.0), side(self.up, hy, 1.0), side(self.up, hy, -1.0), (n, d - NEAR)])
     }
 
     /// Matrix (column major) to the clip space of a view of `size` points that shows the

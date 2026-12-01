@@ -69,6 +69,20 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   arrow keys move through every ribbon tab, wrapping around at the ends.
 - **Add New in the pane menu:** the three-dot menu of a pane lists the tools that are
   closed and adds the one picked as a tab beside the pane.
+- **Command line (roadmap 1.17):** the status bar has a command line (Ctrl+Space or
+  Home › Find › Command line). Type the name of any command of the editor (`save_as`,
+  `zoom in`) or a short alias (`l` line, `rec` rectangle, `c` circle, `m` move, `sa`
+  save, `u` undo, and more) or a word of its title in your language, and press Enter;
+  the best match is shown while you type, Esc clears. Typed points of the status bar
+  also take a length and an angle: `@50<30` is 50 mm from the last point at 30 degrees,
+  counter-clockwise from the right. Window selection (drag from left to right: items
+  inside) and crossing selection (from right to left: items touched) were already in the
+  page editor and are covered by more tests. Still open: dynamic input at the cursor.
+- **Faster 3D view when zoomed in on a large panel layout:** the processor drawing of the
+  3D view and the picking of a click leave out the equipment outside the view, found with
+  a bounding volume tree over the boxes (`openecraft_parts::bvh`). In a field of 10 000
+  boxes, a view of a part of it takes 19 ms and the whole field 420 ms. The whole field
+  is still slow (ordering all pairs of boxes), and the graphics card drawing is unchanged. Nothing looks different.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
@@ -312,6 +326,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   come back from the saved document (`.FCStd`). Both tools have a connector in the
   enterprise integration, with the review of changes and the conflict detection of
   the others ([#264](https://github.com/nilres/OpenECraft/issues/264)).
+- **Page in a window of its own:** *View › Page in new window* (or the pane menu of the
+  page tab) shows the page in a window with its own ribbon, to move to another monitor;
+  every command works there and edits stay in step with the main window, which keeps
+  the start page when the page was its only document. *Page back to main window* (or
+  closing the window) puts it back. Dragging a tab out of the window is not done yet.
 - **Several monitors:** pane menu › *Open in new window* shows a pane in a window of
   its own that moves to another monitor, maximizes and goes full screen (`F11`,
   *View › Full screen*); a window holds several panes as tabs or side by side, *Move to

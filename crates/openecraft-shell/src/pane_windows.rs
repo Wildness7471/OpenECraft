@@ -2,10 +2,10 @@
 //! or shows full screen (the 3D view beside the schematic on a second monitor). Each
 //! window has its own tile tree, so it holds several panes as tabs or side by side. A
 //! pane is in one place only: the main window's tree or one of the windows. The page
-//! stays in the main window with the ribbon. The windows belong to their workspace
+//! can be in a window too, every window has the ribbon. The windows belong to their workspace
 //! like its tree (`crate::dock::Side`). No UI code: `app/pane_windows_ui.rs` draws them.
 
-use crate::dock::{self, Pane};
+use crate::dock::{self, Pane, ToolPane};
 use egui_tiles::{Tile, Tree};
 use serde::{Deserialize, Serialize};
 
@@ -81,6 +81,9 @@ impl PaneWindow {
 #[serde(default)]
 pub struct PaneWindows {
     pub list: Vec<PaneWindow>,
+    /// The start page was docked in the main window for the page that left it alone
+    /// (`keep_document`); it goes again when a document comes back.
+    pub start_for_page: bool,
 }
 
 impl PaneWindows {
@@ -111,10 +114,30 @@ impl PaneWindows {
         self.list.iter().map(|w| w.id).collect()
     }
 
-    /// A pane can go to a window of its own unless it is the page (it stays with the
-    /// ribbon) or the last document of the main window.
+    /// A pane can go to a window of its own unless it is the last document of the main
+    /// window. The page can always go: the main window then gets the start page as its
+    /// document (`keep_document`). Every window has the ribbon.
     pub fn can_move(main: &Tree<Pane>, pane: Pane) -> bool {
-        pane != Pane::Page && (dock::find(main, pane).is_none() || dock::can_close(main, pane))
+        pane == Pane::Page || dock::find(main, pane).is_none() || dock::can_close(main, pane)
+    }
+
+    /// The main window keeps a document: when the page left it alone, the start page
+    /// takes its place.
+    fn keep_document(&mut self, main: &mut Tree<Pane>) {
+        if !dock::panes(main).iter().any(|p| p.is_document()) {
+            dock::show(main, Pane::Tool(ToolPane::Start));
+            self.start_for_page = true;
+        }
+    }
+
+    /// A document is back in the main window: the start page that took its place goes.
+    fn drop_start(&mut self, main: &mut Tree<Pane>) {
+        let start = Pane::Tool(ToolPane::Start);
+        if let (true, Some(id)) = (std::mem::take(&mut self.start_for_page), dock::find(main, start)) {
+            if dock::panes(main).iter().any(|p| p.is_document() && *p != start) {
+                main.remove_recursively(id);
+            }
+        }
     }
 
     /// Takes a pane out of the main tree or out of its window (a window left empty
@@ -143,6 +166,7 @@ impl PaneWindows {
             }
         }
         self.detach(main, pane);
+        self.keep_document(main);
         let id = self.list.iter().map(|w| w.id).max().unwrap_or(1) + 1;
         self.list.push(PaneWindow::new(id, pane));
         Some(id)
@@ -154,6 +178,7 @@ impl PaneWindows {
             return false;
         }
         self.detach(main, pane);
+        self.keep_document(main);
         // The window may have closed because the pane was its last one.
         match self.get_mut(id) {
             Some(w) => dock::show(&mut w.tree, pane),
@@ -167,6 +192,7 @@ impl PaneWindows {
         if self.find(pane).is_some() {
             self.detach(main, pane);
             dock::show(main, pane);
+            self.drop_start(main);
         }
     }
 
@@ -179,6 +205,7 @@ impl PaneWindows {
         for p in w.panes() {
             dock::show(main, p);
         }
+        self.drop_start(main);
         // The panes seen in the window are the ones seen after it closed.
         for p in shown {
             main.make_active(|_, tile| matches!(tile, Tile::Pane(q) if *q == p));
@@ -199,8 +226,8 @@ impl PaneWindows {
         self.detach(&mut scratch, pane);
     }
 
-    /// Makes the read windows consistent with the main tree: the page and panes
-    /// docked in the main window or in an earlier window are dropped from them, empty
+    /// Makes the read windows consistent with the main tree: panes docked in the main
+    /// window or in an earlier window are dropped from them, empty
     /// windows and windows with the same id are dropped.
     pub fn tidy(&mut self, main: &Tree<Pane>) {
         let mut seen: Vec<Pane> = dock::panes(main);
@@ -212,7 +239,7 @@ impl PaneWindows {
         });
         for w in &mut self.list {
             for p in w.panes() {
-                if p == Pane::Page || seen.contains(&p) {
+                if seen.contains(&p) {
                     if let Some(id) = dock::find(&w.tree, p) {
                         w.tree.remove_recursively(id);
                     }
