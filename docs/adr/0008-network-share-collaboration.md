@@ -1,0 +1,56 @@
+# ADR 0008: Collaboration on network shares
+
+| | |
+| --- | --- |
+| **Status** | Proposed |
+| **Roadmap item** | [0.15](../roadmap/phase-0-decisions.md#0-15) |
+
+## Context
+
+Several people working on one project today need the project server (`openecraft-project-server`), which locks pages and
+projects-wide data separately and merges locked parts on save (`crates/openecraft-core/src/collab.rs`). A small team with
+a project folder on a network share has no server and would otherwise open the same files at once, which corrupts a SQLite
+database over a network file system. Item [0.9](../roadmap/phase-0-decisions.md#0-9) separately decides server-ordered
+co-authoring for teams.
+
+## Decision
+
+On a shared folder, **the app of one user hosts the session and the others join it as guests**
+([collaboration.md](../architecture/collaboration.md#collaboration-on-a-network-share)).
+
+- The first user to open the project is the host. It writes a session file into the project folder with address, port, a
+  session key, its certificate fingerprint and a heartbeat it renews every few seconds.
+- Guests read the session file and connect directly over the local network with the team-server protocol. Each takes its
+  own client number ([ADR 0001](0001-object-ids.md)).
+- Only the host writes the database, in exclusive mode (so the WAL journal works on the share). The host puts every operation
+  in order ([ADR 0002](0002-operations-write-path.md)) and broadcasts it; conflicts are decided per property.
+- The host hands over when it closes; when the heartbeat stops a guest takes over after a few seconds, the database recovers
+  from its journal, and guests resend unconfirmed edits. Every takeover raises a session number, and a host that finds a
+  higher one stops writing and rejoins as a guest.
+- A project can name a permanent owner machine that hosts whenever it runs.
+- The connection is encrypted and guests check the host's certificate against the session file. Only people who can read
+  the share can read the key.
+- Guests that cannot reach the host open read-only; a lone user can check the project out and edit a local copy.
+
+## Consequences
+
+- Positive: team editing without a server to install; the same protocol and code as the team server, so the host can be
+  a server later; local speed for the host and 1 to 5 ms for guests on a local network.
+- Negative: the host's computer must stay on and reachable; firewalls leave guests read-only; takeover and fencing are
+  subtle and need failure tests (kill the host, pause the network).
+- Negative: relies on the share honouring file locks and exclusive access.
+- Rules out: several writers on the database, and file-lock based page locking on the share.
+
+## Alternatives considered
+
+- **Always a server.** Simplest model, but needs a machine and an administrator for every small team.
+- **Page locks through files on the share.** No host, but locks vanish with a crash and SQLite over SMB with several
+  writers is unsafe.
+- **Peer-to-peer CRDT.** No host, but CRDTs are ruled out for property-level rules and rights
+  ([README of the architecture](../architecture/README.md)).
+
+## Links
+
+- [collaboration.md#collaboration-on-a-network-share](../architecture/collaboration.md#collaboration-on-a-network-share), [storage.md#storage](../architecture/storage.md#storage)
+- [Roadmap 0.15](../roadmap/phase-0-decisions.md#0-15), related 0.9
+- Related: [ADR 0003](0003-project-folder-and-store.md)
