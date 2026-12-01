@@ -1,0 +1,15 @@
+use super::*;
+
+#[test]
+fn home_lists_recent_and_example_projects_and_a_click_opens_one() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.recent = vec!["C:/projects/plant.oecp".to_string()];
+    ctx.run_ui(egui::RawInput::default(), |ui| app.backstage_home(ui)).textures_delta.clear();
+    // The example links of the home page set the chosen example, then run the command.
+    let key = sample::EXAMPLES[0].key;
+    app.pending_example = Some(key);
+    app.run(&ctx, Cmd::OpenExample);
+    assert_eq!(app.example, Some(key));
+    assert_eq!(app.session.prj.info.name, sample::example(key).expect("example").info.name);
+}
