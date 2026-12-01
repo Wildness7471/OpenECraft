@@ -3,8 +3,7 @@ use crate::engine::op::Patch;
 use crate::model::Project;
 
 fn txn() -> Txn {
-    let mut b = Project::default();
-    b.next_id = 7;
+    let b = Project { next_id: 7, ..Project::default() };
     let mut c = b.clone();
     c.wire_colors = true;
     let ops = vec![

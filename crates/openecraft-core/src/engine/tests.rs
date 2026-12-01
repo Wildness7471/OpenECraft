@@ -12,9 +12,7 @@ fn set_id(client: ClientId, from: u64, to: u64) -> Txn {
 }
 
 fn engine() -> Engine {
-    let mut p = Project::default();
-    p.next_id = 1;
-    Engine::new(p)
+    Engine::new(Project { next_id: 1, ..Project::default() })
 }
 
 #[test]
