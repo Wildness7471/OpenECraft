@@ -123,7 +123,33 @@ A function has **connection points**. A point is a row with a permanent ID, so t
 
 **Invariants.** *Rejected:* a function's number of points equals its definition's, except for a definition that takes any number. *On a standard switch:* points are matched by `designation`; a point the new symbol lacks stays with the old symbol and is reported ([ids-and-names.md](ids-and-names.md#ids)).
 
-**Depends on [AG-02](coverage.md#ag-02-stable-identity-and-stored-data-of-derived-connections-nets-and-potentials-adr).** What a connection is (stored or derived) is open; this section only fixes the endpoints a connection joins.
+## Connections and definition points
+
+Resolves [AG-02](../roadmap/decisions.md#d-ag02): as in EPLAN, a connection is generated from the drawing, and the data a user enters on it is stored on a definition point placed on the line ([E-06-001](../eplan-reference/06-connections.md), [E-06-021](../eplan-reference/06-connections.md)).
+
+**There is no `connections` table.** The connection query (nets as incremental queries, [queries.md](queries.md#computation-and-extensibility)) yields connections from lines and connection points. Nothing stores a connection row, so a redraw cannot leave stale rows.
+
+**`definition_point`** is an object kind with a permanent ID ([ids-and-names.md](ids-and-names.md#ids)).
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Object ID |
+| `line_id`, `t` | The line it sits on and its position along it (0 to 1). Null `line_id` for an unplaced connection |
+| `from_point`, `to_point` | Only with a null line: the two connection point IDs of an unplaced (pre-planned) connection ([E-06-098](../eplan-reference/06-connections.md)) |
+| `targets` | `this` (the connection under it, the default) or `bundle` (every connection of the line, for single-line display and bundles) |
+| property values | `number`, `colour`, `cross_section`, `cable`, `core`, `description`, manual designation and so on, as properties with the usual override levels ([properties.md](properties.md#property-definitions)); an empty value means "not set here" |
+
+**Derived key.** A generated connection has no ID of its own. Its key is the pair of connection point IDs it joins, ordered by the source and target rule ([E-06-005](../eplan-reference/06-connections.md)). Reports, routing, numbering and cable cores refer to a connection by this key (`connection_key`), and `core.connection_id` of [Bundles of connections](#bundles-of-connections) holds it. The key changes only when an endpoint point is replaced, and a standard switch keeps point IDs ([ids-and-names.md](ids-and-names.md#ids)). A net with more than two points gives one connection per source and target pair.
+
+**Which values a connection has.** From strongest to weakest: the definition point on its line, the cable definition line it crosses, the potential, the project setting ([E-06-021](../eplan-reference/06-connections.md)). Edits in a navigator or a report write to the definition points of that connection; if there is none, one is placed at a unique place ([E-06-015](../eplan-reference/06-connections.md)).
+
+**Split and merge.** When a device or interruption splits a line, the definition point stays with the end whose line carries it; the other end is a new connection with no special properties ([E-06-028](../eplan-reference/06-connections.md)). When a removal joins two lines, both points apply; for a property both set, the point nearer the source end wins and the check `conflicting_definition_points` reports it. A point left with no line (line deleted) is reported by the check `orphan_definition_point`, not silently deleted. Macros store definition points, not connections; on insertion connections are generated again with their values.
+
+**Operations:** `place_definition_point(line, t, values)`, `move_definition_point`, `set_property`, `delete`; numbering runs place points and write `number` on them ([operations.md](operations.md)).
+
+**Queries.** `connections()`, `connection_key(from, to)`, `values_of(connection)` (with the source of each value), `definition_points_of(connection)`.
+
+**Invariants.** *Rejected:* `t` outside 0 to 1; a point on a line that does not exist. *Checked:* a point beside no line, two points setting the same property on one connection, a bundle point with no connection below it.
 
 ## Compound devices
 
@@ -288,7 +314,7 @@ A shield with `extent = group` covers the cores joined to it by links of `kind =
 
 **Invariants.** *Rejected:* a core is on one connection and a connection on at most one core. *Checked:* core names unique within the line; a core's connection ends at points of devices (not of the line itself); the number of cores equals the part's.
 
-**Depends on.** `connection_id` depends on [AG-02](coverage.md#ag-02-stable-identity-and-stored-data-of-derived-connections-nets-and-potentials-adr): with a derived-only connection the field holds the endpoint pair. Fabrication data per wire are properties of the core and queries (AG-08, AG-22); the scope of harness units depends on [AG-26](coverage.md#ag-26-scope-of-harness-and-cable-design-adr).
+**Connection key.** `connection_id` holds the derived connection key ([Connections and definition points](#connections-and-definition-points)). Fabrication data per wire are properties of the core and queries (AG-08, AG-22); the scope of harness units depends on [AG-26](coverage.md#ag-26-scope-of-harness-and-cable-design-adr).
 
 ## PLC structure
 
@@ -371,7 +397,7 @@ Properties at the planning level (description, power, drive type and so on) are 
 
 **Invariants.** *Checked:* a planning object's level is within the project's `max_planning_level` (setting; [AG-16](coverage.md#ag-16-checks-findings-acceptance-state-schemes-scoped-runs)); a `refines` link points to an existing object (a deleted detail object is reported, not recreated); a function planning object has at most one set of detail objects per transfer. *Rejected:* a parent that is not a `segment` or `container`.
 
-**Depends on.** Connection planning objects that become connections depend on [AG-02](coverage.md#ag-02-stable-identity-and-stored-data-of-derived-connections-nets-and-potentials-adr).
+**Connections.** A planning link that becomes a connection becomes a line with its definition point ([Connections and definition points](#connections-and-definition-points)); an unplaced planned connection is a definition point with a null line.
 
 ## Regions
 

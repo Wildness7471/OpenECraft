@@ -3,10 +3,10 @@
 | | |
 | --- | --- |
 | **Status** | Proposal for discussion. Comments, questions and changes are welcome as GitHub issues or pull requests against the files of this folder |
-| **Scope** | The storage and software architecture OpenECraft is moving to; what is built when is in the [roadmap](../roadmap.md) |
+| **Scope** | The storage and software architecture OpenECraft is moving to; what is built when is in the [roadmap](../roadmap/README.md) |
 | **Open points** | Listed in [open-questions.md](open-questions.md) |
 
-The storage and software architecture the platform items of the [roadmap](../roadmap.md) build, split by topic so that a task reads only the file it needs. How EPLAN structures
+The storage and software architecture the platform items of the [roadmap](../roadmap/README.md) build, split by topic so that a task reads only the file it needs. How EPLAN structures
 the same things is collected in [eplan-reference/structure.md](../eplan-reference/structure.md); this folder holds only OpenECraft's design.
 
 ## Principles
@@ -56,6 +56,9 @@ interface.
 | [operations.md](operations.md) | Operations, undo, history |
 | [storage.md](storage.md) | Project folder, database, library items, backups |
 | [drawing-output.md](drawing-output.md) | Revision marking, layers, plot styles |
+| [layout-3d.md](layout-3d.md) | 3D layout space: placements, mounting features, constraints, patterns, derived drilling and NC data |
+| [configuration.md](configuration.md) | Rule-based configuration: component classes, instances, generation with provenance |
+| [harness.md](harness.md) | Harness and cable design: units, 3D topology, bundle routing, nailboards, library parts, reports, exchange |
 | [queries.md](queries.md) | Incremental queries, block property evaluation, reports |
 | [speed.md](speed.md) | Speed budgets |
 | [windows.md](windows.md) | Windows and workspaces |

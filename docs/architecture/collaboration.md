@@ -58,6 +58,15 @@ the host.
 why. A user who works alone can also check the project out: the project is locked for others, edited in a local
 working copy at local speed, and written back to the share as one complete replacement on closing.
 
+## Working sections and subprojects
+
+Resolves [AG-21](../roadmap/decisions.md#d-ag21). As in EPLAN, a project is divided into working sections by filter schemes ([E-01-140](../eplan-reference/01-project.md)); a subproject is the part of a project one person works on ([E-01-131](../eplan-reference/01-project.md)).
+
+- **Working section.** A saved filter: a view definition with a root kind and a filter, stored in the project ([views](queries.md#views)). It holds no list of members; the filter is evaluated on the objects. Any structure identifier or property can be a criterion (trade included), and a section with an empty filter is allowed. The section table shows, per section, whether it overlaps another, its editors and who holds it ([E-01-143](../eplan-reference/01-project.md)); overlap is a query over two filters.
+- **Edit rights.** A grant is (operation kind, section) for a user or role. The host checks an operation against it when it puts the operation in order: an operation is allowed if every object it touches is in a section the grant names. The check reads the object's state before and after the operation, so an edit cannot move an object out of the section's reach unseen. A refused operation is rejected with the reason, as other rejections.
+- **Export scope.** An export, a report or a backup may be limited to a section; the same filter selects the objects.
+- **Subproject.** A branch limited to a section ([branches](operations.md#operations-and-history)): the objects the filter selects at the time of the branch, written to a file and handed to one person. Only those objects are editable in it; objects outside are read-only context. It merges back like any branch; the merge refuses an operation that touches an object outside the section and reports it. While the subproject is out, the section is marked as held by it (locked by, [E-01-143](../eplan-reference/01-project.md)) and the host rejects edits to its objects from the main project, unless the project administrator releases it.
+
 ## Mark-up and review
 
 People who do not edit the project, on the shop floor, at the customer or on site, mark up the drawings of the

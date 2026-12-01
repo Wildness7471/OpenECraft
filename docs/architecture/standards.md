@@ -101,3 +101,68 @@ every page at once and breaks nothing.
 never two in a row; the editor refuses such a value and says why. Other white space, such as a line break or a tab,
 is allowed where a multi-line value makes sense and is shown with a visible mark (`¶` for a line break, `→` for a
 tab), so it can never be mistaken for a space.
+
+## Standards OpenECraft follows
+
+The list above is the mechanism; this section says which published standards the content of the libraries and the
+settings follow. **Clean room:** the standards are paid documents and the project holds no copy of any of them. Each
+entry below uses only what is publicly known about what the standard covers. No text, table or drawing of a standard
+is reproduced, and anything that cannot be confirmed without the document is marked **not confirmed**; whoever holds a
+copy checks it before a library, check or label format is said to follow the standard. OpenECraft claims no
+certification against any of them.
+
+**Defaults.** A new project lists `IEC` then `General` (see the list above). IEC is the default for symbols, device
+letters, structure identifiers, conductor colours and rules. NFPA, GB, GOST and JIS are selectable alternatives: a
+project picks them by editing its ordered list, and a client's standard goes in front. Which of them ship with the
+first release is [open question 3](open-questions.md). EPLAN's own scope is
+[E-03-002](../eplan-reference/03-structure.md) (IEC 81346, EN 61355-1, ISO 1219-2, NFPA; NEC and GOST not in every
+detail), its shipped sample basic projects [E-01-072](../eplan-reference/01-project.md) (IEC, sequential numbering,
+GOST variant), its libraries [E-05-004](../eplan-reference/05-symbols.md) and its change of standard
+[E-05-070](../eplan-reference/05-symbols.md).
+
+### The standards
+
+| Standard | Governs (public description) | Architecture support | Reference areas | Default configuration |
+| --- | --- | --- | --- | --- |
+| IEC 81346 | Structuring principles and reference designations: aspects of an object (function, product, location) and their prefixes | [Structure identifiers](#structure-identifiers) above (aspect and segments, prefixes and separators per project); tags in [ids-and-names.md](ids-and-names.md) | [03-structure.md](../eplan-reference/03-structure.md) (E-03-007, E-03-009, E-03-015), [04-devices.md](../eplan-reference/04-devices.md) (E-04-020) | Aspects `=` function, `+` location, `-` product; letter codes of the product aspect: not confirmed |
+| IEC 61355 | Classification and codes of document kinds | Page kinds in [domain-model.md](domain-model.md#page-kinds); page aspects and page tree of the project (code below) | [03-structure.md](../eplan-reference/03-structure.md) (E-03-017), [02-pages.md](../eplan-reference/02-pages.md) | Classification named `IEC 61355-1 (DCC)`, kind written after `&` in the page name; which codes ship: not confirmed |
+| IEC 60617 | Graphical symbols for diagrams | A symbol library of the `IEC` standard, resolved by key ([Resolving](#standards)) | [05-symbols.md](../eplan-reference/05-symbols.md) (E-05-004, E-05-017) | The IEC library first, then General; graphics drawn by OpenECraft, not copied from the standard |
+| IEC 61082 | Preparation of documents used in electrotechnology | Page kinds, plot frames, forms and title blocks of the standard; output in [drawing-output.md](drawing-output.md) | [02-pages.md](../eplan-reference/02-pages.md) (E-02-019, E-02-147), [14-reports-forms.md](../eplan-reference/14-reports-forms.md) | IEC plot frame and form in the `IEC` standard; the detailed rules: not confirmed |
+| IEC 60204-1 | Electrical equipment of machines: protective conductors, conductor sizing, marking | Checks ([queries.md](queries.md#checks)) and rule sets; conductor attributes in [properties.md](properties.md) | [06-connections.md](../eplan-reference/06-connections.md) (E-06-031, E-06-032), [15-checks.md](../eplan-reference/15-checks.md) | Rule set `iec60204-1` (`rules.rs`), on for projects from the IEC template; clause numbers it quotes: not confirmed |
+| IEC 60445 / 60446 | Identification of conductors, terminals and equipment; colours and alphanumerics for conductors | Conductor colour and number as connection properties ([properties.md](properties.md)); colour table per project | [06-connections.md](../eplan-reference/06-connections.md) (E-06-035, E-06-031), [25-numbering.md](../eplan-reference/25-numbering.md) | Colour codes of IEC 60757 as the project table (E-06-035); role of each colour and which edition applies: not confirmed |
+| IEC 62491 | Labelling of cables and cores | Cable and core labels as properties with display formats ([properties.md](properties.md#block-properties-and-formats)); labelling output as a report ([queries.md](queries.md#reports)) | [09-cables.md](../eplan-reference/09-cables.md) (E-09-010), [14-reports-forms.md](../eplan-reference/14-reports-forms.md) (E-14-066, E-14-067) | Label formats are project formats; whether the default matches 62491: not confirmed |
+| ISO 1219 | Graphical symbols (part 1) and circuit diagrams and device tags (part 2) of fluid power | A `fluid` symbol set per standard; fluid tag syntax and trades in [domain-model.md](domain-model.md) | [17-fluid-process.md](../eplan-reference/17-fluid-process.md) (E-17-006, E-17-007, E-17-010) | ISO 1219 set and tag check on in fluid projects only |
+| ISO 10628, ISA 5.1, IEC 62424 | Process diagrams and symbols (ISO 10628), instrument identification (ISA 5.1), exchange of P&ID data (IEC 62424) | A `P&ID` symbol set and process connections; exchange in [storage.md](storage.md#interchange) | [17-fluid-process.md](../eplan-reference/17-fluid-process.md) (E-17-032; process connections only partly described), [21-import-export.md](../eplan-reference/21-import-export.md) | Which of the three the default set follows, and whether 62424 exchange is built: not confirmed |
+
+### Alternatives
+
+Public descriptions only; the exact content of each is **not confirmed**.
+
+| Standard | Region and scope | What differs from the default | Reference rows |
+| --- | --- | --- | --- |
+| NFPA 79 | Electrical standard for industrial machinery, North America | Symbol set (NFPA / JIC), device letters, line-number based tags and numbers, search direction of the plot frame | [E-25-038, E-25-039](../eplan-reference/25-numbering.md), [E-04-025](../eplan-reference/04-devices.md) |
+| ANSI/IEEE 315 | Graphic symbols and reference designations, North America | Symbols and device letters used with NFPA | [E-05-004](../eplan-reference/05-symbols.md) |
+| GB (China) | National standards that adopt the IEC graphics, with letter codes of their own | National device letters; drawing frame | [E-05-110](../eplan-reference/05-symbols.md), [E-01-072](../eplan-reference/01-project.md) |
+| GOST / ESKD (Russia, CIS) | National standards and the unified system of design documentation | Device letters, drawing frames and proportions (ESKD proportions are not drawn) | [E-01-072](../eplan-reference/01-project.md) (GOST sample project) |
+| JIS (Japan) | Japanese industrial standards that adopt the IEC graphics; older symbols remain in use | Device letters; older symbols | [E-05-004](../eplan-reference/05-symbols.md) |
+
+### What exists in the code on this branch
+
+- **Page document kind (IEC 61355).** `PageAspect` in `crates/openecraft-core/src/model/structure.rs` is a page aspect
+  (`document`, written after `&`) with the name of its classification (for example `IEC 61355-1 (DCC)`) and its codes;
+  the order of the codes is the order of the pages. Forms and cross references name the kind.
+- **Configurable page tree.** `Structures::page_tree` (same file) is the project's ordered list of levels (for
+  example `=`, `location`, `document`); `crates/openecraft-core/src/page_tree.rs` builds the tree and sorts pages from
+  it, the command `set_page_tree` in `crates/openecraft-api/src/builtin/structure.rs` sets it, and PDF bookmarks follow
+  it (`pdf.rs`).
+- **Symbol sets.** `crates/openecraft-core/src/symbols.rs` holds IEC, NFPA, GB / GOST / JIS, fluid power, P&ID and
+  single-line sets as built-in libraries. The ordered list of standards and its resolving, described above, is the
+  target and is not built.
+- **Rules.** `crates/openecraft-core/src/rules.rs` has the rule set `iec60204-1`; the user documentation also names
+  IEC 61439-1 and UL 508A / NFPA 79 rule sets (`docs/features/calculations.md`; not verified in code).
+
+### Open points
+
+- Which standards, and which parts of each, ship with the first release: [open question 3](open-questions.md).
+- A holder of the standards confirms every cell marked **not confirmed** before a library, check or default label
+  format is described as following the standard.

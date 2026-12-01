@@ -110,9 +110,8 @@ an unplaced one is an operation that moves the value, not an allocation.
    ([E-25-054](../eplan-reference/25-numbering.md), [E-25-066](../eplan-reference/25-numbering.md),
    [E-08-085](../eplan-reference/08-terminals-plugs.md), [E-09-031](../eplan-reference/09-cables.md)).
 
-**Connections.** What a numbering run writes on a connection depends on whether designations are stored or derived
-(depends on [AG-02](coverage.md#ag-02-stable-identity-and-stored-data-of-derived-connections-nets-and-potentials-adr)).
-The scheme and the run are the same either way.
+**Connections.** A numbering run writes the number on the definition point of a connection, placing one where there is none
+([Connections and definition points](domain-model.md#connections-and-definition-points), [AG-02](../roadmap/decisions.md#d-ag02)).
 
 ## Revisions
 

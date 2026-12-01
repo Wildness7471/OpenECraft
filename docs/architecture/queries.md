@@ -66,7 +66,7 @@ says what is reported and how it is grouped, summed and laid out.
 Resolves [AG-25](coverage.md#ag-25-navigators-filters-and-trees-as-stored-query-definitions).
 
 Navigators, filters, tree views and property overviews are one stored item, the **view definition**, a library kind
-(`views/`). A report definition is a view definition with an output.
+(`views/`). A report definition is a view definition with an output. A working section is a view definition too ([Working sections and subprojects](collaboration.md#working-sections-and-subprojects)).
 
 | Field | Meaning |
 | --- | --- |
@@ -156,9 +156,8 @@ A check is an incremental query that returns **findings**. Built-in checks and t
 
 ## Routing
 
-Resolves [AG-09](coverage.md#ag-09-routing-networks-and-routes-as-derived-data). Depends on
-[AG-02](coverage.md#ag-02-stable-identity-and-stored-data-of-derived-connections-nets-and-potentials-adr) for the
-identity of a connection; where this section says *connection* it uses whatever identity that decision gives.
+Resolves [AG-09](coverage.md#ag-09-routing-networks-and-routes-as-derived-data). A connection here is identified by its
+derived key ([Connections and definition points](domain-model.md#connections-and-definition-points)).
 
 **Stored (rows, changed by operations).**
 

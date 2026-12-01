@@ -19,7 +19,7 @@ reference; EPLAN behaviour is stated only as those rows state it.
 | [03 Structure identifiers](../eplan-reference/03-structure.md) | Identifier blocks, prefixes, separators, reserved characters (E-03-006, E-03-010); structure management and stored order (E-03-026, E-03-058); copy between different structures (E-03-014); structure boxes and tag adoption (E-03-019, E-03-046, E-03-048); reference identification EN 81346 / 61355 (E-03-015, E-03-017) | [standards.md#structure-identifiers](standards.md#structure-identifiers) (stored as parts, rules), [object-model.md#manual-order](object-model.md#manual-order) | AG-19 |
 | [04 Functions and devices](../eplan-reference/04-devices.md) | Device, item, function, component (E-04-073); main and auxiliary functions; device boxes and nested tags (E-04-064, E-04-067); device list, modules, groups (E-04-094, E-04-096); part and device selection, function template matching (E-04-102, E-04-127); spare items and unplaced functions (E-04-125); change and device protection (E-04-054, E-04-058); tag syntax check (E-04-062) | [object-model.md#object-model](object-model.md#object-model) (devices, main function, merge, general definitions, names), [standards.md#structure-identifiers](standards.md#structure-identifiers) (reserved characters), [object-model.md#manual-order](object-model.md#manual-order) (function templates in order) | AG-01, AG-04, AG-18, AG-19 |
 | [05 Symbols](../eplan-reference/05-symbols.md) | Symbol with connection points, variants A to H (E-05-017); symbol type; exchange of a placed symbol and change of standard (E-05-021, E-05-070); single-line representation (E-05-085); symbol editor | [ids-and-names.md#ids](ids-and-names.md#ids) (item numbers, variant level), [standards.md#standards](standards.md#standards) (switching, connection point matching), [properties.md#property-arrangements](properties.md#property-arrangements) | AG-01, AG-27 |
-| [06 Connections](../eplan-reference/06-connections.md) | Connections generated from geometry (E-06-001); source and target rule (E-06-005); designations and inherited properties (E-06-016, E-06-031); unplaced connections and reuse (E-06-018, E-06-019); definition points (E-06-021); interruption points (E-06-050); potentials and signals (E-06-058); net-based connections (E-06-067); correction run (E-06-075) | [queries.md#computation-and-extensibility](queries.md#computation-and-extensibility) (nets as incremental queries), [standards.md#standards](standards.md#standards) (reconnect when points move), [storage.md#storage](storage.md#storage) (connectivity tables) | AG-02, AG-27 |
+| [06 Connections](../eplan-reference/06-connections.md) | Connections generated from geometry (E-06-001); source and target rule (E-06-005); designations and inherited properties (E-06-016, E-06-031); unplaced connections and reuse (E-06-018, E-06-019); definition points (E-06-021); interruption points (E-06-050); potentials and signals (E-06-058); net-based connections (E-06-067); correction run (E-06-075) | [queries.md#computation-and-extensibility](queries.md#computation-and-extensibility) (nets as incremental queries), [domain-model.md#connections-and-definition-points](domain-model.md#connections-and-definition-points) (definition points), [standards.md#standards](standards.md#standards) (reconnect when points move), [storage.md#storage](storage.md#storage) (connectivity tables) | AG-02 (resolved), AG-27 |
 | [07 Cross-references](../eplan-reference/07-cross-references.md) | Four kinds of cross reference (E-07-001); main and auxiliary links (E-07-007); pair cross references and further representation types (E-07-012, E-07-015); interruption point, PLC and manual references (E-07-016, E-07-024, E-07-027); display formats and contact image (E-07-031, E-07-038) | [queries.md#computation-and-extensibility](queries.md#computation-and-extensibility) (cross references as incremental queries), [standards.md#standards](standards.md#standards) (schemes for cross references) | AG-01 |
 | [08 Terminals and plugs](../eplan-reference/08-terminals-plugs.md) | Strip definition as object (E-08-011); main and auxiliary terminals, independent areas (E-08-030, E-08-031); multi-level and potential terminals (E-08-039, E-08-043); jumpers incl. saddle jumpers (E-08-046, E-08-049); distributed terminals (E-08-057); accessories (E-08-067); part references per terminal (E-08-002); sort and numbering (E-08-082, E-08-085); plugs, male and female pins (E-08-093, E-08-097) | [object-model.md#manual-order](object-model.md#manual-order) (terminals in a strip, pins, cores), [storage.md#storage](storage.md#storage) (relations in one links table) | AG-01, AG-03, AG-04, AG-13, AG-27 |
 | [09 Cables](../eplan-reference/09-cables.md) | Cable as device built from connections, cores, shields (E-09-001, E-09-014); predefined and unplaced cables (E-09-006); generation, numbering, automatic selection (E-09-025, E-09-031, E-09-036); source and target (E-09-038); routing network and routed connections (E-09-058, E-09-071); lengths (E-09-079); harness and cable unit definitions (E-09-084) | [object-model.md#manual-order](object-model.md#manual-order) (cores of a cable), [properties.md#block-properties-and-formats](properties.md#block-properties-and-formats) (`sum(...cross_section)`, navigation to the cable), [queries.md#computation-and-extensibility](queries.md#computation-and-extensibility) (routing as query, jobs) | AG-09, AG-11, AG-13 |
@@ -55,6 +55,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-01 Representation types and several placements of one function
 
+- **Status.** Resolved in [domain-model.md#functions-placements-and-representations](domain-model.md#functions-placements-and-representations).
+
 - **Need.** One function placed several times, each placement in a representation type (multi-line, single-line, pair
   cross reference, overview, graphics, 2D panel, 3D, P&I, fluid, topology, functional, pre-planning); each type
   enabled per project; macros and symbols that hold content per type; "once per type" rules; pair cross references and
@@ -74,6 +76,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-02 Stable identity and stored data of derived connections, nets and potentials (ADR)
 
+- **Status.** [D-AG02](../roadmap/decisions.md#d-ag02): Decided: connections are generated; user data is on definition points (see [domain-model.md#connections-and-definition-points](domain-model.md#connections-and-definition-points)).
+
 - **Need.** Data that users enter on a connection (wire number, colour, cross-section, cable core assignment,
   manual designation) must survive redraws; unplaced connections (pre-planned, reused); definition points and net
   definition points; potentials and signals as concepts of their own; a correction run that fixes stale data.
@@ -88,9 +92,12 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
     endpoint IDs (stable ID, supports unplaced connections; needs the reconcile rule and operations that make
     connections).
   - **C. Persisted only when it carries user data,** derived otherwise.
-  Recommendation: B or C. Whichever is chosen, add it to object-model.md and storage.md (table `connections`).
+  Decided (D-AG02): derived only, with user data on stored definition points (a variant of A keyed by definition
+  points, not endpoint pairs); no `connections` table.
 
 ### AG-03 Compound devices: terminal strips, multi-level and distributed terminals, jumpers, plugs
+
+- **Status.** Resolved in [domain-model.md#compound-devices](domain-model.md#compound-devices).
 
 - **Need.** A strip as an object with its definition data and ordered terminals; independent areas of a strip; levels
   of a multi-level terminal with their own potential types; distributed terminals (pieces of one terminal on several
@@ -107,6 +114,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-04 Part references, function templates, accessories, assemblies and part variants
 
+- **Status.** Resolved in [domain-model.md#part-references-and-function-templates](domain-model.md#part-references-and-function-templates).
+
 - **Need.** Up to many part references per device or terminal with quantity; function templates that decide which
   functions a part brings and how device selection matches them; accessories (required flag, placement, accessory
   lists); assemblies, modules, housings; variants of a part; unplaced functions that exist only as template slots.
@@ -120,6 +129,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   accessories, assembly records, patterns) in storage.md.
 
 ### AG-05 Options, variants, macros with value sets and placeholders (ADR)
+
+- **Status.** [D-AG05](../roadmap/decisions.md#d-ag05): Open.
 
 - **Need.** A macro as parameterised content: placeholders bound to any property of any object (not only text), value
   sets, variants per representation type, macro boxes and macro projects, preset macro per part; project options and
@@ -140,6 +151,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-06 Rule-based configuration: component classes, instances, generation (ADR)
 
+- **Status.** [D-AG06](../roadmap/decisions.md#d-ag06): Decided: in scope, fully integrated.
+
 - **Need.** A modular system of component classes with parameters, inheritance, extension points, formula-driven
   enablement, generating documents for several disciplines (schematic, panel, text, PLC) from one configuration; jobs
   run by workers; data sources and form-based input.
@@ -155,6 +168,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-07 Revision data, project comparison and verification of an incoming project
 
+- **Status.** Resolved in [operations.md#revisions](operations.md#revisions).
+
 - **Need.** Revisions as objects (index, date, author, description, per-page marker data, overview); comparing two
   projects that share no history (a project from a customer against a reference) with a choice of matching keys;
   comparison schemes naming the properties compared; deleted-object tracking for pages.
@@ -168,6 +183,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   to operations.md; revision overview and page revision data are reports (AG-15) on it.
 
 ### AG-08 3D layout space: assemblies, mates, mounting logic, drilling and NC data (ADR)
+
+- **Status.** [D-AG08](../roadmap/decisions.md#d-ag08): Decided: handles and mounting-point pairs first, constraints stored from the start.
 
 - **Need.** Layout spaces as objects independent of pages; cabinet, panel, rail, duct, busbar and component placements
   with transforms and an assembly hierarchy; mounting points, areas, mounting aids, mates; plane and item types;
@@ -186,6 +203,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-09 Routing networks and routes as derived data
 
+- **Status.** Resolved in [queries.md#routing](queries.md#routing).
+
 - **Need.** A network of nodes (with elevation) and segments; routes of wires, cables, tubes and pipes through it;
   lengths, fill, joint paths; manual routing paths and overrides; routing in wiring systems and in 3D; route
   changes after a layout edit.
@@ -197,6 +216,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   stored row (an operation) that the routing query respects; lengths feed block properties.
 
 ### AG-10 Pre-planning objects and refinement to detail
+
+- **Status.** Resolved in [domain-model.md#pre-planning-objects](domain-model.md#pre-planning-objects).
 
 - **Need.** Planning objects at levels of detail, structure segments, PCT loops and functions, containers, connection
   planning objects; segment templates (nested), definitions and user-defined segment kinds; placement on planning pages
@@ -213,6 +234,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-11 Cables, shields, cores, conduits, pipe and hose lines, harness units
 
+- **Status.** Resolved in [domain-model.md#bundles-of-connections](domain-model.md#bundles-of-connections).
+
 - **Need.** A cable as a device made from connections; cores, shields (named, distributed, external); lines of other
   media (conduit, pipe and hose lines, phase busbars); predefined and unplaced cables; automatic generation,
   selection from a preselection list, spare cores; source and target taken from connections; fabrication data per
@@ -227,6 +250,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-12 PLC and bus: racks, channels, addresses, networks
 
+- **Status.** Resolved in [domain-model.md#plc-structure](domain-model.md#plc-structure).
+
 - **Need.** Rack, card, channel, point as an ordered structure; multi-function points; address ranges per card, start
   addresses, consolidation across cards; symbolic addresses; assignment lists synchronised with an external list;
   bus systems, ports and physical networks; schematic generated from a configuration.
@@ -239,6 +264,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   its text; assignment-list exchange under AG-22.
 
 ### AG-13 Numbering and allocation
+
+- **Status.** Resolved in [operations.md#allocation](operations.md#allocation).
 
 - **Need.** Counters and format groups; online numbering on insert and offline renumbering; numbering of devices,
   connections, terminals, cables, pages, PLC addresses; preview; reuse of freed numbers; identifier sets by standard;
@@ -255,6 +282,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-14 Formula language additions
 
+- **Status.** Resolved in [properties.md#formula-additions](properties.md#formula-additions).
+
 - **Need.** PLC address functions (byte, word, even-byte steps), error raising, fixing a result as a literal, formulas
   over parameters of configuration objects, string and picture helpers used in generation.
 - **Rows.** E-28-010, E-28-362, E-28-366, E-28-424, E-28-370.
@@ -266,6 +295,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   parameters of configuration objects with AG-06.
 
 ### AG-15 Report blocks, generated pages and forms
+
+- **Status.** Resolved in [queries.md#report-blocks](queries.md#report-blocks).
 
 - **Need.** Reports whose result lands on pages in the page structure (report block, generated pages, freeze, delete,
   update, "changed pages" filter, a page generated even when empty); drawn forms with placeholders, reporting
@@ -279,6 +310,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-16 Checks: findings, acceptance state, schemes, scoped runs
 
+- **Status.** Resolved in [queries.md#checks](queries.md#checks).
+
 - **Need.** A check as a query returning findings with a stable key; acceptance and "completed" state kept in the
   project; named check schemes with categories; runs limited to a selection; system messages; checks of own
   extensions.
@@ -290,6 +323,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   scope is a query filter on object IDs.
 
 ### AG-17 Translation: dictionary, language set, missing words
+
+- **Status.** Resolved in [properties.md#translation](properties.md#translation).
 
 - **Need.** Project languages (source, translation, display); a dictionary of keywords with placeholders and numbers
   and a do-not-translate list; translation as a bulk change; missing-word list; translate on input; output languages
@@ -303,6 +338,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-18 Property definitions: validation, bounds, protection
 
+- **Status.** Resolved in [properties.md#validation-and-protection](properties.md#validation-and-protection).
+
 - **Need.** Value bounds and patterns per property; tag syntax per component; write protection of properties and
   change or device protection of objects; checked on input and by a check.
 - **Rows.** E-11-007, E-11-019, E-04-054, E-04-056, E-04-058, E-04-062, E-04-063, E-18-053.
@@ -313,6 +350,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   and rights to override.
 
 ### AG-19 Regions that assign structure and names by geometry
+
+- **Status.** Resolved in [domain-model.md#regions](domain-model.md#regions).
 
 - **Need.** Structure boxes, device boxes, macro boxes and mounting panels that give contained objects a structure
   identifier or a tag prefix (adoption of names, nested tags); box scale; objects moved in or out change inherited
@@ -327,6 +366,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-20 Page kinds and page-level analysis
 
+- **Status.** Resolved in [domain-model.md#page-kinds](domain-model.md#page-kinds).
+
 - **Need.** A registry of page types with flags (analysed, autoconnect, report, graphic, planning, topology);
   interactive and automatic pages; page document kinds and the page tree layout; operational sequence sheets.
 - **Rows.** E-02-011, E-02-015, E-02-091, E-02-093, E-02-095, E-03-017.
@@ -337,6 +378,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   standard or plugin; queries consult the flags; pages without analysis never enter the net queries.
 
 ### AG-21 Working sections, subprojects and scoped rights (ADR)
+
+- **Status.** [D-AG21](../roadmap/decisions.md#d-ag21): Decided: a working section is a saved filter (see [collaboration.md#working-sections-and-subprojects](collaboration.md#working-sections-and-subprojects)).
 
 - **Need.** A project divided by a filter into sections; a subproject exported for one person and merged back (extend
   only, status); rights per section, page or object kind; project administrator.
@@ -350,6 +393,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   Recommendation: A, with rights as grants on (operation kind, section query).
 
 ### AG-22 Exchange: foreign IDs, import mapping, external editing, export profiles
+
+- **Status.** Resolved in [storage.md#interchange](storage.md#interchange).
 
 - **Need.** Import from foreign formats (EPLAN XML, DXF/DWG attributes, AutomationML, PLC files, ECLASS, Excel and CSV,
   IMX) matched to existing objects; export, edit outside, import again (external editing); field assignment schemes
@@ -365,6 +410,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-23 Undo in shared sessions
 
+- **Status.** Resolved in [operations.md#undo-in-shared-sessions](operations.md#undo-in-shared-sessions).
+
 - **Need.** Each person undoes their own work while others edit; what happens when an inverse operation hits an object
   changed since.
 - **Rows.** E-20-007, E-20-004.
@@ -374,6 +421,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   later edit touched the same property, the undo is refused and the author told, as for a rejected edit.
 
 ### AG-24 Settings levels and project maintenance
+
+- **Status.** Resolved in [storage.md#settings-and-maintenance](storage.md#settings-and-maintenance).
 
 - **Need.** Settings at program, user, company and project level with schemes; settings export and import; compress a
   project (drop unused data), reorganise, synchronise project data with master data, referenced files in backups.
@@ -386,6 +435,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-25 Navigators, filters and trees as stored query definitions
 
+- **Status.** Resolved in [queries.md#views](queries.md#views).
+
 - **Need.** Navigator tree and list views configured by scheme; filters as schemes of criteria in the format language;
   property overview configurations; several quick inputs; project-specific navigator schemes.
 - **Rows.** E-23-041, E-23-052, E-23-063, E-23-070, E-23-130, E-04-083, E-08-072.
@@ -395,6 +446,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   the same item as a report definition without a form; navigators and filters use it.
 
 ### AG-26 Scope of harness and cable design (ADR)
+
+- **Status.** [D-AG26](../roadmap/decisions.md#d-ag26): Decided: in scope, fully integrated.
 
 - **Need.** The Harness proD and Cable proD capabilities: connector, wire and clip libraries, 3D harness design, auto
   routing, nailboard drawings, harness variants and revisions, MCAD import; 78 of these rows are ✗.
@@ -408,6 +461,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-27 Connection point logic
 
+- **Status.** Resolved in [domain-model.md#connection-points](domain-model.md#connection-points).
+
 - **Need.** Per connection point: connection point type, signal type, potential type, direction, termination, number
   of targets, saddle jumpers, potential transfer, fluid port type; presets from the function definition; designations
   and descriptions.
@@ -419,6 +474,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   placed point, using the existing override levels in [properties.md](properties.md#property-definitions).
 
 ### AG-28 API surface: events, extension points, stored scripts
+
+- **Status.** Resolved in [automation.md#extension-points](automation.md#extension-points).
 
 - **Need.** Notifications of project changes; extension points for importers and exporters, custom property editors,
   ribbon and navigator additions; scripts and automation schemes stored with the project or the library; an action

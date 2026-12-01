@@ -6,6 +6,41 @@ Features grouped by area of the [EPLAN reference](../../eplan-reference/README.m
 
 One file per area of the reference; the files are listed in the table below once written.
 
+| Area | Items |
+| --- | --- |
+| [F01 Projects](01-project.md) | 16 |
+| [F02 Pages and graphics](02-pages.md) | 16 |
+| [F03 Structure identifiers](03-structure.md) | 6 |
+| [F04 Functions and devices](04-devices.md) | 16 |
+| [F05 Symbols](05-symbols.md) | 13 |
+| [F06 Connections](06-connections.md) | 15 |
+| [F07 Cross-references](07-cross-references.md) | 7 |
+| [F08 Terminals and plugs](08-terminals-plugs.md) | 18 |
+| [F09 Cables, shields, harnesses and topology](09-cables.md) | 15 |
+| [F10 PLC and bus systems](10-plc-bus.md) | 11 |
+| [F11 Properties](11-properties.md) | 6 |
+| [F12 Macros and project options](12-macros.md) | 7 |
+| [F13 Parts and master data](13-parts.md) | 15 |
+| [F14 Reports, forms and labeling](14-reports-forms.md) | 12 |
+| [F15 Checks and messages](15-checks.md) | 8 |
+| [F16 Panel layout](16-panel-layout.md) | 19 |
+| [F17 Fluid power and process engineering](17-fluid-process.md) | 17 |
+| [F18 Pre-planning](18-preplanning.md) | 20 |
+| [F19 Revisions and comments](19-revisions.md) | 8 |
+| [F20 Collaboration and cloud services](20-collaboration.md) | 17 |
+| [F21 Import, export and printing](21-import-export.md) | 12 |
+| [F22 Translation](22-translation.md) | 6 |
+| [F23 User interface](23-ui.md) | 15 |
+| [F24 Automation, scripting and the API](24-automation.md) | 7 |
+| [F24B Eplan Actions](24b-actions.md) | 11 |
+| [F25 Numbering](25-numbering.md) | 11 |
+| [F26 Manufacturing data](26-manufacturing.md) | 13 |
+| [F27 Harness proD and Cable proD](27-harness-cable-prod.md) | 16 |
+| [F27B Harness proD and Cable proD: drawings, reports, settings and the cable assembly workspace](27b-harness-cable-prod.md) | 10 |
+| [F28 Engineering configuration](28-engineering-configuration.md) | 15 |
+| [F28B Engineering configuration, part 2](28b-engineering-configuration.md) | 9 |
+
+
 Back to the [roadmap](../README.md). Item numbers are stable: rows of the reference link to them.
 
 | # | Item | Needs | Size | Done when |

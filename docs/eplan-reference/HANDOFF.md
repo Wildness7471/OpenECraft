@@ -53,7 +53,7 @@ Start from what exists, do not repeat it:
 [eplan-structure.md](../eplan-structure.md) (already covers function definitions, categories, representation types,
 symbol types, connection points, page types, objects, master data, mounting planes, structure identifiers and a list
 of gaps), [eplan-gap-analysis.md](../eplan-gap-analysis.md) (feature areas and what OpenECraft had in October) and
-[roadmap.md](../roadmap.md). Fold `eplan-structure.md` into the new folder, keep its content and links working.
+[roadmap.md](../roadmap/README.md). Fold `eplan-structure.md` into the new folder, keep its content and links working.
 
 ## What to write
 

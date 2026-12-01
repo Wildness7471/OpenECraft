@@ -135,7 +135,7 @@ which copy is newer, so an older version is never taken over a newer one.
   thousands of items takes milliseconds.
 - A cached result is valid only while the hashes of its inputs match.
 
-**Tables.** Each object kind has a table of its own: devices, functions, pages, connections, cables and so on.
+**Tables.** Each object kind has a table of its own: devices, functions, pages, definition points, cables and so on. Connections have no table: they are generated, and their user data sits on `definition_point` rows ([domain-model.md](domain-model.md#connections-and-definition-points)).
 
 | Part | Design |
 | --- | --- |
@@ -155,8 +155,8 @@ values go to a side table instead of another column.
 
 - Every row in every table has a hidden ID as its primary key: objects, geometry, connectivity, links, operations,
   snapshots, library items, documents and models.
-- Rows refer to each other only by these IDs. A function points to its device by the device's ID; a connection points
-  to its connection points by their IDs.
+- Rows refer to each other only by these IDs. A function points to its device by the device's ID; a definition point
+  points to its line, or for an unplaced connection to its two connection points, by their IDs.
 - Device tags, page numbers, terminal numbers and other names are stored as properties. Renaming one changes a
   value, never a key, so no other row changes.
 - Exports and interchange files keep the IDs, so an export can be imported again without breaking references.
