@@ -5,6 +5,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Warnings instead of reconnecting moved devices:** the new wire setting "List a
+  warning per line instead of reconnecting moved devices" (wire settings, command
+  `wire_settings`, `warn_moved`) leaves the lines of a moved device where they are.
+  The check "Lines left by a move" lists a warning for each one that still ends open.
+  Off (the default), moving reconnects the lines with corners as before.
+
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template

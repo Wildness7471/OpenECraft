@@ -273,6 +273,7 @@ pub static COMMANDS: &[Spec] = &[
             optional("jump_wire", Kind::Str, tr_const!("The wire that jumps: vertical or horizontal")),
             optional("tee", Kind::Str, tr_const!("T-connections: dot, large_dot or none")),
             optional("reroute", Kind::Bool, tr_const!("Route the connections of moved items anew: shortest way with the fewest bends and crossings")),
+            optional("warn_moved", Kind::Bool, tr_const!("Moving a device leaves its lines and lists a warning per line instead of reconnecting them with corners")),
         ],
         run: wire_settings,
     },
@@ -1229,7 +1230,10 @@ fn wire_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(v) = a.value("reroute").and_then(Value::as_bool) {
         s.reroute = v;
     }
-    Ok(json!({ "jump": s.jump.key(), "jump_wire": s.jump_wire.key(), "tee": s.tee.key(), "reroute": s.reroute }))
+    if let Some(v) = a.value("warn_moved").and_then(Value::as_bool) {
+        s.warn_moved = v;
+    }
+    Ok(json!({ "jump": s.jump.key(), "jump_wire": s.jump_wire.key(), "tee": s.tee.key(), "reroute": s.reroute, "warn_moved": s.warn_moved }))
 }
 
 fn align_items(prj: &mut Project, a: &Args) -> Result<Value, String> {

@@ -1373,6 +1373,7 @@ Linked data	Verknüpfte Daten	Données liées	Datos vinculados
 Linked to this request	Mit diesem Antrag verknüpft	Lié à cette demande	Vinculado a esta solicitud
 Links between buildings	Verbindungen zwischen Gebäuden	Liaisons entre bâtiments	Enlaces entre edificios
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Verknüpft Magnetventile mit der Spule gleicher Nummer (-QM3 › -MB3) und übernimmt Funktionstexte	Lie les électrodistributeurs à la bobine de même numéro (-QM3 › -MB3) et copie les textes de fonction	Vincula las electroválvulas con la bobina del mismo número (-QM3 › -MB3) y copia los textos de función
+List a warning per line instead of reconnecting moved devices	Je Linie eine Warnung auflisten, statt verschobene Geräte neu zu verbinden	Lister un avertissement par ligne au lieu de reconnecter les appareils déplacés	Listar una advertencia por línea en lugar de reconectar los aparatos movidos
 List projects	Projekte auflisten	Lister les projets	Listar proyectos
 Load losses	Kurzschlussverluste	Pertes dues à la charge	Pérdidas en carga
 Load plugins	Plugins laden	Charger les plugins	Cargar plugins
@@ -1505,6 +1506,7 @@ Moves this function to the new device {}	Verschiebt diese Funktion zum neuen Bet
 Moves to the top level as page {}	Kommt als Seite {} auf die oberste Ebene	Passe au niveau supérieur comme page {}	Pasa al nivel superior como página {}
 Moves to {} as page {}	Kommt als Seite {1} in {0}	Passe dans {} comme page {}	Pasa a {} como página {}
 Moving	Verschieben	Déplacement	Mover
+Moving a device leaves its lines where they are; the check "Lines left by a move" lists each one that still ends open.	Beim Verschieben eines Geräts bleiben seine Linien stehen; die Prüfung "Durch Verschieben zurückgelassene Linien" listet jede, die noch offen endet.	Déplacer un appareil laisse ses lignes en place ; la vérification "Lignes laissées par un déplacement" liste chacune qui se termine encore ouverte.	Al mover un aparato sus líneas se quedan donde estaban; la comprobación "Líneas dejadas por un movimiento" lista cada una que aún termina abierta.
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Allpolige Leistungssymbole und Leiter für die einpoligen Symbole der aktuellen Seite, auf einer neuen Seite	Symboles de puissance multifilaires et conducteurs pour les symboles unifilaires de la page courante, sur une nouvelle page	Símbolos de potencia multifilares y conductores para los símbolos unifilares de la página actual, en una página nueva
 Multiple copy	Mehrfach kopieren	Copie multiple	Copia múltiple
 Multiple copy…	Mehrfach kopieren…	Copie multiple…	Copia múltiple…

@@ -251,6 +251,8 @@ pub struct Moving {
     /// moved rail.
     branches: Vec<(u64, bool, u64)>,
     keep: bool,
+    /// Ends left behind, to list as warnings ([`WireSettings::warn_moved`]).
+    warn: Vec<(u64, bool)>,
     before: Before,
     stretched: Vec<Wire>,
     /// Where the connection symbols are with the stretched wires.
@@ -272,7 +274,11 @@ impl Moving {
     pub fn keeping(prj: &Project, page: usize, sel: &BTreeSet<u64>, keep: bool) -> Moving {
         let pg = &prj.pages[page];
         let (mut attached, mut held, mut branches) = (Vec::new(), Vec::new(), Vec::new());
-        if keep {
+        let warn = keep && prj.wire_settings.warn_moved;
+        let mut warned = Vec::new();
+        if warn {
+            warned = ops::attached_wire_ends(&prj.symbol_table(), pg, sel);
+        } else if keep {
             let symbols = prj.symbol_table();
             attached = ops::attached_wire_ends(&symbols, pg, sel);
             held = held_ends(&symbols, pg, sel);
@@ -289,7 +295,7 @@ impl Moving {
             }
         }
         let mut m = Moving::with(prj, page, sel, attached, held);
-        (m.branches, m.keep) = (branches, keep);
+        (m.branches, m.keep, m.warn) = (branches, keep, warned);
         m
     }
 
@@ -306,7 +312,7 @@ impl Moving {
     fn with(prj: &Project, page: usize, sel: &BTreeSet<u64>, attached: Vec<(u64, bool)>, held: Vec<HeldEnd>) -> Moving {
         let pg = &prj.pages[page];
         let spots = pg.junctions.iter().map(|j| (j.id, j.pos)).collect();
-        Moving { attached, held, branches: Vec::new(), keep: true, before: Before::of(pg, sel), stretched: pg.wires.clone(), spots, next_id: prj.next_id, shapes: shapes(pg) }
+        Moving { attached, held, branches: Vec::new(), keep: true, warn: Vec::new(), before: Before::of(pg, sel), stretched: pg.wires.clone(), spots, next_id: prj.next_id, shapes: shapes(pg) }
     }
 
     /// Ends the move: removes wires of no length or lying on each other and joins the
@@ -314,6 +320,14 @@ impl Moving {
     /// wire again. Returns the number of wires joined.
     pub fn finish(&self, prj: &mut Project, page: usize) -> usize {
         ops::cleanup_wires(&mut prj.pages[page]);
+        let pg = &mut prj.pages[page];
+        for &(id, is_a) in &self.warn {
+            let Some(w) = pg.wires.iter().find(|w| w.id == id) else { continue };
+            let line = MovedLine { wire: id, at: if is_a { w.a } else { w.b } };
+            if !pg.moved_lines.contains(&line) {
+                pg.moved_lines.push(line);
+            }
+        }
         join_changed(&prj.symbol_table(), &mut prj.pages[page], &self.shapes).len()
     }
 
