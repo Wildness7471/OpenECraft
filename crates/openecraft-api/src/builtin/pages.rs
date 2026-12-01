@@ -378,7 +378,15 @@ fn set_model(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
     if let Some(t) = a.str("section_axis") {
         m.section = match t.trim().to_ascii_lowercase().as_str() {
             "" | "none" => None,
-            _ => Some(SectionPlane { axis: axis(t)?, ..m.section.unwrap_or_default() }),
+            _ => {
+                let ax = axis(t)?;
+                let enc = prj.layout.enclosures.iter().find(|e| matches!(prj.pages[i].kind, PageKind::Model(id) if id == e.id));
+                Some(match (m.section, enc) {
+                    (Some(s), _) => SectionPlane { axis: ax, ..s },
+                    (None, Some(e)) => SectionPlane::through_middle(ax, e),
+                    (None, None) => SectionPlane { axis: ax, ..Default::default() },
+                })
+            }
         };
     }
     if let Some(at) = num_in(a, "section_at", -100_000.0, 100_000.0)? {

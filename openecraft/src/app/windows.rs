@@ -590,7 +590,7 @@ impl App {
                 if let PageKind::InstallationPlan(level) = pg.kind {
                     plan_page_options(ui, pg, &self.session.prj.layout, level);
                 }
-                model_page_options(ui, pg);
+                model_page_options(ui, pg, &self.session.prj.layout);
                 if pg.kind == PageKind::Document {
                     ui.horizontal(|ui| {
                         match &pg.document {
@@ -768,14 +768,13 @@ fn page_aspects_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, structures: &openecr
     out
 }
 
-/// The options of an installation plan page: scale, rooms, what is shown and the parts
-/// of the device tags.
 /// The options of a model view page: direction, section, explosion and the hand dimensions.
-fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page) {
+fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page, layout: &openecraft_core::model::panel::Layout) {
     use openecraft_core::model::{Axis3, HandDim, SectionPlane, ViewDir};
     if !matches!(pg.kind, PageKind::Model(_)) {
         return;
     }
+    let kind = pg.kind;
     let m = &mut pg.model;
     let axis = |ui: &mut egui::Ui, id: &str, a: &mut Axis3| {
         egui::ComboBox::from_id_salt(id).width(40.0).selected_text(a.key()).show_ui(ui, |ui| {
@@ -795,7 +794,8 @@ fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page) 
     ui.horizontal(|ui| {
         let mut on = m.section.is_some();
         if ui.checkbox(&mut on, tr("Section")).on_hover_text(tr("Cuts the model open at a plane: what lies beyond it is left out")).changed() {
-            m.section = on.then(SectionPlane::default);
+            let enc = layout.enclosures.iter().find(|e| matches!(kind, PageKind::Model(id) if id == e.id));
+            m.section = on.then(|| enc.map_or_else(SectionPlane::default, |e| SectionPlane::through_middle(Axis3::X, e)));
         }
         if let Some(s) = &mut m.section {
             axis(ui, "mvsec", &mut s.axis);
@@ -828,6 +828,8 @@ fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page) 
     }
 }
 
+/// The options of an installation plan page: scale, rooms, what is shown and the parts
+/// of the device tags.
 fn plan_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page, layout: &openecraft_core::model::panel::Layout, level: u64) {
     ui.horizontal(|ui| {
         ui.label(tr("Scale"));

@@ -886,6 +886,14 @@ pub struct SectionPlane {
     pub flip: bool,
 }
 
+impl SectionPlane {
+    /// A plane through the middle of the enclosure along `axis`: a new section shows the
+    /// inside instead of cutting everything away.
+    pub fn through_middle(axis: Axis3, e: &panel::Enclosure) -> Self {
+        Self { axis, at: [e.width, e.height, e.depth][axis.index()] / 2.0, flip: false }
+    }
+}
+
 /// A dimension of a model view drawn by hand between two points of the model (mm, the
 /// coordinates of the 3D view).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]

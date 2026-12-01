@@ -162,6 +162,8 @@ impl App {
             Cmd::MountingMode => self.mounting_ui.active,
             Cmd::TabletMode => self.shell.tablet(),
             Cmd::CrossSelect => self.shell.cross_select,
+            Cmd::ModelViewSection => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.section.is_some()),
+            Cmd::ModelViewExplode => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.explode != 0.0),
             _ => return None,
         };
         Some(on)
@@ -603,16 +605,16 @@ impl App {
                 }
             }
             Cmd::ModelViewSection | Cmd::ModelViewExplode => {
-                let width = self.session.prj.pages.get(page).and_then(|pg| match pg.kind {
-                    PageKind::Model(id) => self.session.prj.layout.enclosures.iter().find(|e| e.id == id).map(|e| e.width),
+                let enc = self.session.prj.pages.get(page).and_then(|pg| match pg.kind {
+                    PageKind::Model(id) => self.session.prj.layout.enclosures.iter().find(|e| e.id == id).cloned(),
                     _ => None,
                 });
-                match width {
-                    Some(width) => {
+                match enc {
+                    Some(e) => {
                         let view = &mut self.session.prj.pages[page].model;
                         if cmd == Cmd::ModelViewSection {
                             // Cut through the middle and look at the inside from the right.
-                            view.section = if view.section.is_some() { None } else { Some(SectionPlane { axis: Axis3::X, at: width / 2.0, flip: false }) };
+                            view.section = if view.section.is_some() { None } else { Some(SectionPlane::through_middle(Axis3::X, &e)) };
                         } else {
                             view.explode = if view.explode == 0.0 { 0.5 } else { 0.0 };
                             view.explode_axis = Axis3::Z;
@@ -716,7 +718,7 @@ impl App {
                         }
                     }
                 });
-                for (menu, kind) in [(tr("New mounting layout page"), PageKind::Mounting as fn(u64) -> PageKind), (tr("New drilling pattern page"), PageKind::Drilling)] {
+                for (menu, kind) in [(tr("New mounting layout page"), PageKind::Mounting as fn(u64) -> PageKind), (tr("New drilling pattern page"), PageKind::Drilling), (tr("New model view page"), PageKind::Model)] {
                     ui.menu_button(menu, |ui| {
                         let encs: Vec<(u64, String)> = self.session.prj.layout.enclosures.iter().map(|e| (e.id, e.name.clone())).collect();
                         for (id, name) in encs {

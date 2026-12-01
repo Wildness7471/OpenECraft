@@ -445,6 +445,12 @@ fn model_view_pages_take_view_section_explosion_and_dimensions() {
     run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "section_axis": "none", "dimension": "none" })).unwrap();
     let m = &s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model;
     assert!(m.section.is_none() && m.dimensions.is_empty());
+    // A new section starts in the middle of the enclosure, not at its edge.
+    run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "section_axis": "z" })).unwrap();
+    let e = &s.project().unwrap().layout.enclosures[0];
+    let depth = e.depth;
+    let m = &s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model;
+    assert_eq!(m.section.map(|p| (p.axis, p.at)), Some((Axis3::Z, depth / 2.0)));
     // A wrong value leaves the page as it was; other pages are no model views.
     assert!(run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "view": "left", "explode": 2 })).is_err());
     assert_eq!(s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model.explode, 0.5);
