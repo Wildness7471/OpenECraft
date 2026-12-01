@@ -71,27 +71,35 @@ fn removals<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reop
 fn unknown_files_are_kept<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
     let prj = demo.clone();
     let mut store = make(&prj);
-    let before = store.meta().files;
     let mut set = Changeset::default();
     set.records.insert("data/from_the_future/a.json".into(), b"{\"a\":1}\n".to_vec());
     store.commit(&set).unwrap();
-    assert_eq!(store.meta().files, before + 1);
+    const UNKNOWN: &str = "data/from_the_future/a.json";
+    let kept = |store: &S| assert_eq!(store.read_file(UNKNOWN).unwrap().as_deref(), Some(&b"{\"a\":1}
+"[..]));
+    kept(&store);
     let mut store = reopen(store);
-    assert_eq!(store.meta().files, before + 1, "kept by the storage");
+    kept(&store);
     assert!(store.load().unwrap().project == prj);
     // A later commit of the project leaves it alone.
     let new = edited(&prj);
     store.commit(&Changeset::between(Some(&prj), &new).unwrap()).unwrap();
-    assert!(store.meta().files >= before + 1);
+    kept(&store);
+    kept(&reopen(store));
 }
 
 fn files_by_hash<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
     let mut store = make(demo);
     let hash = store.put_file("PDF", b"%PDF-1.4 test").unwrap();
     assert_eq!(hash.len(), 64);
+    let files = store.meta().files;
     assert_eq!(store.put_file("pdf", b"%PDF-1.4 test").unwrap(), hash, "same content, same hash");
+    assert_eq!(store.meta().files, files, "nothing stored twice");
+    assert!(store.read_file(&format!("files/{hash}.pdf")).unwrap().is_some(), "named as the split format names it");
+    let bare = store.put_file("", b"no extension").unwrap();
     assert_eq!(store.get_file(&hash).unwrap().as_deref(), Some(&b"%PDF-1.4 test"[..]));
     assert!(store.get_file(&"0".repeat(64)).unwrap().is_none());
     let store = reopen(store);
     assert_eq!(store.get_file(&hash).unwrap().as_deref(), Some(&b"%PDF-1.4 test"[..]));
+    assert_eq!(store.get_file(&bare).unwrap().as_deref(), Some(&b"no extension"[..]), "kept after a reopen");
 }

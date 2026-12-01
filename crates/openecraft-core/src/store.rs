@@ -51,6 +51,7 @@ impl Changeset {
     /// `new` no longer uses stay in the store: they are named by their content.
     pub fn between(old: Option<&Project>, new: &Project) -> Result<Changeset, String> {
         let (changed, kept) = storage::split_since(new, old)?;
+        // shortcut: removed found by splitting all of old, O(project); derive from the store's known paths before PR 5
         let removed = match old {
             Some(old) => storage::split(old)?.into_keys().filter(|name| !changed.contains_key(name) && !kept.covers(name)).collect(),
             None => BTreeSet::new(),
@@ -87,6 +88,8 @@ pub trait ProjectStore {
     /// Stores an embedded file; returns its hash (SHA-256, hex).
     fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String>;
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String>;
+    /// The content of a stored file by its path in the split format.
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String>;
     fn meta(&self) -> Meta;
 }
 
@@ -121,12 +124,19 @@ impl Core {
         Ok(self.load()?.project.pages.into_iter().find(|pg| pg.id == id))
     }
 
-    fn file_changes(ext: &str, bytes: &[u8]) -> (String, Changeset) {
-        let hash = storage::sha256(bytes);
-        let ext: String = ext.chars().filter(char::is_ascii_alphanumeric).take(8).collect();
+    /// The hash of an embedded file and the changes that add it (none: the store has it).
+    fn file_changes(&self, ext: &str, bytes: &[u8]) -> (String, Option<Changeset>) {
+        let (hash, path) = storage::embedded_path(ext, bytes);
+        if self.get_file(&hash).is_some() {
+            return (hash, None);
+        }
         let mut set = Changeset::default();
-        set.files.insert(format!("files/{hash}.{ext}"), bytes.to_vec());
-        (hash, set)
+        set.files.insert(path, bytes.to_vec());
+        (hash, Some(set))
+    }
+
+    fn read_file(&self, path: &str) -> Option<Vec<u8>> {
+        self.files.get(path).cloned()
     }
 
     fn get_file(&self, hash: &str) -> Option<Vec<u8>> {
@@ -181,12 +191,17 @@ impl ProjectStore for MemoryStore {
         self.0.read_page(id)
     }
     fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
-        let (hash, set) = Core::file_changes(ext, bytes);
-        self.0.apply(&set);
+        let (hash, set) = self.0.file_changes(ext, bytes);
+        if let Some(set) = set {
+            self.0.apply(&set);
+        }
         Ok(hash)
     }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         Ok(self.0.get_file(hash))
+    }
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(self.0.read_file(path))
     }
     fn meta(&self) -> Meta {
         self.0.meta()
@@ -209,12 +224,17 @@ impl ProjectStore for FolderStore {
         self.core.read_page(id)
     }
     fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
-        let (hash, set) = Core::file_changes(ext, bytes);
-        self.commit(&set)?;
+        let (hash, set) = self.core.file_changes(ext, bytes);
+        if let Some(set) = set {
+            self.commit(&set)?;
+        }
         Ok(hash)
     }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         Ok(self.core.get_file(hash))
+    }
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(self.core.read_file(path))
     }
     fn meta(&self) -> Meta {
         self.core.meta()

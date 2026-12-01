@@ -546,6 +546,14 @@ fn join_list(files: &Files, folder: &str, order: &[String], spread: bool) -> Res
     ordered.iter().chain(other).map(|path| parse(files, path)).collect()
 }
 
+/// The hash and the path (`files/<hash>.<ext>`) of an embedded file.
+pub(crate) fn embedded_path(ext: &str, bytes: &[u8]) -> (String, String) {
+    let ext: String = ext.chars().filter(char::is_ascii_alphanumeric).take(8).collect::<String>().to_ascii_lowercase();
+    let hash = sha256(bytes);
+    let path = format!("{EMBEDDED}{hash}.{}", if ext.is_empty() { "bin" } else { &ext });
+    (hash, path)
+}
+
 /// Moves the content of an embedded file into `files`; returns what the JSON holds
 /// in its place (none: the content, if it is empty or cannot be decoded).
 fn take_out(doc: &Document, files: &mut Files) -> Option<String> {
@@ -553,8 +561,7 @@ fn take_out(doc: &Document, files: &mut Files) -> Option<String> {
         return None;
     }
     let bytes = doc.bytes().ok()?;
-    let ext: String = doc.extension().chars().filter(char::is_ascii_alphanumeric).take(8).collect();
-    let path = format!("{EMBEDDED}{}.{}", sha256(&bytes), if ext.is_empty() { "bin" } else { &ext });
+    let path = embedded_path(&doc.extension(), &bytes).1;
     files.insert(path.clone(), bytes);
     Some(format!("{FILE_REF}{path}"))
 }
