@@ -1,0 +1,97 @@
+//! The checks every [`ProjectStore`] must pass. A backend runs [`suite`] with a way
+//! to make a store that holds a project and a way to reopen a store from where it
+//! keeps its data (for a store without storage: the store itself).
+
+use super::*;
+/// Runs all checks on `demo`, a project with at least three pages. `make` returns an empty location's store holding the project;
+/// `reopen` returns a store read anew from the data of the one given.
+pub fn suite<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -> S, reopen: impl Fn(S) -> S) {
+    round_trip(demo, &make);
+    commit_then_reload(demo, &make, &reopen);
+    removals(demo, &make, &reopen);
+    unknown_files_are_kept(demo, &make, &reopen);
+    files_by_hash(demo, &make, &reopen);
+}
+
+/// The demo with a page less, a page changed and a page more.
+fn edited(old: &Project) -> Project {
+    let mut prj = old.clone();
+    let gone = prj.pages.remove(1).id;
+    prj.pages[0].name.push_str(" (edited)");
+    let id = prj.new_id();
+    assert_ne!(id, gone);
+    prj.pages.push(Page::new(id, "9", "Added", crate::model::PageKind::Schematic));
+    prj
+}
+
+fn round_trip<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S) {
+    let prj = demo.clone();
+    let store = make(&prj);
+    let loaded = store.load().unwrap();
+    assert!(loaded.project == prj, "load gives the stored project");
+    assert!(!loaded.conversion.converted() && !loaded.conversion.newer());
+    for pg in &prj.pages {
+        assert_eq!(store.read_page(pg.id).unwrap().as_ref(), Some(pg), "page {}", pg.id);
+    }
+    assert!(store.read_page(u64::MAX).unwrap().is_none());
+    assert_eq!(store.meta().revision, 0);
+    assert_eq!(store.meta().layout, storage::LAYOUT);
+}
+
+fn commit_then_reload<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let old = demo.clone();
+    let new = edited(&old);
+    let mut store = make(&old);
+    let set = Changeset::between(Some(&old), &new).unwrap();
+    assert!(!set.is_empty());
+    assert!(!set.pages.is_empty() && !set.records.is_empty(), "the index and the pages differ");
+    assert_eq!(store.commit(&set).unwrap(), 1);
+    assert!(store.load().unwrap().project == new);
+    let store = reopen(store);
+    assert!(store.load().unwrap().project == new, "the commit survives a reopen");
+    // An unchanged project changes no page and removes nothing (the index is always written).
+    let same = Changeset::between(Some(&new), &new).unwrap();
+    assert!(same.pages.is_empty() && same.removed.is_empty());
+}
+
+fn removals<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let old = demo.clone();
+    let mut new = old.clone();
+    let gone = new.pages.pop().unwrap().id;
+    let set = Changeset::between(Some(&old), &new).unwrap();
+    assert!(set.removed.contains(&format!("pages/{gone}.json")));
+    let mut store = make(&old);
+    store.commit(&set).unwrap();
+    let store = reopen(store);
+    assert!(store.read_page(gone).unwrap().is_none());
+    assert!(store.load().unwrap().project == new);
+}
+
+/// Files the store does not know are neither dropped nor changed.
+fn unknown_files_are_kept<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let prj = demo.clone();
+    let mut store = make(&prj);
+    let before = store.meta().files;
+    let mut set = Changeset::default();
+    set.records.insert("data/from_the_future/a.json".into(), b"{\"a\":1}\n".to_vec());
+    store.commit(&set).unwrap();
+    assert_eq!(store.meta().files, before + 1);
+    let mut store = reopen(store);
+    assert_eq!(store.meta().files, before + 1, "kept by the storage");
+    assert!(store.load().unwrap().project == prj);
+    // A later commit of the project leaves it alone.
+    let new = edited(&prj);
+    store.commit(&Changeset::between(Some(&prj), &new).unwrap()).unwrap();
+    assert!(store.meta().files >= before + 1);
+}
+
+fn files_by_hash<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let mut store = make(demo);
+    let hash = store.put_file("PDF", b"%PDF-1.4 test").unwrap();
+    assert_eq!(hash.len(), 64);
+    assert_eq!(store.put_file("pdf", b"%PDF-1.4 test").unwrap(), hash, "same content, same hash");
+    assert_eq!(store.get_file(&hash).unwrap().as_deref(), Some(&b"%PDF-1.4 test"[..]));
+    assert!(store.get_file(&"0".repeat(64)).unwrap().is_none());
+    let store = reopen(store);
+    assert_eq!(store.get_file(&hash).unwrap().as_deref(), Some(&b"%PDF-1.4 test"[..]));
+}

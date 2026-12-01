@@ -497,7 +497,7 @@ fn record_path(folder: &str, stem: &str, spread: bool) -> String {
     format!("{folder}/{digit}/{stem}.json")
 }
 
-fn sha256(bytes: &[u8]) -> String {
+pub(crate) fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
