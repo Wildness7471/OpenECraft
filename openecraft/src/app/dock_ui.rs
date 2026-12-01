@@ -167,7 +167,7 @@ impl egui_tiles::Behavior<Pane> for Docked<'_> {
                 self.request = Some(PaneRequest::Float(pane));
                 ui.close();
             }
-            if own_windows && (closable || pane == Pane::Page) {
+            if own_windows && (closable || pane == Pane::Page) && !matches!(pane, Pane::Project(_)) {
                 let alone = self.host.is_some() && tabs.children.len() == 1 && self.documents_in_window(tiles) == 1;
                 if !alone && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Show the pane in a window of its own, to move to another monitor and maximize")).clicked() {
                     self.request = Some(PaneRequest::NewWindow(pane));

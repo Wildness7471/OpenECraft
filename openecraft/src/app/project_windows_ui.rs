@@ -6,6 +6,7 @@
 //! one window, so it keeps one project.
 
 use super::*;
+use super::pane_windows_ui::viewport_id;
 use crate::projects::MAIN;
 
 /// A project that is not the one in `App::session`.
@@ -13,10 +14,6 @@ pub(super) struct Parked {
     pub(super) project: u32,
     pub(super) session: Session,
     pub(super) editor: Editor,
-}
-
-fn viewport_id(window: u32) -> egui::ViewportId {
-    egui::ViewportId::from_hash_of(("pane_window", window))
 }
 
 impl App {
@@ -38,12 +35,20 @@ impl App {
         p.project = std::mem::replace(&mut self.current, project);
     }
 
-    fn session_of(&self, project: u32) -> Option<&Session> {
+    pub(super) fn session_of(&self, project: u32) -> Option<&Session> {
         if project == self.current {
             Some(&self.session)
         } else {
             self.parked.iter().find(|p| p.project == project).map(|p| &p.session)
         }
+    }
+
+    /// The projects with unsaved changes, the one in front first; with `all` the parked
+    /// ones too (closing the application), else only the one in front.
+    pub(super) fn unsaved_projects(&self, all: bool) -> Vec<u32> {
+        let front = self.session.dirty().then_some(self.current);
+        let parked = self.parked.iter().filter(|p| all && p.session.dirty()).map(|p| p.project);
+        front.into_iter().chain(parked).collect()
     }
 
     /// The name of a project for its window and its tab, with a star for unsaved changes.
@@ -93,6 +98,9 @@ impl App {
     /// Opens a project in a window of its own beside the others.
     pub(super) fn open_project_window(&mut self, mut prj: Project, file_name: Option<String>, tracked: Option<openecraft_core::storage::folder::Tracked>) {
         parts::link_unassigned_plc_parts(&mut prj, &self.parts_db, None);
+        if let Some(p) = &file_name {
+            self.remember_recent(p);
+        }
         let mut session = Session::new(prj, file_name);
         session.tracked = tracked;
         let mut editor = Editor::default();
@@ -110,8 +118,7 @@ impl App {
     /// new project). Not in the browser, which has one window.
     pub(super) fn project_in_new_window(&mut self, ctx: &egui::Context, open: bool) {
         if open {
-            self.new_window = true;
-            self.io.open(ctx, Purpose::Project);
+            self.io.open(ctx, Purpose::ProjectInWindow);
         } else {
             self.open_project_window(Project::new_default(), None, None);
         }

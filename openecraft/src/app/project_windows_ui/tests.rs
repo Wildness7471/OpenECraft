@@ -104,3 +104,25 @@ fn windows_of_projects_follow_the_workspace_changes() {
     app.reset_layout();
     assert!(app.shell.windows.of_project(n).is_some());
 }
+
+#[test]
+fn applying_a_saved_workspace_keeps_the_windows_of_projects() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    let layout = app.current_layout("saved");
+    app.apply_layout(&layout);
+    assert!(app.shell.windows.of_project(n).is_some());
+}
+
+#[test]
+fn closing_asks_for_every_project_with_unsaved_changes() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    assert!(app.unsaved_projects(true).is_empty());
+    let p = app.parked.iter_mut().find(|p| p.project == n).unwrap();
+    p.session.prj.info.name = "Changed".into();
+    p.session.commit(true);
+    // The front project is clean, a parked one is not: only closing cares.
+    assert_eq!(app.unsaved_projects(true), vec![n]);
+    assert!(app.unsaved_projects(false).is_empty());
+}

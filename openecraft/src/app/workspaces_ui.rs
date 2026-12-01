@@ -18,7 +18,9 @@ impl App {
         }
         if let Some(tree) = crate::dock::from_json(&layout.dock) {
             self.dock = tree;
+            let projects = self.shell.windows.take_projects();
             self.shell.windows = crate::pane_windows::PaneWindows::from_json(&layout.pane_windows, &self.dock);
+            self.shell.windows.adopt(projects);
             self.window_placed.clear();
         }
         if let Some(t) = LeftTab::from_key(&layout.left_tab) {

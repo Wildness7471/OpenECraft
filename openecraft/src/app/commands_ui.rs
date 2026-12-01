@@ -271,7 +271,6 @@ impl App {
                 }
             },
             Cmd::Open => {
-                self.new_window = false;
                 self.io.open(ctx, Purpose::Project);
             }
             Cmd::ImportProject => self.io.open(ctx, Purpose::ImportProject),

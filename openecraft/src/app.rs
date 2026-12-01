@@ -316,7 +316,6 @@ pub struct App {
     /// The number of the project whose state is in `session` and `editor`.
     current: u32,
     /// The project that is being opened comes into a window of its own.
-    new_window: bool,
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
     opened: Option<openecraft_core::storage::folder::Tracked>,
@@ -657,7 +656,6 @@ impl App {
             projects: Default::default(),
             parked: Vec::new(),
             current: crate::projects::MAIN,
-            new_window: false,
             opened: None,
             editor: {
                 let mut editor = Editor::default();
@@ -987,10 +985,13 @@ impl App {
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
         self.rename_cable = None;
-        self.remote.close();
         self.recovery = None;
-        // Another project must not be checked in as a version of the vault's file.
-        self.vault.origin = None;
+        // The server and the vault belong to the main project.
+        if self.current == crate::projects::MAIN {
+            self.remote.close();
+            // Another project must not be checked in as a version of the vault's file.
+            self.vault.origin = None;
+        }
         if let Some(path) = &file_name {
             self.remember_recent(path);
         }
@@ -1494,7 +1495,8 @@ impl eframe::App for App {
         for kept in std::mem::take(&mut self.session.structure_kept) {
             self.notify_warning(&ctx, kept);
         }
-        if let Some(r) = self.discard.after_save(self.session.dirty(), self.remote.busy() || self.vault.busy()) {
+        let close = matches!(self.discard.pending(), Some(Replace::Close { .. }));
+        if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.remote.busy() || self.vault.busy()) {
             self.perform(&ctx, r);
         }
         self.check_locks(&ctx);

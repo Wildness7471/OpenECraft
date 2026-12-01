@@ -74,7 +74,7 @@ impl MainWindow {
     }
 }
 
-fn viewport_id(id: u32) -> egui::ViewportId {
+pub(super) fn viewport_id(id: u32) -> egui::ViewportId {
     egui::ViewportId::from_hash_of(("pane_window", id))
 }
 

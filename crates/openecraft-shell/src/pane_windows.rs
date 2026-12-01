@@ -183,7 +183,7 @@ impl PaneWindows {
 
     /// Moves a pane into the window `id`, as a tab where panes of its kind are.
     pub fn move_to(&mut self, main: &mut Tree<Pane>, pane: Pane, id: u32) -> bool {
-        if self.get(id).is_none() || self.find(pane) == Some(id) || !Self::can_move(main, pane) {
+        if self.get(id).is_none() || self.find(pane) == Some(id) || matches!(pane, Pane::Project(_)) || !Self::can_move(main, pane) {
             return false;
         }
         self.detach(main, pane);
@@ -198,7 +198,7 @@ impl PaneWindows {
 
     /// Puts a pane of a window back into the main window.
     pub fn back(&mut self, main: &mut Tree<Pane>, pane: Pane) {
-        if self.find(pane).is_some() {
+        if self.find(pane).is_some() && !matches!(pane, Pane::Project(_)) {
             self.detach(main, pane);
             dock::show(main, pane);
             self.drop_start(main);
