@@ -618,6 +618,7 @@ Fieldbus	Feldbus	Bus de terrain	Bus de campo
 File name written into the file header	Dateiname, der in den Dateikopf geschrieben wird	Nom de fichier écrit dans l'en-tête du fichier	Nombre de archivo escrito en la cabecera del archivo
 Fill level (%)	Füllgrad (%)	Taux de remplissage (%)	Grado de llenado (%)
 Filling the cable ducts	Kabelkanäle werden befüllt	Remplissage des goulottes	Llenando las canaletas
+Fills	Flächen	Remplissages	Rellenos
 Filter fan with outlet filter	Filterlüfter mit Austrittsfilter	Ventilateur à filtre avec filtre de sortie	Ventilador con filtro y filtro de salida
 Filter rating	Filterfeinheit	Finesse de filtration	Finura de filtración
 Fire barriers and protection against thermal effects	Brandabschottungen und Schutz gegen thermische Auswirkungen	Barrières coupe-feu et protection contre les effets thermiques	Barreras cortafuegos y protección contra los efectos térmicos
@@ -819,6 +820,7 @@ Id {} is used more than once	Die ID {} wird mehrfach verwendet	L'ID {} est utili
 Ik max (A)	Ik max (A)	Ik max (A)	Ik máx (A)
 Ik max (kA)	Ik max (kA)	Ik max (kA)	Ik máx (kA)
 Ik1 min (A)	Ik1 min (A)	Ik1 min (A)	Ik1 mín (A)
+Images	Bilder	Images	Imágenes
 Impact protection (IK)	Stoßfestigkeit (IK)	Protection contre les chocs (IK)	Protección contra impactos (IK)
 Imported A3 landscape, {} columns	Importiert A3 quer, {} Spalten	Importé A3 paysage, {} colonnes	Importado A3 horizontal, {} columnas
 Imported A3 portrait, {} columns	Importiert A3 hoch, {} Spalten	Importé A3 portrait, {} colonnes	Importado A3 vertical, {} columnas
@@ -916,6 +918,7 @@ Last page number in section	Letzte Seitennummer im Abschnitt	Dernier numéro de 
 Last revision	Letzte Revision	Dernière révision	Última revisión
 Latching	Rastend	À accrochage	Enclavamiento
 Latitude is within ±90° and longitude within ±180°	Die Breite liegt innerhalb von ±90° und die Länge innerhalb von ±180°	La latitude est comprise entre ±90° et la longitude entre ±180°	La latitud está dentro de ±90° y la longitud dentro de ±180°
+Layers a viewer can switch (one per drawing layer or kind of line)	Ebenen, die ein Viewer schalten kann (eine je Zeichnungsebene oder Linienart)	Calques que la visionneuse peut activer (un par calque du dessin ou type de ligne)	Capas que un visor puede activar (una por capa del dibujo o tipo de línea)
 Lead time (days)	Lieferzeit (Tage)	Délai de livraison (jours)	Plazo de entrega (días)
 Leakage current	Ableitstrom	Courant de fuite	Corriente de fuga
 Leakage line	Leckölleitung	Conduite de fuite	Línea de fugas
@@ -1263,6 +1266,7 @@ PCT loop {}: devices not in the schematic yet: {}	PLT-Stelle {}: Betriebsmittel 
 PCT loops	PCT-Stellen	Boucles PCT	Lazos PCT
 PDF document	PDF-Dokument	Document PDF	Documento PDF
 PDF document (bookmarks, linked cross references)	PDF-Dokument (Lesezeichen, verlinkte Querverweise)	Document PDF (signets, renvois liés)	Documento PDF (marcadores, referencias cruzadas enlazadas)
+PDF/A-3b for archiving (fonts embedded, XMP metadata, sRGB output intent)	PDF/A-3b zur Archivierung (Schriften eingebettet, XMP-Metadaten, sRGB-Ausgabebedingung)	PDF/A-3b pour l'archivage (polices incorporées, métadonnées XMP, condition de sortie sRGB)	PDF/A-3b para archivar (fuentes incrustadas, metadatos XMP, intención de salida sRGB)
 PDM	PDM	PDM	PDM
 PDM documents and metadata (JSON)	PDM-Dokumente und Metadaten (JSON)	Documents et métadonnées PDM (JSON)	Documentos y metadatos PDM (JSON)
 PE	PE	PE	PE

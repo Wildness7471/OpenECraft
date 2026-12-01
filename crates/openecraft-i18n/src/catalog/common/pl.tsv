@@ -203,6 +203,7 @@ Fluid device	Urządzenie płynowe
 Fluid device groups	Grupy urządzeń płynowych
 Fluid netlist	Lista sieci płynowych
 Format	Format
+Frame	Ramka
 Frequency converter	Przemiennik częstotliwości
 From	Od
 Function	Funkcja
@@ -284,6 +285,7 @@ Light	Jasny
 Limit (%)	Wartość graniczna (%)
 Limits	Wartości graniczne
 Line	Linia
+Lines	Linie
 Link	Łącze
 Linked	Powiązane
 Load	Odbiornik

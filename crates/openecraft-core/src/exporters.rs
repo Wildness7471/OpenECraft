@@ -15,6 +15,8 @@ const PAGE: Param = param("page", Kind::Str, tr_const!("Page name as shown by li
 const PAGE_OPT: Param = optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (default: all pages)"));
 const FILE: Param = optional("file", Kind::Str, tr_const!("File name written into the file header"));
 const PAGES: Param = optional("pages", Kind::Str, tr_const!("Pages: names and ranges, e.g. 1-3, 5 (default: all pages)"));
+const PDFA: Param = optional("pdfa", Kind::Bool, tr_const!("PDF/A-3b for archiving (fonts embedded, XMP metadata, sRGB output intent)"));
+const LAYERS: Param = optional("layers", Kind::Bool, tr_const!("Layers a viewer can switch (one per drawing layer or kind of line)"));
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
 const HARNESS_OPT: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: the only harness of the project)"));
 const HARNESSES: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: all harnesses)"));
@@ -73,8 +75,9 @@ pub fn builtin() -> Vec<Exporter> {
     .exporter_with("html", tr_const!("HTML document for printing"), "html", false, vec![PAGES], text(|prj, an, a| {
         Ok(crate::svg::print_document_pages(prj, an, &crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?))
     }))
-    .exporter_with("pdf", tr_const!("PDF document (bookmarks, linked cross references)"), "pdf", false, vec![PAGES], text(|prj, an, a| {
-        Ok(crate::pdf::document_pages(prj, an, &crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?))
+    .exporter_with("pdf", tr_const!("PDF document (bookmarks, linked cross references)"), "pdf", false, vec![PAGES, PDFA, LAYERS], text(|prj, an, a| {
+        let options = crate::pdf::Options { pdfa: a.flag("pdfa"), layers: a.flag("layers") };
+        Ok(crate::pdf::document_pages_with(prj, an, &crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?, options))
     }))
     .exporter_with("dxf", tr_const!("DXF drawing"), "dxf", false, vec![PAGE_OPT], text(|prj, an, a| Ok(crate::dxf::pages_dxf_with(prj, an, &pages(prj, a)?))))
     .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT], |prj, an, a| crate::dwg::pages_dwg_with(prj, an, &pages(prj, a)?).map(Export::Binary))

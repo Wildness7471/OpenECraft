@@ -203,6 +203,7 @@ Fluid device	Fluidenhed
 Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
 Format	Format
+Frame	Ramme
 Frequency converter	Frekvensomformer
 From	Fra
 Function	Funktion
@@ -284,6 +285,7 @@ Light	Lys
 Limit (%)	Grænse (%)
 Limits	Grænser
 Line	Linje
+Lines	Linjer
 Link	Link
 Linked	Tilknyttet
 Load	Belastning

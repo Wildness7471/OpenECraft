@@ -212,6 +212,7 @@ Fluid device	Fluidgerät	Appareil fluidique	Dispositivo de fluidos
 Fluid device groups	Fluid-Gerätegruppen	Groupes d'appareils fluidiques	Grupos de dispositivos de fluidos
 Fluid netlist	Fluid-Netzliste	Liste des réseaux fluidiques	Lista de redes de fluidos
 Format	Format	Format	Formato
+Frame	Rahmen	Cadre	Marco
 Frequency converter	Frequenzumrichter	Variateur de fréquence	Variador de frecuencia
 From	Von	De	De
 Front	Vorne	Avant	Frente
@@ -300,6 +301,7 @@ Light	Hell	Clair	Claro
 Limit (%)	Grenzwert (%)	Limite (%)	Límite (%)
 Limits	Grenzwerte	Limites	Límites
 Line	Linie	Ligne	Línea
+Lines	Linien	Lignes	Líneas
 Lines run in the zone	Leitungen verlaufen in der Zone	Les lignes passent dans la zone	Las líneas van por la zona
 Link	Verknüpfung	Lien	Enlace
 Linked	Verknüpft	Lié	Vinculado

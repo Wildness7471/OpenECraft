@@ -19,7 +19,7 @@ fn document_structure_is_valid() {
     for part in pdf.split("<< /Length ").skip(1) {
         let len: usize = part[..part.find(' ').unwrap()].parse().unwrap();
         let body = &part[part.find("stream\n").unwrap() + 7..];
-        assert!(body[len..].starts_with("endstream"));
+        assert!(body[len..].starts_with("\nendstream"));
     }
     assert_eq!(pdf.matches("/Type /Page ").count(), prj.pages.len());
     assert_eq!(pdf.matches("/Parent 4 0 R").count(), prj.pages.len(), "one bookmark per page");
@@ -196,4 +196,77 @@ fn chinese_japanese_and_korean_texts_use_the_bundled_fonts() {
     assert!(pdf.contains("OECCJK+NotoSansJP"), "the font of the language comes first");
     assert!(pdf.contains("OECCJK+NotoSansKR"));
     assert!(pdf.contains("/F9 "));
+}
+
+fn export(prj: &Project, options: Options) -> String {
+    let an = Analysis::with_builtin(prj);
+    document_pages_with(prj, &an, &(0..prj.pages.len()).collect::<Vec<_>>(), options)
+}
+
+#[test]
+fn plain_export_has_neither_layers_nor_metadata() {
+    let pdf = document(&demo_project());
+    assert!(!pdf.contains("/OCProperties") && !pdf.contains("/OutputIntents") && !pdf.contains("/Metadata"));
+}
+
+#[test]
+fn layers_become_optional_content_groups() {
+    let mut prj = demo_project();
+    prj.pages[0].texts.push(crate::model::TextItem { layer: "Notes".into(), text: "hello".into(), ..Default::default() });
+    let pdf = export(&prj, Options { pdfa: false, layers: true });
+    assert!(pdf.starts_with("%PDF-1.5\n"));
+    assert!(pdf.contains("/OCProperties << /OCGs [") && pdf.contains("/Type /OCG /Name (Notes)"));
+    assert!(pdf.contains("/Type /OCG /Name (Wires)"));
+    // Every group the content opens is a property of its page, and every BDC has its EMC.
+    assert!(pdf.contains("/Properties << /L0 "));
+    assert_eq!(pdf.matches("/OC /L").count(), pdf.matches("BDC").count());
+    assert_eq!(pdf.matches("BDC").count(), pdf.matches("EMC\n").count());
+}
+
+#[test]
+fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
+    let mut prj = demo_project();
+    prj.info.name = "Pumpe & <Co>".into();
+    let pdf = export(&prj, Options { pdfa: true, layers: true });
+    assert!(pdf.starts_with("%PDF-1.7\n%"));
+    assert!(pdf.contains("<pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>"));
+    assert!(pdf.contains("Pumpe &amp; &lt;Co&gt;"));
+    assert!(pdf.contains("/Metadata 3 0 R") && pdf.contains("/OutputIntents [") && pdf.contains("/DestOutputProfile "));
+    assert!(pdf.contains("/OCProperties") && pdf.contains("/D << /Name (Layers)"));
+    assert!(pdf.contains("/ID [<"));
+    // No standard font: everything used is embedded.
+    assert!(!pdf.contains("/Type1") && !pdf.contains("/Helvetica"));
+    assert!(pdf.contains("/FontFile2 "));
+    assert!(!pdf.contains("/F1 "));
+    // Annotations are printed; no device colour space other than RGB and gray.
+    assert!(pdf.matches("/Subtype /Link").count() == pdf.matches("/F 4").count());
+    assert!(!pdf.contains("DeviceCMYK"));
+}
+
+#[test]
+fn pdfa_streams_have_exact_lengths_and_the_table_is_valid() {
+    let pdf = export(&demo_project(), Options { pdfa: true, layers: false });
+    let start: usize = pdf.rsplit("startxref\n").next().unwrap().lines().next().unwrap().parse().unwrap();
+    assert!(pdf[start..].starts_with("xref\n"));
+    let table: Vec<&str> = pdf[start..].lines().skip(3).take_while(|l| !l.starts_with("trailer")).collect();
+    for (i, entry) in table.iter().enumerate() {
+        let off: usize = entry[..10].parse().unwrap();
+        assert!(pdf[off..].starts_with(&format!("{} 0 obj", i + 1)), "object {}", i + 1);
+    }
+    for part in pdf.split("<< /Length ").skip(1) {
+        let len: usize = part[..part.find(' ').unwrap()].parse().unwrap();
+        let body = &part[part.find("stream\n").unwrap() + 7..];
+        assert!(body[len..].starts_with("\nendstream"));
+    }
+}
+
+/// Needs veraPDF on the PATH (https://verapdf.org): `cargo test -p openecraft-core -- --ignored pdfa_passes_verapdf`.
+#[test]
+#[ignore]
+fn pdfa_passes_verapdf() {
+    let path = std::env::temp_dir().join("openecraft-pdfa-check.pdf");
+    std::fs::write(&path, export(&demo_project(), Options { pdfa: true, layers: true })).unwrap();
+    let out = std::process::Command::new("verapdf").args(["--flavour", "3b", "--format", "text"]).arg(&path).output().expect("verapdf on the PATH");
+    let report = String::from_utf8_lossy(&out.stdout);
+    assert!(report.starts_with("PASS"), "{report}");
 }
