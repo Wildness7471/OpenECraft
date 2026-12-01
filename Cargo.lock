@@ -3823,6 +3823,7 @@ name = "openecraft-store-sqlite"
 version = "0.1.4"
 dependencies = [
  "openecraft-core",
+ "openecraft-i18n",
  "rusqlite",
 ]
 

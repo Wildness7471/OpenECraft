@@ -4,8 +4,9 @@
 //! file as it is, so fields this version does not know survive. The project is also
 //! held in memory: `commit` applies to it first and queues the changeset for the one
 //! writer thread, which writes one transaction per changeset (WAL, `synchronous=NORMAL`).
-//! Errors of the writer are reported by the next `commit` or by [`SqliteStore::flush`].
+//! A writer error is sticky: every later `commit` and [`SqliteStore::flush`] fails until the store is reopened.
 
+use openecraft_i18n::tr_fmt;
 use openecraft_core::model::{Page, Project};
 use openecraft_core::storage::{self, Files};
 use openecraft_core::store::{Changeset, Loaded, Meta, ProjectStore, Revision};
@@ -45,7 +46,7 @@ fn err(e: impl std::fmt::Display) -> String {
 }
 
 fn check_text(path: &str, bytes: &[u8]) -> Result<(), String> {
-    std::str::from_utf8(bytes).map(|_| ()).map_err(|_| format!("{path} is not text"))
+    std::str::from_utf8(bytes).map(|_| ()).map_err(|_| tr_fmt!("{} is not text", path))
 }
 
 /// `pages/<id>.json` gives the id.
@@ -66,7 +67,7 @@ fn open_db(path: &Path) -> Result<Connection, String> {
     match version {
         0 => db.execute_batch(&format!("BEGIN; {SCHEMA_V1} PRAGMA user_version = {SCHEMA}; COMMIT;")).map_err(err)?,
         SCHEMA => {}
-        v => return Err(format!("the database has schema version {v}, newer than {SCHEMA}")),
+        v => return Err(tr_fmt!("The database has schema version {}, newer than {}", v, SCHEMA)),
     }
     Ok(db)
 }
@@ -146,7 +147,10 @@ impl SqliteStore {
     /// Writes the project into the database and opens it.
     pub fn create(path: &Path, prj: &Project) -> Result<SqliteStore, String> {
         let mut store = SqliteStore::open(path)?;
-        store.queue(&Changeset::between(None, prj)?)?;
+        let mut set = Changeset::between(None, prj)?;
+        let new = storage::split(prj)?;
+        set.removed = store.files.keys().filter(|p| !new.contains_key(*p)).cloned().collect();
+        store.queue(&set)?;
         store.flush()?;
         store.revision = 0;
         Ok(store)
@@ -157,18 +161,19 @@ impl SqliteStore {
         let (done, wait) = channel();
         self.send.as_ref().expect("open").send(Msg::Flush(done)).map_err(err)?;
         wait.recv().map_err(err)?;
-        self.failed.lock().unwrap().take().map_or(Ok(()), |e| Err(format!("the commit failed: {e}")))
+        self.failed.lock().unwrap().clone().map_or(Ok(()), |e| Err(tr_fmt!("The commit failed: {}", e)))
     }
 
     fn queue(&mut self, set: &Changeset) -> Result<Revision, String> {
-        if let Some(e) = self.failed.lock().unwrap().take() {
-            return Err(format!("an earlier commit failed: {e}"));
+        // Sticky: the memory holds changes the database lacks, so every later commit fails until reopened.
+        if let Some(e) = self.failed.lock().unwrap().clone() {
+            return Err(tr_fmt!("The commit failed: {}", e));
         }
         for (path, bytes) in set.pages.iter().chain(&set.records) {
             check_text(path, bytes)?;
         }
         if let Some(path) = set.pages.keys().find(|path| page_id(path).is_none()) {
-            return Err(format!("{path} is not a page path"));
+            return Err(tr_fmt!("{} is not a page path", path));
         }
         for name in &set.removed {
             self.files.remove(name);

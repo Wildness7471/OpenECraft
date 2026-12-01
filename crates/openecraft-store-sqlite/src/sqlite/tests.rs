@@ -98,3 +98,34 @@ fn a_changeset_that_cannot_be_stored_changes_nothing() {
     assert_eq!(store.meta(), before);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_failed_write_stays_failed() {
+    let dir = temp_dir("sticky");
+    let path = dir.join("p.oecdb");
+    let mut store = SqliteStore::create(&path, &demo_project()).unwrap();
+    Connection::open(&path).unwrap().execute_batch("DROP TABLE records").unwrap();
+    let mut set = Changeset::default();
+    set.records.insert("data/x/y.json".into(), b"{}".to_vec());
+    store.commit(&set).unwrap(); // applied in memory; the writer fails
+    assert!(store.flush().is_err());
+    assert!(store.commit(&Changeset::default()).is_err());
+    assert!(store.commit(&Changeset::default()).is_err());
+    assert!(store.flush().is_err());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn create_replaces_an_earlier_project() {
+    let dir = temp_dir("again");
+    let path = dir.join("p.oecdb");
+    let first = demo_project();
+    drop(SqliteStore::create(&path, &first).unwrap());
+    let mut second = first.clone();
+    second.pages.truncate(1);
+    let store = SqliteStore::create(&path, &second).unwrap();
+    assert!(store.load().unwrap().project == second);
+    drop(store);
+    assert!(SqliteStore::open(&path).unwrap().load().unwrap().project == second);
+    let _ = std::fs::remove_dir_all(&dir);
+}
