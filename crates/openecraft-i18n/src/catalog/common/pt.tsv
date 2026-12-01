@@ -78,6 +78,7 @@ Clearance top	Distância superior
 Clearances	Distâncias
 Client	Cliente
 Close	Fechar
+Code	Código
 Coding: {}	Codificação: {}
 Coil voltage	Tensão da bobina
 Collision class	Classe de colisão
@@ -98,6 +99,9 @@ Connection points	Pontos de conexão
 Connections	Conexões
 Connector	Conector
 Contact voltage UB (V)	Tensão de contato UB (V)
+Contactor	Contator
+Control	Comando
+Control voltage	Tensão de comando
 Controller	Controlador
 Cooling	Refrigeração
 Copper	Cobre
@@ -135,14 +139,17 @@ Device connection box three-phase	Caixa de ligação de aparelho trifásica
 Device connection point	Ponto de conexão do dispositivo
 Device description	Descrição de dispositivo
 Device tag	Identificador de dispositivo
+Device tag of the board (default: the next free one)	Identificador de dispositivo da placa (padrão: o próximo livre)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Dispositivo ao qual vai o condutor de aterramento da estrutura (barramento de aterramento ou de equipotencialização); vazio: nenhum
 Device {}	Dispositivo {}
 Devices	Dispositivos
+Diameter (mm)	Diâmetro (mm)
 Dimensions	Dimensões
 Direction	Direção
 Discard	Descartar
 Discard changes	Descartar alterações
 Display	Exibição
+Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none	Tipo de documento (&) da página, por exemplo, EFS (códigos: list_structure); vazio: nenhum
 Documentation	Documentação
 Documents	Documentos
 Done	Concluído
@@ -161,6 +168,7 @@ Editor	Editor
 Electrical separation	Separação elétrica
 Electro-fluid cross reference	Referência cruzada eletrofluídica
 Email	E-mail
+Emergency stop	Parada de emergência
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Vazio: o padrão. Defina outros valores onde a edição da norma pela qual a instalação é verificada for diferente.
 Enclosure	Gabinete
 Enclosures	Gabinetes
@@ -195,6 +203,7 @@ Fluid device	Dispositivo de fluido
 Fluid device groups	Grupos de dispositivos de fluido
 Fluid netlist	Lista de redes de fluido
 Format	Formato
+Frequency converter	Inversor de frequência
 From	De
 Function	Função
 Function (=)	Função (=)
@@ -229,6 +238,7 @@ Image	Imagem
 Import	Importação
 Incomplete	Incompleto
 Input	Entrada
+Insert after this page (default: at the end)	Inserir após esta página (padrão: no final)
 Inspection and test report	Relatório de inspeção e ensaio
 Inspector	Inspetor
 Installation	Instalação
@@ -308,6 +318,7 @@ Module	Módulo
 Modules	Módulos
 Modules in series	Módulos em série
 Modules side by side in a row	Módulos lado a lado numa fileira
+Motor protection switch	Disjuntor-motor
 Mounted	Montado
 Mounting	Montagem
 Mounting data	Dados de montagem
@@ -356,6 +367,7 @@ No such PV array	Sistema fotovoltaico inexistente
 No such page	Página inexistente
 No such section	Seção inexistente
 No symbol with id {}	Nenhum símbolo com o ID {}
+No terminal {} on strip {}	Nenhum borne {} na régua {}
 No title block of the project named {}	Nenhum selo do projeto chamado {}
 Nominal size	Diâmetro nominal
 Not OK	Não OK
@@ -394,6 +406,8 @@ PCT loop overview	Visão geral das malhas de instrumentação
 PELV	PELV
 PL	PL
 PLC	CLP
+PLC address {} used on several cards: {}	Endereço de CLP {} usado em vários cartões: {}
+PLC address {} used {} times on card {}	Endereço de CLP {} usado {} vezes no cartão {}
 PLC card	Cartão de CLP
 PV array	Sistema fotovoltaico
 PVC (70 °C)	PVC (70 °C)
@@ -418,7 +432,6 @@ Part number already exists	O número da peça já existe
 Part {}	Peça {}
 Parts	Peças
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Peças (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
-Parts import failed: {}	Falha na importação de peças: {}
 Passed	Aprovado
 Password	Senha
 Phase sequence	Sequência de fases
@@ -456,6 +469,7 @@ Previous page	Página anterior
 Price	Preço
 Price unit	Unidade de preço
 Privacy	Privacidade
+Problems	Problemas
 Process engineering	Engenharia de processos
 Product group	Grupo de produtos
 Product subgroup	Subgrupo de produtos
@@ -476,6 +490,7 @@ Protection	Proteção
 Protective conductor (Ω)	Condutor de proteção (Ω)
 Protective device	Dispositivo de proteção
 Protective measure	Medida de proteção
+Pump	Bomba
 Quantity	Quantidade
 Quantity (default 1)	Quantidade (padrão 1)
 Quantity unit	Unidade de quantidade
@@ -488,11 +503,13 @@ Rail	Trilho
 Range	Faixa
 Rated current	Corrente nominal
 Rated power	Potência nominal
+Rated voltage	Tensão nominal
 Rear wall	Parede traseira
 Reason for the test	Motivo do ensaio
 Rectangle	Retângulo
 Rectangular	Retangular
 Redo	Refazer
+References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referências (J1) ou prefixos de referência (J) dos componentes cujos pinos se tornam pontos de conexão, separados por vírgulas (padrão: os conectores)
 Refresh	Atualizar
 Register entry	Registro comercial
 Reject	Rejeitar
@@ -504,6 +521,7 @@ Remark	Observação
 Remove	Remover
 Remove from favorites	Remover dos favoritos
 Remove the boundary	Remover o limite
+Remove the level	Remover o nível
 Remove the lightning protection system	Remover o SPDA
 Remove the reference point	Remover o ponto de referência
 Repair	Reparo
@@ -575,6 +593,7 @@ Signed in as {} ({})	Conectado como {} ({})
 Signed out	Desconectado
 Signing in…	Entrando…
 Single-line / multi-line	Unifilar / multifilar
+Single-line diagram	Diagrama unifilar
 Site	Terreno
 Site plan	Planta de situação
 Size	Tamanho
@@ -582,10 +601,13 @@ Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
 Sort by	Classificar por
 Source	Origem
+Standard	Norma
 Start	Início
+Start page	Página inicial
 Started	Iniciado
 State	Estado
 Status	Status
+Stop	Desligar
 String	String
 Strip	Decapagem
 Structure	Estrutura
@@ -603,9 +625,12 @@ Symbols	Símbolos
 System	Sistema
 T-junction	Peça em T
 Tables	Tabelas
+Tag	Identificador
+Technical characteristics	Características técnicas
 Technical data	Dados técnicos
 Terminal	Borne
 Terminal diagram	Diagrama de bornes
+Terminal level	Nível do borne
 Terminal number	Número do borne
 Terminal strip	Régua de bornes
 Terminal strips	Réguas de bornes
