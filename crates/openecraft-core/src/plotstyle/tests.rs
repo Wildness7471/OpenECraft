@@ -22,9 +22,9 @@ fn ctb() -> Vec<u8> {
     let mut body = String::from("description=\"test\"\naci_table{\n 0=\"Color_1\"\n}\nscale_factor=1.0\nlineweight_table{\n 0=0.000\n 1=0.500\n 2=0.700\n}\nplot_style{\n");
     for n in 0..255 {
         let (color, lw, screen) = match n {
-            0 => (0xC20000ffu32 as i64, 1, 100),
+            0 => (0xC200_00FF_u32 as i64, 1, 100),
             1 => (OBJECT, 0, 50),
-            6 => (0xC2ff0000u32 as i64, 2, 100),
+            6 => (0xC2FF_0000_u32 as i64, 2, 100),
             _ => (OBJECT, 0, 100),
         };
         body.push_str(&format!(" {n}{{\n  name=\"Color_{}\"\n  color={color}\n  mode_color={color}\n  screen={screen}\n  lineweight={lw}\n }}\n", n + 1));
@@ -74,8 +74,7 @@ fn named_table_and_plain_text_are_read() {
 
 #[test]
 fn colour_table_changes_colours_and_weights() {
-    let mut prj = Project::default();
-    prj.plot_table = Some(parse(&ctb()).unwrap());
+    let prj = Project { plot_table: Some(parse(&ctb()).unwrap()), ..Default::default() };
     // Black is colour 7: red at 0.7 mm.
     let s = svg(&prj, OutputMode::Colour, None, Ink::Line);
     assert!(s.contains("stroke=\"#ff0000\" stroke-width=\"0.70\""), "{s}");
@@ -91,10 +90,11 @@ fn colour_table_changes_colours_and_weights() {
 
 #[test]
 fn named_table_follows_the_plot_style_of_the_layer() {
-    let mut prj = Project::default();
-    prj.plot_table = Some(parse(&stb()).unwrap());
-    prj.layers.push(Layer { plot_style: "thick red".into(), ..Layer::new("Red") });
-    prj.layers.push(Layer::new("Other"));
+    let prj = Project {
+        plot_table: Some(parse(&stb()).unwrap()),
+        layers: vec![Layer { plot_style: "thick red".into(), ..Layer::new("Red") }, Layer::new("Other")],
+        ..Default::default()
+    };
     let s = svg(&prj, OutputMode::Colour, Some("Red"), Ink::Line);
     assert!(s.contains("stroke=\"#ff0000\" stroke-width=\"0.35\""), "{s}");
     let s = svg(&prj, OutputMode::Colour, Some("Other"), Ink::Line);
@@ -146,8 +146,7 @@ fn page_exports_apply_the_table_and_the_mode() {
 
 #[test]
 fn table_is_saved_with_the_project() {
-    let mut prj = Project::default();
-    prj.plot_table = Some(parse(&stb()).unwrap());
+    let prj = Project { plot_table: Some(parse(&stb()).unwrap()), ..Default::default() };
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(back.plot_table, prj.plot_table);
 }
