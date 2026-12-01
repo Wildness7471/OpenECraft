@@ -36,6 +36,8 @@ pub struct Session {
     /// `OPENECRAFT_TEMPLATES`, otherwise in the data folder of the editor); `None` in
     /// the tests.
     pub templates: Option<PathBuf>,
+    /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
+    pub origin: openecraft_core::engine::Origin,
 }
 
 impl Session {
@@ -54,6 +56,7 @@ impl Session {
             mcp_tools: Vec::new(),
             mcp_root: None,
             templates: None,
+            origin: openecraft_core::engine::Origin::Cli,
         }
     }
 
@@ -68,7 +71,8 @@ impl Session {
     }
 
     /// Changes the project by `f` and commits it at once as one undo step named `command`.
-    pub fn edit<R>(&mut self, origin: openecraft_core::engine::Origin, command: &str, f: impl FnOnce(&mut Project) -> R) -> Result<R, String> {
+    pub fn edit<R>(&mut self, command: &str, f: impl FnOnce(&mut Project) -> R) -> Result<R, String> {
+        let origin = self.origin;
         let prj = self.project.as_mut().ok_or_else(no_project)?;
         let r = f(prj);
         if let Some(h) = &mut self.history {

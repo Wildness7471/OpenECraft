@@ -32,7 +32,7 @@ fn import_device_descriptions(s: &mut Session, a: &Args) -> Result<Value, String
     let file = path.rsplit(['/', '\\']).next().unwrap_or(path);
     let list = devdesc::import(&text, file)?;
     let out: Vec<Value> = list.iter().map(description_json).collect();
-    let added = s.edit(openecraft_core::engine::Origin::Cli, "import_plc_descriptions", |p| p.plc.add_descriptions(list))?;
+    let added = s.edit("import_plc_descriptions", |p| p.plc.add_descriptions(list))?;
     Ok(json!({ "added": added, "descriptions": out }))
 }
 

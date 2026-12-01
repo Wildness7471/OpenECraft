@@ -136,7 +136,7 @@ fn every_commit_is_one_undo_step() {
 fn edit_commits_one_named_undo_step() {
     let mut s = session();
     s.replace(Project::default(), None);
-    s.edit(openecraft_core::engine::Origin::Cli, "rename_project", |p| p.info.name = "Renamed".into()).unwrap();
+    s.edit("rename_project", |p| p.info.name = "Renamed".into()).unwrap();
     assert_eq!(s.project().unwrap().info.name, "Renamed");
     assert!(s.can_undo());
     s.undo().unwrap();

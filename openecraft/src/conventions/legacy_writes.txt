@@ -28,7 +28,7 @@ crates/openecraft-api/src/builtin/drawing.rs 40
 crates/openecraft-api/src/builtin/electrical.rs 9
 crates/openecraft-api/src/builtin/engineering.rs 3
 crates/openecraft-api/src/builtin/field.rs 10
-crates/openecraft-api/src/builtin/harnesses.rs 11
+crates/openecraft-api/src/builtin/harnesses.rs 13
 crates/openecraft-api/src/builtin/installation.rs 8
 crates/openecraft-api/src/builtin/integration.rs 4
 crates/openecraft-api/src/builtin/languages.rs 5
@@ -97,7 +97,7 @@ crates/openecraft-core/src/harness/topology.rs 2
 crates/openecraft-core/src/history.rs 4
 crates/openecraft-core/src/inspection.rs 4
 crates/openecraft-core/src/installation.rs 23
-crates/openecraft-core/src/integration.rs 3
+crates/openecraft-core/src/integration.rs 4
 crates/openecraft-core/src/kicad/board.rs 1
 crates/openecraft-core/src/macro_boxes.rs 6
 crates/openecraft-core/src/macros.rs 1
@@ -108,7 +108,7 @@ crates/openecraft-core/src/model/plc_hw/bindings.rs 1
 crates/openecraft-core/src/mounting.rs 2
 crates/openecraft-core/src/numbering.rs 2
 crates/openecraft-core/src/ops.rs 27
-crates/openecraft-core/src/options.rs 10
+crates/openecraft-core/src/options.rs 11
 crates/openecraft-core/src/page_templates.rs 4
 crates/openecraft-core/src/page_tree.rs 1
 crates/openecraft-core/src/panel.rs 12
@@ -142,7 +142,7 @@ crates/openecraft-core/src/production.rs 2
 crates/openecraft-core/src/project_templates.rs 1
 crates/openecraft-core/src/project_templates/starters.rs 2
 crates/openecraft-core/src/projects.rs 2
-crates/openecraft-core/src/properties.rs 8
+crates/openecraft-core/src/properties.rs 9
 crates/openecraft-core/src/props.rs 4
 crates/openecraft-core/src/render/cable_labels.rs 1
 crates/openecraft-core/src/report_blocks.rs 6
@@ -152,7 +152,7 @@ crates/openecraft-core/src/routing.rs 12
 crates/openecraft-core/src/routing3d.rs 2
 crates/openecraft-core/src/routing3d/controls.rs 3
 crates/openecraft-core/src/routing3d/glands.rs 4
-crates/openecraft-core/src/sample.rs 8
+crates/openecraft-core/src/sample.rs 9
 crates/openecraft-core/src/sample/building.rs 1
 crates/openecraft-core/src/sample/building/air.rs 3
 crates/openecraft-core/src/sample/building/energy.rs 5

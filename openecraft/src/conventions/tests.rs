@@ -507,8 +507,14 @@ fn write_sites(text: &str) -> usize {
             n += line.matches("legacy_mut(").count();
         }
         let mut rest = line;
-        while let Some(i) = rest.find("&mut ") {
-            rest = &rest[i + 5..];
+        while let Some(i) = rest.find('&') {
+            rest = &rest[i + 1..];
+            // Optional lifetime: `&'a mut Project`.
+            if let Some(l) = rest.strip_prefix('\'') {
+                rest = l.trim_start_matches(|c: char| c.is_alphanumeric() || c == '_').trim_start();
+            }
+            let Some(r) = rest.strip_prefix("mut ") else { continue };
+            rest = r;
             let path: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == ':').collect();
             n += usize::from(path.rsplit("::").next() == Some("Project"));
         }
@@ -560,8 +566,8 @@ fn writes_that_bypass_an_operation_are_on_the_legacy_list() {
 
 #[test]
 fn the_write_guard_fails_a_new_site_and_a_stale_count() {
-    let text = "fn a(p: &mut Project) {}\nfn b(p: &mut openecraft_core::model::Project) {}\n// fn c(p: &mut Project)\nfn d(&mut self) { self.session.legacy_mut().x = 1; }\npub fn legacy_mut(&mut self) -> &mut Project {";
-    assert_eq!(write_sites(text), 4);
+    let text = "fn a(p: &mut Project) {}\nfn b(p: &mut openecraft_core::model::Project) {}\n// fn c(p: &mut Project)\nfn d(&mut self) { self.session.legacy_mut().x = 1; }\nfn e<'a>(p: &'a mut Project) {}\npub fn legacy_mut(&mut self) -> &mut Project {";
+    assert_eq!(write_sites(text), 5);
     let listed = listed_writes("# comment\na.rs 2\nb.rs 1\n");
     let found = BTreeMap::from([("a.rs".to_string(), 3), ("b.rs".to_string(), 1), ("new.rs".to_string(), 1)]);
     let problems = legacy_write_problems(&found, &listed);
