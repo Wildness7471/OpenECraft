@@ -242,12 +242,14 @@ impl App {
         if let Some(c) = best.filter(|_| r.has_focus()) {
             ui.weak(format!("> {}", tr(commands::def(c).title)));
         }
-        if r.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+        // egui drops the focus on Esc before the field runs, so it shows as a lost focus.
+        if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
             self.search.line.clear();
-            r.surrender_focus();
         }
         if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
             let text = std::mem::take(&mut self.search.line);
+            // The text may have changed in this frame, after `best` was computed.
+            let best = openecraft_shell::command_line::best(&text, |d| tr(d.title).to_string());
             match best {
                 Some(c) if self.cmd_enabled(c) => self.run(&ctx, c),
                 Some(c) => self.notify(&ctx, tr_fmt!("{} is not available now", tr(commands::def(c).title))),

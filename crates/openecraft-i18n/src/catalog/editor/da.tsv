@@ -1405,7 +1405,6 @@ None	Ingen
 None – draw it with the redline / greenline tools of the toolbar.	Ingen – tegn dem med redline- / greenline-værktøjerne på værktøjslinjen.
 None – editing a page or the project data locks it.	Ingen – når du redigerer en side eller projektdataene, låses de.
 Not a page template file: {}	Ikke en sideskabelonfil: {}
-Not a point: type x y or @dx dy	Ikke et punkt: skriv x y eller @dx dy
 Not a symbol library: {}	Ikke et symbolbibliotek: {}
 Not changed, the lock was refused: {}. Your version is kept in the Project server pane.	Ikke ændret, låsen blev afvist: {}. Din version gemmes i ruden Projektserver.
 Not changed: {}	Ikke ændret: {}
@@ -2378,7 +2377,6 @@ Twin ferrules where two wires share a connection point	Dobbelte terminalrør hvo
 Two fingers	To fingre
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	To fløje, hver hængslet i sin yderkant; udstyr på døren følger fløjen under dets midte
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Her skal to ledere mødes i ret vinkel. Med automatisk forbindelse slået til forbindes tilslutningspunkter over for dets arme med det.
-Type a point and press Enter: x y in mm, or @dx dy relative to the last point; it acts like a click of the current tool	Skriv et punkt, og tryk på Enter: x y i mm eller @dx dy i forhold til det sidste punkt; det virker som et klik med det aktuelle værktøj
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
 UI scale	Skalering af brugerfladen
 Undo brings it back.	Fortryd henter det tilbage.

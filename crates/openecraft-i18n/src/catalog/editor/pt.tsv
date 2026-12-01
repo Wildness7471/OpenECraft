@@ -1405,7 +1405,6 @@ None	Nenhum
 None – draw it with the redline / greenline tools of the toolbar.	Nenhuma – desenhe-as com as ferramentas redline / greenline da barra de ferramentas.
 None – editing a page or the project data locks it.	Nenhum – editar uma página ou os dados do projeto os bloqueia.
 Not a page template file: {}	Não é um arquivo de modelos de página: {}
-Not a point: type x y or @dx dy	Não é um ponto: digite x y ou @dx dy
 Not a symbol library: {}	Não é uma biblioteca de símbolos: {}
 Not changed, the lock was refused: {}. Your version is kept in the Project server pane.	Não alterado, o bloqueio foi recusado: {}. Sua versão fica guardada no painel Servidor de projetos.
 Not changed: {}	Não alterado: {}
@@ -2378,7 +2377,6 @@ Twin ferrules where two wires share a connection point	Terminais tubulares duplo
 Two fingers	Dois dedos
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	Duas folhas, cada uma com dobradiça na sua aresta exterior; os dispositivos na porta acompanham a folha sob o seu centro
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Aqui devem encontrar-se dois fios em ângulo reto. Com a autoconexão ativa, os pontos de conexão voltados para os seus braços são ligados a ele.
-Type a point and press Enter: x y in mm, or @dx dy relative to the last point; it acts like a click of the current tool	Digite um ponto e pressione Enter: x y em mm ou @dx dy em relação ao último ponto; funciona como um clique da ferramenta atual
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
 UI scale	Escala da interface
 Undo brings it back.	Desfazer o recupera.

@@ -706,6 +706,8 @@ fn window_and_crossing_selection_edge_cases() {
     assert_eq!(ed.selection, BTreeSet::from([5]));
     drag(&mut ed, &ctx, &mut prj, 0, p(30.0, 140.0), p(70.0, 180.0));
     assert_eq!(ed.selection, BTreeSet::from([6]));
+    drag_with(&mut ed, &ctx, &mut prj, 0, p(30.0, 40.0), p(70.0, 80.0), Modifiers::SHIFT);
+    assert_eq!(ed.selection, BTreeSet::from([5, 6]));
 }
 
 #[test]
