@@ -5,6 +5,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Macros carry their property definitions:** a saved macro keeps the user defined
+  property definitions its values use. When it is inserted into a project that lacks
+  them, the project setting *Property definitions of inserted macros* (Settings ›
+  Further project settings: ask, take over, do not take over) decides; the editor asks
+  with a dialog, the command line and MCP take them over unless the setting is
+  "never". Older macro files load as before.
 - **Several projects open at once:** *File › Open › Open project in new window…* and
   *View › New project in new window* open a project in a window of its own beside the
   open ones; each window names its project (and marks unsaved changes with a star), the

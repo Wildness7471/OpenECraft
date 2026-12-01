@@ -189,6 +189,12 @@ The
 `insert_macro` command accepts a native macro as a JSON string plus `page`, `x`
 and `y`. The editor, CLI and MCP expose the same command. Large CLI parameter
 objects can be supplied as `--json @parameters.json` to avoid shell argument limits.
+A macro may carry `properties`, the user defined property definitions its values use
+(optional; older macros have none). When a macro is inserted, the project setting
+`accept_properties_from_macros` (`ask`, `always`, `never`) decides whether definitions
+the project lacks are merged into its property database (by id, then key, like
+`import_property_library`). `insert_macro` follows the setting with `ask` treated as
+`always`; only the editor asks.
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire
 passing through an internal pin connects to it; other pins need a wire end there.

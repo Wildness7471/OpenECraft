@@ -234,6 +234,7 @@ Arms	Arme	Bras	Brazos
 Array	Feld	Champ	Campo
 As defined by the check	Wie von der Prüfung festgelegt	Comme défini par la vérification	Como lo define la comprobación
 As the rules say ({})	Wie die Regeln sagen ({})	Selon les règles ({})	Según las reglas ({})
+Ask	Fragen	Demander	Preguntar
 Aspects of the pages	Aspekte der Seiten	Aspects des pages	Aspectos de las páginas
 Aspects, identifiers and work areas as a file for other projects	Aspekte, Kennzeichen und Arbeitsbereiche als Datei für andere Projekte	Aspects, identificateurs et zones de travail dans un fichier pour d'autres projets	Aspectos, identificadores y áreas de trabajo como archivo para otros proyectos
 Assembly {}	Baugruppe {}	Ensemble {}	Conjunto {}
@@ -788,6 +789,7 @@ Distributed neutral	Neutralleiter mitgeführt	Neutre distribué	Neutro distribui
 Diversity factor	Gleichzeitigkeitsfaktor	Facteur de simultanéité	Factor de simultaneidad
 Divider	Trennsteg	Séparateur	Separador
 Do not look for updates	Nicht nach Updates suchen	Ne pas rechercher de mises à jour	No buscar actualizaciones
+Do not take over	Nicht übernehmen	Ne pas reprendre	No adoptar
 Do the gesture…	Geste ausführen…	Faites le geste…	Haga el gesto…
 Dock	Andocken	Ancrer	Acoplar
 Document {} embedded ({})	Dokument {} eingebettet ({})	Document {} intégré ({})	Documento {} incrustado ({})
@@ -1258,6 +1260,7 @@ Insert mounting layout page	Montageplan-Seite einfügen	Insérer une page d'impl
 Insert page	Seite einfügen	Insérer la page	Insertar página
 Insert placeholder…	Platzhalter einfügen…	Insérer un espace réservé…	Insertar marcador…
 Insert with	Einfügen mit	Insérer avec	Insertar con
+Insert without	Ohne einfügen	Insérer sans	Insertar sin
 Inserted {}	Eingefügt {}	Inséré le {}	Insertado el {}
 Inside temperature	Innentemperatur	Température intérieure	Temperatura interior
 Inside without cooling	Innen ohne Kühlung	Intérieur sans refroidissement	Interior sin refrigeración
@@ -2054,6 +2057,8 @@ Properties pane	Eigenschaftenfenster	Panneau des propriétés	Panel de propiedad
 Properties…	Eigenschaften…	Propriétés…	Propiedades…
 Property database	Eigenschaftsdatenbank	Base de propriétés	Base de propiedades
 Property definitions	Eigenschaftsdefinitionen	Définitions de propriétés	Definiciones de propiedades
+Property definitions of inserted macros	Eigenschaftsdefinitionen eingefügter Makros	Définitions de propriétés des macros insérées	Definiciones de propiedades de macros insertadas
+Property definitions of the macro	Eigenschaftsdefinitionen des Makros	Définitions de propriétés de la macro	Definiciones de propiedades de la macro
 Property definitions, function definitions, placement schemes and the values of all objects	Eigenschaftsdefinitionen, Funktionsdefinitionen, Platzierungsschemata und die Werte aller Objekte	Définitions de propriétés, définitions de fonction, schémas de placement et valeurs de tous les objets	Definiciones de propiedades, definiciones de función, esquemas de colocación y los valores de todos los objetos
 Property groups	Eigenschaftsgruppen	Groupes de propriétés	Grupos de propiedades
 Property placement	Eigenschaftsplatzierung	Placement des propriétés	Colocación de propiedades
@@ -2627,6 +2632,7 @@ Take off the plastic covers of all panels of the field grids of every enclosure:
 Take out a subproject	Teilprojekt auslagern	Extraire un sous-projet	Extraer un subproyecto
 Take out of the building	Aus dem Gebäude nehmen	Retirer du bâtiment	Sacar del edificio
 Take out {} pages…	{} Seiten auslagern…	Extraire {} pages…	Extraer {} páginas…
+Take over	Übernehmen	Reprendre	Adoptar
 Take over again	Wieder übernehmen	Reprendre	Volver a adoptar
 Take over cut lengths	Schnittlängen übernehmen	Reprendre les longueurs de coupe	Adoptar longitudes de corte
 Take over selected ({})	Ausgewählte übernehmen ({})	Reprendre la sélection ({})	Adoptar seleccionadas ({})
@@ -2705,6 +2711,7 @@ The logo of the project properties, e.g. the customer's	Das Logo aus den Projekt
 The logos of the manufacturers' catalogs on the parts server, beside the details of a part	Die Logos der Herstellerkataloge auf dem Artikelserver, neben den Details eines Artikels	Les logos des catalogues des fabricants sur le serveur d'articles, à côté des détails d'un article	Los logotipos de los catálogos de los fabricantes en el servidor de artículos, junto a los detalles de un artículo
 The low eaves at the rear or left instead of the front or right	Die niedrige Traufe hinten oder links statt vorne oder rechts	L'égout bas à l'arrière ou à gauche au lieu de l'avant ou de la droite	El alero bajo detrás o a la izquierda en lugar de delante o a la derecha
 The macro library has no page macros (Macros › Save page as macro…).	Die Makrobibliothek hat keine Seitenmakros (Makros › Seite als Makro speichern…).	La bibliothèque de macros n'a pas de macros de page (Macros › Enregistrer la page comme macro…).	La biblioteca de macros no tiene macros de página (Macros › Guardar página como macro…).
+The macro {} uses {} property definitions the project does not have:	Das Makro {} verwendet {} Eigenschaftsdefinitionen, die das Projekt nicht hat:	La macro {} utilise {} définitions de propriétés que le projet n'a pas :	La macro {} usa {} definiciones de propiedades que el proyecto no tiene:
 The modifiers that turn the wheel sideways or make it zoom are set under Modifier keys.	Die Zusatztasten, mit denen das Mausrad seitwärts verschiebt oder zoomt, werden unter Zusatztasten eingestellt.	Les touches de modification qui font défiler la molette latéralement ou zoomer se règlent sous Touches de modification.	Las teclas modificadoras que hacen que la rueda desplace hacia los lados o haga zoom se ajustan en Teclas modificadoras.
 The modules no string takes yet in series, on the first inverter	Die Module, die noch kein String nimmt, in Reihe, am ersten Wechselrichter	Les modules qu'aucune chaîne ne prend encore, en série, sur le premier onduleur	Los módulos que ningún string toma aún, en serie, en el primer inversor
 The name on the server needs letters, digits, space, - _ . (up to 64 characters).	Der Name auf dem Server braucht Buchstaben, Ziffern, Leerzeichen, - _ . (bis zu 64 Zeichen).	Le nom sur le serveur se compose de lettres, de chiffres, d'espaces, de - _ . (64 caractères au plus).	El nombre en el servidor se compone de letras, dígitos, espacios, - _ . (hasta 64 caracteres).
@@ -2989,6 +2996,7 @@ Without a reference point the plant is measured from its origin, north towards t
 Without approvers a new revision is released directly.	Ohne Genehmiger wird eine neue Revision direkt freigegeben.	Sans approbateurs, une nouvelle révision est diffusée directement.	Sin aprobadores, una nueva revisión se libera directamente.
 Without bus system	Ohne Bussystem	Sans système de bus	Sin sistema de bus
 Without power loss data: {}	Ohne Angabe der Verlustleistung: {}	Sans puissance dissipée : {}	Sin datos de potencia disipada: {}
+Without them the values stay in the project but the properties are not defined. The setting is under Settings > Further project settings.	Ohne sie bleiben die Werte im Projekt, aber die Eigenschaften sind nicht definiert. Die Einstellung steht unter Einstellungen > Weitere Projekteinstellungen.	Sans elles, les valeurs restent dans le projet mais les propriétés ne sont pas définies. Le réglage se trouve sous Paramètres > Autres paramètres du projet.	Sin ellas los valores quedan en el proyecto, pero las propiedades no están definidas. El ajuste está en Ajustes > Más ajustes del proyecto.
 Work area	Arbeitsbereich	Zone de travail	Área de trabajo
 Work area {}	Arbeitsbereich {}	Zone de travail {}	Área de trabajo {}
 Work areas	Arbeitsbereiche	Zones de travail	Áreas de trabajo

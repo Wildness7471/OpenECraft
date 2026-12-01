@@ -209,6 +209,12 @@ comando `insert_macro` acepta una macro nativa como cadena JSON más `page`, `x`
 e `y`. El editor, la CLI y MCP exponen el mismo comando. Los objetos de parámetros grandes
 de la CLI se pueden suministrar como `--json @parameters.json` para evitar los límites de
 argumentos del intérprete de comandos.
+Una macro puede llevar `properties`, las definiciones de propiedades de usuario que usan
+sus valores (opcional; las macros antiguas no tienen). Al insertar una macro, el ajuste
+de proyecto `accept_properties_from_macros` (`ask`, `always`, `never`) decide si las
+definiciones que faltan en el proyecto se fusionan en su base de propiedades (por ID y
+luego por clave, como `import_property_library`). `insert_macro` trata `ask` como
+`always`; solo el editor pregunta.
 Los pines de los símbolos de usuario pueden fijar `internal: true` para los nodos de
 fijación de puentes. Siguen participando en los puentes locales pero no aparecen como
 extremos físicos de dispositivo. Un hilo que pasa por un pin interno se conecta a él; los

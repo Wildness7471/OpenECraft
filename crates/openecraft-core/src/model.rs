@@ -210,6 +210,9 @@ pub struct Project {
     /// User defined properties, function definitions and placement schemes.
     #[serde(skip_serializing_if = "properties::Library::is_empty")]
     pub property_db: properties::Library,
+    /// Whether macros bring their property definitions along when inserted.
+    #[serde(skip_serializing_if = "properties::AcceptProperties::is_default")]
+    pub accept_properties_from_macros: properties::AcceptProperties,
     /// Field wiring: plant layout, route network, bonding and cable accessories.
     #[serde(skip_serializing_if = "field::Field::is_empty")]
     pub field: field::Field,
@@ -298,6 +301,7 @@ impl Default for Project {
             model_options: Default::default(),
             check_settings: Default::default(),
             xref: Default::default(),
+            accept_properties_from_macros: Default::default(),
             integration: Default::default(),
             clients: Default::default(),
             device_ids: BTreeMap::new(),

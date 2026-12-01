@@ -81,6 +81,9 @@ pub struct Macro {
     /// The other variants.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub variants: Vec<MacroVariant>,
+    /// User defined property definitions the values of the clip use.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub properties: Vec<crate::properties::PropDef>,
 }
 
 /// The macro library (stored with the application, like the parts database).
@@ -314,6 +317,55 @@ impl Macro {
         let c = &self.clip;
         tr_fmt!("{} symbols, {} wires, {} texts / graphics", c.symbols.len(), c.wires.len(), c.texts.len() + c.shapes.len())
     }
+}
+
+impl Macro {
+    /// Takes over the user defined definitions of `prj` whose keys the values of the
+    /// clip use, so that inserting the macro into another project can bring them along.
+    pub fn include_properties(&mut self, prj: &Project) {
+        let used: BTreeSet<&str> = self
+            .clip
+            .symbols
+            .iter()
+            .flat_map(|s| s.values.keys())
+            .chain(self.clip.devices.values().flat_map(|d| d.values.keys()))
+            .chain(self.clip.cables.iter().flat_map(|c| c.values.keys()))
+            .map(|k| crate::properties::split_key(k).0)
+            .collect();
+        self.properties = prj.property_db.properties.iter().filter(|d| used.contains(d.key.as_str())).cloned().collect();
+    }
+}
+
+/// The definitions of a macro that `prj` does not have yet.
+pub fn missing_properties(prj: &Project, m: &Macro) -> Vec<crate::properties::PropDef> {
+    m.properties.iter().filter(|d| !prj.property_db.properties.iter().any(|x| x.key == d.key)).cloned().collect()
+}
+
+/// Takes the missing definitions of a macro over into the project. Returns the number
+/// taken over.
+pub fn accept_properties(prj: &mut Project, m: &Macro) -> usize {
+    let lib = crate::properties::Library { properties: missing_properties(prj, m), ..Default::default() };
+    let client = prj.client;
+    prj.property_db.merge(lib, client)
+}
+
+/// Applies the project setting before a macro is inserted. With `interactive` and the
+/// setting "ask" nothing is taken over and the missing definitions are returned, for
+/// the front end to ask about ([`accept_properties`] after a yes); otherwise "ask"
+/// takes them over like "always".
+pub fn import_properties(prj: &mut Project, m: &Macro, interactive: bool) -> Vec<crate::properties::PropDef> {
+    use crate::properties::AcceptProperties;
+    match prj.accept_properties_from_macros {
+        AcceptProperties::Never => {}
+        AcceptProperties::Always => {
+            accept_properties(prj, m);
+        }
+        AcceptProperties::Ask if interactive => return missing_properties(prj, m),
+        AcceptProperties::Ask => {
+            accept_properties(prj, m);
+        }
+    }
+    Vec::new()
 }
 
 /// Window macro from the selected items of a page.

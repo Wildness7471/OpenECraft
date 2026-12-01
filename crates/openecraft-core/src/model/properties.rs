@@ -8,6 +8,39 @@ use std::collections::BTreeMap;
 /// Property values of an object, keyed by property key (with index).
 pub type Values = BTreeMap<String, String>;
 
+/// Whether property definitions a macro carries are taken over into a project that
+/// lacks them when the macro is inserted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum AcceptProperties {
+    /// The editor asks; the command line and MCP take them over.
+    #[default]
+    Ask,
+    Always,
+    Never,
+}
+
+impl AcceptProperties {
+    pub const ALL: [AcceptProperties; 3] = [AcceptProperties::Ask, AcceptProperties::Always, AcceptProperties::Never];
+
+    /// Name in settings and on the command line.
+    pub fn key(self) -> &'static str {
+        match self {
+            AcceptProperties::Ask => "ask",
+            AcceptProperties::Always => "always",
+            AcceptProperties::Never => "never",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<AcceptProperties> {
+        AcceptProperties::ALL.into_iter().find(|a| a.key() == key.trim())
+    }
+
+    pub fn is_default(&self) -> bool {
+        *self == AcceptProperties::Ask
+    }
+}
+
 /// User defined properties, function definitions and placement schemes of a
 /// project; also the format of a property library file shared between projects.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]

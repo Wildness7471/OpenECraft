@@ -215,3 +215,60 @@ fn the_stored_library_is_read_back() {
     assert_eq!(MacroLibrary::from_json(&lib.to_json()), Ok(lib));
     assert_eq!(MacroLibrary::from_json(&MacroLibrary::default().to_json()), Ok(MacroLibrary::default()));
 }
+
+fn custom_property_project() -> (Project, usize) {
+    let mut prj = demo_project();
+    crate::properties::define(&mut prj, crate::properties::PropDef { key: "user.colour_code".into(), name: "Colour code".into(), class: crate::properties::ObjectClass::Function, ..Default::default() }).unwrap();
+    let i = prj.pages.iter().position(|pg| !pg.symbols.is_empty()).unwrap();
+    prj.pages[i].symbols[0].values.insert("user.colour_code".into(), "A".into());
+    (prj, i)
+}
+
+#[test]
+fn macro_carries_the_definitions_its_values_use() {
+    let (prj, i) = custom_property_project();
+    let mut m = from_page(&prj.pages[i], "m");
+    assert!(m.properties.is_empty());
+    m.include_properties(&prj);
+    assert_eq!(m.properties.len(), 1);
+    assert_eq!(m.properties[0].key, "user.colour_code");
+    let back: Macro = serde_json::from_str(&serde_json::to_string(&m).unwrap()).unwrap();
+    assert_eq!(back.properties.len(), 1);
+}
+
+#[test]
+fn old_macro_without_definitions_loads() {
+    let m: Macro = serde_json::from_str(r#"{"name":"old","clip":{}}"#).unwrap();
+    assert!(m.properties.is_empty());
+    assert!(!serde_json::to_string(&m).unwrap().contains("properties"));
+}
+
+#[test]
+fn inserting_follows_the_project_setting() {
+    use crate::properties::AcceptProperties;
+    let (src, i) = custom_property_project();
+    let mut m = from_page(&src.pages[i], "m");
+    m.include_properties(&src);
+    let has = |prj: &Project| prj.property_db.properties.iter().any(|d| d.key == "user.colour_code");
+
+    let mut prj = Project { accept_properties_from_macros: AcceptProperties::Never, ..Default::default() };
+    assert!(import_properties(&mut prj, &m, true).is_empty());
+    assert!(!has(&prj));
+
+    prj.accept_properties_from_macros = AcceptProperties::Always;
+    assert!(import_properties(&mut prj, &m, true).is_empty());
+    assert!(has(&prj));
+
+    let mut prj = Project::default();
+    assert_eq!(prj.accept_properties_from_macros, AcceptProperties::Ask);
+    let missing = import_properties(&mut prj, &m, true);
+    assert_eq!(missing.len(), 1);
+    assert!(!has(&prj));
+    assert_eq!(accept_properties(&mut prj, &m), 1);
+    assert!(has(&prj));
+    assert!(import_properties(&mut prj, &m, true).is_empty());
+
+    let mut prj = Project::default();
+    assert!(import_properties(&mut prj, &m, false).is_empty());
+    assert!(has(&prj));
+}
