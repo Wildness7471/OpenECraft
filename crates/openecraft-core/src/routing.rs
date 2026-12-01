@@ -277,7 +277,10 @@ impl Moving {
         let warn = keep && prj.wire_settings.warn_moved;
         let mut warned = Vec::new();
         if warn {
-            warned = ops::attached_wire_ends(&prj.symbol_table(), pg, sel);
+            let symbols = prj.symbol_table();
+            warned = ops::attached_wire_ends(&symbols, pg, sel);
+            // Moved wires leave what stays: warn for those ends too.
+            warned.extend(held_ends(&symbols, pg, sel).iter().map(|h| (h.wire, h.is_a)));
         } else if keep {
             let symbols = prj.symbol_table();
             attached = ops::attached_wire_ends(&symbols, pg, sel);
@@ -297,6 +300,15 @@ impl Moving {
         let mut m = Moving::with(prj, page, sel, attached, held);
         (m.branches, m.keep, m.warn) = (branches, keep, warned);
         m
+    }
+
+    /// Takes over the ends `prev` left behind, when a drag starts over (a rotation).
+    pub fn carry_warnings(&mut self, prev: &Moving) {
+        for e in &prev.warn {
+            if !self.warn.contains(e) {
+                self.warn.push(*e);
+            }
+        }
     }
 
     /// Whether it keeps the connections ([`Moving::keeping`]).
@@ -324,7 +336,7 @@ impl Moving {
         for &(id, is_a) in &self.warn {
             let Some(w) = pg.wires.iter().find(|w| w.id == id) else { continue };
             let line = MovedLine { wire: id, at: if is_a { w.a } else { w.b } };
-            if !pg.moved_lines.contains(&line) {
+            if !pg.moved_lines.iter().any(|l| l.wire == id) && !pg.moved_lines.contains(&line) {
                 pg.moved_lines.push(line);
             }
         }

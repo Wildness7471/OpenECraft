@@ -1197,3 +1197,18 @@ fn a_move_reconnects_the_lines_or_lists_a_warning_per_line_by_the_setting() {
     *(if w.a.same(line.at) { &mut w.a } else { &mut w.b }) = q;
     assert_eq!(crate::checks::check_moved_lines(&prj).len(), 5);
 }
+
+#[test]
+fn a_moved_wire_leaving_what_stays_is_listed_once() {
+    let mut prj = Project::default();
+    let a = sym(&mut prj, "main3", p(100.0, 100.0));
+    let b = sym(&mut prj, "main3", p(300.0, 100.0));
+    let symbols = prj.symbol_table();
+    let (qa, qb) = (symbol_pins(&prj, &symbols, a)[0], symbol_pins(&prj, &symbols, b)[0]);
+    let w = wire(&mut prj, qa, qb);
+    prj.wire_settings.warn_moved = true;
+    move_selection(&mut prj, 0, &BTreeSet::from([a, w]), p(0.0, 40.0));
+    let found = crate::checks::check_moved_lines(&prj);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(prj.pages[0].moved_lines.len(), 1);
+}

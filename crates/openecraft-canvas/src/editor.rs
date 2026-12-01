@@ -2241,7 +2241,9 @@ impl Editor {
                 for _ in 0..if counter_clockwise { 3 } else { 1 } {
                     routing::rotate(prj, page_i, items);
                 }
-                **moving = routing::Moving::keeping(prj, page_i, items, moving.keeps());
+                let mut next = routing::Moving::keeping(prj, page_i, items, moving.keeps());
+                next.carry_warnings(moving);
+                **moving = next;
                 let page = &prj.pages[page_i];
                 *points = snap_lines::points_of(prj, page, items);
                 *lines = snap_lines::SnapLines::without(prj, page, self.grid, points);
