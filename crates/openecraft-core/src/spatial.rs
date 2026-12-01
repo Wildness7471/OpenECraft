@@ -332,7 +332,9 @@ impl PageIndex {
         }
         for (i, s) in page.shapes.iter().enumerate() {
             item(Kind::Shape, i, graphics::shape_bounds(s));
-            shape_prims(s, &mut geo);
+            if graphics::shown(prj, &s.layer, false) {
+                shape_prims(s, &mut geo);
+            }
         }
         for (i, b) in page.structure_boxes.iter().enumerate() {
             item(Kind::StructureBox, i, b.rect());
