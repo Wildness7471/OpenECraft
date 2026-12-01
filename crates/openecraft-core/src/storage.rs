@@ -165,6 +165,8 @@ fn unwritable(e: serde_json::Error) -> String {
 /// was saved before), and which were left out. The pages and each field stored on
 /// its own are compared, so the cost follows what changed. Without `last`: all files.
 pub fn split_since(prj: &Project, last: Option<&Project>) -> Result<(Files, Kept), String> {
+    let completed = prj.complete();
+    let prj = &*completed;
     let mut kept = Kept { embedded: last.is_some(), fields: last.map(|last| same_fields(prj, last)).unwrap_or_default(), ..Default::default() };
     let embedded = Rc::new(RefCell::new(Files::new()));
     let sink = embedded.clone();

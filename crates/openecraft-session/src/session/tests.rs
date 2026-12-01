@@ -533,3 +533,21 @@ fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
     assert!(file.tracked.is_none());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A device placed by any edit has its id after the commit, so later edits that
+/// create objects do not change it and it is the same in every save.
+#[test]
+fn a_committed_device_keeps_its_id_in_later_saves() {
+    let mut s = Session::new(demo_project(), None);
+    let pi = s.prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    let mut sym = s.prj.pages[pi].symbols[0].clone();
+    sym.id = s.prj.new_id();
+    sym.tag = "-K555".into();
+    s.prj.pages[pi].symbols.push(sym);
+    s.commit(true);
+    let id = s.prj.device_id("-K555").expect("id after the commit");
+    let _ = s.prj.new_id();
+    s.commit(true);
+    assert_eq!(s.prj.device_id("-K555"), Some(id));
+    assert!(s.prj.to_json().contains(&format!("\"-K555\": {id}")));
+}

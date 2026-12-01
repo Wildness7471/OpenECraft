@@ -103,6 +103,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `structure` (with the page aspects of a page designation such as the document
    kind), `sections` (page sections: tree, numbers in the page names), `page_tree`
    (the pages grouped by the levels of their designation, sorting by designation), `frame`, `wirenum`, `history`, `translation`, `options`,
+   `objectid` (hidden object ids: client number and counter, the client table) and `identity` (all ids of a project, the ids of its devices),
    `potentials`, `functions`, `properties`, `props`, `numbering` (device and page
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts).

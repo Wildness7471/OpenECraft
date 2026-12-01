@@ -60,6 +60,8 @@ pub mod mounting;
 pub mod model;
 pub mod netlist;
 pub mod numbering;
+pub mod identity;
+pub mod objectid;
 pub mod ops;
 pub mod options;
 pub mod page_templates;

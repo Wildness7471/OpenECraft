@@ -48,3 +48,19 @@ fn missing_parts_and_unknown_symbols_are_errors() {
     assert!(v.findings.iter().any(|f| f.severity == Severity::Error && f.message.contains("not in the project parts")));
     assert!(repair(&mut prj).is_empty());
 }
+
+#[test]
+fn another_client_number_and_device_ids_are_checked_right() {
+    let mut prj = demo_project();
+    prj.join_as("Ben").unwrap();
+    let id = prj.new_id();
+    let pi = prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
+    prj.pages[pi].symbols[0].id = id;
+    prj.sync_device_ids();
+    assert!(verify(&prj).findings.iter().all(|f| f.severity != Severity::Error), "{:?}", verify(&prj).findings);
+    // A device id equal to an object id is reported.
+    let dup = prj.pages[0].id;
+    let tag = prj.device_ids.keys().next().cloned().unwrap();
+    prj.device_ids.insert(tag, dup);
+    assert!(verify(&prj).findings.iter().any(|f| f.message.contains("more than once")));
+}

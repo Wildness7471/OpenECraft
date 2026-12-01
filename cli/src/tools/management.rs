@@ -246,6 +246,10 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));
     }
+    // The converted file may replace the original: keep that as a backup.
+    if !is_archive {
+        archive::backup_original(path, &std::fs::read(path).unwrap_or_default(), &conv)?;
+    }
     let output = match (a.str("output"), format) {
         (Some(o), _) => PathBuf::from(o),
         // A split project gets a folder of its own, named like the file.
