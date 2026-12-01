@@ -11,12 +11,13 @@ State on 2026-12-01.
 
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
-| 2.6 PR 9 | #32 | `feat/prop-library-macros` | Claimed, building |
-| 2.6 PR 5 | | | Blocked: needs 2.6 PR 4 (typed values), not on `arch/next` and not claimed |
+| 2.6 PR 4 | #35 | `feat/prop-typed-values` | Claimed while blocked (unclaimed, blocks PR 5 to 8); queued |
+| 2.6 PR 9 | #32 | `feat/prop-library-macros` | Built; review found compile errors; fixing |
+| 2.6 PR 5 | | | Blocked: needs PR 4 |
 | 2.6 PR 6 | | | Blocked: needs PR 5 |
 | 2.6 PR 7 | | | Blocked: needs PR 4 |
 | 2.6 PR 8 | | | Blocked: needs PR 5 and 7 |
-| 2.9 | #33 | `feat/property-catalog-pages` | Claimed while blocked, building |
+| 2.9 | #33 | `feat/property-catalog-pages` | Built; compiling and gating |
 
 ## Notes
 
@@ -25,6 +26,9 @@ State on 2026-12-01.
   fix).
 - 2.6 PR 9 is smaller than planned: export / import of the property library (`export_property_library`,
   `import_property_library`) and `Library::merge` by ID landed with #26 and #31.
+
+- Windows Smart App Control blocked every cargo build script until it was switched off on 2026-12-01; the first
+  builds of PR 9 and 2.9 were written without compiling.
 
 ## Questions for the maintainer
 
