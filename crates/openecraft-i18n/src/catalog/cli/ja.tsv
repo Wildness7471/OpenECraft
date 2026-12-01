@@ -276,7 +276,6 @@ Undoes the last change	最後の変更を元に戻します
 Unknown command: {}. Run openecraft-cli help for a list.	不明なコマンド: {}。一覧は openecraft-cli help で表示できます。
 Unknown example {}: see list_examples	不明なサンプル {}：list_examples を参照
 Unknown format {}: give oec, oecp or oecz	不明な形式 {}: oec、oecp、oecz のいずれかを指定してください
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	不明なページの種類: {} (schematic、overview、graphic、cover、installation_plan、または list_reports のレポート)
 Unknown part {} (parts server: {})	不明な部品 {} (部品サーバー: {})
 Unknown plugin: {}	不明なプラグイン: {}
 Unknown report scheme: {}	不明なレポートスキーム: {}

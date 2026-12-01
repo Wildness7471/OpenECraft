@@ -39,7 +39,7 @@ fn import_library(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
     let lib = Library::from_json(&text)?;
-    let n = s.project_mut()?.property_db.merge(lib);
+    let n = { let p = s.project_mut()?; p.property_db.merge(lib, p.client) };
     Ok(json!({ "path": path, "imported": n }))
 }
 

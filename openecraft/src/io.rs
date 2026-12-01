@@ -4,7 +4,7 @@
 pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
-use openecraft_core::storage::folder::{self, Tracked};
+use openecraft_core::store::split_folder::{self as folder, Tracked};
 use openecraft_i18n::tr;
 use std::path::Path;
 use openecraft_ui::io::FileKind;
@@ -72,6 +72,8 @@ pub enum Purpose {
     CheckScheme,
     /// Settings scheme (JSON) of a project.
     SettingsScheme,
+    /// Plot style table (.ctb, .stb) of AutoCAD.
+    PlotStyles,
     /// Customer rule sets (JSON) to add to the project.
     RuleSets,
     /// Property library (JSON) to merge into the project.
@@ -98,6 +100,7 @@ impl FileKind for Purpose {
             Purpose::Preplanning => (tr("Pre-planning (CSV, Excel)"), &["csv", "xlsx", "txt"]),
             Purpose::CheckScheme => (tr("Check scheme (JSON)"), &["json"]),
             Purpose::SettingsScheme => (tr("Settings scheme (JSON)"), &["json"]),
+            Purpose::PlotStyles => (tr("Plot style table (CTB, STB)"), &["ctb", "stb"]),
             Purpose::Parts => (tr("Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)"), &["csv", "json", "xml", "txt", "edz", "zip"]),
             Purpose::Model(kind) => kind.filter(),
             Purpose::Macros => (tr("Window macros (JSON, EMA, EDZ)"), &["json", "ema", "edz"]),

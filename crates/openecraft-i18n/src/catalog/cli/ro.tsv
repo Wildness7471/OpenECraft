@@ -283,7 +283,6 @@ Undoes the last change	Anulează ultima modificare
 Unknown command: {}. Run openecraft-cli help for a list.	Comandă necunoscută: {}. Rulați openecraft-cli help pentru o listă.
 Unknown example {}: see list_examples	Exemplu necunoscut {}: vezi list_examples
 Unknown format {}: give oec, oecp or oecz	Format necunoscut {}: indicați oec, oecp sau oecz
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Tip de pagină necunoscut: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan sau un raport din list_reports)
 Unknown part {} (parts server: {})	Articol necunoscut {} (server de articole: {})
 Unknown plugin: {}	Plugin necunoscut: {}
 Unknown report scheme: {}	Schemă de raport necunoscută: {}

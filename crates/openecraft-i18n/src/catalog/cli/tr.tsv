@@ -283,7 +283,6 @@ Undoes the last change	Son değişikliği geri alır
 Unknown command: {}. Run openecraft-cli help for a list.	Bilinmeyen komut: {}. Liste için openecraft-cli help komutunu çalıştırın.
 Unknown example {}: see list_examples	Bilinmeyen örnek {}: bkz. list_examples
 Unknown format {}: give oec, oecp or oecz	Bilinmeyen biçim {}: oec, oecp veya oecz verin
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Bilinmeyen sayfa türü: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan veya list_reports içinden bir rapor)
 Unknown part {} (parts server: {})	Bilinmeyen parça {} (parça sunucusu: {})
 Unknown plugin: {}	Bilinmeyen eklenti: {}
 Unknown report scheme: {}	Bilinmeyen rapor düzeni: {}

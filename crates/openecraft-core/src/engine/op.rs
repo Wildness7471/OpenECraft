@@ -131,6 +131,7 @@ project_fields!(
     structures: structure::Structures,
     page_templates: Vec<page_templates::PageTemplate>,
     layers: Vec<graphics::Layer>,
+    plot_table: Option<graphics::PlotTable>,
     default_layers: graphics::DefaultLayers,
     workflow: revision::Workflow,
     baselines: Vec<compare::Baseline>,
