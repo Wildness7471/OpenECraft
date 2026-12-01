@@ -8,6 +8,7 @@ use crate::commands::{self, Kind};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::review::{MarkupKind, Pen};
 use openecraft_core::{conndef, graphics, routing};
+use openecraft_core::model::{Axis3, SectionPlane};
 
 impl App {
     /// Whether a command can run now.
@@ -577,11 +578,34 @@ impl App {
                 self.report_kind = ReportKind::PanelWiring.into();
                 self.show_pane(Pane::Tool(ToolPane::Reports));
             }
-            Cmd::LayoutMountingPage | Cmd::LayoutDrillingPage => {
+            Cmd::LayoutMountingPage | Cmd::LayoutDrillingPage | Cmd::LayoutModelViewPage => {
                 if let Some(e) = self.session.prj.layout.enclosures.get(self.panel_ui.enclosure) {
                     let id = e.id;
-                    self.add_page(if cmd == Cmd::LayoutMountingPage { PageKind::Mounting(id) } else { PageKind::Drilling(id) });
+                    self.add_page(match cmd {
+                        Cmd::LayoutMountingPage => PageKind::Mounting(id),
+                        Cmd::LayoutDrillingPage => PageKind::Drilling(id),
+                        _ => PageKind::Model(id),
+                    });
                     self.set_workspace(Workspace::Schematic);
+                }
+            }
+            Cmd::ModelViewSection | Cmd::ModelViewExplode => {
+                let width = self.session.prj.pages.get(page).and_then(|pg| match pg.kind {
+                    PageKind::Model(id) => self.session.prj.layout.enclosures.iter().find(|e| e.id == id).map(|e| e.width),
+                    _ => None,
+                });
+                match width {
+                    Some(width) => {
+                        let view = &mut self.session.prj.pages[page].model;
+                        if cmd == Cmd::ModelViewSection {
+                            // Cut through the middle and look at the inside from the right.
+                            view.section = if view.section.is_some() { None } else { Some(SectionPlane { axis: Axis3::X, at: width / 2.0, flip: false }) };
+                        } else {
+                            view.explode = if view.explode == 0.0 { 0.5 } else { 0.0 };
+                            view.explode_axis = Axis3::Z;
+                        }
+                    }
+                    None => self.notify(ctx, tr("Open a model view page first")),
                 }
             }
             // ------------------------------------------------------------ wiring

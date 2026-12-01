@@ -523,6 +523,9 @@ impl App {
                         for e in &self.session.prj.layout.enclosures {
                             ui.selectable_value(&mut pg.kind, PageKind::Drilling(e.id), tr_fmt!("Drilling pattern {}", e.name));
                         }
+                        for e in &self.session.prj.layout.enclosures {
+                            ui.selectable_value(&mut pg.kind, PageKind::Model(e.id), tr_fmt!("Model view {}", e.name));
+                        }
                         // One entry; the level is chosen below with the other options of the plan.
                         if let Some(&(first, _)) = levels.first() {
                             let plan = matches!(pg.kind, PageKind::InstallationPlan(_));
@@ -568,6 +571,7 @@ impl App {
                 if let PageKind::InstallationPlan(level) = pg.kind {
                     plan_page_options(ui, pg, &self.session.prj.layout, level);
                 }
+                model_page_options(ui, pg);
                 if pg.kind == PageKind::Document {
                     ui.horizontal(|ui| {
                         match &pg.document {
@@ -747,6 +751,64 @@ fn page_aspects_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, structures: &openecr
 
 /// The options of an installation plan page: scale, rooms, what is shown and the parts
 /// of the device tags.
+/// The options of a model view page: direction, section, explosion and the hand dimensions.
+fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page) {
+    use openecraft_core::model::{Axis3, HandDim, SectionPlane, ViewDir};
+    if !matches!(pg.kind, PageKind::Model(_)) {
+        return;
+    }
+    let m = &mut pg.model;
+    let axis = |ui: &mut egui::Ui, id: &str, a: &mut Axis3| {
+        egui::ComboBox::from_id_salt(id).width(40.0).selected_text(a.key()).show_ui(ui, |ui| {
+            for x in Axis3::ALL {
+                ui.selectable_value(a, x, x.key());
+            }
+        });
+    };
+    ui.horizontal(|ui| {
+        ui.label(tr("View"));
+        egui::ComboBox::from_id_salt("mvdir").selected_text(tr(m.dir.title())).show_ui(ui, |ui| {
+            for d in ViewDir::ALL {
+                ui.selectable_value(&mut m.dir, d, tr(d.title()));
+            }
+        });
+    });
+    ui.horizontal(|ui| {
+        let mut on = m.section.is_some();
+        if ui.checkbox(&mut on, tr("Section")).on_hover_text(tr("Cuts the model open at a plane: what lies beyond it is left out")).changed() {
+            m.section = on.then(SectionPlane::default);
+        }
+        if let Some(s) = &mut m.section {
+            axis(ui, "mvsec", &mut s.axis);
+            ui.add(egui::DragValue::new(&mut s.at).speed(1.0).suffix(" mm"));
+            ui.checkbox(&mut s.flip, tr("Other side"));
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label(tr("Exploded view"));
+        ui.add(egui::DragValue::new(&mut m.explode).range(0.0..=10.0).speed(0.01)).on_hover_text(tr("How far the parts move apart (0: not exploded)"));
+        axis(ui, "mvexp", &mut m.explode_axis);
+    });
+    let mut remove = None;
+    for (i, dim) in m.dimensions.iter_mut().enumerate() {
+        ui.horizontal(|ui| {
+            for v in dim.a.iter_mut().chain(dim.b.iter_mut()) {
+                ui.add(egui::DragValue::new(v).speed(1.0));
+            }
+            ui.label(format!("= {:.0} mm", openecraft_core::modelview::length(dim)));
+            if ui.small_button(tr("Delete")).clicked() {
+                remove = Some(i);
+            }
+        });
+    }
+    if let Some(i) = remove {
+        m.dimensions.remove(i);
+    }
+    if ui.button(tr("Add dimension")).on_hover_text(tr("A dimension between two points of the model (x, y, z in mm each)")).clicked() {
+        m.dimensions.push(HandDim { a: [0.0; 3], b: [100.0, 0.0, 0.0] });
+    }
+}
+
 fn plan_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Page, layout: &openecraft_core::model::panel::Layout, level: u64) {
     ui.horizontal(|ui| {
         ui.label(tr("Scale"));

@@ -242,7 +242,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("ext", &["analysis", "issue", "model", "params", "table"]),
     ("exporters", &["aml", "analysis", "dwg", "dxf", "export3d", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pdf", "pinout", "plc", "plugs", "reports", "svg", "translation", "xlsx"]),
     // 7 output and exchange formats
-    ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
+    ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("svg", &["analysis", "frame", "geom", "model", "render", "symbols", "text"]),
     ("pdf", &["analysis", "document", "frame", "geom", "model", "page_tree", "render", "structure", "symbols", "text", "ttf"]),
     ("pdf_comments", &["geom", "model", "review"]),
@@ -257,6 +257,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("importers", &["epr", "ext", "params"]),
     ("dwg", &["analysis", "dxf", "dxf_import", "model", "panel", "production"]),
     ("export3d", &["document", "model", "panel", "parts"]),
+    ("modelview", &["export3d", "model"]),
     ("kbl", &["analysis", "harness", "model", "netlist", "parts", "plugs", "production", "routing3d", "xml", "zip"]),
     ("harness_export", &["analysis", "export3d", "harness", "model", "plugs", "production"]),
     ("aml", &["devdesc", "model", "netlist", "parts", "plc", "plc_hw", "xml"]),

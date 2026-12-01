@@ -425,3 +425,25 @@ fn the_fuse_overview_lists_the_protective_devices() {
     assert!(prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| s.tag.contains("-M")));
     assert!(!table.rows.iter().any(|r| r[0].contains("-M")));
 }
+
+#[test]
+fn model_view_pages_take_view_section_explosion_and_dimensions() {
+    use crate::builtin::testing::*;
+    use openecraft_core::model::{Axis3, PageKind, ViewDir};
+    let mut s = with_project(demo_project());
+    let id = s.project().unwrap().layout.enclosures[0].id;
+    let pid = s.project_mut().unwrap().new_id();
+    s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(pid, "MV1", "", PageKind::Model(id)));
+    run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "view": "top", "section_axis": "y", "section_at": 300, "explode": 0.5, "explode_axis": "z", "dimension": "0,0,0,100,0,0" })).unwrap();
+    let m = s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model.clone();
+    assert_eq!((m.dir, m.explode, m.explode_axis, m.dimensions.len()), (ViewDir::Top, 0.5, Axis3::Z, 1));
+    assert_eq!(m.section.map(|p| (p.axis, p.at)), Some((Axis3::Y, 300.0)));
+    run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "section_axis": "none", "dimension": "none" })).unwrap();
+    let m = &s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model;
+    assert!(m.section.is_none() && m.dimensions.is_empty());
+    // A wrong value leaves the page as it was; other pages are no model views.
+    assert!(run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "view": "left", "explode": 2 })).is_err());
+    assert_eq!(s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model.explode, 0.5);
+    assert!(run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "dimension": "1,2,3" })).is_err());
+    assert!(run(&mut s, "set_page", serde_json::json!({ "page": "1", "view": "top" })).is_err());
+}

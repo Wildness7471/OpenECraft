@@ -287,6 +287,9 @@ pub enum Cmd {
     LayoutReports,
     LayoutMountingPage,
     LayoutDrillingPage,
+    LayoutModelViewPage,
+    ModelViewSection,
+    ModelViewExplode,
     // Wiring and mounting assistants
     WiringMode,
     MountingMode,
@@ -913,6 +916,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutReports, "layout_reports", tr_const!("Panel wiring report"), I::Report),
     d(C::LayoutMountingPage, "layout_mounting_page", tr_const!("New mounting layout page"), I::FileNew),
     d(C::LayoutDrillingPage, "layout_drilling_page", tr_const!("New drilling pattern page"), I::FileNew),
+    d(C::LayoutModelViewPage, "layout_model_view_page", tr_const!("New model view page"), I::FileNew),
+    d(C::ModelViewSection, "model_view_section", tr_const!("Section view on or off"), I::FileNew),
+    d(C::ModelViewExplode, "model_view_explode", tr_const!("Exploded view on or off"), I::FileNew),
     // ---------------------------------------------------------------- wiring
     d(C::WiringMode, "wiring_mode", tr_const!("Wiring"), I::Wiring).toggle(),
     d(C::MountingMode, "mounting_mode", tr_const!("Mounting"), I::Mounting).toggle(),

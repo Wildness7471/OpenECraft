@@ -42,6 +42,7 @@ pub fn kind_name(kind: PageKind) -> String {
         PageKind::Graphic => "graphic".into(),
         PageKind::Document => "document".into(),
         PageKind::InstallationPlan(_) => "installation_plan".into(),
+        PageKind::Model(_) => "model_view".into(),
     }
 }
 

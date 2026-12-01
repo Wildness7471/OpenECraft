@@ -5,6 +5,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Model view pages with section, exploded view and hand dimensions:** *Layout
+  space › Production › New model view page* adds a page with a parallel projection of
+  the enclosure and everything in it (front, right side, top or isometric). The page
+  properties cut it open at a plane (*Section*, any axis, either side), move the parts
+  apart along an axis (*Exploded view*) and carry hand dimensions between two points of
+  the model, measured in mm; *Section view on or off* and *Exploded view on or off*
+  switch the first two on the page at hand. The settings are kept with the page
+  (older files open unchanged). Commands: `add_page --kind model_view --enclosure`,
+  `set_page --view --section_axis --section_at --section_flip --explode --explode_axis
+  --dimension`.
+
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template

@@ -99,7 +99,7 @@ fn import_drawing(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn add_page(s: &mut Session, a: &Args) -> Result<Value, String> {
     let report = match a.str("kind").map(|k| k.trim().to_ascii_lowercase()) {
-        Some(k) if !matches!(k.as_str(), "schematic" | "overview" | "graphic" | "graphics" | "cover" | "mounting" | "drilling" | "installation_plan") => {
+        Some(k) if !matches!(k.as_str(), "schematic" | "overview" | "graphic" | "graphics" | "cover" | "mounting" | "drilling" | "installation_plan" | "model_view") => {
             Some(report_id(&s.plugins, &k).map_err(|_| tr_fmt!("Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)", k))?)
         }
         _ => None,
@@ -115,10 +115,10 @@ fn add_page(s: &mut Session, a: &Args) -> Result<Value, String> {
             "overview" => PageKind::Overview,
             "graphic" | "graphics" => PageKind::Graphic,
             "cover" => PageKind::Cover,
-            "mounting" | "drilling" => {
+            "mounting" | "drilling" | "model_view" => {
                 let name = a.str("enclosure").ok_or_else(|| tr("A mounting layout or drilling pattern page needs its enclosure").to_string())?;
                 let id = prj.layout.enclosures.get(enclosure_index(prj, name)?).map(|e| e.id).unwrap_or_default();
-                if k == "mounting" { PageKind::Mounting(id) } else { PageKind::Drilling(id) }
+                match k.as_str() { "mounting" => PageKind::Mounting(id), "drilling" => PageKind::Drilling(id), _ => PageKind::Model(id) }
             }
             "installation_plan" => PageKind::InstallationPlan(plan_level(prj, a)?),
             _ => PageKind::Report(report.unwrap_or(ReportKind::DeviceList.into())),
