@@ -698,6 +698,7 @@ Unexpected argument: {}	Unerwartetes Argument: {}	Argument inattendu : {}	Argume
 Unit	Einheit	Unité	Unidad
 Unknown	Unbekannt	Inconnu	Desconocido
 Unknown column: {}	Unbekannte Spalte: {}	Colonne inconnue : {}	Columna desconocida: {}
+Unknown command: {}	Unbekannter Befehl: {}	Commande inconnue : {}	Comando desconocido: {}
 Unknown connector: {}	Unbekannter Konnektor: {}	Connecteur inconnu : {}	Conector desconocido: {}
 Unknown device or part: {}	Unbekanntes Gerät oder unbekannter Artikel: {}	Appareil ou article inconnu : {}	Equipo o artículo desconocido: {}
 Unknown enclosure system: {}	Unbekanntes Gehäusesystem: {}	Système d'armoire inconnu : {}	Sistema de armario desconocido: {}

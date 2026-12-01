@@ -72,6 +72,10 @@ impl App {
                 }
                 ui.separator();
             }
+            if width > 700.0 {
+                self.command_line_field(ui);
+                ui.separator();
+            }
             if in_layout {
                 if let Some(z) = self.panel_ui.zoom_percent() {
                     if ui.add(egui::Button::new(format!("{z:.0} %")).frame(false)).on_hover_text(tr("Zoom: click fits the view.")).clicked() {

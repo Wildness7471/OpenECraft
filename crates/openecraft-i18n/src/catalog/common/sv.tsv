@@ -667,6 +667,7 @@ Undo	Ångra
 Unexpected argument: {}	Oväntat argument: {}
 Unit	Enhet
 Unknown column: {}	Okänd kolumn: {}
+Unknown command: {}	Okänt kommando: {}
 Unknown connector: {}	Okänd anslutning: {}
 Unknown enclosure system: {}	Okänt kapslingssystem: {}
 Unknown face: {}	Okänd yta: {}

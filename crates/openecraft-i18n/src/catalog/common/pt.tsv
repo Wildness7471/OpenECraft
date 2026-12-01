@@ -667,6 +667,7 @@ Undo	Desfazer
 Unexpected argument: {}	Argumento inesperado: {}
 Unit	Unidade
 Unknown column: {}	Coluna desconhecida: {}
+Unknown command: {}	Comando desconhecido: {}
 Unknown connector: {}	Conector desconhecido: {}
 Unknown enclosure system: {}	Sistema de gabinete desconhecido: {}
 Unknown face: {}	Face desconhecida: {}

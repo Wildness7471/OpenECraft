@@ -5,6 +5,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Command line (roadmap 1.17):** the status bar has a command line (Ctrl+Space or
+  Home › Find › Command line). Type the name of any command of the editor (`save_as`,
+  `zoom in`) or a short alias (`l` line, `rec` rectangle, `c` circle, `m` move, `sa`
+  save, `u` undo, and more) or a word of its title in your language, and press Enter;
+  the best match is shown while you type, Esc clears. Typed points of the status bar
+  also take a length and an angle: `@50<30` is 50 mm from the last point at 30 degrees,
+  counter-clockwise from the right. Window selection (drag from left to right: items
+  inside) and crossing selection (from right to left: items touched) were already in the
+  page editor and are covered by more tests. Still open: dynamic input at the cursor.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template

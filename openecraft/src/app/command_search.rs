@@ -17,6 +17,10 @@ pub(super) struct SearchUi {
     focus: bool,
     /// The menu command whose entries are shown in a window.
     pub menu: Option<Cmd>,
+    /// The text of the command line in the status bar.
+    pub line: String,
+    /// The command line takes the keyboard focus with the next frame.
+    pub line_focus: bool,
 }
 
 impl SearchUi {
@@ -221,6 +225,34 @@ impl App {
                     openecraft_core::arrange::distribute(&mut self.session.prj, page, &self.editor.selection, horizontal);
                 }
                 Entry::NewPage(kind) => self.add_page(kind),
+            }
+        }
+    }
+
+    /// The command line of the status bar: a name or an alias, Enter runs the best command.
+    pub(super) fn command_line_field(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        let best = openecraft_shell::command_line::best(&self.search.line, |d| tr(d.title).to_string());
+        let r = ui
+            .add(egui::TextEdit::singleline(&mut self.search.line).desired_width(110.0).hint_text(tr("Command…")))
+            .on_hover_text(tr(commands::def(Cmd::CommandLine).tip));
+        if std::mem::take(&mut self.search.line_focus) {
+            r.request_focus();
+        }
+        if let Some(c) = best.filter(|_| r.has_focus()) {
+            ui.weak(format!("> {}", tr(commands::def(c).title)));
+        }
+        if r.has_focus() && ui.input(|i| i.key_pressed(Key::Escape)) {
+            self.search.line.clear();
+            r.surrender_focus();
+        }
+        if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+            let text = std::mem::take(&mut self.search.line);
+            match best {
+                Some(c) if self.cmd_enabled(c) => self.run(&ctx, c),
+                Some(c) => self.notify(&ctx, tr_fmt!("{} is not available now", tr(commands::def(c).title))),
+                None if text.trim().is_empty() => {}
+                None => self.notify(&ctx, tr_fmt!("Unknown command: {}", text.trim())),
             }
         }
     }
