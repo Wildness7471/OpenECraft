@@ -253,11 +253,59 @@ fn pdfa_streams_have_exact_lengths_and_the_table_is_valid() {
         let off: usize = entry[..10].parse().unwrap();
         assert!(pdf[off..].starts_with(&format!("{} 0 obj", i + 1)), "object {}", i + 1);
     }
-    for part in pdf.split("<< /Length ").skip(1) {
-        let len: usize = part[..part.find(' ').unwrap()].parse().unwrap();
-        let body = &part[part.find("stream\n").unwrap() + 7..];
-        assert!(body[len..].starts_with("\nendstream"));
+    // Every stream, whatever else its dictionary holds before /Length.
+    let mut streams = 0;
+    for obj in pdf.split(" 0 obj\n").skip(1) {
+        let Some(at) = obj.find("stream\n") else { continue };
+        let dict = &obj[..at];
+        let Some(l) = dict.find("/Length ") else { continue };
+        let len: usize = dict[l + 8..].split(|c: char| !c.is_ascii_digit()).next().unwrap().parse().unwrap();
+        assert!(obj[at + 7..][len..].starts_with("\nendstream"), "{dict}");
+        streams += 1;
     }
+    assert!(streams > 3);
+}
+
+fn with_document(pdfa: bool) -> String {
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    let mut doc = crate::model::Page::new(id, "8", "Data sheet", PageKind::Document);
+    doc.document = Some(crate::document::Document::new("S\u{e4}ule \u{20ac}.pdf", b"%PDF-1.4 test"));
+    prj.pages.push(doc);
+    prj.baselines.push(Default::default());
+    export(&prj, Options { pdfa, layers: false })
+}
+
+#[test]
+fn pdfa_attachments_are_associated_files_with_an_appearance() {
+    let pdf = with_document(true);
+    assert!(pdf.contains("/AFRelationship /Data") && pdf.contains("/AF ["));
+    assert!(pdf.contains("/Subtype /FileAttachment") && pdf.contains("/AP << /N ") && pdf.contains("/Name /Paperclip /F 4"));
+    // The names are text strings (UTF-16), not WinAnsi octal.
+    assert!(pdf.contains("/UF <FEFF") && pdf.contains("/Contents <FEFF"));
+    assert!(!with_document(false).contains("/AFRelationship"));
+}
+
+#[test]
+fn pdfa_never_references_notdef() {
+    let mut prj = demo_project();
+    // No bundled or fallback font has a private use character.
+    prj.pages[0].texts.push(crate::model::TextItem { text: "a\u{e000}b".into(), ..Default::default() });
+    let pdf = export(&prj, Options { pdfa: true, layers: false });
+    let mut shown = 0;
+    for line in pdf.lines().filter(|l| l.contains(" Tj")) {
+        for run in line.split('<').skip(1).filter_map(|r| r.split('>').next()) {
+            shown += 1;
+            assert!(run.as_bytes().chunks(4).all(|g| g != b"0000"), "{line}");
+        }
+    }
+    assert!(shown > 0);
+}
+
+#[test]
+fn colored_lines_of_the_frame_are_not_wires() {
+    assert_eq!(ink_layer(Ink::Color([1, 2, 3])), ink_layer(Ink::Line));
+    assert_ne!(ink_layer(Ink::Color([1, 2, 3])), ink_layer(Ink::Wire));
 }
 
 /// Needs veraPDF on the PATH (https://verapdf.org): `cargo test -p openecraft-core -- --ignored pdfa_passes_verapdf`.

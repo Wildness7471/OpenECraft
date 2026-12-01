@@ -188,7 +188,7 @@ fn xml(text: &str) -> String {
 /// The layer of a line that belongs to no layer of the drawing.
 fn ink_layer(ink: Ink) -> String {
     match ink {
-        Ink::Wire | Ink::Highlight | Ink::Color(_) => tr("Wires"),
+        Ink::Wire | Ink::Highlight => tr("Wires"),
         Ink::Text => tr("Texts"),
         Ink::Frame | Ink::FrameText => tr("Frame"),
         Ink::CrossRef => tr("Cross references"),
@@ -492,8 +492,13 @@ impl Draw for PdfDraw {
             // Runs of the bundled font (F5) and of the fallback fonts (F6 …).
             let mut runs: Vec<(u8, String)> = Vec::new();
             for c in text.chars() {
-                let (slot, ff) = font_of(f, c, &fallbacks);
-                let g = ff.glyph(c);
+                let (mut slot, mut ff) = font_of(f, c, &fallbacks);
+                let (mut c, mut g) = (c, ff.glyph(c));
+                // PDF/A forbids .notdef: a character no font has becomes a question mark.
+                if g == 0 && self.pdfa {
+                    (slot, ff, c) = (5, f, '?');
+                    g = ff.glyph(c);
+                }
                 if slot == 5 {
                     self.glyphs.entry(g).or_insert(c);
                 } else {
@@ -782,9 +787,9 @@ stream
 {hex}
 endstream", pdf_name(mime), hex.len(), bytes.len()),
     );
-    let name = pdf_string(file_name);
+    let name = pdf_text(file_name);
     let relationship = if pdfa { " /AFRelationship /Data" } else { "" };
-    w.obj(spec, &format!("<< /Type /Filespec /F ({name}) /UF ({name}) /EF << /F {file} 0 R >>{relationship} >>"));
+    w.obj(spec, &format!("<< /Type /Filespec /F ({}) /UF {name} /EF << /F {file} 0 R >>{relationship} >>", pdf_string(file_name)));
     // PDF/A wants an appearance (a frame around the icon) and prints annotations.
     let (flags, appearance) = if pdfa {
         let (iw, ih) = ((max.x - min.x) * K, (max.y - min.y) * K);
@@ -801,7 +806,7 @@ endstream", ops.len()));
     w.obj(
         annot,
         &format!(
-            "<< /Type /Annot /Subtype /FileAttachment /Rect [{:.2} {:.2} {:.2} {:.2}] /FS {spec} 0 R /Contents ({name}) /Name /Paperclip{flags}{appearance} >>",
+            "<< /Type /Annot /Subtype /FileAttachment /Rect [{:.2} {:.2} {:.2} {:.2}] /FS {spec} 0 R /Contents {name} /Name /Paperclip{flags}{appearance} >>",
             min.x * K,
             (frame.height() - max.y) * K,
             max.x * K,
@@ -924,7 +929,7 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
             if let Ok(bytes) = doc.bytes() {
                 let (annot, name, spec) = write_attachment(&mut w, &mut next, (&doc.name, doc.mime()), &bytes, &frame, pdfa);
                 annots.push(format!("{annot} 0 R"));
-                attachments.push(format!("({name}) {spec} 0 R"));
+                attachments.push(format!("{name} {spec} 0 R"));
                 files.push(format!("{spec} 0 R"));
             }
         }
