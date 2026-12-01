@@ -69,6 +69,8 @@ pub trait Draw {
         image.b = bounds.max;
         self.image(&image);
     }
+    /// The ink the next element was drawn in before a plot style changed it (PDF layer groups).
+    fn group(&mut self, _ink: Ink) {}
     /// Layer of the following elements (DXF layers); None = by ink.
     fn layer(&mut self, _name: Option<&str>) {}
 }

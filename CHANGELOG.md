@@ -9,7 +9,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   AutoCAD plot style table, colour-dependent (`.ctb`) or named (`.stb`), and keeps it in
   the project. The PDF and SVG exports print through it: the table changes the colour,
   screening and line weight of the lines (named styles follow the plot style of a layer).
-  The new export option `output` prints in `colour`, `grey` or `bw` (black and white).
+  The new export option `output` prints in `colour`, `grey` or `bw` (black and white),
+  also for the HTML print document; the tool `import_plot_styles` reads a table from the
+  command line and MCP. Light fills of plates and panels follow the output mode alone.
 - **Start page in File › Home:** the Home page of the File tab lists the recent projects
   and the example projects together; a click opens one.
 - **DXF / DWG import as symbols:** `import_dxf` and `import_dwg` with `symbols` turn the

@@ -124,11 +124,16 @@ fn parse_body(text: &str) -> PlotTable {
     PlotTable { color_dependent, styles }
 }
 
-/// An explicit colour is stored as `0xC2RRGGBB` (signed); anything else (`0xC3FFFFFF`)
-/// means the colour of the object.
+/// The colour a style stores (a signed 32 bit value): `0xC3FFFFFF` and -1 mean the colour of
+/// the object, `0xC3` with a colour index is that index, anything else (`0xC2RRGGBB`,
+/// `0xFF000000` of the monochrome tables) holds the colour in its low 24 bits.
 fn color_of(value: &str) -> Option<[u8; 3]> {
     let v = value.parse::<i64>().ok()? as u32;
-    (v >> 24 == 0xc2).then_some([(v >> 16) as u8, (v >> 8) as u8, v as u8])
+    match v {
+        u32::MAX | 0xc3ff_ffff => None,
+        v if v >> 24 == 0xc3 => Some(aci_rgb(v as u8)),
+        v => Some([(v >> 16) as u8, (v >> 8) as u8, v as u8]),
+    }
 }
 
 /// AutoCAD colour index 1 … 255 as RGB. The nine standard colours and the greys are the
@@ -234,14 +239,19 @@ impl<'a> PlotDraw<'a> {
         prj.plot_table.is_some() || mode != OutputMode::Colour
     }
 
-    fn map(&self, ink: Ink, width: f32) -> (Ink, f32) {
-        let style = match &self.prj.plot_table {
-            Some(t) if t.color_dependent && ink != Ink::Paper => t.styles.get(aci_of(ink_rgb(ink)) as usize - 1),
+    fn map(&mut self, ink: Ink, width: f32) -> (Ink, f32) {
+        let prj = self.prj;
+        let style = match &prj.plot_table {
+            // Light fills stay with the output mode: a table must not turn them into ink.
+            _ if matches!(ink, Ink::Paper | Ink::Plate | Ink::Fill) => None,
+            Some(t) if t.color_dependent => t.styles.get(aci_of(ink_rgb(ink)) as usize - 1),
             Some(_) => self.layer_style,
             None => None,
         };
-        let (ink, weight) = plot_ink(style, self.mode, ink);
-        (ink, if width > 0.0 { weight.unwrap_or(width) } else { width })
+        let (out, weight) = plot_ink(style, self.mode, ink);
+        // The group (PDF layer) stays that of the original ink.
+        self.inner.group(ink);
+        (out, if width > 0.0 { weight.unwrap_or(width) } else { width })
     }
 }
 

@@ -331,6 +331,8 @@ pub struct PdfDraw {
     layers: bool,
     /// Layer of the drawing the following elements belong to.
     user_layer: Option<String>,
+    /// Ink whose group the next element belongs to, when a plot style changed its ink.
+    group: Option<Ink>,
     /// Layers used on the page (`/L0 BDC` …) in order of first use.
     used: Vec<String>,
     /// The layer whose marked content is open.
@@ -344,6 +346,7 @@ impl PdfDraw {
 
     /// Continues in the layer of the element (`ink` if the drawing names none).
     fn enter(&mut self, ink: Option<Ink>) {
+        let ink = self.group.take().or(ink);
         if !self.layers {
             return;
         }
@@ -389,6 +392,10 @@ impl PdfDraw {
 }
 
 impl Draw for PdfDraw {
+    fn group(&mut self, ink: Ink) {
+        self.group = Some(ink);
+    }
+
     fn layer(&mut self, name: Option<&str>) {
         self.user_layer = name.filter(|n| !n.is_empty()).map(String::from);
     }

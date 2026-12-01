@@ -200,11 +200,11 @@ pub fn print_document(prj: &Project) -> String {
 
 /// All pages as HTML, drawn with the host's analysis.
 pub fn print_document_with(prj: &Project, an: &Analysis) -> String {
-    print_document_pages(prj, an, &(0..prj.pages.len()).collect::<Vec<_>>())
+    print_document_pages(prj, an, &(0..prj.pages.len()).collect::<Vec<_>>(), OutputMode::Colour)
 }
 
-/// The print document of the pages `sel` (indices in project order).
-pub fn print_document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
+/// The print document of the pages `sel` (indices in project order) in the output mode.
+pub fn print_document_pages(prj: &Project, an: &Analysis, sel: &[usize], mode: OutputMode) -> String {
     let mut out = String::new();
     let _ = writeln!(
         out,
@@ -232,7 +232,7 @@ pub fn print_document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> Stri
         let i = sel[k];
         let n = distinct.iter().position(|s| s == &(*w, *h)).unwrap_or(0);
         let _ = writeln!(out, "<div class=\"page\" style=\"page: s{n}; width: {w}mm; height: {h}mm\">");
-        out.push_str(&page_svg_with(prj, an, i));
+        out.push_str(&page_svg_mode(prj, an, i, mode));
         out.push_str("</div>\n");
     }
     out.push_str("</body></html>\n");

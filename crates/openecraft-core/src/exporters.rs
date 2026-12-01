@@ -78,8 +78,8 @@ pub fn builtin() -> Vec<Exporter> {
         let i = page_index(prj, a)?.ok_or_else(|| tr("This format needs a page").to_string())?;
         Ok(crate::svg::page_svg_mode(prj, an, i, output(a)?))
     }))
-    .exporter_with("html", tr_const!("HTML document for printing"), "html", false, vec![PAGES], text(|prj, an, a| {
-        Ok(crate::svg::print_document_pages(prj, an, &crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?))
+    .exporter_with("html", tr_const!("HTML document for printing"), "html", false, vec![PAGES, OUTPUT], text(|prj, an, a| {
+        Ok(crate::svg::print_document_pages(prj, an, &crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?, output(a)?))
     }))
     .exporter_with("pdf", tr_const!("PDF document (bookmarks, linked cross references)"), "pdf", false, vec![PAGES, PDFA, LAYERS, OUTPUT], text(|prj, an, a| {
         let options = crate::pdf::Options { pdfa: a.flag("pdfa"), layers: a.flag("layers"), output: output(a)? };

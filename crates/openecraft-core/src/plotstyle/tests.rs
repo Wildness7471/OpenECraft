@@ -150,3 +150,64 @@ fn table_is_saved_with_the_project() {
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(back.plot_table, prj.plot_table);
 }
+
+#[test]
+fn explicit_colours_of_real_tables_are_read() {
+    // Black as the monochrome tables store it, an index colour, and the object colour.
+    assert_eq!(color_of("-16777216"), Some([0, 0, 0]));
+    assert_eq!(color_of("-1"), None);
+    assert_eq!(color_of(&OBJECT.to_string()), None);
+    assert_eq!(color_of(&(0xC300_0001_u32 as i64).to_string()), Some([255, 0, 0]));
+    assert_eq!(color_of(&(0xC200_00FF_u32 as i64).to_string()), Some([0, 0, 255]));
+}
+
+#[test]
+fn colour_table_leaves_light_fills_to_the_mode() {
+    let mono = packed(HEAD, &{
+        let mut b = String::from("lineweight_table{
+ 0=0.0
+}
+aci_table{
+}
+plot_style{
+");
+        for n in 0..255 {
+            b.push_str(&format!(" {n}{{
+  name=\"Color_{}\"
+  color=-16777216
+  screen=100
+  lineweight=0
+ }}
+", n + 1));
+        }
+        b + "}
+"
+    });
+    let prj = Project { plot_table: Some(parse(&mono).unwrap()), ..Default::default() };
+    assert!(svg(&prj, OutputMode::Colour, None, Ink::Color([255, 0, 0])).contains("stroke=\"#000000\""));
+    assert!(svg(&prj, OutputMode::Colour, None, Ink::Plate).contains("stroke=\"#f2f2f2\""));
+    assert!(svg(&prj, OutputMode::Colour, None, Ink::Fill).contains("stroke=\"#dcdcdc\""));
+    assert!(svg(&prj, OutputMode::BlackWhite, None, Ink::Fill).contains("stroke=\"#ffffff\""));
+}
+
+#[test]
+fn pdf_layers_survive_the_output_mode() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
+    prj.fix_next_id();
+    let an = Analysis::with_builtin(&prj);
+    let options = crate::pdf::Options { layers: true, output: OutputMode::BlackWhite, ..Default::default() };
+    let pdf = crate::pdf::document_pages_with(&prj, &an, &[0], options);
+    for name in ["Wires", "Frame"] {
+        assert!(pdf.contains(&format!("/Name ({name})")), "{name} group: {pdf}");
+    }
+}
+
+#[test]
+fn print_document_takes_the_mode() {
+    let prj = Project::default();
+    let an = Analysis::with_builtin(&prj);
+    let colour = crate::svg::print_document_pages(&prj, &an, &[0], OutputMode::Colour);
+    let bw = crate::svg::print_document_pages(&prj, &an, &[0], OutputMode::BlackWhite);
+    assert!(colour.contains("#555") && !bw.contains("#555"));
+}

@@ -90,3 +90,29 @@ fn settings_schemes_are_written_and_read() {
     let r = run(&mut s, "import_settings", json!({ "path": file.to_str().unwrap() })).unwrap();
     assert_eq!(r["taken"].as_array().unwrap().len(), 11);
 }
+
+#[test]
+fn plot_style_tables_are_read() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let file = temp_dir("plot-styles").join("table.stb");
+    let body = "lineweight_table{
+ 0=0.0
+}
+plot_style{
+ 0{
+  name=\"Normal\"
+  color=-1006632961
+  screen=100
+  lineweight=0
+ }
+}
+";
+    std::fs::write(&file, format!("PIAFILEVERSION_2.0,STBVER1
+{body}")).unwrap();
+    let r = run(&mut s, "import_plot_styles", json!({ "path": file.to_str().unwrap() })).unwrap();
+    assert_eq!(r["styles"], 1);
+    assert!(s.project().unwrap().plot_table.is_some());
+    std::fs::write(&file, b"nothing").unwrap();
+    assert!(run(&mut s, "import_plot_styles", json!({ "path": file.to_str().unwrap() })).is_err());
+}
