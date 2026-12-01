@@ -83,7 +83,7 @@ fn projects_are_archived_converted_and_verified() {
 }
 
 #[test]
-fn projects_are_converted_between_file_split_folder_and_archive() {
+fn projects_are_converted_between_file_folder_split_and_archive() {
     let dir = temp_dir("mgmt-split");
     let mut s = session();
     let demo = openecraft_core::sample::demo_project();
