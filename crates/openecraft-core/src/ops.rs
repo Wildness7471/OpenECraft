@@ -1053,6 +1053,7 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
         new_ids.insert(x.id);
         prj.pages[page_i].junctions.push(x);
     }
+    prj.sync_device_ids();
     new_ids
 }
 
@@ -1136,6 +1137,10 @@ pub fn rename_problem(prj: &Project, old: &str, new: &str) -> Option<String> {
 pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
     if old == new || old.is_empty() {
         return;
+    }
+    // The hidden id stays with the device.
+    if let Some(id) = prj.device_ids.remove(old) {
+        prj.device_ids.entry(new.to_string()).or_insert(id);
     }
     if let Some(id)=sole_cable_id(prj,old) {
         prj.cables.iter_mut().find(|cable|cable.id==id).unwrap().tag=new.into();

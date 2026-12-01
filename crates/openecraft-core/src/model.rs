@@ -61,11 +61,10 @@ pub mod frame;
 pub mod manufacturing;
 pub mod climate;
 pub mod props;
-/// Newest file format this version reads and writes: 3 once pages have page aspects
-/// ([`Project::file_format`]).
+/// The file format this version writes and the newest it reads: 3 has the hidden
+/// object ids with the client table ([`crate::objectid`]). Files of the formats 1 and
+/// 2 are converted when opened ([`crate::archive::convert`]).
 pub const FORMAT: u32 = 3;
-/// Format of the files without page aspects, which older versions read without a warning.
-pub const BASE_FORMAT: u32 = 2;
 /// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
 pub const ID_SLOT: u64 = 1024;
 /// Number of those places.
@@ -223,7 +222,16 @@ pub struct Project {
     /// Links to ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines.
     #[serde(skip_serializing_if = "integration::Integration::is_empty")]
     pub integration: integration::Integration,
+    /// The clients that created objects ([`crate::objectid`]): who each client number
+    /// of an object id stands for.
+    pub clients: crate::objectid::Clients,
+    /// Hidden ids of the devices by tag, which follow a rename.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub device_ids: BTreeMap<String, u64>,
     pub next_id: u64,
+    /// Client this working copy creates objects for (not stored; 0: a local install).
+    #[serde(skip)]
+    pub client: u16,
     /// First id this working copy of a split project gives to a new object (not
     /// stored, never compared; 0: none): see [`Project::scatter_ids`].
     #[serde(skip)]
@@ -236,7 +244,7 @@ pub struct Project {
 impl Default for Project {
     fn default() -> Self {
         let mut prj = Project {
-            format: BASE_FORMAT,
+            format: FORMAT,
             info: ProjectInfo::default(),
             pages: Vec::new(),
             sections: Vec::new(),
@@ -283,7 +291,10 @@ impl Default for Project {
             check_settings: Default::default(),
             xref: Default::default(),
             integration: Default::default(),
+            clients: Default::default(),
+            device_ids: BTreeMap::new(),
             next_id: 1,
+            client: 0,
             id_floor: IdFloor::default(),
             symbol_cache: Default::default(),
         };
@@ -2520,7 +2531,7 @@ impl Project {
 
     pub fn new_id(&mut self) -> u64 {
         self.next_id = self.next_id.max(self.id_floor.0);
-        let id = self.next_id;
+        let id = crate::objectid::make(self.client, self.next_id);
         self.next_id += 1;
         id
     }
@@ -2574,21 +2585,30 @@ impl Project {
 
     /// Content of a project file.
     pub fn to_json(&self) -> String {
-        let text = serde_json::to_string_pretty(self).unwrap_or_default();
-        let (stored, written) = (format!("\"format\": {},", self.format), format!("\"format\": {},", self.file_format()));
+        let prj = self.complete();
+        let text = serde_json::to_string_pretty(&*prj).unwrap_or_default();
+        let (stored, written) = (format!("\"format\": {},", prj.format), format!("\"format\": {},", prj.file_format()));
         if stored == written { text } else { text.replacen(&stored, &written, 1) }
     }
 
-    /// File format the project is written in: [`FORMAT`] once a page has page aspects
-    /// (older versions then warn that they lose data on saving), otherwise
-    /// [`BASE_FORMAT`].
+    /// File format the project is written in: always [`FORMAT`].
     pub fn file_format(&self) -> u32 {
-        if self.pages.iter().any(|p| !p.designation.is_empty()) || !self.structures.page_aspects.is_empty() { FORMAT } else { BASE_FORMAT }
+        FORMAT
+    }
+
+    /// Whether pages have page aspects (designations): their signs are then reserved
+    /// in structure identifiers.
+    pub fn uses_page_aspects(&self) -> bool {
+        self.pages.iter().any(|p| !p.designation.is_empty()) || !self.structures.page_aspects.is_empty()
     }
 
     pub fn normalize(&mut self) {
         self.format = self.file_format();
         self.fix_next_id();
+        if self.clients.get(0).is_none() {
+            self.clients.0.insert(0, crate::objectid::Client { number: 0, name: "local".into() });
+        }
+        self.sync_device_ids();
         // Make sure each symbol has a designation for each pin.
         let symbols = self.symbol_table();
         for pg in &mut self.pages {
@@ -2610,37 +2630,9 @@ impl Project {
         }
     }
 
-    /// Makes `next_id` larger than every id in use.
+    /// Makes `next_id` larger than the counter of every id of this client in use.
     pub fn fix_next_id(&mut self) {
-        let mut max = 0;
-        for pg in &self.pages {
-            max = max.max(pg.id);
-            max = pg.symbols.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.wires.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.texts.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.shapes.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.dimensions.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.images.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.conn_defs.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.cable_defs.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.junctions.iter().map(|s| s.id).fold(max, u64::max);
-            max = pg.structure_boxes.iter().map(|s| s.id).fold(max, u64::max);
-        }
-        for e in &self.layout.enclosures {
-            max = max.max(e.id);
-            max = e.items.iter().map(|i| i.id).fold(max, u64::max);
-            max = e.inner_walls.iter().map(|w| w.id).chain(e.paths.iter().map(|p| p.id)).fold(max, u64::max);
-        }
-        for b in &self.layout.buildings {
-            max = [b.id].into_iter().chain(b.levels.iter().map(|l| l.id)).chain(b.shafts.iter().map(|s| s.id)).fold(max, u64::max);
-        }
-        max = self.layout.site_links.iter().map(|l| l.id).fold(max, u64::max);
-        max = self.cables.iter().map(|c| c.id).fold(max, u64::max);
-        max = self.harnesses.iter().map(|h| h.id).fold(max, u64::max);
-        let f = &self.field;
-        max = f.nodes.iter().map(|x| x.id).chain(f.segments.iter().map(|x| x.id)).chain(f.outlines.iter().map(|x| x.id)).fold(max, u64::max);
-        max = f.bonds.iter().map(|x| x.id).chain(f.accessories.iter().map(|x| x.id)).fold(max, u64::max);
-        max = max.max(self.model_options.max_id());
+        let max = self.object_ids().into_iter().filter(|id| crate::objectid::client_of(*id) == self.client).map(crate::objectid::counter_of).max().unwrap_or(0);
         self.next_id = self.next_id.max(max + 1);
     }
 

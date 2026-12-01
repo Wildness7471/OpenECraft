@@ -905,7 +905,10 @@ fn with_data(out: &mut Project, src: &Project) {
         preplanning,
         review: _,
         inspection: _,
+        clients,
+        device_ids,
         next_id: _,
+        client: _,
         id_floor: _,
         symbol_cache: _,
     } = src;
@@ -948,6 +951,8 @@ fn with_data(out: &mut Project, src: &Project) {
     out.subprojects = subprojects.clone();
     out.model_options = model_options.clone();
     out.integration = integration.clone();
+    out.clients = clients.clone();
+    out.device_ids = device_ids.clone();
     out.check_settings = check_settings.clone();
     out.xref = xref.clone();
     out.mounting_marks = mounting_marks.clone();
@@ -1005,7 +1010,10 @@ fn same_data(a: &Project, b: &Project) -> bool {
         preplanning,
         review: _,
         inspection: _,
+        clients,
+        device_ids,
         next_id: _,
+        client: _,
         id_floor: _,
         symbol_cache: _,
     } = a;
@@ -1049,6 +1057,8 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *subprojects == b.subprojects
         && *model_options == b.model_options
         && *integration == b.integration
+        && *clients == b.clients
+        && *device_ids == b.device_ids
         && *check_settings == b.check_settings
         && *xref == b.xref
         && *mounting_marks == b.mounting_marks

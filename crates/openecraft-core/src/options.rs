@@ -58,6 +58,18 @@ impl ModelOptions {
         max
     }
 
+    /// All ids of the parked content.
+    pub fn ids(&self) -> Vec<u64> {
+        let mut ids = Vec::new();
+        for p in self.options.iter().flat_map(|o| &o.parked) {
+            ids.push(p.item.id());
+            if let Item::Page(pg) = &p.item {
+                ids.extend(item_ids(pg));
+            }
+        }
+        ids
+    }
+
     /// Parked content on or of the given pages (option names).
     pub fn parked_on(&self, pages: &BTreeSet<u64>) -> Vec<&str> {
         let on = |p: &Parked| pages.contains(&p.page) && !matches!(p.item, Item::Page(_)) || pages.contains(&p.item.id());

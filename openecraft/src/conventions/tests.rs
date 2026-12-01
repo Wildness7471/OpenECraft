@@ -159,7 +159,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("symbols", &["geom"]),
     ("symlib", &["geom", "model", "symbols"]),
     // 3 the project file format (data only)
-    ("model", &["geom", "symbols", "symlib"]),
+    ("model", &["geom", "objectid", "symbols", "symlib"]),
     // 4 evaluation of the model
     ("index", &["frame", "geom", "model", "structure", "symbols"]),
     ("netlist", &["device_boxes", "geom", "harness", "issue", "model", "panel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
@@ -177,6 +177,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("history", &["model"]),
     ("translation", &["model"]),
     ("options", &["model"]),
+    ("objectid", &[]),
+    ("identity", &["model", "objectid", "options"]),
     ("potentials", &["model", "netlist", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols"]),
     ("properties", &["frame", "functions", "model", "parts", "props", "references", "sections", "sizing", "structure", "symbols"]),
