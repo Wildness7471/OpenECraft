@@ -203,6 +203,7 @@ Fluid device	Fluidkészülék
 Fluid device groups	Fluid-készülékcsoportok
 Fluid netlist	Fluid-hálózatlista
 Format	Formátum
+Frame	Keret
 Frequency converter	Frekvenciaváltó
 From	Forrás
 Function	Funkció
@@ -284,6 +285,7 @@ Light	Világos
 Limit (%)	Határérték (%)
 Limits	Határértékek
 Line	Vonal
+Lines	Vonalak
 Link	Hivatkozás
 Linked	Kapcsolva
 Load	Fogyasztó

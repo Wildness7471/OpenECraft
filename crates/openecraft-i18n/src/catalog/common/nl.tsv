@@ -203,6 +203,7 @@ Fluid device	Vloeistoftechnisch apparaat
 Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
 Format	Indeling
+Frame	Kader
 Frequency converter	Frequentieomvormer
 From	Van
 Function	Functie
@@ -284,6 +285,7 @@ Light	Licht
 Limit (%)	Grenswaarde (%)
 Limits	Grenswaarden
 Line	Lijn
+Lines	Lijnen
 Link	Koppeling
 Linked	Gekoppeld
 Load	Belasting

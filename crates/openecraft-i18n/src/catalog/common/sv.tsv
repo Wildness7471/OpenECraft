@@ -203,6 +203,7 @@ Fluid device	Fluidapparat
 Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
 Format	Format
+Frame	Ram
 Frequency converter	Frekvensomriktare
 From	Från
 Function	Funktion
@@ -284,6 +285,7 @@ Light	Ljust
 Limit (%)	Gräns (%)
 Limits	Gränsvärden
 Line	Linje
+Lines	Linjer
 Link	Länk
 Linked	Länkad
 Load	Last

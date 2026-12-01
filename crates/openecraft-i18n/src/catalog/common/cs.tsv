@@ -203,6 +203,7 @@ Fluid device	Tekutinový přístroj
 Fluid device groups	Skupiny tekutinových přístrojů
 Fluid netlist	Seznam sítí tekutin
 Format	Formát
+Frame	Rámeček
 Frequency converter	Frekvenční měnič
 From	Od
 Function	Funkce
@@ -284,6 +285,7 @@ Light	Světlý
 Limit (%)	Mezní hodnota (%)
 Limits	Mezní hodnoty
 Line	Čára
+Lines	Čáry
 Link	Odkaz
 Linked	Propojeno
 Load	Spotřebič

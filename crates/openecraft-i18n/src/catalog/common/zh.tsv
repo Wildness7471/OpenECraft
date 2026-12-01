@@ -200,6 +200,7 @@ Fluid device	流体设备
 Fluid device groups	流体设备组
 Fluid netlist	流体网络表
 Format	格式
+Frame	外框
 Frequency converter	变频器
 From	从
 Function	功能
@@ -281,6 +282,7 @@ Light	浅色
 Limit (%)	限值 (%)
 Limits	限值
 Line	线
+Lines	直线
 Link	链接
 Linked	已关联
 Load	负载

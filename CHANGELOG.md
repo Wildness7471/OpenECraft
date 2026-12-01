@@ -13,6 +13,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   properties of the device (`TAG` and `NAME` set the tag by default; `attributes` chooses
   the mapping, e.g. `NAME=tag,RATING=device.technical`). Scaled or mirrored references
   stay graphics.
+- **PDF/A and PDF layers:** the PDF export (File > Export, `export pdf`) has two new
+  options. *PDF/A-3b* embeds every font, writes XMP metadata, the file identifier and an
+  sRGB output intent (an ICC profile written by the program from the sRGB primaries, no
+  third-party profile); part 3 is used because the files of document pages are attached.
+  *Layers* put the drawing into optional content groups a viewer can switch, one per
+  layer of the drawing and per kind of line (wires, texts, frame, cross references …).
+  Stream lengths of all PDF files are now exact. To check a file with veraPDF:
+  `verapdf --flavour 3b file.pdf` (`cargo test -p openecraft-core -- --ignored pdfa_passes_verapdf`).
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template

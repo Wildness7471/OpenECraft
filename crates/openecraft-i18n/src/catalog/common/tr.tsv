@@ -203,6 +203,7 @@ Fluid device	Akışkan cihazı
 Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
 Format	Format
+Frame	Çerçeve
 Frequency converter	Frekans konvertörü
 From	Başlangıç
 Function	Fonksiyon
@@ -284,6 +285,7 @@ Light	Açık
 Limit (%)	Sınır (%)
 Limits	Sınırlar
 Line	Çizgi
+Lines	Çizgiler
 Link	Bağlantı
 Linked	İlişkilendirilmiş
 Load	Yük
