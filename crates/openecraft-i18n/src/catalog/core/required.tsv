@@ -1220,6 +1220,7 @@ Not a current in A: {}	Kein Strom in A: {}	Pas un courant en A : {}	No es una co
 Not a number	Keine Zahl	Pas un nombre	No es un número
 Not a number: {}	Keine Zahl: {}	Pas un nombre : {}	No es un número: {}
 Not a packed project	Kein gepacktes Projekt	Pas un projet compressé	No es un proyecto comprimido
+Not a plot style table	Keine Plotstiltabelle	Ce n'est pas une table de styles de tracé	No es una tabla de estilos de trazado
 Not a project database: {}	Keine Projektdatenbank: {}	Pas une base de données de projets : {}	No es una base de datos de proyectos: {}
 Not a project of Elektroplanung (.epr)	Kein Projekt von Elektroplanung (.epr)	Pas un projet d'Elektroplanung (.epr)	No es un proyecto de Elektroplanung (.epr)
 Not a readable PNG image: {}	Kein lesbares PNG-Bild: {}	Image PNG illisible : {}	No es una imagen PNG legible: {}
@@ -1289,6 +1290,7 @@ Output current	Ausgangsstrom	Courant de sortie	Corriente de salida
 Output frequency range	Ausgangsfrequenzbereich	Plage de fréquence de sortie	Rango de frecuencia de salida
 Output from project {}	Ausgegeben aus Projekt {}	Sortie du projet {}	Emitido desde el proyecto {}
 Output function	Ausgangsfunktion	Fonction de sortie	Función de salida
+Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies	Ausgabemodus: colour (Standard), grey oder bw (Schwarzweiß); die Plotstiltabelle des Projekts gilt	Mode de sortie : colour (par défaut), grey ou bw (noir et blanc) ; la table de styles de tracé du projet s'applique	Modo de salida: colour (predeterminado), grey o bw (blanco y negro); se aplica la tabla de estilos de trazado del proyecto
 Output power	Ausgangsleistung	Puissance de sortie	Potencia de salida
 Output signal	Ausgangssignal	Signal de sortie	Señal de salida
 Output voltage	Ausgangsspannung	Tension de sortie	Tensión de salida
@@ -2131,6 +2133,7 @@ Unknown macro	Unbekanntes Makro	Macro inconnue	Macro desconocida
 Unknown macro box	Unbekannter Makrokasten	Boîte de macro inconnue	Caja de macro desconocida
 Unknown name {} in the formula	Unbekannter Name {} in der Formel	Nom inconnu {} dans la formule	Nombre desconocido {} en la fórmula
 Unknown object: {}	Unbekanntes Objekt: {}	Objet inconnu : {}	Objeto desconocido: {}
+Unknown output mode {}, use colour, grey or bw	Unbekannter Ausgabemodus {}, verwenden Sie colour, grey oder bw	Mode de sortie {} inconnu, utilisez colour, grey ou bw	Modo de salida {} desconocido, use colour, grey o bw
 Unknown revision	Unbekannte Revision	Révision inconnue	Revisión desconocida
 Unknown symbol	Unbekanntes Symbol	Symbole inconnu	Símbolo desconocido
 Unknown symbol '{}'	Unbekanntes Symbol '{}'	Symbole inconnu '{}'	Símbolo desconocido '{}'

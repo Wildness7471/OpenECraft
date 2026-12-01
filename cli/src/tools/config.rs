@@ -31,6 +31,13 @@ pub static TOOLS: &[Tool] = &[
         run: import_settings,
     },
     Tool {
+        name: "import_plot_styles",
+        help: tr_const!("Takes a plot style table (AutoCAD .ctb or .stb) for the PDF, SVG and HTML output of the project"),
+        params: &[param("path", Kind::Str, tr_const!("Plot style table file (CTB or STB)"))],
+        needs_project: true,
+        run: import_plot_styles,
+    },
+    Tool {
         name: "export_check_scheme",
         help: tr_const!("Writes the check scheme of the project (checks switched off, message levels) to a file"),
         params: &[param("path", Kind::Str, tr_const!("Output file (JSON)"))],
@@ -81,6 +88,16 @@ fn import_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
     let taken = openecraft_core::settings_scheme::apply(s.project_mut()?, &text)?;
     Ok(json!({ "taken": taken }))
+}
+
+fn import_plot_styles(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let path = a.req("path");
+    let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let table = openecraft_core::plotstyle::parse(&bytes)?;
+    let styles = table.styles.len();
+    let color_dependent = table.color_dependent;
+    s.project_mut()?.plot_table = Some(table);
+    Ok(json!({ "styles": styles, "color_dependent": color_dependent }))
 }
 
 fn export_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
