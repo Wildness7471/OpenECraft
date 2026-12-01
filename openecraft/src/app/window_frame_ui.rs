@@ -42,7 +42,7 @@ impl App {
 
     /// Whether the main window has the title bar of the app.
     pub(super) fn own_title_bar(&self) -> bool {
-        self.title_bar_choice() && !self.shell.system_title_bar
+        self.title_bar_choice() && !self.shell.system_title_bar && !self.ribbon_window
     }
 
     /// Whether the user can choose the title bar of the main window (Settings ›

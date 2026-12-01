@@ -53,6 +53,8 @@ impl App {
             Cmd::DeleteCompletely => has_sel && !self.remote.viewer(),
             Cmd::Quit | Cmd::FullScreen => FileIo::has_own_window(),
             Cmd::View3dInWindow => self.own_windows,
+            Cmd::PageInWindow => self.own_windows && self.shell.windows.find(Pane::Page).is_none(),
+            Cmd::PageToMainWindow => self.shell.windows.find(Pane::Page).is_some(),
             Cmd::GatherWindows => self.own_windows && !self.shell.windows.is_empty(),
             Cmd::CheckForUpdates => crate::updater::supported() && !self.updater.busy(),
             Cmd::InstallUpdate => matches!(self.updater.state(), crate::updater::State::Ready { .. }),
@@ -391,6 +393,7 @@ impl App {
             }
             Cmd::Find => self.find_ui.open = true,
             Cmd::CommandSearch => self.search.open(),
+            Cmd::CommandLine => self.search.line_focus = true,
             Cmd::SelectAll => {
                 let pg = &self.session.prj.pages[page];
                 self.editor.selection = ops::all_ids(pg).into_iter().filter(|id| graphics::item_layer(pg, *id).is_none_or(|l| !graphics::locked(&self.session.prj, l))).collect();
@@ -517,6 +520,11 @@ impl App {
                 }
                 self.panel_ui.view = crate::panel_ui::View::ThreeD;
                 self.open_in_window(Pane::LayoutView);
+            }
+            Cmd::PageInWindow => self.open_in_window(Pane::Page),
+            Cmd::PageToMainWindow => {
+                self.shell.windows.back(&mut self.dock, Pane::Page);
+                self.show_pane(Pane::Page);
             }
             Cmd::PageBeside3d => {
                 if self.workspace.is_workshop() {
@@ -666,7 +674,7 @@ impl App {
     pub(super) fn set_tool(&mut self, tool: Tool) {
         let symbol_tool = matches!(tool, Tool::Junction(_));
         self.editor.set_tool(tool);
-        if crate::dock::find(&self.dock, Pane::Page).is_some() || self.workspace.is_workshop() {
+        if self.pane_shown(Pane::Page) || self.workspace.is_workshop() {
             self.show_pane(Pane::Page);
         } else {
             self.set_workspace(Workspace::Schematic);
