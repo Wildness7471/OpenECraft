@@ -282,6 +282,26 @@ impl PaneWindows {
         self.list.retain(|w| w.tree.root().is_some() && !w.panes().is_empty());
     }
 
+    /// Brings windows whose place is on no monitor (a restored workspace of a setup
+    /// with other monitors) onto the first monitor, their size kept within it.
+    pub fn clamp(&mut self, monitors: &[crate::monitors::Monitor]) {
+        let Some(first) = monitors.first() else { return };
+        for (n, w) in self.list.iter_mut().enumerate() {
+            let Some(g) = &mut w.geometry else { continue };
+            // The title bar is what the user grabs: a point in it must be on a monitor.
+            let grab = [g.pixels[0] + 16.0, g.pixels[1] + 8.0];
+            if monitors.iter().any(|m| m.holds(grab)) {
+                continue;
+            }
+            let ppp = g.pixels_per_point.max(0.1);
+            let offset = 48.0 * (n + 1) as f32;
+            g.pixels = [first.x as f32 + offset, first.y as f32 + offset];
+            g.size = [g.size[0].min(first.w as f32 * 0.75 / ppp), g.size[1].min(first.h as f32 * 0.75 / ppp)];
+            w.maximized = false;
+            w.fullscreen = false;
+        }
+    }
+
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).unwrap_or_default()
     }

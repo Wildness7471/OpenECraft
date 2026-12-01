@@ -178,3 +178,26 @@ fn the_page_of_a_project_stays_in_its_window() {
     assert!(!w.move_to(&mut main, Pane::Project(1), b));
     assert_eq!(w.of_project(1), Some(a));
 }
+
+#[test]
+fn windows_on_a_monitor_that_is_gone_come_onto_the_first_monitor() {
+    use crate::monitors::Monitor;
+    let left = Monitor { x: 0, y: 0, w: 1920, h: 1080 };
+    let mut main = default_tree_for(Workspace::Panel);
+    let mut w = PaneWindows::default();
+    let a = w.open(&mut main, Pane::LayoutView).unwrap();
+    let b = w.open(&mut main, Pane::Tool(ToolPane::Reports)).unwrap();
+    w.get_mut(a).unwrap().geometry = Some(Geometry::of([2500.0, 100.0], [3000.0, 2000.0], 1.0));
+    w.get_mut(b).unwrap().geometry = Some(Geometry::of([300.0, 200.0], [800.0, 600.0], 1.0));
+    w.get_mut(a).unwrap().maximized = true;
+    w.clamp(&[left]);
+    let g = w.get(a).unwrap().geometry.unwrap();
+    assert!(left.holds(g.pixels) && g.size[0] <= 1440.0 && g.size[1] <= 810.0);
+    assert!(!w.get(a).unwrap().maximized);
+    // A window that is on a monitor stays.
+    assert_eq!(w.get(b).unwrap().geometry, Some(Geometry::of([300.0, 200.0], [800.0, 600.0], 1.0)));
+    // No monitors known: nothing moves.
+    let before = w.clone();
+    w.clamp(&[]);
+    assert_eq!(w, before);
+}
