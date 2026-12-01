@@ -57,7 +57,8 @@ pub struct Patch {
 /// `..`, so a new model field does not compile until it is listed here.
 macro_rules! project_fields {
     ($($f:ident: $t:ty),* $(,)?) => {
-        #[allow(non_camel_case_types)]
+        // Variants are the project's own fields, sized as they are; each value lives in a patch only.
+        #[allow(non_camel_case_types, clippy::large_enum_variant)]
         #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
         pub enum FieldValue {
             $($f($t)),*
