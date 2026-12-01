@@ -524,7 +524,7 @@ impl App {
     // ------------------------------------------------------------------ key tips
 
     /// Alt (released alone) or F10 shows the key tips; a letter picks a tab, a second
-    /// letter runs a command of it; Esc goes back.
+    /// letter runs a command of it; left and right arrows move to the next tab; Esc goes back.
     pub(super) fn key_tips(&mut self, ctx: &egui::Context) {
         let (alt, keys, f10, esc, clicked) = ctx.input(|i| {
             let keys: Vec<Key> = i.events.iter().filter_map(|e| if let egui::Event::Key { key, pressed: true, .. } = e { Some(*key) } else { None }).collect();
@@ -553,6 +553,28 @@ impl App {
                 Tips::Commands(_) => Some(Tips::Tabs),
                 Tips::Tabs => None,
             };
+            return;
+        }
+        let arrow = keys.iter().find_map(|k| match k {
+            Key::ArrowLeft => Some(-1),
+            Key::ArrowRight => Some(1),
+            _ => None,
+        });
+        if let Some(step) = arrow {
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Key { .. })));
+            let shown: Vec<TabId> = TABS.iter().filter(|t| self.tab_visible(t.id) && (t.id != TabId::Plugins || !self.plugin_groups().is_empty())).map(|t| t.id).collect();
+            let current = match tips {
+                Tips::Commands(id) => id,
+                Tips::Tabs => self.ribbon.tab,
+            };
+            if let Some(next) = ribbon::step_tab(&shown, current, step) {
+                self.ribbon.tab = next;
+                self.backstage = None;
+                self.ribbon.tips = Some(match tips {
+                    Tips::Commands(_) => Tips::Commands(next),
+                    Tips::Tabs => Tips::Tabs,
+                });
+            }
             return;
         }
         let Some(letter) = keys.iter().filter_map(|k| key_char(*k)).next() else { return };
