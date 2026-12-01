@@ -346,7 +346,6 @@ Cards without station: {}	Karten ohne Station: {}	Cartes sans station : {}	Tarje
 Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
 Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wandleuchten	Plafonniers, spots encastrés et appliques	Luminarias de techo, downlights y apliques
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
-Centre	Mitte	Centre	Centro
 Centre curve	Mittellinie	Ligne médiane	Línea central
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
@@ -1695,6 +1694,7 @@ Numbering	Nummerierung	Numérotation	Numeración
 Numbers removed from {} wires	Nummern von {} Leitungen entfernt	Numéros retirés de {} fils	Números eliminados de {} hilos
 Numeric	Zahl	Numérique	Numérico
 Object	Objekt	Objet	Objeto
+Object snap	Objektfang	Accrochage aux objets	Referencia a objetos
 Of it the feeder cables up to the board: {} %	Davon die Zuleitungskabel bis zum Verteiler: {} %	Dont les câbles d'alimentation jusqu'au tableau : {} %	De ello, los cables de alimentación hasta el cuadro: {} %
 Of the outer diameter, as laid fixed	Vom Außendurchmesser, fest verlegt	Du diamètre extérieur, en pose fixe	Del diámetro exterior, en instalación fija
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Vom Außendurchmesser; Rohre werden mit Bögen von anderthalb Durchmessern gebogen	Du diamètre extérieur ; les tuyaux sont coudés avec des coudes d'un diamètre et demi	Del diámetro exterior; las tuberías se curvan con codos de un diámetro y medio
@@ -2482,6 +2482,12 @@ Slots	Steckplätze	Emplacements	Slots
 Smallest cross-section of control circuits	Kleinster Querschnitt von Steuerstromkreisen	Section minimale des circuits de commande	Sección mínima de los circuitos de mando
 Smallest cross-section of power circuits	Kleinster Querschnitt von Hauptstromkreisen	Section minimale des circuits de puissance	Sección mínima de los circuitos de potencia
 Smallest room	Kleinster Raum	Plus petite pièce	Sala más pequeña
+Snap to the centre of circles, arcs and ellipses	Fängt am Mittelpunkt von Kreisen, Bögen und Ellipsen	S'accroche au centre des cercles, arcs et ellipses	Se ajusta al centro de círculos, arcos y elipses
+Snap to the ends of wires, lines and arcs and to connection points	Fängt an den Enden von Leitungen, Linien und Bögen und an Anschlusspunkten	S'accroche aux extrémités des fils, lignes et arcs et aux points de connexion	Se ajusta a los extremos de cables, líneas y arcos y a los puntos de conexión
+Snap to the middle of wires, lines and arcs	Fängt an der Mitte von Leitungen, Linien und Bögen	S'accroche au milieu des fils, lignes et arcs	Se ajusta al centro de cables, líneas y arcos
+Snap to the point where a line from the last point meets a wire or line at a right angle	Fängt an dem Punkt, an dem eine Linie vom letzten Punkt im rechten Winkel auf eine Leitung oder Linie trifft	S'accroche au point où une ligne issue du dernier point rencontre un fil ou une ligne à angle droit	Se ajusta al punto donde una línea desde el último punto encuentra un cable o una línea en ángulo recto
+Snap to the point where a line from the last point touches a circle or arc	Fängt an dem Punkt, an dem eine Linie vom letzten Punkt einen Kreis oder Bogen berührt	S'accroche au point où une ligne issue du dernier point touche un cercle ou un arc	Se ajusta al punto donde una línea desde el último punto toca un círculo o un arco
+Snap to where wires, lines, circles and arcs cross	Fängt dort, wo sich Leitungen, Linien, Kreise und Bögen schneiden	S'accroche là où les fils, lignes, cercles et arcs se croisent	Se ajusta donde se cruzan cables, líneas, círculos y arcos
 Socket outlets, data and antenna outlets	Steckdosen, Daten- und Antennendosen	Prises de courant, prises réseau et d'antenne	Tomas de corriente, de datos y de antena
 Socket outlets, data and antenna outlets, switches, push buttons and room thermostats, heating circuit manifolds and control boxes: generic ones or from the catalogs (Gira, MDT, COSMO, …); choose one, then click on the wall: it goes at its mounting height	Steckdosen, Daten- und Antennendosen, Schalter, Taster und Raumthermostate, Heizkreisverteiler und Regelboxen: generisch oder aus den Katalogen (Gira, MDT, COSMO, …); eines wählen, dann auf die Wand klicken: es sitzt auf seiner Montagehöhe	Prises de courant, prises réseau et d'antenne, interrupteurs, boutons-poussoirs et thermostats d'ambiance, collecteurs de chauffage et boîtiers de régulation : génériques ou des catalogues (Gira, MDT, COSMO, …) ; choisissez-en un, puis cliquez sur le mur : il se place à sa hauteur de pose	Tomas de corriente, de datos y de antena, interruptores, pulsadores y termostatos de ambiente, colectores de calefacción y cajas de regulación: genéricos o de los catálogos (Gira, MDT, COSMO, …); elija uno y haga clic en la pared: se coloca a su altura de montaje
 Socket outlets, switches, lights and heating elements of a level and their circuits	Steckdosen, Schalter, Leuchten und Heizelemente einer Ebene und ihre Stromkreise	Prises, interrupteurs, luminaires et éléments chauffants d'un niveau et leurs circuits	Tomas de corriente, interruptores, luminarias y elementos calefactores de un nivel y sus circuitos
