@@ -2,7 +2,7 @@
 
 What is still to be decided.
 
-These are open for discussion; comments are welcome on each.
+All seven were decided on 2026-11-30; the decisions are in [decisions.md](../roadmap/decisions.md#open-questions-of-the-architecture). The table keeps the questions as they were asked.
 
 | # | Question | Options |
 | --- | --- | --- |

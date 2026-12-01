@@ -18,11 +18,35 @@ state the question, the options and the recommendation. IDs are stable: `D-AGnn`
 
 ## Phase 0
 
-The ADRs and decisions 0.1 to 0.16 of [phase-0-decisions.md](phase-0-decisions.md) are open; they are walked through
-with the maintainer one at a time.
+| Item | Question | Decision | Date |
+| --- | --- | --- | --- |
+| <a id="d-0-1"></a>0.1 | Hidden IDs beneath tags and names | Accepted: [ADR 0001](../adr/0001-object-ids.md) | 2026-11-30 |
+| <a id="d-0-2"></a>0.2 | Operations as the only write path | Accepted: [ADR 0002](../adr/0002-operations-write-path.md) | 2026-11-30 |
+| <a id="d-0-3"></a>0.3 | Project folder, `.oecdb`, `ProjectStore` | Accepted: [ADR 0003](../adr/0003-project-folder-and-store.md) | 2026-11-30 |
+| <a id="d-0-4"></a>0.4 | Incremental analysis off the UI thread | Accepted: [ADR 0004](../adr/0004-incremental-analysis.md) | 2026-11-30 |
+| <a id="d-0-5"></a>0.5 | Schema registry with custom properties | Accepted: [ADR 0005](../adr/0005-schema-registry.md) | 2026-11-30 |
+| <a id="d-0-6"></a>0.6 | File format 3 | Forward-only: old files convert on open with a backup of the original; only format 3 is written; unknown fields are kept; a standalone converter for very old files | 2026-11-30 |
+| <a id="d-0-7"></a>0.7 | How long a release is supported | Until the next major release, then 6 more months of security and data-loss fixes | 2026-11-30 |
+| <a id="d-0-8"></a>0.8 | Browser storage | SQLite on OPFS, the same database and code as the desktop; IndexedDB only where OPFS is missing | 2026-11-30 |
+| <a id="d-0-9"></a>0.9 | Co-authoring | Local files (and the network-share host and guests of 0.15) are the default; an optional co-authoring server for teams uses the same operations and protocol | 2026-11-30 |
+| <a id="d-0-10"></a>0.10 | Governance of content contributions | Pull requests of JSON library items with automated checks (format, rules, translations, clean room, rendering) and maintainer review; manufacturers maintain their own folders | 2026-11-30 |
+| <a id="d-0-11"></a>0.11 | EPLAN sample project exports | Deferred until item 4.1 is near; the licence terms for using EPLAN exports as test data are checked first | 2026-11-30 |
+| <a id="d-0-12"></a>0.12 | Benchmark projects | **Open:** the maintainer reviews the content of the generated projects when the benchmark pull request lands | – |
+| <a id="d-0-13"></a>0.13 | Standards as library items | Accepted: [ADR 0006](../adr/0006-standards-as-library-items.md) | 2026-11-30 |
+| <a id="d-0-14"></a>0.14 | Format language | Accepted: [ADR 0007](../adr/0007-format-language.md), with the syntax of open question 2 below | 2026-11-30 |
+| <a id="d-0-15"></a>0.15 | Collaboration on network shares | Accepted: [ADR 0008](../adr/0008-network-share-collaboration.md) | 2026-11-30 |
+| <a id="d-0-16"></a>0.16 | Publish the architecture upstream | Not now: the work stays in the fork; to be decided again later | 2026-11-30 |
 
 ## Open questions of the architecture
 
-See [open-questions.md](../architecture/open-questions.md). Question 7 (hidden IDs in exports) is answered in
-[storage.md](../architecture/storage.md): IDs are exported as name-based UUIDs derived from the project ID and the
-object ID.
+The questions of [open-questions.md](../architecture/open-questions.md):
+
+| # | Decision | Date |
+| --- | --- | --- |
+| <a id="d-oq1"></a>1 | Default numbering tree: EPLAN's depth with IEC 81346-2 in the upper levels: trade, IEC class, IEC subclass, group (by connection points), definition (general or exact), symbol, variant; plus a cross-reference table to EPLAN's categories for users and the importer | 2026-11-30 |
+| <a id="d-oq2"></a>2 | Format-language syntax: spreadsheet-like for simple values, with `let` and `match` for complex ones | 2026-11-30 |
+| <a id="d-oq3"></a>3 | Standards shipped: IEC is the default; NFPA, GB, GOST and JIS are selectable per project; work only from public descriptions | 2026-11-30 |
+| <a id="d-oq4"></a>4 | Page order may differ from page numbers; a renumber command aligns them, and a check warns before printing or a revision | 2026-11-30 |
+| <a id="d-oq5"></a>5 | Support window: see 0.7 | 2026-11-30 |
+| <a id="d-oq6"></a>6 | Full history on by default, with a clean-up command; exports leave it out unless asked | 2026-11-30 |
+| <a id="d-oq7"></a>7 | Exports carry stable IDs derived from the project and object IDs (name-based UUIDs) in every format with an ID field; imports match by ID first, then by tag | 2026-11-30 |
