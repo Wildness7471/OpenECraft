@@ -93,6 +93,7 @@ pub mod properties;
 pub mod props;
 pub mod protection;
 pub mod render;
+pub mod schema;
 pub mod report_blocks;
 pub mod reports;
 pub mod review;
