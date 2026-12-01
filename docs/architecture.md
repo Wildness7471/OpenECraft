@@ -254,8 +254,19 @@ machines; they are lowered towards the targets as the architecture lands, and a 
 goes up without a reason in its commit.
 
 CI (`bench` in `.github/workflows/ci.yml`) runs the 1,000-page project on every push and pull
-request. The 5,000-page project takes minutes and several GB of memory, so it runs nightly,
-by hand (workflow dispatch) and on a pull request labelled `bench-5000`.
+request (not in a release). `.github/workflows/bench.yml` also runs the 5,000-page project
+nightly, by hand (workflow dispatch) and when a pull request gets the label `bench-5000`; it
+takes minutes and many GB of memory (more than 12 GB at the time of writing, never measured to
+completion on a runner: the first dispatch run sets its limits, and a runner with less memory
+needs a larger one).
+
+Deliberate deviation from "CI fails a pull request over a budget": the limits are 2 to 40
+times the targets, because the editor is not at the targets yet (open and edit cost about as
+much as a full analysis; the incremental queries of the architecture change that). A pull
+request that makes a measured step noticeably slower still fails once it crosses a limit, and
+each limit is lowered towards its target as the architecture lands. The 5,000-page project
+is checked nightly and on request, not on every pull request. Switching to another page
+(target 50 ms) is measured as drawing a page not drawn before, without a view cache.
 
 ## Decisions
 
