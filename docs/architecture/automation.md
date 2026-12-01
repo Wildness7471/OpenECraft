@@ -34,3 +34,77 @@ the same powers as the editor.
 - **Safe ways to work:** a dry run that previews an agent's operations as a diff, branches that people review and
   merge, and batches that change much at once and recompute once (section
   [Operations and history](operations.md#operations-and-history)).
+
+## Operation events
+
+Resolves [AG-28](coverage.md#ag-28-api-surface-events-extension-points-stored-scripts).
+
+Anything that must react to a change, a plugin, an agent, a guest editor or a cache, subscribes to **events**. An event
+is derived from the operation log, so there is no second source of truth.
+
+| Field | Content |
+| --- | --- |
+| Sequence | The log sequence number of the committed group; events are ordered by it |
+| Origin | Client, front end and command ([operations.md](operations.md#operations-and-history)); the event that triggered it, if any |
+| Changes | Per (kind of change, object kind): object IDs and property IDs. Never values; a subscriber reads them from the snapshot at that sequence number |
+
+- **Subscribe by filter:** kind of change (created, changed, moved, deleted), object kind, property IDs, an object
+  set (a query as in [queries.md](queries.md#checks) scopes), client or front end. A subscriber never gets its own
+  operations unless it asks.
+- **After the commit,** never inside the writer thread or the transaction: an event is delivered when the group is
+  stored, coalesced per transaction or batch, so a batch of 10,000 changes is one event with 10,000 IDs
+  ([E-01-182](../eplan-reference/01-project.md), [E-24-038](../eplan-reference/24-automation.md)).
+- **Before removal** ([E-24-038](../eplan-reference/24-automation.md)): a Rust plugin may register a check that runs
+  when an operation that deletes objects is applied, and may reject it with a message, in the same place as the
+  protection check ([properties.md](properties.md#validation-and-protection)). It sees the group, not a partly applied
+  state, and has the same step budget as a format.
+- **Delivery.** In-process plugins get a callback on the job pool. Guests and agents send `Subscribe` and receive
+  `Event` messages in the session protocol ([collaboration.md](collaboration.md)); MCP shows them as updated
+  resources. An external plugin is a process started per request ([plugins.md](../plugins.md#external-plugins)), so
+  its events are batched into an `events` request: the host starts the process when a matching event has been waiting
+  for the plugin's interval (declared in `describe`, at least one second).
+- **No loops.** An operation made by a handler carries the event that caused it; a chain deeper than eight is stopped
+  and logged. Delivery is at least once and ordered; a subscriber that was away asks for the events since its last
+  sequence number, which the log answers.
+
+## Extension points
+
+Every kind of extension is a registry entry of a plugin ([plugins.md](../plugins.md)) with a protocol and a version.
+Front ends take them from the registry and never special-case a built-in one.
+
+| Extension point | Exists | What a plugin gives | Protocol |
+| --- | --- | --- | --- |
+| Command | Yes | Name, typed parameters, effect; optional place in the ribbon or a navigator menu; optional `when`, a format expression over the selection and the user's rights that says whether it is enabled and checked ([E-24-156](../eplan-reference/24-automation.md), [E-24-052](../eplan-reference/24-automation.md), [E-23-120](../eplan-reference/23-ui.md)) | `describe`, `run` |
+| Check | Yes | Findings with keys and the local or global flag ([queries.md](queries.md#checks)) | `describe`, `check` |
+| Report | Yes | Report definition or a summary a format cannot express | `describe`, `report` |
+| Exporter | Yes | A file from an object set and an export profile | `describe`, `export` |
+| Importer | Yes | Proposed operations from a file with an import scheme ([storage.md](storage.md#interchange)); the converter pair of [E-24-158](../eplan-reference/24-automation.md) is an importer and an exporter | `describe`, `import` |
+| Event subscription | New | Filter and interval | `events` |
+| Function | New | A pure, costed function of the format language ([properties.md](properties.md#block-properties-and-formats)) | `describe`, `call` |
+| Property editor | New | A declarative form (fields, choices, validation) for one property in the editor; a graphical editor is not available to external processes ([E-24-092](../eplan-reference/24b-actions.md)) | `describe` |
+| View | New | A view definition, ribbon tab or pane contributed as library items ([queries.md](queries.md#views)) | `describe` |
+
+**Versions.** `api` in `plugin.json` is the lowest API version the plugin needs; the host advertises its version and
+its extension points, as it advertises `project_features` today. Adding an optional field, method or extension point
+is compatible and does not change `API_VERSION`; a plugin that declares an extension point the host does not know is
+loaded with that part off and a message. A change that breaks a protocol raises `API_VERSION`, and the rules of
+[versions.md](versions.md#schema-evolution-and-versions) apply to the library items a plugin ships. `docs/plugins.md`
+is updated with every change, and the new `events`, `call` and `when` items need their entries there when built.
+
+## Stored scripts
+
+A **script** is a library item (`scripts/`): a sequence of registered commands run as one batch
+([E-24-001](../eplan-reference/24-automation.md), [E-24-004](../eplan-reference/24-automation.md)).
+
+- **Content.** Typed parameters (the kinds of `openecraft_api::params`); steps, each a command name and its
+  parameters as literals or format expressions over the script's parameters and earlier results; `if` on a format
+  expression; `for_each` over an object set (always bounded by the project).
+- **Registered as a command.** Saving a valid script adds `script.<key>` to the registry, so the ribbon, the command
+  line and MCP get it with its parameters and help, with no front-end code. Validation at save checks that every
+  command exists, parameters fit and expressions compile.
+- **Runs as one batch:** one recompute, one undo step, a dry-run diff on request, the rights of the invoker (a script
+  can call only commands that user may call), and the author field of its operations names the script.
+- **Where it lives:** the user's profile, the project (travels with it) or a master library, at the override levels of
+  [properties.md](properties.md#property-definitions); schemes of automated actions of a user are the user-level ones.
+- **Code is not stored in a script.** Programs in a language ([E-24-013](../eplan-reference/24-automation.md)) are
+  external or WASM plugins; a script may call their commands.

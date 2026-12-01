@@ -29,6 +29,9 @@ Plant A/
       tables/                  replacement and lookup tables
       schemes/
         numbering/  cross-references/  checks/  reports/  filters/  structure/  settings/  item-numbers/
+        comparison/  import/  export/
+      views/                   view definitions: navigators, trees, filters of lists (section [Views](queries.md#views))
+      scripts/                 stored command sequences (section [Stored scripts](automation.md#stored-scripts))
       rules/                   rule sets
       dictionaries/
       layers/
@@ -77,7 +80,9 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
 | `properties/` | Property definition, including its format for a block property |
 | `arrangements/` | Property arrangement shared by several symbols |
 | `tables/` | Replacement or lookup table |
-| `schemes/` | Scheme: numbering, cross references, checks, reports, filters, structure, settings, item numbers |
+| `schemes/` | Scheme: numbering, cross references, checks, reports, filters, structure, settings, item numbers, comparison, import, export |
+| `views/` | View definition (navigator, tree, list filter, property overview) |
+| `scripts/` | Stored script: a command sequence run as one batch |
 | `rules/` | Rule set |
 | `dictionaries/` | Translation dictionary |
 | `layers/` | Layer definition: colour, line type, line weight, text style, plot style |
@@ -162,12 +167,92 @@ values go to a side table instead of another column.
 - The document process assigns sequence numbers. The engine uses no backend-specific features.
 - One test suite runs on both backends. Projects convert both ways and keep their IDs.
 
-**Interchange**
+## Interchange
 
 - `.oec` and the split JSON format stay, for export and git.
 - A project folder can live on a network share. Only one app ever writes its database there, the host of the
   session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because SQLite's locking
   is unreliable when several computers write to a share.
+
+Resolves [AG-22](coverage.md#ag-22-exchange-foreign-ids-import-mapping-external-editing-export-profiles).
+
+Importers and exporters are plugins ([automation.md](automation.md#extension-points)); what follows is what the
+engine gives them so that every format behaves alike.
+
+**Foreign keys.** A table `foreign_key` has the rows (object ID, system, foreign ID), unique on (system, foreign ID).
+A system is a name such as a PLC exchange format, an automation markup language, a spreadsheet round trip or a
+customer's ERP. A foreign key is data of the project: it is set by an operation, so it is logged, undone and shared,
+and an object can have one per system.
+
+**Import.** An importer reads a file and produces **proposed operations**, never writes:
+
+1. *Match.* Each record is matched to an existing object first by foreign key, then by the key of the **import
+   scheme** for its kind (a format expression such as the device tag, as for unrelated projects in
+   [queries.md](queries.md#comparison)), else it is new. Ambiguous matches are listed, not guessed.
+2. *Map.* The scheme's **field assignment** maps columns or elements of the file to property IDs, with a conversion
+   expression and a status per field (found, missing, ignored) ([E-16-176](../eplan-reference/16-panel-layout.md),
+   [E-18-111](../eplan-reference/18-preplanning.md)). The **import rules** of the scheme say what to do with an empty
+   value (keep the filled one), an object in the project and not in the file (leave, mark, delete) and which
+   property is the key ([E-10-068](../eplan-reference/10-plc-bus.md), [E-16-177](../eplan-reference/16-panel-layout.md),
+   [E-13-068](../eplan-reference/13-parts.md), [E-13-088](../eplan-reference/13-parts.md)).
+3. *Preview.* The result is a diff of operations (added, changed, deleted, with old and new values) shown for
+   acceptance; accepting applies it as one batch and one undo step, with validation in `report` mode
+   ([properties.md](properties.md#validation-and-protection)). A rejected row changes nothing.
+4. *Record.* New objects get their foreign key for the system.
+
+**External editing** ([E-21-001](../eplan-reference/21-import-export.md), [E-21-011](../eplan-reference/21-import-export.md))
+is an export with the object IDs as foreign keys of the system `openecraft`, followed by an import by that key: no
+scheme key is needed, and a row whose object was deleted meanwhile is reported.
+
+**Export profile.** One scheme per target (`schemes/export`): the exporter, the object set, columns or fields as
+formats, the languages ([properties.md](properties.md#translation)), the characters the target accepts and which
+foreign-key system to write. Profiles cover labels and signs, manufacturing and production files and the exchange
+formats ([E-21-068](../eplan-reference/21-import-export.md), [E-26-057](../eplan-reference/26-manufacturing.md),
+[E-26-062](../eplan-reference/26-manufacturing.md)); the exporter only takes the profile as parameters. Shipped
+profiles are library items that can be copied and changed.
+
+**Open question 7** (which exports keep the IDs) is decided as follows. OpenECraft's own formats keep the IDs. An
+interchange format that has a place for a globally unique identifier ([E-10-062](../eplan-reference/10-plc-bus.md))
+gets one **derived from the project ID and the object ID** (a name-based UUID), so nothing is stored and the same
+object always gets the same GUID; the import maps it back by the system `openecraft`. Formats without such a place
+get no ID and are matched by scheme key. `open-questions.md` item 7 can be closed with this.
+
+Pictures, documents and master data of a format that are not project data (an archive of the data portal, a
+catalog file) are read by importers into library items or parts, not into the project's objects
+([E-21-080](../eplan-reference/21-import-export.md), [E-13-088](../eplan-reference/13-parts.md)).
+
+## Settings and maintenance
+
+Resolves [AG-24](coverage.md#ag-24-settings-levels-and-project-maintenance).
+
+**Levels.** A setting is a property with a definition, so the override levels of
+[properties.md](properties.md#property-definitions) apply: program default, company (a master library's
+`schemes/settings` item), workstation, user and project. The **project's settings are properties of the project
+row**, stored with the project and shared in a session; the other levels are files outside the project (the user's
+and the workstation's profile, the master library), never part of it. A setting shows the level it comes from and
+can be reset to the level above ([E-01-010](../eplan-reference/01-project.md)).
+
+- **Schemes.** A settings scheme is a `schemes/settings` item holding values for a set of settings; applying one is a
+  batch that sets those properties. Comparison schemes for settings ([queries.md](queries.md#comparison)) read the
+  same properties.
+- **Export and import of settings** write and read a scheme item for the chosen levels and areas, including the
+  user-level areas that are not properties (property configuration, dialog memory, layouts of panes) as items of
+  their own kinds ([E-01-016](../eplan-reference/01-project.md), [E-01-192](../eplan-reference/01-project.md)).
+
+**Maintenance commands.** Each is a command of a built-in plugin, shown in the editor, the command line and MCP, and
+is either an operation (undoable) or a job (not undoable, with a backup first, and recorded in the history as a
+maintenance entry).
+
+| Command | Kind | What it does |
+| --- | --- | --- |
+| Compress project | Batch of operations | Removes what a scheme names: unplaced functions and connections, unused data, completed-planning data, optionally limited by a filter of the structure ([E-01-110](../eplan-reference/01-project.md), [E-01-111](../eplan-reference/01-project.md)); previewed as a list |
+| Remove unused library items | Batch | Removes items nothing refers to, found through the links table |
+| Remove resolved state | Batch | Drops finding states and counters whose findings or scopes no longer exist ([queries.md](queries.md#checks)) |
+| Vacuum and reorganise | Job | Rewrites the database without free pages and rebuilds the results cache; the database check runs after ([E-01-112](../eplan-reference/01-project.md)) |
+| Synchronise from a master or another project | Batch | Offers layers, property definitions, arrangements, check schemes, report templates and settings from a source with the diff of the hash and date rules above; the same mechanism as updating a library ([E-01-120](../eplan-reference/01-project.md), [E-01-121](../eplan-reference/01-project.md)) |
+| Collect referenced files | Batch | Copies documents and pictures referenced by path into `documents/`, so a backup or archive holds them ([E-01-132](../eplan-reference/01-project.md)) |
+
+Compress never touches what the checks or a released revision need; it refuses and lists the objects instead.
 
 ## Backups and integrity
 
@@ -208,7 +293,7 @@ or a project copied while it is open. Against these:
 **Objects with hundreds of properties.** A placed function may have 600 to 1,000 properties. It stays fast because:
 
 - An empty column costs one byte in the row.
-- Inherited values (from device, part, symbol, page or default) are resolved when read.
+- Inherited values (from device, containing region, part, symbol, page or default) are resolved when read.
 - Computed values live in the results cache.
 - Rows are decoded once into the in-memory model, so an edit is one update in memory and one small row write.
 - Children are rows, not arrays; geometry is separate; CI warns when a value exceeds its size budget.

@@ -2,6 +2,8 @@
 
 The hidden IDs of objects inside a project, the identifiers and structured item numbers of library items, and the numbering schemes.
 
+The rows these IDs name (functions, placements, connection points, lines, PLC cards and so on) are in [domain-model.md](domain-model.md).
+
 ## IDs
 
 Objects inside a project and items that travel between projects get different kinds of ID.

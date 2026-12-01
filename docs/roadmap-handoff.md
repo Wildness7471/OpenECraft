@@ -111,8 +111,8 @@ recommendation:
   Co-Authored-By line; no code changes in this work). The clean-room pledge in `CONTRIBUTING.md`.
 - Never write a fact about EPLAN from memory: cite a reference row or a cached page. Never set an OpenECraft status
   from memory: grep the code or write `?`.
-- Usage limits: run at most two Sonnet subagents at a time, tell each to save as it goes, resume stopped agents with
-  SendMessage instead of starting new ones. Use the advisor before committing to an approach and before declaring
+- Subagents: run as many Sonnet subagents in parallel as the work splits into, through workflows where it fits; tell
+  each to save as it goes, resume stopped agents with SendMessage instead of starting new ones. Use the advisor before committing to an approach and before declaring
   done.
 - Useful commands:
   - `node C:\Users\jm2-jarrett\eplan-help-tools\check.js <reference-dir> C:\Users\jm2-jarrett\eplan-help-cache [area]`

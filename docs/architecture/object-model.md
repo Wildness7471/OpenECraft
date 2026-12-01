@@ -8,6 +8,8 @@ object gets a hidden ID as an extra layer for the software.
 This applies to every named object: device, function, page, cable, strip, PLC card, symbol, form, part, property,
 layer and so on.
 
+The kinds built on this platform (functions and placements, terminals and strips, lines, PLC, planning objects, regions, page kinds) are in [domain-model.md](domain-model.md).
+
 | Field | Example | Rules |
 | --- | --- | --- |
 | ID | `5231` | Hidden and permanent; all references point to it. Made of a client number and a counter, so two offline computers never create the same ID (section [IDs](ids-and-names.md#ids)) |
