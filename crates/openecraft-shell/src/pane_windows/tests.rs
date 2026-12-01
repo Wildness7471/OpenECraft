@@ -165,3 +165,16 @@ fn a_window_keeps_its_pixels_on_monitors_of_another_scale() {
     assert_eq!(g.pixels, [187.5, 93.75]);
     assert!(g.holds(g.position(1.875), [800.0, 600.0], 1.875));
 }
+
+#[test]
+fn the_page_of_a_project_stays_in_its_window() {
+    let mut main = default_tree_for(Workspace::Panel);
+    let mut w = PaneWindows::default();
+    let a = w.open(&mut main, Pane::Project(1)).unwrap();
+    let b = w.open(&mut main, Pane::Project(2)).unwrap();
+    w.back(&mut main, Pane::Project(1));
+    assert_eq!(w.of_project(1), Some(a));
+    assert!(dock::find(&main, Pane::Project(1)).is_none());
+    assert!(!w.move_to(&mut main, Pane::Project(1), b));
+    assert_eq!(w.of_project(1), Some(a));
+}

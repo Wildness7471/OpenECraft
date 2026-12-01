@@ -31,14 +31,16 @@ impl App {
     }
 
     pub(super) fn save(&mut self, ctx: &egui::Context, save_as: bool) {
-        if self.remote.shared.is_some() && !save_as {
+        // The server and the vault belong to the main project.
+        let main = self.current == crate::projects::MAIN;
+        if main && self.remote.shared.is_some() && !save_as {
             if !self.save_remote(Vec::new()) {
                 self.notify_warning(ctx, self.remote.status.clone());
             }
             return;
         }
         // A project opened from the vault (and not saved locally since) goes back to it.
-        if self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
+        if main && self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
             self.check_in_project();
             return;
         }
@@ -364,7 +366,8 @@ impl App {
     pub(super) fn poll_loaded(&mut self, ctx: &egui::Context) {
         let Some(loaded) = self.io.poll() else { return };
         match loaded.purpose {
-            Purpose::Project => self.open_loaded_project(ctx, &loaded),
+            Purpose::Project => self.open_loaded_project(ctx, &loaded, false),
+            Purpose::ProjectInWindow => self.open_loaded_project(ctx, &loaded, true),
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
                 Ok((t, _, _)) => {
                     let prj = openecraft_core::project_templates::from_template(&t, tr("New project"), &openecraft_ui::io::today());
@@ -600,7 +603,7 @@ impl App {
 
     /// A project file or archive replaces the open project; the file of another
     /// program an importer reads is imported.
-    pub(super) fn open_loaded_project(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+    pub(super) fn open_loaded_project(&mut self, ctx: &egui::Context, loaded: &Loaded, new_window: bool) {
         if self.plugins.importer_for(io::short_name(&loaded.name)).is_some() {
             return self.import_project(ctx, loaded);
         }
@@ -610,7 +613,11 @@ impl App {
                 let note = opened_note(&loaded.name, &loaded.bytes, &conv, is_archive);
                 // An archive is opened like a new project: saving writes a project file.
                 let file = (!is_archive).then(|| loaded.name.clone());
-                self.replace_project(prj, file);
+                if new_window {
+                    self.open_project_window(prj, file);
+                } else {
+                    self.replace_project(prj, file);
+                }
                 self.notify_ok(ctx, note);
             }
             Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),

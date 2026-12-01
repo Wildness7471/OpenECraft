@@ -12,6 +12,7 @@ pub mod commands;
 pub mod dock;
 pub mod gestures;
 pub mod pane_windows;
+pub mod projects;
 pub mod ribbon;
 pub mod shortcuts;
 pub mod style;

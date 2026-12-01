@@ -74,7 +74,7 @@ impl MainWindow {
     }
 }
 
-fn viewport_id(id: u32) -> egui::ViewportId {
+pub(super) fn viewport_id(id: u32) -> egui::ViewportId {
     egui::ViewportId::from_hash_of(("pane_window", id))
 }
 
@@ -96,7 +96,7 @@ impl App {
     }
 
     /// The title of a window of panes: the panes it shows.
-    fn pane_window_title(&self, id: u32) -> String {
+    pub(super) fn pane_window_title(&self, id: u32) -> String {
         let Some(w) = self.shell.windows.get(id) else { return String::new() };
         let shown = dock::visible(&w.tree);
         let names: Vec<String> = shown.iter().map(|p| self.pane_title(*p).text().to_string()).collect();
