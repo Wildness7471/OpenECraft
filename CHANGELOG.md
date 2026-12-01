@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Layer manager:** a layer sets the line type (solid, dashed, dash-dot), line weight,
+  text height, bold and italic, transparency and plot style name of its items, besides
+  colour, visibility, locking and printing. Screen, SVG, PDF and DXF draw the same
+  (transparency mixes the colour with the paper; in DXF the settings are on the layer
+  itself). An item keeps a weight or dashing of its own. *New items go onto these layers*
+  chooses the default layer of shapes, texts, dimensions and images; the layer chosen in
+  the editor wins. Older projects open with the settings unchanged.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
