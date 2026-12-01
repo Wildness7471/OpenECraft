@@ -510,7 +510,7 @@ impl App {
         };
         self.editor.review_selected = self.review_ui.selected;
         self.editor.full_crosshair = self.shell.full_crosshair;
-        let out = self.editor.ui(ui, &mut self.session.prj, page, idx, &self.session.analysis);
+        let out = self.editor.ui(ui, self.session.prj.legacy_mut(), page, idx, &self.session.analysis);
         if out.open_properties && matches!(self.editor.tool, Tool::Junction(_)) {
             self.show_symbol_tool_properties();
         } else if out.open_properties && !(out.double_clicked && self.double_click_shows_layout(&ctx)) {
@@ -533,7 +533,7 @@ impl App {
         } else if let Some(id) = out.placed {
             if let Some(s) = self.session.prj.pages[page].symbols.iter().find(|s| s.id == id && s.sym.starts_with("user:ema:")) {
                 let tag = s.tag.clone();
-                parts::link_unassigned_plc_parts(&mut self.session.prj, &self.parts_db, Some(&tag));
+                parts::link_unassigned_plc_parts(self.session.prj.legacy_mut(), &self.parts_db, Some(&tag));
             }
         }
         if let Some((number, at)) = out.dropped_part {
@@ -563,7 +563,7 @@ impl App {
     /// A symbol was placed with a part chosen in the Insert center: the part goes to
     /// its device.
     pub(super) fn placed(&mut self, page_i: usize, id: u64, number: &str) {
-        parts::assign_placed_function_part(&mut self.session.prj, &self.parts_db, page_i, id, number);
+        parts::assign_placed_function_part(self.session.prj.legacy_mut(), &self.parts_db, page_i, id, number);
     }
 
     /// Tabs of the pages opened lately; a click shows the page, the cross closes the tab.

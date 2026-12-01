@@ -91,7 +91,7 @@ impl App {
                 }
             });
             ui.separator();
-            let prj = &mut self.session.prj;
+            let prj = self.session.prj.legacy_mut();
             match st.tab {
                 Tab::Definitions => definitions_tab(ui, prj, st, &mut action),
                 Tab::Functions => functions_tab(ui, prj, st, &mut action),
@@ -106,7 +106,7 @@ impl App {
                 self.export(ctx, "properties.json".into(), (tr("OpenECraft property library"), "json"), json);
             }
             Some(Action::Reapply(name)) => {
-                let n = props::reapply(&mut self.session.prj, &name);
+                let n = props::reapply(self.session.prj.legacy_mut(), &name);
                 self.notify(ctx, tr_fmt!("Scheme placed again at {} symbols", n));
             }
             Some(Action::Removed(n)) => self.notify(ctx, tr_fmt!("Property removed with {} values", n)),
@@ -118,7 +118,7 @@ impl App {
     pub(super) fn import_property_library(&mut self, ctx: &egui::Context, text: &str) {
         match Library::from_json(text) {
             Ok(lib) => {
-                let n = { let c = self.session.prj.client; self.session.prj.property_db.merge(lib, c) };
+                let n = { let c = self.session.prj.client; self.session.prj.legacy_mut().property_db.merge(lib, c) };
                 self.notify(ctx, tr_fmt!("Imported {} entries of the property library", n));
             }
             Err(e) => self.notify_error(ctx, e),

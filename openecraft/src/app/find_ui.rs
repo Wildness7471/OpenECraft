@@ -130,7 +130,7 @@ impl App {
         });
         if replace {
             let q = self.find_ui.query.clone();
-            let n = search::replace(&mut self.session.prj, &q, &self.find_ui.with.clone());
+            let n = search::replace(self.session.prj.legacy_mut(), &q, &self.find_ui.with.clone());
             self.notify(ctx, if n == 1 { tr("1 text changed").to_string() } else { tr_fmt!("{} texts changed", n) });
             search_now = true;
         }

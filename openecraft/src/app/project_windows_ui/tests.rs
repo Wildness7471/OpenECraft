@@ -5,7 +5,7 @@ fn app() -> (App, egui::Context) {
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.own_windows = true;
     app.set_workspace(Workspace::Panel);
-    app.session.prj.info.name = "First".into();
+    app.session.prj.legacy_mut().info.name = "First".into();
     (app, ctx)
 }
 
@@ -60,7 +60,7 @@ fn panes_show_the_project_of_the_window_in_front() {
     assert_eq!(app.projects.shown(&app.shell.windows, nav), n);
     assert_eq!(app.project_label(MAIN), "First", "the other project is parked, not lost");
     // An edit goes to the project in front only.
-    app.session.prj.info.name = "Second B".into();
+    app.session.prj.legacy_mut().info.name = "Second B".into();
     app.projects.focus(&app.shell.windows, None);
     app.activate(app.projects.front);
     assert_eq!(app.session.prj.info.name, "First");
@@ -120,7 +120,7 @@ fn closing_asks_for_every_project_with_unsaved_changes() {
     let n = second(&mut app, "Second");
     assert!(app.unsaved_projects(true).is_empty());
     let p = app.parked.iter_mut().find(|p| p.project == n).unwrap();
-    p.session.prj.info.name = "Changed".into();
+    p.session.prj.legacy_mut().info.name = "Changed".into();
     p.session.commit(true);
     // The front project is clean, a parked one is not: only closing cares.
     assert_eq!(app.unsaved_projects(true), vec![n]);

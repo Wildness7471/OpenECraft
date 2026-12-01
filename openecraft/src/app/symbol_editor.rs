@@ -112,7 +112,7 @@ impl App {
     pub(super) fn symbol_editor_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
         let mut action = None;
-        let (prj, se) = (&mut self.session.prj, &mut self.symed);
+        let (prj, se) = (self.session.prj.legacy_mut(), &mut self.symed);
         if se.sel.as_ref().map(|k| !prj.symbols.iter().any(|u| &u.key == k)).unwrap_or(true) {
             se.sel = prj.symbols.first().map(|u| u.key.clone());
             se.hit = None;
@@ -261,10 +261,10 @@ impl App {
                 copy.name = format!("{} (copy)", copy.name);
                 copy.key = symlib::new_key(&self.session.prj.symbols, &copy.name);
                 self.symed.sel = Some(copy.key.clone());
-                self.session.prj.symbols.push(copy);
+                self.session.prj.legacy_mut().symbols.push(copy);
             }
             Some(Action::Delete(si)) => {
-                self.session.prj.symbols.remove(si);
+                self.session.prj.legacy_mut().symbols.remove(si);
                 self.symed.sel = None;
                 self.symed.hit = None;
             }

@@ -44,9 +44,9 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::Plus, tr("New harness")).on_hover_text(tr("In the structure of the current page")).clicked() {
                     let tag = self.session.prj.next_tag(&structure, "WH");
-                    let id = self.session.prj.new_id();
+                    let id = self.session.prj.legacy_mut().new_id();
                     self.harness_ui.sel = Some(tag.clone());
-                    self.session.prj.harnesses.push(Harness { id, tag, ..Default::default() });
+                    self.session.prj.legacy_mut().harnesses.push(Harness { id, tag, ..Default::default() });
                 }
                 report = icons::text_button(ui, Icon::Report, tr("Harness data")).on_hover_text(tr("Report with all harness wires")).clicked();
                 let any = !self.session.prj.harnesses.is_empty();
@@ -75,7 +75,7 @@ impl App {
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
-                for (i, h) in self.session.prj.harnesses.iter_mut().enumerate() {
+                for (i, h) in self.session.prj.legacy_mut().harnesses.iter_mut().enumerate() {
                     let old = h.tag.clone();
                     let sel = self.harness_ui.sel.as_deref() == Some(old.as_str());
                     ui.horizontal(|ui| {
@@ -147,7 +147,7 @@ impl App {
                 let t = topology::build(&self.session.prj, an, &self.session.prj.harnesses[hi], &ws);
                 let problems = topology::problems(&self.session.prj, an, &self.session.prj.harnesses[hi]).len();
                 let devices: Vec<String> = harness::connectors(&ws).into_iter().map(|c| c.device).collect();
-                let h = &mut self.session.prj.harnesses[hi];
+                let h = &mut self.session.prj.legacy_mut().harnesses[hi];
                 ui.collapsing(tr("3D topology"), |ui| topology_section(ui, &mut self.harness_ui.view, h, &t, problems, &mut action));
                 ui.collapsing(tr_fmt!("Protections and fixings ({})", h.protections.len() + h.fixings.len()), |ui| protections_section(ui, h, &t));
                 ui.collapsing(tr("End treatment of the connectors"), |ui| ends_section(ui, h, &devices));
@@ -178,19 +178,19 @@ impl App {
             }
         }
         if let Some(i) = remove {
-            self.session.prj.harnesses.remove(i);
+            self.session.prj.legacy_mut().harnesses.remove(i);
         }
         if let Some((tag, k)) = unassign {
-            if let Some(h) = self.session.prj.harnesses.iter_mut().find(|h| h.tag == tag) {
+            if let Some(h) = self.session.prj.legacy_mut().harnesses.iter_mut().find(|h| h.tag == tag) {
                 h.connections.retain(|c| *c != k);
             }
         }
         if let Some(tag) = self.harness_ui.sel.clone() {
             if action.store {
-                topology::store(&mut self.session.prj, &self.session.analysis, &tag);
+                topology::store(self.session.prj.legacy_mut(), &self.session.analysis, &tag);
             }
             if action.clear {
-                topology::clear(&mut self.session.prj, &tag);
+                topology::clear(self.session.prj.legacy_mut(), &tag);
             }
         }
         if report {

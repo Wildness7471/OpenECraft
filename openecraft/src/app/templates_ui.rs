@@ -276,7 +276,7 @@ impl App {
         let defaults: BTreeMap<String, String> = templates::values(&self.session.prj.template, &BTreeMap::new()).unwrap_or_default().into_iter().collect();
         let problems = templates::problems(&self.session.prj);
         let mut save = false;
-        let prj = &mut self.session.prj;
+        let prj = self.session.prj.legacy_mut();
         ui.weak(tr("Parameters are asked for when a project is started from the template; formulas work out further values. Both fill {NAME} in the texts of the project. A page with a condition (REPORTS=yes) is left out when it does not hold."));
         ui.separator();
         egui::Grid::new("template_info").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {

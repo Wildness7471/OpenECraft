@@ -87,7 +87,7 @@ impl App {
         let mut remove = None;
         let mut preset = None;
         let mut overview = false;
-        let prj = &mut self.session.prj;
+        let prj = self.session.prj.legacy_mut();
         ui.scope(|ui| {
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::Plus, tr("New potential")).clicked() {
@@ -145,10 +145,10 @@ impl App {
             });
         });
         if let Some(i) = remove {
-            self.session.prj.potentials.remove(i);
+            self.session.prj.legacy_mut().potentials.remove(i);
         }
         if let Some(p) = preset {
-            self.session.prj.apply_preset(p);
+            self.session.prj.legacy_mut().apply_preset(p);
         }
         if overview {
             self.report_kind = ReportKind::PotentialList.into();

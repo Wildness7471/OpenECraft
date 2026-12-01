@@ -10,8 +10,40 @@ use openecraft_core::index::Index;
 use openecraft_core::model::{PageKind, Project};
 use std::sync::{Arc, Mutex};
 
+/// The open project: readable through `Deref`, writable only through [`Prj::legacy_mut`]
+/// or [`Session::edit`]. A field of its own, so that a borrow of it leaves the rest of the
+/// session (page, analysis, probe) free.
+pub struct Prj(Project);
+
+impl std::ops::Deref for Prj {
+    type Target = Project;
+    fn deref(&self) -> &Project {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Prj {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl PartialEq<Project> for Prj {
+    fn eq(&self, other: &Project) -> bool {
+        self.0 == *other
+    }
+}
+
+impl Prj {
+    /// Writes to the project without naming the change: it is found by comparison at the
+    /// next [`Session::commit`]. The conventions test counts the calls (`legacy_writes.txt`).
+    pub fn legacy_mut(&mut self) -> &mut Project {
+        &mut self.0
+    }
+}
+
 pub struct Session {
-    pub prj: Project,
+    pub prj: Prj,
     /// Index of the page shown.
     pub page: usize,
     pub history: History,
@@ -110,7 +142,7 @@ impl Session {
         let saved = Some(history.state());
         let page = first_schematic(&prj);
         Session {
-            prj,
+            prj: Prj(prj),
             page,
             history,
             analysis: Analysis::default(),
@@ -144,15 +176,15 @@ impl Session {
     /// `tracked`: the files of a split project as it was read (none: they are looked
     /// at now).
     pub fn replace(&mut self, prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
-        self.prj = prj;
-        self.prj.normalize();
+        self.prj = Prj(prj);
+        self.prj.legacy_mut().normalize();
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = match read {
             Some(read) => {
-                self.prj.scatter_ids();
+                self.prj.legacy_mut().scatter_ids();
                 Some(read)
             }
-            None => track(&mut self.prj, file_name.as_deref()),
+            None => track(self.prj.legacy_mut(), file_name.as_deref()),
         };
         self.file_name = file_name;
         self.page = first_schematic(&self.prj);
@@ -266,7 +298,7 @@ impl Session {
     /// the project read again, into the project and its undo and redo steps: undo
     /// must not take back the changes of others. The result counts as saved.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
-        self.history.rebase(&mut self.prj, |p| openecraft_core::storage::take_over(p, from, names));
+        self.history.rebase(self.prj.legacy_mut(), |p| openecraft_core::storage::take_over(p, from, names));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
         self.mark_saved();
@@ -297,20 +329,34 @@ impl Session {
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
     }
 
+    /// Changes the project by `f` and commits it at once as one undo step named
+    /// `command`, recorded as coming from `origin`.
+    pub fn edit<R>(&mut self, origin: openecraft_core::engine::Origin, command: &str, f: impl FnOnce(&mut Project) -> R) -> R {
+        let r = f(self.prj.legacy_mut());
+        let before = std::mem::replace(&mut self.history.origin, origin);
+        self.commit_as(true, command);
+        self.history.origin = before;
+        r
+    }
+
     /// Makes the finished edits one undo step (`can_commit` is false while the user
     /// is still dragging or typing).
     /// Returns whether a change was committed (the shell shows it at once). Devices
     /// moved into or out of structure boxes take their structure in the same undo step.
     pub fn commit(&mut self, can_commit: bool) -> bool {
+        self.commit_as(can_commit, "")
+    }
+
+    fn commit_as(&mut self, can_commit: bool, command: &str) -> bool {
         if can_commit {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
-            self.prj.sync_device_ids();
-            let kept = openecraft_core::structure_boxes::follow(&mut self.prj, self.history.committed());
+            self.prj.legacy_mut().sync_device_ids();
+            let kept = openecraft_core::structure_boxes::follow(self.prj.legacy_mut(), self.history.committed());
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.
-            openecraft_core::routing3d::glands::follow(&mut self.prj, self.history.committed());
+            openecraft_core::routing3d::glands::follow(self.prj.legacy_mut(), self.history.committed());
         }
-        self.history.track(&self.prj, can_commit)
+        self.history.track_as(&self.prj, can_commit, command)
     }
 
     /// Rebuilds the analysis after a committed change or a change of the language
@@ -490,11 +536,11 @@ impl Session {
     }
 
     pub fn undo(&mut self) {
-        self.history.undo(&mut self.prj);
+        self.history.undo(self.prj.legacy_mut());
     }
 
     pub fn redo(&mut self) {
-        self.history.redo(&mut self.prj);
+        self.history.redo(self.prj.legacy_mut());
     }
 
     /// Whether the items of page `page` may be changed: not released, not generated

@@ -85,7 +85,7 @@ impl App {
         });
         if new {
             let (user, date) = (self.user_name(), self.today());
-            let id = review::add_request(&mut self.session.prj, tr("New change request"), &user, &date);
+            let id = review::add_request(self.session.prj.legacy_mut(), tr("New change request"), &user, &date);
             self.requests_ui.selected = Some(id);
         }
         if import {
@@ -193,15 +193,15 @@ impl App {
         }
         if e != r {
             e.bump();
-            if let Some(old) = self.session.prj.review.requests.iter_mut().find(|o| o.id == r.id) {
+            if let Some(old) = self.session.prj.legacy_mut().review.requests.iter_mut().find(|o| o.id == r.id) {
                 *old = e;
             }
         }
         if add_comment {
             let page = self.session.prj.pages[self.session.page].id;
             let (user, date) = (self.user_name(), self.today());
-            let id = review::add_comment(&mut self.session.prj, page, openecraft_core::geom::p(20.0, 20.0), &user, &date, "");
-            if let Some(c) = self.session.prj.review.comment_mut(id) {
+            let id = review::add_comment(self.session.prj.legacy_mut(), page, openecraft_core::geom::p(20.0, 20.0), &user, &date, "");
+            if let Some(c) = self.session.prj.legacy_mut().review.comment_mut(id) {
                 c.request = r.id;
             }
             self.review_ui.selected = Some(Hit::Comment(id));

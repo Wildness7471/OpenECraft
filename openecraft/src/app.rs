@@ -1005,7 +1005,7 @@ impl App {
         }
         self.example = None;
         self.find_ui.clear_results();
-        parts::link_unassigned_plc_parts(&mut self.session.prj, &self.parts_db, None);
+        parts::link_unassigned_plc_parts(self.session.prj.legacy_mut(), &self.parts_db, None);
         self.editor.selection.clear();
         self.editor.cancel();
         self.editor.fit_pending = true;
@@ -1037,7 +1037,7 @@ impl App {
         }
         self.routing_search += 1;
         let example = self.example.filter(|_| !self.session.history.can_undo());
-        worker.search(self.routing_search, &serde_json::to_string(&self.session.prj).unwrap_or_default(), openecraft_i18n::lang().code(), example);
+        worker.search(self.routing_search, &serde_json::to_string(&*self.session.prj).unwrap_or_default(), openecraft_i18n::lang().code(), example);
         if opening {
             self.session.await_routing();
         } else {
@@ -1075,7 +1075,7 @@ impl App {
 
     fn add_page(&mut self, kind: PageKind) {
         let at = (self.session.page + 1).min(self.session.prj.pages.len());
-        self.session.page = ops::add_page(&mut self.session.prj, kind, at);
+        self.session.page = ops::add_page(self.session.prj.legacy_mut(), kind, at);
         self.editor.selection.clear();
         self.show_pane(Pane::Page);
     }
@@ -1084,7 +1084,7 @@ impl App {
     /// after the page shown; the first of them is shown.
     fn add_plan_pages(&mut self, ctx: &egui::Context, building: &str) {
         let at = (self.session.page + 1).min(self.session.prj.pages.len());
-        match openecraft_core::installation::add_plan_pages(&mut self.session.prj, Some(building), Some(at)) {
+        match openecraft_core::installation::add_plan_pages(self.session.prj.legacy_mut(), Some(building), Some(at)) {
             Ok(pages) => {
                 if let Some(first) = pages.first() {
                     self.session.page = *first;

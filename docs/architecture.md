@@ -288,6 +288,11 @@ is checked nightly and on request, not on every pull request. Switching to anoth
 - **Undo** stays snapshot based (`history.rs`): mutate the project freely, the history
   commits by comparison. Heavy payloads (part models, embedded documents) are shared
   with `Arc` so that comparison and cloning stay cheap.
+  The write guard (`conventions/tests.rs`, `conventions/legacy_writes.txt`) counts per file
+  the `&mut Project` parameters and `legacy_mut()` calls: the session's project
+  (`Session.prj`, `Prj`) is read through `Deref` and written through `Session::edit` or
+  `prj.legacy_mut()`; a new site fails the test, and a count that fell must be lowered
+  (ratchet), until the list is empty (plan 2.3).
 - **No crate split (2026-10-24).** After the layering, `cargo check -p openecraft-core`
   from a clean build of the crate takes 16 s on the development machine, and the
   longest module files are `model.rs` (1 260 lines) and `reports.rs` (1 005 lines).

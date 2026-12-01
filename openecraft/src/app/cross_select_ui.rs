@@ -112,14 +112,14 @@ impl App {
     /// all pages and their places; the other items of the page as Delete does).
     pub(super) fn delete_completely(&mut self, ctx: &egui::Context) {
         let done = if self.active_doc == Pane::LayoutView {
-            self.panel_ui.delete_selection_completely(&mut self.session.prj)
+            self.panel_ui.delete_selection_completely(self.session.prj.legacy_mut())
         } else {
             let page = self.session.page;
             let sel: Vec<(usize, u64)> = self.editor.selection.iter().map(|id| (page, *id)).collect();
             let items = self.editor.items(&self.session.prj, page);
-            let done = cross_select::delete_completely(&mut self.session.prj, &[], &sel);
+            let done = cross_select::delete_completely(self.session.prj.legacy_mut(), &[], &sel);
             if self.page_editable() {
-                openecraft_core::ops::delete(&mut self.session.prj.pages[page], &items);
+                openecraft_core::ops::delete(&mut self.session.prj.legacy_mut().pages[page], &items);
             }
             self.editor.selection.clear();
             done

@@ -150,14 +150,14 @@ impl App {
         for a in actions {
             match a {
                 Action::Set(key, c, value) => {
-                    if let Err(e) = tables::set_cell(&mut self.session.prj, &self.session.analysis.open, kind, &key, c, &value) {
+                    if let Err(e) = tables::set_cell(self.session.prj.legacy_mut(), &self.session.analysis.open, kind, &key, c, &value) {
                         problems.push(e);
                     }
                 }
                 Action::Replace(fill) => {
                     let visible: Vec<tables::Row> = rows.iter().map(|r| (*r).clone()).filter(|r| !r.locked).collect();
                     let find = if fill { String::new() } else { self.tables_ui.find.clone() };
-                    let (n, p) = tables::replace(&mut self.session.prj, &self.session.analysis.open, kind, &visible, self.tables_ui.column, &find, &self.tables_ui.replace);
+                    let (n, p) = tables::replace(self.session.prj.legacy_mut(), &self.session.analysis.open, kind, &visible, self.tables_ui.column, &find, &self.tables_ui.replace);
                     problems.extend(p);
                     self.notify(ctx, tr_fmt!("{} cells changed", n));
                 }
@@ -181,7 +181,7 @@ impl App {
 
     /// Applies a CSV file to the table it was exported from.
     pub(super) fn import_table(&mut self, ctx: &egui::Context, kind: TableKind, text: &str) {
-        match tables::apply_csv(&mut self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, kind, text) {
+        match tables::apply_csv(self.session.prj.legacy_mut(), &self.session.analysis.netlist, &self.session.analysis.open, kind, text) {
             Ok((n, problems)) if problems.is_empty() => self.notify(ctx, tr_fmt!("{} cells changed", n)),
             Ok((n, problems)) => self.notify(ctx, tr_fmt!("{} cells changed, {} problems: {}", n, problems.len(), problems.join("; "))),
             Err(e) => self.notify_error(ctx, tr_fmt!("Table import failed: {}", e)),

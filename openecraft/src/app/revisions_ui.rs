@@ -84,7 +84,7 @@ impl App {
 
                 ui.separator();
                 egui::CollapsingHeader::new(RichText::new(tr("Approval workflow")).strong()).id_salt("workflow").default_open(self.session.prj.workflow.active()).show(ui, |ui| {
-                    let wf = &mut self.session.prj.workflow;
+                    let wf = &mut self.session.prj.legacy_mut().workflow;
                     let rui = &mut self.revisions_ui;
                     if !rui.editing_approvers {
                         rui.approvers = wf.approvers.join(", ");
@@ -213,7 +213,7 @@ impl App {
                     if ui.button(tr("Unlock all")).clicked() {
                         lock = Some(false);
                     }
-                    let pg = &mut self.session.prj.pages[self.session.page];
+                    let pg = &mut self.session.prj.legacy_mut().pages[self.session.page];
                     ui.checkbox(&mut pg.locked, tr_fmt!("Page {} locked", pg.name));
                 });
                 ui.separator();
@@ -252,7 +252,7 @@ impl App {
         if create {
             let r = &self.revisions_ui;
             let name = r.name.trim().to_string();
-            revision::create(&mut self.session.prj, &name, &r.date, &r.author, &r.description, r.lock);
+            revision::create(self.session.prj.legacy_mut(), &name, &r.date, &r.author, &r.description, r.lock);
             let msg = if self.session.prj.workflow.active() { tr_fmt!("Draft of revision {} created", name) } else { tr_fmt!("Revision {} created", name) };
             self.notify(ctx, msg);
             self.revisions_ui.name.clear();
@@ -261,23 +261,23 @@ impl App {
         if let (Some(action), Some(i)) = (action, open_rev) {
             let name = self.session.prj.revisions[i].name.clone();
             let result = match action {
-                Action::Submit => revision::submit(&mut self.session.prj, i).map(|_| tr_fmt!("Revision {} submitted for review", name)),
+                Action::Submit => revision::submit(self.session.prj.legacy_mut(), i).map(|_| tr_fmt!("Revision {} submitted for review", name)),
                 Action::Withdraw => {
-                    revision::withdraw(&mut self.session.prj, i);
+                    revision::withdraw(self.session.prj.legacy_mut(), i);
                     Ok(tr_fmt!("Revision {} withdrawn", name))
                 }
                 Action::Discard => {
-                    revision::discard(&mut self.session.prj, i);
+                    revision::discard(self.session.prj.legacy_mut(), i);
                     self.revisions_ui.name.clear();
                     Ok(tr_fmt!("Draft of revision {} discarded", name))
                 }
                 Action::Decide(approved) => {
                     let note = std::mem::take(&mut self.revisions_ui.note);
                     let date = self.today();
-                    revision::decide(&mut self.session.prj, i, &user, &date, approved, note.trim())
+                    revision::decide(self.session.prj.legacy_mut(), i, &user, &date, approved, note.trim())
                         .map(|_| if approved { tr_fmt!("Revision {} approved by {}", name, user) } else { tr_fmt!("Revision {} rejected by {}", name, user) })
                 }
-                Action::Release => revision::release(&mut self.session.prj, i, self.revisions_ui.lock).map(|_| tr_fmt!("Revision {} released", name)),
+                Action::Release => revision::release(self.session.prj.legacy_mut(), i, self.revisions_ui.lock).map(|_| tr_fmt!("Revision {} released", name)),
             };
             match result {
                 Ok(msg) => self.notify(ctx, msg),
@@ -285,7 +285,7 @@ impl App {
             }
         }
         if let Some(l) = lock {
-            for pg in &mut self.session.prj.pages {
+            for pg in &mut self.session.prj.legacy_mut().pages {
                 pg.locked = l;
             }
         }

@@ -201,10 +201,10 @@ impl App {
         });
         self.plugs_ui.hover = hover;
         if sort {
-            plugs::sort(&mut self.session.prj, &plug);
+            plugs::sort(self.session.prj.legacy_mut(), &plug);
         }
         if let Some((i, up)) = moved {
-            plugs::move_pin(&mut self.session.prj, &plug, i, up);
+            plugs::move_pin(self.session.prj.legacy_mut(), &plug, i, up);
         }
         if diagram {
             self.report_kind = ReportKind::PlugDiagram.into();

@@ -61,8 +61,22 @@ impl Session {
         self.project.as_ref().ok_or_else(no_project)
     }
 
-    pub fn project_mut(&mut self) -> Result<&mut Project, String> {
+    /// Writes to the project without naming the change; `commit` finds it by comparison.
+    /// The conventions test counts the calls (`legacy_writes.txt`).
+    pub fn legacy_mut(&mut self) -> Result<&mut Project, String> {
         self.project.as_mut().ok_or_else(no_project)
+    }
+
+    /// Changes the project by `f` and commits it at once as one undo step named `command`.
+    pub fn edit<R>(&mut self, origin: openecraft_core::engine::Origin, command: &str, f: impl FnOnce(&mut Project) -> R) -> Result<R, String> {
+        let prj = self.project.as_mut().ok_or_else(no_project)?;
+        let r = f(prj);
+        if let Some(h) = &mut self.history {
+            let before = std::mem::replace(&mut h.origin, origin);
+            h.track_as(prj, true, command);
+            h.origin = before;
+        }
+        Ok(r)
     }
 
     /// Replaces the project. `path` is the file it was read from (counts as saved).
@@ -112,7 +126,7 @@ impl Session {
 
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
-        self.project_mut()?.sync_device_ids();
+        self.legacy_mut()?.sync_device_ids();
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let no_file = || match &self.archive {
             Some(a) => tr_fmt!("{} is an archive: pass a path to save the project as a project file", a.display()),
@@ -137,7 +151,7 @@ impl Session {
             }
             self.tracked = Some(tracked);
         }
-        self.project_mut()?.scatter_ids();
+        self.legacy_mut()?.scatter_ids();
         self.saved = self.project.clone();
         self.path = Some(path.clone());
         Ok(path)

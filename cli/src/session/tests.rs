@@ -22,7 +22,7 @@ fn new_project_is_unsaved_until_written() {
     assert!(!s.unsaved());
     assert_eq!(s.path.as_deref(), Some(file.as_path()));
 
-    s.project_mut().unwrap().info.name = "Changed".into();
+    s.legacy_mut().unwrap().info.name = "Changed".into();
     assert!(s.unsaved());
     s.save(None).unwrap();
 
@@ -49,7 +49,7 @@ fn split_projects_are_saved_in_place() {
     assert_eq!((other.path.as_deref(), other.archive.as_deref()), (Some(index.as_path()), None));
     // The command line writes changes back: only the files that changed.
     let before = std::fs::read(&page).unwrap();
-    other.project_mut().unwrap().info.name = "Changed".into();
+    other.legacy_mut().unwrap().info.name = "Changed".into();
     other.write_back().unwrap();
     assert_eq!(std::fs::read(&page).unwrap(), before);
     assert!(std::fs::read_to_string(&index).unwrap().contains("Changed"));
@@ -66,10 +66,10 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
     // A colleague's change arrives while the project is open (git pull).
     let mut theirs = session();
     theirs.open(index.to_str().unwrap()).unwrap();
-    theirs.project_mut().unwrap().pages[1].description = "Theirs".into();
+    theirs.legacy_mut().unwrap().pages[1].description = "Theirs".into();
     theirs.save(None).unwrap();
 
-    mine.project_mut().unwrap().pages[2].description = "Mine".into();
+    mine.legacy_mut().unwrap().pages[2].description = "Mine".into();
     mine.commit();
     mine.save(None).unwrap();
     // Both changes are in the folder and in the project.
@@ -89,9 +89,9 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
 
     // The same page changed by both: nothing is overwritten.
     theirs.open(index.to_str().unwrap()).unwrap();
-    theirs.project_mut().unwrap().pages[1].description = "Theirs again".into();
+    theirs.legacy_mut().unwrap().pages[1].description = "Theirs again".into();
     theirs.save(None).unwrap();
-    mine.project_mut().unwrap().pages[1].description = "Mine too".into();
+    mine.legacy_mut().unwrap().pages[1].description = "Mine too".into();
     let err = mine.save(None).unwrap_err();
     assert!(err.contains("pages/"), "{err}");
     check.open(index.to_str().unwrap()).unwrap();
@@ -100,7 +100,7 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
     mine.save(Some(dir.join("mine").join("demo.oecp").to_str().unwrap())).unwrap();
 
     // New objects of two copies get different ids.
-    let (a, b) = (mine.project_mut().unwrap().new_id(), theirs.project_mut().unwrap().new_id());
+    let (a, b) = (mine.legacy_mut().unwrap().new_id(), theirs.legacy_mut().unwrap().new_id());
     assert_ne!(a, b);
 }
 
@@ -120,9 +120,9 @@ fn every_commit_is_one_undo_step() {
     let mut s = session();
     s.replace(Project::default(), None);
     assert!(!s.can_undo());
-    s.project_mut().unwrap().info.name = "A".into();
+    s.legacy_mut().unwrap().info.name = "A".into();
     s.commit();
-    s.project_mut().unwrap().info.name = "B".into();
+    s.legacy_mut().unwrap().info.name = "B".into();
     s.commit();
     assert!(s.undo().unwrap());
     assert_eq!(s.project().unwrap().info.name, "A");
@@ -130,4 +130,15 @@ fn every_commit_is_one_undo_step() {
     assert!(!s.undo().unwrap(), "nothing left to undo");
     assert!(s.redo().unwrap());
     assert_eq!(s.project().unwrap().info.name, "A");
+}
+
+#[test]
+fn edit_commits_one_named_undo_step() {
+    let mut s = session();
+    s.replace(Project::default(), None);
+    s.edit(openecraft_core::engine::Origin::Cli, "rename_project", |p| p.info.name = "Renamed".into()).unwrap();
+    assert_eq!(s.project().unwrap().info.name, "Renamed");
+    assert!(s.can_undo());
+    s.undo().unwrap();
+    assert_eq!(s.project().unwrap().info.name, Project::default().info.name);
 }

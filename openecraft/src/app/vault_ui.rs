@@ -106,7 +106,7 @@ impl App {
             Use::Model => {
                 let number = self.vault_ui.model_part.clone();
                 let kind = if file.name.to_lowercase().ends_with(".svg") { ModelKind::Front2d } else { ModelKind::Mesh3d };
-                let part = self.session.prj.parts.iter_mut().chain(self.parts_db.parts.iter_mut()).find(|p| p.number == number);
+                let part = self.session.prj.legacy_mut().parts.iter_mut().chain(self.parts_db.parts.iter_mut()).find(|p| p.number == number);
                 let msg = match part {
                     Some(part) => pe::apply_model(part, kind, &file.name, &bytes).unwrap_or_else(|e| tr_fmt!("Model import failed: {}", e)),
                     None => tr_fmt!("Model import failed: {}", tr_fmt!("part {} not found", number)),
@@ -397,7 +397,7 @@ impl App {
             What::Connector(i) => {
                 let c = CONNECTORS.get(*i).ok_or_else(|| tr_fmt!("Unknown connector: {}", i))?;
                 let today = self.today();
-                Ok(integration::export(&mut self.session.prj, &self.session.analysis, c, &today).into_bytes())
+                Ok(integration::export(self.session.prj.legacy_mut(), &self.session.analysis, c, &today).into_bytes())
             }
         }
     }

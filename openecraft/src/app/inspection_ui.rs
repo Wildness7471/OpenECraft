@@ -115,7 +115,7 @@ impl App {
             let h = &self.session.prj.inspection.header;
             if h.inspector.trim().is_empty() { self.user_name() } else { h.inspector.clone() }
         };
-        let prj = &mut self.session.prj;
+        let prj = self.session.prj.legacy_mut();
         let mut result = Ok(());
         for change in changes {
             let done = match change {
