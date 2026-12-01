@@ -1,0 +1,125 @@
+//! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening, an edit with
+//! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
+//! `sample::bench_project` and fails when one is over its budget.
+//!
+//!     cargo bench -p openecraft-core --bench speed               # 1,000 pages
+//!     cargo bench -p openecraft-core --bench speed -- all        # 1,000 and 5,000 pages
+//!     cargo bench -p openecraft-core --bench speed -- 5000       # one size
+//!
+//! No benchmark crate: each measurement is the median of a few runs of a closure (one run
+//! at 5,000 pages).
+
+use openecraft_core::analysis::{Analysis, Cache};
+use openecraft_core::geom::P;
+use openecraft_core::model::Project;
+use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
+use openecraft_core::symbols::Anchor;
+use openecraft_core::sample::{bench_project, BENCH_SIZES};
+use std::time::Instant;
+
+const SEED: u64 = 2026;
+
+/// `target_ms`: the budget of `docs/architecture.md` (None: the document names none); only
+/// reported, as the editor does not reach it yet. `limit_ms`: what CI enforces for 1,000 and
+/// 5,000 pages: the measurement on a CI machine with a wide margin, to be lowered towards the
+/// target as the architecture lands (`docs/architecture.md`).
+struct Budget {
+    name: &'static str,
+    target_ms: Option<f64>,
+    limit_ms: [f64; 2],
+}
+
+const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
+const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
+const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
+const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
+const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [15_000.0, 120_000.0] };
+
+/// A Draw that only counts what it is given.
+#[derive(Default)]
+struct Count(usize);
+
+impl Draw for Count {
+    fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {
+        self.0 += 1;
+    }
+    fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, _: bool) {
+        self.0 += 1;
+    }
+    fn circle(&mut self, _: P, _: f32, _: f32, _: Ink, _: bool) {
+        self.0 += 1;
+    }
+    fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {
+        self.0 += 1;
+    }
+}
+
+fn median_ms(runs: usize, mut f: impl FnMut()) -> f64 {
+    let mut t: Vec<f64> = (0..runs)
+        .map(|_| {
+            let at = Instant::now();
+            f();
+            at.elapsed().as_secs_f64() * 1000.0
+        })
+        .collect();
+    t.sort_by(f64::total_cmp);
+    t[t.len() / 2]
+}
+
+/// Prints one result and returns whether it is within its CI limit.
+fn report(pages: usize, size: usize, b: &Budget, ms: f64) -> bool {
+    let limit = b.limit_ms[size];
+    let target = b.target_ms.map_or("-".to_string(), |t| format!("{t:.0}"));
+    let note = if ms > limit { "OVER LIMIT" } else if b.target_ms.is_some_and(|t| ms > t) { "over target" } else { "ok" };
+    println!("{pages:>5} pages  {:<26} {ms:>10.1} ms   target {target:>5} ms   CI limit {limit:>8.0} ms   {note}", b.name);
+    ms <= limit
+}
+
+fn main() {
+    let arg = std::env::args().skip(1).find(|a| !a.starts_with('-')).unwrap_or_default();
+    let sizes: Vec<(usize, usize)> = BENCH_SIZES.iter().copied().enumerate().filter(|(_, n)| arg == "all" || arg.is_empty() && *n == BENCH_SIZES[0] || arg == n.to_string()).collect();
+    if sizes.is_empty() {
+        eprintln!("unknown size '{arg}': all, {:?}", BENCH_SIZES);
+        std::process::exit(2);
+    }
+    let mut ok = true;
+    for (size, pages) in sizes {
+        // The large project takes minutes per run: one run each, the small ones a median.
+        let runs = |n: usize| if pages > 2000 { 1 } else { n };
+        let mut prj = bench_project(pages, SEED);
+        let json = prj.to_json();
+        ok &= report(pages, size, &OPEN, median_ms(runs(3), || drop(Analysis::build(&Project::from_json(&json).expect("project")))));
+
+        let mut cache = Cache::default();
+        let mut an = Analysis::build_with(&prj, &mut cache);
+        let (page, mut moved) = (pages / 2, 0.0);
+        ok &= report(pages, size, &EDIT, median_ms(runs(5), || {
+            moved += 2.0;
+            prj.pages[page].symbols[3].pos.x += moved;
+            // The way the session refreshes after an edit: the routing of the state before stands in.
+            an = Analysis::build_kept(&prj, &mut cache, &an.routing);
+        }));
+
+        let opts = Opts::default();
+        let mut n = 0;
+        ok &= report(pages, size, &PAGE, median_ms(9, || {
+            let mut d = Count::default();
+            draw_page(&mut d, &prj, &an.index, &an, page, &opts);
+            n = d.0;
+        }));
+        assert!(n > 100, "the page drew {n} elements");
+
+        // Another page each run, none drawn before: what a click in the navigator costs.
+        let mut next = 0;
+        ok &= report(pages, size, &SWITCH, median_ms(9, || {
+            next += 7;
+            draw_page(&mut Count::default(), &prj, &an.index, &an, (page + next) % pages, &opts);
+        }));
+
+        ok &= report(pages, size, &CHECKS, median_ms(runs(3), || drop(openecraft_core::checks::run_builtin(&prj, &an))));
+    }
+    if !ok {
+        eprintln!("speed budget exceeded");
+        std::process::exit(1);
+    }
+}
