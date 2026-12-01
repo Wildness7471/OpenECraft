@@ -857,7 +857,6 @@ Freestanding PV array {}: {} modules, {} kWp	野立てPVアレイ {}：{} 枚の
 Freestanding PV arrays	野立てPVアレイ
 Freeze all routes	すべてのルートを固定
 Freeze route	ルートを固定
-Frequency	周波数
 From / to	接続元 / 接続先
 From a template file…	テンプレートファイルから…
 From row to row; 0: free of shade in winter	列から列まで。0：冬に影ができない
