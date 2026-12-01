@@ -194,7 +194,9 @@ A macro may carry `properties`, the user defined property definitions its values
 `accept_properties_from_macros` (`ask`, `always`, `never`) decides whether definitions
 the project lacks are merged into its property database (by id, then key, like
 `import_property_library`). `insert_macro` follows the setting with `ask` treated as
-`always`; only the editor asks.
+`always`; only the editor asks. A definition whose id another definition of the project
+already has gets a new id. `set_accept_properties_from_macros` (`value`: `ask`,
+`always` or `never`; without `value` it reports the setting) changes the setting.
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire
 passing through an internal pin connects to it; other pins need a wire end there.

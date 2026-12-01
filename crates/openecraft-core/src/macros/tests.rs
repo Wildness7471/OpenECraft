@@ -272,3 +272,40 @@ fn inserting_follows_the_project_setting() {
     assert!(import_properties(&mut prj, &m, false).is_empty());
     assert!(has(&prj));
 }
+
+#[test]
+fn clashing_custom_ids_keep_the_definitions_of_the_target() {
+    use crate::properties::{define, ObjectClass, PropDef};
+    let (src, i) = custom_property_project();
+    let mut m = from_page(&src.pages[i], "m");
+    m.include_properties(&src);
+    let mut prj = Project::default();
+    define(&mut prj, PropDef { key: "user.other".into(), name: "Other".into(), class: ObjectClass::Function, ..Default::default() }).unwrap();
+    // Both projects gave their first custom property the same id.
+    prj.property_db.properties[0].id = m.properties[0].id;
+    assert_eq!(accept_properties(&mut prj, &m), 1);
+    let keys: Vec<&str> = prj.property_db.properties.iter().map(|d| d.key.as_str()).collect();
+    assert!(keys.contains(&"user.other") && keys.contains(&"user.colour_code"));
+    let ids: BTreeSet<_> = prj.property_db.properties.iter().map(|d| d.id).collect();
+    assert_eq!(ids.len(), 2);
+}
+
+#[test]
+fn variants_carry_and_keep_the_definitions() {
+    let (src, i) = custom_property_project();
+    let mut first = from_page(&src.pages[i], "m");
+    first.clip = Default::default();
+    let mut lib = MacroLibrary::default();
+    lib.upsert_variant(first, "");
+    let mut second = from_page(&src.pages[i], "m");
+    second.include_properties(&src);
+    assert_eq!(second.properties.len(), 1);
+    lib.upsert_variant(second, "B");
+    assert_eq!(lib.get("m").unwrap().properties.len(), 1);
+
+    let mut m = from_page(&src.pages[i], "v");
+    let variant = std::mem::take(&mut m.clip);
+    m.variants.push(MacroVariant { name: "B".into(), clip: variant, ..Default::default() });
+    m.include_properties(&src);
+    assert_eq!(m.properties.len(), 1);
+}

@@ -109,6 +109,13 @@ impl App {
         }
     }
 
+    /// Opens the question about the missing definitions of a macro that is to be
+    /// inserted without placeholder values.
+    pub(super) fn ask_macro_properties(&mut self, m: Macro, missing: Vec<PropDef>) {
+        self.eng.macro_values.clear();
+        self.eng.accepting = Some((m, missing));
+    }
+
     /// Asks whether the property definitions a macro brings along are taken over.
     pub(super) fn macro_properties_dialog(&mut self, ctx: &egui::Context) {
         let Some((m, missing)) = &self.eng.accepting else { return };

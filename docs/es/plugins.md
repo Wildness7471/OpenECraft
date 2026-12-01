@@ -214,7 +214,9 @@ sus valores (opcional; las macros antiguas no tienen). Al insertar una macro, el
 de proyecto `accept_properties_from_macros` (`ask`, `always`, `never`) decide si las
 definiciones que faltan en el proyecto se fusionan en su base de propiedades (por ID y
 luego por clave, como `import_property_library`). `insert_macro` trata `ask` como
-`always`; solo el editor pregunta.
+`always`; solo el editor pregunta. Una definición cuyo ID ya tiene otra definición del
+proyecto recibe un ID nuevo. `set_accept_properties_from_macros` (`value`: `ask`,
+`always` o `never`; sin `value` informa del ajuste) cambia el ajuste.
 Los pines de los símbolos de usuario pueden fijar `internal: true` para los nodos de
 fijación de puentes. Siguen participando en los puentes locales pero no aparecen como
 extremos físicos de dispositivo. Un hilo que pasa por un pin interno se conecta a él; los

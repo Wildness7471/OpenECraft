@@ -124,7 +124,15 @@ impl MacroLibrary {
     pub fn upsert_variant(&mut self, mut m: Macro, variant: &str) -> bool {
         let variant = if variant.trim().is_empty() { FIRST_VARIANT } else { variant.trim() };
         match self.macros.iter_mut().find(|x| x.name == m.name) {
-            Some(x) => x.set_variant(variant, m.description, m.clip, m.page_description),
+            Some(x) => {
+                for d in std::mem::take(&mut m.properties) {
+                    match x.properties.iter_mut().find(|e| e.key == d.key) {
+                        Some(e) => *e = d,
+                        None => x.properties.push(d),
+                    }
+                }
+                x.set_variant(variant, m.description, m.clip, m.page_description)
+            }
             None => {
                 m.variant = if variant == FIRST_VARIANT { String::new() } else { variant.to_string() };
                 self.upsert(m);
@@ -323,13 +331,15 @@ impl Macro {
     /// Takes over the user defined definitions of `prj` whose keys the values of the
     /// clip use, so that inserting the macro into another project can bring them along.
     pub fn include_properties(&mut self, prj: &Project) {
-        let used: BTreeSet<&str> = self
-            .clip
-            .symbols
-            .iter()
-            .flat_map(|s| s.values.keys())
-            .chain(self.clip.devices.values().flat_map(|d| d.values.keys()))
-            .chain(self.clip.cables.iter().flat_map(|c| c.values.keys()))
+        let used: BTreeSet<&str> = std::iter::once(&self.clip)
+            .chain(self.variants.iter().map(|v| &v.clip))
+            .flat_map(|clip| {
+                clip.symbols
+                    .iter()
+                    .flat_map(|s| s.values.keys())
+                    .chain(clip.devices.values().flat_map(|d| d.values.keys()))
+                    .chain(clip.cables.iter().flat_map(|c| c.values.keys()))
+            })
             .map(|k| crate::properties::split_key(k).0)
             .collect();
         self.properties = prj.property_db.properties.iter().filter(|d| used.contains(d.key.as_str())).cloned().collect();
@@ -344,7 +354,15 @@ pub fn missing_properties(prj: &Project, m: &Macro) -> Vec<crate::properties::Pr
 /// Takes the missing definitions of a macro over into the project. Returns the number
 /// taken over.
 pub fn accept_properties(prj: &mut Project, m: &Macro) -> usize {
-    let lib = crate::properties::Library { properties: missing_properties(prj, m), ..Default::default() };
+    let mut properties = missing_properties(prj, m);
+    // Custom ids are per client: an id another definition of this project has must
+    // not match it in the merge, so a fresh one is assigned instead.
+    for d in &mut properties {
+        if prj.property_db.properties.iter().any(|x| x.id == d.id) {
+            d.id = crate::properties::PropId(0);
+        }
+    }
+    let lib = crate::properties::Library { properties, ..Default::default() };
     let client = prj.client;
     prj.property_db.merge(lib, client)
 }
