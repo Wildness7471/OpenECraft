@@ -1347,6 +1347,7 @@ PLC symbol table (CSV)	SPS-Symboltabelle (CSV)	Table de symboles API (CSV)	Tabla
 PLC symbol table for Siemens STEP 7 classic (SDF)	SPS-Symboltabelle für Siemens STEP 7 classic (SDF)	Table des symboles API pour Siemens STEP 7 classic (SDF)	Tabla de símbolos PLC para Siemens STEP 7 classic (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	SPS-Variablentabelle für Siemens TIA Portal (Excel)	Table de variables API pour Siemens TIA Portal (Excel)	Tabla de variables PLC para Siemens TIA Portal (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	SPS-Tags für Rockwell Studio 5000 (CSV)	Variables API pour Rockwell Studio 5000 (CSV)	Etiquetas PLC para Rockwell Studio 5000 (CSV)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	SPS-Variablen für Phoenix Contact PLCnext Engineer (PLCopen XML)	Variables API pour Phoenix Contact PLCnext Engineer (PLCopen XML)	Variables PLC para Phoenix Contact PLCnext Engineer (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	SPS-Variablen für Schneider Control Expert (XSY)	Variables API pour Schneider Control Expert (XSY)	Variables PLC para Schneider Control Expert (XSY)
 PLM	PLM	PLM	PLM
 PLM engineering BOM (JSON)	PLM-Konstruktionsstückliste (JSON)	Nomenclature d'ingénierie PLM (JSON)	Lista de materiales de ingeniería PLM (JSON)

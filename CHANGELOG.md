@@ -58,6 +58,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   temperature, pressure, flow, ...), converts between them, reads typed values such as
   `1,5 kW` or `20 °C` (decimal point or comma, grouped thousands) and shows a value in a
   unit. It has no user interface yet; later features use it for properties.
+- **PLCnext export:** *File › Export* writes the PLC points as global variables of a
+  PLCopen XML file (IEC 61131-10) with their `%IX` / `%QX` addresses, which Phoenix
+  Contact PLCnext Engineer imports (exporter `plc_plcnext`).
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
