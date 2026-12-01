@@ -155,6 +155,30 @@ impl App {
         true
     }
 
+    /// A line of the bill of materials was clicked: its device is the probed one, shown
+    /// in the page, the layout and the 3D view.
+    pub(super) fn probe_bom_line(&mut self, devices: &str) {
+        self.session.probe.tag = devices.split(", ").next().filter(|t| !t.is_empty()).map(str::to_string);
+        self.show_probe();
+    }
+
+    /// A PLC point was clicked: its card is the probed device.
+    pub(super) fn probe_plc_point(&mut self, point: &openecraft_core::plc::Point) {
+        self.session.probe.from_plc(point);
+        self.show_probe();
+    }
+
+    /// Selects the probed device in the page and the panel layout (and so its 3D view).
+    fn show_probe(&mut self) {
+        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &[], &[]);
+        if let Some((page, ids)) = cross_select::on_one_page(&shown.schematic, self.session.page) {
+            self.goto_items(page, ids);
+        }
+        if !shown.layout.is_empty() && self.panel_ui.show_pick(&self.session.prj, &self.session.analysis, &shown.layout, false) {
+            self.cross_in_step();
+        }
+    }
+
     /// After the panes: what was deleted is taken out of the selection of the panel
     /// layout, and in Cross-select mode the selection that changed is taken over by the
     /// other view.
@@ -175,10 +199,12 @@ impl App {
         let layout = self.panel_ui.pick();
         match changed(self.cross.last.as_ref(), &page, &layout) {
             Changed::Page => {
+                self.session.probe.from_schematic(&self.session.prj, self.session.page, &self.editor.selection);
                 let pick = self.page_pick();
                 self.panel_ui.cross_select(&self.session.prj, &self.session.analysis, &pick);
             }
             Changed::Layout => {
+                self.session.probe.from_layout(&self.session.prj, &layout);
                 let found = cross_select::in_schematic(&self.session.prj, &self.session.analysis, &layout);
                 match cross_select::on_one_page(&found, self.session.page) {
                     Some((pi, ids)) => {

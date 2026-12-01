@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Cross-probing reaches the bill of materials and the PLC overview** (#266): clicking a part
+  number in the bill of materials or a card in the PLC points selects its device on the page, in
+  the panel layout and in the 3D view, and what is selected in the schematic or the layout marks
+  the device's lines in the bill of materials and its card in the PLC points. The probed device is
+  one shared state of the session (`openecraft_core::cross_select::probe`).
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
