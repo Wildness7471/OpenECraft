@@ -144,7 +144,7 @@ impl DataType {
             DataType::Link => tr("Link"),
             DataType::DateTime => tr("Date and time"),
             DataType::MultiText => tr("Multilingual text"),
-            DataType::Quantity => tr("Quantity"),
+            DataType::Quantity => tr("Quantity with unit"),
         }
     }
 
@@ -306,14 +306,13 @@ impl Library {
     /// Returns the number of ids assigned.
     pub fn assign_ids(&mut self, client: u16) -> usize {
         let base = (client as u32 + 1) << 16;
-        let mut next = self.properties.iter().map(|d| d.id.0).filter(|id| id >> 16 == base >> 16).max().map_or(base, |m| m + 1);
+        let next = self.properties.iter().map(|d| d.id.0).filter(|id| id >> 16 == base >> 16).max().map_or(base, |m| m + 1);
         let mut n = 0;
         for d in self.properties.iter_mut().filter(|d| d.id.is_none()) {
-            d.id = PropId(next);
-            next += 1;
+            d.id = PropId(next + n);
             n += 1;
         }
-        n
+        n as usize
     }
 
     pub fn to_json(&self) -> String {

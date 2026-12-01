@@ -420,6 +420,7 @@ DIN 46228-4 / UL 486F	DIN 46228-4 / UL 486F	DIN 46228-4 / UL 486F	DIN 46228-4 / 
 DWG export failed: {}	DWG-Export fehlgeschlagen: {}	Échec de l'export DWG : {}	Error al exportar el DWG: {}
 Data outlet	Datendose	Prise de données	Toma de datos
 Data sheet	Datenblatt	Fiche technique	Hoja de datos
+Date and time	Datum und Uhrzeit	Date et heure	Fecha y hora
 Date of the approval of the last revision	Datum der Freigabe der letzten Revision	Date de l'approbation de la dernière révision	Fecha de la aprobación de la última revisión
 Date of the last revision	Datum der letzten Revision	Date de la dernière révision	Fecha de la última revisión
 Default {} ({})	Vorgabe {} ({})	Par défaut {} ({})	Por defecto {} ({})
@@ -1128,6 +1129,7 @@ Mounting rails go on the walls and the ceiling	Tragschienen kommen an die Wände
 Mounting site	Montageort	Lieu de montage	Lugar de montaje
 Mounting type	Befestigungsart	Type de fixation	Tipo de montaje
 Multi-line text	Mehrzeiliger Text	Texte multiligne	Texto de varias líneas
+Multilingual text	Mehrsprachiger Text	Texte multilingue	Texto multilingüe
 N terminal	N-Klemme	Borne N	Borne N
 NC contact (NFPA)	Öffner (NFPA)	Contact NF (NFPA)	Contacto NC (NFPA)
 NC contact K (GOST)	Öffner K (GOST)	Contact NF K (GOST)	Contacto NC K (GOST)
@@ -1569,6 +1571,7 @@ Pushbutton NO	Taster Schließer	Bouton-poussoir NO	Pulsador NA
 Pyramid roof	Zeltdach	Toit en pavillon	Cubierta piramidal
 QR code	QR-Code	Code QR	Código QR
 Qty	Menge	Qté	Cant.
+Quantity with unit	Größe mit Einheit	Grandeur avec unité	Magnitud con unidad
 Quick coupling (outlet)	Schnellkupplung (Entnahmestelle)	Raccord rapide (prise)	Acoplamiento rápido (toma)
 RCD {} mA	RCD {} mA	DDR {} mA	DDR {} mA
 Radian	Radiant	Radian	Radián
@@ -2272,6 +2275,7 @@ green-yellow	grün-gelb	vert-jaune	verde-amarillo
 grey	grau	gris	gris
 heat exchanger {} W/K	Wärmetauscher {} W/K	échangeur thermique {} W/K	intercambiador de calor {} W/K
 hidden ids added to {} devices	Versteckte IDs wurden {} Geräten hinzugefügt	identifiants cachés ajoutés à {} appareils	identificadores ocultos añadidos a {} aparatos
+hidden ids added to {} user properties	Versteckte IDs wurden {} benutzerdefinierten Eigenschaften hinzugefügt	identifiants cachés ajoutés à {} propriétés personnalisées	identificadores ocultos añadidos a {} propiedades definidas por el usuario
 high	hoch	haute	alta
 implemented	umgesetzt	réalisée	implementada
 in progress	in Arbeit	en cours	en curso

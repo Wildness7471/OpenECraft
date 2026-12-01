@@ -164,11 +164,10 @@ pub enum Group {
     User,
 }
 
-/// Types added later are read as `Text` by older versions (`serde(other)`).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+/// A type this version does not know (a newer file) is read as `Text`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize)]
 pub enum DataType {
     #[default]
-    #[serde(other)]
     Text,
     MultiLine,
     Integer,
@@ -186,6 +185,25 @@ pub enum DataType {
     MultiText,
     /// A number with a unit of `unit_group`.
     Quantity,
+}
+
+impl<'de> Deserialize<'de> for DataType {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let name = String::deserialize(d)?;
+        Ok(match name.as_str() {
+            "MultiLine" => DataType::MultiLine,
+            "Integer" => DataType::Integer,
+            "Real" => DataType::Real,
+            "Bool" => DataType::Bool,
+            "Choice" => DataType::Choice,
+            "Date" => DataType::Date,
+            "Link" => DataType::Link,
+            "DateTime" => DataType::DateTime,
+            "MultiText" => DataType::MultiText,
+            "Quantity" => DataType::Quantity,
+            _ => DataType::Text,
+        })
+    }
 }
 
 /// The kind of object a property belongs to.
