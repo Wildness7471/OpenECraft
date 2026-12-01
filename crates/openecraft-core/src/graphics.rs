@@ -95,7 +95,7 @@ pub fn new_item_layer(prj: &Project, active: &str, kind: GraphicKind) -> String 
         GraphicKind::Dimension => &d.dimension,
         GraphicKind::Image => &d.image,
     };
-    if shown(prj, name, false) && !locked(prj, name) { name.clone() } else { String::new() }
+    if layer(prj, name).is_some() && shown(prj, name, false) && !locked(prj, name) { name.clone() } else { String::new() }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -168,6 +168,12 @@ pub fn rename_layer(prj: &mut Project, old: &str, new: &str) {
     if let Some(l) = prj.layers.iter_mut().find(|l| l.name == old) {
         l.name = new.to_string();
     }
+    let d = &mut prj.default_layers;
+    for f in [&mut d.shape, &mut d.text, &mut d.dimension, &mut d.image] {
+        if f == old {
+            *f = new.to_string();
+        }
+    }
     for_each_layer_field(prj, |l| {
         if l == old {
             *l = new.to_string();
@@ -178,6 +184,12 @@ pub fn rename_layer(prj: &mut Project, old: &str, new: &str) {
 /// Removes a layer; its items move to the default layer.
 pub fn remove_layer(prj: &mut Project, name: &str) {
     prj.layers.retain(|l| l.name != name);
+    let d = &mut prj.default_layers;
+    for f in [&mut d.shape, &mut d.text, &mut d.dimension, &mut d.image] {
+        if f == name {
+            f.clear();
+        }
+    }
     for_each_layer_field(prj, |l| {
         if l == name {
             l.clear();

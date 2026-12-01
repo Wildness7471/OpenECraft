@@ -21,7 +21,7 @@ pub struct Layer {
     /// Line weight in mm of shapes that have none of their own; 0 = the normal one.
     #[serde(skip_serializing_if = "is_zero")]
     pub weight: f32,
-    /// Height in mm of the texts of the layer; 0 = the height of the text.
+    /// Height in mm of the texts of the layer; 0 = the height of the text; above 0 it replaces the own height of every text.
     #[serde(skip_serializing_if = "is_zero")]
     pub text_size: f32,
     #[serde(skip_serializing_if = "std::ops::Not::not")]

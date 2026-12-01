@@ -170,7 +170,7 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
         let rgb = own.or_else(|| graphics::color(prj, layer));
         match (rgb, normal) {
             (Some(c), _) => Ink::Color(look.blend(c)),
-            (None, Ink::Line | Ink::Text) if look.transparent() => Ink::Color(look.blend([0, 0, 0])),
+            (None, Ink::Line | Ink::Text) if look.transparent() && !opts.screen => Ink::Color(look.blend([0, 0, 0])),
             _ => normal,
         }
     };
@@ -273,6 +273,7 @@ pub fn text_shown(prj: &Project, page_i: usize, t: &TextItem) -> String {
 
 /// Area of a free text as shown (picking).
 pub fn text_bounds(prj: &Project, page_i: usize, t: &TextItem) -> R {
+    let t = &graphics::Look::of(prj, &t.layer).text(t);
     text::bounds(t, &text_shown(prj, page_i, t))
 }
 

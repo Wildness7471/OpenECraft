@@ -180,7 +180,7 @@ fn layer_settings_change_the_drawing_and_the_exports() {
     let dxf = crate::dxf::pages_dxf(&project_with_styled_items("Styled"), &[0]);
     let table = &dxf[dxf.find("USER_STYLED").unwrap()..];
     let record = &table[..table.find("\n0\nENDTAB").unwrap()];
-    assert_eq!(record.replace('\n', " "), "USER_STYLED 70 0 62 7 6 DASHED 420 13107200 370 77 440 33554559");
+    assert_eq!(record.replace('\n', " "), "USER_STYLED 70 0 62 7 6 DASHED 420 13107200 370 80 440 33554559");
     assert!(dxf.contains("DASHDOT"));
 }
 
@@ -219,4 +219,27 @@ fn old_files_load_with_default_layer_settings() {
     prj.default_layers.text = "Notes".into();
     let back: Project = serde_json::from_str(&serde_json::to_string(&prj).unwrap()).unwrap();
     assert_eq!(back.default_layers.text, "Notes");
+}
+
+#[test]
+fn renaming_or_removing_a_layer_follows_the_default_layers() {
+    let mut prj = Project::default();
+    prj.layers.push(Layer::new("Notes"));
+    prj.default_layers.text = "Notes".into();
+    rename_layer(&mut prj, "Notes", "Notes2");
+    assert_eq!(prj.default_layers.text, "Notes2");
+    assert_eq!(new_item_layer(&prj, "", GraphicKind::Text), "Notes2");
+    remove_layer(&mut prj, "Notes2");
+    assert_eq!(prj.default_layers.text, "");
+    prj.default_layers.shape = "Gone".into();
+    assert_eq!(new_item_layer(&prj, "", GraphicKind::Shape), "", "an unknown layer takes nothing");
+}
+
+#[test]
+fn text_bounds_follow_the_text_style_of_the_layer() {
+    let mut prj = project_with_styled_items("Styled");
+    let t = prj.pages[0].texts[0].clone();
+    let styled = crate::render::text_bounds(&prj, 0, &t);
+    prj.layers[0].text_size = 0.0;
+    assert!(styled.width() > crate::render::text_bounds(&prj, 0, &t).width());
 }

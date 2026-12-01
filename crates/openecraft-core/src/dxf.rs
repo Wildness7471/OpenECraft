@@ -88,6 +88,14 @@ fn user_layers(prj: &Project, layers: &mut Vec<(String, u8)>, attrs: &mut HashMa
     out
 }
 
+/// Lineweight (1/100 mm) of group 370: only these values are valid.
+fn lineweight(mm: f32) -> i32 {
+    const STANDARD: [i32; 24] =
+        [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211];
+    let w = (mm * 100.0).round() as i32;
+    *STANDARD.iter().min_by_key(|s| (**s - w).abs()).unwrap()
+}
+
 /// Line type, true colour, line weight and transparency of a layer as DXF group codes
 /// (the plot style has no place in R12 files).
 fn layer_attributes(l: &crate::graphics::Layer) -> String {
@@ -102,7 +110,7 @@ fn layer_attributes(l: &crate::graphics::Layer) -> String {
         let _ = write!(out, "420\n{}\n", (r as u32) << 16 | (g as u32) << 8 | b as u32);
     }
     if l.weight > 0.0 {
-        let _ = write!(out, "370\n{}\n", (l.weight * 100.0).round() as i32);
+        let _ = write!(out, "370\n{}\n", lineweight(l.weight));
     }
     if l.transparency > 0 {
         let opacity = 255 - (l.transparency.min(crate::graphics::MAX_TRANSPARENCY) as u32 * 255 + 50) / 100;
