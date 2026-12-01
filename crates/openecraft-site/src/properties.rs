@@ -143,7 +143,7 @@ pub fn property_page(def: &PropDef, lang: Lang) -> Page {
         main.push_str("    </p>\n</section>\n");
     }
     Page {
-        title: crate::frame::title(tr_fmt!("{} ({}) – property | OpenECraft", name, key), &name),
+        title: crate::frame::title(tr_fmt!("{} ({}) – property | OpenECraft", name, key), &format!("{} ({})", shortened(&name, 30), key)),
         description: shortened(&tr_fmt!("{} ({}): property of {} in OpenECraft, the free open source electrical CAE. Data type: {}.", name, key, class_list, def.ty.title()), DESCRIPTION.end - 1),
         folder: folder(def),
         main,
