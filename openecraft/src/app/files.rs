@@ -599,10 +599,10 @@ impl App {
         match io::open_project(&loaded.name, &loaded.bytes) {
             Ok((prj, conv, is_archive, tracked)) => {
                 self.opened = tracked;
+                let note = opened_note(&loaded.name, &loaded.bytes, &conv, is_archive);
                 // An archive is opened like a new project: saving writes a project file.
                 let file = (!is_archive).then(|| loaded.name.clone());
                 self.replace_project(prj, file);
-                let note = conv.message().unwrap_or_else(|| tr_fmt!("Opened {}", io::short_name(&loaded.name)));
                 self.notify_ok(ctx, note);
             }
             Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
@@ -733,4 +733,19 @@ fn export_in(prj: &Project, reports: Vec<openecraft_api::Report>, e: &openecraft
         an.set_reports(reports);
         (e.run)(prj, &an, &Args(args))
     })
+}
+
+/// The message for an opened project file. The original of a converted file stays as
+/// `<file>.format<N>.bak` (an archive is never overwritten, so it needs none); a
+/// backup that fails is told, because the next save replaces the only original.
+pub(super) fn opened_note(name: &str, bytes: &[u8], conv: &openecraft_core::archive::Conversion, is_archive: bool) -> String {
+    let note = conv.message().unwrap_or_else(|| tr_fmt!("Opened {}", io::short_name(name)));
+    if is_archive {
+        return note;
+    }
+    match openecraft_core::archive::backup_original(std::path::Path::new(name), bytes, conv) {
+        Ok(Some(b)) => tr_fmt!("{} (original kept as {})", note, io::short_name(&b.display().to_string())),
+        Ok(None) => note,
+        Err(e) => tr_fmt!("{} (the original could not be kept: {})", note, e),
+    }
 }

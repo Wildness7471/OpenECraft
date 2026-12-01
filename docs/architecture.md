@@ -76,7 +76,7 @@ exceptions, to be removed over time.
 Layers, bottom up (a module may use its own layer and the layers below):
 
 1. Foundations without dependencies: `geom`, `xml`, `zip`, `sexpr` (S-expressions of KiCad's files), `xlsx` (Excel workbooks), `qr`
-   (QR codes), `raster` (grey images, PNG, morphology), `wallscan` (walls, doors,
+   (QR codes), `units` (physical units: conversion, parsing, formatting), `raster` (grey images, PNG, morphology), `wallscan` (walls, doors,
    windows and rooms found in a floor plan on paper; uses `raster`),
    `ttf` (TrueType reader and
    subsetter for PDF fonts), `params` (typed parameters and
@@ -103,6 +103,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `structure` (with the page aspects of a page designation such as the document
    kind), `sections` (page sections: tree, numbers in the page names), `page_tree`
    (the pages grouped by the levels of their designation, sorting by designation), `frame`, `wirenum`, `history`, `translation`, `options`,
+   `objectid` (hidden object ids: client number and counter, the client table) and `identity` (all ids of a project, the ids of its devices),
    `potentials`, `functions`, `properties`, `props`, `numbering` (device and page
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts).
@@ -121,14 +122,17 @@ Layers, bottom up (a module may use its own layer and the layers below):
    and back: cross-select mode, Show in schematic).
 7. Output and exchange formats: `render`, `svg`, `pdf`, `dxf`, `dxf_import`, `dwg`,
    `export3d`, `aml`, `integration`, `kbl` (harness data as KBL / VDA 4964),
-   `harness_export` (harness interface: JSON, wire processing list, 3D bundle), `kicad`
+   `harness_export` (harness interface: JSON, wire processing list, 3D bundle), `wire_machines`
+   (the processing list as Komax, Schleuniger and Rittal Wire Terminal files), `kicad`
    (netlists, boards as devices and symbol libraries of KiCad), `freecad` (the panel
    layout as a FreeCAD macro, device positions from a FreeCAD document), `epr` (projects
    of Elektroplanung read as a project: the container, its records, the drawing of a
    symbol for a placed symbol, the conversion, the rooms and doors in the drawing of a
    floor plan and their building in the layout; `docs/epr-format.md`).
 8. Project files, sharing, verification: `archive`, `storage` (the project as a set of
-   files: the split format for version control), `share` (share links: the project in
+   files: the split format for version control), `store` (`ProjectStore`: a project
+   as a store of changesets, with a memory and a split folder backend and the conformance
+   suite every backend runs), `share` (share links: the project in
    the address of the web editor), `collab`, `projects`, `verify`, `sample`,
    `project_templates` (bundled and user templates, their parameters, formulas and page
    conditions, the templates folder; the bundled motor starters are drawn with the
@@ -228,6 +232,45 @@ refer to each other (the registry kinds take an `&Analysis`).
 5. Texts: English in the code, through `tr` / `tr_fmt!` / `tr_const!`, with catalog
    entries in the four required languages and, where possible, the further ones (see
    AGENTS.md).
+
+## Benchmarks
+
+The speed budgets of the target architecture (open a project < 1 s, own edit and refreshed
+analysis < 100 ms, a page drawn < 16 ms) are measured on two generated projects of 1,000 and
+5,000 pages: `openecraft_core::sample::bench_project(pages, seed)`
+(`crates/openecraft-core/src/sample/bench.rs`). A page is a cover sheet, a schematic page
+(fuse, two or three push button / contactor / lamp branches, a PLC input and output,
+every fourth with a terminal and a cable with its core) or, every 50th page, a report; all
+tags are unique and the seed only varies the number of branches, so a project is the same
+on every machine.
+
+    cargo bench -p openecraft-core --bench speed             # 1,000 pages
+    cargo bench -p openecraft-core --bench speed -- all      # 1,000 and 5,000 pages
+    cargo bench -p openecraft-core --bench speed -- 5000     # one size
+
+`crates/openecraft-core/benches/speed.rs` (no benchmark crate: the median of a few runs of a
+closure) measures opening (read the JSON, build the analysis), an edit of a symbol with the
+analysis refreshed from the cache, a page drawn to the `Draw` trait (counting back end) and
+all built-in checks. Each result has a *target*, the budget above, which is only reported,
+and a *limit* that makes the benchmark exit with an error. The editor does not reach the
+targets yet, so the limits are the measurements with a wide margin for slower and noisy CI
+machines; they are lowered towards the targets as the architecture lands, and a limit never
+goes up without a reason in its commit.
+
+CI (`bench` in `.github/workflows/ci.yml`) runs the 1,000-page project on every push and pull
+request (not in a release). `.github/workflows/bench.yml` also runs the 5,000-page project
+nightly, by hand (workflow dispatch) and when a pull request gets the label `bench-5000`; it
+takes minutes and many GB of memory (more than 12 GB at the time of writing, never measured to
+completion on a runner: the first dispatch run sets its limits, and a runner with less memory
+needs a larger one).
+
+Deliberate deviation from "CI fails a pull request over a budget": the limits are 2 to 40
+times the targets, because the editor is not at the targets yet (open and edit cost about as
+much as a full analysis; the incremental queries of the architecture change that). A pull
+request that makes a measured step noticeably slower still fails once it crosses a limit, and
+each limit is lowered towards its target as the architecture lands. The 5,000-page project
+is checked nightly and on request, not on every pull request. Switching to another page
+(target 50 ms) is measured as drawing a page not drawn before, without a view cache.
 
 ## Decisions
 

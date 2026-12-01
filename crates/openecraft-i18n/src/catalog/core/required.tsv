@@ -87,6 +87,7 @@ All harnesses as KBL files (ZIP)	Alle Kabelbäume als KBL-Dateien (ZIP)	Tous les
 All symbols of the library instead of those the project uses	Alle Symbole der Bibliothek statt der im Projekt verwendeten	Tous les symboles de la bibliothèque au lieu de ceux utilisés par le projet	Todos los símbolos de la biblioteca en lugar de los que usa el proyecto
 Ammeter	Strommesser	Ampèremètre	Amperímetro
 Ammeter, reactive current	Strommesser, Blindstrom	Ampèremètre, courant réactif	Amperímetro, corriente reactiva
+Ampere	Ampere	Ampère	Amperio
 Ampere-hour meter	Amperestundenzähler	Compteur d'ampères-heures	Contador de amperios-hora
 An image of the PDF file cannot be read: {}	Ein Bild der PDF-Datei kann nicht gelesen werden: {}	Une image du fichier PDF ne peut pas être lue : {}	No se puede leer una imagen del archivo PDF: {}
 An image of the PDF file has no size or is too large	Ein Bild der PDF-Datei hat keine Größe oder ist zu groß	Une image du fichier PDF n'a pas de taille ou est trop grande	Una imagen del archivo PDF no tiene tamaño o es demasiado grande
@@ -97,6 +98,7 @@ Analysis	Analyse	Analyse	Análisis
 Another section here has this number	Ein anderer Abschnitt hier hat bereits diese Nummer	Une autre section ici porte déjà ce numéro	Otra sección aquí ya tiene este número
 Antenna outlet	Antennendose	Prise d'antenne	Toma de antena
 Anticlockwise	Linkslauf	Sens antihoraire	Giro a la izquierda
+Apparent power	Scheinleistung	Puissance apparente	Potencia aparente
 Apparent power (kVA)	Scheinleistung (kVA)	Puissance apparente (kVA)	Potencia aparente (kVA)
 Applied directives	Angewandte Richtlinien	Directives appliquées	Directivas aplicadas
 Approval date	Freigabedatum	Date d'approbation	Fecha de aprobación
@@ -106,6 +108,7 @@ Arms {} and {}	Arme {} und {}	Bras {} et {}	Brazos {} y {}
 Asset number	Anlagennummer	Numéro d'inventaire	Número de activo
 Assigned part position	Position des zugeordneten Artikels	Position de la pièce affectée	Posición de la pieza asignada
 Assigned part position {} does not exist on this device	Die Position {} des zugeordneten Artikels ist an diesem Gerät nicht vorhanden	La position {} de pièce affectée n’existe pas sur cet appareil	La posición {} de pieza asignada no existe en este dispositivo
+Attribute mapping needs NAME=target, got {}	Die Attributzuordnung braucht NAME=Ziel, gefunden: {}	La correspondance des attributs demande NAME=cible, trouvé : {}	La asignación de atributos necesita NAME=destino, encontrado: {}
 Author of the last revision	Autor der letzten Revision	Auteur de la dernière révision	Autor de la última revisión
 Autotransformer 1-phase	Spartransformator 1-phasig	Autotransformateur monophasé	Autotransformador monofásico
 Autotransformer 1-phase, adjustable	Spartransformator 1-phasig, einstellbar	Autotransformateur monophasé, réglable	Autotransformador monofásico, regulable
@@ -124,6 +127,7 @@ Auxiliary function: main contact	Hilfsfunktion: Hauptkontakt	Fonction auxiliaire
 Auxiliary relay coil R (JIS)	Spule Hilfsrelais R (JIS)	Bobine de relais auxiliaire R (JIS)	Bobina de relé auxiliar R (JIS)
 B10d	B10d	B10d	B10d
 Ball valve	Kugelhahn	Vanne à boisseau sphérique	Válvula de bola
+Bar	Bar	Bar	Bar
 Bare conductor	Blanker Leiter	Conducteur dénudé	Conductor desnudo
 Basis	Grundlage	Base	Base
 Battery	Batterie	Batterie	Batería
@@ -235,6 +239,7 @@ Capacitor	Kondensator	Condensateur	Condensador
 Capacitor, polarized	Kondensator, gepolt	Condensateur polarisé	Condensador polarizado
 Ceiling	Decke	Plafond	Techo
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Zelltemperaturen: {} °C (U max), {} °C (U mittel), {} °C (U min)	Températures de cellule : {} °C (U max), {} °C (U moy.), {} °C (U min)	Temperaturas de célula: {} °C (U máx.), {} °C (U media), {} °C (U mín.)
+Centimetre	Zentimeter	Centimètre	Centímetro
 Centre horizontally	Horizontal zentrieren	Centrer horizontalement	Centrar horizontalmente
 Centre vertically	Vertikal zentrieren	Centrer verticalement	Centrar verticalmente
 Centrifugal pump	Kreiselpumpe	Pompe centrifuge	Bomba centrífuga
@@ -381,6 +386,8 @@ Creation date	Erstellungsdatum	Date de création	Fecha de creación
 Cross-section of the motor circuit	Querschnitt des Motorstromkreises	Section du circuit moteur	Sección del circuito del motor
 Cross-section {} carries {} A, less than the {} A of {}	Querschnitt {} trägt {} A, weniger als die {} A von {}	La section {} supporte {} A, moins que les {} A de {}	La sección {} soporta {} A, menos que los {} A de {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Kreuzung auf Seite {} passt nicht zu ihren Verbindungslinien: sie braucht eine Linie in alle vier Richtungen und keinen Anschlusspunkt dort	Le croisement en page {} ne correspond pas à ses fils : il lui faut un fil dans les quatre directions et aucun point de connexion à cet endroit	El cruce en la página {} no se ajusta a sus cables: necesita un cable en las cuatro direcciones y ningún punto de conexión allí
+Cubic metre per hour	Kubikmeter pro Stunde	Mètre cube par heure	Metro cúbico por hora
+Cubic metre per second	Kubikmeter pro Sekunde	Mètre cube par seconde	Metro cúbico por segundo
 Current capacity (A)	Strombelastbarkeit (A)	Courant admissible (A)	Intensidad admisible (A)
 Current consumption	Stromaufnahme	Consommation de courant	Consumo de corriente
 Current of the mains and delta contactor	Strom des Netz- und Dreieckschützes	Courant du contacteur de ligne et du contacteur triangle	Corriente del contactor de red y de triángulo
@@ -416,6 +423,9 @@ Data sheet	Datenblatt	Fiche technique	Hoja de datos
 Date of the approval of the last revision	Datum der Freigabe der letzten Revision	Date de l'approbation de la dernière révision	Fecha de la aprobación de la última revisión
 Date of the last revision	Datum der letzten Revision	Date de la dernière révision	Fecha de la última revisión
 Default {} ({})	Vorgabe {} ({})	Par défaut {} ({})	Por defecto {} ({})
+Degree	Grad	Degré	Grado
+Degree Celsius	Grad Celsius	Degré Celsius	Grado Celsius
+Degree Fahrenheit	Grad Fahrenheit	Degré Fahrenheit	Grado Fahrenheit
 Degree of protection	Schutzart	Indice de protection	Grado de protección
 Delete projects	Projekte löschen	Supprimer des projets	Eliminar proyectos
 Delivery date	Liefertermin	Date de livraison	Fecha de entrega
@@ -571,6 +581,7 @@ End of a suite, wall mounted	Anfang/Ende einer Reihe, Wandmontage	Début/fin d'u
 End plate	Abschlussdeckel	Flasque d'extrémité	Tapa final
 End sleeve	Endhülse	Manchon d'extrémité	Manguito terminal
 End treatment	Endenbehandlung	Traitement des extrémités	Tratamiento de extremos
+Energy	Energie	Énergie	Energía
 Energy limitation class	Energiebegrenzungsklasse	Classe de limitation d'énergie	Clase de limitación de energía
 Energy meter	Energiezähler	Compteur d'énergie	Contador de energía
 Energy meter (single-line)	Energiezähler (einpolig)	Compteur d'énergie (unifilaire)	Contador de energía (unifilar)
@@ -618,6 +629,7 @@ Fieldbus	Feldbus	Bus de terrain	Bus de campo
 File name written into the file header	Dateiname, der in den Dateikopf geschrieben wird	Nom de fichier écrit dans l'en-tête du fichier	Nombre de archivo escrito en la cabecera del archivo
 Fill level (%)	Füllgrad (%)	Taux de remplissage (%)	Grado de llenado (%)
 Filling the cable ducts	Kabelkanäle werden befüllt	Remplissage des goulottes	Llenando las canaletas
+Fills	Flächen	Remplissages	Rellenos
 Filter fan with outlet filter	Filterlüfter mit Austrittsfilter	Ventilateur à filtre avec filtre de sortie	Ventilador con filtro y filtro de salida
 Filter rating	Filterfeinheit	Finesse de filtration	Finura de filtración
 Fire barriers and protection against thermal effects	Brandabschottungen und Schutz gegen thermische Auswirkungen	Barrières coupe-feu et protection contre les effets thermiques	Barreras cortafuegos y protección contra los efectos térmicos
@@ -651,6 +663,7 @@ Fluid power and process	Fluidtechnik und Verfahrenstechnik	Fluidique et procéd�
 Fluid power settings	Fluidtechnik-Einstellungen	Paramètres de fluidique	Ajustes de fluídica
 Flush-mounted in the floor	Unterputz im Fußboden	Encastré dans le sol	Empotrado en el suelo
 Flush-mounted in the wall	Unterputz in der Wand	Encastré dans le mur	Empotrado en la pared
+Foot (length)	Fuß	Pied	Pie
 Foot switch NC	Fußschalter Öffner	Interrupteur à pédale NF	Interruptor de pedal NC
 Foot switch NO	Fußschalter Schließer	Interrupteur à pédale NO	Interruptor de pedal NA
 Foot switch NO (NFPA)	Fußschalter Schließer (NFPA)	Interrupteur à pied NO (NFPA)	Interruptor de pie NA (NFPA)
@@ -731,6 +744,7 @@ Generic digital module 8 inputs / 8 outputs	Generische Digitalbaugruppe 8 Eingä
 Generic digital output module 16 channels	Generische Digitalausgabebaugruppe 16 Kanäle	Module de sorties TOR générique 16 voies	Módulo de salidas digitales genérico 16 canales
 Generic digital output module 8 channels	Generische Digitalausgabebaugruppe 8 Kanäle	Module de sorties TOR générique 8 voies	Módulo de salidas digitales genérico 8 canales
 Generic function	Allgemeine Funktion	Fonction générique	Función genérica
+Gram	Gramm	Gramme	Gramo
 Graphic	Grafik	Graphique	Gráfico
 Graphic (no electrical function)	Grafik (ohne elektrische Funktion)	Graphique (sans fonction électrique)	Gráfico (sin función eléctrica)
 Graphics A4 portrait	Grafik A4 hoch	Graphique A4 portrait	Gráfico A4 vertical
@@ -768,6 +782,7 @@ Heating element	Heizelement	Élément chauffant	Elemento calefactor
 Heating element (installation)	Heizelement (Installation)	Élément chauffant (installation)	Elemento calefactor (instalación)
 Heating element three-phase	Heizelement dreiphasig	Élément chauffant triphasé	Elemento calefactor trifásico
 Heating water	Heizungswasser	Eau de chauffage	Agua de calefacción
+Hertz	Hertz	Hertz	Hercio
 Higher-level product (-)	Übergeordnetes Produkt (-)	Produit de niveau supérieur (-)	Producto de nivel superior (-)
 Higher-level product of the page	Übergeordnetes Produkt der Seite	Produit de niveau supérieur de la page	Producto de nivel superior de la página
 Highest (°C)	Höchstens (°C)	Maximum (°C)	Máximo (°C)
@@ -787,6 +802,7 @@ Horn (NFPA)	Hupe (NFPA)	Avertisseur (NFPA)	Bocina (NFPA)
 Horn / buzzer	Hupe / Summer	Klaxon / avertisseur	Bocina / zumbador
 Horn / buzzer HA (GB)	Hupe / Summer HA (GB)	Klaxon / avertisseur HA (GB)	Bocina / zumbador HA (GB)
 Horn / buzzer HA (GOST)	Hupe / Summer HA (GOST)	Klaxon / avertisseur HA (GOST)	Bocina / zumbador HA (GOST)
+Horsepower	Pferdestärke (mechanisch)	Cheval-vapeur (mécanique)	Caballo de vapor (mecánico)
 Hose	Schlauch	Flexible	Manguera
 Hose configuration	Schlauchkonfiguration	Configuration des flexibles	Configuración de mangueras
 Hose defaults	Schlauchvorgaben	Valeurs par défaut des flexibles	Valores predeterminados de mangueras
@@ -799,6 +815,7 @@ Hose {}: length {} m shorter than its 3D route of {} m	Schlauch {}: Länge {} m 
 Hose {}: pressure line {} connected to return / exhaust {}	Schlauch {}: Druckleitung {} mit Rücklauf / Entlüftung {} verbunden	Flexible {} : conduite de pression {} reliée au retour / à l'échappement {}	Manguera {}: línea de presión {} conectada al retorno / escape {}
 Hose {}: rated for {} bar, operating pressure {} bar	Schlauch {}: ausgelegt für {} bar, Betriebsdruck {} bar	Flexible {} : prévu pour {} bar, pression de service {} bar	Manguera {}: apta para {} bar, presión de servicio {} bar
 Hot water	Warmwasser	Eau chaude	Agua caliente
+Hour	Stunde	Heure	Hora
 Hour meter	Betriebsstundenzähler	Compteur horaire	Contador de horas
 House connection box	Hausanschlusskasten	Coffret de branchement	Caja general de protección
 Housing colour	Gehäusefarbe	Couleur du boîtier	Color de la carcasa
@@ -828,6 +845,7 @@ In engineering	In Bearbeitung	En cours d'étude	En ingeniería
 In production	In Fertigung	En production	En producción
 In the ceiling, along the walls	In der Decke, entlang der Wände	Dans le plafond, le long des murs	En el techo, a lo largo de las paredes
 In the floor, along the walls	Im Fußboden, entlang der Wände	Dans le sol, le long des murs	En el suelo, a lo largo de las paredes
+Inch	Zoll	Pouce	Pulgada
 Incoming supply	Einspeisung	Arrivée	Acometida
 Indicator lamp	Meldeleuchte	Voyant lumineux	Piloto luminoso
 Indicator lamp HL (GB)	Meldeleuchte HL (GB)	Voyant lumineux HL (GB)	Piloto luminoso HL (GB)
@@ -894,10 +912,12 @@ Item	Element	Élément	Elemento
 Item ID	Teile-ID	ID d'article	ID de artículo
 Items	Elemente	Éléments	Elementos
 JIS (JIS C 0617)	JIS (JIS C 0617)	JIS (JIS C 0617)	JIS (JIS C 0617)
+Joule	Joule	Joule	Julio
 Jumpers	Brücken	Ponts	Puentes
 Junction	Verbindungsknoten	Jonction	Nodo de conexión
 Junction box	Abzweigdose	Boîte de dérivation	Caja de derivación
 Keep free	Freihalten	Garder libre	Mantener libre
+Kelvin	Kelvin	Kelvin	Kelvin
 Key switch NC	Schlüsselschalter Öffner	Commutateur à clé NF	Interruptor de llave NC
 Key switch NC, latching	Schlüsselschalter Öffner, rastend	Commutateur à clé NF, à accrochage	Interruptor de llave NC, con enclavamiento
 Key switch NO	Schlüsselschalter Schließer	Commutateur à clé NO	Interruptor de llave NA
@@ -906,6 +926,17 @@ Keywords	Schlagwörter	Mots-clés	Palabras clave
 KiCad netlist (.net)	KiCad-Netzliste (.net)	Liste d'équipotentielles KiCad (.net)	Lista de redes de KiCad (.net)
 KiCad netlist of the devices and potentials (.net)	KiCad-Netzliste der Geräte und Potenziale (.net)	Liste d'équipotentielles KiCad des appareils et potentiels (.net)	Lista de redes de KiCad de los dispositivos y potenciales (.net)
 KiCad symbol library (.kicad_sym)	KiCad-Symbolbibliothek (.kicad_sym)	Bibliothèque de symboles KiCad (.kicad_sym)	Biblioteca de símbolos de KiCad (.kicad_sym)
+Kiloampere	Kiloampere	Kiloampère	Kiloamperio
+Kilogram	Kilogramm	Kilogramme	Kilogramo
+Kilohertz	Kilohertz	Kilohertz	Kilohercio
+Kilojoule	Kilojoule	Kilojoule	Kilojulio
+Kilometre	Kilometer	Kilomètre	Kilómetro
+Kiloohm	Kiloohm	Kilohm	Kiloohmio
+Kilopascal	Kilopascal	Kilopascal	Kilopascal
+Kilovolt	Kilovolt	Kilovolt	Kilovoltio
+Kilovolt-ampere	Kilovoltampere	Kilovoltampère	Kilovoltiamperio
+Kilowatt	Kilowatt	Kilowatt	Kilovatio
+Kilowatt-hour	Kilowattstunde	Kilowattheure	Kilovatio-hora
 L = {} mm	L = {} mm	L = {} mm	L = {} mm
 LED	LED	LED	LED
 Labeling scheme (default: the scheme selected in the project)	Beschriftungsschema (Standard: das im Projekt gewählte Schema)	Schéma de repérage (par défaut : le schéma choisi dans le projet)	Esquema de marcado (por defecto: el esquema elegido en el proyecto)
@@ -917,6 +948,7 @@ Last page number in section	Letzte Seitennummer im Abschnitt	Dernier numéro de 
 Last revision	Letzte Revision	Dernière révision	Última revisión
 Latching	Rastend	À accrochage	Enclavamiento
 Latitude is within ±90° and longitude within ±180°	Die Breite liegt innerhalb von ±90° und die Länge innerhalb von ±180°	La latitude est comprise entre ±90° et la longitude entre ±180°	La latitud está dentro de ±90° y la longitud dentro de ±180°
+Layers a viewer can switch (one per drawing layer or kind of line)	Ebenen, die ein Viewer schalten kann (eine je Zeichnungsebene oder Linienart)	Calques que la visionneuse peut activer (un par calque du dessin ou type de ligne)	Capas que un visor puede activar (una por capa del dibujo o tipo de línea)
 Lead time (days)	Lieferzeit (Tage)	Délai de livraison (jours)	Plazo de entrega (días)
 Leakage current	Ableitstrom	Courant de fuite	Corriente de fuga
 Leakage line	Leckölleitung	Conduite de fuite	Línea de fugas
@@ -936,11 +968,15 @@ Light source	Leuchtmittel	Source lumineuse	Fuente de luz
 Lighting outlet	Leuchtenauslass	Point d'éclairage	Punto de luz
 Limit switch NC (NFPA)	Endschalter Öffner (NFPA)	Fin de course NF (NFPA)	Final de carrera NC (NFPA)
 Limit switch NO (NFPA)	Endschalter Schließer (NFPA)	Fin de course NO (NFPA)	Final de carrera NA (NFPA)
+Line left open at {} after its device moved	Linie offen bei {}, nachdem ihr Gerät verschoben wurde	Ligne laissée ouverte en {} après le déplacement de son appareil	Línea abierta en {} tras mover su aparato
 Line reactor	Netzdrossel	Inductance de ligne	Reactancia de red
 Linear motor 3-phase	Linearmotor 3-phasig	Moteur linéaire triphasé	Motor lineal trifásico
+Lines left by a move	Durch Verschieben zurückgelassene Linien	Lignes laissées par un déplacement	Líneas dejadas por un movimiento
 Link {} joins two building entries of the same room	Verbindung {} verbindet zwei Gebäudeeinführungen desselben Raums	La liaison {} relie deux entrées de bâtiment de la même pièce	El enlace {} une dos entradas de edificio de la misma sala
 Link {}: a building entry it joins no longer exists	Verbindung {}: eine verbundene Gebäudeeinführung existiert nicht mehr	Liaison {} : une entrée de bâtiment qu'elle relie n'existe plus	Enlace {}: una entrada de edificio que une ya no existe
 Literal braces	Geschweifte Klammern (wörtlich)	Accolades littérales	Llaves literales
+Litre per minute	Liter pro Minute	Litre par minute	Litro por minuto
+Litre per second	Liter pro Sekunde	Litre par seconde	Litro por segundo
 Load calculation	Lastberechnung	Bilan de puissance	Cálculo de cargas
 Loads and power supplies	Verbraucher und Stromversorgungen	Charges et alimentations	Cargas y fuentes de alimentación
 Loads behind it: {}	Nachgeschaltete Verbraucher: {}	Charges en aval : {}	Cargas aguas abajo: {}
@@ -1003,6 +1039,7 @@ Manual work	Handarbeit	Travail manuel	Trabajo manual
 Manufacturer's table	Herstellertabelle	Tableau du fabricant	Tabla del fabricante
 Marking (CSV)	Beschriftung (CSV)	Repérage (CSV)	Marcado (CSV)
 Marking (Excel)	Beschriftung (Excel)	Repérage (Excel)	Marcado (Excel)
+Mass	Masse	Masse	Masa
 Mating faces	Steckseiten	Faces d'accouplement	Caras de acoplamiento
 Max. pressure (bar)	Max. Druck (bar)	Pression max. (bar)	Presión máx. (bar)
 Maximum ambient temperature	Maximale Umgebungstemperatur	Température ambiante maximale	Temperatura ambiente máxima
@@ -1022,13 +1059,26 @@ Measuring transducer	Messumformer	Transmetteur de mesure	Transmisor de medida
 Mechanical data	Mechanische Daten	Données mécaniques	Datos mecánicos
 Mechanical endurance (operating cycles)	Mechanische Lebensdauer (Schaltspiele)	Endurance mécanique (manœuvres)	Vida mecánica (maniobras)
 Medium temperature range	Mediumstemperaturbereich	Plage de température du fluide	Rango de temperatura del medio
+Megahertz	Megahertz	Mégahertz	Megahercio
+Megaohm	Megaohm	Mégohm	Megaohmio
+Megavolt-ampere	Megavoltampere	Mégavoltampère	Megavoltiamperio
+Megawatt	Megawatt	Mégawatt	Megavatio
+Megawatt-hour	Megawattstunde	Mégawattheure	Megavatio-hora
 Message levels	Meldungsstufen	Niveaux des messages	Niveles de mensajes
 Metal cable carrier	Metallischer Kabelträger	Support de câbles métallique	Soporte de cables metálico
+Metre	Meter	Mètre	Metro
+Metric horsepower	Pferdestärke (metrisch)	Cheval-vapeur (métrique)	Caballo de vapor (métrico)
+Milliampere	Milliampere	Milliampère	Miliamperio
+Millibar	Millibar	Millibar	Milibar
+Millimetre	Millimeter	Millimètre	Milímetro
+Millisecond	Millisekunde	Milliseconde	Milisegundo
+Millivolt	Millivolt	Millivolt	Milivoltio
 Minimum ambient temperature	Minimale Umgebungstemperatur	Température ambiante minimale	Temperatura ambiente mínima
 Minimum bending radius	Minimaler Biegeradius	Rayon de courbure minimal	Radio de curvatura mínimo
 Minimum clearance	Mindestabstand	Distance minimale	Distancia mínima
 Minimum conductor cross-section	Minimaler Leiterquerschnitt	Section de conducteur minimale	Sección mínima del conductor
 Minimum operating temperature	Minimale Betriebstemperatur	Température de service minimale	Temperatura de servicio mínima
+Minute	Minute	Minute	Minuto
 Mirror contacts	Spiegelkontakte	Contacts miroirs	Contactos espejo
 Mirrored	Gespiegelt	En miroir	Reflejado
 Mission time	Gebrauchsdauer	Durée de mission	Tiempo de misión
@@ -1201,6 +1251,7 @@ Number of symbols	Anzahl Symbole	Nombre de symboles	Número de símbolos
 Numbers (0, 1, 2)	Zahlen (0, 1, 2)	Nombres (0, 1, 2)	Números (0, 1, 2)
 Numbers (1, 2, 3)	Zahlen (1, 2, 3)	Chiffres (1, 2, 3)	Números (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nicht OK oder Entfällt	OK, Non conforme ou Sans objet	OK, No conforme o No aplicable
+Ohm	Ohm	Ohm	Ohmio
 Ohmmeter	Widerstandsmesser	Ohmmètre	Óhmetro
 Oil resistant	Ölbeständig	Résistant à l'huile	Resistente al aceite
 One number per connection (shared by its wires)	Eine Nummer je Verbindung (für alle ihre Leitungen)	Un numéro par liaison (commun à ses fils)	Un número por conexión (común a sus hilos)
@@ -1266,6 +1317,7 @@ PCT loop {}: devices not in the schematic yet: {}	PLT-Stelle {}: Betriebsmittel 
 PCT loops	PCT-Stellen	Boucles PCT	Lazos PCT
 PDF document	PDF-Dokument	Document PDF	Documento PDF
 PDF document (bookmarks, linked cross references)	PDF-Dokument (Lesezeichen, verlinkte Querverweise)	Document PDF (signets, renvois liés)	Documento PDF (marcadores, referencias cruzadas enlazadas)
+PDF/A-3b for archiving (fonts embedded, XMP metadata, sRGB output intent)	PDF/A-3b zur Archivierung (Schriften eingebettet, XMP-Metadaten, sRGB-Ausgabebedingung)	PDF/A-3b pour l'archivage (polices incorporées, métadonnées XMP, condition de sortie sRGB)	PDF/A-3b para archivar (fuentes incrustadas, metadatos XMP, intención de salida sRGB)
 PDM	PDM	PDM	PDM
 PDM documents and metadata (JSON)	PDM-Dokumente und Metadaten (JSON)	Documents et métadonnées PDM (JSON)	Documentos y metadatos PDM (JSON)
 PE	PE	PE	PE
@@ -1297,6 +1349,7 @@ PLC symbol table (CSV)	SPS-Symboltabelle (CSV)	Table de symboles API (CSV)	Tabla
 PLC symbol table for Siemens STEP 7 classic (SDF)	SPS-Symboltabelle für Siemens STEP 7 classic (SDF)	Table des symboles API pour Siemens STEP 7 classic (SDF)	Tabla de símbolos PLC para Siemens STEP 7 classic (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	SPS-Variablentabelle für Siemens TIA Portal (Excel)	Table de variables API pour Siemens TIA Portal (Excel)	Tabla de variables PLC para Siemens TIA Portal (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	SPS-Tags für Rockwell Studio 5000 (CSV)	Variables API pour Rockwell Studio 5000 (CSV)	Etiquetas PLC para Rockwell Studio 5000 (CSV)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	SPS-Variablen für Phoenix Contact PLCnext Engineer (PLCopen XML)	Variables API pour Phoenix Contact PLCnext Engineer (PLCopen XML)	Variables PLC para Phoenix Contact PLCnext Engineer (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	SPS-Variablen für Schneider Control Expert (XSY)	Variables API pour Schneider Control Expert (XSY)	Variables PLC para Schneider Control Expert (XSY)
 PLM	PLM	PLM	PLM
 PLM engineering BOM (JSON)	PLM-Konstruktionsstückliste (JSON)	Nomenclature d'ingénierie PLM (JSON)	Lista de materiales de ingeniería PLM (JSON)
@@ -1341,6 +1394,7 @@ Part numbers	Artikelnummern	Références d'article	Números de artículo
 Part {} is {} in the PLM system (used by {})	Artikel {} ist im PLM-System {} (verwendet von {})	L'article {} est {} dans le système PLM (utilisé par {})	El artículo {} está {} en el sistema PLM (usado por {})
 Partial	Teilweise	Partielle	Parcial
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Artikel brauchen Verlustleistungsangaben für den Erwärmungsnachweis (IEC 61439-1, 10.10)	Les articles ont besoin de la puissance dissipée pour la vérification de l'échauffement (IEC 61439-1, 10.10)	Los artículos necesitan datos de pérdidas para la verificación del calentamiento (IEC 61439-1, 10.10)
+Pascal	Pascal	Pascal	Pascal
 Passing NO contact, both directions	Wischkontakt Schließer, in beiden Richtungen	Contact NO de passage, dans les deux sens	Contacto NA de paso, en ambos sentidos
 Passing NO contact, on actuation	Wischkontakt Schließer, beim Betätigen	Contact NO de passage, à l'actionnement	Contacto NA de paso, al accionar
 Passing NO contact, on release	Wischkontakt Schließer, beim Rückfall	Contact NO de passage, au relâchement	Contacto NA de paso, al soltar
@@ -1419,6 +1473,8 @@ Potential {} has no definition (Connections › Potentials)	Potenzial {} hat kei
 Potentials / Connectors	Potenziale / Stecker	Potentiels / connecteurs	Potenciales / conectores
 Potentials, interruption points	Potenziale, Unterbrechungsstellen	Potentiels, points d'interruption	Potenciales, puntos de interrupción
 Potentiometer	Potentiometer	Potentiomètre	Potenciómetro
+Pound	Pfund	Livre	Libra
+Pound per square inch	Pfund pro Quadratzoll	Livre par pouce carré	Libra por pulgada cuadrada
 Power (kWp)	Leistung (kWp)	Puissance (kWc)	Potencia (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	Haupt- und Steuerstromkreis auf mehreren Seiten: Hauptschalter, Motorschutz, drei Schütze mit Verriegelungen, anzugsverzögertes Zeitrelais, Unterbrechungsstellen, Potentiale mit Aderfarben, Motorkabel und Kabelauswertungen.	Circuit de puissance et de commande sur plusieurs pages : interrupteur principal, protection moteur, trois contacteurs avec verrouillages, temporisation au travail, points d'interruption, potentiels avec couleurs de fils, câble moteur et rapports de câbles.	Circuito de potencia y de mando en varias páginas: interruptor general, protección de motor, tres contactores con enclavamientos, temporizador a la conexión, puntos de interrupción, potenciales con colores de cable, cable del motor e informes de cables.
 Power circuit {}	Leistungsstromkreis {}	Circuit de puissance {}	Circuito de potencia {}
@@ -1518,6 +1574,7 @@ QR code	QR-Code	Code QR	Código QR
 Qty	Menge	Qté	Cant.
 Quick coupling (outlet)	Schnellkupplung (Entnahmestelle)	Raccord rapide (prise)	Acoplamiento rápido (toma)
 RCD {} mA	RCD {} mA	DDR {} mA	DDR {} mA
+Radian	Radiant	Radian	Radián
 Radiation	Strahlung	Rayonnement	Radiación
 Rails, ducts and busbars	Schienen, Kanäle und Sammelschienen	Rails, goulottes et jeux de barres	Carriles, canaletas y barras colectoras
 Ramp-down time	Rücklaufzeit	Temps de décélération	Tiempo de deceleración
@@ -1575,6 +1632,7 @@ Residual current device 2-pole	Fehlerstromschutzschalter 2-polig	Interrupteur di
 Residual current device 3-pole	Fehlerstromschutzschalter 3-polig	Interrupteur différentiel 3 pôles	Interruptor diferencial 3 polos
 Residual current device 4-pole	Fehlerstromschutzschalter 4-polig	Interrupteur différentiel 4 pôles	Interruptor diferencial 4 polos
 Residual current type	Fehlerstromtyp	Type de courant différentiel	Tipo de corriente diferencial
+Resistance	Widerstand	Résistance	Resistencia
 Resistor	Widerstand	Résistance	Resistencia
 Response time	Ansprechzeit	Temps de réponse	Tiempo de respuesta
 Return / exhaust line	Rücklauf- / Abluftleitung	Conduite de retour / d'échappement	Línea de retorno / escape
@@ -1636,6 +1694,7 @@ Scaling maximum	Skalierung Maximum	Mise à l'échelle maximum	Escalado máximo
 Scaling minimum	Skalierung Minimum	Mise à l'échelle minimum	Escalado mínimo
 Schematic (multi-line)	Schaltplan (mehrpolig)	Schéma (multifilaire)	Esquema (multifilar)
 Schematic A4 portrait	Schaltplan A4 hoch	Schéma A4 portrait	Esquema A4 vertical
+Second	Sekunde	Seconde	Segundo
 Second end only	Nur zweites Ende	Seconde extrémité seulement	Solo el segundo extremo
 Secondary voltage	Sekundärspannung	Tension secondaire	Tensión secundaria
 Segregation: {} run together with power conductors over {} mm	Trennung: {} verlaufen über {} mm mit Energieleitern zusammen	Séparation : {} sont posés avec des conducteurs de puissance sur {} mm	Separación: {} discurren junto a conductores de potencia a lo largo de {} mm
@@ -1753,6 +1812,9 @@ Special colour series	Sonderfarbreihe	Série de couleurs spéciale	Serie de colo
 Speed	Drehzahl	Vitesse	Velocidad
 Spiral	Wendeltreppe	Hélicoïdal	De caracol
 Spotlight	Strahler	Projecteur	Foco
+Square centimetre	Quadratzentimeter	Centimètre carré	Centímetro cuadrado
+Square metre	Quadratmeter	Mètre carré	Metro cuadrado
+Square millimetre	Quadratmillimeter	Millimètre carré	Milímetro cuadrado
 Stainless steel	Edelstahl	Acier inoxydable	Acero inoxidable
 Stainless steel V4A	Edelstahl V4A	Acier inoxydable V4A	Acero inoxidable V4A
 Stair {} of {}: its levels are missing or its upper level is not above the lower one	Treppe {} von {}: ihre Ebenen fehlen oder ihre obere Ebene liegt nicht über der unteren	Escalier {} de {} : ses niveaux manquent ou son niveau supérieur n'est pas au-dessus de l'inférieur	Escalera {} de {}: faltan sus niveles o su nivel superior no está por encima del inferior
@@ -1808,6 +1870,7 @@ Supply network	Netzform	Schéma de liaison à la terre	Esquema de conexión a ti
 Supply voltage	Versorgungsspannung	Tension d'alimentation	Tensión de alimentación
 Supply {} V / 50 Hz, TN-S	Einspeisung {} V / 50 Hz, TN-S	Alimentation {} V / 50 Hz, TN-S	Alimentación {} V / 50 Hz, TN-S
 Surface (m²)	Oberfläche (m²)	Surface (m²)	Superficie (m²)
+Surface area	Fläche	Surface	Superficie
 Surface-mounted	Aufputz	En saillie	En superficie
 Surge protection type	Überspannungsschutz-Typ	Type de parafoudre	Tipo de protección contra sobretensiones
 Surge protection where required	Überspannungsschutz, wo gefordert	Protection contre les surtensions là où elle est exigée	Protección contra sobretensiones donde se exige
@@ -1880,6 +1943,8 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Der Hersteller der Sc
 The board has no outline on the layer Edge.Cuts	Die Platine hat keinen Umriss auf der Lage Edge.Cuts	La carte n'a pas de contour sur la couche Edge.Cuts	La placa no tiene contorno en la capa Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Die Schrankanreihung in ihrem Raum: L-förmiger Grundriss, Innenwand, Tür und Fenster, die Anreihung an ihrem Platz, eine Tragschiene mit Steckdose an einer Wand, eine wandmontierte Notleuchte und eine Kabelrinne unter der Decke.	Les armoires juxtaposées dans leur local : plan en L, cloison, porte et fenêtre, les armoires à leur place, un rail avec une prise murale, un éclairage de secours fixé au mur et un chemin de câbles sous le plafond.	La batería de armarios en su sala: planta en L, tabique, puerta y ventana, la batería en su lugar, un carril con una toma de corriente en una pared, una luz de emergencia montada en la pared y una bandeja de cables bajo el techo.
 The cable of {} needs at least {} cores	Das Kabel von {} braucht mindestens {} Adern	Le câble de {} doit avoir au moins {} conducteurs	El cable de {} necesita al menos {} conductores
+The client table is full	Die Clienttabelle ist voll	La table des clients est pleine	La tabla de clientes está llena
+The commit failed: {}	Die Übernahme ist fehlgeschlagen: {}	L'enregistrement a échoué : {}	La confirmación falló: {}
 The configuration is not a JSON object	Die Konfiguration ist kein JSON-Objekt	La configuration n'est pas un objet JSON	La configuración no es un objeto JSON
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Das Förderband nach der ersten Freigabe: eine freigegebene und gesperrte Revision, seitdem markierte Änderungen, Prüfkommentare mit Redlining, ein Änderungsantrag, Revision B im Freigabeprozess und ein Basisstand zum Vergleichen.	Le convoyeur après sa première diffusion : une révision diffusée et verrouillée, les modifications marquées depuis, des commentaires de revue avec annotations en rouge, une demande de modification, la révision B dans le circuit d'approbation et une référence pour comparer.	El transportador tras su primera liberación: una revisión liberada y bloqueada, los cambios marcados desde entonces, comentarios de revisión con marcas en rojo, una solicitud de cambio, la revisión B en el flujo de aprobación y una línea base para comparar.
 The coordinates of the reference point must be numbers	Die Koordinaten des Bezugspunkts müssen Zahlen sein	Les coordonnées du point de référence doivent être des nombres	Las coordenadas del punto de referencia deben ser números
@@ -1994,6 +2059,7 @@ Timer relay coil, off-delay	Spule Zeitrelais, rückfallverzögert	Bobine de rela
 Timer relay coil, on-delay	Spule Zeitrelais, anzugsverzögert	Bobine de relais temporisé, retardé à l'appel	Bobina de relé temporizado, retardo a la conexión
 Title blocks and report forms	Schriftfelder und Auswertungsformulare	Cartouches et formulaires de rapports	Cajetines y formularios de informes
 To order	Zu bestellen	À commander	A pedir
+Tonne	Tonne	Tonne	Tonelada
 Total length (m)	Gesamtlänge (m)	Longueur totale (m)	Longitud total (m)
 Total price	Gesamtpreis	Prix total	Precio total
 Total weight	Gesamtgewicht	Poids total	Peso total
@@ -2054,6 +2120,7 @@ Unit price	Einzelpreis	Prix unitaire	Precio unitario
 Units	Einheiten	Unités	Unidades
 Units {} to {} are outside the rack ({} U)	Die Einheiten {} bis {} liegen außerhalb des Racks ({} HE)	Les unités {} à {} sont hors de la baie ({} U)	Las unidades {} a {} están fuera del rack ({} U)
 Units {} to {} are taken by {}	Die Einheiten {} bis {} sind durch {} belegt	Les unités {} à {} sont occupées par {}	Las unidades {} a {} están ocupadas por {}
+Unknown attribute target: {} (tag, function_text, label, part or device.<property>)	Unbekanntes Attributziel: {} (tag, function_text, label, part oder device.<Eigenschaft>)	Cible d'attribut inconnue : {} (tag, function_text, label, part ou device.<propriété>)	Destino de atributo desconocido: {} (tag, function_text, label, part o device.<propiedad>)
 Unknown cable {}	Unbekanntes Kabel {}	Câble inconnu {}	Cable desconocido {}
 Unknown device: {}	Unbekanntes Gerät: {}	Appareil inconnu : {}	Equipo desconocido: {}
 Unknown function {} in the formula	Unbekannte Funktion {} in der Formel	Fonction inconnue {} dans la formule	Función desconocida {} en la fórmula
@@ -2093,6 +2160,8 @@ Vibration	Schwingung	Vibration	Vibración
 Vibration resistance	Vibrationsfestigkeit	Résistance aux vibrations	Resistencia a vibraciones
 View projects	Projekte ansehen	Consulter les projets	Ver proyectos
 Violations	Verstöße	Violations	Infracciones
+Volt	Volt	Volt	Voltio
+Volt-ampere	Voltampere	Voltampère	Voltiamperio
 Voltage drop (V)	Spannungsfall (V)	Chute de tension (V)	Caída de tensión (V)
 Voltage protection level	Schutzpegel	Niveau de protection en tension	Nivel de protección de tensión
 Voltage range	Spannungsbereich	Plage de tension	Rango de tensión
@@ -2107,6 +2176,8 @@ Wall {} is shorter than {} mm	Wand {} ist kürzer als {} mm	Le mur {} est plus c
 Walls {} and {} cross	Die Wände {} und {} kreuzen sich	Les murs {} et {} se croisent	Las paredes {} y {} se cruzan
 Warranty until	Garantie bis	Garantie jusqu'au	Garantía hasta
 Water	Wasser	Eau	Agua
+Watt	Watt	Watt	Vatio
+Watt-hour	Wattstunde	Wattheure	Vatio-hora
 Watt-hour meter	Wirkenergiezähler	Compteur d'énergie active	Contador de energía activa
 Watt-hour meter with maximum demand indicator	Wirkenergiezähler mit Maximumanzeiger	Compteur d'énergie active avec indicateur de maximum	Contador de energía activa con indicador de máxima demanda
 Watt-hour meter with maximum demand recorder	Wirkenergiezähler mit Maximumschreiber	Compteur d'énergie active avec enregistreur de maximum	Contador de energía activa con registrador de máxima demanda
@@ -2144,6 +2215,9 @@ Wire list (panel routing)	Leitungsliste (Schaltschrank-Verlegung)	Liste des fils
 Wire marker	Leitungsmarkierer	Repère de fil	Marcador de cable
 Wire no.	Leitungsnr.	N° de fil	N.º de hilo
 Wire number {} is used for {} different potentials	Leitungsnummer {} wird für {} verschiedene Potenziale verwendet	Le numéro de fil {} est utilisé pour {} potentiels différents	El número de hilo {} se usa para {} potenciales distintos
+Wire processing list for Komax machines (CSV)	Leitungsfertigungsliste für Komax-Maschinen (CSV)	Liste de fabrication des fils pour machines Komax (CSV)	Lista de procesado de cables para máquinas Komax (CSV)
+Wire processing list for Rittal Wire Terminal (CSV)	Leitungsfertigungsliste für Rittal Wire Terminal (CSV)	Liste de fabrication des fils pour Rittal Wire Terminal (CSV)	Lista de procesado de cables para Rittal Wire Terminal (CSV)
+Wire processing list for Schleuniger machines (XML)	Leitungsfertigungsliste für Schleuniger-Maschinen (XML)	Liste de fabrication des fils pour machines Schleuniger (XML)	Lista de procesado de cables para máquinas Schleuniger (XML)
 Wire processing list for cutting and crimping machines (CSV)	Leitungsfertigungsliste für Schneide- und Crimpautomaten (CSV)	Liste de fabrication des fils pour machines de coupe et de sertissage (CSV)	Lista de procesado de cables para máquinas de corte y crimpado (CSV)
 Wire {} – {} changed after it was wired	Draht {} – {} wurde nach dem Verdrahten geändert	Le fil {} – {} a été modifié après le câblage	El cable {} – {} se modificó después de cablearlo
 Wires at connection points	Leiter an Anschlüssen	Fils aux points de connexion	Cables en los puntos de conexión
@@ -2201,6 +2275,7 @@ green	grün	vert	verde
 green-yellow	grün-gelb	vert-jaune	verde-amarillo
 grey	grau	gris	gris
 heat exchanger {} W/K	Wärmetauscher {} W/K	échangeur thermique {} W/K	intercambiador de calor {} W/K
+hidden ids added to {} devices	Versteckte IDs wurden {} Geräten hinzugefügt	identifiants cachés ajoutés à {} appareils	identificadores ocultos añadidos a {} aparatos
 high	hoch	haute	alta
 implemented	umgesetzt	réalisée	implementada
 in progress	in Arbeit	en cours	en curso

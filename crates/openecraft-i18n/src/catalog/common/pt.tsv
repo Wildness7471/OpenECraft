@@ -60,6 +60,7 @@ Cannot write {}: {}	Não é possível gravar {}: {}
 Catalog	Catálogo
 Catalog id	ID do catálogo
 Category	Categoria
+Centre	Centro
 Centred	Centralizado
 Certificates	Certificados
 Change	Alteração
@@ -203,6 +204,8 @@ Fluid device	Dispositivo de fluido
 Fluid device groups	Grupos de dispositivos de fluido
 Fluid netlist	Lista de redes de fluido
 Format	Formato
+Frame	Moldura
+Frequency	Frequência
 Frequency converter	Inversor de frequência
 From	De
 Function	Função
@@ -284,6 +287,7 @@ Light	Claro
 Limit (%)	Limite (%)
 Limits	Limites
 Line	Linha
+Lines	Linhas
 Link	Vínculo
 Linked	Vinculado
 Load	Carga

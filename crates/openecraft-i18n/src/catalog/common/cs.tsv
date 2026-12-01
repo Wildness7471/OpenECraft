@@ -60,6 +60,7 @@ Cannot write {}: {}	Nelze zapsat {}: {}
 Catalog	Katalog
 Catalog id	ID katalogu
 Category	Kategorie
+Centre	Střed
 Centred	Na střed
 Certificates	Certifikáty
 Change	Změna
@@ -203,6 +204,8 @@ Fluid device	Tekutinový přístroj
 Fluid device groups	Skupiny tekutinových přístrojů
 Fluid netlist	Seznam sítí tekutin
 Format	Formát
+Frame	Rámeček
+Frequency	Kmitočet
 Frequency converter	Frekvenční měnič
 From	Od
 Function	Funkce
@@ -284,6 +287,7 @@ Light	Světlý
 Limit (%)	Mezní hodnota (%)
 Limits	Mezní hodnoty
 Line	Čára
+Lines	Čáry
 Link	Odkaz
 Linked	Propojeno
 Load	Spotřebič

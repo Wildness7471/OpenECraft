@@ -279,7 +279,6 @@ Cancel / select tool / clear selection	Annuller / vælg værktøj / ryd markerin
 Card	Kort
 Cards without station: {}	Kort uden station: {}
 Cell temperatures of the strings	Celletemperaturer for strengene
-Centre	Midte
 Change project properties of the selected projects	Ændr projektegenskaber for de valgte projekter
 Change request	Ændringsanmodning
 Change requests	Ændringsanmodninger
@@ -854,7 +853,6 @@ Forms	Formularer
 Formula	Formel
 Formulas	Formler
 Form…	Formular…
-Frame	Ramme
 Frame of all pages that do not choose one	Ramme for alle sider, der ikke vælger en
 Free air	Fri luft
 Free air factor	Faktor for fri luft
@@ -867,7 +865,6 @@ Freestanding PV array {}: {} modules, {} kWp	Jordmonteret solcellefelt {}: {} mo
 Freestanding PV arrays	Jordmonterede solcellefelter
 Freeze all routes	Fastlås alle føringer
 Freeze route	Fastlås føring
-Frequency	Frekvens
 From / to	Fra / til
 From a template file…	Fra en skabelonfil…
 From row to row; 0: free of shade in winter	Fra række til række; 0: skyggefrit om vinteren

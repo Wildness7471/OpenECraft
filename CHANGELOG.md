@@ -16,6 +16,70 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   `set_page --view --section_axis --section_at --section_flip --explode --explode_axis
   --dimension`.
 
+- **Start page in File › Home:** the Home page of the File tab lists the recent projects
+  and the example projects together; a click opens one.
+- **DXF / DWG import as symbols:** `import_dxf` and `import_dwg` with `symbols` turn the
+  blocks of a drawing into user symbols (library DXF), their references into placed
+  symbols and their attributes into the device tag, function text, label, article and
+  properties of the device (`TAG` and `NAME` set the tag by default; `attributes` chooses
+  the mapping, e.g. `NAME=tag,RATING=device.technical`). Scaled or mirrored references
+  stay graphics.
+- **PDF/A and PDF layers:** the PDF export (File > Export, `export pdf`) has two new
+  options. *PDF/A-3b* embeds every font, writes XMP metadata, the file identifier and an
+  sRGB output intent (an ICC profile written by the program from the sRGB primaries, no
+  third-party profile); part 3 is used because the files of document pages are attached.
+  *Layers* put the drawing into optional content groups a viewer can switch, one per
+  layer of the drawing and per kind of line (wires, texts, frame, cross references …).
+  Stream lengths of all PDF files are now exact. To check a file with veraPDF:
+  `verapdf --flavour 3b file.pdf` (`cargo test -p openecraft-core -- --ignored pdfa_passes_verapdf`).
+- **Warnings instead of reconnecting moved devices:** the new wire setting "List a
+  warning per line instead of reconnecting moved devices" (wire settings, command
+  `wire_settings`, `warn_moved`) leaves the lines of a moved device where they are.
+  The check "Lines left by a move" lists a warning for each one that still ends open.
+  Off (the default), moving reconnects the lines with corners as before.
+- **Layer manager:** a layer sets the line type (solid, dashed, dash-dot), line weight,
+  text height, bold and italic, transparency and plot style name of its items, besides
+  colour, visibility, locking and printing. Screen, SVG, PDF and DXF draw the same
+  (transparency mixes the colour with the paper; in DXF the settings are on the layer
+  itself). An item keeps a weight or dashing of its own. *New items go onto these layers*
+  chooses the default layer of shapes, texts, dimensions and images; the layer chosen in
+  the editor wins. Older projects open with the settings unchanged.
+- **Cross-probing reaches the bill of materials and the PLC overview** (#266): clicking a part
+  number in the bill of materials or a card in the PLC points selects its device on the page, in
+  the panel layout and in the 3D view, and what is selected in the schematic or the layout marks
+  the device's lines in the bill of materials and its card in the PLC points. The probed device is
+  one shared state of the session (`openecraft_core::cross_select::probe`).
+- **Object snaps and a spatial index per page:** *Edit > Object snap* snaps the pointer to
+  endpoints, midpoints, intersections, perpendicular feet, tangent points and centres of
+  wires, lines, polylines, circles, arcs and the connection points of symbols, with a marker
+  and the name of the snap at the pointer (perpendicular and tangent start from the last
+  point of the wire or graphic being drawn). Selecting and snapping look only at the items
+  near the pointer through an R-tree of the page, so both stay under 1 ms on a page of
+  50,000 objects.
+- **Hidden object ids and file format 3:** every object of a project carries a
+  permanent hidden id of a client number and a counter (the devices too: by tag, so a
+  rename keeps it), and the project holds the table of its clients. A local install is
+  client 0 with the ids 1, 2, 3 and so on; copies and pasted objects get new ids.
+  Projects are written in format 3 only; files of the formats 1 and 2 are converted when
+  opened and the original is kept beside them as `<file>.format<N>.bak`.
+  Older versions open format 3 files and warn that saving loses data.
+- **Units module:** `openecraft_core::units` knows the units of 15 groups (length, power,
+  temperature, pressure, flow, ...), converts between them, reads typed values such as
+  `1,5 kW` or `20 °C` (decimal point or comma, grouped thousands) and shows a value in a
+  unit. It has no user interface yet; later features use it for properties.
+- **PLCnext export:** *File › Export* writes the PLC points as global variables of a
+  PLCopen XML file (IEC 61131-10) with their `%IX` / `%QX` addresses, which Phoenix
+  Contact PLCnext Engineer imports (exporter `plc_plcnext`).
+- **Wire processing machine formats:** the wire processing list of a harness is also
+  exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
+  Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
+  cut length, colour, cross-section, stripping lengths, terminals and seals. The vendors
+  publish no complete file specifications, so the column names are the commonly
+  documented shape and may need mapping in the machine's import profile.
+- **Arrow keys in the ribbon:** with the key tips on (Alt or F10), the left and right
+  arrow keys move through every ribbon tab, wrapping around at the ends.
+- **Add New in the pane menu:** the three-dot menu of a pane lists the tools that are
+  closed and adds the one picked as a tab beside the pane.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
@@ -26,8 +90,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   of the pages grouped by structure (e.g. `=` → `+` → `&`) in the navigator, on the web
   page of the project server, in the PDF bookmarks and the table of contents; page
   numbers can count per designation (`&EFS/1` and `&EMA/1`), and *Sort pages by
-  designation* orders the pages. Projects without a document kind keep file format 2;
-  older versions open the others and warn that saving loses it. Commands:
+  designation* orders the pages. Commands:
   `set_page --document`, `add_page --document`, `define_structure` with aspect
   `document`, `set_page_tree`, `sort_pages`
   ([schematic](docs/features/schematic.md#structure-identifiers-iec-81346)).

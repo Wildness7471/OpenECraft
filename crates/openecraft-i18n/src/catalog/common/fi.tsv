@@ -60,6 +60,7 @@ Cannot write {}: {}	Ei voi kirjoittaa kohdetta {}: {}
 Catalog	Luettelo
 Catalog id	Luettelon ID
 Category	Luokka
+Centre	Keskikohta
 Centred	Keskitetty
 Certificates	Sertifikaatit
 Change	Muutos
@@ -203,6 +204,8 @@ Fluid device	Fluidilaite
 Fluid device groups	Fluidilaiteryhmät
 Fluid netlist	Fluidiverkkoluettelo
 Format	Muoto
+Frame	Kehys
+Frequency	Taajuus
 Frequency converter	Taajuusmuuttaja
 From	Mistä
 Function	Toiminto
@@ -284,6 +287,7 @@ Light	Vaalea
 Limit (%)	Raja (%)
 Limits	Raja-arvot
 Line	Viiva
+Lines	Viivat
 Link	Linkki
 Linked	Linkitetty
 Load	Kuorma

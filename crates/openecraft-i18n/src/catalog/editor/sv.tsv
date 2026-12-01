@@ -279,7 +279,6 @@ Cancel / select tool / clear selection	Avbryt / välj verktyg / rensa markering
 Card	Kort
 Cards without station: {}	Kort utan station: {}
 Cell temperatures of the strings	Celltemperaturer för strängarna
-Centre	Mitten
 Change project properties of the selected projects	Ändra projektegenskaper för de markerade projekten
 Change request	Ändringsbegäran
 Change requests	Ändringsbegäranden
@@ -854,7 +853,6 @@ Forms	Formulär
 Formula	Formel
 Formulas	Formler
 Form…	Formulär…
-Frame	Ram
 Frame of all pages that do not choose one	Ram för alla sidor som inte väljer någon
 Free air	Fri förläggning
 Free air factor	Faktor för fri förläggning
@@ -867,7 +865,6 @@ Freestanding PV array {}: {} modules, {} kWp	Markmonterat solcellsfält {}: {} m
 Freestanding PV arrays	Markmonterade solcellsfält
 Freeze all routes	Frys alla dragningar
 Freeze route	Frys dragning
-Frequency	Frekvens
 From / to	Från / till
 From a template file…	Från en mallfil…
 From row to row; 0: free of shade in winter	Från rad till rad; 0: skuggfritt på vintern

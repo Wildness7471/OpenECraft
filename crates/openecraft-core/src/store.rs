@@ -1,0 +1,245 @@
+//! The project behind one interface: [`ProjectStore`] loads a project, takes
+//! [`Changeset`]s of files and hands out single pages and embedded files. The units
+//! are those of the split format (`storage`): pages, records, embedded files.
+//! [`MemoryStore`] keeps them in memory (the browser and the website); [`FolderStore`]
+//! also keeps a split project folder (`storage::folder`) up to date. A database
+//! backend implements the same trait and runs the same [`conformance`] suite.
+
+use crate::archive::Conversion;
+use crate::model::{Page, Project};
+use crate::storage::{self, folder, Files};
+use openecraft_i18n::tr_fmt;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+pub mod conformance;
+
+/// Counts the commits of a store; a store opened from storage starts at 0.
+pub type Revision = u64;
+
+/// A project as a store hands it out.
+pub struct Loaded {
+    pub project: Project,
+    pub conversion: Conversion,
+}
+
+/// What a store holds besides the project.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Meta {
+    pub revision: Revision,
+    /// Version of the file layout (`storage::LAYOUT`).
+    pub layout: u32,
+    pub files: usize,
+}
+
+/// The rows to change in one commit. Paths are those of the split format.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Changeset {
+    /// `pages/<id>.json`.
+    pub pages: Files,
+    /// The index and the `data/` files.
+    pub records: Files,
+    /// Paths that no longer exist.
+    pub removed: BTreeSet<String>,
+    /// `files/<sha256>.<ext>`: embedded files.
+    pub files: Files,
+}
+
+impl Changeset {
+    /// The changes that turn the stored `old` into `new`; without `old` all of `new`.
+    /// Only what differs is serialized (`storage::split_since`). Embedded files that
+    /// `new` no longer uses stay in the store: they are named by their content.
+    pub fn between(old: Option<&Project>, new: &Project) -> Result<Changeset, String> {
+        let (changed, kept) = storage::split_since(new, old)?;
+        // shortcut: removed found by splitting all of old, O(project); derive from the store's known paths before PR 5
+        let removed = match old {
+            Some(old) => storage::split(old)?.into_keys().filter(|name| !changed.contains_key(name) && !kept.covers(name)).collect(),
+            None => BTreeSet::new(),
+        };
+        let mut set = Changeset { removed, ..Default::default() };
+        for (path, content) in changed {
+            set.file_set(&path).insert(path, content);
+        }
+        Ok(set)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.pages.is_empty() && self.records.is_empty() && self.removed.is_empty() && self.files.is_empty()
+    }
+
+    fn file_set(&mut self, path: &str) -> &mut Files {
+        if path.starts_with("pages/") {
+            &mut self.pages
+        } else if path.starts_with("files/") {
+            &mut self.files
+        } else {
+            &mut self.records
+        }
+    }
+}
+
+pub trait ProjectStore {
+    /// The stored project.
+    fn load(&self) -> Result<Loaded, String>;
+    /// Applies the changes as one step: all or nothing.
+    fn commit(&mut self, changes: &Changeset) -> Result<Revision, String>;
+    /// The page with this id, if the store has it.
+    fn read_page(&self, id: u64) -> Result<Option<Page>, String>;
+    /// Stores an embedded file; returns its hash (SHA-256, hex).
+    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String>;
+    fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String>;
+    /// The content of a stored file by its path in the split format.
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String>;
+    fn meta(&self) -> Meta;
+}
+
+/// The files of a store and the commits made.
+#[derive(Default)]
+struct Core {
+    files: Files,
+    revision: Revision,
+}
+
+impl Core {
+    fn from_project(prj: &Project) -> Result<Core, String> {
+        Ok(Core { files: storage::split(prj)?, revision: 0 })
+    }
+
+    fn apply(&mut self, changes: &Changeset) -> Revision {
+        for name in &changes.removed {
+            self.files.remove(name);
+        }
+        for set in [&changes.pages, &changes.records, &changes.files] {
+            self.files.extend(set.iter().map(|(path, content)| (path.clone(), content.clone())));
+        }
+        self.revision += 1;
+        self.revision
+    }
+
+    fn load(&self) -> Result<Loaded, String> {
+        storage::join(&self.files).map(|(project, conversion)| Loaded { project, conversion })
+    }
+
+    fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
+        Ok(self.load()?.project.pages.into_iter().find(|pg| pg.id == id))
+    }
+
+    /// The hash of an embedded file and the changes that add it (none: the store has it).
+    fn file_changes(&self, ext: &str, bytes: &[u8]) -> (String, Option<Changeset>) {
+        let (hash, path) = storage::embedded_path(ext, bytes);
+        if self.get_file(&hash).is_some() {
+            return (hash, None);
+        }
+        let mut set = Changeset::default();
+        set.files.insert(path, bytes.to_vec());
+        (hash, Some(set))
+    }
+
+    fn read_file(&self, path: &str) -> Option<Vec<u8>> {
+        self.files.get(path).cloned()
+    }
+
+    fn get_file(&self, hash: &str) -> Option<Vec<u8>> {
+        let prefix = format!("files/{hash}.");
+        self.files.range(prefix.clone()..).next().filter(|(path, _)| path.starts_with(&prefix)).map(|(_, content)| content.clone())
+    }
+
+    fn meta(&self) -> Meta {
+        Meta { revision: self.revision, layout: storage::LAYOUT, files: self.files.len() }
+    }
+}
+
+/// A store that lives in memory.
+#[derive(Default)]
+pub struct MemoryStore(Core);
+
+impl MemoryStore {
+    pub fn new(prj: &Project) -> Result<MemoryStore, String> {
+        Core::from_project(prj).map(MemoryStore)
+    }
+}
+
+/// A store backed by a split project folder: every commit makes the folder hold
+/// the files of the store (`storage::folder::write` writes only what differs).
+pub struct FolderStore {
+    index: PathBuf,
+    core: Core,
+}
+
+impl FolderStore {
+    /// Opens the project of an index file.
+    pub fn open(index: &Path) -> Result<FolderStore, String> {
+        Ok(FolderStore { index: index.to_path_buf(), core: Core { files: folder::read(index)?, revision: 0 } })
+    }
+
+    /// Writes the project into the folder of the index file and opens it.
+    pub fn create(index: &Path, prj: &Project) -> Result<FolderStore, String> {
+        let core = Core::from_project(prj)?;
+        folder::write(index, &core.files)?;
+        Ok(FolderStore { index: index.to_path_buf(), core })
+    }
+}
+
+impl ProjectStore for MemoryStore {
+    fn load(&self) -> Result<Loaded, String> {
+        self.0.load()
+    }
+    fn commit(&mut self, changes: &Changeset) -> Result<Revision, String> {
+        Ok(self.0.apply(changes))
+    }
+    fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
+        self.0.read_page(id)
+    }
+    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
+        let (hash, set) = self.0.file_changes(ext, bytes);
+        if let Some(set) = set {
+            self.0.apply(&set);
+        }
+        Ok(hash)
+    }
+    fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(self.0.get_file(hash))
+    }
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(self.0.read_file(path))
+    }
+    fn meta(&self) -> Meta {
+        self.0.meta()
+    }
+}
+
+impl ProjectStore for FolderStore {
+    fn load(&self) -> Result<Loaded, String> {
+        self.core.load()
+    }
+    fn commit(&mut self, changes: &Changeset) -> Result<Revision, String> {
+        // Write first: a failed write leaves the store as it was.
+        let mut next = Core { files: self.core.files.clone(), revision: self.core.revision };
+        let revision = next.apply(changes);
+        folder::write(&self.index, &next.files).map_err(|e| tr_fmt!("The commit failed: {}", e))?;
+        self.core = next;
+        Ok(revision)
+    }
+    fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
+        self.core.read_page(id)
+    }
+    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
+        let (hash, set) = self.core.file_changes(ext, bytes);
+        if let Some(set) = set {
+            self.commit(&set)?;
+        }
+        Ok(hash)
+    }
+    fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(self.core.get_file(hash))
+    }
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
+        Ok(self.core.read_file(path))
+    }
+    fn meta(&self) -> Meta {
+        self.core.meta()
+    }
+}
+
+#[cfg(test)]
+mod tests;

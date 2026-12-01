@@ -843,6 +843,12 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     out.review = crate::review::merge(&theirs.review, &mine.review);
     out.inspection = crate::inspection::merge(&theirs.inspection, &mine.inspection);
     out.next_id = mine.next_id;
+    out.client = mine.client;
+    // Devices added without the project lock keep their ids; theirs win on a clash.
+    for (tag, id) in &mine.device_ids {
+        out.device_ids.entry(tag.clone()).or_insert(*id);
+    }
+    out.sync_device_ids();
     out
 }
 
@@ -890,6 +896,7 @@ fn with_data(out: &mut Project, src: &Project) {
         structures,
         page_templates,
         layers,
+        default_layers,
         workflow,
         baselines,
         electrical,
@@ -905,7 +912,10 @@ fn with_data(out: &mut Project, src: &Project) {
         preplanning,
         review: _,
         inspection: _,
+        clients,
+        device_ids,
         next_id: _,
+        client: _,
         id_floor: _,
         symbol_cache: _,
     } = src;
@@ -940,6 +950,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.structures = structures.clone();
     out.page_templates = page_templates.clone();
     out.layers = layers.clone();
+    out.default_layers = default_layers.clone();
     out.workflow = workflow.clone();
     out.baselines = baselines.clone();
     out.electrical = electrical.clone();
@@ -948,6 +959,8 @@ fn with_data(out: &mut Project, src: &Project) {
     out.subprojects = subprojects.clone();
     out.model_options = model_options.clone();
     out.integration = integration.clone();
+    out.clients = clients.clone();
+    out.device_ids = device_ids.clone();
     out.check_settings = check_settings.clone();
     out.xref = xref.clone();
     out.mounting_marks = mounting_marks.clone();
@@ -990,6 +1003,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         structures,
         page_templates,
         layers,
+        default_layers,
         workflow,
         baselines,
         electrical,
@@ -1005,7 +1019,10 @@ fn same_data(a: &Project, b: &Project) -> bool {
         preplanning,
         review: _,
         inspection: _,
+        clients,
+        device_ids: _,
         next_id: _,
+        client: _,
         id_floor: _,
         symbol_cache: _,
     } = a;
@@ -1041,6 +1058,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *structures == b.structures
         && *page_templates == b.page_templates
         && *layers == b.layers
+        && *default_layers == b.default_layers
         && *workflow == b.workflow
         && *baselines == b.baselines
         && *electrical == b.electrical
@@ -1049,6 +1067,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *subprojects == b.subprojects
         && *model_options == b.model_options
         && *integration == b.integration
+        && *clients == b.clients
         && *check_settings == b.check_settings
         && *xref == b.xref
         && *mounting_marks == b.mounting_marks

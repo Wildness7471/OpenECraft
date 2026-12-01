@@ -3,10 +3,10 @@
 //! connection / cable / layer navigators.
 
 use openecraft_ui::icons::{self, Icon};
-use openecraft_i18n::{tr, tr_fmt};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use super::App;
 use crate::editor::Tool;
-use openecraft_core::graphics::{self, Layer};
+use openecraft_core::graphics::{self, Layer, LineType};
 use crate::io::Loaded;
 use openecraft_core::model::*;
 use openecraft_core::netlist::{junctions, pin_designation};
@@ -363,7 +363,7 @@ impl App {
             b: size,
             file: openecraft_core::document::Document::new(&name, &loaded.bytes),
             px,
-            layer: self.editor.active_layer.clone(),
+            layer: graphics::new_item_layer(&self.session.prj, &self.editor.active_layer, graphics::GraphicKind::Image),
             ..Default::default()
         };
         self.editor.set_tool(Tool::Insert);
@@ -1016,8 +1016,38 @@ impl App {
                         }
                     });
                     ui.end_row();
+                    ui.label("");
+                    ui.horizontal_wrapped(|ui| {
+                        let type_name = |t: LineType| match t {
+                            LineType::Solid => tr_const!("Solid"),
+                            LineType::Dashed => tr_const!("Dashed"),
+                            LineType::DashDot => tr_const!("Dash-dot"),
+                        };
+                        egui::ComboBox::from_id_salt(("layer_line_type", i)).selected_text(tr(type_name(l.line_type))).width(80.0).show_ui(ui, |ui| {
+                            for t in LineType::ALL {
+                                ui.selectable_value(&mut l.line_type, t, tr(type_name(t)));
+                            }
+                        }).response.on_hover_text(tr("Line type of the shapes and dimensions that are not dashed themselves"));
+                        ui.add(egui::DragValue::new(&mut l.weight).range(0.0..=2.0).speed(0.05).suffix(" mm")).on_hover_text(tr("Line weight of the shapes without their own; 0 = the normal one"));
+                        ui.add(egui::DragValue::new(&mut l.text_size).range(0.0..=50.0).speed(0.1).suffix(" mm")).on_hover_text(tr("Height of the texts of the layer; 0 = the height of the text"));
+                        ui.toggle_value(&mut l.text_bold, tr("Bold"));
+                        ui.toggle_value(&mut l.text_italic, tr("Italic"));
+                        ui.add(egui::DragValue::new(&mut l.transparency).range(0..=graphics::MAX_TRANSPARENCY).suffix(" %")).on_hover_text(tr("Transparency: how much of the paper shows through"));
+                        ui.add(egui::TextEdit::singleline(&mut l.plot_style).desired_width(70.0).hint_text(tr("Plot style"))).on_hover_text(tr("Name of the plot style of the layer"));
+                    });
+                    ui.end_row();
                 }
             });
+        });
+        ui.separator();
+        ui.label(RichText::new(tr("New items go onto these layers")).strong());
+        egui::Grid::new("default_layers").num_columns(2).show(ui, |ui| {
+            let d = &mut self.session.prj.default_layers;
+            for (label, layer) in [(tr("Shapes"), &mut d.shape), (tr("Texts"), &mut d.text), (tr("Dimensions"), &mut d.dimension), (tr("Images"), &mut d.image)] {
+                ui.label(label);
+                layer_combo(ui, &format!("default_layer_{label}"), layer, &names);
+                ui.end_row();
+            }
         });
         if let Some((old, new)) = rename {
             graphics::rename_layer(&mut self.session.prj, &old, &new);

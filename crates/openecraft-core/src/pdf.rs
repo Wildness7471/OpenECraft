@@ -6,6 +6,13 @@
 //! and copied; characters it lacks come from a system fallback font or the bundled
 //! Chinese, Japanese and Korean fonts. The file is plain ASCII (non-ASCII text is written as WinAnsi octal
 //! escapes, attachments as hex, the font compressed and ASCII85 encoded).
+//!
+//! [`Options`] add what archives and viewers ask for. *PDF/A-3b* (ISO 19005-3, chosen
+//! over 2b because the files of document pages are attached, which only part 3 allows)
+//! embeds every font, writes the XMP metadata, an sRGB output intent (`srgb`) and the
+//! identifiers the standard wants. *Layers* put the drawing into optional content
+//! groups a viewer can switch: one per layer of the drawing, otherwise one per kind of
+//! line (wires, texts, frame, cross references …).
 
 use crate::geom::{p, P};
 use crate::model::{PageKind, Project};
@@ -14,6 +21,7 @@ use crate::analysis::Analysis;
 use crate::symbols::Anchor;
 use crate::ttf::Font;
 use openecraft_fonts::Fallback;
+use openecraft_i18n::tr;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::sync::OnceLock;
@@ -105,6 +113,17 @@ fn ascii85(data: &[u8]) -> String {
     out
 }
 
+mod srgb;
+
+/// What the file is to be besides a drawing.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Options {
+    /// PDF/A-3b: embedded fonts, XMP metadata, sRGB output intent.
+    pub pdfa: bool,
+    /// Optional content groups (layers) a viewer can switch.
+    pub layers: bool,
+}
+
 /// Points per millimetre.
 const K: f32 = 72.0 / 25.4;
 
@@ -147,6 +166,37 @@ fn pdf_string(text: &str) -> String {
         }
     }
     out
+}
+
+/// A PDF text string: a literal, or UTF-16 with byte order mark beyond ASCII (PDF/A).
+fn pdf_text(text: &str) -> String {
+    if text.is_ascii() {
+        return format!("({})", pdf_string(text));
+    }
+    let mut out = String::from("<FEFF");
+    for u in text.encode_utf16() {
+        let _ = write!(out, "{u:04X}");
+    }
+    out.push('>');
+    out
+}
+
+fn xml(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// The layer of a line that belongs to no layer of the drawing.
+fn ink_layer(ink: Ink) -> String {
+    match ink {
+        Ink::Wire | Ink::Highlight => tr("Wires"),
+        Ink::Text => tr("Texts"),
+        Ink::Frame | Ink::FrameText => tr("Frame"),
+        Ink::CrossRef => tr("Cross references"),
+        Ink::Error => tr("Errors"),
+        Ink::Plate | Ink::Fill | Ink::Paper => tr("Fills"),
+        _ => tr("Lines"),
+    }
+    .into()
 }
 
 fn text_width(text: &str, size: f32) -> f32 {
@@ -272,11 +322,49 @@ pub struct PdfDraw {
     glyphs: BTreeMap<u16, char>,
     /// Glyphs of the fallback fonts (F6 …) used on the page, by font number.
     fallback_glyphs: BTreeMap<u8, BTreeMap<u16, char>>,
+    /// All text in the embedded font (PDF/A).
+    pdfa: bool,
+    /// Wrap the drawing in optional content groups.
+    layers: bool,
+    /// Layer of the drawing the following elements belong to.
+    user_layer: Option<String>,
+    /// Layers used on the page (`/L0 BDC` …) in order of first use.
+    used: Vec<String>,
+    /// The layer whose marked content is open.
+    open: Option<usize>,
 }
 
 impl PdfDraw {
     fn y(&self, v: f32) -> f32 {
         (self.h - v) * K
+    }
+
+    /// Continues in the layer of the element (`ink` if the drawing names none).
+    fn enter(&mut self, ink: Option<Ink>) {
+        if !self.layers {
+            return;
+        }
+        let name = match (&self.user_layer, ink) {
+            (Some(n), _) => n.clone(),
+            (None, Some(i)) => ink_layer(i),
+            (None, None) => tr("Images").into(),
+        };
+        let k = self.used.iter().position(|u| *u == name).unwrap_or_else(|| {
+            self.used.push(name);
+            self.used.len() - 1
+        });
+        if self.open != Some(k) {
+            self.leave();
+            let _ = writeln!(self.ops, "/OC /L{k} BDC");
+            self.open = Some(k);
+        }
+    }
+
+    fn leave(&mut self) {
+        if self.open.take().is_some() {
+            self.ops.push_str("EMC
+");
+        }
     }
 
     fn stroke(&mut self, width: f32, ink: Ink, dashed: bool) {
@@ -298,7 +386,12 @@ impl PdfDraw {
 }
 
 impl Draw for PdfDraw {
+    fn layer(&mut self, name: Option<&str>) {
+        self.user_layer = name.filter(|n| !n.is_empty()).map(String::from);
+    }
+
     fn line(&mut self, a: P, b: P, width: f32, ink: Ink, dashed: bool) {
+        self.enter(Some(ink));
         self.stroke(width, ink, dashed);
         self.path(&[a, b]);
         self.ops.push_str("S\n");
@@ -308,6 +401,7 @@ impl Draw for PdfDraw {
         if pts.len() < 2 {
             return;
         }
+        self.enter(Some(ink));
         if fill {
             self.fill(ink);
         }
@@ -326,6 +420,7 @@ impl Draw for PdfDraw {
     }
 
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
+        self.enter(Some(ink));
         // Four Bézier arcs.
         let (cx, cy, r) = (x(c.x), self.y(c.y), r * K);
         let k = 0.552_284_8 * r;
@@ -356,7 +451,7 @@ impl Draw for PdfDraw {
         }
         // Same metrics as the SVG export.
         let fs = st.size * 1.25 * K;
-        let font = unicode_font().filter(|_| needs_unicode(text));
+        let font = unicode_font().filter(|_| self.pdfa || needs_unicode(text));
         let fallbacks = if font.is_some() { fallbacks() } else { Vec::new() };
         let w = match font {
             Some(f) => {
@@ -383,6 +478,7 @@ impl Draw for PdfDraw {
             VAnchor::Middle => st.size * 0.35,
             VAnchor::Bottom => -st.size * 0.1,
         };
+        self.enter(Some(ink));
         // Start of the baseline, turned with the text around its anchor.
         let start = pos + crate::text::rotate(p(dx, dy), st.angle);
         let face = match (st.bold, st.italic) {
@@ -396,8 +492,13 @@ impl Draw for PdfDraw {
             // Runs of the bundled font (F5) and of the fallback fonts (F6 …).
             let mut runs: Vec<(u8, String)> = Vec::new();
             for c in text.chars() {
-                let (slot, ff) = font_of(f, c, &fallbacks);
-                let g = ff.glyph(c);
+                let (mut slot, mut ff) = font_of(f, c, &fallbacks);
+                let (mut c, mut g) = (c, ff.glyph(c));
+                // PDF/A forbids .notdef: a character no font has becomes a question mark.
+                if g == 0 && self.pdfa {
+                    (slot, ff, c) = (5, f, '?');
+                    g = ff.glyph(c);
+                }
                 if slot == 5 {
                     self.glyphs.entry(g).or_insert(c);
                 } else {
@@ -450,6 +551,7 @@ impl Draw for PdfDraw {
             crate::render::image_placeholder(self, img);
             return;
         };
+        self.enter(None);
         let u = corners[2] - corners[3];
         let v = corners[0] - corners[3];
         let n = self.images.len();
@@ -463,6 +565,7 @@ impl Draw for PdfDraw {
             crate::render::image_placeholder(self, img);
             return;
         };
+        self.enter(None);
         let r = crate::geom::R::from_points(img.a, img.b);
         let n = self.images.len();
         self.images.push(pi);
@@ -549,7 +652,7 @@ fn write_unicode_font(w: &mut Writer, obj: usize, f: &Font, glyphs: &BTreeMap<u1
     );
     let subset = f.subset(&glyphs.keys().copied().collect());
     let data = ascii85(&miniz_oxide::deflate::compress_to_vec_zlib(&subset, 9));
-    w.obj(file, &format!("<< /Length {} /Length1 {} /Filter [/ASCII85Decode /FlateDecode] >>\nstream\n{data}\nendstream", data.len() + 1, subset.len()));
+    w.obj(file, &format!("<< /Length {} /Length1 {} /Filter [/ASCII85Decode /FlateDecode] >>\nstream\n{data}\nendstream", data.len(), subset.len()));
     let mut cmap = String::from("/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /OEC-UCS def /CMapType 2 def\n1 begincodespacerange <0000> <FFFF> endcodespacerange\n");
     let entries: Vec<(&u16, &char)> = glyphs.iter().collect();
     for chunk in entries.chunks(100) {
@@ -562,7 +665,20 @@ fn write_unicode_font(w: &mut Writer, obj: usize, f: &Font, glyphs: &BTreeMap<u1
         cmap.push_str("endbfchar\n");
     }
     cmap.push_str("endcmap CMapName currentdict /CMap defineresource pop end end\n");
-    w.obj(map, &format!("<< /Length {} >>\nstream\n{cmap}endstream", cmap.len()));
+    w.obj(map, &format!("<< /Length {} >>\nstream\n{cmap}\nendstream", cmap.len()));
+}
+
+/// The XMP metadata stream of a PDF/A-3b file.
+fn xmp(title: &str) -> String {
+    let title = xml(title);
+    let packet = format!(
+        "<?xpacket begin=\"\u{feff}\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n\
+<rdf:Description rdf:about=\"\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\"><pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance></rdf:Description>\n\
+<rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">{title}</rdf:li></rdf:Alt></dc:title></rdf:Description>\n\
+<rdf:Description rdf:about=\"\" xmlns:pdf=\"http://ns.adobe.com/pdf/1.3/\"><pdf:Producer>OpenECraft</pdf:Producer></rdf:Description>\n\
+</rdf:RDF></x:xmpmeta>\n<?xpacket end=\"w\"?>"
+    );
+    format!("<< /Type /Metadata /Subtype /XML /Length {} >>\nstream\n{packet}\nendstream", packet.len())
 }
 
 /// All pages of the project as one PDF document.
@@ -640,39 +756,156 @@ fn write_outline(w: &mut Writer, next: &mut usize, nodes: &[Outline], parent: us
     (ids.first().copied().unwrap_or(0), ids.last().copied().unwrap_or(0), count)
 }
 
+/// One optional content group per layer the pages use, shared by the pages; returns the
+/// first object and the names.
+fn write_layers<'a>(w: &mut Writer, next: &mut usize, pages: &'a [PdfDraw]) -> (usize, Vec<&'a String>) {
+    let mut names: Vec<&String> = Vec::new();
+    for n in pages.iter().flat_map(|d| &d.used) {
+        if !names.contains(&n) {
+            names.push(n);
+        }
+    }
+    let first = *next;
+    *next += names.len();
+    for (k, n) in names.iter().enumerate() {
+        w.obj(first + k, &format!("<< /Type /OCG /Name {} >>", pdf_text(n)));
+    }
+    (first, names)
+}
+
+/// Writes a file attached to a document page: file, specification and the annotation
+/// of its icon; returns the annotation, the name and the specification object.
+fn write_attachment(w: &mut Writer, next: &mut usize, (file_name, mime): (&str, &str), bytes: &[u8], frame: &crate::frame::PlotFrame, pdfa: bool) -> (usize, String, usize) {
+    let (min, max) = crate::document::icon_area(frame);
+    let (file, spec, annot) = (*next, *next + 1, *next + 2);
+    *next += 3;
+    let hex = hex(bytes);
+    w.obj(
+        file,
+        &format!("<< /Type /EmbeddedFile /Subtype /{} /Filter /ASCIIHexDecode /Length {} /Params << /Size {} >> >>
+stream
+{hex}
+endstream", pdf_name(mime), hex.len(), bytes.len()),
+    );
+    let name = pdf_text(file_name);
+    let relationship = if pdfa { " /AFRelationship /Data" } else { "" };
+    w.obj(spec, &format!("<< /Type /Filespec /F ({}) /UF {name} /EF << /F {file} 0 R >>{relationship} >>", pdf_string(file_name)));
+    // PDF/A wants an appearance (a frame around the icon) and prints annotations.
+    let (flags, appearance) = if pdfa {
+        let (iw, ih) = ((max.x - min.x) * K, (max.y - min.y) * K);
+        let ops = format!("0 0 0 RG 0.5 w 0.25 0.25 {:.2} {:.2} re S", iw - 0.5, ih - 0.5);
+        w.obj(*next, &format!("<< /Type /XObject /Subtype /Form /BBox [0 0 {iw:.2} {ih:.2}] /Length {} >>
+stream
+{ops}
+endstream", ops.len()));
+        *next += 1;
+        (" /F 4", format!(" /AP << /N {} 0 R >>", *next - 1))
+    } else {
+        ("", String::new())
+    };
+    w.obj(
+        annot,
+        &format!(
+            "<< /Type /Annot /Subtype /FileAttachment /Rect [{:.2} {:.2} {:.2} {:.2}] /FS {spec} 0 R /Contents {name} /Name /Paperclip{flags}{appearance} >>",
+            min.x * K,
+            (frame.height() - max.y) * K,
+            max.x * K,
+            (frame.height() - min.y) * K
+        ),
+    );
+    (annot, name, spec)
+}
+
+/// The catalog, the cross reference table and the trailer; for PDF/A also the output
+/// intent and the file identifier. `layers` is the first group object and the names.
+fn finish(mut w: Writer, next: usize, pdfa: bool, names: &str, layers: (usize, &[&String]), files: &[String]) -> String {
+    let (ocg, layer_names) = layers;
+    let mut extras = String::new();
+    if !layer_names.is_empty() {
+        let all: Vec<String> = (0..layer_names.len()).map(|k| format!("{} 0 R", ocg + k)).collect();
+        let _ = write!(extras, " /OCProperties << /OCGs [{0}] /D << /Name {1} /Order [{0}] >> >>", all.join(" "), pdf_text(tr("Layers")));
+    }
+    if pdfa {
+        let (icc, intent) = (next, next + 1);
+        let data = ascii85(&miniz_oxide::deflate::compress_to_vec_zlib(&srgb::profile(), 9));
+        w.obj(icc, &format!("<< /Length {} /N 3 /Filter [/ASCII85Decode /FlateDecode] >>\nstream\n{data}\nendstream", data.len()));
+        w.obj(intent, &format!("<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /RegistryName (http://www.color.org) /Info (sRGB IEC61966-2.1) /DestOutputProfile {icc} 0 R >>"));
+        let _ = write!(extras, " /Metadata 3 0 R /OutputIntents [{intent} 0 R]");
+        if !files.is_empty() {
+            let _ = write!(extras, " /AF [{}]", files.join(" "));
+        }
+    }
+    w.obj(1, &format!("<< /Type /Catalog /Pages 2 0 R /Outlines 4 0 R /PageMode /UseOutlines{names}{extras} >>"));
+    let xref = w.out.len();
+    let count = w.offsets.len();
+    let _ = writeln!(w.out, "xref\n0 {count}\n0000000000 65535 f ");
+    for off in &w.offsets[1..] {
+        let _ = writeln!(w.out, "{off:010} 00000 n ");
+    }
+    // The identifier PDF/A asks for: a hash of the file, for the first version twice.
+    let id = if pdfa {
+        let hash = |seed: u64| w.out.bytes().fold(seed, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3));
+        format!(" /ID [<{0:016X}{1:016X}> <{0:016X}{1:016X}>]", hash(0xcbf2_9ce4_8422_2325), hash(0x8422_2325_cbf2_9ce4))
+    } else {
+        String::new()
+    };
+    let _ = write!(w.out, "trailer\n<< /Size {count} /Root 1 0 R /Info 5 0 R{id} >>\nstartxref\n{xref}\n%%EOF\n");
+    w.out
+}
+
+
 /// The PDF of the pages `sel` (indices in project order); links to pages left out are
 /// dropped.
 pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
+    document_pages_with(prj, an, sel, Options::default())
+}
+
+/// The PDF of the pages `sel` with the `options` (PDF/A, layers).
+pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options: Options) -> String {
+    let Options { pdfa, layers } = options;
     let idx = &an.index;
     let pages: Vec<PdfDraw> = sel
         .iter()
         .map(|&i| {
-            let mut d = PdfDraw { h: crate::frame::of_page(prj, i).height(), ..Default::default() };
+            let mut d = PdfDraw { h: crate::frame::of_page(prj, i).height(), pdfa, layers, ..Default::default() };
             draw_page(&mut d, prj, idx, an, i, &Opts::default());
+            d.leave();
             d
         })
         .collect();
 
-    // Object numbers: 1 catalog, 2 page tree, 3 font, 4 outline root, 5 info, then
+    // Object numbers: 1 catalog, 2 page tree, 3 font (PDF/A: the metadata), 4 outline root, 5 info, then
     // per page: page, content, bookmark; then the link annotations.
     let n = pages.len();
     let page_obj = |i: usize| 6 + 3 * i;
     let mut next = 6 + 3 * n;
-    let mut w = Writer { out: String::from("%PDF-1.4\n"), offsets: vec![0] };
+    // Bytes above 127 after the header mark the file as binary (PDF/A).
+    let header = if pdfa { "%PDF-1.7\n%\u{e2}\u{e3}\u{cf}\u{d3}\n" } else if layers { "%PDF-1.5\n" } else { "%PDF-1.4\n" };
+    let mut w = Writer { out: String::from(header), offsets: vec![0] };
     let kids: Vec<String> = (0..n).map(|i| format!("{} 0 R", page_obj(i))).collect();
     w.obj(2, &format!("<< /Type /Pages /Kids [{}] /Count {n} >>", kids.join(" ")));
-    w.obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    if pdfa {
+        w.obj(3, &xmp(&prj.info.name));
+    } else {
+        w.obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    }
     // The embedded font (F5) with the glyphs all pages use.
     let glyphs: BTreeMap<u16, char> = pages.iter().flat_map(|d| d.glyphs.iter().map(|(g, c)| (*g, *c))).collect();
     let unicode = embed_font(&mut w, &mut next, unicode_font(), &glyphs, "OECUBU+Ubuntu-Light");
     // The fallback fonts (F6 …) for glyphs the bundled font lacks.
     let fallback_refs = embed_fallback_fonts(&mut w, &mut next, &pages);
     // Bold, italic and bold italic texts (F2 … F4).
-    let fonts = [next, next + 1, next + 2];
-    next += 3;
-    for (k, name) in ["Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique"].into_iter().enumerate() {
-        w.obj(fonts[k], &format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>"));
+    // PDF/A has no standard fonts: every text is set in the embedded one.
+    let mut standard_fonts = String::new();
+    if !pdfa {
+        let fonts = [next, next + 1, next + 2];
+        next += 3;
+        for (k, name) in ["Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique"].into_iter().enumerate() {
+            w.obj(fonts[k], &format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>"));
+        }
+        standard_fonts = format!(" /F1 3 0 R /F2 {} 0 R /F3 {} 0 R /F4 {} 0 R", fonts[0], fonts[1], fonts[2]);
     }
+    let (ocg, layer_names) = write_layers(&mut w, &mut next, &pages);
     let titles: Vec<String> = sel.iter().map(|&i| format!("{} {}", crate::structure::page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect();
     let nodes = outline_nodes(prj, sel);
     let (first, last, count) = write_outline(&mut w, &mut next, &nodes, 4, &titles, &page_obj);
@@ -681,8 +914,11 @@ pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
     } else {
         w.obj(4, "<< /Type /Outlines /Count 0 >>");
     }
-    w.obj(5, &format!("<< /Title ({}) /Producer (OpenECraft) >>", pdf_string(&prj.info.name)));
+    w.obj(5, &format!("<< /Title {} /Producer (OpenECraft) >>", pdf_text(&prj.info.name)));
     let mut attachments = Vec::new();
+    let mut files = Vec::new();
+    // Annotations of PDF/A are printed.
+    let flags = if pdfa { " /F 4" } else { "" };
     for (k, d) in pages.iter().enumerate() {
         let i = sel[k];
         let frame = crate::frame::of_page(prj, i);
@@ -691,39 +927,16 @@ pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
         let pg = &prj.pages[i];
         if let (PageKind::Document, Some(doc)) = (pg.kind, &pg.document) {
             if let Ok(bytes) = doc.bytes() {
-                let (min, max) = crate::document::icon_area(&frame);
-                let (file, spec, annot) = (next, next + 1, next + 2);
-                next += 3;
-                let hex = hex(&bytes);
-                w.obj(
-                    file,
-                    &format!(
-                        "<< /Type /EmbeddedFile /Subtype /{} /Filter /ASCIIHexDecode /Length {} /Params << /Size {} >> >>\nstream\n{hex}\nendstream",
-                        pdf_name(doc.mime()),
-                        hex.len(),
-                        bytes.len()
-                    ),
-                );
-                let name = pdf_string(&doc.name);
-                w.obj(spec, &format!("<< /Type /Filespec /F ({name}) /UF ({name}) /EF << /F {file} 0 R >> >>"));
-                w.obj(
-                    annot,
-                    &format!(
-                        "<< /Type /Annot /Subtype /FileAttachment /Rect [{:.2} {:.2} {:.2} {:.2}] /FS {spec} 0 R /Contents ({name}) /Name /Paperclip >>",
-                        min.x * K,
-                        (frame.height() - max.y) * K,
-                        max.x * K,
-                        (frame.height() - min.y) * K
-                    ),
-                );
+                let (annot, name, spec) = write_attachment(&mut w, &mut next, (&doc.name, doc.mime()), &bytes, &frame, pdfa);
                 annots.push(format!("{annot} 0 R"));
-                attachments.push(format!("({name}) {spec} 0 R"));
+                attachments.push(format!("{name} {spec} 0 R"));
+                files.push(format!("{spec} 0 R"));
             }
         }
         for (rect, target) in &d.links {
             let Some(target) = sel.iter().position(|x| x == target).filter(|t| *t != k) else { continue };
             let body = format!(
-                "<< /Type /Annot /Subtype /Link /Rect [{:.2} {:.2} {:.2} {:.2}] /Border [0 0 0] /Dest [{} 0 R /Fit] >>",
+                "<< /Type /Annot /Subtype /Link /Rect [{:.2} {:.2} {:.2} {:.2}] /Border [0 0 0]{flags} /Dest [{} 0 R /Fit] >>",
                 rect[0], rect[1], rect[2], rect[3], page_obj(target)
             );
             w.obj(next, &body);
@@ -732,7 +945,7 @@ pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
         }
         for (rect, url) in &d.urls {
             let body = format!(
-                "<< /Type /Annot /Subtype /Link /Rect [{:.2} {:.2} {:.2} {:.2}] /Border [0 0 0] /A << /S /URI /URI ({}) >> >>",
+                "<< /Type /Annot /Subtype /Link /Rect [{:.2} {:.2} {:.2} {:.2}] /Border [0 0 0]{flags} /A << /S /URI /URI ({}) >> >>",
                 rect[0],
                 rect[1],
                 rect[2],
@@ -760,30 +973,25 @@ pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
         }
         let xobject = if xobjects.is_empty() { String::new() } else { format!(" /XObject << {} >>", xobjects.join(" ")) };
         let po = page_obj(k);
+        let properties = if d.used.is_empty() {
+            String::new()
+        } else {
+            let list: Vec<String> = d.used.iter().enumerate().map(|(l, n)| format!("/L{l} {} 0 R", ocg + layer_names.iter().position(|x| *x == n).unwrap_or(0))).collect();
+            format!(" /Properties << {} >>", list.join(" "))
+        };
         w.obj(
             po,
             &format!(
-                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width:.2} {height:.2}] /Resources << /Font << /F1 3 0 R /F2 {} 0 R /F3 {} 0 R /F4 {} 0 R{}{fallback_refs} >>{xobject} >> /Contents {} 0 R /Annots [{}] >>",
-                fonts[0],
-                fonts[1],
-                fonts[2],
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width:.2} {height:.2}] /Resources << /Font << {standard_fonts}{}{fallback_refs} >>{xobject}{properties} >> /Contents {} 0 R /Annots [{}] >>",
                 unicode.map(|u| format!(" /F5 {u} 0 R")).unwrap_or_default(),
                 po + 1,
                 annots.join(" ")
             ),
         );
-        w.obj(po + 1, &format!("<< /Length {} >>\nstream\n{}endstream", d.ops.len(), d.ops));
+        w.obj(po + 1, &format!("<< /Length {} >>\nstream\n{}\nendstream", d.ops.len(), d.ops));
     }
     let names = if attachments.is_empty() { String::new() } else { format!(" /Names << /EmbeddedFiles << /Names [{}] >> >>", attachments.join(" ")) };
-    w.obj(1, &format!("<< /Type /Catalog /Pages 2 0 R /Outlines 4 0 R /PageMode /UseOutlines{names} >>"));
-    let xref = w.out.len();
-    let count = w.offsets.len();
-    let _ = writeln!(w.out, "xref\n0 {count}\n0000000000 65535 f ");
-    for off in &w.offsets[1..] {
-        let _ = writeln!(w.out, "{off:010} 00000 n ");
-    }
-    let _ = write!(w.out, "trailer\n<< /Size {count} /Root 1 0 R /Info 5 0 R >>\nstartxref\n{xref}\n%%EOF\n");
-    w.out
+    finish(w, next, pdfa, &names, (ocg, &layer_names), &files)
 }
 
 #[cfg(test)]

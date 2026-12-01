@@ -1029,7 +1029,7 @@ pub fn problems(prj: &Project) -> Vec<String> {
             out.push(tr_fmt!("Structure identifier {} is not defined in the structure management", u.kind.format(&u.id)));
         }
     }
-    if prj.file_format() > crate::model::BASE_FORMAT {
+    if prj.uses_page_aspects() {
         for u in &usage {
             if let Some(kind) = PAGE_ASPECTS.iter().find(|k| u.id.contains(k.prefix)) {
                 out.push(tr_fmt!("Structure identifier {} contains the sign {} of a page aspect: page designations with it are ambiguous", u.aspect.format(&u.id), kind.prefix));

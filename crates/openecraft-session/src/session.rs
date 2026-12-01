@@ -63,6 +63,8 @@ pub struct Session {
     /// Devices that could not follow the structure box they were moved into (see
     /// `openecraft_core::structure_boxes::follow`), to be shown once.
     pub structure_kept: Vec<String>,
+    /// The device probed in the views (schematic, layout, 3D, bill of materials, PLC).
+    pub probe: openecraft_core::cross_select::probe::Probe,
 }
 
 /// An analysis built in the background for the history revision `rev` in the language
@@ -132,6 +134,7 @@ impl Session {
             elsewhere: false,
             asked: None,
             structure_kept: Vec::new(),
+            probe: Default::default(),
         }
     }
 
@@ -165,6 +168,7 @@ impl Session {
         self.searched = false;
         self.routing = None;
         self.asked = None;
+        self.probe = Default::default();
     }
 
     /// The 3D routing of the project as it is now is searched elsewhere (the worker
@@ -299,6 +303,8 @@ impl Session {
     /// moved into or out of structure boxes take their structure in the same undo step.
     pub fn commit(&mut self, can_commit: bool) -> bool {
         if can_commit {
+            // Devices placed in any way get their hidden id now, so it stays the same in every save.
+            self.prj.sync_device_ids();
             let kept = openecraft_core::structure_boxes::follow(&mut self.prj, self.history.committed());
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.

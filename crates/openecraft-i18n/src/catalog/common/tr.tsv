@@ -60,6 +60,7 @@ Cannot write {}: {}	{} yazılamıyor: {}
 Catalog	Katalog
 Catalog id	Katalog kimliği
 Category	Kategori
+Centre	Merkez
 Centred	Ortalanmış
 Certificates	Sertifikalar
 Change	Değişiklik
@@ -203,6 +204,8 @@ Fluid device	Akışkan cihazı
 Fluid device groups	Akışkan cihaz grupları
 Fluid netlist	Akışkan ağ listesi
 Format	Format
+Frame	Çerçeve
+Frequency	Frekans
 Frequency converter	Frekans konvertörü
 From	Başlangıç
 Function	Fonksiyon
@@ -284,6 +287,7 @@ Light	Açık
 Limit (%)	Sınır (%)
 Limits	Sınırlar
 Line	Çizgi
+Lines	Çizgiler
 Link	Bağlantı
 Linked	İlişkilendirilmiş
 Load	Yük

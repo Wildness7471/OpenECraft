@@ -191,3 +191,63 @@ fn delete_completely_deletes_the_device_in_every_view() {
     assert!(!app.session.prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == tag));
     assert!(!app.session.prj.devices.contains_key(&tag));
 }
+
+/// The tag of the symbol `sym` of `page`.
+fn tag_of(app: &App, page: usize, sym: u64) -> String {
+    app.session.prj.pages[page].symbols.iter().find(|s| s.id == sym).unwrap().tag.clone()
+}
+
+#[test]
+fn a_page_selection_marks_the_probe_with_cross_select_mode_off() {
+    let (mut app, _ctx) = app();
+    let (page, sym, item) = placed_main(&app);
+    assert!(!app.shell.cross_select);
+    app.session.page = page;
+    app.editor.selection = [sym].into_iter().collect();
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, Some(tag_of(&app, page, sym)));
+    assert!(app.panel_ui.pick().is_empty(), "the views do not follow each other in this mode");
+    // Selected in the layout: the probe follows, and clears with the selection.
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick { items: vec![item], ..Default::default() });
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, app.session.prj.layout.enclosures[item.0].item(item.1).map(|i| i.tag.clone()));
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick::default());
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, None);
+}
+
+#[test]
+fn a_bom_line_selects_its_device_in_the_page_and_the_layout() {
+    let (mut app, _ctx) = app();
+    let (page, sym, item) = placed_main(&app);
+    let tag = tag_of(&app, page, sym);
+    let bom = openecraft_core::integration::bom(&app.session.prj, &app.session.analysis);
+    let line = bom.iter().position(|l| l.devices.first() == Some(&tag)).expect("a line of the device");
+    app.session.page = page;
+    app.probe_bom_line(line);
+    assert_eq!(app.session.probe.tag, Some(tag));
+    assert!(app.editor.selection.contains(&sym));
+    assert_eq!(app.panel_ui.pick().items, vec![item]);
+    // The click is not taken for a change of the user's selection.
+    app.cross_select_frame();
+    assert_eq!(app.session.probe.tag, Some(tag_of(&app, page, sym)));
+}
+
+#[test]
+fn a_plc_point_selects_its_card_in_the_page_and_the_layout() {
+    let (mut app, _ctx) = app();
+    let points = openecraft_core::plc::points(&app.session.prj, &app.session.analysis.netlist);
+    let (point, page, sym, item) = points
+        .iter()
+        .find_map(|p| {
+            let s = app.session.prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == p.card && !p.card.is_empty()).map(|s| (pi, s)))?;
+            let (ei, it) = panel::locate_symbol(&app.session.prj, s.1)?;
+            Some((p.clone(), s.0, s.1.id, (ei, it.id)))
+        })
+        .expect("a PLC card placed in the layout");
+    app.session.page = page;
+    app.probe_plc_point(&point);
+    assert_eq!(app.session.probe.tag.as_deref(), Some(point.card.as_str()));
+    assert!(app.editor.selection.contains(&sym));
+    assert_eq!(app.panel_ui.pick().items, vec![item]);
+}

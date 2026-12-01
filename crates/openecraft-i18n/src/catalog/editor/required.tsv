@@ -131,6 +131,7 @@ Accepted messages ({})	Akzeptierte Meldungen ({})	Messages acceptés ({})	Mensaj
 Acquiring locks for the cable rename…	Sperren zum Umbenennen des Kabels werden angefordert…	Acquisition des verrous pour renommer le câble…	Solicitando bloqueos para renombrar el cable…
 Active	Aktiv	Active	Activa
 Actuators on the door	Bedienteile in der Tür	Organes de commande sur la porte	Actuadores en la puerta
+Add New	Neu hinzufügen	Ajouter	Añadir nuevo
 Add a command	Befehl hinzufügen	Ajouter une commande	Añadir un comando
 Add a level	Ebene hinzufügen	Ajouter un niveau	Añadir un nivel
 Add a target language to translate the project texts.	Fügen Sie eine Zielsprache hinzu, um die Projekttexte zu übersetzen.	Ajoutez une langue cible pour traduire les textes du projet.	Añada un idioma de destino para traducir los textos del proyecto.
@@ -348,7 +349,6 @@ Cards without station: {}	Karten ohne Station: {}	Cartes sans station : {}	Tarje
 Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
 Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wandleuchten	Plafonniers, spots encastrés et appliques	Luminarias de techo, downlights y apliques
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
-Centre	Mitte	Centre	Centro
 Centre curve	Mittellinie	Ligne médiane	Línea central
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
@@ -1051,7 +1051,6 @@ Formula	Formel	Formule	Fórmula
 Formulas	Formeln	Formules	Fórmulas
 Form…	Formular…	Formulaire…	Formulario…
 Found: {} rooms, {} doors, {} windows	Erkannt: {} Räume, {} Türen, {} Fenster	Détecté : {} pièces, {} portes, {} fenêtres	Detectado: {} salas, {} puertas, {} ventanas
-Frame	Rahmen	Cadre	Marco
 Frame artwork: {} primitives	Rahmenzeichnung: {} Elemente	Dessin du cadre : {} primitives	Dibujo del marco: {} primitivas
 Frame of all pages that do not choose one	Rahmen aller Seiten, die keinen eigenen wählen	Cadre de toutes les pages qui n'en choisissent pas	Marco de todas las páginas que no eligen uno
 Free air	Freie Verlegung	Air libre	Aire libre
@@ -1065,7 +1064,6 @@ Freestanding PV array {}: {} modules, {} kWp	Freiflächenanlage {}: {} Module, {
 Freestanding PV arrays	Freiflächenanlagen	Champs photovoltaïques au sol	Campos fotovoltaicos sobre suelo
 Freeze all routes	Alle Verlegungen einfrieren	Figer tous les tracés	Congelar todos los recorridos
 Freeze route	Verlegung einfrieren	Figer le tracé	Congelar el recorrido
-Frequency	Frequenz	Fréquence	Frecuencia
 From / to	Von / nach	De / à	De / a
 From a template file…	Aus einer Vorlagendatei…	À partir d'un fichier modèle…	Desde un archivo de plantilla…
 From page	Von der Seite	Selon la page	Según la página
@@ -1145,6 +1143,7 @@ Height of the plinth, 0 without plinth	Höhe des Sockels, 0 ohne Sockel	Hauteur 
 Height of the rod above the covering	Höhe der Stange über der Dacheindeckung	Hauteur de la tige au-dessus de la couverture	Altura de la punta sobre la cubierta
 Height of the sill (bottom edge) above the floor	Höhe der Brüstung (Unterkante) über dem Boden	Hauteur de l'allège (bord inférieur) au-dessus du sol	Altura del alféizar (borde inferior) sobre el suelo
 Height of the test joints above the ground	Höhe der Trennstellen über dem Gelände	Hauteur des bornes de contrôle au-dessus du sol	Altura de los puntos de seccionamiento sobre el terreno
+Height of the texts of the layer; 0 = the height of the text	Höhe der Texte der Ebene; 0 = die Höhe des Textes	Hauteur des textes du calque ; 0 = la hauteur du texte	Altura de los textos de la capa; 0 = la altura del texto
 Height of the underside of the roof over the walls above the ground level of the building; below the ceiling of a level it slopes the ceilings of the rooms there	Höhe der Dachunterseite über den Wänden über dem Bodenniveau des Gebäudes; unterhalb der Decke einer Ebene macht es die Decken der Räume dort schräg	Hauteur de la sous-face du toit au droit des murs au-dessus du niveau du sol du bâtiment ; sous le plafond d'un niveau, il rend rampants les plafonds des salles de ce niveau	Altura de la cara inferior de la cubierta sobre los muros por encima del nivel del suelo del edificio; por debajo del techo de un nivel inclina los techos de las salas de ese nivel
 Height reserved for the title block on a 400 mm wide border; 0: the standard 32 mm	Für das Schriftfeld reservierte Höhe bei einem 400 mm breiten Rahmen; 0: die Standardhöhe von 32 mm	Hauteur réservée au cartouche pour un cadre de 400 mm de large ; 0 : la hauteur standard de 32 mm	Altura reservada para el cajetín en un marco de 400 mm de ancho; 0: la altura estándar de 32 mm
 Heights above floor (IEC 60204-1)	Höhen über Boden (IEC 60204-1)	Hauteurs au-dessus du sol (CEI 60204-1)	Alturas sobre el suelo (IEC 60204-1)
@@ -1371,7 +1370,9 @@ Lights	Leuchten	Luminaires	Luminarias
 Like two fingers	Wie zwei Finger	Comme deux doigts	Como dos dedos
 Limits in effect	Geltende Grenzwerte	Limites en vigueur	Límites vigentes
 Line to PE at the supply point; 0 = from the highest short-circuit current	Außenleiter gegen PE am Einspeisepunkt; 0 = aus dem größten Kurzschlussstrom	Phase-PE au point d'alimentation ; 0 = à partir du courant de court-circuit maximal	Fase-PE en el punto de alimentación; 0 = a partir de la corriente de cortocircuito máxima
+Line type of the shapes and dimensions that are not dashed themselves	Linienart der Formen und Bemaßungen, die nicht selbst gestrichelt sind	Type de trait des formes et des cotes qui ne sont pas elles-mêmes en pointillés	Tipo de línea de las formas y cotas que no son discontinuas por sí mismas
 Line up on the rail	Auf der Schiene aufreihen	Aligner sur le rail	Alinear en el carril
+Line weight of the shapes without their own; 0 = the normal one	Linienstärke der Formen ohne eigene; 0 = die normale	Épaisseur de trait des formes sans épaisseur propre ; 0 = la normale	Grosor de línea de las formas sin el suyo; 0 = el normal
 Line width	Linienstärke	Épaisseur de ligne	Grosor de línea
 Line-up	Anreihung	Juxtaposition	Alineación
 Line-up and cable passages	Anreihung und Kabeldurchführungen	Juxtaposition et passages de câbles	Alineación y pasos de cables
@@ -1379,6 +1380,7 @@ Linked data	Verknüpfte Daten	Données liées	Datos vinculados
 Linked to this request	Mit diesem Antrag verknüpft	Lié à cette demande	Vinculado a esta solicitud
 Links between buildings	Verbindungen zwischen Gebäuden	Liaisons entre bâtiments	Enlaces entre edificios
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Verknüpft Magnetventile mit der Spule gleicher Nummer (-QM3 › -MB3) und übernimmt Funktionstexte	Lie les électrodistributeurs à la bobine de même numéro (-QM3 › -MB3) et copie les textes de fonction	Vincula las electroválvulas con la bobina del mismo número (-QM3 › -MB3) y copia los textos de función
+List a warning per line instead of reconnecting moved devices	Je Linie eine Warnung auflisten, statt verschobene Geräte neu zu verbinden	Lister un avertissement par ligne au lieu de reconnecter les appareils déplacés	Listar una advertencia por línea en lugar de reconectar los aparatos movidos
 List projects	Projekte auflisten	Lister les projets	Listar proyectos
 Load losses	Kurzschlussverluste	Pertes dues à la charge	Pérdidas en carga
 Load plugins	Plugins laden	Charger les plugins	Cargar plugins
@@ -1511,6 +1513,7 @@ Moves this function to the new device {}	Verschiebt diese Funktion zum neuen Bet
 Moves to the top level as page {}	Kommt als Seite {} auf die oberste Ebene	Passe au niveau supérieur comme page {}	Pasa al nivel superior como página {}
 Moves to {} as page {}	Kommt als Seite {1} in {0}	Passe dans {} comme page {}	Pasa a {} como página {}
 Moving	Verschieben	Déplacement	Mover
+Moving a device leaves its lines where they are; the check "Lines left by a move" lists each one that still ends open.	Beim Verschieben eines Geräts bleiben seine Linien stehen; die Prüfung "Durch Verschieben zurückgelassene Linien" listet jede, die noch offen endet.	Déplacer un appareil laisse ses lignes en place ; la vérification "Lignes laissées par un déplacement" liste chacune qui se termine encore ouverte.	Al mover un aparato sus líneas se quedan donde estaban; la comprobación "Líneas dejadas por un movimiento" lista cada una que aún termina abierta.
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Allpolige Leistungssymbole und Leiter für die einpoligen Symbole der aktuellen Seite, auf einer neuen Seite	Symboles de puissance multifilaires et conducteurs pour les symboles unifilaires de la page courante, sur une nouvelle page	Símbolos de potencia multifilares y conductores para los símbolos unifilares de la página actual, en una página nueva
 Multiple copy	Mehrfach kopieren	Copie multiple	Copia múltiple
 Multiple copy…	Mehrfach kopieren…	Copie multiple…	Copia múltiple…
@@ -1524,6 +1527,7 @@ NC data of this face (DWG)	NC-Daten dieser Fläche (DWG)	Données CN de cette fa
 NC data of this face (DXF)	NC-Daten dieser Fläche (DXF)	Données CN de cette face (DXF)	Datos CN de esta cara (DXF)
 Nailboard (SVG)…	Nagelbrett (SVG)…	Plan de clouage (SVG)…	Plano de clavos (SVG)…
 Name and cross reference	Name und Querverweis	Nom et renvoi	Nombre y referencia cruzada
+Name of the plot style of the layer	Name des Plotstils der Ebene	Nom du style de tracé du calque	Nombre del estilo de trazado de la capa
 Name on the server	Name auf dem Server	Nom sur le serveur	Nombre en el servidor
 Name the inspector in the report data first.	Zuerst den Prüfer in den Berichtsdaten angeben.	Indiquez d'abord le contrôleur dans les données du rapport.	Indique primero el inspector en los datos del informe.
 Name, parameters, formulas and page conditions of the project as a template	Name, Parameter, Formeln und Seitenbedingungen des Projekts als Vorlage	Nom, paramètres, formules et conditions de page du projet en tant que modèle	Nombre, parámetros, fórmulas y condiciones de página del proyecto como plantilla
@@ -1547,6 +1551,7 @@ New enclosure…	Neues Gehäuse…	Nouvelle enveloppe…	Nueva envolvente…
 New graphics page	Neue Grafikseite	Nouvelle page graphique	Nueva página gráfica
 New harness	Neuer Kabelbaum	Nouveau faisceau	Nuevo mazo
 New installation plan page	Neue Installationsplan-Seite	Nouvelle page de plan d'installation	Nueva página de plano de instalación
+New items go onto these layers	Neue Elemente kommen auf diese Ebenen	Les nouveaux éléments vont sur ces calques	Los elementos nuevos van a estas capas
 New items go onto this layer	Neue Objekte kommen auf diese Ebene	Les nouveaux éléments vont sur ce calque	Los nuevos elementos van a esta capa
 New model view page	Neue Seite mit Modellansicht	Nouvelle page de vue du modèle	Nueva página de vista del modelo
 New mounting layout page	Neue Montageplan-Seite	Nouvelle page d'implantation	Nueva página de distribución de montaje
@@ -1702,6 +1707,7 @@ Numbering	Nummerierung	Numérotation	Numeración
 Numbers removed from {} wires	Nummern von {} Leitungen entfernt	Numéros retirés de {} fils	Números eliminados de {} hilos
 Numeric	Zahl	Numérique	Numérico
 Object	Objekt	Objet	Objeto
+Object snap	Objektfang	Accrochage aux objets	Referencia a objetos
 Of it the feeder cables up to the board: {} %	Davon die Zuleitungskabel bis zum Verteiler: {} %	Dont les câbles d'alimentation jusqu'au tableau : {} %	De ello, los cables de alimentación hasta el cuadro: {} %
 Of the outer diameter, as laid fixed	Vom Außendurchmesser, fest verlegt	Du diamètre extérieur, en pose fixe	Del diámetro exterior, en instalación fija
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Vom Außendurchmesser; Rohre werden mit Bögen von anderthalb Durchmessern gebogen	Du diamètre extérieur ; les tuyaux sont coudés avec des coudes d'un diamètre et demi	Del diámetro exterior; las tuberías se curvan con codos de un diámetro y medio
@@ -1958,6 +1964,7 @@ Plot boundary	Grundstücksgrenze	Limite du terrain	Límite de la parcela
 Plot boundary drawn: {} m²	Grundstücksgrenze gezeichnet: {} m²	Limite du terrain dessinée : {} m²	Límite de la parcela dibujado: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Grundstücksgrenze gezeichnet: {} m²; außerhalb: {}	Limite du terrain dessinée : {} m² ; à l'extérieur : {}	Límite de la parcela dibujado: {} m²; fuera: {}
 Plot frames	Plotrahmen	Cadres	Marcos
+Plot style	Plotstil	Style de tracé	Estilo de trazado
 Plot, {}	Grundstück, {}	Terrain, {}	Parcela, {}
 Plug in card	Karte stecken	Insérer une carte	Insertar tarjeta
 Plugin commands	Plugin-Befehle	Commandes de plugin	Comandos de plugin
@@ -2403,6 +2410,7 @@ Settings taken over: {}	Einstellungen übernommen: {}	Paramètres repris : {}	Aj
 Settings…	Einstellungen…	Paramètres…	Ajustes…
 Shade every second row	Jede zweite Zeile hinterlegen	Ombrer une ligne sur deux	Sombrear una fila de cada dos
 Shafts	Schächte	Gaines	Patinillos
+Shapes	Formen	Formes	Formas
 Share link copied ({} characters)	Freigabelink kopiert ({} Zeichen)	Lien de partage copié ({} caractères)	Enlace para compartir copiado ({} caracteres)
 Share link copied ({} characters). Many chats and forums cut addresses this long: send the project file instead.	Freigabelink kopiert ({} Zeichen). Viele Chats und Foren kürzen so lange Adressen: Senden Sie stattdessen die Projektdatei.	Lien de partage copié ({} caractères). Beaucoup de messageries et de forums coupent des adresses aussi longues : envoyez plutôt le fichier de projet.	Enlace para compartir copiado ({} caracteres). Muchos chats y foros cortan direcciones tan largas: envíe mejor el archivo de proyecto.
 Share of the capacity kept free for later additions	Anteil der Kapazität, der für spätere Erweiterungen frei bleibt	Part de la capacité gardée libre pour des ajouts ultérieurs	Parte de la capacidad reservada para ampliaciones posteriores
@@ -2492,6 +2500,12 @@ Slots	Steckplätze	Emplacements	Slots
 Smallest cross-section of control circuits	Kleinster Querschnitt von Steuerstromkreisen	Section minimale des circuits de commande	Sección mínima de los circuitos de mando
 Smallest cross-section of power circuits	Kleinster Querschnitt von Hauptstromkreisen	Section minimale des circuits de puissance	Sección mínima de los circuitos de potencia
 Smallest room	Kleinster Raum	Plus petite pièce	Sala más pequeña
+Snap to the centre of circles, arcs and ellipses	Fängt am Mittelpunkt von Kreisen, Bögen und Ellipsen	S'accroche au centre des cercles, arcs et ellipses	Se ajusta al centro de círculos, arcos y elipses
+Snap to the ends of wires, lines and arcs and to connection points	Fängt an den Enden von Leitungen, Linien und Bögen und an Anschlusspunkten	S'accroche aux extrémités des fils, lignes et arcs et aux points de connexion	Se ajusta a los extremos de cables, líneas y arcos y a los puntos de conexión
+Snap to the middle of wires, lines and arcs	Fängt an der Mitte von Leitungen, Linien und Bögen	S'accroche au milieu des fils, lignes et arcs	Se ajusta al centro de cables, líneas y arcos
+Snap to the point where a line from the last point meets a wire or line at a right angle	Fängt an dem Punkt, an dem eine Linie vom letzten Punkt im rechten Winkel auf eine Leitung oder Linie trifft	S'accroche au point où une ligne issue du dernier point rencontre un fil ou une ligne à angle droit	Se ajusta al punto donde una línea desde el último punto encuentra un cable o una línea en ángulo recto
+Snap to the point where a line from the last point touches a circle or arc	Fängt an dem Punkt, an dem eine Linie vom letzten Punkt einen Kreis oder Bogen berührt	S'accroche au point où une ligne issue du dernier point touche un cercle ou un arc	Se ajusta al punto donde una línea desde el último punto toca un círculo o un arco
+Snap to where wires, lines, circles and arcs cross	Fängt dort, wo sich Leitungen, Linien, Kreise und Bögen schneiden	S'accroche là où les fils, lignes, cercles et arcs se croisent	Se ajusta donde se cruzan cables, líneas, círculos y arcos
 Socket outlets, data and antenna outlets	Steckdosen, Daten- und Antennendosen	Prises de courant, prises réseau et d'antenne	Tomas de corriente, de datos y de antena
 Socket outlets, data and antenna outlets, switches, push buttons and room thermostats, heating circuit manifolds and control boxes: generic ones or from the catalogs (Gira, MDT, COSMO, …); choose one, then click on the wall: it goes at its mounting height	Steckdosen, Daten- und Antennendosen, Schalter, Taster und Raumthermostate, Heizkreisverteiler und Regelboxen: generisch oder aus den Katalogen (Gira, MDT, COSMO, …); eines wählen, dann auf die Wand klicken: es sitzt auf seiner Montagehöhe	Prises de courant, prises réseau et d'antenne, interrupteurs, boutons-poussoirs et thermostats d'ambiance, collecteurs de chauffage et boîtiers de régulation : génériques ou des catalogues (Gira, MDT, COSMO, …) ; choisissez-en un, puis cliquez sur le mur : il se place à sa hauteur de pose	Tomas de corriente, de datos y de antena, interruptores, pulsadores y termostatos de ambiente, colectores de calefacción y cajas de regulación: genéricos o de los catálogos (Gira, MDT, COSMO, …); elija uno y haga clic en la pared: se coloca a su altura de montaje
 Socket outlets, switches, lights and heating elements of a level and their circuits	Steckdosen, Schalter, Leuchten und Heizelemente einer Ebene und ihre Stromkreise	Prises, interrupteurs, luminaires et éléments chauffants d'un niveau et leurs circuits	Tomas de corriente, interruptores, luminarias y elementos calefactores de un nivel y sus circuitos
@@ -2783,6 +2797,7 @@ Total selectivity	Vollselektivität	Sélectivité totale	Selectividad total
 Touch screen	Touchscreen	Écran tactile	Pantalla táctil
 Transfer project parts to database	Projektartikel in die Datenbank übernehmen	Transférer les articles du projet dans la base	Transferir los artículos del proyecto a la base de datos
 Translate the project texts; documentation per language	Projekttexte übersetzen; Dokumentation je Sprache	Traduire les textes du projet ; documentation par langue	Traducir los textos del proyecto; documentación por idioma
+Transparency: how much of the paper shows through	Transparenz: wie viel vom Papier durchscheint	Transparence : part du papier qui transparaît	Transparencia: cuánto del papel se ve a través
 Try again	Erneut versuchen	Réessayer	Reintentar
 Try again now	Jetzt erneut versuchen	Réessayer maintenant	Intentar de nuevo ahora
 Turn	Drehung	Rotation	Giro
@@ -3104,11 +3119,13 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} (locked by {})	{} (gesperrt von {})	{} (verrouillé par {})	{} (bloqueado por {})
 {} (no such device)	{} (Gerät existiert nicht)	{} (appareil inexistant)	{} (el equipo no existe)
 {} (not placed in the layout)	{} (nicht im Aufbau platziert)	{} (non placé dans l'implantation)	{} (no colocado en el montaje)
+{} (original kept as {})	{} (Original gespeichert als {})	{} (original conservé sous {})	{} (original guardado como {})
 {} (project server, revision {})	{} (Projektserver, Revision {})	{} (serveur de projets, révision {})	{} (servidor de proyectos, revisión {})
 {} (revision {})	{} (Revision {})	{} (révision {})	{} (revisión {})
 {} (spare)	{} (Reserve)	{} (réserve)	{} (reserva)
 {} (subproject of {})	{} (Teilprojekt von {})	{} (sous-projet de {})	{} (subproyecto de {})
 {} (template of the user)	{} (Vorlage des Benutzers)	{} (modèle de l'utilisateur)	{} (plantilla del usuario)
+{} (the original could not be kept: {})	{} (das Original konnte nicht gespeichert werden: {})	{} (l'original n'a pas pu être conservé : {})	{} (no se pudo guardar el original: {})
 {} (unused)	{} (unbenutzt)	{} (inutilisée)	{} (sin usar)
 {} ({} of {})	{} ({} von {})	{} ({} sur {})	{} ({} de {})
 {} ({} open)	{} ({} offen)	{} ({} à traduire)	{} ({} pendientes)

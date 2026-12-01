@@ -41,7 +41,7 @@ fn archive_contains_project_files_and_manifest() {
     let opts = ArchiveOptions { comment: "Handover".into(), date: "2026-10-24".into(), pdf: true, compact: true };
     let bytes = archive(&prj, &opts);
     let m = manifest(&bytes).unwrap();
-    assert_eq!((m.name.as_str(), m.archived.as_str(), m.comment.as_str(), m.format), ("Demo conveyor", "2026-10-24", "Handover", BASE_FORMAT));
+    assert_eq!((m.name.as_str(), m.archived.as_str(), m.comment.as_str(), m.format), ("Demo conveyor", "2026-10-24", "Handover", FORMAT));
     assert_eq!(m.version, ARCHIVE_VERSION);
     // The files of a split project, its index first, and the PDF.
     assert_eq!((m.files.first().map(String::as_str), m.files.last().map(String::as_str)), (Some(storage::INDEX), Some("project.pdf")));
@@ -113,15 +113,15 @@ fn old_files_are_converted() {
     let (prj, conv) = convert(old).unwrap();
     assert_eq!(conv.from, 0);
     assert!(conv.converted() && !conv.newer());
-    assert_eq!(conv.steps.len(), 3);
+    assert_eq!(conv.steps.len(), 4);
     assert!(conv.message().unwrap().contains("1"));
-    assert_eq!(prj.format, BASE_FORMAT);
+    assert_eq!(prj.format, FORMAT);
     assert_eq!(prj.devices["-K1"].parts.len(), 1);
-    assert!(prj.to_json().contains(&format!("\"format\": {BASE_FORMAT}")));
+    assert!(prj.to_json().contains(&format!("\"format\": {FORMAT}")));
 
     let (_, current) = read_project(prj.to_json().as_bytes()).unwrap();
-    assert_eq!(current, Conversion { from: BASE_FORMAT, steps: Vec::new() });
-    let newer = prj.to_json().replace(&format!("\"format\": {BASE_FORMAT}"), "\"format\": 99");
+    assert_eq!(current, Conversion { from: FORMAT, steps: Vec::new() });
+    let newer = prj.to_json().replace(&format!("\"format\": {FORMAT}"), "\"format\": 99");
     let (_, conv) = convert(&newer).unwrap();
     assert!(conv.newer());
     assert!(conv.message().is_some());
@@ -129,10 +129,10 @@ fn old_files_are_converted() {
 }
 
 #[test]
-fn page_aspects_raise_the_format_only_when_used() {
+fn page_aspects_are_written_only_when_used() {
     let mut prj = demo_project();
     let plain = prj.to_json();
-    assert!(plain.contains(&format!("\"format\": {BASE_FORMAT},")));
+    assert!(plain.contains(&format!("\"format\": {FORMAT},")));
     for key in ["designation", "page_aspects", "page_tree", "page_numbers"] {
         assert!(!plain.contains(&format!("\"{key}\"")), "{key} in a file without page aspects");
     }

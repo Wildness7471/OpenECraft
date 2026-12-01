@@ -279,7 +279,6 @@ Cancel / select tool / clear selection	Anuluj / wybierz narzędzie / wyczyść z
 Card	Karta
 Cards without station: {}	Karty bez stacji: {}
 Cell temperatures of the strings	Temperatury ogniw łańcuchów
-Centre	Środek
 Change project properties of the selected projects	Zmień właściwości projektu zaznaczonych projektów
 Change request	Wniosek o zmianę
 Change requests	Wnioski o zmianę
@@ -854,7 +853,6 @@ Forms	Formularze
 Formula	Formuła
 Formulas	Formuły
 Form…	Formularz…
-Frame	Ramka
 Frame of all pages that do not choose one	Ramka wszystkich stron, które nie wybierają własnej
 Free air	Swobodnie w powietrzu
 Free air factor	Współczynnik swobodnego prowadzenia
@@ -867,7 +865,6 @@ Freestanding PV array {}: {} modules, {} kWp	Naziemne pole PV {}: {} modułów, 
 Freestanding PV arrays	Naziemne pola PV
 Freeze all routes	Zamroź wszystkie trasy
 Freeze route	Zamroź trasę
-Frequency	Częstotliwość
 From / to	Od / do
 From a template file…	Z pliku szablonu…
 From row to row; 0: free of shade in winter	Od rzędu do rzędu; 0: bez zacienienia zimą

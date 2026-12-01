@@ -60,6 +60,7 @@ Cannot write {}: {}	Impossibile scrivere {}: {}
 Catalog	Catalogo
 Catalog id	ID catalogo
 Category	Categoria
+Centre	Centro
 Centred	Centrato
 Certificates	Certificati
 Change	Modifica
@@ -203,6 +204,8 @@ Fluid device	Dispositivo fluidico
 Fluid device groups	Gruppi di dispositivi fluidici
 Fluid netlist	Netlist fluidica
 Format	Formato
+Frame	Cornice
+Frequency	Frequenza
 Frequency converter	Convertitore di frequenza
 From	Da
 Function	Funzione
@@ -284,6 +287,7 @@ Light	Chiaro
 Limit (%)	Limite (%)
 Limits	Limiti
 Line	Linea
+Lines	Linee
 Link	Link
 Linked	Collegato
 Load	Utenza

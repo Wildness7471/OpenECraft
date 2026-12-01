@@ -58,6 +58,7 @@ Cannot write {}: {}	{} に書き込めません: {}
 Catalog	カタログ
 Catalog id	カタログ ID
 Category	カテゴリ
+Centre	中央
 Centred	中央
 Certificates	証明書
 Change	変更
@@ -200,6 +201,8 @@ Fluid device	流体デバイス
 Fluid device groups	流体デバイスグループ
 Fluid netlist	流体ネットリスト
 Format	書式
+Frame	枠
+Frequency	周波数
 Frequency converter	インバーター
 From	接続元
 Function	機能
@@ -281,6 +284,7 @@ Light	ライト
 Limit (%)	上限 (%)
 Limits	制限値
 Line	線
+Lines	線
 Link	リンク
 Linked	リンク済み
 Load	負荷

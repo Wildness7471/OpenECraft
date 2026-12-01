@@ -136,6 +136,7 @@ pub static TABS: &[Tab] = &[
                 tr_const!("Routing"),
                 &[S(C::AutoConnect), S(C::KeepConnections), S(C::Route), S(C::AutoConnectSelection), S(C::JoinCollinear), S(C::ApplyConnDefs)],
             ),
+            g("object_snap", tr_const!("Object snap"), &[S(C::SnapEndpoint), S(C::SnapMidpoint), S(C::SnapIntersection), S(C::SnapPerpendicular), S(C::SnapTangent), S(C::SnapCentre)]),
             g("layer", tr_const!("Layer"), &[L(C::ActiveLayer), S(C::LayersPane)]),
             g("properties", tr_const!("Properties"), &[L(C::Properties), S(C::PropertiesPane)]),
         ],
@@ -311,6 +312,15 @@ pub static TABS: &[Tab] = &[
 
 pub fn tab(id: TabId) -> &'static Tab {
     TABS.iter().find(|t| t.id == id).expect("every tab is defined")
+}
+
+/// The tab an arrow key reaches from `current` among the tabs `shown` (in ribbon order):
+/// `step` is -1 for left and 1 for right; the ends wrap around. An unknown `current`
+/// gives the first tab.
+pub fn step_tab(shown: &[TabId], current: TabId, step: i32) -> Option<TabId> {
+    let n = shown.len() as i32;
+    let at = shown.iter().position(|t| *t == current).map_or(0, |i| (i as i32 + step).rem_euclid(n) as usize);
+    shown.get(at).copied()
 }
 
 /// Which groups of a tab are drawn collapsed (one dropdown button per group) so that the

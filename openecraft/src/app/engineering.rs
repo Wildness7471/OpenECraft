@@ -717,6 +717,7 @@ impl App {
         let (mut readdress, mut export, mut import) = (false, false, false);
         let mut edits: Vec<(plc::Point, String, String, String)> = Vec::new();
         let mut jump = None;
+        let mut probe: Option<plc::Point> = None;
         ui.scope(|ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("Card"));
@@ -753,9 +754,13 @@ impl App {
                     // One cell per widget: a scope (push_id) would put the whole row into
                     // one cell. The ids follow the point, so a row keeps the focus when
                     // its new address sorts it elsewhere.
+                    let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &[], &points);
                     for p in &points {
                         let key = (p.id, p.channel_index);
-                        ui.label(&p.card);
+                        let probed = shown.plc.contains(&(p.page, p.id));
+                        if ui.selectable_label(probed, &p.card).clicked() {
+                            probe = Some(p.clone());
+                        }
                         ui.label(&p.channel);
                         ui.label(&p.terminal);
                         let mut addr = p.address.clone();
@@ -808,6 +813,9 @@ impl App {
         }
         if let Some((pg, id)) = jump {
             self.goto(pg, id);
+        }
+        if let Some(p) = probe {
+            self.probe_plc_point(&p);
         }
     }
 }

@@ -279,7 +279,6 @@ Cancel / select tool / clear selection	İptal / araç seç / seçimi temizle
 Card	Kart
 Cards without station: {}	İstasyonsuz kartlar: {}
 Cell temperatures of the strings	Dizilerin hücre sıcaklıkları
-Centre	Merkez
 Change project properties of the selected projects	Seçili projelerin proje özelliklerini değiştir
 Change request	Değişiklik talebi
 Change requests	Değişiklik talepleri
@@ -854,7 +853,6 @@ Forms	Formlar
 Formula	Formül
 Formulas	Formüller
 Form…	Form…
-Frame	Çerçeve
 Frame of all pages that do not choose one	Kendi çerçevesini seçmeyen tüm sayfaların çerçevesi
 Free air	Serbest havada
 Free air factor	Serbest hava faktörü
@@ -867,7 +865,6 @@ Freestanding PV array {}: {} modules, {} kWp	Arazi tipi PV dizisi {}: {} modül,
 Freestanding PV arrays	Arazi tipi PV dizileri
 Freeze all routes	Tüm güzergâhları dondur
 Freeze route	Güzergâhı dondur
-Frequency	Frekans
 From / to	Başlangıç / hedef
 From a template file…	Bir şablon dosyasından…
 From row to row; 0: free of shade in winter	Sıradan sıraya; 0: kışın gölgesiz

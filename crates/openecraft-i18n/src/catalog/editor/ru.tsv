@@ -279,7 +279,6 @@ Cancel / select tool / clear selection	Отмена / выбрать инстр�
 Card	Плата
 Cards without station: {}	Платы без станции: {}
 Cell temperatures of the strings	Температуры элементов цепочек
-Centre	По центру
 Change project properties of the selected projects	Изменить свойства выбранных проектов
 Change request	Запрос на изменение
 Change requests	Запросы на изменение
@@ -853,7 +852,6 @@ Forms	Формы
 Formula	Формула
 Formulas	Формулы
 Form…	Форма…
-Frame	Рамка
 Frame of all pages that do not choose one	Рамка всех листов, для которых она не выбрана
 Free air	Открытая прокладка
 Free air factor	Коэффициент открытой прокладки
@@ -866,7 +864,6 @@ Freestanding PV array {}: {} modules, {} kWp	Наземное фотоэлект
 Freestanding PV arrays	Наземные фотоэлектрические поля
 Freeze all routes	Зафиксировать все трассы
 Freeze route	Зафиксировать трассу
-Frequency	Частота
 From / to	От / к
 From a template file…	Из файла шаблона…
 From row to row; 0: free of shade in winter	От ряда к ряду; 0: без затенения зимой

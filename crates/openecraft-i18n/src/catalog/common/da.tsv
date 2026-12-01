@@ -60,6 +60,7 @@ Cannot write {}: {}	{} kan ikke skrives: {}
 Catalog	Katalog
 Catalog id	Katalog-id
 Category	Kategori
+Centre	Midte
 Centred	Centreret
 Certificates	Certifikater
 Change	Ændring
@@ -203,6 +204,8 @@ Fluid device	Fluidenhed
 Fluid device groups	Fluidenhedsgrupper
 Fluid netlist	Fluidnetliste
 Format	Format
+Frame	Ramme
+Frequency	Frekvens
 Frequency converter	Frekvensomformer
 From	Fra
 Function	Funktion
@@ -284,6 +287,7 @@ Light	Lys
 Limit (%)	Grænse (%)
 Limits	Grænser
 Line	Linje
+Lines	Linjer
 Link	Link
 Linked	Tilknyttet
 Load	Belastning

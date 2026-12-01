@@ -58,6 +58,7 @@ Cannot write {}: {}	{0}을(를) 쓸 수 없음: {1}
 Catalog	카탈로그
 Catalog id	카탈로그 ID
 Category	범주
+Centre	중앙
 Centred	가운데
 Certificates	인증서
 Change	변경
@@ -200,6 +201,8 @@ Fluid device	유체 장치
 Fluid device groups	유체 장치 그룹
 Fluid netlist	유체 네트 목록
 Format	형식
+Frame	프레임
+Frequency	주파수
 Frequency converter	주파수 변환기
 From	시작
 Function	기능
@@ -281,6 +284,7 @@ Light	밝게
 Limit (%)	한계(%)
 Limits	한계값
 Line	선
+Lines	선
 Link	링크
 Linked	연결됨
 Load	부하

@@ -67,6 +67,7 @@ pub fn builtin() -> Vec<Check> {
         entry("translations", tr_const!("Project languages"), |prj, _| check_translations(prj)),
         entry("harnesses", tr_const!("Harnesses"), check_harnesses),
         entry("open_wire_ends", tr_const!("Open wire ends"), |prj, _| check_open_wire_ends(prj)),
+        entry("moved_lines", tr_const!("Lines left by a move"), |prj, _| check_moved_lines(prj)),
     ]
 }
 
@@ -414,6 +415,21 @@ fn check_open_wire_ends(prj: &Project) -> Vec<Issue> {
         let at_edge = |x: f32| x - area.min.x <= EDGE || area.max.x - x <= EDGE;
         for (id, q) in crate::netlist::open_wire_ends(prj, pg).into_iter().filter(|(_, q)| !at_edge(q.x)) {
             v.push(crate::issue!(Severity::Warning, Some((pi, id)), "Wire ends open at {}", loc_str(prj, pi, q)));
+        }
+    }
+    v
+}
+
+/// Lines a move of their device left open ([`crate::model::WireSettings::warn_moved`]),
+/// one warning per line, until it ends at something again.
+pub(crate) fn check_moved_lines(prj: &Project) -> Vec<Issue> {
+    let mut v = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, pg)| !pg.moved_lines.is_empty()) {
+        let open = crate::netlist::open_wire_ends(prj, pg);
+        for m in &pg.moved_lines {
+            if open.iter().any(|(id, q)| *id == m.wire && q.same(m.at)) {
+                v.push(crate::issue!(Severity::Warning, Some((pi, m.wire)), "Line left open at {} after its device moved", loc_str(prj, pi, m.at)));
+            }
         }
     }
     v

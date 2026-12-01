@@ -127,6 +127,8 @@ impl App {
         });
         ui.add_space(12.0);
         self.recent_list(ui);
+        ui.add_space(12.0);
+        self.example_list(ui);
     }
 
     /// Projects opened or saved lately (desktop: open by click).
@@ -282,3 +284,6 @@ pub(super) fn tile(ui: &mut egui::Ui, icon: Icon, title: &str) -> egui::Response
     ui.painter().galley(egui::pos2(rect.center().x - galley.size().x / 2.0, rect.min.y + 56.0), galley, v.text_color());
     resp
 }
+
+#[cfg(test)]
+mod tests;

@@ -14,6 +14,11 @@ cargo clippy --workspace --all-targets
 cargo clippy -p openecraft -p openecraft-parts-manager -p openecraft-website --target wasm32-unknown-unknown
 ```
 
+- Speed budgets: `cargo bench -p openecraft-core --bench speed` measures open, edit + analysis
+  refresh, drawing and switching a page and the full checks on the generated 1,000-page project and exits
+  with an error over a limit (`-- all` or `-- 5000` adds the 5,000-page one, minutes and several
+  GB of memory); CI's job `bench` runs the 1,000-page one, `bench.yml` both nightly and on the
+  label `bench-5000` (`docs/architecture.md`, "Benchmarks")
 - Desktop: `cargo run --release -p openecraft`
 - Parts server: `cargo run -p openecraft-parts-server -- --token <secret>` (http://127.0.0.1:8090)
 - Project server: `cargo run -p openecraft-project-server -- --token <secret>` (http://127.0.0.1:8091;

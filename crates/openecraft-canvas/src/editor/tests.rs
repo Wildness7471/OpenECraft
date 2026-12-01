@@ -1641,3 +1641,39 @@ fn width_factor_narrows_the_text_on_screen_around_its_anchor() {
         assert!((at(b0, b1) - anchor).abs() < 8.0, "{h:?}: narrow text anchored at {}", at(b0, b1));
     }
 }
+
+#[test]
+fn object_snaps_pull_the_pointer_onto_points_of_the_drawing_when_on() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 1, a: p(10.3, 20.7), b: p(50.3, 20.7), ..Default::default() });
+    let mut ed = Editor::default();
+    let grid_point = ed.snap_pointer(&prj, 0, 1, p(30.9, 40.1), None);
+    assert_eq!(grid_point, p(32.0, 40.0), "off by default: the grid");
+    assert_eq!(ed.snap_found, None);
+    ed.snap_kinds = ed.snap_kinds.toggled(SnapKind::Endpoint).toggled(SnapKind::Midpoint);
+    assert_eq!(ed.snap_pointer(&prj, 0, 1, p(10.9, 21.1), None), p(10.3, 20.7));
+    assert_eq!(ed.snap_found.map(|s| s.kind), Some(SnapKind::Endpoint));
+    assert_eq!(ed.snap_pointer(&prj, 0, 1, p(30.0, 21.0), None), p(30.3, 20.7));
+    assert_eq!(ed.snap_found.map(|s| s.kind), Some(SnapKind::Midpoint));
+    assert_eq!(ed.snap_pointer(&prj, 0, 1, p(100.0, 100.0), None), p(100.0, 100.0), "nothing near: the grid");
+}
+
+#[test]
+fn hit_test_on_a_page_of_50000_objects_stays_under_1_ms() {
+    let mut prj = Project::default();
+    prj.pages[0].wires = (0..50_000u64).map(|i| {
+        let a = p((i % 250) as f32 * 8.0, (i / 250) as f32 * 8.0);
+        Wire { id: i + 1, a, b: a + p(4.0, 0.0), ..Default::default() }
+    }).collect();
+    let ed = Editor { index_analysis: Some(1), ..Default::default() };
+    assert_eq!(ed.hit(&prj, 0, p(2.0, 0.0)), Some(1));
+    let started = std::time::Instant::now();
+    let mut hits = 0;
+    for i in 0..1000u64 {
+        hits += ed.hit(&prj, 0, p((i % 250) as f32 * 8.0 + 2.0, (i / 250) as f32 * 8.0 + 0.2)).is_some() as usize;
+    }
+    let each = started.elapsed().as_secs_f64(); // 1000 hits: seconds in total are ms each
+    assert_eq!(hits, 1000);
+    let limit = if cfg!(debug_assertions) { 25.0 } else { 1.0 };
+    assert!(each < limit, "{each} ms per hit test");
+}

@@ -60,6 +60,7 @@ Cannot write {}: {}	Не удаётся записать {}: {}
 Catalog	Каталог
 Catalog id	ID каталога
 Category	Категория
+Centre	По центру
 Centred	По центру
 Certificates	Сертификаты
 Change	Изменение
@@ -203,6 +204,8 @@ Fluid device	Устройство гидропневматики
 Fluid device groups	Группы устройств гидропневматики
 Fluid netlist	Список цепей гидропневматики
 Format	Формат
+Frame	Рамка
+Frequency	Частота
 Frequency converter	Преобразователь частоты
 From	От
 Function	Функция
@@ -284,6 +287,7 @@ Light	Светлая
 Limit (%)	Предел (%)
 Limits	Пределы
 Line	Линия
+Lines	Линии
 Link	Связь
 Linked	Связано
 Load	Нагрузка

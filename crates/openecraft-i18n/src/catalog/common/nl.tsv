@@ -60,6 +60,7 @@ Cannot write {}: {}	Kan {} niet schrijven: {}
 Catalog	Catalogus
 Catalog id	Catalogus-ID
 Category	Categorie
+Centre	Midden
 Centred	Gecentreerd
 Certificates	Certificaten
 Change	Wijziging
@@ -203,6 +204,8 @@ Fluid device	Vloeistoftechnisch apparaat
 Fluid device groups	Vloeistoftechnische apparaatgroepen
 Fluid netlist	Fluïdumnetlijst
 Format	Indeling
+Frame	Kader
+Frequency	Frequentie
 Frequency converter	Frequentieomvormer
 From	Van
 Function	Functie
@@ -284,6 +287,7 @@ Light	Licht
 Limit (%)	Grenswaarde (%)
 Limits	Grenswaarden
 Line	Lijn
+Lines	Lijnen
 Link	Koppeling
 Linked	Gekoppeld
 Load	Belasting

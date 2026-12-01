@@ -279,7 +279,6 @@ Cancel / select tool / clear selection	Peruuta / valitse työkalu / tyhjennä va
 Card	Kortti
 Cards without station: {}	Kortit ilman asemaa: {}
 Cell temperatures of the strings	Merkkijonojen kennolämpötilat
-Centre	Keskikohta
 Change project properties of the selected projects	Muuta valittujen projektien ominaisuuksia
 Change request	Muutospyyntö
 Change requests	Muutospyynnöt
@@ -854,7 +853,6 @@ Forms	Lomakkeet
 Formula	Kaava
 Formulas	Kaavat
 Form…	Lomake…
-Frame	Kehys
 Frame of all pages that do not choose one	Kaikkien niiden sivujen kehys, jotka eivät valitse omaa
 Free air	Vapaa reititys
 Free air factor	Vapaan reitityksen kerroin
@@ -867,7 +865,6 @@ Freestanding PV array {}: {} modules, {} kWp	Maa-asennettu aurinkopaneelikenttä
 Freestanding PV arrays	Maa-asennetut aurinkopaneelikentät
 Freeze all routes	Lukitse kaikki reitit
 Freeze route	Lukitse reitti
-Frequency	Taajuus
 From / to	Mistä / mihin
 From a template file…	Mallitiedostosta…
 From row to row; 0: free of shade in winter	Rivistä riviin; 0: varjoton talvella

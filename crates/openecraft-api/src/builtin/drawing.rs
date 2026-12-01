@@ -273,6 +273,7 @@ pub static COMMANDS: &[Spec] = &[
             optional("jump_wire", Kind::Str, tr_const!("The wire that jumps: vertical or horizontal")),
             optional("tee", Kind::Str, tr_const!("T-connections: dot, large_dot or none")),
             optional("reroute", Kind::Bool, tr_const!("Route the connections of moved items anew: shortest way with the fewest bends and crossings")),
+            optional("warn_moved", Kind::Bool, tr_const!("Moving a device leaves its lines and lists a warning per line instead of reconnecting them with corners")),
         ],
         run: wire_settings,
     },
@@ -1160,7 +1161,8 @@ fn add_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     let id = prj.new_id();
-    let mut t = TextItem { id, pos, text: a.req("text").into(), size: 3.5, ..Default::default() };
+    let layer = openecraft_core::graphics::new_item_layer(prj, "", openecraft_core::graphics::GraphicKind::Text);
+    let mut t = TextItem { id, pos, text: a.req("text").into(), size: 3.5, layer, ..Default::default() };
     text_style_args(&mut t, a)?;
     let out = text_json(&t);
     prj.pages[i].texts.push(t);
@@ -1229,7 +1231,10 @@ fn wire_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(v) = a.value("reroute").and_then(Value::as_bool) {
         s.reroute = v;
     }
-    Ok(json!({ "jump": s.jump.key(), "jump_wire": s.jump_wire.key(), "tee": s.tee.key(), "reroute": s.reroute }))
+    if let Some(v) = a.value("warn_moved").and_then(Value::as_bool) {
+        s.warn_moved = v;
+    }
+    Ok(json!({ "jump": s.jump.key(), "jump_wire": s.jump_wire.key(), "tee": s.tee.key(), "reroute": s.reroute, "warn_moved": s.warn_moved }))
 }
 
 fn align_items(prj: &mut Project, a: &Args) -> Result<Value, String> {

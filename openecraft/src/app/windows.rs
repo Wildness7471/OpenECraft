@@ -281,6 +281,7 @@ impl App {
     pub(super) fn reports_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
         let mut jump = None;
+        let mut probe_row: Option<usize> = None;
         let mut export = None;
         let mut export_xlsx = None;
         let mut add_page = None;
@@ -323,9 +324,24 @@ impl App {
                         ui.label(RichText::new(h).strong());
                     }
                     ui.end_row();
+                    let is_bom = kind == ReportKind::BillOfMaterials.into();
+                    let bom = if is_bom { openecraft_core::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
+                    let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &bom, &[]);
+                    // `integration::bom` leaves out the rows without a part: count the lines it keeps.
+                    let mut line = 0;
                     for (row, target) in table.rows.iter().zip(&table.targets) {
+                        let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
+                            line += 1;
+                            line - 1
+                        });
+                        let here = index.is_some_and(|i| shown.bom.contains(&i));
                         for (i, cell) in row.iter().enumerate() {
-                            if i == 0 && target.is_some() {
+                            if is_bom && i == 3 {
+                                let text = if here { RichText::new(cell).strong() } else { RichText::new(cell) };
+                                if ui.selectable_label(here, text).clicked() {
+                                    probe_row = index;
+                                }
+                            } else if i == 0 && target.is_some() {
                                 if ui.link(cell).clicked() {
                                     jump = *target;
                                 }
@@ -343,6 +359,9 @@ impl App {
         });
         if let Some((pg, id)) = jump {
             self.goto(pg, id);
+        }
+        if let Some(index) = probe_row {
+            self.probe_bom_line(index);
         }
         if let Some(kind) = export_xlsx {
             if let Some(t) = self.session.analysis.report(&self.session.prj, kind) {

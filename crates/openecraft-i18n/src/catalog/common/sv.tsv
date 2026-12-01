@@ -60,6 +60,7 @@ Cannot write {}: {}	Det går inte att skriva {}: {}
 Catalog	Katalog
 Catalog id	Katalog-ID
 Category	Kategori
+Centre	Mitten
 Centred	Centrerad
 Certificates	Certifikat
 Change	Ändring
@@ -203,6 +204,8 @@ Fluid device	Fluidapparat
 Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
 Format	Format
+Frame	Ram
+Frequency	Frekvens
 Frequency converter	Frekvensomriktare
 From	Från
 Function	Funktion
@@ -284,6 +287,7 @@ Light	Ljust
 Limit (%)	Gräns (%)
 Limits	Gränsvärden
 Line	Linje
+Lines	Linjer
 Link	Länk
 Linked	Länkad
 Load	Last
