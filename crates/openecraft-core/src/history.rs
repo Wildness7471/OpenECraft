@@ -1,38 +1,61 @@
-//! Undo / redo by snapshot comparison: every committed change of the project
-//! (from the canvas, the property panel, dialogs, ...) becomes one undo step.
+//! Undo / redo of a project edited in place: every committed change of the project
+//! (from the canvas, the property panel, dialogs, ...) becomes one undo step. A thin
+//! wrapper over the [`Engine`]: `track` finds what changed by comparison and applies it
+//! as one `Op::Legacy` transaction (`docs/roadmap/plans/2-3-operations.md`).
 
+use crate::engine::{ClientId, Engine, Log, Op, Origin, Patch, Txn};
 use crate::model::Project;
 
 const MAX_STEPS: usize = 200;
 
 pub struct History {
-    /// Earlier and later states, each with its id.
-    undo: Vec<(Project, u64)>,
-    redo: Vec<(Project, u64)>,
-    committed: Project,
+    /// Owns the committed project, the steps and the log.
+    engine: Engine,
+    /// Ids of the states around the steps, parallel to the engine's stacks (oldest first).
+    undo: Vec<u64>,
+    redo: Vec<u64>,
     /// Id of the committed state: undo and redo bring back the id of the state they
     /// restore, so a state can be recognised (e.g. the saved one).
     state: u64,
     next_state: u64,
     /// Incremented on every change; used to invalidate caches.
     pub rev: u64,
+    /// Recorded with the next steps in the log; the front end sets them.
+    pub client: ClientId,
+    pub origin: Origin,
+    /// The core has no clock on wasm: the front end sets the time of the next steps.
+    pub time_ms: u64,
 }
 
 impl History {
     pub fn new(prj: &Project) -> History {
-        History { undo: Vec::new(), redo: Vec::new(), committed: prj.clone(), state: 1, next_state: 2, rev: 1 }
+        History {
+            engine: Engine::new(prj.clone()).with_limit(MAX_STEPS),
+            undo: Vec::new(),
+            redo: Vec::new(),
+            state: 1,
+            next_state: 2,
+            rev: 1,
+            client: ClientId::default(),
+            origin: Origin::default(),
+            time_ms: 0,
+        }
     }
 
     /// Call once per frame. `can_commit` is false while the user is still dragging
     /// or typing, so that a whole gesture becomes one undo step.
     /// Returns whether a change was committed.
     pub fn track(&mut self, prj: &Project, can_commit: bool) -> bool {
-        if !can_commit || *prj == self.committed {
+        if !can_commit {
             return false;
         }
-        let prev = std::mem::replace(&mut self.committed, prj.clone());
+        let Some(patch) = Patch::between(self.engine.project(), prj) else { return false };
+        let txn = Txn::new(self.client, self.origin, "", self.time_ms, vec![Op::Legacy(Box::new(patch))]);
+        if self.engine.apply(txn).is_err() {
+            return false;
+        }
         let state = self.new_state();
-        self.undo.push((prev, std::mem::replace(&mut self.state, state)));
+        self.undo.push(std::mem::replace(&mut self.state, state));
         if self.undo.len() > MAX_STEPS {
             self.undo.remove(0);
         }
@@ -48,7 +71,12 @@ impl History {
 
     /// The project as last committed.
     pub fn committed(&self) -> &Project {
-        &self.committed
+        self.engine.project()
+    }
+
+    /// The transactions applied so far (steps, undos, redos and rebases), oldest first.
+    pub fn log(&self) -> &Log {
+        self.engine.log()
     }
 
     /// Id of the committed state.
@@ -59,51 +87,61 @@ impl History {
     /// Applies `f` to the project and all undo / redo steps (changes of other users
     /// of a shared project, which undo must not take back).
     pub fn rebase(&mut self, prj: &mut Project, f: impl Fn(&Project) -> Project) {
+        self.engine.rebase(self.client, self.origin, self.time_ms, &f);
         // Every state changes: none of them is a state seen before.
         let mut next = self.next_state;
-        for (p, id) in self.undo.iter_mut().chain(self.redo.iter_mut()) {
-            *p = f(p);
+        for id in self.undo.iter_mut().chain(self.redo.iter_mut()) {
             *id = next;
             next += 1;
         }
         self.next_state = next;
-        self.committed = f(&self.committed);
         self.state = self.new_state();
         *prj = f(prj);
         self.rev += 1;
     }
 
     pub fn can_undo(&self) -> bool {
-        !self.undo.is_empty()
+        self.engine.can_undo(self.client)
     }
 
     pub fn can_redo(&self) -> bool {
-        !self.redo.is_empty()
+        self.engine.can_redo(self.client)
     }
 
     /// Steps that can be undone (the undo list of the quick access row).
     pub fn undo_steps(&self) -> usize {
-        self.undo.len()
+        self.engine.undo_steps(self.client)
     }
 
     pub fn redo_steps(&self) -> usize {
-        self.redo.len()
+        self.engine.redo_steps(self.client)
     }
 
     pub fn undo(&mut self, prj: &mut Project) {
-        if let Some((prev, id)) = self.undo.pop() {
-            self.redo.push((std::mem::replace(&mut self.committed, prev), std::mem::replace(&mut self.state, id)));
-            *prj = self.committed.clone();
-            self.rev += 1;
+        // Fails only when the engine's project was changed behind its back: nothing to undo then.
+        if let Ok(Some(_)) = self.engine.undo(self.client, self.time_ms) {
+            if let Some(id) = self.undo.pop() {
+                self.redo.push(std::mem::replace(&mut self.state, id));
+            }
+            self.restore(prj);
         }
     }
 
     pub fn redo(&mut self, prj: &mut Project) {
-        if let Some((next, id)) = self.redo.pop() {
-            self.undo.push((std::mem::replace(&mut self.committed, next), std::mem::replace(&mut self.state, id)));
-            *prj = self.committed.clone();
-            self.rev += 1;
+        if let Ok(Some(_)) = self.engine.redo(self.client, self.time_ms) {
+            if let Some(id) = self.redo.pop() {
+                self.undo.push(std::mem::replace(&mut self.state, id));
+            }
+            self.restore(prj);
         }
+    }
+
+    /// Sets `prj` to the committed project, keeping the two fields that take no part in comparison.
+    fn restore(&mut self, prj: &mut Project) {
+        let (floor, cache) = (prj.id_floor, prj.symbol_cache.clone());
+        *prj = self.engine.project().clone();
+        (prj.id_floor, prj.symbol_cache) = (floor, cache);
+        self.rev += 1;
     }
 }
 

@@ -11,6 +11,9 @@ use crate::model::*;
 #[serde(rename_all = "snake_case")]
 pub enum Op {
     Legacy(Box<Patch>),
+    /// A change made to the project and to every step of the history alike (what other
+    /// users of a shared project did): the steps are rewritten, none is undone across it.
+    Rebase(Box<Patch>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -176,13 +179,14 @@ impl Op {
     pub fn inverse(&self) -> Op {
         match self {
             Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
+            Op::Rebase(p) => Op::Rebase(Box::new(p.inverse())),
         }
     }
 
     /// What the fields this op changes hold in `p` now, to put back when a later op fails.
     pub(super) fn saved(&self, p: &Project) -> Vec<FieldValue> {
         match self {
-            Op::Legacy(patch) => patch.changes.iter().map(|c| c.before.current(p)).collect(),
+            Op::Legacy(patch) | Op::Rebase(patch) => patch.changes.iter().map(|c| c.before.current(p)).collect(),
         }
     }
 
@@ -194,7 +198,7 @@ impl Op {
 
     pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
-            Op::Legacy(patch) => patch.apply(p),
+            Op::Legacy(patch) | Op::Rebase(patch) => patch.apply(p),
         }
     }
 }

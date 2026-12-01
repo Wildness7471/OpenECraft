@@ -31,9 +31,15 @@ pub struct Log {
 impl Log {
     // shortcut: unbounded in memory, until the log is persisted and trimmed
     pub(super) fn push(&mut self, kind: Kind, txn: Txn) -> u64 {
-        let seq = self.entries.len() as u64 + 1;
+        let seq = self.entries.last().map_or(0, |e| e.seq) + 1;
         self.entries.push(Entry { seq, kind, txn });
         seq
+    }
+
+    /// Drops the oldest entries beyond `max`; the others keep their numbers.
+    pub(super) fn trim(&mut self, max: usize) {
+        let extra = self.entries.len().saturating_sub(max);
+        self.entries.drain(..extra);
     }
 
     pub fn entries(&self) -> &[Entry] {

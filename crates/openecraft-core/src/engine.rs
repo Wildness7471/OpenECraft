@@ -21,11 +21,19 @@ pub struct Engine {
     /// Applied transactions of each client, newest last; undo applies their inverse.
     undo: BTreeMap<ClientId, Vec<Txn>>,
     redo: BTreeMap<ClientId, Vec<Txn>>,
+    /// Most steps kept in an undo stack, and twice that in the log.
+    limit: usize,
 }
 
 impl Engine {
     pub fn new(prj: Project) -> Engine {
-        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new() }
+        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), limit: usize::MAX }
+    }
+
+    /// Keeps at most `steps` undo steps per client (the oldest are dropped).
+    pub fn with_limit(mut self, steps: usize) -> Engine {
+        self.limit = steps;
+        self
     }
 
     pub fn project(&self) -> &Project {
@@ -45,8 +53,21 @@ impl Engine {
         self.run(&txn)?;
         self.redo.remove(&txn.client);
         let seq = self.log.push(Kind::Do, txn.clone());
-        self.undo.entry(txn.client).or_default().push(txn);
+        let stack = self.undo.entry(txn.client).or_default();
+        stack.push(txn);
+        if stack.len() > self.limit {
+            stack.remove(0);
+        }
+        self.log.trim(self.limit.saturating_mul(2));
         Ok(Some(seq))
+    }
+
+    pub fn undo_steps(&self, client: ClientId) -> usize {
+        self.undo.get(&client).map_or(0, Vec::len)
+    }
+
+    pub fn redo_steps(&self, client: ClientId) -> usize {
+        self.redo.get(&client).map_or(0, Vec::len)
     }
 
     pub fn can_undo(&self, client: ClientId) -> bool {
@@ -79,6 +100,46 @@ impl Engine {
         self.redo.get_mut(&client).and_then(Vec::pop);
         self.undo.entry(client).or_default().push(txn);
         Ok(Some(self.log.push(Kind::Redo, again)))
+    }
+
+    /// Changes the project by `f` and rewrites the steps of `client` the same way, so that
+    /// undo and redo keep what `f` did (changes of other users of a shared project). The
+    /// other clients' steps are dropped: they cannot be undone across it. Logged as one
+    /// `Op::Rebase`.
+    pub fn rebase(&mut self, client: ClientId, origin: Origin, time_ms: u64, f: impl Fn(&Project) -> Project) {
+        // The states before each undo step and after each redo step, newest first.
+        let mut backwards = vec![self.prj.clone()];
+        for t in self.undo.get(&client).into_iter().flatten().rev() {
+            let mut p = backwards.last().cloned().unwrap_or_default();
+            // Steps were applied to exactly these states, so the checks hold.
+            t.inverse().ops.iter().for_each(|o| _ = o.apply(&mut p));
+            backwards.push(p);
+        }
+        let mut forwards = vec![self.prj.clone()];
+        for t in self.redo.get(&client).into_iter().flatten().rev() {
+            let mut p = forwards.last().cloned().unwrap_or_default();
+            t.ops.iter().for_each(|o| _ = o.apply(&mut p));
+            forwards.push(p);
+        }
+        let (backwards, forwards): (Vec<_>, Vec<_>) = (backwards.iter().map(&f).collect(), forwards.iter().map(&f).collect());
+        let steps = |txns: Option<&mut Vec<Txn>>, states: &[Project], newest_first: bool| {
+            let Some(txns) = txns else { return };
+            let n = txns.len();
+            for (i, t) in txns.iter_mut().enumerate() {
+                // `states` run away from the current project: step i of n lies between entries n-i-1 and n-i.
+                let (from, to) = if newest_first { (&states[n - i], &states[n - i - 1]) } else { (&states[n - i - 1], &states[n - i]) };
+                t.ops = vec![Op::Legacy(Box::new(Patch::between(from, to).unwrap_or_default()))];
+            }
+        };
+        steps(self.undo.get_mut(&client), &backwards, true);
+        steps(self.redo.get_mut(&client), &forwards, false);
+        self.undo.retain(|c, _| *c == client);
+        self.redo.retain(|c, _| *c == client);
+        let after = backwards[0].clone();
+        let patch = Patch::between(&self.prj, &after).unwrap_or_default();
+        self.prj = after;
+        self.log.push(Kind::Do, Txn::new(client, origin, "rebase", time_ms, vec![Op::Rebase(Box::new(patch))]));
+        self.log.trim(self.limit.saturating_mul(2));
     }
 
     /// Applies the ops in order; when one fails, puts back the fields the earlier ones
