@@ -82,6 +82,31 @@ fn empty_apply_is_not_logged_and_keeps_redo() {
 }
 
 #[test]
+fn log_tells_undo_and_redo_from_a_command() {
+    let mut e = engine();
+    e.apply(set_id(A, 1, 2)).unwrap();
+    e.undo(A, 5).unwrap();
+    e.redo(A, 6).unwrap();
+    let kinds: Vec<Kind> = e.log().entries().iter().map(|x| x.kind).collect();
+    assert_eq!(kinds, [Kind::Do, Kind::Undo, Kind::Redo]);
+}
+
+#[test]
+fn failed_second_op_puts_back_the_first() {
+    let mut e = engine();
+    let before = e.project().clone();
+    let mut a = before.clone();
+    a.wire_colors = true;
+    a.info.name = "x".into();
+    let mut stale = Patch::between(&before, &a).unwrap();
+    // Second change of the same op does not match: the first one must be rolled back.
+    stale.changes[1].before = FieldValue::wire_colors(true);
+    let t = Txn::new(A, Origin::Editor, "x", 1, vec![Op::Legacy(Box::new(stale))]);
+    assert_eq!(e.apply(t), Err(EngineError::Stale("wire_colors".into())));
+    assert_eq!(*e.project(), before);
+}
+
+#[test]
 fn bad_op_leaves_state_unchanged() {
     let mut e = engine();
     let before = e.project().clone();

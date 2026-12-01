@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
-pub use log::{Entry, Log};
-pub use op::{Change, EngineError, Op, Patch};
+pub use log::{Entry, Kind, Log};
+pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};
 
 pub struct Engine {
@@ -44,7 +44,7 @@ impl Engine {
         }
         self.run(&txn)?;
         self.redo.remove(&txn.client);
-        let seq = self.log.push(txn.clone());
+        let seq = self.log.push(Kind::Do, txn.clone());
         self.undo.entry(txn.client).or_default().push(txn);
         Ok(Some(seq))
     }
@@ -59,6 +59,8 @@ impl Engine {
 
     /// Takes back the last transaction of `client`; `Ok(None)` when there is none.
     /// Fails, leaving everything as it was, when another client changed what it touched.
+    /// The step then stays on top of the stack (and so blocks the older ones of this
+    /// client) until the other change is undone: the barrier a later rebase may replace.
     pub fn undo(&mut self, client: ClientId, time_ms: u64) -> Result<Option<u64>, EngineError> {
         let Some(txn) = self.undo.get(&client).and_then(|s| s.last()).cloned() else { return Ok(None) };
         let mut inv = txn.inverse();
@@ -66,7 +68,7 @@ impl Engine {
         self.run(&inv)?;
         self.undo.get_mut(&client).and_then(Vec::pop);
         self.redo.entry(client).or_default().push(txn);
-        Ok(Some(self.log.push(inv)))
+        Ok(Some(self.log.push(Kind::Undo, inv)))
     }
 
     pub fn redo(&mut self, client: ClientId, time_ms: u64) -> Result<Option<u64>, EngineError> {
@@ -76,17 +78,20 @@ impl Engine {
         self.run(&again)?;
         self.redo.get_mut(&client).and_then(Vec::pop);
         self.undo.entry(client).or_default().push(txn);
-        Ok(Some(self.log.push(again)))
+        Ok(Some(self.log.push(Kind::Redo, again)))
     }
 
-    /// Runs the ops on a copy and keeps it only when all of them applied.
-    // shortcut: clones the whole project per transaction, until typed ops record only old values
+    /// Applies the ops in order; when one fails, puts back the fields the earlier ones
+    /// changed (only those are copied, not the whole project).
     fn run(&mut self, txn: &Txn) -> Result<(), EngineError> {
-        let mut next = self.prj.clone();
+        let mut saved = Vec::new();
         for op in &txn.ops {
-            op.apply(&mut next)?;
+            saved.push(op.saved(&self.prj));
+            if let Err(e) = op.apply(&mut self.prj) {
+                Op::restore(saved.concat(), &mut self.prj);
+                return Err(e);
+            }
         }
-        self.prj = next;
         Ok(())
     }
 }

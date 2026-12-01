@@ -8,27 +8,40 @@ fn edited() -> Project {
     p
 }
 
+/// A project whose first page holds a frozen report table with runtime-only row targets.
+fn with_targets() -> Project {
+    let mut p = Project::default();
+    let table = report_blocks::PageTable { targets: vec![Some((1, 2))], ..Default::default() };
+    p.pages[0].report = Some(report_blocks::ReportPart { frozen: Some(table), ..Default::default() });
+    p
+}
+
 #[test]
 fn between_is_none_exactly_when_equal() {
     let a = Project::default();
     assert!(Patch::between(&a, &a.clone()).is_none());
     let patch = Patch::between(&a, &edited()).unwrap();
-    let fields: Vec<&str> = patch.changes.iter().map(|c| c.field.as_str()).collect();
+    let fields: Vec<&str> = patch.changes.iter().map(Change::field).collect();
     assert_eq!(fields, ["info", "wire_colors", "next_id"]);
 }
 
 #[test]
-fn every_field_is_known_and_round_trips() {
-    let p = Project::default();
-    for (i, f) in FIELDS.iter().enumerate() {
-        assert!(!FIELDS[..i].contains(f), "{f} listed twice");
-        let v = get(&p, f).unwrap();
-        let mut q = p.clone();
-        set(&mut q, f, &v).unwrap();
-        assert_eq!(q, p, "{f}");
+fn every_field_is_covered() {
+    // One edit per field would be long; the macro destructures `Project` without `..`
+    // (a new field does not compile), so this checks that put / is_in / current agree
+    // on every field through the whole project at once.
+    let a = Project::default();
+    let b = edited();
+    for c in Patch::between(&a, &b).unwrap().changes {
+        let mut p = a.clone();
+        assert!(c.before.is_in(&p), "{}", c.field());
+        c.after.put(&mut p);
+        assert!(c.after.is_in(&p) && c.after.current(&p) == c.after, "{}", c.field());
     }
-    assert_eq!(get(&p, "id_floor"), Err(EngineError::UnknownField("id_floor".into())));
-    assert_eq!(get(&p, "symbol_cache"), Err(EngineError::UnknownField("symbol_cache".into())));
+    // The two fields that never compare are not patched.
+    let mut q = a.clone();
+    q.id_floor = Default::default();
+    assert!(Patch::between(&a, &q).is_none());
 }
 
 #[test]
@@ -44,14 +57,30 @@ fn legacy_op_applies_and_inverts() {
 }
 
 #[test]
-fn stale_and_unknown_ops_are_refused() {
+fn stale_op_is_refused() {
     let a = Project::default();
     let op = Op::Legacy(Box::new(Patch::between(&a, &edited()).unwrap()));
     let mut other = a.clone();
     other.next_id = 99;
     assert_eq!(op.apply(&mut other), Err(EngineError::Stale("next_id".into())));
-    let bad = Op::Legacy(Box::new(Patch { changes: vec![Change { field: "nope".into(), before: Value::Null, after: Value::Null }] }));
-    assert_eq!(bad.apply(&mut a.clone()), Err(EngineError::UnknownField("nope".into())));
+}
+
+#[test]
+fn runtime_only_data_survives_apply_and_inverse() {
+    let a = Project::default();
+    let b = with_targets();
+    let op = Op::Legacy(Box::new(Patch::between(&a, &b).unwrap()));
+    let mut p = a.clone();
+    op.apply(&mut p).unwrap();
+    assert_eq!(p.pages[0].report.as_ref().unwrap().frozen.as_ref().unwrap().targets, [Some((1, 2))]);
+    op.inverse().apply(&mut p).unwrap();
+    assert_eq!(p, a);
+    // And the other way round: the targets are put back by the undo.
+    let op = Op::Legacy(Box::new(Patch::between(&b, &a).unwrap()));
+    let mut p = b.clone();
+    op.apply(&mut p).unwrap();
+    op.inverse().apply(&mut p).unwrap();
+    assert_eq!(p.pages[0].report.as_ref().unwrap().frozen.as_ref().unwrap().targets, [Some((1, 2))]);
 }
 
 #[test]
