@@ -26,13 +26,18 @@ pub struct Entry {
 #[serde(default)]
 pub struct Log {
     entries: Vec<Entry>,
+    /// Most entries kept; the oldest are dropped on push. Not saved: zero means no limit.
+    #[serde(skip)]
+    pub(super) limit: usize,
 }
 
 impl Log {
-    // shortcut: unbounded in memory, until the log is persisted and trimmed
     pub(super) fn push(&mut self, kind: Kind, txn: Txn) -> u64 {
         let seq = self.entries.last().map_or(0, |e| e.seq) + 1;
         self.entries.push(Entry { seq, kind, txn });
+        if self.limit > 0 {
+            self.trim(self.limit);
+        }
         seq
     }
 

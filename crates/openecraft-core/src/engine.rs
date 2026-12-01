@@ -33,6 +33,7 @@ impl Engine {
     /// Keeps at most `steps` undo steps per client (the oldest are dropped).
     pub fn with_limit(mut self, steps: usize) -> Engine {
         self.limit = steps;
+        self.log.limit = steps.saturating_mul(2);
         self
     }
 
@@ -58,7 +59,6 @@ impl Engine {
         if stack.len() > self.limit {
             stack.remove(0);
         }
-        self.log.trim(self.limit.saturating_mul(2));
         Ok(Some(seq))
     }
 
@@ -139,17 +139,14 @@ impl Engine {
         let patch = Patch::between(&self.prj, &after).unwrap_or_default();
         self.prj = after;
         self.log.push(Kind::Do, Txn::new(client, origin, "rebase", time_ms, vec![Op::Rebase(Box::new(patch))]));
-        self.log.trim(self.limit.saturating_mul(2));
     }
 
-    /// Applies the ops in order; when one fails, puts back the fields the earlier ones
-    /// changed (only those are copied, not the whole project).
+    /// Applies the ops in order; when one fails, takes back the earlier ones (an op that
+    /// fails has changed nothing).
     fn run(&mut self, txn: &Txn) -> Result<(), EngineError> {
-        let mut saved = Vec::new();
-        for op in &txn.ops {
-            saved.push(op.saved(&self.prj));
+        for (i, op) in txn.ops.iter().enumerate() {
             if let Err(e) = op.apply(&mut self.prj) {
-                Op::restore(saved.concat(), &mut self.prj);
+                txn.ops[..i].iter().rev().for_each(|o| _ = o.inverse().apply(&mut self.prj));
                 return Err(e);
             }
         }

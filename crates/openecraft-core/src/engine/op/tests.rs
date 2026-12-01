@@ -36,7 +36,7 @@ fn every_field_is_covered() {
         let mut p = a.clone();
         assert!(c.before.is_in(&p), "{}", c.field());
         c.after.put(&mut p);
-        assert!(c.after.is_in(&p) && c.after.current(&p) == c.after, "{}", c.field());
+        assert!(c.after.is_in(&p) && c.after.current(&p) == *c.after, "{}", c.field());
     }
     // The two fields that never compare are not patched.
     let mut q = a.clone();
