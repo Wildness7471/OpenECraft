@@ -671,6 +671,7 @@ Undo	Отменить
 Unexpected argument: {}	Непредвиденный аргумент: {}
 Unit	Единица
 Unknown column: {}	Неизвестный столбец: {}
+Unknown command: {}	Неизвестная команда: {}
 Unknown connector: {}	Неизвестный коннектор: {}
 Unknown enclosure system: {}	Неизвестная система корпусов: {}
 Unknown face: {}	Неизвестная поверхность: {}
