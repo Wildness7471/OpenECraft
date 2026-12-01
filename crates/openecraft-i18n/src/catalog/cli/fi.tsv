@@ -283,7 +283,6 @@ Undoes the last change	Kumoaa viimeisimmän muutoksen
 Unknown command: {}. Run openecraft-cli help for a list.	Tuntematon komento: {}. Saat luettelon komennolla openecraft-cli help.
 Unknown example {}: see list_examples	Tuntematon esimerkki {}: katso list_examples
 Unknown format {}: give oec, oecp or oecz	Tuntematon muoto {}: anna oec, oecp tai oecz
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Tuntematon sivutyyppi: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan tai list_reports-raportti)
 Unknown part {} (parts server: {})	Tuntematon osa {} (osapalvelin: {})
 Unknown plugin: {}	Tuntematon laajennus: {}
 Unknown report scheme: {}	Tuntematon raporttimalli: {}

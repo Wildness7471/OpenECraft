@@ -13,9 +13,9 @@ pub static TOOLS: &[Tool] = &[
         name: "add_page",
         help: tr_const!("Adds a page"),
         params: &[
-            optional("kind", Kind::Str, tr_const!("schematic, overview, graphic, cover, mounting or drilling (with enclosure), installation_plan (with building and level) or a report: table_of_contents, device_list, bill_of_materials, terminal_diagram, terminal_lineup, terminal_strip_overview, terminal_connections, plug_diagram, pin_connections, connection_list, device_connections, plc_assignment, potential_list, panel_wiring, cable_overview, cable_diagram, cable_connections, cable_sizing, revision_overview, harness_data, duct_fill, panel_legend, climate, marking, hose_list, pct_loops, fluid_netlist, hose_configuration, tubing_list, fluid_device_groups, electro_fluid")),
+            optional("kind", Kind::Str, tr_const!("schematic, overview, graphic, cover, mounting, drilling or model_view (with enclosure), installation_plan (with building and level) or a report: table_of_contents, device_list, bill_of_materials, terminal_diagram, terminal_lineup, terminal_strip_overview, terminal_connections, plug_diagram, pin_connections, connection_list, device_connections, plc_assignment, potential_list, panel_wiring, cable_overview, cable_diagram, cable_connections, cable_sizing, revision_overview, harness_data, duct_fill, panel_legend, climate, marking, hose_list, pct_loops, fluid_netlist, hose_configuration, tubing_list, fluid_device_groups, electro_fluid")),
             optional("template", Kind::Str, tr_const!("Page template (list_page_templates) instead of kind")),
-            optional("enclosure", Kind::Str, tr_const!("Enclosure of a mounting layout or drilling pattern page")),
+            optional("enclosure", Kind::Str, tr_const!("Enclosure of a mounting layout, drilling pattern or model view page")),
             optional("building", Kind::Str, tr_const!("Building of an installation plan page")),
             optional("level", Kind::Str, tr_const!("Level of an installation plan page: its name or number (1 = the lowest)")),
             optional("frame", Kind::Str, tr_const!("Plot frame (list_frames); default: the project's")),
@@ -100,7 +100,7 @@ fn import_drawing(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn add_page(s: &mut Session, a: &Args) -> Result<Value, String> {
     let report = match a.str("kind").map(|k| k.trim().to_ascii_lowercase()) {
         Some(k) if !matches!(k.as_str(), "schematic" | "overview" | "graphic" | "graphics" | "cover" | "mounting" | "drilling" | "installation_plan" | "model_view") => {
-            Some(report_id(&s.plugins, &k).map_err(|_| tr_fmt!("Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)", k))?)
+            Some(report_id(&s.plugins, &k).map_err(|_| tr_fmt!("Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan, model_view or a report of list_reports)", k))?)
         }
         _ => None,
     };
@@ -116,7 +116,7 @@ fn add_page(s: &mut Session, a: &Args) -> Result<Value, String> {
             "graphic" | "graphics" => PageKind::Graphic,
             "cover" => PageKind::Cover,
             "mounting" | "drilling" | "model_view" => {
-                let name = a.str("enclosure").ok_or_else(|| tr("A mounting layout or drilling pattern page needs its enclosure").to_string())?;
+                let name = a.str("enclosure").ok_or_else(|| tr("A mounting layout, drilling pattern or model view page needs its enclosure").to_string())?;
                 let id = prj.layout.enclosures.get(enclosure_index(prj, name)?).map(|e| e.id).unwrap_or_default();
                 match k.as_str() { "mounting" => PageKind::Mounting(id), "drilling" => PageKind::Drilling(id), _ => PageKind::Model(id) }
             }

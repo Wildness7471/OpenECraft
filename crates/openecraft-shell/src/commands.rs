@@ -390,6 +390,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::DimAligned
             | Cmd::DimHorizontal
             | Cmd::DimVertical
+            | Cmd::ModelViewSection
+            | Cmd::ModelViewExplode
     )
 }
 

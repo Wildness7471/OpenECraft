@@ -438,6 +438,10 @@ fn model_view_pages_take_view_section_explosion_and_dimensions() {
     let m = s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model.clone();
     assert_eq!((m.dir, m.explode, m.explode_axis, m.dimensions.len()), (ViewDir::Top, 0.5, Axis3::Z, 1));
     assert_eq!(m.section.map(|p| (p.axis, p.at)), Some((Axis3::Y, 300.0)));
+    let v = run(&mut s, "get_page", serde_json::json!({ "page": "MV1" })).unwrap();
+    assert_eq!(v["model"]["dir"], "top");
+    assert_eq!(v["model"]["section"], serde_json::json!({ "axis": "y", "at": 300.0, "flip": false }));
+    assert_eq!((v["model"]["explode"].as_f64(), v["model"]["explode_axis"].as_str(), v["model"]["dimensions"].as_array().map(Vec::len)), (Some(0.5), Some("z"), Some(1)));
     run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "section_axis": "none", "dimension": "none" })).unwrap();
     let m = &s.project().unwrap().pages.iter().find(|p| p.name == "MV1").unwrap().model;
     assert!(m.section.is_none() && m.dimensions.is_empty());

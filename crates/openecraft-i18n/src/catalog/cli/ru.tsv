@@ -283,7 +283,6 @@ Undoes the last change	Отменяет последнее изменение
 Unknown command: {}. Run openecraft-cli help for a list.	Неизвестная команда: {}. Список команд: openecraft-cli help.
 Unknown example {}: see list_examples	Неизвестный пример {}: см. list_examples
 Unknown format {}: give oec, oecp or oecz	Неизвестный формат {}: укажите oec, oecp или oecz
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Неизвестный тип листа: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan или отчёт из list_reports)
 Unknown part {} (parts server: {})	Неизвестное изделие {} (сервер изделий: {})
 Unknown plugin: {}	Неизвестный плагин: {}
 Unknown report scheme: {}	Неизвестная схема отчёта: {}
