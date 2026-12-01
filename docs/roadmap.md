@@ -3,7 +3,7 @@
 Basis: `master` at bc21060d (27 November 2026). Phases are in build order: a phase starts when the phases it needs
 are done. Items within a phase can be built in parallel. Sizes are relative effort: S, M, L, XL.
 
-The design behind the platform items is in [target-architecture.md](target-architecture.md).
+The design behind the platform items is in [target-architecture.md](architecture/README.md).
 
 ## Order
 

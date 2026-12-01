@@ -3,7 +3,7 @@
 Every enumeration of the 2027 API with its members and numeric values, by namespace. Enumeration members and values are
 interface facts; the short notes in brackets are our own wording. The enumerations that [structure.md](structure.md)
 already explains in depth are only linked here. OpenECraft keeps its own enums in Rust and does not copy EPLAN's numeric
-values into its file format (see [IDs](../target-architecture.md#ids)); the values matter for import and export of EPLAN
+values into its file format (see [IDs](../architecture/ids-and-names.md#ids)); the values matter for import and export of EPLAN
 data and for the automation interface ([24-automation.md](24-automation.md)).
 
 | | |
