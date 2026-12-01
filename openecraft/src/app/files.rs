@@ -351,6 +351,16 @@ impl App {
         }
     }
 
+    fn import_plot_styles(&mut self, ctx: &egui::Context, bytes: &[u8]) {
+        match openecraft_core::plotstyle::parse(bytes) {
+            Ok(table) => {
+                self.session.prj.plot_table = Some(table);
+                self.notify(ctx, tr("Plot style table taken over; the PDF and SVG exports use it"));
+            }
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
     pub(super) fn poll_loaded(&mut self, ctx: &egui::Context) {
         let Some(loaded) = self.io.poll() else { return };
         match loaded.purpose {
@@ -484,19 +494,10 @@ impl App {
             }
             Purpose::Preplanning => self.import_preplanning(ctx, &loaded.bytes),
             Purpose::SettingsScheme => match openecraft_core::settings_scheme::apply(&mut self.session.prj, &loaded.text()) {
-                Ok(parts) => {
-                    let names: Vec<&str> = parts.iter().map(|p| tr(p)).collect();
-                    self.notify(ctx, tr_fmt!("Settings taken over: {}", names.join(", ")));
-                }
+                Ok(parts) => self.notify(ctx, tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "))),
                 Err(e) => self.notify_error(ctx, e),
             },
-            Purpose::PlotStyles => match openecraft_core::plotstyle::parse(&loaded.bytes) {
-                Ok(table) => {
-                    self.session.prj.plot_table = Some(table);
-                    self.notify(ctx, tr("Plot style table taken over; the PDF and SVG exports use it"));
-                }
-                Err(e) => self.notify_error(ctx, e),
-            },
+            Purpose::PlotStyles => self.import_plot_styles(ctx, &loaded.bytes),
             Purpose::CheckScheme => match openecraft_core::checks::apply_scheme(&mut self.session.prj, &loaded.text()) {
                 Ok(()) => self.notify(ctx, tr("Check scheme taken over")),
                 Err(e) => self.notify_error(ctx, e),
