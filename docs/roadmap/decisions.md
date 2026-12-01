@@ -35,7 +35,7 @@ state the question, the options and the recommendation. IDs are stable: `D-AGnn`
 | <a id="d-0-13"></a>0.13 | Standards as library items | Accepted: [ADR 0006](../adr/0006-standards-as-library-items.md) | 2026-11-30 |
 | <a id="d-0-14"></a>0.14 | Format language | Accepted: [ADR 0007](../adr/0007-format-language.md), with the syntax of open question 2 below | 2026-11-30 |
 | <a id="d-0-15"></a>0.15 | Collaboration on network shares | Accepted: [ADR 0008](../adr/0008-network-share-collaboration.md) | 2026-11-30 |
-| <a id="d-0-16"></a>0.16 | Publish the architecture upstream | Proposed to the maintainer for review in [nilres/OpenECraft#362](https://github.com/nilres/OpenECraft/issues/362); the code of decisions 0.1–0.6 stays in the fork until he agrees; self-contained features may go upstream one pull request each | 2026-12-01 |
+| <a id="d-0-16"></a>0.16 | Publish the architecture upstream | Proposed to the maintainer for review in [nilres/OpenECraft#362](https://github.com/nilres/OpenECraft/issues/362); the code of decisions 0.1–0.6 stays in the fork until the maintainer agrees; self-contained features may go upstream one pull request each | 2026-12-01 |
 
 ## Open questions of the architecture
 
