@@ -7,7 +7,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
 use crate::model::Project;
 use crate::properties::{self, Object};
-use crate::store::split_folder as folder;
+use crate::store::{split_folder as folder, FolderStore, Loaded, ProjectStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -67,8 +67,8 @@ impl Entry {
         let file = std::path::Path::new(path);
         let failed = |error: String| Entry { path: path.into(), error, ..Default::default() };
         if folder::is_index(file) {
-            return match folder::open(file) {
-                Ok((prj, conv)) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
+            return match FolderStore::open(file).and_then(|s| s.load()) {
+                Ok(Loaded { project: prj, conversion: conv }) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
                 Err(error) => failed(error),
             };
         }
@@ -271,12 +271,12 @@ impl Batch {
     pub fn apply_on_disk(&self, path: &str, date: &str, write: bool) -> Result<(Vec<Change>, Option<Entry>), String> {
         let file = std::path::Path::new(path);
         if folder::is_index(file) {
-            let (mut prj, _) = folder::open(file)?;
+            let mut prj = FolderStore::open(file)?.load()?.project;
             let changes = self.apply(&mut prj)?;
             if changes.is_empty() || !write {
                 return Ok((changes, None));
             }
-            folder::save(file, &prj)?;
+            FolderStore::create(file, &prj)?;
             return Ok((changes, Some(Entry::of(path, &prj, false))));
         }
         let bytes = std::fs::read(file).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;

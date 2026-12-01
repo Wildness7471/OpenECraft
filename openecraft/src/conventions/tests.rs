@@ -31,6 +31,41 @@ fn the_storage_folder_module_is_named_only_inside_store() {
     assert!(found.is_empty(), "use store::split_folder instead of the storage folder module in:\n{}", found.join("\n"));
 }
 
+/// Files that still call the folder functions through the `store::split_folder` facade:
+/// `is_index` and `place` (paths) and `Tracked` / `save_tracked` / `open_tracked` (a save that
+/// compares with the files read is not a commit of `ProjectStore` yet). Plan 3-1 PR 5 folds them
+/// into the store; until then this list may only shrink.
+const SPLIT_FOLDER_CALLERS: &[&str] = &[
+    "cli/src/session.rs",
+    "cli/src/tools/management.rs",
+    "crates/openecraft-core/src/projects.rs",
+    "crates/openecraft-session/src/session.rs",
+    "crates/openecraft-session/src/session/tests.rs",
+    "openecraft/src/app.rs",
+    "openecraft/src/app/files.rs",
+    "openecraft/src/io.rs",
+    "project-server/src/store.rs",
+];
+
+#[test]
+fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
+    let needle = format!("{}{}", "split", "_folder");
+    let mut found = Vec::new();
+    for file in all_rust_files() {
+        let name = display(&file);
+        if name.starts_with("crates/openecraft-core/src/store") || name == "openecraft/src/conventions/tests.rs" || SPLIT_FOLDER_CALLERS.contains(&name.as_str()) {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).unwrap();
+        if text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains(&needle)) {
+            found.push(name);
+        }
+    }
+    assert!(found.is_empty(), "load and save through ProjectStore (FolderStore) instead of store::split_folder in:
+{}", found.join("
+"));
+}
+
 fn all_rust_files() -> Vec<PathBuf> {
     source_dirs().iter().flat_map(|d| rust_files(d)).collect()
 }

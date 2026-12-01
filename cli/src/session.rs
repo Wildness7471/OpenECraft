@@ -8,7 +8,7 @@ use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
-use openecraft_core::store::split_folder as folder;
+use openecraft_core::store::{split_folder as folder, FolderStore, Loaded, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 
@@ -208,7 +208,7 @@ impl Session {
 /// Reads a project file, the index of a split project or an archive (`true`).
 pub fn read_project(path: &Path) -> Result<(Project, Conversion, bool), String> {
     if folder::is_index(path) {
-        let (prj, conv) = folder::open(path)?;
+        let Loaded { project: prj, conversion: conv } = FolderStore::open(path)?.load()?;
         return Ok((prj, conv, false));
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
