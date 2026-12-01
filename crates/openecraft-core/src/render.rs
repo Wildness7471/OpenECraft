@@ -194,9 +194,7 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
         draw_structure_box(d, b, ink);
     }
     let dots = netlist::junctions(prj, page);
-    d.layer(Some(tr("Wires")));
     draw_sheet_wires(d, prj, an, page, opts, &dots);
-    d.layer(None);
     let style = &prj.wire_settings;
     // A directed T-junction replaces the dot where it fits its wires.
     let directed: Vec<P> = page.junctions.iter().filter(|j| !j.dot && !j.is_corner() && netlist::junctions::fits(prj, page, j)).map(|j| j.pos).collect();
