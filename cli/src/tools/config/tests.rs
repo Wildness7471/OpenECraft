@@ -96,20 +96,8 @@ fn plot_style_tables_are_read() {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     let file = temp_dir("plot-styles").join("table.stb");
-    let body = "lineweight_table{
- 0=0.0
-}
-plot_style{
- 0{
-  name=\"Normal\"
-  color=-1006632961
-  screen=100
-  lineweight=0
- }
-}
-";
-    std::fs::write(&file, format!("PIAFILEVERSION_2.0,STBVER1
-{body}")).unwrap();
+    let body = "lineweight_table{\n 0=0.0\n}\nplot_style{\n 0{\n  name=\"Normal\"\n  color=-1006632961\n  screen=100\n  lineweight=0\n }\n}\n";
+    std::fs::write(&file, format!("PIAFILEVERSION_2.0,STBVER1\n{body}")).unwrap();
     let r = run(&mut s, "import_plot_styles", json!({ "path": file.to_str().unwrap() })).unwrap();
     assert_eq!(r["styles"], 1);
     assert!(s.project().unwrap().plot_table.is_some());

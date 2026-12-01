@@ -163,27 +163,12 @@ fn explicit_colours_of_real_tables_are_read() {
 
 #[test]
 fn colour_table_leaves_light_fills_to_the_mode() {
-    let mono = packed(HEAD, &{
-        let mut b = String::from("lineweight_table{
- 0=0.0
-}
-aci_table{
-}
-plot_style{
-");
-        for n in 0..255 {
-            b.push_str(&format!(" {n}{{
-  name=\"Color_{}\"
-  color=-16777216
-  screen=100
-  lineweight=0
- }}
-", n + 1));
-        }
-        b + "}
-"
-    });
-    let prj = Project { plot_table: Some(parse(&mono).unwrap()), ..Default::default() };
+    let mut body = String::from("lineweight_table{\n 0=0.0\n}\naci_table{\n}\nplot_style{\n");
+    for n in 0..255 {
+        body.push_str(&format!(" {n}{{\n  name=\"Color_{}\"\n  color=-16777216\n  screen=100\n  lineweight=0\n }}\n", n + 1));
+    }
+    body.push_str("}\n");
+    let prj = Project { plot_table: Some(parse(&packed(HEAD, &body)).unwrap()), ..Default::default() };
     assert!(svg(&prj, OutputMode::Colour, None, Ink::Color([255, 0, 0])).contains("stroke=\"#000000\""));
     assert!(svg(&prj, OutputMode::Colour, None, Ink::Plate).contains("stroke=\"#f2f2f2\""));
     assert!(svg(&prj, OutputMode::Colour, None, Ink::Fill).contains("stroke=\"#dcdcdc\""));
@@ -199,7 +184,7 @@ fn pdf_layers_survive_the_output_mode() {
     let options = crate::pdf::Options { layers: true, output: OutputMode::BlackWhite, ..Default::default() };
     let pdf = crate::pdf::document_pages_with(&prj, &an, &[0], options);
     for name in ["Wires", "Frame"] {
-        assert!(pdf.contains(&format!("/Name ({name})")), "{name} group: {pdf}");
+        assert!(pdf.contains(&format!("/Name ({name})")), "{name} group");
     }
 }
 
