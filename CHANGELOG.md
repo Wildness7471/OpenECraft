@@ -26,7 +26,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   `wire_settings`, `warn_moved`) leaves the lines of a moved device where they are.
   The check "Lines left by a move" lists a warning for each one that still ends open.
   Off (the default), moving reconnects the lines with corners as before.
-
 - **Layer manager:** a layer sets the line type (solid, dashed, dash-dot), line weight,
   text height, bold and italic, transparency and plot style name of its items, besides
   colour, visibility, locking and printing. Screen, SVG, PDF and DXF draw the same
@@ -53,7 +52,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   Projects are written in format 3 only; files of the formats 1 and 2 are converted when
   opened and the original is kept beside them as `<file>.format<N>.bak`.
   Older versions open format 3 files and warn that saving loses data.
-
 - **Units module:** `openecraft_core::units` knows the units of 15 groups (length, power,
   temperature, pressure, flow, ...), converts between them, reads typed values such as
   `1,5 kW` or `20 °C` (decimal point or comma, grouped thousands) and shows a value in a
