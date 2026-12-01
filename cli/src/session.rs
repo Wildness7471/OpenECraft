@@ -95,6 +95,10 @@ impl Session {
             return Ok(conv);
         }
         let (prj, conv, is_archive) = read_project(Path::new(path))?;
+        if conv.converted() {
+            // The original stays as it was (`<file>.format<N>.bak`).
+            archive::backup_original(Path::new(path), &std::fs::read(path).unwrap_or_default(), &conv)?;
+        }
         // Saving writes a project file, not the archive.
         let file = (!is_archive).then(|| PathBuf::from(path));
         self.replace(prj, file);

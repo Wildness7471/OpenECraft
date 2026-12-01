@@ -51,7 +51,7 @@ fn pages_and_records_are_files_of_one_line() {
     let index: serde_json::Value = serde_json::from_slice(&files[INDEX]).unwrap();
     assert_eq!(index["layout"], LAYOUT);
     assert_eq!(index["pages"].as_array().unwrap().len(), prj.pages.len());
-    assert_eq!(index["project"]["format"], crate::model::BASE_FORMAT);
+    assert_eq!(index["project"]["format"], crate::model::FORMAT);
     assert_eq!(index["project"]["info"]["name"], prj.info.name.as_str());
     for field in ["pages", "devices", "parts", "layout", "next_id"] {
         assert!(index["project"].get(field).is_none(), "{field}");
@@ -86,6 +86,7 @@ fn records_are_spread_over_folders() {
     for i in 0..400 {
         prj.devices.insert(format!("-K{i}"), Default::default());
     }
+    prj.sync_device_ids();
     let files = split(&prj).unwrap();
     let folders: BTreeSet<&str> = files.keys().filter_map(|p| p.strip_prefix("data/devices/")).filter_map(|p| p.split_once('/')).map(|(folder, _)| folder).collect();
     assert_eq!(folders.len(), 16);
@@ -369,6 +370,6 @@ fn older_project_formats_are_converted() {
     index["project"]["format"] = 1.into();
     files.insert(INDEX.into(), line(&index).unwrap());
     let (prj, conv) = join(&files).unwrap();
-    assert_eq!((conv.from, prj.format), (1, crate::model::BASE_FORMAT));
+    assert_eq!((conv.from, prj.format), (1, crate::model::FORMAT));
     assert!(conv.converted());
 }

@@ -9,7 +9,7 @@ use crate::zip::{read_zip, ZipWriter};
 #[cfg(test)]
 use crate::zip::{crc32, dos_date};
 use openecraft_i18n::{tr, tr_fmt};
-use crate::model::{Project, BASE_FORMAT, FORMAT};
+use crate::model::{Project, FORMAT};
 use crate::storage;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -59,7 +59,7 @@ pub struct Conversion {
 
 impl Conversion {
     pub fn converted(&self) -> bool {
-        self.from < BASE_FORMAT
+        self.from < FORMAT
     }
 
     /// Written by a newer version: data this one does not know is lost on saving.
@@ -72,11 +72,27 @@ impl Conversion {
         if self.newer() {
             Some(tr_fmt!("The file was written by a newer version (format {}): data this version does not know is lost when saving", self.from))
         } else if self.converted() {
-            Some(tr_fmt!("Converted from file format {} to {}: {}", self.from, BASE_FORMAT, self.steps.join("; ")))
+            Some(tr_fmt!("Converted from file format {} to {}: {}", self.from, FORMAT, self.steps.join("; ")))
         } else {
             None
         }
     }
+}
+
+/// Keeps the original of a file that opening converted, as `<file>.format<N>.bak`
+/// beside it (an earlier backup stays: it is the older original). Returns the
+/// backup, or none when nothing was converted or the original is no file.
+pub fn backup_original(path: &std::path::Path, bytes: &[u8], conv: &Conversion) -> Result<Option<std::path::PathBuf>, String> {
+    if !conv.converted() || !path.is_file() {
+        return Ok(None);
+    }
+    let mut name = path.as_os_str().to_owned();
+    name.push(format!(".format{}.bak", conv.from));
+    let backup = std::path::PathBuf::from(name);
+    if !backup.exists() {
+        std::fs::write(&backup, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", backup.display(), openecraft_i18n::io_error(&e)))?;
+    }
+    Ok(Some(backup))
 }
 
 /// Reads a project file of any format version.
@@ -114,6 +130,11 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
         }
     }
     let prj = Project::from_json(text)?;
+    if from < 3 {
+        // Format 3 gives every device a hidden id; the other
+        // objects of older files have ids already.
+        steps.push(tr_fmt!("hidden ids added to {} devices", prj.device_ids.len()));
+    }
     Ok((prj, Conversion { from, steps }))
 }
 
@@ -134,6 +155,7 @@ pub fn read_project(bytes: &[u8]) -> Result<(Project, Conversion), String> {
 /// Writes the project into an archive.
 pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
     let mut prj = prj.clone();
+    prj.sync_device_ids();
     prj.format = prj.file_format();
     if opts.compact {
         prj.baselines.clear();
