@@ -206,8 +206,9 @@ fn zip_bombs_are_refused() {
 #[test]
 fn user_properties_of_older_files_get_ids_when_converted() {
     let old = r#"{ "format": 2, "info": { "name": "Old" },
-        "property_db": { "properties": [ { "key": "user.a", "name": "A" }, { "key": "user.b", "name": "B" } ] } }"#;
+        "property_db": { "properties": [ { "key": "user.a", "name": "A" }, { "key": "user.b" } ] } }"#;
     let (prj, conv) = convert(old).unwrap();
+    assert_eq!(prj.property_db.properties[1].name, "user.b", "an empty name is filled from the key");
     assert!(conv.steps.iter().any(|s| s.contains("2 user properties")), "{:?}", conv.steps);
     let ids: Vec<u32> = prj.property_db.properties.iter().map(|d| d.id.0).collect();
     assert_eq!(ids, vec![1 << 16, (1 << 16) + 1]);

@@ -57,9 +57,6 @@ pub struct PropDef {
     /// Name shown instead of `name` while not empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub display_name: String,
-    /// Name of the group in the property editor, a free text beside `group`.
-    #[serde(skip_serializing_if = "String::is_empty")]
-    pub category: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bounds: Option<Bounds>,
     /// Regular expression a value has to match.
@@ -193,7 +190,7 @@ impl<'de> Deserialize<'de> for DataType {
         Ok(match name.as_str() {
             "MultiLine" => DataType::MultiLine,
             "Integer" => DataType::Integer,
-            "Real" => DataType::Real,
+            "Real" | "Decimal" => DataType::Real,
             "Bool" => DataType::Bool,
             "Choice" => DataType::Choice,
             "Date" => DataType::Date,

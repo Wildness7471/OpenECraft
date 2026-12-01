@@ -305,12 +305,18 @@ impl Library {
     /// the order of the list (so converting a file twice gives the same ids).
     /// Returns the number of ids assigned.
     pub fn assign_ids(&mut self, client: u16) -> usize {
+        if client == u16::MAX {
+            return 0; // its range would wrap into the built-in one
+        }
         let base = (client as u32 + 1) << 16;
         let next = self.properties.iter().map(|d| d.id.0).filter(|id| id >> 16 == base >> 16).max().map_or(base, |m| m + 1);
         let mut n = 0;
         for d in self.properties.iter_mut().filter(|d| d.id.is_none()) {
             d.id = PropId(next + n);
             n += 1;
+        }
+        for d in self.properties.iter_mut().filter(|d| d.name.is_empty()) {
+            d.name = d.key.clone();
         }
         n as usize
     }
@@ -326,8 +332,8 @@ impl Library {
     /// Adds or replaces the entries of `other` (properties by id, then key; the rest
     /// by key / name). Returns the number of entries taken over; built-in keys are
     /// skipped. A property whose id another one of this library has gets a new id
-    /// with the next `assign_ids`.
-    pub fn merge(&mut self, other: Library) -> usize {
+    /// with the next free one of `client`.
+    pub fn merge(&mut self, other: Library, client: u16) -> usize {
         let mut n = 0;
         for d in other.properties {
             if builtin_def(&d.key).is_some() || check_user_key(&d.key).is_err() {
@@ -340,7 +346,7 @@ impl Library {
                 Some(i) => {
                     let id = if d.id.is_none() { self.properties[i].id } else { d.id };
                     let taken = self.properties.iter().enumerate().any(|(j, x)| j != i && !id.is_none() && x.id == id);
-                    self.properties[i] = PropDef { id: if taken { PropId(0) } else { id }, ..d };
+                    self.properties[i] = PropDef { id: if taken { self.properties[i].id } else { id }, ..d };
                 }
                 None => {
                     let taken = self.properties.iter().any(|x| !d.id.is_none() && x.id == d.id);
@@ -349,6 +355,7 @@ impl Library {
             }
             n += 1;
         }
+        self.assign_ids(client);
         for f in other.functions {
             if functions::builtin_def(&f.key).is_some() {
                 continue;
