@@ -5,11 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
-- **Faster 3D view of large panel layouts:** a bounding volume tree
-  (`openecraft_parts::bvh`) over the boxes of the equipment finds the nearest box a ray
-  meets (200 000 boxes: 4 us on average, 14 us at worst, against 2.3 ms one by one) and
-  leaves the faces of equipment outside the view out of the projection. Nothing looks
-  different.
+- **Faster 3D view when zoomed in on a large panel layout:** the processor drawing of the
+  3D view and the picking of a click leave out the equipment outside the view, found with
+  a bounding volume tree over the boxes (`openecraft_parts::bvh`). In a field of 10 000
+  boxes, a view of a part of it took 19 ms instead of seconds. A view of the whole field
+  is as slow as before, and the graphics card drawing is unchanged. Nothing looks different.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template

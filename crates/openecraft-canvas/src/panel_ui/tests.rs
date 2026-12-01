@@ -3053,3 +3053,51 @@ fn faces_of_objects_outside_the_view_are_left_out_and_none_in_view() {
         }
     }
 }
+
+/// A grid of `n * n` boxes of two faces each, seen from the side and above.
+fn field_of_boxes(n: usize) -> scene3d::Scene3d {
+    let mut s = scene3d::Scene3d::default();
+    for i in 0..n * n {
+        let (x, z) = ((i % n) as f32 * 30.0, (i / n) as f32 * 30.0);
+        s.objects.push(([x, 0.0, z], [x + 20.0, 20.0, z + 20.0]));
+        s.ducts.push(false);
+        let top = [[x, 20.0, z], [x + 20.0, 20.0, z], [x + 20.0, 20.0, z + 20.0], [x, 20.0, z + 20.0]];
+        let front = [[x, 0.0, z], [x + 20.0, 0.0, z], [x + 20.0, 20.0, z], [x, 20.0, z]];
+        for (pts, normal) in [(top, [0.0, 1.0, 0.0]), (front, [0.0, 0.0, -1.0])] {
+            s.faces.push(scene3d::SceneFace { pts, n: 4, normal, color: egui::Color32::GRAY, layer: scene3d::EQUIPMENT, side: None, obj: Some(i), item: Some((0, i as u64)), outline: true, decal: false, pv: None });
+        }
+    }
+    s.bvh = openecraft_core::parts::bvh::Bvh::build(&s.objects);
+    s
+}
+
+#[test]
+fn projecting_a_field_of_boxes_leaves_out_those_outside_the_view() {
+    let scene = field_of_boxes(30);
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+    let (right, up, fwd) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
+    let camera = gpu3d::Camera { eye: [100.0, 30.0, -200.0], right, up, fwd, f: 1600.0 };
+    let shown = view3d::project(&scene, &camera, rect, 1.0, false);
+    assert!(!shown.is_empty());
+    assert!(shown.len() < scene.faces.len() / 2, "{} of {}", shown.len(), scene.faces.len());
+}
+
+/// `cargo test -p openecraft-canvas --release -- --ignored --nocapture bench_project`
+#[test]
+#[ignore]
+fn bench_project_of_a_large_layout() {
+    let scene = field_of_boxes(100);
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1600.0, 900.0));
+    let (right, up, fwd) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
+    // Zoomed out (much of the field in view) and zoomed in (a part of it).
+    for f in [900.0, 5000.0] {
+        let camera = gpu3d::Camera { eye: [500.0, 120.0, -300.0], right, up, fwd, f };
+        let t = std::time::Instant::now();
+        let runs = 20;
+        let mut n = 0;
+        for _ in 0..runs {
+            n = view3d::project(&scene, &camera, rect, 1.0, false).len();
+        }
+        println!("{} objects, f {f}: {} primitives in view, project {:?}", scene.objects.len(), n, t.elapsed() / runs);
+    }
+}

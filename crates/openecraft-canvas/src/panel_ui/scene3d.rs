@@ -2062,7 +2062,20 @@ impl PanelUi {
         }
         let pts: Vec<V3> = s.faces.iter().flat_map(|f| f.pts).chain(s.wires.iter().flat_map(|w| [w.line.a, w.line.b])).chain(s.lines.iter().flat_map(|l| [l.a, l.b])).collect();
         s.bounds = if pts.is_empty() { ([0.0; 3], [0.0; 3]) } else { bounds(&pts) };
-        s.bvh = openecraft_core::parts::bvh::Bvh::build(&s.objects);
+        // The boxes of the tree reach the faces of their objects: a model may stick out of
+        // the box of its item.
+        let mut reach = s.objects.clone();
+        for f in &s.faces {
+            if let Some(o) = f.obj {
+                for q in &f.pts[..f.n as usize] {
+                    for k in 0..3 {
+                        reach[o].0[k] = reach[o].0[k].min(q[k]);
+                        reach[o].1[k] = reach[o].1[k].max(q[k]);
+                    }
+                }
+            }
+        }
+        s.bvh = openecraft_core::parts::bvh::Bvh::build(&reach);
         s
     }
 }
