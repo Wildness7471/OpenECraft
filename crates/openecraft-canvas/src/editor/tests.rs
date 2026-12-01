@@ -1595,3 +1595,49 @@ fn devices_and_walls_are_dragged_on_an_installation_plan_page() {
     drag(&mut ed, &ctx, &mut prj, page, a, b);
     assert_eq!(socket_at(&prj), at);
 }
+
+/// Horizontal extent (min, max) of the text mesh drawn for `style`, in screen pixels.
+fn drawn_text_extent(style: &TextStyle) -> (f32, f32) {
+    let ctx = egui::Context::default();
+    let mut extent = (0.0, 0.0);
+    let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000., 700.))), ..Default::default() };
+    let run = |extent: &mut (f32, f32)| {
+        ctx.run_ui(input.clone(), |ui| {
+            let pal = Palette::new(false);
+            let painter = ui.painter().clone();
+            let mut d = EguiDraw { painter: &painter, origin: Pos2::ZERO, zoom: 4.0, pal: &pal, force: None, mirror: None, textures: None, links: Vec::new() };
+            d.styled_text(p(100., 50.), "WIDE LETTERS", style, Ink::Line);
+            let layer = ui.layer_id();
+            let shapes: Vec<EShape> = ui.ctx().graphics(|g| g.get(layer).map(|l| l.all_entries().map(|c| c.shape.clone()).collect()).unwrap_or_default());
+            let mut bounds = Rect::NOTHING;
+            for shape in shapes {
+                if let EShape::Mesh(mesh) = shape {
+                    bounds = bounds.union(mesh.calc_bounds());
+                }
+            }
+            *extent = (bounds.min.x, bounds.max.x);
+        }).drop_without_applying_deltas();
+    };
+    // The first frame loads the fonts.
+    run(&mut extent);
+    run(&mut extent);
+    extent
+}
+
+#[test]
+fn width_factor_narrows_the_text_on_screen_around_its_anchor() {
+    for h in [Anchor::Left, Anchor::Center, Anchor::Right] {
+        let plain = TextStyle { width: 1.0, ..TextStyle::plain(5.0, h, VAnchor::Middle) };
+        let narrow = TextStyle { width: 0.5, ..plain };
+        // A plain text takes the mesh path only for an italic one: shear by 0 keeps the same layout.
+        let plain = TextStyle { italic: true, ..plain };
+        let narrow = TextStyle { italic: true, ..narrow };
+        let (a0, a1) = drawn_text_extent(&plain);
+        let (b0, b1) = drawn_text_extent(&narrow);
+        let anchor = 400.0;
+        assert!(((b1 - b0) / (a1 - a0) - 0.5).abs() < 0.05, "{h:?}: width {} against {}", b1 - b0, a1 - a0);
+        let at = |lo: f32, hi: f32| match h { Anchor::Left => lo, Anchor::Center => (lo + hi) / 2.0, Anchor::Right => hi };
+        assert!((at(a0, a1) - anchor).abs() < 8.0, "{h:?}: plain text anchored at {}", at(a0, a1));
+        assert!((at(b0, b1) - anchor).abs() < 8.0, "{h:?}: narrow text anchored at {}", at(b0, b1));
+    }
+}
