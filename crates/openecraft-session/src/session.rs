@@ -91,6 +91,11 @@ struct Built {
 /// For a split project: its files as they are now. Its new objects get ids apart
 /// from those of other copies of the folder.
 fn track(prj: &mut Project, file_name: Option<&str>) -> Option<Tracked> {
+    // A project folder keeps what it read itself (`ProjectFolder`).
+    if file_name.is_some_and(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
+        prj.scatter_ids();
+        return None;
+    }
     let index = std::path::Path::new(file_name.filter(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)))?);
     prj.scatter_ids();
     // The project was not read from the folder just now (it is restored, or came

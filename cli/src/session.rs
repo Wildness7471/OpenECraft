@@ -8,7 +8,7 @@ use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
-use openecraft_core::store::{split_folder as folder, FolderStore, Loaded, ProjectStore};
+use openecraft_core::store::{layout, split_folder as folder, FolderStore, Loaded, ProjectFolder, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 
@@ -76,7 +76,7 @@ impl Session {
     /// Like [`Session::replace`], with the files of a split project as they were read.
     fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<folder::Tracked>) {
         prj.normalize();
-        if path.as_deref().is_some_and(folder::is_index) {
+        if path.as_deref().is_some_and(|p| folder::is_index(p) || layout::is_manifest(p)) {
             prj.scatter_ids();
         }
         self.tracked = tracked;
@@ -95,7 +95,10 @@ impl Session {
             return Ok(conv);
         }
         let (prj, conv, is_archive) = read_project(Path::new(path))?;
-        if conv.converted() && !is_archive {
+        if layout::is_manifest(Path::new(path)) {
+            // The original folder stays as it was (`<folder>.format<N>.bak`).
+            layout::backup_original(Path::new(path), &conv)?;
+        } else if conv.converted() && !is_archive {
             // The original stays as it was (`<file>.format<N>.bak`).
             archive::backup_original(Path::new(path), &std::fs::read(path).unwrap_or_default(), &conv)?;
         }
@@ -119,6 +122,22 @@ impl Session {
             None => tr("The project has no file yet: pass a path").to_string(),
         };
         let path = path.map(PathBuf::from).or_else(|| self.path.clone()).ok_or_else(no_file)?;
+        if layout::is_manifest(&path) {
+            // A new manifest makes a project folder of its own.
+            let saved = if path.is_file() { ProjectFolder::open(&path)?.save(prj)? } else { ProjectFolder::create_at(&layout::place(&path), prj).map(|_| Default::default())? };
+            let path = if path.is_file() { path } else { layout::place(&path) };
+            if saved.foreign > 0 {
+                // Another program changed files of the folder meanwhile: they were
+                // kept, the project is read again with them.
+                let Loaded { project, .. } = ProjectFolder::open(&path)?.load()?;
+                self.replace_tracked(project, Some(path.clone()), None);
+            } else {
+                self.project_mut()?.scatter_ids();
+                self.saved = self.project.clone();
+                self.path = Some(path.clone());
+            }
+            return Ok(path);
+        }
         if !folder::is_index(&path) {
             std::fs::write(&path, prj.to_json()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
             self.saved = Some(prj.clone());
@@ -209,6 +228,10 @@ impl Session {
 pub fn read_project(path: &Path) -> Result<(Project, Conversion, bool), String> {
     if folder::is_index(path) {
         let Loaded { project: prj, conversion: conv } = FolderStore::open(path)?.load()?;
+        return Ok((prj, conv, false));
+    }
+    if layout::is_manifest(path) {
+        let Loaded { project: prj, conversion: conv } = ProjectFolder::open(path)?.load()?;
         return Ok((prj, conv, false));
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;

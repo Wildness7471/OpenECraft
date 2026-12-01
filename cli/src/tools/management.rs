@@ -6,7 +6,7 @@ use crate::session::Session;
 use openecraft_core::archive::{self, ArchiveOptions, ARCHIVE_EXT};
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::storage::{merge, INDEX_EXT};
-use openecraft_core::store::{split_folder as folder, FolderStore};
+use openecraft_core::store::{layout, split_folder as folder, FolderStore, ProjectFolder};
 use openecraft_core::subproject;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -119,7 +119,7 @@ pub static TOOLS: &[Tool] = &[
 ];
 
 /// Ways to store a project (`convert_project`).
-const FORMATS: [&str; 3] = ["oec", INDEX_EXT, ARCHIVE_EXT];
+const FORMATS: [&str; 4] = ["oec", INDEX_EXT, ARCHIVE_EXT, layout::EXT];
 
 fn today() -> String {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
@@ -248,7 +248,9 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));
     }
     // The converted file may replace the original: keep that as a backup.
-    if !is_archive {
+    if layout::is_manifest(path) {
+        layout::backup_original(path, &conv)?;
+    } else if !is_archive {
         archive::backup_original(path, &std::fs::read(path).unwrap_or_default(), &conv)?;
     }
     let output = match (a.str("output"), format) {
@@ -260,6 +262,13 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
             file.push(format!(".{INDEX_EXT}"));
             path.with_file_name(stem).join(file)
         }
+        // A project folder too.
+        (None, Some(layout::EXT)) if !layout::is_manifest(path) => {
+            let stem = path.file_stem().unwrap_or_default();
+            let mut file = stem.to_owned();
+            file.push(format!(".{}", layout::EXT));
+            path.with_file_name(stem).join(file)
+        }
         (None, Some(f)) => path.with_extension(f),
         (None, None) if is_archive => path.with_extension("oec"),
         (None, None) => path.to_path_buf(),
@@ -268,6 +277,9 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     match format.map(String::from).unwrap_or_else(by_extension).as_str() {
         INDEX_EXT => {
             FolderStore::create(&output, &prj)?;
+        }
+        layout::EXT => {
+            ProjectFolder::create_at(&output, &prj)?;
         }
         ARCHIVE_EXT => write(&output, &archive::archive(&prj, &ArchiveOptions { date: today(), ..Default::default() }))?,
         _ => write(&output, prj.to_json().as_bytes())?,

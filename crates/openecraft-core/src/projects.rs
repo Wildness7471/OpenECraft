@@ -7,12 +7,12 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
 use crate::model::Project;
 use crate::properties::{self, Object};
-use crate::store::{split_folder as folder, FolderStore, Loaded, ProjectStore};
+use crate::store::{split_folder as folder, FolderStore, Loaded, ProjectFolder, ProjectStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// File extensions of project files, archives and the index files of split projects.
-pub const EXTENSIONS: [&str; 3] = ["oec", archive::ARCHIVE_EXT, crate::storage::INDEX_EXT];
+pub const EXTENSIONS: [&str; 4] = ["oec", archive::ARCHIVE_EXT, crate::storage::INDEX_EXT, crate::store::layout::EXT];
 
 /// Fields of the project information that batch operations and queries know by name.
 pub const FIELDS: [&str; 6] = ["name", "description", "company", "creator", "date", "revision"];
@@ -68,6 +68,12 @@ impl Entry {
         let failed = |error: String| Entry { path: path.into(), error, ..Default::default() };
         if folder::is_index(file) {
             return match FolderStore::open(file).and_then(|s| s.load()) {
+                Ok(Loaded { project: prj, conversion: conv }) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
+                Err(error) => failed(error),
+            };
+        }
+        if crate::store::layout::is_manifest(file) {
+            return match ProjectFolder::open(file).and_then(|f| f.load()) {
                 Ok(Loaded { project: prj, conversion: conv }) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
                 Err(error) => failed(error),
             };
