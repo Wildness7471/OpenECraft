@@ -6,6 +6,7 @@ use crate::model::*;
 use crate::parts::PartsDb;
 use openecraft_i18n::tr_const;
 
+mod bench;
 mod building;
 mod cabinets;
 mod connectors;
@@ -22,6 +23,8 @@ mod room;
 mod site;
 mod star_delta;
 mod workflow;
+
+pub use bench::{bench_project, BENCH_SIZES};
 
 /// An example project of the gallery.
 pub struct Example {
