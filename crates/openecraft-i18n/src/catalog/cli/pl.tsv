@@ -283,7 +283,6 @@ Undoes the last change	Cofa ostatnią zmianę
 Unknown command: {}. Run openecraft-cli help for a list.	Nieznane polecenie: {}. Uruchom openecraft-cli help, aby wyświetlić listę.
 Unknown example {}: see list_examples	Nieznany przykład {}: zobacz list_examples
 Unknown format {}: give oec, oecp or oecz	Nieznany format {}: podaj oec, oecp lub oecz
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Nieznany typ strony: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan lub raport z list_reports)
 Unknown part {} (parts server: {})	Nieznany artykuł {} (serwer artykułów: {})
 Unknown plugin: {}	Nieznana wtyczka: {}
 Unknown report scheme: {}	Nieznany wzorzec raportu: {}

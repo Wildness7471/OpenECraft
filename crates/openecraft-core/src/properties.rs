@@ -14,7 +14,7 @@ use crate::model::*;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
-pub use crate::model::properties::{DataType, Group, Library, ObjectClass, PropDef, Values};
+pub use crate::model::properties::{Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
 
@@ -142,6 +142,9 @@ impl DataType {
             DataType::Choice => tr("Selection list"),
             DataType::Date => tr("Date"),
             DataType::Link => tr("Link"),
+            DataType::DateTime => tr("Date and time"),
+            DataType::MultiText => tr("Multilingual text"),
+            DataType::Quantity => tr("Quantity with unit"),
         }
     }
 
@@ -155,11 +158,33 @@ impl DataType {
             DataType::Choice => "choice",
             DataType::Date => "date",
             DataType::Link => "link",
+            DataType::DateTime => "datetime",
+            DataType::MultiText => "multitext",
+            DataType::Quantity => "quantity",
         }
     }
 
+    /// Every type; the editor offers `ALL` only, `DateTime`, `MultiText` and
+    /// `Quantity` are stored and shown as text until typed values arrive.
+    pub const KNOWN: [DataType; 11] = [
+        DataType::Text,
+        DataType::MultiLine,
+        DataType::Integer,
+        DataType::Real,
+        DataType::Bool,
+        DataType::Choice,
+        DataType::Date,
+        DataType::Link,
+        DataType::DateTime,
+        DataType::MultiText,
+        DataType::Quantity,
+    ];
+
     pub fn from_key(key: &str) -> Option<DataType> {
-        DataType::ALL.into_iter().find(|t| t.key() == key.trim())
+        let key = key.trim();
+        // "decimal" is the name other tools give a real number.
+        let key = if key.eq_ignore_ascii_case("decimal") { "number" } else { key };
+        DataType::KNOWN.into_iter().find(|t| t.key() == key)
     }
 }
 
@@ -202,8 +227,8 @@ impl PropDef {
         }
         let bad = || tr_fmt!("{}: invalid value \"{}\" ({})", self.title(), v, self.ty.title());
         match self.ty {
-            DataType::Text | DataType::Link => Ok(v.to_string()),
-            DataType::MultiLine => Ok(value.trim_end().to_string()),
+            DataType::Text | DataType::Link | DataType::DateTime | DataType::Quantity => Ok(v.to_string()),
+            DataType::MultiLine | DataType::MultiText => Ok(value.trim_end().to_string()),
             DataType::Integer => v.parse::<i64>().map(|n| n.to_string()).map_err(|_| bad()),
             DataType::Real => v.replace(',', ".").parse::<f64>().map(|_| v.replace(',', ".")).map_err(|_| bad()),
             DataType::Bool => match v.to_lowercase().as_str() {
@@ -251,7 +276,9 @@ pub fn builtin() -> &'static [PropDef] {
     DEFS.get_or_init(|| {
         builtin::ROWS
             .iter()
-            .map(|r| PropDef {
+            .enumerate()
+            .map(|(i, r)| PropDef {
+                id: PropId(i as u32 + 1),
                 key: r.key.into(),
                 name: r.name.into(),
                 class: r.class,
@@ -266,6 +293,7 @@ pub fn builtin() -> &'static [PropDef] {
                 read_only: r.read_only,
                 field: r.field,
                 fallback: r.fallback.into(),
+                ..Default::default()
             })
             .collect()
     })
@@ -276,6 +304,26 @@ impl Library {
         self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty()
     }
 
+    /// Gives every property without an id the next free one of `client`'s range, in
+    /// the order of the list (so converting a file twice gives the same ids).
+    /// Returns the number of ids assigned.
+    pub fn assign_ids(&mut self, client: u16) -> usize {
+        if client == u16::MAX {
+            return 0; // its range would wrap into the built-in one
+        }
+        let base = (client as u32 + 1) << 16;
+        let next = self.properties.iter().map(|d| d.id.0).filter(|id| id >> 16 == base >> 16).max().map_or(base, |m| m + 1);
+        let mut n = 0;
+        for d in self.properties.iter_mut().filter(|d| d.id.is_none()) {
+            d.id = PropId(next + n);
+            n += 1;
+        }
+        for d in self.properties.iter_mut().filter(|d| d.name.is_empty()) {
+            d.name = d.key.clone();
+        }
+        n as usize
+    }
+
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).unwrap_or_default()
     }
@@ -284,20 +332,33 @@ impl Library {
         serde_json::from_str(text).map_err(|e| tr_fmt!("Not a valid property library: {}", e))
     }
 
-    /// Adds or replaces the entries of `other` (by key / name). Returns the number of
-    /// entries taken over; built-in keys are skipped.
-    pub fn merge(&mut self, other: Library) -> usize {
+    /// Adds or replaces the entries of `other` (properties by id, then key; the rest
+    /// by key / name). Returns the number of entries taken over; built-in keys are
+    /// skipped. A property whose id another one of this library has gets a new id
+    /// with the next free one of `client`.
+    pub fn merge(&mut self, other: Library, client: u16) -> usize {
         let mut n = 0;
         for d in other.properties {
             if builtin_def(&d.key).is_some() || check_user_key(&d.key).is_err() {
                 continue;
             }
-            match self.properties.iter_mut().find(|x| x.key == d.key) {
-                Some(x) => *x = d,
-                None => self.properties.push(d),
+            // The id wins (a renamed key), unless the key is another entry's.
+            let by_id = self.properties.iter().position(|x| !d.id.is_none() && x.id == d.id).filter(|&i| !self.properties.iter().enumerate().any(|(j, x)| j != i && x.key == d.key));
+            let at = by_id.or_else(|| self.properties.iter().position(|x| x.key == d.key));
+            match at {
+                Some(i) => {
+                    let id = if d.id.is_none() { self.properties[i].id } else { d.id };
+                    let taken = self.properties.iter().enumerate().any(|(j, x)| j != i && !id.is_none() && x.id == id);
+                    self.properties[i] = PropDef { id: if taken { self.properties[i].id } else { id }, ..d };
+                }
+                None => {
+                    let taken = self.properties.iter().any(|x| !d.id.is_none() && x.id == d.id);
+                    self.properties.push(PropDef { id: if taken { PropId(0) } else { d.id }, ..d });
+                }
             }
             n += 1;
         }
+        self.assign_ids(client);
         for f in other.functions {
             if functions::builtin_def(&f.key).is_some() {
                 continue;
@@ -383,9 +444,11 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     }
     let d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
     match prj.property_db.properties.iter_mut().find(|x| x.key == d.key) {
-        Some(x) => *x = d,
-        None => prj.property_db.properties.push(d),
+        // A redefinition keeps the identity.
+        Some(x) => *x = PropDef { id: x.id, ..d },
+        None => prj.property_db.properties.push(PropDef { id: PropId(0), ..d }),
     }
+    prj.property_db.assign_ids(prj.client);
     Ok(())
 }
 

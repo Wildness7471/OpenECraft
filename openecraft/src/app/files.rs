@@ -75,7 +75,7 @@ impl App {
     /// Writes the project to a path the user chose; returns where it went (a split
     /// project chosen among other files gets a folder of its own).
     fn write_project_as(&mut self, path: String) -> Result<(String, usize), String> {
-        let path = if io::is_split(&path) { openecraft_core::storage::folder::place(std::path::Path::new(&path)).display().to_string() } else { path };
+        let path = if io::is_split(&path) { openecraft_core::store::split_folder::place(std::path::Path::new(&path)).display().to_string() } else { path };
         io::write_project(&self.io, &path, &self.session.prj, &mut self.session.tracked).map(|foreign| (path, foreign))
     }
 
@@ -100,7 +100,7 @@ impl App {
                 }
                 // The files of others are read in; the undo steps keep them.
                 let names = self.session.tracked.as_ref().map(|t| t.foreign().clone()).unwrap_or_default();
-                match openecraft_core::storage::folder::open_tracked(std::path::Path::new(&path)) {
+                match openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
                     Ok((disk, _, tracked)) => {
                         self.session.take_over(&disk, &names, tracked);
                         self.editor.selection.clear();
@@ -351,6 +351,16 @@ impl App {
         }
     }
 
+    fn import_plot_styles(&mut self, ctx: &egui::Context, bytes: &[u8]) {
+        match openecraft_core::plotstyle::parse(bytes) {
+            Ok(table) => {
+                self.session.prj.plot_table = Some(table);
+                self.notify(ctx, tr("Plot style table taken over; the PDF and SVG exports use it"));
+            }
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
     pub(super) fn poll_loaded(&mut self, ctx: &egui::Context) {
         let Some(loaded) = self.io.poll() else { return };
         match loaded.purpose {
@@ -484,12 +494,10 @@ impl App {
             }
             Purpose::Preplanning => self.import_preplanning(ctx, &loaded.bytes),
             Purpose::SettingsScheme => match openecraft_core::settings_scheme::apply(&mut self.session.prj, &loaded.text()) {
-                Ok(parts) => {
-                    let names: Vec<&str> = parts.iter().map(|p| tr(p)).collect();
-                    self.notify(ctx, tr_fmt!("Settings taken over: {}", names.join(", ")));
-                }
+                Ok(parts) => self.notify(ctx, tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "))),
                 Err(e) => self.notify_error(ctx, e),
             },
+            Purpose::PlotStyles => self.import_plot_styles(ctx, &loaded.bytes),
             Purpose::CheckScheme => match openecraft_core::checks::apply_scheme(&mut self.session.prj, &loaded.text()) {
                 Ok(()) => self.notify(ctx, tr("Check scheme taken over")),
                 Err(e) => self.notify_error(ctx, e),

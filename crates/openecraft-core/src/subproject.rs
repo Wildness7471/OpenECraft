@@ -220,7 +220,7 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
             None => prj.parts.push(p.clone()),
         }
     }
-    prj.property_db.merge(sub.property_db.clone());
+    prj.property_db.merge(sub.property_db.clone(), prj.client);
     crate::symlib::merge(&mut prj.symbols, crate::symlib::SymbolLibrary { symbols: sub.symbols.to_vec() });
 
     // Option assignments of the inserted pages.

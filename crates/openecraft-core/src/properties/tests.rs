@@ -284,9 +284,9 @@ fn libraries_round_trip_and_merge() {
     let mut other = Library::default();
     let mut foreign = lib.clone();
     foreign.properties.push(PropDef { key: "device.note".into(), name: "Shadow".into(), ..Default::default() });
-    assert_eq!(other.merge(foreign), 2);
+    assert_eq!(other.merge(foreign, 0), 2);
     assert_eq!(other.properties.len(), 1);
-    assert_eq!(other.merge(lib), 2);
+    assert_eq!(other.merge(lib, 0), 2);
     assert_eq!(other.functions.len(), 1);
 }
 
@@ -332,4 +332,95 @@ fn the_rating_of_a_part_is_a_property_that_can_be_set() {
     assert!(set(&mut prj, &part, "part.weight", "3").is_err(), "the catalog data stays read only");
     set(&mut prj, &part, "part.current", "").unwrap();
     assert_eq!(get(&prj, &part, "part.current"), "");
+}
+
+#[test]
+fn builtin_property_ids_never_change() {
+    // The table is append only: a line per built-in property, in the order of `ROWS`.
+    let pinned = include_str!("builtin_ids.tsv");
+    let defs = builtin();
+    assert_eq!(defs.len(), pinned.lines().count(), "pin the new built-in in builtin_ids.tsv");
+    for line in pinned.lines() {
+        let (id, key) = line.split_once('\t').unwrap();
+        let d = &defs[id.parse::<usize>().unwrap() - 1];
+        assert_eq!((d.id, d.key.as_str()), (PropId(id.parse().unwrap()), key), "id {id} moved");
+        assert!(d.id.is_builtin());
+    }
+    assert!(defs.len() < PropId::FIRST_CUSTOM as usize);
+}
+
+#[test]
+fn custom_properties_get_ids_of_the_client_range() {
+    let mut prj = project();
+    prj.client = 2;
+    for key in ["user.a", "user.b"] {
+        define(&mut prj, PropDef { key: key.into(), name: key.into(), ..Default::default() }).unwrap();
+    }
+    let ids: Vec<u32> = prj.property_db.properties.iter().map(|d| d.id.0).collect();
+    assert_eq!(ids, vec![3 << 16, (3 << 16) + 1]);
+    define(&mut prj, PropDef { key: "user.a".into(), name: "A2".into(), ..Default::default() }).unwrap();
+    assert_eq!(prj.property_db.properties[0].id.0, 3 << 16, "a redefinition keeps the id");
+    undefine(&mut prj, "user.b").unwrap();
+    define(&mut prj, PropDef { key: "user.c".into(), name: "C".into(), ..Default::default() }).unwrap();
+    // shortcut: the highest id in use plus one, so the id of the last one removed is reused.
+    assert_eq!(prj.property_db.properties[1].id.0, (3 << 16) + 1);
+}
+
+#[test]
+fn old_library_json_loads_and_new_fields_are_kept() {
+    let old = r#"{ "properties": [ { "key": "user.x", "name": "X", "type": "Real", "unit": "kW" },
+        { "key": "user.y", "name": "Y", "type": "Hologram" } ] }"#;
+    let mut lib = Library::from_json(old).unwrap();
+    assert_eq!(lib.properties[0].id, PropId(0));
+    assert_eq!(lib.properties[1].ty, DataType::Text, "an unknown type is read as text");
+    assert_eq!(lib.assign_ids(0), 2);
+    assert_eq!((lib.properties[0].id.0, lib.properties[1].id.0), (1 << 16, (1 << 16) + 1));
+    assert_eq!(lib.assign_ids(0), 0);
+
+    let d = PropDef {
+        key: "user.p".into(),
+        ty: DataType::Quantity,
+        kinds: vec![ObjectClass::Device, ObjectClass::Cable],
+        unit_group: "power".into(),
+        bounds: Some(Bounds { min: Some(0.0), max: None }),
+        protection: Protection::Locked,
+        deprecated: true,
+        ..Default::default()
+    };
+    let json = serde_json::to_string(&d).unwrap();
+    assert_eq!(serde_json::from_str::<PropDef>(&json).unwrap(), d);
+    assert!(!serde_json::to_string(&PropDef::default()).unwrap().contains("bounds"));
+    assert_eq!(DataType::from_key("datetime"), Some(DataType::DateTime));
+}
+
+#[test]
+fn merging_libraries_matches_by_id_first_then_key() {
+    let def = |id: u32, key: &str, name: &str| PropDef { id: PropId(id), key: key.into(), name: name.into(), ..Default::default() };
+    let mut mine = Library { properties: vec![def(70000, "user.a", "A"), def(70001, "user.b", "B")], ..Default::default() };
+    // Same id, renamed key: replaces the entry of that id.
+    assert_eq!(mine.merge(Library { properties: vec![def(70000, "user.a2", "A renamed")], ..Default::default() }, 0), 1);
+    assert_eq!(mine.properties.len(), 2);
+    assert_eq!((mine.properties[0].key.as_str(), mine.properties[0].id), ("user.a2", PropId(70000)));
+    // No id: matched by key, the id is kept.
+    assert_eq!(mine.merge(Library { properties: vec![def(0, "user.b", "B new")], ..Default::default() }, 0), 1);
+    assert_eq!((mine.properties[1].name.as_str(), mine.properties[1].id), ("B new", PropId(70001)));
+    // A new id with a new key is added.
+    assert_eq!(mine.merge(Library { properties: vec![def(70002, "user.c", "C")], ..Default::default() }, 0), 1);
+    assert_eq!(mine.properties.len(), 3);
+    // The id of one entry on the key of another: the key match is replaced and loses the clashing id.
+    assert_eq!(mine.merge(Library { properties: vec![def(70002, "user.b", "B again")], ..Default::default() }, 0), 1);
+    assert_eq!(mine.properties.len(), 3);
+    assert_eq!(mine.properties.iter().filter(|d| d.key == "user.b").count(), 1);
+    assert_eq!(mine.properties[1].id, PropId(70001), "the entry keeps its own id");
+    // An entry without an id gets one of the client's range at once.
+    mine.merge(Library { properties: vec![def(0, "user.d", "D")], ..Default::default() }, 0);
+    assert!(!mine.properties[3].id.is_none());
+    assert_eq!(Library { properties: vec![def(0, "user.e", "E")], ..Default::default() }.assign_ids(u16::MAX), 0);
+}
+
+#[test]
+fn decimal_is_a_real_number() {
+    let d: PropDef = serde_json::from_str(r#"{ "key": "user.x", "type": "Decimal" }"#).unwrap();
+    assert_eq!(d.ty, DataType::Real);
+    assert_eq!(DataType::from_key("Decimal"), Some(DataType::Real));
 }

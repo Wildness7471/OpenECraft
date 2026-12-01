@@ -420,6 +420,7 @@ DIN 46228-4 / UL 486F	DIN 46228-4 / UL 486F	DIN 46228-4 / UL 486F	DIN 46228-4 / 
 DWG export failed: {}	DWG-Export fehlgeschlagen: {}	Échec de l'export DWG : {}	Error al exportar el DWG: {}
 Data outlet	Datendose	Prise de données	Toma de datos
 Data sheet	Datenblatt	Fiche technique	Hoja de datos
+Date and time	Datum und Uhrzeit	Date et heure	Fecha y hora
 Date of the approval of the last revision	Datum der Freigabe der letzten Revision	Date de l'approbation de la dernière révision	Fecha de la aprobación de la última revisión
 Date of the last revision	Datum der letzten Revision	Date de la dernière révision	Fecha de la última revisión
 Default {} ({})	Vorgabe {} ({})	Par défaut {} ({})	Por defecto {} ({})
@@ -907,6 +908,7 @@ Inverter (single-line)	Wechselrichter (einpolig)	Onduleur (unifilaire)	Inversor 
 Inverter / charger	Wechselrichter / Ladegerät	Onduleur / chargeur	Inversor / cargador
 Inverter DC/AC	Wechselrichter DC/AC	Onduleur DC/AC	Inversor DC/AC
 Isolating and switching devices in the right places	Trenn- und Schaltgeräte an den richtigen Stellen	Dispositifs de sectionnement et de commande aux bons endroits	Dispositivos de seccionamiento y maniobra en los lugares correctos
+Isometric	Isometrisch	Isométrique	Isométrica
 Item	Element	Élément	Elemento
 Item ID	Teile-ID	ID d'article	ID de artículo
 Items	Elemente	Éléments	Elementos
@@ -1081,6 +1083,7 @@ Minute	Minute	Minute	Minuto
 Mirror contacts	Spiegelkontakte	Contacts miroirs	Contactos espejo
 Mirrored	Gespiegelt	En miroir	Reflejado
 Mission time	Gebrauchsdauer	Durée de mission	Tiempo de misión
+Model view	Modellansicht	Vue du modèle	Vista del modelo
 Moisture	Feuchte	Humidité	Humedad
 Moment of inertia	Trägheitsmoment	Moment d'inertie	Momento de inercia
 Motion detector	Bewegungsmelder	Détecteur de mouvement	Detector de movimiento
@@ -1128,6 +1131,7 @@ Mounting rails go on the walls and the ceiling	Tragschienen kommen an die Wände
 Mounting site	Montageort	Lieu de montage	Lugar de montaje
 Mounting type	Befestigungsart	Type de fixation	Tipo de montaje
 Multi-line text	Mehrzeiliger Text	Texte multiligne	Texto de varias líneas
+Multilingual text	Mehrsprachiger Text	Texte multilingue	Texto multilingüe
 N terminal	N-Klemme	Borne N	Borne N
 NC contact (NFPA)	Öffner (NFPA)	Contact NF (NFPA)	Contacto NC (NFPA)
 NC contact K (GOST)	Öffner K (GOST)	Contact NF K (GOST)	Contacto NC K (GOST)
@@ -1216,6 +1220,7 @@ Not a current in A: {}	Kein Strom in A: {}	Pas un courant en A : {}	No es una co
 Not a number	Keine Zahl	Pas un nombre	No es un número
 Not a number: {}	Keine Zahl: {}	Pas un nombre : {}	No es un número: {}
 Not a packed project	Kein gepacktes Projekt	Pas un projet compressé	No es un proyecto comprimido
+Not a plot style table	Keine Plotstiltabelle	Ce n'est pas une table de styles de tracé	No es una tabla de estilos de trazado
 Not a project database: {}	Keine Projektdatenbank: {}	Pas une base de données de projets : {}	No es una base de datos de proyectos: {}
 Not a project of Elektroplanung (.epr)	Kein Projekt von Elektroplanung (.epr)	Pas un projet d'Elektroplanung (.epr)	No es un proyecto de Elektroplanung (.epr)
 Not a readable PNG image: {}	Kein lesbares PNG-Bild: {}	Image PNG illisible : {}	No es una imagen PNG legible: {}
@@ -1231,6 +1236,7 @@ Not an Excel workbook (.xlsx)	Keine Excel-Arbeitsmappe (.xlsx)	Pas un classeur E
 Not an image	Kein Bild	Pas une image	No es una imagen
 Not connected	Nicht aufgelegt	Non raccordé	No conectado
 Not in the single-line diagram	Nicht im Übersichtsschaltplan	Absent du schéma unifilaire	No está en el esquema unifilar
+Nothing to show in this model view	Diese Modellansicht zeigt nichts	Rien à afficher dans cette vue du modèle	Esta vista del modelo no muestra nada
 Number of NC contacts	Anzahl Öffner	Nombre de contacts à ouverture	Número de contactos NC
 Number of NO contacts	Anzahl Schließer	Nombre de contacts à fermeture	Número de contactos NA
 Number of changeover contacts	Anzahl Wechsler	Nombre de contacts inverseurs	Número de contactos conmutados
@@ -1284,6 +1290,7 @@ Output current	Ausgangsstrom	Courant de sortie	Corriente de salida
 Output frequency range	Ausgangsfrequenzbereich	Plage de fréquence de sortie	Rango de frecuencia de salida
 Output from project {}	Ausgegeben aus Projekt {}	Sortie du projet {}	Emitido desde el proyecto {}
 Output function	Ausgangsfunktion	Fonction de sortie	Función de salida
+Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies	Ausgabemodus: colour (Standard), grey oder bw (Schwarzweiß); die Plotstiltabelle des Projekts gilt	Mode de sortie : colour (par défaut), grey ou bw (noir et blanc) ; la table de styles de tracé du projet s'applique	Modo de salida: colour (predeterminado), grey o bw (blanco y negro); se aplica la tabla de estilos de trazado del proyecto
 Output power	Ausgangsleistung	Puissance de sortie	Potencia de salida
 Output signal	Ausgangssignal	Signal de sortie	Señal de salida
 Output voltage	Ausgangsspannung	Tension de sortie	Tensión de salida
@@ -1569,6 +1576,7 @@ Pushbutton NO	Taster Schließer	Bouton-poussoir NO	Pulsador NA
 Pyramid roof	Zeltdach	Toit en pavillon	Cubierta piramidal
 QR code	QR-Code	Code QR	Código QR
 Qty	Menge	Qté	Cant.
+Quantity with unit	Größe mit Einheit	Grandeur avec unité	Magnitud con unidad
 Quick coupling (outlet)	Schnellkupplung (Entnahmestelle)	Raccord rapide (prise)	Acoplamiento rápido (toma)
 RCD {} mA	RCD {} mA	DDR {} mA	DDR {} mA
 Radian	Radiant	Radian	Radián
@@ -1941,7 +1949,6 @@ The board has no outline on the layer Edge.Cuts	Die Platine hat keinen Umriss au
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Die Schrankanreihung in ihrem Raum: L-förmiger Grundriss, Innenwand, Tür und Fenster, die Anreihung an ihrem Platz, eine Tragschiene mit Steckdose an einer Wand, eine wandmontierte Notleuchte und eine Kabelrinne unter der Decke.	Les armoires juxtaposées dans leur local : plan en L, cloison, porte et fenêtre, les armoires à leur place, un rail avec une prise murale, un éclairage de secours fixé au mur et un chemin de câbles sous le plafond.	La batería de armarios en su sala: planta en L, tabique, puerta y ventana, la batería en su lugar, un carril con una toma de corriente en una pared, una luz de emergencia montada en la pared y una bandeja de cables bajo el techo.
 The cable of {} needs at least {} cores	Das Kabel von {} braucht mindestens {} Adern	Le câble de {} doit avoir au moins {} conducteurs	El cable de {} necesita al menos {} conductores
 The client table is full	Die Clienttabelle ist voll	La table des clients est pleine	La tabla de clientes está llena
-The commit failed: {}	Die Übernahme ist fehlgeschlagen: {}	L'enregistrement a échoué : {}	La confirmación falló: {}
 The configuration is not a JSON object	Die Konfiguration ist kein JSON-Objekt	La configuration n'est pas un objet JSON	La configuración no es un objeto JSON
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Das Förderband nach der ersten Freigabe: eine freigegebene und gesperrte Revision, seitdem markierte Änderungen, Prüfkommentare mit Redlining, ein Änderungsantrag, Revision B im Freigabeprozess und ein Basisstand zum Vergleichen.	Le convoyeur après sa première diffusion : une révision diffusée et verrouillée, les modifications marquées depuis, des commentaires de revue avec annotations en rouge, une demande de modification, la révision B dans le circuit d'approbation et une référence pour comparer.	El transportador tras su primera liberación: una revisión liberada y bloqueada, los cambios marcados desde entonces, comentarios de revisión con marcas en rojo, una solicitud de cambio, la revisión B en el flujo de aprobación y una línea base para comparar.
 The coordinates of the reference point must be numbers	Die Koordinaten des Bezugspunkts müssen Zahlen sein	Les coordonnées du point de référence doivent être des nombres	Las coordenadas del punto de referencia deben ser números
@@ -2126,6 +2133,7 @@ Unknown macro	Unbekanntes Makro	Macro inconnue	Macro desconocida
 Unknown macro box	Unbekannter Makrokasten	Boîte de macro inconnue	Caja de macro desconocida
 Unknown name {} in the formula	Unbekannter Name {} in der Formel	Nom inconnu {} dans la formule	Nombre desconocido {} en la fórmula
 Unknown object: {}	Unbekanntes Objekt: {}	Objet inconnu : {}	Objeto desconocido: {}
+Unknown output mode {}, use colour, grey or bw	Unbekannter Ausgabemodus {}, verwenden Sie colour, grey oder bw	Mode de sortie {} inconnu, utilisez colour, grey ou bw	Modo de salida {} desconocido, use colour, grey o bw
 Unknown revision	Unbekannte Revision	Révision inconnue	Revisión desconocida
 Unknown symbol	Unbekanntes Symbol	Symbole inconnu	Símbolo desconocido
 Unknown symbol '{}'	Unbekanntes Symbol '{}'	Symbole inconnu '{}'	Símbolo desconocido '{}'
@@ -2262,6 +2270,7 @@ draft	Entwurf	brouillon	borrador
 enclosures not bayed	Schränke nicht angereiht	armoires non juxtaposées	armarios no alineados
 equals	ist gleich	est égal à	es igual a
 exhaust	Entlüftung	échappement	escape
+exploded	Explosionsdarstellung	éclatée	explosionada
 file format version added	Dateiformatversion ergänzt	version du format de fichier ajoutée	versión del formato de archivo añadida
 filter fan {} m³/h	Filterlüfter {} m³/h	ventilateur à filtre {} m³/h	ventilador con filtro {} m³/h
 free	frei	libre	libre
@@ -2272,6 +2281,7 @@ green-yellow	grün-gelb	vert-jaune	verde-amarillo
 grey	grau	gris	gris
 heat exchanger {} W/K	Wärmetauscher {} W/K	échangeur thermique {} W/K	intercambiador de calor {} W/K
 hidden ids added to {} devices	Versteckte IDs wurden {} Geräten hinzugefügt	identifiants cachés ajoutés à {} appareils	identificadores ocultos añadidos a {} aparatos
+hidden ids added to {} user properties	Versteckte IDs wurden {} benutzerdefinierten Eigenschaften hinzugefügt	identifiants cachés ajoutés à {} propriétés personnalisées	identificadores ocultos añadidos a {} propiedades definidas por el usuario
 high	hoch	haute	alta
 implemented	umgesetzt	réalisée	implementada
 in progress	in Arbeit	en cours	en curso
@@ -2328,6 +2338,7 @@ rerouted (frozen route no longer possible)	neu verlegt (eingefrorene Verlegung n
 resolved	erledigt	résolu	resuelto
 return	Rücklauf	retour	retorno
 routed	verlegt	routé	tendido
+section at {} = {} mm	Schnitt bei {} = {} mm	coupe à {} = {} mm	corte en {} = {} mm
 shield clamp ({} mm away)	Schirmklemme ({} mm entfernt)	collier de blindage (à {} mm)	abrazadera de pantalla (a {} mm)
 silver	silber	argent	plata
 starts with	beginnt mit	commence par	empieza por

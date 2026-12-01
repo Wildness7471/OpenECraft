@@ -283,7 +283,6 @@ Undoes the last change	Visszavonja az utolsó módosítást
 Unknown command: {}. Run openecraft-cli help for a list.	Ismeretlen parancs: {}. A listát az openecraft-cli help parancs jeleníti meg.
 Unknown example {}: see list_examples	Ismeretlen példa: {}; lásd list_examples
 Unknown format {}: give oec, oecp or oecz	Ismeretlen formátum: {}; adjon meg oec, oecp vagy oecz értéket
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Ismeretlen oldaltípus: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan vagy egy list_reports szerinti kimutatás)
 Unknown part {} (parts server: {})	Ismeretlen alkatrész: {} (alkatrészszerver: {})
 Unknown plugin: {}	Ismeretlen bővítmény: {}
 Unknown report scheme: {}	Ismeretlen kimutatásséma: {}

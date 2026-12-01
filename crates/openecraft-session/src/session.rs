@@ -2,7 +2,7 @@
 //! device index, saved state and file name. No UI code, so the rules (dirty, first
 //! page, when the analysis is rebuilt) are unit tested; `App` adds the windows.
 
-use openecraft_core::storage::folder::Tracked;
+use openecraft_core::store::split_folder::Tracked;
 use openecraft_api::{Check, Plugins, Report};
 use openecraft_core::analysis::{self, Analysis, Cache, Issue, Progress, Step};
 use openecraft_core::history::History;
@@ -91,7 +91,7 @@ struct Built {
 /// For a split project: its files as they are now. Its new objects get ids apart
 /// from those of other copies of the folder.
 fn track(prj: &mut Project, file_name: Option<&str>) -> Option<Tracked> {
-    let index = std::path::Path::new(file_name.filter(|f| openecraft_core::storage::folder::is_index(std::path::Path::new(f)))?);
+    let index = std::path::Path::new(file_name.filter(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)))?);
     prj.scatter_ids();
     // The project was not read from the folder just now (it is restored, or came
     // from elsewhere): nothing is known of the files, so a save replaces none that
@@ -146,7 +146,7 @@ impl Session {
     pub fn replace(&mut self, prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
         self.prj = prj;
         self.prj.normalize();
-        let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::storage::folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
+        let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = match read {
             Some(read) => {
                 self.prj.scatter_ids();
@@ -256,7 +256,7 @@ impl Session {
     /// Puts the files of the split project in place as an earlier run of the app
     /// read them (stored with the project that is restored at the start).
     pub fn restore_tracked(&mut self, tracked: Option<Tracked>) {
-        let index = self.file_name.as_deref().filter(|f| openecraft_core::storage::folder::is_index(std::path::Path::new(f))).map(std::path::Path::new);
+        let index = self.file_name.as_deref().filter(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f))).map(std::path::Path::new);
         if let Some(tracked) = tracked.filter(|t| index.is_some_and(|index| t.is_for(index))) {
             self.tracked = Some(tracked);
         }

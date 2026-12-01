@@ -42,6 +42,7 @@ pub fn kind_name(kind: PageKind) -> String {
         PageKind::Graphic => "graphic".into(),
         PageKind::Document => "document".into(),
         PageKind::InstallationPlan(_) => "installation_plan".into(),
+        PageKind::Model(_) => "model_view".into(),
     }
 }
 
@@ -199,6 +200,16 @@ pub fn page_json(pg: &Page) -> Value {
         v["level"] = level.into();
         let parts: Vec<&str> = openecraft_core::structure::Aspect::ALL.into_iter().filter(|a| pg.plan.tag_parts.get(*a)).map(|a| a.key()).collect();
         v["plan"] = json!({ "tags": pg.plan.tags, "circuit_colors": pg.plan.circuit_colors, "connections": pg.plan.connections, "room_names": pg.plan.room_names, "room_descriptions": pg.plan.room_descriptions, "legend": pg.plan.legend, "legend_at": pg.plan.legend_at.key(), "tag_size": pg.plan.tag_size, "room_size": pg.plan.room_size, "legend_size": pg.plan.legend_size, "symbol_scale": pg.plan.symbol_scale, "cabinet_scale": pg.plan.cabinet_scale, "tag_parts": parts, "rooms": pg.plan.rooms });
+    }
+    if let PageKind::Model(_) = pg.kind {
+        let m = &pg.model;
+        v["model"] = json!({
+            "dir": m.dir.key(),
+            "section": m.section.map(|p| json!({ "axis": p.axis.key(), "at": p.at, "flip": p.flip })),
+            "explode": m.explode,
+            "explode_axis": m.explode_axis.key(),
+            "dimensions": m.dimensions.iter().map(|d| json!({ "a": d.a, "b": d.b })).collect::<Vec<_>>(),
+        });
     }
     v
 }

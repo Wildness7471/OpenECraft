@@ -118,7 +118,7 @@ impl App {
     pub(super) fn import_property_library(&mut self, ctx: &egui::Context, text: &str) {
         match Library::from_json(text) {
             Ok(lib) => {
-                let n = self.session.prj.property_db.merge(lib);
+                let n = { let c = self.session.prj.client; self.session.prj.property_db.merge(lib, c) };
                 self.notify(ctx, tr_fmt!("Imported {} entries of the property library", n));
             }
             Err(e) => self.notify_error(ctx, e),

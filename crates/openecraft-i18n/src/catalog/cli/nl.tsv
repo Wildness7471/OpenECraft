@@ -283,7 +283,6 @@ Undoes the last change	Maakt de laatste wijziging ongedaan
 Unknown command: {}. Run openecraft-cli help for a list.	Onbekende opdracht: {}. Voer openecraft-cli help uit voor een lijst.
 Unknown example {}: see list_examples	Onbekend voorbeeld {}: zie list_examples
 Unknown format {}: give oec, oecp or oecz	Onbekende indeling {}: geef oec, oecp of oecz op
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Onbekend paginatype: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan of een rapport uit list_reports)
 Unknown part {} (parts server: {})	Onbekend artikel {} (artikelserver: {})
 Unknown plugin: {}	Onbekende plugin: {}
 Unknown report scheme: {}	Onbekend rapportschema: {}

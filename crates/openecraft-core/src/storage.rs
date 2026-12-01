@@ -549,7 +549,7 @@ fn join_list(files: &Files, folder: &str, order: &[String], spread: bool) -> Res
 }
 
 /// The hash and the path (`files/<hash>.<ext>`) of an embedded file.
-pub(crate) fn embedded_path(ext: &str, bytes: &[u8]) -> (String, String) {
+pub fn embedded_path(ext: &str, bytes: &[u8]) -> (String, String) {
     let ext: String = ext.chars().filter(char::is_ascii_alphanumeric).take(8).collect::<String>().to_ascii_lowercase();
     let hash = sha256(bytes);
     let path = format!("{EMBEDDED}{hash}.{}", if ext.is_empty() { "bin" } else { &ext });

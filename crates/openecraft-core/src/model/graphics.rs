@@ -77,3 +77,26 @@ impl DefaultLayers {
         *self == DefaultLayers::default()
     }
 }
+
+/// One plot style: what a colour (`.ctb`) or a name (`.stb`) is printed as.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PlotStyle {
+    pub name: String,
+    /// Printed colour; None = the colour of the object.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<[u8; 3]>,
+    /// Line weight in mm; None = the weight of the object.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weight: Option<f32>,
+    /// Ink in per cent (100 = full colour, less blends toward the paper).
+    pub screen: u8,
+}
+
+/// A plot style table of a project.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PlotTable {
+    /// Colour-dependent: style `n` is for the AutoCAD colour index `n + 1`; otherwise the
+    /// styles are named and layers choose them (`Layer::plot_style`).
+    pub color_dependent: bool,
+    pub styles: Vec<PlotStyle>,
+}

@@ -8,6 +8,7 @@ use crate::commands::{self, Kind};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::review::{MarkupKind, Pen};
 use openecraft_core::{conndef, graphics, routing};
+use openecraft_core::model::{Axis3, SectionPlane};
 use openecraft_core::spatial::SnapKind;
 
 impl App {
@@ -163,6 +164,8 @@ impl App {
             Cmd::MountingMode => self.mounting_ui.active,
             Cmd::TabletMode => self.shell.tablet(),
             Cmd::CrossSelect => self.shell.cross_select,
+            Cmd::ModelViewSection => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.section.is_some()),
+            Cmd::ModelViewExplode => self.session.prj.pages.get(self.session.page).is_some_and(|pg| matches!(pg.kind, PageKind::Model(_)) && pg.model.explode != 0.0),
             _ => return None,
         };
         Some(on)
@@ -280,6 +283,7 @@ impl App {
             Cmd::ImportDrawing => self.io.open(ctx, Purpose::Drawing),
             Cmd::ImportKicadBoard => self.io.open(ctx, Purpose::KicadBoard),
             Cmd::ImportSettings => self.io.open(ctx, Purpose::SettingsScheme),
+            Cmd::ImportPlotStyles => self.io.open(ctx, Purpose::PlotStyles),
             Cmd::ExportSettings => {
                 let json = openecraft_core::settings_scheme::export(&self.session.prj);
                 self.export(ctx, "settings_scheme.json".into(), (tr("Settings scheme (JSON)"), "json"), json);
@@ -290,7 +294,7 @@ impl App {
             Cmd::ImportPageTemplates => self.io.open(ctx, Purpose::PageTemplates),
             Cmd::PrintAll | Cmd::PrintPage => {
                 let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
-                let html = openecraft_core::svg::print_document_pages(&self.session.prj, &self.session.analysis, &sel);
+                let html = openecraft_core::svg::print_document_pages(&self.session.prj, &self.session.analysis, &sel, Default::default());
                 if let Err(e) = openecraft_ui::io::print_html(&html) {
                     self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));
                 }
@@ -598,11 +602,34 @@ impl App {
                 self.report_kind = ReportKind::PanelWiring.into();
                 self.show_pane(Pane::Tool(ToolPane::Reports));
             }
-            Cmd::LayoutMountingPage | Cmd::LayoutDrillingPage => {
+            Cmd::LayoutMountingPage | Cmd::LayoutDrillingPage | Cmd::LayoutModelViewPage => {
                 if let Some(e) = self.session.prj.layout.enclosures.get(self.panel_ui.enclosure) {
                     let id = e.id;
-                    self.add_page(if cmd == Cmd::LayoutMountingPage { PageKind::Mounting(id) } else { PageKind::Drilling(id) });
+                    self.add_page(match cmd {
+                        Cmd::LayoutMountingPage => PageKind::Mounting(id),
+                        Cmd::LayoutDrillingPage => PageKind::Drilling(id),
+                        _ => PageKind::Model(id),
+                    });
                     self.set_workspace(Workspace::Schematic);
+                }
+            }
+            Cmd::ModelViewSection | Cmd::ModelViewExplode => {
+                let enc = self.session.prj.pages.get(page).and_then(|pg| match pg.kind {
+                    PageKind::Model(id) => self.session.prj.layout.enclosures.iter().find(|e| e.id == id).cloned(),
+                    _ => None,
+                });
+                match enc {
+                    Some(e) => {
+                        let view = &mut self.session.prj.pages[page].model;
+                        if cmd == Cmd::ModelViewSection {
+                            // Cut through the middle and look at the inside from the right.
+                            view.section = if view.section.is_some() { None } else { Some(SectionPlane::through_middle(Axis3::X, &e)) };
+                        } else {
+                            view.explode = if view.explode == 0.0 { 0.5 } else { 0.0 };
+                            view.explode_axis = Axis3::Z;
+                        }
+                    }
+                    None => self.notify(ctx, tr("Open a model view page first")),
                 }
             }
             // ------------------------------------------------------------ wiring
@@ -700,7 +727,7 @@ impl App {
                         }
                     }
                 });
-                for (menu, kind) in [(tr("New mounting layout page"), PageKind::Mounting as fn(u64) -> PageKind), (tr("New drilling pattern page"), PageKind::Drilling)] {
+                for (menu, kind) in [(tr("New mounting layout page"), PageKind::Mounting as fn(u64) -> PageKind), (tr("New drilling pattern page"), PageKind::Drilling), (tr("New model view page"), PageKind::Model)] {
                     ui.menu_button(menu, |ui| {
                         let encs: Vec<(u64, String)> = self.session.prj.layout.enclosures.iter().map(|e| (e.id, e.name.clone())).collect();
                         for (id, name) in encs {
