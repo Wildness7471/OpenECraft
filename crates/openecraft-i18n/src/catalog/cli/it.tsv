@@ -283,7 +283,6 @@ Undoes the last change	Annulla l'ultima modifica
 Unknown command: {}. Run openecraft-cli help for a list.	Comando sconosciuto: {}. Esegui openecraft-cli help per un elenco.
 Unknown example {}: see list_examples	Esempio sconosciuto {}: vedere list_examples
 Unknown format {}: give oec, oecp or oecz	Formato {} sconosciuto: indicare oec, oecp o oecz
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Tipo di pagina sconosciuto: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan o un report di list_reports)
 Unknown part {} (parts server: {})	Articolo sconosciuto {} (server articoli: {})
 Unknown plugin: {}	Plugin sconosciuto: {}
 Unknown report scheme: {}	Schema di report sconosciuto: {}

@@ -7,6 +7,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 - **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
   database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
+- **Model view pages with section, exploded view and hand dimensions:** *Layout
+  space › Production › New model view page* adds a page with a parallel projection of
+  the enclosure and everything in it (front, right side, top or isometric). The page
+  properties cut it open at a plane (*Section*, any axis, either side), move the parts
+  apart along an axis (*Exploded view*) and carry hand dimensions between two points of
+  the model, measured in mm; *Section view on or off* and *Exploded view on or off*
+  switch the first two on the page at hand. The settings are kept with the page
+  (older files open unchanged). Commands: `add_page --kind model_view --enclosure`,
+  `set_page --view --section_axis --section_at --section_flip --explode --explode_axis
+  --dimension`.
+
 - **Start page in File › Home:** the Home page of the File tab lists the recent projects
   and the example projects together; a click opens one.
 - **DXF / DWG import as symbols:** `import_dxf` and `import_dwg` with `symbols` turn the

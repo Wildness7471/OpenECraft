@@ -69,6 +69,13 @@ pub static COMMANDS: &[Spec] = &[
             optional("cabinet_scale", Kind::Num, tr_const!("Installation plan: size of the cabinet symbols in % (100: their footprint)")),
             optional("rooms", Kind::Str, tr_const!("Installation plan: the rooms the page is about, comma separated (the rest of the level is cut off at the edge); empty: the whole level")),
             optional("tag_parts", Kind::Str, tr_const!("Installation plan: the aspects of the device tags shown, comma separated (function, installation, location, product or =, ++, +, -); all: the full tag")),
+            optional("view", Kind::Str, tr_const!("Model view: the direction it looks from: front, right, top or iso")),
+            optional("section_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) of the plane the model is cut at; none: no section")),
+            optional("section_at", Kind::Num, tr_const!("Model view: where the section plane cuts its axis in mm (what lies beyond is left out)")),
+            optional("section_flip", Kind::Bool, tr_const!("Model view: leave out what lies before the section plane instead")),
+            optional("explode", Kind::Num, tr_const!("Model view: how far the parts move apart (0: not exploded, 1: twice as far from the middle)")),
+            optional("explode_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) the parts move apart along")),
+            optional("dimension", Kind::Str, tr_const!("Model view: adds a dimension between two points of the model in mm: x1,y1,z1,x2,y2,z2; none: removes all dimensions")),
         ],
         run: set_page,
     },
@@ -348,6 +355,67 @@ fn set_plan(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// The keys of [`set_page`] for the options of a model view page.
+const MODEL_KEYS: [&str; 7] = ["view", "section_axis", "section_at", "section_flip", "explode", "explode_axis", "dimension"];
+
+fn axis(t: &str) -> Result<Axis3, String> {
+    Axis3::ALL.into_iter().find(|x| x.key().eq_ignore_ascii_case(t.trim())).ok_or_else(|| tr_fmt!("Unknown axis: {} (x, y or z)", t))
+}
+
+/// The options of a model view page: all checked on a copy first, so that a wrong value
+/// leaves the page as it was.
+fn set_model(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
+    if !MODEL_KEYS.iter().any(|k| a.value(k).is_some()) {
+        return Ok(());
+    }
+    if !matches!(prj.pages[i].kind, PageKind::Model(_)) {
+        return Err(tr_fmt!("Page {} is no model view", prj.pages[i].name));
+    }
+    let mut m = prj.pages[i].model.clone();
+    if let Some(v) = a.str("view") {
+        m.dir = ViewDir::ALL.into_iter().find(|d| d.key().eq_ignore_ascii_case(v.trim())).ok_or_else(|| tr_fmt!("Unknown view: {} (front, right, top or iso)", v))?;
+    }
+    if let Some(t) = a.str("section_axis") {
+        m.section = match t.trim().to_ascii_lowercase().as_str() {
+            "" | "none" => None,
+            _ => {
+                let ax = axis(t)?;
+                let enc = prj.layout.enclosures.iter().find(|e| matches!(prj.pages[i].kind, PageKind::Model(id) if id == e.id));
+                Some(match (m.section, enc) {
+                    (Some(s), _) => SectionPlane { axis: ax, ..s },
+                    (None, Some(e)) => SectionPlane::through_middle(ax, e),
+                    (None, None) => SectionPlane { axis: ax, ..Default::default() },
+                })
+            }
+        };
+    }
+    if let Some(at) = num_in(a, "section_at", -100_000.0, 100_000.0)? {
+        m.section.as_mut().ok_or_else(|| tr("Set section_axis first").to_string())?.at = at;
+    }
+    if let Some(flip) = a.value("section_flip").and_then(Value::as_bool) {
+        m.section.as_mut().ok_or_else(|| tr("Set section_axis first").to_string())?.flip = flip;
+    }
+    if let Some(x) = num_in(a, "explode", 0.0, 10.0)? {
+        m.explode = x;
+    }
+    if let Some(t) = a.str("explode_axis") {
+        m.explode_axis = axis(t)?;
+    }
+    if let Some(t) = a.str("dimension") {
+        if t.trim().eq_ignore_ascii_case("none") {
+            m.dimensions.clear();
+        } else {
+            let v: Vec<f32> = t.split(',').map(|n| n.trim().parse::<f32>()).collect::<Result<_, _>>().map_err(|_| tr_fmt!("Not six numbers x1,y1,z1,x2,y2,z2: {}", t))?;
+            if v.len() != 6 || v.iter().any(|n| !n.is_finite()) {
+                return Err(tr_fmt!("Not six numbers x1,y1,z1,x2,y2,z2: {}", t));
+            }
+            m.dimensions.push(HandDim { a: [v[0], v[1], v[2]], b: [v[3], v[4], v[5]] });
+        }
+    }
+    prj.pages[i].model = m;
+    Ok(())
+}
+
 fn set_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = unlocked(prj, a.req("page"))?;
     // Leading and trailing blanks are no part of a name.
@@ -385,6 +453,7 @@ fn set_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
         prj.pages[i].scale = s;
     }
     set_plan(prj, i, a)?;
+    set_model(prj, i, a)?;
     if Aspect::ALL.iter().any(|asp| a.str(asp.key()).is_some()) {
         let mut dt = Dt::of_page(&prj.pages[i]);
         for asp in Aspect::ALL {

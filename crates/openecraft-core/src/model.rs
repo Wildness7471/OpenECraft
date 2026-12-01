@@ -378,6 +378,9 @@ pub enum PageKind {
     /// doors and windows and the installation devices with their symbols, tags and
     /// circuits; what it shows is [`Page::plan`].
     InstallationPlan(u64),
+    /// 3D model view of an enclosure (enclosure id) in a parallel projection; what it
+    /// shows is [`Page::model`].
+    Model(u64),
 }
 
 impl PageKind {
@@ -392,13 +395,14 @@ impl PageKind {
             PageKind::Graphic => tr("Graphics").into(),
             PageKind::Document => tr("Document (embedded file)").into(),
             PageKind::InstallationPlan(_) => tr("Installation plan").into(),
+            PageKind::Model(_) => tr("Model view").into(),
         }
     }
 
-    /// The enclosure a mounting layout or drilling pattern page shows.
+    /// The enclosure a mounting layout, drilling pattern or model view page shows.
     pub fn enclosure(self) -> Option<u64> {
         match self {
-            PageKind::Mounting(id) | PageKind::Drilling(id) => Some(id),
+            PageKind::Mounting(id) | PageKind::Drilling(id) | PageKind::Model(id) => Some(id),
             _ => None,
         }
     }
@@ -763,6 +767,9 @@ pub struct Page {
     /// What an installation plan page shows.
     #[serde(default, skip_serializing_if = "PlanView::is_default")]
     pub plan: PlanView,
+    /// What a model view page shows: direction, section, explosion, dimensions.
+    #[serde(default, skip_serializing_if = "ModelView::is_default")]
+    pub model: ModelView,
     /// Report pages: what part of the report the page shows (report blocks, pages
     /// output from other projects); none: the first rows of the whole report.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -807,6 +814,120 @@ pub struct Page {
 pub struct MovedLine {
     pub wire: u64,
     pub at: P,
+}
+
+/// Axis of the 3D view of an enclosure: x to the right, y up, z towards the door.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Axis3 {
+    X,
+    #[default]
+    Y,
+    Z,
+}
+
+impl Axis3 {
+    pub const ALL: [Axis3; 3] = [Axis3::X, Axis3::Y, Axis3::Z];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Axis3::X => "x",
+            Axis3::Y => "y",
+            Axis3::Z => "z",
+        }
+    }
+
+    pub fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Direction a model view looks from.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ViewDir {
+    Front,
+    Right,
+    Top,
+    #[default]
+    Iso,
+}
+
+impl ViewDir {
+    pub const ALL: [ViewDir; 4] = [ViewDir::Front, ViewDir::Right, ViewDir::Top, ViewDir::Iso];
+
+    /// Name shown (English, translate with `tr`).
+    pub fn title(self) -> &'static str {
+        match self {
+            ViewDir::Front => tr_const!("Front"),
+            ViewDir::Right => tr_const!("Right side"),
+            ViewDir::Top => tr_const!("Top"),
+            ViewDir::Iso => tr_const!("Isometric"),
+        }
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            ViewDir::Front => "front",
+            ViewDir::Right => "right",
+            ViewDir::Top => "top",
+            ViewDir::Iso => "iso",
+        }
+    }
+}
+
+/// The plane a model view is cut at: what lies beyond `at` (mm, along `axis`) is left
+/// out, or what lies before it with `flip`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SectionPlane {
+    pub axis: Axis3,
+    pub at: f32,
+    pub flip: bool,
+}
+
+impl SectionPlane {
+    /// A plane through the middle of the enclosure along `axis`: a new section shows the
+    /// inside instead of cutting everything away.
+    pub fn through_middle(axis: Axis3, e: &panel::Enclosure) -> Self {
+        Self { axis, at: [e.width, e.height, e.depth][axis.index()] / 2.0, flip: false }
+    }
+}
+
+/// A dimension of a model view drawn by hand between two points of the model (mm, the
+/// coordinates of the 3D view).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HandDim {
+    pub a: [f32; 3],
+    pub b: [f32; 3],
+}
+
+/// What a 3D model view page ([`PageKind::Model`]) shows.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ModelView {
+    pub dir: ViewDir,
+    /// A section view: the model cut open at a plane.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub section: Option<SectionPlane>,
+    /// Exploded view: how far the parts move apart (0: not exploded, 1: twice as far
+    /// from the middle as they are) along `explode_axis`.
+    #[serde(skip_serializing_if = "is_zero_f32")]
+    pub explode: f32,
+    pub explode_axis: Axis3,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dimensions: Vec<HandDim>,
+}
+
+fn is_zero_f32(v: &f32) -> bool {
+    *v == 0.0
+}
+
+impl ModelView {
+    pub fn is_default(&self) -> bool {
+        *self == ModelView::default()
+    }
 }
 
 /// What an installation plan page ([`PageKind::InstallationPlan`]) shows besides the
@@ -1000,6 +1121,7 @@ impl Page {
             document: None,
             kind,
             plan: PlanView::default(),
+            model: ModelView::default(),
             report: None,
             symbols: Vec::new(),
             wires: Vec::new(),

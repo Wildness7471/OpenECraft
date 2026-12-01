@@ -283,7 +283,6 @@ Undoes the last change	Vrátí zpět poslední změnu
 Unknown command: {}. Run openecraft-cli help for a list.	Neznámý příkaz: {}. Seznam zobrazí openecraft-cli help.
 Unknown example {}: see list_examples	Neznámý příklad {}: viz list_examples
 Unknown format {}: give oec, oecp or oecz	Neznámý formát {}: zadejte oec, oecp nebo oecz
-Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Neznámý typ stránky: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan nebo výkaz z list_reports)
 Unknown part {} (parts server: {})	Neznámý artikl {} (server artiklů: {})
 Unknown plugin: {}	Neznámý plugin: {}
 Unknown report scheme: {}	Neznámé schéma výkazu: {}

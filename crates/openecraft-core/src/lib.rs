@@ -57,6 +57,7 @@ pub mod macros;
 pub mod macro_boxes;
 pub mod manufacturing;
 pub mod marking;
+pub mod modelview;
 pub mod mounting;
 pub mod model;
 pub mod netlist;
