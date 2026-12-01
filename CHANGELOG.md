@@ -61,6 +61,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **PLCnext export:** *File › Export* writes the PLC points as global variables of a
   PLCopen XML file (IEC 61131-10) with their `%IX` / `%QX` addresses, which Phoenix
   Contact PLCnext Engineer imports (exporter `plc_plcnext`).
+- **Wire processing machine formats:** the wire processing list of a harness is also
+  exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
+  Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
+  cut length, colour, cross-section, stripping lengths, terminals and seals. The vendors
+  publish no complete file specifications, so the column names are the commonly
+  documented shape and may need mapping in the machine's import profile.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
