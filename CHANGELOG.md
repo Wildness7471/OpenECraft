@@ -7,6 +7,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 - **Arrow keys in the ribbon:** with the key tips on (Alt or F10), the left and right
   arrow keys move through every ribbon tab, wrapping around at the ends.
+- **Add New in the pane menu:** the three-dot menu of a pane lists the tools that are
+  closed and adds the one picked as a tab beside the pane.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template

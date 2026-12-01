@@ -46,6 +46,11 @@ const ROW: f32 = 22.0;
 const LARGE_W: f32 = 54.0;
 
 impl App {
+    /// The tabs drawn in the tab row, in order (also what the arrow keys and key tips reach).
+    fn shown_tabs(&self) -> Vec<TabId> {
+        TABS.iter().filter(|t| self.tab_visible(t.id) && (t.id != TabId::Plugins || !self.plugin_groups().is_empty())).map(|t| t.id).collect()
+    }
+
     /// Context tabs shown: the layout space while the panel layout is open, the wiring
     /// tab while the assistants are open.
     fn tab_visible(&self, id: TabId) -> bool {
@@ -167,6 +172,7 @@ impl App {
     }
 
     fn tab_row(&mut self, ui: &mut egui::Ui) {
+        let shown = self.shown_tabs();
         ui.horizontal(|ui| {
             let tips_on_tabs = self.ribbon.tips == Some(Tips::Tabs);
             let file = ui.add(egui::Button::new(RichText::new(tr("File")).strong().color(ui.visuals().selection.stroke.color)).selected(self.backstage.is_some()));
@@ -176,13 +182,7 @@ impl App {
             if file.on_hover_text(tr(commands::def(Cmd::Backstage).tip)).clicked() {
                 self.run(&ui.ctx().clone(), Cmd::Backstage);
             }
-            for t in TABS {
-                if !self.tab_visible(t.id) {
-                    continue;
-                }
-                if t.id == TabId::Plugins && self.plugin_groups().is_empty() {
-                    continue;
-                }
+            for t in TABS.iter().filter(|t| shown.contains(&t.id)) {
                 let selected = self.ribbon.tab == t.id && self.backstage.is_none();
                 let mut text = RichText::new(tr(t.title));
                 if t.context {
@@ -562,7 +562,7 @@ impl App {
         });
         if let Some(step) = arrow {
             ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Key { .. })));
-            let shown: Vec<TabId> = TABS.iter().filter(|t| self.tab_visible(t.id) && (t.id != TabId::Plugins || !self.plugin_groups().is_empty())).map(|t| t.id).collect();
+            let shown = self.shown_tabs();
             let current = match tips {
                 Tips::Commands(id) => id,
                 Tips::Tabs => self.ribbon.tab,
@@ -584,7 +584,7 @@ impl App {
                 if letter == 'F' {
                     self.backstage = Some(crate::ribbon::Page::Home);
                     self.ribbon.tips = None;
-                } else if let Some(t) = TABS.iter().find(|t| t.key_tip == letter && self.tab_visible(t.id)) {
+                } else if let Some(t) = TABS.iter().find(|t| t.key_tip == letter && self.shown_tabs().contains(&t.id)) {
                     self.ribbon.tab = t.id;
                     self.backstage = None;
                     self.ribbon.tips = Some(Tips::Commands(t.id));
