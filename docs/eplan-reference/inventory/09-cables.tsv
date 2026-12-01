@@ -1,0 +1,90 @@
+depth	title	url
+2	Cables	
+3	Basics	
+4	Cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_start.htm
+4	Cable Behavior	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_prinzip.htm
+4	Definition of Cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_arbeitsweise.htm
+4	Behavior of Shields	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_verhaltenabschirmungen.htm
+4	Automatically Generated Cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_automatikkabel.htm
+4	Prefabricated Cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_vorkonfektioniertekabel.htm
+4	Graphical Display of Cables and Shields	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_grafischedarstellung.htm
+4	Positioning and Formatting of Cable Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_kabelbezeichnungformat.htm
+4	Calculating the Source and Target	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_quellezielermittlung.htm
+4	Source and Target of Cables: Overview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_kabelquelleziel.htm
+4	Source and Target of Cable Connections: Overview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_kabeladerquelleziel.htm
+4	Cable Assignment Diagrams	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_k_kabeldarstellungsplan.htm
+3	Proceed as Follows	
+4	Drawing Cable Definition Lines or Shields	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelzeichnen.htm
+4	Generating Cables Automatically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelerzeugen.htm
+4	Deleting Automatically Generated Cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_automatischekabelloeschen.htm
+4	Defining Cables and Cable Connections Manually	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_aderndefinieren.htm
+4	Manually Assigning Cable Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_adernzuordnen.htm
+4	Automatically Assigning Cable Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelauflegen.htm
+4	Selecting Cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelauswahlautomatisch.htm
+4	Using Existing Cables, Cable Connections, and Shields	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_abbuchen.htm
+4	Connecting Cable Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelverbindungenanschliessen.htm
+4	Adding up Cable Lengths	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelmengenberechnen.htm
+4	Outputting Cable Parts in Reports	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabelauswertung.htm
+4	Generating Cable Assignment Diagrams	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_h_kabeldarstellungsplan.htm
+3	Reference	
+4	Dialog Cables - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_kabelnavigator.htm
+4	Dialog Edit cable	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_kabelbearbeiten.htm
+4	Tabs "Cable" / "Shield"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_kabeldaten.htm
+4	Dialog Settings: Cable	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_einstellungenkabelmanuell.htm
+4	Tabs "Multi-line" / "Single-line" (Settings: Cable (Cable connections))	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_r_allpoligeinpolig.htm
+4	Tab General (Settings: Cable (Cable connections))	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_r_allgemein.htm
+4	Dialog Settings: Cable (automatic)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_einstellungenkabelautomatisch.htm
+4	Dialog Settings: Cable generation	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_einstellungenkabelerzeugen.htm
+4	Dialog Settings: Cable numbering	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_einstellungenkabelnummerierung.htm
+4	Tab Format (Cable Numbering)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_r_einstkabelnumformat.htm
+4	Tab Sequence (Cable Numbering)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_r_einstkabelnumreihenfolge.htm
+4	Dialog Settings: Automatic cable selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_einstellungenautomatischekabelauswahl.htm
+4	Dialog Generate cables automatically	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_kabelerzeugen.htm
+4	Dialog Number cables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_kabelnummerierung.htm
+4	Dialog Number cables: Preview of result	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_ergebniskabelnummerierung.htm
+4	Dialog Automatic cable selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_automatischekabelauswahl.htm
+4	Dialog Add up cable lengths	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablegui_d_kabelmengenberechnung.htm
+2	Routing Paths (Topology)	
+3	Basics	
+4	Routing Paths (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_start.htm
+4	Routing Paths (Topology): Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_prinzip.htm
+4	Topology Routing Paths	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_strecken.htm
+4	Topology Routing Points	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_verlegepunkte.htm
+4	Topology Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_topologiefunktionen.htm
+4	Inserting Topology Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_funktioneneinfuegen.htm
+4	Routing Connections (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_verlegeverbindungen.htm
+4	Routing Connections (Topology): Procedure	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_vorgehensweise.htm
+4	Consideration of Height Differences during Routing	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_teilstrecke.htm
+4	Routing Path Type	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_verlegeart.htm
+4	Determining the Connection Length (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_laengenermittlung.htm
+4	Determining the Order Length	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_bestelllaenge.htm
+4	Connection Point Patterns (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_anschlussbild.htm
+4	Connection Splicers in the Topology	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_k_verteilertopologie.htm
+3	Proceed as Follows	
+4	Inserting Routing Points (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_verlegepunkteeinfuegen.htm
+4	Inserting Routing Paths (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_streckeeinfuegen.htm
+4	Using Connection Filters (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_verbindungsfilter.htm
+4	Routing Connections (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_verlegen.htm
+4	Routing Connections between Different Identification Structures	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_strukturenverbinden.htm
+4	Changing Route (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_verlegewegaendern.htm
+4	Determining the Fill Capacity (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_h_fuellgradbestimmen.htm
+3	Reference	
+4	Dialog Topology - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_d_navigator.htm
+4	Tab "Routing path" / Tab "Routing point"	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_cablingstrecke.htm
+4	Tab Connection point pattern (Topology)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_cablinganschlussbild.htm
+4	Tab Connected structures	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_cablingstrukturen.htm
+4	Dialog Cables / Connections	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_d_kabelverbindungen.htm
+4	Dialog Generate topology functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/cablinggui_d_funktionenerzeugen.htm
+2	Wire Harnesses	
+3	Basics	
+4	Wire Harnesses	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/harnessgui_k_start.htm
+4	Managing Wire Harnesses and Cable Units	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/harnessgui_k_verwaltungkabelbaum.htm
+3	Proceed as Follows	
+4	Importing Wire Harness Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/harnessgui_h_importkabelbaum.htm
+4	Inserting Wire Harness Definitions or Cable Unit Definitions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/harnessgui_h_definitioneneinfuegen.htm
+4	Exporting Wire Harness Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/harnessgui_h_datenexportieren.htm
+3	Reference	
+4	Dialog Wire harness - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/harnessgui_d_navigator.htm
+4	Tab Wire harness	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_kabelbaum.htm
+4	Tab Cable unit	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_r_kabeleinheit.htm
+4	Dialog Synchronize wire harness data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/macrosgui_d_importabgleich.htm

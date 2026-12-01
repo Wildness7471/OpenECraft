@@ -1,0 +1,53 @@
+depth	title	url
+0	Start page	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_home.htm
+0	Basics	
+1	Introduction	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_basicsintroduction.htm
+1	User interface	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_basicsuserinterface.htm
+1	Roles	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_basicsrolesrights.htm
+1	Annotations	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_annotationsbasics.htm
+1	User settings	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_usersettings.htm
+1	Menu	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_UserMenu.htm
+1	"Modifications" section	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_modificationSection.htm
+1	Using a barcode scanner	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_scanbarcode.htm
+1	Instructions	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_instructions.htm
+0	Rails & ducts	
+1	Rails and ducts: Basics	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_railsDuctsBasics.htm
+1	Mounting rails and ducts	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_railsDuctsInstall.htm
+0	Components	
+1	Components: Basics	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_componentsBasics.htm
+1	Mounting components	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_componentsInstall.htm
+0	Connections	
+1	Connections: Basics	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_connectionsBasics.htm
+1	Installing connections	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_connectionsInstall.htm
+1	Selecting connection types	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_connectionsChooseConnectiontype.htm
+1	Locking / unlocking connections	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_connectionsLock.htm
+1	Printing connection properties	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_connectionsPrint.htm
+1	Edit connections	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_connectionsedit.htm
+1	Daisy chains	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_connectionsDaisyChains.htm
+1	Check	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_checkMode.htm
+0	3D view	
+1	3D view: Basics	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_3D_view.htm
+1	Changing the view angle and viewpoints	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_3D_view_angle.htm
+1	Using full-screen and transparency modes	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_3D_view_display_transparency.htm
+1	Highlighting connections with dark colors	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_3D_view_markDarkConnectionss.htm
+1	Displaying hidden items	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_3D_view_show_devices.htm
+1	Zooming and moving the view	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_3D_view_zoom.htm
+0	For administrators	
+1	User interface: Administrator	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_adminUserInterface.htm
+1	Managing orders	
+2	Orders: Basics	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_adminordermanagebasics.htm
+2	Creating orders	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminordercreate.htm
+2	Updating orders	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminOrderUpdate.htm
+2	Adding an instruction	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_admininstruction.htm
+2	Monitoring	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminMonitoring.htm
+2	Creating annotations	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminannotations.htm
+1	Setting a workflow	
+2	Setting a workflow	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminWorkflowSet.htm
+2	Settings	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminWorkflowSet_Settings.htm
+2	Interfaces: Basics	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminWorkflowSet_Interfaces.htm
+2	Workplaces	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminWorkflowSet_Workplaces.htm
+2	Column schemes	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminWorkflowSet_ColumnScheme.htm
+2	Properties lists	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminWorkflowSet_PropertiesList.htm
+2	Button schemes	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_h_adminworkflowsetactions.htm
+1	Administrator settings	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_adminSettings.htm
+1	API	https://www.eplan.help/en-us/Infoportal/Content/spc/2027/Content/htm/SPC_k_adminapi.htm

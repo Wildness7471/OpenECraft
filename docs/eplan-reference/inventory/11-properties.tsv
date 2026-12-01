@@ -1,0 +1,70 @@
+depth	title	url
+2	Find and Replace	
+3	Basics	
+4	Find and Replace	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_start.htm
+4	Determining Search Terms	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_prinzip.htm
+4	Lists of Results	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_ergebnislisten.htm
+4	Entries in the List of Results	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_eintraegeergebnisliste.htm
+4	Using Placeholders	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_k_platzhalter.htm
+3	Proceed as Follows	
+4	Finding Project Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_suchen.htm
+4	Replacing Project Data	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_ersetzen.htm
+4	Editing Search Entries	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_bearbeiten.htm
+4	Synchronizing the Selection	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_h_auswahlsynchronisieren.htm
+3	Reference	
+4	Dialog Find	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchen.htm
+4	Dialog Search results - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_suchergebnisse.htm
+4	Dialog Replace	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/searchandreplacegui_d_ersetzen.htm
+2	Block Editing	
+3	Basics	
+4	Block Editing	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_k_start.htm
+4	Block Editing: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_k_prinzip.htm
+3	Proceed as Follows	
+4	Selecting Objects for Block Editing	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/multipleselection_h_objekteblockbearbeitung.htm
+2	Editing in Table	
+3	Basics	
+4	Editing in Table	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_k_start.htm
+4	DT Subdivision	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_k_bmkaufteilung.htm
+3	Proceed as Follows	
+4	Editing Objects in Tables	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_h_tabellarischbearbeiten.htm
+3	Reference	
+4	Dialog Settings: Edit in table	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_d_schematabellarischebearbeitung.htm
+4	Dialog Edit in table - <Project name>	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/functiondatagridgui_d_tabellarischbearbeiten.htm
+2	Block Properties	
+3	Basics	
+4	Block Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_start.htm
+4	Block Properties: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_prinzip.htm
+4	Predefining Block Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_k_vordefinition.htm
+3	Proceed as Follows	
+4	Defining Block Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_h_blockeigenschaftendefinieren.htm
+4	Displaying Block Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/blockproperties_h_blockeigenschaftenanzeigen.htm
+3	Reference	
+4	Dialog Format	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_format.htm
+4	Dialog Format: Block property	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formatblockeigenschaft.htm
+4	Dialog Format: Separator	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formattrennzeichen.htm
+4	Dialog Format: Comment	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_formatkommentar.htm
+2	User-defined Properties	
+3	Basics	
+4	User-Defined Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_start.htm
+4	User-Defined Properties: Principle	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_prinzip.htm
+4	Supplementary fields	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_k_zusatzfelder.htm
+3	Proceed as Follows	
+4	Creating User-Defined Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_h_eigenschafterstellen.htm
+4	Deleting User-Defined Properties	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/userdefproperties_h_eigenschaftloeschen.htm
+3	Reference	
+4	Dialog Configure properties (user-defined properties)	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/eservicesgui_d_konfigeigenschaften.htm
+2	Global Editing	
+3	Basics	
+4	Properties (Global) Mode	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_k_modus.htm
+4	Sequence of Representation Types for Global Editing and Reporting	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_k_reihenfolge.htm
+4	Global Editing on Report Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/Reverseengineering_k_start.htm
+3	Proceed as Follows	
+4	Activating the Properties (global) Mode	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_bmmodusaktivieren.htm
+4	Globally Editing the Properties for all Representations of a Main Function	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_alledarstellungenbm.htm
+4	Globally Editing the Properties for all Representations of an Auxiliary Function	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_alledarstellungenfunktion.htm
+4	Editing the Properties of the Selected Function Representation	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_ausgewaehltefunktion.htm
+4	Globally Changing the DT at Functions	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/devicetaggui_h_bmkaendern.htm
+4	Global Editing of Properties on Report Pages	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/reverseengineering_h_uebergreifendesbearbeiten.htm
+1	Eplan Properties	
+2	Basics	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/properties_k_prinzip.htm
+2	Overview	https://www.eplan.help/en-us/Infoportal/Content/Plattform/2027/Content/htm/properties_o_main.htm
