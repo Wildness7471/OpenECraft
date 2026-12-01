@@ -131,6 +131,7 @@ project_fields!(
     structures: structure::Structures,
     page_templates: Vec<page_templates::PageTemplate>,
     layers: Vec<graphics::Layer>,
+    default_layers: graphics::DefaultLayers,
     workflow: revision::Workflow,
     baselines: Vec<compare::Baseline>,
     review: review::Review,
@@ -143,7 +144,10 @@ project_fields!(
     xref: CrossRefs,
     check_settings: checks::CheckSettings,
     integration: integration::Integration,
+    clients: crate::objectid::Clients,
+    device_ids: BTreeMap<String, u64>,
     next_id: u64,
+    client: u16,
 );
 
 impl Patch {
