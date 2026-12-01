@@ -106,9 +106,7 @@ estructura elige los niveles de las páginas agrupadas por estructura (p. ej. `=
 `&`) para el navegador, la página web del servidor de proyectos, los marcadores PDF y el
 índice (una columna por nivel); los números de página pueden contar por designación, de
 modo que existan `&EFS/1` y `&EMA/1`, y *Ordenar páginas por designación* ordena las
-páginas según ella. Los archivos sin tipo de documento mantienen el formato de archivo 2;
-las versiones anteriores abren los archivos que lo tienen y avisan de que se pierde al
-guardar. Comandos: `define_structure` (aspecto `document`), `set_page --document`,
+páginas según ella. Comandos: `define_structure` (aspecto `document`), `set_page --document`,
 `set_page_tree`, `sort_pages`.
 
 ## Referencias cruzadas en vivo

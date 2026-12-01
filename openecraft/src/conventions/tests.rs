@@ -272,7 +272,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
-    ("verify", &["analysis", "issue", "model", "options", "properties", "structure", "symbols"]),
+    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
     ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
 ];
 

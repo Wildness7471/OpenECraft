@@ -45,13 +45,18 @@ impl Verification {
     }
 }
 
-/// All ids of pages and page items with the page index they are on.
-fn ids(prj: &Project) -> Vec<(u64, usize)> {
+/// All hidden ids of the project; those of pages and page items with the page index
+/// they are on (only these can be repaired).
+fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
     let mut v = Vec::new();
+    let mut on_pages = 0;
     for (pi, pg) in prj.pages.iter().enumerate() {
-        v.push((pg.id, pi));
-        v.extend(crate::options::item_ids(pg).into_iter().map(|id| (id, pi)));
+        v.push((pg.id, Some(pi)));
+        v.extend(crate::options::item_ids(pg).into_iter().map(|id| (id, Some(pi))));
+        on_pages += 1 + crate::options::item_ids(pg).len();
     }
+    // `object_ids` lists the pages and their items first, in the same order.
+    v.extend(prj.object_ids().into_iter().skip(on_pages).map(|id| (id, None)));
     v
 }
 
@@ -84,12 +89,14 @@ pub fn verify(prj: &Project) -> Verification {
     let mut seen = BTreeMap::new();
     let mut max = 0;
     for (id, pi) in ids(prj) {
-        max = max.max(id);
+        if crate::objectid::client_of(id) == prj.client {
+            max = max.max(crate::objectid::counter_of(id));
+        }
         if seen.insert(id, pi).is_some() {
-            push(Severity::Error, tr_fmt!("Id {} is used more than once", id), Some((pi, id)), true);
+            push(Severity::Error, tr_fmt!("Id {} is used more than once", id), pi.map(|pi| (pi, id)), pi.is_some());
         }
     }
-    if prj.next_id <= max.max(prj.model_options.max_id()) {
+    if prj.next_id <= max {
         push(Severity::Error, tr("The next free id is already in use").into(), None, true);
     }
 
@@ -182,12 +189,13 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     let mut done = Vec::new();
     // Duplicate ids get new ones.
     prj.fix_next_id();
-    let mut seen = BTreeSet::new();
+    let mut seen: BTreeSet<u64> = ids(prj).into_iter().filter(|(_, pi)| pi.is_none()).map(|(id, _)| id).collect();
     let mut renumbered = 0;
+    let client = prj.client;
     for pi in 0..prj.pages.len() {
         let mut fresh = |id: &mut u64, next: &mut u64| {
             if !seen.insert(*id) {
-                *id = *next;
+                *id = crate::objectid::make(client, *next);
                 *next += 1;
                 seen.insert(*id);
                 renumbered += 1;

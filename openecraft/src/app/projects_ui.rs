@@ -119,13 +119,13 @@ impl App {
             };
         });
         match action {
-            Some(Action::Open(path)) => match fs::read_file(&path).and_then(|b| io::open_project(&path, &b)) {
-                Ok((prj, conv, is_archive, tracked)) => {
+            Some(Action::Open(path)) => match fs::read_file(&path).and_then(|b| io::open_project(&path, &b).map(|o| (o, b))) {
+                Ok(((prj, conv, is_archive, tracked), bytes)) => {
                     self.opened = tracked;
                     let r = super::Replace::Project(Box::new(prj), (!is_archive).then(|| path.clone()));
                     if let Some(r) = self.discard.request(self.session.dirty(), r) {
                         self.perform(ctx, r);
-                        self.notify_ok(ctx, conv.message().unwrap_or_else(|| tr_fmt!("Opened {}", io::short_name(&path))));
+                        self.notify_ok(ctx, super::files::opened_note(&path, &bytes, &conv, is_archive));
                     }
                 }
                 Err(e) => self.notify_failure(ctx, tr("The file could not be opened as an OpenECraft project."), e),

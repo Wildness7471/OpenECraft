@@ -299,6 +299,8 @@ impl Session {
     /// moved into or out of structure boxes take their structure in the same undo step.
     pub fn commit(&mut self, can_commit: bool) -> bool {
         if can_commit {
+            // Devices placed in any way get their hidden id now, so it stays the same in every save.
+            self.prj.sync_device_ids();
             let kept = openecraft_core::structure_boxes::follow(&mut self.prj, self.history.committed());
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.

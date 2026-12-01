@@ -104,9 +104,7 @@ niveaux des pages groupées par structure (par ex. `=` → `+` → `&`) pour le 
 page web du serveur de projets, les signets PDF et la table des matières (une colonne
 par niveau) ; les numéros de page peuvent compter par désignation, de sorte que `&EFS/1`
 et `&EMA/1` existent tous deux, et *Trier les pages par désignation* range les pages
-selon elle. Les fichiers sans type de document gardent le format de fichier 2 ; les
-versions antérieures ouvrent les fichiers qui en ont un et avertissent qu'il est perdu à
-l'enregistrement. Commandes : `define_structure` (aspect `document`),
+selon elle. Commandes : `define_structure` (aspect `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
 ## Renvois en direct

@@ -95,7 +95,7 @@ impl Session {
             return Ok(conv);
         }
         let (prj, conv, is_archive) = read_project(Path::new(path))?;
-        if conv.converted() {
+        if conv.converted() && !is_archive {
             // The original stays as it was (`<file>.format<N>.bak`).
             archive::backup_original(Path::new(path), &std::fs::read(path).unwrap_or_default(), &conv)?;
         }
@@ -112,6 +112,7 @@ impl Session {
 
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
+        self.project_mut()?.sync_device_ids();
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let no_file = || match &self.archive {
             Some(a) => tr_fmt!("{} is an archive: pass a path to save the project as a project file", a.display()),

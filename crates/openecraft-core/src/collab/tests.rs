@@ -443,3 +443,20 @@ fn older_servers_and_clients_understand_each_other() {
     let copy = CopyRequest { name: "p copy".into(), user: "ben".into(), ..Default::default() };
     assert_eq!(serde_json::to_string(&copy).unwrap(), r#"{"name":"p copy","user":"ben"}"#);
 }
+
+/// A paste on a page the user holds a lock for gives the devices ids, which needs no
+/// project lock, and a merge keeps them.
+#[test]
+fn device_ids_need_no_project_lock_and_survive_a_merge() {
+    let (sh, mut prj) = shared(Vec::new());
+    let tag = "-K77".to_string();
+    let sym = crate::model::SymbolInst { id: prj.new_id(), sym: "coil".into(), tag: tag.clone(), ..Default::default() };
+    prj.pages[0].symbols.push(sym);
+    prj.sync_device_ids();
+    assert!(prj.device_id(&tag).is_some());
+    assert!(!sh.unlocked_changes(&prj).contains(&Target::Project));
+    let page = prj.pages[0].id;
+    let owned = Owned { project: false, pages: [page].into() };
+    let out = merge(&sh.base, &prj, &owned);
+    assert_eq!(out.device_id(&tag), prj.device_id(&tag));
+}

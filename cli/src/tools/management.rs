@@ -242,11 +242,13 @@ fn archive_info(_: &mut Session, a: &Args) -> Result<Value, String> {
 fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.req("path"));
     let (prj, conv, is_archive) = crate::session::read_project(path)?;
-    // The converted file may replace the original: keep that as a backup.
-    archive::backup_original(path, &std::fs::read(path).unwrap_or_default(), &conv)?;
     let format = a.str("format");
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));
+    }
+    // The converted file may replace the original: keep that as a backup.
+    if !is_archive {
+        archive::backup_original(path, &std::fs::read(path).unwrap_or_default(), &conv)?;
     }
     let output = match (a.str("output"), format) {
         (Some(o), _) => PathBuf::from(o),
