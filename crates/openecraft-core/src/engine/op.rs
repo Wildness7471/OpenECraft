@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
@@ -11,6 +12,9 @@ use crate::model::*;
 #[serde(rename_all = "snake_case")]
 pub enum Op {
     Legacy(Box<Patch>),
+    /// A change made to the project and to every step of the history alike (what other
+    /// users of a shared project did): the steps are rewritten, none is undone across it.
+    Rebase(Box<Patch>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -32,8 +36,9 @@ impl std::error::Error for EngineError {}
 /// One changed top-level field of the project.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Change {
-    pub before: FieldValue,
-    pub after: FieldValue,
+    /// Shared, so that a transaction, its inverse and its log entries hold each value once.
+    pub before: Arc<FieldValue>,
+    pub after: Arc<FieldValue>,
 }
 
 impl Change {
@@ -70,6 +75,7 @@ macro_rules! project_fields {
             }
 
             /// The value of the same field of `p` now.
+            #[cfg(test)]
             fn current(&self, p: &Project) -> FieldValue {
                 match self { $(FieldValue::$f(_) => FieldValue::$f(p.$f.clone())),* }
             }
@@ -88,7 +94,7 @@ macro_rules! project_fields {
             let Project { $($f: _,)* id_floor: _, symbol_cache: _ } = a;
             let mut out = Vec::new();
             $(if a.$f != b.$f {
-                out.push(Change { before: FieldValue::$f(a.$f.clone()), after: FieldValue::$f(b.$f.clone()) });
+                out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
             })*
             out
         }
@@ -159,16 +165,15 @@ impl Patch {
     }
 
     pub fn inverse(&self) -> Patch {
-        Patch { changes: self.changes.iter().rev().map(|c| Change { before: c.after.clone(), after: c.before.clone() }).collect() }
+        Patch { changes: self.changes.iter().rev().map(|c| Change { before: Arc::clone(&c.after), after: Arc::clone(&c.before) }).collect() }
     }
 
     fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
-        for c in &self.changes {
-            if !c.before.is_in(p) {
-                return Err(EngineError::Stale(c.field().into()));
-            }
-            c.after.put(p);
+        // Every field once (as `between` makes them): all are checked first, so a failure changes nothing.
+        if let Some(c) = self.changes.iter().find(|c| !c.before.is_in(p)) {
+            return Err(EngineError::Stale(c.field().into()));
         }
+        self.changes.iter().for_each(|c| c.after.put(p));
         Ok(())
     }
 }
@@ -177,25 +182,13 @@ impl Op {
     pub fn inverse(&self) -> Op {
         match self {
             Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
-        }
-    }
-
-    /// What the fields this op changes hold in `p` now, to put back when a later op fails.
-    pub(super) fn saved(&self, p: &Project) -> Vec<FieldValue> {
-        match self {
-            Op::Legacy(patch) => patch.changes.iter().map(|c| c.before.current(p)).collect(),
-        }
-    }
-
-    pub(super) fn restore(saved: Vec<FieldValue>, p: &mut Project) {
-        for v in saved.iter().rev() {
-            v.put(p);
+            Op::Rebase(p) => Op::Rebase(Box::new(p.inverse())),
         }
     }
 
     pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
-            Op::Legacy(patch) => patch.apply(p),
+            Op::Legacy(patch) | Op::Rebase(patch) => patch.apply(p),
         }
     }
 }

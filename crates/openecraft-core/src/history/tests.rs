@@ -1,4 +1,5 @@
 use super::*;
+use crate::engine::Op;
 
 #[test]
 fn steps_are_counted_for_the_undo_list() {
@@ -82,4 +83,224 @@ fn undo_and_redo_bring_back_the_id_of_a_state() {
     assert_ne!(h.state(), start, "a rebased state is not the state before");
     h.redo(&mut prj);
     assert_eq!(h.state(), rebased);
+}
+
+#[test]
+fn log_records_client_front_end_and_time_of_each_step() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    h.client = ClientId(7);
+    h.origin = Origin::Mcp;
+    h.time_ms = 1234;
+    prj.info.name = "A".into();
+    h.track(&prj, true);
+    h.origin = Origin::Editor;
+    h.time_ms = 2000;
+    prj.info.name = "B".into();
+    h.track(&prj, true);
+    h.undo(&mut prj);
+    let e = h.log().entries();
+    assert_eq!(e.len(), 3);
+    assert_eq!((e[0].txn.client, e[0].txn.origin, e[0].txn.time_ms), (ClientId(7), Origin::Mcp, 1234));
+    assert_eq!((e[1].txn.client, e[1].txn.origin, e[1].txn.time_ms), (ClientId(7), Origin::Editor, 2000));
+    assert_eq!(e[2].kind, crate::engine::Kind::Undo);
+}
+
+#[test]
+fn rebase_is_logged_and_is_no_undo_step() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    prj.info.name = "A".into();
+    h.track(&prj, true);
+    h.rebase(&mut prj, |p| {
+        let mut p = p.clone();
+        p.info.company = "x".into();
+        p
+    });
+    assert!(matches!(h.log().entries().last().unwrap().txn.ops[0], Op::Rebase(_)));
+    assert_eq!(h.undo_steps(), 1);
+    h.undo(&mut prj);
+    assert!(!h.can_undo());
+    assert_eq!((prj.info.name.as_str(), prj.info.company.as_str()), ("New project", "x"));
+}
+
+#[test]
+fn steps_are_capped_at_200_and_the_log_is_bounded() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    for i in 0..450 {
+        prj.info.name = i.to_string();
+        h.track(&prj, true);
+    }
+    assert_eq!(h.undo_steps(), 200);
+    assert_eq!(h.log().len(), 400);
+    assert_eq!(h.log().entries().last().unwrap().seq, 450);
+    assert_eq!(h.log().entries()[0].seq, 51);
+}
+
+#[test]
+fn undo_keeps_the_id_floor_of_the_project() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    prj.id_floor.0 = 99;
+    prj.info.name = "A".into();
+    h.track(&prj, true);
+    h.undo(&mut prj);
+    assert_eq!(prj.id_floor.0, 99);
+}
+
+#[test]
+fn undo_and_redo_keep_the_log_bounded() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    for i in 0..3 {
+        prj.info.name = i.to_string();
+        h.track(&prj, true);
+    }
+    for _ in 0..500 {
+        h.undo(&mut prj);
+        h.redo(&mut prj);
+    }
+    assert_eq!(h.log().len(), 400);
+}
+
+/// The snapshot history this one replaced, as the reference of the differential test.
+struct Snapshots {
+    undo: Vec<(Project, u64)>,
+    redo: Vec<(Project, u64)>,
+    committed: Project,
+    state: u64,
+    next_state: u64,
+    rev: u64,
+}
+
+impl Snapshots {
+    fn new(prj: &Project) -> Snapshots {
+        Snapshots { undo: Vec::new(), redo: Vec::new(), committed: prj.clone(), state: 1, next_state: 2, rev: 1 }
+    }
+
+    fn track(&mut self, prj: &Project) {
+        if *prj == self.committed {
+            return;
+        }
+        let prev = std::mem::replace(&mut self.committed, prj.clone());
+        self.next_state += 1;
+        let state = self.next_state - 1;
+        self.undo.push((prev, std::mem::replace(&mut self.state, state)));
+        if self.undo.len() > MAX_STEPS {
+            self.undo.remove(0);
+        }
+        self.redo.clear();
+        self.rev += 1;
+    }
+
+    fn rebase(&mut self, prj: &mut Project, f: impl Fn(&Project) -> Project) {
+        let mut next = self.next_state;
+        for (p, id) in self.undo.iter_mut().chain(self.redo.iter_mut()) {
+            *p = f(p);
+            *id = next;
+            next += 1;
+        }
+        self.committed = f(&self.committed);
+        self.state = next;
+        self.next_state = next + 1;
+        *prj = f(prj);
+        self.rev += 1;
+    }
+
+    fn undo(&mut self, prj: &mut Project) {
+        if let Some((prev, id)) = self.undo.pop() {
+            self.redo.push((std::mem::replace(&mut self.committed, prev), std::mem::replace(&mut self.state, id)));
+            *prj = self.committed.clone();
+            self.rev += 1;
+        }
+    }
+
+    fn redo(&mut self, prj: &mut Project) {
+        if let Some((next, id)) = self.redo.pop() {
+            self.undo.push((std::mem::replace(&mut self.committed, next), std::mem::replace(&mut self.state, id)));
+            *prj = self.committed.clone();
+            self.rev += 1;
+        }
+    }
+}
+
+/// Edits one of several fields, by a number.
+fn edit(prj: &mut Project, n: u64) {
+    match n % 4 {
+        0 => prj.info.name = format!("name {n}"),
+        1 => {
+            let i = (n as usize / 4) % prj.pages.len();
+            prj.pages[i].description = format!("page {n}");
+        }
+        2 => prj.wire_colors = !prj.wire_colors,
+        _ => prj.cables.push(Default::default()),
+    }
+}
+
+#[test]
+fn behaves_like_the_snapshot_history_on_a_recorded_session() {
+    let mut a = crate::sample::bench_project(6, 3);
+    let mut b = a.clone();
+    let mut new = History::new(&a);
+    let mut old = Snapshots::new(&b);
+    let mut seed = 12345u64;
+    for step in 0..500u64 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        match (seed >> 33) % 10 {
+            0..=4 => {
+                edit(&mut a, step);
+                edit(&mut b, step);
+                new.track(&a, true);
+                old.track(&b);
+            }
+            5 | 6 => {
+                new.undo(&mut a);
+                old.undo(&mut b);
+            }
+            7 | 8 => {
+                new.redo(&mut a);
+                old.redo(&mut b);
+            }
+            _ => {
+                let f = |p: &Project| {
+                    let mut p = p.clone();
+                    p.info.company = format!("remote {}", step % 5);
+                    p
+                };
+                new.rebase(&mut a, f);
+                old.rebase(&mut b, f);
+            }
+        }
+        assert_eq!(a, b, "project at step {step}");
+        assert_eq!(new.committed(), &old.committed, "committed at step {step}");
+        assert_eq!((new.rev, new.state()), (old.rev, old.state), "rev and state at step {step}");
+        assert_eq!((new.undo_steps(), new.redo_steps()), (old.undo.len(), old.redo.len()), "steps at step {step}");
+    }
+}
+
+/// Baseline of the plan: a commit costs about what the snapshot history cost (a clone and
+/// a comparison of the project), not a multiple of it. Generous bound: timing varies.
+#[test]
+fn a_commit_costs_about_a_clone_and_a_comparison() {
+    use std::time::Instant;
+    let mut prj = crate::sample::bench_project(120, 1);
+    let mut h = History::new(&prj);
+    let n = 30;
+    let t = Instant::now();
+    for i in 0..n {
+        prj.pages[i % 120].description = format!("edit {i}");
+        h.track(&prj, true);
+    }
+    let engine = t.elapsed();
+    let t = Instant::now();
+    let mut committed = prj.clone();
+    for i in 0..n {
+        prj.pages[i % 120].description = format!("again {i}");
+        if prj != committed {
+            committed = prj.clone();
+        }
+    }
+    let snapshot = t.elapsed();
+    assert!(engine < snapshot * 8 + std::time::Duration::from_millis(50), "engine {engine:?}, snapshot {snapshot:?}");
 }

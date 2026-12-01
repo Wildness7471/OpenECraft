@@ -100,7 +100,7 @@ fn failed_second_op_puts_back_the_first() {
     a.info.name = "x".into();
     let mut stale = Patch::between(&before, &a).unwrap();
     // Second change of the same op does not match: the first one must be rolled back.
-    stale.changes[1].before = FieldValue::wire_colors(true);
+    stale.changes[1].before = std::sync::Arc::new(FieldValue::wire_colors(true));
     let t = Txn::new(A, Origin::Editor, "x", 1, vec![Op::Legacy(Box::new(stale))]);
     assert_eq!(e.apply(t), Err(EngineError::Stale("wire_colors".into())));
     assert_eq!(*e.project(), before);
