@@ -3819,6 +3819,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "openecraft-store-sqlite"
+version = "0.1.4"
+dependencies = [
+ "openecraft-core",
+ "rusqlite",
+]
+
+[[package]]
 name = "openecraft-ui"
 version = "0.1.4"
 dependencies = [

@@ -5,6 +5,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
+  database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
 - **Start page in File › Home:** the Home page of the File tab lists the recent projects
   and the example projects together; a click opens one.
 - **DXF / DWG import as symbols:** `import_dxf` and `import_dwg` with `symbols` turn the
