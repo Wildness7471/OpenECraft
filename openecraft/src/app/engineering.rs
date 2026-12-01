@@ -754,9 +754,10 @@ impl App {
                     // One cell per widget: a scope (push_id) would put the whole row into
                     // one cell. The ids follow the point, so a row keeps the focus when
                     // its new address sorts it elsewhere.
+                    let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &[], &points);
                     for p in &points {
                         let key = (p.id, p.channel_index);
-                        let probed = !p.card.is_empty() && self.session.probe.tag.as_deref() == Some(p.card.as_str());
+                        let probed = shown.plc.contains(&(p.page, p.id));
                         if ui.selectable_label(probed, &p.card).clicked() {
                             probe = Some(p.clone());
                         }

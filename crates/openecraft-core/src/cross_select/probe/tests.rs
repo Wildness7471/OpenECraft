@@ -22,18 +22,31 @@ impl Views {
         p.shown(&self.prj, &self.an, &self.bom, &self.points)
     }
 
-    /// A device that is in every view: placed in the layout, in the bill of materials
-    /// and on a PLC card or wired to a point.
+    /// A device that is in every view, with exact links: the first device of one line of
+    /// the bill of materials, and the card of a PLC point.
     fn everywhere(&self) -> String {
         let mut tags: Vec<&String> = self.bom.iter().flat_map(|l| &l.devices).collect();
         tags.dedup();
         tags.into_iter()
             .find(|t| {
                 let s = self.shown(&Probe { tag: Some((*t).clone()) });
-                !s.layout.items.is_empty() && !s.schematic.is_empty() && !s.bom.is_empty() && !s.plc.is_empty()
+                !s.layout.items.is_empty()
+                    && !s.schematic.is_empty()
+                    && s.bom.iter().any(|&i| self.bom[i].devices.first() == Some(*t))
+                    && self.points.iter().any(|p| &p.card == *t)
             })
             .expect("the demo has a device in every view")
             .clone()
+    }
+
+    /// The line of the bill of materials that starts with `tag`.
+    fn bom_row(&self, tag: &str) -> usize {
+        self.bom.iter().position(|l| l.devices.first().is_some_and(|d| d == tag)).unwrap()
+    }
+
+    /// A point on the card `tag`.
+    fn plc_point(&self, tag: &str) -> &plc::Point {
+        self.points.iter().find(|p| p.card == tag).unwrap()
     }
 
     /// The selection of the schematic of `tag`: its first symbol.
@@ -65,8 +78,7 @@ fn in_all(v: &Views, p: &Probe, tag: &str, skip: &str) {
     }
 }
 
-/// The probe set from `from` finds the device in the other views, for each of the
-/// four views as the source: every pair of views is covered both ways.
+/// Every view as the source selects the device in all the others.
 #[test]
 fn a_device_selected_in_any_view_is_selected_in_the_others() {
     let v = views();
@@ -83,14 +95,15 @@ fn a_device_selected_in_any_view_is_selected_in_the_others() {
     in_all(&v, &p, &tag, "3d");
 
     let mut p = Probe::default();
-    p.from_bom(&v.bom, shown.bom[0]);
-    // A line of several devices probes its first one.
-    assert!(v.bom[shown.bom[0]].devices.contains(&p.tag.clone().unwrap()));
+    p.from_bom(&v.bom, v.bom_row(&tag));
+    in_all(&v, &p, &tag, "bom");
+    assert!(v.shown(&p).bom.contains(&v.bom_row(&tag)));
 
     let mut p = Probe::default();
-    let point = v.points.iter().find(|q| (q.page, q.id) == shown.plc[0]).unwrap();
+    let point = v.plc_point(&tag);
     p.from_plc(point);
-    assert!(p.tag.is_some());
+    in_all(&v, &p, &tag, "plc");
+    assert!(v.shown(&p).plc.contains(&(point.page, point.id)));
 }
 
 #[test]
@@ -103,7 +116,7 @@ fn schematic_and_3d() {
     let layout = v.shown(&p).layout;
     let mut back = Probe::default();
     back.from_layout(&v.prj, &layout);
-    assert_eq!(back, p);
+    assert_eq!(back.tag, Some(tag));
     assert!(v.shown(&back).schematic.contains(&(page, *sel.iter().next().unwrap())));
 }
 
@@ -114,12 +127,12 @@ fn schematic_and_bom() {
     let (page, sel) = v.on_page(&tag);
     let mut p = Probe::default();
     p.from_schematic(&v.prj, page, &sel);
-    let row = v.shown(&p).bom[0];
-    assert!(v.bom[row].devices.contains(&tag));
+    let row = v.bom_row(&tag);
+    assert!(v.shown(&p).bom.contains(&row));
     let mut back = Probe::default();
     back.from_bom(&v.bom, row);
-    assert!(v.shown(&back).schematic.iter().all(|&(pi, id)| v.prj.pages[pi].symbols.iter().any(|s| s.id == id)) && !v.shown(&back).schematic.is_empty());
-    assert!(v.shown(&back).bom.contains(&row));
+    assert_eq!(back.tag, Some(tag));
+    assert!(v.shown(&back).schematic.contains(&(page, *sel.iter().next().unwrap())));
 }
 
 #[test]
@@ -129,13 +142,12 @@ fn schematic_and_plc() {
     let (page, sel) = v.on_page(&tag);
     let mut p = Probe::default();
     p.from_schematic(&v.prj, page, &sel);
-    let at = v.shown(&p).plc[0];
-    let point = v.points.iter().find(|q| (q.page, q.id) == at).unwrap();
+    let point = v.plc_point(&tag);
+    assert!(v.shown(&p).plc.contains(&(point.page, point.id)));
     let mut back = Probe::default();
     back.from_plc(point);
-    let s = v.shown(&back);
-    assert!(s.plc.contains(&at));
-    assert!(!s.schematic.is_empty());
+    assert_eq!(back.tag, Some(tag));
+    assert!(v.shown(&back).schematic.contains(&(page, *sel.iter().next().unwrap())));
 }
 
 #[test]
@@ -145,13 +157,12 @@ fn three_d_and_bom() {
     let layout = v.shown(&probed(&tag)).layout;
     let mut p = Probe::default();
     p.from_layout(&v.prj, &layout);
-    let row = v.shown(&p).bom[0];
+    let row = v.bom_row(&tag);
+    assert!(v.shown(&p).bom.contains(&row));
     let mut back = Probe::default();
     back.from_bom(&v.bom, row);
-    assert!(!v.shown(&back).layout.items.is_empty() || back.tag != Some(tag.clone()));
-    let mut again = Probe::default();
-    again.from_bom(&v.bom, row);
-    assert!(v.bom[row].devices.contains(again.tag.as_ref().unwrap()));
+    assert_eq!(back.tag, Some(tag));
+    assert_eq!(v.shown(&back).layout, layout);
 }
 
 #[test]
@@ -161,30 +172,38 @@ fn three_d_and_plc() {
     let layout = v.shown(&probed(&tag)).layout;
     let mut p = Probe::default();
     p.from_layout(&v.prj, &layout);
-    let at = v.shown(&p).plc[0];
-    let point = v.points.iter().find(|q| (q.page, q.id) == at).unwrap();
+    let point = v.plc_point(&tag);
+    assert!(v.shown(&p).plc.contains(&(point.page, point.id)));
     let mut back = Probe::default();
     back.from_plc(point);
-    assert!(back.tag.is_some());
-    assert!(v.shown(&back).plc.contains(&at));
+    assert_eq!(back.tag, Some(tag));
+    assert_eq!(v.shown(&back).layout, layout);
 }
 
 #[test]
 fn bom_and_plc() {
     let v = views();
     let tag = v.everywhere();
-    let s = v.shown(&probed(&tag));
+    let row = v.bom_row(&tag);
+    let point = v.plc_point(&tag);
     let mut p = Probe::default();
-    p.from_bom(&v.bom, s.bom[0]);
-    let first = p.tag.clone().unwrap();
-    let at = v.shown(&p).plc.first().copied();
-    if let Some(at) = at {
-        let point = v.points.iter().find(|q| (q.page, q.id) == at).unwrap();
-        let mut back = Probe::default();
-        back.from_plc(point);
-        assert!(v.shown(&back).bom.iter().all(|&i| v.bom[i].devices.contains(back.tag.as_ref().unwrap())));
-    }
-    assert!(!first.is_empty());
+    p.from_bom(&v.bom, row);
+    assert!(v.shown(&p).plc.contains(&(point.page, point.id)));
+    let mut back = Probe::default();
+    back.from_plc(point);
+    assert_eq!(back.tag, Some(tag));
+    assert!(v.shown(&back).bom.contains(&row));
+}
+
+#[test]
+fn a_point_without_a_card_probes_the_device_it_is_wired_to() {
+    let v = views();
+    let Some(point) = v.points.iter().find(|p| p.card.is_empty() && !p.connected.is_empty()) else { return };
+    let mut p = Probe::default();
+    p.from_plc(point);
+    let tag = p.tag.clone().expect("the connected device");
+    assert!(v.shown(&p).plc.contains(&(point.page, point.id)));
+    assert!(point.connected.contains(&tag));
 }
 
 #[test]

@@ -24,6 +24,8 @@ pub(super) struct CrossState {
     /// The selections as last kept in step: the page (its id, the selection) and the
     /// panel layout.
     last: Option<Selections>,
+    /// The selections the probe was last taken from, kept in every mode.
+    probe_seen: Option<Selections>,
     /// The project revision the selections were last checked against.
     rev: u64,
 }
@@ -157,8 +159,9 @@ impl App {
 
     /// A line of the bill of materials was clicked: its device is the probed one, shown
     /// in the page, the layout and the 3D view.
-    pub(super) fn probe_bom_line(&mut self, devices: &str) {
-        self.session.probe.tag = devices.split(", ").next().filter(|t| !t.is_empty()).map(str::to_string);
+    pub(super) fn probe_bom_line(&mut self, line: usize) {
+        let bom = openecraft_core::integration::bom(&self.session.prj, &self.session.analysis);
+        self.session.probe.from_bom(&bom, line);
         self.show_probe();
     }
 
@@ -177,6 +180,24 @@ impl App {
         if !shown.layout.is_empty() && self.panel_ui.show_pick(&self.session.prj, &self.session.analysis, &shown.layout, false) {
             self.cross_in_step();
         }
+        // What was just selected is not a change of the user's to probe from.
+        self.cross.probe_seen = Some((self.page_selection(), self.panel_ui.pick()));
+    }
+
+    /// The probe follows the selection of the page and of the layout, whatever the mode.
+    fn probe_frame(&mut self) {
+        if self.closed {
+            self.cross.probe_seen = None;
+            return;
+        }
+        let page = self.page_selection();
+        let layout = self.panel_ui.pick();
+        match changed(self.cross.probe_seen.as_ref(), &page, &layout) {
+            Changed::Page => self.session.probe.from_schematic(&self.session.prj, self.session.page, &self.editor.selection),
+            Changed::Layout => self.session.probe.from_layout(&self.session.prj, &layout),
+            Changed::Nothing => {}
+        }
+        self.cross.probe_seen = Some((page, layout));
     }
 
     /// After the panes: what was deleted is taken out of the selection of the panel
@@ -187,6 +208,7 @@ impl App {
             self.cross.rev = self.session.history.rev;
             self.panel_ui.drop_missing(&self.session.prj, &self.session.analysis);
         }
+        self.probe_frame();
         if !self.shell.cross_select || self.closed {
             self.cross.last = None;
             return;
@@ -199,12 +221,10 @@ impl App {
         let layout = self.panel_ui.pick();
         match changed(self.cross.last.as_ref(), &page, &layout) {
             Changed::Page => {
-                self.session.probe.from_schematic(&self.session.prj, self.session.page, &self.editor.selection);
                 let pick = self.page_pick();
                 self.panel_ui.cross_select(&self.session.prj, &self.session.analysis, &pick);
             }
             Changed::Layout => {
-                self.session.probe.from_layout(&self.session.prj, &layout);
                 let found = cross_select::in_schematic(&self.session.prj, &self.session.analysis, &layout);
                 match cross_select::on_one_page(&found, self.session.page) {
                     Some((pi, ids)) => {
