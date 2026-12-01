@@ -164,9 +164,14 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
     let shown = |layer: &str| graphics::shown(prj, layer, !opts.screen);
     let item_ink = |id: u64, own: Option<[u8; 3]>, layer: &str, normal: Ink| {
         if opts.selected.contains(&id) {
-            Ink::Selected
-        } else {
-            own.or_else(|| graphics::color(prj, layer)).map(Ink::Color).unwrap_or(normal)
+            return Ink::Selected;
+        }
+        let look = graphics::Look::of(prj, layer);
+        let rgb = own.or_else(|| graphics::color(prj, layer));
+        match (rgb, normal) {
+            (Some(c), _) => Ink::Color(look.blend(c)),
+            (None, Ink::Line | Ink::Text) if look.transparent() => Ink::Color(look.blend([0, 0, 0])),
+            _ => normal,
         }
     };
     for img in page.images.iter().filter(|i| shown(&i.layer)) {
@@ -182,11 +187,13 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
     }
     for s in page.shapes.iter().filter(|s| shown(&s.layer)) {
         d.layer(Some(&s.layer));
-        draw_shape(d, s, item_ink(s.id, s.color, &s.layer, Ink::Line));
+        let look = graphics::Look::of(prj, &s.layer);
+        draw_shape_on_layer(d, s, item_ink(s.id, s.color, &s.layer, Ink::Line), look);
     }
     for dm in page.dimensions.iter().filter(|x| shown(&x.layer)) {
         d.layer(Some(&dm.layer));
-        draw_dimension(d, dm, item_ink(dm.id, None, &dm.layer, Ink::Line));
+        let look = graphics::Look::of(prj, &dm.layer);
+        draw_dimension_on_layer(d, dm, item_ink(dm.id, None, &dm.layer, Ink::Line), look);
     }
     d.layer(None);
     for b in &page.structure_boxes {
@@ -232,7 +239,8 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
     }
     for t in page.texts.iter().filter(|t| shown(&t.layer)) {
         d.layer(Some(&t.layer));
-        draw_text_item(d, prj, page_i, t, item_ink(t.id, t.color, &t.layer, Ink::Text));
+        let styled = graphics::Look::of(prj, &t.layer).text(t);
+        draw_text_item(d, prj, page_i, &styled, item_ink(t.id, t.color, &t.layer, Ink::Text));
     }
     d.layer(None);
     if !opts.hide_revision_marks {
@@ -311,7 +319,15 @@ fn draw_revision_marks(d: &mut dyn Draw, prj: &Project, an: &Analysis, page_i: u
 }
 
 pub fn draw_shape(d: &mut dyn Draw, s: &Shape, ink: Ink) {
-    let width = if s.width > 0.0 { s.width } else { SYMBOL_W };
+    draw_shape_on_layer(d, s, ink, graphics::Look::NONE);
+}
+
+/// A shape with the line weight and line type of its layer where it has none of its own.
+fn draw_shape_on_layer(d: &mut dyn Draw, s: &Shape, ink: Ink, look: graphics::Look) {
+    let width = match look.weight(s.width) {
+        w if w > 0.0 => w,
+        _ => SYMBOL_W,
+    };
     let (pts, closed) = graphics::outline(s);
     if pts.len() < 2 {
         return;
@@ -319,10 +335,17 @@ pub fn draw_shape(d: &mut dyn Draw, s: &Shape, ink: Ink) {
     if s.fill && closed && ink != Ink::Ghost {
         d.poly(&pts, true, 0.0, ink, true);
     }
-    if s.dashed || matches!(s.kind, ShapeKind::Line | ShapeKind::Rect) {
+    let dotted = !s.dashed && look.line_type() == graphics::LineType::DashDot;
+    let dashed = s.dashed || look.line_type() == graphics::LineType::Dashed;
+    if dashed || dotted || matches!(s.kind, ShapeKind::Line | ShapeKind::Rect) {
         let n = if closed { pts.len() } else { pts.len() - 1 };
         for i in 0..n {
-            d.line(pts[i], pts[(i + 1) % pts.len()], width, ink, s.dashed);
+            let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+            if dotted {
+                dash_dot(d, a, b, width, ink);
+            } else {
+                d.line(a, b, width, ink, dashed);
+            }
         }
     } else {
         d.poly(&pts, closed, width, ink, false);
@@ -382,11 +405,24 @@ fn dash_dot(d: &mut dyn Draw, a: P, b: P, width: f32, ink: Ink) {
 
 /// Dimension line with arrows, extension lines and the measured value.
 pub fn draw_dimension(d: &mut dyn Draw, dm: &Dimension, ink: Ink) {
+    draw_dimension_on_layer(d, dm, ink, graphics::Look::NONE);
+}
+
+/// A dimension with the line weight and line type of its layer.
+fn draw_dimension_on_layer(d: &mut dyn Draw, dm: &Dimension, ink: Ink, look: graphics::Look) {
     let g = graphics::dim_geom(dm);
-    let w = SYMBOL_W * 0.7;
-    d.line(g.line.0, g.line.1, w, ink, false);
+    let w = match look.weight(0.0) {
+        w if w > 0.0 => w,
+        _ => SYMBOL_W * 0.7,
+    };
+    let line = |d: &mut dyn Draw, a: P, b: P| match look.line_type() {
+        graphics::LineType::Solid => d.line(a, b, w, ink, false),
+        graphics::LineType::Dashed => d.line(a, b, w, ink, true),
+        graphics::LineType::DashDot => dash_dot(d, a, b, w, ink),
+    };
+    line(d, g.line.0, g.line.1);
     for (a, b) in g.ext {
-        d.line(a, b, w, ink, false);
+        line(d, a, b);
     }
     if g.line.0.dist(g.line.1) > graphics::ARROW * 1.5 {
         for a in g.arrows {

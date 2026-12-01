@@ -69,7 +69,7 @@ fn user_layer_name(name: &str) -> String {
 
 /// DXF layers of the project layers, added to `layers`: names that become equal (DXF
 /// layer names know neither blanks nor case) get a number.
-fn user_layers(prj: &Project, layers: &mut Vec<(String, u8)>) -> HashMap<String, String> {
+fn user_layers(prj: &Project, layers: &mut Vec<(String, u8)>, attrs: &mut HashMap<String, String>) -> HashMap<String, String> {
     let mut out = HashMap::new();
     for name in crate::graphics::layer_names(prj).into_iter().filter(|n| !n.is_empty()) {
         let base = user_layer_name(&name);
@@ -80,7 +80,33 @@ fn user_layers(prj: &Project, layers: &mut Vec<(String, u8)>) -> HashMap<String,
             k += 1;
         }
         layers.push((dxf.clone(), 7));
+        if let Some(l) = crate::graphics::layer(prj, &name) {
+            attrs.insert(dxf.clone(), layer_attributes(l));
+        }
         out.insert(name, dxf);
+    }
+    out
+}
+
+/// Line type, true colour, line weight and transparency of a layer as DXF group codes
+/// (the plot style has no place in R12 files).
+fn layer_attributes(l: &crate::graphics::Layer) -> String {
+    use crate::graphics::LineType;
+    let mut out = String::new();
+    let _ = write!(out, "6\n{}\n", match l.line_type {
+        LineType::Solid => "CONTINUOUS",
+        LineType::Dashed => "DASHED",
+        LineType::DashDot => "DASHDOT",
+    });
+    if let Some([r, g, b]) = l.color {
+        let _ = write!(out, "420\n{}\n", (r as u32) << 16 | (g as u32) << 8 | b as u32);
+    }
+    if l.weight > 0.0 {
+        let _ = write!(out, "370\n{}\n", (l.weight * 100.0).round() as i32);
+    }
+    if l.transparency > 0 {
+        let opacity = 255 - (l.transparency.min(crate::graphics::MAX_TRANSPARENCY) as u32 * 255 + 50) / 100;
+        let _ = write!(out, "440\n{}\n", 0x0200_0000 + opacity);
     }
     out
 }
@@ -177,15 +203,22 @@ impl Draw for DxfDraw {
 
 /// DXF header with line types and the given layers (name, AutoCAD colour index).
 pub fn header(out: &mut String, layers: &[(String, u8)]) {
+    header_with(out, layers, &HashMap::new());
+}
+
+/// [`header`] where `attrs` give the line type and further group codes of layers.
+fn header_with(out: &mut String, layers: &[(String, u8)], attrs: &HashMap<String, String>) {
     out.push_str("0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n");
     out.push_str("0\nSECTION\n2\nTABLES\n");
-    out.push_str("0\nTABLE\n2\nLTYPE\n70\n2\n");
+    out.push_str("0\nTABLE\n2\nLTYPE\n70\n3\n");
     out.push_str("0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n");
     out.push_str("0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed\n72\n65\n73\n2\n40\n2.5\n49\n1.5\n49\n-1.0\n");
+    out.push_str("0\nLTYPE\n2\nDASHDOT\n70\n0\n3\nDash dot\n72\n65\n73\n4\n40\n8.8\n49\n6.0\n49\n-1.2\n49\n0.4\n49\n-1.2\n");
     out.push_str("0\nENDTAB\n");
     let _ = write!(out, "0\nTABLE\n2\nLAYER\n70\n{}\n", layers.len());
     for (name, color) in layers {
-        let _ = write!(out, "0\nLAYER\n2\n{name}\n70\n0\n62\n{color}\n6\nCONTINUOUS\n");
+        let line = attrs.get(name).map_or("6\nCONTINUOUS\n", |a| a.as_str());
+        let _ = write!(out, "0\nLAYER\n2\n{name}\n70\n0\n62\n{color}\n{line}");
     }
     out.push_str("0\nENDTAB\n0\nENDSEC\n");
 }
@@ -219,9 +252,10 @@ pub fn pages_dxf(prj: &Project, pages: &[usize]) -> String {
 pub fn pages_dxf_with(prj: &Project, an: &Analysis, pages: &[usize]) -> String {
     let idx = &an.index;
     let mut layers: Vec<(String, u8)> = LAYERS.iter().map(|(n, c)| (n.to_string(), *c)).collect();
-    let user_layers = user_layers(prj, &mut layers);
+    let mut attrs = HashMap::new();
+    let user_layers = user_layers(prj, &mut layers, &mut attrs);
     let mut d = DxfDraw { out: String::new(), dx: 0.0, h: 0.0, user_layer: None, user_layers };
-    header(&mut d.out, &layers);
+    header_with(&mut d.out, &layers, &attrs);
     d.out.push_str("0\nSECTION\n2\nENTITIES\n");
     for &i in pages {
         let (w, h) = crate::frame::of_page(prj, i).size();

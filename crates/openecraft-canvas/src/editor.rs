@@ -2009,7 +2009,8 @@ impl Editor {
         let needed = if kind == ShapeKind::Polygon { 3 } else { 2 };
         if pts.len() >= needed {
             let id = prj.new_id();
-            prj.pages[page_i].shapes.push(Shape { id, kind, pts, layer: self.active_layer.clone(), ..Default::default() });
+            let layer = graphics::new_item_layer(prj, &self.active_layer, graphics::GraphicKind::Shape);
+            prj.pages[page_i].shapes.push(Shape { id, kind, pts, layer, ..Default::default() });
         }
     }
 
@@ -2017,9 +2018,10 @@ impl Editor {
     /// are clicked.
     fn complete(&mut self, prj: &mut Project, page_i: usize, out: &mut CanvasOutput) {
         let pts = std::mem::take(&mut self.pts);
-        let layer = self.active_layer.clone();
+        let active = self.active_layer.clone();
         match self.tool.clone() {
             Tool::Dimension(kind) => {
+                let layer = graphics::new_item_layer(prj, &active, graphics::GraphicKind::Dimension);
                 let mut dm = Dimension { kind, a: pts[0], b: pts[1], layer, scale: graphics::page_scale(&prj.pages[page_i]), ..Default::default() };
                 dm.offset = graphics::dim_offset_through(&dm, pts[2]);
                 if graphics::dim_length(&dm).abs() > 0.01 {
@@ -2061,6 +2063,7 @@ impl Editor {
                     return;
                 }
                 let id = prj.new_id();
+                let layer = graphics::new_item_layer(prj, &active, graphics::GraphicKind::Shape);
                 prj.pages[page_i].shapes.push(Shape { id, kind, a, b, sweep: sweep_deg, layer, ..Default::default() });
             }
         }
@@ -2345,7 +2348,7 @@ impl Editor {
                     let mut t = self.text_proto.clone().unwrap_or_else(|| TextItem { text: "Text".into(), ..Default::default() });
                     t.id = id;
                     t.pos = sn;
-                    t.layer = self.active_layer.clone();
+                    t.layer = graphics::new_item_layer(prj, &self.active_layer, graphics::GraphicKind::Text);
                     prj.pages[page_i].texts.push(t);
                     // The tool stays for the next text; the properties show this one.
                     self.selection = BTreeSet::from([id]);

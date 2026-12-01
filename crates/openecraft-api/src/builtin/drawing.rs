@@ -1160,7 +1160,8 @@ fn add_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     let id = prj.new_id();
-    let mut t = TextItem { id, pos, text: a.req("text").into(), size: 3.5, ..Default::default() };
+    let layer = openecraft_core::graphics::new_item_layer(prj, "", openecraft_core::graphics::GraphicKind::Text);
+    let mut t = TextItem { id, pos, text: a.req("text").into(), size: 3.5, layer, ..Default::default() };
     text_style_args(&mut t, a)?;
     let out = text_json(&t);
     prj.pages[i].texts.push(t);

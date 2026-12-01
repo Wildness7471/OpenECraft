@@ -121,7 +121,7 @@ impl Section {
             Section::Languages => a.languages == b.languages,
             Section::Structures => a.structures == b.structures,
             Section::PageTemplates => a.page_templates == b.page_templates,
-            Section::Layers => a.layers == b.layers,
+            Section::Layers => a.layers == b.layers && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
         }
     }
@@ -151,7 +151,10 @@ impl Section {
             Section::Languages => to.languages = from.languages.clone(),
             Section::Structures => to.structures = from.structures.clone(),
             Section::PageTemplates => to.page_templates = from.page_templates.clone(),
-            Section::Layers => to.layers = from.layers.clone(),
+            Section::Layers => {
+                to.layers = from.layers.clone();
+                to.default_layers = from.default_layers.clone();
+            }
             Section::Workflow => to.workflow = from.workflow.clone(),
         }
     }
