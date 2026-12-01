@@ -334,7 +334,7 @@ fn walk(dir: &Path) -> Vec<PathBuf> {
         let path = entry.path();
         if path.is_dir() {
             found.extend(walk(&path));
-        } else if path.extension().map_or(true, |e| e != "tmp") {
+        } else if path.extension().is_none_or(|e| e != "tmp") {
             found.push(path);
         }
     }
