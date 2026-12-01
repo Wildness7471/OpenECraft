@@ -82,6 +82,15 @@ fn the_print_script_goes_before_the_end_of_the_body() {
     assert!(with_print_script("<p>x</p>").ends_with("</script>"));
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn printing_opens_the_document_with_the_system_opener() {
+    let (program, args) = open_command("p.html");
+    assert_eq!(args.last().map(String::as_str), Some("p.html"));
+    let expected = if cfg!(target_os = "windows") { "cmd" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    assert_eq!(program, expected);
+}
+
 #[test]
 fn the_platform_names_the_version_of_the_system() {
     let os_release = "NAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nPRETTY_NAME=\"Ubuntu 24.04.1 LTS\"\nID=ubuntu\n";
