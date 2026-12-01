@@ -381,7 +381,7 @@ impl App {
     }
 
     /// The content of a pane.
-    pub(super) fn pane_ui(&mut self, ui: &mut egui::Ui, pane: Pane, idx: &Index) {
+    pub(super) fn pane_content(&mut self, ui: &mut egui::Ui, pane: Pane, idx: &Index) {
         // Clicks make a pane the active one: keys go to the document worked in.
         if ui.input(|i| i.pointer.any_pressed()) && ui.rect_contains_pointer(ui.max_rect()) {
             self.active_pane = Some(pane);
@@ -394,7 +394,7 @@ impl App {
             ui.painter().rect_stroke(ui.max_rect().shrink(1.0), 2.0, ui.visuals().selection.stroke, egui::StrokeKind::Inside);
         }
         match pane {
-            Pane::Page => self.page_pane(ui, idx),
+            Pane::Page | Pane::Project(_) => self.page_pane(ui, idx),
             Pane::LayoutView => self.layout_view_pane(ui),
             Pane::WiringWorkbench => self.wiring_workbench_pane(ui),
             pane => {
@@ -410,7 +410,7 @@ impl App {
                         Pane::LayoutProperties => self.layout_properties_pane(ui),
                         Pane::WiringChecklist => self.wiring_checklist_pane(ui),
                         Pane::Tool(t) => self.tool_pane(ui, t),
-                        Pane::Page | Pane::LayoutView | Pane::WiringWorkbench => {}
+                        Pane::Page | Pane::Project(_) | Pane::LayoutView | Pane::WiringWorkbench => {}
                     }
                 });
             }
@@ -472,6 +472,7 @@ impl App {
         match pane {
             // The page tabs below name the page.
             Pane::Page => tr("Page").into(),
+            Pane::Project(n) => self.project_label(n).into(),
             Pane::Properties => tr("Properties").into(),
             Pane::Navigator(LeftTab::Check) => {
                 let n = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Error && !i.accepted).count();

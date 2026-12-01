@@ -593,6 +593,7 @@ impl App {
     /// A project file or archive replaces the open project; the file of another
     /// program an importer reads is imported.
     pub(super) fn open_loaded_project(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+        let new_window = std::mem::take(&mut self.new_window);
         if self.plugins.importer_for(io::short_name(&loaded.name)).is_some() {
             return self.import_project(ctx, loaded);
         }
@@ -602,7 +603,12 @@ impl App {
                 let note = opened_note(&loaded.name, &loaded.bytes, &conv, is_archive);
                 // An archive is opened like a new project: saving writes a project file.
                 let file = (!is_archive).then(|| loaded.name.clone());
-                self.replace_project(prj, file);
+                if new_window {
+                    let tracked = self.opened.take();
+                    self.open_project_window(prj, file, tracked);
+                } else {
+                    self.replace_project(prj, file);
+                }
                 self.notify_ok(ctx, note);
             }
             Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
