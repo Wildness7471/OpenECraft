@@ -5,6 +5,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Hidden object ids and file format 3:** every object of a project carries a
+  permanent hidden id of a client number and a counter (the devices too: by tag, so a
+  rename keeps it), and the project holds the table of its clients. A local install is
+  client 0 with the ids 1, 2, 3 and so on; copies and pasted objects get new ids.
+  Projects are written in format 3 only; files of the formats 1 and 2 are converted when
+  opened and the original is kept beside them as `<file>.format<N>.bak`.
+  Older versions open format 3 files and warn that saving loses data.
+
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
@@ -15,8 +23,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   of the pages grouped by structure (e.g. `=` → `+` → `&`) in the navigator, on the web
   page of the project server, in the PDF bookmarks and the table of contents; page
   numbers can count per designation (`&EFS/1` and `&EMA/1`), and *Sort pages by
-  designation* orders the pages. Projects without a document kind keep file format 2;
-  older versions open the others and warn that saving loses it. Commands:
+  designation* orders the pages. Commands:
   `set_page --document`, `add_page --document`, `define_structure` with aspect
   `document`, `set_page_tree`, `sort_pages`
   ([schematic](docs/features/schematic.md#structure-identifiers-iec-81346)).

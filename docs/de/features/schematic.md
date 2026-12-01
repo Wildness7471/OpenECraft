@@ -106,9 +106,7 @@ Strukturkennzeichenverwaltung legt die Ebenen der nach Struktur gruppierten Seit
 (z. B. `=` → `+` → `&`), für den Navigator, die Webseite des Projektservers, die
 PDF-Lesezeichen und das Inhaltsverzeichnis (eine Spalte je Ebene); Seitennummern können
 je Kennzeichnung zählen, sodass `&EFS/1` und `&EMA/1` beide existieren, und *Seiten nach
-Kennzeichnung sortieren* ordnet die Seiten danach. Dateien ohne Dokumentart behalten das
-Dateiformat 2; ältere Versionen öffnen Dateien mit Dokumentart und warnen, dass sie beim
-Speichern verloren geht. Befehle: `define_structure` (Aspekt `document`),
+Kennzeichnung sortieren* ordnet die Seiten danach. Befehle: `define_structure` (Aspekt `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
 ## Mitlaufende Querverweise

@@ -91,8 +91,7 @@ management chooses the levels of the pages grouped by structure (e.g. `=` → `+
 for the navigator, the web page of the project server, the PDF bookmarks and the table
 of contents (a column per level); page numbers can count per designation, so that
 `&EFS/1` and `&EMA/1` both exist, and *Sort pages by designation* orders the pages by
-it. Files without a document kind keep the file format 2; older versions open files with
-one and warn that saving loses it. Commands: `define_structure` (aspect `document`),
+it. Commands: `define_structure` (aspect `document`),
 `set_page --document`, `set_page_tree`, `sort_pages`.
 
 ## Live cross references
