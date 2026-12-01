@@ -1381,7 +1381,6 @@ None	无
 None – draw it with the redline / greenline tools of the toolbar.	无 – 使用工具栏中的红线 / 绿线工具绘制。
 None – editing a page or the project data locks it.	无 – 编辑页或项目数据时会将其锁定。
 Not a page template file: {}	不是页模板文件：{}
-Not a point: type x y or @dx dy	不是点：请输入 x y 或 @dx dy
 Not a symbol library: {}	不是符号库：{}
 Not changed, the lock was refused: {}. Your version is kept in the Project server pane.	未更改，锁定被拒绝：{}。你的版本保留在项目服务器窗格中。
 Not changed: {}	未更改：{}
@@ -2343,7 +2342,6 @@ Twin ferrules where two wires share a connection point	两根导线共用一个�
 Two fingers	双指
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	两扇门扇，各自在外侧边缘铰接；门上的设备随其中心下方的门扇一起转动
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	此处必须有两条连接线直角相交。开启自动连接时，正对其分支的连接点会接到它上。
-Type a point and press Enter: x y in mm, or @dx dy relative to the last point; it acts like a click of the current tool	输入点并按 Enter：x y（单位 mm），或 @dx dy 表示相对于上一个点；其作用与当前工具的单击相同
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V，I {} A，{} kWp
 UI scale	界面缩放
 Undo brings it back.	撤销可将其恢复。

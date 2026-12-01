@@ -671,6 +671,7 @@ Undo	Geri al
 Unexpected argument: {}	Beklenmeyen bağımsız değişken: {}
 Unit	Birim
 Unknown column: {}	Bilinmeyen sütun: {}
+Unknown command: {}	Bilinmeyen komut: {}
 Unknown connector: {}	Bilinmeyen bağlayıcı: {}
 Unknown enclosure system: {}	Bilinmeyen pano sistemi: {}
 Unknown face: {}	Bilinmeyen yüzey: {}

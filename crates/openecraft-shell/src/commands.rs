@@ -70,6 +70,7 @@ pub enum Cmd {
     MoveBy,
     Find,
     CommandSearch,
+    CommandLine,
     SelectAll,
     SelectTool,
     // Insert
@@ -155,6 +156,8 @@ pub enum Cmd {
     SaveWorkspace,
     ResetLayout,
     View3dInWindow,
+    PageInWindow,
+    PageToMainWindow,
     PageBeside3d,
     GatherWindows,
     FullScreen,
@@ -316,6 +319,7 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::Settings,
     Cmd::Quit,
     Cmd::CommandSearch,
+    Cmd::CommandLine,
     Cmd::Theme,
     Cmd::UiScale,
     Cmd::Language,
@@ -558,6 +562,7 @@ pub static ALL: &[Def] = &[
     d(C::MoveBy, "move_by", tr_const!("Move selection by…"), I::Move),
     d(C::Find, "find", tr_const!("Find…"), I::Find).keys("Ctrl+F").tip(tr_const!("Find and replace in the whole project")),
     d(C::CommandSearch, "command_search", tr_const!("Find a command…"), I::Find).keys("Ctrl+Shift+P|F3").tip(tr_const!("Every command of the editor and of the plugins by name")),
+    d(C::CommandLine, "command_line", tr_const!("Command line"), I::Keyboard).keys("Ctrl+Space").tip(tr_const!("Type a command by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter")),
     d(C::SelectAll, "select_all", tr_const!("Select all"), I::SelectAll).keys("Ctrl+A").canvas(),
     d(C::SelectTool, "select_tool", tr_const!("Select"), I::Select).tip(tr_const!("Select / move (Esc)")),
     // ---------------------------------------------------------------- insert
@@ -672,6 +677,9 @@ pub static ALL: &[Def] = &[
     d(C::ResetLayout, "reset_layout", tr_const!("Reset pane layout"), I::Panes).tip(tr_const!("Puts the panes of this workspace back at their default places and closes its floating panes")),
     d(C::View3dInWindow, "view_3d_in_window", tr_const!("3D view in new window"), I::Float)
         .tip(tr_const!("Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize")),
+    d(C::PageInWindow, "page_in_window", tr_const!("Page in new window"), I::Float)
+        .tip(tr_const!("Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window")),
+    d(C::PageToMainWindow, "page_to_main_window", tr_const!("Page back to main window"), I::Panes).tip(tr_const!("Puts the page back into the main window")),
     d(C::PageBeside3d, "page_beside_3d", tr_const!("Page beside the 3D view"), I::SplitRight).tip(tr_const!("Shows the page and the 3D view side by side in this workspace")),
     d(C::GatherWindows, "gather_windows", tr_const!("Gather windows"), I::Windows)
         .tip(tr_const!("Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)")),

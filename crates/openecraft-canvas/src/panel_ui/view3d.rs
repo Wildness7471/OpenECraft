@@ -758,6 +758,7 @@ impl ScreenGrid {
         let mut grid = ScreenGrid { origin: view.min, cell: view.size() / GRID as f32, cells: vec![Vec::new(); GRID * GRID], everywhere: Vec::new() };
         for (i, r) in rects.iter().enumerate() {
             match r {
+                Some(r) if r.min.x > r.max.x => {}
                 Some(r) => {
                     let ((x0, y0), (x1, y1)) = (grid.cell_of(r.min), grid.cell_of(r.max));
                     for y in y0..=y1 {
@@ -797,13 +798,26 @@ impl ScreenGrid {
     }
 }
 
+/// Which of the objects of the scene may show in `rect` (a few points of margin for the
+/// width of lines and edges).
+pub(super) fn visible_objects(scene: &Scene3d, camera: &Camera, rect: Rect) -> Vec<bool> {
+    let mut seen = Vec::new();
+    scene.bvh.cull(&camera.frustum(rect.size(), 24.0), &mut seen);
+    seen
+}
+
 /// The scene projected for the camera, in painting order: layer by layer, far to near,
 /// the equipment object by object in the order of their boxes (walls and plate are
 /// always behind the equipment when looking through the open door).
 pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32, hide_front: bool) -> Vec<Prim> {
     let eye = camera.eye;
     let project_view = |q: V3| camera.project(rect.center(), q);
-    let order = vec3::paint_order(&scene.objects, eye);
+    // Equipment outside the view is neither ordered nor projected (the order of all pairs
+    // of boxes costs O(n^2)); the order of those in view is the same relative order.
+    let in_view = visible_objects(scene, camera, rect);
+    let shown: Vec<usize> = (0..scene.objects.len()).filter(|&i| in_view[i]).collect();
+    let boxes: Vec<(V3, V3)> = shown.iter().map(|&i| scene.objects[i]).collect();
+    let order: Vec<usize> = vec3::paint_order(&boxes, eye).into_iter().map(|k| shown[k]).collect();
     let mut rank = vec![0usize; scene.objects.len()];
     for (r, &i) in order.iter().enumerate() {
         rank[i] = r;
@@ -829,8 +843,8 @@ pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32
             },
             None => face.layer,
         };
-        if dot(face.normal, sub(eye, face.pts[0])) <= 0.0 {
-            continue; // back face
+        if dot(face.normal, sub(eye, face.pts[0])) <= 0.0 || face.obj.is_some_and(|o| !in_view[o]) {
+            continue; // back face, or outside the view
         }
         let n = face.n as usize;
         let (mut pts, mut zs) = ([Pos2::ZERO; 4], [0.0; 4]);
@@ -863,7 +877,12 @@ pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32
     let rects: Vec<Option<Rect>> = scene
         .objects
         .iter()
-        .map(|(lo, hi)| {
+        .zip(&in_view)
+        .map(|(&(lo, hi), &seen)| {
+            if !seen {
+                return Some(Rect::NOTHING); // touches no cell, hides nothing
+            }
+            let (lo, hi) = (&lo, &hi);
             let corners = (0..8).map(|c| project_view([if c & 1 == 0 { lo[0] } else { hi[0] }, if c & 2 == 0 { lo[1] } else { hi[1] }, if c & 4 == 0 { lo[2] } else { hi[2] }]));
             corners.map(|p| p.map(|x| x.0)).collect::<Option<Vec<Pos2>>>().map(|pts| Rect::from_points(&pts))
         })

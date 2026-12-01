@@ -399,6 +399,8 @@ pub struct App {
     /// The docked panes are being drawn (their tree is taken out of `dock`): commands
     /// and device jumps wait in `deferred` until it is back.
     in_dock: bool,
+    /// The ribbon of a window of panes is drawn: it has the system's title bar.
+    ribbon_window: bool,
     deferred: Vec<Deferred>,
     /// Exports and imports running on another thread.
     jobs: Vec<crate::jobs::Job<files::Done>>,
@@ -703,6 +705,7 @@ impl App {
             routing_worker: openecraft_ui::io::RoutingWorker::start(&cc.egui_ctx),
             routing_search: 0,
             in_dock: false,
+            ribbon_window: false,
             deferred: Vec::new(),
             jobs: Vec::new(),
             frame_stats: crate::frame_stats::FrameStats::default(),
@@ -1044,7 +1047,7 @@ impl App {
         self.session.page = page;
         self.editor.cancel();
         self.editor.selection.clear();
-        if self.workspace.is_workshop() || crate::dock::find(&self.dock, Pane::Page).is_none() {
+        if self.workspace.is_workshop() || !self.pane_shown(Pane::Page) {
             self.set_workspace(Workspace::Schematic);
         }
         self.show_pane(Pane::Page);
