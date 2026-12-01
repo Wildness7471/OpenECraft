@@ -108,6 +108,16 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     if Schema::of(prj).by_name(new_key).is_some() {
         return Err(tr_fmt!("{} is already defined", new_key));
     }
+    let maps: Vec<&Values> = std::iter::once(&prj.info.properties)
+        .chain(prj.pages.iter().map(|pg| &pg.values))
+        .chain(prj.pages.iter().flat_map(|pg| pg.symbols.iter()).map(|s| &s.values))
+        .chain(prj.devices.values().map(|d| &d.values))
+        .chain(prj.cables.iter().map(|c| &c.values))
+        .chain(prj.property_db.functions.iter().map(|f| &f.defaults))
+        .collect();
+    if maps.iter().any(|v| v.keys().any(|k| split_key(k).0 == new_key)) {
+        return Err(tr_fmt!("{} already has values", new_key));
+    }
     let moved = |k: &str| -> Option<String> { (split_key(k).0 == old).then(|| format!("{new_key}{}", &k[old.len()..])) };
     let mut n = 0;
     let mut values = |v: &mut Values| {
@@ -123,7 +133,9 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).for_each(|s| values(&mut s.values));
     prj.devices.values_mut().for_each(|d| values(&mut d.values));
     prj.cables.iter_mut().for_each(|c| values(&mut c.values));
-    for pp in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).flat_map(|s| s.props.iter_mut()) {
+    prj.property_db.functions.iter_mut().for_each(|f| values(&mut f.defaults));
+    let placed = prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).flat_map(|s| s.props.iter_mut());
+    for pp in placed.chain(prj.property_db.schemes.iter_mut().flat_map(|s| s.entries.iter_mut())) {
         if let Some(k) = moved(&pp.key) {
             pp.key = k;
         }

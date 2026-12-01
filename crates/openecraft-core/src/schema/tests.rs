@@ -76,6 +76,36 @@ fn rename_keeps_the_id_and_the_values() {
 }
 
 #[test]
+fn rename_moves_indexed_keys_function_defaults_and_scheme_entries() {
+    let mut prj = project();
+    define(&mut prj, PropDef { indices: 2, ..user("user.colour_code", ObjectClass::Device) }).unwrap();
+    let id = Schema::of(&prj).by_name("user.colour_code").unwrap().id;
+    let dev = Object::Device("-M1".into());
+    set(&mut prj, &dev, "user.colour_code[2]", "blue").unwrap();
+    let mut f = crate::model::functions::FunctionDef::default();
+    f.defaults.insert("user.colour_code[1]".into(), "red".into());
+    prj.property_db.functions.push(f);
+    let entry = PlacedProp { key: "user.colour_code[1]".into(), ..Default::default() };
+    prj.property_db.schemes.push(crate::model::props::Scheme { entries: vec![entry], ..Default::default() });
+    assert_eq!(rename(&mut prj, id, "user.colour").unwrap(), 2);
+    assert_eq!(get(&prj, &dev, "user.colour[2]"), "blue");
+    assert_eq!(prj.property_db.functions[0].defaults.get("user.colour[1]").map(String::as_str), Some("red"));
+    assert!(!prj.property_db.functions[0].defaults.contains_key("user.colour_code[1]"));
+    assert_eq!(prj.property_db.schemes[0].entries[0].key, "user.colour[1]");
+}
+
+#[test]
+fn rename_is_refused_when_an_orphaned_value_holds_the_new_key() {
+    let mut prj = project();
+    define(&mut prj, user("user.a", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.a").unwrap().id;
+    prj.devices.get_mut("-M1").unwrap().values.insert("user.b".into(), "orphan".into());
+    assert!(rename(&mut prj, id, "user.b").is_err());
+    assert_eq!(Schema::of(&prj).by_id(id).unwrap().key, "user.a");
+    assert_eq!(prj.devices["-M1"].values["user.b"], "orphan");
+}
+
+#[test]
 fn remove_works_by_id() {
     let mut prj = project();
     define(&mut prj, user("user.a", ObjectClass::Device)).unwrap();
