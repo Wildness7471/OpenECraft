@@ -25,6 +25,9 @@ pub struct Library {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct PropDef {
+    /// Permanent identity; 0 = not assigned yet (files before format 3).
+    #[serde(skip_serializing_if = "PropId::is_none")]
+    pub id: PropId,
     pub key: String,
     /// English name of a built-in property, the name of a user defined one.
     pub name: String,
@@ -45,6 +48,29 @@ pub struct PropDef {
     pub default: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
+    /// Object classes the property applies to; empty = `class` alone.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<ObjectClass>,
+    /// Name of a unit group of `crate::units`; stored and shown only.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub unit_group: String,
+    /// Name shown instead of `name` while not empty.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub display_name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bounds: Option<Bounds>,
+    /// Regular expression a value has to match.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub pattern: String,
+    #[serde(skip_serializing_if = "Protection::is_none")]
+    pub protection: Protection,
+    /// Levels (object kinds) whose values may override this one.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub override_levels: Vec<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub deprecated: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub inherit_from_region: bool,
     #[serde(skip)]
     pub builtin: bool,
     /// Computed or taken from the model, cannot be changed.
@@ -56,6 +82,52 @@ pub struct PropDef {
     /// Property of the same object read while no value is set.
     #[serde(skip)]
     pub fallback: String,
+}
+
+/// Permanent identity of a property definition. 0 = none; 1..[`PropId::FIRST_CUSTOM`]
+/// are the built-in properties (fixed, in the order of `properties::builtin`); a
+/// custom one has the number of the client that defined it in the upper half.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct PropId(pub u32);
+
+impl PropId {
+    pub const FIRST_CUSTOM: u32 = 1 << 16;
+
+    pub fn is_none(&self) -> bool {
+        self.0 == 0
+    }
+
+    pub fn is_builtin(&self) -> bool {
+        self.0 != 0 && self.0 < Self::FIRST_CUSTOM
+    }
+}
+
+/// Limits of a number property.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Bounds {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+}
+
+/// Who may change the values of a property.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Protection {
+    #[default]
+    None,
+    ReadOnly,
+    Locked,
+    #[serde(other)]
+    Unknown,
+}
+
+impl Protection {
+    pub fn is_none(&self) -> bool {
+        *self == Protection::None
+    }
 }
 
 /// Group of properties in the property editor.
@@ -89,7 +161,8 @@ pub enum Group {
     User,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+/// A type this version does not know (a newer file) is read as `Text`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize)]
 pub enum DataType {
     #[default]
     Text,
@@ -103,6 +176,31 @@ pub enum DataType {
     Date,
     /// File name or URL.
     Link,
+    /// `YYYY-MM-DDTHH:MM`.
+    DateTime,
+    /// Text in several languages.
+    MultiText,
+    /// A number with a unit of `unit_group`.
+    Quantity,
+}
+
+impl<'de> Deserialize<'de> for DataType {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let name = String::deserialize(d)?;
+        Ok(match name.as_str() {
+            "MultiLine" => DataType::MultiLine,
+            "Integer" => DataType::Integer,
+            "Real" | "Decimal" => DataType::Real,
+            "Bool" => DataType::Bool,
+            "Choice" => DataType::Choice,
+            "Date" => DataType::Date,
+            "Link" => DataType::Link,
+            "DateTime" => DataType::DateTime,
+            "MultiText" => DataType::MultiText,
+            "Quantity" => DataType::Quantity,
+            _ => DataType::Text,
+        })
+    }
 }
 
 /// The kind of object a property belongs to.

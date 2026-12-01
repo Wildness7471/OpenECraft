@@ -134,6 +134,10 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
         // Format 3 gives every device a hidden id; the other
         // objects of older files have ids already.
         steps.push(tr_fmt!("hidden ids added to {} devices", prj.device_ids.len()));
+        let props = v["property_db"]["properties"].as_array().map_or(0, |a| a.iter().filter(|p| p.get("id").is_none()).count());
+        if props > 0 {
+            steps.push(tr_fmt!("hidden ids added to {} user properties", props));
+        }
     }
     Ok((prj, Conversion { from, steps }))
 }

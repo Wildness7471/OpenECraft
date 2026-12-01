@@ -202,3 +202,17 @@ fn zip_bombs_are_refused() {
     let err = crate::zip::read_zip_limited(&bytes, 1 << 20).unwrap_err();
     assert!(err.contains("more than"), "{err}");
 }
+
+#[test]
+fn user_properties_of_older_files_get_ids_when_converted() {
+    let old = r#"{ "format": 2, "info": { "name": "Old" },
+        "property_db": { "properties": [ { "key": "user.a", "name": "A" }, { "key": "user.b" } ] } }"#;
+    let (prj, conv) = convert(old).unwrap();
+    assert_eq!(prj.property_db.properties[1].name, "user.b", "an empty name is filled from the key");
+    assert!(conv.steps.iter().any(|s| s.contains("2 user properties")), "{:?}", conv.steps);
+    let ids: Vec<u32> = prj.property_db.properties.iter().map(|d| d.id.0).collect();
+    assert_eq!(ids, vec![1 << 16, (1 << 16) + 1]);
+    let (again, conv) = convert(&prj.to_json()).unwrap();
+    assert!(conv.steps.is_empty());
+    assert_eq!(again.property_db, prj.property_db);
+}
