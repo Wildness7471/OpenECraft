@@ -30,3 +30,7 @@ State on 2026-12-01.
   (#34, #36) and 7 (#37, #38, #39).
 - 2.6 PR 4 was built twice: #39 (lane A, before the lanes existed) and lane B's #35. #39 is the one merged; #35 was
   asked to stand down (comment on #35).
+- Lane D (architecture review, 2026-12-01) asked: finish 2.3 and 2.4 before any 2.19+ domain item; after PR 5 lands,
+  fan PR 6 to N out wide; give the "reads everything" wrapper (P-5) a ratchet file like `legacy_writes.txt` in the
+  2.4 PR that adds it (B5/B6). Lane D's 2.45 (`openecraft-base` leaf crate) merges after lane A's train of #42 to #44
+  or rebases onto it; lane A tells lane D before PR 5 merges.
