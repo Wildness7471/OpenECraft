@@ -63,7 +63,7 @@ State on 2026-12-01.
 
 ## Questions for the maintainer
 
-**Open:** all but numbers 4 and 5. The maintainer answers them one by one; an earlier note that all were
+**Open:** all but numbers 4, 5 and 6. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -83,6 +83,8 @@ first option until answered.
    blank, `join` skips blanks, a real error (division by zero) shows `#ERROR` (not `#ERR`). The language of #84 gives
    an error for a calculation with an empty value and has to change; #90 refuses deleting a property in use.
 6. Template formulas: keep the template dialect, or convert stored ones once through `archive::convert`?
+   **Answered 2026-12-02:** convert them once. This needs a pull request of its own: the dialect of #84 stays until every
+   stored formula, in templates outside projects too, is converted with the same result as before, proven by tests.
 
 From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with the first option until answered.
 
