@@ -521,10 +521,10 @@ Dash-dot	Streg-punkt
 Dashed	Stiplet
 Decimals	Decimaler
 Default	Standard
-Default (part data or definition)	Standard (artikeldata eller definition)
 Default ({})	Standard ({})
 Default label	Standardetiket
 Default medium	Standardmedie
+Default of the definition	Definitionens standard
 Default rules	Standardregler
 Default values	Standardværdier
 Define	Definer
@@ -871,6 +871,7 @@ From row to row; 0: free of shade in winter	Fra række til række; 0: skyggefrit
 From the 3D routing	Fra 3D-føringen
 From the function definition	Fra funktionsdefinitionen
 From the left end	Fra venstre ende
+From the part data	Fra artikeldata
 From the top left corner of the drawing area	Fra tegneområdets øverste venstre hjørne
 From – to	Fra – til
 Full screen	Fuld skærm

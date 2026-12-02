@@ -63,6 +63,7 @@ pub mod frame;
 pub mod manufacturing;
 pub mod climate;
 pub mod props;
+pub mod extra;
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]). Files of the formats 1 to 3 are converted when
@@ -255,6 +256,77 @@ pub struct Project {
     /// Lookup table of the user symbols (not stored, never compared).
     #[serde(skip)]
     pub symbol_cache: crate::symlib::SymbolCache,
+    /// Fields this version does not know, kept as they were read ([`extra::Extra`]).
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
+}
+
+impl Project {
+    /// A copy without its pages, for the queries of the analysis that hold the pages apart.
+    /// Lists every field, so a new one is a compile error here until it is copied.
+    pub(crate) fn without_pages(&self) -> Project {
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
+        Project {
+            format: *format,
+            info: info.clone(),
+            pages: Vec::new(),
+            sections: sections.clone(),
+            parts: parts.clone(),
+            import_sources: import_sources.clone(),
+            devices: devices.clone(),
+            layout: layout.clone(),
+            cables: cables.clone(),
+            wire_numbering: wire_numbering.clone(),
+            potentials: potentials.clone(),
+            wire_defaults: wire_defaults.clone(),
+            wire_colors: *wire_colors,
+            wire_settings: wire_settings.clone(),
+            strips: strips.clone(),
+            plugs: plugs.clone(),
+            plc_cards: plc_cards.clone(),
+            plc: plc.clone(),
+            revisions: revisions.clone(),
+            harnesses: harnesses.clone(),
+            symbols: symbols.clone(),
+            forms: forms.clone(),
+            report_blocks: report_blocks.clone(),
+            configuration: configuration.clone(),
+            template: template.clone(),
+            marking: marking.clone(),
+            fluid: fluid.clone(),
+            pct_loops: pct_loops.clone(),
+            languages: languages.clone(),
+            wiring_marks: wiring_marks.clone(),
+            mounting_marks: mounting_marks.clone(),
+            preplanning: preplanning.clone(),
+            structures: structures.clone(),
+            page_templates: page_templates.clone(),
+            layers: layers.clone(),
+            default_layers: default_layers.clone(),
+            plot_table: plot_table.clone(),
+            workflow: workflow.clone(),
+            baselines: baselines.clone(),
+            review: review.clone(),
+            inspection: inspection.clone(),
+            electrical: electrical.clone(),
+            property_db: property_db.clone(),
+            accept_properties_from_macros: *accept_properties_from_macros,
+            field: field.clone(),
+            subprojects: subprojects.clone(),
+            model_options: model_options.clone(),
+            xref: xref.clone(),
+            check_settings: check_settings.clone(),
+            integration: integration.clone(),
+            clients: clients.clone(),
+            device_ids: device_ids.clone(),
+            property_rows: property_rows.clone(),
+            next_id: *next_id,
+            client: *client,
+            id_floor: *id_floor,
+            symbol_cache: symbol_cache.clone(),
+            extra: extra.clone(),
+        }
+    }
 }
 
 impl Default for Project {
@@ -317,6 +389,7 @@ impl Default for Project {
             client: 0,
             id_floor: IdFloor::default(),
             symbol_cache: Default::default(),
+            extra: Default::default(),
         };
         let id = prj.new_id();
         prj.pages.push(Page::new(id, "1", "Schematic", PageKind::Schematic));
@@ -823,6 +896,9 @@ pub struct Page {
     /// check "Lines left by a move" lists those that still end open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 /// An end of a wire that a move left where it was.
@@ -1152,6 +1228,7 @@ impl Page {
             macro_boxes: Vec::new(),
             structure_boxes: Vec::new(),
             moved_lines: Vec::new(),
+            extra: Default::default(),
         }
     }
 
@@ -1252,6 +1329,9 @@ pub struct SymbolInst {
     /// What a device box does for the device of its tag (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "DeviceBoxRole::is_device")]
     pub box_role: DeviceBoxRole,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 /// What a device box does for the device of its tag.
@@ -1418,6 +1498,7 @@ impl Default for SymbolInst {
             size: None,
             pin_label: None,
             box_role: DeviceBoxRole::Device,
+            extra: Default::default(),
         }
     }
 }
@@ -1712,6 +1793,9 @@ pub struct Wire {
     /// automatic position.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cable_offset: Option<P>,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Wire {
@@ -1818,6 +1902,9 @@ pub struct Cable {
     /// Cable property values.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: properties::Values,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Cable {
@@ -2166,6 +2253,9 @@ pub struct TextItem {
     /// have none of their own.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub path_function: bool,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Default for TextItem {
@@ -2189,6 +2279,7 @@ impl Default for TextItem {
             background: false,
             link: String::new(),
             path_function: false,
+            extra: Default::default(),
         }
     }
 }
@@ -2636,6 +2727,9 @@ pub struct DeviceData {
     /// Device property values.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: properties::Values,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl PropKind {

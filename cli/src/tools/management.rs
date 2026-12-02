@@ -228,7 +228,12 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
 
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf"), compact: a.flag("compact") };
-    let bytes = archive::archive(s.project()?, &opts);
+    let prj = s.project()?;
+    // A project folder is archived as the files of the folder.
+    let bytes = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
+        Some(folder) => ProjectFolder::open(folder)?.archive(prj, &opts)?,
+        None => archive::archive(prj, &opts),
+    };
     let path = Path::new(a.req("path"));
     write(path, &bytes)?;
     let m = archive::manifest(&bytes)?;
@@ -243,6 +248,9 @@ fn archive_info(_: &mut Session, a: &Args) -> Result<Value, String> {
 fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.req("path"));
     let (prj, conv, is_archive) = crate::session::read_project(path)?;
+    if conv.newer() {
+        return Err(tr_fmt!("The file was written by a newer version (format {}) and is not converted", conv.from));
+    }
     let format = a.str("format");
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));
@@ -281,7 +289,11 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
         layout::EXT => {
             ProjectFolder::create_at(&output, &prj)?;
         }
-        ARCHIVE_EXT => write(&output, &archive::archive(&prj, &ArchiveOptions { date: today(), ..Default::default() }))?,
+        ARCHIVE_EXT => {
+            let opts = ArchiveOptions { date: today(), ..Default::default() };
+            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive(&prj, &opts)? } else { archive::archive(&prj, &opts) };
+            write(&output, &bytes)?
+        }
         _ => write(&output, prj.to_json().as_bytes())?,
     }
     Ok(json!({ "from": conv.from, "to": prj.format, "steps": conv.steps, "newer": conv.newer(), "output": output.display().to_string() }))

@@ -235,3 +235,29 @@ fn accept_properties_setting_is_set_and_read() {
     assert!(run(&mut s, "set_accept_properties_from_macros", json!({ "value": "maybe" })).is_err());
     assert_eq!(s.project().unwrap().accept_properties_from_macros, openecraft_core::properties::AcceptProperties::Never);
 }
+
+#[test]
+fn convert_project_upgrades_every_old_fixture_and_keeps_unknown_fields() {
+    let dir = temp_dir("mgmt-fixtures");
+    let mut s = session();
+    let fixtures = [
+        include_str!("../../../../crates/openecraft-core/src/archive/fixtures/format0.oec"),
+        include_str!("../../../../crates/openecraft-core/src/archive/fixtures/format1.oec"),
+        include_str!("../../../../crates/openecraft-core/src/archive/fixtures/format2.oec"),
+        include_str!("../../../../crates/openecraft-core/src/archive/fixtures/format3.oec"),
+    ];
+    for (from, text) in fixtures.iter().enumerate() {
+        let mut old: Value = serde_json::from_str(text).unwrap();
+        old["x_future"] = json!({ "kept": [1, 2] });
+        let file = dir.join(format!("old{from}.oec"));
+        std::fs::write(&file, old.to_string()).unwrap();
+        let c = run(&mut s, "convert_project", json!({ "path": file.display().to_string() })).unwrap();
+        assert_eq!((c["from"].as_u64(), c["to"].as_u64()), (Some(from as u64), Some(u64::from(openecraft_core::model::FORMAT))));
+        assert!(!c["steps"].as_array().unwrap().is_empty(), "format {from}");
+        assert_eq!(c["newer"], false);
+        let written: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(written["format"], openecraft_core::model::FORMAT);
+        assert_eq!(written["x_future"], old["x_future"], "format {from}");
+        assert!(dir.join(format!("old{from}.oec.format{from}.bak")).is_file(), "format {from}");
+    }
+}

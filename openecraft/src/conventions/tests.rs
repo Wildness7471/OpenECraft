@@ -197,11 +197,11 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 3 the project file format (data only)
     ("model", &["geom", "objectid", "symbols", "symlib", "units"]),
     // 4 evaluation of the model
-    ("index", &["frame", "geom", "model", "structure", "symbols"]),
+    ("index", &["frame", "geom", "model", "structure", "symbols", "symlib"]),
     ("netlist", &["device_boxes", "geom", "harness", "issue", "model", "panel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
     ("structure", &["geom", "model", "ops", "sections"]),
     ("sections", &["model"]),
-    ("engine", &["model", "objectid"]),
+    ("engine", &["geom", "model", "objectid"]),
     ("page_tree", &["model", "sections", "structure"]),
     ("frame", &["geom", "model"]),
     ("text", &["frame", "geom", "model", "symbols"]),
@@ -223,7 +223,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("schema", &["model", "properties", "units"]),
     ("props", &["geom", "model", "properties", "symbols", "symlib"]),
     // 5 feature logic and page editing
-    ("ops", &["device_boxes", "electrofluid", "geom", "graphics", "harness", "model", "plc_hw", "properties", "sections", "structure", "symbols", "symlib", "text"]),
+    ("ops", &["device_boxes", "electrofluid", "engine", "geom", "graphics", "harness", "model", "plc_hw", "properties", "sections", "structure", "symbols", "symlib", "text"]),
     ("panel", &["climate", "electrofluid", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "strips", "symbols", "wallscan"]),
     ("climate", &["model", "panel", "parts"]),
     ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
@@ -312,7 +312,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("collab", &["inspection", "model", "report_blocks", "review"]),
     ("archive", &["document", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "storage"]),
+    ("store", &["archive", "model", "pdf", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
