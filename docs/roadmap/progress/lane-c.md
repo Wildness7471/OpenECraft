@@ -21,12 +21,14 @@ State on 2026-12-01.
 | 1.18 S2 | #66 | `feat/gpu-frame` | Merged (arch/next `9f2110d7`). Draws only the runs of objects in view; runs less than 2,048 vertices apart merge, and more than 64 runs or 70 % of the vertices fall back to one draw of the whole part. 10,000 boxes in build order: zoomed in 1 call, 69,768 of 120,000 vertices; zoomed out and any shuffled order fall back to the full draw (never worse than before). Follow-up: sort objects by space when the buffers are built to keep the saving. GPU frame time not measured (no headless GL): 60 fps still unproven |
 | 1.18 S3 | #61 | `feat/paint-order` | Merged (arch/next `6aa355a4`). CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422); 21.6 ms when rerun on the loaded machine during the train |
 | 1.21 follow-ups | #69 | `feat/workspace-followups` | Claimed; building (the five items below) |
+| 3.1 PR 10 | #76 | `feat/folder-oecdb` | Claimed: the project folder on `project.oecdb` (decision 0.17); builds after the 1.21 follow-ups |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
 ## Next (README, "What each lane takes next")
 
-After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 3.18, 3.17, 3.4 (after PR 8), 3.13,
-3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request.
+After 3.1 PR 9 and the 1.21 follow-ups: 3.1 PR 10 (the folder on `project.oecdb`), 3.2 (one suite over every store), 3.24 (store capabilities, journal of JSON saves), 3.18, 3.17, 3.4, 3.13, 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Merge nothing into `arch/next` while lane A's upstream sync train runs.
+
+Builds run one at a time with 2 jobs at idle priority (2026-12-02, the maintainer uses the computer).
 
 ## Notes
 
@@ -53,17 +55,11 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
 
 ## Questions for the maintainer (asked one at a time at the end)
 
-1. Should the project folder move onto `project.oecdb` as ADR 0003 says, or keep the split JSON files that git can
-   merge record by record? Recommendation: keep split JSON as the folder format and use SQLite later only as a cache
-   or for the server; EPLAN keeps a database per project, which is what makes its projects hard to merge.
-2. Should the folder save get its own journal (a second journal in `layout.rs`, or the `storage/folder.rs` journal
-   generalised), so that a kill during a save leaves the old or the new project? Recommendation: generalise the
-   existing journal; it is tested and already recovers on the next open.
+Questions 1, 2 and 4 (folder store, its journal, the kill done-when) are answered by decision 0.17 and 3.1 PR 10.
+
 3. 1.18 needs a frame time measured on a real GPU. Can you run the desktop editor on a large layout and read the
    frame time (a measurement overlay can be added), or should 1.18 count as done on vertex counts and CPU cost?
    Recommendation: add a frame-time readout and measure once on your machine; EPLAN gives no fps figure either.
-4. Until that is decided, may the 3.1 done-when "survives a kill during a save" be read as "the folder save is
-   journaled and the kill test passes"?
 
 ## 1.21 follow-ups (review of #36, not checked whether the fix covered them)
 
