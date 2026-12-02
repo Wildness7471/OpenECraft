@@ -171,6 +171,6 @@ fn a_set_field_of_the_layout_gives_the_keys_of_the_layout_patch() {
     let (prj, _, _) = setup();
     let mut layout = prj.layout.clone();
     layout.ferrules = !layout.ferrules;
-    let op = TypedOp::SetField { before: Box::new(FieldValue::layout(prj.layout.clone())), after: Box::new(FieldValue::layout(layout)) };
+    let op = TypedOp::SetField { before: std::sync::Arc::new(FieldValue::layout(prj.layout.clone())), after: std::sync::Arc::new(FieldValue::layout(layout)) };
     assert_eq!(ChangeSet::of_ops(&[Op::Typed(op)]), set(&[Input::Layout]));
 }
