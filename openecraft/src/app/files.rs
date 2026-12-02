@@ -31,6 +31,9 @@ impl App {
     }
 
     pub(super) fn save(&mut self, ctx: &egui::Context, save_as: bool) {
+        if let Err(e) = self.session.refuse_write() {
+            return self.notify_warning(ctx, e);
+        }
         // The server and the vault belong to the main project.
         let main = self.current == crate::projects::MAIN;
         if main && self.remote.shared.is_some() && !save_as {
@@ -41,7 +44,7 @@ impl App {
         }
         // A project opened from the vault (and not saved locally since) goes back to it.
         if main && self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
-            self.check_in_project();
+            self.check_in_project(ctx);
             return;
         }
         let ext = self.project_ext();
@@ -68,6 +71,9 @@ impl App {
     /// Saves the project as a split project: a folder of small files for version
     /// control (desktop only).
     pub(super) fn save_split(&mut self, ctx: &egui::Context) {
+        if let Err(e) = self.session.refuse_write() {
+            return self.notify_warning(ctx, e);
+        }
         let Some(path) = self.io.pick_save(&self.save_name(io::INDEX_EXT), (tr("OpenECraft split project"), io::INDEX_EXT)) else { return };
         let result = self.write_project_as(std::path::Path::new(&path).with_extension(io::INDEX_EXT).display().to_string());
         self.saved(ctx, result.map(Some));
@@ -390,6 +396,7 @@ impl App {
             Purpose::Project => self.open_loaded_project(ctx, &loaded, false),
             Purpose::ProjectInWindow => self.open_loaded_project(ctx, &loaded, true),
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
+                Ok((_, conv, _)) if conv.newer() => self.notify_error(ctx, tr_fmt!("{} was written by a newer version (format {}): open it with that version", io::short_name(&loaded.name), conv.from)),
                 Ok((t, _, _)) => {
                     let prj = openecraft_core::project_templates::from_template(&t, tr("New project"), &openecraft_ui::io::today());
                     self.replace_project(prj, None);
@@ -614,6 +621,7 @@ impl App {
         match (importer.run)(bytes, &Args(&args)) {
             Ok(got) => {
                 self.opened = None;
+                self.opened_newer = None;
                 self.replace_project(got.project, None);
                 let note = if got.left_out.is_empty() { tr_fmt!("Imported {}", name) } else { tr_fmt!("Imported {}. Not imported: {}", name, got.left_out.join("; ")) };
                 self.notify_ok(ctx, note);
@@ -631,6 +639,7 @@ impl App {
         match io::open_project(&loaded.name, &loaded.bytes) {
             Ok((prj, conv, is_archive, tracked)) => {
                 self.opened = tracked;
+                self.opened_newer = conv.newer().then_some(conv.from);
                 let note = opened_note(&loaded.name, &loaded.bytes, &conv, is_archive);
                 // An archive is opened like a new project: saving writes a project file.
                 let file = (!is_archive).then(|| loaded.name.clone());

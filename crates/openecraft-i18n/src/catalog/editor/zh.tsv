@@ -2489,6 +2489,7 @@ Workspaces	工作区
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	用于原理图、安装板布局、接线和安装助手、审阅以及预规划的工作区。
 Wrap width (mm)	换行宽度 (mm)
 Write the file for the other system; later imports detect conflicts against this export	为其他系统写入文件；之后的导入将检测与此导出的冲突
+Written by a newer version (format {}): open read-only	由较新版本写入（格式 {}）：以只读方式打开
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-MM-DD
 You may only view this project.	您只能查看此项目。

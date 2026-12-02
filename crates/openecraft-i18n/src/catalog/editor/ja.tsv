@@ -2490,6 +2490,7 @@ Workspaces	ワークスペース
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	回路図、盤レイアウト、配線と取付のアシスタント、レビュー、事前計画のためのワークスペース。
 Wrap width (mm)	折り返し幅 (mm)
 Write the file for the other system; later imports detect conflicts against this export	相手システム用のファイルを書き込みます。以降のインポートでは、このエクスポートとの競合が検出されます
+Written by a newer version (format {}): open read-only	新しいバージョンで書き込まれました（形式 {}）：読み取り専用で開きました
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-MM-DD
 You may only view this project.	このプロジェクトは閲覧のみ可能です。

@@ -13,7 +13,9 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "table_get",
         help: tr_const!("Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it"),
-        params: &[KIND, optional("filter", Kind::Str, tr_const!("Only rows containing this text")), optional("path", Kind::Str, tr_const!("Write the table as CSV to this file"))],
+        params: &[KIND, optional("filter", Kind::Str, tr_const!("Only rows containing this text")), optional("path", Kind::Str, tr_const!("Write the table as CSV to this file")),
+            optional("units", Kind::Object, tr_const!("Units of the quantity columns of defined properties, e.g. {\"user.drive_power\": \"W\"}")),
+        ],
         needs_project: true,
         run: table_get,
     },
@@ -29,21 +31,24 @@ pub static TOOLS: &[Tool] = &[
 fn table_get(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let kind = kind(a)?;
+    let units: tables::ViewUnits = a.value("units").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect()).unwrap_or_default();
     let rows: Vec<tables::Row> =
-        tables::rows(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
+        tables::rows_in(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind, &units).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
     if let Some(path) = a.str("path") {
-        let csv = tables::to_csv(kind, &rows);
+        let csv = tables::to_csv(prj, kind, &rows);
         std::fs::write(path, &csv).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
         return Ok(json!({ "path": path, "rows": rows.len() }));
     }
     let columns = kind.columns();
+    let extra = tables::property_columns(prj, kind, &units);
+    let names: Vec<&str> = columns.iter().map(|c| c.name).chain(extra.iter().map(|c| c.name.as_str())).collect();
     let rows: Vec<Value> = rows
         .iter()
         .map(|r| {
             let mut m = Map::new();
             m.insert("key".into(), json!(r.key));
-            for (c, cell) in columns.iter().zip(&r.cells) {
-                m.insert(c.name.into(), json!(cell));
+            for (name, cell) in names.iter().zip(&r.cells) {
+                m.insert((*name).into(), json!(cell));
             }
             if r.locked {
                 m.insert("locked".into(), json!(true));
@@ -51,7 +56,7 @@ fn table_get(s: &mut Session, a: &Args) -> Result<Value, String> {
             Value::Object(m)
         })
         .collect();
-    Ok(json!({ "columns": columns.iter().map(|c| json!({ "name": c.name, "editable": c.editable })).collect::<Vec<_>>(), "rows": rows }))
+    Ok(json!({ "columns": columns.iter().map(|c| json!({ "name": c.name, "editable": c.editable })).chain(extra.iter().map(|c| json!({ "name": c.name, "editable": true, "property": c.key, "unit": c.unit }))).collect::<Vec<_>>(), "rows": rows }))
 }
 
 fn table_import(s: &mut Session, a: &Args) -> Result<Value, String> {

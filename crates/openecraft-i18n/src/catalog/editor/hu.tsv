@@ -2523,6 +2523,7 @@ Workspaces	Munkaterületek
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Munkaterületek a kapcsolási rajzhoz, a szekrényelrendezéshez, a huzalozási és szerelési asszisztensekhez, a véleményezéshez és az előtervezéshez.
 Wrap width (mm)	Tördelési szélesség (mm)
 Write the file for the other system; later imports detect conflicts against this export	Fájl írása a másik rendszer számára; a későbbi importok ehhez az exporthoz képest észlelik az ütközéseket
+Written by a newer version (format {}): open read-only	Újabb verzió írta (formátum: {}): csak olvasásra megnyitva
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ÉÉÉÉ-HH-NN
 You may only view this project.	Ezt a projektet csak megtekintheti.

@@ -323,7 +323,10 @@ fn extract_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let (sub, _, _) = crate::session::read_project(Path::new(a.req("path")))?;
+    let (sub, conv, _) = crate::session::read_project(Path::new(a.req("path")))?;
+    if conv.newer() {
+        return Err(tr_fmt!("{} was written by a newer version (format {}): open it with that version", a.req("path"), conv.from));
+    }
     let r = subproject::insert(s.legacy_mut()?, &sub, &today())?;
     s.commit();
     Ok(json!({ "name": r.name, "pages_removed": r.pages_removed, "pages_inserted": r.pages_inserted, "devices": r.devices, "parts": r.parts, "renumbered": r.renumbered }))

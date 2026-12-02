@@ -209,3 +209,30 @@ fn a_file_project_stays_unsaved_after_a_commit() {
     s.commit();
     assert!(s.unsaved());
 }
+
+#[test]
+fn a_project_of_a_newer_format_is_never_saved() {
+    let dir = temp_dir("session-newer");
+    let newer = openecraft_core::model::FORMAT + 1;
+    let mut value: serde_json::Value = serde_json::from_str(&Project::default().to_json()).unwrap();
+    value["format"] = serde_json::json!(newer);
+    let file = dir.join("newer.oec");
+    let text = value.to_string();
+    std::fs::write(&file, &text).unwrap();
+    let mut s = session();
+    assert!(s.open(file.to_str().unwrap()).unwrap().newer());
+    s.legacy_mut().unwrap().info.name = "Changed".into();
+    for path in [None, Some(dir.join("copy.oec"))] {
+        let err = s.save(path.as_deref().and_then(|p| p.to_str())).unwrap_err();
+        assert!(err.contains("newer version"), "{err}");
+    }
+    assert!(s.write_back().unwrap_err().contains("newer version"));
+    assert!(!dir.join("copy.oec").exists());
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
+    // The MCP and command line tool refuses too.
+    let err = crate::testing::run(&mut s, "save_project", serde_json::json!({ "path": dir.join("tool.oec").display().to_string() })).unwrap_err();
+    assert!(err.contains("newer version") && !dir.join("tool.oec").exists(), "{err}");
+    // Another project lifts the refusal.
+    s.replace(Project::default(), None);
+    s.save(Some(dir.join("fresh.oec").to_str().unwrap())).unwrap();
+}

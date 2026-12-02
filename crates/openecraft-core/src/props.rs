@@ -14,7 +14,9 @@ pub use crate::model::props::Scheme;
 /// Text of a placed property ("" if it has no value).
 pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> String {
     let Some(d) = properties::valid_key(prj, &pp.key) else { return String::new() };
-    let Some(obj) = properties::object_at_symbol(prj, page_i, s, d.class) else { return String::new() };
+    // A property of several kinds is read from the first object the symbol has.
+    let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
+    let Some(obj) = kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c)) else { return String::new() };
     let v = properties::display(prj, &obj, &pp.key);
     if v.is_empty() || !pp.name {
         v

@@ -67,6 +67,10 @@ pub struct Session {
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
+    /// The format of the file the project was read from when a newer version wrote it:
+    /// the project is read only and never written, since this version would stamp
+    /// data it does not know with its own format ([`Session::mark_newer`]).
+    newer: Option<u32>,
     /// A project folder (`.oecproj`) is saved per operation: the project as the folder
     /// holds it, which every committed change is written against ([`Session::commit`]).
     /// None: the project has no folder (Save writes it).
@@ -175,6 +179,7 @@ impl Session {
             saved,
             file_name,
             tracked,
+            newer: None,
             stored: None,
             store_failed: None,
             save_error: None,
@@ -212,6 +217,7 @@ impl Session {
             None => track(self.prj.legacy_mut(), file_name.as_deref()),
         };
         self.file_name = file_name;
+        self.newer = None;
         self.attach_store();
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
@@ -347,6 +353,32 @@ impl Session {
         self.store_failed = None;
     }
 
+    /// The project was read from a file a newer version wrote (`format`): it opens read
+    /// only and every save, also to a new file, is refused, because this version
+    /// would stamp data it cannot upgrade with its own format number.
+    pub fn mark_newer(&mut self, format: u32) {
+        self.newer = Some(format);
+        self.stored = None;
+    }
+
+    /// The format of the newer version that wrote the project, if one did.
+    pub fn newer_format(&self) -> Option<u32> {
+        self.newer
+    }
+
+    /// Why the editor shows the project read only, if it does.
+    pub fn read_only_reason(&self) -> Option<String> {
+        self.newer.map(|f| openecraft_i18n::tr_fmt!("Written by a newer version (format {}): open read-only", f))
+    }
+
+    /// The error a save of this project gets, if it may not be written.
+    pub fn refuse_write(&self) -> Result<(), String> {
+        match self.newer {
+            Some(f) => Err(openecraft_i18n::tr_fmt!("This project was written by a newer version (format {}) and cannot be saved: open it with that version", f)),
+            None => Ok(()),
+        }
+    }
+
     /// The project is saved per operation: it has a folder.
     pub fn saves_per_operation(&self) -> bool {
         self.stored.is_some()
@@ -366,6 +398,9 @@ impl Session {
     /// step. shortcut: on the calling thread, only the changed files; a writer thread
     /// when a write is seen to stop the window (plan 3-1 PR 3).
     fn flush_store(&mut self) {
+        if self.newer.is_some() {
+            return;
+        }
         let Some(base) = &self.stored else { return };
         if !self.dirty() || self.store_failed == Some(self.history.state()) {
             return;
