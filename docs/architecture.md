@@ -7,12 +7,13 @@ is in [architecture-analysis.md](architecture-analysis.md).
 ## Crates and their direction
 
 ```
-openecraft-i18n ──┐
-openecraft-fonts ─┤
-openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
-                  └─► openecraft-core ─► openecraft-api ─► editor, cli
-                           │                 ▲
-openecraft-client ─► openecraft-ui ──────────┘ (editor, parts-manager)
+openecraft-i18n, openecraft-fonts, openecraft-xt, openecraft-parts (no dependencies)
+openecraft-parts ─► openecraft-jt, openecraft-step
+openecraft-parts, openecraft-i18n, openecraft-fonts, openecraft-jt, openecraft-xt ─► openecraft-core
+openecraft-core ─► openecraft-edz, openecraft-scan (file formats that fill a project)
+openecraft-core ─► openecraft-api ─► editor, cli
+openecraft-core ─► openecraft-client ─┐
+openecraft-step, openecraft-jt ───────┴─► openecraft-ui ─► editor, parts-manager
 openecraft-core ─► openecraft-view (read-only project views) ─► editor, project-server
 openecraft-ui ─► openecraft-shell (commands, ribbon, panes, keys, gestures, colours) ─┐
 openecraft-api ─► openecraft-session (project, undo, analysis) ─────────────────────────┼─► editor, website
@@ -24,7 +25,9 @@ openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of t
 
 - Library crates live under `crates/`; executables are `openecraft/` (editor),
   `cli/`, `parts-server/`, `project-server/`, `parts-manager/` and `website/`.
-- A crate depends only on crates to its left. No library depends on an executable.
+- An arrow points from a crate to the crates that use it; there is no cycle (the tests
+  of `openecraft-step` and `openecraft-edz` use crates further down, as
+  dev-dependencies only). No library depends on an executable.
   `openecraft-api` has no UI dependency and no `cfg(target_arch)` branch.
 - Platform code (`wasm32` versus native) exists only in `crates/openecraft-ui/src/io.rs`
   and the `main.rs` files.
@@ -236,7 +239,9 @@ refer to each other (the registry kinds take an `&Analysis`).
   That does not justify splitting the crate; the layer table gives the boundaries a
   split would follow if build time ever demands it (`model` + foundations, `analysis`
   with checks and reports, the output formats with `acadrust` and `jt` behind
-  features).
+  features). The crate has grown since (2026-12-01: `model.rs` 2 600 lines, `panel.rs`
+  2 628, about 100 000 lines in 117 modules outside the tests); the build time was not
+  measured again, so the decision is due for a new measurement.
 - **Report names.** Since file format 2 pages, report blocks and forms name reports
   by their snake_case name (`ReportId`), so reports of plugins can be report pages.
   `ReportKind` stays the enum of the built-in kinds; files of format 1 are converted
