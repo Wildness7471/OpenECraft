@@ -11,12 +11,12 @@ State on 2026-12-01.
 
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
-| 2.6 PR 5 | #40 | `feat/prop-rows` | Claimed; build starts after the merge train below |
+| 2.6 PR 5 | #40 | `feat/prop-rows` | Building (phase-items workflow) |
 | 2.6 PR 6 | | | Needs PR 5 |
-| 2.6 PR 7 | #41 | `feat/prop-paths` | Claimed; build starts after the merge train below |
+| 2.6 PR 7 | #41 | `feat/prop-paths` | Building (phase-items workflow) |
 | 2.6 PR 8 | | | Needs PR 5 and 7 |
-| 2.6 PR 9 | #32 | `feat/prop-library-macros` | Reviewed, fixed; in merge train with #33, gates running |
-| 2.9 | #33 | `feat/property-catalog-pages` | Reviewed (approved); in merge train with #32, gates running |
+| 2.6 PR 9 | #32 | | Merged (arch/next `1c129132`) |
+| 2.9 | #33 | | Merged (arch/next `1c129132`) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
