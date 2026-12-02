@@ -54,7 +54,8 @@ impl App {
         let ctx = &ui.ctx().clone();
         let kind = self.tables_ui.kind;
         let all = tables::rows_in(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, kind, &self.tables_ui.units);
-        let rows: Vec<&tables::Row> = all.iter().filter(|r| tables::matches(r, &self.tables_ui.filter)).collect();
+        let (filtered, filter_error) = tables::filter_rows(&self.session.prj, kind, all.clone(), &self.tables_ui.filter).map_or_else(|e| (Vec::new(), Some(e)), |rows| (rows, None));
+        let rows: Vec<&tables::Row> = filtered.iter().collect();
         let columns = kind.columns();
         let prop_columns = tables::property_columns(&self.session.prj, kind, &self.tables_ui.units);
         let total = columns.len() + prop_columns.len();
@@ -76,6 +77,7 @@ impl App {
                 ui.separator();
                 ui.label(tr("Filter"));
                 ui.add(egui::TextEdit::singleline(&mut ui_state.filter).desired_width(140.0));
+                filter_error.iter().for_each(|e| drop(ui.colored_label(crate::style::error(), e)));
                 ui.label(tr_fmt!("{} of {} rows", rows.len(), all.len()));
                 ui.separator();
                 if ui.button(tr("Export CSV…")).clicked() {

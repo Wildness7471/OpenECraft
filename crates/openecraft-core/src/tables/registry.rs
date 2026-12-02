@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::properties::{self, Object, ObjectClass};
+use crate::schema::path::{self, Comparison, Path};
 use crate::schema::Schema;
 use std::collections::BTreeMap;
 
@@ -144,4 +145,24 @@ pub(super) fn set_property_cell(prj: &mut Project, kind: TableKind, key: &str, i
     }
     properties::set(prj, &obj, &col.key, &value)?;
     Ok(properties::get(prj, &obj, &col.key) != before)
+}
+
+/// The rows a filter keeps. A filter of the form `power > 2 kW` (a property by key or
+/// name, an operator, a value) compares that property of the row's object in its
+/// units; any other filter is the text the cells contain ([`matches`]). A property
+/// no definition has is an error.
+pub fn filter_rows(prj: &Project, kind: TableKind, rows: Vec<Row>, filter: &str) -> Result<Vec<Row>, String> {
+    let Some((name, compare)) = path::split_comparison(filter.trim()) else {
+        return Ok(rows.into_iter().filter(|r| matches(r, filter)).collect());
+    };
+    let (path, compare) = (Path::parse(name)?, Comparison::parse(compare)?);
+    let mut out = Vec::new();
+    for r in rows {
+        let Some(obj) = object_of(prj, kind, &r.key) else { continue };
+        let (value, unit) = path::resolve_with_unit(prj, &obj, &path)?;
+        if compare.matches(&value, unit)? {
+            out.push(r);
+        }
+    }
+    Ok(out)
 }

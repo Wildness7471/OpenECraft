@@ -208,6 +208,16 @@ enum Op {
     Contains,
 }
 
+/// `power > 2 kW` as (`power`, `> 2 kW`): a property path before the first operator
+/// character and the comparison after it; `None` for a text without an operator or
+/// whose first part is no path (`=A1`, `motor 2`).
+pub fn split_comparison(text: &str) -> Option<(&str, &str)> {
+    let at = text.find(['=', '<', '>', '!', '~'])?;
+    let name = text[..at].trim();
+    Path::parse(name).ok()?;
+    Some((name, &text[at..]))
+}
+
 /// `> 5 kW`, `= true`, `<= 2024-06-01`, `~ motor`: an operator (none means `=`) and an
 /// operand, read in the type of the value it is compared with. A quantity operand
 /// without a unit is in the SI base unit of the group.

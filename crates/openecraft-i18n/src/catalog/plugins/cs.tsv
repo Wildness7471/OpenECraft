@@ -287,7 +287,6 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Plán pole: uzly, úseky, obrysy, trasy, pospojování a příslušenství
 Figure	Ukazatel
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Najde a nahradí text ve sloupci všech (filtrovaných) řádků; bez hledaného textu se sloupec vyplní náhradou
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Vyhledá text v celém projektu: stránky, označení přístrojů, texty funkcí, volné texty, čísla vodičů, svorky, kabely, artikly, popisy
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Najde nejmenší standardní velikost systému skříní, která pojme rozvržení, a použije ji
 Fingerprint of the message as shown by check	Otisk hlášení, jak jej zobrazuje check
 First address of the subnet, e.g. 192.168.0.0	První adresa podsítě, např. 192.168.0.0
@@ -622,7 +621,6 @@ Only shows the package, no job is recorded	Pouze zobrazí balíček, zakázka se
 Only shows what would change	Pouze zobrazí, co by se změnilo
 Only the pages of this work area (list_structure)	Jen stránky této pracovní oblasti (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Pouze tato identifikační písmena (oddělená čárkami, např. K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Pouze tyto druhy, oddělené čárkami: page, device, function_text, text, wire_number, terminal, cable, part, description
 Only these kinds, separated by commas: page, function_text, text, description	Pouze tyto druhy, oddělené čárkami: page, function_text, text, description
 Only these pages (names separated by commas)	Pouze tyto stránky (názvy oddělené čárkami)
 Only this part number	Pouze toto číslo artiklu

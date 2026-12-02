@@ -287,7 +287,6 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Terepi terv: csomópontok, szakaszok, körvonalak, nyomvonalak, potenciálkiegyenlítés és tartozékok
 Figure	Mutató
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Szöveget keres és cserél az összes (szűrt) sor egy oszlopában; keresőszöveg nélkül az oszlop a cserével töltődik ki
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Szöveget keres a teljes projektben: oldalak, készülékazonosítók, funkciószövegek, szabad szövegek, vezetékszámok, sorkapcsok, kábelek, alkatrészek, leírások
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Megkeresi egy szekrényrendszer legkisebb szabványos méretét, amely befogadja az elrendezést, és alkalmazza
 Fingerprint of the message as shown by check	Az üzenet ujjlenyomata a check szerint
 First address of the subnet, e.g. 192.168.0.0	Az alhálózat első címe, pl. 192.168.0.0
@@ -622,7 +621,6 @@ Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbí
 Only shows what would change	Csak megjeleníti, mi változna
 Only the pages of this work area (list_structure)	Csak ennek a munkaterületnek az oldalai (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Csak ezek a kódbetűk (vesszővel elválasztva, pl. K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Csak ezek a típusok, vesszővel elválasztva: page, device, function_text, text, wire_number, terminal, cable, part, description
 Only these kinds, separated by commas: page, function_text, text, description	Csak ezek a típusok, vesszővel elválasztva: page, function_text, text, description
 Only these pages (names separated by commas)	Csak ezek az oldalak (nevek vesszővel elválasztva)
 Only this part number	Csak ez a cikkszám

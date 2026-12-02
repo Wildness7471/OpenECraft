@@ -13,7 +13,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "table_get",
         help: tr_const!("Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it"),
-        params: &[KIND, optional("filter", Kind::Str, tr_const!("Only rows containing this text")), optional("path", Kind::Str, tr_const!("Write the table as CSV to this file")),
+        params: &[KIND, optional("filter", Kind::Str, tr_const!("Only rows containing this text, or rows whose property satisfies a comparison such as power > 2 kW")), optional("path", Kind::Str, tr_const!("Write the table as CSV to this file")),
             optional("units", Kind::Object, tr_const!("Units of the quantity columns of defined properties, e.g. {\"user.drive_power\": \"W\"}")),
         ],
         needs_project: true,
@@ -32,8 +32,7 @@ fn table_get(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let kind = kind(a)?;
     let units: tables::ViewUnits = a.value("units").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect()).unwrap_or_default();
-    let rows: Vec<tables::Row> =
-        tables::rows_in(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind, &units).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
+    let rows = tables::filter_rows(prj, kind, tables::rows_in(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind, &units), a.str("filter").unwrap_or(""))?;
     if let Some(path) = a.str("path") {
         let csv = tables::to_csv(prj, kind, &rows);
         std::fs::write(path, &csv).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;

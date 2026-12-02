@@ -286,3 +286,30 @@ fn declared_and_wrapped_checks_run_like_the_plain_functions() {
         assert_eq!(queries.recomputed(), ran, "{}: nothing read changed", e.key);
     }
 }
+
+/// Roadmap 2.6 PR 8: find and the table filter read defined properties, compared in units.
+#[test]
+fn find_and_table_filters_compare_defined_properties_in_their_units() {
+    use openecraft_core::model::{DeviceData, Project, SymbolInst};
+    let p = Plugins::new(Vec::<String>::new());
+    let run = |prj: &mut Project, name: &str, v: Value| p.run(p.command(name).unwrap(), prj, &args(v));
+    let mut prj = Project::default();
+    for (id, tag) in [(1, "-M1"), (2, "-M2")] {
+        prj.devices.insert(tag.into(), DeviceData::default());
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "motor3".into(), tag: tag.into(), ..Default::default() });
+    }
+    run(&mut prj, "define_property", json!({ "key": "user.drive_power", "name": "Drive power", "class": "device", "type": "quantity", "unit": "kW", "unit_group": "power" })).unwrap();
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.drive_power": "5,5 kW" } })).unwrap();
+    run(&mut prj, "set_properties", json!({ "object": "device:-M2", "values": { "user.drive_power": "3000 W" } })).unwrap();
+    let found = |prj: &mut Project, v: Value| run(prj, "find", v).map(|r| r.as_array().unwrap().iter().map(|h| h["text"].as_str().unwrap().to_string()).collect::<Vec<_>>());
+    let hits = found(&mut prj, json!({ "property": "drive_power", "compare": "> 4000 W" })).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert!(hits[0].contains("-M1") && hits[0].contains("5.5 kW"), "{hits:?}");
+    assert_eq!(found(&mut prj, json!({ "text": "3 kW", "kinds": "property" })).unwrap().len(), 1);
+    assert!(found(&mut prj, json!({ "property": "no_such", "compare": "> 1 kW" })).is_err());
+    assert!(found(&mut prj, json!({ "property": "drive_power", "compare": "> 1 m" })).unwrap().is_empty());
+    assert!(found(&mut prj, json!({})).is_err());
+    let rows = |prj: &mut Project, filter: &str| run(prj, "table_replace", json!({ "table": "devices", "column": "drive power", "replace": "7 kW", "filter": filter }));
+    assert_eq!(rows(&mut prj, "user.drive_power < 4 kW").unwrap()["changed"], 1);
+    assert!(rows(&mut prj, "no_such > 1").is_err());
+}

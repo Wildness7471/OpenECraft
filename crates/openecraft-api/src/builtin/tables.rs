@@ -44,12 +44,14 @@ pub static COMMANDS: &[Spec] = &[
     },
     Spec {
         name: "find",
-        help: tr_const!("Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions"),
+        help: tr_const!("Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties"),
         params: &[
-            param("text", Kind::Str, tr_const!("Text to find")),
+            optional("text", Kind::Str, tr_const!("Text to find (not needed with compare)")),
             optional("case_sensitive", Kind::Bool, tr_const!("Match case")),
             optional("whole_word", Kind::Bool, tr_const!("Whole words only")),
-            optional("kinds", Kind::Str, tr_const!("Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description")),
+            optional("kinds", Kind::Str, tr_const!("Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property")),
+            optional("property", Kind::Str, tr_const!("Only the values of this property, by key or name")),
+            optional("compare", Kind::Str, tr_const!("With property: operator and value in a unit of the property instead of the text, e.g. \"> 2 kW\"")),
         ],
         run: find,
     },
@@ -79,7 +81,7 @@ pub static COMMANDS: &[Spec] = &[
             param("column", Kind::Str, tr_const!("Column name, e.g. Description")),
             optional("find", Kind::Str, tr_const!("Text to find; empty: fill")),
             param("replace", Kind::Str, tr_const!("Replacement")),
-            optional("filter", Kind::Str, tr_const!("Only rows containing this text")),
+            optional("filter", Kind::Str, tr_const!("Only rows containing this text, or rows whose property satisfies a comparison such as power > 2 kW")),
         ],
         run: table_replace,
     },
@@ -152,7 +154,7 @@ fn table_replace(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = kind(a)?;
     let col = column(prj, kind, a.req("column"))?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let rows: Vec<tables::Row> = tables::rows_in(prj, &nl, &open, kind, &Default::default()).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
+    let rows = tables::filter_rows(prj, kind, tables::rows_in(prj, &nl, &open, kind, &Default::default()), a.str("filter").unwrap_or(""))?;
     let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
     Ok(json!({ "changed": n, "problems": problems }))
 }
@@ -164,14 +166,21 @@ fn query(a: &Args) -> Result<Query, String> {
     }
     // `find` searches `text`, `replace_text` replaces `find`.
     let text = a.str("find").or(a.str("text")).unwrap_or_default();
-    if text.is_empty() {
+    let (property, compare) = (a.str("property").unwrap_or_default().trim().to_string(), a.str("compare").unwrap_or_default().trim().to_string());
+    if !compare.is_empty() {
+        if kinds.is_empty() {
+            kinds.push(search::Kind::Property);
+        }
+    } else if text.is_empty() {
         return Err(tr_fmt!("Missing parameter: {}", if a.value("find").is_some() { "find" } else { "text" }));
     }
-    Ok(Query { text: text.to_string(), case_sensitive: a.flag("case_sensitive"), whole_word: a.flag("whole_word"), kinds })
+    Ok(Query { text: text.to_string(), case_sensitive: a.flag("case_sensitive"), whole_word: a.flag("whole_word"), kinds, property, compare })
 }
 
 fn find(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let hits = search::find(prj, &query(a)?);
+    let q = query(a)?;
+    search::check(prj, &q)?;
+    let hits = search::find(prj, &q);
     Ok(Value::Array(
         hits.into_iter()
             .map(|h| json!({ "kind": h.kind.code(), "page": h.page.map(|p| prj.pages[p].name.clone()), "id": Some(h.item).filter(|i| *i != 0), "text": h.text }))
