@@ -900,10 +900,10 @@ impl App {
                 }
             }
             if pins > 0 {
-                super::arrangement_ui::arranged(ui, "pin_labels", &tr("Connection point designations"), &mut s.pin_text);
+                super::arrangement_ui::arranged(ui, "pin_labels", tr("Connection point designations"), &mut s.pin_text);
             }
             if has_contact_image {
-                super::arrangement_ui::arranged(ui, "contact_image", &tr("Contact image"), &mut s.contact_text);
+                super::arrangement_ui::arranged(ui, "contact_image", tr("Contact image"), &mut s.contact_text);
             }
             if let Some(k) = added {
                 props::add(&symbols, s, &k);

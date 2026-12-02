@@ -806,7 +806,7 @@ fn the_arrangement_entry_of_the_connection_point_designations_changes_their_draw
     assert_eq!(base.len(), 1);
     assert!(plain.styled.iter().all(|(_, t, _)| t != "A1"), "without an entry the plain text call is used");
 
-    let entry = ArrangedText { size: 3.0, offset: p(2.0, 1.0), angle: 90.0, text: PropText { bold: true, width_factor: 0.8, ..Default::default() }, ..Default::default() };
+    let entry = ArrangedText { size: 3.0, offset: p(2.0, 1.0), angle: 90.0, text: PropText { bold: true, width_factor: 0.8, ..Default::default() } };
     let arranged = coil_with_contact(Some(entry), None);
     let moved = text_of(&arranged, "A1", 200.0);
     assert_eq!(moved.len(), 1);
