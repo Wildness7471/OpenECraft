@@ -102,7 +102,8 @@ pub struct Progress {
 /// What an analysis keeps for the next one of the same project: the queries of the
 /// netlists and connections (a page is scanned again only when it or the symbol
 /// library changed) and the 3D routing while nothing it depends on changed are
-/// reused (see [`Analysis::build_with`]). A clone starts the queries again.
+/// reused (see [`Analysis::build_with`]). A clone is a snapshot of the query databases (it
+/// keeps their results and goes on on its own), except the report tables, which start again.
 #[derive(Clone, Default)]
 pub struct Cache {
     queries: NetQueries,
@@ -117,6 +118,18 @@ impl Cache {
     /// The results of the checks that declare what they read, kept from build to build.
     pub fn checks_mut(&mut self) -> &mut crate::ext::CheckQueries {
         &mut self.checks
+    }
+
+    /// How often the query of this name ran its function since the first build (the
+    /// queries of the index, the netlists and the panels; names are unique), for tests
+    /// and the profile of the session.
+    pub fn recomputed(&self, name: &str) -> usize {
+        self.queries.recomputed(name) + self.index.recomputed(name) + self.panels.recomputed(name)
+    }
+
+    /// How many report tables were computed (not counting kept ones).
+    pub fn reports_recomputed(&self) -> usize {
+        self.reports.recomputed()
     }
 
     /// Pages scanned again by the last build (both netlists).
