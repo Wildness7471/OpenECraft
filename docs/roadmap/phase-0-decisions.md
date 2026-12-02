@@ -22,5 +22,6 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 | <a id="0-14"></a>0.14 | ADR: the format language of block properties | – | S | ADR merged in docs/adr/ and signed off by the maintainer. |
 | <a id="0-15"></a>0.15 | ADR: collaboration on network shares, with one app hosting the session and the others as guests | 0.9 | S | ADR merged in docs/adr/ and signed off by the maintainer. |
 | <a id="0-16"></a>0.16 | Publish the target architecture for public comment and settle its open questions | – | S | Every question of open-questions.md is answered in decisions.md or moved to a dated follow-up, and the maintainer has signed off. |
+| <a id="0-17"></a>0.17 | Decide: whether JSON projects stay a writable store beside `.oecdb`, and with which features | 0.3, 0.16 | S | Decision recorded in decisions.md after the contributors on nilres/OpenECraft#362 have answered, and signed off by the maintainer. |
 
 **Done when** the maintainer has signed off the ADRs and decisions.

@@ -110,10 +110,24 @@ server working until the last PR moves the default.
 **PR 9. Docs and changelog**: `docs/architecture.md` crate table and `AGENTS.md` (new crate row, build lines, "saved on every
 operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, catalog entries for new texts.
 
+**PR 10. The project folder on `project.oecdb`** (3.1; added 2026-12-02)
+- PR 4 and 5 store the folder as the split JSON files (`project.json`, `pages/`, `data/`); `openecraft-store-sqlite` has
+  no caller. This step makes `project.oecdb` the folder's store on desktop and server, as ADR 0003 says: the folder
+  opens a `SqliteStore` for the project rows and keeps `library/`, `documents/` and `models/` as files. The
+  `openecraft-core` / wasm split stays: the editor, CLI and project server pick the store; the browser keeps
+  `MemoryStore` and its autosave until 3.14.
+- A folder of PR 4 to 8 (split files, no database) converts on open, with a backup of the files (0.6); the split files
+  stay an export.
+- `.oecz` version 3 takes the database as a consistent copy made by the store (SQLite online backup), not the raw file.
+- The 3.1 done-when "survives a kill during a save" is then the kill test of PR 6 on the folder's own store; no journal
+  over the split files is needed. If decision 0.17 keeps JSON as a writable store, that journal comes back as part of it.
+- Tests: create, edit, reopen equal; a split-file folder converts; kill test through the folder; `.oecz` round trip.
+
 ## Order and parallelism
 
 - PR 1 first. Then PR 2 and PR 3 in parallel (different crates). PR 4 needs 1 and 3. PR 5 needs 2 and 4. PR 6 needs 3.
-  PR 7 needs 4. PR 8 needs 4 and runs parallel to 5-7. PR 9 trails.
+  PR 7 needs 4. PR 8 needs 4 and runs parallel to 5-7. PR 9 trails. PR 10 needs 4 to 8 and
+  comes before 3.2's suite over every store, 3.17 and 3.18, which build on the folder's database.
 - **Other items:** 2.1 (row keys become ObjectIds; before it, record keys as in `split`; PR 1-3 can start now but rebase onto
   format 3 before PR 4). 0.8 / 3.14 (browser backend; here only `MemoryStore` and the existing IndexedDB path). 2.3 (swap the
   changeset source from diffing to operations; no store API change expected). 2.10 (raw JSON rows already carry unknown
@@ -150,5 +164,6 @@ glyph and catalog tests.
 1. May PR 1-3 start before 2.1 merges and rebase later, or should they wait?
 2. Is a first schema of raw JSON rows mirroring the split format (proposed) acceptable, with typed columns coming in 2.x and 3.4?
 3. Should the split folder (`.oecp`) stay a supported project format, or become import and export only once PR 5 lands?
+   Pending: decision [0.17](../decisions.md#d-0-17); until then import and export only, and no feature is built for it.
 4. Should the project server keep `<name>.state.json` and its folder storage for now, or move onto `ProjectStore` in PR 2?
 5. Until 3.14, should the browser keep the IndexedDB autosave of the whole project (proposed)?
