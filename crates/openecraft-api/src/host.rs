@@ -240,7 +240,7 @@ impl Plugins {
                 let mut result = body(&mut ctx, &Args(&args));
                 // The ids of new devices are part of the step (`device_ids`), not a leftover of it.
                 if result.is_ok() && sync_ids {
-                    result = result.and_then(|v| ctx.edit(|p| Ok(p.sync_device_ids())).map(|_| v));
+                    result = result.and_then(|v| ctx.edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
                 }
                 (result, Some(ctx.into_ops()))
             }
