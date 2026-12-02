@@ -19,6 +19,7 @@ State on 2026-12-01.
 | 2.9 | #33 | | Merged (arch/next `1c129132`) |
 | 2.10 | #55 | | Merged (arch/next `67712690`); unknown fields kept at eight levels, `convert` tool, fixtures |
 | 2.10 follow-up | #60 | `feat/newer-read-only` | Building: a newer file opens read-only and is never saved under the older format (decision 0.6) |
+| 2.14 | #62 | `feat/prop-overrides` | Claimed; builds after 2.6 PR 8 (both change `properties.rs`) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
