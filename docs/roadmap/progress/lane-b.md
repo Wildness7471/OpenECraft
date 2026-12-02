@@ -21,7 +21,8 @@ State on 2026-12-01.
 | 2.10 | #55 | | Merged (arch/next `67712690`); unknown fields kept at eight levels, `convert` tool, fixtures |
 | 2.10 follow-up | #60 | `feat/newer-read-only` | Merged (`60adec9b`) |
 | 2.14 | #62 | `feat/prop-overrides` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
-| 2.8 PR 1 | #78 | `feat/prop-arrangements` | Building: every placement setting of an arrangement, drawn through `Draw`; library items in PR 2 |
+| 2.8 PR 1 | #78 | `feat/prop-arrangements` | Reviewed and fixed: every placement setting of an arrangement, drawn through `Draw`; waits for #77 |
+| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Building, stacked on #78: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
