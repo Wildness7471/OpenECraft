@@ -14,6 +14,38 @@ into `arch/next` and asked to continue as if the target architecture were approv
 
 The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.md).
 
+## What each lane takes next
+
+Added 2026-12-02 so that no lane runs out of work. When the items of the table above are merged or wait on another
+lane, a lane takes the next row of its list below whose **Needs** are merged, claims it by rule 1 and adds it to its
+lane file. Take the rows in order; skip a row that still waits and come back to it. An item without a plan in
+[../plans/](../plans/) gets one first when it is size L or XL (a pull request of its own on `docs/architecture-first`,
+split into pull requests like the four plans there); S and M items are one pull request each.
+
+**The spine rule holds** ([phase 2](../phase-2-object-model.md)): nothing from 2.19 on starts before 2.3 and 2.4 are
+finished and `Op::Legacy` and the "reads everything" wrapper are deleted. Rows marked *after the spine* wait for that;
+items of phase 3 that need 2.3 wait for the last pull request of 2.3.
+
+| Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
+| --- | --- | --- | --- |
+| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store |
+| 2 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
+| 3 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
+| 4 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
+| 5 | [1.6](../phase-1-speed.md#1-6) WASM threads | [2.15](../phase-2-object-model.md#2-15) manual order | [3.13](../phase-3-project-file.md#3-13) content hashes |
+| 6 | [2.12](../phase-2-object-model.md#2-12) plugin extension points | [2.10](../phase-2-object-model.md#2-10) forward-only versions | [3.6](../phase-3-project-file.md#3-6) standards |
+| 7 | [2.16](../phase-2-object-model.md#2-16), [2.17](../phase-2-object-model.md#2-17) main functions, merged devices | [3.23](../phase-3-project-file.md#3-23) settings levels | [3.7](../phase-3-project-file.md#3-7) structured item numbers |
+| 8 | [2.11](../phase-2-object-model.md#2-11) results cache (needs 3.1) | [3.11](../phase-3-project-file.md#3-11) system dictionary (needs 3.4) | [3.10](../phase-3-project-file.md#3-10) parts as files |
+| 9 | [2.13](../phase-2-object-model.md#2-13), [2.44](../phase-2-object-model.md#2-44) WASM plugins, API surface | | [3.3](../phase-3-project-file.md#3-3) pages on demand, [3.14](../phase-3-project-file.md#3-14) storage speed |
+| 10 | | | [1.7](../phase-1-speed.md#1-7) server lock, [1.4](../phase-1-speed.md#1-4) retained GPU scene |
+| After 2.3 | | | [3.5](../phase-3-project-file.md#3-5), [3.8](../phase-3-project-file.md#3-8), [3.9](../phase-3-project-file.md#3-9), [3.12](../phase-3-project-file.md#3-12), [3.15](../phase-3-project-file.md#3-15), [3.19](../phase-3-project-file.md#3-19), [3.21](../phase-3-project-file.md#3-21), [3.22](../phase-3-project-file.md#3-22), [3.16](../phase-3-project-file.md#3-16) |
+| After the spine | 2.19, 2.43, 2.20, 2.41, 2.34, 2.25, 2.33, 2.31, 2.40, then 2.21, 2.29, 2.30 | 2.36, 2.38, 2.35, 2.32, 2.37, 2.22, 2.23 (needs D-AG05), 3.20 | 2.26, 2.27, 2.28, 2.39, then 2.42 and 2.24 with lane B |
+
+Lane D keeps 2.45 and 2.46 only. When phases 2 and 3 are merged, the lanes split
+[phase 4](../phase-4-parity/README.md) by area file: lane A 03 to 10 and 25, lane B 11 to 15, 22 and 28, lane C 01,
+02, 16 to 21, 23, 24, 26 and 27; phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
+its column takes the first free row of another column and says so on that lane's last pull request.
+
 ## Rules every lane follows
 
 1. **Claim before building.** Open a draft pull request into `arch/next` titled `[A|B|C] <item>: <title>` with a
