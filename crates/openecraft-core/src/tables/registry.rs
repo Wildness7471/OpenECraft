@@ -59,21 +59,32 @@ pub fn column_count(prj: &Project, kind: TableKind) -> usize {
     kind.columns().len() + property_columns(prj, kind, &ViewUnits::new()).len()
 }
 
-/// Index of a column by its English name or, for a property column, its name or key
-/// (case-insensitive); the columns of the table come first.
+/// Index of a column by its English name or, for a property column, its key or name
+/// (case-insensitive). A property key comes first, so that a property named like a
+/// column of the table (or like another property) is still found by its key, which
+/// is what [`to_csv`] writes as its header.
 pub fn column_index(prj: &Project, kind: TableKind, name: &str) -> Option<usize> {
-    kind.column(name).or_else(|| {
-        let name = name.trim();
-        let at = property_columns(prj, kind, &ViewUnits::new()).iter().position(|c| c.name.eq_ignore_ascii_case(name) || c.key.eq_ignore_ascii_case(name))?;
-        Some(kind.columns().len() + at)
-    })
+    let name = name.trim();
+    let cols = property_columns(prj, kind, &ViewUnits::new());
+    let at = |at: usize| Some(kind.columns().len() + at);
+    if let Some(i) = cols.iter().position(|c| c.key.eq_ignore_ascii_case(name)) {
+        return at(i);
+    }
+    kind.column(name).or_else(|| at(cols.iter().position(|c| c.name.eq_ignore_ascii_case(name))?))
 }
 
 /// The object of a row.
 pub fn object_of(prj: &Project, kind: TableKind, key: &str) -> Option<Object> {
     let obj = match kind {
         TableKind::Devices => Object::Device(key.to_string()),
-        TableKind::Cables => Object::Cable(prj.cables.iter().find(|c| c.id.to_string() == key)?.tag.clone()),
+        TableKind::Cables => {
+            // Cables are found by their tag: a tag that is empty or shared has no single cable.
+            let tag = &prj.cables.iter().find(|c| c.id.to_string() == key)?.tag;
+            if tag.is_empty() || prj.cables.iter().filter(|c| &c.tag == tag).count() > 1 {
+                return None;
+            }
+            Object::Cable(tag.clone())
+        }
         TableKind::Pages => Object::Page(key.parse().ok()?),
         _ => return None,
     };
@@ -113,19 +124,24 @@ fn locked(prj: &Project, obj: &Object) -> bool {
     }
 }
 
-/// Changes a cell of the property column `index` (counted after the columns of the table).
-pub(super) fn set_property_cell(prj: &mut Project, kind: TableKind, key: &str, index: usize, value: &str) -> Result<bool, String> {
-    let cols = property_columns(prj, kind, &ViewUnits::new());
+/// Changes a cell of the property column `index` (counted after the columns of the
+/// table). A quantity typed as a bare number is read in the unit of its column in `units`.
+pub(super) fn set_property_cell(prj: &mut Project, kind: TableKind, key: &str, index: usize, value: &str, units: &ViewUnits) -> Result<bool, String> {
+    let cols = property_columns(prj, kind, units);
     let Some(col) = cols.get(index) else { return Err(tr_fmt!("Unknown column: {}", kind.columns().len() + index)) };
     let obj = object_of(prj, kind, key).ok_or_else(|| tr_fmt!("Row {} not found", key))?;
+    let d = properties::def(prj, &col.key).ok_or_else(|| tr_fmt!("Unknown property: {}", col.key))?;
+    let value = d.entry_text(value, &col.unit);
+    let before = properties::get(prj, &obj, &col.key);
+    if d.check(&value).is_ok_and(|v| v == before) {
+        return Ok(false);
+    }
     if locked(prj, &obj) {
         return Err(locked_error());
     }
-    let d = properties::def(prj, &col.key).ok_or_else(|| tr_fmt!("Unknown property: {}", col.key))?;
     if d.read_only || d.protection != properties::Protection::None {
         return Err(tr_fmt!("Column {} cannot be changed", col.name));
     }
-    let before = properties::get(prj, &obj, &col.key);
-    properties::set(prj, &obj, &col.key, value)?;
+    properties::set(prj, &obj, &col.key, &value)?;
     Ok(properties::get(prj, &obj, &col.key) != before)
 }

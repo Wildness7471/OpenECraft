@@ -169,14 +169,14 @@ impl App {
         for a in actions {
             match a {
                 Action::Set(key, c, value) => {
-                    if let Err(e) = tables::set_cell(self.session.prj.legacy_mut(), &self.session.analysis.open, kind, &key, c, &value) {
+                    if let Err(e) = tables::set_cell_in(self.session.prj.legacy_mut(), &self.session.analysis.open, kind, &key, c, &value, &self.tables_ui.units) {
                         problems.push(e);
                     }
                 }
                 Action::Replace(fill) => {
                     let visible: Vec<tables::Row> = rows.iter().map(|r| (*r).clone()).filter(|r| !r.locked).collect();
                     let find = if fill { String::new() } else { self.tables_ui.find.clone() };
-                    let (n, p) = tables::replace(self.session.prj.legacy_mut(), &self.session.analysis.open, kind, &visible, self.tables_ui.column, &find, &self.tables_ui.replace);
+                    let (n, p) = tables::replace_in(self.session.prj.legacy_mut(), &self.session.analysis.open, kind, &visible, self.tables_ui.column, &find, &self.tables_ui.replace, &self.tables_ui.units);
                     problems.extend(p);
                     self.notify(ctx, tr_fmt!("{} cells changed", n));
                 }

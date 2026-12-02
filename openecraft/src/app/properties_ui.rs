@@ -158,7 +158,7 @@ fn definitions_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, 
         });
         if icons::text_button(ui, Icon::Plus, tr("User defined property")).clicked() {
             let class = st.class.filter(|c| *c != ObjectClass::Part).unwrap_or_default();
-            st.draft = Some(Draft { def: PropDef { key: "user.".into(), class, group: Group::User, ..Default::default() }, ..Default::default() });
+            st.draft = Some(Draft { def: PropDef { key: "user.".into(), class, group: Group::User, kinds: vec![class], ..Default::default() }, ..Default::default() });
         }
     });
     let total: usize = properties::all_defs(prj).count();
@@ -221,6 +221,7 @@ fn definitions_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, 
         });
     });
     if let Some(mut d) = edit {
+        open_kinds(&mut d);
         if d.ty == DataType::Quantity {
             d.default = d.format(&d.default);
         }
@@ -245,13 +246,29 @@ fn draft_definition(draft: Draft) -> Result<PropDef, String> {
     Ok(def)
 }
 
+/// A new object class takes the place of the old one among the kinds the property applies to.
+fn change_class(d: &mut PropDef, old: ObjectClass) {
+    if d.class != old {
+        if let Some(at) = d.kinds.iter().position(|k| *k == old) {
+            d.kinds.remove(at);
+            if !d.kinds.contains(&d.class) {
+                d.kinds.insert(at, d.class);
+            }
+        }
+    }
+}
+
+/// A draft shows the kinds as the checkboxes: an empty list means the class alone.
+fn open_kinds(d: &mut PropDef) {
+    if d.kinds.is_empty() {
+        d.kinds.push(d.class);
+    }
+}
+
 fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
     let Draft { def: d, choices, bounds } = draft;
     let exists = prj.property_db.properties.iter().any(|x| x.key == d.key);
-    // An empty list of kinds means the class alone; the checkboxes show it.
-    if !d.kinds.contains(&d.class) {
-        d.kinds.push(d.class);
-    }
+    let class_before = d.class;
     egui::Grid::new("pdb_draft").num_columns(4).show(ui, |ui| {
         ui.label(tr("Key"));
         ui.add_enabled(!exists, egui::TextEdit::singleline(&mut d.key).desired_width(160.0).font(egui::TextStyle::Monospace));
@@ -264,6 +281,7 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
                 ui.selectable_value(&mut d.class, c, c.title());
             }
         });
+        change_class(d, class_before);
         ui.label(tr("Group"));
         egui::ComboBox::from_id_salt("draft_group").selected_text(d.group.title()).show_ui(ui, |ui| {
             for g in Group::ALL {
@@ -877,3 +895,6 @@ pub(super) fn function_def_combo(ui: &mut egui::Ui, prj: &mut Project, symbol_id
         let _ = functions::assign(prj, symbol_id, &k);
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -723,8 +723,14 @@ fn terminal_locked(prj: &Project, key: &str) -> bool {
 /// Changes one cell (refusing rows on released pages). Returns whether something
 /// changed. `open` must be the connections of the project before the change.
 pub fn set_cell(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: usize, value: &str) -> Result<bool, String> {
+    set_cell_in(prj, open, kind, key, column, value, &ViewUnits::new())
+}
+
+/// [`set_cell`] for a view that shows quantities in `units`: a bare number typed into
+/// a property column is read in the unit of that column.
+pub fn set_cell_in(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: usize, value: &str, units: &ViewUnits) -> Result<bool, String> {
     if let Some(index) = column.checked_sub(kind.columns().len()) {
-        return registry::set_property_cell(prj, kind, key, index, value);
+        return registry::set_property_cell(prj, kind, key, index, value, units);
     }
     if kind == TableKind::Terminals && terminal_locked(prj, key) {
         return Err(locked_error());
@@ -732,7 +738,8 @@ pub fn set_cell(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, c
     set(prj, open, kind, key, column, value)
 }
 
-/// The table as CSV: `Key` and the English column names, `;` separated.
+/// The table as CSV: `Key` and the English column names, `;` separated; a property
+/// column is headed by its key (names are free and may repeat).
 pub fn to_csv(prj: &Project, kind: TableKind, rows: &[Row]) -> String {
     let mut out = String::from("Key");
     for c in kind.columns() {
@@ -741,7 +748,7 @@ pub fn to_csv(prj: &Project, kind: TableKind, rows: &[Row]) -> String {
     }
     for c in property_columns(prj, kind, &ViewUnits::new()) {
         out.push(';');
-        out.push_str(&crate::parts::csv_escape(&c.name));
+        out.push_str(&crate::parts::csv_escape(&c.key));
     }
     out.push('\n');
     for r in rows {
@@ -813,11 +820,17 @@ pub fn matches(row: &Row, filter: &str) -> bool {
 /// number of changed cells and the problems.
 /// An empty `find` sets the whole cell (fill).
 pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str) -> (usize, Vec<String>) {
+    replace_in(prj, open, kind, rows, column, find, replace, &ViewUnits::new())
+}
+
+/// [`replace`] for a view that shows quantities in `units` (the cells of `rows` are in them).
+#[allow(clippy::too_many_arguments)]
+pub fn replace_in(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits) -> (usize, Vec<String>) {
     let (mut changed, mut problems) = (0, Vec::new());
     for r in rows {
         let Some(cell) = r.cells.get(column) else { continue };
         let new = if find.is_empty() { replace.to_string() } else if cell.contains(find) { cell.replace(find, replace) } else { continue };
-        match set_cell(prj, open, kind, &r.key, column, &new) {
+        match set_cell_in(prj, open, kind, &r.key, column, &new, units) {
             Ok(true) => changed += 1,
             Ok(false) => {}
             Err(e) => problems.push(format!("{}: {e}", r.cells.first().cloned().unwrap_or_default())),

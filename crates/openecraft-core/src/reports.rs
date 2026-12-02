@@ -45,7 +45,7 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
     let (idx, netlist, open, conns) = (&an.index, &an.netlist, &an.open, &an.connections);
     match kind {
         ReportKind::TableOfContents => toc(prj),
-        ReportKind::DeviceList => device_list(prj, idx),
+        ReportKind::DeviceList => device_list(prj, idx, &crate::tables::ViewUnits::new()),
         ReportKind::BillOfMaterials => bom(prj, idx, &an.wiring, conns),
         ReportKind::TerminalDiagram => terminal_diagram(prj, netlist, open),
         ReportKind::TerminalLineup => diagrams::terminal_lineup(prj),
@@ -93,6 +93,12 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         ReportKind::PvStrings => pv_strings(prj),
         ReportKind::InstallationCircuits => installation_circuits(prj, an),
     }
+}
+
+/// The device list with the quantities of the defined properties in the units of
+/// `units` (property key → unit symbol; the display unit of a definition by default).
+pub fn device_list_in(prj: &Project, an: &Analysis, units: &crate::tables::ViewUnits) -> Table {
+    device_list(prj, &an.index, units)
 }
 
 /// The built-in reports as registry entries, in the order of the Reports menu.
@@ -475,7 +481,7 @@ fn toc(prj: &Project) -> Table {
     t
 }
 
-fn device_list(prj: &Project, idx: &Index) -> Table {
+fn device_list(prj: &Project, idx: &Index, units: &crate::tables::ViewUnits) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Device tag"), 1.2),
         (tr_const!("Main function"), 2.0),
@@ -485,6 +491,12 @@ fn device_list(prj: &Project, idx: &Index) -> Table {
         (tr_const!("Part number"), 1.6),
         (tr_const!("Description"), 3.0),
     ]);
+    // A column per property defined for devices, a quantity in the unit asked for.
+    let props = crate::tables::property_columns(prj, crate::tables::TableKind::Devices, units);
+    for c in &props {
+        t.headers.push(c.name.clone().into());
+        t.widths.push(1.2);
+    }
     for tag in idx.sorted_tags() {
         let dev = &idx.devices[tag];
         let first = dev.mains.first().or(dev.others.first()).or(dev.auxs.first()).or(dev.overviews.first()).copied();
@@ -516,18 +528,10 @@ fn device_list(prj: &Project, idx: &Index) -> Table {
             .map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() })
             .collect::<Vec<_>>()
             .join(", ");
-        t.push(
-            vec![
-                tag.clone(),
-                name,
-                ftext.replace('\n', " "),
-                loc_str(prj, loc.page, loc.pos),
-                dev.auxs.len().to_string(),
-                part_list,
-                desc,
-            ],
-            Some((loc.page, loc.sym_id)),
-        );
+        let mut row = vec![tag.clone(), name, ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), part_list, desc];
+        let obj = crate::properties::Object::Device(tag.clone());
+        row.extend(props.iter().map(|c| crate::tables::property_cell(prj, &obj, c)));
+        t.push(row, Some((loc.page, loc.sym_id)));
     }
     t
 }

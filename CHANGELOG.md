@@ -12,6 +12,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   every property defined by the project, in the unit asked for (`table_get` takes
   `units`), edited, filled and exported as CSV like the others. The star-delta example
   gains a drive power in kW on its motor.
+  A number typed into such a column is read in the unit the column shows, a CSV names the
+  column by its property key, and the device list report gets the same columns.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as

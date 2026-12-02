@@ -634,7 +634,7 @@ fn property_column_is_edited_filled_and_round_tripped_as_csv() {
     // CSV: header, cell in the unit of the view; a changed cell is applied, an equal one is not.
     let w: ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
     let csv = to_csv(&prj, TableKind::Devices, &rows_in(&prj, &nl, &open, TableKind::Devices, &w));
-    assert!(csv.lines().next().unwrap().ends_with(";Drive power"));
+    assert!(csv.lines().next().unwrap().ends_with(";user.drive_power"));
     assert!(csv.lines().any(|l| l.starts_with("-M1;") && l.ends_with(";750 W")));
     let edited = csv.replace(";5500 W", ";11 kW");
     let (changed, problems) = apply_csv(&mut prj, &nl, &open, TableKind::Devices, &edited).unwrap();
@@ -653,4 +653,79 @@ fn property_column_refuses_rows_on_released_pages() {
         p.locked = true;
     }
     assert!(set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "1 kW").unwrap_err().contains("released"));
+}
+
+#[test]
+fn bare_number_in_a_property_cell_is_read_in_the_unit_of_the_column() {
+    let mut prj = with_power();
+    let (nl, open) = nets(&prj);
+    let n = TableKind::Devices.columns().len();
+    let obj = crate::properties::Object::Device("-Q1".into());
+    let w: ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
+    assert!(set_cell_in(&mut prj, &open, TableKind::Devices, "-Q1", n, "300", &w).unwrap());
+    assert_eq!(crate::properties::get(&prj, &obj, "user.drive_power"), "300");
+    // Without a view the display unit (kW) reads it; a unit of its own always wins.
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-Q1", n, "300").unwrap());
+    assert_eq!(crate::properties::get(&prj, &obj, "user.drive_power"), "300000");
+    assert!(set_cell_in(&mut prj, &open, TableKind::Devices, "-Q1", n, "2 kW", &w).unwrap());
+    // Fill reads the bare number in the column unit as well.
+    let rows: Vec<Row> = rows_in(&prj, &nl, &open, TableKind::Devices, &w).into_iter().filter(|r| r.key == "-Q1").collect();
+    assert_eq!(replace_in(&mut prj, &open, TableKind::Devices, &rows, n, "", "750", &w), (1, vec![]));
+    assert_eq!(crate::properties::get(&prj, &obj, "user.drive_power"), "750");
+}
+
+#[test]
+fn csv_header_is_the_key_so_equal_names_do_not_collide() {
+    use crate::properties::{self, DataType, Group, Object, ObjectClass, PropDef};
+    let mut prj = with_power();
+    let def = |key: &str| PropDef { key: key.into(), name: "Description".into(), class: ObjectClass::Device, group: Group::User, ty: DataType::Text, ..Default::default() };
+    properties::define(&mut prj, def("user.note_a")).unwrap();
+    properties::define(&mut prj, def("user.note_b")).unwrap();
+    properties::set(&mut prj, &Object::Device("-K1".into()), "user.note_a", "a").unwrap();
+    properties::set(&mut prj, &Object::Device("-K1".into()), "user.note_b", "b").unwrap();
+    let (nl, open) = nets(&prj);
+    let cell2 = |prj: &Project| rows(prj, &nl, &open, TableKind::Devices).into_iter().find(|r| r.key == "-K1").unwrap().cells[2].clone();
+    let before = cell2(&prj);
+    let n = TableKind::Devices.columns().len();
+    assert_eq!(column_index(&prj, TableKind::Devices, "user.note_b"), Some(n + 2));
+    assert_eq!(column_index(&prj, TableKind::Devices, "Description"), Some(2));
+    let csv = to_csv(&prj, TableKind::Devices, &rows_in(&prj, &nl, &open, TableKind::Devices, &ViewUnits::new()));
+    let (changed, problems) = apply_csv(&mut prj, &nl, &open, TableKind::Devices, &csv).unwrap();
+    assert_eq!((changed, problems), (0, vec![]));
+    let edited = csv.replace(";a;b", ";x;y");
+    assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::Devices, &edited).unwrap().0, 2);
+    assert_eq!(cell2(&prj), before);
+    assert_eq!(properties::get(&prj, &Object::Device("-K1".into()), "user.note_a"), "x");
+    assert_eq!(properties::get(&prj, &Object::Device("-K1".into()), "user.note_b"), "y");
+}
+
+#[test]
+fn cable_rows_with_an_empty_or_shared_tag_have_no_property_cells() {
+    let mut prj = with_power();
+    for (id, tag) in [(901, "-W91"), (902, "-W92"), (903, "-W92"), (904, "")] {
+        prj.cables.push(Cable { id, tag: tag.into(), ..Default::default() });
+    }
+    let (nl, open) = nets(&prj);
+    let n = TableKind::Cables.columns().len();
+    assert!(object_of(&prj, TableKind::Cables, "901").is_some());
+    for id in ["902", "903", "904"] {
+        assert!(object_of(&prj, TableKind::Cables, id).is_none(), "{id}");
+        assert!(set_cell(&mut prj, &open, TableKind::Cables, id, n, "1 kW").unwrap_err().contains("not found"));
+    }
+    let rows = rows_in(&prj, &nl, &open, TableKind::Cables, &ViewUnits::new());
+    assert!(rows.iter().filter(|r| ["902", "903", "904"].contains(&r.key.as_str())).all(|r| r.cells[n].is_empty()));
+    assert!(set_cell(&mut prj, &open, TableKind::Cables, "901", n, "1 kW").unwrap());
+}
+
+#[test]
+fn unchanged_property_value_is_not_a_change_even_on_a_released_page() {
+    let mut prj = with_power();
+    let (_, open) = nets(&prj);
+    let n = TableKind::Devices.columns().len();
+    for p in &mut prj.pages {
+        p.locked = true;
+    }
+    assert!(!set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "5500 W").unwrap());
+    assert!(!set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "5.5 kW").unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "6 kW").unwrap_err().contains("released"));
 }
