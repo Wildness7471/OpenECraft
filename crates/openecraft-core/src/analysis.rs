@@ -209,7 +209,11 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let changes = cache.changes.take();
+        // Old files keep page id 0 (or repeated ids): a change set names no page there.
+        let changes = cache.changes.take().filter(|_| {
+            let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
+            ids.len() == prj.pages.len() && !ids.contains(&0)
+        });
         let Cache { queries, routing: kept, index: queried, panels, reports: kept_reports, .. } = cache;
         queries.sync_changed(prj, changes.as_ref());
         let (netlist, open) = queries.netlists(prj);

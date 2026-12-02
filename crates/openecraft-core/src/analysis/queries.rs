@@ -287,6 +287,9 @@ impl PanelQueries {
                     self.db.set_input("page", &(i as u64), new, low);
                 }
             }
+        } else {
+            // Held copies would go stale unseen: the next release reads every page.
+            self.pages.clear();
         }
         self.pages.truncate(prj.pages.len());
         let enclosures = &prj.layout.enclosures;
