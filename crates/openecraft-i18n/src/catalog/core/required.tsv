@@ -237,6 +237,7 @@ Cam profile switch NC	Kurvenschalter Öffner	Interrupteur à profil de came NF	I
 Cam profile switch NO	Kurvenschalter Schließer	Interrupteur à profil de came NO	Interruptor de perfil de leva NA
 Cam switch NC	Nockenschalter Öffner	Interrupteur à came NF	Interruptor de leva NC
 Cam switch NO	Nockenschalter Schließer	Interrupteur à came NO	Interruptor de leva NA
+Cannot calculate with {} and {}	Mit {} und {} kann nicht gerechnet werden	Impossible de calculer avec {} et {}	No se puede calcular con {} y {}
 Cannot compare {} with {}	{} lässt sich nicht mit {} vergleichen	Impossible de comparer {} avec {}	No se puede comparar {} con {}
 Cannot delete {}: {}	{} kann nicht gelöscht werden: {}	Impossible de supprimer {} : {}	No se puede borrar {}: {}
 Cannot read the DWG file: {}	Die DWG-Datei kann nicht gelesen werden: {}	Impossible de lire le fichier DWG : {}	No se puede leer el archivo DWG: {}
@@ -2049,6 +2050,7 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Der Hersteller der Sc
 The board has no outline on the layer Edge.Cuts	Die Platine hat keinen Umriss auf der Lage Edge.Cuts	La carte n'a pas de contour sur la couche Edge.Cuts	La placa no tiene contorno en la capa Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Die Schrankanreihung in ihrem Raum: L-förmiger Grundriss, Innenwand, Tür und Fenster, die Anreihung an ihrem Platz, eine Tragschiene mit Steckdose an einer Wand, eine wandmontierte Notleuchte und eine Kabelrinne unter der Decke.	Les armoires juxtaposées dans leur local : plan en L, cloison, porte et fenêtre, les armoires à leur place, un rail avec une prise murale, un éclairage de secours fixé au mur et un chemin de câbles sous le plafond.	La batería de armarios en su sala: planta en L, tabique, puerta y ventana, la batería en su lugar, un carril con una toma de corriente en una pared, una luz de emergencia montada en la pared y una bandeja de cables bajo el techo.
 The cable of {} needs at least {} cores	Das Kabel von {} braucht mindestens {} Adern	Le câble de {} doit avoir au moins {} conducteurs	El cable de {} necesita al menos {} conductores
+The calculation has no finite result	Die Berechnung hat kein endliches Ergebnis	Le calcul ne donne pas de résultat fini	El cálculo no tiene un resultado finito
 The change is not expressed by typed operations yet	Die Änderung wird noch nicht durch typisierte Operationen ausgedrückt	Le changement n'est pas encore exprimé par des opérations typées	El cambio aún no se expresa mediante operaciones tipadas
 The client table is full	Die Clienttabelle ist voll	La table des clients est pleine	La tabla de clientes está llena
 The codes set class by class for this project; a project template passes them on	Die für dieses Projekt Klasse für Klasse festgelegten Kennbuchstaben; eine Projektvorlage gibt sie weiter	Les codes définis classe par classe pour ce projet ; un modèle de projet les transmet	Los códigos definidos clase por clase para este proyecto; una plantilla de proyecto los transmite
@@ -2072,7 +2074,9 @@ The folder {} already holds the project {}: a split project needs a folder of it
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Der Ordner {} enthält Dateien, die zu keinem Projekt gehören ({}): ein geteiltes Projekt braucht einen eigenen Ordner	Le dossier {} contient des fichiers qui n'appartiennent à aucun projet ({}) : un projet fractionné a besoin de son propre dossier	La carpeta {} contiene archivos que no pertenecen a ningún proyecto ({}): un proyecto dividido necesita una carpeta propia
 The folder {} holds no project	Der Ordner {} enthält kein Projekt	Le dossier {} ne contient aucun projet	La carpeta {} no contiene ningún proyecto
 The folder {} is not empty: a project folder needs a folder of its own	Der Ordner {} ist nicht leer: ein Projektordner braucht einen eigenen Ordner	Le dossier {} n'est pas vide : un dossier de projet a besoin de son propre dossier	La carpeta {} no está vacía: una carpeta de proyecto necesita una carpeta propia
+The format needs more than {} steps	Das Format braucht mehr als {} Schritte	Le format nécessite plus de {} étapes	El formato necesita más de {} pasos
 The formula ends too early	Die Formel endet zu früh	La formule se termine trop tôt	La fórmula termina demasiado pronto
+The formula is nested too deeply	Die Formel ist zu tief verschachtelt	La formule est imbriquée trop profondément	La fórmula está anidada demasiado profundamente
 The function definition needs a key and a name	Die Funktionsdefinition braucht einen Schlüssel und einen Namen	La définition de fonction a besoin d'une clé et d'un nom	La definición de función necesita una clave y un nombre
 The function test is OK or Not OK, not {}	Die Funktionsprüfung ist OK oder Nicht OK, nicht {}	L'essai de fonctionnement est OK ou Non conforme, pas {}	La prueba de funcionamiento es OK o No conforme, no {}
 The grid operator does not allow {}: {} instead	Der Netzbetreiber lässt {} nicht zu: stattdessen {}	Le gestionnaire de réseau n'autorise pas {} : {} à la place	La distribuidora no permite {}: en su lugar {}
@@ -2133,6 +2137,7 @@ The supply of {} A needs transformer-rated metering above {} A ({})	Die Einspeis
 The surge arrester of the main supply is not of type 1 ({})	Der Überspannungsableiter der Hauptstromversorgung ist nicht vom Typ 1 ({})	Le parafoudre de l'alimentation principale n'est pas de type 1 ({})	El descargador de sobretensiones de la alimentación principal no es de tipo 1 ({})
 The symbol has no connection points.	Das Symbol hat keine Anschlusspunkte.	Le symbole n'a aucun point de connexion.	El símbolo no tiene puntos de conexión.
 The symbol has no name.	Das Symbol hat keinen Namen.	Le symbole n'a pas de nom.	El símbolo no tiene nombre.
+The value is longer than {} characters	Der Wert ist länger als {} Zeichen	La valeur est plus longue que {} caractères	El valor es más largo que {} caracteres
 The workbook has no sheet	Die Arbeitsmappe hat kein Blatt	Le classeur n'a pas de feuille	El libro no tiene ninguna hoja
 There is no device box at this point: give the device tag	An diesem Punkt ist keine Gerätebox: Betriebsmittelkennzeichen angeben	Il n'y a pas de boîte d'appareil à ce point : indiquez le repère d'appareil	En este punto no hay ninguna caja de dispositivo: indique el identificador del equipo
 There is no free place for another connection point on the outline of this box	Auf dem Umriss dieser Box ist kein Platz für einen weiteren Anschlusspunkt	Il n'y a plus de place libre pour un autre point de connexion sur le contour de cette boîte	No queda sitio libre para otro punto de conexión en el contorno de esta caja
@@ -2492,6 +2497,7 @@ yellow	gelb	jaune	amarillo
 {} A, 30 mA, type {}	{} A, 30 mA, Typ {}	{} A, 30 mA, type {}	{} A, 30 mA, tipo {}
 {} already has values	{} hat bereits Werte	{} a déjà des valeurs	{} ya tiene valores
 {} and {} are not selective	{} und {} sind nicht selektiv	{} et {} ne sont pas sélectifs	{} y {} no son selectivos
+{} belongs inside join	{} gehört in join	{} doit se trouver dans join	{} debe estar dentro de join
 {} cannot be changed	{} kann nicht geändert werden	{} ne peut pas être modifié	{} no se puede modificar
 {} cannot be changed for a single object	{} kann nicht für ein einzelnes Objekt geändert werden	{} ne peut pas être modifié pour un objet unique	{} no se puede cambiar para un objeto individual
 {} cannot be changed for the project	{} kann nicht für das Projekt geändert werden	{} ne peut pas être modifié pour le projet	{} no se puede cambiar para el proyecto
@@ -2568,6 +2574,7 @@ yellow	gelb	jaune	amarillo
 {} socket outlets, switches, lights and heating elements are not in the schematic	{} Steckdosen, Schalter, Leuchten und Heizelemente sind nicht im Schaltplan	{} prises, interrupteurs, luminaires et éléments chauffants ne sont pas dans le schéma	{} tomas de corriente, interruptores, luminarias y elementos calefactores no están en el esquema
 {} stands outside the plot boundary	{} steht außerhalb der Grundstücksgrenze	{} se trouve hors de la limite du terrain	{} está fuera del límite de la parcela
 {} symbols, {} wires, {} texts / graphics	{} Symbole, {} Leitungen, {} Texte / Grafiken	{} symboles, {} fils, {} textes / graphiques	{} símbolos, {} hilos, {} textos / gráficos
+{} takes no named values	{} nimmt keine benannten Werte	{} ne prend pas de valeurs nommées	{} no admite valores con nombre
 {} texts are not translated into {}	{} Texte sind nicht in {} übersetzt	{} textes ne sont pas traduits en {}	{} textos no están traducidos al {}
 {} unused device data records removed	{} unbenutzte Gerätedatensätze entfernt	{} enregistrements de données d'appareil inutilisés supprimés	{} registros de datos de dispositivo sin uso eliminados
 {} wires crossed, {} assigned, {} free cores, {} unassigned	{} Drähte gekreuzt, {} zugeordnet, {} freie Adern, {} ohne Zuordnung	{} fils croisés, {} affectés, {} conducteurs libres, {} non affectés	{} hilos cruzados, {} asignados, {} conductores libres, {} sin asignar
