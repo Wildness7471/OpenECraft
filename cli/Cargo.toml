@@ -17,6 +17,7 @@ openecraft-api = { path = "../crates/openecraft-api" }
 openecraft-assistant = { path = "../crates/openecraft-assistant" }
 openecraft-core = { path = "../crates/openecraft-core" }
 openecraft-formats = { path = "../crates/openecraft-formats" }
+openecraft-store-sqlite = { path = "../crates/openecraft-store-sqlite" }
 openecraft-edz = { path = "../crates/openecraft-edz" }
 openecraft-scan = { path = "../crates/openecraft-scan" }
 openecraft-parts = { path = "../crates/openecraft-parts" }
