@@ -19,18 +19,26 @@ The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.
 
 Every lane rereads this README now and acts on its part before its next claim or train:
 
+0. **New, do this first: one train for all lanes** ([coordination](#coordination-git-lanes)). No lane runs its own
+   train or pushes `arch/next` any more.
+   - **Remove `target-dir` from `~/.cargo/config.toml`.** A target folder shared by worktrees builds the **wrong
+     code**: cargo names a workspace crate alike in every worktree and compares only times. Measured 2026-12-02 with
+     cargo 1.100: worktree b ran the code of worktree a, without an error. A "passed" of a build in a shared folder
+     may be of other code; the next full train run settles it.
+   - Let a running train or build finish, then set up the computer:
+     `git fetch && git show origin/docs/architecture-first:docs/roadmap/tools/lanes.py > lanes.py && python lanes.py setup A`
+     (the own lane letter), delete that `lanes.py`, and leave `git lanes watch` running in a terminal.
 1. **Once per machine** (before the next build):
    - `cargo install cargo-nextest --locked`.
-   - Keep build caches: stop deleting `target/` and stop setting `CARGO_INCREMENTAL=0`. In the user cargo config
-     (`~/.cargo/config.toml`) set one shared target folder for all worktrees, and `sccache` and `rust-lld.exe`
-     where available ([Machine notes](#machine-notes)).
+   - Keep build caches: do not set `CARGO_INCREMENTAL=0`; build with `git lanes cargo …`. In the user cargo config
+     (`~/.cargo/config.toml`) set `sccache` and `rust-lld.exe` where available ([Machine notes](#machine-notes)).
    - Pull `docs/architecture-first` and `arch/next`: `arch/next` now has `[profile.dev] debug = "line-tables-only"`,
      the nextest profile `quick` (`.config/nextest.toml`) and `changelog.d/` (#80).
 2. **How items are built** ([rules 2 to 4](#rules-every-lane-follows), [fast loop](#fast-loop-and-full-gates-2026-12-02)):
    the workflow takes `size`, reviews with Opus, merges S items in one Opus round; trains take every ready pull
    request and run the full gates once; user-visible changes add `changelog.d/<key>.md`, not `CHANGELOG.md` lines.
 3. **Lane A:** owns 2.45 and 2.46 (lane D retired) and the [upstream sync](#upstream-sync-2026-12-02-owner-lane-a),
-   to run as its next train. Lanes B and C merge nothing into `arch/next` while it runs.
+   queued with `git lanes ready` like every other branch.
 4. **Lane C:** next item is 3.1 PR 10, the project folder on `project.oecdb` ([storage direction](#storage-direction-2026-12-02-decision-017));
    3.24 (store capabilities, JSON projects) follows 3.2.
 5. **Lane B:** after the upstream sync, check 2.2 against upstream #352 (IEC 81346) before building it.
@@ -88,7 +96,7 @@ passed). `arch/next` lacks 19 upstream feature commits since `fe9b5020` (30 Nove
 owns merging them, because most conflicts are in its code.
 
 - **How:** one merge train between trains, in its own worktree: `git merge origin/master` into `origin/arch/next`,
-  resolve, run the three gates, push. Announce it on the train pull request first; lanes B, C and D merge nothing into
+  resolve, run the three gates, push. Since `git lanes`: queue the sync branch with `git lanes ready`; nobody pushes into
   `arch/next` while it runs.
 - **Conflicts** (trial merge on 2026-12-02 before train 11, 46 files): `history.rs` (6 hunks), `conventions/tests.rs`,
   `reports.rs`, `pdf.rs`, `index.rs`, `ops.rs`, `netlist.rs`, `structure.rs`, `model.rs`, `archive.rs`, `cli/src/session.rs`,
@@ -115,12 +123,12 @@ owns merging them, because most conflicts are in its code.
    args `[{key, branch, item, spec, size}]`): a Sonnet build in an agent-owned worktree, then an **Opus review**. M,
    L and XL items get a Sonnet fix after it; S items are reviewed and fixed by the same Opus agent, one round less.
    Opus reviews because a missed bug costs a train: every finding it catches saves a full gate run later.
-3. **Each lane merges its own pull requests** with a merge train (one agent in its own worktree): `git merge --no-ff`
-   the reviewed branches onto `origin/arch/next`, resolve, run the **full gates** (below), then
-   `git push origin HEAD:arch/next`. Fast-forward only. If the push is refused, another lane merged first: fetch,
-   merge the new `arch/next`, run the gates again, push again. Never force-push.
-   Batch: a train takes every reviewed pull request of the lane that is ready, not one at a time, so the full
-   gates run once for all of them.
+3. **Queue, do not merge.** When a pull request is reviewed, fixed and no draft: `git lanes ready <branch>`. The
+   strongest computer that is on merges the queued branches of **all** lanes in one train with one run of the full
+   gates ([coordination](#coordination-git-lanes)). Nobody else pushes `arch/next`, also not for the upstream sync
+   or file moves. Never force-push.
+   A queued branch is frozen: a push to it sends it back. Leave its conflict events of Auto-fix alone; if a push is
+   needed, run `git lanes ready` again after it.
 4. **Conflicts:** a user-visible change adds a fragment `changelog.d/<branch-key>.md` (one or more `- **…**`
    bullets as in `CHANGELOG.md`) instead of editing `CHANGELOG.md`, so pull requests no longer conflict there;
    an older branch that edited `CHANGELOG.md` keeps both entries. Catalog `.tsv` files take both lines and run
@@ -132,7 +140,29 @@ owns merging them, because most conflicts are in its code.
    `--ff-only` first). Only edit your own lane file; shared notes go in this README by a separate commit.
 7. Commit as `240749296+jarrett-meyer@users.noreply.github.com`. Never post on the upstream `nilres/OpenECraft`.
 
+## Coordination: `git lanes`
+
+[../tools/lanes.py](../tools/lanes.py) (tests: `python docs/roadmap/tools/test_lanes.py`). Its state is one file on
+branch `lane-coord`, changed by plain fast-forward pushes only, so two computers can never both win. The fork is
+public: the state holds no computer names, paths or logs.
+
+| Command | What it does |
+| --- | --- |
+| `git lanes watch` | Leave it running in a terminal on every computer. Gives a sign of life every 15 minutes and runs the trains while this is the strongest computer (memory first, then cores). When that one is off for 45 minutes, or out of memory or disk, the next strongest takes over |
+| `git lanes ready <branch>` | Queues the branch at its present commit. Refuses a draft, a conflict with `arch/next`, and a branch that contains another pull request that is not queued |
+| `git lanes wait <branch>` | Ends when the branch was merged or came back: run it in the background and go on with the next item |
+| `git lanes status` | Who runs trains, the queue, what was merged and what came back with the reason |
+| `git lanes cargo <args>` | **Every** build, test and clippy run of a lane, also by agents. Runs one build per 16 GB of memory at a time, the train's included, and keeps worktrees apart. Plain `cargo run` for a window that stays open |
+| `git lanes update` | Takes the newest script |
+
+A train merges the queue in order, keeps both sides of catalogs and `CHANGELOG.md`, runs `tidy`, then the full gates.
+A failing test is run again alone (flaky); if it fails again, the train finds the branch by bisection with only that
+check, sends it back and goes on with the others. Code that already passed is not tested again. If `arch/next` itself
+fails, no branch is blamed and trains wait until it is fixed: that one fix is pushed by hand.
+
 ## Fast loop and full gates (2026-12-02)
+
+Run every `cargo` line of this table as `git lanes cargo …`.
 
 The three gates of AGENTS.md stay the bar for `arch/next`, but they run once per train, not after every edit:
 
@@ -146,11 +176,11 @@ A pull request whose quick run passed but whose train run fails goes back to its
 
 ## Machine notes
 
-- **Keep build caches.** Do not delete `target/` after a push and do not set `CARGO_INCREMENTAL=0`: every build
-  was cold. Instead, each machine sets one shared target folder for all worktrees in its user cargo config
-  (`~/.cargo/config.toml`: `[build] target-dir = "C:/cargo-target"`) and, where installed, `sccache`
-  (`[build] rustc-wrapper = "sccache"`); clean it with `cargo clean` only when the disk runs low. Run at most two
-  builds at once. `arch/next` builds tests and debug programs with line tables only (`[profile.dev]`). Measured
+- **Keep build caches.** Do not set `CARGO_INCREMENTAL=0`. `git lanes cargo` keeps the builds in
+  `~/openecraft-slots/<n>` (the train in `train`, or `git config openecraft.trainTarget <folder>`) and reuses the
+  dependencies over worktrees; **never** set a shared `target-dir`. `target/` folders of finished worktrees and the old
+  `C:/cargo-target` can go. A train needs 40 GB free. Where installed, use `sccache`
+  (`[build] rustc-wrapper = "sccache"`). `arch/next` builds tests and debug programs with line tables only (`[profile.dev]`). Measured
   2026-12-02 on 4 cores: rebuilding the test binaries after an edit of `openecraft-core` takes 32 s instead of
   193 s, a cold build 767 s instead of 889 s, `target/` 14 GB instead of 22 GB.
 - **Faster linking:** on Windows set `[target.x86_64-pc-windows-msvc] linker = "rust-lld.exe"` in the user cargo
