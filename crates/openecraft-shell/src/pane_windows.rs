@@ -284,8 +284,8 @@ impl PaneWindows {
     }
 
     /// Makes the read windows consistent with the main tree: panes docked in the main
-    /// window or in an earlier window are dropped from them, empty
-    /// windows and windows with the same id are dropped.
+    /// window or in an earlier window are dropped from them, so is the start page of
+    /// earlier versions; empty windows and windows with the same id are dropped.
     pub fn tidy(&mut self, main: &Tree<Pane>) {
         let mut seen: Vec<Pane> = dock::panes(main);
         let mut ids = Vec::new();
@@ -296,7 +296,7 @@ impl PaneWindows {
         });
         for w in &mut self.list {
             for p in w.panes() {
-                if seen.contains(&p) {
+                if p == Pane::Tool(dock::ToolPane::Start) || seen.contains(&p) {
                     if let Some(id) = dock::find(&w.tree, p) {
                         w.tree.remove_recursively(id);
                     }

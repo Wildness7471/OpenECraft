@@ -9,6 +9,7 @@ OpenECraft wird über das Crate `openecraft-api` erweitert. Ein Plugin fügt hin
 | Bericht | aus dem Projekt erzeugte Tabelle | Bereich *Berichte*, Berichtsseiten und Auswertungsblöcke | `report --kind <name>` |
 | Exporter | aus dem Projekt erzeugte Datei | *Datei › Export* | `export --format <name>` |
 | Importer | Projektdatei eines anderen Programms, als neues Projekt gelesen | *Datei › Import › Projekt eines anderen Programms importieren…* und *Datei › Öffnen* | `import_project` |
+| Prompt | Aufgabe für einen KI-Assistenten, aus dem Projekt und den Parametern geschrieben | `/name` im Bereich *KI-Assistent* | `list_prompts`, `get_prompt`; MCP `prompts/list`, `prompts/get` |
 
 Ein Importer liest die Bytes einer Datei und antwortet mit einem eigenen Projekt und, in
 Sätzen, mit dem, was die Datei enthält und das Projekt nicht (`Registry::importer`, mit
@@ -20,6 +21,11 @@ sie importiert wird (`Registry::notes`): Der Editor zeigt diese Sätze über den
 Parametern, die Kommandozeile mit `import_project --inspect`. Das eingebaute Plugin
 `project_imports` liest die Projekte von Elektroplanung (`.epr`) und nennt die Blätter,
 die nicht auf ihre Seite passen.
+
+Ein Prompt (`Registry::prompt`) ist eine häufige Aufgabe für einen KI-Assistenten: Sein
+Text, für das Modell und auf Englisch, wird aus dem Projekt und den Parametern des
+Benutzers geschrieben. Das eingebaute Plugin `assistant_prompts` hat `review_project`,
+`fix_errors`, `explain_page`, `draw_circuit` und `suggest_parts`.
 
 Namen sind snake_case und unter allen Plugins eindeutig; Befehle dürfen nicht den Namen
 eines eingebauten Werkzeugs tragen. Änderungen, die ein Befehl am Projekt vornimmt, sind
@@ -109,6 +115,40 @@ mit seinen Argumenten
 den `Issue::message()` in der aktuellen Sprache ausgibt; das Werkzeug `check` meldet die
 Vorlage als `key` neben der Meldung.
 
+Ein **Schema von Kennbuchstaben** legt fest, wie die Buchstaben der
+Betriebsmittelkennzeichen geschrieben werden: den Code jeder Objektklasse von
+`openecraft_core::letter_codes::CLASSES` (`relay`, `contactor`, `fuse`, `motor`,
+`cable`, …), weitere zulässige Codes nach `|`:
+
+```rust
+use openecraft_api::LetterScheme;
+
+reg.letter_scheme(LetterScheme {
+    name: "company_x".into(),
+    title: "Company X".into(),
+    description: "Two letters, contactors as KM".into(),
+    codes: [("contactor".to_string(), "KM|QA".to_string()), ("relay".to_string(), "KA".to_string()), ("winch".to_string(), "MW".to_string())].into(),
+    classes: [("winch".to_string(), "Winch".to_string())].into(),
+    one_letter: false,
+});
+```
+
+Ein Projekt, das das Schema wählt (*Strukturkennzeichenverwaltung › Kennbuchstaben*,
+`letter_schemes`), speichert es mit seinen Codes, sodass es ohne das Plugin lesbar
+bleibt: Neue Betriebsmittel erhalten den ersten Code ihrer Klasse, die Prüfung
+*Kennbuchstaben der Betriebsmittelkennzeichen* meldet Kennzeichen, deren Buchstaben zu
+keinem der Codes passen (eine gröbere oder feinere Ebene zählt, `Q` und `QAA` passen zu
+`QA`), und die Umstellung benennt sie um. Eine Klasse ohne Code behält die Buchstaben
+des Symbols (mit `one_letter` nur den ersten). Die eingebauten Schemata (IEC
+81346-2:2009 mit einem oder zwei Buchstaben, IEC 81346-2:2019, DIN 40719-2) sind
+Einträge des Plugins `structure`; `letter_schemes` mit `codes` listet die Klassen.
+
+Ein Schema kann eigene Klassen mitbringen (`classes`, Schlüssel → Titel) samt ihren
+Codes: Betriebsmittel erhalten sie wie die eingebauten über die für sie gesetzte
+Klasse (Eigenschaft `device.letter_class`), ein Benutzersymbol oder die Produktgruppe
+ihres Artikels; die Prüfung meldet ein Betriebsmittel einer Klasse, die das Projekt
+nicht kennt.
+
 ## Externe Plugins
 
 Ein externes Plugin ist ein Programm in beliebiger Sprache in einem eigenen Ordner:
@@ -141,7 +181,7 @@ Für jede Anfrage startet OpenECraft das Programm (`run`, im Plugin-Ordner), sch
 JSON-Objekt auf dessen stdin und liest ein JSON-Objekt von dessen stdout, beide in UTF-8
 (Python wird mit `PYTHONUTF8=1` und `PYTHONIOENCODING=utf-8` gestartet; wo `python3`
 nicht installiert ist, wie unter Windows, wird stattdessen `python` gestartet). Jede
-Anfrage hat `"api": 1` und eine `method`. Eine Antwort `{"error": "message"}` (oder ein
+Anfrage hat `"api": 1`, eine `method` und `lang`, den Code der Sprache, in der der Host seine Texte schreibt (`en`, `de`, `fr`, …), für Texte, die ein Plugin in der Sprache des Benutzers schreibt. Eine Antwort `{"error": "message"}` (oder ein
 Exit-Code ungleich null, mit der Meldung auf stderr) ist ein Fehler. `project` ist das
 Projekt wie in einer `.oec`-Datei. Ein Programm, das nach 5 Minuten nicht geantwortet
 hat, wird beendet und die Anfrage schlägt fehl. Plugins laufen mit den Rechten des
@@ -157,13 +197,14 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 | Anfrage | Antwort |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` nur, wenn der Befehl es geändert hat |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts |
-| `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
+| `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, eines je Zeile (`null`: keines): wohin die Zeile führt, ein Link auf der Auswertungsseite und im PDF; `item` optional, eine Seite, die das Projekt nicht hat, führt nirgendwohin |
 | `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content"}` (Text; `params` enthält, was das Frontend übergeben hat: nach Konvention `page`, der Name einer Seite, und `file`, der Dateiname) |
 | `{"method": "import", "name", "params": {…}, "data": "<base64>"}` | `{"project": {…}, "left_out": ["…"]}` – `data` ist der Inhalt der Datei, base64-kodiert; `left_out` (optional) sagt in Sätzen, was die Datei enthält und das Projekt nicht |
 | `{"method": "import_notes", "name", "data": "<base64>"}` | `{"notes": ["…"]}` – nur bei einem Importer, der mit `"notes": true` beschrieben ist: was über die Datei zu wissen ist, bevor sie importiert wird, in Sätzen; auf einen Satz können Zeilen mit Einzelheiten folgen (nach `\n`), die der Editor darunter auflistet |
+| `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "die Anfrage für das Modell"}` – nur für einen Prompt von `describe` |
 
 Parameterarten: `str`, `int`, `num`, `bool`, `ids` (Liste von Element-IDs), `points`
 (Liste von `[x, y]` in mm), `object` (JSON-Objekt). `required` ist standardmäßig `true`.
@@ -177,6 +218,14 @@ zeigt: `{"Report": "terminal_diagram"}` (eine Auswertung mit ihrem Namen in
 `list_reports`, auch die eines Plugins), `{"Mounting": 12}` und `{"Drilling": 12}` (die
 ID des Gehäuses). Ein Projekt, das OpenECraft nicht lesen kann, wird mit der Stelle des
 Fehlers abgelehnt (`pages[2].kind.Report: invalid type: unit variant, expected newtype variant`).
+
+Eine Auswertungsseite einer Auswertung eines Plugins wird berechnet, wann immer sie
+gezeichnet wird: im Editor und in jedem Export (PDF, SVG, DXF, DWG, das PDF eines
+Archivs) eines Hosts, der das Plugin geladen hat. Wo das Plugin nicht geladen ist, zeigt
+die Seite ihre eingefrorene Tabelle (`report.frozen` der Seite), wenn sie eine hat,
+sonst einen Hinweis, dass die Auswertung nicht verfügbar ist. Eine eingefrorene Tabelle
+behält in `links`, wohin ihre Zeilen führen: je Zeile `[<page id>, <item id>]` (Element
+0: die Seite) oder `null`.
 
 Ein Befehl, der eine Reihe von Seiten erstellt, füllt die Startseite eines neuen
 Projekts (seine einzige Seite, eine Schaltplanseite ohne Inhalt;
@@ -546,6 +595,15 @@ Einfügen zusammen auf; unbekannte Platzhalter bleiben wörtlich. Ungültige Wer
 keine Zeichenketten sind, schlagen vor jeder Bearbeitung fehl. Wird der Parameter
 ausgelassen, bleibt bestehender nicht aufgelöster Vorlagentext erhalten. Diese Option
 ist über die gemeinsame Registry in jedem Frontend verfügbar.
+
+`macro` kann auch eine Makrobibliothek sein (der JSON-Export des Editors): `name` wählt
+das Makro, das entfallen kann, wenn die Bibliothek nur eines enthält, und `variant` eine
+seiner Varianten (Standard die erste). Ein Fenstermakro wird bei `x` / `y` eingefügt und
+als Makrokasten festgehalten (`macro_box` der Antwort), wie beim Platzieren im Editor;
+ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
+`make_macro` gibt das Makro aus Elementen einer Seite (`ids`) oder der ganzen Seite mit
+den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
+ohne das Projekt zu ändern.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den

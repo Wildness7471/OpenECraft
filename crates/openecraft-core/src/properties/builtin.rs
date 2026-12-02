@@ -551,4 +551,14 @@ pub(super) const ROWS: &[Row] = &[
     r("part.fits", tr_const!("Fits"), Part, General, Text, "").ro(),
     r("part.certificates", tr_const!("Certificates"), Part, Documentation, Text, "").ro(),
     r("part.datasheet", tr_const!("Data sheet"), Part, Documentation, Link, "").ro(),
+    // ------------------------------------------------------------------ added later (ids are append only)
+    r("page.assignment", tr_const!("Functional assignment (==)"), Page, Structure, Text, "").field(),
+    r("page.other", tr_const!("Other aspect (#)"), Page, Structure, Text, "").field(),
+    r("device.assignment", tr_const!("Functional assignment (==)"), Device, Structure, Text, "").ro(),
+    r("device.other", tr_const!("Other aspect (#)"), Device, Structure, Text, "").ro(),
+    r("device.type_designation", tr_const!("Type designation (%)"), Device, Structure, Text, "").or("device.part_type"),
+    r("device.part_type", tr_const!("Type of the part (%)"), Device, Structure, Text, "").ro(),
+    r("device.designations", tr_const!("Further reference designations"), Device, Structure, MultiLine, ""),
+    r("device.letter_class", tr_const!("Letter-code class"), Device, Structure, Text, ""),
+    r("function.cross_reference_text", tr_const!("Cross reference text"), Function, General, Text, ""),
 ];

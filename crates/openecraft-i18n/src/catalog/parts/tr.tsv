@@ -82,7 +82,6 @@ Check control valve	Çek valf
 Check flap	Çek klape
 Chimney	Baca
 Choose logo…	Logo seç…
-Circuit breaker	Minyatür devre kesici
 Closed	Kapatıldı
 Complete power units	Komple güç üniteleri
 Components: {}	Bileşenler: {}
@@ -296,7 +295,6 @@ New password	Yeni parola
 New role	Yeni rol
 New user	Yeni kullanıcı
 Newer version	Daha yeni sürüm
-Next	İleri
 Next circuit	Sonraki devre
 No 2D front view: a plain rectangle is drawn	2D ön görünüm yok: basit bir dikdörtgen çizilir
 No 3D model: a box of the mounting dimensions is drawn	3D model yok: montaj boyutlarında bir kutu çizilir
@@ -409,7 +407,6 @@ Reader	Okuyucu
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Okuyucular sık kullanılanları saklar, üreticiler kendi üreticilerine ait parçaları ve katalogları yönetir, düzenleyiciler tüm parçaları, yöneticiler ayrıca kullanıcıları da yönetir.
 Reading Vault items ({} of {})…	Vault öğeleri okunuyor ({} / {})…
 Rear / side panel	Arka / yan panel
-Rectifier	Doğrultucu
 Reducer	Redüksiyon
 Reducing plates	Redüksiyon plakaları
 Register	Kayıt ol
@@ -483,7 +480,6 @@ Sign-in needed to view	Görüntülemek için oturum açmak gerekir
 Signal device	Sinyal cihazı
 Signal device, acoustic	Sinyal cihazı, akustik
 Signal device, optical	Sinyal cihazı, optik
-Signal lamp	Sinyal lambası
 Signature	İmza
 Signed in	Oturum açmış
 Silencers	Susturucular
