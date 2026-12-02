@@ -280,9 +280,11 @@ refer to each other (the registry kinds take an `&Analysis`).
 properties: lexer, parser, printer, values with units, a tree evaluator with a step budget,
 mathematics on `libm`. It knows no model (names and paths come from a `Resolve`), and
 `formula` (the formulas of project templates) is its template dialect (`Dialect::Template`:
-no comments, no escapes in texts, no keywords, units, paths or blocks, so that stored
-formulas read as they always did). A tree is at most `MAX_DEPTH` levels deep and a value
-at most `MAX_SIZE` long, so that no text of a format can use up the stack or the memory.
+no comments, no escapes in texts, no keywords, units, paths or blocks, no constants `pi` and
+`e`, an `if` that evaluates all its values, no trailing comma, so that stored formulas read as
+they always did). A tree is at most `MAX_DEPTH` levels deep (`TEMPLATE_MAX_DEPTH`, 80, in a
+template) and a value at most `MAX_SIZE` long; copying, comparing and making values is paid for
+in steps by their weight, so that no text of a format can use up the stack, the memory or the time.
 Its data-driven suite
 `crates/openecraft-base/src/format_lang/suite.txt` runs with `cargo test -p openecraft-base
 format_lang` and, unchanged, on `wasm32-wasip1`, so that results are the same bits natively and
