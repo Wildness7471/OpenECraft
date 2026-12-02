@@ -55,6 +55,30 @@ its column takes the first free row of another column and says so on that lane's
 - The project folder moves onto `project.oecdb` (3.1 PR 10); the journal for JSON saves is item 3.24.
 - Keep SQL portable (SQLite and Postgres) and keep `rusqlite` out of `openecraft-core`.
 
+## Upstream sync (2026-12-02, owner: lane A)
+
+The fork's `master` now equals upstream `nilres/OpenECraft` master (`701aa58c`, fast-forwarded after all three gates
+passed). `arch/next` lacks 19 upstream feature commits since `fe9b5020` (30 November), about 23,500 lines. Lane A
+owns merging them, because most conflicts are in its code.
+
+- **How:** one merge train between trains, in its own worktree: `git merge origin/master` into `origin/arch/next`,
+  resolve, run the three gates, push. Announce it on the train pull request first; lanes B, C and D merge nothing into
+  `arch/next` while it runs.
+- **Conflicts** (trial merge on 2026-12-02 before train 11, 46 files): `history.rs` (6 hunks), `conventions/tests.rs`,
+  `reports.rs`, `pdf.rs`, `index.rs`, `ops.rs`, `netlist.rs`, `structure.rs`, `model.rs`, `archive.rs`, `cli/src/session.rs`,
+  `cli/src/tools/*`, `builtin/pages.rs`, `builtin/drawing.rs`, `pane_windows.rs`, `ribbon.rs`, editor `app/*`,
+  `docs/plugins.md` in four languages, `docs/architecture.md`, `Cargo.toml`, `CHANGELOG.md` (rule 4).
+- **Resolve toward the target architecture, not toward upstream:** writes go through `Session::edit` and operations,
+  history stays the engine's, storage goes through `ProjectStore`, reads of checks and reports through queries.
+  Upstream's new direct writes raise `legacy_writes.txt` (and `reads_everything.txt`) only with a commit that names
+  them; the 2.3 PR of their area converts them. Upstream features stay working: their tests pass unchanged.
+- **Roadmap overlaps to record after the merge** (lane A notes them in its lane file, the owners adjust their items):
+  upstream #352 (IEC 81346 letter codes, aspects, levels, types) covers part of 2.2, lane B;
+  #360 (macros from the command line and MCP) and #376 add commands that 2.3 PR 7 to N convert, lane A;
+  #337 (AI assistant in the editor, the open project over MCP) touches 3.21 and the automation items, lane C checks.
+- **From now on:** after each upstream release or about weekly, the maintainer fast-forwards `master`, and lane A
+  merges it into `arch/next` in its next train, so the gap stays small.
+
 ## Rules every lane follows
 
 1. **Claim before building.** Open a draft pull request into `arch/next` titled `[A|B|C] <item>: <title>` with a
