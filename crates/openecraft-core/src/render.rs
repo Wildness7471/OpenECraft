@@ -228,7 +228,7 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
     for s in &page.symbols {
         let Some(def) = prj.symbol(&s.sym) else { continue };
         let ink = if opts.selected.contains(&s.id) { Ink::Selected } else { Ink::Line };
-        draw_page_symbol(d, prj, idx, page_i, structured, &def, s, ink);
+        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, &def, s, ink);
         if opts.show_pins {
             for i in 0..def.pins.len() {
                 d.circle(def.pin_world(i, s.pos, s.rot, s.mirror), 0.6, 0.15, Ink::Pin, false);
@@ -558,7 +558,7 @@ pub fn cable_def_text_bounds(prj: &Project, page: &Page, cd: &CableDef) -> Vec<R
 
 /// A symbol of a page with its fields, references and annotations.
 #[allow(clippy::too_many_arguments)]
-fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let page = &prj.pages[page_i];
     let tag = if hides_tag(prj, page_i, def, s) {
         String::new()
@@ -576,7 +576,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     } else {
         draw_symbol_resolved(d, def, s, ink, &property, &reference_lines, Some(&picture));
     }
-    draw_annotations(d, prj, idx, page_i, def, s, ink);
+    draw_annotations(d, prj, idx, page_i, export, def, s, ink);
 }
 
 /// The cross references a symbol of a page draws: their areas and the pages they lead to.
@@ -594,7 +594,7 @@ pub fn symbol_links(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
     let page = &prj.pages[page_i];
     let structured = !structure::page_structure(page).is_empty() || !page.structure_boxes.is_empty();
     let mut links = Links(Vec::new());
-    draw_page_symbol(&mut links, prj, idx, page_i, structured, def, s, Ink::Line);
+    draw_page_symbol(&mut links, prj, idx, page_i, structured, false, def, s, Ink::Line);
     links.0
 }
 
@@ -1016,7 +1016,8 @@ fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: 
 }
 
 /// Device tag, function text, connection point designations and cross references.
-pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+#[allow(clippy::too_many_arguments)]
+pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     let bounds = s.bounds(def);
     let vertical = s.rot.is_multiple_of(2);
@@ -1050,14 +1051,11 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         }
     }
 
-    for pp in &s.props {
-        if pp.key == references::PROPERTY {
-            draw_placed_references(d, prj, idx, page_i, def, s, pp);
-            continue;
-        }
-        let t = crate::props::text(prj, page_i, s, pp);
-        if !t.is_empty() {
-            d.text(s.pos + pp.offset, &t, pp.size, pp.anchor, VAnchor::Middle, text_ink);
+    let placed = crate::props::layout::layout(prj, page_i, s, Some(def));
+    for (pp, pl) in s.props.iter().zip(&placed) {
+        match pl {
+            None => draw_placed_references(d, prj, idx, page_i, def, s, pp),
+            Some(pl) => draw_placed_prop(d, prj, export, def, s, pp, pl, text_ink),
         }
     }
 
@@ -1298,17 +1296,67 @@ pub fn tag_block_bounds(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
     Some(lines_box(x, y, anchor, &lines))
 }
 
+/// Area of every placed property text of a symbol, in the order of [`SymbolInst::props`]
+/// (laid out once). The cross reference property, which draws its own lines, gets a box
+/// of at least three letters.
+pub fn props_bounds(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&SymbolDef>) -> Vec<R> {
+    let placed = crate::props::layout::layout(prj, page_i, s, def);
+    s.props
+        .iter()
+        .zip(placed)
+        .map(|(pp, pl)| match pl {
+            Some(pl) => pl.bounds,
+            None => {
+                let w = 3.0 * pp.size * 0.62;
+                let q = s.pos + pp.offset;
+                let x0 = match pp.anchor {
+                    Anchor::Left => q.x,
+                    Anchor::Center => q.x - w / 2.0,
+                    Anchor::Right => q.x - w,
+                };
+                R::from_points(p(x0, q.y - pp.size * 0.7), p(x0 + w, q.y + pp.size * 0.7))
+            }
+        })
+        .collect()
+}
+
 /// Area of a placed property text.
 pub fn prop_bounds(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> R {
-    let t = crate::props::text(prj, page_i, s, pp);
-    let w = t.chars().count().max(3) as f32 * pp.size * 0.62;
-    let q = s.pos + pp.offset;
-    let x0 = match pp.anchor {
-        Anchor::Left => q.x,
-        Anchor::Center => q.x - w / 2.0,
-        Anchor::Right => q.x - w,
-    };
-    R::from_points(p(x0, q.y - pp.size * 0.7), p(x0 + w, q.y + pp.size * 0.7))
+    let symbols = prj.symbol_table();
+    let def = symbols.get(&s.sym);
+    let bounds = |s: &SymbolInst, i: usize| props_bounds(prj, page_i, s, def.as_deref()).into_iter().nth(i);
+    match s.props.iter().position(|q| std::ptr::eq(q, pp)) {
+        Some(i) => bounds(s, i),
+        None => bounds(&SymbolInst { props: vec![pp.clone()], ..s.clone() }, 0),
+    }
+    .unwrap_or_else(|| R::from_points(s.pos + pp.offset, s.pos + pp.offset))
+}
+
+/// A placed property text: its box, leader line and lines in its own font, colour and layer.
+#[allow(clippy::too_many_arguments)]
+fn draw_placed_prop(d: &mut dyn Draw, prj: &Project, export: bool, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp, pl: &crate::props::layout::Placed, ink: Ink) {
+    if !pl.visible || !graphics::shown(prj, &pp.text.layer, export) {
+        return;
+    }
+    let layer = Some(pp.text.layer.as_str()).filter(|l| !l.is_empty());
+    d.layer(layer);
+    let own = if ink == Ink::Text { pp.text.color.or_else(|| layer.and_then(|l| graphics::color(prj, l))) } else { None };
+    let ink = own.map_or(ink, Ink::Color);
+    if pp.text_box.fill {
+        d.poly(&pl.corners, true, 0.0, Ink::Paper, true);
+    }
+    if pp.text_box.frame {
+        d.poly(&pl.corners, true, SYMBOL_W, Ink::Line, false);
+    }
+    if pp.text_box.leader {
+        if let Some((a, b)) = crate::props::layout::leader(s.bounds(def), pl) {
+            d.line(a, b, SYMBOL_W * 0.5, Ink::Line, false);
+        }
+    }
+    for (q, line) in &pl.lines {
+        d.styled_text(*q, line, &pl.style, ink);
+    }
+    d.layer(None);
 }
 
 /// Contact image row: kind, connection designations, cross reference and its page

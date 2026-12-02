@@ -469,3 +469,19 @@ fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
     // Without the plugin the page says that its report is missing.
     assert!(pdf(archive(&prj, &opts)).contains("is not available"));
 }
+
+#[test]
+fn placed_property_texts_use_the_width_factor_and_the_mono_font() {
+    use openecraft_core::geom::p;
+    use openecraft_core::model::*;
+    let mut prj = Project::default();
+    prj.devices.insert("-K1".into(), DeviceData { description: "Main contactor".into(), ..Default::default() });
+    let mut pp = PlacedProp { key: "device.description".into(), offset: p(30.0, 40.0), ..Default::default() };
+    pp.text.width_factor = 0.8;
+    pp.text.font = PropFont::Mono;
+    prj.pages[0].symbols.push(SymbolInst { id: 50, sym: "coil".into(), tag: "-K1".into(), props: vec![pp], ..Default::default() });
+    let pdf = document(&prj);
+    let line = pdf.lines().find(|l| l.contains("(Main contactor) Tj")).expect("placed text");
+    assert!(line.contains("80.0 Tz") && line.contains("/FM1 "), "{line}");
+    assert!(pdf.contains("/BaseFont /Courier ") && pdf.contains("/FM1 "), "the page lists the mono fonts");
+}

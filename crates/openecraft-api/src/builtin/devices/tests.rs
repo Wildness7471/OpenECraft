@@ -104,3 +104,71 @@ fn a_deleted_device_leaves_the_pages_and_the_layout() {
     assert!(!prj.devices.contains_key(&tag));
     assert!(run(&mut s,"delete_device",json!({"tag":tag})).unwrap_err().contains(&tag));
 }
+
+mod typed {
+    use super::*;
+    use crate::builtin::TYPED;
+    use crate::Plugins;
+    use openecraft_core::changes::{ChangeSet, Input};
+    use openecraft_core::engine::{Op, Origin};
+    use openecraft_core::history::History;
+    use openecraft_core::model::Project;
+    use openecraft_core::sample::demo_project;
+
+    /// Runs `name` as a transaction: only typed ops, change set holds `area`, undo restores the
+    /// project exactly (ids included), redo makes the change again.
+    fn step(prj: &Project, name: &str, args: Value, area: &'static str) -> Project {
+        let plugins = Plugins::new(Vec::<String>::new());
+        let mut work = prj.clone();
+        let mut h = History::new(&work);
+        plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap()).unwrap();
+        assert_ne!(&work, prj, "{name} changed nothing");
+        let ops = &h.log().entries().last().unwrap().txn.ops;
+        assert!(ops.iter().all(|o| matches!(o, Op::Typed(_))), "{name} produced a Legacy op: {ops:?}");
+        assert!(ChangeSet::of_ops(ops).contains(Input::Area(area)), "{name}: no key for {area}");
+        let after = work.clone();
+        h.undo(&mut work);
+        assert_eq!(&work, prj, "{name}: undo");
+        assert_eq!(work.device_ids, prj.device_ids);
+        h.redo(&mut work);
+        assert_eq!(work, after, "{name}: redo");
+        after
+    }
+
+    #[test]
+    fn the_converted_commands_are_listed_and_have_a_context_body() {
+        let p = Plugins::new(Vec::<String>::new());
+        for n in ["add_device_part", "set_device_part_quantity", "add_accessory"] {
+            assert!(TYPED.contains(&n) && p.command(n).unwrap().ctx.is_some(), "{n}");
+        }
+        // These reach into the layout, the cables and the device ids: not typed yet.
+        for n in ["rename_device", "delete_device", "rename_symbol_device", "renumber_devices"] {
+            assert!(!TYPED.contains(&n) && p.command(n).unwrap().ctx.is_some(), "{n}");
+        }
+    }
+
+    #[test]
+    fn assigning_a_part_is_a_device_row_and_a_part_op() {
+        let prj = demo_project();
+        let number = openecraft_core::parts::catalog().iter().find(|p| !prj.parts.iter().any(|q| q.number == p.number)).unwrap().number.clone();
+        let after = step(&prj, "add_device_part", json!({ "tag": "-K1", "part": number, "count": 2 }), "devices");
+        assert!(after.parts.iter().any(|p| p.number == number));
+        assert_eq!(after.devices["-K1"].parts.last().unwrap().count, 2);
+        step(&prj, "add_device_part", json!({ "tag": "-K1", "part": number }), "parts");
+    }
+
+    #[test]
+    fn changing_a_quantity_is_one_device_row_op() {
+        let mut prj = demo_project();
+        prj.devices.entry("-K1".into()).or_default().parts.push(openecraft_core::model::PartRef { number: "GEN.CT-9A-24DC".into(), count: 1, total: false });
+        let after = step(&prj, "set_device_part_quantity", json!({ "tag": "-K1", "index": prj.devices["-K1"].parts.len(), "count": 5 }), "devices");
+        assert_eq!(after.devices["-K1"].parts.last().unwrap().count, 5);
+    }
+
+    #[test]
+    fn adding_an_accessory_is_typed() {
+        let prj = demo_project();
+        let after = step(&prj, "add_accessory", json!({ "tag": "-K1", "part": "GEN.AUX-1NO1NC" }), "devices");
+        assert!(after.devices["-K1"].parts.iter().any(|r| r.number == "GEN.AUX-1NO1NC"));
+    }
+}

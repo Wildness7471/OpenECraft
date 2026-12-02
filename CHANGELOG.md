@@ -6,6 +6,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 ## [0.1.5] - unreleased
 
 - **3D routing follows the edits it depends on:** the routes of cabinets, rooms and line-ups that share no space are searched in groups; moving a part in one cabinet routes only its group again, the others keep their routes.
+- **Overrides per property:** a property definition names the levels at which a value may
+  be set (project, function definition, single object; all by default, so no existing
+  property changes). A value set for the whole project (`set_project_defaults`) applies
+  to every object of the property's kinds below the function definition and the object's
+  own value; a value overridden on one object stays when the project default changes. The
+  properties panel marks an overridden value and offers Reset to inherited
+  (`reset_property`); the definition editor has a check box per level. Formats follow
+  with roadmap 2.7.
+
 - **Faster 3D view without a graphics card:** the painting order of the equipment only
   compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
   instead of 420 ms).
@@ -19,6 +28,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   gains a drive power in kW on its motor.
   A number typed into such a column is read in the unit the column shows, a CSV names the
   column by its property key, and the device list report gets the same columns.
+- **Search and filters read defined properties:** Find has a kind "Properties" that matches
+  the values of the properties the project defines, and the `find` command takes `property`
+  (key, short name or title) and `compare` (`> 2 kW` matches 5500 W, in any unit of the
+  property); the table filter accepts `power > 2 kW` as well as text, in the editor,
+  `table_get`, `table_replace` and the command line. An unknown property or a unit of
+  another group is refused with a message. `{prop:...}` in forms also takes short names.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as
@@ -41,12 +56,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   the processor), the picture stays the same.
 - **Checks say what they read:** a check of a plugin can say `"scope": "local"` or `"global"` in its answer to `describe` (default `global`), and a check in Rust can declare the part of the project it reads and then runs again only when that part changes ([plugins](docs/plugins.md)).
 - **Library items are files:** a project folder holds the parts the project uses, its user
-  symbols, title blocks, plot frames and report schemes as readable files, one per item,
+  symbols, title blocks, plot frames, macros and report schemes as readable files, one per item,
   in `library/general/<kind>/` (pretty JSON, the same bytes under every save, so they
   merge as text in git). A save rewrites only the items that changed, keeps an item file
   another program changed, and moves the items of a folder written before out of its
   `data/` files. A project archive (`.oecz`) carries the `library/` files.
-
 - **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,
@@ -91,7 +105,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   window and keeps one project.
 - **Project folder (`.oecproj`):** a project can live in a folder with `Name.oecproj` (name,
   file format, project ID, standards), `project.json`, `pages/`, `data/`, `documents/` (embedded
-  files by their hash) and `models/`. `convert_project` (command line, MCP) turns `.oec`, `.oecp`
+  files by their hash), `models/` and `library/` (see *Library items are files*). `convert_project` (command line, MCP) turns `.oec`, `.oecp`
   and `.oecz` files into one (a backup of a converted original stays beside it) and a folder
   exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
   and the project list open and save `.oecproj` files; a save keeps files that another program
@@ -109,9 +123,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   leaves the project marked unsaved and says so; files another program changed are kept. The
   command line and MCP write after every command. On the desktop a new project is saved as a
   project folder by default (Save and `new_project` with a path without extension); other project
-  files are saved by Save as before, and the web editor keeps its single file.
+  files are saved by Save as before, and the web editor keeps its single file. Limit: the files
+  of one save are written one after the other and not journaled across files yet (unlike a
+  split project), so a crash in the middle of a save can leave a mix of old and new files.
 - **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
-  database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
+  database (`project.oecdb`, WAL) behind `ProjectStore`; the project folder does not use it yet
+  and no front end does either.
 - **Model view pages with section, exploded view and hand dimensions:** *Layout
   space › Production › New model view page* adds a page with a parallel projection of
   the enclosure and everything in it (front, right side, top or isometric). The page

@@ -303,7 +303,6 @@ Figure	Tunnusluku
 File to write (xlsx)	Kirjoitettava tiedosto (xlsx)
 Files cannot be written here: leave out the path to get the content	Tiedostoja ei voi kirjoittaa tässä: jätä polku pois saadaksesi sisällön
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Etsii ja korvaa tekstiä kaikkien (suodatettujen) rivien sarakkeessa; ilman hakutekstiä sarake täytetään korvaavalla tekstillä
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Etsii tekstiä koko projektista: sivut, laitetunnukset, toimintotekstit, vapaat tekstit, johtonumerot, riviliittimet, kaapelit, osat, kuvaukset
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Etsii kotelojärjestelmän pienimmän vakiokoon, johon asennus mahtuu, ja käyttää sitä
 Fingerprint of the message as shown by check	Ilmoituksen sormenjälki sellaisena kuin check sen näyttää
 First address of the subnet, e.g. 192.168.0.0	Aliverkon ensimmäinen osoite, esim. 192.168.0.0
@@ -660,7 +659,6 @@ Only shows the package, no job is recorded	Näyttää vain paketin, työtä ei k
 Only shows what would change	Näyttää vain, mikä muuttuisi
 Only the pages of this work area (list_structure)	Vain tämän työalueen sivut (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Vain nämä tunnuskirjaimet (pilkuilla erotettuina, esim. K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Vain nämä lajit pilkuilla erotettuina: page, device, function_text, text, wire_number, terminal, cable, part, description
 Only these kinds, separated by commas: page, function_text, text, description	Vain nämä lajit pilkuilla erotettuina: page, function_text, text, description
 Only these pages (names separated by commas)	Vain nämä sivut (nimet pilkuilla erotettuina)
 Only this part number	Vain tämä osanumero

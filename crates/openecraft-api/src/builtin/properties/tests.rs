@@ -236,3 +236,38 @@ fn properties_are_placed_and_schemes_reused() {
     assert_eq!(mine["used"], 2);
     assert!(run(&mut s, "apply_property_scheme", json!({ "name": "Nope" })).is_err());
 }
+
+#[test]
+fn the_settings_of_a_placed_property_are_set_and_kept_by_schemes() {
+    let (mut s, id) = motor_session();
+    run(&mut s, "set_properties", json!({ "object": "device:-M1", "values": { "device.rated_power": "4", "device.speed": "1450" } })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power" })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.speed" })).unwrap();
+    let r = run(&mut s, "place_property", json!({
+        "id": id, "key": "device.rated_power", "font": "mono", "width_factor": 0.8, "bold": true, "color": "#ff0000", "valign": "top",
+        "angle": 90, "languages": "stacked", "frame": true, "box_width": 20, "unit": "W", "decimals": 1, "centring": 2, "base": "centre",
+    })).unwrap();
+    assert_eq!(r["text"], "4.0 kW");
+    assert_eq!(r["settings"]["text"]["font"], "Mono");
+    assert_eq!(r["settings"]["position"]["base"], "Centre");
+    let r = run(&mut s, "place_property", json!({ "id": id, "key": "device.speed", "dock_to": "device.rated_power", "dock_side": "above" })).unwrap();
+    assert_eq!(r["settings"]["position"]["dock"]["side"], "Above");
+    // What was not named stays.
+    let r = run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power", "bold": false })).unwrap();
+    assert_eq!(r["settings"]["text"].get("bold"), None);
+    assert_eq!(r["settings"]["text"]["font"], "Mono");
+    // The settings are part of a scheme.
+    let sc = run(&mut s, "save_property_scheme", json!({ "name": "Arranged", "id": id })).unwrap();
+    assert_eq!(sc["entries"][0]["settings"]["format"]["angle"], 90.0);
+    let m2 = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "motor3", "x": 200, "y": 100 })).unwrap()["id"].as_u64().unwrap();
+    run(&mut s, "apply_property_scheme", json!({ "name": "Arranged", "ids": [m2] })).unwrap();
+    let prj = s.project_mut().unwrap();
+    let placed = &prj.pages[0].symbols.iter().find(|x| x.id == m2).unwrap().props[0];
+    assert_eq!((placed.text.font, placed.format.angle, placed.value.decimals), (openecraft_core::model::PropFont::Mono, 90.0, Some(1)));
+    // Wrong values and missing texts are refused.
+    assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power", "valign": "sideways" })).is_err());
+    assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power", "color": "red" })).is_err());
+    assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power", "width_factor": 50 })).is_err());
+    assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power", "dock_to": "device.nothing" })).is_err());
+    assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.nothing", "bold": true })).is_err());
+}
