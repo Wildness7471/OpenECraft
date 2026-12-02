@@ -20,8 +20,7 @@ fn roundtrip(before: &Project, after: &Project) -> Vec<TypedOp> {
 
 #[test]
 fn device_rows_and_parts_round_trip() {
-    let mut a = Project::default();
-    a.parts = vec![part("A"), part("B"), part("C")];
+    let mut a = Project { parts: vec![part("A"), part("B"), part("C")], ..Default::default() };
     a.devices.insert("K1".into(), DeviceData { description: "x".into(), ..Default::default() });
     a.devices.insert("K2".into(), DeviceData::default());
     let mut b = a.clone();
