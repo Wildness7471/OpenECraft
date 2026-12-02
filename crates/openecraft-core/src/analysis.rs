@@ -8,7 +8,7 @@ use crate::index::Index;
 pub use crate::issue::{Issue, Severity};
 pub use crate::parallel::{join, par_map, par_map_n, threads};
 use crate::model::{Project, ReportId};
-use crate::netlist::{connections, Connection, Netlist, Scans};
+use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
 use crate::table::Table;
 use openecraft_i18n::tr;
@@ -97,20 +97,20 @@ pub struct Progress {
     pub total: usize,
 }
 
-/// What an analysis keeps for the next one of the same project: the scans of the pages
-/// that did not change and the 3D routing while nothing it depends on changed are
-/// reused (see [`Analysis::build_with`]).
+/// What an analysis keeps for the next one of the same project: the queries of the
+/// netlists and connections (a page is scanned again only when it or the symbol
+/// library changed) and the 3D routing while nothing it depends on changed are
+/// reused (see [`Analysis::build_with`]). A clone starts the queries again.
 #[derive(Clone, Default)]
 pub struct Cache {
-    netlist: Scans,
-    open: Scans,
+    queries: NetQueries,
     routing: crate::routing3d::Cache,
 }
 
 impl Cache {
     /// Pages scanned again by the last build (both netlists).
     pub fn scanned(&self) -> usize {
-        self.netlist.scanned + self.open.scanned
+        self.queries.scanned()
     }
 
     /// The 3D routing kept here as text, for [`Cache::adopt_routing`] of a build of
@@ -169,11 +169,12 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let Cache { netlist: bridged, open: apart, routing: kept } = cache;
-        let (netlist, open) = join(|| Netlist::build_with(prj, true, bridged), || Netlist::build_with(prj, false, apart));
+        let Cache { queries, routing: kept } = cache;
+        queries.sync(prj);
+        let (netlist, open) = queries.netlists(prj);
         let idx = Index::build(prj);
         step(Step::Connections);
-        let conns = connections(prj, &netlist, &open);
+        let conns = queries.connections(prj, &netlist, &open);
         step(Step::Wiring);
         let (mut wiring, open_wires) = panel::virtual_wiring(prj, &conns);
         step(Step::Routing);

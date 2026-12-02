@@ -250,6 +250,72 @@ pub struct Project {
     pub symbol_cache: crate::symlib::SymbolCache,
 }
 
+impl Project {
+    /// A copy without its pages, for the queries of the analysis that hold the pages apart.
+    /// Lists every field, so a new one is a compile error here until it is copied.
+    pub(crate) fn without_pages(&self) -> Project {
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, next_id, client, id_floor, symbol_cache } = self;
+        Project {
+            format: *format,
+            info: info.clone(),
+            pages: Vec::new(),
+            sections: sections.clone(),
+            parts: parts.clone(),
+            import_sources: import_sources.clone(),
+            devices: devices.clone(),
+            layout: layout.clone(),
+            cables: cables.clone(),
+            wire_numbering: wire_numbering.clone(),
+            potentials: potentials.clone(),
+            wire_defaults: wire_defaults.clone(),
+            wire_colors: *wire_colors,
+            wire_settings: wire_settings.clone(),
+            strips: strips.clone(),
+            plugs: plugs.clone(),
+            plc_cards: plc_cards.clone(),
+            plc: plc.clone(),
+            revisions: revisions.clone(),
+            harnesses: harnesses.clone(),
+            symbols: symbols.clone(),
+            forms: forms.clone(),
+            report_blocks: report_blocks.clone(),
+            configuration: configuration.clone(),
+            template: template.clone(),
+            marking: marking.clone(),
+            fluid: fluid.clone(),
+            pct_loops: pct_loops.clone(),
+            languages: languages.clone(),
+            wiring_marks: wiring_marks.clone(),
+            mounting_marks: mounting_marks.clone(),
+            preplanning: preplanning.clone(),
+            structures: structures.clone(),
+            page_templates: page_templates.clone(),
+            layers: layers.clone(),
+            default_layers: default_layers.clone(),
+            plot_table: plot_table.clone(),
+            workflow: workflow.clone(),
+            baselines: baselines.clone(),
+            review: review.clone(),
+            inspection: inspection.clone(),
+            electrical: electrical.clone(),
+            property_db: property_db.clone(),
+            accept_properties_from_macros: *accept_properties_from_macros,
+            field: field.clone(),
+            subprojects: subprojects.clone(),
+            model_options: model_options.clone(),
+            xref: xref.clone(),
+            check_settings: check_settings.clone(),
+            integration: integration.clone(),
+            clients: clients.clone(),
+            device_ids: device_ids.clone(),
+            next_id: *next_id,
+            client: *client,
+            id_floor: *id_floor,
+            symbol_cache: symbol_cache.clone(),
+        }
+    }
+}
+
 impl Default for Project {
     fn default() -> Self {
         let mut prj = Project {
