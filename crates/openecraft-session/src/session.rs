@@ -302,6 +302,14 @@ impl Session {
         self.store_failed = None;
     }
 
+    /// Like [`Session::attach_store`] for a project restored with unsaved changes: `base`
+    /// is the folder as it is on disk; the project and its unsaved state stay, so that the
+    /// next commit writes the recovered changes.
+    pub fn attach_store_to(&mut self, base: Project) {
+        self.stored = Some(base);
+        self.store_failed = None;
+    }
+
     /// The project is saved per operation: it has a folder.
     pub fn saves_per_operation(&self) -> bool {
         self.stored.is_some()

@@ -154,6 +154,22 @@ fn a_project_restored_with_unsaved_changes_stays_dirty_until_saved() {
 }
 
 #[test]
+fn a_restored_dirty_project_with_a_folder_writes_on_its_next_commit() {
+    let (_dir, manifest) = project_folder("restored");
+    let base = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    let mut recovered = base.clone();
+    recovered.info.name = "Recovered".into();
+    let mut s = Session::new(recovered, Some(manifest.display().to_string()));
+    s.mark_unsaved();
+    assert!(!s.saves_per_operation());
+    s.attach_store_to(base);
+    assert!(s.saves_per_operation() && s.dirty(), "attached, still unsaved");
+    s.commit(true);
+    assert!(!s.dirty());
+    assert_eq!(stored_name(&manifest), "Recovered");
+}
+
+#[test]
 fn pages_with_contents_ask_and_released_or_locked_ones_cannot_be_deleted() {
     let mut s = Session::new(demo_project(), None);
     let full = s.prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();

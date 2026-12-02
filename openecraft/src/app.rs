@@ -807,6 +807,12 @@ impl App {
         app.session.restore_tracked(tracked);
         if unsaved {
             app.session.mark_unsaved();
+            // The folder as it is on disk is what the recovered changes are written against.
+            if let Some(path) = app.session.file_name.clone().filter(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
+                if let Ok(loaded) = openecraft_core::store::ProjectFolder::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
+                    app.session.attach_store_to(loaded.project);
+                }
+            }
         } else if let Some(path) = app.session.file_name.clone().filter(|f| io::is_split(f)) {
             if let Ok((prj, _, read)) = openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
                 app.session.replace(prj, Some(path), Some(read));

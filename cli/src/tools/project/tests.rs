@@ -132,3 +132,11 @@ fn projects_of_other_programs_are_imported() {
     assert_eq!((&seen["importer"], &seen["notes"], &seen["parameters"][0]["name"]), (&json!("epr"), &json!([]), &json!("fit")));
     assert_eq!(s.project().unwrap().info.name, "Changed");
 }
+
+#[test]
+fn a_new_project_without_a_file_extension_is_a_project_folder() {
+    let dir = temp_dir("project-new-folder");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "name": "Plant", "path": dir.join("plant").to_str().unwrap() })).unwrap();
+    assert!(dir.join("plant.oecproj").is_file() || dir.join("plant").join("plant.oecproj").is_file(), "{:?}", std::fs::read_dir(&dir).map(|d| d.flatten().map(|e| e.path()).collect::<Vec<_>>()));
+}

@@ -149,7 +149,9 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     s.replace(prj, None);
     if let Some(path) = a.str("path") {
-        s.save(Some(path))?;
+        // A new project is a project folder unless the name asks for a file.
+        let path = if std::path::Path::new(path).extension().is_some() { path.to_string() } else { format!("{path}.{}", openecraft_core::store::layout::EXT) };
+        s.save(Some(&path))?;
     }
     summary(s)
 }
