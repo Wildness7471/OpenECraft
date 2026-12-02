@@ -3,6 +3,10 @@
 //! the SVG / PDF / DXF / DWG export. Contains no UI code.
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
+pub use openecraft_base::{
+    formula, geom, issue, keywords, parallel, params, qr, raster, sexpr, table, ttf, units, wallscan, xlsx, xml, zip,
+};
+
 pub mod archive;
 pub mod arrange;
 pub mod climate;
@@ -34,22 +38,19 @@ pub mod fluid;
 pub mod document;
 pub mod forms;
 pub mod freecad;
-pub mod formula;
 pub mod functions;
 pub mod frame;
 pub mod graphics;
 pub mod grips;
-pub mod geom;
 pub mod harness;
 pub mod harness_export;
+pub mod changes;
 pub mod history;
 pub mod index;
 pub mod installation;
 pub mod inspection;
 pub mod references;
 pub mod integration;
-pub mod issue;
-pub mod keywords;
 pub mod kbl;
 pub mod kicad;
 pub mod loads;
@@ -68,14 +69,10 @@ pub mod ops;
 pub mod options;
 pub mod page_templates;
 pub mod panel;
-pub mod params;
-pub mod parallel;
 pub mod parts;
 pub mod nailboard;
 pub mod page_select;
 pub mod pdf;
-pub mod qr;
-pub mod raster;
 pub mod preplanning;
 pub mod settings_scheme;
 pub mod pdf_comments;
@@ -105,7 +102,6 @@ pub mod safety;
 pub mod search;
 pub mod sections;
 pub mod page_tree;
-pub mod sexpr;
 pub mod share;
 pub mod sample;
 pub mod shortcircuit;
@@ -122,20 +118,13 @@ pub mod subproject;
 pub mod svg;
 pub mod symbols;
 pub mod symlib;
-pub mod table;
 pub mod text;
 pub mod tables;
-pub mod wallscan;
 pub mod verify;
 #[cfg(test)]
 mod testkit;
 pub mod translation;
 pub mod unplaced;
-pub mod ttf;
-pub mod units;
 pub mod wire_machines;
 pub mod wirenum;
 pub mod wiring;
-pub mod xlsx;
-pub mod xml;
-pub mod zip;

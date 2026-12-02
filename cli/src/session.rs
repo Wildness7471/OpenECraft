@@ -98,7 +98,13 @@ impl Session {
             prj.scatter_ids();
         }
         self.tracked = tracked;
-        self.history = Some(History::new(&prj));
+        match &mut self.history {
+            Some(h) => {
+                h.origin = self.origin;
+                h.replace(&prj, "replace_project");
+            }
+            None => self.history = Some(History::new(&prj)),
+        }
         self.saved = path.is_some().then(|| prj.clone());
         self.path = path;
         self.archive = None;
@@ -213,13 +219,16 @@ impl Session {
         }
     }
 
-    /// Runs a command of a plugin on the open project.
+    /// Runs a command of a plugin on the open project as one transaction of the history
+    /// (see [`Plugins::run_txn`]): the change is one undo step, a failure changes nothing.
     pub fn run_command(&mut self, command: &openecraft_api::Command, args: &serde_json::Map<String, serde_json::Value>) -> Result<serde_json::Value, String> {
-        let prj = self.project.as_mut().ok_or_else(no_project)?;
-        self.plugins.run(command, prj, args)
+        let sync_ids = self.path.as_deref().is_some_and(layout::is_manifest);
+        let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
+        let (value, _) = self.plugins.run_txn(command, h, prj, self.origin, sync_ids, args)?;
+        Ok(value)
     }
 
-    /// Puts back the project as it was before a failed command (no undo step).
+    /// Puts back the project as it was before a failed tool (no undo step).
     pub fn restore(&mut self, prj: Project) {
         if self.project.is_some() {
             self.project = Some(prj);

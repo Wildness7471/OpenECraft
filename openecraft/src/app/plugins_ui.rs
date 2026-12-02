@@ -78,7 +78,7 @@ impl App {
     }
 
     fn run_plugin_command(&mut self, c: &Command, texts: &[String]) {
-        let result = form_args(&c.params, texts).and_then(|args| self.plugins.run(c, self.session.prj.legacy_mut(), &args));
+        let result = form_args(&c.params, texts).and_then(|args| self.session.run_command(&self.plugins, c, openecraft_core::engine::Origin::Editor, &args));
         if result.is_ok() {
             self.find_ui.clear_results();
             self.unplaced_cache = Default::default();
