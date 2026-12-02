@@ -11,6 +11,7 @@ use crate::model::{Project, ReportId};
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
 use crate::table::Table;
+pub use queries::PanelQueries;
 use openecraft_i18n::tr;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -106,6 +107,7 @@ pub struct Cache {
     queries: NetQueries,
     routing: crate::routing3d::Cache,
     index: crate::index::IndexDb,
+    panels: PanelQueries,
 }
 
 impl Cache {
@@ -170,30 +172,29 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let Cache { queries, routing: kept, index: queried } = cache;
+        let Cache { queries, routing: kept, index: queried, panels } = cache;
         queries.sync(prj);
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build(prj);
         step(Step::Connections);
         let conns = queries.connections(prj, &netlist, &open);
         step(Step::Wiring);
-        let (mut wiring, open_wires) = panel::virtual_wiring(prj, &conns);
+        panels.sync(prj, &conns);
+        let (mut wiring, open_wires) = panels.wiring(prj, &conns);
+        // The queries are not shared between threads: these two run before the routing.
+        let (field, changes) = (panels.field(prj, &conns), panels.changes(prj));
         step(Step::Routing);
-        // The field plan and the revision marks do not need the routing.
-        let ((routing, routes_pending), (field, changes)) = join(
-            || match before {
-                None => (crate::routing3d::analyse_cached(prj, &mut wiring, &conns, &open, kept, &|done, total| progress(Progress { step: Step::Routing, done, total })), false),
-                Some(before) => match crate::routing3d::kept(prj, &mut wiring, &conns, &open, kept) {
-                    Some(routing) => (routing, false),
-                    // Only control points changed: the routes they lead searched again now,
-                    // among the others where they lie, until the whole routing is done.
-                    None => (crate::routing3d::rerouted(prj, &mut wiring, &conns, &open, kept).unwrap_or_else(|| before.interim(prj.layout.enclosures.len())), true),
-                },
+        let (routing, routes_pending) = match before {
+            None => (crate::routing3d::analyse_cached(prj, &mut wiring, &conns, &open, kept, &|done, total| progress(Progress { step: Step::Routing, done, total })), false),
+            Some(before) => match crate::routing3d::kept(prj, &mut wiring, &conns, &open, kept) {
+                Some(routing) => (routing, false),
+                // Only control points changed: the routes they lead searched again now,
+                // among the others where they lie, until the whole routing is done.
+                None => (crate::routing3d::rerouted(prj, &mut wiring, &conns, &open, kept).unwrap_or_else(|| before.interim(prj.layout.enclosures.len())), true),
             },
-            || (crate::field::plan(prj, &conns), crate::revision::pending(prj)),
-        );
+        };
         step(Step::Ducts);
-        let fill = panel::duct_fill(prj, &wiring, &crate::routing3d::duct_contents(prj, &routing));
+        let fill = panels.duct_fill(prj, &wiring, &crate::routing3d::duct_contents(prj, &routing));
         Analysis {
             id: NEXT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             index: idx,
@@ -203,7 +204,7 @@ impl Analysis {
             wiring,
             open_wires,
             changes,
-            ends: crate::production::Ends::new(prj, &conns),
+            ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
             routing,
@@ -268,5 +269,6 @@ impl Analysis {
 
 }
 
+mod queries;
 #[cfg(test)]
 mod tests;

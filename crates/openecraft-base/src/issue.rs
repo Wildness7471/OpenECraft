@@ -35,7 +35,7 @@ pub enum IssueText {
     Plain(String),
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Issue {
     pub severity: Severity,
     pub text: IssueText,
