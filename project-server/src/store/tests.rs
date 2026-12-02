@@ -197,8 +197,7 @@ fn old_state_files_have_unknown_metadata() {
 fn a_project_of_a_newer_format_is_not_accepted_and_not_opened() {
     let dir = temp_dir("newer");
     let mut store = Store::open(&dir).unwrap();
-    let mut newer = Project::default();
-    newer.format = FORMAT + 1;
+    let newer = Project { format: FORMAT + 1, ..Default::default() };
     let err = store.create("Plant", newer.clone(), "anna", 100, None).unwrap_err();
     assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
     assert!(store.get("Plant").is_none() && !dir.join("Plant").exists());
