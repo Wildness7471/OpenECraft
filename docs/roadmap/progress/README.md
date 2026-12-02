@@ -114,7 +114,7 @@ The three gates of AGENTS.md stay the bar for `arch/next`, but they run once per
 
 | Step | Runs | Gates |
 | --- | --- | --- |
-| Build and fix agents, while working | after each change | `cargo test -p <changed crates and the crates that use them>`; `cargo clippy --workspace --all-targets` |
+| Build and fix agents, while working | after each change | `cargo nextest run --workspace -E 'rdeps(<changed crate>)'` (the changed crates and the crates that use them; build the whole workspace, since `-p` changes the dependency features and rebuilds them); `cargo clippy --workspace --all-targets` |
 | Build and fix agents, before pushing | once | `cargo nextest run --workspace --profile quick` (all tests except the slow ones of `.config/nextest.toml`), both clippy lines |
 | Merge train | once per train | the full gates: `cargo nextest run --workspace` (or `cargo test --workspace`) including the slow tests, both clippy lines |
 | CI on `arch/next` and pull requests | every push | tests and clippy on Linux and Windows, the web clippy, with a build cache |
@@ -127,8 +127,9 @@ A pull request whose quick run passed but whose train run fails goes back to its
   was cold. Instead, each machine sets one shared target folder for all worktrees in its user cargo config
   (`~/.cargo/config.toml`: `[build] target-dir = "C:/cargo-target"`) and, where installed, `sccache`
   (`[build] rustc-wrapper = "sccache"`); clean it with `cargo clean` only when the disk runs low. Run at most two
-  builds at once. `arch/next` builds tests and debug programs with line tables only (`[profile.dev]`), which halves
-  the size of `target/`.
+  builds at once. `arch/next` builds tests and debug programs with line tables only (`[profile.dev]`). Measured
+  2026-12-02 on 4 cores: rebuilding the test binaries after an edit of `openecraft-core` takes 32 s instead of
+  193 s, a cold build 767 s instead of 889 s, `target/` 14 GB instead of 22 GB.
 - **Faster linking:** on Windows set `[target.x86_64-pc-windows-msvc] linker = "rust-lld.exe"` in the user cargo
   config; on Linux use `mold` (`-C link-arg=-fuse-ld=mold`). Machine settings, not committed.
 - **nextest:** `cargo install cargo-nextest --locked` once per machine.
