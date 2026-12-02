@@ -127,7 +127,8 @@ impl IndexDb {
         let keyed = ids.len() == prj.pages.len() && !ids.contains(&0);
         let keys: Vec<PageKey> = prj.pages.iter().enumerate().map(|(i, p)| if keyed { (0, p.id) } else { (1, i as u64) }).collect();
         // shortcut: inputs of removed pages stay in the database, upgrade when sessions run long on projects that lose many pages.
-        self.pages.retain(|k, _| keys.contains(k));
+        let live: std::collections::BTreeSet<PageKey> = keys.iter().copied().collect();
+        self.pages.retain(|k, _| live.contains(k));
         self.db.set_input("symbols", &(), SymbolsIn(prj.symbol_table()), Durability::High);
         for (key, page) in keys.iter().zip(&prj.pages) {
             if self.pages.get(key).is_some_and(|have| **have == *page) {
