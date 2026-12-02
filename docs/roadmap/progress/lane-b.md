@@ -25,7 +25,7 @@ State on 2026-12-01.
 | 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Merged (arch/next `2fb973b5`), 2.8 is complete; the 16 further languages lack its new texts |
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.7 PR 2 | #90 | `feat/block-formats` | Building, stacked on #84 and #83: formats on property definitions, names bound to property IDs, `eval_format` |
-| 2.2 | | | Plan being written (no code yet) |
+| 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), not started: 2.2a (4 PRs, identifiers with hidden IDs) next after #90, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
@@ -71,3 +71,12 @@ first option until answered.
 4. Step budget: fixed 10,000 steps, or a project setting with a maximum?
 5. Error values: `#ERR` with the message in the tooltip plus a check finding, or an empty value?
 6. Template formulas: keep the template dialect, or convert stored ones once through `archive::convert`?
+
+From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with the first option until answered.
+
+7. "No tag stored as text": the saved forms only, with the text derived in memory, or no text field in memory either?
+8. Older versions: no text copy (they open the file read-only, without structure), or a copy that breaks the done-when?
+9. Page codes such as `&EFS`: stay text until 4.6, or become segments now?
+10. 2.2b: a step of its own right after 2.3, or part of 2.19?
+11. Roadmap: 2.2 stays for 2.2a and 2.2b gets an item of its own, or one row of size L?
+12. Renaming an identifier used on released pages: allowed and listed, or refused as for a single device?
