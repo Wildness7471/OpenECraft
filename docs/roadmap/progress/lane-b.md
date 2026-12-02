@@ -11,27 +11,29 @@ State on 2026-12-01.
 
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
-| 2.6 PR 4 | #35 | `feat/prop-typed-values` | Claimed while blocked (unclaimed, blocks PR 5 to 8); queued |
-| 2.6 PR 9 | #32 | `feat/prop-library-macros` | Built; review found compile errors; fixing |
-| 2.6 PR 5 | | | Blocked: needs PR 4 |
-| 2.6 PR 6 | | | Blocked: needs PR 5 |
-| 2.6 PR 7 | | | Blocked: needs PR 4 |
-| 2.6 PR 8 | | | Blocked: needs PR 5 and 7 |
-| 2.9 | #33 | `feat/property-catalog-pages` | Built; compiling and gating |
+| 2.6 PR 5 | #40 | `feat/prop-rows` | Claimed; build starts after the merge train below |
+| 2.6 PR 6 | | | Needs PR 5 |
+| 2.6 PR 7 | #41 | `feat/prop-paths` | Claimed; build starts after the merge train below |
+| 2.6 PR 8 | | | Needs PR 5 and 7 |
+| 2.6 PR 9 | #32 | `feat/prop-library-macros` | Reviewed, fixed; in merge train with #33, gates running |
+| 2.9 | #33 | `feat/property-catalog-pages` | Reviewed (approved); in merge train with #32, gates running |
+| 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
 
-- `docs/roadmap/progress/README.md` and `docs/roadmap/tools/phase-items.js` were not on the fork when lane B
-  started; lane B runs an equivalent inline workflow (Sonnet builder in its own worktree, independent review, Sonnet
-  fix).
-- 2.6 PR 9 is smaller than planned: export / import of the property library (`export_property_library`,
-  `import_property_library`) and `Library::merge` by ID landed with #26 and #31.
-
-- Windows Smart App Control blocked every cargo build script until it was switched off on 2026-12-01; the first
-  builds of PR 9 and 2.9 were written without compiling.
+- 2.6 PR 9 is smaller than planned: export / import of the property library and `Library::merge` by ID landed with
+  #26 and #31. It adds definitions carried by macros and the project setting *Property definitions of inserted
+  macros* (ask, take over, do not take over); the editor writes it through `Session::edit`, the core and API
+  functions that take the project are listed in `legacy_writes.txt` (macros.rs 3, builtin/management.rs 12).
+- Left for 2.6 PR 5 (review of #39 / #35): `define` should normalise a custom property's default through `check` so
+  the text API never mixes units; redefining a custom `Real` with a new `unit_group` reads old values as SI.
+- 2.9 review nits not done: the lead says "where its value comes from" but no page shows the `fallback`; the 16
+  further website catalogs lack the new texts.
+- The first builds of 2.6 PR 9 and 2.9 ran while Windows Smart App Control blocked cargo build scripts; it is off now.
+  Full workspace test runs on this machine (16 GB) failed with "invalid metadata" under memory pressure; lane B
+  runs the tests one package at a time with `-j 6`.
+- Lane B commits before 2026-12-01 20:00 carry the `Wildness7471` noreply address; later ones the lane identity.
 
 ## Questions for the maintainer
 
-1. `docs/roadmap/progress/README.md`, `lane-b.md` and `docs/roadmap/tools/phase-items.js` were missing on
-   `origin/docs/architecture-first`. Is another lane meant to push them, or should lane B's inline workflow be
-   committed as `phase-items.js`?
+None yet.
