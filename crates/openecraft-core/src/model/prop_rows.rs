@@ -125,6 +125,18 @@ impl PropRows {
         PropRows { rows: self.rows.iter().filter(|(k, _)| pick(k.0)).map(|(k, c)| (*k, c.clone())).collect(), stray: Vec::new() }
     }
 
+    /// The rows grouped by `owner` of their object, in one pass (objects without an
+    /// owner are left out).
+    pub fn group_by(&self, owner: impl Fn(ObjectId) -> Option<u64>) -> BTreeMap<u64, PropRows> {
+        let mut out: BTreeMap<u64, PropRows> = BTreeMap::new();
+        for (k, c) in &self.rows {
+            if let Some(o) = owner(k.0) {
+                out.entry(o).or_default().rows.insert(*k, c.clone());
+            }
+        }
+        out
+    }
+
     /// Removes the rows of the objects `pick` selects.
     pub fn remove_where(&mut self, pick: impl Fn(ObjectId) -> bool) {
         self.rows.retain(|k, _| !pick(k.0));

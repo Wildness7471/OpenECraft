@@ -517,3 +517,27 @@ fn rows_are_merged_by_object_and_property_from_the_side_that_owns_them() {
     let out = merge(&mine, &cleared, &Owned { project: false, pages: [p2].into() });
     assert_eq!(text(&out, 101), None);
 }
+
+#[test]
+fn rows_of_many_pages_are_compared_by_page() {
+    use crate::properties::{self, Object};
+    let (mut a, _) = project_with_rows();
+    for i in 0..300u64 {
+        let id = 1000 + 3 * i;
+        let mut pg = Page::new(id, &format!("p{i}"), "", crate::model::PageKind::Schematic);
+        pg.symbols.push(crate::model::SymbolInst { id: id + 1, sym: "coil".into(), tag: format!("-Q{i}"), ..Default::default() });
+        a.pages.push(pg);
+    }
+    a.normalize();
+    for i in 0..300u64 {
+        properties::set(&mut a, &Object::Function(1001 + 3 * i), "user.note", "x").unwrap();
+    }
+    let mut b = a.clone();
+    assert!(changes(&a, &b).is_empty());
+    properties::set(&mut b, &Object::Function(1001 + 3 * 123), "user.note", "y").unwrap();
+    assert_eq!(changes(&a, &b), [Target::Page(1000 + 3 * 123)].into());
+    // Merged: the page I own brings its row, the others stay as the server has them.
+    let merged = merge(&a, &b, &Owned { project: false, pages: [1000 + 3 * 123].into() });
+    assert_eq!(properties::get(&merged, &Object::Function(1001 + 3 * 123), "user.note"), "y");
+    assert_eq!(properties::get(&merged, &Object::Function(1001 + 3 * 7), "user.note"), "x");
+}

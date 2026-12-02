@@ -2767,7 +2767,8 @@ impl Project {
             self.clients.0.insert(0, crate::objectid::Client { number: 0, name: "local".into() });
         }
         self.sync_device_ids();
-        self.property_db.assign_ids(self.client);
+        let floor = self.property_rows.next_prop_above((self.client as u32 + 1) << 16);
+        self.property_db.assign_ids_above(self.client, floor);
         // Make sure each symbol has a designation for each pin.
         let symbols = self.symbol_table();
         for pg in &mut self.pages {

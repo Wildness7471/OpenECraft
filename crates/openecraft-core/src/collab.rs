@@ -827,13 +827,13 @@ fn page_objects(p: &Page) -> impl Iterator<Item = u64> + '_ {
     std::iter::once(p.id).chain(p.symbols.iter().map(|s| s.id))
 }
 
-/// The property rows of the page's objects.
-fn page_rows(prj: &Project, p: &Page) -> crate::model::prop_rows::PropRows {
+/// The property rows of the objects of each page, in one pass over the rows.
+fn rows_by_page(prj: &Project) -> std::collections::BTreeMap<u64, crate::model::prop_rows::PropRows> {
     if prj.property_rows.is_empty() {
         return Default::default();
     }
-    let ids: BTreeSet<u64> = page_objects(p).collect();
-    prj.property_rows.extract(|id| ids.contains(&id))
+    let owner: std::collections::HashMap<u64, u64> = prj.pages.iter().flat_map(|p| page_objects(p).map(move |o| (o, p.id))).collect();
+    prj.property_rows.group_by(|o| owner.get(&o).copied())
 }
 
 /// The property rows of the objects that are not on a page (project, devices, cables).
@@ -872,10 +872,12 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     if !mine.property_rows.is_empty() || !theirs.property_rows.is_empty() {
         let on_pages: BTreeSet<u64> = pages.iter().flat_map(page_objects).collect();
         out.property_rows.remove_where(|id| on_pages.contains(&id));
+        let (mut rows_mine, mut rows_theirs) = (rows_by_page(mine), rows_by_page(theirs));
         for p in &pages {
-            let side = if from_mine.contains(&p.id) { mine } else { theirs };
-            let ids: BTreeSet<u64> = page_objects(p).collect();
-            out.property_rows.absorb(side.property_rows.extract(|id| ids.contains(&id)));
+            let side = if from_mine.contains(&p.id) { &mut rows_mine } else { &mut rows_theirs };
+            if let Some(rows) = side.remove(&p.id) {
+                out.property_rows.absorb(rows);
+            }
         }
     }
     out.pages = pages;
@@ -1129,9 +1131,11 @@ fn same_data(a: &Project, b: &Project) -> bool {
 /// as project-wide changes (new pages).
 pub fn changes(a: &Project, b: &Project) -> BTreeSet<Target> {
     let mut out = BTreeSet::new();
+    let rows_differ = a.property_rows != b.property_rows;
+    let (rows_a, rows_b) = if rows_differ { (rows_by_page(a), rows_by_page(b)) } else { Default::default() };
     for pb in &b.pages {
         match page(a, pb.id) {
-            Some(pa) if pa == pb && (a.property_rows == b.property_rows || page_rows(a, pa) == page_rows(b, pb)) => {}
+            Some(pa) if pa == pb && (!rows_differ || rows_a.get(&pa.id) == rows_b.get(&pb.id)) => {}
             Some(_) => {
                 out.insert(Target::Page(pb.id));
             }

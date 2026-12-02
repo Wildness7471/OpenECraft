@@ -10,7 +10,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   property in shared projects. Values of properties this version does not know, for example
   from a newer file, are no longer lost when the project is saved: they are kept, and
   Project information and `project_info` show their number. Redefining a custom property
-  with another unit group or type is refused while it has values.
+  with another unit group (or a quantity as another type) is refused while it has values,
+  also by a property library import, and saving a quantity property again no longer
+  multiplies its default. Inserting a subproject brings the custom values edited in it,
+  and revisions and project comparisons see changes of custom values.
 - **Macros carry their property definitions:** a saved macro keeps the user defined
   property definitions its values use. When it is inserted into a project that lacks
   them, the project setting *Property definitions of inserted macros* (Settings ›

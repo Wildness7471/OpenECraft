@@ -359,6 +359,11 @@ impl Library {
     /// skipped. A property whose id another one of this library has gets a new id
     /// with the next free one of `client`.
     pub fn merge(&mut self, other: Library, client: u16) -> usize {
+        self.merge_above(other, client, 0)
+    }
+
+    /// [`Library::merge`] with new ids from `floor` on ([`Library::assign_ids_above`]).
+    pub fn merge_above(&mut self, other: Library, client: u16, floor: u32) -> usize {
         let mut n = 0;
         for d in other.properties {
             if builtin_def(&d.key).is_some() || check_user_key(&d.key).is_err() {
@@ -380,7 +385,7 @@ impl Library {
             }
             n += 1;
         }
-        self.assign_ids(client);
+        self.assign_ids_above(client, floor);
         for f in other.functions {
             if functions::builtin_def(&f.key).is_some() {
                 continue;
@@ -467,11 +472,14 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     }
     let mut d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
     // The default is stored like a value: a quantity in SI, so the text API never mixes units.
-    d.default = d.check(&d.default)?;
-    if let Some(old) = prj.property_db.properties.iter().find(|x| x.key == d.key) {
+    // The stored default itself is not read again (a re-save would take SI as the display unit).
+    let old = prj.property_db.properties.iter().find(|x| x.key == d.key);
+    if old.is_none_or(|o| o.default != d.default || o.ty != d.ty || o.unit_group != d.unit_group) {
+        d.default = d.check(&d.default)?;
+    }
+    if let Some(old) = old {
         // Values in SI of one group are not values of another: refuse instead of rereading them.
-        let meaning = |p: &PropDef| (p.ty == DataType::Quantity).then(|| p.unit_group.trim().to_string());
-        if meaning(old) != meaning(&d) && has_values(prj, old) {
+        if quantity_group(old) != quantity_group(&d) && has_values(prj, old) {
             return Err(tr_fmt!("{} has values: remove them before changing its unit group or type", d.key));
         }
     }
@@ -483,6 +491,30 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
     prj.property_db.assign_ids_above(prj.client, floor);
     Ok(())
+}
+
+/// Merges a library into the definitions of the project ([`Library::merge`]) the way
+/// [`define`] would: a new id never is one whose rows are left, and a definition with
+/// values keeps its quantity unit group (its entry is skipped, as the values are SI of
+/// that group). Returns the number of entries taken over.
+pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
+    lib.properties.retain(|d| {
+        let old = prj.property_db.properties.iter().find(|x| x.key == d.key || (!d.id.is_none() && x.id == d.id));
+        old.is_none_or(|o| quantity_group(o) == quantity_group(d) || !has_values(prj, o))
+    });
+    // An id with rows but no definition is a removed property's: its rows stay hidden.
+    for d in &mut lib.properties {
+        if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
+            d.id = PropId(0);
+        }
+    }
+    let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
+    let client = prj.client;
+    prj.property_db.merge_above(lib, client, floor)
+}
+
+fn quantity_group(p: &PropDef) -> Option<String> {
+    (p.ty == DataType::Quantity).then(|| p.unit_group.trim().to_string())
 }
 
 /// Whether any object has a value of the user defined property, as a row or as text.
@@ -555,6 +587,68 @@ pub fn row_texts(prj: &Project, object: rows::ObjectId) -> Vec<(String, String)>
             Some((if index > 0 { format!("{key}[{index}]") } else { key.clone() }, rows::text_of(value)))
         })
         .collect()
+}
+
+/// The `values` of an object with its rows as text (a row hides the text of its key):
+/// what the object held before file format 4.
+fn merged_values(prj: &Project, object: rows::ObjectId, values: &Values) -> Values {
+    let mut out = values.clone();
+    out.extend(row_texts(prj, object));
+    out
+}
+
+/// The pages with the rows of their objects as text values. Revisions, baselines and the
+/// comparison between projects read pages this way: a snapshot of an older file holds
+/// its values in the maps, one of a newer file has them in its rows, and both look
+/// the same.
+pub fn pages_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Page]> {
+    let has = |pg: &Page| prj.property_rows.has_object(pg.id) || pg.symbols.iter().any(|s| prj.property_rows.has_object(s.id));
+    if prj.property_rows.is_empty() || !prj.pages.iter().any(has) {
+        return std::borrow::Cow::Borrowed(&prj.pages);
+    }
+    let mut pages = prj.pages.clone();
+    for pg in pages.iter_mut().filter(|pg| has(pg)) {
+        pg.values = merged_values(prj, pg.id, &pg.values);
+        for s in &mut pg.symbols {
+            s.values = merged_values(prj, s.id, &s.values);
+        }
+    }
+    std::borrow::Cow::Owned(pages)
+}
+
+/// The devices with their rows as text values ([`pages_with_rows`]).
+pub fn devices_with_rows(prj: &Project) -> std::borrow::Cow<'_, BTreeMap<String, DeviceData>> {
+    let has = |tag: &String| prj.device_id(tag).is_some_and(|id| prj.property_rows.has_object(id));
+    if prj.property_rows.is_empty() || !prj.devices.keys().any(has) {
+        return std::borrow::Cow::Borrowed(&prj.devices);
+    }
+    let mut devices = prj.devices.clone();
+    for (tag, d) in devices.iter_mut().filter(|(t, _)| has(t)) {
+        d.values = merged_values(prj, prj.device_id(tag).unwrap_or(0), &d.values);
+    }
+    std::borrow::Cow::Owned(devices)
+}
+
+/// The cables with their rows as text values ([`pages_with_rows`]).
+pub fn cables_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Cable]> {
+    if prj.property_rows.is_empty() || !prj.cables.iter().any(|c| prj.property_rows.has_object(c.id)) {
+        return std::borrow::Cow::Borrowed(&prj.cables);
+    }
+    let mut cables = prj.cables.clone();
+    for c in cables.iter_mut().filter(|c| prj.property_rows.has_object(c.id)) {
+        c.values = merged_values(prj, c.id, &c.values);
+    }
+    std::borrow::Cow::Owned(cables)
+}
+
+/// The project information with its rows as text values ([`pages_with_rows`]).
+pub fn info_with_rows(prj: &Project) -> std::borrow::Cow<'_, ProjectInfo> {
+    if !prj.property_rows.has_object(0) {
+        return std::borrow::Cow::Borrowed(&prj.info);
+    }
+    let mut info = prj.info.clone();
+    info.properties = merged_values(prj, 0, &info.properties);
+    std::borrow::Cow::Owned(info)
 }
 
 /// The number of rows no definition explains or this version cannot read: values of a

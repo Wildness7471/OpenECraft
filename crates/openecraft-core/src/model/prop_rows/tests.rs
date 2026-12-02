@@ -374,3 +374,127 @@ fn a_file_without_custom_values_converts_without_a_step() {
     assert!(conversion.converted() && conversion.steps.is_empty());
     assert!(up.property_rows.is_empty());
 }
+
+#[test]
+fn saving_a_quantity_definition_again_keeps_its_default() {
+    let mut prj = project();
+    let d = PropDef { key: "user.p".into(), name: "P".into(), class: ObjectClass::Device, ty: DataType::Quantity, unit_group: "power".into(), unit: "kW".into(), default: "5.5 kW".into(), ..Default::default() };
+    properties::define(&mut prj, d).unwrap();
+    let stored = properties::all_defs(&prj).find(|d| d.key == "user.p").unwrap().clone();
+    assert_eq!(stored.default, "5500");
+    // The editor saves the stored definition again.
+    for _ in 0..3 {
+        let again = properties::all_defs(&prj).find(|d| d.key == "user.p").unwrap().clone();
+        properties::define(&mut prj, again).unwrap();
+    }
+    assert_eq!(properties::all_defs(&prj).find(|d| d.key == "user.p").unwrap().default, "5500");
+    // With the default as the editor shows it.
+    let shown = PropDef { default: stored.format(&stored.default), ..stored.clone() };
+    assert_eq!(shown.default, "5.5 kW");
+    properties::define(&mut prj, shown).unwrap();
+    assert_eq!(properties::all_defs(&prj).find(|d| d.key == "user.p").unwrap().default, "5500");
+    // Another unit of the group does not read the SI default again either.
+    properties::define(&mut prj, PropDef { unit: "W".into(), ..stored }).unwrap();
+    assert_eq!(properties::get(&prj, &Object::Device("-M1".into()), "user.p"), "5500");
+}
+
+#[test]
+fn a_library_import_neither_reuses_an_id_with_rows_nor_changes_a_unit_group_under_values() {
+    let mut prj = project();
+    let a = define(&mut prj, "user.a", DataType::Quantity, "power", ObjectClass::Device);
+    let device = Object::Device("-M1".into());
+    properties::set(&mut prj, &device, "user.a", "3 kW").unwrap();
+    let def = |id: PropId, key: &str, group: &str| PropDef {
+        id,
+        key: key.into(),
+        name: key.into(),
+        class: ObjectClass::Device,
+        ty: if group.is_empty() { DataType::Text } else { DataType::Quantity },
+        unit_group: group.into(),
+        unit: if group.is_empty() { "" } else { "m" }.into(),
+        ..Default::default()
+    };
+    // Another group under the values: refused, the entry is skipped.
+    let lib = properties::Library { properties: vec![def(a, "user.a", "length")], ..Default::default() };
+    assert_eq!(properties::merge_library(&mut prj, lib), 0);
+    assert_eq!(properties::get(&prj, &device, "user.a"), "3000");
+    // The definition is removed and its rows stay hidden: an entry with its id gets a new one.
+    properties::undefine(&mut prj, "user.a").unwrap();
+    assert!(prj.property_rows.has_prop(a));
+    let lib = properties::Library { properties: vec![def(a, "user.b", "")], ..Default::default() };
+    assert_eq!(properties::merge_library(&mut prj, lib), 1);
+    let b = properties::all_defs(&prj).find(|d| d.key == "user.b").unwrap().id;
+    assert_ne!(b, a);
+    assert_eq!(properties::get(&prj, &device, "user.b"), "");
+    // Normalizing does not hand out the id either.
+    prj.property_db.properties.push(def(PropId(0), "user.d", ""));
+    prj.normalize();
+    let ids: Vec<PropId> = prj.property_db.properties.iter().map(|d| d.id).collect();
+    assert!(!ids.contains(&a));
+    assert_eq!(ids.iter().collect::<std::collections::BTreeSet<_>>().len(), ids.len());
+}
+
+#[test]
+fn an_inserted_subproject_brings_the_custom_values_edited_in_it() {
+    let mut prj = crate::sample::demo_project();
+    let power = PropDef { key: "user.power".into(), name: "Power".into(), class: ObjectClass::Device, ty: DataType::Quantity, unit_group: "power".into(), unit: "kW".into(), ..Default::default() };
+    properties::define(&mut prj, power).unwrap();
+    properties::define(&mut prj, PropDef { key: "user.note".into(), name: "Note".into(), class: ObjectClass::Function, ..Default::default() }).unwrap();
+    properties::define(&mut prj, PropDef { key: "user.page".into(), name: "Page note".into(), class: ObjectClass::Page, ..Default::default() }).unwrap();
+    let ids = crate::subproject::select_pages(&prj, &["2".into()], "").unwrap();
+    let mut sub = crate::subproject::extract(&mut prj, "Power", "", &ids, "2026-10-24").unwrap();
+    let symbol = sub.pages[0].symbols.iter().find(|s| !s.tag.is_empty()).unwrap().clone();
+    let (tag, sid, pid) = (symbol.tag.clone(), symbol.id, sub.pages[0].id);
+    properties::set(&mut sub, &Object::Device(tag.clone()), "user.power", "7 kW").unwrap();
+    properties::set(&mut sub, &Object::Function(sid), "user.note", "from the subcontractor").unwrap();
+    properties::set(&mut sub, &Object::Page(pid), "user.page", "page note").unwrap();
+    // The main project has an older value that the subproject replaces.
+    properties::set(&mut prj, &Object::Device(tag.clone()), "user.power", "1 kW").unwrap();
+    crate::subproject::insert(&mut prj, &sub, "2026-10-25").unwrap();
+    assert_eq!(properties::get(&prj, &Object::Device(tag), "user.power"), "7000");
+    assert_eq!(properties::get(&prj, &Object::Function(sid), "user.note"), "from the subcontractor");
+    assert_eq!(properties::get(&prj, &Object::Page(pid), "user.page"), "page note");
+}
+
+#[test]
+fn revisions_and_comparisons_see_custom_values_and_old_files_do_not_look_changed() {
+    let mut prj = crate::sample::demo_project();
+    properties::define(&mut prj, PropDef { key: "user.note".into(), name: "Note".into(), class: ObjectClass::Function, ..Default::default() }).unwrap();
+    properties::define(&mut prj, PropDef { key: "user.level".into(), name: "Level".into(), class: ObjectClass::Device, ..Default::default() }).unwrap();
+    let sid = prj.pages[1].symbols[0].id;
+    let dev = Object::Device(prj.devices.keys().next().unwrap().clone());
+    properties::set(&mut prj, &Object::Function(sid), "user.note", "a").unwrap();
+    properties::set(&mut prj, &dev, "user.level", "1").unwrap();
+    crate::revision::create(&mut prj, "A", "2026-10-20", "NS", "first", false);
+    assert!(crate::revision::pending(&prj).is_empty());
+    let released = prj.clone();
+
+    // The state of a file of format 3: the values in the maps, also in the revision.
+    let mut old = prj.clone();
+    let text = serde_json::to_value(&old).unwrap();
+    assert!(text.get("property_rows").is_some());
+    old.property_rows.remove_where(|_| true);
+    old.pages[1].symbols[0].values.insert("user.note".into(), "a".into());
+    let mut snapshot = old.revisions[0].pages.0.as_ref().clone();
+    snapshot[1].symbols[0].values.insert("user.note".into(), "a".into());
+    old.revisions[0].pages = crate::revision::Snapshot(std::sync::Arc::new(snapshot));
+    old.move_values_to_rows();
+    assert!(old.property_rows.has_object(sid));
+    assert!(crate::revision::pending(&old).is_empty(), "{:?}", crate::revision::pending(&old));
+
+    // A value changed in a row is a change of its page and of its device.
+    properties::set(&mut prj, &Object::Function(sid), "user.note", "b").unwrap();
+    properties::set(&mut prj, &dev, "user.level", "2").unwrap();
+    let pending = crate::revision::pending(&prj);
+    assert!(pending.iter().any(|c| c.changes.iter().any(|c| c.details.iter().any(|d| d.new.contains("user.note = b")))), "{pending:?}");
+    let d = crate::compare::diff(&prj, &released);
+    assert!(d.iter().any(|x| matches!(x.item, crate::compare::Item::Device(_))), "{d:?}");
+    assert!(d.iter().any(|x| matches!(x.item, crate::compare::Item::Page(_))), "{d:?}");
+    // Taking the differences over gives the old values back, as rows.
+    let items: Vec<_> = d.iter().map(|x| x.item.clone()).collect();
+    crate::compare::take_all(&mut prj, &released, &items);
+    assert!(crate::compare::diff(&prj, &released).is_empty());
+    assert_eq!(properties::get(&prj, &Object::Function(sid), "user.note"), "a");
+    assert_eq!(properties::get(&prj, &dev, "user.level"), "1");
+    assert!(prj.property_rows.has_object(sid));
+}

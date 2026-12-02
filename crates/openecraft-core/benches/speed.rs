@@ -11,6 +11,7 @@
 
 use openecraft_core::analysis::{Analysis, Cache};
 use openecraft_core::geom::P;
+use openecraft_core::model::prop_value::PropValue;
 use openecraft_core::model::Project;
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
 use openecraft_core::symbols::Anchor;
@@ -33,6 +34,7 @@ const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
 const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
+const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0] };
 const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [15_000.0, 120_000.0] };
 
 /// A Draw that only counts what it is given.
@@ -115,6 +117,18 @@ fn main() {
             next += 7;
             draw_page(&mut Count::default(), &prj, &an.index, &an, (page + next) % pages, &opts);
         }));
+
+        // A custom value on every symbol: what the server sync compares on every change.
+        let def = openecraft_core::properties::PropDef { key: "user.bench".into(), name: "Bench".into(), class: openecraft_core::properties::ObjectClass::Function, ..Default::default() };
+        openecraft_core::properties::define(&mut prj, def).expect("define");
+        let prop = openecraft_core::properties::all_defs(&prj).find(|d| d.key == "user.bench").expect("defined").id;
+        let ids: Vec<u64> = prj.pages.iter().flat_map(|p| p.symbols.iter().map(|s| s.id)).collect();
+        for id in &ids {
+            prj.property_rows.set(*id, prop, 0, Some(PropValue::Text("x".into())));
+        }
+        let mut other = prj.clone();
+        other.property_rows.set(ids[ids.len() / 2], prop, 0, Some(PropValue::Text("y".into())));
+        ok &= report(pages, size, &COLLAB, median_ms(runs(5), || assert_eq!(openecraft_core::collab::changes(&prj, &other).len(), 1)));
 
         ok &= report(pages, size, &CHECKS, median_ms(runs(3), || drop(openecraft_core::checks::run_builtin(&prj, &an))));
     }
