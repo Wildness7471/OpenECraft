@@ -23,7 +23,11 @@ no caben en su página.
 
 Los nombres van en snake_case y son únicos entre todos los plugins; los comandos no deben
 tomar el nombre de una herramienta integrada. Los cambios que un comando hace en el
-proyecto son un solo paso de deshacer.
+proyecto son un solo paso de deshacer: cada interfaz ejecuta un comando como una
+transacción del registro de operaciones del proyecto (con el nombre del comando y la
+interfaz), un comando que falla no cambia nada, y los ajustes que lo siguen (aparatos que
+siguen los marcos de estructura, prensaestopas) forman parte del mismo paso. El proyecto
+que devuelve un plugin externo se registra como la diferencia con el proyecto recibido.
 `openecraft-cli plugins` lista los plugins cargados, *Herramientas › Gestionar plugins* en
 el editor los activa y desactiva (el editor lo recuerda).
 

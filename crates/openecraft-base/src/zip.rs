@@ -98,7 +98,7 @@ pub fn read_zip(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     read_zip_limited(bytes, MAX_UNPACKED)
 }
 
-pub(crate) fn read_zip_limited(bytes: &[u8], limit: usize) -> Result<Vec<(String, Vec<u8>)>, String> {
+pub fn read_zip_limited(bytes: &[u8], limit: usize) -> Result<Vec<(String, Vec<u8>)>, String> {
     let damaged = || tr("The archive is damaged").to_string();
     let u16_at = |i: usize| bytes.get(i..i + 2).map(|b| u16::from_le_bytes([b[0], b[1]])).ok_or_else(damaged);
     let u32_at = |i: usize| bytes.get(i..i + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).ok_or_else(damaged);

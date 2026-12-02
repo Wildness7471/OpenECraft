@@ -6,6 +6,7 @@ use crate::issue::Severity;
 fn same_seed_same_project() {
     assert_eq!(bench_project(120, 7).to_json(), bench_project(120, 7).to_json());
     assert_ne!(bench_project(120, 7).to_json(), bench_project(120, 8).to_json());
+    assert_eq!(bench_project(120, 7).pages.iter().map(|p| p.symbols.len()).sum::<usize>(), 2041);
 }
 
 #[test]
