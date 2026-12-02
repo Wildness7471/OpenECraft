@@ -725,7 +725,7 @@ pub fn origin(prj: &Project, obj: &Object, key: &str) -> Origin {
 /// Sets a property ("" removes the value).
 pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<(), String> {
     let d = valid_key(prj, key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?.clone();
-    if !obj.classes(prj).contains(&d.class) {
+    if !obj.classes(prj).iter().any(|c| crate::schema::applies(&d, *c)) {
         return Err(tr_fmt!("{} is not a property of {}", d.title(), obj.title(prj)));
     }
     if d.read_only {
@@ -783,7 +783,7 @@ pub fn keys_of<'a>(prj: &'a Project, obj: &Object, relevant: bool, filled: bool)
     let groups = function_def(prj, obj).map(|f| f.category.groups());
     let channels=if let Object::Function(id)=obj {find_symbol(prj,*id).and_then(|(_,s)|prj.symbol(&s.sym)).map(|d|d.plc_channels.len()).unwrap_or(0)} else {0};
     let mut out = Vec::new();
-    for d in all_defs(prj).filter(|d| classes.contains(&d.class)) {
+    for d in all_defs(prj).filter(|d| classes.iter().any(|c| crate::schema::applies(d, *c))) {
         if relevant && !d.group.is_common() && !(channels>0 && d.group==Group::Plc) && groups.is_some_and(|g| !g.contains(&d.group)) {
             continue;
         }
