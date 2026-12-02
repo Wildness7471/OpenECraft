@@ -597,6 +597,7 @@ fn schemes_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, acti
         }
         let titles: Vec<String> = scheme.entries.iter().map(|e| properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone())).collect();
         let added = key_picker(ui, prj, &classes, false, tr("➕ Property"));
+        let layer_names: Vec<String> = prj.layers.iter().map(|l| l.name.clone()).collect();
         let Some(s) = prj.property_db.schemes.iter_mut().find(|s| s.name == scheme.name) else { return };
         ui.horizontal(|ui| {
             ui.label(tr("Description"));
@@ -626,6 +627,8 @@ fn schemes_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, acti
             let y = s.entries.iter().map(|e| e.offset.y + 2.8).fold(0.0, f32::max);
             s.entries.push(PlacedProp { key: k, offset: openecraft_core::geom::p(0.0, y), ..Default::default() });
         }
+        super::arrangement_ui::arranged(ui, "scheme_pin_labels", tr("Connection point designations"), &mut s.pin_labels, true, &layer_names);
+        super::arrangement_ui::arranged(ui, "scheme_contact_image", tr("Contact image"), &mut s.contact_image, false, &layer_names);
         ui.weak(tr("Positions are relative to the lower right corner of the symbol."));
         ui.horizontal(|ui| {
             if ui.button(tr("Place again at all symbols using it")).clicked() {

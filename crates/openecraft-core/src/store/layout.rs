@@ -284,7 +284,7 @@ impl ProjectFolder {
         let mut removed = changes.removed.clone();
         removed.extend(library::extract(&mut records)?);
         removed.extend(library::removals(&changes.removed));
-        removed.extend(library::stale(&records, &changes.records, seen.keys()));
+        removed.extend(library::stale(&records, &changes.records, &changes.removed, seen.keys()));
         let all = [&changes.pages, &records, &changes.files];
         let layout = layout_of(all.iter().flat_map(|set| set.keys()));
         if layout > self.manifest.layout {

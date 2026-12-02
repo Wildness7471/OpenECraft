@@ -216,6 +216,11 @@ pub fn add_box(prj: &mut Project, page_i: usize, a: P, b: P, tag: &str, function
     }
     s.function_text = function_text.into();
     s.size = Some(p(r.width(), r.height()));
+    // The default arrangement was placed for the usual size of the box: its offsets are
+    // relative to the lower right corner, so place it again for the drawn one.
+    if let Some(scheme) = crate::props::scheme(prj, &s.scheme).cloned() {
+        crate::props::apply_scheme(&prj.symbol_table(), &mut s, &scheme);
+    }
     let id = s.id;
     prj.pages[page_i].symbols.push(s);
     Ok(id)

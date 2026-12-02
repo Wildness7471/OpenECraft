@@ -164,10 +164,11 @@ pub fn removals(removed: &BTreeSet<String>) -> BTreeSet<String> {
 }
 
 /// Of the library files that the folder knows, those of items of a whole-file record
-/// that `changed` holds (before [`extract`]) which the new `files` (after it) no
+/// that `changed` holds (before [`extract`]) or `removed` names (a record without items
+/// is not written at all) which the new `files` (after it) no
 /// longer hold.
-pub fn stale<'a>(files: &Files, changed: &Files, known: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
-    let forms: Vec<&Kind> = KINDS.iter().filter(|k| matches!(k.source, Source::Whole { file, .. } if changed.contains_key(file))).collect();
+pub fn stale<'a>(files: &Files, changed: &Files, removed: &BTreeSet<String>, known: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
+    let forms: Vec<&Kind> = KINDS.iter().filter(|k| matches!(k.source, Source::Whole { file, .. } if changed.contains_key(file) || removed.contains(file))).collect();
     known.filter(|rel| !files.contains_key(*rel) && forms.iter().any(|k| rel.starts_with(&item_dir(k)) || **rel == order_path(k))).cloned().collect()
 }
 

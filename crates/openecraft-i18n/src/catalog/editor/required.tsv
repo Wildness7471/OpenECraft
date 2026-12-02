@@ -630,7 +630,7 @@ Connectors	Stecker	Connecteurs	Conectores
 Connects free connection points of the selected symbols with facing ones	Verbindet freie Anschlüsse der ausgewählten Symbole mit gegenüberliegenden	Relie les connexions libres des symboles sélectionnés à celles en vis-à-vis	Conecta los puntos de conexión libres de los símbolos seleccionados con los enfrentados
 Connects to the project server and shows its projects, without the project of the last session	Verbindet mit dem Projektserver und zeigt seine Projekte, ohne das Projekt der letzten Sitzung	Se connecte au serveur de projets et affiche ses projets, sans le projet de la dernière session	Se conecta al servidor de proyectos y muestra sus proyectos, sin el proyecto de la última sesión
 Consecutive addresses from the start byte, in schematic order	Aufeinanderfolgende Adressen ab dem Startbyte, in Schaltplan-Reihenfolge	Adresses consécutives à partir de l'octet de départ, dans l'ordre du schéma	Direcciones consecutivas desde el byte inicial, en el orden del esquema
-Contact image	Schaltbild der Kontakte	Image des contacts	Imagen de contactos
+Contact image	Kontaktspiegel	Image des contacts	Imagen de contactos
 Contact image below coils	Kontaktspiegel unter Spulen	Image de contacts sous les bobines	Imagen de contactos bajo las bobinas
 Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Inhalt einer inaktiven Option ist ausgeblendet: Er wird nicht gezeichnet, ausgewertet, berichtet oder exportiert.	Le contenu d'une option inactive est masqué : il n'est ni dessiné, ni évalué, ni listé dans les rapports, ni exporté.	El contenido de una opción inactiva está oculto: no se dibuja, evalúa, informa ni exporta.
 Context	Kontext	Contexte	Contexto

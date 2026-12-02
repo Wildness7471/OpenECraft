@@ -1391,10 +1391,15 @@ type ContactRow = (ContactKind, Vec<String>, Option<(String, usize)>);
 
 #[allow(clippy::too_many_arguments)]
 fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, page_i: usize, tag: &str, auxs: &[Loc], bounds: &R, vertical: bool, ink: Ink) {
-    if at.is_some_and(|a| a.text.hidden) {
+    if at.is_some_and(|a| a.text.hidden || !graphics::shown(prj, &a.text.layer, export)) {
         return;
     }
+    // The rows, glyphs and links keep their upright place: the angle of the entry is no setting of the image.
+    let upright = at.map(|a| ArrangedText { angle: 0.0, ..a.clone() });
+    let at = upright.as_ref();
+    let layer = at.map(|a| a.text.layer.as_str()).filter(|l| !l.is_empty());
     let size = at.map_or(SMALL_SIZE, |a| a.height(SMALL_SIZE));
+    let pitch = 3.0 * (size / SMALL_SIZE).max(1.0);
     let shift = at.map_or_else(P::default, |a| a.offset);
     // Rows: contact kind, connection designations, cross reference (None = reserve).
     let mut rows: Vec<ContactRow> = Vec::new();
@@ -1441,18 +1446,22 @@ fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<
         } else {
             (pins.first().cloned().unwrap_or_default(), pins.get(1).cloned().unwrap_or_default())
         };
+        d.layer(layer);
         mirror_glyph(d, p(cx, y), kind, line_ink);
+        d.layer(None);
         arranged_text(d, prj, export, at, p(cx - 3.6, y), &left, size, Anchor::Right, VAnchor::Middle, text_ink);
         arranged_text(d, prj, export, at, p(cx + 3.6, y), &right, size, Anchor::Left, VAnchor::Middle, text_ink);
         let rx = (cx + 4.2 + right.chars().count() as f32 * size * 0.6).max(cx + 7.5);
         match reference {
             Some((r, page)) => {
                 arranged_text(d, prj, export, at, p(rx, y), &r, size, Anchor::Left, VAnchor::Middle, Ink::CrossRef);
+                d.layer(layer);
                 link_text(d, p(rx, y), &r, size, Anchor::Left, page);
+                d.layer(None);
             }
             None => arranged_text(d, prj, export, at, p(rx, y), "reserve", size * 0.9, Anchor::Left, VAnchor::Middle, Ink::FrameText),
         }
-        y += 3.0;
+        y += pitch;
     }
 }
 

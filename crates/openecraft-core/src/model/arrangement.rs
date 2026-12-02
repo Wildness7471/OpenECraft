@@ -274,7 +274,8 @@ impl ArrangedKind {
 /// Arrangement entry of a text the symbol draws itself, the connection point
 /// designations or the contact image: the text settings of a placed property, the
 /// text height (0 = the usual one), the angle and the shift of the texts on the page.
-/// A symbol without an entry draws these texts as before.
+/// A symbol without an entry draws these texts as before. The contact image is drawn
+/// upright whatever the angle: its rows, glyphs and links stay together.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ArrangedText {

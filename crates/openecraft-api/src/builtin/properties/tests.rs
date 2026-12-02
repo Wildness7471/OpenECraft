@@ -332,3 +332,37 @@ fn arrangements_are_edited_together_defaulted_and_checked_for_use() {
     assert_eq!(unused.len(), 1, "{unused:?}");
     assert!(unused[0].contains("Idle"));
 }
+
+#[test]
+fn editing_many_schemes_changes_only_what_differs_and_checks_what_place_property_checks() {
+    let (mut s, id) = motor_session();
+    run(&mut s, "set_properties", json!({ "object": "device:-M1", "values": { "device.rated_power": "4", "device.speed": "1450" } })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power" })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.speed" })).unwrap();
+    run(&mut s, "save_property_scheme", json!({ "name": "Plate", "id": id })).unwrap();
+    run(&mut s, "save_property_scheme", json!({ "name": "Other", "id": id })).unwrap();
+    let m2 = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "motor3", "x": 200, "y": 100 })).unwrap()["id"].as_u64().unwrap();
+    run(&mut s, "apply_property_scheme", json!({ "name": "Plate", "ids": [m2] })).unwrap();
+    // A text moved by hand stays where it is when the setting is already what it is asked to be.
+    run(&mut s, "edit_property_schemes", json!({ "settings": { "bold": true } })).unwrap();
+    run(&mut s, "place_property", json!({ "id": m2, "key": "device.speed", "dx": 33 })).unwrap();
+    let r = run(&mut s, "edit_property_schemes", json!({ "settings": { "bold": true } })).unwrap();
+    assert!(r["schemes"].as_array().unwrap().is_empty() && r["symbols"] == 0, "{r}");
+    let prj = s.project_mut().unwrap();
+    assert_eq!(prj.pages[0].symbols.iter().find(|x| x.id == m2).unwrap().props[1].offset.x, 33.0);
+
+    // No settings, a removal of placed properties, a docking to itself or to a text the scheme lacks.
+    let before = prj.property_db.clone();
+    assert!(run(&mut s, "edit_property_schemes", json!({})).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "settings": {} })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "remove": true })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "target": "pin_labels", "settings": {} })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "settings": { "dock_to": "device.speed" } })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "key": "device.speed", "settings": { "dock_to": "device.speed" } })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "key": "device.speed", "settings": { "dock_to": "device.nothing" } })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "target": "contact_image", "settings": { "angle": 45 } })).is_err());
+    assert!(run(&mut s, "arrange_symbol_text", json!({ "id": id, "target": "contact_image", "settings": { "angle": 45 } })).is_err());
+    assert_eq!(s.project_mut().unwrap().property_db, before);
+    let r = run(&mut s, "edit_property_schemes", json!({ "key": "device.speed", "settings": { "dock_to": "device.rated_power" } })).unwrap();
+    assert_eq!(r["schemes"], json!(["Plate", "Other"]));
+}

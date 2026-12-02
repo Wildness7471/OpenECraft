@@ -493,14 +493,13 @@ fn builtin_def(key: &str) -> Option<&'static PropDef> {
 }
 
 /// The scheme a new symbol of the variant `symbol` (library key) gets: the default
-/// of the variant, else the one of its function definition.
+/// of the variant, else the one of the first project function definition of that
+/// symbol that names a scheme (built-in definitions have none).
 pub fn default_scheme<'a>(prj: &'a Project, symbol: &str) -> Option<&'a crate::props::Scheme> {
-    let named = prj.property_db.symbol_schemes.get(symbol).filter(|n| !n.is_empty());
-    let own = || {
-        let key = &functions::default_for_symbol(prj, symbol).key;
-        functions::get(prj, key).map(|d| &d.scheme).filter(|n| !n.is_empty())
-    };
-    crate::props::scheme(prj, named.or_else(own)?)
+    let symbol = crate::symlib::scale_of(symbol).0;
+    let named = prj.property_db.symbol_schemes.get(symbol).and_then(|n| crate::props::scheme(prj, n));
+    let own = || prj.property_db.functions.iter().filter(|d| d.symbol == symbol && !d.scheme.is_empty()).find_map(|d| crate::props::scheme(prj, &d.scheme));
+    named.or_else(own)
 }
 
 /// Places the default scheme of the variant at a symbol that was placed without one

@@ -900,10 +900,10 @@ impl App {
                 }
             }
             if pins > 0 {
-                super::arrangement_ui::arranged(ui, "pin_labels", tr("Connection point designations"), &mut s.pin_text);
+                super::arrangement_ui::arranged(ui, "pin_labels", tr("Connection point designations"), &mut s.pin_text, true, &layer_names);
             }
             if has_contact_image {
-                super::arrangement_ui::arranged(ui, "contact_image", tr("Contact image"), &mut s.contact_text);
+                super::arrangement_ui::arranged(ui, "contact_image", tr("Contact image"), &mut s.contact_text, false, &layer_names);
             }
             if let Some(k) = added {
                 props::add(&symbols, s, &k);
@@ -921,7 +921,7 @@ impl App {
                 let id = ui.scope_id().with("new_scheme");
                 let mut name: String = ui.data_mut(|d| d.get_temp(id)).unwrap_or_default();
                 ui.add(egui::TextEdit::singleline(&mut name).hint_text(tr("Scheme name")).desired_width(90.0));
-                if ui.add_enabled(!s.props.is_empty() && !name.trim().is_empty(), egui::Button::new(tr("Save as scheme"))).on_hover_text(tr("Saves the placed properties as a placement scheme of the project")).clicked() {
+                if ui.add_enabled((!s.props.is_empty() || s.pin_text.is_some() || s.contact_text.is_some()) && !name.trim().is_empty(), egui::Button::new(tr("Save as scheme"))).on_hover_text(tr("Saves the placed properties as a placement scheme of the project")).clicked() {
                     save_scheme = Some(props::capture(&symbols, s, &name));
                     name.clear();
                 }
@@ -947,7 +947,7 @@ impl App {
                 });
             }
             if make_default {
-                let (symbol, name) = (s.sym.clone(), s.scheme.clone());
+                let (symbol, name) = (s.library_key().to_string(), s.scheme.clone());
                 if let Err(e) = self.session.edit(openecraft_core::engine::Origin::Editor, "set_default_property_scheme", |prj| props::set_default(prj, &symbol, &name)) {
                     self.notify_error(&ui.ctx().clone(), e);
                 }

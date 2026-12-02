@@ -541,3 +541,19 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, FOLDER_LAYOUT);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
+
+#[test]
+fn removing_the_only_arrangement_removes_its_library_file() {
+    let dir = temp_dir("library-arrangement").join("plant");
+    let mut prj = demo_project();
+    prj.property_db = Default::default();
+    prj.property_db.schemes.push(crate::model::props::Scheme { name: "Only".into(), pin_labels: Some(Default::default()), ..Default::default() });
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    assert!(library_files(&dir).iter().any(|f| f.starts_with("library/general/property_scheme/")));
+    let mut edited = folder.load().unwrap().project;
+    edited.property_db.schemes.clear();
+    folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
+    assert!(!library_files(&dir).iter().any(|f| f.starts_with("library/general/property_scheme/")), "{:?}", library_files(&dir));
+    assert!(folder.load().unwrap().project == edited);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}

@@ -551,6 +551,13 @@ fn settings_of(a: &Args) -> serde_json::Map<String, Value> {
     a.value("settings").and_then(Value::as_object).cloned().unwrap_or_default()
 }
 
+fn check_arranged(kind: ArrangedKind, args: &Args) -> Result<(), String> {
+    if kind == ArrangedKind::ContactImage && args.value("angle").is_some() {
+        return Err(tr("The contact image cannot be turned").into());
+    }
+    Ok(())
+}
+
 fn edit_schemes(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let names = names_of(a.str("schemes").unwrap_or_default());
     let target = a.str("target").map(str::trim).filter(|t| !t.is_empty() && *t != "properties");
@@ -559,31 +566,46 @@ fn edit_schemes(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let settings = settings_of(a);
     let args = Args(&settings);
     let key = a.str("key").map(str::trim).filter(|k| !k.is_empty());
+    if remove && target.is_none() {
+        return Err(tr("Only the entries of pin_labels and contact_image can be removed").into());
+    }
+    if settings.is_empty() && !remove {
+        return Err(tr("Give the settings to change").into());
+    }
     // The settings are checked once before any scheme is touched.
     match target {
         None => placement::apply(&mut openecraft_core::model::PlacedProp::default(), &args)?,
-        Some(_) => placement::apply_arranged(&mut Default::default(), &args)?,
+        Some(kind) => {
+            check_arranged(kind, &args)?;
+            placement::apply_arranged(&mut Default::default(), &args)?
+        }
     }
-    let (changed, symbols) = props::edit_many(prj, &names, |sc| {
-        Ok(match target {
-            None => {
-                let mut any = false;
-                for e in sc.entries.iter_mut().filter(|e| key.is_none_or(|k| e.key == k)) {
-                    placement::apply(e, &args)?;
-                    any = true;
-                }
-                any
+    let (changed, symbols) = props::edit_many(prj, &names, |sc| match target {
+        None => {
+            let before = sc.entries.clone();
+            for e in sc.entries.iter_mut().filter(|e| key.is_none_or(|k| e.key == k)) {
+                placement::apply(e, &args)?;
             }
-            Some(kind) => {
-                let slot = if kind == ArrangedKind::PinLabels { &mut sc.pin_labels } else { &mut sc.contact_image };
-                if remove {
-                    slot.take().is_some()
-                } else {
-                    placement::apply_arranged(slot.get_or_insert_with(Default::default), &args)?;
-                    true
+            // A text is docked to another one of the same scheme, not to itself.
+            for e in sc.entries.iter().zip(&before).filter(|(e, b)| e != b).map(|(e, _)| e) {
+                if let Some(d) = &e.position.dock {
+                    if d.to == e.key || !sc.entries.iter().any(|q| q.key == d.to) {
+                        return Err(tr_fmt!("Property {} is not placed in scheme {}", d.to, sc.name));
+                    }
                 }
             }
-        })
+            Ok(sc.entries != before)
+        }
+        Some(kind) => {
+            let slot = if kind == ArrangedKind::PinLabels { &mut sc.pin_labels } else { &mut sc.contact_image };
+            let before = slot.clone();
+            if remove {
+                *slot = None;
+            } else {
+                placement::apply_arranged(slot.get_or_insert_with(Default::default), &args)?;
+            }
+            Ok(*slot != before)
+        }
     })?;
     Ok(json!({ "schemes": changed, "symbols": symbols }))
 }
@@ -592,6 +614,7 @@ fn arrange_symbol_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = symbol_id(a)?;
     let kind = arranged_kind(a)?;
     let settings = settings_of(a);
+    check_arranged(kind, &Args(&settings))?;
     let (pi, si) = prj
         .pages
         .iter()

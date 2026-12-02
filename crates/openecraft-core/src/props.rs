@@ -204,7 +204,7 @@ pub fn apply_scheme(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme) {
 
 /// Makes a scheme the default of a symbol variant (empty `scheme_name`: none).
 pub fn set_default(prj: &mut Project, symbol: &str, scheme_name: &str) -> Result<(), String> {
-    let symbol = symbol.trim();
+    let symbol = crate::symlib::scale_of(symbol.trim()).0;
     if prj.symbol(symbol).is_none() {
         return Err(tr_fmt!("Unknown symbol: {}", symbol));
     }
@@ -224,7 +224,7 @@ pub fn unused_schemes(prj: &Project) -> Vec<&Scheme> {
     prj.property_db.unused_schemes(&prj.scheme_usage())
 }
 
-/// Takes the settings of the placed property `from` (text, format, text box, alignment
+/// Takes the settings of the placed property `from` (text height, horizontal alignment, text, format, text box, alignment
 /// box, value and unit, name shown; not its place) into the entries of the scheme that
 /// show the same property. Returns whether an entry changed.
 pub fn take_settings(scheme: &mut Scheme, from: &PlacedProp) -> bool {
@@ -233,6 +233,8 @@ pub fn take_settings(scheme: &mut Scheme, from: &PlacedProp) -> bool {
         let before = e.clone();
         *e = PlacedProp {
             name: from.name,
+            size: from.size,
+            anchor: from.anchor,
             text: from.text.clone(),
             format: from.format.clone(),
             text_box: from.text_box.clone(),
@@ -297,6 +299,8 @@ pub fn define_scheme(prj: &mut Project, scheme: Scheme) -> Result<(), String> {
 /// Removes a project scheme; symbols using it keep their placed properties.
 pub fn remove_scheme(prj: &mut Project, name: &str) {
     prj.property_db.schemes.retain(|s| s.name != name);
+    prj.property_db.symbol_schemes.retain(|_, n| n != name);
+    prj.property_db.functions.iter_mut().filter(|d| d.scheme == name).for_each(|d| d.scheme.clear());
     for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.scheme == name) {
         s.scheme.clear();
     }
