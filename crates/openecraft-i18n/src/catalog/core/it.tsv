@@ -1008,7 +1008,6 @@ No such object: {}	Oggetto inesistente: {}
 No surge protective device at the supply (IEC 60364-4-44)	Nessun limitatore di sovratensione sull'alimentazione (IEC 60364-4-44)
 No template of the user is named {}	Nessun modello dell'utente si chiama {}
 No terminal {}	Nessun morsetto {}
-No user defined property {}	Nessuna proprietà definita dall'utente {}
 No wires at the pins of {}	Nessun filo ai pin di {}
 Nominal discharge current	Corrente nominale di scarica
 Non-return valve	Valvola di non ritorno
@@ -1177,7 +1176,6 @@ Panel layout settings	Impostazioni layout quadro
 Panel legend	Legenda quadro
 Parallel to the roof on roof hooks	Parallelo al tetto su ganci da tetto
 Part accessories	Accessori degli articoli
-Part data is maintained in the parts management	I dati degli articoli vengono gestiti nella gestione articoli
 Part description	Descrizione articolo
 Part differs	Articolo diverso
 Part note	Nota articolo

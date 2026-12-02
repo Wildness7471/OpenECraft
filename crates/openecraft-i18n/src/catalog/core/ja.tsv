@@ -989,7 +989,6 @@ No such object: {}	該当するオブジェクトがありません: {}
 No surge protective device at the supply (IEC 60364-4-44)	電源供給部にサージ防護デバイスがありません (IEC 60364-4-44)
 No template of the user is named {}	{} という名前のユーザーテンプレートはありません
 No terminal {}	端子 {} はありません
-No user defined property {}	ユーザー定義プロパティ {} がありません
 No wires at the pins of {}	{} のピンに電線がありません
 Nominal discharge current	公称放電電流
 Non-return valve	逆止弁
@@ -1150,7 +1149,6 @@ Panel layout settings	盤レイアウトの設定
 Panel legend	盤凡例
 Parallel to the roof on roof hooks	屋根フックで屋根と平行
 Part accessories	部品アクセサリ
-Part data is maintained in the parts management	部品データは部品管理で管理されます
 Part description	部品の説明
 Part differs	部品が異なります
 Part note	部品の備考

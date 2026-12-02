@@ -987,7 +987,6 @@ No such object: {}	对象不存在：{}
 No surge protective device at the supply (IEC 60364-4-44)	电源进线处没有浪涌保护器 (IEC 60364-4-44)
 No template of the user is named {}	没有名为 {} 的用户模板
 No terminal {}	没有端子 {}
-No user defined property {}	用户定义属性 {} 不存在
 No wires at the pins of {}	{} 的引脚上没有导线
 Nominal discharge current	标称放电电流
 Non-return valve	单向阀
@@ -1148,7 +1147,6 @@ Panel layout settings	安装板布局设置
 Panel legend	机柜图例
 Parallel to the roof on roof hooks	平行于屋面，安装在屋面挂钩上
 Part accessories	部件附件
-Part data is maintained in the parts management	部件数据在部件管理中维护
 Part description	部件描述
 Part differs	部件不同
 Part note	部件备注

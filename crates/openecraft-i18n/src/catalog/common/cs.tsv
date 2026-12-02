@@ -374,6 +374,7 @@ No such section	Takový oddíl neexistuje
 No symbol with id {}	Žádný symbol s ID {}
 No terminal {} on strip {}	Žádná svorka {} na svorkovnici {}
 No title block of the project named {}	Žádné rohové razítko projektu s názvem {}
+No user defined property {}	Žádná uživatelsky definovaná vlastnost {}
 Nominal size	Jmenovitá světlost
 Not OK	Nevyhovuje
 Not a language code: {}	Nejde o kód jazyka: {}
@@ -432,6 +433,7 @@ Panel layout	Rozvržení rozváděče
 Parameter {} has the wrong type	Parametr {} má nesprávný typ
 Part	Artikl
 Part data	Data artiklu
+Part data is maintained in the parts management	Data artiklů se spravují ve správě artiklů
 Part number	Číslo artiklu
 Part number already exists	Číslo artiklu již existuje
 Part {}	Artikl {}
