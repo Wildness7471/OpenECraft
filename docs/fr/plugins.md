@@ -90,6 +90,8 @@ tel qu'il est affiché, dans son nom ou dans un mot-clé, sans tenir compte de l
 espaces ni de la ponctuation (`Report::matches`) : ainsi `VDE 0100 600` trouve le rapport
 de vérification par `DIN VDE 0100-600`.
 
+Les tables des rapports sont des requêtes (`openecraft_core::report_queries`) : elles sont conservées tant que le projet et la langue restent inchangés. Un rapport ajouté avec `reg.report(…)` lit tout, sa table est donc recalculée à chaque analyse, comme avant. Un rapport intégré peut définir `Report::reads` (une fonction d'un `Reader`, qui donne le projet par `project(&[Area::Layout, Area::Parts])`) pour déclarer ce qu'il lit ; sa table est alors conservée tant que ces zones ne changent pas. Le protocole externe est inchangé.
+
 Les textes donnés comme `&'static str` sont des entrées anglaises du catalogue (`tr_const!`,
 voir AGENTS.md) et sont affichés traduits. Les messages d'un contrôle portent soit un texte
 fini (`Issue::plain`) soit, comme les contrôles intégrés, une entrée du catalogue avec ses
@@ -147,7 +149,7 @@ fonctionnalités à un éditeur plus ancien.
 
 | Requête | Réponse |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports aussi ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes`) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes`) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` seulement si la commande l'a modifié |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` facultatifs ; `page` seul désigne la page, une page que le projet n'a pas ne désigne rien |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
@@ -179,7 +181,10 @@ reste tel quel), `add` (elle ne fait qu'ajouter au projet) ou `change` (elle peu
 remplacer ou supprimer ce qui existe ; la valeur par défaut). Le serveur MCP le transmet
 comme annotations de l'outil (`readOnlyHint`, `destructiveHint`), d'après lesquelles un
 client décide de demander ou non à son utilisateur avant un appel ; un plugin en Rust le
-dit avec `.effect(Effect::Read)` après `reg.command(…)`. Le titre d'un outil est son nom
+dit avec `.effect(Effect::Read)` après `reg.command(…)` ; `.scope(Scope::Local)` après
+`reg.check(…)` dit qu'un contrôle ne lit que ce qui est près de lui, et
+`Check::declared(name, title, read, run)` crée un contrôle qui ne se relance que si sa
+partie du projet (ce que renvoie `read`) change. Le titre d'un outil est son nom
 en mots (`set_spares` : *Set spares*).
 
 `describe` est demandé une fois au chargement du plugin ; les contrôles s'exécutent après

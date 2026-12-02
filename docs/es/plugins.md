@@ -89,6 +89,8 @@ título tal como se muestra, en su nombre o en una palabra clave, sin distinguir
 espacios ni puntuación (`Report::matches`), de modo que `VDE 0100 600` encuentra el informe
 de inspección y ensayo por `DIN VDE 0100-600`.
 
+Las tablas de los informes son consultas (`openecraft_core::report_queries`): se conservan mientras el proyecto y el idioma no cambien. Un informe añadido con `reg.report(…)` lee todo, por lo que su tabla se recalcula con cada análisis, como antes. Un informe integrado puede fijar `Report::reads` (una función de un `Reader`, que da el proyecto mediante `project(&[Area::Layout, Area::Parts])`) para declarar lo que lee; su tabla se conserva entonces mientras esas áreas no cambien. El protocolo externo no cambia.
+
 Los textos dados como `&'static str` son entradas del catálogo en inglés (`tr_const!`,
 véase AGENTS.md) y se muestran traducidos. Las incidencias de una comprobación llevan o
 bien un texto terminado (`Issue::plain`) o bien, como las comprobaciones integradas, una
@@ -146,7 +148,7 @@ editor más antiguo.
 
 | Petición | Respuesta |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (todas las listas son opcionales, también `params` de los exportadores y `keywords` de los informes; `notes` de un importador es `true` cuando el plugin responde a `import_notes`) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` solo si el comando lo modificó |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` opcionales; `page` sola señala la página, una página que el proyecto no tiene no señala nada |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
@@ -179,7 +181,10 @@ comprobación avisa de un nombre de página usado dos veces.
 el valor por defecto). El servidor MCP lo pasa como anotaciones de la herramienta
 (`readOnlyHint`, `destructiveHint`), según las cuales un cliente decide si pregunta a su
 usuario antes de una llamada; un plugin en Rust lo dice con `.effect(Effect::Read)`
-después de `reg.command(…)`. El título de una herramienta es su nombre en palabras
+después de `reg.command(…)`; `.scope(Scope::Local)` después de `reg.check(…)` dice que una
+comprobación solo lee lo que tiene cerca, y `Check::declared(name, title, read, run)`
+crea una comprobación que solo se ejecuta de nuevo cuando cambia su parte del proyecto
+(lo que devuelve `read`). El título de una herramienta es su nombre en palabras
 (`set_spares`: *Set spares*).
 
 `describe` se pide una vez cuando se carga el plugin; las comprobaciones se ejecutan tras

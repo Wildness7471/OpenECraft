@@ -3,7 +3,7 @@
 //! checks are in [`crate::checks`].
 
 use openecraft_i18n::{tr, tr_const, tr_fmt};
-use crate::ext::Report;
+use crate::ext::{ReadsFn, Report};
 use crate::index::Index;
 use crate::panel::{self, OpenWire, RoutedWire};
 use crate::model::*;
@@ -104,8 +104,21 @@ pub fn builtin() -> Vec<Report> {
             title: Text::Borrowed(k.title_key()),
             keywords: keywords(k).iter().map(|w| (*w).to_string()).collect(),
             run: Arc::new(move |prj, an| Ok(table(prj, an, k))),
+            reads: reads(k),
         })
         .collect()
+}
+
+/// The built-in reports that declare what they read; the others are wrapped (see
+/// `openecraft/src/conventions/reads_everything.txt`).
+fn reads(k: ReportKind) -> Option<Arc<ReadsFn>> {
+    use crate::report_queries::{Area, Reader};
+    let layout_and_parts = |f: fn(&Project) -> Table| -> Option<Arc<ReadsFn>> { Some(Arc::new(move |rd: &Reader| Ok(f(rd.project(&[Area::Layout, Area::Parts]))))) };
+    match k {
+        ReportKind::RackElevation => layout_and_parts(rack_elevation),
+        ReportKind::PvStrings => layout_and_parts(pv_strings),
+        _ => None,
+    }
 }
 
 /// The search terms of a built-in report besides its title: the standards it follows
