@@ -1311,6 +1311,7 @@ Keep the degree of protection	Schutzart erhalten	Conserver l'indice de protectio
 Keep this route when recalculating, as long as it is still possible	Diese Verlegung beim Neuberechnen beibehalten, solange sie möglich ist	Conserver ce tracé lors du recalcul tant qu'il reste possible	Mantener este recorrido al recalcular mientras siga siendo posible
 Keep working on a local copy	Mit einer lokalen Kopie weiterarbeiten	Continuer sur une copie locale	Seguir trabajando en una copia local
 Kept changes	Aufbewahrte Änderungen	Modifications conservées	Cambios conservados
+Kept in the file and written back, but this version cannot show them	Bleiben in der Datei erhalten und werden zurückgeschrieben, diese Version kann sie aber nicht anzeigen	Conservées dans le fichier et réécrites, mais cette version ne peut pas les afficher	Se conservan en el archivo y se vuelven a escribir, pero esta versión no puede mostrarlos
 Key tips of the ribbon	Zugriffstasten des Menübands	Touches d'accès du ruban	Teclas de acceso de la cinta
 Key: {}	Schlüssel: {}	Clé : {}	Clave: {}
 Keyboard shortcuts	Tastenkürzel	Raccourcis clavier	Atajos de teclado
@@ -2849,6 +2850,7 @@ Ungroup	Gruppierung aufheben	Dissocier	Desagrupar
 Unlock all	Alle entsperren	Tout déverrouiller	Desbloquear todo
 Unplaced	Nicht platziert	Non placés	No colocados
 Unplaced ({})	Nicht platziert ({})	Non placés ({})	No colocados ({})
+Unreadable property values	Nicht lesbare Eigenschaftswerte	Valeurs de propriétés illisibles	Valores de propiedades ilegibles
 Unresolved placements ({})	Nicht aufgelöste Platzierungen ({})	Placements non résolus ({})	Colocaciones sin resolver ({})
 Up	Oben	Haut	Arriba
 Update all	Alle aktualisieren	Tout mettre à jour	Actualizar todo

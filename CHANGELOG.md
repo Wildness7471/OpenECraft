@@ -5,6 +5,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Property values as rows:** the values of custom and unit properties are stored as
+  property rows (file format 4, converted when a file is opened) and merge per object and
+  property in shared projects. Values of properties this version does not know, for example
+  from a newer file, are no longer lost when the project is saved: they are kept, and
+  Project information and `project_info` show their number. Redefining a custom property
+  with another unit group or type is refused while it has values.
 - **Macros carry their property definitions:** a saved macro keeps the user defined
   property definitions its values use. When it is inserted into a project that lacks
   them, the project setting *Property definitions of inserted macros* (Settings ›

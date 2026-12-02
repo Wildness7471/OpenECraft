@@ -696,6 +696,9 @@ impl Clip {
             }
             if let Some(device) = project.devices.get(&instance.tag) {
                 self.devices.entry(instance.tag.clone()).or_insert_with(|| device.clone());
+            } else if project.device_id(&instance.tag).is_some_and(|id| project.property_rows.has_object(id)) {
+                // A device with nothing but rows has no entry of its own.
+                self.devices.entry(instance.tag.clone()).or_default();
             }
         }
         let cable_tags:BTreeSet<_>=self.symbols.iter().map(|s|s.tag.as_str())
