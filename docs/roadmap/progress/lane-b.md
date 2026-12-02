@@ -11,13 +11,13 @@ State on 2026-12-01.
 
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
-| 2.6 PR 5 | #40 | `feat/prop-rows` | Reviewed and fixed; merge train gating |
-| 2.6 PR 6 | #54 | `feat/prop-chain` | Claimed; builds after PR 5 merges |
-| 2.6 PR 7 | #53 | `fix/prop-paths` | Reviewed and fixed; merge train gating (#41 closed: superseded by #53 after a squash) |
-| 2.6 PR 8 | | | Needs PR 5 and 7 |
+| 2.6 PR 5 | #40 | | Merged (arch/next `0750741a`) |
+| 2.6 PR 6 | #54 | `feat/prop-chain` | Building (phase-items workflow) |
+| 2.6 PR 7 | #53 | | Merged (arch/next `0750741a`; #41 closed, superseded by #53 after a squash) |
+| 2.6 PR 8 | | | Next after PR 6 (PR 5 and 7 are in) |
 | 2.6 PR 9 | #32 | | Merged (arch/next `1c129132`) |
 | 2.9 | #33 | | Merged (arch/next `1c129132`) |
-| 2.10 | #55 | `feat/forward-versions` | Claimed (forward-only versions; free while PR 6 waits) |
+| 2.10 | #55 | `feat/forward-versions` | Building (phase-items workflow) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
