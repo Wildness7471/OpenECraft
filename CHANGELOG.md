@@ -6,6 +6,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 ## [0.1.5] - unreleased
 
 - **Report tables are kept between edits:** the rack elevation and the PV strings report are computed again only when the panel layout, the parts or the language changed; the other reports are computed again after every change, as before.
+- **Defined properties in the editor and the tables:** the property definition editor sets
+  the object classes a property applies to, a quantity with its unit group and display
+  unit, bounds and a pattern; the value of a quantity is typed as `5.5 kW` or as a number
+  with a unit chosen in a list. The tables of devices, cables and pages get a column for
+  every property defined by the project, in the unit asked for (`table_get` takes
+  `units`), edited, filled and exported as CSV like the others. The star-delta example
+  gains a drive power in kW on its motor.
+  A number typed into such a column is read in the unit the column shows, a CSV names the
+  column by its property key, and the device list report gets the same columns.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as

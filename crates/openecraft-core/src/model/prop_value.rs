@@ -98,6 +98,42 @@ impl PropDef {
     }
 }
 
+impl PropDef {
+    /// The unit of a quantity a view shows: `unit` when the group has it, else the
+    /// display unit of the definition, else the base unit of the group.
+    pub fn view_unit(&self, unit: &str) -> Option<&'static crate::units::Unit> {
+        let group = self.unit_group()?;
+        group.unit(unit.trim()).or_else(|| group.unit(&self.unit)).or(Some(group.base()))
+    }
+
+    /// Stored text shown in a unit ("5.5 kW"); other types as `format` does.
+    pub fn format_in(&self, stored: &str, unit: &str) -> String {
+        match (self.ty, self.view_unit(unit), self.parse_value(stored)) {
+            (DataType::Quantity, Some(u), PropValue::Quantity { si, .. }) => format!("{} {}", shown(u.from_si(si)), u.symbol),
+            _ => self.format(stored),
+        }
+    }
+
+    /// What a value editor puts in its text field: the number of a quantity in `unit`
+    /// (the unit stands beside the field), other values as stored.
+    pub fn edit_text(&self, stored: &str, unit: &str) -> String {
+        match (self.ty, self.view_unit(unit), self.parse_value(stored)) {
+            (DataType::Quantity, Some(u), PropValue::Quantity { si, .. }) => shown(u.from_si(si)),
+            _ => stored.to_string(),
+        }
+    }
+
+    /// Text typed into a value editor, ready for `properties::set`: a quantity typed as
+    /// a bare number is read in `unit`; with a unit of its own ("5.5 kW") it stays.
+    pub fn entry_text(&self, input: &str, unit: &str) -> String {
+        let t = input.trim();
+        match self.view_unit(unit) {
+            Some(u) if self.ty == DataType::Quantity && !t.is_empty() && t.chars().all(|c| c.is_ascii_digit() || "+-.,".contains(c)) => format!("{t} {}", u.symbol),
+            _ => input.to_string(),
+        }
+    }
+}
+
 /// A number for display: 6 decimals at most.
 pub(crate) fn shown(x: f64) -> String {
     ((x * 1e6).round() / 1e6).to_string()
