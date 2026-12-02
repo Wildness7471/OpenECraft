@@ -24,7 +24,7 @@ design keeps the first and replaces the second.
 
 | Topic | Why it changes | Here | EPLAN |
 | --- | --- | --- | --- |
-| A proprietary project database | Nothing can read it without EPLAN; agents and git cannot work with it | A readable project folder: JSON library items and a documented SQLite database | [E-01-040](../eplan-reference/01-project.md), [E-01-041](../eplan-reference/01-project.md) |
+| A proprietary project database | Nothing can read it without EPLAN; agents and git cannot work with it | A readable project folder of JSON files that git can diff, merge and review | [E-01-040](../eplan-reference/01-project.md), [E-01-041](../eplan-reference/01-project.md) |
 | Up-to-date checks of master data by date | Copies keep or change their dates, so an older item can replace a newer one | Content hashes with revision history and dates ([Storage](storage.md#storage)) | [E-01-121](../eplan-reference/01-project.md), [E-13-005](../eplan-reference/13-parts.md) |
 | Block property formats as lists of elements | Hard to read, no nesting, no variables, not reviewable | One expression language with a visual editor ([Properties](properties.md#properties)) | [E-11-038](../eplan-reference/11-properties.md) |
 | Fixed report kinds with configurable forms | Custom summaries are hard or impossible | Every report is a definition people can write ([Reports](queries.md#reports)) | [E-14-002](../eplan-reference/14-reports-forms.md) |

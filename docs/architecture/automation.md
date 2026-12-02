@@ -11,9 +11,10 @@ the same powers as the editor.
 - **Without the editor.** The engine runs headless: an agent creates, opens, changes, checks and exports projects
   through the command line, MCP or the API without the editor ever starting.
 - **Through the files.** The project folder is readable: library items are JSON files with a published schema per
-  kind, and the database's tables are documented. An agent can write library files directly; the engine validates
-  them and applies them as operations. The database itself is changed only through operations, never written
-  directly, so it can never be left inconsistent.
+  kind, and the project's own files have a published schema too. An agent can write library files directly; the
+  engine validates them and applies them as operations. While a project is open its files are changed only through
+  operations; a change made to them from outside (a git pull, an agent editing a closed project) is validated when
+  the engine reads it, and refused with the place of the error, so the project is never left inconsistent.
 - **Skills that work like the software.** So that an agent editing files never breaks anything, every release ships
   an agent skill set:
   - context files for every kind of file: what it holds, its schema, its rules, the item numbering and examples;

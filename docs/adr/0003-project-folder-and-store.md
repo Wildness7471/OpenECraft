@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-11-30 |
+| **Status** | Superseded by [0015](0015-json-project-store.md) (accepted 2026-11-30) |
 | **Roadmap item** | [0.3](../roadmap/phase-0-decisions.md#0-3) |
 
 ## Context
@@ -51,6 +51,12 @@ to keep the JSON formats for small projects and for teams that keep projects in 
 is the working format, and features that need a database are built in SQL behind `ProjectStore`. Whether the JSON
 formats also stay a writable store with a smaller, declared feature set is decision
 [0.17](../roadmap/decisions.md#d-0-17), decided by [ADR 0014](0014-store-capabilities.md).
+
+## Superseded 2026-12-02
+
+[ADR 0015](0015-json-project-store.md) replaces `project.oecdb` with the project's JSON files. The rest of this ADR
+carries on: the project folder, `Name.oecproj`, library items, documents and models as files, `ProjectStore` and
+`.oecz`.
 
 ## Links
 

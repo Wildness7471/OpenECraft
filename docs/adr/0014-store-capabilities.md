@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-12-02 |
+| **Status** | Superseded by [0015](0015-json-project-store.md) (accepted 2026-12-02) |
 | **Roadmap item** | [0.17](../roadmap/phase-0-decisions.md#0-17) |
 
 ## Context
@@ -49,6 +49,11 @@ maintainer proposed that each store report what it can do and the engine turn fe
   workflow.
 - **Every feature on both stores.** Keeps parity, but history, branches and queries would need a second implementation
   over files.
+
+## Superseded 2026-12-02
+
+[ADR 0015](0015-json-project-store.md) makes JSON the one store and builds the features of the table above on files,
+so there are no store capabilities to declare.
 
 ## Links
 

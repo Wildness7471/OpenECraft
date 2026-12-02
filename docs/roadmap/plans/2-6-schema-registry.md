@@ -163,8 +163,9 @@ functions. No step changes a stored value's meaning without an upgrade step in `
 - Tests: export/import round trip, macro carrying a definition respects the setting.
 
 ### Later (not 2.6, depends on 3.1/3.2)
-Typed columns for hot built-ins and JSONB for custom rows in SQLite (`ProjectStore`); the `PropRows` sorted vec is the
-in-memory form of that table, so the change is storage only. Move built-in text values from `values` maps to rows by an
+Properties written as a JSON object per object, keyed by property ID, one object per line of the split files (item
+3.25, [ADR 0015](../../adr/0015-json-project-store.md)); the `PropRows` sorted vec is the in-memory form, so the change
+is storage only. Move built-in text values from `values` maps to rows by an
 upgrade step once 3.2 lands; delete `Values` and the shim then.
 
 ## Order and parallelism
@@ -209,8 +210,8 @@ PR: `cargo test --workspace`, clippy for desktop and wasm targets (AGENTS.md); u
    upgrade step after 3.2, or convert to SI at once in the format step? The plan keeps the legacy unit (no value changes).
 3. Built-in property IDs: reserve a fixed range (for example below 100,000, client-independent) in `ROWS`? The plan
    assumes yes, so every client has the same ID for `device.rated_voltage`.
-4. Done-when says "stored, queried": with SQLite arriving in 3.1/3.2, is storage in the JSON project file plus the
-   in-memory row table acceptable for 2.6, with typed columns/JSONB moved to 3.2?
+4. Done-when says "stored, queried": is storage in the JSON project file plus the in-memory row table acceptable for
+   2.6? Decided by [0.18](../decisions.md#d-0-18): the JSON files are the store, there are no typed columns.
 5. Short names and EPLAN numbers: the current keys (`device.rated_voltage`) are already dotted. Keep them as the
    full names of built-ins, or rename to the `core.` namespace of the ADR (`core.device.rated_voltage`) with an alias
    table for old files, keys and placed texts?

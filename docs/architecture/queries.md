@@ -266,4 +266,4 @@ These foundations carry later features:
 | Short-circuit and arc-flash studies across variants | Units, determinism, branches |
 | Thermal and lighting calculation (#278) | Jobs, GPU compute, results cache |
 | Layout and routing optimisation | Cancellable jobs with partial results |
-| Cross-project analytics | Columnar export, Postgres |
+| Cross-project analytics | Columnar export, search index across projects |

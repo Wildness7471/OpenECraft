@@ -39,8 +39,9 @@ Every lane rereads this README now and acts on its part before its next claim or
    request and run the full gates once; user-visible changes add `changelog.d/<key>.md`, not `CHANGELOG.md` lines.
 3. **Lane A:** owns 2.45 and 2.46 (lane D retired) and the [upstream sync](#upstream-sync-2026-12-02-owner-lane-a),
    queued with `git lanes ready` like every other branch.
-4. **Lane C:** next item is 3.1 PR 10, the project folder on `project.oecdb` ([storage direction](#storage-direction-2026-12-02-decision-017));
-   3.24 (store capabilities, JSON projects) follows 3.2.
+4. **Lane C:** next item is 3.1 PR 11 (item 3.24), the project folder back on its JSON files
+   ([storage direction](#storage-direction-2026-12-02-decision-018)); 3.25 (readable split files) and 3.26 (operation
+   journal) follow 3.2.
 5. **Lane B:** after the upstream sync, check 2.2 against upstream #352 (IEC 81346) before building it.
 6. **All testing is local:** GitHub Actions stays off on the fork (its free minutes always ran out). The local full
    gates of the train are the gate of `arch/next`; never wait for or assume a CI run.
@@ -61,7 +62,7 @@ items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 
 | Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
 | --- | --- | --- | --- |
-| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.1 PR 10](../plans/3-1-project-folder-store.md) the project folder on `project.oecdb`, then [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store, then [3.24](../phase-3-project-file.md#3-24) store capabilities |
+| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.1 PR 11](../plans/3-1-project-folder-store.md) / [3.24](../phase-3-project-file.md#3-24) the project folder back on its JSON files, then [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store, then [3.25](../phase-3-project-file.md#3-25) readable split files |
 | 2 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
 | 3 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
 | 4 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
@@ -69,9 +70,9 @@ items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 | 6 | [2.12](../phase-2-object-model.md#2-12) plugin extension points | [2.10](../phase-2-object-model.md#2-10) forward-only versions | [3.6](../phase-3-project-file.md#3-6) standards |
 | 7 | [2.16](../phase-2-object-model.md#2-16), [2.17](../phase-2-object-model.md#2-17) main functions, merged devices | [3.23](../phase-3-project-file.md#3-23) settings levels | [3.7](../phase-3-project-file.md#3-7) structured item numbers |
 | 8 | [2.11](../phase-2-object-model.md#2-11) results cache (needs 3.1) | [3.11](../phase-3-project-file.md#3-11) system dictionary (needs 3.4) | [3.10](../phase-3-project-file.md#3-10) parts as files |
-| 9 | [2.13](../phase-2-object-model.md#2-13), [2.44](../phase-2-object-model.md#2-44) WASM plugins, API surface | | [3.3](../phase-3-project-file.md#3-3) pages on demand, [3.14](../phase-3-project-file.md#3-14) storage speed |
+| 9 | [2.13](../phase-2-object-model.md#2-13), [2.44](../phase-2-object-model.md#2-44) WASM plugins, API surface | | [3.3](../phase-3-project-file.md#3-3) pages on demand with [3.27](../phase-3-project-file.md#3-27) open cache, [3.14](../phase-3-project-file.md#3-14) storage speed |
 | 10 | | | [1.7](../phase-1-speed.md#1-7) server lock, [1.4](../phase-1-speed.md#1-4) retained GPU scene |
-| After 2.3 | | | [3.5](../phase-3-project-file.md#3-5), [3.8](../phase-3-project-file.md#3-8), [3.9](../phase-3-project-file.md#3-9), [3.12](../phase-3-project-file.md#3-12), [3.15](../phase-3-project-file.md#3-15), [3.19](../phase-3-project-file.md#3-19), [3.21](../phase-3-project-file.md#3-21), [3.22](../phase-3-project-file.md#3-22), [3.16](../phase-3-project-file.md#3-16) |
+| After 2.3 | | | [3.26](../phase-3-project-file.md#3-26), [3.5](../phase-3-project-file.md#3-5), [3.8](../phase-3-project-file.md#3-8), [3.9](../phase-3-project-file.md#3-9), [3.12](../phase-3-project-file.md#3-12), [3.15](../phase-3-project-file.md#3-15), [3.19](../phase-3-project-file.md#3-19), [3.21](../phase-3-project-file.md#3-21), [3.22](../phase-3-project-file.md#3-22), [3.16](../phase-3-project-file.md#3-16) |
 | After the spine | 2.19, 2.43, 2.20, 2.41, 2.34, 2.25, 2.33, 2.31, 2.40, then 2.21, 2.29, 2.30 | 2.36, 2.38, 2.35, 2.32, 2.37, 2.22, 2.23 (needs D-AG05), 3.20 | 2.26, 2.27, 2.28, 2.39, then 2.42 and 2.24 with lane B |
 
 Lane A merges the pull requests of 2.45 and 2.46 right after a train, never in the middle of one: they move files
@@ -80,14 +81,17 @@ every lane touches. When phases 2 and 3 are merged, the lanes split
 02, 16 to 21, 23, 24, 26 and 27; phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
 its column takes the first free row of another column and says so on that lane's last pull request.
 
-## Storage direction (2026-12-02, decision [0.17](../decisions.md#d-0-17))
+## Storage direction (2026-12-02, decision [0.18](../decisions.md#d-0-18))
 
-- **Both are stores** ([ADR 0014](../../adr/0014-store-capabilities.md)): SQLite (`project.oecdb`) is the default and
-  the working format; JSON (`.oec`, `.oecp`, split files) stays a writable store with fewer capabilities.
-- Features that need a database are built in SQL in `openecraft-store-sqlite`, behind `ProjectStore`, and declared
-  as capabilities; do not build them a second time over the JSON files.
-- The project folder moves onto `project.oecdb` (3.1 PR 10); the journal for JSON saves is item 3.24.
-- Keep SQL portable (SQLite and Postgres) and keep `rusqlite` out of `openecraft-core`.
+- **One store: JSON files** ([ADR 0015](../../adr/0015-json-project-store.md)), replacing decision 0.17 and
+  [ADR 0014](../../adr/0014-store-capabilities.md). No SQLite project store and no store capabilities.
+- The project folder goes back on its split files (3.1 PR 11, item 3.24); a `project.oecdb` folder converts on open.
+  Build nothing new on `openecraft-store-sqlite`; it keeps only that conversion and is removed one release later.
+- Database features are built on files: the operation journal (3.26), history segments (3.15), revisions as file
+  hashes (3.19), the open cache (3.27) with pages on demand (3.3), the daily `.oecz` backup (3.17).
+- Split files are readable diffs (3.25): records named by ObjectId, one object per line, merged by line and record.
+- Shared sessions lock objects, not files or pages ([ADR 0016](../../adr/0016-object-locks.md), item 5.17).
+- SQLite stays allowed only as a rebuildable index in `.cache/` (parts search, 3.10) and in the parts server.
 
 ## Upstream sync (2026-12-02, owner: lane A)
 

@@ -1,0 +1,93 @@
+# ADR 0015: JSON files are the one project store
+
+| | |
+| --- | --- |
+| **Status** | Accepted 2026-12-02 |
+| **Roadmap item** | [0.18](../roadmap/phase-0-decisions.md#0-18) |
+
+## Context
+
+[ADR 0003](0003-project-folder-and-store.md) made a SQLite database (`project.oecdb`) the working format;
+[ADR 0014](0014-store-capabilities.md) kept JSON as a second store with fewer capabilities. On
+[nilres/OpenECraft#362](https://github.com/nilres/OpenECraft/issues/362) the maintainer insisted on keeping the JSON
+formats, and a contributor whose company keeps its electrical projects in git said a database is "exactly what we've
+been trying to get rid of". Two stores mean every feature is either built twice or missing on one of them.
+
+What a database would add was checked against the code (upstream `984c1f4`, 2026-12-02):
+
+- **Connections are derived, never stored.** A wire is drawn geometry on its page; `Analysis` builds the netlist,
+  connections, wiring and reports in memory. Storage has no effect on their speed.
+- **Measured** on the 500-page, 20,000-device project of `storage/folder/tests.rs` (release build, 4 cores): the full
+  netlist builds in 10 ms and a full analysis in about 350 ms; a split project saves one changed page in 99 ms and
+  one changed device in 191 ms, writing only that file; it opens in 1.3 s (22,561 files) against 0.45 s for the single
+  `.oec` file.
+- **Nothing a database offers is impossible with files.** Every database feature on the roadmap has a file-based
+  equivalent (table below). The cost is building some of it ourselves, mainly the operation journal and an open
+  cache.
+
+## Decision
+
+- **One store: JSON files.** The project folder of ADR 0003 holds the project as split JSON files: `Name.oecproj`,
+  `pages/`, `data/`, beside `library/`, `documents/` and `models/` as before. `.oec` (one file) and `.oecz` (an
+  archive) are the same project in one file. There is no SQLite project store.
+- **Readable diffs.** Records are keyed and named by ObjectId ([ADR 0001](0001-object-ids.md)), not by tag, so a
+  rename changes one value. Every file is written with one object per line (a symbol, a wire, a property), in a
+  fixed key order, so a change is a one-line diff and the merge driver merges by line and record. Files are not split
+  finer than one per page and one per record: more files make opening slower, and lines already give per-object
+  diffs and merges.
+- **Operations are journalled at once and folded into the files later.** An operation is applied in memory
+  ([ADR 0002](0002-operations-write-path.md)) and appended within milliseconds by a writer thread to the operation
+  journal (`journal/`, JSON lines, flushed per operation). The changed files are written after a short idle time,
+  on Save and on close, all together through the existing multi-file save journal. A crash loses nothing: the next
+  open replays the journal. Git sees only the files; `journal/` is ignored.
+- **One writer.** In every mode exactly one engine writes the files: the app alone, the host of a shared session
+  ([ADR 0008](0008-network-share-collaboration.md)) or the server. Co-authoring and object locks
+  ([ADR 0016](0016-object-locks.md)) live in that engine, not in the files.
+- **Database features, built on files:**
+
+| Feature | How |
+| --- | --- |
+| Crash safety | Operation journal plus the save journal over the files of one save |
+| Full history, audit, undo across sessions | Closed journal segments move to `history/`, compressed and hash-chained, as designed |
+| Revisions and comparisons | A snapshot is the list of file hashes at the revision; unchanged files are shared, changed ones kept once by hash |
+| Fast open | `.cache/open.bin`, a binary image of the model checked against the file hashes, plus pages loaded on demand |
+| Queries and search | In-memory indexes; search across projects through a rebuildable index in `.cache/` |
+| Integrity | Hashes and a JSON check on open, `check_project_data`, and a daily `.oecz` backup |
+| Branches | Git branches with the merge driver; in-editor branches as an operation journal applied to a copy |
+| Browser | The same files in the browser's private file system (OPFS); IndexedDB where OPFS is missing |
+
+- **`ProjectStore` stays** (memory, folder, archive), so a database store can still be added behind it if a measured
+  need appears; Postgres is not planned. SQLite may serve as a rebuildable cache or index in `.cache/`, never as the
+  source of truth. The parts server keeps its own SQLite storage.
+- **`openecraft-store-sqlite`** only converts `project.oecdb` folders made by builds of `arch/next` back to files, and
+  is removed one release later.
+
+## Consequences
+
+- Positive: one store to build, test and document; projects stay readable, diffable and reviewable in git,
+  GitHub Desktop and pull requests; AI agents and scripts read them without a database driver; it is the format the
+  maintainer and the contributors asked for.
+- Positive: no per-operation save cost on the UI thread; the journal makes every operation durable at once.
+- Negative: the operation journal, the open cache and pages on demand are ours to build and test.
+- Negative: opening a very large project reads many files; the open cache and pages on demand must meet the budget of
+  [speed.md](../architecture/speed.md) (5,000 pages under 1 s) in the benchmark of item [0.12](../roadmap/phase-0-decisions.md#0-12).
+- Rules out: SQLite or Postgres as the store of record; storing derived data (connections, netlists, report tables)
+  in the project files.
+
+## Alternatives considered
+
+- **SQLite as the default, JSON beside it (ADR 0014).** Two stores, features built twice or missing on one side.
+- **SQLite only (ADR 0003).** Fast open and per-operation commits for free, but projects leave git, which the
+  maintainer and the contributors refused.
+- **One file per object (each symbol and wire its own file).** Per-object diffs, but a 500-page project would hold
+  hundreds of thousands of files and open far slower, above all on Windows; one object per line gives the same diffs.
+- **Single-line JSON files (today's split format).** Smallest files, but a one-symbol change shows as a changed page
+  in GitHub Desktop and pull requests.
+
+## Links
+
+- [storage.md#storage](../architecture/storage.md#storage), [storage.md#backups-and-integrity](../architecture/storage.md#backups-and-integrity),
+  [operations.md](../architecture/operations.md#operations-and-history)
+- [Roadmap 0.18](../roadmap/phase-0-decisions.md#0-18), items [3.24](../roadmap/phase-3-project-file.md#3-24) to
+  [3.27](../roadmap/phase-3-project-file.md#3-27)
+- Supersedes [ADR 0014](0014-store-capabilities.md) and the database parts of [ADR 0003](0003-project-folder-and-store.md)
