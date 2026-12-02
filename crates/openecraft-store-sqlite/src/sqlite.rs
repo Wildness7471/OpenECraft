@@ -73,6 +73,8 @@ fn open_db(path: &Path) -> Result<Connection, String> {
 }
 
 fn write(db: &mut Connection, set: &Changeset) -> rusqlite::Result<()> {
+    #[cfg(test)]
+    crash::begin();
     let tx = db.transaction()?;
     for path in &set.removed {
         if let Some(id) = page_id(path) {
@@ -96,7 +98,12 @@ fn write(db: &mut Connection, set: &Changeset) -> rusqlite::Result<()> {
         tx.execute("INSERT OR REPLACE INTO files (path, bytes) VALUES (?1, ?2)", params![path, bytes])?;
     }
     tx.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('layout', ?1)", [storage::LAYOUT.to_string()])?;
-    tx.commit()
+    #[cfg(test)]
+    crash::point("before_commit");
+    let done = tx.commit();
+    #[cfg(test)]
+    crash::point("after_commit");
+    done
 }
 
 fn read_all(db: &Connection) -> Result<Files, String> {
@@ -231,5 +238,7 @@ impl ProjectStore for SqliteStore {
     }
 }
 
+#[cfg(test)]
+mod crash;
 #[cfg(test)]
 mod tests;

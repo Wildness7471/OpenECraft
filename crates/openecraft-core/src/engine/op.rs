@@ -15,6 +15,10 @@ pub enum Op {
     /// A change made to the project and to every step of the history alike (what other
     /// users of a shared project did): the steps are rewritten, none is undone across it.
     Rebase(Box<Patch>),
+    /// The whole project was replaced (opened, loaded again): nothing is undone across it,
+    /// so the log holds it as the first entry. It carries no patch (a diff of two whole
+    /// projects would cost time and keep the old one alive); nothing applies or undoes it.
+    ReplaceProject,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -154,6 +158,7 @@ project_fields!(
     integration: integration::Integration,
     clients: crate::objectid::Clients,
     device_ids: BTreeMap<String, u64>,
+    property_rows: crate::model::prop_rows::PropRows,
     next_id: u64,
     client: u16,
 );
@@ -184,12 +189,14 @@ impl Op {
         match self {
             Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
             Op::Rebase(p) => Op::Rebase(Box::new(p.inverse())),
+            Op::ReplaceProject => Op::ReplaceProject,
         }
     }
 
     pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
             Op::Legacy(patch) | Op::Rebase(patch) => patch.apply(p),
+            Op::ReplaceProject => Ok(()),
         }
     }
 }

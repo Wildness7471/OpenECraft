@@ -7,11 +7,12 @@ is in [architecture-analysis.md](architecture-analysis.md).
 ## Crates and their direction
 
 ```
-openecraft-query (generic engine, no dependencies; no caller yet)
+openecraft-query (generic engine, no dependencies) ─► openecraft-core (`changes`: input keys of a change)
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
-                  └─► openecraft-core ─► openecraft-api ─► editor, cli
+                  ├─► openecraft-base (foundations of the model; i18n, parts)
+                  └─► openecraft-core (re-exports openecraft-base) ─► openecraft-api ─► editor, cli
                            │                 ▲
 openecraft-client ─► openecraft-ui ──────────┘ (editor, parts-manager)
 openecraft-core ─► openecraft-store-sqlite (ProjectStore in SQLite, native only; also i18n for its error texts)
@@ -71,13 +72,13 @@ openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of t
 The crate is one compilation unit, so the compiler does not stop a module from
 reaching upwards. `openecraft/src/conventions/tests.rs` (`core_modules_respect_the_layer_rules`)
 does: `CORE_RULES` lists every module with the modules it may refer to (`crate::…`
-paths outside comments). The table pins the current graph: a new edge fails the test,
+paths outside comments; the foundations of `openecraft-base` are not listed, they cannot refer to core). The table pins the current graph: a new edge fails the test,
 removing an edge means shortening a list. Entries that point upwards are the known
 exceptions, to be removed over time.
 
 Layers, bottom up (a module may use its own layer and the layers below):
 
-1. Foundations without dependencies: `geom`, `xml`, `zip`, `sexpr` (S-expressions of KiCad's files), `xlsx` (Excel workbooks), `qr`
+1. Foundations without dependencies (the crate `openecraft-base`, which `openecraft-core` re-exports module by module, so the paths stay `openecraft_core::geom`; the compiler keeps it free of core): `geom`, `xml`, `zip`, `sexpr` (S-expressions of KiCad's files), `xlsx` (Excel workbooks), `qr`
    (QR codes), `units` (physical units: conversion, parsing, formatting), `raster` (grey images, PNG, morphology), `wallscan` (walls, doors,
    windows and rooms found in a floor plan on paper; uses `raster`),
    `ttf` (TrueType reader and
@@ -106,11 +107,11 @@ Layers, bottom up (a module may use its own layer and the layers below):
    kind), `sections` (page sections: tree, numbers in the page names), `page_tree`
    (the pages grouped by the levels of their designation, sorting by designation), `frame`, `wirenum`, `history`, `translation`, `options`,
    `objectid` (hidden object ids: client number and counter, the client table) and `identity` (all ids of a project, the ids of its devices),
-   `potentials`, `functions`, `properties`, `schema` (the registry of property definitions: by id, full and short name), `props`, `numbering` (device and page
+   `potentials`, `functions`, `properties`, `schema` (the registry of property definitions: by id, full and short name; `model::prop_value` / `model::prop_rows`: the values and the property rows of a project), `props`, `numbering` (device and page
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts), `engine` (owns a project, changes it by
    transactions of typed operations with a log and per-client undo; only the interim
-   `Legacy` patch op and the `Rebase` marker so far; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`).
+   `Legacy` patch op and the `Rebase` marker so far; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
 5. Feature logic and page editing: `ops`, `routing` (schematic wires: routes, wires that follow a move), `arrange` (align, distribute, multiple copy), `device_boxes` (freely drawn device boxes and their device connection points; `ops` uses it for new points), `grips` (the grips of a selected shape, image, dimension, structure or device box: what dragging one changes; turning shapes, images and texts; `grips::symbol`: the same for the elements of a symbol in the symbol editor), `panel`, `electrical`, `installation` (outlets, switches and lights in the rooms and the final circuits feeding them: cable lengths, voltage drops, spare protective devices), `fluid`, `plc`,
    `plc_hw`, `field`, `routing3d`, `strips`, `plugs`, `pinout` (connector faces, flat cables), `harness`, `marking`, `forms`,
    `inspection` (the inspection and test report: its data, visual inspection and

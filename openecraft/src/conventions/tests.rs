@@ -189,28 +189,13 @@ fn ui_texts_are_translated() {
 /// add one only with a reason. The layers are the target order; entries that point
 /// upwards are the known exceptions.
 const CORE_RULES: &[(&str, &[&str])] = &[
-    // 1 foundations
-    ("geom", &[]),
-    ("xml", &[]),
-    ("zip", &[]),
-    ("sexpr", &[]),
-    ("xlsx", &["xml", "zip"]),
-    ("params", &[]),
-    ("table", &["params"]),
-    ("issue", &[]),
-    ("keywords", &[]),
-    ("formula", &[]),
-    ("ttf", &[]),
-    ("parallel", &[]),
-    ("qr", &[]),
-    ("units", &[]),
-    ("raster", &[]),
-    ("wallscan", &["raster"]),
+    // 1 foundations: the modules of `openecraft-base` (see `base_modules`), which cannot
+    // refer to core at all; the compiler enforces that
     // 2 symbols
     ("symbols", &["geom"]),
     ("symlib", &["geom", "model", "symbols"]),
     // 3 the project file format (data only)
-    ("model", &["geom", "objectid", "symbols", "symlib"]),
+    ("model", &["geom", "objectid", "symbols", "symlib", "units"]),
     // 4 evaluation of the model
     ("index", &["frame", "geom", "model", "structure", "symbols"]),
     ("netlist", &["device_boxes", "geom", "harness", "issue", "model", "panel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
@@ -226,18 +211,19 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
     ("mounting", &["model"]),
     ("wirenum", &["frame", "model", "netlist"]),
-    ("history", &["model", "engine"]),
+    ("changes", &["engine", "model"]),
+    ("history", &["changes", "model", "engine"]),
     ("translation", &["model"]),
     ("options", &["model"]),
     ("objectid", &[]),
-    ("identity", &["model", "objectid", "options"]),
+    ("identity", &["model", "objectid", "options", "properties", "schema"]),
     ("potentials", &["model", "netlist", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols"]),
     ("properties", &["frame", "functions", "model", "parts", "props", "references", "schema", "sections", "sizing", "structure", "symbols", "units"]),
-    ("schema", &["model", "properties"]),
+    ("schema", &["model", "properties", "units"]),
     ("props", &["geom", "model", "properties", "symbols", "symlib"]),
     // 5 feature logic and page editing
-    ("ops", &["device_boxes", "electrofluid", "geom", "graphics", "harness", "model", "plc_hw", "sections", "structure", "symbols", "symlib", "text"]),
+    ("ops", &["device_boxes", "electrofluid", "geom", "graphics", "harness", "model", "plc_hw", "properties", "sections", "structure", "symbols", "symlib", "text"]),
     ("panel", &["climate", "electrofluid", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "strips", "symbols", "wallscan"]),
     ("climate", &["model", "panel", "parts"]),
     ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
@@ -277,13 +263,13 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("production", &["dxf", "geom", "model", "netlist", "panel", "parts"]),
     ("parts", &["model", "symbols"]),
     ("tables", &["electrical", "index", "inspection", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "properties", "sizing", "strips", "symbols", "wirenum"]),
-    ("revision", &["compare", "geom", "graphics", "model", "review", "structure"]),
+    ("revision", &["compare", "geom", "graphics", "model", "properties", "review", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols"]),
-    ("compare", &["model", "panel", "revision", "structure"]),
+    ("compare", &["model", "options", "panel", "properties", "revision", "structure"]),
     ("config", &["macros", "model"]),
     ("macros", &["model", "ops", "properties", "symbols", "symlib"]),
     ("page_templates", &["model", "ops", "structure"]),
-    ("subproject", &["model", "options", "structure", "symlib"]),
+    ("subproject", &["model", "options", "properties", "schema", "structure", "symlib"]),
     ("graphics", &["document", "geom", "model"]),
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
@@ -326,7 +312,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("collab", &["inspection", "model", "report_blocks", "review"]),
     ("archive", &["document", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "storage"]),
+    ("store", &["archive", "model", "pdf", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
@@ -352,6 +338,19 @@ fn core_modules_respect_the_layer_rules() {
     assert!(violations.is_empty(), "layer rule violations in openecraft-core (see docs/architecture.md):
 {}", violations.join("
 "));
+}
+
+#[test]
+fn base_modules_are_declared_in_openecraft_base_and_not_in_core() {
+    let base_lib = std::fs::read_to_string(root().join("crates/openecraft-base/src/lib.rs")).unwrap();
+    let core_lib = std::fs::read_to_string(core_src().join("lib.rs")).unwrap();
+    let modules = base_modules();
+    assert!(modules.len() >= 16, "base modules not found in the lib.rs of openecraft-core");
+    for m in &modules {
+        assert!(base_lib.contains(&format!("pub mod {m};")), "{m} is not declared in openecraft-base");
+        assert!(!core_lib.contains(&format!("pub mod {m};")), "{m} is declared in core and re-exported");
+        assert!(!core_src().join(format!("{m}.rs")).exists(), "{m}.rs is left in openecraft-core");
+    }
 }
 
 #[test]

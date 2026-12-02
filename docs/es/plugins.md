@@ -23,7 +23,11 @@ no caben en su página.
 
 Los nombres van en snake_case y son únicos entre todos los plugins; los comandos no deben
 tomar el nombre de una herramienta integrada. Los cambios que un comando hace en el
-proyecto son un solo paso de deshacer.
+proyecto son un solo paso de deshacer: cada interfaz ejecuta un comando como una
+transacción del registro de operaciones del proyecto (con el nombre del comando y la
+interfaz), un comando que falla no cambia nada, y los ajustes que lo siguen (aparatos que
+siguen los marcos de estructura, prensaestopas) forman parte del mismo paso. El proyecto
+que devuelve un plugin externo se registra como la diferencia con el proyecto recibido.
 `openecraft-cli plugins` lista los plugins cargados, *Herramientas › Gestionar plugins* en
 el editor los activa y desactiva (el editor lo recuerda).
 
@@ -774,3 +778,15 @@ los destinos ausentes). Los filtros opcionales `id` y `page` usan identificadore
 de símbolo y nombres de página.
 La propiedad está disponible también mediante `get_properties` y los selectores de
 propiedades; `set_properties` rechaza los intentos de congelar su valor calculado.
+
+### Rutas de propiedades y consultas
+
+Una ruta de propiedad nombra una propiedad de un objeto: `device.rated_power` (nombre completo), `rated_power` (nombre corto dentro del tipo del objeto), `device.supplementary[2]` (índice) o `device.part.manufacturer` (saltos `.part.` y `.device.` al artículo o aparato relacionado). Una relación ausente no tiene valor; un nombre que ninguna propiedad tiene es un error.
+
+`query_property` devuelve los objetos de un `kind` (predeterminado: el primer nombre del `path`) cuya propiedad tiene un valor o cumple `compare`: un operador (`=`, `!=`, `<`, `<=`, `>`, `>=`, `~` para contiene) y un valor leído en el tipo de la propiedad. Una magnitud admite una unidad de su grupo (`> 5 kW`; sin unidad, la unidad base SI) y se compara en SI; una unidad de otro grupo es un error.
+
+```json
+{"path": "device.drive_power", "compare": "> 5 kW", "kind": "device"}
+```
+
+Cada resultado tiene `object` (como lo lee `get_properties`), `title` y `value`. `define_property` admite también `id` (cambiar esa propiedad), `kinds` (clases de objeto separadas por comas), `unit_group` (p. ej. `power`), `bounds` (`min..max`) y `pattern`, y el tipo `quantity`; `list_property_definitions` muestra `id`, `kinds` y `unit_group`; `rename_property` da una nueva clave a una propiedad de usuario y conserva su `id`, valores y ubicaciones. Las adiciones son compatibles hacia atrás; `API_VERSION` no cambia.

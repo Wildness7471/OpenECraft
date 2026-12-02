@@ -1008,7 +1008,6 @@ No such object: {}	Object bestaat niet: {}
 No surge protective device at the supply (IEC 60364-4-44)	Geen overspanningsbeveiliging bij de voeding (IEC 60364-4-44)
 No template of the user is named {}	Geen sjabloon van de gebruiker heet {}
 No terminal {}	Geen klem {}
-No user defined property {}	Geen door de gebruiker gedefinieerde eigenschap {}
 No wires at the pins of {}	Geen draden aan de pinnen van {}
 Nominal discharge current	Nominale ontladingsstroom
 Non-return valve	Terugslagventiel
@@ -1179,7 +1178,6 @@ Panel layout settings	Instellingen kastlay-out
 Panel legend	Kastlegenda
 Parallel to the roof on roof hooks	Parallel aan het dak op dakhaken
 Part accessories	Artikeltoebehoren
-Part data is maintained in the parts management	Artikelgegevens worden in het artikelbeheer onderhouden
 Part description	Artikelbeschrijving
 Part differs	Artikel wijkt af
 Part note	Artikelopmerking

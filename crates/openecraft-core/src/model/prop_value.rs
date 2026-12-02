@@ -1,6 +1,6 @@
 //! Typed value of a property, read from and written to the stored text.
 
-use super::{DataType, PropDef};
+use super::properties::{DataType, PropDef};
 use crate::units::UnitGroup;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -50,19 +50,19 @@ impl PropValue {
 }
 
 /// A number without trailing zeros ("5500", "0.5"); rounded to 12 significant digits against float noise.
-pub(super) fn number_text(x: f64) -> String {
+pub(crate) fn number_text(x: f64) -> String {
     format!("{x:.11e}").parse::<f64>().unwrap_or(x).to_string()
 }
 
 /// `YYYY-MM-DD`.
-pub(super) fn date(v: &str) -> Option<String> {
+pub(crate) fn date(v: &str) -> Option<String> {
     let parts: Vec<&str> = v.split('-').collect();
     let ok = parts.len() == 3 && parts[0].len() == 4 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
     ok.then(|| v.to_string())
 }
 
 /// `YYYY-MM-DD HH:MM` or `YYYY-MM-DDTHH:MM`, as `YYYY-MM-DDTHH:MM`.
-pub(super) fn date_time(v: &str) -> Option<String> {
+pub(crate) fn date_time(v: &str) -> Option<String> {
     let (date, time) = v.split_once(['T', ' '])?;
     let nums = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit());
     let d: Vec<&str> = date.split('-').collect();
@@ -99,6 +99,6 @@ impl PropDef {
 }
 
 /// A number for display: 6 decimals at most.
-pub(super) fn shown(x: f64) -> String {
+pub(crate) fn shown(x: f64) -> String {
     ((x * 1e6).round() / 1e6).to_string()
 }

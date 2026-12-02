@@ -304,3 +304,23 @@ fn a_commit_costs_about_a_clone_and_a_comparison() {
     let snapshot = t.elapsed();
     assert!(engine < snapshot * 8 + std::time::Duration::from_millis(50), "engine {engine:?}, snapshot {snapshot:?}");
 }
+
+#[test]
+fn replacing_the_project_clears_undo_and_logs_one_entry() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    prj.info.name = "A".into();
+    h.track(&prj, true);
+    h.undo(&mut prj);
+    let (rev, state) = (h.rev, h.state());
+    let mut other = Project::default();
+    other.info.name = "Other".into();
+    h.replace(&other, "open");
+    assert!(h.rev > rev && h.state() != state);
+    assert_eq!((h.can_undo(), h.can_redo()), (false, false));
+    assert_eq!(h.committed(), &other);
+    assert_eq!(h.log().len(), 1);
+    let txn = &h.log().entries()[0].txn;
+    assert_eq!(txn.command, "open");
+    assert!(matches!(txn.ops[0], Op::ReplaceProject));
+}

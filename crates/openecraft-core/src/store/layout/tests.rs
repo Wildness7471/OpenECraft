@@ -202,3 +202,106 @@ fn a_chosen_manifest_gets_a_folder_of_its_own() {
     assert_eq!(place(&dir.join("a")), dir.join("a").join("a.oecproj"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut z = ZipWriter::new("2026-12-01");
+    for (name, content) in entries {
+        z.add(name, content);
+    }
+    z.finish()
+}
+
+#[test]
+fn a_folder_round_trips_through_an_archive() {
+    let base = temp_dir("oecz");
+    let prj = with_document();
+    let dir = base.join("plant");
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    // Files that belong to the folder and files that never go into an archive.
+    std::fs::create_dir_all(dir.join("library")).unwrap();
+    std::fs::write(dir.join("library/macro.json"), b"{}").unwrap();
+    std::fs::write(dir.join("models/part.stl"), b"solid").unwrap();
+    for name in [".lock", "pages/p.json.tmp", "models/x.db-journal", ".cache/c", "output/o.pdf", "history/h.json"] {
+        std::fs::create_dir_all(dir.join(name).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(name), "x").unwrap();
+    }
+    let opts = ArchiveOptions { comment: "Handover".into(), date: "2026-12-01".into(), pdf: true, compact: false };
+    let bytes = folder.archive(&prj, &opts).unwrap();
+    let info = archive::manifest(&bytes).unwrap();
+    assert_eq!((info.version, info.name.as_str(), info.pages), (archive::ARCHIVE_VERSION, prj.info.name.as_str(), prj.pages.len()));
+    for gone in [".lock", ".tmp", "journal", ".cache", "output/", "history/"] {
+        assert!(!info.files.iter().any(|f| f.contains(gone)), "{gone}");
+    }
+    for kept in ["project.json", "library/macro.json", "models/part.stl", ".gitignore", "project.pdf"] {
+        assert!(info.files.iter().any(|f| f == kept), "{kept}");
+    }
+    assert!(info.files.iter().any(|f| f.starts_with("documents/")) && !info.files.iter().any(|f| f.starts_with("files/")));
+    let names: Vec<String> = zip::read_zip(&bytes).unwrap().into_iter().map(|(n, _)| n).collect();
+    assert!(!names.iter().any(|n| n.contains(".lock") || n.contains(".tmp") || n.contains("history/")));
+
+    let copy = base.join("copy");
+    let (unpacked, conv) = ProjectFolder::unpack(&bytes, &copy).unwrap();
+    assert!(!conv.converted());
+    assert_eq!(unpacked.manifest, folder.manifest);
+    assert!(unpacked.load().unwrap().project == prj);
+    assert_eq!(std::fs::read(copy.join("library/macro.json")).unwrap(), b"{}");
+    assert!(!copy.join(".lock").exists() && !copy.join("output").exists() && !copy.join("manifest.json").exists() && !copy.join("project.pdf").exists());
+    // The archive is read as a project too.
+    let (back, m, _) = archive::restore(&bytes).unwrap();
+    assert!(back == prj && m.version == archive::ARCHIVE_VERSION);
+    // An import of the archive keeps the id.
+    let file = base.join("plant.oecz");
+    std::fs::write(&file, &bytes).unwrap();
+    let (imported, _, backup) = ProjectFolder::import(&file, &base.join("imported")).unwrap();
+    assert!(backup.is_none() && imported.manifest == folder.manifest);
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn unpacking_needs_an_empty_folder_and_safe_names() {
+    let base = temp_dir("oecz-refuse");
+    let prj = with_document();
+    let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
+    let bytes = folder.archive(&prj, &ArchiveOptions::default()).unwrap();
+    let busy = base.join("busy");
+    std::fs::create_dir_all(&busy).unwrap();
+    std::fs::write(busy.join("mine.txt"), "keep").unwrap();
+    assert!(ProjectFolder::unpack(&bytes, &busy).unwrap_err().contains("not empty"));
+    assert_eq!(std::fs::read_to_string(busy.join("mine.txt")).unwrap(), "keep");
+    for name in ["../evil.txt", "pages/../../evil.txt", "/evil.txt", "C:/evil.txt", "pages\\evil.json"] {
+        let evil = zip_of(&[("Plant.oecproj", b"{}"), (name, b"x")]);
+        let target = base.join("evil");
+        assert!(ProjectFolder::unpack(&evil, &target).unwrap_err().contains("leaves the folder"), "{name}");
+        assert!(!target.exists() && !base.join("evil.txt").exists());
+    }
+    assert!(ProjectFolder::unpack(&zip_of(&[("a.txt", b"x")]), &base.join("none")).is_err());
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn unpacking_skips_directory_entries_and_refuses_a_newer_archive() {
+    let base = temp_dir("oecz-dirs");
+    let prj = with_document();
+    let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
+    let bytes = folder.archive(&prj, &ArchiveOptions::default()).unwrap();
+    let entries = crate::zip::read_zip(&bytes).unwrap();
+    let mut all: Vec<(&str, &[u8])> = vec![("pages/", b""), ("models/", b"")];
+    all.extend(entries.iter().map(|(n, b)| (n.as_str(), b.as_slice())));
+    let (opened, _) = ProjectFolder::unpack(&zip_of(&all), &base.join("copy")).unwrap();
+    assert_eq!(opened.manifest, folder.manifest);
+    let newer = zip_of(&[("manifest.json", br#"{"version":99}"#), ("Plant.oecproj", b"{}")]);
+    let target = base.join("newer");
+    assert!(ProjectFolder::unpack(&newer, &target).unwrap_err().contains("newer version"));
+    assert!(!target.exists());
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn older_archives_are_still_read() {
+    let prj = demo_project();
+    let bytes = archive::archive(&prj, &ArchiveOptions::default());
+    assert_eq!(archive::manifest(&bytes).unwrap().version, 2);
+    assert!(archive::restore(&bytes).unwrap().0 == prj);
+    let v1 = zip_of(&[("project.oec", prj.to_json().as_bytes())]);
+    assert!(archive::read_project(&v1).unwrap().0 == prj);
+}

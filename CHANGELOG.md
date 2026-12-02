@@ -5,6 +5,21 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
+- **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
+  server and the website demos runs as one transaction of the project's operation log,
+  named after the command and the front end. A command that fails changes nothing; the
+  devices following structure boxes and the cable glands added after it are undone
+  with it. Opening or replacing a project starts the log anew.
+- **Property values as rows:** the values of custom and unit properties are stored as
+  property rows (file format 4, converted when a file is opened) and merge per object and
+  property in shared projects. Values of properties this version does not know, for example
+  from a newer file, are no longer lost when the project is saved: they are kept, and
+  Project information and `project_info` show their number. Redefining a custom property
+  with another unit group (or a quantity as another type) is refused while it has values,
+  also by a property library import, and saving a quantity property again no longer
+  multiplies its default. Inserting a subproject brings the custom values edited in it,
+  and revisions and project comparisons see changes of custom values.
 - **Macros carry their property definitions:** a saved macro keeps the user defined
   property definitions its values use. When it is inserted into a project that lacks
   them, the project setting *Property definitions of inserted macros* (Settings ›
@@ -39,6 +54,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
   and the project list open and save `.oecproj` files; a save keeps files that another program
   (a pull) changed meanwhile and tells so; old files open unchanged.
+- **Archive of a project folder (`.oecz`, version 3):** the archive of a project opened from a
+  `.oecproj` folder holds the files of the folder (`Name.oecproj` with its project ID and standards,
+  `project.json`, `pages/`, `data/`, `documents/`, `models/` and `library/`, never locks, temporary
+  files, journals, `.cache/`, `output/` or `history/`), written by the editor and by `archive_project`
+  and `convert_project`. Opening it as a project folder (`ProjectFolder::import`) unpacks it into a
+  new or empty folder and keeps the project ID; names that leave the folder are refused. Archives of
+  version 1 and 2 and of projects without a folder are read and written as before.
 - **Saved per operation (project folders):** a project opened from or saved to a `.oecproj` folder
   writes every finished change (also undo and redo) to the folder at once, only the files that
   changed, so Save is no longer needed and nothing is lost when the program stops. A failed write

@@ -1008,7 +1008,6 @@ No such object: {}	Немає такого об’єкта: {}
 No surge protective device at the supply (IEC 60364-4-44)	На вводі живлення немає пристрою захисту від перенапруг (IEC 60364-4-44)
 No template of the user is named {}	Немає шаблону користувача з назвою {}
 No terminal {}	Немає клеми {}
-No user defined property {}	Немає користувацької властивості {}
 No wires at the pins of {}	Немає проводів на контактах {}
 Nominal discharge current	Номінальний розрядний струм
 Non-return valve	Зворотний клапан
@@ -1177,7 +1176,6 @@ Panel layout settings	Параметри компонування шафи
 Panel legend	Легенда шафи
 Parallel to the roof on roof hooks	Паралельно даху на покрівельних гаках
 Part accessories	Приладдя виробів
-Part data is maintained in the parts management	Дані виробів ведуться в керуванні виробами
 Part description	Опис виробу
 Part differs	Виріб відрізняється
 Part note	Примітка до виробу

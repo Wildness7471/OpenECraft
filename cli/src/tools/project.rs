@@ -118,6 +118,7 @@ fn summary(s: &Session) -> Result<Value, String> {
         "unsaved": s.unsaved(),
         "pages": prj.pages.len(),
         "devices": Index::build(prj).devices.len(),
+        "unknown_property_rows": openecraft_core::properties::unknown_rows(prj),
         "errors": count(Severity::Error),
         "warnings": count(Severity::Warning),
         "can_undo": s.can_undo(),
