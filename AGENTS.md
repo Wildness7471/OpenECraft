@@ -263,6 +263,10 @@ violations. Do not weaken or delete that test to make a change pass.
   and a row in the README table.
 - **Rendering:** draw through the `render::Draw` trait so the canvas and SVG / print
   export stay identical.
+- **Project folder:** a project opened from or saved to a `.oecproj` folder is saved on
+  every change (no Save step; Save as makes a new folder); code that edits a project
+  must not assume a Save follows, and must not write the folder files by hand
+  (`store::layout`).
 - **Undo:** edits are captured by snapshot comparison (`history.rs`); just mutate the
   `Project`, no explicit undo bookkeeping is needed. Writes to the project of a session
   go through `Session::edit` or `prj.legacy_mut()`; the conventions test
