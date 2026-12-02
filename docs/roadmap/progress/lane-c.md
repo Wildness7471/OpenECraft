@@ -20,6 +20,7 @@ State on 2026-12-01.
 | 1.18 S1 | #52 | `feat/pick-bvh` | Merged (arch/next `a3dccd3c`). Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
 | 1.18 S2 | #66 | `feat/gpu-frame` | Merged (arch/next `9f2110d7`). Draws only the runs of objects in view; runs less than 2,048 vertices apart merge, and more than 64 runs or 70 % of the vertices fall back to one draw of the whole part. 10,000 boxes in build order: zoomed in 1 call, 69,768 of 120,000 vertices; zoomed out and any shuffled order fall back to the full draw (never worse than before). Follow-up: sort objects by space when the buffers are built to keep the saving. GPU frame time not measured (no headless GL): 60 fps still unproven |
 | 1.18 S3 | #61 | `feat/paint-order` | Merged (arch/next `6aa355a4`). CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422); 21.6 ms when rerun on the loaded machine during the train |
+| 1.21 follow-ups | #69 | `feat/workspace-followups` | Claimed; building (the five items below) |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
 ## Next (README, "What each lane takes next")
