@@ -5,6 +5,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Faster 3D view without a graphics card:** the painting order of the equipment only
+  compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
+  instead of 420 ms).
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as
