@@ -351,3 +351,72 @@ fn macros_are_picked_and_removed_by_name_and_variant() {
     assert!(lib.remove("DOL starter", "").is_err());
     assert_eq!(lib.macros.len(), 1);
 }
+
+fn block_source() -> (Project, usize) {
+    use crate::properties::{define, FormatDef, ObjectClass, PropDef};
+    let (mut prj, i) = custom_property_project();
+    let plain = |key: &str| PropDef { key: key.into(), name: key.into(), class: ObjectClass::Function, ..Default::default() };
+    define(&mut prj, plain("user.code")).unwrap();
+    define(&mut prj, PropDef { format: FormatDef { text: "\"<\" & user.code & \">\"".into(), ..Default::default() }, ..plain("user.lab2") }).unwrap();
+    prj.pages[i].symbols[0].values.insert("user.lab2".into(), "stored".into());
+    (prj, i)
+}
+
+fn function_in(prj: &mut Project, id: u64) -> crate::properties::Object {
+    prj.pages[0].symbols.push(crate::model::SymbolInst { id, sym: "motor3".into(), tag: "-M1".into(), ..Default::default() });
+    crate::properties::Object::Function(id)
+}
+
+#[test]
+fn a_macro_carries_the_properties_the_formats_of_its_definitions_read() {
+    let (src, i) = block_source();
+    let mut m = from_page(&src.pages[i], "m");
+    m.include_properties(&src);
+    let keys: BTreeSet<&str> = m.properties.iter().map(|d| d.key.as_str()).collect();
+    assert!(keys.contains("user.lab2") && keys.contains("user.code"), "{keys:?}");
+}
+
+#[test]
+fn a_format_of_a_macro_reads_the_property_of_the_target_whatever_ids_clash() {
+    use crate::properties::{define, get, set, ObjectClass, PropDef};
+    let (src, i) = block_source();
+    let mut m = from_page(&src.pages[i], "m");
+    m.include_properties(&src);
+    let code = m.properties.iter().find(|d| d.key == "user.code").unwrap().id;
+    // The target's first custom property has the id the macro's `user.code` has.
+    let mut prj = Project::default();
+    define(&mut prj, PropDef { key: "user.price".into(), name: "Price".into(), class: ObjectClass::Function, ..Default::default() }).unwrap();
+    prj.property_db.properties[0].id = code;
+    let obj = function_in(&mut prj, 10);
+    set(&mut prj, &obj, "user.price", "999").unwrap();
+    accept_properties(&mut prj, &m);
+    set(&mut prj, &obj, "user.code", "A7").unwrap();
+    assert_eq!(get(&prj, &obj, "user.lab2"), "<A7>");
+    let lab2 = crate::properties::def(&prj, "user.lab2").unwrap();
+    let code = crate::properties::def(&prj, "user.code").unwrap().id;
+    assert!(!lab2.format.bindings.is_empty() && lab2.format.bindings.iter().all(|b| b.id == code), "{:?}", lab2.format.bindings);
+    assert_eq!(get(&prj, &obj, "user.price"), "999");
+}
+
+#[test]
+fn a_format_of_a_macro_whose_property_is_not_in_it_is_looked_up_by_name() {
+    use crate::properties::{define, get, set, ObjectClass, PropDef};
+    let (src, i) = block_source();
+    let mut m = from_page(&src.pages[i], "m");
+    m.include_properties(&src);
+    // An older macro: the property its format reads did not come along.
+    let code = m.properties.iter().find(|d| d.key == "user.code").unwrap().id;
+    m.properties.retain(|d| d.key != "user.code");
+    let mut prj = Project::default();
+    define(&mut prj, PropDef { key: "user.price".into(), name: "Price".into(), class: ObjectClass::Function, ..Default::default() }).unwrap();
+    prj.property_db.properties[0].id = code;
+    let obj = function_in(&mut prj, 10);
+    set(&mut prj, &obj, "user.price", "999").unwrap();
+    accept_properties(&mut prj, &m);
+    // The foreign id is not kept: the format must not read the price.
+    assert_eq!(get(&prj, &obj, "user.lab2"), crate::block_format::ERROR_TEXT);
+    assert!(crate::properties::def(&prj, "user.lab2").unwrap().format.bindings.is_empty());
+    define(&mut prj, PropDef { key: "user.code".into(), name: "Code".into(), class: ObjectClass::Function, ..Default::default() }).unwrap();
+    set(&mut prj, &obj, "user.code", "B2").unwrap();
+    assert_eq!(get(&prj, &obj, "user.lab2"), "<B2>");
+}

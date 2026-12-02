@@ -198,6 +198,26 @@ pub fn locate<'a>(prj: &'a Project, start: &Object, path: &Path) -> Result<Optio
     }
 }
 
+/// Where the property `def` is read at the object the hops lead to: the way a path leads
+/// there, but with the property known (a name of a format that is bound to it), so that what
+/// the text says no longer matters. `Ok(None)` when the object has no such property.
+pub fn locate_def<'a>(prj: &'a Project, start: &Object, hops: &[String], def: &'a PropDef, index: Option<u16>) -> Result<Option<Located<'a>>, String> {
+    let mut obj = start.clone();
+    for name in hops {
+        let hop = Hop::from_name(name).ok_or_else(|| tr_fmt!("Not a property path: {}", name))?;
+        obj = hop.apply(prj, &obj);
+    }
+    if !obj.classes(prj).iter().any(|c| applies(def, *c)) {
+        return Ok(None);
+    }
+    let key = match index {
+        Some(i) => format!("{}[{i}]", def.key),
+        None => def.key.clone(),
+    };
+    properties::valid_key(prj, &key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
+    Ok(Some(Located { object: obj, key, def, unit: number_unit(def) }))
+}
+
 /// The property the names denote for objects of these classes, found as [`locate`] finds it
 /// but without an object: the number of leading names that are hops (`device.` of
 /// `device.part.manufacturer`), then the definition, whose name the rest is written in.
@@ -210,7 +230,7 @@ pub fn naming<'a>(prj: &'a Project, classes: &[ObjectClass], names: &[String]) -
         }
         match names[skipped..].split_first() {
             Some((first, rest)) if !rest.is_empty() && Hop::from_name(first).is_some() => {
-                classes = vec![if *first == "part" { ObjectClass::Part } else { ObjectClass::Device }];
+                classes = if *first == "part" { vec![ObjectClass::Part] } else { vec![ObjectClass::Device, ObjectClass::Part] };
                 skipped += 1;
             }
             _ => return Ok(None),

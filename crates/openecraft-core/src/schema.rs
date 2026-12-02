@@ -120,6 +120,30 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     if maps.iter().any(|v| v.keys().any(|k| split_key(k).0 == new_key)) {
         return Err(tr_fmt!("{} already has values", new_key));
     }
+    // The formats that read the property show its new name; their bindings keep their
+    // meaning. Names no binding covers yet are bound first (a property defined after the
+    // format that reads it), and a text that cannot say the new name stops the rename.
+    crate::block_format::rebind_names(prj);
+    if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
+        d.key = new_key.into();
+    }
+    let renamed: Result<Vec<(usize, crate::model::properties::FormatDef)>, String> = prj
+        .property_db
+        .properties
+        .iter()
+        .enumerate()
+        .filter(|(_, d)| d.format.bindings.iter().any(|b| b.id == id))
+        .map(|(i, d)| crate::block_format::renamed(prj, d, id, &old, new_key).map(|f| (i, f)))
+        .collect();
+    let renamed = match renamed {
+        Ok(r) => r,
+        Err(e) => {
+            if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
+                d.key = old;
+            }
+            return Err(e);
+        }
+    };
     let moved = |k: &str| -> Option<String> { (split_key(k).0 == old).then(|| format!("{new_key}{}", &k[old.len()..])) };
     let mut n = 0;
     let mut values = |v: &mut Values| {
@@ -143,24 +167,8 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             pp.key = k;
         }
     }
-    if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
-        d.key = new_key.into();
-    }
-    // The formats that read the property show its new name; their bindings keep their meaning.
-    let new_short = short_name(new_key);
-    let readers: Vec<(usize, bool)> = prj
-        .property_db
-        .properties
-        .iter()
-        .enumerate()
-        .filter(|(_, d)| d.format.bindings.iter().any(|b| b.id == id))
-        .map(|(i, d)| {
-            let unique = |c: &ObjectClass| match Schema::of(prj).by_short_name(*c, new_short) { Ok(found) => found.is_none_or(|f| f.id == id), Err(_) => false };
-            (i, crate::block_format::classes_of(d).iter().all(unique))
-        })
-        .collect();
-    for (i, short_ok) in readers {
-        crate::block_format::rename_in(&mut prj.property_db.properties[i].format, id, &old, new_key, short_ok);
+    for (i, f) in renamed {
+        prj.property_db.properties[i].format = f;
     }
     Ok(n)
 }

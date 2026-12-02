@@ -154,6 +154,7 @@ Black boxes	Black Boxes	Boîtes noires	Cajas negras
 Black boxes / PLC boxes	Black Boxes / SPS-Boxen	Boîtes noires / boîtiers API	Cajas negras / cajas PLC
 Blind rivet	Blindniet	Rivet aveugle	Remache ciego
 Blind switch (installation)	Jalousieschalter (Installation)	Interrupteur de volet (installation)	Interruptor de persiana (instalación)
+Block properties and their formats are nested more than {} levels deep	Blockeigenschaften und ihre Formate sind mehr als {} Ebenen tief verschachtelt	Des propriétés de bloc et leurs formats sont imbriqués sur plus de {} niveaux	Las propiedades de bloque y sus formatos están anidados más de {} niveles
 Block properties are nested more than {} deep	Blockeigenschaften sind mehr als {} Ebenen tief verschachtelt	Des propriétés de bloc sont imbriquées sur plus de {} niveaux	Las propiedades de bloque están anidadas más de {} niveles
 Block properties read each other in a cycle: {}	Blockeigenschaften lesen einander im Kreis: {}	Des propriétés de bloc se lisent en cycle : {}	Las propiedades de bloque se leen en ciclo: {}
 Bonding conductor {} refers to the unknown bonding point {}	Potentialausgleichsleiter {} verweist auf den unbekannten Anschlusspunkt {}	Le conducteur d'équipotentialité {} fait référence au point inconnu {}	El conductor equipotencial {} hace referencia al punto desconocido {}
@@ -2080,6 +2081,7 @@ The folder {} holds files that belong to no project ({}): a split project needs 
 The folder {} holds no project	Der Ordner {} enthält kein Projekt	Le dossier {} ne contient aucun projet	La carpeta {} no contiene ningún proyecto
 The folder {} is not empty: a project folder needs a folder of its own	Der Ordner {} ist nicht leer: ein Projektordner braucht einen eigenen Ordner	Le dossier {} n'est pas vide : un dossier de projet a besoin de son propre dossier	La carpeta {} no está vacía: una carpeta de proyecto necesita una carpeta propia
 The format needs more than {} steps	Das Format braucht mehr als {} Schritte	Le format nécessite plus de {} étapes	El formato necesita más de {} pasos
+The format of {} reads {}, which cannot be written there as {}	Das Format von {} liest {}, das dort nicht als {} geschrieben werden kann	Le format de {} lit {}, qui ne peut pas y être écrit comme {}	El formato de {} lee {}, que no se puede escribir allí como {}
 The formula ends too early	Die Formel endet zu früh	La formule se termine trop tôt	La fórmula termina demasiado pronto
 The formula is nested too deeply	Die Formel ist zu tief verschachtelt	La formule est imbriquée trop profondément	La fórmula está anidada demasiado profundamente
 The function definition needs a key and a name	Die Funktionsdefinition braucht einen Schlüssel und einen Namen	La définition de fonction a besoin d'une clé et d'un nom	La definición de función necesita una clave y un nombre

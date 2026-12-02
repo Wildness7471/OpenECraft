@@ -429,9 +429,11 @@ impl Library {
 
     /// [`Library::merge`] with new ids from `floor` on ([`Library::assign_ids_above`]).
     pub fn merge_above(&mut self, other: Library, client: u16, floor: u32) -> usize {
+        let own = self.bound_formats();
         let bound = other.bound_formats();
         let n = self.merge_entries(other, client, floor);
-        self.rebind_formats(bound);
+        self.rebind_formats(own, true);
+        self.rebind_formats(bound, false);
         n
     }
 
@@ -442,21 +444,28 @@ impl Library {
         self.properties
             .iter()
             .filter(|d| !d.format.bindings.is_empty())
-            .map(|d| BoundFormat { key: d.key.clone(), text: d.format.text.clone(), keys: d.format.bindings.iter().map(|b| key_of(b.id)).collect() })
+            .map(|d| BoundFormat { owner: d.id, key: d.key.clone(), text: d.format.text.clone(), places: d.format.bindings.iter().map(|b| (*b, key_of(b.id))).collect() })
             .collect()
     }
 
-    /// Binds the formats that came with a merged library to the ids their properties have
-    /// here now (ids of a bound property that was not in that library stay as they are).
-    pub(crate) fn rebind_formats(&mut self, bound: Vec<BoundFormat>) {
+    /// Binds the formats that were captured ([`Library::bound_formats`]) before an operation
+    /// that may have given properties other ids to the ids their properties have now, by
+    /// key. A place whose property has no key here keeps its id when `own` (the format was
+    /// this library's and the property is still in it, maybe under another key) and else is
+    /// dropped: an id of a foreign library means another property here, and the name is
+    /// looked up in the text instead.
+    pub(crate) fn rebind_formats(&mut self, bound: Vec<BoundFormat>, own: bool) {
         for f in bound {
-            let ids: Vec<Option<PropId>> = f.keys.iter().map(|k| k.as_ref().and_then(|k| self.properties.iter().find(|d| d.key == *k)).map(|d| d.id)).collect();
-            let Some(d) = self.properties.iter_mut().find(|d| d.key == f.key && d.format.text == f.text && d.format.bindings.len() == ids.len()) else { continue };
-            for (b, id) in d.format.bindings.iter_mut().zip(ids) {
-                if let Some(id) = id {
-                    b.id = id;
-                }
-            }
+            let ids: Vec<Option<PropId>> = f
+                .places
+                .iter()
+                .map(|(b, key)| {
+                    let by_key = key.as_ref().and_then(|k| self.properties.iter().find(|d| d.key == *k)).map(|d| d.id);
+                    by_key.or_else(|| own.then(|| self.properties.iter().find(|d| d.id == b.id && !b.id.is_none()).map(|d| d.id)).flatten())
+                })
+                .collect();
+            let Some(d) = self.properties.iter_mut().find(|d| (d.key == f.key || (own && !f.owner.is_none() && d.id == f.owner)) && d.format.text == f.text) else { continue };
+            d.format.bindings = f.places.iter().zip(ids).filter_map(|((b, _), id)| id.map(|id| Binding { id, ..*b })).collect();
         }
     }
 
@@ -619,6 +628,8 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         }
         crate::block_format::parse(&format_text).map_err(|e| crate::block_format::describe(&format_text, &e))?;
     }
+    // The same text keeps the bindings it had; only the names without one are bound.
+    let kept: Vec<Binding> = prj.property_db.properties.iter().find(|x| x.key == d.key).filter(|x| x.format.text == format_text).map(|x| x.format.bindings.clone()).unwrap_or_default();
     d.format = FormatDef::default();
     if !d.override_levels.is_empty() {
         d.override_levels = OverrideLevel::parse_list(&d.override_levels.join(","))?;
@@ -643,7 +654,7 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
     prj.property_db.assign_ids_above(prj.client, floor);
     if !format_text.trim().is_empty() {
-        let bound = def(prj, &d_key).map(|x| crate::block_format::bind(prj, x, &format_text)).transpose()?;
+        let bound = def(prj, &d_key).map(|x| crate::block_format::bind(prj, x, &format_text, &kept)).transpose()?;
         if let (Some(f), Some(x)) = (bound, prj.property_db.properties.iter_mut().find(|x| x.key == d_key)) {
             x.format = f;
         }
@@ -681,8 +692,14 @@ impl Bounds {
 /// [`define`] would: a new id never is one whose rows are left, and a definition with
 /// values keeps its quantity unit group (its entry is skipped, as the values are SI of
 /// that group). Returns the number of entries taken over.
-pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
+pub fn merge_library(prj: &mut Project, lib: Library) -> usize {
     let bound = lib.bound_formats();
+    merge_library_bound(prj, lib, bound)
+}
+
+/// [`merge_library`] with the formats of the library as they were captured
+/// ([`Library::bound_formats`]) before the caller changed the ids of its properties.
+pub(crate) fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<BoundFormat>) -> usize {
     lib.properties.retain(|d| {
         let old = prj.property_db.properties.iter().find(|x| x.key == d.key || (!d.id.is_none() && x.id == d.id));
         old.is_none_or(|o| quantity_group(o) == quantity_group(d) || !has_values(prj, o))
@@ -705,16 +722,20 @@ pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
     let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
     let client = prj.client;
     let n = prj.property_db.merge_above(lib, client, floor);
-    prj.property_db.rebind_formats(bound);
+    prj.property_db.rebind_formats(bound, false);
+    crate::block_format::refresh(prj);
     n
 }
 
 /// The format of a property of a library with the keys of the properties it reads, to be
 /// bound again after the library was merged ([`Library::merge_above`]).
 pub(crate) struct BoundFormat {
+    /// The id of the property the format belongs to.
+    owner: PropId,
     key: String,
     text: String,
-    keys: Vec<Option<String>>,
+    /// The places of its bindings and the key of the property each stood for.
+    places: Vec<(Binding, Option<String>)>,
 }
 
 fn quantity_group(p: &PropDef) -> Option<String> {

@@ -790,6 +790,8 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
     }
     let own = if d.field { properties::get(prj, obj, k) } else { properties::stored(prj, obj, k).unwrap_or_default().to_string() };
     let inherited = if own.is_empty() && !d.field { properties::display(prj, obj, k) } else { String::new() };
+    // A block property that may be overridden shows the failure of its format as the hint.
+    let failure = if d.format.is_empty() || !own.is_empty() { None } else { openecraft_core::block_format::error(prj, obj, k) };
     let mut commit = None;
     ui.horizontal(|ui| {
         ui.set_min_width(VALUE_WIDTH);
@@ -844,6 +846,10 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
                     Origin::Project => r.on_hover_text(tr("Set for the project")),
                     Origin::Default => r.on_hover_text(tr("Default of the definition")),
                     _ => r,
+                };
+                let r = match &failure {
+                    Some(message) => r.on_hover_text(message.as_str()),
+                    None => r,
                 };
                 if r.changed() {
                     st.editing = Some((k.to_string(), text.clone()));

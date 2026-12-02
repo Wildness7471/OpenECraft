@@ -295,6 +295,276 @@ fn mine_library(prj: &Project) -> Library {
     prj.property_db.clone()
 }
 
+fn function_in(prj: &mut Project, id: u64, sym: &str) -> Object {
+    prj.pages[0].symbols.push(crate::model::SymbolInst { id, sym: sym.into(), tag: "-M1".into(), ..Default::default() });
+    Object::Function(id)
+}
+
+/// A chain of block properties `user.p0` .. `user.p{n-1}`, each reading the one before inside
+/// `shape` (the text of a deep format with `{}` where the property is read).
+fn chain(prj: &mut Project, n: usize, shape: &dyn Fn(&str) -> String) {
+    define(prj, block("user.p0", "\"x\"", &["library"])).unwrap();
+    for i in 1..n {
+        define(prj, block(&format!("user.p{i}"), &shape(&format!("user.p{}", i - 1)), &["library"])).unwrap();
+    }
+}
+
+#[test]
+fn deep_formats_in_a_long_chain_never_overflow_a_small_stack() {
+    // One evaluation of a tree 50 levels deep with the chain of 15 reading each other would
+    // nest 750 levels: the sum is bounded, so a chain of such links is refused, not run.
+    let shapes: Vec<Box<dyn Fn(&str) -> String + Send>> = vec![
+        Box::new(|p| format!("{}{p}{}", "(".repeat(60), ")".repeat(60))),
+        Box::new(|p| format!("{p}{}", " & \"1\"".repeat(60))),
+        Box::new(|p| format!("{}{p}{}", "if(true, ".repeat(30), ", \"no\")".repeat(30))),
+        Box::new(|p| format!("{}{p}{}", "join(\"\", ".repeat(30), ")".repeat(30))),
+        Box::new(|p| format!("{p}{}", " & \"1\"".repeat(10))),
+    ];
+    for (n, shape) in shapes.into_iter().enumerate() {
+        let done = std::thread::Builder::new()
+            .stack_size(1 << 20)
+            .spawn(move || {
+                let mut prj = project();
+                chain(&mut prj, 15, &*shape);
+                let last = get(&prj, &dev(), "user.p14");
+                let first = get(&prj, &dev(), "user.p1");
+                (last, error(&prj, &dev(), "user.p14"), first)
+            })
+            .unwrap()
+            .join();
+        let (last, message, first) = done.unwrap_or_else(|_| panic!("shape {n} panicked or overflowed"));
+        assert!(!first.is_empty() && first != ERROR_TEXT, "shape {n}: {first}");
+        if last == ERROR_TEXT {
+            let message = message.unwrap();
+            assert!(message.contains("nested"), "shape {n}: {message}");
+        }
+    }
+    // Links of a short format chain as far as MAX_NESTING allows.
+    let mut prj = project();
+    chain(&mut prj, MAX_NESTING, &|p| p.to_string());
+    assert_eq!(get(&prj, &dev(), &format!("user.p{}", MAX_NESTING - 1)), "x");
+}
+
+#[test]
+fn nested_work_counts_against_the_one_budget_and_is_reported() {
+    let mut prj = project();
+    define(&mut prj, block("user.many", &format!("join(\",\", {})", vec!["1"; 1000].join(", ")), &["library"])).unwrap();
+    let c = evaluate_text(&prj, &dev(), "user.many").unwrap();
+    assert!(matches!(c.value, Value::Text(_)));
+    assert!(c.steps > 1000, "the steps of the nested property are included: {}", c.steps);
+    // Nine of them in a row do not fit the budget of the whole, however small each one is.
+    let nine = vec!["user.many"; 9].join(" & ");
+    let c = evaluate_text(&prj, &dev(), &nine).unwrap();
+    assert!(matches!(&c.value, Value::Error(m) if m.contains("10000")), "{:?}", c.value);
+    assert!(c.steps <= format_lang::DEFAULT_BUDGET);
+}
+
+#[test]
+fn a_property_defined_after_the_format_that_reads_it_is_bound_when_it_is_renamed() {
+    let mut prj = project();
+    define(&mut prj, block("user.l1", "user.late", &["library"])).unwrap();
+    define(&mut prj, user("user.late")).unwrap();
+    set(&mut prj, &dev(), "user.late", "L").unwrap();
+    assert_eq!(get(&prj, &dev(), "user.l1"), "L");
+    let late = id_of(&prj, "user.late");
+    schema::rename(&mut prj, late, "user.later").unwrap();
+    assert_eq!(text_of(&prj, "user.l1"), "user.later");
+    assert_eq!(get(&prj, &dev(), "user.l1"), "L");
+    // Two block properties, the first defined before the second it reads.
+    define(&mut prj, block("user.a", "\"a\" & user.b", &["library"])).unwrap();
+    define(&mut prj, block("user.b", "\"b\"", &["library"])).unwrap();
+    let b = id_of(&prj, "user.b");
+    schema::rename(&mut prj, b, "user.bb").unwrap();
+    assert_eq!(text_of(&prj, "user.a"), "\"a\" & user.bb");
+    assert_eq!(get(&prj, &dev(), "user.a"), "ab");
+}
+
+#[test]
+fn a_format_of_a_terminal_reads_function_properties_through_a_rename() {
+    let mut prj = project();
+    let function = PropDef { class: ObjectClass::Function, ..user("user.fn") };
+    define(&mut prj, function).unwrap();
+    let terminal = PropDef { class: ObjectClass::Terminal, ..block("user.t_label", "\"T:\" & user.fn", &["library"]) };
+    define(&mut prj, terminal).unwrap();
+    let t = function_in(&mut prj, 20, "term");
+    set(&mut prj, &t, "user.fn", "F").unwrap();
+    assert_eq!(get(&prj, &t, "user.t_label"), "T:F");
+    let id = id_of(&prj, "user.fn");
+    schema::rename(&mut prj, id, "user.func").unwrap();
+    assert_eq!(text_of(&prj, "user.t_label"), "\"T:\" & user.func");
+    assert_eq!(get(&prj, &t, "user.t_label"), "T:F");
+    // A function definition that reads a terminal property.
+    let tp = PropDef { class: ObjectClass::Terminal, ..user("user.tp") };
+    define(&mut prj, tp).unwrap();
+    let reader = PropDef { class: ObjectClass::Function, ..block("user.f_reads", "user.tp", &["library"]) };
+    define(&mut prj, reader).unwrap();
+    set(&mut prj, &t, "user.tp", "P").unwrap();
+    assert_eq!(get(&prj, &t, "user.f_reads"), "P");
+    let id = id_of(&prj, "user.tp");
+    schema::rename(&mut prj, id, "user.tpp").unwrap();
+    assert_eq!(text_of(&prj, "user.f_reads"), "user.tpp");
+    assert_eq!(get(&prj, &t, "user.f_reads"), "P");
+}
+
+#[test]
+fn a_rename_the_text_cannot_say_is_refused_and_one_it_can_write_in_full_is() {
+    let mut prj = project();
+    for (key, text) in [("user.c2", "user.c2"), ("user.c4", "c4 & \"x\""), ("user.c3", "c3"), ("user.c11", "user . c11")] {
+        define(&mut prj, user(key)).unwrap();
+        define(&mut prj, block(&format!("{key}_f"), text, &["library"])).unwrap();
+        set(&mut prj, &dev(), key, "v").unwrap();
+    }
+    // A `-` reads as a minus and a word of the language cannot be a name: refused, nothing changed.
+    for (key, new) in [("user.c2", "user.my-c2"), ("user.c4", "user.mod")] {
+        let id = id_of(&prj, key);
+        assert!(schema::rename(&mut prj, id, new).is_err(), "{new}");
+        assert_eq!(properties::def(&prj, key).unwrap().key, key);
+    }
+    assert_eq!(get(&prj, &dev(), "user.c2_f"), "v");
+    assert_eq!(get(&prj, &dev(), "user.c4_f"), "vx");
+    // A short name with a dot is not one: the full key is written.
+    let id = id_of(&prj, "user.c3");
+    schema::rename(&mut prj, id, "user.x.c3n").unwrap();
+    assert_eq!(text_of(&prj, "user.c3_f"), "user.x.c3n");
+    assert_eq!(get(&prj, &dev(), "user.c3_f"), "v");
+    // Spaces around the dot are part of the place that is replaced.
+    let id = id_of(&prj, "user.c11");
+    schema::rename(&mut prj, id, "user.c11n").unwrap();
+    assert_eq!(text_of(&prj, "user.c11_f"), "user.c11n");
+    assert_eq!(get(&prj, &dev(), "user.c11_f"), "v");
+}
+
+#[test]
+fn a_new_name_that_a_let_variable_has_is_written_in_full() {
+    let mut prj = project();
+    define(&mut prj, user("user.c10")).unwrap();
+    define(&mut prj, block("user.w_f", "let w = \"W\"\nc10 & w", &["library"])).unwrap();
+    set(&mut prj, &dev(), "user.c10", "v").unwrap();
+    assert_eq!(get(&prj, &dev(), "user.w_f"), "vW");
+    let id = id_of(&prj, "user.c10");
+    schema::rename(&mut prj, id, "user.w").unwrap();
+    assert_eq!(text_of(&prj, "user.w_f"), "let w = \"W\"\nuser.w & w");
+    assert_eq!(get(&prj, &dev(), "user.w_f"), "vW");
+    define(&mut prj, user("user.c12")).unwrap();
+    define(&mut prj, block("user.w3_f", "let z = \"Z\"\nc12 & z", &["library"])).unwrap();
+    set(&mut prj, &dev(), "user.c12", "v").unwrap();
+    let id = id_of(&prj, "user.c12");
+    schema::rename(&mut prj, id, "user.z").unwrap();
+    assert_eq!(text_of(&prj, "user.w3_f"), "let z = \"Z\"\nuser.z & z");
+    assert_eq!(get(&prj, &dev(), "user.w3_f"), "vZ");
+}
+
+#[test]
+fn a_hop_keeps_its_target_when_the_short_name_would_be_ambiguous_there() {
+    let mut prj = project();
+    define(&mut prj, user("user.c12")).unwrap();
+    define(&mut prj, PropDef { class: ObjectClass::Device, ..user("other.c12n") }).unwrap();
+    let function = PropDef { class: ObjectClass::Function, ..block("user.f_hop", "device.c12", &["library"]) };
+    define(&mut prj, function).unwrap();
+    let f = function_in(&mut prj, 10, "motor3");
+    set(&mut prj, &dev(), "user.c12", "v").unwrap();
+    assert_eq!(get(&prj, &f, "user.f_hop"), "v");
+    let id = id_of(&prj, "user.c12");
+    schema::rename(&mut prj, id, "user.c12n").unwrap();
+    assert_eq!(text_of(&prj, "user.f_hop"), "device.user.c12n");
+    assert_eq!(get(&prj, &f, "user.f_hop"), "v");
+}
+
+#[test]
+fn a_bound_name_is_read_by_its_id_not_by_what_the_text_says_now() {
+    let mut prj = project();
+    define(&mut prj, user("user.c5")).unwrap();
+    define(&mut prj, block("user.c5_f", "c5", &["library"])).unwrap();
+    set(&mut prj, &dev(), "user.c5", "v").unwrap();
+    // Another property with the same short name makes the name ambiguous, not the bound place.
+    define(&mut prj, user("other.c5")).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.c5_f"), "v");
+    assert!(evaluate_text(&prj, &dev(), "c5").unwrap().value != Value::Text("v".into()));
+}
+
+#[test]
+fn removing_one_of_two_places_with_the_same_name_fails_only_that_place() {
+    let mut prj = project();
+    define(&mut prj, PropDef { class: ObjectClass::Function, ..user("f.code") }).unwrap();
+    define(&mut prj, user("d.code")).unwrap();
+    let function = PropDef { class: ObjectClass::Function, ..block("user.f_both", "if(true, code, device.code)", &["library"]) };
+    define(&mut prj, function).unwrap();
+    let f = function_in(&mut prj, 10, "motor3");
+    set(&mut prj, &f, "f.code", "F").unwrap();
+    set(&mut prj, &dev(), "d.code", "D").unwrap();
+    assert_eq!(get(&prj, &f, "user.f_both"), "F");
+    let d = id_of(&prj, "d.code");
+    schema::remove(&mut prj, d).unwrap();
+    assert_eq!(get(&prj, &f, "user.f_both"), "F");
+}
+
+#[test]
+fn a_computed_value_has_the_type_of_the_definition_at_full_precision() {
+    let mut prj = project();
+    let quantity = |key: &str, text: &str| PropDef { ty: DataType::Quantity, unit_group: "current".into(), unit: "A".into(), ..block(key, text, &["library"]) };
+    define(&mut prj, quantity("user.q", "0.0000001 A")).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.q").parse::<f64>().unwrap(), 0.0000001);
+    // A number is read in the unit of the definition, and the typed value is read on.
+    define(&mut prj, quantity("user.l8", "24")).unwrap();
+    define(&mut prj, block("user.l9", "user.l8 > 10 A", &["library"])).unwrap();
+    assert_eq!(properties::display(&prj, &dev(), "user.l8"), "24 A");
+    assert_eq!(get(&prj, &dev(), "user.l9"), "true");
+    // A value of another type is an error with its reason, not shown as it is.
+    define(&mut prj, quantity("user.wrong", "5 V")).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.wrong"), ERROR_TEXT);
+    assert!(error(&prj, &dev(), "user.wrong").unwrap().contains("invalid value"));
+    let integer = PropDef { ty: DataType::Integer, ..block("user.int", "\"abc\"", &["library"]) };
+    define(&mut prj, integer).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.int"), ERROR_TEXT);
+    assert!(error(&prj, &dev(), "user.int").is_some());
+    // A block property of a wrong type fails where another reads it.
+    define(&mut prj, block("user.reads_int", "user.int", &["library"])).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.reads_int"), ERROR_TEXT);
+    let ok = PropDef { ty: DataType::Integer, ..block("user.ok_int", "2 + 3", &["library"]) };
+    define(&mut prj, ok).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.ok_int"), "5");
+}
+
+#[test]
+fn saving_a_definition_again_keeps_the_bindings_its_text_has() {
+    let mut prj = project();
+    define(&mut prj, user("user.code")).unwrap();
+    define(&mut prj, block("user.label", "user.code", &["library"])).unwrap();
+    set(&mut prj, &dev(), "user.code", "A7").unwrap();
+    // The key changed without the text: the text is stale, the binding is right.
+    prj.property_db.properties.iter_mut().find(|d| d.key == "user.code").unwrap().key = "user.ident".into();
+    let mut again = properties::def(&prj, "user.label").unwrap().clone();
+    again.name = "Another name".into();
+    define(&mut prj, again).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.label"), "A7");
+    // And saving after the merge of a library that renamed the property by id gives it the new name.
+    let mut lib = prj.property_db.clone();
+    lib.properties.iter_mut().find(|d| d.key == "user.ident").unwrap().key = "user.renamed".into();
+    properties::merge_library(&mut prj, lib);
+    assert_eq!(text_of(&prj, "user.label"), "user.renamed");
+    assert_eq!(get(&prj, &dev(), "user.label"), "A7");
+}
+
+#[test]
+fn a_merge_keeps_the_formats_of_the_project_bound_when_a_property_gets_another_id() {
+    let mut mine = project();
+    define(&mut mine, user("user.base")).unwrap();
+    define(&mut mine, block("user.lab", "user.base", &["library"])).unwrap();
+    set(&mut mine, &dev(), "user.base", "v").unwrap();
+    // The library has `user.base` under an id that is free here: it replaces mine and adopts it.
+    let mut theirs = project();
+    theirs.client = 1;
+    define(&mut theirs, user("user.base")).unwrap();
+    let their_base = id_of(&theirs, "user.base");
+    assert_ne!(their_base, id_of(&mine, "user.base"));
+    assert!(properties::merge_library(&mut mine, theirs.property_db.clone()) >= 1);
+    let base = id_of(&mine, "user.base");
+    let lab = properties::def(&mine, "user.lab").unwrap();
+    assert!(!lab.format.bindings.is_empty() && lab.format.bindings.iter().all(|b| b.id == base), "{:?} {base:?}", lab.format.bindings);
+    let shown = get(&mine, &dev(), "user.lab");
+    assert_ne!(shown, ERROR_TEXT, "{:?}", error(&mine, &dev(), "user.lab"));
+}
+
 #[test]
 fn block_properties_read_through_a_hop() {
     let mut prj = project();
