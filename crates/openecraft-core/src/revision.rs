@@ -291,7 +291,7 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
 /// Changes since the last released revision (empty without one).
 pub fn pending(prj: &Project) -> Vec<PageChanges> {
     match last_released(prj) {
-        Some(r) => compare(&r.pages.0, &prj.pages),
+        Some(r) => compare(&r.pages.0, &crate::properties::pages_with_rows(prj)),
         None => Vec::new(),
     }
 }
@@ -330,7 +330,7 @@ pub fn next_name(prj: &Project) -> String {
 /// released at once (the project revision becomes its name, a baseline is stored;
 /// with `lock` all pages are locked), otherwise it starts as a draft.
 pub fn create(prj: &mut Project, name: &str, date: &str, author: &str, description: &str, lock: bool) {
-    let pages = Snapshot(Arc::new(prj.pages.clone()));
+    let pages = Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()));
     let state = if prj.workflow.active() { State::Draft } else { State::Released };
     prj.revisions.push(Revision { name: name.into(), date: date.into(), author: author.into(), description: description.into(), pages, state, round: 0 });
     if state == State::Released {
@@ -344,9 +344,10 @@ fn finish_release(prj: &mut Project, i: usize, lock: bool) {
             pg.locked = true;
         }
     }
+    let pages = Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()));
     let r = &mut prj.revisions[i];
     r.state = State::Released;
-    r.pages = Snapshot(Arc::new(prj.pages.clone()));
+    r.pages = pages;
     let (name, date, author, description) = (r.name.clone(), r.date.clone(), r.author.clone(), r.description.clone());
     prj.info.revision = name.clone();
     crate::compare::add_baseline(prj, &tr_fmt!("Revision {}", name), &date, &author, &description);
@@ -390,7 +391,7 @@ pub fn submit(prj: &mut Project, i: usize) -> Result<(), String> {
         Some(State::Draft | State::InReview) => {}
         _ => return Err(tr("Only revisions that are not released can be submitted").into()),
     }
-    let pages = Snapshot(Arc::new(prj.pages.clone()));
+    let pages = Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()));
     let r = &mut prj.revisions[i];
     r.pages = pages;
     r.round += 1;
@@ -459,7 +460,7 @@ pub fn release(prj: &mut Project, i: usize, lock: bool) -> Result<(), String> {
     }
     // Any change of the pages counts (only releasing locks them).
     let unlocked = |pages: &[Page]| pages.iter().map(|p| Page { locked: false, ..p.clone() }).collect::<Vec<_>>();
-    if prj.revisions[i].state == State::InReview && unlocked(&prj.revisions[i].pages.0) != unlocked(&prj.pages) {
+    if prj.revisions[i].state == State::InReview && unlocked(&prj.revisions[i].pages.0) != unlocked(&crate::properties::pages_with_rows(prj)) {
         return Err(tr("The pages were changed after the submission; submit the revision again").into());
     }
     finish_release(prj, i, lock);

@@ -371,6 +371,7 @@ No such section	そのセクションはありません
 No symbol with id {}	ID {} のシンボルはありません
 No terminal {} on strip {}	端子台 {1} に端子 {0} がありません
 No title block of the project named {}	プロジェクトに {} という名前の表題欄はありません
+No user defined property {}	ユーザー定義プロパティ {} がありません
 Nominal size	呼び径
 Not OK	NG
 Not a language code: {}	言語コードではありません: {}
@@ -429,6 +430,7 @@ Panel layout	盤レイアウト
 Parameter {} has the wrong type	パラメーター {} の型が正しくありません
 Part	部品
 Part data	部品データ
+Part data is maintained in the parts management	部品データは部品管理で管理されます
 Part number	部品番号
 Part number already exists	部品番号は既に存在します
 Part {}	部品 {}
