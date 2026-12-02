@@ -43,6 +43,31 @@ impl UnitGroup {
         UnitGroup::Angle,
     ];
 
+    /// The name of the group in files and commands (`power`, `apparent_power`).
+    pub fn key(self) -> &'static str {
+        match self {
+            UnitGroup::Length => "length",
+            UnitGroup::Area => "area",
+            UnitGroup::Mass => "mass",
+            UnitGroup::Time => "time",
+            UnitGroup::Frequency => "frequency",
+            UnitGroup::Current => "current",
+            UnitGroup::Voltage => "voltage",
+            UnitGroup::Power => "power",
+            UnitGroup::ApparentPower => "apparent_power",
+            UnitGroup::Energy => "energy",
+            UnitGroup::Resistance => "resistance",
+            UnitGroup::Temperature => "temperature",
+            UnitGroup::Pressure => "pressure",
+            UnitGroup::Flow => "flow",
+            UnitGroup::Angle => "angle",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<UnitGroup> {
+        UnitGroup::ALL.iter().copied().find(|g| g.key() == key.trim())
+    }
+
     /// The translated name of the group.
     pub fn name(self) -> &'static str {
         match self {

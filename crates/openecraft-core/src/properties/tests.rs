@@ -424,3 +424,99 @@ fn decimal_is_a_real_number() {
     assert_eq!(d.ty, DataType::Real);
     assert_eq!(DataType::from_key("Decimal"), Some(DataType::Real));
 }
+
+fn typed(key: &str, ty: DataType, group: &str, unit: &str) -> (Project, Object) {
+    let mut prj = project();
+    let d = PropDef { key: key.into(), name: "Typed".into(), class: ObjectClass::Device, ty, unit_group: group.into(), unit: unit.into(), ..Default::default() };
+    define(&mut prj, d).unwrap();
+    (prj, Object::Device("-M1".into()))
+}
+
+#[test]
+fn quantity_is_parsed_with_its_unit_stored_in_si_and_shown_in_the_unit_asked() {
+    let (mut prj, dev) = typed("user.power", DataType::Quantity, "power", "kW");
+    set(&mut prj, &dev, "user.power", "5,5 kW").unwrap();
+    assert_eq!(get(&prj, &dev, "user.power"), "5500");
+    let v = get_value(&prj, &dev, "user.power");
+    assert_eq!(v, PropValue::Quantity { si: 5500.0, group: crate::units::UnitGroup::Power });
+    assert_eq!(display(&prj, &dev, "user.power"), "5.5 kW");
+    assert_eq!(v.display_in("W").as_deref(), Some("5500 W"));
+    assert_eq!(v.display_in("hp").as_deref(), Some("7.375621 hp"));
+    assert_eq!(v.display_in("m"), None);
+    set(&mut prj, &dev, "user.power", "2 hp").unwrap();
+    assert_eq!(get(&prj, &dev, "user.power"), "1491.399744");
+    set(&mut prj, &dev, "user.power", "300").unwrap();
+    assert_eq!(get(&prj, &dev, "user.power"), "300", "no unit means the base unit");
+    set_value(&mut prj, &dev, "user.power", &PropValue::Quantity { si: 750.0, group: crate::units::UnitGroup::Power }).unwrap();
+    assert_eq!(display(&prj, &dev, "user.power"), "0.75 kW");
+    set(&mut prj, &dev, "user.power", "").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.power"), PropValue::None);
+}
+
+#[test]
+fn quantity_of_another_group_or_unknown_unit_is_refused_and_leaves_the_value() {
+    let (mut prj, dev) = typed("user.power", DataType::Quantity, "power", "");
+    set(&mut prj, &dev, "user.power", "1 kW").unwrap();
+    assert!(set(&mut prj, &dev, "user.power", "5 m").is_err());
+    assert!(set(&mut prj, &dev, "user.power", "five kW").is_err());
+    assert_eq!(get(&prj, &dev, "user.power"), "1000");
+    assert_eq!(display(&prj, &dev, "user.power"), "1000 W", "base unit while none is chosen");
+}
+
+#[test]
+fn quantity_without_a_known_unit_group_stays_text() {
+    let (mut prj, dev) = typed("user.q", DataType::Quantity, "", "");
+    set(&mut prj, &dev, "user.q", "5 m").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.q"), PropValue::Text("5 m".into()));
+}
+
+#[test]
+fn temperature_quantity_converts_with_its_offset() {
+    let (mut prj, dev) = typed("user.t", DataType::Quantity, "temperature", "degC");
+    set(&mut prj, &dev, "user.t", "25 °C").unwrap();
+    assert_eq!(get(&prj, &dev, "user.t"), "298.15");
+    assert_eq!(display(&prj, &dev, "user.t"), "25 degC");
+    assert_eq!(get_value(&prj, &dev, "user.t").display_in("degF").as_deref(), Some("77 degF"));
+}
+
+#[test]
+fn plain_types_have_typed_values() {
+    let (mut prj, dev) = typed("user.i", DataType::Integer, "", "");
+    set(&mut prj, &dev, "user.i", "42").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.i"), PropValue::Int(42));
+    assert!(set(&mut prj, &dev, "user.i", "4.2").is_err());
+    let (mut prj, dev) = typed("user.r", DataType::Real, "", "A");
+    set(&mut prj, &dev, "user.r", "1,5").unwrap();
+    assert_eq!(get(&prj, &dev, "user.r"), "1.5", "legacy real text is kept");
+    assert_eq!(get_value(&prj, &dev, "user.r"), PropValue::Real(1.5));
+    assert_eq!(display(&prj, &dev, "user.r"), "1.5 A");
+    let (mut prj, dev) = typed("user.b", DataType::Bool, "", "");
+    set(&mut prj, &dev, "user.b", "yes").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.b"), PropValue::Bool(true));
+    set_value(&mut prj, &dev, "user.b", &PropValue::Bool(false)).unwrap();
+    assert_eq!(get(&prj, &dev, "user.b"), "false");
+    let (mut prj, dev) = typed("user.d", DataType::Date, "", "");
+    set(&mut prj, &dev, "user.d", "2026-12-01").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.d"), PropValue::Date("2026-12-01".into()));
+    assert!(set(&mut prj, &dev, "user.d", "01.12.2026").is_err());
+    let (mut prj, dev) = typed("user.dt", DataType::DateTime, "", "");
+    set(&mut prj, &dev, "user.dt", "2026-12-01 14:30").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.dt"), PropValue::DateTime("2026-12-01T14:30".into()));
+    assert!(set(&mut prj, &dev, "user.dt", "2026-12-01").is_err());
+    let (mut prj, dev) = typed("user.m", DataType::MultiText, "", "");
+    set(&mut prj, &dev, "user.m", "en: Pump\nde: Pumpe  ").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.m"), PropValue::Text("en: Pump\nde: Pumpe".into()));
+    let (mut prj, dev) = typed("user.c", DataType::Choice, "", "");
+    prj.property_db.properties[0].choices = vec!["A".into(), "B".into()];
+    set(&mut prj, &dev, "user.c", "b").unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.c"), PropValue::Text("B".into()));
+    assert!(set(&mut prj, &dev, "user.c", "C").is_err());
+}
+
+#[test]
+fn unit_group_keys_round_trip() {
+    for g in crate::units::UnitGroup::ALL {
+        assert_eq!(crate::units::UnitGroup::from_key(g.key()), Some(*g));
+    }
+    assert_eq!(crate::units::UnitGroup::from_key("nonsense"), None);
+}
