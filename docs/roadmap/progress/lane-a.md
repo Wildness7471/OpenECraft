@@ -16,10 +16,12 @@ State on 2026-12-02.
 | 2.3 PR 4 | #42 | `feat/commands-through-engine` | Merged, train 8 (arch/next `75cc99bb`); website logs as `Origin::Editor`; undo test covers commands without parameters plus 5 with |
 | 2.3 PR 5 | #46 | `feat/typed-ops` | Merged, train 9 (arch/next `d733ed17`); only delete, cut and paste emit typed ops so far: the canvas place / move / rotate tools and the drag txn (replacing `can_commit`) move to the editor PR of 6 to N |
 | 2.3 PR 6 | #64 | `feat/typed-pages` | Merged, train 11 (arch/next `6e9b236b`): the command context `Ctx`, the `TYPED` table; `delete_page` and `sort_pages` typed, the other pages commands wait for the section table (PR 8) |
-| 2.3 PR 7 | #72 | `feat/typed-devices` | Ready, train 12: devices commands typed (`TypedOp::Device` keyed by tag, `PartRow`); 4 commands stay legacy |
-| 2.3 PR 8 | #73 | `feat/typed-structure` | Ready, train 12: `TypedOp::SetField`; sections, cross references, structure commands typed; `set_page`, `rename_structure`, structure boxes wait on id-keyed device ops |
+| 2.3 PR 7 | #72 | `feat/typed-devices` | Merged, train 12 (arch/next `ca915013`): devices commands typed (`TypedOp::Device` keyed by tag, `PartRow`); 4 commands stay legacy |
+| 2.3 PR 8 | #73 | `feat/typed-structure` | Merged, train 12: `TypedOp::SetField`; sections, cross references, structure commands typed; `set_page`, `rename_structure`, structure boxes wait on id-keyed device ops |
 | Upstream sync 1 | #77 | `sync/upstream-1` | Merged (arch/next `eb0047e2`): upstream master `701aa58c` |
-| 2.3 PR 9 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
+| 2.3 PR 9 | #85 | `feat/typed-drawing` | Claimed, building: drawing commands |
+| 2.3 PR 10 | #86 | `feat/typed-wiring` | Claimed, building: wiring commands |
+| 2.3 PR 11 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
 | 2.4 A3 | #44 | `feat/query-bench` | Merged, train 8 (was already met by A1 and 1.1; pins the generator) |
@@ -29,7 +31,8 @@ State on 2026-12-02.
 | 2.4 B4 | #63 | `feat/query-routing` | Merged, train 11: `routing_component` and `route` queries; `kept`, `rerouted`, `routes_pending` not yet queries; an unroutable route drops the straight ways out of its own component only |
 | 2.4 B5 | #58 | `feat/query-reports` | Merged, train 10; rack elevation and PV strings declare their reads, the other reports are on the ratchet `reads_everything.txt` |
 | 2.4 B6 | #59 | `feat/query-checks` | Merged, train 10; checks have a local / global scope; 41 checks on the ratchet |
-| 2.4 C1 | #74 | `feat/query-session` | Reviewed, fix step running |
+| 2.4 C1a | #74 | `feat/query-session` | Merged, train 12: session counters, stale flag, warm index snapshot |
+| 2.4 C1b | #87 | `feat/query-session-db` | Claimed, building: change sets into the query databases, lazy getters, db-only snapshot |
 | 2.4 C2, C3 | | | After C1 |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
 | 2.45 PR 1 | #45 | `refactor/core-base` | Merged (from lane D) |
@@ -80,6 +83,11 @@ State on 2026-12-02.
   - #337 / #357 (AI assistant, crate `openecraft-assistant`, MCP host) against 3.21 (lane C): the assistant pane
     writes through `EditorHost` with `legacy_mut` and groups undo steps; lane C to move its tool writes onto
     `Plugins::run_txn`.
+- Train 12 (2026-12-02): #72, #73 and #74 merged into arch/next `ca915013` after a remerge over lane C's #67 and
+  #69; PR 7 and PR 8 both extended the engine (Device / PartRow and SetField, kept side by side); the upstream
+  `set_letter_code` keeps 4 legacy writes in `structure.rs`. Full gates green (nextest 4332 passed).
+- The properties area of 2.3 waits until lane B's #62 and #68 (properties) merge; drawing and wiring go first.
+- This machine now uses the shared target folder `C:/cargo-target` and `rust-lld` (`~/.cargo/config.toml`).
 
 ## Questions for the owner
 
