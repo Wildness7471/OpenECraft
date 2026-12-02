@@ -99,6 +99,14 @@ impl ChangeSet {
 /// Objects of `a` and `b` that exist on one side only or differ, by id; `order` when the ids
 /// are listed in another order or other ids.
 fn by_id<T: PartialEq>(a: &[T], b: &[T], id: impl Fn(&T) -> u64, item: fn(u64) -> Input, order: Input, out: &mut BTreeSet<Input>) {
+    // Id 0 means "not assigned yet" and ids may repeat in old files: such lists have no usable keys, so any difference is the whole list.
+    let unkeyed = |l: &[T]| l.iter().any(|x| id(x) == 0) || l.iter().map(&id).collect::<BTreeSet<_>>().len() != l.len();
+    if unkeyed(a) || unkeyed(b) {
+        if a != b {
+            out.insert(order);
+        }
+        return;
+    }
     if a.iter().map(&id).ne(b.iter().map(&id)) {
         out.insert(order);
     }

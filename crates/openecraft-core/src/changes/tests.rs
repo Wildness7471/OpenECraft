@@ -97,3 +97,21 @@ fn keys_differ_by_input_and_are_stable() {
     assert_eq!(Input::Area("parts").key(), Input::Area("parts").key());
     assert_ne!(Input::Area("parts").key(), Input::Area("symbols").key());
 }
+
+#[test]
+fn enclosures_and_pages_without_ids_still_report_an_edit() {
+    let (mut prj, mut h, _) = setup();
+    prj.layout.enclosures = vec![Default::default(), Default::default()];
+    h.track(&prj, true);
+    let rev = h.rev;
+    prj.layout.enclosures[0].name = "+A".into();
+    h.track(&prj, true);
+    assert_eq!(h.changes_since(rev), set(&[Input::Layout]));
+    prj.pages[0].id = 0;
+    prj.pages[1].id = 0;
+    h.track(&prj, true);
+    let rev = h.rev;
+    prj.pages[0].description = "x".into();
+    h.track(&prj, true);
+    assert_eq!(h.changes_since(rev), set(&[Input::Pages]));
+}
