@@ -840,6 +840,9 @@ impl App {
         let classes: Vec<properties::ObjectClass> =
             [properties::ObjectClass::Device, properties::ObjectClass::Part].into_iter().filter(|_| !s.tag.is_empty()).chain(classes).chain([properties::ObjectClass::Page, properties::ObjectClass::Project]).collect();
         let pins = symbols.get(&s.sym).filter(|d| d.show_pin_labels).map_or(0, |d| d.pins.len().min(s.pins.len()));
+        let layer_names: Vec<String> = self.session.prj.layers.iter().map(|l| l.name.clone()).collect();
+        let language_codes = self.session.prj.languages.all();
+        let base_pins = symbols.get(&s.sym).map_or(0, |d| d.pins.len());
         let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty();
         egui::CollapsingHeader::new(tr("Property placement")).id_salt("placement").default_open(open).show(ui, |ui| {
             let added = super::properties_ui::key_picker(ui, &self.session.prj, &classes, false, tr("➕ Place property"));
@@ -883,6 +886,12 @@ impl App {
             });
             if let Some(i) = remove {
                 s.props.remove(i);
+            }
+            let keys: Vec<String> = s.props.iter().map(|pp| pp.key.clone()).collect();
+            for (i, pp) in s.props.iter_mut().enumerate().filter(|_| remove.is_none()) {
+                let others: Vec<String> = keys.iter().enumerate().filter(|(j, k)| *j != i && **k != pp.key).map(|(_, k)| k.clone()).collect();
+                let cx = super::arrangement_ui::Context { others: &others, layers: &layer_names, languages: &language_codes, pins: base_pins };
+                super::arrangement_ui::settings(ui, i, &titles[i], pp, &cx);
             }
             if let Some(k) = added {
                 props::add(&symbols, s, &k);

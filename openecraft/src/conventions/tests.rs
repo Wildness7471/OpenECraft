@@ -221,7 +221,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("functions", &["model", "parts", "properties", "props", "symbols"]),
     ("properties", &["frame", "functions", "model", "parts", "props", "references", "schema", "sections", "sizing", "structure", "symbols", "units"]),
     ("schema", &["model", "properties", "units"]),
-    ("props", &["geom", "model", "properties", "symbols", "symlib"]),
+    ("props", &["frame", "geom", "model", "properties", "references", "symbols", "symlib", "text"]),
     // 5 feature logic and page editing
     ("ops", &["device_boxes", "electrofluid", "engine", "geom", "graphics", "harness", "model", "plc_hw", "properties", "sections", "structure", "symbols", "symlib", "text"]),
     ("panel", &["climate", "electrofluid", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "strips", "symbols", "wallscan"]),

@@ -1,12 +1,12 @@
 //! Property database commands: property definitions, values of all objects, function
 //! definitions, placement schemes and property library files.
 
-use crate::builtin::common::{int_in, num_in};
+use crate::builtin::common::int_in;
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
-use openecraft_core::model::{PlacedProp, Project};
+use openecraft_core::model::Project;
 use openecraft_core::parts::FnKind;
 use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, PropDef, PropId, PropValue};
 use openecraft_core::schema::path::{self, Comparison, Path};
@@ -14,6 +14,8 @@ use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
+
+mod placement;
 
 pub struct Properties;
 
@@ -168,15 +170,8 @@ pub static COMMANDS: &[Spec] = &[
     },
     Spec {
         name: "place_property",
-        help: tr_const!("Shows a property as a text beside a symbol"),
-        params: &[
-            param("id", Kind::Int, tr_const!("Symbol id")),
-            param("key", Kind::Str, tr_const!("Property key")),
-            optional("dx", Kind::Num, tr_const!("Offset from the symbol position in mm (default: below the symbol)")),
-            optional("dy", Kind::Num, tr_const!("Offset from the symbol position in mm (default: below the symbol)")),
-            optional("size", Kind::Num, tr_const!("Text height in mm")),
-            optional("name", Kind::Bool, tr_const!("Show as \"Name: value\"")),
-        ],
+        help: tr_const!("Shows a property as a text beside a symbol, or changes the settings of the text already placed: text, format, text box, alignment box, value and unit and position"),
+        params: placement::PARAMS,
         run: place_property,
     },
 ];
@@ -449,7 +444,7 @@ fn assign_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 fn scheme_json(sc: &Scheme, used: usize) -> Value {
-    let entries: Vec<Value> = sc.entries.iter().map(|e| json!({ "key": e.key, "dx": e.offset.x, "dy": e.offset.y, "size": e.size, "name": e.name })).collect();
+    let entries: Vec<Value> = sc.entries.iter().map(|e| json!({ "key": e.key, "dx": e.offset.x, "dy": e.offset.y, "size": e.size, "name": e.name, "settings": placement::settings_json(e) })).collect();
     json!({ "name": sc.name, "title": sc.title(), "builtin": sc.builtin, "entries": entries, "used": used })
 }
 
@@ -501,22 +496,38 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if !prj.pages[pi].is_editable() {
         return Err(tr("The page is released").into());
     }
-    let sym = &mut prj.pages[pi].symbols[si];
-    props::add(&symbols, sym, key);
-    let pp: &mut PlacedProp = sym.props.last_mut().unwrap();
-    if let Some(dx) = a.num("dx") {
-        pp.offset.x = dx;
-    }
-    if let Some(dy) = a.num("dy") {
-        pp.offset.y = dy;
-    }
-    if let Some(size) = num_in(a, "size", 1.0, 10.0)? {
-        pp.size = size;
-    }
-    pp.name = a.flag("name");
     let sym = &prj.pages[pi].symbols[si];
-    let text = props::text(prj, pi, sym, sym.props.last().unwrap());
-    Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len() }))
+    // A property placed already keeps its text and gets the settings named.
+    let at = sym.props.iter().position(|pp| pp.key == key);
+    let mut pp = match at {
+        Some(i) => sym.props[i].clone(),
+        None => {
+            let mut probe = sym.clone();
+            props::add(&symbols, &mut probe, key);
+            probe.props.pop().unwrap()
+        }
+    };
+    placement::apply(&mut pp, a)?;
+    if let Some(d) = &pp.position.dock {
+        if d.to == pp.key || !sym.props.iter().any(|q| q.key == d.to) {
+            return Err(tr_fmt!("Property {} is not placed at symbol {}", d.to, id));
+        }
+    }
+    let settings = placement::settings_json(&pp);
+    let sym = &mut prj.pages[pi].symbols[si];
+    let at = match at {
+        Some(i) => {
+            sym.props[i] = pp;
+            i
+        }
+        None => {
+            sym.props.push(pp);
+            sym.props.len() - 1
+        }
+    };
+    let sym = &prj.pages[pi].symbols[si];
+    let text = props::text(prj, pi, sym, &sym.props[at]);
+    Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
 }
 
 fn rename_cable(prj: &mut Project, a: &Args) -> Result<Value, String> {
