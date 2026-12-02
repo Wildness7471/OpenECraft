@@ -12,8 +12,8 @@ State on 2026-12-01.
 | --- | --- | --- | --- |
 | 3.1 PR 1 to 4 | #18, #27, #23, #30 | | Merged (ProjectStore, callers, SQLite store, `.oecproj`) |
 | 3.1 PR 5 | #38 | `feat/save-per-op` | Merged (arch/next `92d752c1`) |
-| 3.1 PR 6 | #49 | `feat/crash-test` | Claimed, building (kill tests of `SqliteStore` and of the folder save) |
-| 3.1 PR 7 | #50 | `feat/oecz-folder` | Claimed, building (`.oecz` version 3 of the folder files) |
+| 3.1 PR 6 | #49 | `feat/crash-test` | Reviewed, in merge train: kill test of `SqliteStore` only. The folder kill test is not done: `ProjectFolder::save` has no journal over several files, and reusing `storage/folder.rs`'s journal means widening its path confinement (new design). 3.1 done-when stays open |
+| 3.1 PR 7 | #50 | `feat/oecz-folder` | Reviewed and fixed, in merge train (archive version 3 of the folder files) |
 | 3.1 PR 8 | #51 | `feat/library-files` | Claimed; builds after PR 7 merges (both change `layout.rs` save and load) |
 | 3.1 PR 9 | | | Docs and changelog |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
@@ -28,6 +28,9 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request.
 
 ## Notes
+
+- 2026-12-02: parallel builds filled C: (98 %); the PR 7 fix and the first 1.18 S1 build stopped. Run at most two
+  builds at once and delete `target/` of finished agent worktrees.
 
 - 1.18 scoping (2026-12-02): the desktop draws on the GPU (`view3d.rs:214`, `gpu3d.rs`), which uploads the whole
   scene and has no cull; the CPU `project()` measured in #20 runs on the desktop only for a click or hover, so a
@@ -44,7 +47,10 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
 1. Should the project folder move onto `project.oecdb` as ADR 0003 says, or keep the split JSON files that git can
    merge record by record? Recommendation: keep split JSON as the folder format and use SQLite later only as a cache
    or for the server; EPLAN keeps a database per project, which is what makes its projects hard to merge.
-2. Until that is decided, may the 3.1 done-when "survives a kill during a save" be read as "the folder save is
+2. Should the folder save get its own journal (a second journal in `layout.rs`, or the `storage/folder.rs` journal
+   generalised), so that a kill during a save leaves the old or the new project? Recommendation: generalise the
+   existing journal; it is tested and already recovers on the next open.
+3. Until that is decided, may the 3.1 done-when "survives a kill during a save" be read as "the folder save is
    journaled and the kill test passes"?
 
 ## 1.21 follow-ups (review of #36, not checked whether the fix covered them)
