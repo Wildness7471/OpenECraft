@@ -17,9 +17,9 @@ State on 2026-12-01.
 | 3.1 PR 8 | #51 | `feat/library-files` | Building |
 | 3.1 PR 9 | | | Docs and changelog |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
-| 1.18 S1 | #52 | `feat/pick-bvh` | Reviewed, in merge train. Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
+| 1.18 S1 | #52 | `feat/pick-bvh` | Merged (arch/next `a3dccd3c`). Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
 | 1.18 S2 | | | Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
-| 1.18 S3 | | | CPU paint order: test `may_hide` only for overlapping screen rects, heap of ready boxes (web and no-GL fallback) |
+| 1.18 S3 | #56 | `feat/paint-order` | Claimed, building. CPU paint order: test `may_hide` only for overlapping screen rects, heap of ready boxes (web and no-GL fallback) |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
 ## Next (README, "What each lane takes next")
@@ -33,7 +33,8 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
   almost no CPU while other builds ran: `panel_ui::tests::nothing_drawn_in_3d_clips_anything`,
   `panel_ui::tests::parts_placed_in_a_room_go_into_the_schematic_for_the_protective_device_chosen` (canvas) and
   `storage::tests::libraries_are_stored_by_name` (parts-server). Neither PR touches their code; rerun them on a quiet
-  machine.
+  machine. Train C2 (#52) ran all three alone and in the full run: they pass (canvas ones in release in about
+  30 s; `libraries_are_stored_by_name` needs `--bins`).
 
 - 2026-12-02: parallel builds filled C: (98 %); the PR 7 fix and the first 1.18 S1 build stopped. Run at most two
   builds at once and delete `target/` of finished agent worktrees.
