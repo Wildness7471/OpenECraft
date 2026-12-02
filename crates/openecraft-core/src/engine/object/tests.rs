@@ -46,7 +46,7 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
     let some = |rng: &mut Rng| ids[rng.below(ids.len())];
     let symbols: Vec<u64> = prj.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.id)).collect();
     loop {
-        let op = match rng.below(9) {
+        let op = match rng.below(11) {
             0 => {
                 let id = prj.new_id();
                 let pg = prj.pages[rng.below(prj.pages.len())].id;
@@ -94,6 +94,29 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
                 } else {
                     let (from, to) = (rng.below(pg.symbols.len()), rng.below(pg.symbols.len()));
                     (from != to).then_some(TypedOp::Reorder { object: pg.symbols[from].id, parent: pg.id, from, to })
+                }
+            }
+            9 => {
+                let tags: Vec<String> = prj.devices.keys().cloned().collect();
+                let (tag, row) = if tags.is_empty() || rng.below(3) == 0 { (format!("-D{}", rng.below(99)), None) } else { let t = tags[rng.below(tags.len())].clone(); let r = prj.devices.get(&t).cloned(); (t, r) };
+                let changed = DeviceData { description: format!("d{}", rng.below(5)), ..Default::default() };
+                let after = if row.is_some() && rng.below(3) == 0 { None } else { Some(Box::new(changed)) };
+                (row.as_ref() != after.as_deref()).then(|| TypedOp::Device { tag, before: row.map(Box::new), after })
+            }
+            10 => {
+                let n = prj.parts.len();
+                let part = Part { number: format!("P{}", rng.below(5)), ..Default::default() };
+                match rng.below(3) {
+                    0 => Some(TypedOp::PartRow { at: rng.below(n + 1), before: None, after: Some(Box::new(part)) }),
+                    _ if n == 0 => None,
+                    1 => {
+                        let at = rng.below(n);
+                        Some(TypedOp::PartRow { at, before: Some(Box::new(prj.parts[at].clone())), after: None })
+                    }
+                    _ => {
+                        let at = rng.below(n);
+                        (prj.parts[at] != part).then(|| TypedOp::PartRow { at, before: Some(Box::new(prj.parts[at].clone())), after: Some(Box::new(part)) })
+                    }
                 }
             }
             _ => {
@@ -192,9 +215,11 @@ fn ops_serialise_by_name_and_read_back() {
         TypedOp::Move { object: 3, from: Place { parent: 1, index: 0 }, to: Place { parent: 2, index: 0 } },
         TypedOp::Reorder { object: 3, parent: 1, from: 0, to: 2 },
         TypedOp::Update { object: 5, page: 1, before: Object::Text(Box::default()), after: Object::Text(Box::default()) },
+        TypedOp::Device { tag: "-K1".into(), before: None, after: Some(Box::default()) },
+        TypedOp::PartRow { at: 0, before: None, after: Some(Box::default()) },
     ];
     let names: Vec<String> = ops.iter().map(|o| serde_json::to_value(o).unwrap().as_object().unwrap().keys().next().unwrap().clone()).collect();
-    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update"]);
+    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "part_row"]);
     let json = serde_json::to_value(&ops[2]).unwrap();
     assert_eq!(json["set_prop"]["prop"], "symbol_pos");
     assert!(json["set_prop"]["before"].get("pos").is_some());

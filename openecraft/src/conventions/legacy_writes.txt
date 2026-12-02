@@ -22,7 +22,7 @@ crates/openecraft-api/src/builtin/buildings.rs 37
 crates/openecraft-api/src/builtin/check_settings.rs 4
 crates/openecraft-api/src/builtin/config.rs 6
 crates/openecraft-api/src/builtin/device_boxes.rs 6
-crates/openecraft-api/src/builtin/devices.rs 10
+crates/openecraft-api/src/builtin/devices.rs 7
 crates/openecraft-api/src/builtin/drawing.rs 41
 crates/openecraft-api/src/builtin/electrical.rs 9
 crates/openecraft-api/src/builtin/engineering.rs 3
@@ -87,6 +87,7 @@ crates/openecraft-core/src/electrofluid.rs 2
 crates/openecraft-core/src/engine/ctx.rs 4
 crates/openecraft-core/src/engine/object.rs 6
 crates/openecraft-core/src/engine/op.rs 3
+crates/openecraft-core/src/engine/tables.rs 2
 crates/openecraft-core/src/epr/convert.rs 2
 crates/openecraft-core/src/ext.rs 2
 crates/openecraft-core/src/field.rs 1

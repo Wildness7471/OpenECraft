@@ -281,6 +281,8 @@ pub fn add_ctx_commands(reg: &mut Registry, specs: &[CtxSpec]) -> Result<(), Str
 pub const TYPED: &[&str] = &[
     // pages
     "delete_page", "sort_pages",
+    // devices
+    "add_device_part", "set_device_part_quantity", "add_accessory",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.

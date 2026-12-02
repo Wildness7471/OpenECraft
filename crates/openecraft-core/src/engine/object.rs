@@ -401,6 +401,12 @@ pub enum TypedOp {
     Move { object: u64, from: Place, to: Place },
     /// Moves an object within its parent.
     Reorder { object: u64, parent: u64, from: usize, to: usize },
+    /// Sets the row of a device in the device table of the project (keyed by tag): created
+    /// (`before` is `None`), deleted (`after` is `None`) or changed. Ids of devices live in
+    /// `Project::device_ids` and are not touched.
+    Device { tag: String, before: Option<Box<DeviceData>>, after: Option<Box<DeviceData>> },
+    /// Inserts, removes or replaces the project part at index `at`.
+    PartRow { at: usize, before: Option<Box<Part>>, after: Option<Box<Part>> },
 }
 
 impl TypedOp {
@@ -433,6 +439,8 @@ impl TypedOp {
             TypedOp::Update { object, page, before, after } => TypedOp::Update { object: *object, page: *page, before: after.clone(), after: before.clone() },
             TypedOp::Move { object, from, to } => TypedOp::Move { object: *object, from: *to, to: *from },
             TypedOp::Reorder { object, parent, from, to } => TypedOp::Reorder { object: *object, parent: *parent, from: *to, to: *from },
+            TypedOp::Device { tag, before, after } => TypedOp::Device { tag: tag.clone(), before: after.clone(), after: before.clone() },
+            TypedOp::PartRow { at, before, after } => TypedOp::PartRow { at: *at, before: after.clone(), after: before.clone() },
         }
     }
 
@@ -470,6 +478,8 @@ impl TypedOp {
                 // The target index counts after the object left its place.
                 relocate(p, *object, at, Place { parent: *parent, index: *to })
             }
+            TypedOp::Device { tag, before, after } => super::tables::set_device(p, tag, before, after),
+            TypedOp::PartRow { at, before, after } => super::tables::set_part(p, *at, before, after),
         }
     }
 
@@ -481,6 +491,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
+            TypedOp::Device { .. } | TypedOp::PartRow { .. } => Vec::new(),
         }
     }
 }

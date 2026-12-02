@@ -98,6 +98,12 @@ impl ChangeSet {
                 page(self, from.parent);
                 page(self, to.parent);
             }
+            TypedOp::Device { .. } => {
+                self.0.insert(Input::Area("devices"));
+            }
+            TypedOp::PartRow { .. } => {
+                self.0.insert(Input::Area("parts"));
+            }
             TypedOp::Reorder { object, parent, .. } => match parent {
                 &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
                 parent => page(self, *parent),
