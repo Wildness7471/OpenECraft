@@ -91,8 +91,11 @@ fn edits_keep_the_result_equal_to_a_full_build() {
     let s = prj.pages[3].symbols.iter().position(|s| !s.tag.is_empty()).unwrap();
     prj.pages[3].symbols.remove(s);
     assert_same(&prj, &db.build(&prj), "symbol removed");
-    // A cloned database starts cold with the same results.
-    assert_same(&prj, &db.clone().build(&prj), "clone");
+    // A cloned database is a snapshot: same results, nothing computed again.
+    let (pages, merged) = (db.recomputed("page_index"), db.recomputed("project_index"));
+    let mut copy = db.clone();
+    assert_same(&prj, &copy.build(&prj), "clone");
+    assert_eq!((copy.recomputed("page_index"), copy.recomputed("project_index")), (pages, merged));
 }
 
 #[test]
