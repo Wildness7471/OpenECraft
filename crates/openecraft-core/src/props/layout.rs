@@ -184,6 +184,31 @@ impl Ctx<'_> {
         q
     }
 
+    /// Moves a docked text on along its side until it overlaps no other docked text
+    /// (nor its target), whatever they are docked to.
+    fn clear_of_docked(&self, i: usize, t: usize, side: DockSide, mut at: P, gap: f32) -> P {
+        let rel = self.locals[i].as_ref().map_or(R::nothing(), |l| l.rel);
+        let others: Vec<R> = (0..self.s.props.len())
+            .filter(|&j| j != i && self.at[j].is_some() && self.locals[j].as_ref().is_some_and(|l| l.visible))
+            .filter(|&j| j == t || self.s.props[j].position.dock.is_some())
+            .map(|j| self.world(j))
+            .collect();
+        let eps = 1e-3;
+        for _ in 0..=others.len() {
+            let me = shifted(rel, at);
+            let Some(o) = others.iter().find(|o| me.min.x < o.max.x - eps && me.max.x > o.min.x + eps && me.min.y < o.max.y - eps && me.max.y > o.min.y + eps) else {
+                break;
+            };
+            at = match side {
+                DockSide::Below => p(at.x, o.max.y + gap - rel.min.y),
+                DockSide::Above => p(at.x, o.min.y - gap - rel.max.y),
+                DockSide::Left => p(o.min.x - gap - rel.max.x, at.y),
+                DockSide::Right => p(o.max.x + gap - rel.min.x, at.y),
+            };
+        }
+        at
+    }
+
     fn resolve(&mut self, i: usize) {
         if self.state[i] != 0 || self.locals[i].is_none() {
             return;
@@ -225,7 +250,7 @@ impl Ctx<'_> {
                     DockSide::Left => p(tb.min.x - gap - rel.max.x, y_across),
                     DockSide::Right => p(tb.max.x + gap - rel.min.x, y_across),
                 };
-                docked + pp.offset
+                self.clear_of_docked(i, t, side, docked, gap) + pp.offset
             }
         };
         self.at[i] = Some(q);

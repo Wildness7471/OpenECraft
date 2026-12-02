@@ -96,7 +96,7 @@ pub(super) fn settings(ui: &mut egui::Ui, i: usize, title: &str, pp: &mut Placed
                 });
                 ui.end_row();
                 ui.label(tr("Angle"));
-                number(ui, &mut pp.format.angle, -360.0..=360.0, " deg");
+                number(ui, &mut pp.format.angle, -360.0..=360.0, "\u{b0}");
                 ui.end_row();
                 ui.label(tr("Line spacing"));
                 number(ui, &mut pp.format.line_spacing, 0.1..=10.0, "");
@@ -179,7 +179,11 @@ fn position_group(ui: &mut egui::Ui, i: usize, pp: &mut PlacedProp, cx: &Context
     egui::CollapsingHeader::new(tr("Position")).id_salt(id("position")).show(ui, |ui| {
         egui::Grid::new(id("position grid")).num_columns(2).show(ui, |ui| {
             ui.label(tr("Docked to"));
-            docking(ui, id("dock"), &mut pp.position.dock, cx.others);
+            let was_docked = pp.position.dock.is_some();
+            docking(ui, i, &mut pp.position.dock, cx.others);
+            if !was_docked && pp.position.dock.is_some() {
+                pp.offset = openecraft_core::geom::p(0.0, 0.0);
+            }
             ui.end_row();
             ui.label(tr("Centred docked texts"));
             ui.add(egui::DragValue::new(&mut pp.position.centring).range(0..=3));
@@ -219,10 +223,10 @@ fn languages(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, valu
     });
 }
 
-fn docking(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, dock: &mut Option<Dock>, others: &[String]) {
+fn docking(ui: &mut egui::Ui, i: usize, dock: &mut Option<Dock>, others: &[String]) {
     ui.horizontal(|ui| {
         let shown = dock.as_ref().map_or_else(|| tr("(not docked)").to_string(), |d| d.to.clone());
-        egui::ComboBox::from_id_salt(id).selected_text(shown).width(130.0).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(("arrangement", i, "dock")).selected_text(shown).width(130.0).show_ui(ui, |ui| {
             if ui.selectable_label(dock.is_none(), tr("(not docked)")).clicked() {
                 *dock = None;
             }
@@ -240,7 +244,7 @@ fn docking(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, dock: 
                 (DockSide::Left, tr("Left").to_string()),
                 (DockSide::Right, tr("Right").to_string()),
             ];
-            pick(ui, "dock side", &mut d.side, &sides);
+            pick(ui, ("arrangement", i, "dock side"), &mut d.side, &sides);
         }
     });
 }

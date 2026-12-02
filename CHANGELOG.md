@@ -12,7 +12,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   hyphenation, shrink to fit), value and unit (display unit, decimal places, zero as blank, date format)
   and position (docked to another text above, below, left or right so that docked texts move together
   and never overlap, centring, base point, X and Y from the page path). Every setting is drawn on screen,
-  in SVG, PDF and DXF, kept by schemes and set with the new command `set_placed_property`; the editor shows
+  in SVG, PDF and DXF, kept by schemes and set with the existing command `place_property`; the editor shows
   them under each placed property. Files without the settings load and draw as before.
 - **3D routing follows the edits it depends on:** the routes of cabinets, rooms and line-ups that share no space are searched in groups; moving a part in one cabinet routes only its group again, the others keep their routes.
 - **Faster 3D view without a graphics card:** the painting order of the equipment only

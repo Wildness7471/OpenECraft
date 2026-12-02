@@ -1236,12 +1236,13 @@ impl Editor {
             return Some(PropHandle::Wire(*id, *which));
         }
         for s in page.symbols.iter().filter(|s| self.selection.contains(&s.id)) {
-            for (i, pp) in s.props.iter().enumerate() {
-                if render::prop_bounds(prj, page_i, s, pp).expand(0.3).contains(q) {
+            let def = prj.symbol(&s.sym);
+            for (i, r) in render::props_bounds(prj, page_i, s, def.as_deref()).into_iter().enumerate() {
+                if r.expand(0.3).contains(q) {
                     return Some(PropHandle::Symbol(s.id, Handle::Prop(i)));
                 }
             }
-            let Some(def) = prj.symbol(&s.sym) else { continue };
+            let Some(def) = def else { continue };
             if let Some(l) = render::pin_label_places(prj, idx, page_i, &def, s).iter().find(|l| l.bounds.expand(0.2).contains(q)) {
                 let pin = if def.pins.len() == 1 { Handle::OnlyPin } else { Handle::Pin(l.pin) };
                 return Some(PropHandle::Symbol(s.id, pin));
@@ -1646,7 +1647,7 @@ impl Editor {
             let page = &prj.pages[page_i];
             let mut boxes: Vec<R> = Vec::new();
             if let Some(s) = page.symbols.iter().find(|s| self.selection.contains(&s.id)) {
-                boxes.extend(s.props.iter().map(|pp| render::prop_bounds(prj, page_i, s, pp)));
+                boxes.extend(render::props_bounds(prj, page_i, s, prj.symbol(&s.sym).as_deref()));
                 if let Some(def) = prj.symbol(&s.sym) {
                     boxes.extend(render::tag_block_bounds(prj, idx, page_i, &def, s));
                     boxes.extend(render::pin_label_places(prj, idx, page_i, &def, s).into_iter().map(|l| l.bounds));

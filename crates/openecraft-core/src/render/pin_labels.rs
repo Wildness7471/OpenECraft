@@ -2,7 +2,7 @@
 //! chosen by hand, or the first side of the connection point that is clear of the
 //! symbol's graphics, wires, other symbols and the other texts of the symbol.
 
-use super::{prop_bounds, tag_block_bounds, text_width, SMALL_SIZE};
+use super::{props_bounds, tag_block_bounds, text_width, SMALL_SIZE};
 use crate::geom::{p, P, R};
 use crate::index::Index;
 use crate::model::{LabelSide, Project, SymbolInst, VAnchor};
@@ -146,7 +146,7 @@ impl Obstacles {
             }
         }
         o.boxes.extend(tag_block_bounds(prj, idx, page_i, def, s));
-        o.boxes.extend(s.props.iter().map(|pp| prop_bounds(prj, page_i, s, pp)));
+        o.boxes.extend(props_bounds(prj, page_i, s, Some(def)));
         o
     }
 

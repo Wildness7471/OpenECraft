@@ -26,16 +26,20 @@ pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> St
         return v;
     }
     let neutral = pp.format.languages == PropLanguages::Neutral;
-    let full = if pp.name && !neutral { format!("{}: {v}", d.title_of(&pp.key)) } else { v.clone() };
+    let name = (pp.name && !neutral).then(|| d.title_of(&pp.key));
+    let with_name = |t: String| match &name {
+        Some(n) => format!("{n}: {t}"),
+        None => t,
+    };
     let langs = &prj.languages;
     match &pp.format.languages {
-        PropLanguages::Source => full,
+        PropLanguages::Source => with_name(v),
         PropLanguages::Neutral => v,
-        PropLanguages::One(code) => langs.translate(&full, code),
+        PropLanguages::One(code) => with_name(langs.translate(&v, code)),
         PropLanguages::Stacked | PropLanguages::SideBySide => {
             let mut shown: Vec<String> = Vec::new();
             for l in langs.all() {
-                let t = langs.translate(&full, &l);
+                let t = with_name(langs.translate(&v, &l));
                 if !shown.contains(&t) {
                     shown.push(t);
                 }

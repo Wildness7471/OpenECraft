@@ -118,12 +118,13 @@ pub fn apply(pp: &mut PlacedProp, a: &Args) -> Result<(), String> {
         pp.format.dock_gap = g;
     }
     if let Some(l) = a.str("languages") {
-        pp.format.languages = match l.trim().to_ascii_lowercase().as_str() {
+        let l = l.trim();
+        pp.format.languages = match l.to_ascii_lowercase().as_str() {
             "" | "source" => PropLanguages::Source,
             "stacked" => PropLanguages::Stacked,
             "side_by_side" => PropLanguages::SideBySide,
             "neutral" => PropLanguages::Neutral,
-            code => PropLanguages::One(code.into()),
+            _ => PropLanguages::One(l.into()),
         };
     }
     if let Some(s) = choice(a, "box_size", &[("project", PropBoxSize::Project), ("fitted", PropBoxSize::Fitted)])? {

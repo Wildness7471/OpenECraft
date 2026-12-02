@@ -198,6 +198,10 @@ fn languages_are_shown_stacked_side_by_side_one_or_neutral() {
     assert_eq!(with(PropLanguages::SideBySide, false), "Main contactor / Hauptschuetz");
     assert_eq!(with(PropLanguages::One("de".into()), false), "Hauptschuetz");
     assert!(with(PropLanguages::Neutral, true) == "Main contactor");
+    // The value is translated with the property name in front.
+    let named = with(PropLanguages::One("de".into()), true);
+    assert!(named.ends_with(": Hauptschuetz"), "{named}");
+    assert!(with(PropLanguages::Stacked, true).contains(": Hauptschuetz"));
     // Stacked texts are drawn as two lines.
     let mut prj = translated();
     prj.pages[0].symbols[0].props[0].format.languages = PropLanguages::Stacked;
@@ -453,6 +457,31 @@ fn overlap(a: &R, b: &R) -> bool {
 }
 
 #[test]
+fn nested_docked_texts_never_overlap() {
+    let all = [
+        docked("device.type_numbers", DockSide::Below, "device.description"),
+        docked("device.manufacturers", DockSide::Below, "device.type_numbers"),
+        docked("device.parts", DockSide::Below, "device.description"),
+        docked("function.pins", DockSide::Right, "device.description"),
+    ];
+    for order in [[0, 1, 2, 3], [2, 0, 3, 1], [3, 2, 1, 0]] {
+        let mut props = vec![placed(|_| {})];
+        props.extend(order.iter().map(|&k| all[k].clone()));
+        let mut prj = docking_project(props);
+        prj.parts.push(Part { number: "P1".into(), type_number: "TYPE".into(), manufacturer: "Maker".into(), ..Default::default() });
+        prj.devices.get_mut("-K1").unwrap().parts = vec![PartRef { number: "P1".into(), count: 1, total: false }];
+        prj.pages[0].symbols[0].pins = vec!["A1".into(), "A2".into()];
+        let l = laid_out(&prj);
+        assert_eq!(l.len(), 5);
+        for (i, a) in l.iter().enumerate() {
+            for b in &l[i + 1..] {
+                assert!(!overlap(&a.bounds, &b.bounds), "{order:?} {:?} {:?}", a.bounds, b.bounds);
+            }
+        }
+    }
+}
+
+#[test]
 fn texts_docked_to_the_same_text_never_overlap() {
     let mut prj = docking_project(vec![
         placed(|_| {}),
@@ -540,4 +569,59 @@ fn the_width_factor_reaches_the_dxf_export() {
     assert!(!dxf(1.0).contains("41
 0.800
 "));
+}
+
+#[test]
+fn the_mono_font_reaches_the_dxf_export() {
+    let dxf = |font| crate::dxf::pages_dxf(&project(vec![placed(|pp| pp.text.font = font)]), &[0]);
+    assert!(dxf(PropFont::Mono).contains("7\nMONO\n"));
+    assert!(!dxf(PropFont::Default).contains("7\nMONO\n"));
+}
+
+#[derive(Default)]
+struct Inks(Vec<(String, Ink)>);
+
+impl Draw for Inks {
+    fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+    fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, _: bool) {}
+    fn circle(&mut self, _: P, _: f32, _: f32, _: Ink, _: bool) {}
+    fn text(&mut self, _: P, text: &str, _: f32, _: Anchor, _: VAnchor, ink: Ink) {
+        self.0.push((text.to_string(), ink));
+    }
+}
+
+fn drawn_with(prj: &Project, opts: &crate::render::Opts) -> Vec<(String, Ink)> {
+    let an = crate::analysis::Analysis::with_builtin(prj);
+    let mut rec = Inks::default();
+    crate::render::draw_page(&mut rec, prj, &an.index, &an, 0, opts);
+    rec.0.into_iter().filter(|(t, _)| t.contains("Main")).collect()
+}
+
+#[test]
+fn a_text_on_a_layer_that_is_not_printed_is_left_out_of_exports_only() {
+    let mut prj = project(vec![placed(|pp| pp.text.layer = "Notes".into())]);
+    prj.layers.push(crate::graphics::Layer { name: "Notes".into(), visible: true, print: false, ..Default::default() });
+    assert!(drawn_with(&prj, &crate::render::Opts { screen: false, ..Default::default() }).is_empty());
+    assert_eq!(drawn_with(&prj, &crate::render::Opts { screen: true, ..Default::default() }).len(), 1);
+}
+
+#[test]
+fn an_own_colour_does_not_hide_the_selection() {
+    let prj = project(vec![placed(|pp| pp.text.color = Some([255, 0, 0]))]);
+    let normal = drawn_with(&prj, &Default::default());
+    assert_eq!(normal[0].1, Ink::Color([255, 0, 0]));
+    let opts = crate::render::Opts { selected: [50].into(), ..Default::default() };
+    assert_eq!(drawn_with(&prj, &opts)[0].1, Ink::Selected);
+}
+
+#[test]
+fn the_bounds_of_all_texts_come_from_one_layout() {
+    let prj = project(vec![placed(|_| {}), placed(|pp| pp.offset = p(30.0, 60.0))]);
+    let s = &prj.pages[0].symbols[0];
+    let all = crate::render::props_bounds(&prj, 0, s, None);
+    assert_eq!(all.len(), 2);
+    for (i, r) in all.iter().enumerate() {
+        assert_eq!(*r, crate::render::prop_bounds(&prj, 0, s, &s.props[i]));
+    }
+    assert!(all[0].max.x - all[0].min.x > 5.0);
 }
