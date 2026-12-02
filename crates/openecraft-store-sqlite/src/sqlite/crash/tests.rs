@@ -1,3 +1,4 @@
+use super::*;
 use super::super::*;
 use openecraft_core::model::PageKind;
 use openecraft_core::sample::demo_project;
@@ -55,7 +56,11 @@ fn run_child(dir: &Path, point: &str, write: usize) -> usize {
         .env("OECDB_ABORT", format!("{point}:{write}"))
         .output()
         .unwrap();
+    let err = String::from_utf8_lossy(&out.stderr);
     assert!(!out.status.success(), "the child was to abort at {point}:{write}");
+    // A libtest panic exits with 101; an abort has no such code on Unix and Windows.
+    assert_ne!(out.status.code(), Some(101), "the child panicked: {err}");
+    assert!(err.contains(&format!("abort {point}")), "the fault point {point}:{write} never fired: {err}");
     let text = String::from_utf8_lossy(&out.stdout);
     // The harness may print its own text before the first line.
     text.lines().filter_map(|l| l.rsplit_once("done ")?.1.parse().ok()).max().expect("the child reported no commit")

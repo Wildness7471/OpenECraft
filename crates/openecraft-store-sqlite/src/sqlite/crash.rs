@@ -15,6 +15,7 @@ pub fn begin() {
 pub fn point(name: &str) {
     let Ok(want) = std::env::var("OECDB_ABORT") else { return };
     if want == format!("{name}:{}", WRITES.load(Ordering::SeqCst)) {
+        eprintln!("abort {name}");
         std::process::abort();
     }
 }
