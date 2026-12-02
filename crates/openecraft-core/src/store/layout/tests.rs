@@ -77,7 +77,7 @@ fn a_folder_of_others_is_not_taken() {
 fn a_newer_layout_is_refused() {
     let dir = temp_dir("newer");
     let manifest = dir.join("a.oecproj");
-    std::fs::write(&manifest, format!("{{\"layout\": {}}}", storage::LAYOUT + 1)).unwrap();
+    std::fs::write(&manifest, format!("{{\"layout\": {}}}", FOLDER_LAYOUT + 1)).unwrap();
     assert!(ProjectFolder::open(&manifest).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -505,4 +505,39 @@ fn library_items_round_trip_through_an_archive() {
     assert_eq!(library_files(&copy).len(), names.iter().filter(|n| n.starts_with("library/")).count());
     assert!(archive::restore(&bytes).unwrap().0 == edited);
     let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn a_failed_library_write_leaves_the_items_in_the_data_files() {
+    let dir = temp_dir("library-order").join("plant");
+    let prj = with_items();
+    ProjectFolder::create(&dir, &prj).unwrap();
+    without_library(&dir, &prj);
+    let before = disk(&dir);
+    // A file where the folder goes: every library write fails.
+    std::fs::write(dir.join("library"), b"x").unwrap();
+    let folder = ProjectFolder::open(&dir.join(format!("{}.oecproj", file_stem(&prj.info.name)))).unwrap();
+    assert!(folder.save(&prj).is_err());
+    let after = disk(&dir);
+    for name in before.keys().filter(|n| n.starts_with("data/")) {
+        assert_eq!(after.get(name), before.get(name), "{name}");
+    }
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_folder_with_library_files_needs_the_newer_layout() {
+    let dir = temp_dir("library-layout").join("plant");
+    let prj = with_items();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(storage::LAYOUT, 1, "the split and archive formats keep their version");
+    let path = dir.join(format!("{}.oecproj", file_stem(&prj.info.name)));
+    // A folder written before the library files is still read and gets the new version with them.
+    without_library(&dir, &prj);
+    std::fs::write(&path, r#"{"layout": 1}"#).unwrap();
+    let old = ProjectFolder::open(&path).unwrap();
+    old.save(&prj).unwrap();
+    assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, FOLDER_LAYOUT);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
