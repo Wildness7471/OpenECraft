@@ -1861,6 +1861,7 @@ Signal type	Signalart	Type de signal	Tipo de señal
 Signed by	Unterschrieben von	Signé par	Firmado por
 Signed on	Unterschrieben am	Signé le	Firmado el
 Silencer	Schalldämpfer	Silencieux	Silenciador
+Single object	Einzelnes Objekt	Objet unique	Objeto individual
 Single, free-standing	Einzeln, freistehend	Seule, autoportante	Individual, autoportante
 Single, wall mounted	Einzeln, Wandmontage	Seule, montage mural	Individual, montaje mural
 Single-family house	Einfamilienhaus	Maison individuelle	Vivienda unifamiliar
@@ -2253,6 +2254,7 @@ Unknown macro box	Unbekannter Makrokasten	Boîte de macro inconnue	Caja de macro
 Unknown name {} in the formula	Unbekannter Name {} in der Formel	Nom inconnu {} dans la formule	Nombre desconocido {} en la fórmula
 Unknown object: {}	Unbekanntes Objekt: {}	Objet inconnu : {}	Objeto desconocido: {}
 Unknown output mode {}, use colour, grey or bw	Unbekannter Ausgabemodus {}, verwenden Sie colour, grey oder bw	Mode de sortie {} inconnu, utilisez colour, grey ou bw	Modo de salida {} desconocido, use colour, grey o bw
+Unknown override level: {}	Unbekannte Ebene für Werte: {}	Niveau de valeur inconnu : {}	Nivel de valores desconocido: {}
 Unknown revision	Unbekannte Revision	Révision inconnue	Revisión desconocida
 Unknown symbol	Unbekanntes Symbol	Symbole inconnu	Símbolo desconocido
 Unknown symbol '{}'	Unbekanntes Symbol '{}'	Symbole inconnu '{}'	Símbolo desconocido '{}'
@@ -2487,6 +2489,8 @@ yellow	gelb	jaune	amarillo
 {} already has values	{} hat bereits Werte	{} a déjà des valeurs	{} ya tiene valores
 {} and {} are not selective	{} und {} sind nicht selektiv	{} et {} ne sont pas sélectifs	{} y {} no son selectivos
 {} cannot be changed	{} kann nicht geändert werden	{} ne peut pas être modifié	{} no se puede modificar
+{} cannot be changed for a single object	{} kann nicht für ein einzelnes Objekt geändert werden	{} ne peut pas être modifié pour un objet unique	{} no se puede cambiar para un objeto individual
+{} cannot be changed for the project	{} kann nicht für das Projekt geändert werden	{} ne peut pas être modifié pour le projet	{} no se puede cambiar para el proyecto
 {} cannot be removed	{} kann nicht entfernt werden	{} ne peut pas être supprimé	{} no se puede quitar
 {} cannot be renamed	{} kann nicht umbenannt werden	{} ne peut pas être renommé	{} no se puede renombrar
 {} custom property values moved to property rows	{} Werte benutzerdefinierter Eigenschaften wurden in Eigenschaftszeilen verschoben	{} valeurs de propriétés personnalisées déplacées vers des lignes de propriétés	{} valores de propiedades personalizadas movidos a filas de propiedades

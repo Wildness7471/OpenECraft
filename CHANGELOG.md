@@ -6,6 +6,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 ## [0.1.5] - unreleased
 
 - **3D routing follows the edits it depends on:** the routes of cabinets, rooms and line-ups that share no space are searched in groups; moving a part in one cabinet routes only its group again, the others keep their routes.
+- **Overrides per property:** a property definition names the levels at which a value may
+  be set (project, function definition, single object; all by default, so no existing
+  property changes). A value set for the whole project (`set_project_defaults`) applies
+  to every object of the property's kinds below the function definition and the object's
+  own value; a value overridden on one object stays when the project default changes. The
+  properties panel marks an overridden value and offers Reset to inherited
+  (`reset_property`); the definition editor has a check box per level. Formats follow
+  with roadmap 2.7.
+
 - **Faster 3D view without a graphics card:** the painting order of the equipment only
   compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
   instead of 420 ms).
