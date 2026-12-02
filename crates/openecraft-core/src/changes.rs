@@ -1,0 +1,132 @@
+//! What a transaction changed, as a set of inputs of the query engine
+//! (`openecraft-query`, roadmap 2.4): pages and enclosures by their hidden id, the other
+//! top-level fields of the project as coarse areas. Found from the patch of the
+//! transaction, the one diff of the engine; no analysis reads it yet.
+
+use std::collections::{BTreeSet, HashMap};
+
+use openecraft_query::Key;
+
+use crate::engine::{FieldValue, Op, Patch};
+use crate::model::{Layout, Page};
+
+/// One input that can change.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Input {
+    /// A page (hidden id) that was added, removed or edited.
+    Page(u64),
+    /// The list of pages: one added or removed, or the order changed.
+    Pages,
+    /// An enclosure of the panel layout (hidden id), as `Page`.
+    Enclosure(u64),
+    /// The panel layout beyond its enclosures (and their order).
+    Layout,
+    /// Any other top-level field of the project, by its name (library, settings, side tables).
+    Area(&'static str),
+    /// Everything: the history no longer knows the changes.
+    All,
+}
+
+impl Input {
+    /// The key of the input in a query database.
+    pub fn key(&self) -> Key {
+        match self {
+            Input::Page(id) => Key::new("page", id),
+            Input::Pages => Key::new("pages", &()),
+            Input::Enclosure(id) => Key::new("enclosure", id),
+            Input::Layout => Key::new("layout", &()),
+            Input::Area(name) => Key::new("area", *name),
+            Input::All => Key::new("all", &()),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ChangeSet(BTreeSet<Input>);
+
+impl ChangeSet {
+    /// The change set of everything.
+    pub fn all() -> ChangeSet {
+        ChangeSet(BTreeSet::from([Input::All]))
+    }
+
+    /// The inputs changed by `patch`.
+    pub fn of_patch(patch: &Patch) -> ChangeSet {
+        let mut out = BTreeSet::new();
+        for c in &patch.changes {
+            match (&*c.before, &*c.after) {
+                (FieldValue::pages(a), FieldValue::pages(b)) => by_id(a, b, |p: &Page| p.id, Input::Page, Input::Pages, &mut out),
+                (FieldValue::layout(a), FieldValue::layout(b)) => layout(a, b, &mut out),
+                _ => {
+                    out.insert(Input::Area(c.field()));
+                }
+            }
+        }
+        ChangeSet(out)
+    }
+
+    /// The inputs changed by `ops`.
+    pub fn of_ops(ops: &[Op]) -> ChangeSet {
+        let mut set = ChangeSet::default();
+        for op in ops {
+            match op {
+                Op::Legacy(p) | Op::Rebase(p) => set.extend(&ChangeSet::of_patch(p)),
+                Op::ReplaceProject => return ChangeSet::all(),
+            }
+        }
+        set
+    }
+
+    pub fn extend(&mut self, other: &ChangeSet) {
+        self.0.extend(other.0.iter().copied());
+    }
+
+    pub fn contains(&self, input: Input) -> bool {
+        self.0.contains(&input)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = Input> + '_ {
+        self.0.iter().copied()
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+/// Objects of `a` and `b` that exist on one side only or differ, by id; `order` when the ids
+/// are listed in another order or other ids.
+fn by_id<T: PartialEq>(a: &[T], b: &[T], id: impl Fn(&T) -> u64, item: fn(u64) -> Input, order: Input, out: &mut BTreeSet<Input>) {
+    // Id 0 means "not assigned yet" and ids may repeat in old files: such lists have no usable keys, so any difference is the whole list.
+    let unkeyed = |l: &[T]| l.iter().any(|x| id(x) == 0) || l.iter().map(&id).collect::<BTreeSet<_>>().len() != l.len();
+    if unkeyed(a) || unkeyed(b) {
+        if a != b {
+            out.insert(order);
+        }
+        return;
+    }
+    if a.iter().map(&id).ne(b.iter().map(&id)) {
+        out.insert(order);
+    }
+    let before: HashMap<u64, &T> = a.iter().map(|x| (id(x), x)).collect();
+    let after: HashMap<u64, &T> = b.iter().map(|x| (id(x), x)).collect();
+    out.extend(after.iter().filter(|(k, v)| before.get(k) != Some(v)).map(|(k, _)| item(*k)));
+    out.extend(before.keys().filter(|k| !after.contains_key(k)).map(|k| item(*k)));
+}
+
+fn layout(a: &Layout, b: &Layout, out: &mut BTreeSet<Input>) {
+    by_id(&a.enclosures, &b.enclosures, |e| e.id, Input::Enclosure, Input::Layout, out);
+    // shortcut: clones the layout to compare all but the enclosures, upgrade when a layout edit shows in a profile.
+    let mut rest = a.clone();
+    rest.enclosures = b.enclosures.clone();
+    if rest != *b {
+        out.insert(Input::Layout);
+    }
+}
+
+#[cfg(test)]
+mod tests;

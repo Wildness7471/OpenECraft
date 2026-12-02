@@ -111,3 +111,117 @@ fn plugin_folders_without_manifest_are_skipped() {
     assert_eq!(p.errors.len(), 2, "{:?}", p.errors);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+mod engine_path {
+    use super::*;
+    use crate::external::External;
+    use openecraft_core::engine::{Kind, Origin as EngineOrigin};
+    use openecraft_core::history::History;
+    use openecraft_core::model::Cable;
+
+    struct Extra;
+
+    impl Plugin for Extra {
+        fn info(&self) -> Info {
+            Info { id: "extra".into(), name: Text::Borrowed("Extra"), version: "1".into(), description: Text::Borrowed("") }
+        }
+
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            reg.command("half_done", "Changes, then fails", vec![], |prj, _| {
+                prj.info.name = "half".into();
+                Err("failed on purpose".into())
+            })
+            // Two of the four cores of the demo's motor cable become a cable of their own: it needs a gland.
+            .command("split_cable", "Adds a cable", vec![], |prj, _| {
+                let part = prj.parts.iter().find(|p| p.number == "GEN.CBL-4G1.5").unwrap().clone();
+                let id = prj.new_id();
+                prj.cables.push(Cable { id, tag: "-W2".into(), cable_type: part.type_number.clone(), cores: part.tech_value("Cores").unwrap_or_default().into(), cross_section: part.tech_value("Cross-section").unwrap_or_default().into(), length: 15.0, part: part.number.clone(), ..Default::default() });
+                let page = prj.pages.iter().position(|p| p.name == "2").unwrap();
+                let wires: std::collections::BTreeSet<u64> = prj.pages[page].wires.iter().filter(|w| w.cable == "-W1").map(|w| w.id).take(2).collect();
+                openecraft_core::ops::assign_cores(prj, page, &wires, "-W2");
+                Ok(json!("ok"))
+            });
+            Ok(())
+        }
+    }
+
+    fn setup() -> (Plugins, Project, History) {
+        let mut p = plugins();
+        p.add(&Extra, Origin::BuiltIn).unwrap();
+        let prj = demo_project();
+        let h = History::new(&prj);
+        (p, prj, h)
+    }
+
+    fn run(p: &Plugins, h: &mut History, prj: &mut Project, name: &str, a: Value) -> Result<Value, String> {
+        p.run_txn(p.command(name).unwrap(), h, prj, EngineOrigin::Mcp, false, &args(a)).map(|(v, _)| v)
+    }
+
+    #[test]
+    fn a_command_is_one_undoable_step_with_its_name_and_origin() {
+        let (p, mut prj, mut h) = setup();
+        let before = prj.clone();
+        assert_eq!(run(&p, &mut h, &mut prj, "rename", json!({ "name": "X" })).unwrap(), "X");
+        let after = prj.clone();
+        assert_ne!(after, before);
+        assert_eq!(h.undo_steps(), 1);
+        let entry = h.log().entries().last().unwrap();
+        assert_eq!((entry.kind, entry.txn.command.as_str(), entry.txn.origin), (Kind::Do, "rename", EngineOrigin::Mcp));
+        h.undo(&mut prj);
+        assert_eq!(prj, before);
+        h.redo(&mut prj);
+        assert_eq!(prj, after);
+    }
+
+    #[test]
+    fn a_failing_command_leaves_the_project_and_the_log_as_they_were() {
+        let (p, mut prj, mut h) = setup();
+        let before = prj.clone();
+        let log = h.log().clone();
+        assert_eq!(run(&p, &mut h, &mut prj, "half_done", json!({})).unwrap_err(), "failed on purpose");
+        assert_eq!(prj, before);
+        assert_eq!((h.log(), h.undo_steps()), (&log, 0));
+        // Wrong arguments are refused before anything runs.
+        assert!(run(&p, &mut h, &mut prj, "rename", json!({})).is_err());
+        assert_eq!((h.log(), h.undo_steps()), (&log, 0));
+    }
+
+    #[test]
+    fn the_fixups_after_a_command_are_undone_with_it() {
+        let (p, mut prj, mut h) = setup();
+        let before = prj.clone();
+        let glands = |p: &Project| p.layout.enclosures.iter().map(|e| e.items.len()).sum::<usize>();
+        run(&p, &mut h, &mut prj, "split_cable", json!({})).unwrap();
+        assert_eq!(glands(&prj), glands(&before) + 1, "the gland of the new cable");
+        assert_eq!(h.undo_steps(), 1, "command and gland are one step");
+        h.undo(&mut prj);
+        assert_eq!(glands(&prj), glands(&before));
+        assert_eq!(prj, before);
+    }
+
+    #[test]
+    fn the_answer_of_an_external_plugin_is_one_undoable_step() {
+        let mut p = Plugins::default();
+        let titled = External::new(
+            Info { id: "ext".into(), name: Text::Owned("Ext".into()), version: "1".into(), description: Text::Owned(String::new()) },
+            std::sync::Arc::new(|req: &Value| {
+                Ok(match req["method"].as_str().unwrap() {
+                    "describe" => json!({ "commands": [{ "name": "set_title", "params": [{ "name": "title", "kind": "str" }] }] }),
+                    _ => {
+                        let mut prj = req["project"].clone();
+                        prj["info"]["name"] = req["params"]["title"].clone();
+                        json!({ "result": "ok", "project": prj })
+                    }
+                })
+            }),
+        );
+        p.add(&titled, Origin::External("ext".into())).unwrap();
+        let mut prj = demo_project();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        run(&p, &mut h, &mut prj, "set_title", json!({ "title": "Plant 7" })).unwrap();
+        assert_eq!((prj.info.name.as_str(), h.undo_steps()), ("Plant 7", 1));
+        h.undo(&mut prj);
+        assert_eq!(prj, before);
+    }
+}
