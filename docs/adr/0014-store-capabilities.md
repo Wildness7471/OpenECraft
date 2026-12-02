@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed |
+| **Status** | Accepted 2026-12-02 |
 | **Roadmap item** | [0.17](../roadmap/phase-0-decisions.md#0-17) |
 
 ## Context

@@ -36,7 +36,7 @@ state the question, the options and the recommendation. IDs are stable: `D-AGnn`
 | <a id="d-0-14"></a>0.14 | Format language | Accepted: [ADR 0007](../adr/0007-format-language.md), with the syntax of open question 2 below | 2026-11-30 |
 | <a id="d-0-15"></a>0.15 | Collaboration on network shares | Accepted: [ADR 0008](../adr/0008-network-share-collaboration.md) | 2026-11-30 |
 | <a id="d-0-16"></a>0.16 | Publish the architecture upstream | Proposed to the maintainer for review in [nilres/OpenECraft#362](https://github.com/nilres/OpenECraft/issues/362); the code of decisions 0.1–0.6 stays in the fork until the maintainer agrees; self-contained features may go upstream one pull request each | 2026-12-01 |
-| <a id="d-0-17"></a>0.17 | Storage formats: what JSON projects support beside `.oecdb` | Both are project stores: [ADR 0014](../adr/0014-store-capabilities.md). `ProjectStore` reports its capabilities and the front ends turn the rest off; SQLite is the default and gets the database features, in SQL; JSON projects save on request or after idle time through a journal and keep git workflows | *date of approval* |
+| <a id="d-0-17"></a>0.17 | Storage formats: what JSON projects support beside `.oecdb` | Both are project stores: [ADR 0014](../adr/0014-store-capabilities.md). `ProjectStore` reports its capabilities and the front ends turn the rest off; SQLite is the default and gets the database features, in SQL; JSON projects save on request or after idle time through a journal and keep git workflows | 2026-12-02 |
 
 ## Open questions of the architecture
 
