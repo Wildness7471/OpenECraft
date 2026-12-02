@@ -551,10 +551,13 @@ pub fn draw_stamp(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 /// otherwise a free project property by name.
 fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> String {
     use crate::properties::{self, Object, ObjectClass};
-    use crate::schema::applies;
-    match properties::valid_key(prj, key) {
-        Some(d) if applies(d, ObjectClass::Project) => properties::display(prj, &Object::Project, key),
-        Some(d) if applies(d, ObjectClass::Page) => properties::display(prj, &Object::Page(page.id), key),
+    use crate::schema::{applies, Schema};
+    // A free project property of that name wins over a short name of the registry.
+    let by_short = |class| if prj.info.properties.contains_key(key) { None } else { Schema::of(prj).by_short_name(class, key).ok().flatten() };
+    let def = properties::valid_key(prj, key).or_else(|| by_short(ObjectClass::Project)).or_else(|| by_short(ObjectClass::Page));
+    match def {
+        Some(d) if applies(d, ObjectClass::Project) => properties::display(prj, &Object::Project, &d.key),
+        Some(d) if applies(d, ObjectClass::Page) => properties::display(prj, &Object::Page(page.id), &d.key),
         _ => prj.info.properties.get(key).cloned().unwrap_or_default(),
     }
 }

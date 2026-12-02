@@ -77,7 +77,7 @@ fn a_folder_of_others_is_not_taken() {
 fn a_newer_layout_is_refused() {
     let dir = temp_dir("newer");
     let manifest = dir.join("a.oecproj");
-    std::fs::write(&manifest, format!("{{\"layout\": {}}}", FOLDER_LAYOUT + 1)).unwrap();
+    std::fs::write(&manifest, format!("{{\"layout\": {}}}", DB_LAYOUT + 1)).unwrap();
     assert!(ProjectFolder::open(&manifest).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -540,4 +540,19 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     old.save(&prj).unwrap();
     assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, FOLDER_LAYOUT);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_database_folder_is_refused_without_a_database() {
+    // No database is registered in the tests of core: split files beside `project.oecdb`
+    // are not the project, and nothing may be written next to it.
+    let dir = temp_dir("database-refused").join("plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    std::fs::write(dir.join(DB_FILE), b"SQLite format 3").unwrap();
+    std::fs::remove_file(dir.join("project.json")).unwrap();
+    assert!(folder.load().err().unwrap().contains("project.oecdb"));
+    assert!(folder.save(&prj).unwrap_err().contains("project.oecdb"));
+    assert!(folder.commit(&Changeset::between(None, &prj).unwrap()).unwrap_err().contains("project.oecdb"));
+    assert!(!dir.join("project.json").exists());
 }
