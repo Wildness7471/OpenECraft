@@ -44,6 +44,37 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "delete_items", json!({"page": pg, "ids": [text]}));
 }
 
+/// Cases outside the page objects: property values of a deleted symbol, a terminal level
+/// in a placed strip and a macro that brings property definitions.
+#[test]
+fn drawing_commands_with_side_tables_are_typed() {
+    use openecraft_core::model::prop_value::PropValue;
+    use openecraft_core::properties::{all_defs, define, ObjectClass, PropDef};
+    let (p, mut prj) = setup();
+    let pi = prj.pages.iter().position(|x| x.is_editable() && !x.locked && !x.symbols.is_empty()).unwrap();
+    let page = prj.pages[pi].id;
+    let pg = prj.pages[pi].name.clone();
+    let def = PropDef { key: "user.t".into(), name: "T".into(), class: ObjectClass::Function, ..Default::default() };
+    define(&mut prj, def).unwrap();
+    let prop = all_defs(&prj).find(|d| d.key == "user.t").unwrap().id;
+    let sym = prj.pages[pi].symbols[0].id;
+    prj.property_rows.set(sym, prop, 0, Some(PropValue::Text("x".into())));
+    let after = step(&p, &prj, "delete_items", json!({"page": pg, "ids": [sym]}), true, &[page]);
+    assert!(!after.property_rows.has_object(sym));
+
+    let list = openecraft_core::strips::terminals(&prj, "-X1");
+    let three = list.iter().find(|t| t.label == "3").unwrap().clone();
+    let tpg = prj.pages[three.page].name.clone();
+    step(&p, &prj, "update_symbol", json!({"page": tpg, "id": three.id, "label": "3@2"}), true, &[]);
+
+    let ids = [sym].into_iter().collect();
+    let m = serde_json::to_value(openecraft_core::macros::capture(&prj, pi, Some(&ids), "M").unwrap()).unwrap();
+    let mut bare = openecraft_core::sample::demo_project();
+    bare.property_db.properties.clear();
+    let bare_page = bare.pages[pi].id;
+    step(&p, &bare, "insert_macro", json!({"page": pg, "macro": m.to_string(), "x": 40, "y": 40}), true, &[bare_page]);
+}
+
 #[test]
 fn core_label_preview_and_alignment_are_registered_and_guarded() {
     let mut session = new_session();
