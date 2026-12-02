@@ -215,7 +215,7 @@ impl PanelUi {
             painter.add(self.gpu.shape(ui.ctx(), rect, scene.clone(), Frame { camera, opacity, hide_front, background }));
             // The faces under the pointer are only needed to focus on one, or for the part
             // shown where it would go (a click picks through the tree of the boxes).
-            if focusing || hover.is_some() { project(&scene, &camera, rect, opacity, hide_front) } else { Vec::new() }
+            if focusing || hover.is_some() || (picking && placing.is_some()) { project(&scene, &camera, rect, opacity, hide_front) } else { Vec::new() }
         } else {
             let prims = project(&scene, &camera, rect, opacity, hide_front);
             paint(&painter, &prims);

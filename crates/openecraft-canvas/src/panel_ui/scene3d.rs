@@ -2089,7 +2089,7 @@ impl PanelUi {
 }
 
 impl Scene3d {
-    /// Fills `object_item` and `loose_faces` from the faces, for [`super::view3d::pick_face`].
+    /// Fills `object_item`, `object_faces` and `loose_faces` from the faces, for [`super::view3d::pick_face`].
     pub(super) fn index_picks(&mut self) {
         self.object_item = vec![None; self.objects.len()];
         self.object_faces = vec![Vec::new(); self.objects.len()];
