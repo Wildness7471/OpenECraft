@@ -10,7 +10,7 @@ State on 2026-12-02.
 
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
-| 2.45 PR 1 | | `work/core-base` (local) | Building: the foundation modules of `CORE_RULES` layer 1 move to `crates/openecraft-base`, core re-exports them. Not pushed |
+| 2.45 PR 1 | #45 | `refactor/core-base` | Draft, built: the 16 foundation modules of `CORE_RULES` layer 1 are in `crates/openecraft-base`, core re-exports them. Waits for lane A's #42 to #44, then merges `arch/next`; `cargo test --workspace` not run yet |
 | 2.45 PR 2 | | | After 2.3 PR 5: output and exchange formats (`dwg`, `export3d`, `pdf` hold `acadrust`, PNG and the fonts) |
 | 2.45 PR 3 | | | After PR 2: analysis with checks and reports |
 | 2.46 | | | After the editor's part of 2.3 PR 6 to N |
