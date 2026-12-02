@@ -23,7 +23,7 @@ State on 2026-12-01.
 | 2.14 | #62 | `feat/prop-overrides` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
 | 2.8 PR 1 | #78 | `feat/prop-arrangements` | Reviewed and fixed: every placement setting of an arrangement, drawn through `Draw`; waits for #77 |
 | 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Building, stacked on #78: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
-| 2.7 | | | Plan written ([2-7-format-language.md](../plans/2-7-format-language.md), 8 PRs); PR 1 next |
+| 2.7 PR 1 | #84 | `feat/format-core` | Building: language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
