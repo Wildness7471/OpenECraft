@@ -28,6 +28,7 @@ Administrator	Administrator	Administrateur	Administrador
 Aluminium	Aluminium	Aluminium	Aluminio
 Ambient temperature	Umgebungstemperatur	Température ambiante	Temperatura ambiente
 Angle	Winkel	Angle	Ángulo
+Applies to	Gilt für	S'applique à	Se aplica a
 Apply	Übernehmen	Appliquer	Aplicar
 Approve	Genehmigen	Approuver	Aprobar
 Approvers	Genehmiger	Approbateurs	Aprobadores
@@ -552,6 +553,7 @@ Redo	Wiederholen	Rétablir	Rehacer
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referenzen (J1) oder Referenzpräfixe (J) der Bauteile, deren Pins Anschlusspunkte werden, durch Kommas getrennt (Standard: die Steckverbinder)	Références (J1) ou préfixes de référence (J) des composants dont les broches deviennent des points de connexion, séparés par des virgules (par défaut : les connecteurs)	Referencias (J1) o prefijos de referencia (J) de los componentes cuyos pines se convierten en puntos de conexión, separados por comas (por defecto: los conectores)
 Refresh	Aktualisieren	Actualiser	Actualizar
 Register entry	Registereintrag	Inscription au registre	Inscripción en el registro
+Regular expression a value has to match	Regulärer Ausdruck, dem ein Wert entsprechen muss	Expression régulière à laquelle une valeur doit correspondre	Expresión regular con la que debe coincidir un valor
 Reject	Ablehnen	Refuser	Rechazar
 Relative humidity	Relative Luftfeuchte	Humidité relative	Humedad relativa
 Relay	Relais	Relais	Relé
@@ -641,6 +643,7 @@ Single-line diagram	Übersichtsschaltplan	Schéma unifilaire	Esquema unifilar
 Site	Grundstück	Terrain	Parcela
 Site plan	Lageplan	Plan de masse	Plano de situación
 Size	Größe	Taille	Tamaño
+Smallest and largest value as min..max, either side may be left out	Kleinster und größter Wert als min..max, eine Seite darf fehlen	Plus petite et plus grande valeur sous la forme min..max, un côté peut manquer	Valor mínimo y máximo como min..max; puede omitirse un lado
 Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
 Sort by	Sortieren nach	Trier par	Ordenar por

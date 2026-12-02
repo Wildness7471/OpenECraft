@@ -11,6 +11,7 @@ use openecraft_core::parts::FnKind;
 use openecraft_core::properties::{self, DataType, Group, Library, Object, ObjectClass, Origin, PropDef};
 use openecraft_core::props::{self, Scheme};
 use openecraft_core::symbols::{self, Anchor};
+use openecraft_core::units::UnitGroup;
 use egui::RichText;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -41,6 +42,8 @@ pub struct GridState {
     /// Value key and text being edited (taken over when the field loses focus).
     editing: Option<(String, String)>,
     error: Option<String>,
+    /// Unit symbol the value of a quantity property is shown and typed in, by value key.
+    units: std::collections::HashMap<String, String>,
 }
 
 #[derive(Default)]
@@ -50,8 +53,8 @@ pub struct PropertiesUi {
     filter: String,
     class: Option<ObjectClass>,
     group: Option<Group>,
-    /// User defined property being edited (new or existing) with its choices as text.
-    draft: Option<(PropDef, String)>,
+    /// User defined property being edited (new or existing).
+    draft: Option<Draft>,
     function: String,
     function_filter: String,
     scheme: String,
@@ -61,6 +64,16 @@ pub struct PropertiesUi {
     pub device_grid: GridState,
     pub function_grid: GridState,
     values_grid: GridState,
+}
+
+/// A definition being edited with the fields that are typed as text.
+#[derive(Clone, Default)]
+struct Draft {
+    def: PropDef,
+    /// Values of a selection list separated by commas.
+    choices: String,
+    /// `min..max`, either side may be empty.
+    bounds: String,
 }
 
 enum Action {
@@ -145,19 +158,18 @@ fn definitions_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, 
         });
         if icons::text_button(ui, Icon::Plus, tr("User defined property")).clicked() {
             let class = st.class.filter(|c| *c != ObjectClass::Part).unwrap_or_default();
-            st.draft = Some((PropDef { key: "user.".into(), class, group: Group::User, ..Default::default() }, String::new()));
+            st.draft = Some(Draft { def: PropDef { key: "user.".into(), class, group: Group::User, ..Default::default() }, ..Default::default() });
         }
     });
     let total: usize = properties::all_defs(prj).count();
     let values: usize = properties::all_defs(prj).map(|d| d.value_keys().len()).sum();
     ui.weak(tr_fmt!("{} property definitions with {} values including the indexed ones", total, values));
-    if let Some((draft, choices)) = &mut st.draft {
-        egui::Frame::group(ui.style()).show(ui, |ui| draft_editor(ui, prj, draft, choices));
-        let (draft, choices) = st.draft.clone().unwrap_or_default();
+    if let Some(draft) = &mut st.draft {
+        egui::Frame::group(ui.style()).show(ui, |ui| draft_editor(ui, prj, draft));
+        let draft = st.draft.clone().unwrap_or_default();
         ui.horizontal(|ui| {
             if ui.button(tr("Save")).clicked() {
-                let d = PropDef { choices: choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect(), ..draft };
-                match properties::define(prj, d) {
+                match draft_definition(draft).and_then(|d| properties::define(prj, d)) {
                     Ok(()) => st.draft = None,
                     Err(e) => *action = Some(Action::Error(e)),
                 }
@@ -212,8 +224,7 @@ fn definitions_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, 
         if d.ty == DataType::Quantity {
             d.default = d.format(&d.default);
         }
-        let choices = d.choices.join(", ");
-        st.draft = Some((d, choices));
+        st.draft = Some(Draft { choices: d.choices.join(", "), bounds: d.bounds.map(|b| b.text()).unwrap_or_default(), def: d });
     }
     if let Some(key) = remove {
         match properties::undefine(prj, &key) {
@@ -223,8 +234,24 @@ fn definitions_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, 
     }
 }
 
-fn draft_editor(ui: &mut egui::Ui, prj: &Project, d: &mut PropDef, choices: &mut String) {
+/// The definition a draft stands for: the typed fields parsed, a single kind left out.
+fn draft_definition(draft: Draft) -> Result<PropDef, String> {
+    let Draft { mut def, choices, bounds } = draft;
+    def.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+    def.bounds = properties::parse_bounds(&bounds)?;
+    if def.kinds == [def.class] {
+        def.kinds.clear();
+    }
+    Ok(def)
+}
+
+fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
+    let Draft { def: d, choices, bounds } = draft;
     let exists = prj.property_db.properties.iter().any(|x| x.key == d.key);
+    // An empty list of kinds means the class alone; the checkboxes show it.
+    if !d.kinds.contains(&d.class) {
+        d.kinds.push(d.class);
+    }
     egui::Grid::new("pdb_draft").num_columns(4).show(ui, |ui| {
         ui.label(tr("Key"));
         ui.add_enabled(!exists, egui::TextEdit::singleline(&mut d.key).desired_width(160.0).font(egui::TextStyle::Monospace));
@@ -244,14 +271,54 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, d: &mut PropDef, choices: &mut
             }
         });
         ui.end_row();
+        ui.label(tr("Applies to"));
+        ui.horizontal_wrapped(|ui| {
+            for c in ObjectClass::ALL.into_iter().filter(|c| *c != ObjectClass::Part) {
+                let mut on = d.kinds.contains(&c);
+                if ui.checkbox(&mut on, c.title()).changed() {
+                    if on {
+                        d.kinds.push(c);
+                    } else {
+                        d.kinds.retain(|k| *k != c);
+                    }
+                }
+            }
+        });
+        ui.end_row();
         ui.label(tr("Type"));
         egui::ComboBox::from_id_salt("draft_type").selected_text(d.ty.title()).show_ui(ui, |ui| {
-            for t in DataType::ALL {
+            for t in DataType::ALL.into_iter().chain([DataType::Quantity]) {
                 ui.selectable_value(&mut d.ty, t, t.title());
             }
         });
-        ui.label(tr("Unit"));
-        ui.add(egui::TextEdit::singleline(&mut d.unit).desired_width(60.0));
+        if d.ty == DataType::Quantity {
+            let group = d.unit_group();
+            ui.horizontal(|ui| {
+                egui::ComboBox::from_id_salt("draft_unit_group").selected_text(group.map_or("–", |g| g.name())).show_ui(ui, |ui| {
+                    for g in UnitGroup::ALL {
+                        if ui.selectable_label(group == Some(*g), g.name()).clicked() && group != Some(*g) {
+                            d.unit_group = g.key().to_string();
+                            d.unit = g.base().symbol.to_string();
+                        }
+                    }
+                });
+                if let Some(g) = group {
+                    egui::ComboBox::from_id_salt("draft_unit")
+                        .selected_text(d.unit.as_str())
+                        .width(60.0)
+                        .show_ui(ui, |ui| {
+                            for u in g.units() {
+                                ui.selectable_value(&mut d.unit, u.symbol.to_string(), u.symbol);
+                            }
+                        })
+                        .response
+                        .on_hover_text(tr("Display unit; values are stored in SI"));
+                }
+            });
+        } else {
+            ui.label(tr("Unit"));
+            ui.add(egui::TextEdit::singleline(&mut d.unit).desired_width(60.0));
+        }
         ui.end_row();
         ui.label(tr("Indices"));
         ui.add(egui::DragValue::new(&mut d.indices).range(0..=500)).on_hover_text(tr("0 = a single value; otherwise values [1] … [n]"));
@@ -263,6 +330,13 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, d: &mut PropDef, choices: &mut
             ui.text_edit_singleline(choices).on_hover_text(tr("Values separated by commas"));
             ui.end_row();
         }
+        if matches!(d.ty, DataType::Integer | DataType::Real | DataType::Quantity) {
+            ui.label(tr("Bounds"));
+            ui.add(egui::TextEdit::singleline(bounds).hint_text("min..max").desired_width(120.0)).on_hover_text(tr("Smallest and largest value as min..max, either side may be left out"));
+            ui.end_row();
+        }
+        ui.label(tr("Pattern"));
+        ui.add(egui::TextEdit::singleline(&mut d.pattern).desired_width(160.0)).on_hover_text(tr("Regular expression a value has to match"));
         ui.label(tr("Description"));
         ui.text_edit_singleline(&mut d.description);
         ui.end_row();
@@ -685,11 +759,15 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
                 }
             }
             _ => {
+                let group = if d.ty == DataType::Quantity { d.unit_group() } else { None };
+                let unit = st.units.get(k).cloned().unwrap_or_default();
+                // A quantity is stored in SI: the field holds its number in the unit of the chooser.
+                let shown_own = if group.is_some() { d.edit_text(&own, &unit) } else { own.clone() };
                 let mut text = match &st.editing {
                     Some((ek, t)) if ek == k => t.clone(),
-                    _ => own.clone(),
+                    _ => shown_own.clone(),
                 };
-                let hint = if inherited.is_empty() { RichText::new(&d.unit) } else { RichText::new(&inherited) };
+                let hint = if inherited.is_empty() && group.is_none() { RichText::new(&d.unit) } else { RichText::new(&inherited) };
                 let edit = if d.ty == DataType::MultiLine {
                     egui::TextEdit::multiline(&mut text).desired_rows(2)
                 } else {
@@ -707,14 +785,24 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
                 }
                 if r.lost_focus() {
                     if let Some((_, t)) = st.editing.take_if(|(ek, _)| ek == k) {
-                        if t != own {
-                            commit = Some(t);
+                        if t != shown_own {
+                            commit = Some(d.entry_text(&t, &unit));
                         }
                     }
                 }
+                if let Some(g) = group {
+                    let shown = d.view_unit(&unit).map_or("", |u| u.symbol);
+                    egui::ComboBox::from_id_salt(("pvunit", k)).selected_text(shown).width(54.0).show_ui(ui, |ui| {
+                        for u in g.units() {
+                            if ui.selectable_label(u.symbol == shown, u.symbol).clicked() {
+                                st.units.insert(k.to_string(), u.symbol.to_string());
+                            }
+                        }
+                    });
+                }
             }
         }
-        if !d.unit.is_empty() && !matches!(d.ty, DataType::Bool | DataType::Choice) {
+        if !d.unit.is_empty() && !matches!(d.ty, DataType::Bool | DataType::Choice) && d.unit_group().is_none() {
             ui.weak(&d.unit);
         }
         if origin == Origin::Stored && !d.field && icons::button(ui, Icon::Delete, tr("Remove the value")).clicked() {

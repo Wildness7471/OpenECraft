@@ -148,7 +148,7 @@ fn terminals_are_renumbered_and_moved() {
 fn csv_round_trip_applies_only_changed_cells() {
     let mut prj = demo_project();
     let rows = table(&prj, TableKind::Devices);
-    let csv = to_csv(TableKind::Devices, &rows);
+    let csv = to_csv(&prj, TableKind::Devices, &rows);
     assert!(csv.starts_with("Key;Device tag;Function text;Description;Part;Pages\n"));
     let (nl, open) = nets(&prj);
     assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::Devices, &csv).unwrap(), (0, vec![]));
@@ -196,7 +196,7 @@ fn inspection_results_are_entered_in_the_table() {
     assert_eq!((f1.cells[col("Insulation L–PE (MΩ)")].as_str(), f1.cells[col("Function test")].as_str()), ("> 500", openecraft_i18n::tr("OK")));
     assert_eq!(f1.cells[col("Result")], crate::inspection::Verdict::Incomplete.title());
     // The CSV round trip.
-    let csv = to_csv(TableKind::Inspection, &table(&prj, TableKind::Inspection)).replace("> 500", "320");
+    let csv = to_csv(&prj, TableKind::Inspection, &table(&prj, TableKind::Inspection)).replace("> 500", "320");
     let (nl, open) = nets(&prj);
     assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::Inspection, &csv).unwrap(), (1, vec![]));
     assert_eq!(prj.inspection.result("-F1").unwrap().insulation, "320");
@@ -230,7 +230,7 @@ fn inspection_data_is_entered_in_the_table() {
     let row = |key: &str| rows.iter().find(|r| r.key == key).unwrap().cells[1].clone();
     assert_eq!((row("client"), row("check.fire")), ("ACME".to_string(), openecraft_i18n::tr("OK").to_string()));
     // The CSV round trip.
-    let csv = to_csv(TableKind::InspectionData, &rows).replace("ACME", "ACME Ltd");
+    let csv = to_csv(&prj, TableKind::InspectionData, &rows).replace("ACME", "ACME Ltd");
     let (nl, open) = nets(&prj);
     assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::InspectionData, &csv).unwrap(), (1, vec![]));
     assert_eq!(prj.inspection.header.client, "ACME Ltd");
@@ -273,13 +273,13 @@ fn the_rating_of_a_part_is_imported_from_a_csv() {
     // table_get / table_import find the columns by name, not by index
     let mut prj = demo_project();
     prj.parts.push(crate::parts::Part { number: "PORTAL.MCB".into(), voltage: "415 V AC".into(), current: "17 A".into(), ..Default::default() });
-    let csv = to_csv(TableKind::Parts, &table(&prj, TableKind::Parts));
+    let csv = to_csv(&prj, TableKind::Parts, &table(&prj, TableKind::Parts));
     let changed = csv.replace("415 V AC", "230 V AC").replace("17 A", "13 A");
     let (nl, open) = nets(&prj);
     assert_eq!(apply_csv(&mut prj, &nl, &open, TableKind::Parts, &changed).unwrap(), (2, vec![]));
     let part = prj.parts.iter().find(|p| p.number == "PORTAL.MCB").unwrap();
     assert_eq!((part.voltage.as_str(), part.current.as_str()), ("230 V AC", "13 A"));
-    let bad = to_csv(TableKind::Parts, &table(&prj, TableKind::Parts)).replace("13 A", "13");
+    let bad = to_csv(&prj, TableKind::Parts, &table(&prj, TableKind::Parts)).replace("13 A", "13");
     let (changed, problems) = apply_csv(&mut prj, &nl, &open, TableKind::Parts, &bad).unwrap();
     assert_eq!(changed, 0);
     assert!(problems.len() == 1 && problems[0].starts_with("PORTAL.MCB: "), "{problems:?}");
@@ -566,4 +566,91 @@ fn a_bare_rename_of_a_level_of_its_own_refits_the_placed_strip_too() {
     assert_ne!(order_of_blocks(&prj), before);
     let w = prj.layout.enclosures[ei].item(item).unwrap().w;
     assert!((w - after).abs() < 0.01, "placed {w}, blocks {after}");
+}
+
+fn with_power() -> Project {
+    use crate::properties::{self, DataType, Group, Object, ObjectClass, PropDef};
+    let mut prj = demo_project();
+    let def = PropDef {
+        key: "user.drive_power".into(),
+        name: "Drive power".into(),
+        class: ObjectClass::Device,
+        kinds: vec![ObjectClass::Device, ObjectClass::Cable],
+        group: Group::Drive,
+        ty: DataType::Quantity,
+        unit_group: "power".into(),
+        unit: "kW".into(),
+        ..Default::default()
+    };
+    properties::define(&mut prj, def).unwrap();
+    properties::set(&mut prj, &Object::Device("-K1".into()), "user.drive_power", "5,5 kW").unwrap();
+    prj
+}
+
+#[test]
+fn table_has_a_column_per_defined_property_of_its_kind_in_the_unit_asked() {
+    let prj = with_power();
+    let (nl, open) = nets(&prj);
+    let n = TableKind::Devices.columns().len();
+    let cols = property_columns(&prj, TableKind::Devices, &ViewUnits::new());
+    assert_eq!(cols.len(), 1);
+    assert_eq!((cols[0].key.as_str(), cols[0].name.as_str(), cols[0].unit.as_str()), ("user.drive_power", "Drive power", "kW"));
+    assert!(cols[0].units.contains(&"W") && cols[0].units.contains(&"hp"));
+    assert_eq!(column_count(&prj, TableKind::Devices), n + 1);
+    assert_eq!(column_index(&prj, TableKind::Devices, "drive power"), Some(n));
+    assert_eq!(column_index(&prj, TableKind::Devices, "user.drive_power"), Some(n));
+    assert_eq!(column_index(&prj, TableKind::Devices, "Description"), Some(2));
+    // Cables take it as well (kinds), pages and the others have no such column.
+    assert_eq!(property_columns(&prj, TableKind::Cables, &ViewUnits::new()).len(), 1);
+    assert!(property_columns(&prj, TableKind::Pages, &ViewUnits::new()).is_empty());
+    assert!(property_columns(&prj, TableKind::Parts, &ViewUnits::new()).is_empty());
+    let cell = |units: &ViewUnits| rows_in(&prj, &nl, &open, TableKind::Devices, units).into_iter().find(|r| r.key == "-K1").unwrap();
+    assert_eq!(cell(&ViewUnits::new()).cells[n], "5.5 kW");
+    let w: ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
+    assert_eq!(cell(&w).cells[n], "5500 W");
+    // A device without a value, a unit of another group and an unknown one.
+    assert_eq!(rows_in(&prj, &nl, &open, TableKind::Devices, &w).into_iter().find(|r| r.key == "-M1").unwrap().cells[n], "");
+    let m: ViewUnits = [("user.drive_power".to_string(), "m".to_string())].into();
+    assert_eq!(cell(&m).cells[n], "5.5 kW");
+    // Every row has a cell for every column; rows() alone stays the table's own.
+    assert!(rows_in(&prj, &nl, &open, TableKind::Devices, &w).iter().all(|r| r.cells.len() == n + 1));
+    assert!(rows(&prj, &nl, &open, TableKind::Devices).iter().all(|r| r.cells.len() == n));
+}
+
+#[test]
+fn property_column_is_edited_filled_and_round_tripped_as_csv() {
+    let mut prj = with_power();
+    let (nl, open) = nets(&prj);
+    let n = TableKind::Devices.columns().len();
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-Q1", n, "2 kW").unwrap());
+    assert!(!set_cell(&mut prj, &open, TableKind::Devices, "-Q1", n, "2000 W").unwrap());
+    assert_eq!(crate::properties::get(&prj, &crate::properties::Object::Device("-Q1".into()), "user.drive_power"), "2000");
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-Q1", n, "x").is_err());
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-Q1", n + 1, "1").unwrap_err().contains("Unknown column"));
+    // Find and replace fills the column of the filtered rows.
+    let rows = rows_in(&prj, &nl, &open, TableKind::Devices, &ViewUnits::new());
+    let one: Vec<Row> = rows.iter().filter(|r| r.key == "-M1").cloned().collect();
+    assert_eq!(replace(&mut prj, &open, TableKind::Devices, &one, n, "", "750 W"), (1, vec![]));
+    // CSV: header, cell in the unit of the view; a changed cell is applied, an equal one is not.
+    let w: ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
+    let csv = to_csv(&prj, TableKind::Devices, &rows_in(&prj, &nl, &open, TableKind::Devices, &w));
+    assert!(csv.lines().next().unwrap().ends_with(";Drive power"));
+    assert!(csv.lines().any(|l| l.starts_with("-M1;") && l.ends_with(";750 W")));
+    let edited = csv.replace(";5500 W", ";11 kW");
+    let (changed, problems) = apply_csv(&mut prj, &nl, &open, TableKind::Devices, &edited).unwrap();
+    assert_eq!((changed, problems), (1, vec![]));
+    assert_eq!(crate::properties::get(&prj, &crate::properties::Object::Device("-K1".into()), "user.drive_power"), "11000");
+    let (changed, _) = apply_csv(&mut prj, &nl, &open, TableKind::Devices, &csv.replace(";5500 W", ";11000 W")).unwrap();
+    assert_eq!(changed, 0);
+}
+
+#[test]
+fn property_column_refuses_rows_on_released_pages() {
+    let mut prj = with_power();
+    let (_, open) = nets(&prj);
+    let n = TableKind::Devices.columns().len();
+    for p in &mut prj.pages {
+        p.locked = true;
+    }
+    assert!(set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "1 kW").unwrap_err().contains("released"));
 }

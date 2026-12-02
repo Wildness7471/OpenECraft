@@ -192,6 +192,9 @@ impl TableKind {
     }
 }
 
+mod registry;
+pub use registry::{class_of, column_count, column_index, object_of, property_cell, property_columns, rows_in, PropColumn, ViewUnits};
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
     /// Identifies the row: device tag, first wire id of a connection, terminal symbol id.
@@ -720,6 +723,9 @@ fn terminal_locked(prj: &Project, key: &str) -> bool {
 /// Changes one cell (refusing rows on released pages). Returns whether something
 /// changed. `open` must be the connections of the project before the change.
 pub fn set_cell(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: usize, value: &str) -> Result<bool, String> {
+    if let Some(index) = column.checked_sub(kind.columns().len()) {
+        return registry::set_property_cell(prj, kind, key, index, value);
+    }
     if kind == TableKind::Terminals && terminal_locked(prj, key) {
         return Err(locked_error());
     }
@@ -727,11 +733,15 @@ pub fn set_cell(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, c
 }
 
 /// The table as CSV: `Key` and the English column names, `;` separated.
-pub fn to_csv(kind: TableKind, rows: &[Row]) -> String {
+pub fn to_csv(prj: &Project, kind: TableKind, rows: &[Row]) -> String {
     let mut out = String::from("Key");
     for c in kind.columns() {
         out.push(';');
         out.push_str(&crate::parts::csv_escape(c.name));
+    }
+    for c in property_columns(prj, kind, &ViewUnits::new()) {
+        out.push(';');
+        out.push_str(&crate::parts::csv_escape(&c.name));
     }
     out.push('\n');
     for r in rows {
@@ -754,8 +764,9 @@ pub fn apply_csv(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKin
     if !header.first().is_some_and(|h| h.trim().eq_ignore_ascii_case("Key")) {
         return Err(tr("The first column must be Key").to_string());
     }
-    let columns: Vec<Option<usize>> = header.iter().skip(1).map(|h| kind.column(h)).collect();
-    let current = rows(prj, nl, open, kind);
+    let columns: Vec<Option<usize>> = header.iter().skip(1).map(|h| column_index(prj, kind, h)).collect();
+    let current = rows_in(prj, nl, open, kind, &ViewUnits::new());
+    let built_in = kind.columns().len();
     let (mut changed, mut problems) = (0, Vec::new());
     // Device renames last, so that the other cells still find the device by its key.
     let mut renames = Vec::new();
@@ -768,7 +779,7 @@ pub fn apply_csv(prj: &mut Project, nl: &Netlist, open: &Netlist, kind: TableKin
         for (i, c) in columns.iter().enumerate() {
             let (Some(c), Some(value)) = (c, r.get(i + 1)) else { continue };
             let value = value.trim();
-            if !kind.columns()[*c].editable || row.cells[*c] == value.replace("\\n", "\n") {
+            if (*c < built_in && !kind.columns()[*c].editable) || row.cells.get(*c).is_none_or(|cell| *cell == value.replace("\\n", "\n")) {
                 continue;
             }
             if kind == TableKind::Devices && *c == 0 {

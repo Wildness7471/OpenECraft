@@ -136,13 +136,13 @@ pub fn kind(a: &Args) -> Result<TableKind, String> {
     TableKind::from_key(a.req("table")).ok_or_else(|| tr_fmt!("Unknown table: {}", a.req("table")))
 }
 
-fn column(kind: TableKind, name: &str) -> Result<usize, String> {
-    kind.column(name).ok_or_else(|| tr_fmt!("Unknown column: {}", name))
+fn column(prj: &Project, kind: TableKind, name: &str) -> Result<usize, String> {
+    tables::column_index(prj, kind, name).ok_or_else(|| tr_fmt!("Unknown column: {}", name))
 }
 
 fn table_set(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = kind(a)?;
-    let col = column(kind, a.req("column"))?;
+    let col = column(prj, kind, a.req("column"))?;
     let open = Netlist::build(prj, false);
     let changed = tables::set_cell(prj, &open, kind, a.req("key"), col, a.req("value"))?;
     Ok(json!({ "changed": changed }))
@@ -150,9 +150,9 @@ fn table_set(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn table_replace(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = kind(a)?;
-    let col = column(kind, a.req("column"))?;
+    let col = column(prj, kind, a.req("column"))?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let rows: Vec<tables::Row> = tables::rows(prj, &nl, &open, kind).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
+    let rows: Vec<tables::Row> = tables::rows_in(prj, &nl, &open, kind, &Default::default()).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
     let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"));
     Ok(json!({ "changed": n, "problems": problems }))
 }
