@@ -55,7 +55,11 @@ pub struct Session {
     pub analysis: Analysis,
     /// Page scans of the last analysis: only changed pages are scanned again.
     cache: Cache,
+    /// The history revision whose change sets the analysis has taken
+    /// ([`Session::analysis_outdated`]).
     analysis_rev: u64,
+    /// The next `refresh` builds the analysis whatever changed ([`Session::invalidate`]).
+    stale: bool,
     analysis_lang: openecraft_i18n::Lang,
     /// Device index; while an edit is in progress it follows every frame.
     pub index: Index,
@@ -173,6 +177,7 @@ impl Session {
             analysis: Analysis::default(),
             cache: Cache::default(),
             analysis_rev: 0,
+            stale: false,
             analysis_lang: openecraft_i18n::lang(),
             index: Index::default(),
             index_rev: 0,
@@ -313,7 +318,7 @@ impl Session {
             && !self.searched
             && self.opening.is_none()
             && !self.prj.layout.enclosures.is_empty()
-            && (self.analysis_rev != self.history.rev || self.analysis_lang != openecraft_i18n::lang())
+            && self.analysis_outdated(openecraft_i18n::lang())
     }
 
     /// Puts the files of the split project in place as an earlier run of the app
@@ -565,19 +570,32 @@ impl Session {
         self.take_opened();
         self.take_routed();
         let lang = openecraft_i18n::lang();
-        if self.opening.is_none() && !self.awaiting && (self.analysis_rev != self.history.rev || self.analysis_lang != lang) {
+        if self.opening.is_none() && !self.awaiting && self.analysis_outdated(lang) {
             if self.replaced {
                 self.open_in_background(plugins.checks().cloned().collect(), plugins.reports().cloned().collect());
             } else {
                 let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| std::mem::take(&mut self.analysis.routing));
                 self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {});
                 self.analysis_rev = self.history.rev;
+                self.stale = false;
                 self.analysis_lang = lang;
                 if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
                     self.route_in_background();
                 }
             }
         }
+    }
+
+    /// The analysis needs a build: the language, the plugins or the project (revision)
+    /// changed. The queries of the cache then take from the build what they have to
+    /// compute again (an edit that is undone before the frame computes nothing).
+    fn analysis_outdated(&self, lang: openecraft_i18n::Lang) -> bool {
+        self.stale || self.analysis_lang != lang || self.analysis_rev != self.history.rev
+    }
+
+    /// The query databases of the analysis, for counters.
+    pub fn queries(&self) -> &Cache {
+        &self.cache
     }
 
     /// Where the analysis of the project just opened is while it is built in the
@@ -652,6 +670,7 @@ impl Session {
                 if rev == self.history.rev && lang == openecraft_i18n::lang() {
                     self.analysis = analysis;
                     self.analysis_rev = rev;
+                    self.stale = false;
                     self.analysis_lang = lang;
                     self.replaced = false;
                 } else {
@@ -715,7 +734,7 @@ impl Session {
 
     /// The next `refresh` rebuilds the analysis (plugins changed).
     pub fn invalidate(&mut self) {
-        self.analysis_rev = self.history.rev.wrapping_add(1);
+        self.stale = true;
     }
 
     pub fn undo(&mut self) {
@@ -760,6 +779,11 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+    /// The query databases the analysis of the snapshot runs on.
+    pub fn queries(&self) -> &Cache {
+        &self.cache
+    }
+
     /// The analysis of the project with the reports and the issues of the checks, in
     /// the language of the editor when the snapshot was taken.
     pub fn analyse(&mut self) -> Analysis {

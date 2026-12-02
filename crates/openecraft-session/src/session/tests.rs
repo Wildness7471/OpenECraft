@@ -827,3 +827,114 @@ fn a_project_of_a_newer_format_is_read_only_and_never_written() {
     s.replace(demo_project(), None, None);
     assert!(s.refuse_write().is_ok() && s.read_only_reason().is_none() && s.newer_format().is_none());
 }
+
+mod queries {
+    use super::*;
+    use openecraft_core::model::ReportKind;
+    use openecraft_i18n::Lang;
+
+    fn simple() -> (Session, Plugins) {
+        let plugins = Plugins::new(Vec::<String>::new());
+        let mut s = Session::new((openecraft_core::sample::EXAMPLES[0].build)(), None);
+        s.refresh(&plugins, false);
+        opened(&mut s, &plugins);
+        assert!(s.prj.layout.enclosures.is_empty(), "no routing to wait for");
+        (s, plugins)
+    }
+
+    fn clear_page(s: &mut Session) {
+        let page = s.page;
+        s.prj.legacy_mut().pages[page].symbols.clear();
+        s.commit(true);
+    }
+
+    fn counts(s: &Session) -> (usize, usize, usize, usize) {
+        let q = s.queries();
+        (q.recomputed("page_index"), q.recomputed("project_index"), q.recomputed("page_scan"), q.reports_recomputed())
+    }
+
+    fn same_as_fresh(s: &Session) {
+        let fresh = Analysis::build(&s.prj);
+        let an = &s.analysis;
+        assert_eq!(an.index, fresh.index);
+        assert!(an.netlist == fresh.netlist && an.open == fresh.open);
+        assert_eq!(an.connections, fresh.connections);
+        assert_eq!(an.wiring, fresh.wiring);
+    }
+
+    #[test]
+    fn an_idle_frame_computes_nothing() {
+        let (mut s, plugins) = simple();
+        let (id, before) = (s.analysis.id, counts(&s));
+        for _ in 0..3 {
+            s.refresh(&plugins, false);
+        }
+        assert_eq!((s.analysis.id, counts(&s)), (id, before));
+    }
+
+    #[test]
+    fn an_edit_computes_only_what_it_touches() {
+        let (mut s, plugins) = simple();
+        let (id, (pages, merged, scans, _)) = (s.analysis.id, counts(&s));
+        assert!(s.prj.pages.iter().filter(|p| !p.symbols.is_empty()).count() > 0);
+        clear_page(&mut s);
+        s.refresh(&plugins, false);
+        let (now_pages, now_merged, now_scans, _) = counts(&s);
+        assert_ne!(s.analysis.id, id);
+        assert_eq!((now_pages - pages, now_merged - merged), (1, 1));
+        assert!(now_scans - scans <= 2, "one page is scanned for each of the two netlists");
+        same_as_fresh(&s);
+    }
+
+    #[test]
+    fn edits_that_cancel_out_before_the_frame_compute_nothing() {
+        let (mut s, plugins) = simple();
+        let before = counts(&s);
+        clear_page(&mut s);
+        s.undo();
+        s.refresh(&plugins, false);
+        assert_eq!(counts(&s), before);
+        assert_eq!(s.analysis_rev, s.history.rev);
+    }
+
+    #[test]
+    fn a_language_switch_computes_the_reports_again_and_nothing_else() {
+        let (mut s, plugins) = simple();
+        s.analysis.report(&s.prj, ReportKind::ALL[0]).unwrap();
+        let (pages, merged, scans, tables) = counts(&s);
+        assert!(tables > 0);
+        let other = if openecraft_i18n::lang() == Lang::De { Lang::En } else { Lang::De };
+        openecraft_i18n::with_lang(other, || {
+            s.refresh(&plugins, false);
+            s.analysis.report(&s.prj, ReportKind::ALL[0]).unwrap();
+            assert_eq!(counts(&s), (pages, merged, scans, tables + 1));
+        });
+    }
+
+    #[test]
+    fn the_results_equal_a_fresh_build_after_a_sequence_of_edits() {
+        let (mut s, plugins) = simple();
+        for step in 0..4 {
+            match step {
+                0 | 2 => clear_page(&mut s),
+                1 => s.undo(),
+                _ => {
+                    let page = s.prj.pages.len() - 1;
+                    s.prj.legacy_mut().pages.remove(page);
+                    s.commit(true);
+                }
+            }
+            s.refresh(&plugins, false);
+            same_as_fresh(&s);
+        }
+    }
+
+    #[test]
+    fn a_snapshot_keeps_the_results_of_the_session() {
+        let (s, plugins) = simple();
+        let mut snapshot = s.snapshot(&plugins);
+        let before = s.queries().recomputed("page_index");
+        snapshot.analyse();
+        assert_eq!(snapshot.queries().recomputed("page_index"), before, "nothing is computed again");
+    }
+}
