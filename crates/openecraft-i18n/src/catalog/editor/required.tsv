@@ -11,12 +11,14 @@
 (no cable highlighted)	(kein Kabel hervorgehoben)	(aucun câble en surbrillance)	(ningún cable resaltado)
 (no part)	(kein Artikel)	(pas d'article)	(sin pieza)
 (none)	(keines)	(aucun)	(ninguno)
+(not docked)	(nicht angedockt)	(non ancré)	(sin acoplar)
 (project default)	(Projektstandard)	(valeur par défaut du projet)	(valor predeterminado del proyecto)
 (repairable)	(reparierbar)	(réparable)	(reparable)
 (set, type to replace)	(gesetzt, zum Ersetzen eingeben)	(défini, saisir pour remplacer)	(definida, escriba para reemplazarla)
 (several)	(mehrere)	(plusieurs)	(varios)
 (standard columns)	(Standardspalten)	(colonnes standard)	(columnas estándar)
 (top level)	(oberste Ebene)	(niveau supérieur)	(nivel superior)
+(unit of the property)	(Einheit der Eigenschaft)	(unité de la propriété)	(unidad de la propiedad)
 (whole project)	(ganzes Projekt)	(projet entier)	(proyecto completo)
 * (all)	* (alle)	* (tous)	* (todos)
 +CAB1 / -M1	+CAB1 / -M1	+CAB1 / -M1	+CAB1 / -M1
@@ -195,6 +197,7 @@ Align core labels…	Adertexte ausrichten…	Aligner les textes des conducteurs�
 Align: {}	Ausrichten: {}	Aligner : {}	Alinear: {}
 Aligned	Ausgerichtet	Alignée	Alineada
 Alignment	Ausrichtung	Alignement	Alineación
+Alignment box	Ausrichtungsbox	Zone d'alignement	Caja de alineación
 All	Alle	Tous	Todos
 All as KBL (ZIP)…	Alle als KBL (ZIP)…	Tout en KBL (ZIP)…	Todos como KBL (ZIP)…
 All changes are saved on the project server	Alle Änderungen sind auf dem Projektserver gespeichert	Toutes les modifications sont enregistrées sur le serveur de projets	Todos los cambios están guardados en el servidor de proyectos
@@ -256,6 +259,7 @@ Archive and version	Archiv und Version	Archive et version	Archivo y versión
 Archive project…	Projekt archivieren…	Archiver le projet…	Archivar proyecto…
 Area	Bereich	Zone	Zona
 Arms	Arme	Bras	Brazos
+Arrangement of {}	Anordnung von {}	Disposition de {}	Disposición de {}
 Array	Feld	Champ	Campo
 As defined by the check	Wie von der Prüfung festgelegt	Comme défini par la vérification	Como lo define la comprobación
 As the grid operator expects	Wie der Netzbetreiber erwartet	Comme le gestionnaire de réseau l'attend	Como espera la distribuidora
@@ -309,6 +313,8 @@ Back-up up to (kA)	Back-up bis (kA)	Accompagnement jusqu'à (kA)	Respaldo hasta 
 Background	Hintergrund	Arrière-plan	Fondo
 Ballast	Ballast	Lest	Lastre
 Ballast per module	Ballast je Modul	Lest par module	Lastre por módulo
+Base point	Basispunkt	Point de base	Punto base
+Baseline	Grundlinie	Ligne de base	Línea base
 Baseline {}	Baseline {}	Référence {}	Línea base {}
 Baseline {} created	Baseline {} angelegt	Référence {} créée	Línea base {} creada
 Baseline {} {}	Baseline {} {}	Référence {} {}	Línea base {} {}
@@ -388,6 +394,7 @@ Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wa
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
 Centre curve	Mittellinie	Ligne médiane	Línea central
 Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
+Centred docked texts	Zentrierte angedockte Texte	Textes ancrés centrés	Textos acoplados centrados
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
 Change requests	Änderungsanträge	Demandes de modification	Solicitudes de cambio
@@ -703,6 +710,9 @@ DXF imported as page {}: {} lines, {} texts	DXF als Seite {} importiert: {} Lini
 DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF als Seite {} importiert: {} Linien, {} Texte (nicht importiert: {})	DXF importé comme page {} : {} lignes, {} textes (non importé : {})	DXF importado como página {}: {} líneas, {} textos (no importado: {})
 Dash-dot	Strichpunkt	Trait mixte	Trazo y punto
 Dashed	Gestrichelt	Pointillé	Discontinuo
+Date format	Datumsformat	Format de date	Formato de fecha
+Day.month.year	Tag.Monat.Jahr	Jour.mois.année	Día.mes.año
+Decimal places	Nachkommastellen	Décimales	Decimales
 Decimals	Nachkommastellen	Décimales	Decimales
 Default	Vorgabe	Par défaut	Predeterminado
 Default ({})	Standard ({})	Par défaut ({})	Predeterminado ({})
@@ -845,6 +855,7 @@ Do not look for updates	Nicht nach Updates suchen	Ne pas rechercher de mises à 
 Do not take over	Nicht übernehmen	Ne pas reprendre	No adoptar
 Do the gesture…	Geste ausführen…	Faites le geste…	Haga el gesto…
 Dock	Andocken	Ancrer	Acoplar
+Docked to	Angedockt an	Ancré à	Acoplado a
 Document {} embedded ({})	Dokument {} eingebettet ({})	Document {} intégré ({})	Documento {} incrustado ({})
 Does not install the downloaded update when you close OpenECraft this time; it is offered again at the next start	Installiert das heruntergeladene Update nicht, wenn Sie OpenECraft diesmal schließen; es wird beim nächsten Start wieder angeboten	N'installe pas la mise à jour téléchargée quand vous fermez OpenECraft cette fois ; elle est proposée de nouveau au prochain démarrage	No instala la actualización descargada al cerrar OpenECraft esta vez; se ofrece de nuevo en el próximo inicio
 Does not offer this release of OpenECraft again; a newer one is offered as before	Bietet diese Version von OpenECraft nicht mehr an; eine neuere wird wie bisher angeboten	Ne propose plus cette version d'OpenECraft ; une version plus récente est proposée comme avant	No vuelve a ofrecer esta versión de OpenECraft; una más reciente se ofrece como antes
@@ -1083,6 +1094,7 @@ Fit page	Seite einpassen	Ajuster la page	Ajustar página
 Fits {}	Passt zu {}	Compatible avec {}	Compatible con {}
 Fitted	Angebracht	Montée	Montada
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	In das Rechteck eingepasst, Seitenverhältnis bleibt erhalten (PNG, JPEG)	Ajustée au rectangle en conservant ses proportions (PNG, JPEG)	Ajustada al rectángulo manteniendo su relación de aspecto (PNG, JPEG)
+Fitted to the text	An den Text angepasst	Ajustée au texte	Ajustado al texto
 Fixing	Befestigung	Fixation	Fijación
 Float	Abdocken	Détacher	Desacoplar
 Floor	Boden	Fond	Suelo
@@ -1156,6 +1168,7 @@ Further devices	Weitere Betriebsmittel	Autres appareils	Otros equipos
 Further project settings	Weitere Projekteinstellungen	Autres paramètres du projet	Más ajustes del proyecto
 Gap	Abstand	Écart	Separación
 Gap between devices	Abstand zwischen Geräten	Écart entre appareils	Separación entre aparatos
+Gap between docked texts	Abstand zwischen angedockten Texten	Écart entre textes ancrés	Espacio entre textos acoplados
 Gather windows	Programmfenster einsammeln	Rassembler les fenêtres	Reunir las ventanas
 General supply meter	Zähler Allgemeinstrom	Compteur des services généraux	Contador de servicios comunes
 Generate	Erzeugen	Générer	Generar
@@ -1333,6 +1346,7 @@ Insert placeholder…	Platzhalter einfügen…	Insérer un espace réservé…	I
 Insert with	Einfügen mit	Insérer avec	Insertar con
 Insert without	Ohne einfügen	Insérer sans	Insertar sin
 Inserted {}	Eingefügt {}	Inséré le {}	Insertado el {}
+Insertion point	Einfügepunkt	Point d'insertion	Punto de inserción
 Inside temperature	Innentemperatur	Température intérieure	Temperatura interior
 Inside without cooling	Innen ohne Kühlung	Intérieur sans refroidissement	Interior sin refrigeración
 Install OpenECraft {}	OpenECraft {} installieren	Installer OpenECraft {}	Instalar OpenECraft {}
@@ -1402,13 +1416,13 @@ Label field	Beschriftungsfeld	Champ de libellé	Campo de etiqueta
 Labeling scheme	Beschriftungsschema	Schéma de repérage	Esquema de marcado
 Labels	Beschriftungen	Étiquettes	Etiquetas
 Landscape	Querformat	Paysage	Horizontal
+Language-neutral	Sprachneutral	Neutre quant à la langue	Neutro en idioma
 Large dot	Großer Punkt	Gros point	Punto grande
 Larger texts and buttons for a touch screen at the workbench	Größere Texte und Schaltflächen für einen Touchscreen an der Werkbank	Textes et boutons plus grands pour un écran tactile à l'établi	Textos y botones más grandes para una pantalla táctil en el banco de trabajo
 Largest mesh	Größte Masche	Plus grande maille	Malla más grande
 Last save confirmed by the project server: {}	Letzte vom Projektserver bestätigte Speicherung: {}	Dernier enregistrement confirmé par le serveur de projets : {}	Último guardado confirmado por el servidor de proyectos: {}
 Later in the order of the pages	Später in der Reihenfolge der Seiten	Plus tard dans l'ordre des pages	Después en el orden de las páginas
 Latitude, longitude	Breite, Länge	Latitude, longitude	Latitud, longitud
-Layer	Ebene	Calque	Capa
 Layer {}	Ebene {}	Calque {}	Capa {}
 Layer: {}	Ebene: {}	Calque : {}	Capa: {}
 Layers of graphics, texts, dimensions and images	Ebenen für Grafik, Texte, Bemaßungen und Bilder	Calques des graphiques, textes, cotes et images	Capas de gráficos, textos, cotas e imágenes
@@ -1419,6 +1433,7 @@ Layout properties	Layout-Eigenschaften	Propriétés de l'implantation	Propiedade
 Layout space	Layoutbereich	Espace de montage	Espacio de montaje
 Layout spaces	Layoutbereiche	Espaces de montage	Espacios de montaje
 Lead the route through a point here: drag it to route the wire, cable or tube again, keeping its bend radius and clear of everything	Die Verlegung durch einen Punkt hier führen: ziehen, um die Leitung, das Kabel oder den Schlauch neu zu verlegen, mit seinem Biegeradius und frei von allem	Faire passer le tracé par un point ici : faites-le glisser pour reposer le fil, le câble ou le tube, en gardant son rayon de courbure et libre de tout	Llevar el recorrido por un punto aquí: arrástrelo para volver a tender el hilo, cable o tubo, manteniendo su radio de curvatura y libre de todo
+Leader line	Hinweislinie	Ligne de repère	Línea de referencia
 Leave out the ceilings of the rooms and the roofs in the 3D view	Die Decken der Räume und die Dächer in der 3D-Ansicht weglassen	Masquer les plafonds des salles et les toits dans la vue 3D	Omitir los techos de las salas y las cubiertas en la vista 3D
 Leave out the ceilings of the rooms in the 3D view	In der 3D-Ansicht die Decken der Räume weglassen	Dans la vue 3D, omettre les plafonds des salles	En la vista 3D, omitir los techos de las salas
 Leave out the covers of all cable ducts in the 3D view: the wires in them are seen	In der 3D-Ansicht die Deckel aller Kabelkanäle weglassen: die Verbindungen darin werden sichtbar	Dans la vue 3D, omettre les couvercles de toutes les goulottes : les fils qu'elles contiennent sont visibles	En la vista 3D, omitir las tapas de todas las canaletas: se ven los cables que contienen
@@ -1455,6 +1470,7 @@ Lightning protection of building {}	Blitzschutz von Gebäude {}	Protection contr
 Lights	Leuchten	Luminaires	Luminarias
 Like two fingers	Wie zwei Finger	Comme deux doigts	Como dos dedos
 Limits in effect	Geltende Grenzwerte	Limites en vigueur	Límites vigentes
+Line spacing	Zeilenabstand	Interligne	Interlineado
 Line to PE at the supply point; 0 = from the highest short-circuit current	Außenleiter gegen PE am Einspeisepunkt; 0 = aus dem größten Kurzschlussstrom	Phase-PE au point d'alimentation ; 0 = à partir du courant de court-circuit maximal	Fase-PE en el punto de alimentación; 0 = a partir de la corriente de cortocircuito máxima
 Line type of the shapes and dimensions that are not dashed themselves	Linienart der Formen und Bemaßungen, die nicht selbst gestrichelt sind	Type de trait des formes et des cotes qui ne sont pas elles-mêmes en pointillés	Tipo de línea de las formas y cotas que no son discontinuas por sí mismas
 Line up on the rail	Auf der Schiene aufreihen	Aligner sur le rail	Alinear en el carril
@@ -1560,6 +1576,7 @@ Middle button	Mittlere Taste	Bouton du milieu	Botón central
 Middle of the PV array in the floor plan of the building	Mitte der PV-Anlage im Grundriss des Gebäudes	Milieu du champ photovoltaïque dans le plan du bâtiment	Centro del campo fotovoltaico en la planta del edificio
 Middle of the PV array in the plant	Mitte der PV-Anlage in der Anlage	Milieu du champ photovoltaïque dans l'installation	Centro del campo fotovoltaico en la instalación
 Middle of the front edge of the lowest step in the building's floor plan, and the direction of the first flight	Mitte der Vorderkante der untersten Stufe im Grundriss des Gebäudes und die Richtung des ersten Laufs	Milieu du nez de la marche la plus basse dans le plan du bâtiment, et la direction de la première volée	Centro del borde delantero del peldaño más bajo en la planta del edificio, y la dirección del primer tramo
+Middle of the symbol	Mitte des Symbols	Milieu du symbole	Centro del símbolo
 Min. bend radius	Min. Biegeradius	Rayon de courbure min.	Radio de curvatura mín.
 Minimize	Minimieren	Réduire	Minimizar
 Minimize the ribbon	Menüband minimieren	Réduire le ruban	Minimizar la cinta de opciones
@@ -1575,6 +1592,8 @@ Module part; its size comes from the part	Modulartikel; seine Größe kommt vom 
 Module spaces to keep free	Frei zu haltende Teilungseinheiten	Modules à garder libres	Módulos que deben quedar libres
 Modules on top of each other on a table	Module übereinander auf einem Modultisch	Modules superposés sur une table	Módulos uno encima de otro en una mesa
 Most places of the postcode's region are served by {}	Die meisten Orte im Postleitbereich versorgt {}	La plupart des localités de la zone postale sont desservies par {}	La mayoría de las localidades de la zona postal las abastece {}
+Monospace	Festbreitenschrift	Chasse fixe	Monoespaciada
+Month/day/year	Monat/Tag/Jahr	Mois/jour/année	Mes/día/año
 Motors feed the short circuit	Motoren speisen den Kurzschluss	Les moteurs alimentent le court-circuit	Los motores alimentan el cortocircuito
 Mounted on	Montiert auf	Monté sur	Montado en
 Mounting assistant: the panel items in mounting order with their place and part	Montageassistent: die Teile des Schaltschranks in Montagereihenfolge mit Platz und Artikel	Assistant de montage : les éléments de l'armoire dans l'ordre de montage avec leur position et leur article	Asistente de montaje: los elementos del armario en orden de montaje con su posición y artículo
@@ -1731,6 +1750,7 @@ No gesture	Keine Geste	Aucun geste	Sin gesto
 No grid operator is known for this site: choose yours in the list or enter its name.	Für diesen Standort ist kein Netzbetreiber bekannt: Wählen Sie Ihren in der Liste oder geben Sie seinen Namen ein.	Aucun gestionnaire de réseau n'est connu pour ce site : choisissez le vôtre dans la liste ou saisissez son nom.	No se conoce ningún operador de red para este emplazamiento: elija el suyo en la lista o escriba su nombre.
 No harnesses defined.	Keine Kabelbäume definiert.	Aucun faisceau défini.	No hay mazos definidos.
 No harnesses yet – Connections › Harnesses	Noch keine Kabelbäume – Verbindungen › Kabelbäume	Pas encore de faisceaux – Liaisons › Faisceaux	Aún no hay mazos – Conexiones › Mazos
+No hyphenation	Keine Silbentrennung	Pas de césure	Sin separación silábica
 No importer reads {}	Kein Import liest {}	Aucun import ne lit {}	Ninguna importación lee {}
 No inverter	Kein Wechselrichter	Pas d'onduleur	Sin inversor
 No jump: plain crossing, connections have dots	Kein Sprung: einfache Kreuzung, Verbindungen haben Punkte	Pas de saut : croisement simple, les jonctions ont des points	Sin salto: cruce simple, las uniones tienen puntos
@@ -2148,6 +2168,8 @@ Project default; pages can choose their own in the page properties	Projektstanda
 Project file	Projektdatei	Fichier de projet	Archivo de proyecto
 Project file…	Projektdatei…	Fichier de projet…	Archivo de proyecto…
 Project information	Projektinformationen	Informations sur le projet	Información del proyecto
+Project language	Projektsprache	Langue du projet	Idioma del proyecto
+Project margin	Rand des Projekts	Marge du projet	Margen del proyecto
 Project of another program	Projekt eines anderen Programms	Projet d'un autre programme	Proyecto de otro programa
 Project on the project server	Projekt auf dem Projektserver	Projet sur le serveur de projets	Proyecto en el servidor de proyectos
 Project parts are the copies stored in this project; they are used for the bill of materials and the project check.	Projektartikel sind die in diesem Projekt gespeicherten Kopien; sie werden für die Stückliste und die Projektprüfung verwendet.	Les articles du projet sont les copies enregistrées dans ce projet ; ils servent à la nomenclature et au contrôle du projet.	Los artículos del proyecto son las copias guardadas en este proyecto; se usan para la lista de materiales y la comprobación del proyecto.
@@ -2174,6 +2196,7 @@ Property definitions of inserted macros	Eigenschaftsdefinitionen eingefügter Ma
 Property definitions of the macro	Eigenschaftsdefinitionen des Makros	Définitions de propriétés de la macro	Definiciones de propiedades de la macro
 Property definitions, function definitions, placement schemes and the values of all objects	Eigenschaftsdefinitionen, Funktionsdefinitionen, Platzierungsschemata und die Werte aller Objekte	Définitions de propriétés, définitions de fonction, schémas de placement et valeurs de tous les objets	Definiciones de propiedades, definiciones de función, esquemas de colocación y los valores de todos los objetos
 Property groups	Eigenschaftsgruppen	Groupes de propriétés	Grupos de propiedades
+Property name shown	Eigenschaftsname angezeigt	Nom de la propriété affiché	Nombre de la propiedad mostrado
 Property placement	Eigenschaftsplatzierung	Placement des propriétés	Colocación de propiedades
 Property removed with {} values	Eigenschaft mit {} Werten entfernt	Propriété supprimée avec {} valeurs	Propiedad eliminada con {} valores
 Protections and fixings ({})	Schutz und Befestigungen ({})	Protections et fixations ({})	Protecciones y fijaciones ({})
@@ -2247,6 +2270,7 @@ Remove from the group	Aus der Gruppe entfernen	Retirer du groupe	Quitar del grup
 Remove from the harness	Aus dem Kabelbaum entfernen	Retirer du faisceau	Quitar del mazo
 Remove from the list	Aus der Liste entfernen	Retirer de la liste	Quitar de la lista
 Remove from the station	Aus der Station entfernen	Retirer de la station	Quitar de la estación
+Remove line breaks	Zeilenumbrüche entfernen	Supprimer les sauts de ligne	Quitar los saltos de línea
 Remove numbers	Nummern entfernen	Supprimer les numéros	Quitar números
 Remove part	Artikel entfernen	Retirer l'article	Quitar artículo
 Remove profile	Profil entfernen	Supprimer le profil	Eliminar perfil
@@ -2622,6 +2646,8 @@ Shows the page and the 3D view side by side in this workspace	Zeigt die Seite un
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Zeigt die Seite in einem eigenen Programmfenster mit dem Menüband, das auf einen anderen Monitor verschoben werden kann; Änderungen bleiben mit dem Hauptfenster im Gleichschritt	Affiche la page dans sa propre fenêtre avec le ruban, à déplacer sur un autre écran ; les modifications restent synchronisées avec la fenêtre principale	Muestra la página en su propia ventana con la cinta, para moverla a otro monitor; los cambios siguen sincronizados con la ventana principal
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Zeigt die auf dem Projektserver gespeicherten Eigenschaften; Sie ändern sie hier, wenn Sie dürfen und niemand die Projektdaten gesperrt hat	Affiche les propriétés enregistrées sur le serveur de projets ; vous les modifiez ici si vous en avez le droit et si personne n'a verrouillé les données du projet	Muestra las propiedades guardadas en el servidor de proyectos; se cambian aquí si tiene permiso y nadie ha bloqueado los datos del proyecto
 Shows the window in use full screen; F11 again ends it	Zeigt das Programmfenster, in dem gearbeitet wird, im Vollbild; F11 beendet es wieder	Affiche en plein écran la fenêtre utilisée ; F11 à nouveau le quitte	Muestra a pantalla completa la ventana en uso; F11 de nuevo lo termina
+Shrink to fit	Verkleinern, bis es passt	Réduire pour ajuster	Reducir para ajustar
+Side by side	Nebeneinander	Côte à côte	Uno al lado del otro
 Side contact directions	Seitliche Kontaktrichtungen	Directions des contacts latéraux	Direcciones de contacto lateral
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Seitenwände, Rückwand, Dach und Boden von außen gesehen: Lüfter, Kabelverschraubungen, Ausschnitte	Parois latérales, paroi arrière, toit et fond vus de l'extérieur : ventilateurs, presse-étoupes, découpes	Paredes laterales, pared trasera, techo y fondo vistos desde fuera: ventiladores, prensaestopas, recortes
 Sign in in the Project server pane; the project opens afterwards	Im Bereich Projektserver anmelden; danach öffnet das Projekt	Connectez-vous dans le volet Serveur de projets ; le projet s'ouvre ensuite	Inicie sesión en el panel Servidor de proyectos; después se abre el proyecto
@@ -2673,6 +2699,7 @@ Special text	Sondertext	Texte spécial	Texto especial
 Special text: project and page properties such as {page} or {prop:Name} are filled in when the page is drawn	Sondertext: Projekt- und Seiteneigenschaften wie {page} oder {prop:Name} werden beim Zeichnen der Seite eingesetzt	Texte spécial : les propriétés du projet et de la page telles que {page} ou {prop:Name} sont remplies au dessin de la page	Texto especial: las propiedades del proyecto y de la página como {page} o {prop:Name} se rellenan al dibujar la página
 Split down	Unten teilen	Scinder en bas	Dividir hacia abajo
 Split right	Rechts teilen	Scinder à droite	Dividir a la derecha
+Stacked	Untereinander	Superposées	Apiladas
 Stairs	Treppen	Escaliers	Escaleras
 Stamp	Stempel	Tampon	Sello
 Standard form of the report	Standardformular der Auswertung	Formulaire standard du rapport	Formulario estándar del informe
@@ -2796,6 +2823,7 @@ Terminals with the same jumper number are bridged (same potential). Spare termin
 Terms separated by ';': key=value (equal), key~text (contains) or text found anywhere	Begriffe durch ';' getrennt: Schlüssel=Wert (gleich), Schlüssel~Text (enthält) oder Text an beliebiger Stelle	Termes séparés par ';' : clé=valeur (égal), clé~texte (contient) ou texte trouvé n'importe où	Términos separados por ';': clave=valor (igual), clave~texto (contiene) o texto en cualquier parte
 Test connection	Verbindung testen	Tester la connexion	Probar conexión
 Test joints	Trennstellen	Bornes de contrôle	Puntos de seccionamiento
+Text box	Textfeld	Zone de texte	Cuadro de texto
 Text offset	Textversatz	Décalage du texte	Desplazamiento del texto
 Text size	Textgröße	Taille du texte	Tamaño del texto
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Das EPLAN Data Portal bietet nur das Suchen und Lesen von Artikeln: Öffnen Sie das Datenportal-Fenster, um seine Artikel zu übernehmen.	L'EPLAN Data Portal permet seulement de rechercher et de lire des articles : ouvrez la fenêtre du portail de données pour ajouter ses articles.	El EPLAN Data Portal solo permite buscar y leer artículos: abra la ventana del portal de datos para añadir sus artículos.
@@ -3035,6 +3063,7 @@ User / group	Benutzer / Gruppe	Utilisateur / groupe	Usuario / grupo
 User defined property	Benutzerdefinierte Eigenschaft	Propriété utilisateur	Propiedad de usuario
 User names, separated by commas	Benutzernamen, durch Kommas getrennt	Noms d'utilisateur, séparés par des virgules	Nombres de usuario, separados por comas
 User setting: the page of the target in projects created with New project	Benutzereinstellung: die Seite des Ziels in Projekten, die mit Neues Projekt angelegt werden	Réglage utilisateur : la page de la cible dans les projets créés avec Nouveau projet	Ajuste de usuario: la página del destino en los proyectos creados con Nuevo proyecto
+Value and unit	Wert und Einheit	Valeur et unité	Valor y unidad
 Value set	Wertesatz	Jeu de valeurs	Conjunto de valores
 Value sets	Wertesätze	Jeux de valeurs	Conjuntos de valores
 Values	Werte	Valeurs	Valores
@@ -3066,6 +3095,7 @@ Vertically	Vertikal	Verticalement	Verticalmente
 Via:	Über:	Via :	Por:
 View	Ansicht	Affichage	Ver
 View buttons	Ansichtsschaltflächen	Boutons d'affichage	Botones de vista
+Visibility	Sichtbarkeit	Visibilité	Visibilidad
 Visible	Sichtbar	Visible	Visible
 Voltage (line to line)	Spannung (Außenleiter)	Tension (entre phases)	Tensión (entre fases)
 Voltage at maximum power	Spannung bei maximaler Leistung	Tension à puissance maximale	Tensión a potencia máxima
@@ -3175,9 +3205,12 @@ Write the file for the other system; later imports detect conflicts against this
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Schreibt die Längen der Kabel der Stromkreise (ihrer 3D-Wege, geschätzt, wo noch nicht verlegt) in die Kabelliste	Écrit les longueurs des câbles des circuits (de leurs tracés 3D, estimées là où ils ne sont pas encore tracés) dans la liste des câbles	Escribe las longitudes de los cables de los circuitos (de sus recorridos 3D, estimadas donde aún no están trazados) en la lista de cables
 Writing…	Schreibt…	Rédaction…	Escribiendo…
 Written by a newer version (format {}): open read-only	Von einer neueren Version geschrieben (Format {}): nur lesend geöffnet	Écrit par une version plus récente (format {}) : ouvert en lecture seule	Escrito por una versión más reciente (formato {}): abierto en solo lectura
+X from the column of the page path	X aus der Spalte des Seitenpfads	X depuis la colonne du chemin de page	X de la columna de la ruta de página
 X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}
+Y from the row of the page path	Y aus der Zeile des Seitenpfads	Y depuis la ligne du chemin de page	Y de la fila de la ruta de página
 YYYY-MM-DD	JJJJ-MM-TT	AAAA-MM-JJ	AAAA-MM-DD
 You are responsible for the data	Sie sind für die Daten verantwortlich	Vous êtes responsable des données	Usted es responsable de los datos
+Year-month-day	Jahr-Monat-Tag	Année-mois-jour	Año-mes-día
 You may only view this project.	Sie dürfen dieses Projekt nur ansehen.	Vous pouvez seulement consulter ce projet.	Solo puede ver este proyecto.
 You may review this project: comments, markup and approvals, no other changes.	Sie dürfen dieses Projekt prüfen: Kommentare, Markierungen und Freigaben, keine anderen Änderungen.	Vous pouvez réviser ce projet : commentaires, annotations et approbations, aucune autre modification.	Puede revisar este proyecto: comentarios, marcas y aprobaciones, ningún otro cambio.
 You use OpenECraft {}. Each version has a page with its changes.	Sie verwenden OpenECraft {}. Jede Version hat eine Seite mit ihren Änderungen.	Vous utilisez OpenECraft {}. Chaque version a une page avec ses modifications.	Usa OpenECraft {}. Cada versión tiene una página con sus cambios.
@@ -3186,6 +3219,7 @@ Your unsaved changes of it are taken back	Ihre ungespeicherten Änderungen daran
 Your version of {}	Ihre Fassung vom {}	Votre version du {}	Su versión del {}
 Your version taken over: {}. Save to store it on the project server.	Ihre Fassung übernommen: {}. Speichern Sie, um sie auf dem Projektserver abzulegen.	Votre version reprise : {}. Enregistrez pour la stocker sur le serveur de projets.	Su versión adoptada: {}. Guarde para almacenarla en el servidor de proyectos.
 Your versions of changes that were replaced by the version on the project server. They stay here until you discard them.	Ihre Fassungen von Änderungen, die durch die Fassung auf dem Projektserver ersetzt wurden. Sie bleiben hier, bis Sie sie verwerfen.	Vos versions des modifications remplacées par la version du serveur de projets. Elles restent ici jusqu'à ce que vous les supprimiez.	Sus versiones de cambios que fueron reemplazados por la versión del servidor de proyectos. Permanecen aquí hasta que las descarte.
+Zero as blank	Null als leer	Zéro en blanc	Cero en blanco
 Zoom	Zoom	Zoom	Zoom
 Zoom 100 %	Zoom 100 %	Zoom 100 %	Zoom 100 %
 Zoom in in the 3D view (held)	In der 3D-Ansicht vergrößern (gedrückt halten)	Zoomer dans la vue 3D (maintenir)	Acercar la vista 3D (mantener pulsado)

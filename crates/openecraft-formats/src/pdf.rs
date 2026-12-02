@@ -460,6 +460,9 @@ impl Draw for PdfDraw {
         // Same metrics as the SVG export.
         let fs = st.size * 1.25 * K;
         let font = unicode_font().filter(|_| self.pdfa || needs_unicode(text));
+        // Courier (FM1 ..) for the mono font where no embedded font is used.
+        let mono = st.font == openecraft_core::model::PropFont::Mono && font.is_none();
+        let family = if mono { "FM" } else { "F" };
         let fallbacks = if font.is_some() { fallbacks() } else { Vec::new() };
         let w = match font {
             Some(f) => {
@@ -472,6 +475,7 @@ impl Draw for PdfDraw {
                     * fs
                     / K
             }
+            None if mono => text.chars().count() as f32 * 0.6 * fs / K,
             None => text_width(text, fs) / K,
         } * st.width;
         // Narrow or wide letters: the horizontal scaling of the text state.
@@ -535,10 +539,10 @@ impl Draw for PdfDraw {
                 if st.bold { "0 Tr " } else { "" }
             );
         } else if st.angle == 0.0 {
-            let _ = writeln!(self.ops, "BT {tz}/F{face} {fs:.2} Tf {:.2} {:.2} Td ({}) Tj ET", x(start.x), self.y(start.y), pdf_string(text));
+            let _ = writeln!(self.ops, "BT {tz}/{family}{face} {fs:.2} Tf {:.2} {:.2} Td ({}) Tj ET", x(start.x), self.y(start.y), pdf_string(text));
         } else {
             let (s, c) = st.angle.to_radians().sin_cos();
-            let _ = writeln!(self.ops, "BT {tz}/F{face} {fs:.2} Tf {c:.4} {s:.4} {:.4} {c:.4} {:.2} {:.2} Tm ({}) Tj ET", -s, x(start.x), self.y(start.y), pdf_string(text));
+            let _ = writeln!(self.ops, "BT {tz}/{family}{face} {fs:.2} Tf {c:.4} {s:.4} {:.4} {c:.4} {:.2} {:.2} Tm ({}) Tj ET", -s, x(start.x), self.y(start.y), pdf_string(text));
         }
         if st.underline {
             let a = start + openecraft_core::text::rotate(p(0.0, st.size * 0.15), st.angle);
@@ -916,6 +920,12 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
             w.obj(fonts[k], &format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>"));
         }
         standard_fonts = format!(" /F1 3 0 R /F2 {} 0 R /F3 {} 0 R /F4 {} 0 R", fonts[0], fonts[1], fonts[2]);
+        let mono = [next, next + 1, next + 2, next + 3];
+        next += 4;
+        for (k, name) in ["Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique"].into_iter().enumerate() {
+            w.obj(mono[k], &format!("<< /Type /Font /Subtype /Type1 /BaseFont /{name} /Encoding /WinAnsiEncoding >>"));
+        }
+        let _ = write!(standard_fonts, " /FM1 {} 0 R /FM2 {} 0 R /FM3 {} 0 R /FM4 {} 0 R", mono[0], mono[1], mono[2], mono[3]);
     }
     let (ocg, layer_names) = write_layers(&mut w, &mut next, &pages);
     let titles: Vec<String> = sel.iter().map(|&i| format!("{} {}", openecraft_core::structure::page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect();
