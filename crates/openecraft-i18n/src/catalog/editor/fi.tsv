@@ -521,10 +521,10 @@ Dash-dot	Pistekatkoviiva
 Dashed	Katkoviiva
 Decimals	Desimaalit
 Default	Oletus
-Default (part data or definition)	Oletus (osan tiedot tai määrittely)
 Default ({})	Oletus ({})
 Default label	Oletusnimitys
 Default medium	Oletusväliaine
+Default of the definition	Määrittelyn oletus
 Default rules	Oletussäännöt
 Default values	Oletusarvot
 Define	Määritä
@@ -871,6 +871,7 @@ From row to row; 0: free of shade in winter	Rivistä riviin; 0: varjoton talvell
 From the 3D routing	3D-reitityksestä
 From the function definition	Toimintomäärittelystä
 From the left end	Vasemmasta päästä
+From the part data	Osan tiedoista
 From the top left corner of the drawing area	Piirustusalueen vasemmasta yläkulmasta
 From – to	Mistä – mihin
 Full screen	Koko näyttö

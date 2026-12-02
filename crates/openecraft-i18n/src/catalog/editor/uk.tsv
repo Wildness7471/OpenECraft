@@ -520,10 +520,10 @@ Dash-dot	Штрихпунктирна
 Dashed	Штрихова
 Decimals	Десяткові знаки
 Default	За замовчуванням
-Default (part data or definition)	За замовчуванням (дані виробу або визначення)
 Default ({})	За замовчуванням ({})
 Default label	Стандартна мітка
 Default medium	Стандартне середовище
+Default of the definition	За замовчуванням з визначення
 Default rules	Стандартні правила
 Default values	Значення за замовчуванням
 Define	Визначити
@@ -870,6 +870,7 @@ From row to row; 0: free of shade in winter	Від ряду до ряду; 0: б
 From the 3D routing	З 3D-трасування
 From the function definition	З визначення функції
 From the left end	Від лівого кінця
+From the part data	З даних виробу
 From the top left corner of the drawing area	Від лівого верхнього кута області креслення
 From – to	Від – до
 Full screen	Повноекранний режим

@@ -515,10 +515,10 @@ Dash-dot	일점쇄선
 Dashed	파선
 Decimals	소수 자릿수
 Default	기본
-Default (part data or definition)	기본값(부품 데이터 또는 정의)
 Default ({})	기본값({})
 Default label	기본 레이블
 Default medium	기본 매체
+Default of the definition	정의의 기본값
 Default rules	기본 규칙
 Default values	기본값
 Define	정의
@@ -858,6 +858,7 @@ From a template file…	템플릿 파일에서…
 From row to row; 0: free of shade in winter	열에서 열까지; 0: 겨울에 그늘 없음
 From the function definition	기능 정의에서
 From the left end	왼쪽 끝에서
+From the part data	부품 데이터에서
 From the top left corner of the drawing area	도면 영역의 왼쪽 위 모서리부터
 From – to	시작 – 끝
 Full screen	전체 화면
