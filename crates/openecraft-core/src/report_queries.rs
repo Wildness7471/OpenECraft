@@ -30,11 +30,6 @@ pub struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    /// A reader that records nothing (a report run outside the queries).
-    pub fn direct(prj: &'a Project) -> Self {
-        Reader { prj, db: None }
-    }
-
     /// The project, for a report that reads only `areas` of it (and the language):
     /// it is computed again only when one of them changes. Reading more is a bug the
     /// tests of the report catch (an edit of another area must not change its table).
@@ -131,16 +126,17 @@ impl ReportDb {
         if s.synced != an.id {
             s.synced = an.id;
             s.db.set_input("analysis", &(), an.id, Durability::Low);
-            if s.layout.as_deref() != Some(&prj.layout) {
-                let copy = Arc::new(prj.layout.clone());
-                s.layout = Some(copy.clone());
-                s.db.set_input("layout", &(), copy, Durability::Low);
-            }
-            if s.parts.as_deref() != Some(&prj.parts) {
-                let copy = Arc::new(prj.parts.clone());
-                s.parts = Some(copy.clone());
-                s.db.set_input("parts", &(), copy, Durability::Low);
-            }
+        }
+        // Every call: the report reads `prj`, which may be newer than the analysis.
+        if s.layout.as_deref() != Some(&prj.layout) {
+            let copy = Arc::new(prj.layout.clone());
+            s.layout = Some(copy.clone());
+            s.db.set_input("layout", &(), copy, Durability::Low);
+        }
+        if s.parts.as_deref() != Some(&prj.parts) {
+            let copy = Arc::new(prj.parts.clone());
+            s.parts = Some(copy.clone());
+            s.db.set_input("parts", &(), copy, Durability::Low);
         }
         s.db.set_input("language", &(), openecraft_i18n::lang().code().to_string(), Durability::High);
         CONTEXT.with(|c| c.set(Some((prj, an))));

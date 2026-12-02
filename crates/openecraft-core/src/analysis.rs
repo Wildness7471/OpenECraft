@@ -10,7 +10,6 @@ pub use crate::parallel::{join, par_map, par_map_n, threads};
 use crate::model::{Project, ReportId};
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
-pub use crate::report_queries::ReportDb;
 use crate::table::Table;
 use openecraft_i18n::tr;
 use std::collections::HashMap;
@@ -240,7 +239,8 @@ impl Analysis {
     }
 
     /// How many report tables the queries computed so far, for tests.
-    pub fn reports_computed(&self) -> usize {
+    #[cfg(test)]
+    pub(crate) fn reports_computed(&self) -> usize {
         self.report_db.recomputed()
     }
 
