@@ -150,7 +150,7 @@ fn a_build_tells_its_steps_and_the_routes() {
     steps.dedup();
     assert_eq!(steps, Step::ALL[..5]);
     let routes: Vec<&Progress> = seen.iter().filter(|p| p.step == Step::Routing && p.total > 0).collect();
-    assert!(!routes.is_empty());
+    assert!(routes.len() >= 2, "a progress entry for every route, not only for every component: {}", routes.len());
     assert!(routes.windows(2).all(|w| w[0].done < w[1].done && w[1].done < w[1].total));
     assert!(!an.routing.items.is_empty());
 }

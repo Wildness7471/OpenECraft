@@ -12,7 +12,9 @@ openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
                   ├─► openecraft-base (foundations of the model; i18n, parts)
-                  └─► openecraft-core (re-exports openecraft-base) ─► openecraft-api ─► editor, cli
+                  └─► openecraft-core (re-exports openecraft-base) ─► openecraft-formats (PDF, DWG, 3D exports; + fonts, jt, xt)
+                           │                                  └─► openecraft-api ─► editor, cli
+                           └─► project-server, view, session, ... (no acadrust, no fonts)
                            │                 ▲
 openecraft-client ─► openecraft-ui ──────────┘ (editor, parts-manager)
 openecraft-core ─► openecraft-store-sqlite (ProjectStore in SQLite, native only; also i18n for its error texts)
@@ -67,6 +69,21 @@ openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of t
   the jobs in the background, the command line (`cli/src/vault.rs`) blocking; item
   links reach the project through the PLM connector of `openecraft_core::integration`.
 
+## Formats outside `openecraft-core`
+
+`openecraft-formats` holds the output and exchange formats with heavy dependencies:
+`pdf` (with the fonts it embeds and the PNG decoder), `dwg` (`acadrust`), `export3d` (glTF,
+STEP, IGES, IFC, JT, Parasolid XT; the 3D scene they write stays in core as
+`openecraft_core::export3d`) and `exporters` (their registry entries; `exporters::builtin()`
+is the list of core with these inserted at their places in File › Export, and the plugin
+`project_exports` of `openecraft-api` registers it). It reads core (project, analysis,
+drawing code) and core never refers back, so a crate that draws nothing (the servers, the
+view and the session) builds without `acadrust`, the font crates, `openecraft-jt` and
+`openecraft-xt`; `core_does_not_depend_on_the_heavy_formats` pins that. Where core needs
+a PDF it takes the writer from its caller (`ArchiveOptions::pdf`, `Batch::apply_to_file`).
+`FORMATS_RULES` pins what each module takes from core, `BASE_RULES` the rules among the
+modules of `openecraft-base` (both in `openecraft/src/conventions/tests.rs`).
+
 ## Layers inside `openecraft-core`
 
 The crate is one compilation unit, so the compiler does not stop a module from
@@ -111,7 +128,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts), `engine` (owns a project, changes it by
    transactions of typed operations with a log and per-client undo; the interim
-   `Legacy` patch op, the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Move and Reorder over hidden object ids, `PropRef`, `page_ops`); `ops::emit` turns the edits of `ops` into them, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
+   `Legacy` patch op, the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Move and Reorder over hidden object ids, `PropRef`, `page_ops`); `engine::Ctx` (`engine/ctx.rs`) is what a built-in command works on: `ctx.project()` reads, `ctx.set` / `create` / `delete` make typed ops, `ctx.edit(|p| ..)` runs a core function that takes a `&mut Project` and turns what it did to the pages into typed ops (an error for anything else), `ctx.legacy_edit` records the rest as one `Legacy` op (counted by the write guard). A command registered with `Registry::command_ctx` / a `CtxSpec` table (`builtin::add_ctx_commands`) is run by `Plugins::run_txn` through a `Ctx`, and its ops are the step; one listed in `builtin::TYPED` (one line per area) must not need `legacy_edit`: `Engine::apply_over` panics in debug and test builds when its step holds a `Legacy` op. An area PR moves its commands from the `Spec` table to a `CtxSpec` table, lists them in `TYPED` and lowers its line of `legacy_writes.txt`; what typed ops cannot express yet (project side tables, other kinds of objects) waits for ops of its own (follow-up of the pages area: `set_page` with a structure change that renames devices, `renumber_pages` with sections, the section commands `add_section` / `set_section` / `delete_section` and `set_cross_references` need typed ops for the section table and the project settings, then move into `CtxSpec` and `TYPED`); `ops::emit` turns the edits of `ops` into them, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
 5. Feature logic and page editing: `ops`, `routing` (schematic wires: routes, wires that follow a move), `arrange` (align, distribute, multiple copy), `device_boxes` (freely drawn device boxes and their device connection points; `ops` uses it for new points), `grips` (the grips of a selected shape, image, dimension, structure or device box: what dragging one changes; turning shapes, images and texts; `grips::symbol`: the same for the elements of a symbol in the symbol editor), `panel`, `electrical`, `installation` (outlets, switches and lights in the rooms and the final circuits feeding them: cable lengths, voltage drops, spare protective devices), `fluid`, `plc`,
    `plc_hw`, `field`, `routing3d`, `strips`, `plugs`, `pinout` (connector faces, flat cables), `harness`, `marking`, `forms`,
    `inspection` (the inspection and test report: its data, visual inspection and
@@ -125,8 +142,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    built-in importers of project files of other programs as `Importer` entries), `ext`
    (the registry kinds), `cross_select` (what a selection on a page is in the panel layout
    and back: cross-select mode, Show in schematic).
-7. Output and exchange formats: `render`, `svg`, `pdf`, `dxf`, `dxf_import`, `dwg`,
-   `export3d`, `aml`, `integration`, `kbl` (harness data as KBL / VDA 4964),
+7. Output and exchange formats: `render`, `svg`, `dxf`, `dxf_import`,
+   `export3d` (the 3D scene of the panel layout; its files are in `openecraft-formats`), `aml`, `integration`, `kbl` (harness data as KBL / VDA 4964),
    `harness_export` (harness interface: JSON, wire processing list, 3D bundle), `wire_machines`
    (the processing list as Komax, Schleuniger and Rittal Wire Terminal files), `kicad`
    (netlists, boards as devices and symbol libraries of KiCad), `freecad` (the panel
@@ -301,7 +318,9 @@ is checked nightly and on request, not on every pull request. Switching to anoth
   That does not justify splitting the crate; the layer table gives the boundaries a
   split would follow if build time ever demands it (`model` + foundations, `analysis`
   with checks and reports, the output formats with `acadrust` and `jt` behind
-  features).
+  features). Roadmap 2.45 did split it: foundations (`openecraft-base`) and the formats
+  with `acadrust`, the PDF fonts, `jt` and `xt` (`openecraft-formats`); clean
+  `cargo check -p openecraft-core` fell from 21.7 s to the time in the pull request.
 - **Report names.** Since file format 2 pages, report blocks and forms name reports
   by their snake_case name (`ReportId`), so reports of plugins can be report pages.
   `ReportKind` stays the enum of the built-in kinds; files of format 1 are converted

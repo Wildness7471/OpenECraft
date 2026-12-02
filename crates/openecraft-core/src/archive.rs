@@ -25,13 +25,17 @@ const PROJECT_FILE: &str = "project.oec";
 const PDF_FILE: &str = "project.pdf";
 const MANIFEST_FILE: &str = "manifest.json";
 
-#[derive(Clone, Debug, Default, PartialEq)]
+/// Writes the PDF of a project.
+pub type PdfWriter = fn(&Project) -> String;
+
+#[derive(Clone, Debug, Default)]
 pub struct ArchiveOptions {
     pub comment: String,
     /// Archive date (`YYYY-MM-DD`).
     pub date: String,
-    /// Adds a PDF of all pages.
-    pub pdf: bool,
+    /// Adds a PDF of all pages, written by this function (`openecraft_formats::pdf::document`;
+    /// core draws no PDF itself).
+    pub pdf: Option<PdfWriter>,
     /// Leaves out stored baselines and wiring marks.
     pub compact: bool,
 }
@@ -194,8 +198,8 @@ pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
             1
         }
     };
-    if opts.pdf {
-        zip.add(PDF_FILE, crate::pdf::document(&prj).as_bytes());
+    if let Some(pdf) = opts.pdf {
+        zip.add(PDF_FILE, pdf(&prj).as_bytes());
         files.push(PDF_FILE.to_string());
     }
     let manifest = Manifest {

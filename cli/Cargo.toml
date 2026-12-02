@@ -15,6 +15,7 @@ serde_json = "1"
 openecraft-client = { path = "../crates/openecraft-client" }
 openecraft-api = { path = "../crates/openecraft-api" }
 openecraft-core = { path = "../crates/openecraft-core" }
+openecraft-formats = { path = "../crates/openecraft-formats" }
 openecraft-edz = { path = "../crates/openecraft-edz" }
 openecraft-scan = { path = "../crates/openecraft-scan" }
 openecraft-parts = { path = "../crates/openecraft-parts" }
