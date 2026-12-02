@@ -5,6 +5,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Faster 3D view without a graphics card:** the painting order of the equipment only
+  compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
+  instead of 420 ms).
 - **Report tables are kept between edits:** the rack elevation and the PV strings report are computed again only when the panel layout, the parts or the language changed; the other reports are computed again after every change, as before.
 - **Defined properties in the editor and the tables:** the property definition editor sets
   the object classes a property applies to, a quantity with its unit group and display
