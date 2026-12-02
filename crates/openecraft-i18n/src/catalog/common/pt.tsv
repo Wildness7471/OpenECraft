@@ -285,6 +285,7 @@ Languages	Idiomas
 Last change	Última alteração
 Last changed	Última alteração
 Last changed by	Última alteração por
+Layer	Camada
 Layers	Camadas
 Leave out stored baselines and wiring marks	Omitir linhas de base armazenadas e marcas de fiação
 Left	Esquerda
@@ -416,7 +417,6 @@ Number of down conductors (0: as many as the class needs for the walls)	Número 
 Number the sections 1, 2, 3 … on every level first	Numerar primeiro as seções 1, 2, 3 … em cada nível
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numera os identificadores de dispositivo por estrutura e letra de identificação na ordem do esquema elétrico (página, coluna, de cima para baixo)
 OK	OK
-Only rows containing this text	Apenas linhas que contêm este texto
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	O OpenECraft é fornecido sem garantia. Seus cálculos e verificações apoiam o projeto; uma pessoa qualificada precisa conferir os resultados com as normas e os regulamentos aplicáveis.
 Operating pressure	Pressão de operação

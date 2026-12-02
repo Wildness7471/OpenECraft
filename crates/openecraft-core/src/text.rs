@@ -46,20 +46,21 @@ pub struct TextStyle {
     pub underline: bool,
     /// Width of the letters to their usual width.
     pub width: f32,
+    pub font: crate::model::PropFont,
 }
 
 impl TextStyle {
     pub fn plain(size: f32, h: Anchor, v: VAnchor) -> TextStyle {
-        TextStyle { size, h, v, angle: 0.0, bold: false, italic: false, underline: false, width: 1.0 }
+        TextStyle { size, h, v, angle: 0.0, bold: false, italic: false, underline: false, width: 1.0, font: crate::model::PropFont::Default }
     }
 
     /// The style of a text item; its lines are anchored at their middle.
     pub fn of(t: &TextItem) -> TextStyle {
-        TextStyle { size: t.size, h: t.align, v: VAnchor::Middle, angle: t.angle, bold: t.bold, italic: t.italic, underline: t.underline, width: t.factor() }
+        TextStyle { size: t.size, h: t.align, v: VAnchor::Middle, angle: t.angle, bold: t.bold, italic: t.italic, underline: t.underline, width: t.factor(), font: crate::model::PropFont::Default }
     }
 
     pub fn is_plain(&self) -> bool {
-        self.angle == 0.0 && !self.bold && !self.italic && !self.underline && self.width == 1.0
+        self.angle == 0.0 && !self.bold && !self.italic && !self.underline && self.width == 1.0 && self.font == crate::model::PropFont::Default
     }
 }
 

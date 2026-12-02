@@ -168,6 +168,10 @@ fn property_database_values_fill_placeholders() {
     assert_eq!(fill("{prop:page.drawing_number}", &prj, 1), "D-17");
     assert_eq!(fill("{prop:page.drawing_number}", &prj, 0), "");
     assert_eq!(fill("{prop:project.pages}", &prj, 0), prj.pages.len().to_string());
+    // Short names of the registry find them too; a free property of the same name wins.
+    assert_eq!(fill("{prop:customer} {prop:drawing_number}", &prj, 1), "ACME D-17");
+    prj.info.properties.insert("customer".into(), "free".into());
+    assert_eq!(fill("{prop:customer}", &prj, 1), "free");
 }
 
 #[test]

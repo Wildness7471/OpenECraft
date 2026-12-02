@@ -163,6 +163,11 @@ impl SqliteStore {
         Ok(store)
     }
 
+    /// The rows the database holds, as the split format names them.
+    pub fn rows(&self) -> &Files {
+        &self.files
+    }
+
     /// Waits until the writer has written everything queued; returns its first error.
     pub fn flush(&self) -> Result<(), String> {
         let (done, wait) = channel();
