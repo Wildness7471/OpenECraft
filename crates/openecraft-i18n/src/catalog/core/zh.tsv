@@ -1661,7 +1661,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The embedded document {} is damaged	嵌入的文档 {} 已损坏
 The file is damaged or not a project of Elektroplanung	文件已损坏或不是 Elektroplanung 项目
 The file is empty	文件为空
-The file was written by a newer version (format {}): data this version does not know is lost when saving	该文件由较新版本写入（格式 {}）：保存时将丢失此版本无法识别的数据
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	该文件由较新版本写入（格式 {}）：保存时将丢失此版本无法识别的数据
 The first column must be Key	第一列必须是 Key
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
 The formula ends too early	公式提前结束

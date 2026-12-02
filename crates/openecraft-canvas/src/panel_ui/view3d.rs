@@ -850,9 +850,17 @@ pub(super) fn visible_objects(scene: &Scene3d, camera: &Camera, rect: Rect) -> V
     seen
 }
 
+/// The rectangle on the screen around a box; `None` when a corner is behind the eye.
+pub(super) fn screen_rect(camera: &Camera, rect: Rect, lo: V3, hi: V3) -> Option<Rect> {
+    let corners = (0..8).map(|c| camera.project(rect.center(), [0, 1, 2].map(|k| if c >> k & 1 == 0 { lo[k] } else { hi[k] })));
+    corners.map(|p| p.map(|x| x.0)).collect::<Option<Vec<Pos2>>>().map(|pts| Rect::from_points(&pts))
+}
+
 /// The pairs `(i, j)`, `i < j`, of rectangles that overlap (a sweep along x); a `None`
 /// (a corner behind the eye) overlaps every other. Boxes whose rectangles are apart cannot
 /// hide each other, so only these pairs need ordering.
+// shortcut: a box with a corner behind the eye is paired with all others (close cameras
+// approach n^2 pairs); clip such a box at the near plane if that gets slow.
 pub(super) fn overlapping_pairs(rects: &[Option<Rect>]) -> Vec<(usize, usize)> {
     let mut pairs = Vec::new();
     let mut by_x: Vec<usize> = Vec::new();
@@ -901,9 +909,7 @@ pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32
             if !seen {
                 return Some(Rect::NOTHING); // touches no cell, hides nothing
             }
-            let (lo, hi) = (&lo, &hi);
-            let corners = (0..8).map(|c| project_view([if c & 1 == 0 { lo[0] } else { hi[0] }, if c & 2 == 0 { lo[1] } else { hi[1] }, if c & 4 == 0 { lo[2] } else { hi[2] }]));
-            corners.map(|p| p.map(|x| x.0)).collect::<Option<Vec<Pos2>>>().map(|pts| Rect::from_points(&pts))
+            screen_rect(camera, rect, lo, hi)
         })
         .collect();
     let shown_rects: Vec<Option<Rect>> = shown.iter().map(|&i| rects[i]).collect();

@@ -248,6 +248,9 @@ fn archive_info(_: &mut Session, a: &Args) -> Result<Value, String> {
 fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.req("path"));
     let (prj, conv, is_archive) = crate::session::read_project(path)?;
+    if conv.newer() {
+        return Err(tr_fmt!("The file was written by a newer version (format {}) and is not converted", conv.from));
+    }
     let format = a.str("format");
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));

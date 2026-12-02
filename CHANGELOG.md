@@ -8,6 +8,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Faster 3D view without a graphics card:** the painting order of the equipment only
   compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
   instead of 420 ms).
+- **Property values resolve through one chain:** a property without an own value takes the
+  default of the function definition, then part data, then the definition default, in an
+  order fixed in code; the properties panel and `get_properties` now name part data as
+  its own origin (`part`) instead of `default`.
+- **Forward-only file versions:** fields of a project file this version does not know
+  (from a newer version or a plugin) are kept when the file is saved, at the project, its
+  pages, symbols, wires and texts, devices, cables and property definitions, also in split
+  projects and archives. Older files are converted when opened, with a backup of the
+  original, and `convert_project` converts them without opening the editor.
 - **Faster clicks in large 3D layouts:** a click in the 3D view finds the device under the
   pointer through the tree of the boxes instead of projecting the whole scene (about a
   microsecond on 10,000 boxes).

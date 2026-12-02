@@ -115,6 +115,9 @@ pub struct PropDef {
     /// Property of the same object read while no value is set.
     #[serde(skip)]
     pub fallback: String,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "crate::model::extra::Extra::is_empty")]
+    pub extra: crate::model::extra::Extra,
 }
 
 /// Permanent identity of a property definition. 0 = none; 1..[`PropId::FIRST_CUSTOM`]

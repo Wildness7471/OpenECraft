@@ -521,10 +521,10 @@ Dash-dot	Tratto-punto
 Dashed	Tratteggiato
 Decimals	Decimali
 Default	Predefinito
-Default (part data or definition)	Predefinito (dati articolo o definizione)
 Default ({})	Predefinito ({})
 Default label	Etichetta predefinita
 Default medium	Fluido predefinito
+Default of the definition	Predefinito della definizione
 Default rules	Regole predefinite
 Default values	Valori predefiniti
 Define	Definisci
@@ -871,6 +871,7 @@ From row to row; 0: free of shade in winter	Da fila a fila; 0: senza ombra in in
 From the 3D routing	Dal percorso 3D
 From the function definition	Dalla definizione di funzione
 From the left end	Dall'estremità sinistra
+From the part data	Dai dati articolo
 From the top left corner of the drawing area	Dall'angolo superiore sinistro dell'area di disegno
 From – to	Da – a
 Full screen	Schermo intero

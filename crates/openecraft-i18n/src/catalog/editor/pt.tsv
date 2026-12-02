@@ -521,10 +521,10 @@ Dash-dot	Traço-ponto
 Dashed	Tracejado
 Decimals	Casas decimais
 Default	Padrão
-Default (part data or definition)	Padrão (dados da peça ou definição)
 Default ({})	Padrão ({})
 Default label	Rótulo padrão
 Default medium	Meio padrão
+Default of the definition	Padrão da definição
 Default rules	Regras padrão
 Default values	Valores padrão
 Define	Definir
@@ -871,6 +871,7 @@ From row to row; 0: free of shade in winter	De fileira a fileira; 0: sem sombra 
 From the 3D routing	Do roteamento 3D
 From the function definition	Da definição de função
 From the left end	Da extremidade esquerda
+From the part data	Dos dados da peça
 From the top left corner of the drawing area	A partir do canto superior esquerdo da área de desenho
 From – to	De – até
 Full screen	Ecrã inteiro

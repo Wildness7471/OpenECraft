@@ -3111,14 +3111,7 @@ fn paint_order_of_overlapping_rectangles_keeps_the_order_of_all_pairs() {
     let (right, up, fwd) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
     for (eye, f) in [([100.0, 30.0, -200.0], 800.0), ([-80.0, 200.0, 150.0], 400.0), ([170.0, 20.0, -40.0], 1500.0)] {
         let camera = gpu3d::Camera { eye, right, up, fwd, f };
-        let mut rects: Vec<Option<egui::Rect>> = scene
-            .objects
-            .iter()
-            .map(|&(lo, hi)| {
-                let corners = (0..8).map(|c| camera.project(rect.center(), [0, 1, 2].map(|k| if c >> k & 1 == 0 { lo[k] } else { hi[k] })));
-                corners.map(|p| p.map(|x| x.0)).collect::<Option<Vec<_>>>().map(|pts| egui::Rect::from_points(&pts))
-            })
-            .collect();
+        let mut rects: Vec<Option<egui::Rect>> = scene.objects.iter().map(|&(lo, hi)| view3d::screen_rect(&camera, rect, lo, hi)).collect();
         rects[5] = None; // a box behind the eye overlaps all
         let mut pairs = view3d::overlapping_pairs(&rects);
         pairs.sort();
