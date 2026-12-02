@@ -7,6 +7,8 @@ pub mod junctions;
 mod paths;
 pub use paths::LocalRoutes;
 mod contacts;
+mod queries;
+pub use queries::NetQueries;
 
 use crate::geom::P;
 use crate::device_boxes;
@@ -28,7 +30,7 @@ pub struct PinRef {
     pub pin: usize,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Net {
     pub name: String,
     /// True if the name comes from a potential or interruption point.
@@ -45,7 +47,7 @@ pub struct Net {
     pub mixed: bool,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default, PartialEq)]
 pub struct Netlist {
     pub nets: Vec<Net>,
     pub wire_net: HashMap<u64, usize>,
@@ -86,7 +88,7 @@ impl Uf {
 /// wires and by the bridges inside symbols. It depends only on the page and the symbol
 /// definitions, so [`Scans`] keeps it while both stay the same.
 /// A connection point on a pin view.
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 struct ShownPin {
     /// (device, designation)
     key: (String, String),
@@ -145,7 +147,7 @@ fn shown_name(shown: &HashSet<(String, String)>, s: &SymbolInst, pin: usize) -> 
     s.pins.get(pin).filter(|d| shown.contains(&(s.tag.clone(), (*d).clone()))).map(|d| format!("pin:{}\0{}", s.tag, d))
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone, Default, PartialEq)]
 struct PageScan {
     /// Groups of connected points on the page (local nodes `0..nodes`).
     nodes: usize,
@@ -449,6 +451,14 @@ impl Netlist {
             scans.pages.retain(|id, _| ids.contains(id));
         }
 
+        let jumpers = if bridge_terminals { crate::strips::jumper_groups(prj) } else { Vec::new() };
+        Netlist::assemble(bridge_terminals, &pages, &|pi| &prj.pages[pi], &jumpers)
+    }
+
+    /// Joins the scans of the schematic pages (page index, scan) into the netlist.
+    /// `page_at` gives the page of an index, `jumpers` the terminals of each strip that
+    /// are bridged (empty when the sides are kept apart).
+    fn assemble<'p>(bridge_terminals: bool, pages: &[(usize, Arc<PageScan>)], page_at: &dyn Fn(usize) -> &'p Page, jumpers: &[(String, Vec<String>)]) -> Netlist {
         let mut uf = Uf { parent: Vec::new() };
         let mut named: HashMap<String, usize> = HashMap::new();
         // (page index, scan, first node of the page)
@@ -457,7 +467,7 @@ impl Netlist {
         let mut terminals: HashMap<(String, String), usize> = HashMap::new();
         // (plug, pin designation) -> nodes of its pins (male and female are mated)
         let mut plug_pins: HashMap<(String, String), Vec<usize>> = HashMap::new();
-        for (pi, scan) in &pages {
+        for (pi, scan) in pages {
             let first = uf.parent.len();
             for _ in 0..scan.nodes {
                 uf.add();
@@ -488,7 +498,7 @@ impl Netlist {
                     uf.union(w[0], w[1]);
                 }
             }
-            for (strip, labels) in crate::strips::jumper_groups(prj) {
+            for (strip, labels) in jumpers {
                 let nodes: Vec<usize> = labels.iter().filter_map(|l| terminals.get(&(strip.clone(), l.clone())).copied()).collect();
                 for w in nodes.windows(2) {
                     uf.union(w[0], w[1]);
@@ -519,7 +529,7 @@ impl Netlist {
                     electric[ni] = true;
                 }
                 nl.pin_net.insert((sym_id, pin), ni);
-                let s = &prj.pages[*pi].symbols[si];
+                let s = &page_at(*pi).symbols[si];
                 // Connection points left free on purpose (`function.unused_pins`, the
                 // spare traveller of a two-way switch) are not open.
                 let unused = s.pins.get(pin).is_some_and(|d| s.values.get(UNUSED_PINS).is_some_and(|v| v.split_whitespace().any(|u| u == d)));
@@ -600,7 +610,7 @@ impl Netlist {
 }
 
 /// A point-to-point connection between two device connection points.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Connection {
     /// Potential (from the netlist with bridged terminals).
     pub net: String,

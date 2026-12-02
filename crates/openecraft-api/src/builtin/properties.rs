@@ -334,6 +334,9 @@ fn origin_key(o: Origin) -> &'static str {
         Origin::Stored => "set",
         Origin::Model => "model",
         Origin::FunctionDefinition => "function_definition",
+        Origin::Device => "device",
+        Origin::Part => "part",
+        Origin::Page => "page",
         Origin::Default => "default",
     }
 }

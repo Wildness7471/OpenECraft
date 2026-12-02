@@ -65,7 +65,7 @@ impl Conversion {
         self.from < FORMAT
     }
 
-    /// Written by a newer version: data this one does not know is lost on saving.
+    /// Written by a newer version: fields at the levels this one keeps survive saving, other data this one does not know may be lost.
     pub fn newer(&self) -> bool {
         self.from > FORMAT
     }
@@ -73,7 +73,7 @@ impl Conversion {
     /// Note for the user, if there is something to say.
     pub fn message(&self) -> Option<String> {
         if self.newer() {
-            Some(tr_fmt!("The file was written by a newer version (format {}): data this version does not know is lost when saving", self.from))
+            Some(tr_fmt!("The file was written by a newer version (format {}): data this version does not know may be lost when saving", self.from))
         } else if self.converted() {
             Some(tr_fmt!("Converted from file format {} to {}: {}", self.from, FORMAT, self.steps.join("; ")))
         } else {
