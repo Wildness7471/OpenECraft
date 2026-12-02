@@ -14,11 +14,11 @@ State on 2026-12-01.
 | 3.1 PR 5 | #38 | `feat/save-per-op` | Merged (arch/next `92d752c1`) |
 | 3.1 PR 6 | #49 | `feat/crash-test` | Merged (arch/next `1b29b969`): kill test of `SqliteStore` only. The folder kill test is not done: `ProjectFolder::save` has no journal over several files, and reusing `storage/folder.rs`'s journal means widening its path confinement (new design). 3.1 done-when stays open |
 | 3.1 PR 7 | #50 | `feat/oecz-folder` | Merged (arch/next `1b29b969`): archive version 3 of the folder files |
-| 3.1 PR 8 | #51 | `feat/library-files` | Reviewed twice, in merge train: forms, title blocks, plot frames, macros as `library/general/<kind>/<stem>.json`. Second review: write `library/` before `data/`, and version the folder so older builds do not drop item edits |
-| 3.1 PR 9 | | | Docs and changelog |
+| 3.1 PR 8 | #51 | `feat/library-files` | Merged (arch/next `db3a6951`): forms, title blocks, plot frames, macros as `library/general/<kind>/<stem>.json`. Second review: write `library/` before `data/`, and `FOLDER_LAYOUT` 2 in `Name.oecproj` (not `storage::LAYOUT`, which released versions read) so older builds refuse a folder with library files |
+| 3.1 PR 9 | #67 | `feat/folder-store-docs` | Claimed; builds after 1.18 S3 merges |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
 | 1.18 S1 | #52 | `feat/pick-bvh` | Merged (arch/next `a3dccd3c`). Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
-| 1.18 S2 | | | Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
+| 1.18 S2 | #66 | `feat/gpu-frame` | Claimed, building. Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
 | 1.18 S3 | #61 | `feat/paint-order` | Reviewed, in merge train. CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422) |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
