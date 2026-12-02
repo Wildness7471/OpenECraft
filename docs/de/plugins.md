@@ -758,3 +758,15 @@ Der gemeinsame Befehl `list_cross_references` liefert für jede Funktion `id`, `
 Ziele). Die optionalen Filter `id` und `page` verwenden native Symbol-IDs und
 Seitennamen. Die Eigenschaft ist auch über `get_properties` und Eigenschaftsauswahlen
 verfügbar; `set_properties` weist Versuche zurück, ihren berechneten Wert einzufrieren.
+
+### Eigenschaftspfade und Abfragen
+
+Ein Eigenschaftspfad benennt eine Eigenschaft eines Objekts: `device.rated_power` (vollständiger Name), `rated_power` (Kurzname innerhalb der Objektart), `device.supplementary[2]` (Index) oder `device.part.manufacturer` (Sprünge `.part.` und `.device.` zum zugehörigen Artikel oder Gerät). Eine fehlende Beziehung hat keinen Wert; ein Name, den keine Eigenschaft hat, ist ein Fehler.
+
+`query_property` liefert die Objekte einer `kind` (Vorgabe: der erste Name des `path`), deren Eigenschaft einen Wert hat oder `compare` erfüllt: ein Operator (`=`, `!=`, `<`, `<=`, `>`, `>=`, `~` für enthält) und ein Wert, der im Typ der Eigenschaft gelesen wird. Eine Größe nimmt eine Einheit ihrer Gruppe (`> 5 kW`; ohne Einheit die SI-Basiseinheit) und wird in SI verglichen; eine Einheit einer anderen Gruppe ist ein Fehler.
+
+```json
+{"path": "device.drive_power", "compare": "> 5 kW", "kind": "device"}
+```
+
+Jedes Ergebnis hat `object` (wie `get_properties` es liest), `title` und `value`. `define_property` nimmt auch `id` (diese Eigenschaft ändern), `kinds` (Objektklassen durch Kommas getrennt), `unit_group` (z. B. `power`), `bounds` (`min..max`) und `pattern` sowie den Typ `quantity`; `list_property_definitions` zeigt `id`, `kinds` und `unit_group`; `rename_property` gibt einer Benutzereigenschaft einen neuen Schlüssel und behält `id`, Werte und Platzierungen. Die Erweiterungen sind abwärtskompatibel; `API_VERSION` bleibt gleich.

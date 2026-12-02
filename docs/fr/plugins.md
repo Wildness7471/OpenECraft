@@ -762,3 +762,15 @@ natifs et les noms de page.
 La propriété est aussi disponible par `get_properties` et les sélecteurs de propriétés ;
 `set_properties` rejette les tentatives de figer sa valeur calculée.
 
+
+### Chemins de propriétés et requêtes
+
+Un chemin de propriété désigne une propriété d'un objet : `device.rated_power` (nom complet), `rated_power` (nom court dans le genre de l'objet), `device.supplementary[2]` (indice) ou `device.part.manufacturer` (sauts `.part.` et `.device.` vers l'article ou l'appareil associé). Une relation absente n'a pas de valeur ; un nom qu'aucune propriété ne porte est une erreur.
+
+`query_property` renvoie les objets d'un `kind` (par défaut : le premier nom du `path`) dont la propriété a une valeur ou satisfait `compare` : un opérateur (`=`, `!=`, `<`, `<=`, `>`, `>=`, `~` pour contient) et une valeur lue dans le type de la propriété. Une grandeur accepte une unité de son groupe (`> 5 kW` ; sans unité, l'unité de base SI) et est comparée en SI ; une unité d'un autre groupe est une erreur.
+
+```json
+{"path": "device.drive_power", "compare": "> 5 kW", "kind": "device"}
+```
+
+Chaque résultat a `object` (comme `get_properties` le lit), `title` et `value`. `define_property` accepte aussi `id` (modifier cette propriété), `kinds` (classes d'objet séparées par des virgules), `unit_group` (p. ex. `power`), `bounds` (`min..max`) et `pattern`, ainsi que le type `quantity` ; `list_property_definitions` montre `id`, `kinds` et `unit_group` ; `rename_property` donne une nouvelle clé à une propriété utilisateur et conserve son `id`, ses valeurs et ses placements. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.

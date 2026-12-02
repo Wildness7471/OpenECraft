@@ -371,6 +371,7 @@ No such section	没有此分节
 No symbol with id {}	没有 ID 为 {} 的符号
 No terminal {} on strip {}	端子排 {1} 上不存在端子 {0}
 No title block of the project named {}	项目中没有名为 {} 的标题栏
+No user defined property {}	用户定义属性 {} 不存在
 Nominal size	公称尺寸
 Not OK	不合格
 Not a language code: {}	不是语言代码：{}
@@ -429,6 +430,7 @@ Panel layout	安装板布局
 Parameter {} has the wrong type	参数 {} 的类型错误
 Part	部件
 Part data	部件数据
+Part data is maintained in the parts management	部件数据在部件管理中维护
 Part number	部件编号
 Part number already exists	部件编号已存在
 Part {}	部件 {}

@@ -1008,7 +1008,6 @@ No such object: {}	Объект не найден: {}
 No surge protective device at the supply (IEC 60364-4-44)	Нет устройства защиты от перенапряжений на вводе питания (IEC 60364-4-44)
 No template of the user is named {}	Нет пользовательского шаблона с именем {}
 No terminal {}	Нет клеммы {}
-No user defined property {}	Нет пользовательского свойства {}
 No wires at the pins of {}	Нет проводов на контактах {}
 Nominal discharge current	Номинальный разрядный ток
 Non-return valve	Обратный клапан
@@ -1177,7 +1176,6 @@ Panel layout settings	Настройки компоновки шкафа
 Panel legend	Легенда шкафа
 Parallel to the roof on roof hooks	Параллельно крыше на кровельных крюках
 Part accessories	Принадлежности изделий
-Part data is maintained in the parts management	Данные изделий ведутся в управлении изделиями
 Part description	Описание изделия
 Part differs	Изделие отличается
 Part note	Примечание к изделию

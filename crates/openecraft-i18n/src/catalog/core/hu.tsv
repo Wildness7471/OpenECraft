@@ -1008,7 +1008,6 @@ No such object: {}	Nincs ilyen objektum: {}
 No surge protective device at the supply (IEC 60364-4-44)	Nincs túlfeszültség-védelmi eszköz a betáplálásnál (IEC 60364-4-44)
 No template of the user is named {}	A felhasználónak nincs {} nevű sablonja
 No terminal {}	Nincs {} sorkapocs
-No user defined property {}	Nincs ilyen felhasználói tulajdonság: {}
 No wires at the pins of {}	Nincs vezeték a(z) {} lábain
 Nominal discharge current	Névleges levezetési áram
 Non-return valve	Visszacsapó szelep
@@ -1177,7 +1176,6 @@ Panel layout settings	Szekrényelrendezés beállításai
 Panel legend	Szekrényjelmagyarázat
 Parallel to the roof on roof hooks	A tetővel párhuzamosan tetőkampókon
 Part accessories	Cikktartozékok
-Part data is maintained in the parts management	Az alkatrészadatok karbantartása az alkatrészkezelésben történik
 Part description	Alkatrészleírás
 Part differs	Eltérő alkatrész
 Part note	Alkatrész-megjegyzés

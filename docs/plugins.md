@@ -676,3 +676,15 @@ The shared `list_cross_references` command returns each function's `id`, `page`,
 targets). Optional `id` and `page` filters use native symbol IDs and page names.
 The property is also available through `get_properties` and property pickers;
 `set_properties` rejects attempts to freeze its computed value.
+
+### Property paths and queries
+
+A property path names a property of an object: `device.rated_power` (full name), `rated_power` (short name within the object's kind), `device.supplementary[2]` (index) or `device.part.manufacturer` (`.part.` and `.device.` hops to the related part or device). A missing relation has no value; a name no property has is an error.
+
+`query_property` returns the objects of a `kind` (default: the first name of the `path`) whose property has a value or satisfies `compare`: an operator (`=`, `!=`, `<`, `<=`, `>`, `>=`, `~` for contains) and a value read in the type of the property. A quantity takes a unit of its group (`> 5 kW`; without a unit the SI base unit) and is compared in SI; a unit of another group is an error.
+
+```json
+{"path": "device.drive_power", "compare": "> 5 kW", "kind": "device"}
+```
+
+Each result has `object` (as `get_properties` reads it), `title` and `value`. `define_property` also takes `id` (change that property), `kinds` (object classes separated by commas), `unit_group` (e.g. `power`), `bounds` (`min..max`) and `pattern`, and the type `quantity`; `list_property_definitions` shows `id`, `kinds` and `unit_group`; `rename_property` gives a user property a new key and keeps its `id`, values and placements. The additions are backwards compatible; `API_VERSION` is unchanged.
