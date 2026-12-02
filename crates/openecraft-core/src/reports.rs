@@ -529,8 +529,8 @@ fn device_list(prj: &Project, idx: &Index, units: &crate::tables::ViewUnits) -> 
             .collect::<Vec<_>>()
             .join(", ");
         let mut row = vec![tag.clone(), name, ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), part_list, desc];
-        let obj = crate::properties::Object::Device(tag.clone());
-        row.extend(props.iter().map(|c| crate::tables::property_cell(prj, &obj, c)));
+        let obj = crate::tables::object_of(prj, crate::tables::TableKind::Devices, tag);
+        row.extend(props.iter().map(|c| obj.as_ref().map(|o| crate::tables::property_cell(prj, o, c)).unwrap_or_default()));
         t.push(row, Some((loc.page, loc.sym_id)));
     }
     t

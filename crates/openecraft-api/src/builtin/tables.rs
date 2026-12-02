@@ -144,7 +144,7 @@ fn table_set(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = kind(a)?;
     let col = column(prj, kind, a.req("column"))?;
     let open = Netlist::build(prj, false);
-    let changed = tables::set_cell(prj, &open, kind, a.req("key"), col, a.req("value"))?;
+    let changed = tables::set_cell(prj, &open, kind, a.req("key"), col, a.req("value"), &Default::default())?;
     Ok(json!({ "changed": changed }))
 }
 
@@ -153,7 +153,7 @@ fn table_replace(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let col = column(prj, kind, a.req("column"))?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let rows: Vec<tables::Row> = tables::rows_in(prj, &nl, &open, kind, &Default::default()).into_iter().filter(|r| tables::matches(r, a.str("filter").unwrap_or(""))).collect();
-    let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"));
+    let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
     Ok(json!({ "changed": n, "problems": problems }))
 }
 
