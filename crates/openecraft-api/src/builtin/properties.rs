@@ -8,7 +8,7 @@ use super::{add_commands, info, Spec};
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use openecraft_core::model::{PlacedProp, Project};
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, Bounds, DataType, Group, Object, ObjectClass, Origin, PropDef, PropId, PropValue};
+use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, PropDef, PropId, PropValue};
 use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
@@ -231,25 +231,6 @@ fn kinds_of(text: &str) -> Result<Vec<ObjectClass>, String> {
     Ok(kinds)
 }
 
-/// `min..max`, either side may be empty.
-fn bounds_of(text: &str) -> Result<Option<Bounds>, String> {
-    let text = text.trim();
-    if text.is_empty() {
-        return Ok(None);
-    }
-    let bad = || tr_fmt!("Not bounds as min..max: {}", text);
-    let (lo, hi) = text.split_once("..").ok_or_else(bad)?;
-    let side = |s: &str| -> Result<Option<f64>, String> {
-        let s = s.trim();
-        if s.is_empty() { Ok(None) } else { s.replace(',', ".").parse().map(Some).map_err(|_| bad()) }
-    };
-    let b = Bounds { min: side(lo)?, max: side(hi)? };
-    if b.min.zip(b.max).is_some_and(|(a, z)| a > z) {
-        return Err(bad());
-    }
-    Ok(Some(b))
-}
-
 fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let key = a.req("key").trim();
     if let Some(id) = a.int("id") {
@@ -282,7 +263,7 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         description: a.str("description").unwrap_or_default().into(),
         kinds,
         unit_group: a.str("unit_group").unwrap_or_default().trim().into(),
-        bounds: bounds_of(a.str("bounds").unwrap_or_default())?,
+        bounds: properties::parse_bounds(a.str("bounds").unwrap_or_default())?,
         pattern: a.str("pattern").unwrap_or_default().into(),
         ..Default::default()
     };

@@ -701,3 +701,27 @@ fn the_order_of_the_chain_is_fixed_in_code() {
     assert_eq!(pos(Level::Default), CHAIN.len() - 1);
     assert!(pos(Level::Device) < pos(Level::Symbol) && pos(Level::Symbol) < pos(Level::Part) && pos(Level::Part) < pos(Level::Page));
 }
+
+#[test]
+fn value_editor_reads_5_5_kw_and_a_bare_number_in_the_unit_chosen() {
+    let (mut prj, dev) = typed("user.power", DataType::Quantity, "power", "kW");
+    let d = def(&prj, "user.power").unwrap().clone();
+    // A unit typed with the number wins over the chooser; a bare number takes the chosen unit.
+    assert_eq!(d.entry_text("5.5 kW", "W"), "5.5 kW");
+    assert_eq!(d.entry_text("5,5", "kW"), "5,5 kW");
+    assert_eq!(d.entry_text("300", "W"), "300 W");
+    assert_eq!(d.entry_text("", "W"), "");
+    set(&mut prj, &dev, "user.power", &d.entry_text("5.5 kW", "W")).unwrap();
+    assert_eq!(get(&prj, &dev, "user.power"), "5500");
+    set(&mut prj, &dev, "user.power", &d.entry_text("300", "W")).unwrap();
+    assert_eq!(get(&prj, &dev, "user.power"), "300");
+    // The field shows the number in the unit of the chooser; an unknown unit falls back to the display unit.
+    assert_eq!(d.edit_text("5500", "kW"), "5.5");
+    assert_eq!(d.edit_text("5500", "W"), "5500");
+    assert_eq!(d.edit_text("5500", "m"), "5.5");
+    assert_eq!(d.format_in("5500", "W"), "5500 W");
+    assert_eq!(d.format_in("5500", ""), "5.5 kW");
+    assert_eq!(d.format_in("", "W"), "");
+    let text = PropDef { ty: DataType::Text, ..d };
+    assert_eq!(text.entry_text("12", "kW"), "12");
+}

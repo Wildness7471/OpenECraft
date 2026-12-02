@@ -493,6 +493,32 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     Ok(())
 }
 
+/// `min..max`, either side may be empty ("" = no bounds).
+pub fn parse_bounds(text: &str) -> Result<Option<Bounds>, String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Ok(None);
+    }
+    let bad = || tr_fmt!("Not bounds as min..max: {}", text);
+    let (lo, hi) = text.split_once("..").ok_or_else(bad)?;
+    let side = |s: &str| -> Result<Option<f64>, String> {
+        let s = s.trim();
+        if s.is_empty() { Ok(None) } else { s.replace(',', ".").parse().map(Some).map_err(|_| bad()) }
+    };
+    let b = Bounds { min: side(lo)?, max: side(hi)? };
+    if b.min.zip(b.max).is_some_and(|(a, z)| a > z) {
+        return Err(bad());
+    }
+    Ok(Some(b))
+}
+
+impl Bounds {
+    /// As `parse_bounds` reads it.
+    pub fn text(&self) -> String {
+        format!("{}..{}", self.min.map(|x| x.to_string()).unwrap_or_default(), self.max.map(|x| x.to_string()).unwrap_or_default())
+    }
+}
+
 /// Merges a library into the definitions of the project ([`Library::merge`]) the way
 /// [`define`] would: a new id never is one whose rows are left, and a definition with
 /// values keeps its quantity unit group (its entry is skipped, as the values are SI of

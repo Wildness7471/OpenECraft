@@ -900,7 +900,6 @@ Not a corner: {}	Keine Ecke: {}	Pas un coin : {}	No es una esquina: {}
 Not a cross-section: {} (e.g. 1.5 mm²)	Kein Querschnitt: {} (z. B. 1.5 mm²)	Pas une section : {} (p. ex. 1.5 mm²)	No es una sección: {} (p. ej. 1.5 mm²)
 Not a point: {}	Kein Punkt: {}	Pas un point : {}	No es un punto: {}
 Not a valid safety function: {}	Keine gültige Sicherheitsfunktion: {}	Fonction de sécurité non valide : {}	Función de seguridad no válida: {}
-Not bounds as min..max: {}	Keine Grenzen als min..max: {}	Pas des bornes de la forme min..max : {}	No son límites como min..max: {}
 Not six numbers x1,y1,z1,x2,y2,z2: {}	Nicht sechs Zahlen x1,y1,z1,x2,y2,z2: {}	Pas six nombres x1,y1,z1,x2,y2,z2 : {}	No son seis números x1,y1,z1,x2,y2,z2: {}
 Note, e.g. what the problem is	Notiz, z. B. worin das Problem besteht	Note, p. ex. quel est le problème	Nota, p. ej. cuál es el problema
 Nothing to copy: devices are placed once	Nichts zu kopieren: Betriebsmittel werden nur einmal platziert	Rien à copier : un appareil n'est placé qu'une fois	Nada que copiar: los dispositivos se colocan una sola vez
@@ -1124,7 +1123,6 @@ Rear left corner of the covered rectangle (outer walls) in the floor plan of the
 Rear left corner of the line-up in mm, to the right	Hintere linke Ecke der Anreihung in mm, nach rechts	Coin arrière gauche de la juxtaposition en mm, vers la droite	Esquina trasera izquierda de la alineación en mm, hacia la derecha
 Rear left corner of the line-up in mm, towards the front	Hintere linke Ecke der Anreihung in mm, nach vorn	Coin arrière gauche de la juxtaposition en mm, vers l'avant	Esquina trasera izquierda de la alineación en mm, hacia delante
 Rebuild channel addresses from the card configuration	Kanaladressen aus der Kartenkonfiguration neu erstellen	Recréer les adresses des canaux depuis la configuration de la carte	Reconstruir las direcciones de los canales desde la configuración de la tarjeta
-Regular expression a value has to match	Regulärer Ausdruck, dem ein Wert entsprechen muss	Expression régulière à laquelle une valeur doit correspondre	Expresión regular con la que debe coincidir un valor
 Relative humidity of the ambient air in % (0: no condensation check)	Relative Feuchte der Umgebungsluft in % (0: keine Prüfung auf Kondensation)	Humidité relative de l'air ambiant en % (0 : pas de contrôle de condensation)	Humedad relativa del aire ambiente en % (0: sin comprobación de condensación)
 Release instead of freeze	Freigeben statt einfrieren	Libérer au lieu de figer	Liberar en lugar de congelar
 Released pages keep their names: {}	Freigegebene Seiten behalten ihre Namen: {}	Les pages validées gardent leur nom : {}	Las páginas liberadas conservan su nombre: {}
@@ -1295,7 +1293,6 @@ Single-line diagrams	Übersichtsschaltpläne	Schémas unifilaires	Diagramas unif
 Single-line pages and their multi-line counterparts	Übersichtsseiten und ihre mehrpoligen Gegenstücke	Pages unifilaires et leurs équivalents multifilaires	Páginas unifilares y sus equivalentes multifilares
 Size of a symbol of the symbol library as a factor (1 = as drawn); its texts keep their size and connected wire ends follow	Größe eines Symbols der Symbolbibliothek als Faktor (1 = wie gezeichnet); seine Texte behalten ihre Größe, angeschlossene Leiterenden folgen	Taille d'un symbole de la bibliothèque de symboles sous forme de facteur (1 = tel que dessiné) ; ses textes gardent leur taille et les extrémités de fils raccordées suivent	Tamaño de un símbolo de la biblioteca de símbolos como factor (1 = tal como está dibujado); sus textos conservan su tamaño y los extremos de cable conectados lo siguen
 Slot number	Steckplatznummer	Numéro d'emplacement	Número de slot
-Smallest and largest value as min..max, either side may be left out	Kleinster und größter Wert als min..max, eine Seite darf fehlen	Plus petite et plus grande valeur sous la forme min..max, un côté peut manquer	Valor mínimo y máximo como min..max; puede omitirse un lado
 Smallest bend radius in mm	Kleinster Biegeradius in mm	Plus petit rayon de courbure en mm	Radio de curvatura mínimo en mm
 Smallest distance in mm	Kleinster Abstand in mm	Distance minimale en mm	Distancia mínima en mm
 Smallest distance of holes from the sheet edge	Kleinster Abstand der Bohrungen vom Blechrand	Distance minimale des perçages au bord de la tôle	Distancia mínima de los taladros al borde de la chapa
