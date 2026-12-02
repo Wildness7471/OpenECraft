@@ -491,3 +491,91 @@ fn the_legal_notice_is_set_the_same_way_everywhere() {
     assert!(read("installer/docker/editor-web.conf").contains("location = /config.js {\n        alias /tmp/openecraft/config.js;"));
     assert!(read("installer/docker/website.conf").contains("location = /editor/config.js {\n        alias /tmp/openecraft/config.js;"));
 }
+
+/// The write guard (`docs/roadmap/plans/2-3-operations.md`, PR 3): every way to change a
+/// `Project` that does not go through an operation of the engine is counted per file
+/// (`&mut Project` parameters and `legacy_mut()` calls) and compared with
+/// `legacy_writes.txt`. A site off the list fails the test; so does a count that fell
+/// (lower the number: a ratchet). Once the list is empty, no write bypasses an operation.
+const LEGACY_WRITES: &str = include_str!("legacy_writes.txt");
+
+/// Write sites of a source text: `&mut Project` (also with a path) and `legacy_mut(` calls,
+/// not counting comments and the definition of `legacy_mut`.
+fn write_sites(text: &str) -> usize {
+    let mut n = 0;
+    for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
+        if !line.contains("fn legacy_mut") {
+            n += line.matches("legacy_mut(").count();
+        }
+        let mut rest = line;
+        while let Some(i) = rest.find('&') {
+            rest = &rest[i + 1..];
+            // Optional lifetime: `&'a mut Project`.
+            if let Some(l) = rest.strip_prefix('\'') {
+                rest = l.trim_start_matches(|c: char| c.is_alphanumeric() || c == '_').trim_start();
+            }
+            let Some(r) = rest.strip_prefix("mut ") else { continue };
+            rest = r;
+            let path: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == ':').collect();
+            n += usize::from(path.rsplit("::").next() == Some("Project"));
+        }
+    }
+    n
+}
+
+fn listed_writes(list: &str) -> BTreeMap<String, usize> {
+    list.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(|l| {
+            let (path, count) = l.rsplit_once(' ').unwrap_or_else(|| panic!("legacy_writes.txt: `{l}` is not `<path> <count>`"));
+            (path.to_string(), count.parse().unwrap_or_else(|_| panic!("legacy_writes.txt: `{l}` has no count")))
+        })
+        .collect()
+}
+
+/// What differs between the sites found and the list: new sites, and counts that fell.
+fn legacy_write_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (path, &n) in found {
+        match listed.get(path) {
+            None => problems.push(format!("{path}: {n} write(s) that bypass an operation, not on the list: change the project through an operation (`Session::edit`) instead")),
+            Some(&l) if n > l => problems.push(format!("{path}: {n} write sites, {l} listed: do not add writes that bypass an operation")),
+            Some(&l) if n < l => problems.push(format!("{path}: only {n} write sites, {l} listed: lower the count in legacy_writes.txt to {n}")),
+            _ => {}
+        }
+    }
+    for (path, &l) in listed {
+        if !found.contains_key(path) {
+            problems.push(format!("{path}: no write sites left, {l} listed: remove the line from legacy_writes.txt"));
+        }
+    }
+    problems
+}
+
+#[test]
+fn writes_that_bypass_an_operation_are_on_the_legacy_list() {
+    let found: BTreeMap<String, usize> = all_rust_files()
+        .into_iter()
+        .filter(|p| !is_test_file(p))
+        .map(|p| (display(&p), write_sites(&std::fs::read_to_string(&p).unwrap())))
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    let problems = legacy_write_problems(&found, &listed_writes(LEGACY_WRITES));
+    assert!(problems.is_empty(), "write guard (openecraft/src/conventions/legacy_writes.txt):\n{}", problems.join("\n"));
+}
+
+#[test]
+fn the_write_guard_fails_a_new_site_and_a_stale_count() {
+    let text = "fn a(p: &mut Project) {}\nfn b(p: &mut openecraft_core::model::Project) {}\n// fn c(p: &mut Project)\nfn d(&mut self) { self.session.legacy_mut().x = 1; }\nfn e<'a>(p: &'a mut Project) {}\npub fn legacy_mut(&mut self) -> &mut Project {";
+    assert_eq!(write_sites(text), 5);
+    let listed = listed_writes("# comment\na.rs 2\nb.rs 1\n");
+    let found = BTreeMap::from([("a.rs".to_string(), 3), ("b.rs".to_string(), 1), ("new.rs".to_string(), 1)]);
+    let problems = legacy_write_problems(&found, &listed);
+    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert!(problems[0].starts_with("a.rs") && problems[1].starts_with("new.rs"));
+    let fallen = legacy_write_problems(&BTreeMap::from([("a.rs".to_string(), 1)]), &listed);
+    assert_eq!(fallen.len(), 2, "{fallen:?}");
+    assert!(fallen[0].contains("lower the count") && fallen[1].starts_with("b.rs"));
+    assert!(legacy_write_problems(&BTreeMap::from([("a.rs".to_string(), 2), ("b.rs".to_string(), 1)]), &listed).is_empty());
+}

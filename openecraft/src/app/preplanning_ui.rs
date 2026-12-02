@@ -35,18 +35,18 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::Plus, tr("Segment")).on_hover_text(tr("At the top level")).clicked() {
                     let n = self.session.prj.preplanning.segments.iter().filter(|s| s.parent == 0).count() + 1;
-                    self.preplanning_ui.selected = Some(pp::add_segment(&mut self.session.prj, 0, &tr_fmt!("Segment {}", n)));
+                    self.preplanning_ui.selected = Some(pp::add_segment(self.session.prj.legacy_mut(), 0, &tr_fmt!("Segment {}", n)));
                 }
                 let sel = self.preplanning_ui.selected.filter(|id| pp::segment(&self.session.prj, *id).is_some());
                 if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Sub-segment"))).inner.clicked() {
                     if let Some(p) = sel {
                         let n = self.session.prj.preplanning.segments.iter().filter(|s| s.parent == p).count() + 1;
-                        self.preplanning_ui.selected = Some(pp::add_segment(&mut self.session.prj, p, &tr_fmt!("Segment {}", n)));
+                        self.preplanning_ui.selected = Some(pp::add_segment(self.session.prj.legacy_mut(), p, &tr_fmt!("Segment {}", n)));
                     }
                 }
                 if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Remove segment"))).inner.on_hover_text(tr("With everything below it")).clicked() {
                     if let Some(id) = sel {
-                        pp::remove_segment(&mut self.session.prj, id);
+                        pp::remove_segment(self.session.prj.legacy_mut(), id);
                         self.preplanning_ui.selected = None;
                     }
                 }
@@ -91,7 +91,7 @@ impl App {
             };
             let (mut pages, mut missing) = (Vec::new(), Vec::new());
             for r in roots {
-                let (p, m) = pp::generate(&mut self.session.prj, r, &self.macro_lib);
+                let (p, m) = pp::generate(self.session.prj.legacy_mut(), r, &self.macro_lib);
                 pages.extend(p);
                 missing.extend(m);
             }
@@ -145,7 +145,7 @@ impl App {
             .unwrap_or_default();
         let path = pp::path(&self.session.prj, id);
         let (inh_f, inh_l) = pp::structure(&self.session.prj, id);
-        let Some(s) = pp::segment_mut(&mut self.session.prj, id) else { return };
+        let Some(s) = pp::segment_mut(self.session.prj.legacy_mut(), id) else { return };
         ui.label(RichText::new(path).strong());
         egui::Grid::new("pp_seg").num_columns(2).show(ui, |ui| {
             ui.label(tr("Name"));
@@ -219,13 +219,13 @@ impl App {
         });
         let name = self.preplanning_ui.template.clone();
         if apply {
-            match pp::apply_template(&mut self.session.prj, id, &name) {
+            match pp::apply_template(self.session.prj.legacy_mut(), id, &name) {
                 Ok(n) => self.preplanning_ui.message = tr_fmt!("{} devices added", n),
                 Err(e) => self.preplanning_ui.message = e,
             }
         }
         if save {
-            let _ = pp::save_template(&mut self.session.prj, id, &name);
+            let _ = pp::save_template(self.session.prj.legacy_mut(), id, &name);
         }
     }
 
@@ -238,7 +238,7 @@ impl App {
         } else {
             openecraft_core::xlsx::rows_of_csv(String::from_utf8_lossy(bytes).trim_start_matches('\u{feff}'))
         };
-        match pp::import_rows(&mut self.session.prj, &rows) {
+        match pp::import_rows(self.session.prj.legacy_mut(), &rows) {
             Ok((s, a, u)) => self.notify(ctx, tr_fmt!("{} segments created, {} devices added, {} updated", s, a, u)),
             Err(e) => self.notify_error(ctx, e),
         }

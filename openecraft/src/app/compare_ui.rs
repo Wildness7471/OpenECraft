@@ -196,18 +196,18 @@ impl App {
         if add_baseline {
             let (user, date) = (self.user_name(), self.today());
             let name = self.compare_ui.baseline_name.trim().to_string();
-            compare::add_baseline(&mut self.session.prj, &name, &date, &user, self.compare_ui.baseline_description.trim());
+            compare::add_baseline(self.session.prj.legacy_mut(), &name, &date, &user, self.compare_ui.baseline_description.trim());
             self.compare_ui.baseline_name.clear();
             self.compare_ui.baseline_description.clear();
             self.notify(ctx, tr_fmt!("Baseline {} created", name));
         }
         if let Some(i) = delete_baseline {
-            self.session.prj.baselines.remove(i);
+            self.session.prj.legacy_mut().baselines.remove(i);
         }
         if take {
             if let Some((_, other)) = &self.compare_ui.source {
                 let items: Vec<Item> = self.compare_ui.checked.iter().filter_map(|i| self.compare_ui.diffs.get(*i)).map(|d| d.item.clone()).collect();
-                let msg = compare::take_all(&mut self.session.prj, other, &items);
+                let msg = compare::take_all(self.session.prj.legacy_mut(), other, &items);
                 self.compare_ui.checked.clear();
                 self.session.page = self.session.page.min(self.session.prj.pages.len().saturating_sub(1));
                 self.notify(ctx, msg);

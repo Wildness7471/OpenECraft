@@ -69,7 +69,7 @@ impl Autosave {
             }
         }
         if waiting && !self.awaiting_project && self.awaiting_parts.is_none() {
-            openecraft_core::parts::link_unassigned_plc_parts(&mut session.prj, parts, None);
+            openecraft_core::parts::link_unassigned_plc_parts(session.prj.legacy_mut(), parts, None);
         }
         replaced
     }

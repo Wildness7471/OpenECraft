@@ -365,7 +365,7 @@ impl App {
                 let Some(m) = self.macro_lib.get(n).cloned() else { return };
                 let values = Default::default();
                 if m.kind == MacroKind::Page {
-                    let at = openecraft_core::macros::insert_page(&mut self.session.prj, self.session.page, &m, &values);
+                    let at = openecraft_core::macros::insert_page(self.session.prj.legacy_mut(), self.session.page, &m, &values);
                     self.goto(at, 0);
                 } else {
                     self.set_tool(Tool::Insert);
@@ -383,7 +383,7 @@ impl App {
                             continue;
                         }
                         if let Ok(v) = serde::Deserialize::deserialize(data.as_ref()) {
-                            openecraft_core::symlib::ema::install(&mut self.session.prj.symbols, &[v]);
+                            openecraft_core::symlib::ema::install(&mut self.session.prj.legacy_mut().symbols, &[v]);
                         }
                     }
                 }
@@ -398,7 +398,7 @@ impl App {
         if let Some(v) = p.eplan_variants.iter().find(|v| key.is_some() && v["symbol"]["key"].as_str() == key && v["devices"].is_array()) {
             if let Ok(variant) = serde::Deserialize::deserialize(v.as_ref()) {
                 if let Some(m) = openecraft_core::macros::eplan_window(&variant) {
-                    openecraft_core::symlib::ema::install(&mut self.session.prj.symbols, &[variant]);
+                    openecraft_core::symlib::ema::install(&mut self.session.prj.legacy_mut().symbols, &[variant]);
                     let values = Default::default();
                     self.set_tool(Tool::Insert);
                     self.editor.insert = Some(m.resolve(&values));
@@ -407,7 +407,7 @@ impl App {
                 }
             }
         }
-        let choice = openecraft_core::symlib::ema::part_symbol(&mut self.session.prj, &p, key);
+        let choice = openecraft_core::symlib::ema::part_symbol(self.session.prj.legacy_mut(), &p, key);
         let Some((sym, pins)) = choice.or_else(|| if key.is_none() { openecraft_core::unplaced::part_symbol(&p) } else { None }) else { return };
         self.set_tool(Tool::Place(sym));
         self.editor.place_tag = None;

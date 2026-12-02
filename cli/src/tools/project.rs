@@ -215,7 +215,7 @@ fn project_info(s: &mut Session, _: &Args) -> Result<Value, String> {
 }
 
 fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let info = &mut s.project_mut()?.info;
+    let info = &mut s.legacy_mut()?.info;
     for (name, field) in [
         ("name", &mut info.name),
         ("description", &mut info.description),
@@ -248,8 +248,8 @@ fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
     }
     match a.str("logo") {
-        Some("") => s.project_mut()?.info.logo = None,
-        Some(path) => s.project_mut()?.info.logo = Some(super::sheets::read_picture(path)?),
+        Some("") => s.legacy_mut()?.info.logo = None,
+        Some(path) => s.legacy_mut()?.info.logo = Some(super::sheets::read_picture(path)?),
         None => {}
     }
     summary(s)

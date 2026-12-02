@@ -15,6 +15,10 @@ pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};
 
+/// Commands converted to typed operations: in debug and test builds `Engine::apply`
+/// panics when one of them still produces `Op::Legacy`. None is converted yet.
+pub const TYPED_COMMANDS: &[&str] = &[];
+
 pub struct Engine {
     prj: Project,
     log: Log,
@@ -23,17 +27,25 @@ pub struct Engine {
     redo: BTreeMap<ClientId, Vec<Txn>>,
     /// Most steps kept in an undo stack, and twice that in the log.
     limit: usize,
+    /// Commands that must not produce `Op::Legacy` (debug and test builds).
+    typed: &'static [&'static str],
 }
 
 impl Engine {
     pub fn new(prj: Project) -> Engine {
-        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), limit: usize::MAX }
+        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), limit: usize::MAX, typed: TYPED_COMMANDS }
     }
 
     /// Keeps at most `steps` undo steps per client (the oldest are dropped).
     pub fn with_limit(mut self, steps: usize) -> Engine {
         self.limit = steps;
         self.log.limit = steps.saturating_mul(2);
+        self
+    }
+
+    /// Replaces the list of typed commands (tests).
+    pub fn with_typed(mut self, typed: &'static [&'static str]) -> Engine {
+        self.typed = typed;
         self
     }
 
@@ -51,6 +63,11 @@ impl Engine {
         if txn.ops.is_empty() {
             return Ok(None);
         }
+        debug_assert!(
+            !(self.typed.contains(&txn.command.as_str()) && txn.ops.iter().any(|o| matches!(o, Op::Legacy(_)))),
+            "command {} is typed but produced a Legacy op",
+            txn.command
+        );
         self.run(&txn)?;
         self.redo.remove(&txn.client);
         let seq = self.log.push(Kind::Do, txn.clone());

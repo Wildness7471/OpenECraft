@@ -49,12 +49,12 @@ fn apply_template(s: &mut Session, a: &Args) -> Result<Value, String> {
     let added = match (a.str("template"), a.str("path")) {
         (Some(name), None) => {
             let t = structure::template(name).ok_or_else(|| tr_fmt!("Unknown structure template: {}", name))?;
-            structure::apply_template(&mut s.project_mut()?.structures, t)
+            structure::apply_template(&mut s.legacy_mut()?.structures, t)
         }
         (None, Some(path)) => {
             let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
             let file = Structures::from_json(&text)?;
-            s.project_mut()?.structures.merge(&file)
+            s.legacy_mut()?.structures.merge(&file)
         }
         _ => return Err(tr("Give either template or path").into()),
     };

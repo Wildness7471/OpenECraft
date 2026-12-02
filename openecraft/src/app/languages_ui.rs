@@ -32,7 +32,7 @@ impl App {
         let mut remove_lang = None;
         let missing: Vec<(String, usize)> = self.session.prj.languages.targets.iter().map(|l| (l.clone(), translation::missing(&self.session.prj, l).len())).collect();
         let ui_state = &mut self.languages_ui;
-        let langs = &mut self.session.prj.languages;
+        let langs = &mut self.session.prj.legacy_mut().languages;
         ui.scope(|ui| {
             ui.weak(tr("Project texts (function texts, page descriptions, free texts, descriptions) are written in the source language; the dictionary translates them line by line. Reports and title blocks follow the output language."));
             ui.horizontal_wrapped(|ui| {
@@ -124,14 +124,14 @@ impl App {
             });
         });
         if let Some(l) = remove_lang {
-            self.session.prj.languages.targets.retain(|x| *x != l);
+            self.session.prj.legacy_mut().languages.targets.retain(|x| *x != l);
         }
         if collect {
-            let n = translation::collect(&mut self.session.prj);
+            let n = translation::collect(self.session.prj.legacy_mut());
             self.notify(ctx, tr_fmt!("{} new texts in the dictionary", n));
         }
         if clean {
-            let n = translation::remove_unused(&mut self.session.prj);
+            let n = translation::remove_unused(self.session.prj.legacy_mut());
             self.notify(ctx, tr_fmt!("{} unused entries removed", n));
         }
         if export_csv {
