@@ -455,7 +455,7 @@ fn end_json(at: &str, e: Option<EndTreatment>, twin: Option<&Twin>) -> Value {
 }
 
 fn set_termination(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.edit(|prj| {
+    ctx.legacy_edit(|prj| {
         let at = a.req("at").trim().to_string();
         let to = a.str("to").unwrap_or_default().trim().to_string();
         if at.is_empty() {
@@ -489,7 +489,7 @@ fn terminations(prj: &mut Project, _: &Args) -> Result<Value, String> {
 }
 
 fn set_ferrules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.edit(|prj| {
+    ctx.legacy_edit(|prj| {
         if let Some(on) = a.value("ferrules").and_then(Value::as_bool) {
             prj.layout.ferrules = on;
         }

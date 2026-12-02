@@ -164,3 +164,13 @@ fn a_typed_step_in_the_history_reports_its_keys_and_undo_the_same() {
     h.undo(&mut prj);
     assert_eq!(h.changes_since(rev), set(&[Input::Page(page)]));
 }
+
+#[test]
+fn a_set_field_of_the_layout_gives_the_keys_of_the_layout_patch() {
+    use crate::engine::{FieldValue, Op, TypedOp};
+    let (prj, _, _) = setup();
+    let mut layout = prj.layout.clone();
+    layout.ferrules = !layout.ferrules;
+    let op = TypedOp::SetField { before: Box::new(FieldValue::layout(prj.layout.clone())), after: Box::new(FieldValue::layout(layout)) };
+    assert_eq!(ChangeSet::of_ops(&[Op::Typed(op)]), set(&[Input::Layout]));
+}

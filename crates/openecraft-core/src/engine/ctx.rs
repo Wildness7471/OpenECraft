@@ -101,8 +101,8 @@ impl<'a> Ctx<'a> {
 /// The project fields (besides the pages, device rows and parts) that [`TypedOp::SetField`]
 /// stands for in a command's `edit`: the section table, the settings of cross references,
 /// the structure management, the counter of new ids (sections take theirs from it), the
-/// wire numbering, the labeling settings, the wiring and mounting marks and the panel layout.
-pub const FIELD_OPS: &[&str] = &["sections", "xref", "structures", "next_id", "wire_numbering", "marking", "wiring_marks", "mounting_marks", "layout"];
+/// wire numbering, the labeling settings, the wiring and mounting marks.
+pub const FIELD_OPS: &[&str] = &["sections", "xref", "structures", "next_id", "wire_numbering", "marking", "wiring_marks", "mounting_marks"];
 
 /// What turns `before` into `after`: typed ops for the pages, device rows and parts where
 /// they express it and for the fields of [`FIELD_OPS`], and a patch of the rest (all of it
