@@ -42,6 +42,7 @@ pub mod grips;
 pub mod geom;
 pub mod harness;
 pub mod harness_export;
+pub mod changes;
 pub mod history;
 pub mod index;
 pub mod installation;

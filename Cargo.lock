@@ -3644,6 +3644,7 @@ dependencies = [
  "openecraft-i18n",
  "openecraft-jt",
  "openecraft-parts",
+ "openecraft-query",
  "openecraft-xt",
  "png 0.18.1",
  "rstar",
