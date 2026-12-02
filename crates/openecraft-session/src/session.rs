@@ -219,6 +219,7 @@ impl Session {
         self.mark_saved();
         self.replaced = true;
         self.opening = None;
+        self.open.clear();
         self.waiting = None;
         self.awaiting = false;
         self.searched = false;
@@ -322,6 +323,7 @@ impl Session {
     /// the project read again, into the project and its undo and redo steps: undo
     /// must not take back the changes of others. The result counts as saved.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
+        self.open.clear();
         self.history.rebase(self.prj.legacy_mut(), |p| openecraft_core::storage::take_over(p, from, names));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
@@ -494,12 +496,8 @@ impl Session {
         }
         let changed = if can_commit && !self.open.is_empty() {
             let ops = std::mem::take(&mut self.open);
-            let done = self.history.track_ops(&self.prj, ops, command);
-            if !done {
-                // The log and the project disagree (an op did not fit): the log is the truth.
-                self.history.revert(&mut self.prj.0);
-            }
-            done
+            // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
+            self.history.track_ops(&self.prj, ops, command) || self.history.track_as(&self.prj, true, command)
         } else {
             self.history.track_as(&self.prj, can_commit, command)
         };

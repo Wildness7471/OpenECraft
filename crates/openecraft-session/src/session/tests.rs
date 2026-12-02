@@ -775,6 +775,22 @@ mod typed {
     }
 
     #[test]
+    fn a_pending_edit_does_not_lose_a_delete() {
+        use openecraft_core::ops;
+        let (mut s, _) = session();
+        let page = s.prj.pages.iter().position(|pg| pg.symbols.len() > 1).unwrap();
+        let a = s.prj.pages[page].symbols[0].id;
+        // An edit not committed yet (typing), then a delete of the same symbol.
+        s.prj.legacy_mut().pages[page].symbols[0].label = "typing".into();
+        let sel = std::collections::BTreeSet::from([a]);
+        let ops = ops::delete_ops(&s.prj, page, &sel).unwrap();
+        s.edit_ops(Origin::Editor, "delete", ops).unwrap();
+        assert!(s.prj.pages[page].symbols.iter().all(|x| x.id != a));
+        s.undo();
+        assert!(s.prj.pages[page].symbols.iter().any(|x| x.id == a));
+    }
+
+    #[test]
     fn what_the_working_copy_gains_beyond_the_ops_joins_the_step() {
         // A new device gets its hidden id at the commit; undo takes it back with the symbol.
         let (mut s, _) = session();

@@ -205,3 +205,14 @@ fn ops_serialise_by_name_and_read_back() {
     let op = Op::Typed(TypedOp::Reorder { object: 3, parent: 1, from: 0, to: 2 });
     assert_eq!(serde_json::from_str::<Op>(&serde_json::to_string(&op).unwrap()).unwrap(), op);
 }
+
+#[test]
+fn a_page_with_ids_of_another_page_is_refused() {
+    let mut prj = project(3);
+    let before = prj.clone();
+    let mut page = prj.pages[0].clone();
+    page.id = 888_888;
+    let create = TypedOp::Create { at: Place { parent: PROJECT, index: 0 }, object: Object::Page(Box::new(page)) };
+    assert!(matches!(create.apply(&mut prj), Err(EngineError::Invalid(_))));
+    assert_eq!(prj, before);
+}

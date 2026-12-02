@@ -81,6 +81,10 @@ macro_rules! page_objects {
                     if at.parent != PROJECT || at.index > p.pages.len() {
                         return Err(bad());
                     }
+                    // The objects inside the page need new ids too.
+                    if let Some(id) = [$(x.$f.iter().map(|y| y.id).collect::<Vec<_>>()),*].concat().into_iter().find(|&id| exists(p, id)) {
+                        return Err(EngineError::Invalid(format!("object {id} exists already")));
+                    }
                     p.pages.insert(at.index, (**x).clone());
                 }
                 $(Object::$V(x) => {
