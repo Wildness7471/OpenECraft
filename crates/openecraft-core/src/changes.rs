@@ -94,7 +94,7 @@ impl ChangeSet {
                 _ => page(self, at.parent),
             },
             TypedOp::SetProp { object, page: on, .. } | TypedOp::Update { object, page: on, .. } => page(self, if *on == PROJECT { *object } else { *on }),
-                        TypedOp::Move { from, to, .. } => {
+            TypedOp::Move { from, to, .. } => {
                 page(self, from.parent);
                 page(self, to.parent);
             }
@@ -108,6 +108,9 @@ impl ChangeSet {
                 &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
                 parent => page(self, *parent),
             },
+            TypedOp::SetField { after, .. } => {
+                self.0.insert(Input::Area(after.name()));
+            }
         }
     }
 

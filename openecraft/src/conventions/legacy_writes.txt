@@ -35,7 +35,7 @@ crates/openecraft-api/src/builtin/languages.rs 5
 crates/openecraft-api/src/builtin/lifecycle.rs 1
 crates/openecraft-api/src/builtin/management.rs 12
 crates/openecraft-api/src/builtin/manufacturing.rs 9
-crates/openecraft-api/src/builtin/pages.rs 10
+crates/openecraft-api/src/builtin/pages.rs 5
 crates/openecraft-api/src/builtin/panel.rs 23
 crates/openecraft-api/src/builtin/panel_checks.rs 5
 crates/openecraft-api/src/builtin/plc.rs 12
@@ -50,7 +50,7 @@ crates/openecraft-api/src/builtin/rooms.rs 14
 crates/openecraft-api/src/builtin/routing.rs 19
 crates/openecraft-api/src/builtin/sheets.rs 13
 crates/openecraft-api/src/builtin/singleline.rs 4
-crates/openecraft-api/src/builtin/structure.rs 17
+crates/openecraft-api/src/builtin/structure.rs 10
 crates/openecraft-api/src/builtin/tables.rs 7
 crates/openecraft-api/src/builtin/templates.rs 5
 crates/openecraft-api/src/builtin/terminals.rs 6

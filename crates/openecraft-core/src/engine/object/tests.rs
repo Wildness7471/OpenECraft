@@ -46,7 +46,7 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
     let some = |rng: &mut Rng| ids[rng.below(ids.len())];
     let symbols: Vec<u64> = prj.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.id)).collect();
     loop {
-        let op = match rng.below(11) {
+        let op = match rng.below(12) {
             0 => {
                 let id = prj.new_id();
                 let pg = prj.pages[rng.below(prj.pages.len())].id;
@@ -118,6 +118,11 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
                         (prj.parts[at] != part).then(|| TypedOp::PartRow { at, before: Some(Box::new(prj.parts[at].clone())), after: Some(Box::new(part)) })
                     }
                 }
+            }
+            11 => {
+                let mut xref = prj.xref.clone();
+                xref.prefix = format!("/{}", rng.below(5));
+                (xref != prj.xref).then(|| TypedOp::SetField { before: std::sync::Arc::new(FieldValue::xref(prj.xref.clone())), after: std::sync::Arc::new(FieldValue::xref(xref)) })
             }
             _ => {
                 let id = some(rng);
@@ -217,9 +222,10 @@ fn ops_serialise_by_name_and_read_back() {
         TypedOp::Update { object: 5, page: 1, before: Object::Text(Box::default()), after: Object::Text(Box::default()) },
         TypedOp::Device { tag: "-K1".into(), before: None, after: Some(Box::default()) },
         TypedOp::PartRow { at: 0, before: None, after: Some(Box::default()) },
+        TypedOp::SetField { before: std::sync::Arc::new(FieldValue::wire_colors(false)), after: std::sync::Arc::new(FieldValue::wire_colors(true)) },
     ];
     let names: Vec<String> = ops.iter().map(|o| serde_json::to_value(o).unwrap().as_object().unwrap().keys().next().unwrap().clone()).collect();
-    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "part_row"]);
+    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "part_row", "set_field"]);
     let json = serde_json::to_value(&ops[2]).unwrap();
     assert_eq!(json["set_prop"]["prop"], "symbol_pos");
     assert!(json["set_prop"]["before"].get("pos").is_some());

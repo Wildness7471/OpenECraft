@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::geom::P;
 use crate::model::*;
 
-use super::op::EngineError;
+use super::op::{EngineError, FieldValue};
 
 /// The parent of a page: the project itself.
 pub const PROJECT: u64 = 0;
@@ -407,6 +407,10 @@ pub enum TypedOp {
     Device { tag: String, before: Option<Box<DeviceData>>, after: Option<Box<DeviceData>> },
     /// Inserts, removes or replaces the project part at index `at`.
     PartRow { at: usize, before: Option<Box<Part>>, after: Option<Box<Part>> },
+    /// Sets a top-level field of the project that is no object (the section table, the
+    /// settings): `before` is what it must be now, both name the same field. The values are
+    /// shared, so the op, its inverse and the log hold each once.
+    SetField { before: std::sync::Arc<FieldValue>, after: std::sync::Arc<FieldValue> },
 }
 
 impl TypedOp {
@@ -441,6 +445,7 @@ impl TypedOp {
             TypedOp::Reorder { object, parent, from, to } => TypedOp::Reorder { object: *object, parent: *parent, from: *to, to: *from },
             TypedOp::Device { tag, before, after } => TypedOp::Device { tag: tag.clone(), before: after.clone(), after: before.clone() },
             TypedOp::PartRow { at, before, after } => TypedOp::PartRow { at: *at, before: after.clone(), after: before.clone() },
+            TypedOp::SetField { before, after } => TypedOp::SetField { before: after.clone(), after: before.clone() },
         }
     }
 
@@ -480,6 +485,16 @@ impl TypedOp {
             }
             TypedOp::Device { tag, before, after } => super::tables::set_device(p, tag, before, after),
             TypedOp::PartRow { at, before, after } => super::tables::set_part(p, *at, before, after),
+            TypedOp::SetField { before, after } => {
+                if before.name() != after.name() {
+                    return Err(EngineError::Invalid(format!("field {} cannot become field {}", before.name(), after.name())));
+                }
+                if !before.is_in(p) {
+                    return Err(EngineError::Stale(before.name().into()));
+                }
+                after.put(p);
+                Ok(())
+            }
         }
     }
 
@@ -491,7 +506,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
-            TypedOp::Device { .. } | TypedOp::PartRow { .. } => Vec::new(),
+            TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } => Vec::new(),
         }
     }
 }
