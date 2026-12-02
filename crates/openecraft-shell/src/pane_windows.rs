@@ -40,6 +40,23 @@ impl Geometry {
         [self.pixels[0] / pixels_per_point, self.pixels[1] / pixels_per_point]
     }
 
+    /// Brings a place on no monitor (a restored workspace of a setup with other
+    /// monitors) onto the first monitor, offset by `n` windows, its size kept within
+    /// it. Whether it moved.
+    pub fn clamp(&mut self, monitors: &[crate::monitors::Monitor], n: usize) -> bool {
+        let Some(first) = monitors.first() else { return false };
+        // The title bar is what the user grabs: a point in it must be on a monitor.
+        let grab = [self.pixels[0] + 16.0, self.pixels[1] + 8.0];
+        if monitors.iter().any(|m| m.holds(grab)) {
+            return false;
+        }
+        let ppp = self.pixels_per_point.max(0.1);
+        let offset = 48.0 * (n + 1) as f32;
+        self.pixels = [first.x as f32 + offset, first.y as f32 + offset];
+        self.size = [self.size[0].min(first.w as f32 * 0.75 / ppp), self.size[1].min(first.h as f32 * 0.75 / ppp)];
+        true
+    }
+
     /// Whether a window with this outer position and inner size in points is in this
     /// place.
     pub fn holds(&self, outer: [f32; 2], size: [f32; 2], pixels_per_point: f32) -> bool {
@@ -48,6 +65,15 @@ impl Geometry {
         let points = (Self::TOLERANCE / pixels_per_point.max(0.1)).max(1.0);
         near(at.pixels, self.pixels, Self::TOLERANCE) && near(size, self.size, points)
     }
+}
+
+/// Where a window is kept in a workspace file: the place it goes back to and whether
+/// it is maximized or full screen (the main window, the windows of projects).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct WindowPlace {
+    pub geometry: Option<Geometry>,
+    pub maximized: bool,
+    pub fullscreen: bool,
 }
 
 /// A window with panes.
@@ -280,6 +306,32 @@ impl PaneWindows {
             }
         }
         self.list.retain(|w| w.tree.root().is_some() && !w.panes().is_empty());
+    }
+
+    /// Brings windows whose place is on no monitor (a restored workspace of a setup
+    /// with other monitors) onto the first monitor, their size kept within it.
+    pub fn clamp(&mut self, monitors: &[crate::monitors::Monitor]) {
+        for (n, w) in self.list.iter_mut().enumerate() {
+            if w.geometry.as_mut().is_some_and(|g| g.clamp(monitors, n)) {
+                w.maximized = false;
+                w.fullscreen = false;
+            }
+        }
+    }
+
+    /// The places of the windows of projects, by project.
+    pub fn project_places(&self) -> Vec<(u32, WindowPlace)> {
+        self.list.iter().filter_map(|w| Some((w.project()?, WindowPlace { geometry: w.geometry, maximized: w.maximized, fullscreen: w.fullscreen }))).collect()
+    }
+
+    /// Gives windows of projects (taken out with `take_projects`) the places saved for
+    /// their project.
+    pub fn place_projects(windows: &mut [PaneWindow], places: &[(u32, WindowPlace)]) {
+        for w in windows {
+            if let Some((_, p)) = places.iter().find(|(n, _)| Some(*n) == w.project()) {
+                (w.geometry, w.maximized, w.fullscreen) = (p.geometry, p.maximized, p.fullscreen);
+            }
+        }
     }
 
     pub fn to_json(&self) -> String {
