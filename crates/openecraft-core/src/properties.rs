@@ -472,9 +472,7 @@ impl Library {
             n += 1;
         }
         for (k, v) in other.project_defaults {
-            if !self.project_defaults.contains_key(&k) {
-                self.project_defaults.insert(k, v);
-            }
+            self.project_defaults.entry(k).or_insert(v);
         }
         n
     }
