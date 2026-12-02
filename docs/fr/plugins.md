@@ -28,6 +28,14 @@ transaction du journal des opérations du projet (avec le nom de la commande et 
 une commande qui échoue ne change rien, et les ajustements qui la suivent (appareils qui
 suivent les cadres de structure, presse-étoupes) font partie de la même étape. Le projet
 renvoyé par un plugin externe est enregistré comme la différence avec le projet reçu.
+
+Un plugin Rust peut enregistrer une commande avec `reg.command_ctx(name, help, params, body)`
+au lieu de `reg.command(…)` : le corps reçoit un `Ctx` (`project`, `set`, `create`,
+`delete`, `edit`) au lieu d'un `&mut Project`, et ce qu'il change est enregistré comme
+opérations typées, de sorte qu'annuler et rétablir gardent les ids de ce que la commande
+a créé, supprimé et déplacé. `Command` a un nouveau champ public `ctx` (`None` pour les
+autres commandes) et est construit par le registre ; le code qui construit un littéral
+`Command { … }` doit l'ajouter.
 `openecraft-cli plugins` liste les plugins chargés,
 *Outils › Gérer les plugins* dans l'éditeur les active et les désactive (l'éditeur s'en
 souvient).

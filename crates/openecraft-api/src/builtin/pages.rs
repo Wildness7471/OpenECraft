@@ -2,8 +2,9 @@
 
 use crate::builtin::common::*;
 use crate::params::{optional, Args, Kind};
-use crate::{Info, Plugin, Registry};
-use super::{add_commands, info, Spec};
+use crate::{Ctx, Info, Plugin, Registry};
+use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
+use openecraft_core::engine::{PropRef, Value as Prop};
 use openecraft_core::model::*;
 use openecraft_core::netlist::Netlist;
 use openecraft_core::structure::{self, Aspect, Dt};
@@ -20,7 +21,8 @@ impl Plugin for Pages {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)
+        add_commands(reg, COMMANDS)?;
+        add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
 
@@ -38,6 +40,70 @@ pub static COMMANDS: &[Spec] = &[
         run: get_page,
     },
     Spec {
+        name: "set_cross_references",
+        help: tr_const!("Sets how cross references are shown (only the given settings) and shows the settings"),
+        params: &[
+            optional("prefix", Kind::Str, tr_const!("In front of the page name (default /)")),
+            optional("separator", Kind::Str, tr_const!("Between page and column (default .)")),
+            optional("row", Kind::Bool, tr_const!("Show the row after the column")),
+            optional("structure", Kind::Str, tr_const!("Structure of the target page: different (default), always or never")),
+            optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star or pairs")),
+            optional("contact_image", Kind::Bool, tr_const!("Draw the contact image below coils (default true)")),
+        ],
+        run: set_cross_references,
+    },
+    Spec {
+        name: "list_cross_references",
+        help: tr_const!("Cross references"),
+        params: &[
+            optional("id", Kind::Int, tr_const!("Symbol ID")),
+            optional("page", Kind::Str, tr_const!("Page")),
+        ],
+        run: list_cross_references,
+    },
+    Spec {
+        name: "list_sections",
+        help: tr_const!("Lists the page sections in tree order; the page names start with the section number"),
+        params: &[],
+        run: list_sections,
+    },
+    Spec {
+        name: "add_section",
+        help: tr_const!("Adds a page section with the next free number"),
+        params: &[
+            optional("parent", Kind::Str, tr_const!("Section to add a subsection to (default: top level)")),
+            optional("number", Kind::Str, tr_const!("Number within the parent (default: the next free one)")),
+            optional("description", Kind::Str, tr_const!("Description")),
+        ],
+        run: add_section,
+    },
+    Spec {
+        name: "set_section",
+        help: tr_const!("Changes number, description or parent of a page section; the names of its pages follow"),
+        params: &[
+            SECTION,
+            optional("number", Kind::Str, tr_const!("New number within the parent")),
+            optional("description", Kind::Str, tr_const!("Description")),
+            optional("parent", Kind::Str, tr_const!("Moves the section into this one (empty = top level)")),
+            optional("move", Kind::Str, tr_const!("up or down: swaps place and number with the neighbouring section")),
+            optional("before", Kind::Str, tr_const!("Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order")),
+        ],
+        run: set_section,
+    },
+    Spec {
+        name: "delete_section",
+        help: tr_const!("Deletes a page section; its pages and subsections go to the section above"),
+        params: &[SECTION],
+        run: delete_section,
+    },
+];
+
+/// The commands that work through a [`Ctx`]: what they change in the pages is typed ops.
+/// `delete_page` and `sort_pages` are listed in `builtin::TYPED`; `set_page` (moving the devices
+/// along with a changed structure renames them in the whole project) and `renumber_pages` (the
+/// section table) use `legacy_edit` for that part and are not yet.
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
         name: "set_page",
         help: tr_const!("Changes name, description or structure of a page"),
         params: &[
@@ -79,35 +145,13 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: set_page,
     },
-    Spec {
+    CtxSpec {
         name: "delete_page",
         help: tr_const!("Deletes a page"),
         params: &[PAGE],
         run: delete_page,
     },
-    Spec {
-        name: "set_cross_references",
-        help: tr_const!("Sets how cross references are shown (only the given settings) and shows the settings"),
-        params: &[
-            optional("prefix", Kind::Str, tr_const!("In front of the page name (default /)")),
-            optional("separator", Kind::Str, tr_const!("Between page and column (default .)")),
-            optional("row", Kind::Bool, tr_const!("Show the row after the column")),
-            optional("structure", Kind::Str, tr_const!("Structure of the target page: different (default), always or never")),
-            optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star or pairs")),
-            optional("contact_image", Kind::Bool, tr_const!("Draw the contact image below coils (default true)")),
-        ],
-        run: set_cross_references,
-    },
-    Spec {
-        name: "list_cross_references",
-        help: tr_const!("Cross references"),
-        params: &[
-            optional("id", Kind::Int, tr_const!("Symbol ID")),
-            optional("page", Kind::Str, tr_const!("Page")),
-        ],
-        run: list_cross_references,
-    },
-    Spec {
+    CtxSpec {
         name: "renumber_pages",
         help: tr_const!("Numbers the pages with a start value and step; released pages keep their name"),
         params: &[
@@ -120,46 +164,11 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: renumber_pages,
     },
-    Spec {
+    CtxSpec {
         name: "sort_pages",
         help: tr_const!("Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number"),
         params: &[],
         run: sort_pages,
-    },
-    Spec {
-        name: "list_sections",
-        help: tr_const!("Lists the page sections in tree order; the page names start with the section number"),
-        params: &[],
-        run: list_sections,
-    },
-    Spec {
-        name: "add_section",
-        help: tr_const!("Adds a page section with the next free number"),
-        params: &[
-            optional("parent", Kind::Str, tr_const!("Section to add a subsection to (default: top level)")),
-            optional("number", Kind::Str, tr_const!("Number within the parent (default: the next free one)")),
-            optional("description", Kind::Str, tr_const!("Description")),
-        ],
-        run: add_section,
-    },
-    Spec {
-        name: "set_section",
-        help: tr_const!("Changes number, description or parent of a page section; the names of its pages follow"),
-        params: &[
-            SECTION,
-            optional("number", Kind::Str, tr_const!("New number within the parent")),
-            optional("description", Kind::Str, tr_const!("Description")),
-            optional("parent", Kind::Str, tr_const!("Moves the section into this one (empty = top level)")),
-            optional("move", Kind::Str, tr_const!("up or down: swaps place and number with the neighbouring section")),
-            optional("before", Kind::Str, tr_const!("Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order")),
-        ],
-        run: set_section,
-    },
-    Spec {
-        name: "delete_section",
-        help: tr_const!("Deletes a page section; its pages and subsections go to the section above"),
-        params: &[SECTION],
-        run: delete_section,
     },
 ];
 
@@ -176,8 +185,9 @@ fn section_json(prj: &Project, id: u64) -> Value {
     })
 }
 
-fn sort_pages(prj: &mut Project, _: &Args) -> Result<Value, String> {
-    let changed = openecraft_core::page_tree::sort_pages(prj);
+fn sort_pages(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {
+    let changed = ctx.edit(|p| Ok(openecraft_core::page_tree::sort_pages(p)))?;
+    let prj = ctx.project();
     Ok(json!({ "changed": changed, "pages": prj.pages.iter().map(structure::page_full_name).collect::<Vec<_>>() }))
 }
 
@@ -308,11 +318,11 @@ fn get_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
 /// The keys of [`set_page`] for the options of an installation plan page.
 const PLAN_KEYS: [&str; 14] = ["tags", "circuit_colors", "connections", "room_names", "room_descriptions", "legend", "legend_at", "tag_size", "room_size", "legend_size", "symbol_scale", "cabinet_scale", "tag_parts", "rooms"];
 
-/// The options of an installation plan page: all checked on a copy first, so that a
-/// wrong value leaves the page as it was.
-fn set_plan(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
+/// The options of an installation plan page with the values given, checked: `None` when
+/// none is given.
+fn plan_of(prj: &Project, i: usize, a: &Args) -> Result<Option<PlanView>, String> {
     if !PLAN_KEYS.iter().any(|k| a.value(k).is_some()) {
-        return Ok(());
+        return Ok(None);
     }
     let PageKind::InstallationPlan(level) = prj.pages[i].kind else {
         return Err(tr_fmt!("Page {} is no installation plan", prj.pages[i].name));
@@ -351,8 +361,7 @@ fn set_plan(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
         }
         plan.rooms = names;
     }
-    prj.pages[i].plan = plan;
-    Ok(())
+    Ok(Some(plan))
 }
 
 /// The keys of [`set_page`] for the options of a model view page.
@@ -362,11 +371,10 @@ fn axis(t: &str) -> Result<Axis3, String> {
     Axis3::ALL.into_iter().find(|x| x.key().eq_ignore_ascii_case(t.trim())).ok_or_else(|| tr_fmt!("Unknown axis: {} (x, y or z)", t))
 }
 
-/// The options of a model view page: all checked on a copy first, so that a wrong value
-/// leaves the page as it was.
-fn set_model(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
+/// The options of a model view page with the values given, checked: `None` when none is given.
+fn model_of(prj: &Project, i: usize, a: &Args) -> Result<Option<ModelView>, String> {
     if !MODEL_KEYS.iter().any(|k| a.value(k).is_some()) {
-        return Ok(());
+        return Ok(None);
     }
     if !matches!(prj.pages[i].kind, PageKind::Model(_)) {
         return Err(tr_fmt!("Page {} is no model view", prj.pages[i].name));
@@ -412,85 +420,99 @@ fn set_model(prj: &mut Project, i: usize, a: &Args) -> Result<(), String> {
             m.dimensions.push(HandDim { a: [v[0], v[1], v[2]], b: [v[3], v[4], v[5]] });
         }
     }
-    prj.pages[i].model = m;
-    Ok(())
+    Ok(Some(m))
 }
 
-fn set_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let i = unlocked(prj, a.req("page"))?;
+fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let i = unlocked(ctx.project(), a.req("page"))?;
+    let id = ctx.project().pages[i].id;
     // Leading and trailing blanks are no part of a name.
     if let Some(name) = a.str("name").map(str::trim) {
+        let prj = ctx.project();
         if name.is_empty() {
             return Err(tr("A page needs a name").to_string());
         }
         if structure::name_taken(prj, Some(i), name, &structure::page_designation(&prj.pages[i])) {
             return Err(tr_fmt!("A page named {} already exists", name));
         }
-        prj.pages[i].name = name.into();
+        ctx.set(id, PropRef::PageName, Prop::Text(name.into()))?;
     }
     if let Some(d) = a.str("description") {
-        prj.pages[i].description = d.into();
+        ctx.set(id, PropRef::PageDescription, Prop::Text(d.into()))?;
     }
     if let Some(c) = a.str("condition") {
-        prj.pages[i].condition = c.trim().into();
+        ctx.set(id, PropRef::PageCondition, Prop::Text(c.trim().into()))?;
+        let prj = ctx.project();
         if let Some(p) = openecraft_core::project_templates::problems(prj).into_iter().find(|p| p.starts_with(&tr_fmt!("Page {}: {}", prj.pages[i].name, ""))) {
             return Err(p);
         }
     }
     if let Some(f) = a.str("frame") {
-        if !f.is_empty() && !frame::names(prj).iter().any(|n| n == f) {
+        if !f.is_empty() && !frame::names(ctx.project()).iter().any(|n| n == f) {
             return Err(tr_fmt!("No plot frame named {}", f));
         }
-        prj.pages[i].frame = f.into();
+        ctx.set(id, PropRef::PageFrame, Prop::Text(f.into()))?;
     }
     if let Some(t) = a.str("title_block") {
-        if !t.is_empty() && !openecraft_core::forms::names(prj).iter().any(|n| n == t) {
+        if !t.is_empty() && !openecraft_core::forms::names(ctx.project()).iter().any(|n| n == t) {
             return Err(tr_fmt!("No title block named {}", t));
         }
-        prj.pages[i].title_block = t.into();
+        ctx.set(id, PropRef::PageTitleBlock, Prop::Text(t.into()))?;
     }
     if let Some(s) = num_in(a, "scale", 0.001, 100_000.0)? {
-        prj.pages[i].scale = s;
+        ctx.set(id, PropRef::PageScale, Prop::Num(s))?;
     }
-    set_plan(prj, i, a)?;
-    set_model(prj, i, a)?;
+    if let Some(plan) = plan_of(ctx.project(), i, a)? {
+        ctx.set(id, PropRef::PagePlan, Prop::Plan(Box::new(plan)))?;
+    }
+    if let Some(model) = model_of(ctx.project(), i, a)? {
+        ctx.set(id, PropRef::PageModel, Prop::Model(Box::new(model)))?;
+    }
     if Aspect::ALL.iter().any(|asp| a.str(asp.key()).is_some()) {
-        let mut dt = Dt::of_page(&prj.pages[i]);
+        let mut dt = Dt::of_page(&ctx.project().pages[i]);
         for asp in Aspect::ALL {
             if let Some(v) = a.str(asp.key()) {
                 *dt.get_mut(asp) = openecraft_core::structure::check_identifier(asp, v)?;
             }
         }
-        ops::set_page_structure(prj, i, &dt, true);
+        // The devices on the page move along: renaming them reaches the whole project.
+        ctx.legacy_edit(|p| {
+            ops::set_page_structure(p, i, &dt, true);
+            Ok(())
+        })?;
     }
     for kind in structure::PAGE_ASPECTS {
         if let Some(v) = a.str(kind.key) {
             let code = structure::check_code(kind, v)?;
-            structure::set_page_aspect(prj, i, kind, &code);
+            ctx.edit(|p| {
+                structure::set_page_aspect(p, i, kind, &code);
+                Ok(())
+            })?;
         }
     }
     let mut i = i;
     let before = match a.str("before").map(str::trim) {
-        Some(b) if !b.is_empty() => Some((b, page_index(prj, b)?)),
+        Some(b) if !b.is_empty() => Some((b, page_index(ctx.project(), b)?)),
         _ => None,
     };
     match (a.str("section"), before) {
         (s, Some((name, b))) => {
             let section = match s {
-                Some(s) => section_id(prj, s)?,
-                None => sections::of_page(prj, b),
+                Some(s) => section_id(ctx.project(), s)?,
+                None => sections::of_page(ctx.project(), b),
             };
-            if sections::of_page(prj, b) != section {
+            if sections::of_page(ctx.project(), b) != section {
                 return Err(tr_fmt!("{} is not in that section", name));
             }
-            i = sections::move_page_to(prj, i, section, Some(b)).map_err(tr)?;
+            i = ctx.edit(|p| sections::move_page_to(p, i, section, Some(b)).map_err(|e| tr(e).to_string()))?;
         }
         (Some(s), None) => {
-            let section = section_id(prj, s)?;
-            i = sections::move_page(prj, i, section).map_err(tr)?;
+            let section = section_id(ctx.project(), s)?;
+            i = ctx.edit(|p| sections::move_page(p, i, section).map_err(|e| tr(e).to_string()))?;
         }
         (None, None) => {}
     }
+    let prj = ctx.project();
     let mut v = page_json(&prj.pages[i]);
     v["section"] = sections::full_number(prj, sections::of_page(prj, i)).into();
     Ok(v)
@@ -556,7 +578,7 @@ fn list_cross_references(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(rows.into())
 }
 
-fn renumber_pages(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let defaults = PageNumbering::default();
     let start = a.int("start").unwrap_or(defaults.start.into());
     let step = a.int("step").unwrap_or(defaults.step.into());
@@ -572,9 +594,11 @@ fn renumber_pages(prj: &mut Project, a: &Args) -> Result<Value, String> {
         per_structure: a.flag("per_structure"),
         subpages: a.value("subpages").and_then(Value::as_bool).unwrap_or(defaults.subpages),
         sections: a.flag("sections"),
-        pages: crate::builtin::devices::page_list(prj, a.str("pages"))?,
+        pages: crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?,
     };
-    let n = numbering::renumber_pages(prj, &opts);
+    // Numbering the sections too changes the section table, which has no ops yet.
+    let n = ctx.legacy_edit(|p| Ok(numbering::renumber_pages(p, &opts)))?;
+    let prj = ctx.project();
     let mut out = json!({ "renamed": n, "pages": prj.pages.iter().map(|pg| pg.name.clone()).collect::<Vec<_>>() });
     // Released pages keep their names: the numbers of the others count their places.
     let kept: Vec<String> = prj.pages.iter().enumerate().filter(|(i, pg)| pg.locked && (opts.pages.is_empty() || opts.pages.contains(i))).map(|(_, pg)| pg.name.clone()).collect();
@@ -585,11 +609,15 @@ fn renumber_pages(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(out)
 }
 
-fn delete_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
     let i = page_index(prj, a.req("page"))?;
     if out_in_subproject(prj, i).is_some() {
         return Err(locked_reason(prj, i));
     }
-    let pg = ops::delete_page(prj, i).map_err(tr)?;
+    let pg = ctx.edit(|p| ops::delete_page(p, i).map_err(|e| tr(e).to_string()))?;
     Ok(json!({ "deleted": pg.name }))
 }
+
+#[cfg(test)]
+mod tests;

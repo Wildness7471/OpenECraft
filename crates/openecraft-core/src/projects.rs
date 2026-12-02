@@ -274,7 +274,7 @@ impl Batch {
     /// Applies the batch to a file on disk (a project file, an archive or the index
     /// of a split project) and writes it back if something changed (`write`).
     /// Returns the changes and the new index entry of a file that was written.
-    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool) -> Result<(Vec<Change>, Option<Entry>), String> {
+    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<archive::PdfWriter>) -> Result<(Vec<Change>, Option<Entry>), String> {
         let file = std::path::Path::new(path);
         if is_split_index(file) {
             let mut prj = FolderStore::open(file)?.load()?.project;
@@ -286,7 +286,7 @@ impl Batch {
             return Ok((changes, Some(Entry::of(path, &prj, false))));
         }
         let bytes = std::fs::read(file).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
-        match self.apply_to_file(&bytes, date)? {
+        match self.apply_to_file(&bytes, date, pdf)? {
             (changes, Some(new)) if write => {
                 std::fs::write(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
                 Ok((changes, Some(Entry::read(path, &new, false))))
@@ -296,8 +296,9 @@ impl Batch {
     }
 
     /// Applies the changes to a project file. Returns the changes and the new file
-    /// content (none if nothing changed). Archives are written as archives again.
-    pub fn apply_to_file(&self, bytes: &[u8], date: &str) -> Result<(Vec<Change>, Option<Vec<u8>>), String> {
+    /// content (none if nothing changed). Archives are written as archives again, with the PDF
+    /// `pdf` writes if they had one.
+    pub fn apply_to_file(&self, bytes: &[u8], date: &str, pdf: Option<archive::PdfWriter>) -> Result<(Vec<Change>, Option<Vec<u8>>), String> {
         let (mut prj, _) = archive::read_project(bytes)?;
         let changes = self.apply(&mut prj)?;
         if changes.is_empty() {
@@ -305,7 +306,7 @@ impl Batch {
         }
         let out = if archive::is_archive(bytes) {
             let m = archive::manifest(bytes).unwrap_or_default();
-            let pdf = m.files.iter().any(|f| f == "project.pdf");
+            let pdf = pdf.filter(|_| m.files.iter().any(|f| f == "project.pdf"));
             archive::archive(&prj, &archive::ArchiveOptions { comment: m.comment, date: date.into(), pdf, compact: false })
         } else {
             prj.to_json().into_bytes()

@@ -27,6 +27,13 @@ command's name and the front end), a command that fails changes nothing, and the
 fixups that follow it (devices following structure boxes, cable glands) are part of
 the same step. An external plugin's returned project is recorded as the difference to
 the project it was given.
+
+A Rust plugin can register a command with `reg.command_ctx(name, help, params, body)`
+instead of `reg.command(…)`: the body gets a `Ctx` (`project`, `set`, `create`,
+`delete`, `edit`) instead of a `&mut Project`, and what it changes is recorded as typed
+operations, so undo and redo keep the ids of what the command created, deleted and moved.
+`Command` has a new public field `ctx` (`None` for the other commands) and is
+constructed by the registry; code that builds a `Command { … }` literal must add it.
 `openecraft-cli plugins` lists the loaded plugins, *Tools › Manage plugins* in the
 editor enables and disables them (remembered by the editor).
 

@@ -2,7 +2,7 @@
 //! checks, reports or exports register them here (see AGENTS.md, extensibility).
 
 use crate::params::{Args, Param};
-use crate::{Effect, Registry, Table};
+use crate::{Ctx, Effect, Registry, Table};
 use crate::{Info, Plugin, Text};
 use openecraft_core::model::Project;
 use openecraft_core::analysis::Analysis;
@@ -147,7 +147,7 @@ impl Plugin for ProjectExports {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        reg.exporters.extend(openecraft_core::exporters::builtin());
+        reg.exporters.extend(openecraft_formats::exporters::builtin());
         Ok(())
     }
 }
@@ -252,6 +252,34 @@ pub fn add_commands(reg: &mut Registry, specs: &[Spec]) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// A built-in command whose body works through a [`Ctx`] and so makes typed ops only
+/// (listed in [`TYPED`]): the data of one `Registry::command_ctx` call.
+pub struct CtxSpec {
+    pub name: &'static str,
+    pub help: &'static str,
+    pub params: &'static [Param],
+    pub run: fn(&mut Ctx, &Args) -> Result<Value, String>,
+}
+
+/// Registers the commands of a table of [`CtxSpec`]s.
+pub fn add_ctx_commands(reg: &mut Registry, specs: &[CtxSpec]) -> Result<(), String> {
+    for s in specs {
+        reg.command_ctx(s.name, s.help, s.params.to_vec(), s.run);
+    }
+    Ok(())
+}
+
+/// The built-in commands converted to typed operations, one line per area: each is a
+/// [`CtxSpec`] of its area, and a step it makes in a history holds no `Op::Legacy` (debug
+/// and test builds panic; `Plugins::add` refuses a listed command without a context body).
+/// An area moves its commands from its `Spec` table to a `CtxSpec` table, changes the
+/// project through the `Ctx` (`legacy_edit` where an helper still needs a `&mut Project`)
+/// and adds the names that need no `legacy_edit` here (docs/architecture.md).
+pub const TYPED: &[&str] = &[
+    // pages
+    "delete_page", "sort_pages",
+];
 
 /// Info of a built-in plugin, with the version of this crate.
 pub fn info(id: &str, name: &'static str, description: &'static str) -> Info {

@@ -28,6 +28,14 @@ transacción del registro de operaciones del proyecto (con el nombre del comando
 interfaz), un comando que falla no cambia nada, y los ajustes que lo siguen (aparatos que
 siguen los marcos de estructura, prensaestopas) forman parte del mismo paso. El proyecto
 que devuelve un plugin externo se registra como la diferencia con el proyecto recibido.
+
+Un plugin de Rust puede registrar un comando con `reg.command_ctx(name, help, params, body)`
+en lugar de `reg.command(…)`: el cuerpo recibe un `Ctx` (`project`, `set`, `create`,
+`delete`, `edit`) en lugar de un `&mut Project`, y lo que cambia se registra como
+operaciones tipadas, de modo que deshacer y rehacer conservan los ids de lo que el comando
+creó, borró y movió. `Command` tiene un nuevo campo público `ctx` (`None` en los demás
+comandos) y lo construye el registro; el código que construye un literal `Command { … }`
+debe añadirlo.
 `openecraft-cli plugins` lista los plugins cargados, *Herramientas › Gestionar plugins* en
 el editor los activa y desactiva (el editor lo recuerda).
 

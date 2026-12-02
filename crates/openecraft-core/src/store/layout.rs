@@ -367,8 +367,8 @@ impl ProjectFolder {
             zip.add(name, content);
         }
         let mut files: Vec<String> = entries.into_iter().map(|(n, _)| n).collect();
-        if opts.pdf {
-            zip.add(PDF_FILE, crate::pdf::document(&prj).as_bytes());
+        if let Some(pdf) = opts.pdf {
+            zip.add(PDF_FILE, pdf(&prj).as_bytes());
             files.push(PDF_FILE.into());
         }
         let info = archive::Manifest {
