@@ -257,3 +257,32 @@ mod engine_path {
         assert_eq!(prj, before);
     }
 }
+
+/// The checks of the demo project and of the examples give what their functions give, in the
+/// order of the checks, and a second run with the kept results gives the same again.
+#[test]
+fn declared_and_wrapped_checks_run_like_the_plain_functions() {
+    let checks = openecraft_core::checks::builtin();
+    let mut queries = CheckQueries::default();
+    for e in openecraft_core::sample::EXAMPLES.iter() {
+        let prj = (e.build)();
+        let an = Analysis::build(&prj);
+        let before: Vec<Issue> = openecraft_core::checks::apply_settings(
+            &prj,
+            checks
+                .iter()
+                .flat_map(|c| {
+                    (c.run)(&prj, &an).unwrap_or_default().into_iter().map(|mut i| {
+                        i.check = c.name.clone();
+                        i
+                    })
+                })
+                .collect(),
+        );
+        assert_eq!(run_checks(&checks, &prj, &an), before, "{}", e.key);
+        assert_eq!(run_checks_in(&mut queries, &checks, &prj, &an), before, "{}: kept results", e.key);
+        let ran = queries.recomputed();
+        assert_eq!(run_checks_in(&mut queries, &checks, &prj, &an), before, "{}: again", e.key);
+        assert_eq!(queries.recomputed(), ran, "{}: nothing read changed", e.key);
+    }
+}
