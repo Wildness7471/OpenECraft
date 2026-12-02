@@ -22,8 +22,8 @@ State on 2026-12-01.
 | 2.10 follow-up | #60 | `feat/newer-read-only` | Merged (`60adec9b`) |
 | 2.14 | #62 | `feat/prop-overrides` | Merged (arch/next `0620c016`) |
 | 2.8 PR 1 | #78 | `feat/prop-arrangements` | Merged (arch/next `0620c016`); every placement setting of an arrangement, drawn through `Draw` |
-| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Paused: unfinished work pushed, next after #84: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
-| 2.7 PR 1 | #84 | `feat/format-core` | Fixing the review notes below: language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
+| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Building, up to date with `arch/next` `0620c016`: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
+| 2.7 PR 1 | #84 | `feat/format-core` | Queued (`18e9fc4b`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
@@ -47,20 +47,9 @@ State on 2026-12-01.
   Suspected, not proven: worktrees of different commits overwrite each other's artifacts there when they build at
   the same time. The train used its own `CARGO_TARGET_DIR`.
 
-### Review of 2.7 PR 1 (#84, `d187853d`), by reading only
-
-Nothing was built or run. To fix and test before the pull request is ready:
-
-1. `parse.rs` `block`: each `let` recurses without `enter()`, so many `let` lines can overflow the stack.
-2. `parse.rs` `if_expr`: tries the block form, then parses again as a call. Calls nested in the condition
-   (`if(if(if(a, b, c), b, c), b, c)`) double the work per level.
-3. `eval.rs`: the step budget does not bound size. `let b = a & a`, repeated, doubles a text per line and can use
-   up the memory within 10,000 steps. Limit the length of texts and lists.
-4. Template formulas change, against "templates behave as before": `5--3` was 8 and is now 5 (a comment); `"
-"` in a
-   text is now a line break; parameters named like a keyword (`in`, `div`, `empty`, ...) no longer parse. The template
-   dialect needs its own lexer options and tests for these.
-5. `parse.rs` `tier`: operator chains inside nested parentheses may build a tree much deeper than `MAX_DEPTH`; test it.
+- 2.7 PR 1 (#84): the five notes from reading and the nine findings of the Opus review are fixed. Left open: templates
+  deeper than 80 levels and formats deeper than 64 are refused, flat `+` and `&` chains count too (the old template
+  parser had no limit). Lifting it needs left chains evaluated, printed and dropped in a loop.
 
 ## Questions for the maintainer
 
