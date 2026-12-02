@@ -1008,7 +1008,6 @@ No such object: {}	Böyle bir nesne yok: {}
 No surge protective device at the supply (IEC 60364-4-44)	Beslemede aşırı gerilim koruma cihazı yok (IEC 60364-4-44)
 No template of the user is named {}	{} adında bir kullanıcı şablonu yok
 No terminal {}	{} klemensi yok
-No user defined property {}	{} kullanıcı tanımlı özelliği yok
 No wires at the pins of {}	{} pinlerinde tel yok
 Nominal discharge current	Nominal deşarj akımı
 Non-return valve	Çek valf
@@ -1177,7 +1176,6 @@ Panel layout settings	Pano yerleşimi ayarları
 Panel legend	Pano lejantı
 Parallel to the roof on roof hooks	Çatı kancaları üzerinde çatıya paralel
 Part accessories	Parça aksesuarları
-Part data is maintained in the parts management	Parça verileri parça yönetiminde tutulur
 Part description	Parça açıklaması
 Part differs	Parça farklı
 Part note	Parça notu

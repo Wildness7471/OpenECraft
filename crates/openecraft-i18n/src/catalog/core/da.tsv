@@ -1008,7 +1008,6 @@ No such object: {}	Intet sådant objekt: {}
 No surge protective device at the supply (IEC 60364-4-44)	Ingen overspændingsbeskyttelse ved forsyningen (IEC 60364-4-44)
 No template of the user is named {}	Ingen af brugerens skabeloner hedder {}
 No terminal {}	Ingen klemme {}
-No user defined property {}	Ingen brugerdefineret egenskab {}
 No wires at the pins of {}	Ingen ledere ved benene på {}
 Nominal discharge current	Nominel afledningsstrøm
 Non-return valve	Kontraventil
@@ -1177,7 +1176,6 @@ Panel layout settings	Indstillinger for tavlelayout
 Panel legend	Tavlelegende
 Parallel to the roof on roof hooks	Parallelt med taget på tagkroge
 Part accessories	Artikeltilbehør
-Part data is maintained in the parts management	Artikeldata vedligeholdes i artikelstyringen
 Part description	Artikelbeskrivelse
 Part differs	Artikel afviger
 Part note	Artikelbemærkning

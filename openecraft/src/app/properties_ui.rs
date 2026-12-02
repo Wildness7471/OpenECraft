@@ -118,7 +118,7 @@ impl App {
     pub(super) fn import_property_library(&mut self, ctx: &egui::Context, text: &str) {
         match Library::from_json(text) {
             Ok(lib) => {
-                let n = { let c = self.session.prj.client; self.session.prj.legacy_mut().property_db.merge(lib, c) };
+                let n = properties::merge_library(self.session.prj.legacy_mut(), lib);
                 self.notify(ctx, tr_fmt!("Imported {} entries of the property library", n));
             }
             Err(e) => self.notify_error(ctx, e),
@@ -208,7 +208,10 @@ fn definitions_tab(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi, 
             }
         });
     });
-    if let Some(d) = edit {
+    if let Some(mut d) = edit {
+        if d.ty == DataType::Quantity {
+            d.default = d.format(&d.default);
+        }
         let choices = d.choices.join(", ");
         st.draft = Some((d, choices));
     }

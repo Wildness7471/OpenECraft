@@ -17,8 +17,9 @@ use std::sync::OnceLock;
 pub use crate::model::properties::{AcceptProperties, Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
-mod value;
-pub use value::PropValue;
+pub use crate::model::prop_rows as rows;
+use crate::model::prop_value as value;
+pub use crate::model::prop_value::PropValue;
 
 impl ObjectClass {
     pub const ALL: [ObjectClass; 8] = [
@@ -323,11 +324,17 @@ impl Library {
     /// the order of the list (so converting a file twice gives the same ids).
     /// Returns the number of ids assigned.
     pub fn assign_ids(&mut self, client: u16) -> usize {
+        self.assign_ids_above(client, 0)
+    }
+
+    /// [`Library::assign_ids`] that skips the ids below `floor`: the rows of a removed
+    /// definition must not come back as the values of another property.
+    pub fn assign_ids_above(&mut self, client: u16, floor: u32) -> usize {
         if client == u16::MAX {
             return 0; // its range would wrap into the built-in one
         }
         let base = (client as u32 + 1) << 16;
-        let next = self.properties.iter().map(|d| d.id.0).filter(|id| id >> 16 == base >> 16).max().map_or(base, |m| m + 1);
+        let next = self.properties.iter().map(|d| d.id.0).filter(|id| id >> 16 == base >> 16).max().map_or(base, |m| m + 1).max(floor);
         let mut n = 0;
         for d in self.properties.iter_mut().filter(|d| d.id.is_none()) {
             d.id = PropId(next + n);
@@ -352,6 +359,11 @@ impl Library {
     /// skipped. A property whose id another one of this library has gets a new id
     /// with the next free one of `client`.
     pub fn merge(&mut self, other: Library, client: u16) -> usize {
+        self.merge_above(other, client, 0)
+    }
+
+    /// [`Library::merge`] with new ids from `floor` on ([`Library::assign_ids_above`]).
+    pub fn merge_above(&mut self, other: Library, client: u16, floor: u32) -> usize {
         let mut n = 0;
         for d in other.properties {
             if builtin_def(&d.key).is_some() || check_user_key(&d.key).is_err() {
@@ -373,7 +385,7 @@ impl Library {
             }
             n += 1;
         }
-        self.assign_ids(client);
+        self.assign_ids_above(client, floor);
         for f in other.functions {
             if functions::builtin_def(&f.key).is_some() {
                 continue;
@@ -458,22 +470,203 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     if !d.unit_group.is_empty() && d.unit_group().is_none() {
         return Err(tr_fmt!("Unknown unit group: {}", d.unit_group));
     }
-    let d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
+    let mut d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
+    // The default is stored like a value: a quantity in SI, so the text API never mixes units.
+    // The stored default itself is not read again (a re-save would take SI as the display unit).
+    let old = prj.property_db.properties.iter().find(|x| x.key == d.key);
+    if old.is_none_or(|o| o.default != d.default || o.ty != d.ty || o.unit_group != d.unit_group) {
+        d.default = d.check(&d.default)?;
+    }
+    if let Some(old) = old {
+        // Values in SI of one group are not values of another: refuse instead of rereading them.
+        if quantity_group(old) != quantity_group(&d) && has_values(prj, old) {
+            return Err(tr_fmt!("{} has values: remove them before changing its unit group or type", d.key));
+        }
+    }
     match prj.property_db.properties.iter_mut().find(|x| x.key == d.key) {
         // A redefinition keeps the identity.
         Some(x) => *x = PropDef { id: x.id, ..d },
         None => prj.property_db.properties.push(PropDef { id: PropId(0), ..d }),
     }
-    prj.property_db.assign_ids(prj.client);
+    let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
+    prj.property_db.assign_ids_above(prj.client, floor);
     Ok(())
 }
 
-/// Removes a user defined property with all its values. Returns the number of
-/// values removed.
+/// Merges a library into the definitions of the project ([`Library::merge`]) the way
+/// [`define`] would: a new id never is one whose rows are left, and a definition with
+/// values keeps its quantity unit group (its entry is skipped, as the values are SI of
+/// that group). Returns the number of entries taken over.
+pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
+    lib.properties.retain(|d| {
+        let old = prj.property_db.properties.iter().find(|x| x.key == d.key || (!d.id.is_none() && x.id == d.id));
+        old.is_none_or(|o| quantity_group(o) == quantity_group(d) || !has_values(prj, o))
+    });
+    // An id with rows but no definition is a removed property's: its rows stay hidden.
+    for d in &mut lib.properties {
+        if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
+            d.id = PropId(0);
+        }
+    }
+    let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
+    let client = prj.client;
+    prj.property_db.merge_above(lib, client, floor)
+}
+
+fn quantity_group(p: &PropDef) -> Option<String> {
+    (p.ty == DataType::Quantity).then(|| p.unit_group.trim().to_string())
+}
+
+/// Whether any object has a value of the user defined property, as a row or as text.
+fn has_values(prj: &Project, d: &PropDef) -> bool {
+    let has = |v: &Values| v.keys().any(|k| split_key(k).0 == d.key);
+    prj.property_rows.has_prop(d.id)
+        || has(&prj.info.properties)
+        || prj.pages.iter().any(|pg| has(&pg.values) || pg.symbols.iter().any(|s| has(&s.values)))
+        || prj.devices.values().any(|x| has(&x.values))
+        || prj.cables.iter().any(|c| has(&c.values))
+}
+
+impl Project {
+    /// Moves the text values of custom and unit properties from the `values` maps of the
+    /// project, pages, symbols, devices and cables into property rows (the upgrade to
+    /// file format 4). A value of an object that has a row already stays in its map, where
+    /// the row hides it. Returns the number moved.
+    pub fn move_values_to_rows(&mut self) -> usize {
+        self.sync_device_ids();
+        let backed: BTreeMap<String, PropDef> = crate::schema::Schema::of(self).iter().filter(|d| rows_backed(d)).map(|d| (d.key.clone(), d.clone())).collect();
+        if backed.is_empty() {
+            return 0;
+        }
+        let mut found: Vec<(rows::ObjectId, PropId, u16, PropValue)> = Vec::new();
+        let mut collect = |object: rows::ObjectId, values: &Values| {
+            for (key, text) in values {
+                let (name, index) = split_key(key);
+                if let Some(d) = backed.get(name).filter(|_| !text.is_empty()) {
+                    found.push((object, d.id, index.unwrap_or(0), d.parse_value(text)));
+                }
+            }
+        };
+        collect(0, &self.info.properties);
+        for pg in &self.pages {
+            collect(pg.id, &pg.values);
+            pg.symbols.iter().for_each(|s| collect(s.id, &s.values));
+        }
+        for (tag, d) in &self.devices {
+            if let Some(id) = self.device_ids.get(tag) {
+                collect(*id, &d.values);
+            }
+        }
+        self.cables.iter().for_each(|c| collect(c.id, &c.values));
+        let moved = found.len();
+        for (object, prop, index, value) in found {
+            if self.property_rows.get(object, prop, index).is_none() {
+                self.property_rows.set(object, prop, index, Some(value));
+            }
+        }
+        let gone = |k: &String| backed.contains_key(split_key(k).0);
+        self.info.properties.retain(|k, _| !gone(k));
+        for pg in &mut self.pages {
+            pg.values.retain(|k, _| !gone(k));
+            pg.symbols.iter_mut().for_each(|s| s.values.retain(|k, _| !gone(k)));
+        }
+        self.devices.values_mut().for_each(|d| d.values.retain(|k, _| !gone(k)));
+        self.cables.iter_mut().for_each(|c| c.values.retain(|k, _| !gone(k)));
+        moved
+    }
+}
+
+/// The rows of an object as key and text, the way the `values` of an object that is
+/// copied hold them (clipboard, macros).
+pub fn row_texts(prj: &Project, object: rows::ObjectId) -> Vec<(String, String)> {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows
+        .of_object(object)
+        .filter_map(|(prop, index, value)| {
+            let key = &schema.by_id(prop)?.key;
+            Some((if index > 0 { format!("{key}[{index}]") } else { key.clone() }, rows::text_of(value)))
+        })
+        .collect()
+}
+
+/// The `values` of an object with its rows as text (a row hides the text of its key):
+/// what the object held before file format 4.
+fn merged_values(prj: &Project, object: rows::ObjectId, values: &Values) -> Values {
+    let mut out = values.clone();
+    out.extend(row_texts(prj, object));
+    out
+}
+
+/// The pages with the rows of their objects as text values. Revisions, baselines and the
+/// comparison between projects read pages this way: a snapshot of an older file holds
+/// its values in the maps, one of a newer file has them in its rows, and both look
+/// the same.
+pub fn pages_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Page]> {
+    let has = |pg: &Page| prj.property_rows.has_object(pg.id) || pg.symbols.iter().any(|s| prj.property_rows.has_object(s.id));
+    if prj.property_rows.is_empty() || !prj.pages.iter().any(has) {
+        return std::borrow::Cow::Borrowed(&prj.pages);
+    }
+    let mut pages = prj.pages.clone();
+    for pg in pages.iter_mut().filter(|pg| has(pg)) {
+        pg.values = merged_values(prj, pg.id, &pg.values);
+        for s in &mut pg.symbols {
+            s.values = merged_values(prj, s.id, &s.values);
+        }
+    }
+    std::borrow::Cow::Owned(pages)
+}
+
+/// The devices with their rows as text values ([`pages_with_rows`]).
+pub fn devices_with_rows(prj: &Project) -> std::borrow::Cow<'_, BTreeMap<String, DeviceData>> {
+    let has = |tag: &String| prj.device_id(tag).is_some_and(|id| prj.property_rows.has_object(id));
+    if prj.property_rows.is_empty() || !prj.devices.keys().any(has) {
+        return std::borrow::Cow::Borrowed(&prj.devices);
+    }
+    let mut devices = prj.devices.clone();
+    for (tag, d) in devices.iter_mut().filter(|(t, _)| has(t)) {
+        d.values = merged_values(prj, prj.device_id(tag).unwrap_or(0), &d.values);
+    }
+    std::borrow::Cow::Owned(devices)
+}
+
+/// The cables with their rows as text values ([`pages_with_rows`]).
+pub fn cables_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Cable]> {
+    if prj.property_rows.is_empty() || !prj.cables.iter().any(|c| prj.property_rows.has_object(c.id)) {
+        return std::borrow::Cow::Borrowed(&prj.cables);
+    }
+    let mut cables = prj.cables.clone();
+    for c in cables.iter_mut().filter(|c| prj.property_rows.has_object(c.id)) {
+        c.values = merged_values(prj, c.id, &c.values);
+    }
+    std::borrow::Cow::Owned(cables)
+}
+
+/// The project information with its rows as text values ([`pages_with_rows`]).
+pub fn info_with_rows(prj: &Project) -> std::borrow::Cow<'_, ProjectInfo> {
+    if !prj.property_rows.has_object(0) {
+        return std::borrow::Cow::Borrowed(&prj.info);
+    }
+    let mut info = prj.info.clone();
+    info.properties = merged_values(prj, 0, &info.properties);
+    std::borrow::Cow::Owned(info)
+}
+
+/// The number of rows no definition explains or this version cannot read: values of a
+/// newer file, or of a property that was removed. They are kept and written back.
+pub fn unknown_rows(prj: &Project) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown(|id| schema.by_id(id).is_some())
+}
+
+/// Removes a user defined property and its values in the `values` maps. Its rows stay,
+/// hidden (their id is not given again, see [`define`]), so the values come back when
+/// the definition is restored from a library. Returns the number of values removed or
+/// hidden.
 pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
     let Some(i) = prj.property_db.properties.iter().position(|d| d.key == key) else {
         return Err(tr_fmt!("No user defined property {}", key));
     };
+    let hidden = prj.property_rows.count_prop(prj.property_db.properties[i].id);
     prj.property_db.properties.remove(i);
     let mut n = 0;
     let mut purge = |v: &mut Values| {
@@ -489,7 +682,7 @@ pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
     for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()) {
         s.props.retain(|pp| split_key(&pp.key).0 != key);
     }
-    Ok(n)
+    Ok(n + hidden)
 }
 
 // ----------------------------------------------------------------------- objects
@@ -642,9 +835,39 @@ fn values_mut<'a>(prj: &'a mut Project, obj: &Object) -> Option<&'a mut Values> 
     }
 }
 
-/// Stored value of a property (no fallbacks).
-pub fn stored<'a>(prj: &'a Project, obj: &Object, key: &str) -> Option<&'a str> {
-    values(prj, obj)?.get(key).map(String::as_str).filter(|v| !v.is_empty())
+/// Whether the values of a definition are rows ([`rows`]): custom properties and
+/// quantities. The built-in text values stay in the `values` maps.
+fn rows_backed(d: &PropDef) -> bool {
+    (!d.builtin || d.unit_group().is_some()) && !d.id.is_none()
+}
+
+/// The hidden id the rows of an object are keyed by; the project is 0, a part has none.
+pub fn object_id(prj: &Project, obj: &Object) -> Option<rows::ObjectId> {
+    match obj {
+        Object::Project => Some(0),
+        Object::Page(id) | Object::Function(id) => Some(*id),
+        Object::Device(tag) => prj.device_id(tag),
+        Object::Cable(tag) => prj.cable(tag).map(|c| c.id),
+        Object::Part(_) => None,
+    }
+}
+
+/// The row of a property of an object, as text.
+fn row_text(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Option<String> {
+    if prj.property_rows.is_empty() || !rows_backed(d) {
+        return None;
+    }
+    let value = prj.property_rows.get(object_id(prj, obj)?, d.id, split_key(key).1.unwrap_or(0))?;
+    Some(rows::text_of(value)).filter(|t| !t.is_empty())
+}
+
+/// Stored value of a property (no fallbacks): the row of a custom or unit property,
+/// else the text in the object's `values`.
+pub fn stored<'a>(prj: &'a Project, obj: &Object, key: &str) -> Option<std::borrow::Cow<'a, str>> {
+    if let Some(text) = def(prj, key).and_then(|d| row_text(prj, obj, d, key)) {
+        return Some(text.into());
+    }
+    values(prj, obj)?.get(key).map(String::as_str).filter(|v| !v.is_empty()).map(Into::into)
 }
 
 /// The level of the resolution chain a value comes from.
@@ -769,7 +992,7 @@ pub fn origin(prj: &Project, obj: &Object, key: &str) -> Origin {
 /// Sets a property ("" removes the value).
 pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<(), String> {
     let d = valid_key(prj, key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?.clone();
-    if !obj.classes(prj).contains(&d.class) {
+    if !obj.classes(prj).iter().any(|c| crate::schema::applies(&d, *c)) {
         return Err(tr_fmt!("{} is not a property of {}", d.title(), obj.title(prj)));
     }
     if d.read_only {
@@ -789,6 +1012,9 @@ pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<()
         return set_field(prj, obj, key, &v);
     }
     let missing = tr_fmt!("No such object: {}", obj.title(prj));
+    if rows_backed(&d) {
+        return set_row(prj, obj, &d, key, &v).ok_or(missing);
+    }
     let values = values_mut(prj, obj).ok_or(missing)?;
     if v.is_empty() {
         values.remove(key);
@@ -801,6 +1027,52 @@ pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<()
         }
     }
     Ok(())
+}
+
+/// The id rows of an existing object are written under; a device without a place yet
+/// gets one (its entry in `devices` keeps it). `None`: the object does not exist.
+fn row_object(prj: &mut Project, obj: &Object) -> Option<rows::ObjectId> {
+    match obj {
+        Object::Device(tag) if tag.is_empty() => None,
+        Object::Device(tag) => {
+            if let Some(id) = prj.device_id(tag) {
+                return Some(id);
+            }
+            prj.devices.entry(tag.clone()).or_default();
+            let id = prj.new_id();
+            prj.device_ids.insert(tag.clone(), id);
+            Some(id)
+        }
+        _ => object_id(prj, obj).filter(|_| obj.exists(prj)),
+    }
+}
+
+/// Writes the row of a custom or unit property (`checked` is its checked text, "" removes
+/// it) and drops the text an older file may still hold in the object's `values`. `None`:
+/// the object does not exist.
+fn set_row(prj: &mut Project, obj: &Object, d: &PropDef, key: &str, checked: &str) -> Option<()> {
+    let value = (!checked.is_empty()).then(|| d.parse_value(checked));
+    let id = match (obj, &value) {
+        (Object::Device(tag), None) => prj.device_id(tag),
+        _ => Some(row_object(prj, obj)?),
+    };
+    let text = match obj {
+        Object::Device(tag) => prj.devices.get_mut(tag).map(|d| &mut d.values),
+        _ => values_mut(prj, obj),
+    };
+    if let Some(text) = text {
+        text.remove(key);
+    }
+    if let Some(id) = id {
+        prj.property_rows.set(id, d.id, split_key(key).1.unwrap_or(0), value);
+    }
+    if let Object::Device(tag) = obj {
+        let kept = prj.device_id(tag).is_some_and(|id| prj.property_rows.has_object(id));
+        if !kept && prj.devices.get(tag).is_some_and(|d| *d == DeviceData::default()) {
+            prj.devices.remove(tag);
+        }
+    }
+    Some(())
 }
 
 /// Sets a property of a part in the project's parts list: the rated voltage and current,
@@ -827,7 +1099,7 @@ pub fn keys_of<'a>(prj: &'a Project, obj: &Object, relevant: bool, filled: bool)
     let groups = function_def(prj, obj).map(|f| f.category.groups());
     let channels=if let Object::Function(id)=obj {find_symbol(prj,*id).and_then(|(_,s)|prj.symbol(&s.sym)).map(|d|d.plc_channels.len()).unwrap_or(0)} else {0};
     let mut out = Vec::new();
-    for d in all_defs(prj).filter(|d| classes.contains(&d.class)) {
+    for d in all_defs(prj).filter(|d| classes.iter().any(|c| crate::schema::applies(d, *c))) {
         if relevant && !d.group.is_common() && !(channels>0 && d.group==Group::Plc) && groups.is_some_and(|g| !g.contains(&d.group)) {
             continue;
         }
@@ -850,11 +1122,17 @@ pub fn undefined_values(prj: &Project, obj: &Object) -> Vec<(String, String)> {
 /// Copies all stored values of one object to others (of the same kind).
 pub fn copy_values(prj: &mut Project, from: &Object, to: &[Object]) -> usize {
     let src = values(prj, from).cloned().unwrap_or_default();
+    let src_rows: Vec<_> = object_id(prj, from).map(|id| prj.property_rows.of_object(id).map(|(p, i, v)| (p, i, v.clone())).collect()).unwrap_or_default();
     let mut n = 0;
     for obj in to.iter().filter(|o| *o != from) {
         if let Some(v) = values_mut(prj, obj) {
             v.extend(src.clone());
             n += 1;
+            if let Some(id) = (!src_rows.is_empty()).then(|| row_object(prj, obj)).flatten() {
+                for (p, i, v) in &src_rows {
+                    prj.property_rows.set(id, *p, *i, Some(v.clone()));
+                }
+            }
         }
     }
     n
@@ -1178,6 +1456,12 @@ pub fn statistics(prj: &Project) -> BTreeMap<ObjectClass, usize> {
     prj.pages.iter().flat_map(|p| p.symbols.iter()).for_each(|s| count(&s.values));
     prj.devices.values().for_each(|d| count(&d.values));
     prj.cables.iter().for_each(|c| count(&c.values));
+    let schema = crate::schema::Schema::of(prj);
+    for prop in prj.property_rows.props() {
+        if let Some(d) = schema.by_id(prop) {
+            *out.entry(d.class).or_insert(0) += prj.property_rows.count_prop(prop);
+        }
+    }
     out
 }
 

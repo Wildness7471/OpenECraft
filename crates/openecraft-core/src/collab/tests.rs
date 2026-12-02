@@ -460,3 +460,84 @@ fn device_ids_need_no_project_lock_and_survive_a_merge() {
     let out = merge(&sh.base, &prj, &owned);
     assert_eq!(out.device_id(&tag), prj.device_id(&tag));
 }
+
+/// A project with a custom text property of symbols and of the project, a symbol on each page.
+fn project_with_rows() -> (Project, crate::properties::PropId) {
+    use crate::properties::{self, DataType, ObjectClass, PropDef};
+    let mut prj = project();
+    for (i, page) in prj.pages.iter_mut().enumerate() {
+        page.symbols.push(crate::model::SymbolInst { id: 100 + i as u64, sym: "coil".into(), tag: format!("-K{i}"), ..Default::default() });
+    }
+    prj.normalize();
+    properties::define(&mut prj, PropDef { key: "user.note".into(), name: "Note".into(), class: ObjectClass::Function, ty: DataType::Text, ..Default::default() }).unwrap();
+    properties::define(&mut prj, PropDef { key: "user.project_note".into(), name: "Project note".into(), class: ObjectClass::Project, ty: DataType::Text, ..Default::default() }).unwrap();
+    let id = properties::all_defs(&prj).find(|d| d.key == "user.note").unwrap().id;
+    (prj, id)
+}
+
+#[test]
+fn a_row_of_a_symbol_is_a_change_of_its_page_and_a_row_of_the_project_one_of_the_project() {
+    use crate::properties::{self, Object};
+    let (a, _) = project_with_rows();
+    let (_, p2) = ids(&a);
+    let mut b = a.clone();
+    properties::set(&mut b, &Object::Function(101), "user.note", "x").unwrap();
+    assert_eq!(changes(&a, &b), [Target::Page(p2)].into(), "only the page of the symbol");
+    let mut c = a.clone();
+    properties::set(&mut c, &Object::Project, "user.project_note", "x").unwrap();
+    assert_eq!(changes(&a, &c), [Target::Project].into());
+    assert!(!same_data(&a, &c) && same_data(&a, &b));
+}
+
+#[test]
+fn rows_are_merged_by_object_and_property_from_the_side_that_owns_them() {
+    use crate::properties::{self, Object};
+    let (base, note) = project_with_rows();
+    let (_, p2) = ids(&base);
+    // The server has a row on page 1 and the project; I hold the lock of page 2 and wrote there.
+    let mut theirs = base.clone();
+    properties::set(&mut theirs, &Object::Function(100), "user.note", "theirs on page 1").unwrap();
+    properties::set(&mut theirs, &Object::Project, "user.project_note", "theirs").unwrap();
+    let mut mine = base.clone();
+    properties::set(&mut mine, &Object::Function(101), "user.note", "mine on page 2").unwrap();
+    properties::set(&mut mine, &Object::Function(100), "user.note", "mine on page 1 (not locked)").unwrap();
+    properties::set(&mut mine, &Object::Project, "user.project_note", "mine (not locked)").unwrap();
+    let out = merge(&theirs, &mine, &Owned { project: false, pages: [p2].into() });
+    let text = |out: &Project, object: u64| out.property_rows.get(object, note, 0).map(|v| v.to_text());
+    assert_eq!(text(&out, 101).as_deref(), Some("mine on page 2"));
+    assert_eq!(text(&out, 100).as_deref(), Some("theirs on page 1"));
+    assert_eq!(properties::get(&out, &Object::Project, "user.project_note"), "theirs");
+    // With the project lock the project row is mine; page 1 is still theirs.
+    let out = merge(&theirs, &mine, &Owned { project: true, pages: [p2].into() });
+    assert_eq!(properties::get(&out, &Object::Project, "user.project_note"), "mine (not locked)");
+    assert_eq!(text(&out, 100).as_deref(), Some("theirs on page 1"));
+    // A row I removed on my page is removed in the result.
+    let mut cleared = mine.clone();
+    properties::set(&mut cleared, &Object::Function(101), "user.note", "").unwrap();
+    let out = merge(&mine, &cleared, &Owned { project: false, pages: [p2].into() });
+    assert_eq!(text(&out, 101), None);
+}
+
+#[test]
+fn rows_of_many_pages_are_compared_by_page() {
+    use crate::properties::{self, Object};
+    let (mut a, _) = project_with_rows();
+    for i in 0..300u64 {
+        let id = 1000 + 3 * i;
+        let mut pg = Page::new(id, &format!("p{i}"), "", crate::model::PageKind::Schematic);
+        pg.symbols.push(crate::model::SymbolInst { id: id + 1, sym: "coil".into(), tag: format!("-Q{i}"), ..Default::default() });
+        a.pages.push(pg);
+    }
+    a.normalize();
+    for i in 0..300u64 {
+        properties::set(&mut a, &Object::Function(1001 + 3 * i), "user.note", "x").unwrap();
+    }
+    let mut b = a.clone();
+    assert!(changes(&a, &b).is_empty());
+    properties::set(&mut b, &Object::Function(1001 + 3 * 123), "user.note", "y").unwrap();
+    assert_eq!(changes(&a, &b), [Target::Page(1000 + 3 * 123)].into());
+    // Merged: the page I own brings its row, the others stay as the server has them.
+    let merged = merge(&a, &b, &Owned { project: false, pages: [1000 + 3 * 123].into() });
+    assert_eq!(properties::get(&merged, &Object::Function(1001 + 3 * 123), "user.note"), "y");
+    assert_eq!(properties::get(&merged, &Object::Function(1001 + 3 * 7), "user.note"), "x");
+}

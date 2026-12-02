@@ -48,7 +48,22 @@ impl Project {
     /// Whether every device has an id and no id is left over.
     pub(crate) fn device_ids_current(&self) -> bool {
         let tags = self.device_tags();
-        tags.len() == self.device_ids.len() && tags.iter().all(|t| self.device_ids.contains_key(*t))
+        tags.len() == self.device_ids.len() && tags.iter().all(|t| self.device_ids.contains_key(*t)) && !self.has_dead_rows()
+    }
+
+    /// Whether property rows of objects that are gone are left (see [`Project::sync_device_ids`]).
+    fn has_dead_rows(&self) -> bool {
+        if self.property_rows.is_empty() {
+            return false;
+        }
+        let live = self.live_ids();
+        let schema = crate::schema::Schema::of(self);
+        self.property_rows.has_dead(|id| live.contains(&id), |p| schema.by_id(p).is_some())
+    }
+
+    /// The ids of all objects, and 0 for the project itself.
+    fn live_ids(&self) -> BTreeSet<u64> {
+        self.object_ids().into_iter().chain([0]).collect()
     }
 
     /// Gives every device without one an id and drops the ids of devices that are
@@ -61,6 +76,13 @@ impl Project {
                 let id = self.new_id();
                 self.device_ids.insert(tag, id);
             }
+        }
+        // The values of an object that is gone go with it; those of a removed definition
+        // or of a property this version does not know stay, hidden.
+        if self.has_dead_rows() {
+            let live = self.live_ids();
+            let known: BTreeSet<_> = self.property_rows.props().into_iter().filter(|p| crate::schema::Schema::of(self).by_id(*p).is_some()).collect();
+            self.property_rows.retain_objects(|id| live.contains(&id), |p| known.contains(&p));
         }
     }
 

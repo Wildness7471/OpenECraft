@@ -374,6 +374,7 @@ No such section	Такого розділу немає
 No symbol with id {}	Немає символу з ідентифікатором {}
 No terminal {} on strip {}	Немає клеми {} на колодці {}
 No title block of the project named {}	Немає основного напису проєкту з назвою {}
+No user defined property {}	Немає користувацької властивості {}
 Nominal size	Номінальний розмір
 Not OK	Не OK
 Not a language code: {}	Не код мови: {}
@@ -432,6 +433,7 @@ Panel layout	Компонування шафи
 Parameter {} has the wrong type	Параметр {} має неправильний тип
 Part	Виріб
 Part data	Дані виробу
+Part data is maintained in the parts management	Дані виробів ведуться в керуванні виробами
 Part number	Номер виробу
 Part number already exists	Номер виробу вже існує
 Part {}	Виріб {}
