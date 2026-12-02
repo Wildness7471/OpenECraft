@@ -59,20 +59,15 @@
    "at": 1796254306.873948
   }
  },
- "ready": {},
- "returned": {
+ "ready": {
   "feat/typed-wiring": {
-   "at": 1796253608.9779854,
-   "files": [
-    "crates/openecraft-api/src/builtin.rs",
-    "crates/openecraft-core/src/engine/ctx.rs",
-    "docs/architecture.md"
-   ],
+   "at": 1796255348.7088234,
    "lane": "A",
-   "sha": "a019d0f44384164389dfd91837590f39c23de4f1",
-   "why": "conflicts with arch/next or a branch queued before it"
+   "on": {},
+   "sha": "f02f7cefc86f19c0c26b33de400459dc41d82a21"
   }
  },
+ "returned": {},
  "sick": {},
  "train": null,
  "version": 1
