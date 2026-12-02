@@ -141,7 +141,6 @@ fn moving_a_part_routes_its_component_only() {
     assert_eq!(q.recomputed("routing_component"), 3);
     same(&after.0 .0, &after.1 .0, "moved");
     // And the other enclosure: only its component again.
-    let mut moved = moved;
     let id = moved.layout.enclosures[0].items.iter().find(|i| jobs.iter().any(|j| j.ends.iter().any(|e| e.item == Some(i.id)))).unwrap().id;
     moved.layout.enclosures[0].items.iter_mut().find(|i| i.id == id).unwrap().x += 40.0;
     both(&moved, &mut q);
