@@ -466,6 +466,28 @@ fn commits_write_library_files_and_move_old_items() {
 }
 
 #[test]
+fn a_commit_of_forms_keeps_their_other_fields_and_macros_are_files() {
+    let dir = temp_dir("library-forms-fields").join("plant");
+    let mut prj = with_items();
+    prj.forms.default_title_block = "TB1".into();
+    prj.layout.macros.push(crate::panel::PanelMacro { name: "Row".into(), ..Default::default() });
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    assert!(library_files(&dir).iter().any(|f| f.starts_with("library/general/macro/")));
+    let mut edited = folder.load().unwrap().project;
+    assert!(edited == prj);
+    edited.forms.title_blocks[0].name = "TB3".into();
+    folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
+    assert!(dir.join("data/forms.json").exists());
+    assert!(folder.load().unwrap().project == edited);
+    let last = edited.clone();
+    edited.layout.macros.clear();
+    folder.commit(&crate::store::Changeset::between(Some(&last), &edited).unwrap()).unwrap();
+    assert!(!library_files(&dir).iter().any(|f| f.starts_with("library/general/macro/")));
+    assert!(folder.load().unwrap().project == edited);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
 fn library_items_round_trip_through_an_archive() {
     let base = temp_dir("library-oecz");
     let prj = with_items();

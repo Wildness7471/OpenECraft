@@ -7,7 +7,7 @@ fn only_files_of_known_kinds_and_the_standard_are_library_files() {
     for yes in ["library/general/part/a~1.json", "library/general/title_block.order.json", "library/general/symbol/x.json"] {
         assert!(is_file(yes), "{yes}");
     }
-    for no in ["library/macro.json", "library/other/part/a.json", "library/general/macro/a.json", "library/general/part/a.json.tmp", "library/general/part/a/b.json", "library/general/part", "library/general/part/.json", "data/parts/a.json"] {
+    for no in ["library/macro.json", "library/other/part/a.json", "library/general/other/a.json","library/general/part/a.json.tmp", "library/general/part/a/b.json", "library/general/part", "library/general/part/.json", "data/parts/a.json"] {
         assert!(!is_file(no), "{no}");
     }
 }

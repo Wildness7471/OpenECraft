@@ -26,7 +26,6 @@ const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
 /// The index of the split format on disk.
 const INDEX_FILE: &str = "project.json";
-const FORMS_FILE: &str = "data/forms.json";
 const LIBRARY: &str = library::DIR;
 const MANIFEST_FILE: &str = "manifest.json";
 const PDF_FILE: &str = "project.pdf";
@@ -271,9 +270,7 @@ impl ProjectFolder {
         let mut removed = changes.removed.clone();
         removed.extend(library::extract(&mut records)?);
         removed.extend(library::removals(&changes.removed));
-        if changes.records.contains_key(FORMS_FILE) {
-            removed.extend(library::stale(&records, seen.keys()));
-        }
+        removed.extend(library::stale(&records, &changes.records, seen.keys()));
         let all = [&changes.pages, &records, &changes.files];
         let named = all.iter().flat_map(|set| set.iter()).filter(|(name, _)| *name != storage::INDEX);
         for (name, content) in named.chain(records.get_key_value(storage::INDEX)) {

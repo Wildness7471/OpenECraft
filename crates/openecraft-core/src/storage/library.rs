@@ -31,8 +31,8 @@ pub const VERSION: u32 = 1;
 enum Source {
     /// A list stored as one record file per item (`data/<folder>/`), named by this field.
     List { folder: &'static str, key: &'static str },
-    /// A list of `Forms` (`data/forms.json`), named by its `name`.
-    Forms(&'static str),
+    /// A list field of a whole-file record (`data/forms.json`, `data/layout.json`), named by its `name`.
+    Whole { file: &'static str, field: &'static str },
 }
 
 struct Kind {
@@ -42,12 +42,13 @@ struct Kind {
 
 const FORMS: &str = "data/forms.json";
 
-const KINDS: [Kind; 5] = [
+const KINDS: [Kind; 6] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number" } },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key" } },
-    Kind { name: "title_block", source: Source::Forms("title_blocks") },
-    Kind { name: "plot_frame", source: Source::Forms("frames") },
-    Kind { name: "report_scheme", source: Source::Forms("schemes") },
+    Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks" } },
+    Kind { name: "plot_frame", source: Source::Whole { file: FORMS, field: "frames" } },
+    Kind { name: "macro", source: Source::Whole { file: "data/layout.json", field: "macros" } },
+    Kind { name: "report_scheme", source: Source::Whole { file: FORMS, field: "schemes" } },
 ];
 
 #[derive(Serialize, Deserialize)]
@@ -124,8 +125,8 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
                     moved.push(path);
                 }
             }
-            Source::Forms(field) => {
-                let Some(content) = files.get(FORMS) else { continue };
+            Source::Whole { file, field } => {
+                let Some(content) = files.get(file) else { continue };
                 let mut fields: BTreeMap<String, Box<RawValue>> = serde_json::from_slice(content).map_err(|e| e.to_string())?;
                 let Some(list) = fields.get(field).and_then(|raw| serde_json::from_str::<Vec<Value>>(raw.get()).ok()) else { continue };
                 let names: Vec<Option<String>> = list.iter().map(|item| item.get("name").and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from)).collect();
@@ -139,8 +140,7 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
                 }
                 files.insert(order_path(kind), order_file(&stems)?);
                 fields.remove(field);
-                files.insert(FORMS.into(), line(&fields)?);
-                moved.push(FORMS.into());
+                files.insert(file.into(), line(&fields)?);
             }
         }
     }
@@ -161,10 +161,11 @@ pub fn removals(removed: &BTreeSet<String>) -> BTreeSet<String> {
     out
 }
 
-/// Of the library files of the items of `Forms` that the folder knows, those the new
-/// forms (`files`, after [`extract`]) no longer hold.
-pub fn stale<'a>(files: &Files, known: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
-    let forms: Vec<&Kind> = KINDS.iter().filter(|k| matches!(k.source, Source::Forms(_))).collect();
+/// Of the library files that the folder knows, those of items of a whole-file record
+/// that `changed` holds (before [`extract`]) which the new `files` (after it) no
+/// longer hold.
+pub fn stale<'a>(files: &Files, changed: &Files, known: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
+    let forms: Vec<&Kind> = KINDS.iter().filter(|k| matches!(k.source, Source::Whole { file, .. } if changed.contains_key(file))).collect();
     known.filter(|rel| !files.contains_key(*rel) && forms.iter().any(|k| rel.starts_with(&item_dir(k)) || **rel == order_path(k))).cloned().collect()
 }
 
@@ -198,20 +199,20 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
                     files.insert(format!("{folder}/order.json"), line(&stems)?);
                 }
             }
-            Source::Forms(field) => {
+            Source::Whole { file, field } => {
                 if items.is_empty() {
                     continue;
                 }
                 let order = order.unwrap_or_default();
                 let rank = |stem: &str| order.iter().position(|s| s == stem).unwrap_or(usize::MAX);
                 items.sort_by_key(|(stem, _)| rank(stem));
-                let mut fields: BTreeMap<String, Box<RawValue>> = match files.get(FORMS) {
+                let mut fields: BTreeMap<String, Box<RawValue>> = match files.get(file) {
                     Some(content) => serde_json::from_slice(content).map_err(|e| e.to_string())?,
                     None => BTreeMap::new(),
                 };
                 let list: Vec<&Value> = items.iter().map(|(_, envelope)| &envelope.item).collect();
                 fields.insert(field.into(), serde_json::value::to_raw_value(&list).map_err(|e| e.to_string())?);
-                files.insert(FORMS.into(), line(&fields)?);
+                files.insert(file.into(), line(&fields)?);
             }
         }
     }
