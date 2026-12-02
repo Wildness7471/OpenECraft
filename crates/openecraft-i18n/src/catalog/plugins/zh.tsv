@@ -301,7 +301,6 @@ Figure	指标
 File to write (xlsx)	要写入的文件 (xlsx)
 Files cannot be written here: leave out the path to get the content	此处无法写入文件：省略路径即可获取内容
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	在所有（已筛选）行的某一列中查找并替换文本；不指定查找内容时，用替换内容填充该列
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	在整个项目中查找文本：页、设备标识符、功能文本、自由文本、线号、端子、电缆、部件、描述
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	查找可容纳布局的机柜系统最小标准尺寸并应用
 Fingerprint of the message as shown by check	消息的指纹（如 check 所示）
 First address of the subnet, e.g. 192.168.0.0	子网的第一个地址，例如 192.168.0.0
@@ -654,7 +653,6 @@ Only shows the package, no job is recorded	仅显示包，不记录作业
 Only shows what would change	仅显示将要更改的内容
 Only the pages of this work area (list_structure)	仅限此工作区的页 (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	仅限这些标识字母（以逗号分隔，例如 K,Q）
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	仅限这些类型，以逗号分隔：page, device, function_text, text, wire_number, terminal, cable, part, description
 Only these kinds, separated by commas: page, function_text, text, description	仅限这些类型，以逗号分隔：page, function_text, text, description
 Only these pages (names separated by commas)	仅限这些页（名称以逗号分隔）
 Only this part number	仅限此部件编号

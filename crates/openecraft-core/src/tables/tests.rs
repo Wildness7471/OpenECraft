@@ -729,3 +729,50 @@ fn unchanged_property_value_is_not_a_change_even_on_a_released_page() {
     assert!(!set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "5.5 kW", &ViewUnits::new()).unwrap());
     assert!(set_cell(&mut prj, &open, TableKind::Devices, "-K1", n, "6 kW", &ViewUnits::new()).unwrap_err().contains("released"));
 }
+
+#[test]
+fn filter_compares_a_defined_property_in_any_unit_by_key_or_name() {
+    use crate::properties::{self, Object};
+    let mut prj = with_power();
+    properties::set(&mut prj, &Object::Device("-Q1".into()), "user.drive_power", "1800 W").unwrap();
+    let (nl, open) = nets(&prj);
+    let all = rows_in(&prj, &nl, &open, TableKind::Devices, &ViewUnits::new());
+    let keys = |f: &str| filter_rows(&prj, TableKind::Devices, &all, f).unwrap().into_iter().map(|r| r.key.clone()).collect::<Vec<_>>();
+    // 5.5 kW is 5500 W, 1800 W is 1.8 kW.
+    assert_eq!(keys("user.drive_power > 2 kW"), ["-K1"]);
+    assert_eq!(keys("user.drive_power < 2000 W"), ["-Q1"]);
+    assert_eq!(keys("user.drive_power >= 1.8 kW").len(), 2);
+    // The short name finds it too; a bare number is in the base unit (W).
+    assert_eq!(keys("drive_power > 5000"), ["-K1"]);
+    // Text filters stay as they were.
+    assert_eq!(keys("-K1"), ["-K1"]);
+    assert_eq!(keys("").len(), all.len());
+}
+
+#[test]
+fn filter_refuses_an_unknown_property_and_a_wrong_unit() {
+    let prj = with_power();
+    let (nl, open) = nets(&prj);
+    let all = rows_in(&prj, &nl, &open, TableKind::Devices, &ViewUnits::new());
+    assert!(filter_rows(&prj, TableKind::Devices, &all, "no_such_property > 1").unwrap_err().contains("no_such_property"));
+    assert!(filter_rows(&prj, TableKind::Devices, &all, "user.drive_power > 2 m").is_err());
+    assert!(filter_rows(&prj, TableKind::Devices, &all, "user.drive_power >").unwrap().is_empty());
+    // A name no definition has is refused whatever the rows are.
+    assert!(filter_rows(&prj, TableKind::Devices, &[], "no_such_property > 1").is_err());
+    assert!(filter_rows(&prj, TableKind::Pages, &[], "no_such_property > 1").is_err());
+}
+
+#[test]
+fn text_filters_with_an_operator_character_stay_text() {
+    let prj = with_power();
+    let (nl, open) = nets(&prj);
+    let row = |key: &str, cell: &str| Row { key: key.into(), cells: vec![cell.into()], target: None, locked: false };
+    let rows = [row("1", "a=b"), row("2", "230V~"), row("3", "Q1!")];
+    for kind in [TableKind::Connections, TableKind::Parts, TableKind::Terminals] {
+        assert_eq!(filter_rows(&prj, kind, &rows, "a=b").unwrap().len(), 1, "{kind:?}");
+        assert_eq!(filter_rows(&prj, kind, &rows, "230V~").unwrap().len(), 1);
+        assert_eq!(filter_rows(&prj, kind, &rows, "Q1!").unwrap().len(), 1);
+    }
+    let all = rows_in(&prj, &nl, &open, TableKind::Devices, &ViewUnits::new());
+    assert!(filter_rows(&prj, TableKind::Devices, &all, "230V~").unwrap().is_empty());
+}
