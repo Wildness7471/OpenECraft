@@ -65,7 +65,7 @@ fn a_renamed_property_keeps_its_id_and_values() {
     run(&mut s, "set_properties", json!({"object":"device:-K1","values":{"user.code":"A7"}})).unwrap();
     let r = run(&mut s, "rename_property", json!({"property":"user.code","key":"user.customer_code"})).unwrap();
     assert_eq!(r["property"]["id"], d["id"]);
-    assert_eq!(r["values_moved"], 1);
+    assert_eq!(r["values_moved"], 0, "the value is a row of the id: it follows without moving");
     let by_id = run(&mut s, "rename_property", json!({"property":d["id"].to_string(),"key":"user.cc"})).unwrap();
     assert_eq!(by_id["property"]["key"], "user.cc");
     let q = run(&mut s, "query_property", json!({"path":"cc","kind":"device"})).unwrap();
