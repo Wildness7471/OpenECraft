@@ -70,17 +70,21 @@ impl App {
         });
         self.monitor_setups.follower = follower;
         if let Some(layout) = restored {
-            // Only the places: the workspace, ribbon and navigator tab stay as they are.
-            self.apply_windows(&layout);
-            self.shell.windows.clamp(&monitors);
-            if let Some(place) = layout.main_window {
-                for c in crate::monitors::main_window_commands(&place, &monitors, ppp) {
-                    ctx.send_viewport_cmd(c);
-                }
-                self.monitor_setups.normal = place.geometry;
-                self.monitor_setups.wait = AFTER_RESTORE;
+            for c in self.restore_setup(&layout, &monitors, ppp) {
+                ctx.send_viewport_cmd(c);
             }
         }
+    }
+
+    /// Puts the places of a setup back: only the windows, the workspace, ribbon and
+    /// navigator tab stay as they are. Returns the commands for the main window.
+    pub(super) fn restore_setup(&mut self, layout: &openecraft_shell::workspaces::Layout, monitors: &[Monitor], ppp: f32) -> Vec<egui::ViewportCommand> {
+        self.apply_windows(layout);
+        self.shell.windows.clamp(monitors);
+        let Some(place) = layout.main_window else { return Vec::new() };
+        self.monitor_setups.normal = place.geometry;
+        self.monitor_setups.wait = AFTER_RESTORE;
+        crate::monitors::main_window_commands(&place, monitors, ppp)
     }
 }
 
