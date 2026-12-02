@@ -42,14 +42,26 @@ pub const LANGUAGE_VERSION: u32 = 1;
 /// The names a format reads (the first step of every path that is not a `let` variable),
 /// each once, in the order of the text.
 pub fn names(expr: &Expr) -> Vec<String> {
-    fn walk(e: &Expr, bound: &mut Vec<String>, out: &mut Vec<String>) {
+    let mut out: Vec<String> = Vec::new();
+    for segs in paths(expr) {
+        if !out.contains(&segs[0].name) {
+            out.push(segs[0].name.clone());
+        }
+    }
+    out
+}
+
+/// Every path a format reads that is not a `let` variable, with the places of its names, in
+/// the order of the tree (the paths inside an index come after the path they index).
+pub fn paths(expr: &Expr) -> Vec<&[Seg]> {
+    fn walk<'a>(e: &'a Expr, bound: &mut Vec<&'a str>, out: &mut Vec<&'a [Seg]>) {
         match &e.kind {
             Kind::Path(segs) => {
                 if let Some(first) = segs.first() {
                     // Only a single name without an index is a `let` variable (as in the evaluator).
-                    let variable = segs.len() == 1 && first.index.is_none() && bound.contains(&first.name);
-                    if !variable && !out.contains(&first.name) {
-                        out.push(first.name.clone());
+                    let variable = segs.len() == 1 && first.index.is_none() && bound.contains(&first.name.as_str());
+                    if !variable {
+                        out.push(segs);
                     }
                 }
                 for s in segs {
@@ -75,7 +87,7 @@ pub fn names(expr: &Expr) -> Vec<String> {
             }
             Kind::Let(name, value, body) => {
                 walk(value, bound, out);
-                bound.push(name.clone());
+                bound.push(name.as_str());
                 walk(body, bound, out);
                 bound.pop();
             }

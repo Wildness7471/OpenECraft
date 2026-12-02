@@ -146,6 +146,22 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
         d.key = new_key.into();
     }
+    // The formats that read the property show its new name; their bindings keep their meaning.
+    let new_short = short_name(new_key);
+    let readers: Vec<(usize, bool)> = prj
+        .property_db
+        .properties
+        .iter()
+        .enumerate()
+        .filter(|(_, d)| d.format.bindings.iter().any(|b| b.id == id))
+        .map(|(i, d)| {
+            let unique = |c: &ObjectClass| match Schema::of(prj).by_short_name(*c, new_short) { Ok(found) => found.is_none_or(|f| f.id == id), Err(_) => false };
+            (i, crate::block_format::classes_of(d).iter().all(unique))
+        })
+        .collect();
+    for (i, short_ok) in readers {
+        crate::block_format::rename_in(&mut prj.property_db.properties[i].format, id, &old, new_key, short_ok);
+    }
     Ok(n)
 }
 

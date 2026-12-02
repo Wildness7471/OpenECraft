@@ -17,6 +17,7 @@ pub mod config;
 pub mod cross_select;
 pub mod aml;
 pub mod analysis;
+pub mod block_format;
 pub mod cabledef;
 pub mod checks;
 pub mod conndef;
