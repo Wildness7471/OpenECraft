@@ -718,8 +718,8 @@ Decimal places	Nachkommastellen	Décimales	Decimales
 Decimals	Nachkommastellen	Décimales	Decimales
 Default	Vorgabe	Par défaut	Predeterminado
 Default ({})	Standard ({})	Par défaut ({})	Predeterminado ({})
-Default for this symbol kind	Standard für diese Symbolart	Par défaut pour ce type de symbole	Predeterminado para este tipo de símbolo
 Default for new projects	Standard für neue Projekte	Par défaut pour les nouveaux projets	Predeterminado para proyectos nuevos
+Default for this symbol kind	Standard für diese Symbolart	Par défaut pour ce type de symbole	Predeterminado para este tipo de símbolo
 Default function text	Standardfunktionstext	Texte de fonction par défaut	Texto de función predeterminado
 Default label	Standardbezeichnung	Désignation par défaut	Designación predeterminada
 Default medium	Standardmedium	Fluide par défaut	Medio predeterminado
@@ -1964,8 +1964,8 @@ Outputs	Ausgänge	Sorties	Salidas
 Outside the plot boundary: {}	Außerhalb der Grundstücksgrenze: {}	Hors de la limite du terrain : {}	Fuera del límite de la parcela: {}
 Over the rooms of the building with its eaves on top of the highest level	Über den Räumen des Gebäudes mit der Traufe auf der obersten Ebene	Au-dessus des salles du bâtiment, l'égout sur le niveau le plus haut	Sobre las salas del edificio con el alero sobre el nivel más alto
 Overhang	Überstand	Débord	Vuelo
-Own arrangement	Eigene Anordnung	Disposition propre	Disposición propia
 Overridden: inherited value is {}	Überschrieben: geerbter Wert ist {}	Remplacé : la valeur héritée est {}	Anulado: el valor heredado es {}
+Own arrangement	Eigene Anordnung	Disposition propre	Disposición propia
 Own colour	Eigene Farbe	Couleur propre	Color propio
 Own drawn form	Eigenes gezeichnetes Formular	Formulaire dessiné personnalisé	Formulario dibujado propio
 Own groups	Eigene Gruppen	Groupes personnels	Grupos propios
@@ -3069,8 +3069,8 @@ Used on {} of {} pages	Auf {} von {} Seiten verwendet	Utilisé sur {} pages sur 
 User / group	Benutzer / Gruppe	Utilisateur / groupe	Usuario / grupo
 User defined property	Benutzerdefinierte Eigenschaft	Propriété utilisateur	Propiedad de usuario
 User names, separated by commas	Benutzernamen, durch Kommas getrennt	Noms d'utilisateur, séparés par des virgules	Nombres de usuario, separados por comas
-Value and unit	Wert und Einheit	Valeur et unité	Valor y unidad
 User setting: the page of the target in projects created with New project	Benutzereinstellung: die Seite des Ziels in Projekten, die mit Neues Projekt angelegt werden	Réglage utilisateur : la page de la cible dans les projets créés avec Nouveau projet	Ajuste de usuario: la página del destino en los proyectos creados con Nuevo proyecto
+Value and unit	Wert und Einheit	Valeur et unité	Valor y unidad
 Value set	Wertesatz	Jeu de valeurs	Conjunto de valores
 Value sets	Wertesätze	Jeux de valeurs	Conjuntos de valores
 Values	Werte	Valeurs	Valores
