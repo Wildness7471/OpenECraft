@@ -1000,6 +1000,7 @@ fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: 
 }
 
 /// Device tag, function text, connection point designations and cross references.
+#[allow(clippy::too_many_arguments)]
 pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     let bounds = s.bounds(def);
@@ -1316,6 +1317,7 @@ pub fn prop_bounds(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp
 }
 
 /// A placed property text: its box, leader line and lines in its own font, colour and layer.
+#[allow(clippy::too_many_arguments)]
 fn draw_placed_prop(d: &mut dyn Draw, prj: &Project, export: bool, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp, pl: &crate::props::layout::Placed, ink: Ink) {
     if !pl.visible || !graphics::shown(prj, &pp.text.layer, export) {
         return;
