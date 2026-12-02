@@ -67,7 +67,7 @@ impl Plugins {
             for c in &mut registry.commands {
                 c.effect = crate::builtin::effect(&c.name);
                 if c.ctx.is_none() && crate::builtin::TYPED.contains(&c.name.as_str()) {
-                    return Err(format!("Plugin {}: command {} is listed in builtin::TYPED but has no context body", info.id, c.name));
+                    return Err(tr_fmt!("Plugin {}: command {} is listed in builtin::TYPED but has no context body", info.id, c.name));
                 }
             }
         }
@@ -243,7 +243,16 @@ impl Plugins {
         }
         let own = std::mem::replace(&mut history.origin, origin);
         match ops {
-            Some(ops) => history.track_ops(prj, ops, &command.name),
+            Some(ops) => {
+                // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
+                // That patch holds the pending edit, not the command's own change, so it is no breach of TYPED.
+                if !history.track_ops(prj, ops, &command.name) {
+                    history.set_typed(&[]);
+                    history.track_as(prj, true, &command.name);
+                    history.set_typed(crate::builtin::TYPED);
+                }
+                true
+            }
             None => history.track_as(prj, true, &command.name),
         };
         history.origin = own;

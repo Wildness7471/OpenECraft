@@ -77,7 +77,7 @@ impl<'a> Ctx<'a> {
         let result = f(&mut after)?;
         let (typed, rest) = split(self.prj, &after);
         if rest.is_some() {
-            return Err("The change is not expressed by typed operations yet".into());
+            return Err(openecraft_i18n::tr("The change is not expressed by typed operations yet").into());
         }
         *self.prj = after;
         self.ops.extend(typed.into_iter().map(Op::Typed));

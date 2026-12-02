@@ -153,3 +153,18 @@ fn a_plain_run_still_works_for_a_context_command() {
     assert_eq!(out["deleted"], page);
     assert!(p.run(p.command("delete_page").unwrap(), &mut prj, &Map::new()).is_err());
 }
+
+#[test]
+fn a_typed_command_after_a_pending_edit_is_still_one_undo_step() {
+    let (p, prj) = setup();
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    // An edit not committed yet: the working copy differs from the committed project.
+    work.pages[0].description = "typing".into();
+    let name = work.pages.last().unwrap().name.clone();
+    p.run_txn(p.command("delete_page").unwrap(), &mut h, &mut work, EngineOrigin::Cli, false, json!({ "page": name }).as_object().unwrap()).unwrap();
+    assert_eq!(h.undo_steps(), 1);
+    assert_eq!(h.committed(), &work);
+    h.undo(&mut work);
+    assert_eq!(work, prj);
+}
