@@ -246,7 +246,12 @@ impl App {
                     self.perform(ctx, r);
                 }
             }
-            Some(None) => self.discard.cancel(),
+            Some(None) => {
+                self.discard.cancel();
+                // What was read for the cancelled open belongs to no project.
+                self.opened = None;
+                self.opened_newer = None;
+            }
             None => {}
         }
     }
