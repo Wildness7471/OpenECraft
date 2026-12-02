@@ -1,0 +1,1 @@
+- **Faster after an edit:** the editor now reads only the pages and enclosures an edit changed into its analysis (netlists, device index, panel wiring) instead of comparing every page of the project again; a language switch compares none.

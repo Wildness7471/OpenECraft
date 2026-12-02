@@ -830,6 +830,8 @@ fn a_project_of_a_newer_format_is_read_only_and_never_written() {
 
 mod queries {
     use super::*;
+    use openecraft_core::engine::{Op, Origin, PropRef, TypedOp, Value};
+    use openecraft_core::geom::p;
     use openecraft_core::model::ReportKind;
     use openecraft_i18n::Lang;
 
@@ -860,6 +862,48 @@ mod queries {
         assert!(an.netlist == fresh.netlist && an.open == fresh.open);
         assert_eq!(an.connections, fresh.connections);
         assert_eq!(an.wiring, fresh.wiring);
+        assert_eq!(an.changes, fresh.changes);
+    }
+
+    fn move_first_symbol(s: &mut Session, x: f32) {
+        let id = s.prj.pages.iter().flat_map(|pg| &pg.symbols).next().unwrap().id;
+        let op = Op::Typed(TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(p(x, 7.0))).unwrap());
+        s.edit_ops(Origin::Editor, "move", vec![op]).unwrap();
+    }
+
+    #[test]
+    fn edits_on_pages_of_old_files_without_ids_are_taken() {
+        let (mut s, plugins) = simple();
+        for pg in &mut s.prj.legacy_mut().pages {
+            pg.id = 0;
+        }
+        s.commit(true);
+        s.refresh(&plugins, false);
+        for x in [1.0, 2.0] {
+            move_first_symbol(&mut s, x);
+            s.refresh(&plugins, false);
+            same_as_fresh(&s);
+        }
+    }
+
+    #[test]
+    fn the_revision_changes_follow_an_edit_after_an_undone_release() {
+        let (mut s, plugins) = simple();
+        openecraft_core::revision::create(s.prj.legacy_mut(), "A", "2024-01-01", "me", "", false);
+        s.commit(true);
+        s.refresh(&plugins, false);
+        s.undo();
+        s.refresh(&plugins, false);
+        move_first_symbol(&mut s, 3.0);
+        s.refresh(&plugins, false);
+        openecraft_core::revision::create(s.prj.legacy_mut(), "B", "2024-01-02", "me", "", false);
+        s.commit(true);
+        s.refresh(&plugins, false);
+        same_as_fresh(&s);
+        s.prj.legacy_mut().revisions.pop();
+        move_first_symbol(&mut s, 4.0);
+        s.refresh(&plugins, false);
+        same_as_fresh(&s);
     }
 
     #[test]
@@ -927,6 +971,58 @@ mod queries {
             s.refresh(&plugins, false);
             same_as_fresh(&s);
         }
+    }
+
+    #[test]
+    fn an_edit_compares_only_the_pages_it_names() {
+        let (mut s, plugins) = simple();
+        let pages = s.prj.pages.len();
+        assert!(pages > 1);
+        clear_page(&mut s);
+        s.refresh(&plugins, false);
+        // The netlist queries, the index and the panel queries compare the one page.
+        assert_eq!(s.queries().compared(), 3);
+        same_as_fresh(&s);
+        let mut fresh = Cache::default();
+        Analysis::build_with(&s.prj, &mut fresh);
+        assert_eq!(fresh.compared(), 3 * pages, "without a change set every page is compared");
+    }
+
+    #[test]
+    fn a_language_switch_compares_no_page() {
+        let (mut s, plugins) = simple();
+        let other = if openecraft_i18n::lang() == Lang::De { Lang::En } else { Lang::De };
+        openecraft_i18n::with_lang(other, || s.refresh(&plugins, false));
+        assert_eq!(s.queries().compared(), 0);
+    }
+
+    #[test]
+    fn an_added_page_and_a_changed_project_field_are_taken() {
+        let (mut s, plugins) = simple();
+        let mut page = s.prj.pages[s.page].clone();
+        page.id = page.id.wrapping_add(1_000_003);
+        s.prj.legacy_mut().pages.push(page);
+        s.commit(true);
+        s.refresh(&plugins, false);
+        same_as_fresh(&s);
+        s.prj.legacy_mut().info.name.push('x');
+        s.commit(true);
+        s.refresh(&plugins, false);
+        same_as_fresh(&s);
+        s.prj.legacy_mut().pages.swap(0, 1);
+        s.commit(true);
+        s.refresh(&plugins, false);
+        same_as_fresh(&s);
+    }
+
+    #[test]
+    fn a_replaced_project_is_built_without_a_change_set() {
+        let (mut s, plugins) = simple();
+        let other = (openecraft_core::sample::EXAMPLES[1].build)();
+        s.replace(other, None, None);
+        s.refresh(&plugins, false);
+        opened(&mut s, &plugins);
+        same_as_fresh(&s);
     }
 
     #[test]
