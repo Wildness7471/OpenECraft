@@ -28,7 +28,7 @@ items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 
 | Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
 | --- | --- | --- | --- |
-| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store |
+| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.1 PR 10](../plans/3-1-project-folder-store.md) the project folder on `project.oecdb`, then [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store |
 | 2 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
 | 3 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
 | 4 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
@@ -45,6 +45,22 @@ Lane D keeps 2.45 and 2.46 only. When phases 2 and 3 are merged, the lanes split
 [phase 4](../phase-4-parity/README.md) by area file: lane A 03 to 10 and 25, lane B 11 to 15, 22 and 28, lane C 01,
 02, 16 to 21, 23, 24, 26 and 27; phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
 its column takes the first free row of another column and says so on that lane's last pull request.
+
+## Storage direction (2026-12-02)
+
+Answers to lane C's questions 1, 2 and 4, while decision [0.17](../decisions.md#d-0-17) is open:
+
+- **SQLite is the working format.** The project folder moves onto `project.oecdb` as ADR 0003 says (3.1 PR 10).
+  Features that need a database (history, revisions and comparisons, branches, blame, queries on large projects) are
+  built in SQL in `openecraft-store-sqlite`, behind `ProjectStore`. Do not build them on the split JSON files, and do
+  not hold them back so that JSON projects can have them too.
+- **JSON stays open, not decided.** `.oec`, `.oecp` and the split files stay readable and are exports; library items
+  stay one JSON file each (3.4). Whether JSON projects remain a writable store with a smaller feature set waits for
+  the contributor's answer on nilres/OpenECraft#362. A draft pull request in the fork holds that proposal; do not
+  build on it until it is merged.
+- **No journal over the split files for now:** the 3.1 kill test passes through the folder once it is on
+  `project.oecdb`. The journal comes back only if 0.17 keeps JSON writable.
+- Keep SQL portable (SQLite and Postgres) and keep `rusqlite` out of `openecraft-core`.
 
 ## Rules every lane follows
 
@@ -89,3 +105,4 @@ Asked one at a time, each with an explanation, a recommendation and what EPLAN d
 4. Confirm the provisional defaults [P-1 to P-7](../decisions.md#provisional-defaults).
 5. Whether to merge PR #2 (`docs/architecture-first` into `docs/roadmap`).
 6. The limits of the 5,000-page benchmark, which were extrapolated, not measured.
+7. [0.17](../decisions.md#d-0-17): whether JSON projects stay a writable store, once the contributor answers on #362.

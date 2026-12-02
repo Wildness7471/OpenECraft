@@ -164,12 +164,15 @@ values go to a side table instead of another column.
 **Backends**
 
 - A small `ProjectStore` interface: SQLite first, Postgres later, with the same tables and columns.
-- The document process assigns sequence numbers. The engine uses no backend-specific features.
+- The document process assigns sequence numbers. Features that need a database (history, revisions and
+  comparisons, branches, queries on large projects) are written in SQL that SQLite and Postgres both run, behind
+  `ProjectStore`; the rest of the engine knows no backend.
 - One test suite runs on both backends. Projects convert both ways and keep their IDs.
 
 ## Interchange
 
-- `.oec` and the split JSON format stay, for export and git.
+- `.oec` and the split JSON format stay, for export and git. Whether they also stay a writable store with a
+  smaller feature set is decision [0.17](../roadmap/decisions.md#d-0-17), still open.
 - A project folder can live on a network share. Only one app ever writes its database there, the host of the
   session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because SQLite's locking
   is unreliable when several computers write to a share.
