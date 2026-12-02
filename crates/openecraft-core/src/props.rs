@@ -10,19 +10,85 @@ use crate::symlib::Symbols;
 use std::sync::OnceLock;
 pub use crate::model::{default_anchor, is_left, migrate};
 pub use crate::model::props::Scheme;
+pub mod layout;
 
-/// Text of a placed property ("" if it has no value).
+/// Text of a placed property ("" if it has no value): the value in the unit, decimal
+/// places and date format of the placement, with the property name in front and in
+/// the languages the placement shows.
 pub fn text(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> String {
     let Some(d) = properties::valid_key(prj, &pp.key) else { return String::new() };
     // A property of several kinds is read from the first object the symbol has.
     let kinds = if d.kinds.is_empty() { std::slice::from_ref(&d.class) } else { &d.kinds[..] };
     let Some(obj) = kinds.iter().find_map(|c| properties::object_at_symbol(prj, page_i, s, *c)) else { return String::new() };
-    let v = properties::display(prj, &obj, &pp.key);
-    if v.is_empty() || !pp.name {
-        v
-    } else {
-        format!("{}: {v}", d.title_of(&pp.key))
+    let raw = properties::get(prj, &obj, &pp.key);
+    let v = format_value(d, &raw, &pp.value);
+    if v.is_empty() {
+        return v;
     }
+    let neutral = pp.format.languages == PropLanguages::Neutral;
+    let full = if pp.name && !neutral { format!("{}: {v}", d.title_of(&pp.key)) } else { v.clone() };
+    let langs = &prj.languages;
+    match &pp.format.languages {
+        PropLanguages::Source => full,
+        PropLanguages::Neutral => v,
+        PropLanguages::One(code) => langs.translate(&full, code),
+        PropLanguages::Stacked | PropLanguages::SideBySide => {
+            let mut shown: Vec<String> = Vec::new();
+            for l in langs.all() {
+                let t = langs.translate(&full, &l);
+                if !shown.contains(&t) {
+                    shown.push(t);
+                }
+            }
+            shown.join(if pp.format.languages == PropLanguages::Stacked { "\n" } else { " / " })
+        }
+    }
+}
+
+/// A value as shown with the unit, decimal places, zero as blank and date format of a
+/// placement (the property's own display where the placement sets none).
+pub fn format_value(d: &properties::PropDef, raw: &str, f: &PropValueFormat) -> String {
+    if raw.is_empty() {
+        return String::new();
+    }
+    if *f == PropValueFormat::default() {
+        return d.format(raw);
+    }
+    let number = |x: f64| match f.decimals {
+        Some(n) => format!("{x:.*}", n as usize),
+        None => crate::model::prop_value::shown(x),
+    };
+    let with_unit = |x: f64, unit: &str| {
+        if f.blank_zero && x == 0.0 {
+            String::new()
+        } else if unit.is_empty() {
+            number(x)
+        } else {
+            format!("{} {unit}", number(x))
+        }
+    };
+    match d.parse_value(raw) {
+        properties::PropValue::Quantity { si, group } if d.ty == properties::DataType::Quantity => {
+            let unit = group.unit(&f.unit).or_else(|| group.unit(&d.unit)).unwrap_or(group.base());
+            with_unit(unit.from_si(si), unit.symbol)
+        }
+        properties::PropValue::Int(n) if d.ty == properties::DataType::Integer => with_unit(n as f64, &d.unit),
+        properties::PropValue::Real(x) if d.ty == properties::DataType::Real => with_unit(x, &d.unit),
+        properties::PropValue::Date(t) | properties::PropValue::DateTime(t) => date_text(&t, f.date),
+        _ => d.format(raw),
+    }
+}
+
+/// `YYYY-MM-DD` with an optional `THH:MM` in the date format.
+fn date_text(t: &str, format: DateFormat) -> String {
+    let (date, time) = t.split_once('T').unwrap_or((t, ""));
+    let parts: Vec<&str> = date.split('-').collect();
+    let day = match (format, parts.as_slice()) {
+        (DateFormat::Dmy, [y, m, d]) => format!("{d}.{m}.{y}"),
+        (DateFormat::Mdy, [y, m, d]) => format!("{m}/{d}/{y}"),
+        _ => date.to_string(),
+    };
+    if time.is_empty() { day } else { format!("{day} {time}") }
 }
 
 /// A symbol block resolves part data on its function's selected assignment.
@@ -105,17 +171,27 @@ pub fn all_schemes(prj: &Project) -> impl Iterator<Item = &Scheme> {
     builtin_schemes().iter().chain(prj.property_db.schemes.iter())
 }
 
+/// How far a scheme moves a text with the symbol: only what is measured from the
+/// insertion point; a docked text moves with the one it is docked to, and the column
+/// and row of the page path are the page's.
+fn moved_by(pp: &PlacedProp, reference: P) -> P {
+    if pp.position.dock.is_some() || pp.position.base != PropBase::Insertion {
+        return P::default();
+    }
+    p(if pp.position.x_from_column { 0.0 } else { reference.x }, if pp.position.y_from_row { 0.0 } else { reference.y })
+}
+
 /// A scheme from the properties placed at a symbol.
 pub fn capture(symbols: &Symbols, s: &SymbolInst, name: &str) -> Scheme {
     let r = reference(symbols, s);
-    let entries = s.props.iter().map(|pp| PlacedProp { offset: pp.offset - r, ..pp.clone() }).collect();
+    let entries = s.props.iter().map(|pp| PlacedProp { offset: pp.offset - moved_by(pp, r), ..pp.clone() }).collect();
     Scheme { name: name.trim().into(), description: String::new(), entries, builtin: false }
 }
 
 /// Places the properties of a scheme at a symbol (replacing the ones placed so far).
 pub fn apply_scheme(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme) {
     let r = reference(symbols, s);
-    s.props = scheme.entries.iter().map(|e| PlacedProp { offset: e.offset + r, ..e.clone() }).collect();
+    s.props = scheme.entries.iter().map(|e| PlacedProp { offset: e.offset + moved_by(e, r), ..e.clone() }).collect();
     s.scheme = scheme.name.clone();
 }
 

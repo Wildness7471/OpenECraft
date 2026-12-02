@@ -398,7 +398,8 @@ impl Draw for EguiDraw<'_> {
             return;
         }
         let color = self.color(ink);
-        let galley = self.painter.layout_no_wrap(text.to_string(), FontId::proportional(px), color);
+        let family = if st.font == openecraft_core::model::PropFont::Mono { FontId::monospace(px) } else { FontId::proportional(px) };
+        let galley = self.painter.layout_no_wrap(text.to_string(), family, color);
         let size = vec2(galley.size().x * st.width, galley.size().y);
         // Top left corner of the text relative to its anchor, before the rotation.
         let off = vec2(

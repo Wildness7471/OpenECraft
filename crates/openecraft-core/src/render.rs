@@ -1034,14 +1034,11 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
         }
     }
 
-    for pp in &s.props {
-        if pp.key == references::PROPERTY {
-            draw_placed_references(d, prj, idx, page_i, def, s, pp);
-            continue;
-        }
-        let t = crate::props::text(prj, page_i, s, pp);
-        if !t.is_empty() {
-            d.text(s.pos + pp.offset, &t, pp.size, pp.anchor, VAnchor::Middle, text_ink);
+    let placed = crate::props::layout::layout(prj, page_i, s, Some(def));
+    for (pp, pl) in s.props.iter().zip(&placed) {
+        match pl {
+            None => draw_placed_references(d, prj, idx, page_i, def, s, pp),
+            Some(pl) => draw_placed_prop(d, prj, def, s, pp, pl, text_ink),
         }
     }
 
@@ -1284,15 +1281,42 @@ pub fn tag_block_bounds(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
 
 /// Area of a placed property text.
 pub fn prop_bounds(prj: &Project, page_i: usize, s: &SymbolInst, pp: &PlacedProp) -> R {
-    let t = crate::props::text(prj, page_i, s, pp);
-    let w = t.chars().count().max(3) as f32 * pp.size * 0.62;
-    let q = s.pos + pp.offset;
-    let x0 = match pp.anchor {
-        Anchor::Left => q.x,
-        Anchor::Center => q.x - w / 2.0,
-        Anchor::Right => q.x - w,
+    let symbols = prj.symbol_table();
+    let def = symbols.get(&s.sym);
+    let area = |s: &SymbolInst, i: usize| crate::props::layout::layout(prj, page_i, s, def.as_deref()).into_iter().nth(i).flatten().map(|l| l.bounds);
+    match s.props.iter().position(|q| std::ptr::eq(q, pp)) {
+        Some(i) => area(s, i),
+        None => area(&SymbolInst { props: vec![pp.clone()], ..s.clone() }, 0),
+    }
+    .unwrap_or_else(|| R::from_points(s.pos + pp.offset, s.pos + pp.offset))
+}
+
+/// A placed property text: its box, leader line and lines in its own font, colour and layer.
+fn draw_placed_prop(d: &mut dyn Draw, prj: &Project, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp, pl: &crate::props::layout::Placed, ink: Ink) {
+    if !pl.visible || !graphics::shown(prj, &pp.text.layer, false) {
+        return;
+    }
+    let layer = Some(pp.text.layer.as_str()).filter(|l| !l.is_empty());
+    d.layer(layer);
+    let ink = match pp.text.color.or_else(|| layer.and_then(|l| graphics::color(prj, l))) {
+        Some(c) => Ink::Color(c),
+        None => ink,
     };
-    R::from_points(p(x0, q.y - pp.size * 0.7), p(x0 + w, q.y + pp.size * 0.7))
+    if pp.text_box.fill {
+        d.poly(&pl.corners, true, 0.0, Ink::Paper, true);
+    }
+    if pp.text_box.frame {
+        d.poly(&pl.corners, true, SYMBOL_W, Ink::Line, false);
+    }
+    if pp.text_box.leader {
+        if let Some((a, b)) = crate::props::layout::leader(s.bounds(def), pl) {
+            d.line(a, b, SYMBOL_W * 0.5, Ink::Line, false);
+        }
+    }
+    for (q, line) in &pl.lines {
+        d.styled_text(*q, line, &pl.style, ink);
+    }
+    d.layer(None);
 }
 
 /// Contact image row: kind, connection designations, cross reference and its page

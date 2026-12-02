@@ -63,6 +63,8 @@ pub mod frame;
 pub mod manufacturing;
 pub mod climate;
 pub mod props;
+pub mod arrangement;
+pub use arrangement::*;
 pub mod extra;
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
@@ -1731,11 +1733,42 @@ pub struct PlacedProp {
     /// Fixed property of older files, converted on loading.
     #[serde(rename = "kind", skip_serializing)]
     pub legacy: Option<PropKind>,
+    /// Font, width factor, style, colour, layer, visibility.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub text: PropText,
+    /// Vertical alignment, angle, line spacing, languages.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub format: PropFormat,
+    /// Frame, fill and leader line.
+    #[serde(rename = "box", skip_serializing_if = "is_zero")]
+    pub text_box: PropBox,
+    /// Fixed width and height, line breaks, hyphenation, shrinking.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub fit: PropFit,
+    /// Unit, decimal places, zero as blank, date format.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub value: PropValueFormat,
+    /// Docking, centring, base point, column and row.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub position: PropPosition,
 }
 
 impl Default for PlacedProp {
     fn default() -> Self {
-        PlacedProp { key: String::new(), offset: p(4.0, 4.0), size: 2.0, anchor: crate::symbols::Anchor::Left, name: false, legacy: None }
+        PlacedProp {
+            key: String::new(),
+            offset: p(4.0, 4.0),
+            size: 2.0,
+            anchor: crate::symbols::Anchor::Left,
+            name: false,
+            legacy: None,
+            text: Default::default(),
+            format: Default::default(),
+            text_box: Default::default(),
+            fit: Default::default(),
+            value: Default::default(),
+            position: Default::default(),
+        }
     }
 }
 
