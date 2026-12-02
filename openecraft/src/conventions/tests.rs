@@ -326,7 +326,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("collab", &["inspection", "model", "report_blocks", "review"]),
     ("archive", &["document", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "storage"]),
+    ("store", &["archive", "model", "pdf", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),

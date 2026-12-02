@@ -138,7 +138,13 @@ impl App {
             Some(Action::Archive) => {
                 let st = &self.projects_ui;
                 let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf, compact: st.compact };
-                let bytes = archive::archive(&self.session.prj, &opts);
+                let folder = self.session.file_name.as_deref().map(std::path::Path::new).filter(|p| openecraft_core::store::layout::is_manifest(p));
+                let packed = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(p).ok()).map(|f| f.archive(&self.session.prj, &opts));
+                let bytes = match packed {
+                    Some(Ok(bytes)) => bytes,
+                    Some(Err(e)) => return self.notify(ctx, e),
+                    None => archive::archive(&self.session.prj, &opts),
+                };
                 self.export_bytes(ctx, self.suggested_name(archive::ARCHIVE_EXT), (tr("OpenECraft project archive"), archive::ARCHIVE_EXT), &bytes);
             }
             Some(Action::Batch(paths)) => self.run_batch(ctx, paths),

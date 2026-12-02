@@ -39,6 +39,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
   and the project list open and save `.oecproj` files; a save keeps files that another program
   (a pull) changed meanwhile and tells so; old files open unchanged.
+- **Archive of a project folder (`.oecz`, version 3):** the archive of a project opened from a
+  `.oecproj` folder holds the files of the folder (`Name.oecproj` with its project ID and standards,
+  `project.json`, `pages/`, `data/`, `documents/`, `models/` and `library/`, never locks, temporary
+  files, journals, `.cache/`, `output/` or `history/`), written by the editor and by `archive_project`
+  and `convert_project`. Opening it as a project folder (`ProjectFolder::import`) unpacks it into a
+  new or empty folder and keeps the project ID; names that leave the folder are refused. Archives of
+  version 1 and 2 and of projects without a folder are read and written as before.
 - **Saved per operation (project folders):** a project opened from or saved to a `.oecproj` folder
   writes every finished change (also undo and redo) to the folder at once, only the files that
   changed, so Save is no longer needed and nothing is lost when the program stops. A failed write

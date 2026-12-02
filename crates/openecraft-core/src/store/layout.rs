@@ -11,10 +11,11 @@
 
 use super::split_folder::{self, Saved};
 use super::{Changeset, Loaded};
-use crate::archive::{self, Conversion};
+use crate::archive::{self, ArchiveOptions, Conversion};
 use crate::model::Project;
 use crate::storage::{self, Files, EMBEDDED, FILE_REF};
-use openecraft_i18n::{io_error, tr_fmt};
+use crate::zip::{self, ZipWriter};
+use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -25,6 +26,9 @@ const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
 /// The index of the split format on disk.
 const INDEX_FILE: &str = "project.json";
+const LIBRARY: &str = "library";
+const MANIFEST_FILE: &str = "manifest.json";
+const PDF_FILE: &str = "project.pdf";
 const ATTRIBUTES: &str = "# OpenECraft project folder: no conversion of line ends, merged record by record\n# (git config merge.openecraft.driver, see docs/command-line.md).\n*.oecproj -text\nproject.json -text merge=openecraft\npages/*.json -text merge=openecraft\ndata/**/*.json -text merge=openecraft\ndocuments/** binary\nmodels/** binary\n";
 const IGNORE: &str = "# OpenECraft: lock and files of a save in progress\n.lock\n*.tmp\n";
 
@@ -274,6 +278,11 @@ impl ProjectFolder {
     /// converted it, a backup of it is made beside it (`archive::backup_original`).
     /// Returns the folder, what was converted and the backup.
     pub fn import(source: &Path, dir: &Path) -> Result<(ProjectFolder, Conversion, Option<PathBuf>), String> {
+        let packed = std::fs::read(source).ok().filter(|b| archive::is_archive(b));
+        if let Some(bytes) = packed.filter(|b| archive::manifest(b).is_ok_and(|m| m.version >= archive::FOLDER_VERSION)) {
+            let (folder, conv) = ProjectFolder::unpack(&bytes, dir)?;
+            return Ok((folder, conv, None));
+        }
         let (prj, conv, backup) = if split_folder::is_index(source) {
             let (prj, conv) = split_folder::open(source)?;
             (prj, conv, None)
@@ -286,11 +295,98 @@ impl ProjectFolder {
         Ok((ProjectFolder::create(dir, &prj)?, conv, backup))
     }
 
+    /// The archive (`.oecz`, version 3) of this folder with `prj` as its project: the
+    /// files the folder would hold after a save (the manifest with the project's name,
+    /// `project.json`, `pages/`, `data/`, `documents/`) and the `models/` and `library/`
+    /// files of the disk, never locks, temporary files, journals, `.cache/`, `output/` or
+    /// `history/`. The `manifest.json` and the optional PDF are those of other archives.
+    pub fn archive(&self, prj: &Project, opts: &ArchiveOptions) -> Result<Vec<u8>, String> {
+        let mut prj = prj.clone();
+        prj.sync_device_ids();
+        prj.format = prj.file_format();
+        if opts.compact {
+            prj.baselines.clear();
+            prj.wiring_marks.clear();
+        }
+        let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout: storage::LAYOUT, ..self.manifest.clone() };
+        let manifest_name = self.manifest_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| format!("{}.{EXT}", file_stem(&prj.info.name)));
+        let mut entries: Vec<(String, Vec<u8>)> = vec![(manifest_name, (serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())? + "\n").into_bytes())];
+        let split = storage::split(&prj)?;
+        entries.extend(split.get_key_value(storage::INDEX).into_iter().chain(split.iter().filter(|(n, _)| *n != storage::INDEX)).map(|(n, c)| (disk_name(n), c.clone())));
+        entries.extend([(".gitattributes".to_string(), ATTRIBUTES.as_bytes().to_vec()), (".gitignore".to_string(), IGNORE.as_bytes().to_vec())]);
+        for top in [MODELS, LIBRARY] {
+            for path in walk(&self.dir().join(top)) {
+                let rel = rel_path(self.dir(), &path);
+                if !volatile(&rel) {
+                    entries.push((rel, std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?));
+                }
+            }
+        }
+        let mut zip = ZipWriter::new(&opts.date);
+        for (name, content) in &entries {
+            zip.add(name, content);
+        }
+        let mut files: Vec<String> = entries.into_iter().map(|(n, _)| n).collect();
+        if opts.pdf {
+            zip.add(PDF_FILE, crate::pdf::document(&prj).as_bytes());
+            files.push(PDF_FILE.into());
+        }
+        let info = archive::Manifest {
+            generator: format!("OpenECraft {}", env!("CARGO_PKG_VERSION")),
+            version: archive::ARCHIVE_VERSION,
+            format: prj.format,
+            name: prj.info.name.clone(),
+            description: prj.info.description.clone(),
+            revision: prj.info.revision.clone(),
+            archived: opts.date.clone(),
+            comment: opts.comment.clone(),
+            pages: prj.pages.len(),
+            files,
+        };
+        zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&info).unwrap_or_default().as_bytes());
+        Ok(zip.finish())
+    }
+
+    /// Unpacks an archive of a project folder into the new or empty folder `dir` (every
+    /// file through a temporary file and a rename) and opens it. The project is read
+    /// before anything is written, so a damaged archive leaves the folder as it was.
+    pub fn unpack(bytes: &[u8], dir: &Path) -> Result<(ProjectFolder, Conversion), String> {
+        let entries = zip::read_zip(bytes)?;
+        let (manifest, files) = archive::folder_files(&entries)?.ok_or_else(|| tr("The archive contains no project folder").to_string())?;
+        let (_, conv) = storage::join(&files)?;
+        if std::fs::read_dir(dir).is_ok_and(|mut found| found.next().is_some()) {
+            return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
+        }
+        make_dir(dir)?;
+        let manifest_path = dir.join(&manifest);
+        // The manifest last: a folder without one is no project yet.
+        for (name, content) in entries.iter().filter(|(n, _)| *n != manifest && in_folder(n)) {
+            write_atomic(&dir.join(name), content)?;
+        }
+        if let Some((_, content)) = entries.iter().find(|(n, _)| *n == manifest) {
+            write_atomic(&manifest_path, content)?;
+        }
+        Ok((ProjectFolder::open(&manifest_path)?, conv))
+    }
+
     /// Writes the project as a project file (`.oec`), the exchange and git format.
     pub fn export(&self, file: &Path) -> Result<(), String> {
         let json = self.load()?.project.to_json();
         std::fs::write(file, json).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), io_error(&e)))
     }
+}
+
+/// Files of an archive that belong into a project folder.
+fn in_folder(name: &str) -> bool {
+    let top = ["pages/", "data/", "documents/", "models/", "library/"].iter().any(|t| name.starts_with(t));
+    !volatile(name) && (top || (!name.contains('/') && name != MANIFEST_FILE && name != PDF_FILE))
+}
+
+/// Files that are no part of a project: locks, files of a save in progress, journals and
+/// caches of the folder.
+fn volatile(rel: &str) -> bool {
+    let file = rel.rsplit('/').next().unwrap_or(rel);
+    rel.split('/').any(|c| matches!(c, ".cache" | "output" | "history")) || [".tmp", ".lock", ".journal", "-journal", "-wal", "-shm"].iter().any(|e| file.ends_with(e))
 }
 
 /// Writes one file of the split format into the folder unless it holds the content

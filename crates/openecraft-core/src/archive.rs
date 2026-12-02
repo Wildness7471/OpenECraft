@@ -15,8 +15,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 pub const ARCHIVE_EXT: &str = "oecz";
-/// Version of the archives written: the files of a split project.
-pub const ARCHIVE_VERSION: u32 = 2;
+/// Version of the archives of a project folder (`ProjectFolder::archive`): its files as
+/// they are on disk. The newest version this one reads.
+pub const ARCHIVE_VERSION: u32 = 3;
+pub(crate) const FOLDER_VERSION: u32 = 3;
+/// Version of the archives of a project without a folder: the files of a split project.
+const SPLIT_VERSION: u32 = 2;
 /// The project of an archive of version 1.
 const PROJECT_FILE: &str = "project.oec";
 const PDF_FILE: &str = "project.pdf";
@@ -175,7 +179,7 @@ pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
                 zip.add(name, content);
                 files.push(name.clone());
             }
-            ARCHIVE_VERSION
+            SPLIT_VERSION
         }
         // Never an archive without the project: as one project file (version 1).
         Err(_) => {
@@ -214,10 +218,37 @@ pub fn restore(bytes: &[u8]) -> Result<(Project, Manifest, Conversion), String> 
     }
     let (prj, conv) = match get(PROJECT_FILE) {
         Some(text) => convert(&String::from_utf8_lossy(text))?,
+        None if folder_files(&entries)?.is_some() => storage::join(&folder_files(&entries)?.map(|f| f.1).unwrap_or_default())?,
         None if get(storage::INDEX).is_some() => storage::join(&entries.into_iter().collect())?,
         None => return Err(tr("The archive contains no project").to_string()),
     };
     Ok((prj, manifest, conv))
+}
+
+/// What an archive of a project folder holds of the project: `None` without a manifest
+/// at its root, else the manifest's name and the files as the split format names them.
+/// Refuses a name that leaves the folder when unpacked.
+pub(crate) fn folder_files(entries: &[(String, Vec<u8>)]) -> Result<Option<(String, storage::Files)>, String> {
+    for (name, _) in entries {
+        if name.is_empty() || name.starts_with(['/', '\\']) || name.contains(['\\', ':']) || name.split('/').any(|c| c == "..") {
+            return Err(tr_fmt!("The archive holds the file name {}, which leaves the folder", name));
+        }
+    }
+    let Some((manifest, _)) = entries.iter().find(|(n, _)| !n.contains('/') && n.to_ascii_lowercase().ends_with(".oecproj")) else { return Ok(None) };
+    let mut files = storage::Files::new();
+    for (name, content) in entries {
+        let split = if name == "project.json" {
+            storage::INDEX.to_string()
+        } else if let Some(file) = name.strip_prefix("documents/") {
+            format!("{}{file}", storage::EMBEDDED)
+        } else if name.starts_with("pages/") || name.starts_with("data/") {
+            name.clone()
+        } else {
+            continue;
+        };
+        files.insert(split, content.clone());
+    }
+    Ok(Some((manifest.clone(), files)))
 }
 
 /// Manifest of an archive (without reading the project).
