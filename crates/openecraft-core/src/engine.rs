@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
-pub use ctx::{project_ops, Ctx};
+pub use ctx::{project_ops, Ctx, FIELD_OPS};
 pub use object::{copy_objects, find, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};

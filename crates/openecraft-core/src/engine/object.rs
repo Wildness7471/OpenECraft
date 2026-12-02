@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::geom::P;
 use crate::model::*;
 
-use super::op::EngineError;
+use super::op::{EngineError, FieldValue};
 
 /// The parent of a page: the project itself.
 pub const PROJECT: u64 = 0;
@@ -401,6 +401,10 @@ pub enum TypedOp {
     Move { object: u64, from: Place, to: Place },
     /// Moves an object within its parent.
     Reorder { object: u64, parent: u64, from: usize, to: usize },
+    /// Sets a top-level field of the project that is no object (the section table, the
+    /// settings): `before` is what it must be now, both name the same field. The values are
+    /// shared, so the op, its inverse and the log hold each once.
+    SetField { before: std::sync::Arc<FieldValue>, after: std::sync::Arc<FieldValue> },
 }
 
 impl TypedOp {
@@ -433,6 +437,7 @@ impl TypedOp {
             TypedOp::Update { object, page, before, after } => TypedOp::Update { object: *object, page: *page, before: after.clone(), after: before.clone() },
             TypedOp::Move { object, from, to } => TypedOp::Move { object: *object, from: *to, to: *from },
             TypedOp::Reorder { object, parent, from, to } => TypedOp::Reorder { object: *object, parent: *parent, from: *to, to: *from },
+            TypedOp::SetField { before, after } => TypedOp::SetField { before: after.clone(), after: before.clone() },
         }
     }
 
@@ -470,6 +475,16 @@ impl TypedOp {
                 // The target index counts after the object left its place.
                 relocate(p, *object, at, Place { parent: *parent, index: *to })
             }
+            TypedOp::SetField { before, after } => {
+                if before.name() != after.name() {
+                    return Err(EngineError::Invalid(format!("field {} cannot become field {}", before.name(), after.name())));
+                }
+                if !before.is_in(p) {
+                    return Err(EngineError::Stale(before.name().into()));
+                }
+                after.put(p);
+                Ok(())
+            }
         }
     }
 
@@ -481,6 +496,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
+            TypedOp::SetField { .. } => Vec::new(),
         }
     }
 }

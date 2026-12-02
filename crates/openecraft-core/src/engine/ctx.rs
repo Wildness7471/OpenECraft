@@ -69,7 +69,7 @@ impl<'a> Ctx<'a> {
     /// (`ops`, `sections`, `numbering`, ...): `f` runs on a copy, and what it did to the
     /// pages and what they hold becomes typed ops ([`project_ops`]) that are recorded and
     /// applied. A failing `f` changes nothing; so does a change that typed ops do not
-    /// express (the fields of the project besides its pages): that is an error, never a
+    /// express (the fields of the project besides its pages and [`FIELD_OPS`]): that is an error, never a
     /// silent `Legacy` op, so a command that needs it uses [`Ctx::legacy_edit`] until ops
     /// of its own exist.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
@@ -98,15 +98,22 @@ impl<'a> Ctx<'a> {
     }
 }
 
-/// What turns `before` into `after`: typed ops for the pages where they express it, and a
-/// patch of the rest (all of it when the pages cannot be expressed).
+/// The project fields (besides the pages) that [`TypedOp::SetField`] stands for in a
+/// command's `edit`: the section table, the settings of cross references, the
+/// structure management and the counter of new ids (sections take theirs from it).
+pub const FIELD_OPS: &[&str] = &["sections", "xref", "structures", "next_id"];
+
+/// What turns `before` into `after`: typed ops for the pages where they express it and for
+/// the fields of [`FIELD_OPS`], and a patch of the rest (all of it when the pages cannot be
+/// expressed).
 fn split(before: &Project, after: &Project) -> (Vec<TypedOp>, Option<Patch>) {
     let mut pages_only = before.clone();
     pages_only.pages.clone_from(&after.pages);
-    match project_ops(before, &pages_only) {
-        Some(typed) => (typed, Patch::between(&pages_only, after)),
-        None => (Vec::new(), Patch::between(before, after)),
-    }
+    let Some(mut typed) = project_ops(before, &pages_only) else { return (Vec::new(), Patch::between(before, after)) };
+    let changes = Patch::between(&pages_only, after).map(|p| p.changes).unwrap_or_default();
+    let (fields, rest): (Vec<_>, Vec<_>) = changes.into_iter().partition(|c| FIELD_OPS.contains(&c.field()));
+    typed.extend(fields.into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after }));
+    (typed, (!rest.is_empty()).then_some(Patch { changes: rest }))
 }
 
 /// The typed ops that turn `before` into `after`: deletes, then the new order of the pages

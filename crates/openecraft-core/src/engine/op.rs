@@ -94,7 +94,7 @@ macro_rules! project_fields {
                 match self { $(FieldValue::$f(_) => FieldValue::$f(p.$f.clone())),* }
             }
 
-            fn is_in(&self, p: &Project) -> bool {
+            pub(super) fn is_in(&self, p: &Project) -> bool {
                 match self { $(FieldValue::$f(v) => p.$f == *v),* }
             }
 
