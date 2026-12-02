@@ -60,7 +60,7 @@ fn rename_keeps_the_id_and_the_values() {
     let dev = Object::Device("-M1".into());
     set(&mut prj, &dev, "user.colour_code", "red").unwrap();
     prj.pages[0].symbols[0].props.push(PlacedProp { key: "user.colour_code".into(), ..Default::default() });
-    assert_eq!(rename(&mut prj, id, "user.colour").unwrap(), 1);
+    assert_eq!(rename(&mut prj, id, "user.colour").unwrap(), 0, "the value is a row of the id: nothing to move");
     let s = Schema::of(&prj);
     assert!(s.by_name("user.colour_code").is_none());
     assert_eq!(s.by_id(id).unwrap().key, "user.colour");
@@ -87,7 +87,7 @@ fn rename_moves_indexed_keys_function_defaults_and_scheme_entries() {
     prj.property_db.functions.push(f);
     let entry = PlacedProp { key: "user.colour_code[1]".into(), ..Default::default() };
     prj.property_db.schemes.push(crate::model::props::Scheme { entries: vec![entry], ..Default::default() });
-    assert_eq!(rename(&mut prj, id, "user.colour").unwrap(), 2);
+    assert_eq!(rename(&mut prj, id, "user.colour").unwrap(), 1, "only the default of the function is text");
     assert_eq!(get(&prj, &dev, "user.colour[2]"), "blue");
     assert_eq!(prj.property_db.functions[0].defaults.get("user.colour[1]").map(String::as_str), Some("red"));
     assert!(!prj.property_db.functions[0].defaults.contains_key("user.colour_code[1]"));

@@ -8,7 +8,9 @@ use super::{add_commands, info, Spec};
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use openecraft_core::model::{PlacedProp, Project};
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, PropDef};
+use openecraft_core::properties::{self, Bounds, DataType, Group, Object, ObjectClass, Origin, PropDef, PropId, PropValue};
+use openecraft_core::schema::path::{self, Comparison, Path};
+use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
@@ -57,14 +59,38 @@ pub static COMMANDS: &[Spec] = &[
             param("key", Kind::Str, tr_const!("Key, e.g. user.customer_code")),
             param("name", Kind::Str, tr_const!("Name")),
             param("class", Kind::Str, tr_const!("project, page, device, function, terminal, plc or cable")),
-            optional("type", Kind::Str, tr_const!("text, multiline, integer, number, bool, choice, date or link (default text)")),
+            optional("type", Kind::Str, tr_const!("text, multiline, integer, number, bool, choice, date, link or quantity (default text)")),
             optional("unit", Kind::Str, tr_const!("Unit, e.g. kW")),
             optional("choices", Kind::Str, tr_const!("Values of a selection list separated by commas")),
             optional("indices", Kind::Int, tr_const!("Number of indexed values (0 = a single value)")),
             optional("default", Kind::Str, tr_const!("Value while none is set")),
             optional("description", Kind::Str, tr_const!("Description")),
+            optional("id", Kind::Int, tr_const!("Id of the property to change (the key must stay the same, see rename_property)")),
+            optional("kinds", Kind::Str, tr_const!("Object classes the property applies to, separated by commas (default: the class)")),
+            optional("unit_group", Kind::Str, tr_const!("Unit group of a quantity, e.g. power; values are stored in SI")),
+            optional("bounds", Kind::Str, tr_const!("Smallest and largest value as min..max, either side may be left out")),
+            optional("pattern", Kind::Str, tr_const!("Regular expression a value has to match")),
         ],
         run: define_property,
+    },
+    Spec {
+        name: "rename_property",
+        help: tr_const!("Gives a user property a new key; its id, values and placements stay"),
+        params: &[
+            param("property", Kind::Str, tr_const!("Key or id of the property")),
+            param("key", Kind::Str, tr_const!("New key, e.g. user.customer_number")),
+        ],
+        run: rename_property,
+    },
+    Spec {
+        name: "query_property",
+        help: tr_const!("Finds the objects whose property path has a value, or one that satisfies a comparison such as > 5 kW"),
+        params: &[
+            param("path", Kind::Str, tr_const!("Property path, e.g. device.rated_power, rated_power or device.part.manufacturer")),
+            optional("compare", Kind::Str, tr_const!("Operator and value: =, !=, <, <=, >, >= or ~ (contains), e.g. \"> 5 kW\"; without it every object with a value")),
+            optional("kind", Kind::Str, tr_const!("Object class to search (default: the first name of the path)")),
+        ],
+        run: query_property,
     },
     Spec {
         name: "remove_property_definition",
@@ -165,10 +191,15 @@ fn def_json(d: &PropDef) -> Value {
     json!({
         "key": d.key,
         "name": d.title(),
+        "id": d.id.0,
         "class": d.class.key(),
+        "kinds": d.kinds.iter().map(|k| k.key()).collect::<Vec<_>>(),
+        "unit_group": d.unit_group,
         "group": d.group.title(),
         "type": d.ty.key(),
         "unit": d.unit,
+        "bounds": d.bounds.map(|b| json!({ "min": b.min, "max": b.max })),
+        "pattern": d.pattern,
         "choices": d.choices,
         "indices": d.indices,
         "read_only": d.read_only,
@@ -180,21 +211,68 @@ fn list_definitions(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let class = a.str("class").map(class_of).transpose()?;
     let f = a.str("filter").unwrap_or_default().to_lowercase();
     let list = properties::all_defs(prj)
-        .filter(|d| class.is_none_or(|c| d.class == c))
+        .filter(|d| class.is_none_or(|c| schema::applies(d, c)))
         .filter(|d| f.is_empty() || d.key.contains(&f) || d.title().to_lowercase().contains(&f))
         .map(def_json);
     Ok(Value::Array(list.collect()))
 }
 
+fn kinds_of(text: &str) -> Result<Vec<ObjectClass>, String> {
+    let mut kinds = Vec::new();
+    for k in text.split(',').map(str::trim).filter(|k| !k.is_empty()) {
+        let kind = class_of(k)?;
+        if kind == ObjectClass::Part {
+            return Err(tr("Part data is maintained in the parts management").into());
+        }
+        if !kinds.contains(&kind) {
+            kinds.push(kind);
+        }
+    }
+    Ok(kinds)
+}
+
+/// `min..max`, either side may be empty.
+fn bounds_of(text: &str) -> Result<Option<Bounds>, String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Ok(None);
+    }
+    let bad = || tr_fmt!("Not bounds as min..max: {}", text);
+    let (lo, hi) = text.split_once("..").ok_or_else(bad)?;
+    let side = |s: &str| -> Result<Option<f64>, String> {
+        let s = s.trim();
+        if s.is_empty() { Ok(None) } else { s.replace(',', ".").parse().map(Some).map_err(|_| bad()) }
+    };
+    let b = Bounds { min: side(lo)?, max: side(hi)? };
+    if b.min.zip(b.max).is_some_and(|(a, z)| a > z) {
+        return Err(bad());
+    }
+    Ok(Some(b))
+}
+
 fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("key").trim();
+    if let Some(id) = a.int("id") {
+        let found = u32::try_from(id).ok().and_then(|id| Schema::of(prj).by_id(PropId(id)).filter(|d| !d.builtin).map(|d| d.key.clone()));
+        match found {
+            None => return Err(tr_fmt!("No user defined property {}", id)),
+            Some(k) if k != key => return Err(tr_fmt!("Property {} has the key {}: rename it with rename_property", id, k)),
+            Some(_) => {}
+        }
+    }
     let ty = match a.str("type") {
         Some(t) => DataType::from_key(t).ok_or_else(|| tr_fmt!("Unknown data type: {}", t))?,
         None => DataType::Text,
     };
+    let class = class_of(a.req("class"))?;
+    let kinds = kinds_of(a.str("kinds").unwrap_or_default())?;
+    if !kinds.is_empty() && !kinds.contains(&class) {
+        return Err(tr_fmt!("The kinds must include the class {}", class.key()));
+    }
     let d = PropDef {
         key: a.req("key").trim().into(),
         name: a.req("name").trim().into(),
-        class: class_of(a.req("class"))?,
+        class,
         group: Group::User,
         ty,
         unit: a.str("unit").unwrap_or_default().into(),
@@ -202,10 +280,47 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         indices: int_in(a, "indices", 0, 500)?.unwrap_or(0) as u16,
         default: a.str("default").unwrap_or_default().into(),
         description: a.str("description").unwrap_or_default().into(),
+        kinds,
+        unit_group: a.str("unit_group").unwrap_or_default().trim().into(),
+        bounds: bounds_of(a.str("bounds").unwrap_or_default())?,
+        pattern: a.str("pattern").unwrap_or_default().into(),
         ..Default::default()
     };
     properties::define(prj, d)?;
-    Ok(def_json(properties::def(prj, a.req("key").trim()).unwrap()))
+    Ok(def_json(properties::def(prj, key).unwrap()))
+}
+
+fn rename_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let which = a.req("property").trim();
+    let schema = Schema::of(prj);
+    let def = match which.parse::<u32>() {
+        Ok(id) => schema.by_id(PropId(id)),
+        Err(_) => schema.by_name(which),
+    };
+    let id = def.map(|d| d.id).ok_or_else(|| tr_fmt!("No user defined property {}", which))?;
+    let moved = schema::rename(prj, id, a.req("key").trim())?;
+    Ok(json!({ "property": def_json(Schema::of(prj).by_id(id).unwrap()), "values_moved": moved }))
+}
+
+fn query_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let path = Path::parse(a.req("path"))?;
+    let kind = match a.str("kind").map(str::trim).filter(|k| !k.is_empty()) {
+        Some(k) => class_of(k)?,
+        None => path.kind().ok_or_else(|| tr("Give the object class (kind) to search").to_string())?,
+    };
+    let compare = a.str("compare").filter(|c| !c.trim().is_empty()).map(Comparison::parse).transpose()?;
+    let mut found = Vec::new();
+    for obj in path::objects(prj, kind) {
+        let (value, unit) = path::resolve_with_unit(prj, &obj, &path)?;
+        let hit = match &compare {
+            Some(c) => c.matches(&value, unit)?,
+            None => value != PropValue::None,
+        };
+        if hit {
+            found.push(json!({ "object": path::reference(prj, &obj), "title": obj.title(prj), "value": value.to_text() }));
+        }
+    }
+    Ok(json!({ "path": path.to_string(), "kind": kind.key(), "count": found.len(), "objects": found }))
 }
 
 fn remove_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {

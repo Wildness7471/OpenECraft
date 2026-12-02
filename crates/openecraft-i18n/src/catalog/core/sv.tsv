@@ -1008,7 +1008,6 @@ No such object: {}	Inget sådant objekt: {}
 No surge protective device at the supply (IEC 60364-4-44)	Inget överspänningsskydd vid matningen (IEC 60364-4-44)
 No template of the user is named {}	Ingen av användarens mallar heter {}
 No terminal {}	Ingen plint {}
-No user defined property {}	Ingen användardefinierad egenskap {}
 No wires at the pins of {}	Inga ledare vid stiften på {}
 Nominal discharge current	Nominell avledningsström
 Non-return valve	Backventil
@@ -1177,7 +1176,6 @@ Panel layout settings	Inställningar för skåplayout
 Panel legend	Teckenförklaring för skåp
 Parallel to the roof on roof hooks	Parallellt med taket på takkrokar
 Part accessories	Artikeltillbehör
-Part data is maintained in the parts management	Artikeldata underhålls i artikelhanteringen
 Part description	Artikelbeskrivning
 Part differs	Artikeln skiljer sig
 Part note	Artikelanmärkning
