@@ -85,6 +85,9 @@ impl Draw for SvgDraw {
         if st.underline {
             attrs.push_str(" text-decoration=\"underline\"");
         }
+        if st.font == crate::model::PropFont::Mono {
+            attrs.push_str(" font-family=\"monospace\"");
+        }
         // Narrow or wide letters: drawn at the origin, stretched, turned and moved there.
         let at = if st.width != 1.0 {
             // SVG rotates clockwise (y down); the text's angle is counter-clockwise.

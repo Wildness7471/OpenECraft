@@ -6,6 +6,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 ## [0.1.5] - unreleased
 
 - **3D routing follows the edits it depends on:** the routes of cabinets, rooms and line-ups that share no space are searched in groups; moving a part in one cabinet routes only its group again, the others keep their routes.
+- **Overrides per property:** a property definition names the levels at which a value may
+  be set (project, function definition, single object; all by default, so no existing
+  property changes). A value set for the whole project (`set_project_defaults`) applies
+  to every object of the property's kinds below the function definition and the object's
+  own value; a value overridden on one object stays when the project default changes. The
+  properties panel marks an overridden value and offers Reset to inherited
+  (`reset_property`); the definition editor has a check box per level. Formats follow
+  with roadmap 2.7.
+
 - **Faster 3D view without a graphics card:** the painting order of the equipment only
   compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
   instead of 420 ms).
@@ -19,6 +28,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   gains a drive power in kW on its motor.
   A number typed into such a column is read in the unit the column shows, a CSV names the
   column by its property key, and the device list report gets the same columns.
+- **Search and filters read defined properties:** Find has a kind "Properties" that matches
+  the values of the properties the project defines, and the `find` command takes `property`
+  (key, short name or title) and `compare` (`> 2 kW` matches 5500 W, in any unit of the
+  property); the table filter accepts `power > 2 kW` as well as text, in the editor,
+  `table_get`, `table_replace` and the command line. An unknown property or a unit of
+  another group is refused with a message. `{prop:...}` in forms also takes short names.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as

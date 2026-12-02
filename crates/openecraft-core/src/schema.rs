@@ -115,6 +115,7 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         .chain(prj.devices.values().map(|d| &d.values))
         .chain(prj.cables.iter().map(|c| &c.values))
         .chain(prj.property_db.functions.iter().map(|f| &f.defaults))
+        .chain(std::iter::once(&prj.property_db.project_defaults))
         .collect();
     if maps.iter().any(|v| v.keys().any(|k| split_key(k).0 == new_key)) {
         return Err(tr_fmt!("{} already has values", new_key));
@@ -135,6 +136,7 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     prj.devices.values_mut().for_each(|d| values(&mut d.values));
     prj.cables.iter_mut().for_each(|c| values(&mut c.values));
     prj.property_db.functions.iter_mut().for_each(|f| values(&mut f.defaults));
+    values(&mut prj.property_db.project_defaults);
     let placed = prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).flat_map(|s| s.props.iter_mut());
     for pp in placed.chain(prj.property_db.schemes.iter_mut().flat_map(|s| s.entries.iter_mut())) {
         if let Some(k) = moved(&pp.key) {

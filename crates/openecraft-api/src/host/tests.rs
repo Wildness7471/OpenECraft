@@ -130,6 +130,72 @@ fn a_custom_power_property_is_defined_set_queried_and_survives_a_save() {
     assert_eq!(row["display"], "5.5 kW");
 }
 
+/// Roadmap 2.14 done-when: a value overridden on one object differs from its level default and
+/// the override survives a change of the default.
+#[test]
+fn an_override_on_one_device_survives_a_change_of_the_project_default() {
+    use openecraft_core::model::{DeviceData, Project, SymbolInst};
+    let p = Plugins::new(Vec::<String>::new());
+    let run = |prj: &mut Project, name: &str, v: Value| p.run(p.command(name).unwrap(), prj, &args(v));
+    let mut prj = Project::default();
+    for (id, tag) in [(1, "-M1"), (2, "-M2"), (3, "-M3")] {
+        prj.devices.insert(tag.into(), DeviceData::default());
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "motor3".into(), tag: tag.into(), ..Default::default() });
+    }
+    run(&mut prj, "define_property", json!({ "key": "user.zone", "name": "Zone", "class": "device", "default": "A" })).unwrap();
+    let shown = |prj: &mut Project, tag: &str| {
+        let r = run(prj, "get_properties", json!({ "object": format!("device:{tag}") })).unwrap();
+        let row = r["properties"].as_array().unwrap().iter().find(|r| r["key"] == "user.zone").unwrap().clone();
+        (row["value"].as_str().unwrap().to_string(), row["origin"].as_str().unwrap().to_string(), row["overridden"].as_bool().unwrap())
+    };
+    let s = |v: &str, o: &str, x: bool| (v.to_string(), o.to_string(), x);
+    assert_eq!(shown(&mut prj, "-M1"), s("A", "default", false));
+    run(&mut prj, "set_project_defaults", json!({ "values": { "user.zone": "B" } })).unwrap();
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "Z" } })).unwrap();
+    assert_eq!(shown(&mut prj, "-M1"), s("Z", "set", true));
+    assert_eq!(shown(&mut prj, "-M2"), s("B", "project", false));
+    run(&mut prj, "set_project_defaults", json!({ "values": { "user.zone": "C" } })).unwrap();
+    assert_eq!(shown(&mut prj, "-M1"), s("Z", "set", true), "the override stays");
+    assert_eq!(shown(&mut prj, "-M2"), s("C", "project", false));
+    assert_eq!(shown(&mut prj, "-M3"), s("C", "project", false));
+    // The saved file keeps both.
+    let mut again = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(shown(&mut again, "-M1"), s("Z", "set", true));
+    assert_eq!(shown(&mut again, "-M2"), s("C", "project", false));
+    // Reset shows the inherited value again.
+    run(&mut prj, "reset_property", json!({ "object": "device:-M1", "keys": "user.zone" })).unwrap();
+    assert_eq!(shown(&mut prj, "-M1"), s("C", "project", false));
+    // Removing the project default falls back to the definition's.
+    run(&mut prj, "set_project_defaults", json!({ "values": { "user.zone": "" } })).unwrap();
+    assert_eq!(shown(&mut prj, "-M1"), s("A", "default", false));
+}
+
+#[test]
+fn a_value_at_a_level_the_definition_does_not_allow_is_refused() {
+    use openecraft_core::model::{DeviceData, Project, SymbolInst};
+    let p = Plugins::new(Vec::<String>::new());
+    let run = |prj: &mut Project, name: &str, v: Value| p.run(p.command(name).unwrap(), prj, &args(v));
+    let mut prj = Project::default();
+    prj.devices.insert("-M1".into(), DeviceData::default());
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "motor3".into(), tag: "-M1".into(), ..Default::default() });
+    let def = run(&mut prj, "define_property", json!({ "key": "user.zone", "name": "Zone", "class": "device", "overrides": "project" })).unwrap();
+    assert_eq!(def["overrides"], json!(["project"]));
+    let object = run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "Z" } }));
+    assert!(object.is_err(), "{object:?}");
+    assert!(run(&mut prj, "define_function", json!({ "key": "user.relay", "defaults": { "user.zone": "Z" } })).is_err());
+    run(&mut prj, "set_project_defaults", json!({ "values": { "user.zone": "B" } })).unwrap();
+    // Clearing is always possible; so is a level that is allowed.
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "" } })).unwrap();
+    run(&mut prj, "define_property", json!({ "key": "user.zone", "name": "Zone", "class": "device", "overrides": "object" })).unwrap();
+    assert!(run(&mut prj, "set_project_defaults", json!({ "values": { "user.zone": "C" } })).is_err());
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "Z" } })).unwrap();
+    run(&mut prj, "define_property", json!({ "key": "user.zone", "name": "Zone", "class": "device", "overrides": "library" })).unwrap();
+    assert!(run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.zone": "Y" } })).is_err());
+    assert!(run(&mut prj, "define_property", json!({ "key": "user.zone", "name": "Zone", "class": "device", "overrides": "sometimes" })).is_err());
+    // A built-in property keeps every level.
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "device.rated_power": "5" } })).unwrap();
+}
+
 #[test]
 fn plugin_folders_without_manifest_are_skipped() {
     let dir = std::env::temp_dir().join(format!("openecraft-api-{}", std::process::id()));
@@ -285,4 +351,33 @@ fn declared_and_wrapped_checks_run_like_the_plain_functions() {
         assert_eq!(run_checks_in(&mut queries, &checks, &prj, &an), before, "{}: again", e.key);
         assert_eq!(queries.recomputed(), ran, "{}: nothing read changed", e.key);
     }
+}
+
+/// Roadmap 2.6 PR 8: find and the table filter read defined properties, compared in units.
+#[test]
+fn find_and_table_filters_compare_defined_properties_in_their_units() {
+    use openecraft_core::model::{DeviceData, Project, SymbolInst};
+    let p = Plugins::new(Vec::<String>::new());
+    let run = |prj: &mut Project, name: &str, v: Value| p.run(p.command(name).unwrap(), prj, &args(v));
+    let mut prj = Project::default();
+    for (id, tag) in [(1, "-M1"), (2, "-M2")] {
+        prj.devices.insert(tag.into(), DeviceData::default());
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "motor3".into(), tag: tag.into(), ..Default::default() });
+    }
+    run(&mut prj, "define_property", json!({ "key": "user.drive_power", "name": "Drive power", "class": "device", "type": "quantity", "unit": "kW", "unit_group": "power" })).unwrap();
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.drive_power": "5,5 kW" } })).unwrap();
+    run(&mut prj, "set_properties", json!({ "object": "device:-M2", "values": { "user.drive_power": "3000 W" } })).unwrap();
+    let found = |prj: &mut Project, v: Value| run(prj, "find", v).map(|r| r.as_array().unwrap().iter().map(|h| h["text"].as_str().unwrap().to_string()).collect::<Vec<_>>());
+    let hits = found(&mut prj, json!({ "property": "drive_power", "compare": "> 4000 W" })).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert!(hits[0].contains("-M1") && hits[0].contains("5.5 kW"), "{hits:?}");
+    assert_eq!(found(&mut prj, json!({ "text": "3 kW", "kinds": "property" })).unwrap().len(), 1);
+    assert!(found(&mut prj, json!({ "property": "no_such", "compare": "> 1 kW" })).is_err());
+    assert!(found(&mut prj, json!({ "property": "drive_power", "compare": "> 1 m" })).is_err());
+    let only = found(&mut prj, json!({ "text": "-M1", "property": "drive_power" })).unwrap();
+    assert!(only.iter().all(|t| t.contains("Drive power")), "{only:?}");
+    assert!(found(&mut prj, json!({})).is_err());
+    let rows = |prj: &mut Project, filter: &str| run(prj, "table_replace", json!({ "table": "devices", "column": "drive power", "replace": "7 kW", "filter": filter }));
+    assert_eq!(rows(&mut prj, "user.drive_power < 4 kW").unwrap()["changed"], 1);
+    assert!(rows(&mut prj, "no_such > 1").is_err());
 }
