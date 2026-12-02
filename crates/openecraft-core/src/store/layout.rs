@@ -204,17 +204,17 @@ impl ProjectFolder {
             stale.push(end);
             let _ = std::fs::remove_file(stale);
         }
-        let changed = db.replace(&tmp, rows)?;
+        let (changed, _) = db.replace(&tmp, rows)?;
         db.close(&tmp);
         std::fs::rename(&tmp, &path).map_err(|e| cannot_write(&path, &e))?;
         Ok(changed)
     }
 
-    fn write_rows(&self, db: &dyn RowDb, rows: &Files) -> Result<usize, String> {
+    fn write_rows(&self, db: &dyn RowDb, rows: &Files) -> Result<(usize, usize), String> {
         if self.db_path().is_file() {
             db.replace(&self.db_path(), rows)
         } else {
-            self.create_db(db, rows)
+            self.create_db(db, rows).map(|changed| (changed, 0))
         }
     }
 
@@ -228,8 +228,9 @@ impl ProjectFolder {
         if backup {
             backup_split(dir)?;
         }
-        self.create_db(db, &rows)?;
+        // The layout first: after a stop in between an older version refuses the folder, this one converts again.
         self.stamp(DB_LAYOUT)?;
+        self.create_db(db, &rows)?;
         for rel in seen.keys() {
             let _ = std::fs::remove_file(dir.join(rel));
         }
@@ -252,13 +253,17 @@ impl ProjectFolder {
         let dir = self.dir();
         let (mut files, mut seen) = (Files::new(), Seen::new());
         match database() {
-            Some(db) => {
-                self.ready(db, false)?;
-                files = db.read(&self.db_path())?;
-                if !files.contains_key(storage::INDEX) {
-                    return Err(tr_fmt!("The project database {} holds no project", self.db_path().display()));
+            Some(db) => match self.ready(db, false) {
+                Ok(()) => {
+                    files = db.read(&self.db_path())?;
+                    if !files.contains_key(storage::INDEX) {
+                        return Err(tr_fmt!("The project database {} holds no project", self.db_path().display()));
+                    }
                 }
-            }
+                // A folder that cannot be converted (read-only) is read as split files; the next save converts it.
+                Err(_) if !self.db_path().is_file() && dir.join(INDEX_FILE).is_file() => read_rows(dir, &mut files, &mut seen)?,
+                Err(e) => return Err(e),
+            },
             None => {
                 self.refuse_database()?;
                 read_rows(dir, &mut files, &mut seen)?;
@@ -325,7 +330,9 @@ impl ProjectFolder {
             write_file(dir, name, content, &mut seen, &mut saved)?;
         }
         if let Some(db) = db {
-            saved.changed += self.write_rows(db, &rows)?;
+            let (changed, foreign) = self.write_rows(db, &rows)?;
+            saved.changed += changed;
+            saved.foreign += foreign;
         }
         // Pages and records the project dropped, and embedded files it replaced: only
         // those it read itself; the others came from elsewhere.
@@ -407,7 +414,9 @@ impl ProjectFolder {
             write_file(dir, name, content, &mut seen, &mut saved)?;
         }
         if let (Some(db), false) = (db, rows.is_empty()) {
-            saved.changed += db.apply(&self.db_path(), &rows)?;
+            let (changed, foreign) = db.apply(&self.db_path(), &rows)?;
+            saved.changed += changed;
+            saved.foreign += foreign;
         }
         for name in removed.iter().filter(|n| in_files(n)) {
             let rel = disk_name(name);

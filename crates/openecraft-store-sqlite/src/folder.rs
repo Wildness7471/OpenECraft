@@ -1,9 +1,10 @@
 //! The database of project folders (`openecraft_core::store::RowDb`): an application
 //! calls [`register`] once, then every `ProjectFolder` keeps its rows in `project.oecdb`.
-//! The stores stay open between calls (one writer thread each); a [`read`](RowDb::read)
-//! opens the file again, so a change by another program is seen.
-//! shortcut: one process writes a database at a time (no `.lock` yet, ADR 0008), so the open store is the truth between a read and the next one
-
+//! A store is opened for each call and closed at its end, so the file is complete
+//! between calls (no `-wal`, git and Explorer can move it, a failed commit leaves no
+//! broken store behind). The rows [`read`](RowDb::read) remembers are those a later write
+//! compares with: a row another program changed meanwhile stays and is counted.
+//! shortcut: one process writes a database at a time (no `.lock` yet, ADR 0008), so the check is not atomic with the commit
 use crate::SqliteStore;
 use openecraft_core::storage::Files;
 use openecraft_core::store::{set_database, Changeset, RowDb};
@@ -12,10 +13,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 struct FolderDb {
-    open: Mutex<BTreeMap<PathBuf, SqliteStore>>,
+    /// The rows of each database as they were read or last written by this process.
+    seen: Mutex<BTreeMap<PathBuf, Files>>,
 }
 
-static FOLDER_DB: FolderDb = FolderDb { open: Mutex::new(BTreeMap::new()) };
+static FOLDER_DB: FolderDb = FolderDb { seen: Mutex::new(BTreeMap::new()) };
 
 /// Makes project folders keep their rows in a database (native applications).
 pub fn register() {
@@ -50,49 +52,68 @@ fn size(set: &Changeset) -> usize {
     set.pages.len() + set.records.len() + set.files.len() + set.removed.len()
 }
 
+/// Takes the paths of `set` out that another program changed (`cur` differs from `seen`).
+fn keep_foreign(set: &mut Changeset, cur: &Files, seen: &Files) -> usize {
+    let foreign = |p: &String| seen.get(p) != cur.get(p);
+    let mut count = 0;
+    for part in [&mut set.pages, &mut set.records, &mut set.files] {
+        let paths: Vec<String> = part.keys().filter(|p| foreign(p)).cloned().collect();
+        count += paths.len();
+        paths.iter().for_each(|p| drop(part.remove(p)));
+    }
+    let before = set.removed.len();
+    set.removed.retain(|p| !foreign(p));
+    count + before - set.removed.len()
+}
+
 impl FolderDb {
-    fn with<T>(&self, db: &Path, run: impl FnOnce(&mut SqliteStore) -> Result<T, String>) -> Result<T, String> {
-        let mut open = self.open.lock().map_err(|e| e.to_string())?;
+    /// Opens the store, applies `set` after the check against what was read, writes it
+    /// and closes the store.
+    fn write(&self, db: &Path, mut set: Changeset) -> Result<(usize, usize), String> {
+        use openecraft_core::store::ProjectStore;
         let key = key(db);
-        if !open.contains_key(&key) {
-            open.insert(key.clone(), SqliteStore::open(db)?);
+        let mut store = SqliteStore::open(db)?;
+        let mut all = self.seen.lock().map_err(|e| e.to_string())?;
+        let foreign = all.get(&key).map_or(0, |seen| keep_foreign(&mut set, store.rows(), seen));
+        if set.is_empty() {
+            return Ok((0, foreign));
         }
-        run(open.get_mut(&key).expect("just opened"))
+        store.commit(&set)?;
+        store.flush()?;
+        // Only what was written is now known; a kept row stays as it was read.
+        if let Some(seen) = all.get_mut(&key) {
+            for name in &set.removed {
+                seen.remove(name);
+            }
+            for part in [&set.pages, &set.records, &set.files] {
+                seen.extend(part.iter().map(|(p, c)| (p.clone(), c.clone())));
+            }
+        }
+        Ok((size(&set), foreign))
     }
 }
 
 impl RowDb for FolderDb {
     fn read(&self, db: &Path) -> Result<Files, String> {
-        self.close(db);
-        self.with(db, |store| Ok(store.rows().clone()))
+        let rows = SqliteStore::open(db)?.rows().clone();
+        self.seen.lock().map_err(|e| e.to_string())?.insert(key(db), rows.clone());
+        Ok(rows)
     }
 
-    fn replace(&self, db: &Path, rows: &Files) -> Result<usize, String> {
-        self.with(db, |store| {
-            let set = diff(store.rows(), rows);
-            commit(store, &set)
-        })
+    fn replace(&self, db: &Path, rows: &Files) -> Result<(usize, usize), String> {
+        let current = SqliteStore::open(db)?.rows().clone();
+        self.write(db, diff(&current, rows))
     }
 
-    fn apply(&self, db: &Path, set: &Changeset) -> Result<usize, String> {
-        self.with(db, |store| commit(store, set))
+    fn apply(&self, db: &Path, set: &Changeset) -> Result<(usize, usize), String> {
+        self.write(db, set.clone())
     }
 
     fn close(&self, db: &Path) {
-        if let Ok(mut open) = self.open.lock() {
-            open.remove(&key(db));
+        if let Ok(mut seen) = self.seen.lock() {
+            seen.remove(&key(db));
         }
     }
-}
-
-fn commit(store: &mut SqliteStore, set: &Changeset) -> Result<usize, String> {
-    use openecraft_core::store::ProjectStore;
-    if set.is_empty() {
-        return Ok(0);
-    }
-    store.commit(set)?;
-    store.flush()?;
-    Ok(size(set))
 }
 
 #[cfg(test)]

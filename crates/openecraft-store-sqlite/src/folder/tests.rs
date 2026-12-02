@@ -156,3 +156,49 @@ fn a_database_without_rows_is_no_project() {
     assert!(ProjectFolder::open(&dir.join("Plant.oecproj")).unwrap().load().err().unwrap().contains("holds no project"));
     FOLDER_DB.close(&dir.join("project.oecdb"));
 }
+
+#[test]
+fn a_save_leaves_no_wal_and_keeps_no_handle() {
+    register();
+    let dir = temp_dir("wal").join("plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let mut edited = prj.clone();
+    edited.pages[0].name.push_str(" (edited)");
+    folder.save(&edited).unwrap();
+    assert!(!dir.join("project.oecdb-wal").exists());
+    // The file is complete on its own: a copy of it holds the last save.
+    let copy = dir.parent().unwrap().join("copy.oecdb");
+    std::fs::copy(dir.join("project.oecdb"), &copy).unwrap();
+    assert!(SqliteStore::open(&copy).unwrap().rows().get(&format!("pages/{}.json", edited.pages[0].id)).is_some_and(|b| String::from_utf8_lossy(b).contains("(edited)")));
+    std::fs::remove_file(&copy).unwrap();
+    std::fs::rename(&dir, dir.parent().unwrap().join("moved")).unwrap();
+}
+
+#[test]
+fn a_save_keeps_rows_another_program_changed() {
+    register();
+    let dir = temp_dir("foreign").join("plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    folder.load().unwrap();
+    // Another program edits the first page in the database.
+    let page = format!("pages/{}.json", prj.pages[0].id);
+    let mut other = prj.clone();
+    other.pages[0].name.push_str(" (other)");
+    let theirs = storage::split(&other).unwrap()[&page].clone();
+    let mut store = SqliteStore::open(&dir.join("project.oecdb")).unwrap();
+    let mut set = openecraft_core::store::Changeset::default();
+    set.pages.insert(page.clone(), theirs.clone());
+    openecraft_core::store::ProjectStore::commit(&mut store, &set).unwrap();
+    drop(store);
+    // This editor changes the same page and another one.
+    let mut mine = prj.clone();
+    mine.pages[0].name.push_str(" (mine)");
+    mine.pages[1].name.push_str(" (mine)");
+    let saved = folder.save(&mine).unwrap();
+    assert_eq!(saved.foreign, 1);
+    let rows = SqliteStore::open(&dir.join("project.oecdb")).unwrap().rows().clone();
+    assert_eq!(rows[&page], theirs);
+    assert!(String::from_utf8_lossy(&rows[&format!("pages/{}.json", prj.pages[1].id)]).contains("(mine)"));
+}

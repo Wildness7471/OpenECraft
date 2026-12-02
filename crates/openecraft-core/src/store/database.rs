@@ -14,11 +14,13 @@ pub trait RowDb: Send + Sync {
     /// All rows of the database, read from the file as it is now.
     fn read(&self, db: &Path) -> Result<Files, String>;
     /// Makes the database hold exactly `rows` (created when missing), in one
-    /// transaction that is written when this returns. Returns the rows changed.
-    fn replace(&self, db: &Path, rows: &Files) -> Result<usize, String>;
+    /// transaction that is written when this returns. A row another program changed
+    /// since [`RowDb::read`] stays as it is. Returns the rows changed and those kept.
+    fn replace(&self, db: &Path, rows: &Files) -> Result<(usize, usize), String>;
     /// Applies the changes in one transaction that is written when this returns.
-    /// Returns the rows changed.
-    fn apply(&self, db: &Path, set: &Changeset) -> Result<usize, String>;
+    /// Rows another program changed stay (as for `replace`). Returns the rows changed
+    /// and those kept.
+    fn apply(&self, db: &Path, set: &Changeset) -> Result<(usize, usize), String>;
     /// Closes the database, so that its file is complete and can be moved.
     fn close(&self, db: &Path);
 }
