@@ -55,6 +55,10 @@ pub struct Library {
     /// The scheme a symbol variant (library key) gets when it is placed without one.
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub symbol_schemes: std::collections::BTreeMap<String, String>,
+    /// Values set for the whole project by value key: the level of the resolution chain
+    /// between the part and the definition's own default (`Origin::Project`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub project_defaults: Values,
 }
 
 /// Definition of a property.
@@ -100,7 +104,8 @@ pub struct PropDef {
     pub pattern: String,
     #[serde(skip_serializing_if = "Protection::is_none")]
     pub protection: Protection,
-    /// Levels (object kinds) whose values may override this one.
+    /// Levels at which a value may be set, keys of `properties::OverrideLevel`
+    /// (`project`, `function`, `object`); empty = every level.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub override_levels: Vec<String>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]

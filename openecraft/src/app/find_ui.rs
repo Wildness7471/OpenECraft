@@ -36,6 +36,7 @@ pub fn kind_title(k: Kind) -> &'static str {
         Kind::Cable => tr("Cables"),
         Kind::Part => tr("Parts"),
         Kind::Description => tr("Descriptions"),
+        Kind::Property => tr("Properties"),
     }
 }
 

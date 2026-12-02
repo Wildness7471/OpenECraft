@@ -8,7 +8,7 @@
 //! value falls back to the default of the function definition, then to the
 //! property's fallback (usually part data), then to the definition's default.
 
-use openecraft_i18n::{tr, tr_fmt};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::functions::{self, FunctionDef};
 use crate::model::*;
 use crate::symbols::Func;
@@ -191,6 +191,66 @@ impl DataType {
     }
 }
 
+/// A level at which the value of a property may be set, from the most general to the
+/// most specific (the library level is the definition's own default). The function
+/// level stands for the defaults of function definitions, which cover their category
+/// and symbol.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OverrideLevel {
+    Project,
+    Function,
+    Object,
+}
+
+impl OverrideLevel {
+    pub const ALL: [OverrideLevel; 3] = [OverrideLevel::Project, OverrideLevel::Function, OverrideLevel::Object];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            OverrideLevel::Project => "project",
+            OverrideLevel::Function => "function",
+            OverrideLevel::Object => "object",
+        }
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            OverrideLevel::Project => tr_const!("Project"),
+            OverrideLevel::Function => tr_const!("Function definition"),
+            OverrideLevel::Object => tr_const!("Single object"),
+        }
+    }
+
+    /// The level of a key; `Err` names an unknown one.
+    pub fn parse(text: &str) -> Result<OverrideLevel, String> {
+        OverrideLevel::ALL.into_iter().find(|l| l.key() == text.trim()).ok_or_else(|| tr_fmt!("Unknown override level: {}", text))
+    }
+
+    /// Levels of a comma separated list, as a definition stores them (see `stored`);
+    /// `library` stands for the definition's own default and allows no override.
+    pub fn parse_list(text: &str) -> Result<Vec<String>, String> {
+        let mut out: Vec<String> = Vec::new();
+        for t in text.split(',').map(str::trim).filter(|t| !t.is_empty() && *t != "library") {
+            let key = OverrideLevel::parse(t)?.key().to_string();
+            if !out.contains(&key) {
+                out.push(key);
+            }
+        }
+        Ok(OverrideLevel::stored(out))
+    }
+
+    /// The list a definition stores for these levels: all three are an empty list (the
+    /// default of every file), none is `library` alone.
+    pub fn stored(mut levels: Vec<String>) -> Vec<String> {
+        levels.retain(|l| OverrideLevel::ALL.iter().any(|a| a.key() == l));
+        match levels.len() {
+            0 => vec!["library".to_string()],
+            n if n == OverrideLevel::ALL.len() => Vec::new(),
+            _ => levels,
+        }
+    }
+}
+
 impl PropDef {
     /// Shown name (built-in properties translated).
     pub fn title(&self) -> String {
@@ -215,6 +275,11 @@ impl PropDef {
             Some(i) => format!("{} [{i}]", self.title()),
             None => self.title(),
         }
+    }
+
+    /// The value may be set at `level` (a definition without levels allows all).
+    pub fn allows(&self, level: OverrideLevel) -> bool {
+        self.override_levels.is_empty() || self.override_levels.iter().any(|l| l == level.key())
     }
 
     /// The value can be changed (stored or written to its model field).
@@ -317,7 +382,7 @@ pub fn builtin() -> &'static [PropDef] {
 
 impl Library {
     pub fn is_empty(&self) -> bool {
-        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.symbol_schemes.is_empty()
+        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.symbol_schemes.is_empty() && self.project_defaults.is_empty()
     }
 
     /// Gives every property without an id the next free one of `client`'s range, in
@@ -410,6 +475,9 @@ impl Library {
             self.symbol_schemes.insert(symbol, scheme);
             n += 1;
         }
+        for (k, v) in other.project_defaults {
+            self.project_defaults.entry(k).or_insert(v);
+        }
         n
     }
 }
@@ -497,6 +565,9 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         return Err(tr_fmt!("Unknown unit group: {}", d.unit_group));
     }
     let mut d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
+    if !d.override_levels.is_empty() {
+        d.override_levels = OverrideLevel::parse_list(&d.override_levels.join(","))?;
+    }
     // The default is stored like a value: a quantity in SI, so the text API never mixes units.
     // The stored default itself is not read again (a re-save would take SI as the display unit).
     let old = prj.property_db.properties.iter().find(|x| x.key == d.key);
@@ -554,6 +625,15 @@ pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
         let old = prj.property_db.properties.iter().find(|x| x.key == d.key || (!d.id.is_none() && x.id == d.id));
         old.is_none_or(|o| quantity_group(o) == quantity_group(d) || !has_values(prj, o))
     });
+    // A function default at a level its property does not allow is not taken over.
+    let own = lib.properties.clone();
+    for f in &mut lib.functions {
+        f.defaults.retain(|k, v| {
+            let name = split_key(k).0;
+            let pd = own.iter().find(|d| d.key == name).or_else(|| valid_key(prj, k));
+            v.trim().is_empty() || pd.is_none_or(|d| d.allows(OverrideLevel::Function))
+        });
+    }
     // An id with rows but no definition is a removed property's: its rows stay hidden.
     for d in &mut lib.properties {
         if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
@@ -573,6 +653,8 @@ fn quantity_group(p: &PropDef) -> Option<String> {
 fn has_values(prj: &Project, d: &PropDef) -> bool {
     let has = |v: &Values| v.keys().any(|k| split_key(k).0 == d.key);
     prj.property_rows.has_prop(d.id)
+        || has(&prj.property_db.project_defaults)
+        || prj.property_db.functions.iter().any(|f| has(&f.defaults))
         || has(&prj.info.properties)
         || prj.pages.iter().any(|pg| has(&pg.values) || pg.symbols.iter().any(|s| has(&s.values)))
         || prj.devices.values().any(|x| has(&x.values))
@@ -727,6 +809,7 @@ pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
         n += before - v.len();
     };
     purge(&mut prj.info.properties);
+    purge(&mut prj.property_db.project_defaults);
     prj.pages.iter_mut().for_each(|pg| purge(&mut pg.values));
     prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).for_each(|s| purge(&mut s.values));
     prj.devices.values_mut().for_each(|d| purge(&mut d.values));
@@ -937,6 +1020,8 @@ enum Level {
     Part,
     /// The page of an object.
     Page,
+    /// Value set for the whole project.
+    Project,
     /// Default of the property definition.
     Default,
 }
@@ -945,13 +1030,14 @@ enum Level {
 /// of the region (2.37) is added when regions exist. The symbol stays before the part,
 /// as the function definition's defaults always were. No built-in property reads the
 /// device or the page level yet.
-const CHAIN: [Level; 6] = [Level::Own, Level::Device, Level::Symbol, Level::Part, Level::Page, Level::Default];
+const CHAIN: [Level; 7] = [Level::Own, Level::Device, Level::Symbol, Level::Part, Level::Page, Level::Project, Level::Default];
 
 fn provide(level: Level, prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Option<String> {
     match level {
         Level::Own => stored(prj, obj, key).map(|v| v.into_owned()),
         Level::Symbol => function_def(prj, obj).and_then(|f| f.defaults.get(key)).filter(|v| !v.is_empty()).cloned(),
         Level::Part if !d.fallback.is_empty() => Some(get(prj, obj, &d.fallback)).filter(|v| !v.is_empty()),
+        Level::Project => prj.property_db.project_defaults.get(key).filter(|v| !v.is_empty()).cloned(),
         Level::Default => Some(d.default.clone()).filter(|v| !v.is_empty()),
         Level::Model | Level::Device | Level::Page | Level::Part => None,
     }
@@ -1021,6 +1107,8 @@ pub enum Origin {
     Part,
     /// From the page of the object.
     Page,
+    /// From the value set for the project.
+    Project,
     /// From the definition's default.
     Default,
 }
@@ -1037,6 +1125,7 @@ pub fn origin(prj: &Project, obj: &Object, key: &str) -> Origin {
         Level::Symbol => Origin::FunctionDefinition,
         Level::Part => Origin::Part,
         Level::Page => Origin::Page,
+        Level::Project => Origin::Project,
         Level::Default => Origin::Default,
     }
 }
@@ -1052,6 +1141,9 @@ pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<()
     }
     if d.class == ObjectClass::Part {
         return set_part(prj, obj, &d, value);
+    }
+    if !value.trim().is_empty() && !d.allows(OverrideLevel::Object) {
+        return Err(tr_fmt!("{} cannot be changed for a single object", d.title()));
     }
     let v = d.check(value)?;
     if let Object::Function(id)=obj {
@@ -1079,6 +1171,46 @@ pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<()
         }
     }
     Ok(())
+}
+
+/// Sets the value of a property for the whole project ("" removes it): every object of the
+/// property's kinds shows it below the more specific levels. Refused where the definition
+/// does not allow the project level, for a read only property and a property of parts.
+pub fn set_project_default(prj: &mut Project, key: &str, value: &str) -> Result<(), String> {
+    let d = valid_key(prj, key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?.clone();
+    if d.read_only || d.field || d.class == ObjectClass::Part || crate::model::plc_hw::bindings::property(key).is_some() {
+        return Err(tr_fmt!("{} cannot be changed", d.title()));
+    }
+    if !value.trim().is_empty() && !d.allows(OverrideLevel::Project) {
+        return Err(tr_fmt!("{} cannot be changed for the project", d.title()));
+    }
+    let v = d.check(value)?;
+    if v.is_empty() {
+        prj.property_db.project_defaults.remove(key);
+    } else {
+        prj.property_db.project_defaults.insert(key.to_string(), v);
+    }
+    Ok(())
+}
+
+/// The value set for the whole project, as stored ("" = none).
+pub fn project_default<'a>(prj: &'a Project, key: &str) -> &'a str {
+    prj.property_db.project_defaults.get(key).map_or("", String::as_str)
+}
+
+/// Whether the value of the object is its own and differs from the inherited one: what
+/// the editor marks as overridden.
+pub fn overridden(prj: &Project, obj: &Object, key: &str) -> bool {
+    origin(prj, obj, key) == Origin::Stored && inherited(prj, obj, key).is_some_and(|v| !v.is_empty())
+}
+
+/// The value the object would show without a value of its own.
+pub fn inherited(prj: &Project, obj: &Object, key: &str) -> Option<String> {
+    let d = def(prj, key)?;
+    if d.read_only || d.field || d.class == ObjectClass::Part {
+        return None;
+    }
+    CHAIN[1..].iter().find_map(|l| provide(*l, prj, obj, d, key))
 }
 
 /// The id rows of an existing object are written under; a device without a place yet

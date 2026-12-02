@@ -9,7 +9,7 @@ use openecraft_core::letter_codes;
 use crate::io::Purpose;
 use openecraft_core::model::*;
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, DataType, Group, Library, Object, ObjectClass, Origin, PropDef};
+use openecraft_core::properties::{self, DataType, Group, Library, Object, ObjectClass, Origin, OverrideLevel, PropDef};
 use openecraft_core::props::{self, Scheme};
 use openecraft_core::symbols::{self, Anchor};
 use openecraft_core::units::UnitGroup;
@@ -116,7 +116,8 @@ impl App {
         match action {
             Some(Action::Import) => self.io.open(ctx, Purpose::PropertyLibrary),
             Some(Action::Export) => {
-                let json = self.session.prj.property_db.to_json();
+                // The values set for this project stay with it, out of the shared file.
+                let json = Library { project_defaults: Default::default(), ..self.session.prj.property_db.clone() }.to_json();
                 self.export(ctx, "properties.json".into(), (tr("OpenECraft property library"), "json"), json);
             }
             Some(Action::Reapply(name)) => {
@@ -359,6 +360,24 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
         ui.label(tr("Description"));
         ui.text_edit_singleline(&mut d.description);
         ui.end_row();
+        ui.label(tr("Values may be set for")).on_hover_text(tr("The levels at which a value may be set: for the project, in a function definition, for a single object"));
+        ui.horizontal(|ui| {
+            let mut levels: Vec<OverrideLevel> = OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).collect();
+            let before = levels.clone();
+            for l in OverrideLevel::ALL {
+                let mut on = levels.contains(&l);
+                if ui.checkbox(&mut on, tr(l.title())).changed() {
+                    levels.retain(|x| *x != l);
+                    if on {
+                        levels.push(l);
+                    }
+                }
+            }
+            if levels != before {
+                d.override_levels = OverrideLevel::stored(levels.iter().map(|l| l.key().to_string()).collect());
+            }
+        });
+        ui.end_row();
     });
 }
 
@@ -489,6 +508,8 @@ fn function_details(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi,
                 }
                 if pd.as_ref().is_some_and(|d| d.check(v).is_err()) {
                     r.on_hover_text(tr("Invalid value"));
+                } else if let Some(d) = pd.as_ref().filter(|d| !v.trim().is_empty() && !d.allows(OverrideLevel::Function)) {
+                    r.on_hover_text(tr_fmt!("{} cannot be changed for a function definition", d.title()));
                 }
             }
             if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
@@ -501,7 +522,7 @@ fn function_details(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi,
         def.defaults.remove(&k);
     }
     let d2 = def.clone();
-    if let Some(k) = key_picker(ui, prj, &classes, true, tr("➕ Default value")) {
+    if let Some(k) = key_picker_at(ui, prj, &classes, true, Some(OverrideLevel::Function), tr("➕ Default value")) {
         if let Some(def) = prj.property_db.functions.iter_mut().find(|f| f.key == d2.key) {
             def.defaults.entry(k).or_default();
         }
@@ -805,6 +826,7 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
                 let r = match origin {
                     Origin::FunctionDefinition => r.on_hover_text(tr("From the function definition")),
                     Origin::Part => r.on_hover_text(tr("From the part data")),
+                    Origin::Project => r.on_hover_text(tr("Set for the project")),
                     Origin::Default => r.on_hover_text(tr("Default of the definition")),
                     _ => r,
                 };
@@ -833,8 +855,15 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
         if !d.unit.is_empty() && !matches!(d.ty, DataType::Bool | DataType::Choice) && d.unit_group().is_none() {
             ui.weak(&d.unit);
         }
-        if origin == Origin::Stored && !d.field && icons::button(ui, Icon::Delete, tr("Remove the value")).clicked() {
-            commit = Some(String::new());
+        if origin == Origin::Stored && !d.field {
+            if properties::overridden(prj, obj, k) {
+                ui.label(RichText::new("*").color(ui.visuals().warn_fg_color)).on_hover_text(tr_fmt!("Overridden: inherited value is {}", d.format(&properties::inherited(prj, obj, k).unwrap_or_default())));
+                if icons::button(ui, Icon::Undo, tr("Reset to inherited")).clicked() {
+                    commit = Some(String::new());
+                }
+            } else if icons::button(ui, Icon::Delete, tr("Remove the value")).clicked() {
+                commit = Some(String::new());
+            }
         }
     });
     if let Some(v) = commit {
@@ -845,6 +874,11 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
 /// Menu that offers the property keys of some object classes; returns the chosen key.
 /// `editable`: only properties that can have values (function definition defaults).
 pub(super) fn key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, label: &str) -> Option<String> {
+    key_picker_at(ui, prj, classes, editable, None, label)
+}
+
+/// [`key_picker`] that offers only the properties whose value may be set at `level`.
+pub(super) fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, level: Option<OverrideLevel>, label: &str) -> Option<String> {
     let mut picked = None;
     // Stays open while the filter and index fields are used.
     let config = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
@@ -855,7 +889,7 @@ pub(super) fn key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClas
         let fl = f.to_lowercase();
         egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
             for c in classes {
-                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
+                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
                 if defs.is_empty() {
                     continue;
                 }
