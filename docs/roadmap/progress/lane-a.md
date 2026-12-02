@@ -13,11 +13,12 @@ State on 2026-12-01.
 | --- | --- | --- | --- |
 | 2.3 PR 1 to 3 | #22, #28, #34 | | Merged (engine, History over it, write guard) |
 | 2.4 A1 | #37 | `feat/query-engine` | Merged (arch/next `92d752c1`) |
-| 2.3 PR 4 | | | Next: commands run through the engine (CLI, MCP, website, Plugins tab) |
+| 2.3 PR 4 | #42 | `feat/commands-through-engine` | Claimed, building (commands run through the engine: CLI, MCP, website, Plugins tab) |
 | 2.3 PR 5 | | | After PR 4: typed ops for the core objects |
 | 2.3 PR 6 to N | | | After PR 5: one PR per `builtin/<area>.rs`, can run in parallel |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
-| 2.4 A2, A3 | | | Can start now (change sets from the snapshot diff; bench harness) |
+| 2.4 A2 | #43 | `feat/change-sets` | Claimed, building (change sets from the snapshot diff) |
+| 2.4 A3 | #44 | `feat/query-bench` | Claimed, building (bench harness, recompute counters, large-project generator) |
 | 2.4 B1 to B6 | | | After A2 |
 | 2.4 C1 to C3 | | | After B |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
