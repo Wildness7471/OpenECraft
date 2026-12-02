@@ -43,6 +43,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   el nombre de una incluida ocupa su lugar. `new_project --edit` abre una plantilla en
   sí, `get_template`, `set_template_parameter`, `set_template_formula` y `set_page
   --condition` la cambian ([plantillas de proyecto](features/schematic.md#plantillas-de-proyecto)).
+- Una **carpeta de proyecto** `Name.oecproj` guarda el proyecto como archivos legibles: el
+  archivo `Name.oecproj` (nombre, formato de archivo, ID del proyecto, normas),
+  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe y macro en `library/general/<kind>/`). Indique un
+  archivo `.oecproj` como `--project` o `path`: cada comando que cambia el proyecto escribe
+  de inmediato los archivos modificados, así que no hay nada que guardar.
+  `convert_project --format oecproj` escribe una, `--format oecz` la empaqueta con sus
+  archivos `library`, `--format oec` la exporta. Un `new_project` con una ruta sin
+  extensión crea una carpeta de proyecto. Límites: los archivos de un cambio se escriben
+  uno tras otro y aún sin diario entre archivos (un fallo entre medias puede dejar una
+  mezcla, a diferencia de un proyecto dividido); el almacén SQLite
+  (`openecraft-store-sqlite`) aún no lo usa la carpeta.
 - Un **proyecto dividido** guarda el proyecto en muchos archivos pequeños para el control
   de versiones (git): el índice `<name>.oecp` y, junto a él, una carpeta `pages` (un
   archivo por página), `data` (un archivo por dispositivo, artículo, cable … y por área de
@@ -197,6 +208,25 @@ Sin instalación, el servidor existe como paquete MCP de la versión publicada
 instalan con un doble clic y preguntan por la carpeta de proyectos
 (`OPENECRAFT_MCP_ROOT`) y las herramientas (`OPENECRAFT_MCP_TOOLS`). Cada versión inscribe
 estos paquetes en el MCP Registry oficial como `io.github.nilres/openecraft`.
+
+El servidor también ofrece las instrucciones de los plugins (`prompts/list`, `prompts/get`;
+en la línea de comandos `list_prompts` y `get_prompt`): tareas frecuentes como
+`review_project`, `fix_errors`, `explain_page` y `draw_circuit`, escritas para el proyecto.
+
+Un agente también puede trabajar en el proyecto abierto en el editor en lugar de un
+archivo: *Ajustes › Asistente de IA › Permitir que los agentes de IA usen el proyecto
+abierto* inicia un punto de acceso MCP del editor en este equipo
+(`http://127.0.0.1:8767/mcp`, solo para solicitudes con su token; los ajustes muestran las
+líneas de abajo con la dirección y el token ya puestos). Los cambios del agente esperan
+en el panel *Asistente de IA* hasta que usted los permita, salvo que *Ejecutar los cambios
+de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer.
+`mcp --attach` pasa los mensajes de un agente que inicia un programa (Claude Desktop) al
+editor; `OPENECRAFT_EDITOR_URL` y `OPENECRAFT_EDITOR_TOKEN` pueden sustituir sus opciones.
+
+```bash
+claude mcp add --transport http openecraft http://127.0.0.1:8767/mcp --header "Authorization: Bearer <token>"
+openecraft-cli mcp --attach http://127.0.0.1:8767/mcp --token <token>
+```
 
 El agente puede leer y escribir cualquier archivo al que tenga acceso el proceso del
 servidor; inícielo en un directorio de trabajo (y con un token del servidor de artículos)

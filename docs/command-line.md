@@ -43,6 +43,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   --edit` opens a template itself, `get_template`, `set_template_parameter`,
   `set_template_formula` and `set_page --condition` change it
   ([project templates](features/schematic.md#project-templates)).
+- A **project folder** `Name.oecproj` keeps the project as readable files: the file
+  `Name.oecproj` (name, file format, project ID, standards), `project.json`, and the
+  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme and macro in `library/general/<kind>/`). Give a `.oecproj` file as
+  `--project` or `path`: every command that changes the project writes the changed files
+  at once, so there is nothing to save. `convert_project --format oecproj` writes one,
+  `--format oecz` packs it with its `library` files, `--format oec` exports it. A
+  `new_project` with a path without extension makes a project folder. Limits: the files
+  of one change are written one after the other and not journaled across files yet (a
+  crash in between can leave a mix, unlike a split project); the SQLite store
+  (`openecraft-store-sqlite`) is not used by the folder yet.
 - A **split project** keeps the project as many small files for version control (git):
   the index `<name>.oecp` with a folder `pages` (one file per page), `data` (one file
   per device, part, cable … and per area of the project-wide data; the files of a kind
@@ -183,6 +193,24 @@ Without an installation the server comes as an MCP bundle of the release
 it with a double click and ask for the project folder (`OPENECRAFT_MCP_ROOT`) and the
 tools (`OPENECRAFT_MCP_TOOLS`). Every release enters these bundles in the official MCP
 Registry as `io.github.nilres/openecraft`.
+
+The server also offers the prompts of the plugins (`prompts/list`, `prompts/get`; on the
+command line `list_prompts` and `get_prompt`): frequent tasks such as `review_project`,
+`fix_errors`, `explain_page` and `draw_circuit`, written for the project.
+
+An agent can also work on the project open in the editor instead of a file: *Settings ›
+AI assistant › Let AI agents use the open project* starts an MCP endpoint of the editor
+on this computer (`http://127.0.0.1:8767/mcp`, only for requests with its token; the
+settings show the lines below with the address and the token filled in). Changes of the
+agent wait in the *AI assistant* pane until you allow them, unless *Changes of agents
+run without asking* is on; each is one undo step. `mcp --attach` passes the messages of
+an agent that starts a program (Claude Desktop) on to the editor;
+`OPENECRAFT_EDITOR_URL` and `OPENECRAFT_EDITOR_TOKEN` can replace its options.
+
+```bash
+claude mcp add --transport http openecraft http://127.0.0.1:8767/mcp --header "Authorization: Bearer <token>"
+openecraft-cli mcp --attach http://127.0.0.1:8767/mcp --token <token>
+```
 
 The agent can read and write any file the server process can access; start it in a
 working directory (and with a parts server token) you are fine with the agent using.

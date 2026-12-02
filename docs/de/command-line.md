@@ -44,6 +44,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `new_project --edit` öffnet eine Vorlage selbst, `get_template`,
   `set_template_parameter`, `set_template_formula` und `set_page --condition` ändern sie
   ([Projektvorlagen](features/schematic.md#projektvorlagen)).
+- Ein **Projektordner** `Name.oecproj` hält das Projekt als lesbare Dateien: die Datei
+  `Name.oecproj` (Name, Dateiformat, Projekt-ID, Normen), `project.json` und die Ordner
+  `pages`, `data`, `documents`, `models` und `library` (eine Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema und Makro in `library/general/<kind>/`). Geben Sie eine
+  `.oecproj`-Datei als `--project` oder `path` an: Jeder Befehl, der das Projekt ändert,
+  schreibt die geänderten Dateien sofort, es gibt also nichts zu speichern.
+  `convert_project --format oecproj` schreibt einen, `--format oecz` packt ihn mit seinen
+  `library`-Dateien, `--format oec` exportiert ihn. Ein `new_project` mit einem Pfad ohne
+  Endung erzeugt einen Projektordner. Grenzen: Die Dateien einer Änderung werden nacheinander
+  geschrieben und über Dateien hinweg noch nicht journalisiert (ein Absturz dazwischen kann
+  eine Mischung hinterlassen, anders als bei einem geteilten Projekt); der SQLite-Speicher
+  (`openecraft-store-sqlite`) wird vom Ordner noch nicht genutzt.
 - Ein **geteiltes Projekt** hält das Projekt als viele kleine Dateien für die
   Versionsverwaltung (git): den Index `<name>.oecp` mit einem Ordner `pages` (eine Datei
   je Seite), `data` (eine Datei je Betriebsmittel, Artikel, Kabel … und je Bereich der
@@ -203,6 +214,25 @@ Ohne Installation gibt es den Server als MCP-Bundle des Releases
 installieren es per Doppelklick und fragen nach dem Projektordner
 (`OPENECRAFT_MCP_ROOT`) und den Werkzeugen (`OPENECRAFT_MCP_TOOLS`). Jedes Release trägt
 diese Bundles als `io.github.nilres/openecraft` in die offizielle MCP Registry ein.
+
+Der Server bietet auch die Prompts der Plugins an (`prompts/list`, `prompts/get`; auf der
+Kommandozeile `list_prompts` und `get_prompt`): häufige Aufgaben wie `review_project`,
+`fix_errors`, `explain_page` und `draw_circuit`, für das Projekt geschrieben.
+
+Ein Agent kann statt an einer Datei auch an dem im Editor geöffneten Projekt arbeiten:
+*Einstellungen › KI-Assistent › KI-Agenten das geöffnete Projekt nutzen lassen* startet
+einen MCP-Endpunkt des Editors auf diesem Computer (`http://127.0.0.1:8767/mcp`, nur für
+Anfragen mit seinem Token; die Einstellungen zeigen die Zeilen unten mit eingesetzter
+Adresse und Token). Änderungen des Agenten warten im Bereich *KI-Assistent*, bis Sie sie
+erlauben, außer *Änderungen von Agenten ohne Rückfrage ausführen* ist eingeschaltet; jede
+ist ein Rückgängig-Schritt. `mcp --attach` gibt die Nachrichten eines Agenten, der ein
+Programm startet (Claude Desktop), an den Editor weiter; `OPENECRAFT_EDITOR_URL` und
+`OPENECRAFT_EDITOR_TOKEN` können seine Optionen ersetzen.
+
+```bash
+claude mcp add --transport http openecraft http://127.0.0.1:8767/mcp --header "Authorization: Bearer <token>"
+openecraft-cli mcp --attach http://127.0.0.1:8767/mcp --token <token>
+```
 
 Der Agent kann jede Datei lesen und schreiben, auf die der Serverprozess zugreifen kann;
 starten Sie ihn in einem Arbeitsverzeichnis (und mit einem Artikelserver-Token), dessen

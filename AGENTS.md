@@ -91,6 +91,7 @@ cargo clippy -p openecraft -p openecraft-parts-manager -p openecraft-website --t
 | `openecraft-client` | `crates/openecraft-client` | Requests to the parts and project servers and to Autodesk Vault (`vault`) and decoding of their answers (ehttp), shared by the UI client and the command line; `eplan` wraps the EPLAN Data Portal API as a read-only parts server |
 | `openecraft-ui` | `crates/openecraft-ui` | Shared egui library: part tree / editor / previews, parts server client, file dialogs, language menu |
 | `openecraft-shell` | `crates/openecraft-shell` | The shell of the editor as tables without UI code: commands, ribbon, panes (`dock`), workspaces, keys, mouse gestures, state colours; read by the editor and by the views of `openecraft-canvas` |
+| `openecraft-assistant` | `crates/openecraft-assistant` | The AI assistant without UI: model providers (Anthropic, OpenAI and compatible services) and their streamed answers, the agent loop with approvals, the tools a host offers AI agents (`Host`; the editor's open project, the command line's file) and the MCP protocol of both; the editor's MCP endpoint for agents on this computer (`endpoint`) |
 | `openecraft-session` | `crates/openecraft-session` | The open project of an application (`Session`): undo history, analysis with the checks and reports of the plugins, device index, saved state; no UI |
 | `openecraft-canvas` | `crates/openecraft-canvas` | The drawing views of the editor: page editor (`editor`), panel layout in 2D and 3D (`panel_ui`), background jobs; shared by the editor and the website |
 | `openecraft-site` | `crates/openecraft-site` | The pages of the website its build writes: symbol library with a page for every symbol, example projects with their sheets, documentation (Markdown of `docs/` and its translations), release notes with their feed, the content files of `website/content` (questions, guides, tools, reference tables, videos, comparisons), each in the frame of the site and in its languages, the pictures of links to the pages of the symbols and the examples, the page for a missing address, `llms.txt` and the days the pages last changed (`pages.tsv`); no UI (`docs/website.md`) |
@@ -262,6 +263,10 @@ violations. Do not weaken or delete that test to make a change pass.
   and a row in the README table.
 - **Rendering:** draw through the `render::Draw` trait so the canvas and SVG / print
   export stay identical.
+- **Project folder:** a project opened from or saved to a `.oecproj` folder is saved on
+  every change (no Save step; Save as makes a new folder); code that edits a project
+  must not assume a Save follows, and must not write the folder files by hand
+  (`store::layout`).
 - **Undo:** edits are captured by snapshot comparison (`history.rs`); just mutate the
   `Project`, no explicit undo bookkeeping is needed. Writes to the project of a session
   go through `Session::edit` or `prj.legacy_mut()`; the conventions test
@@ -307,6 +312,13 @@ violations. Do not weaken or delete that test to make a change pass.
 - Commit only when asked. Use an imperative summary line and a short body listing
   the changes.
 - Never commit IDE folders (`.idea/` is ignored) or build output (`target/`, `dist/`).
+- On the development branch `arch/next`, a user-visible change adds a fragment
+  `changelog.d/<branch-key>.md` instead of editing `CHANGELOG.md`;
+  `python changelog.d/assemble.py` moves the fragments into `CHANGELOG.md` before a
+  release (`changelog.d/README.md`).
+- Faster test loop: `cargo nextest run --workspace --profile quick` skips the slow tests
+  listed in `.config/nextest.toml`; it never replaces `cargo test --workspace` as the
+  gate above.
 - Merging the base branch into a branch: when `CHANGELOG.md` is the only file with
   conflicts, keep the entries of both sides, commit and push; the tests and clippy do
   not have to run again for it. A conflict in any other file gets the checks above.

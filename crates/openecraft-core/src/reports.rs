@@ -494,16 +494,28 @@ fn toc(prj: &Project) -> Table {
     t
 }
 
+/// The device list; the columns of the type designations and the further reference
+/// designations once a device has its own.
 fn device_list(prj: &Project, idx: &Index, units: &crate::tables::ViewUnits) -> Table {
-    let mut t = Table::with_widths(&[
+    use crate::structure::{FURTHER_DESIGNATIONS, TYPE_DESIGNATION};
+    let has = |key: &str| prj.devices.values().any(|d| d.values.get(key).is_some_and(|v| !v.trim().is_empty()));
+    let (typed, further) = (has(TYPE_DESIGNATION), has(FURTHER_DESIGNATIONS));
+    let mut cols = vec![
         (tr_const!("Device tag"), 1.2),
         (tr_const!("Main function"), 2.0),
         (tr_const!("Function text"), 2.0),
         (tr_const!("Location"), 1.0),
         (tr_const!("Aux. functions"), 1.6),
         (tr_const!("Part number"), 1.6),
-        (tr_const!("Description"), 3.0),
-    ]);
+    ];
+    if typed {
+        cols.push((tr_const!("Type designation (%)"), 1.6));
+    }
+    if further {
+        cols.push((tr_const!("Further reference designations"), 2.0));
+    }
+    cols.push((tr_const!("Description"), 3.0));
+    let mut t = Table::with_widths(&cols);
     // A column per property defined for devices, a quantity in the unit asked for.
     let props = crate::tables::property_columns(prj, crate::tables::TableKind::Devices, units);
     for c in &props {
@@ -541,7 +553,14 @@ fn device_list(prj: &Project, idx: &Index, units: &crate::tables::ViewUnits) -> 
             .map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() })
             .collect::<Vec<_>>()
             .join(", ");
-        let mut row = vec![tag.clone(), name, ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), part_list, desc];
+        let mut row = vec![tag.clone(), name, ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), part_list];
+        if typed {
+            row.push(crate::structure::type_designation(prj, tag).unwrap_or_default());
+        }
+        if further {
+            row.push(crate::structure::further_designations(prj, tag).join(", "));
+        }
+        row.push(desc);
         let obj = crate::tables::object_of(prj, crate::tables::TableKind::Devices, tag);
         row.extend(props.iter().map(|c| obj.as_ref().map(|o| crate::tables::property_cell(prj, o, c)).unwrap_or_default()));
         t.push(row, Some((loc.page, loc.sym_id)));

@@ -41,12 +41,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   the processor), the picture stays the same.
 - **Checks say what they read:** a check of a plugin can say `"scope": "local"` or `"global"` in its answer to `describe` (default `global`), and a check in Rust can declare the part of the project it reads and then runs again only when that part changes ([plugins](docs/plugins.md)).
 - **Library items are files:** a project folder holds the parts the project uses, its user
-  symbols, title blocks, plot frames and report schemes as readable files, one per item,
+  symbols, title blocks, plot frames, macros and report schemes as readable files, one per item,
   in `library/general/<kind>/` (pretty JSON, the same bytes under every save, so they
   merge as text in git). A save rewrites only the items that changed, keeps an item file
   another program changed, and moves the items of a folder written before out of its
   `data/` files. A project archive (`.oecz`) carries the `library/` files.
-
 - **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,
@@ -91,7 +90,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   window and keeps one project.
 - **Project folder (`.oecproj`):** a project can live in a folder with `Name.oecproj` (name,
   file format, project ID, standards), `project.json`, `pages/`, `data/`, `documents/` (embedded
-  files by their hash) and `models/`. `convert_project` (command line, MCP) turns `.oec`, `.oecp`
+  files by their hash), `models/` and `library/` (see *Library items are files*). `convert_project` (command line, MCP) turns `.oec`, `.oecp`
   and `.oecz` files into one (a backup of a converted original stays beside it) and a folder
   exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
   and the project list open and save `.oecproj` files; a save keeps files that another program
@@ -109,9 +108,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   leaves the project marked unsaved and says so; files another program changed are kept. The
   command line and MCP write after every command. On the desktop a new project is saved as a
   project folder by default (Save and `new_project` with a path without extension); other project
-  files are saved by Save as before, and the web editor keeps its single file.
+  files are saved by Save as before, and the web editor keeps its single file. Limit: the files
+  of one save are written one after the other and not journaled across files yet (unlike a
+  split project), so a crash in the middle of a save can leave a mix of old and new files.
 - **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
-  database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
+  database (`project.oecdb`, WAL) behind `ProjectStore`; the project folder does not use it yet
+  and no front end does either.
 - **Model view pages with section, exploded view and hand dimensions:** *Layout
   space › Production › New model view page* adds a page with a parallel projection of
   the enclosure and everything in it (front, right side, top or isometric). The page
@@ -208,6 +210,127 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   a bounding volume tree over the boxes (`openecraft_parts::bvh`). In a field of 10 000
   boxes, a view of a part of it takes 19 ms and the whole field 420 ms. The whole field
   is still slow (ordering all pairs of boxes), and the graphics card drawing is unchanged. Nothing looks different.
+- **Part pictures in symbols** (#367): the symbol editor's tool *Part picture* draws a
+  placeholder for the product picture of a part of the device, as fields are for texts:
+  the picture of its main part, of the part at a position of its parts list or of the
+  part assigned to the function, fitted into the placeholder keeping its aspect ratio,
+  centred and upright. One symbol so shows the picture of any part on overview, network
+  or bus pages; a part without a picture shows a fallback image of the symbol, or
+  nothing. Drawn on the page and in PDF and SVG exports (DXF: its frame); a changed
+  picture of the part shows up at once.
+- **Cross references of interruption points with the device they land on** (#364):
+  *Connections › Cross references…* sets the text of the cross reference of
+  interruption points as a pattern with placeholders: `{ref}` (the reference as before,
+  the default), `{page}`, `{column}`, `{label}`, `{device}` and `{device.short}` (the
+  device the conductor reaches first from the counterpart: a terminal, plug pin or
+  device connection point) and `{pin}` (its connection point, `1:a`, `3@2`), so that
+  `{device.short}:{pin} {ref}` shows `-XD1:1:a /3.2`. A placeholder without value drops
+  its separator; a point can have its own text in its property *Cross reference text*.
+  Command `set_cross_references --interruption_text`.
+- **Letter codes of the project's own** (#358): *Structure management › Letter codes ›
+  Codes of the classes* lists every letter-code class with the letters of its symbols
+  and its code, and the codes can be changed there (`-QA1` for a contactor, `-SJ1` for a
+  push button): the scheme becomes the project's own, starting with the codes of the one
+  chosen before, and a project template passes it on to the projects created from it.
+  Commands `list_letter_codes` and `set_letter_code`; `renumber_devices --letter_codes`
+  first gives the devices whose letters do not fit the code of their class.
+- **Macros from the command line and MCP** (#360): `save_macro` saves items of a page
+  or a whole page as a macro, or a further variant of one, in a macro library file with
+  the project data it uses, as the editor does; `list_macros` and `delete_macro` show
+  and remove the macros and variants of the file; `insert_library_macro` inserts one of
+  its macros in a variant. `insert_macro` takes a library too, with the macro's name and
+  variant; both place a window macro as a macro box, as the editor does, and insert a
+  page macro as a new page. `make_macro` returns a macro as JSON.
+- **Macros keep their strip, plug and PLC data** (#361): a copied selection or window
+  macro carries the order, jumpers and levels of its terminals, the pin order of its
+  plugs and the PLC cards of its points with their stations. Inserted terminals and
+  pins take the next free numbers in that order, with the jumpers under new numbers and
+  the spare terminals on a new strip; a jumper to a terminal outside the macro is left
+  out. A plug the project has already gets a new tag, like a device, instead of growing
+  past the pins of its part; PLC points on a card the project has take its next free
+  addresses, and a card the project lacks is added with its station.
+- **Report pages of plugins in exports** (#366): the rows of a plugin's report may say
+  which page they lead to (`targets` of the answer to `report`), so a table of contents
+  built by a plugin is clickable in the PDF like the built-in one. A frozen table keeps
+  where its rows lead (`links`, page ids). The PDF of a project archive now has the
+  report pages of the loaded plugins too; a report page whose plugin is not loaded and
+  that has no frozen table says so instead of staying empty. Every request to an
+  external plugin names the language the texts are generated in (`lang`).
+- **Meter cabinet wizard and the rules of the grid operators** (#265): *File › New ›
+  Meter cabinet wizard…* plans a meter cabinet and its distribution from a few answers
+  (site and grid operator, building, units, general supply, heat pump, charging points,
+  PV) and creates the project: single-line diagram, main supply with the meters,
+  circuit pages, the cabinets with their panels and devices, bill of materials. It works
+  out the meter places, selective main circuit breakers, main switches, circuits and
+  module spaces without a manufacturer, then takes the parts of the manufacturer chosen
+  for each role (cabinet system, selective main circuit breakers, protective devices,
+  surge arrester), generic ones where it has none. Grid operator profiles (national
+  rules of Germany after VDE-AR-N 4100 and the TAB 2026 with the additions of seven grid
+  operators, national entries for Austria, Switzerland, the Netherlands, France and
+  Spain, the areas of 93 German, 14 Austrian and 17 Swiss grid operators by postcode,
+  town or region) are
+  JSON data with their documents and the day they were checked; a postcode or a town
+  suggests the operator, else the one serving most of the postcode's region, and an
+  operator missing from the list is entered by name (a profile of the project's own with
+  the national rules). The wizard reminds that the user answers for the correctness of
+  the rules and the part data. The new check *Grid operator rules* compares any project's
+  meter cabinets with them. Meter cabinets, panels and device roles are read typed from
+  the part data; generic meter cabinets after DIN VDE 0603-1 and the selective main
+  circuit breakers of Hager, Siemens and ABB join the catalogs, as do Hager's univers Z meter
+  cabinets with their meter, distribution, APZ and media panels. Meter panels carry a
+  mounting rail in the connection room after the meter, where the main switches go. Commands:
+  `grid_settings`, `grid_operators`, `grid_requirements`, `import_grid_profiles`,
+  `export_grid_profiles`, `module_fill`, `parts_company_forms --library grid_operators`, `plan_meter_cabinet`,
+  `generate_meter_cabinet`, `new_project --wizard`
+  ([panel layout](docs/features/panel-layout.md#meter-cabinets-the-wizard-and-the-rules-of-the-grid-operators)).
+- **AI assistant** (#337): *Plugins › AI assistant* (Ctrl+Alt+I) opens a chat beside
+  the page with the AI service of your choice and your own key: Anthropic (Claude),
+  OpenAI, Google Gemini, Mistral, OpenRouter, Ollama and LM Studio on this computer, or
+  any service with the OpenAI interface. In *Ask* mode it reads the project and answers,
+  in *Agent* mode it changes it with the commands of the plugins, the project check,
+  reports and exports; every change waits for your approval (once, for the chat or
+  always), every request is one undo step and *Restore* goes back to before it. The
+  page shown, the selection and the messages of the check go along when you choose,
+  `#` names a page or device, `/` starts a prompt, chats are kept per project, and a
+  message of the check or the selection can be handed to it from their menus. Keys are
+  kept in the credential store of Windows, elsewhere for the session only. Agents on
+  this computer (Claude Code, VS Code, Cursor, Claude Desktop with
+  `openecraft-cli mcp --attach`) can use the project open in the editor through its
+  MCP endpoint. Plugins add prompts, tasks for AI assistants (`Registry::prompt`,
+  `prompt` of the external protocol), offered as MCP prompts and by `list_prompts` /
+  `get_prompt`; the built-in ones review the project, fix its errors, explain a page,
+  draw a circuit and suggest parts
+  ([user interface](docs/user-interface.md#ai-assistant),
+  [command line](docs/command-line.md)).
+- **The editor starts on File › Start** (#260): the start page became the first page of
+  the File tab and the title screen of the editor. Every start shows it without opening
+  the last project (unsaved work of the last session stays open behind it; *Settings ›
+  On startup › Reopen last project* brings the old behaviour back), and so does *File ›
+  Close project*. The projects opened last are listed beside the demo and the example
+  projects. While no project is open, the tools that need none (parts management, data
+  portal, project management, project server, Vault, plugins, help) open as windows over
+  it, also when they are docked in the workspace; before, they did not show. What needs
+  a project is greyed out until one is open: besides the ribbon also the commands of the
+  plugins (Plugins tab, *Find a command*), the project pages of *Settings* and the
+  project parts of *Parts management*.
+- **Cross references name the page within its section:** *Cross references › Page of
+  the target* can name a target page in the section of the page the reference is on by
+  its number within the section (`/19.4` instead of `/1.4.19.4` on page `1.4.14`);
+  targets in other sections keep the full name, as do
+  short names that are also the full name of another page and lists of locations
+  (reports, PLC overview, terminal strips, position properties). *Default for new
+  projects* sets it for projects created with *New project* (user setting). Command:
+  `set_cross_references --page local`
+  ([schematic](docs/features/schematic.md#live-cross-references)).
+- **Interruption points in a chain:** the new mode *Chain* of *Interruption points
+  refer to* links a potential such as `+24V` from page to page: an outgoing point
+  (arrow right or down) refers to the incoming points of the next page with the name,
+  an incoming point to the outgoing points of the previous page, instead of every
+  other page in a long list. Command: `set_cross_references --interruptions chain`.
+- **Letters in PDF bookmarks:** the bookmarks of a PDF export, its document title and
+  the names of embedded files keep letters outside Western European scripts (`ł`, `ő`,
+  `ч`, `Ω`, CJK) and dashes, which readers showed as `?` or other letters; the text
+  on the pages was right already.
 - **Document kind of a page (`&`, IEC 61355):** a page can carry a document kind as
   the fourth part of its designation (`=F1+MC&EFS/3`). Its codes are project data in
   the structure management, in the order of the pages: DCC of IEC 61355-1 (a template
@@ -222,11 +345,50 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   `set_page --document`, `add_page --document`, `define_structure` with aspect
   `document`, `set_page_tree`, `sort_pages`
   ([schematic](docs/features/schematic.md#structure-identifiers-iec-81346)).
+- **Letter codes of the device tags (IEC 81346-2):** *Structure management › Letter
+  codes* chooses how the letters of the tags are written: IEC 81346-2:2009 with one
+  letter (`-Q1` contactor) or two (`-QA1`), IEC 81346-2:2019 (`-SJ1` push button) or the
+  older DIN 40719-2 (`-H1` signal lamp). New devices and cables get the code of their
+  class, the check *Letter codes of the device tags* reports tags that do not fit, and
+  *Rename devices* renames them with all their functions. A device has its class from
+  its property *Letter-code class*, else from its symbol (user symbols get a class in
+  the symbol editor), else from the product group of its part, so black boxes and
+  devices of the panel layout are checked too. Plugins add schemes of their own, also
+  with classes of their own (`Registry::letter_scheme`, `letter_schemes` of external
+  plugins). Commands `letter_schemes`, `list_letter_classes`. The symbols give the letters of the edition of 2009 instead of the
+  older ones (diode `-R`, solenoid `-M`, valve coil `-QM`, brake and thyristor `-Q`,
+  inductor `-R`, optocoupler and transistor `-K`); the contactor of the pump station
+  example is `-Q2`
+  ([schematic](docs/features/schematic.md#structure-identifiers-iec-81346)).
+- **More aspects, levels and types:** pages, structure boxes and tags carry a
+  functional assignment (`==`) and another aspect (`#`) too. Identifiers with levels
+  (`=A1.P2`) are a tree in the structure management and in the device navigator, and
+  renaming a level renames the levels below. The device navigator groups the devices
+  by their type (`%`, the type aspect of IEC 81346-1:2022; `list_type_designations`):
+  the type set in the device's property *Type designation (%)*, else the type number
+  of its part. A device can carry further reference designations, one in each other
+  structure it belongs to (*Further reference designations*, `=B2-K5`): the device
+  navigator shows it there too, and the device list shows them and the own types.
+  Projects that use the new aspects or letter codes are written in file format 3. New
+  structure templates for a manufacturing line, a power supply system and a building.
+  The website explains reference designations and the letters of the edition of 2019.
 - **Auto-connect wires every pole** (#338): placing or moving a multi-pole symbol
   such as a 3- or 4-pole main contact under another one drew a wire for the middle pole
   only, because the outer poles of the wide symbol were taken to face sideways. The
   connection points on the top and bottom edge of a symbol now face up and down
   however wide it is, so every pole is connected.
+- **The editor keeps the values it shows** (#365): a number field with limits put a
+  value outside them back into the limits as soon as it was shown. Selecting an element
+  of a title block moved it into the 400 × 32 mm area, so a cover page built as a title
+  block reaching above its area lost its pictures (an image got a height of 0); opening
+  an imported plot frame with a wider margin or more columns than the fields offer
+  changed the frame. Positions in forms are no longer limited to the area, and no field
+  of the editor, the panel layout or the part editor changes a value until it is edited;
+  the limits apply to what is typed or dragged.
+- **Large pictures no longer end the program:** a logo, a page image or a part picture
+  larger than the graphics card takes as a texture (8192 or even 4096 pixels on old
+  drivers) ended the editor, also on every start while the last project was reopened.
+  Such pictures are now shrunk for the screen; prints and exports keep the file.
 - **A wire from a connection point is not joined to a wire running across it** (#317):
   where terminals are staggered by one grid step, the wire from the side of one terminal
   runs across a connection point of the next. A wire drawn from that point used to
@@ -234,6 +396,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   appeared. A wire ending on the connection point of a device now belongs to that point
   only; a wire that runs across it is connected there only by a connection symbol. A
   wire end on a wire elsewhere still makes a T-connection.
+- **Every cable definition line gets its own cable** (#373): after a line was drawn,
+  the cable definition tool kept its cable, so the next lines across other wires were
+  tagged with the same `-W` number, found no free core and renaming one of them renamed
+  them all. The next line now continues the cable only while it has free cores (a cable
+  chosen with *Draw another line for this cable* that is not full yet); otherwise it
+  makes a new cable with the next free tag.
 - **A wire number for every wire:** for pre-cut wires the wire numbering can give
   every wire between two device connection points its own number instead of one
   number per connection (*One number per wire* in the wire numbering,
@@ -246,14 +414,18 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   (`page:1`) or a subproject that is given such a name refuses it and lists the full
   names, instead of taking the first of the pages; a full name several pages have (merged
   projects) is refused too. The full name of a page names it as before, and commands such
-  as `set_page` now take full names too.
+  as `set_page` now take full names too. An import of change requests (CSV or JSON) that
+  gives such a name in *Pages* is refused before it changes anything.
 - **Title bar of the system:** *Settings › Appearance › Use the title bar of the system*
   gives the main window on Windows and Linux the title bar of the system back. Some
   graphics drivers draw a window without it shifted, with a black edge at the top and
   left and clicks that land below the mouse pointer
   ([#339](https://github.com/nilres/OpenECraft/issues/339)). Started with
   `--system-title-bar`, the editor opens with the title bar of the system and turns the
-  setting on, for a window whose clicks miss.
+  setting on, for a window whose clicks miss. With an Intel graphics driver up to build
+  20.19 (HD Graphics 4400, 4600 and the other chips of 2013 to 2015) the main window keeps
+  the title bar of the system without asking, as these drivers are known to draw it
+  shifted otherwise.
 - **Updates when you want them:** *Settings › Updates* chooses between *Install updates
   automatically* (as before), *Tell me of new releases, install them when I say so* (the
   status bar offers *Install update*) and *Do not look for updates* (only *File › Help ›
@@ -263,6 +435,15 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Bug reports name the system and the graphics:** the technical details give the
   version of the operating system (the build of Windows), the graphics card with the
   version of its driver and OpenGL, and which title bar the main window has.
+- **Open a server project from a link:** the web editor at `…/#server=<address>&open=<project>`
+  opens that project on that project server as a shared project, also with `#wiring`
+  for a tablet in the workshop (`#wiring&server=/projects&open=1E62`). The address is a
+  path of the editor's own site, never another server. If the project does not open,
+  the dialog offers to try again, and asks for a user name when the browser has none yet.
+- **Copyright notice of the symbol drawings:** the picture data of the page of a
+  symbol names the copyright of its drawing (`copyrightNotice`, the line of
+  `LICENSE-MIT`) beside its license; Google Search Console reported the field as
+  missing ([website](docs/website.md#search-engines-and-link-previews)).
 
 ## [0.1.4] - 2026-11-29
 

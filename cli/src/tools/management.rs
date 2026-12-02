@@ -77,9 +77,9 @@ pub static TOOLS: &[Tool] = &[
         name: "convert_project",
         help: tr_const!("Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive"),
         params: &[
-            param("path", Kind::Str, tr_const!("Project file (.oec), index of a split project (.oecp) or archive (.oecz)")),
+            param("path", Kind::Str, tr_const!("Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)")),
             optional("output", Kind::Str, tr_const!("Project file to write (default: the file itself; archives: next to it as .oec)")),
-            optional("format", Kind::Str, tr_const!("What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output")),
+            optional("format", Kind::Str, tr_const!("What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output")),
         ],
         needs_project: false,
         run: convert_project,
@@ -218,7 +218,7 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
         if !query.is_empty() && !Entry::load(&name, false).matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry, Some(openecraft_formats::pdf::document)) {
+        match b.apply_on_disk(&name, &date, !dry, Some(openecraft_formats::pdf::document_with)) {
             Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
             Err(e) => out.push(json!({ "file": name, "error": e })),
         }
@@ -227,12 +227,13 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
 }
 
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_formats::pdf::document), compact: a.flag("compact") };
+    let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_formats::pdf::document_with), compact: a.flag("compact") };
     let prj = s.project()?;
+    let reports: Vec<_> = s.plugins.reports().cloned().collect();
     // A project folder is archived as the files of the folder.
     let bytes = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
-        Some(folder) => ProjectFolder::open(folder)?.archive(prj, &opts)?,
-        None => archive::archive(prj, &opts),
+        Some(folder) => ProjectFolder::open(folder)?.archive_with(prj, &opts, reports)?,
+        None => archive::archive_with(prj, &opts, reports),
     };
     let path = Path::new(a.req("path"));
     write(path, &bytes)?;
@@ -253,7 +254,7 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     }
     let format = a.str("format");
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
-        return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));
+        return Err(tr_fmt!("Unknown format {}: give oec, oecproj, oecp or oecz", f));
     }
     // The converted file may replace the original: keep that as a backup.
     if layout::is_manifest(path) {
