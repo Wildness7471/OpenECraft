@@ -137,8 +137,17 @@ struct Spans {
     objects: [Vec<(usize, Span)>; 3],
 }
 
+/// Runs closer than this many vertices are drawn as one: a few extra vertices cost less
+/// than a draw call.
+const RUN_GAP: i32 = 2048;
+/// More runs than this, or more than this share (percent) of the vertices in them, and the
+/// whole part is drawn with one call, as before.
+const MAX_RUNS: usize = 64;
+const MAX_SHARE: i32 = 70;
+
 /// The runs of vertices to draw of a part (`whole`, its objects `grouped`): what belongs
-/// to no object and the objects `seen`, runs that touch merged into one.
+/// to no object and the objects `seen`, runs less than [`RUN_GAP`] apart merged into one;
+/// the whole part when that takes too many calls or hardly saves anything.
 fn runs(whole: Span, grouped: &[(usize, Span)], seen: &[bool]) -> Vec<Span> {
     let loose = grouped.first().map_or(whole.count, |(_, s)| s.first - whole.first);
     let mut out = vec![Span { first: whole.first, count: loose }];
@@ -147,11 +156,16 @@ fn runs(whole: Span, grouped: &[(usize, Span)], seen: &[bool]) -> Vec<Span> {
             continue;
         }
         match out.last_mut() {
-            Some(last) if last.first + last.count == span.first => last.count += span.count,
+            Some(last) if span.first - (last.first + last.count) < RUN_GAP => last.count = span.first + span.count - last.first,
             _ => out.push(span),
         }
     }
     out.retain(|s| s.count > 0);
+    let drawn: i64 = out.iter().map(|s| s.count as i64).sum();
+    if out.len() > MAX_RUNS || drawn * 100 > whole.count as i64 * MAX_SHARE as i64 {
+        out = vec![whole];
+        out.retain(|s| s.count > 0);
+    }
     out
 }
 
