@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::model::*;
 
+use super::object::TypedOp;
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Op {
@@ -19,18 +21,26 @@ pub enum Op {
     /// so the log holds it as the first entry. It carries no patch (a diff of two whole
     /// projects would cost time and keep the old one alive); nothing applies or undoes it.
     ReplaceProject,
+    /// A typed operation over objects addressed by their hidden id.
+    Typed(TypedOp),
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum EngineError {
     /// The field is not what the op expects (changed by someone else).
     Stale(String),
+    /// No object has this id.
+    Missing(u64),
+    /// The op cannot be applied to this project whatever it holds (a clash of ids, a place that is not there, a value of the wrong type).
+    Invalid(String),
 }
 
 impl fmt::Display for EngineError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             EngineError::Stale(n) => write!(f, "project field {n} changed meanwhile"),
+            EngineError::Missing(id) => write!(f, "object {id} does not exist"),
+            EngineError::Invalid(m) => write!(f, "{m}"),
         }
     }
 }
@@ -88,7 +98,7 @@ macro_rules! project_fields {
                 match self { $(FieldValue::$f(v) => p.$f == *v),* }
             }
 
-            fn put(&self, p: &mut Project) {
+            pub(super) fn put(&self, p: &mut Project) {
                 match self { $(FieldValue::$f(v) => p.$f = v.clone()),* }
             }
         }
@@ -190,13 +200,15 @@ impl Op {
             Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
             Op::Rebase(p) => Op::Rebase(Box::new(p.inverse())),
             Op::ReplaceProject => Op::ReplaceProject,
+            Op::Typed(t) => Op::Typed(t.inverse()),
         }
     }
 
-    pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
+    pub fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
             Op::Legacy(patch) | Op::Rebase(patch) => patch.apply(p),
             Op::ReplaceProject => Ok(()),
+            Op::Typed(t) => t.apply(p),
         }
     }
 }
