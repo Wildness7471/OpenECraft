@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
+  server and the website demos runs as one transaction of the project's operation log,
+  named after the command and the front end. A command that fails changes nothing; the
+  devices following structure boxes and the cable glands added after it are undone
+  with it. Opening or replacing a project starts the log anew.
 - **Workspaces per monitor setup:** the places of the main window, the windows of panes
   and the windows of projects (position, size, maximized) and the arrangement of the
   panes are kept in one JSON file per setup of the monitors (`workspaces` folder of the

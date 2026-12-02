@@ -210,9 +210,7 @@ impl Session {
         self.attach_store();
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
-        let rev = self.history.rev + 1;
-        self.history = History::new(&self.prj);
-        self.history.rev = rev;
+        self.history.replace(&self.prj, "replace_project");
         self.mark_saved();
         self.replaced = true;
         self.opening = None;
@@ -413,6 +411,16 @@ impl Session {
         self.commit_as(true, command);
         self.history.origin = before;
         r
+    }
+
+    /// Runs a command of `plugins` as one transaction (see `Plugins::run_txn`): when it fails
+    /// the project is as it was; the fixups of structure boxes and cable glands are part of
+    /// its undo step. Gives its answer with what the fixups did added.
+    pub fn run_command(&mut self, plugins: &Plugins, command: &openecraft_api::Command, origin: openecraft_core::engine::Origin, args: &serde_json::Map<String, serde_json::Value>) -> Result<serde_json::Value, String> {
+        let (value, kept) = plugins.run_txn(command, &mut self.history, &mut self.prj.0, origin, true, args)?;
+        self.structure_kept.extend(kept);
+        self.flush_store();
+        Ok(value)
     }
 
     /// Makes the finished edits one undo step (`can_commit` is false while the user
