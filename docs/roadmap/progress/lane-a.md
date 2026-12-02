@@ -14,14 +14,17 @@ State on 2026-12-02.
 | 2.3 PR 1 to 3 | #22, #28, #34 | | Merged (engine, History over it, write guard) |
 | 2.4 A1 | #37 | `feat/query-engine` | Merged (arch/next `92d752c1`) |
 | 2.3 PR 4 | #42 | `feat/commands-through-engine` | Merged, train 8 (arch/next `75cc99bb`); website logs as `Origin::Editor`; undo test covers commands without parameters plus 5 with |
-| 2.3 PR 5 | #46 | `feat/typed-ops` | Claimed, building (typed ops for the core objects) |
+| 2.3 PR 5 | #46 | `feat/typed-ops` | Merged, train 9 (arch/next `d733ed17`); only delete, cut and paste emit typed ops so far: the canvas place / move / rotate tools and the drag txn (replacing `can_commit`) move to the editor PR of 6 to N |
 | 2.3 PR 6 to N | | | After PR 5: one PR per `builtin/<area>.rs`, can run in parallel |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
 | 2.4 A3 | #44 | `feat/query-bench` | Merged, train 8 (was already met by A1 and 1.1; pins the generator) |
-| 2.4 B1 | #47 | `feat/query-index` | Claimed, building |
-| 2.4 B2 | #48 | `feat/query-netlist` | Claimed, building |
-| 2.4 B3 to B6 | | | After B1 / B2 |
+| 2.4 B1 | #47 | `feat/query-index` | Merged, train 9 |
+| 2.4 B2 | #48 | `feat/query-netlist` | Merged, train 9; cold build 157 ms against 107 ms legacy on `bench_project(200)`, unconnected move 35 ms; `page_fingerprint` and the legacy path stay until C3 |
+| 2.4 B3 | #57 | `feat/query-wiring` | Claimed, building |
+| 2.4 B4 | | | After B3 |
+| 2.4 B5 | #58 | `feat/query-reports` | Claimed, building; adds the ratchet `reads_everything.txt` |
+| 2.4 B6 | #59 | `feat/query-checks` | Claimed, building; same ratchet file |
 | 2.4 C1 to C3 | | | After B |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
 
@@ -45,3 +48,5 @@ State on 2026-12-02.
 - Train 8 (2026-12-02): #42, #43, #44 and #45 merged into arch/next `75cc99bb`; all three gates green (3 known
   warnings). Build scripts crash (`0xc0000005`) when a worktree sits in the Temp folder: keep train worktrees under
   `.claude/worktrees/`.
+- Train 9 (2026-12-02): #46, #47 and #48 merged into arch/next `d733ed17`; one conflict in `analysis.rs` (the
+  `Cache` holds both the B1 index and the B2 queries); all three gates green (3 known warnings).
