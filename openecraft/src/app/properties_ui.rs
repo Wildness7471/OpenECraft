@@ -378,6 +378,13 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
             }
         });
         ui.end_row();
+        // A block property keeps its format when it is saved here; the format is written
+        // through the command line and MCP until the format dialog exists.
+        if !d.format.is_empty() {
+            ui.label(tr("Format"));
+            ui.add(egui::Label::new(RichText::new(d.format.text.as_str()).monospace().weak()).truncate());
+            ui.end_row();
+        }
     });
 }
 
@@ -764,14 +771,19 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
     let hover = format!("{k}\n{}{}", d.ty.title(), if d.unit.is_empty() { String::new() } else { format!(", {}", d.unit) });
     ui.label(&name).on_hover_text(&hover);
     let origin = properties::origin(prj, obj, k);
-    if d.read_only || d.class == ObjectClass::Part {
+    // A block property whose format gives the value: shown, with why it failed if it did.
+    if d.read_only || d.class == ObjectClass::Part || !d.editable() {
         let v = properties::display(prj, obj, k);
+        let failure = if d.format.is_empty() { None } else { openecraft_core::block_format::error(prj, obj, k) };
         ui.horizontal(|ui| {
             ui.set_min_width(VALUE_WIDTH);
             if v.is_empty() {
                 ui.weak("–");
             } else {
-                ui.add(egui::Label::new(v).truncate());
+                let shown = ui.add(egui::Label::new(v).truncate());
+                if let Some(message) = failure {
+                    shown.on_hover_text(message);
+                }
             }
         });
         return;

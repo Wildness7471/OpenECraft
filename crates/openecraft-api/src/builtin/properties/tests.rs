@@ -366,3 +366,54 @@ fn editing_many_schemes_changes_only_what_differs_and_checks_what_place_property
     let r = run(&mut s, "edit_property_schemes", json!({ "key": "device.speed", "settings": { "dock_to": "device.rated_power" } })).unwrap();
     assert_eq!(r["schemes"], json!(["Plate", "Other"]));
 }
+
+fn property_row(s: &mut Session, object: &str, key: &str) -> Value {
+    let rows = run(s, "get_properties", json!({"object":object,"all":true,"filter":key})).unwrap();
+    rows["properties"].as_array().unwrap().iter().find(|r| r["key"] == key).unwrap().clone()
+}
+
+#[test]
+fn block_properties_are_defined_evaluated_renamed_and_bounded_through_the_registry() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":"-K1","x":40,"y":40})).unwrap();
+    let code = run(&mut s, "define_property", json!({"key":"user.code","name":"Code","class":"device"})).unwrap();
+    let label = run(&mut s, "define_property", json!({"key":"user.label","name":"Label","class":"device","overrides":"library","format":"-- the label\n\"K:\" & user.code"})).unwrap();
+    assert_eq!(label["format"], "-- the label\n\"K:\" & user.code");
+    run(&mut s, "set_properties", json!({"object":"device:-K1","values":{"user.code":"A7"}})).unwrap();
+    let row = property_row(&mut s, "device:-K1", "user.label");
+    assert_eq!((row["value"].as_str(), row["editable"].as_bool(), row["error"].is_null()), (Some("K:A7"), Some(false), true));
+    assert!(run(&mut s, "set_properties", json!({"object":"device:-K1","values":{"user.label":"mine"}})).is_err());
+
+    // eval_format shows the value, the steps and what was read.
+    let e = run(&mut s, "eval_format", json!({"object":"device:-K1","text":"user.label & \"!\""})).unwrap();
+    assert_eq!((e["text"].as_str(), e["type"].as_str(), e["errors"].as_array().unwrap().len()), (Some("K:A7!"), Some("text"), 0));
+    assert!(e["steps"].as_u64().unwrap() > 0);
+    let reads: Vec<&str> = e["reads"].as_array().unwrap().iter().map(|r| r["property"].as_str().unwrap()).collect();
+    assert_eq!(reads, ["user.label", "user.code"]);
+    let bad = run(&mut s, "eval_format", json!({"object":"device:-K1","text":"\"open"})).unwrap();
+    assert!(bad["errors"][0].as_str().unwrap().contains("at character"), "{bad}");
+
+    // A rename shows the new name in the format; redefining without a format keeps it.
+    run(&mut s, "rename_property", json!({"property":code["id"].as_u64().unwrap().to_string(),"key":"user.ident"})).unwrap();
+    let listed = run(&mut s, "list_property_definitions", json!({"filter":"user.label"})).unwrap();
+    assert_eq!(listed[0]["format"], "-- the label\n\"K:\" & user.ident");
+    let again = run(&mut s, "define_property", json!({"key":"user.label","name":"Label 2","class":"device","overrides":"library"})).unwrap();
+    assert_eq!(again["format"], "-- the label\n\"K:\" & user.ident");
+    assert_eq!(property_row(&mut s, "device:-K1", "user.label")["value"], "K:A7");
+    let cleared = run(&mut s, "define_property", json!({"key":"user.label","name":"Label 2","class":"device","format":""})).unwrap();
+    assert_eq!(cleared["format"], "");
+    assert_eq!(property_row(&mut s, "device:-K1", "user.label")["value"], "");
+    assert!(run(&mut s, "define_property", json!({"key":"user.label","name":"x","class":"device","format":"(1 +"})).is_err());
+
+    // Over budget: an error value with the message, the other block properties still computed.
+    let long = format!("join(\",\", {})", vec!["1"; 6000].join(", "));
+    run(&mut s, "define_property", json!({"key":"user.big","name":"Big","class":"device","overrides":"library","format":long})).unwrap();
+    run(&mut s, "define_property", json!({"key":"user.small","name":"Small","class":"device","overrides":"library","format":"\"ok\""})).unwrap();
+    let big = property_row(&mut s, "device:-K1", "user.big");
+    assert_eq!(big["value"], "#ERR");
+    assert!(big["error"].as_str().unwrap().contains("10000"), "{big}");
+    assert_eq!(property_row(&mut s, "device:-K1", "user.small")["value"], "ok");
+    let e = run(&mut s, "eval_format", json!({"object":"device:-K1","text":"user.big"})).unwrap();
+    assert_eq!(e["text"], "#ERR");
+    assert!(e["errors"][0].as_str().unwrap().contains("10000"), "{e}");
+}

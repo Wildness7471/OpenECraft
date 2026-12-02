@@ -284,7 +284,7 @@ impl PropDef {
 
     /// The value can be changed (stored or written to its model field).
     pub fn editable(&self) -> bool {
-        !self.read_only
+        !self.read_only && (self.format.is_empty() || self.allows(OverrideLevel::Object))
     }
 
     /// Checks and normalises a value for this property ("" = no value).
