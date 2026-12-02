@@ -15,6 +15,31 @@ Lane D was retired on 2026-12-02 (there are three computers); its file [lane-d.m
 
 The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.md).
 
+## Read first: changes of 2026-12-02
+
+Every lane rereads this README now and acts on its part before its next claim or train:
+
+1. **Once per machine** (before the next build):
+   - `cargo install cargo-nextest --locked`.
+   - Keep build caches: stop deleting `target/` and stop setting `CARGO_INCREMENTAL=0`. In the user cargo config
+     (`~/.cargo/config.toml`) set one shared target folder for all worktrees, and `sccache` and `rust-lld.exe`
+     where available ([Machine notes](#machine-notes)).
+   - Pull `docs/architecture-first` and `arch/next`: `arch/next` now has `[profile.dev] debug = "line-tables-only"`,
+     the nextest profile `quick` (`.config/nextest.toml`) and `changelog.d/` (#80).
+2. **How items are built** ([rules 2 to 4](#rules-every-lane-follows), [fast loop](#fast-loop-and-full-gates-2026-12-02)):
+   the workflow takes `size`, reviews with Opus, merges S items in one Opus round; trains take every ready pull
+   request and run the full gates once; user-visible changes add `changelog.d/<key>.md`, not `CHANGELOG.md` lines.
+3. **Lane A:** owns 2.45 and 2.46 (lane D retired) and the [upstream sync](#upstream-sync-2026-12-02-owner-lane-a),
+   to run as its next train. Lanes B and C merge nothing into `arch/next` while it runs.
+4. **Lane C:** next item is 3.1 PR 10, the project folder on `project.oecdb` ([storage direction](#storage-direction-2026-12-02-decision-017));
+   3.24 (store capabilities, JSON projects) follows 3.2.
+5. **Lane B:** after the upstream sync, check 2.2 against upstream #352 (IEC 81346) before building it.
+6. **CI on the fork is not running:** no workflow has started since 2026-12-02 00:14 (GitHub Actions is off on the
+   fork until the maintainer turns it on). Until then the local full gates in the train are the only gate; do not
+   assume CI checked a branch.
+7. **Before anything goes upstream:** the [release checklist](#release-to-upstream-back-to-full-checks) puts every
+   check back to the full bar.
+
 ## What each lane takes next
 
 Added 2026-12-02 so that no lane runs out of work. When the items of the table above are merged or wait on another
