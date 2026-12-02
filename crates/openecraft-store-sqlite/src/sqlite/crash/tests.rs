@@ -1,6 +1,7 @@
 use super::super::*;
 use openecraft_core::model::PageKind;
 use openecraft_core::sample::demo_project;
+use openecraft_core::store::layout::ProjectFolder;
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -48,9 +49,9 @@ fn crash_child() {
 
 /// Runs the child with the abort at `point` of write number `write` (1 is the creation of the
 /// database); returns the last commit it reported done.
-fn run_child(dir: &Path, point: &str, write: usize) -> usize {
+fn run_child(test: &str, dir: &Path, point: &str, write: usize) -> usize {
     let out = Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "sqlite::crash::tests::crash_child", "--nocapture", "--test-threads=1"])
+        .args(["--exact", test, "--nocapture", "--test-threads=1"])
         .env("OECDB_CRASH_DIR", dir)
         .env("OECDB_ABORT", format!("{point}:{write}"))
         .output()
@@ -75,7 +76,7 @@ fn temp_dir(name: &str) -> PathBuf {
 /// A kill inside the write of commit `k` (write `k + 1`), before or after its transaction commits.
 fn kill_at(point: &str, k: usize) {
     let dir = temp_dir(&format!("{point}-{k}"));
-    let done = run_child(&dir, point, k + 1);
+    let done = run_child("sqlite::crash::tests::crash_child", &dir, point, k + 1);
     assert_eq!(done, k - 1, "commit {k} was acknowledged before its write ended");
     let path = dir.join("p.oecdb");
     let db = Connection::open(&path).unwrap();
@@ -102,4 +103,60 @@ fn a_kill_after_a_commit_leaves_the_state_after() {
     for k in 1..=STEPS {
         kill_at("after_commit", k);
     }
+}
+
+/// The role of the child of the folder test: the same commits, through a project folder.
+#[test]
+fn crash_folder_child() {
+    let Ok(dir) = std::env::var("OECDB_CRASH_DIR") else { return };
+    crate::register();
+    let folder = ProjectFolder::create_at(&Path::new(&dir).join("p").join("P.oecproj"), &state(0)).unwrap();
+    println!("done 0");
+    for k in 1..=STEPS {
+        folder.commit(&Changeset::between(Some(&state(k - 1)), &state(k)).unwrap()).unwrap();
+        println!("done {k}");
+    }
+}
+
+/// A kill inside the write of commit `k` of a project folder: it opens with the project before
+/// or after the commit, never with a mix.
+fn kill_folder_at(point: &str, k: usize) {
+    let dir = temp_dir(&format!("folder-{point}-{k}"));
+    let done = run_child("sqlite::crash::tests::crash_folder_child", &dir, point, k + 1);
+    assert_eq!(done, k - 1, "commit {k} was acknowledged before its write ended");
+    let manifest = dir.join("p").join("P.oecproj");
+    crate::register();
+    let want = if point == "before_commit" { k - 1 } else { k };
+    assert!(ProjectFolder::open(&manifest).unwrap().load().unwrap().project == state(want), "{point} in commit {k} must leave state {want}");
+    openecraft_core::store::database().unwrap().close(&dir.join("p").join("project.oecdb"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_kill_during_a_save_of_a_folder_leaves_the_project_before() {
+    for k in 1..=STEPS {
+        kill_folder_at("before_commit", k);
+    }
+}
+
+#[test]
+fn a_kill_after_a_save_of_a_folder_leaves_the_project_after() {
+    for k in 1..=STEPS {
+        kill_folder_at("after_commit", k);
+    }
+}
+
+/// A kill while the folder is made leaves no database in place: the folder holds no project, not an empty one.
+#[test]
+fn a_kill_while_a_folder_is_made_leaves_no_database() {
+    let dir = temp_dir("folder-create");
+    let out = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "sqlite::crash::tests::crash_folder_child", "--nocapture", "--test-threads=1"])
+        .env("OECDB_CRASH_DIR", &dir)
+        .env("OECDB_ABORT", "before_commit:1")
+        .output()
+        .unwrap();
+    assert!(!out.status.success() && String::from_utf8_lossy(&out.stderr).contains("abort before_commit"));
+    assert!(!dir.join("p").join("project.oecdb").exists());
+    let _ = std::fs::remove_dir_all(&dir);
 }
