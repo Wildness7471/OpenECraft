@@ -1,48 +1,10 @@
 use super::*;
+use crate::builtin::step_testing::{changes, ids, setup, step};
 use crate::builtin::TYPED;
-use crate::Plugins;
 use openecraft_core::changes::{ChangeSet, Input};
-use openecraft_core::engine::{Op, Origin as EngineOrigin};
+use openecraft_core::engine::Origin as EngineOrigin;
 use openecraft_core::history::History;
-use openecraft_core::sample::demo_project;
 use serde_json::Map;
-
-/// The ids of the pages and of what they hold, in order.
-fn ids(prj: &Project) -> Vec<u64> {
-    prj.pages.iter().flat_map(|pg| std::iter::once(pg.id).chain(pg.symbols.iter().map(|s| s.id)).chain(pg.wires.iter().map(|w| w.id)).chain(pg.texts.iter().map(|t| t.id))).collect()
-}
-
-/// Runs `name` on `prj` as a transaction and checks the step: no `Op::Legacy` (when `typed`),
-/// undo restores the project and its ids exactly, redo makes the change again, and the
-/// change set holds the keys of `touched` pages. Returns the project after the command.
-fn step(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value, typed: bool, touched: &[u64]) -> Project {
-    let mut work = prj.clone();
-    let mut h = History::new(&work);
-    let command = plugins.command(name).unwrap();
-    plugins.run_txn(command, &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
-    assert_ne!(&work, prj, "{name} changed nothing");
-    let entry = h.log().entries().last().unwrap();
-    assert_eq!(entry.txn.command, name);
-    if typed {
-        assert!(entry.txn.ops.iter().all(|o| matches!(o, Op::Typed(_))), "{name} produced a Legacy op: {:?}", entry.txn.ops);
-    }
-    let set = ChangeSet::of_ops(&entry.txn.ops);
-    for &id in touched {
-        assert!(set.contains(Input::Page(id)), "{name}: no key for page {id} in {set:?}");
-    }
-    let after = work.clone();
-    h.undo(&mut work);
-    assert_eq!(&work, prj, "{name}: undo");
-    assert_eq!(ids(&work), ids(prj), "{name}: undo keeps the ids");
-    h.redo(&mut work);
-    assert_eq!(work, after, "{name}: redo");
-    assert_eq!(ids(&work), ids(&after), "{name}: redo keeps the ids");
-    after
-}
-
-fn setup() -> (Plugins, Project) {
-    (Plugins::new(Vec::<String>::new()), demo_project())
-}
 
 #[test]
 fn the_typed_table_names_commands_with_a_context_body() {
@@ -50,9 +12,9 @@ fn the_typed_table_names_commands_with_a_context_body() {
     for name in TYPED {
         assert!(p.command(name).unwrap().ctx.is_some(), "{name}");
     }
-    assert!(["delete_page", "sort_pages"].iter().all(|n| TYPED.contains(n)));
-    // These use `legacy_edit` for a part of what they do (devices, the section table).
-    assert!(["set_page", "renumber_pages"].iter().all(|n| !TYPED.contains(n) && p.command(n).unwrap().ctx.is_some()));
+    assert!(["delete_page", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_cross_references"].iter().all(|n| TYPED.contains(n)));
+    // `set_page` renames the devices of the page along with a changed structure: `legacy_edit` for that.
+    assert!(!TYPED.contains(&"set_page") && p.command("set_page").unwrap().ctx.is_some());
 }
 
 #[test]
@@ -114,10 +76,57 @@ fn delete_page_is_a_typed_delete_that_undo_brings_back_with_its_ids() {
 }
 
 #[test]
-fn renumbering_the_sections_too_keeps_the_section_table_as_legacy() {
+fn renumbering_the_sections_too_is_a_typed_field_op() {
     let (p, mut prj) = setup();
-    sections::add(&mut prj, 0, "Power");
-    step(&p, &prj, "renumber_pages", json!({ "sections": true, "start": 7 }), false, &[]);
+    let s = sections::add(&mut prj, 0, "Power");
+    sections::add(&mut prj, 0, "Control");
+    sections::set_number(&mut prj, s, "5").unwrap();
+    let args = json!({ "sections": true, "start": 7 });
+    let after = step(&p, &prj, "renumber_pages", args.clone(), true, &[]);
+    assert_ne!(after.sections, prj.sections);
+    assert!(changes(&p, &prj, "renumber_pages", args).contains(Input::Area("sections")));
+}
+
+#[test]
+fn the_section_commands_are_typed_and_keep_ids_through_undo() {
+    let (p, mut prj) = setup();
+    let added = step(&p, &prj, "add_section", json!({ "description": "Power" }), true, &[]);
+    assert_eq!(added.sections.len(), prj.sections.len() + 1);
+    assert!(changes(&p, &prj, "add_section", json!({ "description": "Power" })).contains(Input::Area("sections")));
+    prj = added;
+    let power = sections::full_number(&prj, prj.sections.last().unwrap().id);
+    let two = step(&p, &prj, "add_section", json!({ "description": "Control" }), true, &[]);
+    let control = sections::full_number(&two, two.sections.last().unwrap().id);
+    // The pages of a section follow its number: their names are page ops, the table a field op.
+    let page = two.pages[0].name.clone();
+    let moved = step(&p, &two, "set_page", json!({ "page": page, "section": control }), true, &[two.pages[0].id]);
+    let id = moved.pages.iter().find(|pg| pg.section != 0).unwrap().id;
+    let changed = step(&p, &moved, "set_section", json!({ "section": control, "number": "9", "description": "Changed" }), true, &[id]);
+    assert_eq!(sections::get(&changed, changed.sections.last().unwrap().id).unwrap().description, "Changed");
+    step(&p, &two, "set_section", json!({ "section": control, "move": "up" }), true, &[]);
+    step(&p, &two, "set_section", json!({ "section": control, "before": power }), true, &[]);
+    let gone = step(&p, &moved, "delete_section", json!({ "section": control }), true, &[id]);
+    assert_eq!(gone.sections.len(), moved.sections.len() - 1);
+    assert!(changes(&p, &moved, "delete_section", json!({ "section": control })).contains(Input::Area("sections")));
+}
+
+#[test]
+fn set_cross_references_is_a_typed_field_op() {
+    let (p, prj) = setup();
+    let args = json!({ "prefix": "#", "row": true, "structure": "always", "interruptions": "star", "contact_image": false });
+    let after = step(&p, &prj, "set_cross_references", args, true, &[]);
+    assert_eq!((after.xref.prefix.as_str(), after.xref.row, after.xref.hide_contact_image), ("#", true, true));
+    assert!(changes(&p, &prj, "set_cross_references", json!({ "prefix": "#" })).contains(Input::Area("xref")));
+}
+
+#[test]
+fn a_failing_section_command_changes_nothing() {
+    let (p, prj) = setup();
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    assert!(p.run_txn(p.command("delete_section").unwrap(), &mut h, &mut work, EngineOrigin::Cli, false, json!({ "section": "99" }).as_object().unwrap()).is_err());
+    assert_eq!(work, prj);
+    assert_eq!(h.undo_steps(), 0);
 }
 
 #[test]

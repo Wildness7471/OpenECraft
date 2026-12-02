@@ -106,18 +106,12 @@ fn project_index(db: &Db, _: ()) -> Result<Index, Error> {
     Ok(idx)
 }
 
-/// The query database of the index and the copies of the pages it was fed. Cloning gives
-/// an empty one: a clone starts cold and gets the same results.
-#[derive(Default)]
+/// The query database of the index and the copies of the pages it was fed. A clone is a
+/// snapshot: it keeps the inputs and the results and goes on on its own.
+#[derive(Default, Clone)]
 pub struct IndexDb {
     db: Db,
     pages: BTreeMap<PageKey, Arc<Page>>,
-}
-
-impl Clone for IndexDb {
-    fn clone(&self) -> Self {
-        Self::default()
-    }
 }
 
 impl IndexDb {
