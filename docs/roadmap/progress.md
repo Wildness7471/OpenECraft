@@ -41,9 +41,9 @@ State on 2026-12-01, when the work split into three lanes.
 | #31 | 2.6 PR 3 | Schema facade |
 | #34 | 2.3 PR 3 | Write guard and the ratchet `legacy_writes.txt` |
 | #36 | 1.21 | Workspaces per monitor setup (follow-ups in [progress/lane-c.md](progress/lane-c.md)) |
-| #37 | 2.4 A1 | `openecraft-query` engine crate (merge train 7) |
-| #38 | 3.1 PR 5 | Saving per operation (merge train 7) |
-| #39 | 2.6 PR 4 | Typed values, unit-aware read and write (merge train 7) |
+| #37 | 2.4 A1 | `openecraft-query` engine crate |
+| #38 | 3.1 PR 5 | Saving per operation |
+| #39 | 2.6 PR 4 | Typed values, unit-aware read and write |
 
 ## From here on: three lanes
 

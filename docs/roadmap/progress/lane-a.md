@@ -12,7 +12,7 @@ State on 2026-12-01.
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
 | 2.3 PR 1 to 3 | #22, #28, #34 | | Merged (engine, History over it, write guard) |
-| 2.4 A1 | #37 | `feat/query-engine` | Reviewed, fixed; in merge train 7 |
+| 2.4 A1 | #37 | `feat/query-engine` | Merged (arch/next `92d752c1`) |
 | 2.3 PR 4 | | | Next: commands run through the engine (CLI, MCP, website, Plugins tab) |
 | 2.3 PR 5 | | | After PR 4: typed ops for the core objects |
 | 2.3 PR 6 to N | | | After PR 5: one PR per `builtin/<area>.rs`, can run in parallel |

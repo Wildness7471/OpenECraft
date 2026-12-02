@@ -11,7 +11,7 @@ State on 2026-12-01.
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
 | 3.1 PR 1 to 4 | #18, #27, #23, #30 | | Merged (ProjectStore, callers, SQLite store, `.oecproj`) |
-| 3.1 PR 5 | #38 | `feat/save-per-op` | Reviewed, fixed; in merge train 7 |
+| 3.1 PR 5 | #38 | `feat/save-per-op` | Merged (arch/next `92d752c1`) |
 | 3.1 PR 6 | | | Next: crash test |
 | 3.1 PR 7 | | | `.oecz` of a project folder |
 | 3.1 PR 8 | | | Library items as files (mechanism only) |
