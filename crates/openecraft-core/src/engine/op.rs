@@ -169,6 +169,7 @@ project_fields!(
     clients: crate::objectid::Clients,
     device_ids: BTreeMap<String, u64>,
     property_rows: crate::model::prop_rows::PropRows,
+    extra: crate::model::extra::Extra,
     next_id: u64,
     client: u16,
 );

@@ -216,3 +216,145 @@ fn user_properties_of_older_files_get_ids_when_converted() {
     assert!(conv.steps.is_empty());
     assert_eq!(again.property_db, prj.property_db);
 }
+
+/// One fixture per format version `convert` still reads (see `fixtures/`).
+const FIXTURES: [(u32, &str); 4] = [
+    (0, include_str!("fixtures/format0.oec")),
+    (1, include_str!("fixtures/format1.oec")),
+    (2, include_str!("fixtures/format2.oec")),
+    (3, include_str!("fixtures/format3.oec")),
+];
+
+/// The project file in an archive of version 1.
+fn archive_of_version_1(text: &str) -> Vec<u8> {
+    let mut zip = ZipWriter::new("2026-01-02");
+    zip.add(PROJECT_FILE, text.as_bytes());
+    zip.add(MANIFEST_FILE, br#"{ "generator": "OpenECraft 0.1.1", "format": 1, "files": ["project.oec"] }"#);
+    zip.finish()
+}
+
+#[test]
+fn every_old_fixture_upgrades_on_open() {
+    for (from, text) in FIXTURES {
+        for bytes in [text.as_bytes().to_vec(), archive_of_version_1(text)] {
+            let (prj, conv) = read_project(&bytes).unwrap_or_else(|e| panic!("format {from}: {e}"));
+            assert_eq!(conv.from, from);
+            assert!(conv.converted() && !conv.newer() && !conv.steps.is_empty(), "format {from}: {:?}", conv.steps);
+            assert_eq!(prj.format, FORMAT);
+            // Only the current format is written, and it is read without a step.
+            let (again, conv) = read_project(prj.to_json().as_bytes()).unwrap();
+            assert_eq!(conv, Conversion { from: FORMAT, steps: Vec::new() });
+            assert!(again == prj, "format {from}");
+        }
+    }
+}
+
+#[test]
+fn the_steps_of_each_fixture_are_reported() {
+    let steps = |from: usize| convert(FIXTURES[from].1).unwrap().1.steps;
+    let has = |from: usize, text: &str| assert!(steps(from).iter().any(|s| s.contains(text)), "format {from}: {:?}", steps(from));
+    has(0, "single part assignments");
+    has(0, "placed properties converted");
+    has(0, "file format version added");
+    has(0, "hidden ids added to 1 devices");
+    has(1, "3 report references");
+    has(2, "2 user properties");
+    assert_eq!(steps(3), vec!["2 custom property values moved to property rows".to_string()]);
+    let (prj, _) = convert(FIXTURES[3].1).unwrap();
+    assert_eq!(prj.devices["-M1"].values.keys().map(String::as_str).collect::<Vec<_>>(), ["device.technical"]);
+}
+
+/// The JSON of a project with a field no version knows at every level that keeps
+/// them: the project, a page, a placed symbol, a wire, a text, a device, a cable and
+/// a property definition.
+fn with_unknown_fields() -> (Project, serde_json::Value) {
+    use serde_json::json;
+    let mut prj = demo_project();
+    let note = crate::model::properties::PropDef { key: "user.note".into(), name: "Note".into(), class: crate::model::properties::ObjectClass::Device, ..Default::default() };
+    crate::properties::define(&mut prj, note).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let future = |level: &str| json!({ "level": level, "nested": { "list": [1, 2.5, "x", null, true] } });
+    let filled = |p: &serde_json::Value, list: &str| p[list].as_array().is_some_and(|l| !l.is_empty());
+    v["x_project"] = future("project");
+    let page = v["pages"].as_array_mut().unwrap().iter_mut().find(|p| filled(p, "symbols") && filled(p, "wires") && filled(p, "texts")).expect("a page with symbols, wires and texts");
+    page["x_page"] = future("page");
+    page["symbols"][0]["x_symbol"] = future("symbol");
+    page["wires"][0]["x_wire"] = future("wire");
+    page["texts"][0]["x_text"] = future("text");
+    let device = v["devices"].as_object_mut().unwrap().values_mut().next().expect("a device");
+    device["x_device"] = future("device");
+    v["cables"][0]["x_cable"] = future("cable");
+    v["property_db"]["properties"][0]["x_definition"] = future("definition");
+    (Project::from_json(&v.to_string()).unwrap(), v)
+}
+
+fn json_of(prj: &Project) -> serde_json::Value {
+    serde_json::from_str(&prj.to_json()).unwrap()
+}
+
+#[test]
+fn unknown_fields_survive_open_and_save() {
+    let (prj, original) = with_unknown_fields();
+    assert!(!prj.extra.is_empty() && !prj.cables[0].extra.is_empty() && !prj.property_db.properties[0].extra.is_empty());
+    assert_eq!(json_of(&prj), original, "single file");
+    assert_eq!(json_of(&read_project(prj.to_json().as_bytes()).unwrap().0), original, "single file, twice");
+    let (back, _, conv) = restore(&archive(&prj, &ArchiveOptions::default())).unwrap();
+    assert!(conv.steps.is_empty());
+    assert_eq!(json_of(&back), original, "archive");
+    assert_eq!(json_of(&unpack(&pack(&prj)).unwrap()), original, "packed");
+}
+
+#[test]
+fn unknown_fields_survive_the_split_into_files() {
+    let (prj, original) = with_unknown_fields();
+    let files = storage::split(&prj).unwrap();
+    let holds = |folder: &str, text: &str| files.iter().any(|(n, c)| n.starts_with(folder) && String::from_utf8_lossy(c).contains(text));
+    // The project's own go to the index, the others to the files of their records.
+    assert!(holds(storage::INDEX, "x_project"));
+    assert!(holds("pages/", "x_symbol") && holds("pages/", "x_wire") && holds("pages/", "x_text") && holds("pages/", "x_page"));
+    assert!(holds("data/devices/", "x_device"));
+    assert!(holds("data/cables/", "x_cable"));
+    assert!(holds("data/property_db", "x_definition"));
+    let (back, conv) = storage::join(&files).unwrap();
+    assert!(conv.steps.is_empty());
+    assert_eq!(json_of(&back), original, "split project");
+    // Saving again changes no file, and a change to a page writes only that page.
+    assert_eq!(storage::split(&back).unwrap(), files);
+    let mut edited = back.clone();
+    edited.pages[0].name = "renamed".into();
+    let (changed, _) = storage::split_since(&edited, Some(&back)).unwrap();
+    assert!(!changed.is_empty() && changed.len() < files.len() / 2, "{} of {}", changed.len(), files.len());
+}
+
+#[test]
+fn unknown_fields_survive_the_conversion_of_an_old_file() {
+    let mut old: serde_json::Value = serde_json::from_str(FIXTURES[3].1).unwrap();
+    old["x_project"] = serde_json::json!({ "a": 1 });
+    old["pages"][0]["x_page"] = serde_json::json!("p");
+    old["devices"]["-M1"]["x_device"] = serde_json::json!([1, 2]);
+    old["property_db"]["properties"][0]["x_definition"] = serde_json::json!(true);
+    let (prj, conv) = convert(&old.to_string()).unwrap();
+    assert_eq!(conv.from, 3);
+    let saved = json_of(&prj);
+    for (path, value) in [
+        ("/x_project", old["x_project"].clone()),
+        ("/pages/0/x_page", old["pages"][0]["x_page"].clone()),
+        ("/devices/-M1/x_device", old["devices"]["-M1"]["x_device"].clone()),
+        ("/property_db/properties/0/x_definition", true.into()),
+    ] {
+        assert_eq!(saved.pointer(path), Some(&value), "{path}");
+    }
+}
+
+#[test]
+fn a_file_of_a_newer_format_keeps_what_this_version_does_not_know() {
+    let (_, original) = with_unknown_fields();
+    let mut newer = original.clone();
+    newer["format"] = serde_json::json!(FORMAT + 1);
+    let (read, conv) = convert(&newer.to_string()).unwrap();
+    assert!(conv.newer());
+    let mut saved = json_of(&read);
+    // The unknown fields are kept in memory; the format number is not part of this check.
+    saved["format"] = original["format"].clone();
+    assert_eq!(saved, original);
+}
