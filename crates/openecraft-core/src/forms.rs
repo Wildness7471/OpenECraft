@@ -550,10 +550,11 @@ pub fn draw_stamp(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 /// `{prop:key}`: a project or page property of the database (shown with its unit),
 /// otherwise a free project property by name.
 fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> String {
-    use crate::properties::{self, ObjectClass, Object};
-    match properties::valid_key(prj, key).map(|d| d.class) {
-        Some(ObjectClass::Project) => properties::display(prj, &Object::Project, key),
-        Some(ObjectClass::Page) => properties::display(prj, &Object::Page(page.id), key),
+    use crate::properties::{self, Object, ObjectClass};
+    use crate::schema::applies;
+    match properties::valid_key(prj, key) {
+        Some(d) if applies(d, ObjectClass::Project) => properties::display(prj, &Object::Project, key),
+        Some(d) if applies(d, ObjectClass::Page) => properties::display(prj, &Object::Page(page.id), key),
         _ => prj.info.properties.get(key).cloned().unwrap_or_default(),
     }
 }

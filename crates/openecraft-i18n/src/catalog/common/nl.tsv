@@ -660,6 +660,7 @@ The template has no parameter {}	De sjabloon heeft geen parameter {}
 There is a connection symbol at this point already	Op dit punt is al een verbindingssymbool
 Thermal	Thermisch
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Dit project is geschreven door een nieuwere versie (formaat {}) en kan niet worden opgeslagen: open het met die versie
 Time	Tijd
 Title block	Titelblok
 To	Naar
@@ -756,6 +757,7 @@ yes	ja
 {} parts	{} artikelen
 {} symbols	{} symbolen
 {} users	{} gebruikers
+{} was written by a newer version (format {}): open it with that version	{} is geschreven door een nieuwere versie (formaat {}): open het met die versie
 {} wires	{} draden
 {}, together with the wire to {}	{}, samen met de draad naar {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} staat niet op de vloer, kies een vloerstaand artikel

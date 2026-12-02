@@ -94,6 +94,7 @@ impl App {
             Use::Project => match openecraft_core::archive::read_project(&bytes) {
                 Ok((prj, conv)) => {
                     // Saving goes back to the vault (Check in project), not to a local file.
+                    self.opened_newer = conv.newer().then_some(conv.from);
                     self.replace_project(prj, None);
                     let folder = if file.parent_folder_id.is_empty() { self.vault.folder() } else { file.parent_folder_id.clone() };
                     self.vault.origin = Some(Origin { folder, name: file.name.clone() });
@@ -385,7 +386,7 @@ impl App {
     /// Content of what is put into the vault.
     fn vault_content(&mut self, what: &What) -> Result<Vec<u8>, String> {
         match what {
-            What::Project => Ok(self.session.prj.to_json().into_bytes()),
+            What::Project => self.session.refuse_write().map(|()| self.session.prj.to_json().into_bytes()),
             What::Export(name) => {
                 let e = self.plugins.exporter(name).cloned().ok_or_else(|| tr_fmt!("Unknown format: {}", name))?;
                 let mut extra = Map::new();
@@ -428,7 +429,7 @@ impl App {
                     Err(e) => self.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
                 }
             }
-            Action::CheckIn => self.check_in_project(),
+            Action::CheckIn => self.check_in_project(ctx),
             Action::SyncItems => {
                 let numbers = self.session.prj.parts.iter().map(|p| p.number.clone()).collect();
                 self.vault.lookup_items(numbers);
@@ -437,8 +438,11 @@ impl App {
     }
 
     /// Checks the project in as a new version of the file it was opened from.
-    pub(super) fn check_in_project(&mut self) {
+    pub(super) fn check_in_project(&mut self, ctx: &egui::Context) {
         let Some(o) = self.vault.origin.clone() else { return };
+        if let Err(e) = self.session.refuse_write() {
+            return self.notify_warning(ctx, e);
+        }
         self.vault_ui.saving_rev = self.session.history.rev;
         let comment = std::mem::take(&mut self.vault_ui.comment);
         self.vault.upload(&o.folder, &o.name, self.session.prj.to_json().into_bytes(), &comment, true);
