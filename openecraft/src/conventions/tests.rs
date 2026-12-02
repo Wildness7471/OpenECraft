@@ -189,23 +189,8 @@ fn ui_texts_are_translated() {
 /// add one only with a reason. The layers are the target order; entries that point
 /// upwards are the known exceptions.
 const CORE_RULES: &[(&str, &[&str])] = &[
-    // 1 foundations
-    ("geom", &[]),
-    ("xml", &[]),
-    ("zip", &[]),
-    ("sexpr", &[]),
-    ("xlsx", &["xml", "zip"]),
-    ("params", &[]),
-    ("table", &["params"]),
-    ("issue", &[]),
-    ("keywords", &[]),
-    ("formula", &[]),
-    ("ttf", &[]),
-    ("parallel", &[]),
-    ("qr", &[]),
-    ("units", &[]),
-    ("raster", &[]),
-    ("wallscan", &["raster"]),
+    // 1 foundations: the modules of `openecraft-base` (see `base_modules`), which cannot
+    // refer to core at all; the compiler enforces that
     // 2 symbols
     ("symbols", &["geom"]),
     ("symlib", &["geom", "model", "symbols"]),
@@ -226,7 +211,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
     ("mounting", &["model"]),
     ("wirenum", &["frame", "model", "netlist"]),
-    ("history", &["model", "engine"]),
+    ("changes", &["engine", "model"]),
+    ("history", &["changes", "model", "engine"]),
     ("translation", &["model"]),
     ("options", &["model"]),
     ("objectid", &[]),
@@ -352,6 +338,19 @@ fn core_modules_respect_the_layer_rules() {
     assert!(violations.is_empty(), "layer rule violations in openecraft-core (see docs/architecture.md):
 {}", violations.join("
 "));
+}
+
+#[test]
+fn base_modules_are_declared_in_openecraft_base_and_not_in_core() {
+    let base_lib = std::fs::read_to_string(root().join("crates/openecraft-base/src/lib.rs")).unwrap();
+    let core_lib = std::fs::read_to_string(core_src().join("lib.rs")).unwrap();
+    let modules = base_modules();
+    assert!(modules.len() >= 16, "base modules not found in the lib.rs of openecraft-core");
+    for m in &modules {
+        assert!(base_lib.contains(&format!("pub mod {m};")), "{m} is not declared in openecraft-base");
+        assert!(!core_lib.contains(&format!("pub mod {m};")), "{m} is declared in core and re-exported");
+        assert!(!core_src().join(format!("{m}.rs")).exists(), "{m}.rs is left in openecraft-core");
+    }
 }
 
 #[test]

@@ -3,10 +3,13 @@
 //! wrapper over the [`Engine`]: `track` finds what changed by comparison and applies it
 //! as one `Op::Legacy` transaction (`docs/roadmap/plans/2-3-operations.md`).
 
+use crate::changes::ChangeSet;
 use crate::engine::{ClientId, Engine, Log, Op, Origin, Patch, Txn};
 use crate::model::Project;
 
 const MAX_STEPS: usize = 200;
+/// Revisions whose change sets are kept (`History::changes_since`).
+const MAX_CHANGES: usize = 512;
 
 pub struct History {
     /// Owns the committed project, the steps and the log.
@@ -20,6 +23,9 @@ pub struct History {
     next_state: u64,
     /// Incremented on every change; used to invalidate caches.
     pub rev: u64,
+    /// What each revision after the first changed, oldest first, and the log entry last looked at.
+    changes: Vec<(u64, ChangeSet)>,
+    seen: u64,
     /// Recorded with the next steps in the log; the front end sets them.
     pub client: ClientId,
     pub origin: Origin,
@@ -36,6 +42,8 @@ impl History {
             state: 1,
             next_state: 2,
             rev: 1,
+            changes: Vec::new(),
+            seen: 0,
             client: ClientId::default(),
             origin: Origin::default(),
             time_ms: 0,
@@ -66,7 +74,52 @@ impl History {
         }
         self.redo.clear();
         self.rev += 1;
+        self.record();
         true
+    }
+
+    /// Starts over with `prj` (opened or loaded again): undo must not bring back the
+    /// project before. `rev` goes on, so that caches are rebuilt.
+    pub fn replace(&mut self, prj: &Project, command: &str) {
+        self.engine.replace(self.client, self.origin, command, self.time_ms, prj.clone());
+        self.undo.clear();
+        self.redo.clear();
+        self.state = self.new_state();
+        self.rev += 1;
+        // A new project: everything changed, and the log was cleared.
+        self.seen = self.engine.log().entries().last().map_or(0, |e| e.seq);
+        self.changes.push((self.rev, ChangeSet::all()));
+        if self.changes.len() > MAX_CHANGES {
+            self.changes.remove(0);
+        }
+    }
+
+    /// Keeps what the newest log entry changed under the new revision.
+    fn record(&mut self) {
+        let last = self.engine.log().entries().last();
+        let set = match last {
+            Some(e) if e.seq != self.seen => ChangeSet::of_ops(&e.txn.ops),
+            _ => ChangeSet::default(),
+        };
+        self.seen = last.map_or(0, |e| e.seq);
+        self.changes.push((self.rev, set));
+        if self.changes.len() > MAX_CHANGES {
+            self.changes.remove(0);
+        }
+    }
+
+    /// The inputs changed since revision `rev` (by `track`, undo, redo and rebase): none when
+    /// `rev` is the current one, everything when the history no longer holds that far back.
+    pub fn changes_since(&self, rev: u64) -> ChangeSet {
+        if rev >= self.rev {
+            return ChangeSet::default();
+        }
+        if self.changes.first().is_none_or(|(first, _)| *first > rev + 1) {
+            return ChangeSet::all();
+        }
+        let mut set = ChangeSet::default();
+        self.changes.iter().filter(|(r, _)| *r > rev).for_each(|(_, c)| set.extend(c));
+        set
     }
 
     fn new_state(&mut self) -> u64 {
@@ -103,6 +156,7 @@ impl History {
         self.state = self.new_state();
         *prj = f(prj);
         self.rev += 1;
+        self.record();
     }
 
     pub fn can_undo(&self) -> bool {
@@ -147,6 +201,7 @@ impl History {
         *prj = self.engine.project().clone();
         (prj.id_floor, prj.symbol_cache) = (floor, cache);
         self.rev += 1;
+        self.record();
     }
 }
 
