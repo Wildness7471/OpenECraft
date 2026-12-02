@@ -363,8 +363,7 @@ pub fn accept_properties(prj: &mut Project, m: &Macro) -> usize {
         }
     }
     let lib = crate::properties::Library { properties, ..Default::default() };
-    let client = prj.client;
-    prj.property_db.merge(lib, client)
+    crate::properties::merge_library(prj, lib)
 }
 
 /// Applies the project setting before a macro is inserted. With `interactive` and the

@@ -36,6 +36,9 @@ pub fn add_baseline(prj: &mut Project, name: &str, date: &str, author: &str, des
 pub fn with_revision_pages(prj: &Project, pages: &Snapshot) -> Project {
     let mut copy = stored_copy(prj);
     copy.pages = pages.0.as_ref().clone();
+    // The snapshot holds its property values as text; the rows of the pages now are not its.
+    let ids: BTreeSet<u64> = copy.pages.iter().flat_map(|p| std::iter::once(p.id).chain(crate::options::item_ids(p))).collect();
+    copy.property_rows.remove_where(|o| ids.contains(&o));
     copy
 }
 
@@ -106,7 +109,7 @@ impl Section {
 
     fn same(self, a: &Project, b: &Project) -> bool {
         match self {
-            Section::Info => a.info == b.info,
+            Section::Info => crate::properties::info_with_rows(a) == crate::properties::info_with_rows(b),
             Section::WireNumbering => a.wire_numbering == b.wire_numbering,
             Section::Wires => (&a.wire_defaults, a.wire_colors, &a.wire_settings) == (&b.wire_defaults, b.wire_colors, &b.wire_settings),
             Section::Layout => layout_settings(a) == layout_settings(b),
@@ -128,7 +131,11 @@ impl Section {
 
     fn take(self, to: &mut Project, from: &Project) {
         match self {
-            Section::Info => to.info = from.info.clone(),
+            Section::Info => {
+                to.info = crate::properties::info_with_rows(from).into_owned();
+                to.property_rows.remove_where(|o| o == 0);
+                to.move_values_to_rows();
+            }
             Section::WireNumbering => to.wire_numbering = from.wire_numbering.clone(),
             Section::Wires => {
                 to.wire_defaults = from.wire_defaults.clone();
@@ -256,7 +263,7 @@ fn page_name(pg: &Page) -> String {
 /// Differences of `current` to `other`.
 pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut out = Vec::new();
-    for pc in crate::revision::compare(&other.pages, &current.pages) {
+    for pc in crate::revision::compare(&crate::properties::pages_with_rows(other), &crate::properties::pages_with_rows(current)) {
         let page = current.pages.iter().chain(other.pages.iter()).find(|p| p.id == pc.page_id);
         let whole = pc.changes.iter().find(|c| c.what == "Page" && c.kind != ChangeKind::Modified);
         let kind = whole.map(|c| c.kind).unwrap_or(ChangeKind::Modified);
@@ -272,12 +279,12 @@ pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     if order(current) != order(other) && !out.iter().any(|d| matches!(d.item, Item::Page(_))) {
         out.push(Difference { item: Item::PageOrder, kind: ChangeKind::Modified, name: tr("Page order").into(), details: Vec::new() });
     }
-    mapped(&current.devices, &other.devices, Item::Device, &mut out);
+    mapped(&crate::properties::devices_with_rows(current), &crate::properties::devices_with_rows(other), Item::Device, &mut out);
     keyed(&current.parts, &other.parts, |p| p.number.clone(), Item::Part, &mut out);
     keyed(&current.potentials, &other.potentials, |p| p.name.clone(), Item::Potential, &mut out);
     let cable = |prj: &Project, id: u64| prj.cables.iter().find(|c| c.id == id).map(|c| c.tag.clone()).unwrap_or_default();
     let mut ids = Vec::new();
-    keyed(&current.cables, &other.cables, |c| c.id.to_string(), |k| Item::Cable(k.parse().unwrap_or(0)), &mut ids);
+    keyed(&crate::properties::cables_with_rows(current), &crate::properties::cables_with_rows(other), |c| c.id.to_string(), |k| Item::Cable(k.parse().unwrap_or(0)), &mut ids);
     keyed(&current.harnesses, &other.harnesses, |h| h.id.to_string(), |k| Item::Harness(k.parse().unwrap_or(0)), &mut ids);
     keyed(&current.layout.enclosures, &other.layout.enclosures, |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
     for mut d in ids {
@@ -390,7 +397,13 @@ pub fn take(to: &mut Project, from: &Project, item: &Item) {
                     to.pages.remove(i);
                 }
                 (at, Some(fi)) => {
-                    let mut page = from.pages[fi].clone();
+                    // The values come as text and are moved into rows again below.
+                    let mut page = crate::properties::pages_with_rows(from)[fi].clone();
+                    if let Some(i) = at {
+                        let old = &to.pages[i];
+                        let gone: BTreeSet<u64> = std::iter::once(old.id).chain(crate::options::item_ids(old)).collect();
+                        to.property_rows.remove_where(|o| gone.contains(&o));
+                    }
                     let keep: BTreeSet<u64> = match at {
                         Some(i) => {
                             let old = &to.pages[i];
@@ -422,6 +435,7 @@ pub fn take(to: &mut Project, from: &Project, item: &Item) {
                             to.pages.insert(i, page);
                         }
                     }
+                    to.move_values_to_rows();
                 }
                 (None, None) => {}
             }
@@ -439,10 +453,20 @@ pub fn take(to: &mut Project, from: &Project, item: &Item) {
             }
             to.pages.sort_by(|a, b| keys[&a.id].total_cmp(&keys[&b.id]));
         }
-        Item::Device(k) => take_mapped(&mut to.devices, &from.devices, k),
+        Item::Device(k) => {
+            if let Some(id) = to.device_id(k) {
+                to.property_rows.remove_where(|o| o == id);
+            }
+            take_mapped(&mut to.devices, &crate::properties::devices_with_rows(from), k);
+            to.move_values_to_rows();
+        }
         Item::Part(k) => take_keyed(&mut to.parts, &from.parts, |p| p.number == *k),
         Item::Potential(k) => take_keyed(&mut to.potentials, &from.potentials, |p| p.name == *k),
-        Item::Cable(id) => take_keyed(&mut to.cables, &from.cables, |c| c.id == *id),
+        Item::Cable(id) => {
+            to.property_rows.remove_where(|o| o == *id);
+            take_keyed(&mut to.cables, &crate::properties::cables_with_rows(from), |c| c.id == *id);
+            to.move_values_to_rows();
+        }
         Item::Harness(id) => take_keyed(&mut to.harnesses, &from.harnesses, |h| h.id == *id),
         Item::Enclosure(id) => take_keyed(&mut to.layout.enclosures, &from.layout.enclosures, |e| e.id == *id),
         Item::Strip(k) => take_mapped(&mut to.strips, &from.strips, k),

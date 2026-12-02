@@ -374,6 +374,7 @@ No such section	Sectie bestaat niet
 No symbol with id {}	Geen symbool met id {}
 No terminal {} on strip {}	Geen klem {} op strook {}
 No title block of the project named {}	Geen titelblok van het project met de naam {}
+No user defined property {}	Geen door de gebruiker gedefinieerde eigenschap {}
 Nominal size	Nominale diameter
 Not OK	Niet OK
 Not a language code: {}	Geen taalcode: {}
@@ -432,6 +433,7 @@ Panel layout	Kastlay-out
 Parameter {} has the wrong type	Parameter {} heeft het verkeerde type
 Part	Artikel
 Part data	Artikelgegevens
+Part data is maintained in the parts management	Artikelgegevens worden in het artikelbeheer onderhouden
 Part number	Artikelnummer
 Part number already exists	Artikelnummer bestaat al
 Part {}	Artikel {}

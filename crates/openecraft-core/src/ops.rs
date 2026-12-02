@@ -696,6 +696,9 @@ impl Clip {
             }
             if let Some(device) = project.devices.get(&instance.tag) {
                 self.devices.entry(instance.tag.clone()).or_insert_with(|| device.clone());
+            } else if project.device_id(&instance.tag).is_some_and(|id| project.property_rows.has_object(id)) {
+                // A device with nothing but rows has no entry of its own.
+                self.devices.entry(instance.tag.clone()).or_default();
             }
         }
         let cable_tags:BTreeSet<_>=self.symbols.iter().map(|s|s.tag.as_str())
@@ -713,6 +716,25 @@ impl Clip {
             if !self.parts.iter().any(|p| p.number == number) {
                 if let Some(part) = project.parts.iter().find(|p| p.number == number) {
                     self.parts.push(part.clone());
+                }
+            }
+        }
+        // The rows of the copied objects travel as text in their values (a pasted object has
+        // new ids); the text is read like a row and becomes one again when it is changed.
+        if !project.property_rows.is_empty() {
+            for s in &mut self.symbols {
+                for (key, text) in crate::properties::row_texts(project, s.id) {
+                    s.values.entry(key).or_insert(text);
+                }
+            }
+            for (tag, device) in &mut self.devices {
+                for (key, text) in project.device_id(tag).map(|id| crate::properties::row_texts(project, id)).unwrap_or_default() {
+                    device.values.entry(key).or_insert(text);
+                }
+            }
+            for cable in &mut self.cables {
+                for (key, text) in crate::properties::row_texts(project, cable.id) {
+                    cable.values.entry(key).or_insert(text);
                 }
             }
         }

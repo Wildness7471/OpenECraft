@@ -1008,7 +1008,6 @@ No such object: {}	Objektia ei ole: {}
 No surge protective device at the supply (IEC 60364-4-44)	Syötössä ei ole ylijännitesuojaa (IEC 60364-4-44)
 No template of the user is named {}	Käyttäjän malleista mikään ei ole nimeltään {}
 No terminal {}	Ei riviliitintä {}
-No user defined property {}	Käyttäjän määrittämää ominaisuutta {} ei ole
 No wires at the pins of {}	Liittimen {} nastoissa ei ole johtimia
 Nominal discharge current	Nimellispurkausvirta
 Non-return valve	Takaiskuventtiili
@@ -1177,7 +1176,6 @@ Panel layout settings	Kaappiasennuksen asetukset
 Panel legend	Kaapin selite
 Parallel to the roof on roof hooks	Katon suuntaisesti kattokoukuilla
 Part accessories	Osien lisävarusteet
-Part data is maintained in the parts management	Osien tietoja ylläpidetään osien hallinnassa
 Part description	Osan kuvaus
 Part differs	Osa poikkeaa
 Part note	Osan huomautus
