@@ -19,7 +19,7 @@ State on 2026-12-01.
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
 | 1.18 S1 | #52 | `feat/pick-bvh` | Merged (arch/next `a3dccd3c`). Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
 | 1.18 S2 | #66 | `feat/gpu-frame` | Reviewed: draws only objects in view (10,000 boxes: 52,860 of 120,000 vertices zoomed out, 10,152 zoomed in; plan 38 to 84 us). To fix before merge: cap or gap-merge the draw calls when objects are not in spatial order. GPU frame time not measured (no headless GL): 60 fps still unproven, needs a frame-time measurement in the running app |
-| 1.18 S3 | #61 | `feat/paint-order` | Reviewed, in merge train. CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422) |
+| 1.18 S3 | #61 | `feat/paint-order` | Merged (arch/next `6aa355a4`). CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422); 21.6 ms when rerun on the loaded machine during the train |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
 ## Next (README, "What each lane takes next")
@@ -33,7 +33,8 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
   almost no CPU while other builds ran: `panel_ui::tests::nothing_drawn_in_3d_clips_anything`,
   `panel_ui::tests::parts_placed_in_a_room_go_into_the_schematic_for_the_protective_device_chosen` (canvas) and
   `storage::tests::libraries_are_stored_by_name` (parts-server). Neither PR touches their code; rerun them on a quiet
-  machine. Train C2 (#52) ran all three alone and in the full run: they pass (canvas ones in release in about
+  machine. Train C4 (#61): the full workspace run died once while `libraries_are_stored_by_name` ran (load);
+  split reruns passed. Train C2 (#52) ran all three alone and in the full run: they pass (canvas ones in release in about
   30 s; `libraries_are_stored_by_name` needs `--bins`).
 
 - 2026-12-02: parallel builds filled C: (98 %); the PR 7 fix and the first 1.18 S1 build stopped. Run at most two
