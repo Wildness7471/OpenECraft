@@ -207,7 +207,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("text", &["frame", "geom", "model", "symbols"]),
     ("numbering", &["frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
-    ("search", &["model", "symbols"]),
+    ("search", &["model", "properties", "schema", "symbols"]),
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
     ("mounting", &["model"]),
     ("wirenum", &["frame", "model", "netlist"]),
