@@ -29,10 +29,20 @@
    "lane": "B",
    "sha": "c0581a2fb373e243427edcf04069913c54676711"
   },
+  "feat/query-session-db": {
+   "at": 1796254306.8739474,
+   "lane": "A",
+   "sha": "02fb2d3e7e3a99dd1169197d0cbe5e11ec813f94"
+  },
   "feat/store-suite": {
    "at": 1796251050.0374346,
    "lane": "C",
    "sha": "a61bd299ac2f271f3c9523076fa7cd7c87c2417f"
+  },
+  "feat/typed-drawing": {
+   "at": 1796254306.8739457,
+   "lane": "A",
+   "sha": "d44fe69a7fb3b28b7b93862aa776e4493b6f4cd4"
   }
  },
  "passed": {
@@ -44,22 +54,12 @@
   },
   "9d3170a7b07cdd1ab0c363fd26a65d6b2226de51": {
    "at": 1796251050.0374384
-  }
- },
- "ready": {
-  "feat/query-session-db": {
-   "at": 1796253023.712282,
-   "lane": "A",
-   "on": {},
-   "sha": "02fb2d3e7e3a99dd1169197d0cbe5e11ec813f94"
   },
-  "feat/typed-drawing": {
-   "at": 1796253000.470128,
-   "lane": "A",
-   "on": {},
-   "sha": "d44fe69a7fb3b28b7b93862aa776e4493b6f4cd4"
+  "a6736f23b01e7835b553e5e4c1ccc2eac0feb537": {
+   "at": 1796254306.873948
   }
  },
+ "ready": {},
  "returned": {
   "feat/typed-wiring": {
    "at": 1796253608.9779854,
