@@ -1,7 +1,49 @@
-# Built-in reports and checks that read everything: the old fn(&Project, &Analysis), wrapped, computed again
-# with every analysis. Checked by openecraft/src/conventions/tests.rs; the list may only shrink: a report that
-# declares its reads (`Report::reads`) leaves it (docs/roadmap/plans/2-4-incremental-queries.md). One line
-# per built-in, `report <name>`, sorted.
+# Built-in reports and checks that read everything: the old plain functions, wrapped by the query engine and
+# computed again with every analysis. Checked by openecraft/src/conventions/tests.rs; the list may only shrink:
+# an entry that declares its reads (`Report::reads`, `Check::declared`) leaves it
+# (docs/roadmap/plans/2-4-incremental-queries.md, B5 and B6). One line per built-in, `check <name>` or
+# `report <name>`, sorted.
+check accessories
+check buildings
+check busbars
+check cable_definitions
+check cable_sizing
+check clamp_wires
+check climate
+check connection_definitions
+check connection_symbols
+check connectors
+check devices
+check duct_fill
+check emc
+check ferrule_sizes
+check field_wiring
+check fluid_and_process
+check harnesses
+check installation
+check loads
+check mounting_pages
+check moved_lines
+check open_wire_ends
+check panel_layout
+check panel_manufacturing
+check part_lifecycle
+check plc_hardware
+check plugs
+check potentials
+check preplanning
+check routing_3d
+check rule_sets
+check safety
+check short_circuit
+check single_line
+check structure
+check terminal_strips_and_plc
+check title_blocks
+check translations
+check twin_ferrules
+check wires
+check wiring_marks
 report bill_of_materials
 report bonding
 report bundle_list

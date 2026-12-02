@@ -148,7 +148,7 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 | Anfrage | Antwort |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten ebenfalls; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` nur, wenn der Befehl es geändert hat |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
@@ -180,7 +180,10 @@ ist), `add` (er fügt dem Projekt nur etwas hinzu) oder `change` (er kann änder
 oder entfernen, was da ist; der Standard). Der MCP-Server gibt es als Annotationen des
 Werkzeugs weiter (`readOnlyHint`, `destructiveHint`), nach denen ein Client entscheidet,
 ob er seinen Benutzer vor einem Aufruf fragt; ein Plugin in Rust sagt es mit
-`.effect(Effect::Read)` nach `reg.command(…)`. Der Titel eines Werkzeugs ist sein Name
+`.effect(Effect::Read)` nach `reg.command(…)`; `.scope(Scope::Local)` nach `reg.check(…)`
+sagt, dass eine Prüfung nur liest, was in ihrer Nähe ist, und `Check::declared(name, title,
+read, run)` macht eine Prüfung, die nur neu läuft, wenn sich ihr Ausschnitt des Projekts
+(was `read` liefert) ändert. Der Titel eines Werkzeugs ist sein Name
 in Wörtern (`set_spares`: *Set spares*).
 
 `describe` wird einmal gefragt, wenn das Plugin geladen wird; Prüfungen laufen im Editor

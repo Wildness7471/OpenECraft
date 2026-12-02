@@ -612,3 +612,50 @@ fn the_reads_everything_ratchet_fails_a_new_wrapper_and_a_migrated_report() {
     assert_eq!(problems.len(), 2, "{problems:?}");
     assert!(problems[0].starts_with("report new") && problems[1].starts_with("report c"));
 }
+
+/// The checks half of the same ratchet (B6): a built-in check that is a plain function reads
+/// everything and runs again after every change; one that declares what it reads
+/// (`Check::declared`) leaves the list.
+fn listed_reads(list: &str, kind: &str) -> Vec<String> {
+    list.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).filter(|l| l.split(' ').next() == Some(kind)).map(String::from).collect()
+}
+
+/// The lines of the checks that read everything, sorted.
+fn wrapped_checks() -> Vec<String> {
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut found: Vec<String> = plugins.checks().filter(|c| matches!(c.reads, openecraft_api::Reads::Everything)).map(|c| format!("check {}", c.name)).collect();
+    found.sort();
+    found
+}
+
+fn reads_everything_problems(found: &[String], listed: &[String]) -> Vec<String> {
+    let mut problems: Vec<String> = found.iter().filter(|l| !listed.contains(l)).map(|l| format!("{l}: reads everything and is not listed: declare its reads (`Check::declared`)")).collect();
+    problems.extend(listed.iter().filter(|l| !found.contains(l)).map(|l| format!("{l}: no longer reads everything (or is gone): remove the line from reads_everything.txt")));
+    problems
+}
+
+#[test]
+fn checks_that_read_everything_are_on_the_list() {
+    let (found, listed) = (wrapped_checks(), listed_reads(READS_EVERYTHING, "check"));
+    assert!(listed.windows(2).all(|w| w[0] < w[1]), "reads_everything.txt: the `check` lines are sorted and unique");
+    let problems = reads_everything_problems(&found, &listed);
+    assert!(problems.is_empty(), "reads_everything.txt (openecraft/src/conventions):
+{}
+list:
+{}", problems.join("
+"), found.join("
+"));
+}
+
+#[test]
+fn the_reads_guard_fails_an_unlisted_wrapper_and_a_stale_line() {
+    let found = vec!["check a".to_string(), "check b".to_string()];
+    let problems = reads_everything_problems(&found, &["check b".to_string(), "check c".to_string()]);
+    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert!(problems[0].starts_with("check a") && problems[1].starts_with("check c"));
+    assert!(reads_everything_problems(&found, &found).is_empty());
+    assert_eq!(listed_reads("# x
+report r
+check a
+", "check"), ["check a"]);
+}

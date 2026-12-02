@@ -11,6 +11,7 @@ use crate::report_queries::Reader;
 use crate::table::Table;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::any::Any;
 use std::sync::Arc;
 
 pub type CommandFn = dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send + Sync;
@@ -20,6 +21,8 @@ pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send 
 pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
 pub type ExportFn = dyn Fn(&Project, &Analysis, &Args) -> Result<Export, String> + Send + Sync;
 pub type ImportFn = dyn Fn(&[u8], &Args) -> Result<Imported, String> + Send + Sync;
+pub type ReadFn = dyn Fn(&Project) -> Slice + Send + Sync;
+pub type DeclaredFn = dyn Fn(&Slice) -> Vec<Issue> + Send + Sync;
 pub type NotesFn = dyn Fn(&[u8]) -> Result<Vec<String>, String> + Send + Sync;
 
 /// What an importer read: a project of its own.
@@ -96,11 +99,88 @@ pub struct Command {
 }
 
 /// Adds its issues to the project check.
+///
+/// `run` is what every host can call. `reads` says what the findings depend on: a check
+/// written as a plain function reads [`Reads::Everything`] and runs again after every
+/// change; one built with [`Check::declared`] runs again only when what it reads differs.
 #[derive(Clone)]
 pub struct Check {
     pub name: String,
     pub title: Text,
     pub run: Arc<CheckFn>,
+    pub scope: Scope,
+    pub reads: Reads,
+}
+
+/// Whether the findings of a check depend only on the objects it is asked about and their
+/// neighbours (`Local`: a run for a scope computes only those) or on the whole project
+/// (`Global`: duplicate names, completeness of a device). Default `Global`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Scope {
+    Local,
+    #[default]
+    Global,
+}
+
+/// What a check reads.
+#[derive(Clone, Default)]
+pub enum Reads {
+    /// The project and the analysis as a whole (the wrapper of an old `fn(&Project, &Analysis)`).
+    #[default]
+    Everything,
+    /// A part of the project: `read` takes it, `run` finds the issues in it alone.
+    Declared(Declared),
+}
+
+#[derive(Clone)]
+pub struct Declared {
+    pub read: Arc<ReadFn>,
+    pub run: Arc<DeclaredFn>,
+}
+
+/// The part of the project a declared check reads, compared by value.
+#[derive(Clone)]
+pub struct Slice {
+    value: Arc<dyn Any + Send + Sync>,
+    same: fn(&dyn Any, &dyn Any) -> bool,
+}
+
+impl Slice {
+    pub fn new<V: PartialEq + Send + Sync + 'static>(value: V) -> Slice {
+        Slice { value: Arc::new(value), same: |a, b| matches!((a.downcast_ref::<V>(), b.downcast_ref::<V>()), (Some(a), Some(b)) if a == b) }
+    }
+
+    pub fn get<V: 'static>(&self) -> &V {
+        self.value.downcast_ref().expect("slice read with another type than it was made with")
+    }
+}
+
+impl PartialEq for Slice {
+    fn eq(&self, other: &Self) -> bool {
+        (self.same)(&*self.value, &*other.value)
+    }
+}
+
+impl Check {
+    /// A check that reads `read` of the project and nothing else: `run` gets only that.
+    pub fn declared<V: PartialEq + Send + Sync + 'static>(name: &str, title: impl Into<Text>, read: impl Fn(&Project) -> V + Send + Sync + 'static, run: impl Fn(&V) -> Vec<Issue> + Send + Sync + 'static) -> Check {
+        let (read, run) = (Arc::new(read), Arc::new(run));
+        let (whole_read, whole_run) = (read.clone(), run.clone());
+        Check {
+            name: name.into(),
+            title: title.into(),
+            run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
+            scope: Scope::Global,
+            reads: Reads::Declared(Declared { read: Arc::new(move |prj| Slice::new(read(prj))), run: Arc::new(move |s| run(s.get::<V>())) }),
+        }
+    }
+
+    /// Marks the check as local.
+    pub fn local(mut self) -> Check {
+        self.scope = Scope::Local;
+        self
+    }
 }
 
 /// A table generated from the project (editor: Reports, command line: `report`).
@@ -207,7 +287,15 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run) });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything });
+        self
+    }
+
+    /// Says whether the check added last is local or global ([`Scope`]; global when not said).
+    pub fn scope(&mut self, scope: Scope) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.scope = scope;
+        }
         self
     }
 
@@ -281,6 +369,9 @@ impl Registry {
         c.chain(k).chain(r).chain(e).chain(i)
     }
 }
+
+mod queries;
+pub use queries::CheckQueries;
 
 #[cfg(test)]
 mod tests;

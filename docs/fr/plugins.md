@@ -149,7 +149,7 @@ fonctionnalités à un éditeur plus ancien.
 
 | Requête | Réponse |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports aussi ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes`) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes`) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` seulement si la commande l'a modifié |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` facultatifs ; `page` seul désigne la page, une page que le projet n'a pas ne désigne rien |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
@@ -181,7 +181,10 @@ reste tel quel), `add` (elle ne fait qu'ajouter au projet) ou `change` (elle peu
 remplacer ou supprimer ce qui existe ; la valeur par défaut). Le serveur MCP le transmet
 comme annotations de l'outil (`readOnlyHint`, `destructiveHint`), d'après lesquelles un
 client décide de demander ou non à son utilisateur avant un appel ; un plugin en Rust le
-dit avec `.effect(Effect::Read)` après `reg.command(…)`. Le titre d'un outil est son nom
+dit avec `.effect(Effect::Read)` après `reg.command(…)` ; `.scope(Scope::Local)` après
+`reg.check(…)` dit qu'un contrôle ne lit que ce qui est près de lui, et
+`Check::declared(name, title, read, run)` crée un contrôle qui ne se relance que si sa
+partie du projet (ce que renvoie `read`) change. Le titre d'un outil est son nom
 en mots (`set_spares` : *Set spares*).
 
 `describe` est demandé une fois au chargement du plugin ; les contrôles s'exécutent après
