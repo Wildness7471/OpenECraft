@@ -1008,7 +1008,6 @@ No such object: {}	Nu există obiectul: {}
 No surge protective device at the supply (IEC 60364-4-44)	Niciun dispozitiv de protecție la supratensiune la alimentare (IEC 60364-4-44)
 No template of the user is named {}	Niciun șablon al utilizatorului nu se numește {}
 No terminal {}	Nicio bornă {}
-No user defined property {}	Nu există proprietatea definită de utilizator {}
 No wires at the pins of {}	Niciun fir la pinii lui {}
 Nominal discharge current	Curent nominal de descărcare
 Non-return valve	Supapă de reținere
@@ -1177,7 +1176,6 @@ Panel layout settings	Setări amplasare în tablou
 Panel legend	Legendă tablou
 Parallel to the roof on roof hooks	Paralel cu acoperișul pe cârlige de acoperiș
 Part accessories	Accesorii ale articolelor
-Part data is maintained in the parts management	Datele articolelor sunt gestionate în administrarea articolelor
 Part description	Descriere articol
 Part differs	Articol diferit
 Part note	Notă articol

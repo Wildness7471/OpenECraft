@@ -374,6 +374,7 @@ No such section	Nincs ilyen szakasz
 No symbol with id {}	Nincs {} azonosítójú szimbólum
 No terminal {} on strip {}	Nincs {} sorkapocs a(z) {} lécen
 No title block of the project named {}	A projektben nincs {} nevű szövegmező
+No user defined property {}	Nincs ilyen felhasználói tulajdonság: {}
 Nominal size	Névleges méret
 Not OK	Nem OK
 Not a language code: {}	Nem nyelvkód: {}
@@ -432,6 +433,7 @@ Panel layout	Szekrényelrendezés
 Parameter {} has the wrong type	A(z) {} paraméter típusa hibás
 Part	Alkatrész
 Part data	Alkatrészadatok
+Part data is maintained in the parts management	Az alkatrészadatok karbantartása az alkatrészkezelésben történik
 Part number	Cikkszám
 Part number already exists	A cikkszám már létezik
 Part {}	Alkatrész {}

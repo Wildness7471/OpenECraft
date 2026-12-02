@@ -98,6 +98,38 @@ fn built_in_plugins_are_loaded() {
     assert!(p.command("project_statistics").is_some());
 }
 
+/// Roadmap 2.6 done-when: a custom property with a unit is added, stored, queried and shown
+/// without a code change.
+#[test]
+fn a_custom_power_property_is_defined_set_queried_and_survives_a_save() {
+    use openecraft_core::model::{DeviceData, Project, SymbolInst};
+    let p = Plugins::new(Vec::<String>::new());
+    let run = |prj: &mut Project, name: &str, v: Value| p.run(p.command(name).unwrap(), prj, &args(v));
+    let mut prj = Project::default();
+    for (id, tag) in [(1, "-M1"), (2, "-M2"), (3, "-M3")] {
+        prj.devices.insert(tag.into(), DeviceData::default());
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "motor3".into(), tag: tag.into(), ..Default::default() });
+    }
+    let def = run(&mut prj, "define_property", json!({ "key": "user.drive_power", "name": "Drive power", "class": "device", "type": "quantity", "unit": "kW", "unit_group": "power" })).unwrap();
+    assert_eq!(def["unit_group"], "power");
+    assert!(def["id"].as_u64().unwrap() > 0);
+    run(&mut prj, "set_properties", json!({ "object": "device:-M1", "values": { "user.drive_power": "5,5 kW" } })).unwrap();
+    run(&mut prj, "set_properties", json!({ "object": "device:-M2", "values": { "user.drive_power": "3000 W" } })).unwrap();
+    let hits = |prj: &mut Project, compare: &str| {
+        let r = run(prj, "query_property", json!({ "path": "device.drive_power", "compare": compare, "kind": "device" })).unwrap();
+        r["objects"].as_array().unwrap().iter().map(|o| o["object"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    assert_eq!(hits(&mut prj, "> 5 kW"), ["device:-M1"]);
+    assert_eq!(hits(&mut prj, "< 5000 W"), ["device:-M2"]);
+    assert_eq!(hits(&mut prj, ">= 3 kW"), ["device:-M1", "device:-M2"]);
+    assert!(run(&mut prj, "query_property", json!({ "path": "drive_power", "compare": "> 5 m", "kind": "device" })).is_err());
+    let mut again = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(hits(&mut again, "> 5 kW"), ["device:-M1"]);
+    let shown = run(&mut again, "get_properties", json!({ "object": "device:-M1" })).unwrap();
+    let row = shown["properties"].as_array().unwrap().iter().find(|r| r["key"] == "user.drive_power").unwrap();
+    assert_eq!(row["display"], "5.5 kW");
+}
+
 #[test]
 fn plugin_folders_without_manifest_are_skipped() {
     let dir = std::env::temp_dir().join(format!("openecraft-api-{}", std::process::id()));
