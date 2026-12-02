@@ -17,9 +17,9 @@ use std::sync::OnceLock;
 pub use crate::model::properties::{AcceptProperties, Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
-pub mod rows;
-mod value;
-pub use value::PropValue;
+pub use crate::model::prop_rows as rows;
+use crate::model::prop_value as value;
+pub use crate::model::prop_value::PropValue;
 
 impl ObjectClass {
     pub const ALL: [ObjectClass; 8] = [

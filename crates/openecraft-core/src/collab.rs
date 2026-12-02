@@ -828,7 +828,7 @@ fn page_objects(p: &Page) -> impl Iterator<Item = u64> + '_ {
 }
 
 /// The property rows of the page's objects.
-fn page_rows(prj: &Project, p: &Page) -> crate::properties::rows::PropRows {
+fn page_rows(prj: &Project, p: &Page) -> crate::model::prop_rows::PropRows {
     if prj.property_rows.is_empty() {
         return Default::default();
     }
@@ -837,7 +837,7 @@ fn page_rows(prj: &Project, p: &Page) -> crate::properties::rows::PropRows {
 }
 
 /// The property rows of the objects that are not on a page (project, devices, cables).
-fn project_rows(prj: &Project) -> crate::properties::rows::PropRows {
+fn project_rows(prj: &Project) -> crate::model::prop_rows::PropRows {
     if prj.property_rows.is_empty() {
         return Default::default();
     }

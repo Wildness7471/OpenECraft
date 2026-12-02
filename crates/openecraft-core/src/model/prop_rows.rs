@@ -8,7 +8,8 @@
 //! unchanged; so are rows of property ids the registry lacks. Nothing in a file is
 //! lost by opening and saving it.
 
-use super::{PropId, PropValue};
+use super::prop_value::{self, PropValue};
+use super::properties::PropId;
 use crate::units::UnitGroup;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{json, Map, Value};
@@ -245,7 +246,7 @@ impl<'de> Deserialize<'de> for PropRows {
 /// number of its SI value).
 pub fn text_of(v: &PropValue) -> String {
     match v {
-        PropValue::Quantity { si, .. } => super::value::number_text(*si),
+        PropValue::Quantity { si, .. } => prop_value::number_text(*si),
         v => v.to_text(),
     }
 }

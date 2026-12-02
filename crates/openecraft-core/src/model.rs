@@ -41,6 +41,8 @@ pub mod inspection;
 pub mod revision;
 pub mod compare;
 pub mod properties;
+pub mod prop_value;
+pub mod prop_rows;
 pub mod electrical;
 pub mod integration;
 pub mod field;
@@ -240,8 +242,8 @@ pub struct Project {
     pub device_ids: BTreeMap<String, u64>,
     /// Values of custom and unit properties by object and property id
     /// ([`crate::properties::rows`]), also rows this version cannot read.
-    #[serde(skip_serializing_if = "crate::properties::rows::PropRows::is_empty")]
-    pub property_rows: crate::properties::rows::PropRows,
+    #[serde(skip_serializing_if = "crate::model::prop_rows::PropRows::is_empty")]
+    pub property_rows: crate::model::prop_rows::PropRows,
     pub next_id: u64,
     /// Client this working copy creates objects for (not stored; 0: a local install).
     #[serde(skip)]
