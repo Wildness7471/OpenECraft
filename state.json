@@ -1,0 +1,15 @@
+{
+ "machines": {
+  "B": {
+   "seen": 1796241468.0230327,
+   "strength": 220
+  }
+ },
+ "merged": {},
+ "passed": {},
+ "ready": {},
+ "returned": {},
+ "sick": {},
+ "train": null,
+ "version": 1
+}
