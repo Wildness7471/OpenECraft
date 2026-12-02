@@ -172,6 +172,9 @@ impl IntoResponse for AppError {
 
 impl From<std::io::Error> for AppError {
     fn from(e: std::io::Error) -> Self {
+        if e.kind() == std::io::ErrorKind::InvalidInput {
+            return AppError(StatusCode::UNPROCESSABLE_ENTITY, e.to_string());
+        }
         log::error!("storage error: {e}");
         AppError(StatusCode::INTERNAL_SERVER_ERROR, format!("storage error: {e}"))
     }

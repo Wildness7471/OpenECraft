@@ -22,6 +22,9 @@ pub struct Session {
     /// Project as last opened / saved; `None` if it was never saved.
     saved: Option<Project>,
     history: Option<History>,
+    /// The format of the newer version that wrote the file the project was read from:
+    /// the project is never written (this version would stamp it with its own format).
+    newer: Option<u32>,
     pub server: Server,
     pub vault: Vault,
     /// Built-in plugins; the command line adds the external ones (see `main`).
@@ -50,6 +53,7 @@ impl Session {
             tracked: None,
             saved: None,
             history: None,
+            newer: None,
             server,
             vault,
             plugins: Plugins::new(crate::tools::all().map(|t| t.name)),
@@ -94,6 +98,7 @@ impl Session {
     /// Like [`Session::replace`], with the files of a split project as they were read.
     fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<folder::Tracked>) {
         prj.normalize();
+        self.newer = None;
         if path.as_deref().is_some_and(|p| folder::is_index(p) || layout::is_manifest(p)) {
             prj.scatter_ids();
         }
@@ -116,6 +121,7 @@ impl Session {
         if folder::is_index(Path::new(path)) {
             let (prj, conv, tracked) = folder::open_tracked(Path::new(path))?;
             self.replace_tracked(prj, Some(PathBuf::from(path)), Some(tracked));
+            self.newer = conv.newer().then_some(conv.from);
             return Ok(conv);
         }
         let (prj, conv, is_archive) = read_project(Path::new(path))?;
@@ -134,11 +140,21 @@ impl Session {
             self.saved = self.project.clone();
             self.archive = Some(PathBuf::from(path));
         }
+        self.newer = conv.newer().then_some(conv.from);
         Ok(conv)
+    }
+
+    /// The error a save gets when a newer version wrote the project: there is no way to write its data correctly.
+    pub fn refuse_write(&self) -> Result<(), String> {
+        match self.newer {
+            Some(f) => Err(tr_fmt!("This project was written by a newer version (format {}) and cannot be saved: open it with that version", f)),
+            None => Ok(()),
+        }
     }
 
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
+        self.refuse_write()?;
         self.legacy_mut()?.sync_device_ids();
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let no_file = || match &self.archive {
@@ -190,6 +206,9 @@ impl Session {
     /// the last write go into the folder. A failed write leaves the project unsaved,
     /// so that `write_back` tries again with a full save and reports the error.
     fn write_folder(&mut self) {
+        if self.newer.is_some() {
+            return;
+        }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
         if prj == saved {
             return;
