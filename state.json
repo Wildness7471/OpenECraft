@@ -58,15 +58,21 @@
    "lane": "A",
    "on": {},
    "sha": "d44fe69a7fb3b28b7b93862aa776e4493b6f4cd4"
-  },
-  "feat/typed-wiring": {
-   "at": 1796253011.8851578,
-   "lane": "A",
-   "on": {},
-   "sha": "a019d0f44384164389dfd91837590f39c23de4f1"
   }
  },
- "returned": {},
+ "returned": {
+  "feat/typed-wiring": {
+   "at": 1796253608.9779854,
+   "files": [
+    "crates/openecraft-api/src/builtin.rs",
+    "crates/openecraft-core/src/engine/ctx.rs",
+    "docs/architecture.md"
+   ],
+   "lane": "A",
+   "sha": "a019d0f44384164389dfd91837590f39c23de4f1",
+   "why": "conflicts with arch/next or a branch queued before it"
+  }
+ },
  "sick": {},
  "train": {
   "lane": "A",
