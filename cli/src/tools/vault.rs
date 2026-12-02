@@ -244,7 +244,7 @@ fn upload_content(s: &mut Session, a: &Args, name: Option<&str>) -> Result<(Vec<
         return Ok((out.into_bytes(), default));
     }
     if a.str("connector").is_some() {
-        let prj = s.project_mut()?;
+        let prj = s.legacy_mut()?;
         let an = Analysis::with_builtin(prj);
         if a.req("connector") == "exchange" {
             return Ok((integration::exchange(prj, &an).into_bytes(), format!("{stem}_exchange.json")));
@@ -306,7 +306,7 @@ fn sync_items(s: &mut Session, a: &Args) -> Result<Value, String> {
     let found = s.vault.lookup(numbers)?;
     let text = item_records(&found);
     let c = integration::connector("plm").ok_or_else(|| tr_fmt!("Unknown connector: {}", "plm"))?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let an = Analysis::with_builtin(prj);
     let preview = integration::import(prj, &an, c, &text, &BTreeMap::new())?;
     let applied = if a.flag("apply") { Some(integration::apply(prj, &an, c, &preview.changes, a.flag("overwrite"), a.str("date").unwrap_or_default())) } else { None };

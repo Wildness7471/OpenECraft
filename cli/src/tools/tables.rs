@@ -58,7 +58,7 @@ fn table_import(s: &mut Session, a: &Args) -> Result<Value, String> {
     let kind = kind(a)?;
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let (n, problems) = tables::apply_csv(prj, &nl, &open, kind, &text)?;
     Ok(json!({ "changed": n, "problems": problems }))

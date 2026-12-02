@@ -74,7 +74,7 @@ fn import_pdf_comments(s: &mut Session, a: &Args) -> Result<Value, String> {
     let user = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default();
     let author = a.str("author").map(String::from).unwrap_or(user);
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let r = pdf_comments::import(s.project_mut()?, &bytes, &author, &openecraft_parts::date_from_unix(secs))?;
+    let r = pdf_comments::import(s.legacy_mut()?, &bytes, &author, &openecraft_parts::date_from_unix(secs))?;
     Ok(json!({ "comments": r.comments, "replies": r.replies, "markups": r.markups, "skipped": r.skipped, "outside": r.outside }))
 }
 
@@ -82,7 +82,7 @@ fn import_pdf_comments(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_drawing(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let after = match a.str("after") {
         Some(n) => page_index(prj, n)?,
         None => prj.pages.len() - 1,
@@ -114,7 +114,7 @@ fn add_page(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
         _ => None,
     };
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let template = match a.str("template") {
         Some(name) => Some(page_templates::find(prj, name).ok_or_else(|| tr_fmt!("No page template named {}", name))?),
         None => None,

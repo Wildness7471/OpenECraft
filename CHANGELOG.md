@@ -10,6 +10,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   German, French and Spanish) gives its key, permanent id, object classes, data type, unit,
   selection list and whether it is read only; a new property gets its page with the next
   build, a test fails otherwise.
+- **Workspaces per monitor setup:** the places of the main window, the windows of panes
+  and the windows of projects (position, size, maximized) and the arrangement of the
+  panes are kept in one JSON file per setup of the monitors (`workspaces` folder of the
+  data of the app), as you move them. When a monitor is unplugged or plugged in again,
+  the file of the new setup comes back by itself, with its windows brought onto a monitor
+  that exists; the workspace, the ribbon and the navigator tab stay as they are.
+  Desktop only, and only where the system lists its monitors (Windows so far); the
+  places of dialogs are not kept.
 - **Several projects open at once:** *File › Open › Open project in new window…* and
   *View › New project in new window* open a project in a window of its own beside the
   open ones; each window names its project (and marks unsaved changes with a star), the

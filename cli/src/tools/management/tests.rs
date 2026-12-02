@@ -58,7 +58,7 @@ fn projects_are_archived_converted_and_verified() {
     let mut s = demo_session();
     let v = run(&mut s, "check_project_data", json!({})).unwrap();
     assert_eq!(v["passed"], true);
-    s.project_mut().unwrap().devices.insert("-Q99".into(), Default::default());
+    s.legacy_mut().unwrap().devices.insert("-Q99".into(), Default::default());
     let v = run(&mut s, "check_project_data", json!({ "repair": true })).unwrap();
     assert_eq!(v["repaired"].as_array().unwrap().len(), 1);
 

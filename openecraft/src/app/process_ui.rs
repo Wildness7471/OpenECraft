@@ -124,14 +124,14 @@ impl App {
         if first != Some((m, s.clone(), c.clone(), l)) || cfg != config_now {
             let hose = (!cfg.is_default()).then(|| cfg.clone());
             for (pi, wid) in &net.wires {
-                if let Some(w) = self.session.prj.pages[*pi].wires.iter_mut().find(|w| w.id == *wid) {
+                if let Some(w) = self.session.prj.legacy_mut().pages[*pi].wires.iter_mut().find(|w| w.id == *wid) {
                     (w.medium, w.cross_section, w.color, w.length) = (m, s.trim().to_string(), c.trim().to_string(), l);
                     w.hose = hose.clone();
                 }
             }
         }
         if number != number_now {
-            openecraft_core::wirenum::set(&mut self.session.prj, &net, number.trim(), true);
+            openecraft_core::wirenum::set(self.session.prj.legacy_mut(), &net, number.trim(), true);
         }
     }
 
@@ -164,7 +164,7 @@ impl App {
 
     fn hoses_tab(&mut self, ui: &mut egui::Ui, jump: &mut Option<(usize, u64)>, report: &mut Option<ReportId>) {
         ui.weak(tr("Wires between the ports of fluid power and P&ID symbols are hoses / pipes: their own nets, numbered with the wire numbering, listed in the hose list."));
-        let f = &mut self.session.prj.fluid;
+        let f = &mut self.session.prj.legacy_mut().fluid;
         ui.horizontal_wrapped(|ui| {
             ui.label(tr("Default medium"));
             let mut m = Some(f.medium);
@@ -230,7 +230,7 @@ impl App {
             if icons::text_button(ui, Icon::Plus, tr("Group")).clicked() {
                 let used = |t: &str| self.session.prj.fluid.groups.iter().any(|g| g.tag == t) || self.session.prj.all_tags().iter().any(|x| x == t);
                 let tag = (1..).map(|n| format!("-KH{n}")).find(|t| !used(t)).unwrap_or_default();
-                self.session.prj.fluid.groups.push(DeviceGroup { tag, ..Default::default() });
+                self.session.prj.legacy_mut().fluid.groups.push(DeviceGroup { tag, ..Default::default() });
             }
             if icons::text_button(ui, Icon::Report, tr("Fluid device groups")).clicked() {
                 *report = Some(ReportKind::FluidDeviceGroups.into());
@@ -243,7 +243,7 @@ impl App {
                     ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
-                for (i, g) in self.session.prj.fluid.groups.iter_mut().enumerate() {
+                for (i, g) in self.session.prj.legacy_mut().fluid.groups.iter_mut().enumerate() {
                     ui.add(egui::TextEdit::singleline(&mut g.tag).desired_width(60.0));
                     egui::ComboBox::from_id_salt(("gkind", i)).selected_text(g.kind.title()).show_ui(ui, |ui| {
                         for k in GroupKind::ALL {
@@ -262,14 +262,14 @@ impl App {
             });
         });
         if let Some(i) = remove {
-            self.session.prj.fluid.groups.remove(i);
+            self.session.prj.legacy_mut().fluid.groups.remove(i);
         }
     }
 
     fn electro_fluid_tab(&mut self, ui: &mut egui::Ui, jump: &mut Option<(usize, u64)>, report: &mut Option<ReportId>) {
         ui.horizontal_wrapped(|ui| {
             if icons::text_button(ui, Icon::Rotate, tr("Synchronize")).on_hover_text(tr("Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts")).clicked() {
-                let s = electrofluid::synchronize(&mut self.session.prj);
+                let s = electrofluid::synchronize(self.session.prj.legacy_mut());
                 self.process_ui.message = tr_fmt!("{} links created, {} function texts copied", s.linked.len(), s.texts);
             }
             if icons::text_button(ui, Icon::Report, tr("Electro-fluid cross reference")).clicked() {
@@ -305,9 +305,9 @@ impl App {
                     tags_edit(ui, &mut els, "-MB1", 160.0);
                     if els != before {
                         if els.is_empty() {
-                            self.session.prj.fluid.links.remove(&tag);
+                            self.session.prj.legacy_mut().fluid.links.remove(&tag);
                         } else {
-                            self.session.prj.fluid.links.insert(tag.clone(), els.clone());
+                            self.session.prj.legacy_mut().fluid.links.insert(tag.clone(), els.clone());
                         }
                     }
                     let missing: Vec<&String> = els.iter().filter(|e| !idx.devices.contains_key(*e)).collect();
@@ -344,9 +344,9 @@ impl App {
                 }
                 ui.end_row();
                 for l in &loops {
-                    match self.session.prj.pct_loops.iter_mut().position(|d| d.name == l.name) {
+                    match self.session.prj.legacy_mut().pct_loops.iter_mut().position(|d| d.name == l.name) {
                         Some(i) => {
-                            let d = &mut self.session.prj.pct_loops[i];
+                            let d = &mut self.session.prj.legacy_mut().pct_loops[i];
                             ui.add(egui::TextEdit::singleline(&mut d.name).desired_width(60.0));
                             ui.add(egui::TextEdit::singleline(&mut d.description).desired_width(200.0));
                             ui.add(egui::TextEdit::singleline(&mut d.range).desired_width(100.0));
@@ -379,13 +379,13 @@ impl App {
         });
         if add {
             let next = (1..).map(|n| (100 + n).to_string()).find(|n| !loops.iter().any(|l| &l.name == n)).unwrap_or_default();
-            self.session.prj.pct_loops.push(PctLoop { name: next, ..Default::default() });
+            self.session.prj.legacy_mut().pct_loops.push(PctLoop { name: next, ..Default::default() });
         }
         if let Some(name) = define {
-            self.session.prj.pct_loops.push(PctLoop { name, ..Default::default() });
+            self.session.prj.legacy_mut().pct_loops.push(PctLoop { name, ..Default::default() });
         }
         if let Some(name) = remove {
-            self.session.prj.pct_loops.retain(|l| l.name != name);
+            self.session.prj.legacy_mut().pct_loops.retain(|l| l.name != name);
         }
     }
 }

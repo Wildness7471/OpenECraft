@@ -327,7 +327,7 @@ impl App {
             let name = io::short_name(&path).to_string();
             // The open project is changed in the editor (one undo step), not in its file.
             if self.session.file_name.as_deref() == Some(path.as_str()) {
-                match b.apply(&mut self.session.prj) {
+                match b.apply(self.session.prj.legacy_mut()) {
                     Ok(c) => log.push(tr_fmt!("{}: {} changes in the open project (not saved yet)", name, c.len())),
                     Err(e) => log.push(format!("{name}: {e}")),
                 }
@@ -383,7 +383,7 @@ impl App {
             });
         }
         if let Some(name) = discard {
-            if let Err(e) = subproject::discard(&mut self.session.prj, &name) {
+            if let Err(e) = subproject::discard(self.session.prj.legacy_mut(), &name) {
                 action = Some(Action::Notify(e));
             }
         }
@@ -444,7 +444,7 @@ impl App {
         let name: String = st.sub_name.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
         match self.io.save_as(&format!("{name}.{}", crate::io::PROJECT_EXT), (tr("OpenECraft project"), crate::io::PROJECT_EXT), &sub.to_json()) {
             Ok(Some(path)) => {
-                self.session.prj = edited;
+                *self.session.prj.legacy_mut() = edited;
                 self.projects_ui.sub_pages.clear();
                 self.notify(ctx, tr_fmt!("Subproject saved as {}: its pages are locked until it is inserted", io::short_name(&path)));
             }
@@ -454,7 +454,7 @@ impl App {
     }
 
     pub(super) fn insert_subproject(&mut self, ctx: &egui::Context, loaded: &io::Loaded) {
-        let result = io::read_project(&loaded.name, &loaded.bytes).and_then(|(sub, _, _)| subproject::insert(&mut self.session.prj, &sub, &fs::today()));
+        let result = io::read_project(&loaded.name, &loaded.bytes).and_then(|(sub, _, _)| subproject::insert(self.session.prj.legacy_mut(), &sub, &fs::today()));
         match result {
             Ok(r) => {
                 self.editor.selection.clear();
@@ -487,7 +487,7 @@ impl App {
             ui.end_row();
             for (i, name) in names.iter().enumerate() {
                 let pages = options::page_count(&self.session.prj, &self.session.prj.model_options.options[i]);
-                let o = &mut self.session.prj.model_options.options[i];
+                let o = &mut self.session.prj.legacy_mut().model_options.options[i];
                 let mut active = o.active;
                 let by_hand = o.condition.trim().is_empty();
                 if ui.add_enabled(by_hand, egui::Checkbox::new(&mut active, "")).on_disabled_hover_text(tr("Follows its condition: use Apply conditions")).changed() {
@@ -521,30 +521,30 @@ impl App {
         ui.horizontal(|ui| {
             ui.add(egui::TextEdit::singleline(&mut st.new_option).hint_text(tr("New option")).desired_width(160.0));
             if ui.add_enabled_ui(!st.new_option.trim().is_empty(), |ui| icons::text_button(ui, Icon::Plus, tr("Add"))).inner.clicked() {
-                match options::define(&mut self.session.prj, &st.new_option, "", "") {
+                match options::define(self.session.prj.legacy_mut(), &st.new_option, "", "") {
                     Ok(()) => st.new_option.clear(),
                     Err(e) => action = Some(Action::Notify(e)),
                 }
             }
             if ui.add_enabled(!selection.is_empty(), egui::Button::new(tr("Take selection out of its option"))).clicked() {
-                options::unassign(&mut self.session.prj, &selection);
+                options::unassign(self.session.prj.legacy_mut(), &selection);
             }
             if ui.button(tr("Take page out of its option")).clicked() {
-                options::unassign(&mut self.session.prj, &[page_id]);
+                options::unassign(self.session.prj.legacy_mut(), &[page_id]);
             }
             if ui.button(tr("Apply conditions")).on_hover_text(tr("Switches the options with a condition by the configurator options")).clicked() {
-                match options::apply_conditions(&mut self.session.prj) {
+                match options::apply_conditions(self.session.prj.legacy_mut()) {
                     Ok(s) => action = Some(Action::Notify(tr_fmt!("{} options switched", s.len()))),
                     Err(e) => action = Some(Action::Notify(e)),
                 }
             }
         });
         let result = if let Some((name, active)) = set_active {
-            options::set_active(&mut self.session.prj, &name, active).map(|_| ())
+            options::set_active(self.session.prj.legacy_mut(), &name, active).map(|_| ())
         } else if let Some((name, ids)) = assign {
-            options::assign(&mut self.session.prj, &name, &ids).map(|_| ())
+            options::assign(self.session.prj.legacy_mut(), &name, &ids).map(|_| ())
         } else if let Some(name) = remove {
-            options::remove(&mut self.session.prj, &name)
+            options::remove(self.session.prj.legacy_mut(), &name)
         } else {
             Ok(())
         };
@@ -596,7 +596,7 @@ impl App {
             }
             let repairable = self.projects_ui.result.as_ref().map_or(0, |v| v.repairable());
             if ui.add_enabled(repairable > 0, egui::Button::new(tr_fmt!("Repair {} findings", repairable))).clicked() {
-                self.projects_ui.repaired = verify::repair(&mut self.session.prj);
+                self.projects_ui.repaired = verify::repair(self.session.prj.legacy_mut());
                 self.projects_ui.result = Some(verify::verify(&self.session.prj));
             }
         });

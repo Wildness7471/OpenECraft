@@ -34,7 +34,7 @@ impl App {
                     .add_enabled(can_edit, egui::Button::new(tr("Generate schematic from this page")))
                     .on_hover_text(tr("Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page"));
                 if multi.clicked() {
-                    self.singleline_ui.message = match singleline::to_multiline(&mut self.session.prj, page) {
+                    self.singleline_ui.message = match singleline::to_multiline(self.session.prj.legacy_mut(), page) {
                         Ok(g) => {
                             self.session.page = g.page;
                             tr_fmt!("{} symbols and {} wires generated on page {}", g.symbols, g.wires, self.session.prj.pages[g.page].name)
@@ -44,7 +44,7 @@ impl App {
                 }
                 let single = ui.button(tr("Generate single-line diagram")).on_hover_text(tr("Single-line symbols for the power devices of the schematic that have none yet, on a new overview page"));
                 if single.clicked() {
-                    self.singleline_ui.message = match singleline::to_singleline(&mut self.session.prj, page) {
+                    self.singleline_ui.message = match singleline::to_singleline(self.session.prj.legacy_mut(), page) {
                         Ok(g) => {
                             self.session.page = g.page;
                             tr_fmt!("{} symbols and {} wires generated on page {}", g.symbols, g.wires, self.session.prj.pages[g.page].name)
@@ -53,7 +53,7 @@ impl App {
                     };
                 }
                 if ui.button(tr("Synchronize function texts")).on_hover_text(tr("Copies function texts between both representations where one is empty")).clicked() {
-                    let n = singleline::synchronize(&mut self.session.prj);
+                    let n = singleline::synchronize(self.session.prj.legacy_mut());
                     self.singleline_ui.message = tr_fmt!("{} function texts copied", n);
                 }
             });

@@ -159,12 +159,12 @@ pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String,
         (Err(_), Some(prj)) => session.restore(prj),
         // Devices moved into or out of structure boxes take their structure.
         (Ok(value), Some(before)) if matches!(entry, Entry::Plugin(_)) => {
-            let kept = openecraft_core::structure_boxes::follow(session.project_mut()?, &before);
+            let kept = openecraft_core::structure_boxes::follow(session.legacy_mut()?, &before);
             if let (false, Some(map)) = (kept.is_empty(), value.as_object_mut()) {
                 map.insert("structure_kept".into(), Value::from(kept));
             }
             // New cables leaving an enclosure get their cable glands.
-            let glands = openecraft_core::routing3d::glands::follow(session.project_mut()?, &before);
+            let glands = openecraft_core::routing3d::glands::follow(session.legacy_mut()?, &before);
             if let Some(map) = value.as_object_mut() {
                 if !glands.added.is_empty() {
                     map.insert("glands_added".into(), Value::from(glands.added));
