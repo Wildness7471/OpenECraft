@@ -11,7 +11,7 @@ State on 2026-12-02.
 | Item | PR | Branch | State |
 | --- | --- | --- | --- |
 | 2.45 PR 1 | #45 | `refactor/core-base` | Merged with lane A's train 8 (arch/next `75cc99bb`), all three gates green |
-| 2.45 PR 2 | #65 | `refactor/core-formats` | Claimed by lane A, building: output and exchange formats (`dwg`, `export3d`, `pdf` hold `acadrust`, PNG and the fonts); also pins the rules among the modules of `openecraft-base` |
+| 2.45 PR 2 | #65 | `refactor/core-formats` | Merged, train 11 (arch/next `6e9b236b`); `openecraft-formats`; clean `cargo check -p openecraft-core` 47 s before, 38 s after (noisy machine): output and exchange formats (`dwg`, `export3d`, `pdf` hold `acadrust`, PNG and the fonts); also pins the rules among the modules of `openecraft-base` |
 | 2.45 PR 3 | | | After PR 2: analysis with checks and reports |
 | 2.46 | | | After the editor's part of 2.3 PR 6 to N |
 

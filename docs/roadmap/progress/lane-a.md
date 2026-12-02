@@ -15,18 +15,21 @@ State on 2026-12-02.
 | 2.4 A1 | #37 | `feat/query-engine` | Merged (arch/next `92d752c1`) |
 | 2.3 PR 4 | #42 | `feat/commands-through-engine` | Merged, train 8 (arch/next `75cc99bb`); website logs as `Origin::Editor`; undo test covers commands without parameters plus 5 with |
 | 2.3 PR 5 | #46 | `feat/typed-ops` | Merged, train 9 (arch/next `d733ed17`); only delete, cut and paste emit typed ops so far: the canvas place / move / rotate tools and the drag txn (replacing `can_commit`) move to the editor PR of 6 to N |
-| 2.3 PR 6 | #64 | `feat/typed-pages` | Claimed, building: the op context, the `TYPED` table and the pages commands; sets the pattern |
-| 2.3 PR 7 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
+| 2.3 PR 6 | #64 | `feat/typed-pages` | Merged, train 11 (arch/next `6e9b236b`): the command context `Ctx`, the `TYPED` table; `delete_page` and `sort_pages` typed, the other pages commands wait for the section table (PR 8) |
+| 2.3 PR 7 | #72 | `feat/typed-devices` | Claimed, building: devices commands |
+| 2.3 PR 8 | #73 | `feat/typed-structure` | Claimed, building: structure commands, section table, the rest of pages |
+| 2.3 PR 9 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
 | 2.4 A3 | #44 | `feat/query-bench` | Merged, train 8 (was already met by A1 and 1.1; pins the generator) |
 | 2.4 B1 | #47 | `feat/query-index` | Merged, train 9 |
 | 2.4 B2 | #48 | `feat/query-netlist` | Merged, train 9; cold build 157 ms against 107 ms legacy on `bench_project(200)`, unconnected move 35 ms; `page_fingerprint` and the legacy path stay until C3 |
 | 2.4 B3 | #57 | `feat/query-wiring` | Merged, train 10 (arch/next `1ab4d991`) |
-| 2.4 B4 | #63 | `feat/query-routing` | Claimed, building |
+| 2.4 B4 | #63 | `feat/query-routing` | Merged, train 11: `routing_component` and `route` queries; `kept`, `rerouted`, `routes_pending` not yet queries; an unroutable route drops the straight ways out of its own component only |
 | 2.4 B5 | #58 | `feat/query-reports` | Merged, train 10; rack elevation and PV strings declare their reads, the other reports are on the ratchet `reads_everything.txt` |
 | 2.4 B6 | #59 | `feat/query-checks` | Merged, train 10; checks have a local / global scope; 41 checks on the ratchet |
-| 2.4 C1 to C3 | | | After B |
+| 2.4 C1 | #74 | `feat/query-session` | Claimed, building |
+| 2.4 C2, C3 | | | After C1 |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
 
 ## Notes
@@ -53,3 +56,4 @@ State on 2026-12-02.
   `Cache` holds both the B1 index and the B2 queries); all three gates green (3 known warnings).
 - Train 10 (2026-12-02): #57, #58 and #59 merged into arch/next `1ab4d991` after a remerge over lane C's #51;
   B5 and B6 both added `reads_everything.txt` and its test, merged into one file with both tests; gates green.
+- Train 11 (2026-12-02): #63, #64 and #65 (lane D's 2.45 PR 2) merged into arch/next `6e9b236b`; clean merge, gates green.
