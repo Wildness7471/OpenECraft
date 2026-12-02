@@ -25,6 +25,7 @@ State on 2026-12-01.
 | 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Merged (arch/next `2fb973b5`), 2.8 is complete; the 16 further languages lack its new texts |
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.7 PR 2 | #90 | `feat/block-formats` | Building, stacked on #84 and #83: formats on property definitions, names bound to property IDs, `eval_format` |
+| 2.2a PR 1 | #92 | `feat/tag-fields` | Building: one list of every field that holds a tag, renames that miss fields ([plan](../plans/2-2-structure-identifiers.md)) |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), not started: 2.2a (4 PRs, identifiers with hidden IDs) next after #90, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
@@ -61,6 +62,9 @@ State on 2026-12-01.
   [standards.md](../../architecture/standards.md) and #352's aspects and levels.
 
 ## Questions for the maintainer
+
+**Answered 2026-12-02:** the maintainer said to go ahead as recommended, so the first option of each of the twelve
+questions holds.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
 first option until answered.
