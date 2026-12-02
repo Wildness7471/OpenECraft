@@ -267,7 +267,6 @@ Date (YYYY-MM-DD)	Datum (JJJJ-MM-TT)	Date (AAAA-MM-JJ)	Fecha (AAAA-MM-DD)
 Date of the acceptance	Datum der Akzeptanz	Date de l'acceptation	Fecha de la aceptación
 Default property values	Vorgabewerte der Eigenschaften	Valeurs par défaut des propriétés	Valores predeterminados de las propiedades
 Default symbol key	Schlüssel des Standardsymbols	Clé du symbole par défaut	Clave del símbolo predeterminado
-Default value	Vorgabewert	Valeur par défaut	Valor por defecto
 Define the identifiers in use (default: true)	Verwendete Kennzeichen definieren (Standard: true)	Définir les identificateurs utilisés (par défaut : true)	Definir los identificadores usados (por defecto: true)
 Defines a reusable project function definition or changes it	Definiert eine wiederverwendbare Projekt-Funktionsdefinition oder ändert sie	Définit une définition de fonction de projet réutilisable ou la modifie	Define una definición de función de proyecto reutilizable o la modifica
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Legt ein Strukturkennzeichen oder einen Code eines Seitenaspekts (Dokumentart) fest oder ändert seine Beschreibung	Définit un identificateur de structure ou un code d'un aspect de page (type de document) ou modifie sa description	Define un identificador de estructura o un código de un aspecto de página (tipo de documento) o cambia su descripción

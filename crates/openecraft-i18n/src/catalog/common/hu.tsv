@@ -128,6 +128,7 @@ Dark	Sötét
 Data portal	Adatportál
 Data type	Adattípus
 Date	Dátum
+Default value	Alapértelmezett érték
 Delete	Törlés
 Deny	Megtagadás
 Depth	Mélység
@@ -508,6 +509,7 @@ Range	Tartomány
 Rated current	Névleges áram
 Rated power	Névleges teljesítmény
 Rated voltage	Névleges feszültség
+Read only	Csak olvasható
 Rear wall	Hátfal
 Reason for the test	A vizsgálat oka
 Rectangle	Téglalap
@@ -574,6 +576,7 @@ Section	Szakasz
 Segment	Szakasz
 Select	Kijelölés
 Select a part in the tree or create a new one.	Válasszon egy alkatrészt a fában, vagy hozzon létre egy újat.
+Selection list	Választéklista
 Sensor	Érzékelő
 Sensors, switches, pushbuttons	Érzékelők, kapcsolók, nyomógombok
 Server	Szerver

@@ -128,6 +128,7 @@ Dark	Темна
 Data portal	Портал даних
 Data type	Тип даних
 Date	Дата
+Default value	Значення за замовчуванням
 Delete	Видалити
 Deny	Заборонити
 Depth	Глибина
@@ -508,6 +509,7 @@ Range	Діапазон
 Rated current	Номінальний струм
 Rated power	Номінальна потужність
 Rated voltage	Номінальна напруга
+Read only	Лише читання
 Rear wall	Задня стінка
 Reason for the test	Причина випробування
 Rectangle	Прямокутник
@@ -574,6 +576,7 @@ Section	Розділ
 Segment	Ділянка
 Select	Вибрати
 Select a part in the tree or create a new one.	Виберіть виріб у дереві або створіть новий.
+Selection list	Список вибору
 Sensor	Датчик
 Sensors, switches, pushbuttons	Датчики, перемикачі, кнопки
 Server	Сервер

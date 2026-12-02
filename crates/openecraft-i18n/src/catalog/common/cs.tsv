@@ -128,6 +128,7 @@ Dark	Tmavý
 Data portal	Datový portál
 Data type	Datový typ
 Date	Datum
+Default value	Výchozí hodnota
 Delete	Odstranit
 Deny	Odepřít
 Depth	Hloubka
@@ -508,6 +509,7 @@ Range	Rozsah
 Rated current	Jmenovitý proud
 Rated power	Jmenovitý výkon
 Rated voltage	Jmenovité napětí
+Read only	Jen pro čtení
 Rear wall	Zadní stěna
 Reason for the test	Důvod revize
 Rectangle	Obdélník
@@ -574,6 +576,7 @@ Section	Oddíl
 Segment	Úsek
 Select	Vybrat
 Select a part in the tree or create a new one.	Vyberte artikl ve stromu nebo vytvořte nový.
+Selection list	Výběrový seznam
 Sensor	Snímač
 Sensors, switches, pushbuttons	Senzory, spínače, tlačítka
 Server	Server

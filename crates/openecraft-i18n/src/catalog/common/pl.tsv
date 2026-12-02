@@ -128,6 +128,7 @@ Dark	Ciemny
 Data portal	Portal danych
 Data type	Typ danych
 Date	Data
+Default value	Wartość domyślna
 Delete	Usuń
 Deny	Odmów
 Depth	Głębokość
@@ -508,6 +509,7 @@ Range	Zakres
 Rated current	Prąd znamionowy
 Rated power	Moc znamionowa
 Rated voltage	Napięcie znamionowe
+Read only	Tylko do odczytu
 Rear wall	Ściana tylna
 Reason for the test	Powód badania
 Rectangle	Prostokąt
@@ -574,6 +576,7 @@ Section	Sekcja
 Segment	Odcinek
 Select	Zaznacz
 Select a part in the tree or create a new one.	Wybierz artykuł w drzewie lub utwórz nowy.
+Selection list	Lista wyboru
 Sensor	Czujnik
 Sensors, switches, pushbuttons	Czujniki, łączniki, przyciski
 Server	Serwer
