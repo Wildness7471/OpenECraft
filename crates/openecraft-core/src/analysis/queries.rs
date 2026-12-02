@@ -67,6 +67,7 @@ fn bare(prj: &Project) -> Project {
     rest.layout.enclosures.clear();
     rest.revisions.clear();
     rest.field = Default::default();
+    rest.next_id = 0; // no query reads it, and every new object bumps it
     rest
 }
 
@@ -137,7 +138,10 @@ fn lineup_host(db: &Db, k: u64) -> Result<Host, Error> {
     }
     let sub: Vec<Connection> = at.iter().map(|&n| conns[n].clone()).collect();
     let mut real: BTreeSet<usize> = lineups.get(k).into_iter().flatten().copied().collect();
-    real.extend(at.iter().flat_map(|&n| [placed[n].0, placed[n].1]).flatten());
+    // The unplaced group wires nothing: its result does not depend on the enclosures.
+    if k < lineups.len() {
+        real.extend(at.iter().flat_map(|&n| [placed[n].0, placed[n].1]).flatten());
+    }
     let prj = project(db, &pages_of(&sub), Some(&|ei| real.contains(&ei)))?;
     Ok(Some((prj, at, sub)))
 }

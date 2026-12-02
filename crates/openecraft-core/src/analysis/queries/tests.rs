@@ -100,6 +100,11 @@ fn an_edit_that_leaves_the_connections_and_symbols_alone_computes_nothing_again(
     prj.pages[page].symbols[0].pos.x += 10.0;
     assert_queries(&mut q, &prj, "moved symbol");
     assert_eq!(names.map(|n| q.recomputed(n)), before, "nothing computed again");
+
+    // A new object bumps `next_id` and nothing else the wiring reads.
+    prj.new_id();
+    assert_queries(&mut q, &prj, "new id");
+    assert_eq!(names.map(|n| q.recomputed(n)), before, "nothing computed again");
 }
 
 #[test]
@@ -122,7 +127,7 @@ fn moving_an_item_runs_the_wiring_and_ducts_of_its_line_up_only() {
     ducts_of(&mut q, &prj);
     let (moved_wiring, moved_ducts) = (q.recomputed("wiring_of") - wiring, q.recomputed("duct_fill") - ducts);
     assert!(moved_wiring >= 1, "the wiring of the enclosure runs again");
-    assert!(moved_wiring <= 2, "{moved_wiring} of {wiring}: the wiring of its line-up and of the unplaced ends only");
+    assert_eq!(moved_wiring, 1, "{moved_wiring} of {wiring}: the wiring of its line-up only");
     assert!(moved_ducts <= 1, "{moved_ducts} of {ducts}: the ducts of its enclosure only");
 }
 
