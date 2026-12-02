@@ -1695,7 +1695,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The embedded document {} is damaged	Встроенный документ {} повреждён
 The file is damaged or not a project of Elektroplanung	Файл повреждён или не является проектом Elektroplanung
 The file is empty	Файл пуст
-The file was written by a newer version (format {}): data this version does not know is lost when saving	Файл записан более новой версией (формат {}): данные, неизвестные этой версии, будут потеряны при сохранении
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	Файл записан более новой версией (формат {}): данные, неизвестные этой версии, будут потеряны при сохранении
 The first column must be Key	Первый столбец должен быть Key
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже содержит проект {}: разделённому проекту нужна собственная папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} содержит файлы, не относящиеся ни к одному проекту ({}): разделённому проекту нужна собственная папка

@@ -1695,7 +1695,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The embedded document {} is damaged	Gömülü belge {} hasarlı
 The file is damaged or not a project of Elektroplanung	Dosya bozuk veya bir Elektroplanung projesi değil
 The file is empty	Dosya boş
-The file was written by a newer version (format {}): data this version does not know is lost when saving	Dosya daha yeni bir sürümle yazılmış (format {}): bu sürümün tanımadığı veriler kaydederken kaybolur
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	Dosya daha yeni bir sürümle yazılmış (format {}): bu sürümün tanımadığı veriler kaydederken kaybolur
 The first column must be Key	İlk sütun Key olmalıdır
 The folder {} already holds the project {}: a split project needs a folder of its own	{} klasörü zaten {} projesini içeriyor: bölünmüş bir proje kendi klasörüne ihtiyaç duyar
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	{} klasörü hiçbir projeye ait olmayan dosyalar içeriyor ({}): bölünmüş bir proje kendi klasörüne ihtiyaç duyar

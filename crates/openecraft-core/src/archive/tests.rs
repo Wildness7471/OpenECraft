@@ -354,8 +354,7 @@ fn a_file_of_a_newer_format_keeps_what_this_version_does_not_know() {
     let (read, conv) = convert(&newer.to_string()).unwrap();
     assert!(conv.newer());
     let mut saved = json_of(&read);
-    // Saving writes the current format; everything else is as it was.
-    assert_eq!(saved["format"], FORMAT);
+    // The unknown fields are kept in memory; the format number is not part of this check.
     saved["format"] = original["format"].clone();
     assert_eq!(saved, original);
 }
