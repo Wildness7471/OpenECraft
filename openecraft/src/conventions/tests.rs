@@ -262,7 +262,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("wiring", &["model", "panel", "production"]),
     ("production", &["dxf", "geom", "model", "netlist", "panel", "parts"]),
     ("parts", &["model", "symbols"]),
-    ("tables", &["electrical", "index", "inspection", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "properties", "sizing", "strips", "symbols", "wirenum"]),
+    ("tables", &["electrical", "index", "inspection", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "properties", "schema", "sizing", "strips", "symbols", "wirenum"]),
     ("revision", &["compare", "geom", "graphics", "model", "properties", "review", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols"]),
     ("compare", &["model", "options", "panel", "properties", "revision", "structure"]),
@@ -273,7 +273,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("graphics", &["document", "geom", "model"]),
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
-    ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "structure", "symbols", "table"]),
+    ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table"]),
     ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table"]),
     ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
@@ -317,7 +317,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
     ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
-    ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
+    ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
 #[test]

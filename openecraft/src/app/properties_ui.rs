@@ -332,7 +332,7 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
         }
         if matches!(d.ty, DataType::Integer | DataType::Real | DataType::Quantity) {
             ui.label(tr("Bounds"));
-            ui.add(egui::TextEdit::singleline(bounds).hint_text("min..max").desired_width(120.0)).on_hover_text(tr("Smallest and largest value as min..max, either side may be left out"));
+            ui.add(egui::TextEdit::singleline(bounds).hint_text(tr("min..max")).desired_width(120.0)).on_hover_text(tr("Smallest and largest value as min..max, either side may be left out"));
             ui.end_row();
         }
         ui.label(tr("Pattern"));
