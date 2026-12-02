@@ -163,6 +163,16 @@ fn the_functions_of_the_core() {
 }
 
 #[test]
+fn the_function_names_are_unique_snake_case() {
+    let mut names: Vec<&str> = FUNCTIONS.iter().map(|f| f.0).chain(LAZY_FUNCTIONS.iter().copied()).collect();
+    assert!(names.iter().all(|n| n.chars().all(|c| c.is_ascii_lowercase() || c == '_')));
+    let count = names.len();
+    names.sort_unstable();
+    names.dedup();
+    assert_eq!(names.len(), count, "a name is taken twice");
+}
+
+#[test]
 fn a_match_without_a_case_is_empty_and_patterns_cost_steps() {
     let out = run("match 3 { 1 => 1, 2 => 2 }");
     assert_eq!(out.value, Value::Empty);

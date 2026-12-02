@@ -274,7 +274,9 @@ CARGO_TARGET_WASM32_WASIP1_RUNNER="node $PWD/crates/openecraft-base/tests-wasi-r
   cargo test -p openecraft-base --target wasm32-wasip1 format_lang
 ```
 
-The runner (`crates/openecraft-base/tests-wasi-runner.mjs`) starts the test program with
+Cargo runs the program from the package folder, so the path to the runner is absolute; in Git
+Bash on Windows write `$(pwd -W)` instead of `$PWD` (Node cannot read `/c/Users/...`). The
+runner (`crates/openecraft-base/tests-wasi-runner.mjs`) starts the test program with
 `node:wasi`; with `wasmtime` installed use `CARGO_TARGET_WASM32_WASIP1_RUNNER=wasmtime` instead.
 `cargo test -p openecraft-base --target wasm32-wasip1 --no-run` only builds it.
 

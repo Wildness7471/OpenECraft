@@ -25,7 +25,7 @@ mod parse;
 mod print;
 mod value;
 
-pub use eval::{evaluate, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET};
+pub use eval::{evaluate, Builtin, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, FUNCTIONS, LAZY_FUNCTIONS};
 pub use lex::{find_unit, FormatError, Span, KEYWORDS};
 pub use parse::{parse, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH};
 pub use print::print;

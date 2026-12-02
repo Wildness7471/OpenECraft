@@ -449,51 +449,44 @@ fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
     }
 }
 
-/// The functions that take all their values evaluated.
+/// A function that takes all its values evaluated.
+pub type Builtin = fn(&[Value]) -> Result<Value, String>;
+
+/// The functions of the core: name, fewest and most values (`None`: any number), code.
+/// A table, so that functions of plugins can be added to it later (roadmap 2.12) and a
+/// registry can refuse a name that is taken.
+pub const FUNCTIONS: &[(&str, usize, Option<usize>, Builtin)] = &[
+    ("text", 1, Some(1), |a| Ok(Value::Text(a[0].text()))),
+    ("is_empty", 1, Some(1), |a| Ok(Value::Bool(a[0].is_empty()))),
+    ("hide_if", 2, Some(2), |a| Ok(if a[1].truth() { Value::Empty } else { a[0].clone() })),
+    ("abs", 1, Some(1), |a| map_number(&a[0], libm::fabs)),
+    ("ceil", 1, Some(1), |a| map_number(&a[0], libm::ceil)),
+    ("floor", 1, Some(1), |a| map_number(&a[0], libm::floor)),
+    ("sqrt", 1, Some(1), |a| Ok(Value::Num(finite(libm::sqrt(a[0].num()?))?))),
+    ("round", 1, Some(2), round),
+    ("min", 1, None, |a| extreme(a, true)),
+    ("max", 1, None, |a| extreme(a, false)),
+    ("step", 3, None, step),
+];
+
+/// The functions that take their values as expressions and evaluate what they need.
+pub const LAZY_FUNCTIONS: &[&str] = &["coalesce", "default", "if", "join", "sep"];
+
 fn function(name: &str, args: &[Value]) -> Result<Value, String> {
-    let count = |ok: bool| if ok { Ok(()) } else { Err(tr_fmt!("Wrong number of values for {}", name)) };
-    match name {
-        "text" => {
-            count(args.len() == 1)?;
-            Ok(Value::Text(args[0].text()))
-        }
-        "is_empty" => {
-            count(args.len() == 1)?;
-            Ok(Value::Bool(args[0].is_empty()))
-        }
-        "hide_if" => {
-            count(args.len() == 2)?;
-            Ok(if args[1].truth() { Value::Empty } else { args[0].clone() })
-        }
-        "abs" | "ceil" | "floor" => {
-            count(args.len() == 1)?;
-            let f: fn(f64) -> f64 = match name {
-                "abs" => libm::fabs,
-                "ceil" => libm::ceil,
-                _ => libm::floor,
-            };
-            map_number(&args[0], f)
-        }
-        "sqrt" => {
-            count(args.len() == 1)?;
-            Ok(Value::Num(finite(libm::sqrt(args[0].num()?))?))
-        }
-        "round" => {
-            count(matches!(args.len(), 1 | 2))?;
-            let digits = if args.len() == 2 { args[1].num()? } else { 0.0 };
-            let f = libm::pow(10.0, libm::trunc(digits));
-            map_number(&args[0], |x| libm::round(x * f) / f)
-        }
-        "min" | "max" => {
-            count(!args.is_empty())?;
-            extreme(args, name == "min")
-        }
-        "step" => {
-            count(args.len() >= 3)?;
-            step(args)
-        }
-        _ => Err(tr_fmt!("Unknown function {} in the formula", name)),
+    let Some((_, least, most, code)) = FUNCTIONS.iter().find(|f| f.0 == name) else {
+        return Err(tr_fmt!("Unknown function {} in the formula", name));
+    };
+    if args.len() < *least || most.is_some_and(|m| args.len() > m) {
+        return Err(tr_fmt!("Wrong number of values for {}", name));
     }
+    code(args)
+}
+
+/// `round(x, digits)`: half away from zero, in the unit of a quantity.
+fn round(args: &[Value]) -> Result<Value, String> {
+    let digits = if args.len() == 2 { args[1].num()? } else { 0.0 };
+    let f = libm::pow(10.0, libm::trunc(digits));
+    map_number(&args[0], |x| libm::round(x * f) / f)
 }
 
 fn extreme(args: &[Value], least: bool) -> Result<Value, String> {
