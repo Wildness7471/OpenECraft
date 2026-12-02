@@ -32,7 +32,8 @@ fn table_get(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let kind = kind(a)?;
     let units: tables::ViewUnits = a.value("units").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect()).unwrap_or_default();
-    let rows = tables::filter_rows(prj, kind, tables::rows_in(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind, &units), a.str("filter").unwrap_or(""))?;
+    let all = tables::rows_in(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind, &units);
+    let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
     if let Some(path) = a.str("path") {
         let csv = tables::to_csv(prj, kind, &rows);
         std::fs::write(path, &csv).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;

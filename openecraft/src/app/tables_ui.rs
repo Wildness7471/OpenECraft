@@ -54,8 +54,7 @@ impl App {
         let ctx = &ui.ctx().clone();
         let kind = self.tables_ui.kind;
         let all = tables::rows_in(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, kind, &self.tables_ui.units);
-        let (filtered, filter_error) = tables::filter_rows(&self.session.prj, kind, all.clone(), &self.tables_ui.filter).map_or_else(|e| (Vec::new(), Some(e)), |rows| (rows, None));
-        let rows: Vec<&tables::Row> = filtered.iter().collect();
+        let (rows, filter_error) = tables::filter_rows(&self.session.prj, kind, &all, &self.tables_ui.filter).map_or_else(|e| (Vec::new(), Some(e)), |rows| (rows, None));
         let columns = kind.columns();
         let prop_columns = tables::property_columns(&self.session.prj, kind, &self.tables_ui.units);
         let total = columns.len() + prop_columns.len();

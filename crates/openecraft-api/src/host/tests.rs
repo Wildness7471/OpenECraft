@@ -307,7 +307,9 @@ fn find_and_table_filters_compare_defined_properties_in_their_units() {
     assert!(hits[0].contains("-M1") && hits[0].contains("5.5 kW"), "{hits:?}");
     assert_eq!(found(&mut prj, json!({ "text": "3 kW", "kinds": "property" })).unwrap().len(), 1);
     assert!(found(&mut prj, json!({ "property": "no_such", "compare": "> 1 kW" })).is_err());
-    assert!(found(&mut prj, json!({ "property": "drive_power", "compare": "> 1 m" })).unwrap().is_empty());
+    assert!(found(&mut prj, json!({ "property": "drive_power", "compare": "> 1 m" })).is_err());
+    let only = found(&mut prj, json!({ "text": "-M1", "property": "drive_power" })).unwrap();
+    assert!(only.iter().all(|t| t.contains("Drive power")), "{only:?}");
     assert!(found(&mut prj, json!({})).is_err());
     let rows = |prj: &mut Project, filter: &str| run(prj, "table_replace", json!({ "table": "devices", "column": "drive power", "replace": "7 kW", "filter": filter }));
     assert_eq!(rows(&mut prj, "user.drive_power < 4 kW").unwrap()["changed"], 1);

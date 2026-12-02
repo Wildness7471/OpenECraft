@@ -154,7 +154,8 @@ fn table_replace(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = kind(a)?;
     let col = column(prj, kind, a.req("column"))?;
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let rows = tables::filter_rows(prj, kind, tables::rows_in(prj, &nl, &open, kind, &Default::default()), a.str("filter").unwrap_or(""))?;
+    let all = tables::rows_in(prj, &nl, &open, kind, &Default::default());
+    let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
     let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
     Ok(json!({ "changed": n, "problems": problems }))
 }
@@ -167,11 +168,10 @@ fn query(a: &Args) -> Result<Query, String> {
     // `find` searches `text`, `replace_text` replaces `find`.
     let text = a.str("find").or(a.str("text")).unwrap_or_default();
     let (property, compare) = (a.str("property").unwrap_or_default().trim().to_string(), a.str("compare").unwrap_or_default().trim().to_string());
-    if !compare.is_empty() {
-        if kinds.is_empty() {
-            kinds.push(search::Kind::Property);
-        }
-    } else if text.is_empty() {
+    if (!compare.is_empty() || !property.is_empty()) && kinds.is_empty() {
+        kinds.push(search::Kind::Property);
+    }
+    if compare.is_empty() && text.is_empty() {
         return Err(tr_fmt!("Missing parameter: {}", if a.value("find").is_some() { "find" } else { "text" }));
     }
     Ok(Query { text: text.to_string(), case_sensitive: a.flag("case_sensitive"), whole_word: a.flag("whole_word"), kinds, property, compare })

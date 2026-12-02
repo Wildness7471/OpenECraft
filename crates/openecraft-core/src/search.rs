@@ -199,14 +199,16 @@ const OBJECTS: [ObjectClass; 5] = [ObjectClass::Project, ObjectClass::Page, Obje
 /// Whether the property and the comparison of a query can be used: the property has a
 /// definition, a comparison names one and reads.
 pub fn check(prj: &Project, q: &Query) -> Result<(), String> {
-    if !q.property.trim().is_empty() {
-        named(prj, &q.property)?;
-    }
+    let defs = if q.property.trim().is_empty() { Vec::new() } else { named(prj, &q.property)? };
     if !q.compare.trim().is_empty() {
         if q.property.trim().is_empty() {
             return Err(tr("Give the property to compare").to_string());
         }
-        Comparison::parse(&q.compare)?;
+        let compare = Comparison::parse(&q.compare)?;
+        let fits: Vec<_> = defs.iter().map(|d| compare.fits(d)).collect();
+        if let Some(Err(e)) = fits.iter().find(|r| r.is_err()).filter(|_| fits.iter().all(Result::is_err)) {
+            return Err(e.clone());
+        }
     }
     Ok(())
 }

@@ -11,7 +11,7 @@
 //! relation that is missing (a device without a part) gives no value, not an error;
 //! a name no property has is an error.
 
-use crate::model::properties::{ObjectClass, PropDef};
+use crate::model::properties::{DataType, ObjectClass, PropDef};
 use crate::model::Project;
 use crate::properties::{self, Object, PropValue};
 use crate::schema::{applies, Schema};
@@ -208,6 +208,32 @@ enum Op {
     Contains,
 }
 
+/// Whether a path names a property of the objects of a class: a full name, a short
+/// name (also `device.rated_power`) or a hop to a part or device and a name there.
+/// Two definitions with one short name are an error.
+pub fn defined_for(prj: &Project, class: ObjectClass, path: &Path) -> Result<bool, String> {
+    let schema = Schema::of(prj);
+    let name = path.names.join(".");
+    if schema.by_name(&name).is_some_and(|d| applies(d, class)) {
+        return Ok(true);
+    }
+    match path.names.as_slice() {
+        [short] => Ok(schema.by_short_name(class, short)?.is_some()),
+        [first, rest @ ..] => {
+            if ObjectClass::from_key(first) == Some(class) && rest.len() == 1 && schema.by_short_name(class, &rest[0])?.is_some() {
+                return Ok(true);
+            }
+            let target = match Hop::from_name(first) {
+                Some(Hop::Part) => ObjectClass::Part,
+                Some(Hop::Device) => ObjectClass::Device,
+                None => return Ok(false),
+            };
+            defined_for(prj, target, &Path { names: rest.to_vec(), index: path.index })
+        }
+        [] => Ok(false),
+    }
+}
+
 /// `power > 2 kW` as (`power`, `> 2 kW`): a property path before the first operator
 /// character and the comparison after it; `None` for a text without an operator or
 /// whose first part is no path (`=A1`, `motor 2`).
@@ -247,6 +273,17 @@ impl Comparison {
             return Err(tr_fmt!("Not a comparison: {}", text));
         }
         Ok(Comparison { op, operand: operand.into() })
+    }
+
+    /// Whether the operand reads in the unit group of a definition (`1 m` does not for a
+    /// power); only quantities have a unit to refuse.
+    pub fn fits(&self, d: &PropDef) -> Result<(), String> {
+        if let (DataType::Quantity, Some(group)) = (d.ty, d.unit_group()) {
+            if self.op != Op::Contains {
+                crate::units::parse(&self.operand, group).map_err(|_| tr_fmt!("Cannot compare {} with {}", d.title(), self.operand))?;
+            }
+        }
+        Ok(())
     }
 
     /// Whether the value satisfies it; no value never does. An operand that does not fit the value's type or unit group is an error.

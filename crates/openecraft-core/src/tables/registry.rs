@@ -147,15 +147,20 @@ pub(super) fn set_property_cell(prj: &mut Project, kind: TableKind, key: &str, i
     Ok(properties::get(prj, &obj, &col.key) != before)
 }
 
-/// The rows a filter keeps. A filter of the form `power > 2 kW` (a property by key or
-/// name, an operator, a value) compares that property of the row's object in its
-/// units; any other filter is the text the cells contain ([`matches`]). A property
-/// no definition has is an error.
-pub fn filter_rows(prj: &Project, kind: TableKind, rows: Vec<Row>, filter: &str) -> Result<Vec<Row>, String> {
-    let Some((name, compare)) = path::split_comparison(filter.trim()) else {
-        return Ok(rows.into_iter().filter(|r| matches(r, filter)).collect());
-    };
-    let (path, compare) = (Path::parse(name)?, Comparison::parse(compare)?);
+/// The rows a filter keeps. On a table whose rows are objects, a filter of the form
+/// `power > 2 kW` (a property by key or name, an operator, a value) compares that
+/// property of the row's object in its units; a property no definition has is an
+/// error, whatever the rows. Any other filter, and every filter of the other tables,
+/// is the text the cells contain ([`matches`]).
+pub fn filter_rows<'a>(prj: &Project, kind: TableKind, rows: &'a [Row], filter: &str) -> Result<Vec<&'a Row>, String> {
+    let text = || Ok(rows.iter().filter(|r| matches(r, filter)).collect());
+    let Some(class) = class_of(kind) else { return text() };
+    let Some((name, compare)) = path::split_comparison(filter.trim()) else { return text() };
+    let Ok(compare) = Comparison::parse(compare) else { return text() };
+    let path = Path::parse(name)?;
+    if !path::defined_for(prj, class, &path)? {
+        return Err(tr_fmt!("Unknown property: {}", path));
+    }
     let mut out = Vec::new();
     for r in rows {
         let Some(obj) = object_of(prj, kind, &r.key) else { continue };
