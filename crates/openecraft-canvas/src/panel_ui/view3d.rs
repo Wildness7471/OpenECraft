@@ -572,6 +572,7 @@ impl PanelUi {
 
     /// Selects what was clicked at `ptr`: a device, a wire, a cable or tube, another item.
     /// True when the status shows what was picked.
+    #[allow(clippy::too_many_arguments)]
     fn pick_3d(&mut self, prj: &Project, an: &Analysis, scene: &Scene3d, camera: &Camera, rect: Rect, project_view: &dyn Fn(V3) -> Option<(Pos2, f32)>, ptr: Pos2) -> bool {
         // The nearest item or PV array under the pointer (a PV array nearer to the eye than
         // an item is in front of it).
@@ -658,15 +659,18 @@ impl PanelUi {
     }
 }
 
+/// Item, PV array and depth of what a pointer is on.
+type Picked = (Option<(usize, u64)>, Option<u64>, f32);
+
 /// The item or PV array nearest to the eye on the ray through `ptr` and its depth: the
 /// boxes of the equipment through the tree of the scene, the faces of what has no box
 /// (rails, cutouts, PV arrays) one by one. Items only; walls and wires never block.
-pub(super) fn pick_face(scene: &Scene3d, camera: &Camera, rect: Rect, ptr: Pos2) -> Option<(Option<(usize, u64)>, Option<u64>, f32)> {
+pub(super) fn pick_face(scene: &Scene3d, camera: &Camera, rect: Rect, ptr: Pos2) -> Option<Picked> {
     let dir = camera.ray(ptr - rect.center());
     // The step along the ray is one in depth: `t` is the depth `project` gives. The
     // box of a model is larger than its faces: the nearest box met is tried on its faces,
     // and the next ones as long as they begin before the nearest face found.
-    let mut best: Option<(Option<(usize, u64)>, Option<u64>, f32)> = None;
+    let mut best: Option<Picked> = None;
     let mut tried: Vec<usize> = Vec::new();
     while let Some((i, t)) = scene.bvh.ray(camera.eye, dir, |i| scene.object_item[i].is_some() && !tried.contains(&i)) {
         if best.is_some_and(|b| t >= b.2) {
@@ -770,7 +774,7 @@ fn draw_ghost(painter: &egui::Painter, prj: &Project, k: usize, it: &panel::Pane
 pub(super) enum Prim {
     /// `item`: enclosure and item id for picking; `z`: depth of the corners.
     /// `pv`: the PV array (id) for picking.
-    Face { pts: [Pos2; 4], z: [f32; 4], n: u8, color: Color32, item: Option<(usize, u64)>, outline: bool, pv: Option<u64> },
+    Face { pts: [Pos2; 4], z: [f32; 4], n: u8, color: Color32, item: Option<(usize, u64)>, outline: bool, #[cfg_attr(not(test), allow(dead_code))] pv: Option<u64> },
     Line { a: Pos2, b: Pos2, color: Color32, width: f32 },
 }
 

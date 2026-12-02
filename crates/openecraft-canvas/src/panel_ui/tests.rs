@@ -3105,6 +3105,7 @@ fn bench_project_of_a_large_layout() {
 
 /// What the painted faces say is under `ptr`: the last item face in painting order, a PV
 /// array nearer to the eye than it winning (the scan `pick_face` replaced).
+#[allow(clippy::type_complexity)]
 fn painted_pick(prims: &[view3d::Prim], ptr: egui::Pos2) -> Option<(Option<(usize, u64)>, Option<u64>)> {
     let under = |prim: &view3d::Prim| match prim {
         view3d::Prim::Face { pts, z, n, item, pv, .. } if (item.is_some() || pv.is_some()) && view3d::point_in_convex(ptr, &pts[..*n as usize]) => Some((*item, *pv, z[..*n as usize].iter().sum::<f32>() / *n as f32)),

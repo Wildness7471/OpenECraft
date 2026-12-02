@@ -7,6 +7,7 @@ fn camera() -> (Camera, Rect) {
 }
 
 /// Faces 100 × 100 at the depths `at`, facing the camera: (depth, item, PV array).
+#[allow(clippy::type_complexity)]
 fn faces_at(at: &[(f32, Option<(usize, u64)>, Option<u64>)]) -> Scene3d {
     let mut s = Scene3d::default();
     for &(z, item, pv) in at {
