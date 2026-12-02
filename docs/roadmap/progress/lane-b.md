@@ -63,8 +63,8 @@ State on 2026-12-01.
 
 ## Questions for the maintainer
 
-**Answered 2026-12-02:** the maintainer said to go ahead as recommended, so the first option of each of the twelve
-questions holds.
+**Open:** none of the twelve is answered yet. The maintainer answers them one by one; an earlier note that all were
+answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
 first option until answered.
