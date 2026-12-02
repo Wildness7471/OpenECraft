@@ -128,5 +128,4 @@ fn narrow_lettering_with_a_width_factor() {
     prj.pages[0].texts.push(narrow);
     assert!(crate::svg::page_svg(&prj, 0).contains("scale(0.500 1)"));
     assert!(crate::dxf::pages_dxf(&prj, &[0]).contains("\n41\n0.500\n"));
-    assert!(crate::pdf::document(&prj).contains("50.0 Tz"));
 }

@@ -93,13 +93,13 @@ fn batch_rewrites_files_only_when_something_changes() {
     let prj = project("A", "ACME");
     let mut b = Batch::default();
     b.set.insert("company".into(), "ACME".into());
-    let (changes, out) = b.apply_to_file(prj.to_json().as_bytes(), "").unwrap();
+    let (changes, out) = b.apply_to_file(prj.to_json().as_bytes(), "", None).unwrap();
     assert!(changes.is_empty() && out.is_none());
     b.set.insert("company".into(), "Other".into());
-    let (_, out) = b.apply_to_file(prj.to_json().as_bytes(), "").unwrap();
+    let (_, out) = b.apply_to_file(prj.to_json().as_bytes(), "", None).unwrap();
     assert_eq!(Project::from_json(&String::from_utf8(out.unwrap()).unwrap()).unwrap().info.company, "Other");
     let z = archive::archive(&prj, &archive::ArchiveOptions { comment: "c".into(), ..Default::default() });
-    let (_, out) = b.apply_to_file(&z, "2026-10-24").unwrap();
+    let (_, out) = b.apply_to_file(&z, "2026-10-24", None).unwrap();
     let out = out.unwrap();
     assert!(archive::is_archive(&out));
     assert_eq!(archive::manifest(&out).unwrap().comment, "c");

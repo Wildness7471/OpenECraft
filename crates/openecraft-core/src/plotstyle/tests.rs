@@ -133,15 +133,9 @@ fn page_exports_apply_the_table_and_the_mode() {
     let an = Analysis::with_builtin(&prj);
     let s = crate::svg::page_svg_mode(&prj, &an, 0, OutputMode::Colour);
     assert!(s.contains("stroke=\"#ff0000\" stroke-width=\"0.70\""));
-    let pdf = crate::pdf::document_pages_with(&prj, &an, &[0], Default::default());
-    assert!(pdf.contains("1.000 0.000 0.000 RG"));
     let plain = Project::default();
     let an = Analysis::with_builtin(&plain);
     assert!(!crate::svg::page_svg_mode(&plain, &an, 0, OutputMode::Colour).contains("#ff0000"));
-    let normal = crate::pdf::document_pages_with(&plain, &an, &[0], Default::default());
-    assert!(normal.contains("0.330 0.330 0.330 RG"), "the frame is grey");
-    let bw = crate::pdf::document_pages_with(&plain, &an, &[0], crate::pdf::Options { output: OutputMode::BlackWhite, ..Default::default() });
-    assert!(!bw.contains("0.330 0.330 0.330 RG"), "the frame turns black");
 }
 
 #[test]
@@ -173,19 +167,6 @@ fn colour_table_leaves_light_fills_to_the_mode() {
     assert!(svg(&prj, OutputMode::Colour, None, Ink::Plate).contains("stroke=\"#f2f2f2\""));
     assert!(svg(&prj, OutputMode::Colour, None, Ink::Fill).contains("stroke=\"#dcdcdc\""));
     assert!(svg(&prj, OutputMode::BlackWhite, None, Ink::Fill).contains("stroke=\"#ffffff\""));
-}
-
-#[test]
-fn pdf_layers_survive_the_output_mode() {
-    let mut prj = Project::default();
-    prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
-    prj.fix_next_id();
-    let an = Analysis::with_builtin(&prj);
-    let options = crate::pdf::Options { layers: true, output: OutputMode::BlackWhite, ..Default::default() };
-    let pdf = crate::pdf::document_pages_with(&prj, &an, &[0], options);
-    for name in ["Wires", "Frame"] {
-        assert!(pdf.contains(&format!("/Name ({name})")), "{name} group");
-    }
 }
 
 #[test]

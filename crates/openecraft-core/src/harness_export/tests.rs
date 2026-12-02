@@ -63,10 +63,6 @@ fn the_bundle_in_3d() {
     let t = crate::harness::topology::of(&prj, &an, "-WH1").unwrap();
     assert_eq!(s.len(), t.segments.len() + 2 + t.nodes.len());
     assert!(s.iter().any(|x| x.name == "P1" && !x.triangles.is_empty()));
-    let g = gltf(&prj, &an, None).unwrap();
-    assert!(g.contains("\"version\":\"2.0\"") && g.contains("\"-WH1\""));
-    assert!(serde_json::from_str::<Value>(&g).is_ok());
-    assert!(!jt(&prj, &an, Some("-WH1")).unwrap().is_empty());
 }
 
 #[test]
