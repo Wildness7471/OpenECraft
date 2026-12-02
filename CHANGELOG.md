@@ -8,6 +8,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Faster 3D view without a graphics card:** the painting order of the equipment only
   compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
   instead of 420 ms).
+- **Report tables are kept between edits:** the rack elevation and the PV strings report are computed again only when the panel layout, the parts or the language changed; the other reports are computed again after every change, as before.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as
@@ -20,6 +21,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Faster clicks in large 3D layouts:** a click in the 3D view finds the device under the
   pointer through the tree of the boxes instead of projecting the whole scene (about a
   microsecond on 10,000 boxes).
+- **Checks say what they read:** a check of a plugin can say `"scope": "local"` or `"global"` in its answer to `describe` (default `global`), and a check in Rust can declare the part of the project it reads and then runs again only when that part changes ([plugins](docs/plugins.md)).
 - **Library items are files:** a project folder holds the parts the project uses, its user
   symbols, title blocks, plot frames and report schemes as readable files, one per item,
   in `library/general/<kind>/` (pretty JSON, the same bytes under every save, so they
