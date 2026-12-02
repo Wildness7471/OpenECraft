@@ -44,17 +44,25 @@ impl App {
             self.check_in_project();
             return;
         }
-        let filter = (tr("OpenECraft project"), PROJECT_EXT);
+        let ext = self.project_ext();
+        let filter = (tr("OpenECraft project"), ext);
         let result = match (&self.session.file_name, save_as) {
             (Some(path), false) if FileIo::can_save_in_place() => io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked).map(|foreign| Some((path.clone(), foreign))),
             // On the desktop the file name decides: an index file saves a split project.
-            _ if FileIo::can_save_in_place() => match self.io.pick_save(&self.save_name(PROJECT_EXT), filter) {
+            _ if FileIo::can_save_in_place() => match self.io.pick_save(&self.save_name(ext), filter) {
                 Some(path) => self.write_project_as(path).map(Some),
                 None => Ok(None),
             },
-            _ => self.io.save_as(&self.save_name(PROJECT_EXT), filter, &self.session.prj.to_json()).map(|path| path.map(|p| (p, 0))),
+            _ => self.io.save_as(&self.save_name(ext), filter, &self.session.prj.to_json()).map(|path| path.map(|p| (p, 0))),
         };
         self.saved(ctx, result);
+    }
+
+    /// Extension Save suggests: `.oecproj` (a project folder, saved per operation) on the
+    /// desktop for a new project and for a project folder; the single file elsewhere
+    /// (the web editor downloads one file) and for projects opened from a file.
+    pub(super) fn project_ext(&self) -> &'static str {
+        save_ext(self.session.file_name.as_deref(), FileIo::can_save_in_place())
     }
 
     /// Saves the project as a split project: a folder of small files for version
@@ -101,6 +109,8 @@ impl App {
                 }
                 self.session.file_name = Some(path.clone());
                 self.session.mark_saved();
+                // A project folder takes every change from now on.
+                self.session.attach_store();
                 // Saved locally: no longer a copy of the server project.
                 self.recovery = None;
                 if foreign == 0 {
@@ -776,4 +786,12 @@ pub(super) fn opened_note(name: &str, bytes: &[u8], conv: &openecraft_core::arch
         Ok(None) => note,
         Err(e) => tr_fmt!("{} (the original could not be kept: {})", note, e),
     }
+}
+
+/// The extension Save suggests: a project folder (`.oecproj`, saved per operation) on the
+/// desktop for a new project and for a project folder, the single file elsewhere (the web
+/// editor downloads one file) and for a project opened from a file.
+pub(super) fn save_ext(file_name: Option<&str>, in_place: bool) -> &'static str {
+    let folder = file_name.is_none_or(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f)));
+    if folder && in_place { openecraft_core::store::layout::EXT } else { PROJECT_EXT }
 }

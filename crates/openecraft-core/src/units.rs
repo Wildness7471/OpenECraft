@@ -43,6 +43,31 @@ impl UnitGroup {
         UnitGroup::Angle,
     ];
 
+    /// The name of the group in files and commands (`power`, `apparent_power`).
+    pub fn key(self) -> &'static str {
+        match self {
+            UnitGroup::Length => "length",
+            UnitGroup::Area => "area",
+            UnitGroup::Mass => "mass",
+            UnitGroup::Time => "time",
+            UnitGroup::Frequency => "frequency",
+            UnitGroup::Current => "current",
+            UnitGroup::Voltage => "voltage",
+            UnitGroup::Power => "power",
+            UnitGroup::ApparentPower => "apparent_power",
+            UnitGroup::Energy => "energy",
+            UnitGroup::Resistance => "resistance",
+            UnitGroup::Temperature => "temperature",
+            UnitGroup::Pressure => "pressure",
+            UnitGroup::Flow => "flow",
+            UnitGroup::Angle => "angle",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<UnitGroup> {
+        UnitGroup::ALL.iter().copied().find(|g| g.key() == key.trim())
+    }
+
     /// The translated name of the group.
     pub fn name(self) -> &'static str {
         match self {
@@ -182,12 +207,17 @@ static UNITS: &[Unit] = &[
 /// Reads a number with a decimal point or comma and an optional unit ("1,5 kW"; no
 /// unit means the base unit of the group) and returns the value in the SI base unit.
 pub fn parse(text: &str, group: UnitGroup) -> Result<f64, UnitError> {
+    parse_in(text, group, group.base())
+}
+
+/// Like [`parse`], but a number without a unit is read in `default`.
+pub fn parse_in(text: &str, group: UnitGroup, default: &Unit) -> Result<f64, UnitError> {
     let text = text.trim();
     let split = text.find(|c: char| !(c.is_ascii_digit() || "+-.,".contains(c))).unwrap_or(text.len());
     let (number, symbol) = (text[..split].trim(), text[split..].trim());
     let number = normalize(number).ok_or_else(|| UnitError::NoNumber(text.to_string()))?;
     let unit = if symbol.is_empty() {
-        group.base()
+        default
     } else {
         group.unit(symbol).ok_or_else(|| UnitError::UnknownUnit(symbol.to_string()))?
     };

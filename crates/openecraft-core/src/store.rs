@@ -23,6 +23,11 @@ pub use layout::ProjectFolder;
 /// shortcut: facade over the folder functions, fold `Tracked` into `FolderStore` with the session commit (PR 5)
 pub use crate::storage::folder as split_folder;
 
+/// The path names the index file of a split project (`.oecp`).
+pub fn is_split_index(path: &Path) -> bool {
+    folder::is_index(path)
+}
+
 /// Counts the commits of a store; a store opened from storage starts at 0.
 pub type Revision = u64;
 
