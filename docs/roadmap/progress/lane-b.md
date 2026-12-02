@@ -63,7 +63,7 @@ State on 2026-12-01.
 
 ## Questions for the maintainer
 
-**Open:** all but numbers 4, 5 and 6. The maintainer answers them one by one; an earlier note that all were
+**Open:** all but numbers 2, 4, 5 and 6. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -71,6 +71,8 @@ first option until answered.
 
 1. Format suite on the web: `wasm32-wasip1` with `wasmtime`, or `wasm-bindgen-test` on `wasm32-unknown-unknown`?
 2. Regex backreferences and look-arounds: out of 2.7 (later `fancy-regex`), or drop them from `properties.md`?
+   **Answered 2026-12-02:** add them now (2.7 PR 6, `fancy-regex`, backtracking counted against the step budget). The
+   maintainer also expects that a value is only calculated when it is needed to be shown, and only that calculation.
 3. Plugin functions in formats: leave to 2.12 (lane A), or build in 2.7?
 4. Step budget: fixed 10,000 steps, or a project setting with a maximum?
    **Answered 2026-12-02:** a project setting with a maximum (default 10,000). #90 builds the fixed budget and needs this added.
