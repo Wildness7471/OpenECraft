@@ -18,7 +18,7 @@ State on 2026-12-01.
 | 3.1 PR 9 | #67 | `feat/folder-store-docs` | Claimed; builds after 1.18 S3 merges |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
 | 1.18 S1 | #52 | `feat/pick-bvh` | Merged (arch/next `a3dccd3c`). Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
-| 1.18 S2 | #66 | `feat/gpu-frame` | Claimed, building. Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
+| 1.18 S2 | #66 | `feat/gpu-frame` | Reviewed: draws only objects in view (10,000 boxes: 52,860 of 120,000 vertices zoomed out, 10,152 zoomed in; plan 38 to 84 us). To fix before merge: cap or gap-merge the draw calls when objects are not in spatial order. GPU frame time not measured (no headless GL): 60 fps still unproven, needs a frame-time measurement in the running app |
 | 1.18 S3 | #61 | `feat/paint-order` | Reviewed, in merge train. CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422) |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
@@ -57,7 +57,10 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
 2. Should the folder save get its own journal (a second journal in `layout.rs`, or the `storage/folder.rs` journal
    generalised), so that a kill during a save leaves the old or the new project? Recommendation: generalise the
    existing journal; it is tested and already recovers on the next open.
-3. Until that is decided, may the 3.1 done-when "survives a kill during a save" be read as "the folder save is
+3. 1.18 needs a frame time measured on a real GPU. Can you run the desktop editor on a large layout and read the
+   frame time (a measurement overlay can be added), or should 1.18 count as done on vertex counts and CPU cost?
+   Recommendation: add a frame-time readout and measure once on your machine; EPLAN gives no fps figure either.
+4. Until that is decided, may the 3.1 done-when "survives a kill during a save" be read as "the folder save is
    journaled and the kill test passes"?
 
 ## 1.21 follow-ups (review of #36, not checked whether the fix covered them)
