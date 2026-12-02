@@ -149,32 +149,18 @@ pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String,
     let entry = entry.into();
     let values = &openecraft_api::builtin::current_names(entry.name(), values);
     params::check(entry.params(), values)?;
-    let before = if entry.needs_project() { Some(session.project()?.clone()) } else { None };
-    let mut result = match &entry {
+    let before = match &entry {
+        Entry::Tool(t) if t.needs_project => Some(session.project()?.clone()),
+        _ => None,
+    };
+    let result = match &entry {
         Entry::Tool(t) => (t.run)(session, &Args(values)),
+        // A transaction of the history: undone together with the fixups after it.
         Entry::Plugin(c) => session.run_command(c, values),
     };
-    match (&mut result, before) {
-        // A command that fails leaves the project as it was, also halfway through.
-        (Err(_), Some(prj)) => session.restore(prj),
-        // Devices moved into or out of structure boxes take their structure.
-        (Ok(value), Some(before)) if matches!(entry, Entry::Plugin(_)) => {
-            let kept = openecraft_core::structure_boxes::follow(session.legacy_mut()?, &before);
-            if let (false, Some(map)) = (kept.is_empty(), value.as_object_mut()) {
-                map.insert("structure_kept".into(), Value::from(kept));
-            }
-            // New cables leaving an enclosure get their cable glands.
-            let glands = openecraft_core::routing3d::glands::follow(session.legacy_mut()?, &before);
-            if let Some(map) = value.as_object_mut() {
-                if !glands.added.is_empty() {
-                    map.insert("glands_added".into(), Value::from(glands.added));
-                }
-                if !glands.unplaced.is_empty() {
-                    map.insert("glands_missing".into(), openecraft_api::builtin::panel::unplaced_json(&glands.unplaced));
-                }
-            }
-        }
-        _ => {}
+    // A tool that fails leaves the project as it was, also halfway through.
+    if let (Err(_), Some(prj)) = (&result, before) {
+        session.restore(prj);
     }
     session.commit();
     result

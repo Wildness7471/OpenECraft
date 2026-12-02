@@ -23,7 +23,12 @@ die nicht auf ihre Seite passen.
 
 Namen sind snake_case und unter allen Plugins eindeutig; Befehle dürfen nicht den Namen
 eines eingebauten Werkzeugs tragen. Änderungen, die ein Befehl am Projekt vornimmt, sind
-ein Rückgängig-Schritt. `openecraft-cli plugins` listet die geladenen Plugins,
+ein Rückgängig-Schritt: Jede Oberfläche führt einen Befehl als Transaktion des
+Operationsprotokolls des Projekts aus (mit dem Namen des Befehls und der Oberfläche),
+ein fehlgeschlagener Befehl ändert nichts, und die Nacharbeiten danach (Geräte folgen
+Strukturrahmen, Kabelverschraubungen) gehören zum selben Schritt. Das Projekt, das ein
+externes Plugin zurückgibt, wird als Unterschied zu dem Projekt aufgezeichnet, das es
+bekommen hat. `openecraft-cli plugins` listet die geladenen Plugins,
 *Werkzeuge › Plugins verwalten* im Editor aktiviert und deaktiviert sie (vom Editor
 gemerkt).
 

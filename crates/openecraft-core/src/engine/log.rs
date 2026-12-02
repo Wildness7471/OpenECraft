@@ -41,6 +41,11 @@ impl Log {
         seq
     }
 
+    /// Forgets all entries.
+    pub(super) fn clear(&mut self) {
+        self.entries.clear();
+    }
+
     /// Drops the oldest entries beyond `max`; the others keep their numbers.
     pub(super) fn trim(&mut self, max: usize) {
         let extra = self.entries.len().saturating_sub(max);

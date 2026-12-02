@@ -1,7 +1,6 @@
 # Writes that bypass an operation: `&mut Project` parameters and `legacy_mut()` calls per file.
 # Checked by openecraft/src/conventions/tests.rs; the counts may only fall (plans 2-3). One line per file, sorted.
 cli/src/session.rs 5
-cli/src/tools.rs 2
 cli/src/tools/config.rs 7
 cli/src/tools/devices.rs 1
 cli/src/tools/integration.rs 3
@@ -56,7 +55,7 @@ crates/openecraft-api/src/builtin/templates.rs 5
 crates/openecraft-api/src/builtin/terminals.rs 6
 crates/openecraft-api/src/builtin/testing.rs 1
 crates/openecraft-api/src/builtin/wiring.rs 13
-crates/openecraft-api/src/host.rs 1
+crates/openecraft-api/src/host.rs 2
 crates/openecraft-canvas/src/editor.rs 13
 crates/openecraft-canvas/src/panel_ui.rs 36
 crates/openecraft-canvas/src/panel_ui/accessory_drop.rs 3
@@ -220,7 +219,6 @@ openecraft/src/app/numbering_ui.rs 2
 openecraft/src/app/pages_ui.rs 6
 openecraft/src/app/part_drop.rs 3
 openecraft/src/app/plc_ui.rs 18
-openecraft/src/app/plugins_ui.rs 1
 openecraft/src/app/plugs_ui.rs 2
 openecraft/src/app/potentials_ui.rs 3
 openecraft/src/app/preplanning_ui.rs 8
@@ -248,5 +246,4 @@ openecraft/src/mounting_ui.rs 3
 openecraft/src/parts_ui.rs 3
 openecraft/src/remote.rs 3
 openecraft/src/wiring_ui.rs 3
-website/src/studio.rs 1
 website/src/views.rs 2

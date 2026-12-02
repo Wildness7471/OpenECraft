@@ -1,0 +1,17 @@
+[package]
+name = "openecraft-base"
+version.workspace = true
+edition = "2021"
+description = "Foundation modules of the OpenECraft project model (geometry, XML, ZIP, XLSX, tables, issues, formulas, fonts, raster images), re-exported by openecraft-core"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["raw_value"] }
+openecraft-parts = { path = "../openecraft-parts" }
+openecraft-i18n = { path = "../openecraft-i18n" }
+miniz_oxide = "0.8"
+png = "0.18"
+
+[dev-dependencies]
+epaint_default_fonts = "0.37"

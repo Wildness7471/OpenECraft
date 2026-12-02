@@ -23,7 +23,12 @@ d'Elektroplanung (`.epr`) et nomme les feuilles qui ne tiennent pas sur leur pag
 
 Les noms sont en snake_case et uniques parmi tous les plugins ; les commandes ne doivent pas
 prendre le nom d'un outil intégré. Les modifications qu'une commande apporte au projet
-forment une seule étape d'annulation. `openecraft-cli plugins` liste les plugins chargés,
+forment une seule étape d'annulation : chaque interface exécute une commande comme une
+transaction du journal des opérations du projet (avec le nom de la commande et l'interface),
+une commande qui échoue ne change rien, et les ajustements qui la suivent (appareils qui
+suivent les cadres de structure, presse-étoupes) font partie de la même étape. Le projet
+renvoyé par un plugin externe est enregistré comme la différence avec le projet reçu.
+`openecraft-cli plugins` liste les plugins chargés,
 *Outils › Gérer les plugins* dans l'éditeur les active et les désactive (l'éditeur s'en
 souvient).
 
