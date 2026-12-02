@@ -115,3 +115,12 @@ fn enclosures_and_pages_without_ids_still_report_an_edit() {
     h.track(&prj, true);
     assert_eq!(h.changes_since(rev), set(&[Input::Pages]));
 }
+
+#[test]
+fn replacing_the_project_changes_everything() {
+    let mut h = History::new(&demo_project());
+    let rev = h.rev;
+    h.replace(&Project::default(), "open");
+    assert_eq!(h.changes_since(rev), ChangeSet::all());
+    assert!(h.changes_since(h.rev).is_empty());
+}
