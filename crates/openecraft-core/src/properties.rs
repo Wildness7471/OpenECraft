@@ -647,33 +647,67 @@ pub fn stored<'a>(prj: &'a Project, obj: &Object, key: &str) -> Option<&'a str> 
     values(prj, obj)?.get(key).map(String::as_str).filter(|v| !v.is_empty())
 }
 
-/// Value of a property ("" = none), with the fallbacks described in the module docs.
-pub fn get(prj: &Project, obj: &Object, key: &str) -> String {
-    let Some(d) = def(prj, key) else { return String::new() };
+/// The level of the resolution chain a value comes from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Level {
+    /// Computed, a field of the model or a PLC binding (not part of the chain).
+    Model,
+    /// Set for the object.
+    Own,
+    /// The device of a function.
+    Device,
+    /// Default of the function definition.
+    Symbol,
+    /// The property's fallback (part data).
+    Part,
+    /// The page of an object.
+    Page,
+    /// Default of the property definition.
+    Default,
+}
+
+/// The order in which the levels are asked; fixed here, data cannot change it. The slot
+/// of the region (2.37) is added when regions exist. The symbol stays before the part,
+/// as the function definition's defaults always were. No built-in property reads the
+/// device or the page level yet.
+const CHAIN: [Level; 6] = [Level::Own, Level::Device, Level::Symbol, Level::Part, Level::Page, Level::Default];
+
+fn provide(level: Level, prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Option<String> {
+    match level {
+        Level::Own => stored(prj, obj, key).map(str::to_string),
+        Level::Symbol => function_def(prj, obj).and_then(|f| f.defaults.get(key)).filter(|v| !v.is_empty()).cloned(),
+        Level::Part if !d.fallback.is_empty() => Some(get(prj, obj, &d.fallback)).filter(|v| !v.is_empty()),
+        Level::Default => Some(d.default.clone()).filter(|v| !v.is_empty()),
+        Level::Model | Level::Device | Level::Page | Level::Part => None,
+    }
+}
+
+/// A value and its level; "" = none. Never stored.
+fn resolve(prj: &Project, obj: &Object, key: &str) -> (String, Level) {
+    let Some(d) = def(prj, key) else { return (String::new(), Level::Model) };
     if let Object::Function(id)=obj {
         if let Some((field,index))=crate::model::plc_hw::bindings::property(key) {
-            if let Some(value)=crate::model::plc_hw::bindings::value(prj,*id,index,field) {return value;}
+            if let Some(value)=crate::model::plc_hw::bindings::value(prj,*id,index,field) {return (value, Level::Model);}
         }
     }
     if d.class == ObjectClass::Part {
-        return part_value(prj, obj, key);
+        return (part_value(prj, obj, key), Level::Model);
     }
     if d.read_only || d.field {
-        return computed(prj, obj, key).unwrap_or_default();
+        return (computed(prj, obj, key).unwrap_or_default(), Level::Model);
     }
-    if let Some(v) = stored(prj, obj, key) {
-        return v.to_string();
-    }
-    if let Some(v) = function_def(prj, obj).and_then(|f| f.defaults.get(key)).filter(|v| !v.is_empty()) {
-        return v.clone();
-    }
-    if !d.fallback.is_empty() {
-        let v = get(prj, obj, &d.fallback);
-        if !v.is_empty() {
-            return v;
+    for level in CHAIN {
+        if let Some(v) = provide(level, prj, obj, d, key) {
+            return (v, level);
         }
     }
-    d.default.clone()
+    (String::new(), Level::Default)
+}
+
+/// Value of a property ("" = none), resolved through `CHAIN`: own value, function
+/// definition, the property's fallback (usually part data), definition default.
+pub fn get(prj: &Project, obj: &Object, key: &str) -> String {
+    resolve(prj, obj, key).0
 }
 
 /// The typed value of a property (`PropValue::None` = no value); a quantity is in SI.
@@ -701,24 +735,31 @@ pub enum Origin {
     Stored,
     /// From the model (computed or a field).
     Model,
+    /// From the default of the function definition (the symbol level).
     FunctionDefinition,
-    /// From the fallback property (part data …) or the definition's default.
+    /// From the device of the object.
+    Device,
+    /// From part data (the property's fallback).
+    Part,
+    /// From the page of the object.
+    Page,
+    /// From the definition's default.
     Default,
 }
 
 pub fn origin(prj: &Project, obj: &Object, key: &str) -> Origin {
-    let Some(d) = def(prj, key) else { return Origin::None };
-    if d.read_only || d.field || d.class == ObjectClass::Part {
-        return if get(prj, obj, key).is_empty() { Origin::None } else { Origin::Model };
+    let (value, level) = resolve(prj, obj, key);
+    if value.is_empty() {
+        return Origin::None;
     }
-    if stored(prj, obj, key).is_some() {
-        Origin::Stored
-    } else if function_def(prj, obj).and_then(|f| f.defaults.get(key)).is_some_and(|v| !v.is_empty()) {
-        Origin::FunctionDefinition
-    } else if !get(prj, obj, key).is_empty() {
-        Origin::Default
-    } else {
-        Origin::None
+    match level {
+        Level::Model => Origin::Model,
+        Level::Own => Origin::Stored,
+        Level::Device => Origin::Device,
+        Level::Symbol => Origin::FunctionDefinition,
+        Level::Part => Origin::Part,
+        Level::Page => Origin::Page,
+        Level::Default => Origin::Default,
     }
 }
 

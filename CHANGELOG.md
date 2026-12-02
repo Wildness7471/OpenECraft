@@ -5,6 +5,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Property values resolve through one chain:** a property without an own value takes the
+  default of the function definition, then part data, then the definition default, in an
+  order fixed in code; the properties panel and `get_properties` now name part data as
+  its own origin (`part`) instead of `default`.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,
   named after the command and the front end. A command that fails changes nothing; the

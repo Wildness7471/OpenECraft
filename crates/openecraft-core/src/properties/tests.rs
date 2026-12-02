@@ -215,7 +215,7 @@ fn values_fall_back_to_function_definition_and_part_data() {
     let mut prj = project();
     let dev = Object::Device("-M1".into());
     assert_eq!(get(&prj, &dev, "device.rated_voltage"), "400");
-    assert_eq!(origin(&prj, &dev, "device.rated_voltage"), Origin::Default);
+    assert_eq!(origin(&prj, &dev, "device.rated_voltage"), Origin::Part);
     assert_eq!(get(&prj, &dev, "device.weight"), "12.5");
     assert_eq!(get(&prj, &dev, "device.total_weight"), "25");
     assert_eq!(get(&prj, &dev, "device.datasheet"), "motor.pdf");
@@ -550,4 +550,141 @@ fn stored_text_that_does_not_fit_a_date_type_stays_text() {
     assert_eq!(dt.parse_value("next week"), PropValue::Text("next week".into()));
     assert_eq!(d.parse_value("soon"), PropValue::Text("soon".into()));
     assert_eq!(dt.parse_value("2026-12-01 10:30"), PropValue::DateTime("2026-12-01T10:30".into()));
+}
+
+/// The order of `get` before the resolution chain (kept as the reference of the golden test).
+mod frozen {
+    use super::*;
+
+    pub fn get(prj: &Project, obj: &Object, key: &str) -> String {
+        let Some(d) = def(prj, key) else { return String::new() };
+        if let Object::Function(id) = obj {
+            if let Some((field, index)) = crate::model::plc_hw::bindings::property(key) {
+                if let Some(value) = crate::model::plc_hw::bindings::value(prj, *id, index, field) {
+                    return value;
+                }
+            }
+        }
+        if d.class == ObjectClass::Part {
+            return part_value(prj, obj, key);
+        }
+        if d.read_only || d.field {
+            return computed(prj, obj, key).unwrap_or_default();
+        }
+        if let Some(v) = stored(prj, obj, key) {
+            return v.to_string();
+        }
+        if let Some(v) = function_def(prj, obj).and_then(|f| f.defaults.get(key)).filter(|v| !v.is_empty()) {
+            return v.clone();
+        }
+        if !d.fallback.is_empty() {
+            let v = get(prj, obj, &d.fallback);
+            if !v.is_empty() {
+                return v;
+            }
+        }
+        d.default.clone()
+    }
+
+    pub fn origin(prj: &Project, obj: &Object, key: &str) -> Origin {
+        let Some(d) = def(prj, key) else { return Origin::None };
+        if d.read_only || d.field || d.class == ObjectClass::Part {
+            return if get(prj, obj, key).is_empty() { Origin::None } else { Origin::Model };
+        }
+        if stored(prj, obj, key).is_some() {
+            Origin::Stored
+        } else if function_def(prj, obj).and_then(|f| f.defaults.get(key)).is_some_and(|v| !v.is_empty()) {
+            Origin::FunctionDefinition
+        } else if !get(prj, obj, key).is_empty() {
+            Origin::Default
+        } else {
+            Origin::None
+        }
+    }
+}
+
+fn objects_of(prj: &Project) -> Vec<Object> {
+    let mut v = vec![Object::Project];
+    v.extend(prj.pages.iter().map(|p| Object::Page(p.id)));
+    v.extend(prj.devices.keys().map(|t| Object::Device(t.clone())));
+    for s in prj.pages.iter().flat_map(|p| &p.symbols) {
+        v.push(Object::Function(s.id));
+        if !s.tag.is_empty() {
+            v.push(Object::Device(s.tag.clone()));
+        }
+    }
+    v.extend(prj.cables.iter().map(|c| Object::Cable(c.tag.clone())));
+    v.extend(prj.parts.iter().map(|p| Object::Part(p.number.clone())));
+    v
+}
+
+fn assert_chain_equals_frozen(name: &str, prj: &Project) {
+    let defs: Vec<PropDef> = all_defs(prj).cloned().collect();
+    for obj in objects_of(prj) {
+        let classes = obj.classes(prj);
+        for d in defs.iter().filter(|d| classes.contains(&d.class)) {
+            let key = d.key.as_str();
+            let (old, new) = (frozen::get(prj, &obj, key), get(prj, &obj, key));
+            assert_eq!(new, old, "{name}: {key} of {obj:?}");
+            assert_eq!(get_value(prj, &obj, key), d.parse_value(&old), "{name}: typed {key}");
+            let (old_o, new_o) = (frozen::origin(prj, &obj, key), origin(prj, &obj, key));
+            let same = match (old_o, new_o) {
+                (a, b) if a == b => true,
+                (Origin::Default, Origin::Part) => !d.fallback.is_empty(),
+                (_, Origin::Model) => !old.is_empty() && crate::model::plc_hw::bindings::property(key).is_some(),
+                _ => false,
+            };
+            assert!(same, "{name}: origin of {key} of {obj:?}: {old_o:?} -> {new_o:?}");
+        }
+    }
+}
+
+#[test]
+fn chain_equals_the_old_order_on_the_demo_and_every_example() {
+    assert_chain_equals_frozen("demo", &crate::sample::demo_project());
+    for e in crate::sample::EXAMPLES.iter() {
+        assert_chain_equals_frozen(e.key, &(e.build)());
+    }
+}
+
+#[test]
+fn every_level_of_the_chain_present_or_absent() {
+    let mut prj = project();
+    let dev = Object::Device("-M1".into());
+    let key = "device.rated_voltage";
+    let set_default = |prj: &mut Project, v: &str| {
+        let mut f = functions::derive(prj, functions::builtin_def("fn.motor3").unwrap());
+        if !v.is_empty() {
+            f.defaults.insert(key.into(), v.into());
+        }
+        let k = f.key.clone();
+        functions::define(prj, f).unwrap();
+        functions::assign(prj, 10, &k).unwrap();
+    };
+    let seen = |prj: &Project, k: &str| (get(prj, &dev, k), origin(prj, &dev, k));
+    assert_eq!(seen(&prj, key), ("400".to_string(), Origin::Part));
+    set_default(&mut prj, "230");
+    assert_eq!(seen(&prj, key), ("230".to_string(), Origin::FunctionDefinition));
+    set(&mut prj, &dev, key, "690").unwrap();
+    assert_eq!(seen(&prj, key), ("690".to_string(), Origin::Stored));
+    set(&mut prj, &dev, key, "").unwrap();
+    assert_eq!(get(&prj, &dev, key), "230");
+    prj.devices.get_mut("-M1").unwrap().parts.clear();
+    assert_eq!(seen(&prj, key), ("230".to_string(), Origin::FunctionDefinition));
+    set_default(&mut prj, "");
+    assert_eq!(seen(&prj, key), (String::new(), Origin::None));
+    let d = PropDef { key: "custom.level".into(), name: "Level".into(), class: ObjectClass::Device, default: "7".into(), ..Default::default() };
+    define(&mut prj, d).unwrap();
+    assert_eq!(seen(&prj, "custom.level"), ("7".to_string(), Origin::Default));
+    set(&mut prj, &dev, "custom.level", "8").unwrap();
+    assert_eq!(seen(&prj, "custom.level"), ("8".to_string(), Origin::Stored));
+    assert!(stored(&prj, &dev, key).is_none(), "the resolved value is never stored");
+}
+
+#[test]
+fn the_order_of_the_chain_is_fixed_in_code() {
+    let pos = |l: Level| CHAIN.iter().position(|c| *c == l).unwrap();
+    assert_eq!(pos(Level::Own), 0);
+    assert_eq!(pos(Level::Default), CHAIN.len() - 1);
+    assert!(pos(Level::Device) < pos(Level::Symbol) && pos(Level::Symbol) < pos(Level::Part) && pos(Level::Part) < pos(Level::Page));
 }

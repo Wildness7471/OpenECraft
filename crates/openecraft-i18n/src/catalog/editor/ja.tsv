@@ -516,7 +516,6 @@ DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF をページ 
 Dashed	破線
 Decimals	小数点以下の桁数
 Default	既定
-Default (part data or definition)	既定値 (部品データまたは定義)
 Default ({})	既定（{}）
 Default label	既定のラベル
 Default medium	既定の媒体

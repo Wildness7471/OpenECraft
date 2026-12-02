@@ -695,7 +695,8 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
                 let r = ui.add(edit.hint_text(hint).desired_width(150.0));
                 let r = match origin {
                     Origin::FunctionDefinition => r.on_hover_text(tr("From the function definition")),
-                    Origin::Default => r.on_hover_text(tr("Default (part data or definition)")),
+                    Origin::Part => r.on_hover_text(tr("From the part data")),
+                    Origin::Default => r.on_hover_text(tr("Default of the definition")),
                     _ => r,
                 };
                 if r.changed() {
