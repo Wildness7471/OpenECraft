@@ -7,7 +7,8 @@
 //!
 //! This is the template dialect of the format language (`format_lang`): the same
 //! lexer, parser and evaluator, with the values of a template as names (texts that read
-//! as numbers are numbers) and comparisons that give 1 and 0.
+//! as numbers are numbers), comparisons that give 1 and 0, no constants (`pi` and `e` are
+//! names like any other) and an `if` that evaluates all its values.
 
 use crate::format_lang::{self, Dialect, Options, Resolve, ResolveError, Step};
 use std::collections::BTreeMap;
@@ -55,7 +56,7 @@ impl Resolve for Params<'_> {
 /// numbers are numbers).
 pub fn eval(formula: &str, values: &BTreeMap<String, String>) -> Result<Value, String> {
     let expr = format_lang::parse_dialect(formula, Dialect::Template).map_err(|e| e.message)?;
-    let options = Options { numeric_bool: true, ..Options::default() };
+    let options = Options { numeric_bool: true, constants: false, lazy_if: false, ..Options::default() };
     match format_lang::evaluate(&expr, &mut Params(values), &options).value {
         format_lang::Value::Error(e) => Err(e),
         format_lang::Value::Num(x) => Ok(Value::Num(x)),

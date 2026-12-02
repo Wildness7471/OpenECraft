@@ -278,3 +278,31 @@ fn templates_keep_their_functions_and_laziness_of_if() {
     assert_eq!(template("(1 < 2) + (2 < 1)", &[]).unwrap(), "1");
     assert!(template("1 +", &[]).unwrap_err().contains("ends too early"));
 }
+
+#[test]
+fn the_names_follow_the_let_variables_the_way_the_evaluator_does() {
+    // `d.name` is a path of the model, whatever `d` is in a `let`.
+    assert_eq!(names(&parse("let d = x\nd.name").unwrap()), ["x", "d"]);
+    assert_eq!(names(&parse("let d = x\nd[1]").unwrap()), ["x", "d"]);
+    assert_eq!(names(&parse("let d = x\nd & d").unwrap()), ["x"]);
+}
+
+#[test]
+fn templates_read_no_constants_and_no_trailing_comma() {
+    assert!(template("e + 1", &[]).unwrap_err().contains("Unknown name e"));
+    assert!(template("pi", &[]).unwrap_err().contains("Unknown name pi"));
+    assert_eq!(template("e + 1", &[("e", "1")]).unwrap(), "2");
+    assert!(template("max(1,)", &[]).is_err());
+    assert!(template("if(1, 2, nothing)", &[]).unwrap_err().contains("Unknown name nothing"));
+    assert!(template("1 / 0", &[]).unwrap_err().contains("Division by zero"));
+}
+
+#[test]
+fn old_template_formulas_of_any_usual_length_still_work() {
+    let sum = vec!["1"; 70].join(" + ");
+    assert_eq!(template(&sum, &[]).unwrap(), "70");
+    let ifs = (0..70).fold(String::from("0"), |inner, _| format!("if(1, {inner}, 0)"));
+    assert_eq!(template(&ifs, &[]).unwrap(), "0");
+    let joined = vec!["\"a\""; 70].join(" & ");
+    assert_eq!(template(&joined, &[]).unwrap().len(), 70);
+}

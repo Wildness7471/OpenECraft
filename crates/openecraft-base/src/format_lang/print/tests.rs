@@ -100,3 +100,16 @@ fn round_trips() {
         round_trip(source);
     }
 }
+
+#[test]
+fn a_match_arm_with_a_block_and_an_operator_round_trips() {
+    round_trip("match 1 { _ => ({ let a = 1 a }) + 1 }");
+    round_trip("match 1 { _ => { let a = 1 a }, 2 => { let b = 2 b } & \"x\" }");
+    round_trip("({ let a = 1 a }) * 2");
+}
+
+#[test]
+fn big_numbers_print_as_numbers() {
+    round_trip("1e300");
+    round_trip("12345678901234567890 A");
+}

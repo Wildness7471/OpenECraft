@@ -31,7 +31,7 @@ mod value;
 
 pub use eval::{evaluate, Builtin, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, FUNCTIONS, LAZY_FUNCTIONS, MAX_SIZE};
 pub use lex::{find_unit, Dialect, FormatError, Span, KEYWORDS};
-pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH};
+pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH, TEMPLATE_MAX_DEPTH};
 pub use print::print;
 pub use value::{civil_from_days, date_text, days_from_civil, number_text, Value};
 
@@ -46,7 +46,9 @@ pub fn names(expr: &Expr) -> Vec<String> {
         match &e.kind {
             Kind::Path(segs) => {
                 if let Some(first) = segs.first() {
-                    if !bound.contains(&first.name) && !out.contains(&first.name) {
+                    // Only a single name without an index is a `let` variable (as in the evaluator).
+                    let variable = segs.len() == 1 && first.index.is_none() && bound.contains(&first.name);
+                    if !variable && !out.contains(&first.name) {
                         out.push(first.name.clone());
                     }
                 }

@@ -128,6 +128,10 @@ pub fn lex_with(source: &str, dialect: Dialect) -> Result<Vec<Token>, FormatErro
             i = if template { template_number_end(&at, i) } else { number_end(&at, i) };
             let text = &source[pos(start)..pos(i)];
             let x: f64 = text.parse().map_err(|_| syntax(Span { start: pos(start), end: pos(i) }, text))?;
+            // A format has no infinity: it would calculate on and print as a name.
+            if !template && !x.is_finite() {
+                return Err(syntax(Span { start: pos(start), end: pos(i) }, text));
+            }
             match unit_after(&chars, source, i).filter(|_| !template) {
                 Some((unit, end)) => {
                     i = end;

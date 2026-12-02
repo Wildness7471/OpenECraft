@@ -251,3 +251,82 @@ fn every_tree_the_parser_returns_is_at_most_max_depth_deep() {
         assert!(tree_depth(&ok(&source)) <= MAX_DEPTH, "{source}");
     }
 }
+
+/// Runs `f` on a thread with a stack of `kib` KiB; a stack overflow aborts the test process.
+#[cfg(not(target_family = "wasm"))]
+fn on_small_stack<T: Send + 'static>(kib: usize, f: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::Builder::new().stack_size(kib * 1024).spawn(f).unwrap().join().unwrap()
+}
+
+#[cfg(not(target_family = "wasm"))]
+#[test]
+fn matches_nested_in_patterns_are_bounded() {
+    let message = on_small_stack(1024, || parse(&"match 1 { ".repeat(100_000)).unwrap_err().message);
+    assert!(message.contains("nested too deeply"), "{message}");
+    let message = on_small_stack(1024, || parse(&format!("{}1", "match 1 { < ".repeat(100_000))).unwrap_err().message);
+    assert!(message.contains("nested too deeply"), "{message}");
+}
+
+#[test]
+fn a_match_arm_may_continue_after_a_block() {
+    let e = ok("match 1 { _ => ({ let a = 1 a }) + 1 }");
+    let Kind::Match(_, arms) = &e.kind else { panic!() };
+    assert!(matches!(arms[0].body.kind, Kind::Binary(Bin::Add, ..)));
+    assert!(matches!(ok("match 1 { _ => { let a = 1 a } + 1 }").kind, Kind::Match(..)));
+    assert!(matches!(ok("match 1 { _ => { 2 } }").kind, Kind::Match(..)));
+}
+
+#[test]
+fn a_number_without_a_finite_value_is_a_syntax_error() {
+    assert!(bad("1e999").message.contains("at 1e999"));
+    assert!(bad("1e400 A").message.contains("at 1e400"));
+    assert!(parse("1e300").is_ok());
+}
+
+#[test]
+fn templates_allow_a_deeper_nesting_than_formats() {
+    let chain = vec!["1"; 70].join(" + ");
+    assert!(parse(&chain).is_err());
+    assert!(parse_dialect(&chain, Dialect::Template).is_ok());
+    let ifs = (0..70).fold(String::from("0"), |inner, _| format!("if(1, {inner}, 0)"));
+    assert!(parse(&ifs).is_err());
+    assert!(parse_dialect(&ifs, Dialect::Template).is_ok());
+    let too_deep = vec!["1"; TEMPLATE_MAX_DEPTH + 10].join(" + ");
+    assert!(parse_dialect(&too_deep, Dialect::Template).unwrap_err().message.contains("nested too deeply"));
+}
+
+#[cfg(not(target_family = "wasm"))]
+#[test]
+fn the_deepest_template_fits_a_small_stack() {
+    use crate::format_lang::{evaluate, print, Options, Resolve, ResolveError, Step, Value};
+    struct Nothing;
+    impl Resolve for Nothing {
+        fn path(&mut self, _: &[Step]) -> Result<Value, ResolveError> {
+            Err(ResolveError::Unknown)
+        }
+    }
+    let n = TEMPLATE_MAX_DEPTH - 4;
+    let sources = vec![
+        vec!["1"; n].join(" + "),
+        format!("{}1{}", "(".repeat(n - 2), ")".repeat(n - 2)),
+        format!("{}1", "- ".repeat(n - 2)),
+        (0..n - 4).fold(String::from("0"), |inner, _| format!("if(1, {inner}, 0)")),
+        "1 ^ ".repeat(n - 3) + "1",
+    ];
+    on_small_stack(1024, move || {
+        for source in sources {
+            let tree = parse_dialect(&source, Dialect::Template).unwrap_or_else(|e| panic!("{source:.30}: {e}"));
+            let _ = print(&tree);
+            let options = Options { numeric_bool: true, constants: false, lazy_if: false, ..Options::default() };
+            let out = evaluate(&tree, &mut Nothing, &options);
+            assert!(matches!(out.value, Value::Num(_)), "{source:.30}: {:?}", out.value);
+        }
+    });
+}
+
+#[test]
+fn a_trailing_comma_is_no_template_call() {
+    assert!(parse_dialect("max(1,)", Dialect::Template).is_err());
+    assert!(parse_dialect("max(1, 2)", Dialect::Template).is_ok());
+    assert!(parse("max(1,)").is_ok());
+}

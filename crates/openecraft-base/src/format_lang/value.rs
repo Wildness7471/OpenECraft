@@ -57,8 +57,26 @@ impl Value {
             Value::Text(t) => t.clone(),
             Value::Quantity { si, unit, .. } => format!("{} {}", number_text(unit.from_si(*si)), unit.symbol),
             Value::Date(d) => date_text(*d),
-            Value::List(v) => v.iter().map(Value::text).collect::<Vec<_>>().join(", "),
+            Value::List(_) => {
+                let mut out = String::new();
+                self.write_list(&mut out);
+                out
+            }
             Value::Error(e) => e.clone(),
+        }
+    }
+
+    /// The text of a list, appended to `out` (one buffer for lists in lists).
+    fn write_list(&self, out: &mut String) {
+        let Value::List(items) = self else { return };
+        for (i, v) in items.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            match v {
+                Value::List(_) => v.write_list(out),
+                other => out.push_str(&other.text()),
+            }
         }
     }
 

@@ -213,7 +213,8 @@ fn a_text_cannot_grow_past_the_limit() {
     source.push_str("a22");
     let out = run(&source);
     assert!(matches!(&out.value, Value::Error(e) if e.contains("longer than")), "{:?}", out.value.kind());
-    assert!(out.steps < 100, "{}", out.steps);
+    // Reading and making long texts is paid for by their length, but the limit comes first.
+    assert!(out.steps < DEFAULT_BUDGET, "{}", out.steps);
 }
 
 #[test]
@@ -235,4 +236,111 @@ fn join_and_text_are_bounded_too() {
         assert!(matches!(&out.value, Value::Error(e) if e.contains("longer than")), "{:?}", out.value.kind());
     }
     assert_eq!(run(&format!("{big} & \"y\"")).value.text().len(), 60_001);
+}
+
+/// `let a0 = 1` and `doublings` lines `let aN = [aN-1, aN-1]`: a value of 2^doublings elements.
+fn doubled(doublings: usize) -> String {
+    let mut source = String::from("let a0 = 1\n");
+    for i in 1..=doublings {
+        source.push_str(&format!("let a{i} = [a{}, a{}]\n", i - 1, i - 1));
+    }
+    source
+}
+
+#[test]
+fn values_held_at_once_are_bounded_too() {
+    let big = doubled(14);
+    let many = vec!["a14"; 300].join(", ");
+    for tail in [format!("max({many})"), format!("[{many}]"), format!("join(\"\", {many})")] {
+        let out = run(&format!("{big}{tail}"));
+        assert!(
+            matches!(&out.value, Value::Error(e) if e.contains("longer than") || e.contains("steps")),
+            "{tail:.20}: {:?}",
+            out.value.kind()
+        );
+        assert!(out.steps <= DEFAULT_BUDGET);
+    }
+    let out = run(&format!("{big}coalesce({many})"));
+    assert!(!matches!(out.value, Value::Error(_)), "coalesce stops at the first value");
+}
+
+#[test]
+fn copying_and_comparing_big_values_costs_steps() {
+    let big = doubled(14);
+    let one = run(&format!("{big}a14"));
+    assert!(one.steps > 100, "reading a big value costs more than one step: {}", one.steps);
+    let start = std::time::Instant::now();
+    let comparisons = vec!["a14 = \"x\""; 100].join(", ");
+    let out = run(&format!("{big}[{comparisons}]"));
+    assert!(
+        matches!(&out.value, Value::Error(e) if e.contains("steps") || e.contains("longer")),
+        "{:?}",
+        out.value.kind()
+    );
+    assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
+    // A small value stays one step per node.
+    assert_eq!(run("1 + 1").steps, 3);
+}
+
+#[test]
+fn negative_temperatures_keep_their_unit() {
+    assert_eq!(text("-5 degC"), "-5 degC");
+    assert_eq!(text("abs(-5 degC)"), "5 degC");
+    assert_eq!(text("-(-5 degC)"), "5 degC");
+    assert_eq!(text("-40 degF"), "-40 degF");
+    assert_eq!(text("-5 degC < 40 degC"), "true");
+}
+
+#[test]
+fn arithmetic_on_temperatures_with_an_offset_is_in_their_own_unit() {
+    assert_eq!(text("20 degC + 5 degC"), "25 degC");
+    assert_eq!(text("20 degC - 5 degC"), "15 degC");
+    assert_eq!(text("10 degC * 2"), "20 degC");
+    assert_eq!(text("2 * 10 degC"), "20 degC");
+    assert_eq!(text("20 degC / 2"), "10 degC");
+    assert_eq!(text("20 degC / 5 degC"), "4");
+    assert_eq!(text("20 degF + 9 degF"), "29 degF");
+    assert_eq!(text("300 K + 5 degC"), "305 K");
+    assert!(error("20 degC mod 3 degC").contains("Cannot calculate with"));
+    assert_eq!(text("1 kW + 500 W"), "1.5 kW");
+}
+
+#[test]
+fn quantities_of_one_value_in_other_units_are_equal() {
+    for source in [
+        "700 mA = 0.7 A",
+        "2300 mA = 2.3 A",
+        "690 mA = 0.69 A",
+        "1150 mA = 1.15 A",
+        "700 mA <= 0.7 A",
+        "0.7 A between 700 mA and 700 mA",
+        "700 mA in [0.7 A]",
+        "match 700 mA { 0.7 A => true, _ => false }",
+        "match 0.7 A { 0.7 A .. 700 mA => true, _ => false }",
+        "0 degC = 273.15 K",
+    ] {
+        assert_eq!(text(source), "true", "{source}");
+    }
+    assert_eq!(text("700 mA < 0.7 A"), "false");
+    assert_eq!(text("700 mA = 0.71 A"), "false");
+    assert_eq!(text("1 A <> 1000 mA"), "false");
+}
+
+#[test]
+fn constants_can_be_turned_off() {
+    let options = Options { constants: false, ..Options::default() };
+    let out = run_with("e + 1", &mut Model::default(), &options);
+    assert!(matches!(&out.value, Value::Error(e) if e.contains("Unknown name e")), "{:?}", out.value);
+    let out = run_with("pi", &mut Model::default(), &options);
+    assert!(matches!(&out.value, Value::Error(e) if e.contains("Unknown name pi")), "{:?}", out.value);
+    let mut m = Model::with(&[("e", Value::Num(2.0))]);
+    assert_eq!(run_with("e", &mut m, &options).value, Value::Num(2.0));
+}
+
+#[test]
+fn an_eager_if_evaluates_both_branches() {
+    let eager = Options { lazy_if: false, ..Options::default() };
+    let out = run_with("if(1, 2, unknown)", &mut Model::default(), &eager);
+    assert!(matches!(&out.value, Value::Error(e) if e.contains("Unknown name unknown")), "{:?}", out.value);
+    assert_eq!(run("if(1, 2, unknown)").value, Value::Num(2.0));
 }

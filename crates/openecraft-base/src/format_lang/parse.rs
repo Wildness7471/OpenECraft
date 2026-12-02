@@ -9,6 +9,11 @@ use openecraft_i18n::tr_fmt;
 /// the parser accepts, so that no text can exhaust the stack of the evaluator.
 pub const MAX_DEPTH: usize = 64;
 
+/// The deepest nesting of a template formula. Templates have always had formulas of 70
+/// terms and more, so the limit is higher than a format's; it still fits one megabyte of
+/// stack in a debug build (a test).
+pub const TEMPLATE_MAX_DEPTH: usize = 80;
+
 /// An expression with the place of its text. Two expressions are equal when their trees
 /// are, whatever their places.
 #[derive(Clone, Debug)]
@@ -163,29 +168,32 @@ pub fn parse(source: &str) -> Result<Expr, FormatError> {
     parse_dialect(source, Dialect::Format)
 }
 
-/// Parses a text in a dialect. The tree it returns is at most [`MAX_DEPTH`] levels deep,
+/// Parses a text in a dialect. The tree it returns is at most [`MAX_DEPTH`] levels deep
+/// ([`TEMPLATE_MAX_DEPTH`] for a template),
 /// so that evaluating, printing and dropping it need a small stack.
 pub fn parse_dialect(source: &str, dialect: Dialect) -> Result<Expr, FormatError> {
     let tokens = lex_with(source, dialect)?;
-    let mut p = Parser { tokens, at: 0, depth: 0, end: source.len(), words: dialect == Dialect::Format };
+    let words = dialect == Dialect::Format;
+    let max_depth = if words { MAX_DEPTH } else { TEMPLATE_MAX_DEPTH };
+    let mut p = Parser { tokens, at: 0, depth: 0, end: source.len(), words, max_depth };
     let e = p.block()?;
     if let Some(t) = p.tokens.get(p.at) {
         return Err(p.unexpected_at(t.clone()));
     }
-    match too_deep(&e) {
+    match too_deep(&e, max_depth) {
         Some(span) => Err(FormatError::new(span, tr_fmt!("The formula is nested too deeply"))),
         None => Ok(e),
     }
 }
 
-/// The place of the first expression deeper than [`MAX_DEPTH`] in the tree (counted
-/// without recursion): operator chains in nested parentheses add up in the tree where the
+/// The place of the first expression deeper than `max` in the tree (counted without
+/// recursion): operator chains in nested parentheses add up in the tree where the
 /// parser's own depth does not see them.
-fn too_deep(root: &Expr) -> Option<Span> {
+fn too_deep(root: &Expr, max: usize) -> Option<Span> {
     let mut stack = vec![(root, 1usize)];
     let mut kids = Vec::new();
     while let Some((e, depth)) = stack.pop() {
-        if depth > MAX_DEPTH {
+        if depth > max {
             return Some(e.span);
         }
         kids.clear();
@@ -234,6 +242,7 @@ struct Parser {
     end: usize,
     /// The keywords and their operators are read (a format); templates have none.
     words: bool,
+    max_depth: usize,
 }
 
 impl Parser {
@@ -290,7 +299,7 @@ impl Parser {
 
     fn enter(&mut self) -> Res<()> {
         self.depth += 1;
-        if self.depth > MAX_DEPTH {
+        if self.depth > self.max_depth {
             return Err(FormatError::new(self.span(), tr_fmt!("The formula is nested too deeply")));
         }
         Ok(())
@@ -398,7 +407,7 @@ impl Parser {
                 return Ok(left);
             }
             chain += 1;
-            if self.depth + chain > MAX_DEPTH {
+            if self.depth + chain > self.max_depth {
                 return Err(FormatError::new(self.span(), tr_fmt!("The formula is nested too deeply")));
             }
             self.at += 1;
@@ -529,6 +538,10 @@ impl Parser {
                 self.expect_op(")")?;
                 break;
             }
+            // A trailing comma is a mistake in a template, as it always was.
+            if !self.words && self.is_op(")") {
+                return Err(self.unexpected());
+            }
         }
         Ok(Expr { kind: Kind::Call(name.to_string(), args), span: start.to(self.last_span()) })
     }
@@ -608,7 +621,15 @@ impl Parser {
         Ok(Expr { kind: Kind::If(Box::new(condition), Box::new(then), otherwise), span: start.to(self.last_span()) })
     }
 
+    /// A `match`; its patterns and bodies are one level deeper than the `match` itself.
     fn match_expr(&mut self) -> Res<Expr> {
+        self.enter()?;
+        let e = self.match_arms();
+        self.depth -= 1;
+        e
+    }
+
+    fn match_arms(&mut self) -> Res<Expr> {
         let start = self.span();
         self.at += 1;
         let scrutinee = self.expr()?;
@@ -620,14 +641,7 @@ impl Parser {
                 patterns.push(self.pattern()?);
             }
             self.expect_op("=>")?;
-            let body = if self.is_op("{") {
-                self.at += 1;
-                let b = self.block()?;
-                self.expect_op("}")?;
-                b
-            } else {
-                self.expr()?
-            };
+            let body = self.expr()?;
             arms.push(Arm { patterns, body });
             if !self.eat_op(",") {
                 self.expect_op("}")?;

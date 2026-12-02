@@ -15,6 +15,11 @@ pub const DEFAULT_BUDGET: u64 = 10_000;
 /// doubles a text per line). A longer value is an `Error`.
 pub const MAX_SIZE: usize = 100_000;
 
+/// How much weight (see [`MAX_SIZE`]) a step pays for: copying, comparing or making a value
+/// of this weight costs a step more, so that memory and time stay in proportion to the
+/// budget whatever the values are. A number, a boolean or a short text costs nothing extra.
+const WEIGHT_PER_STEP: usize = 100;
+
 /// One step of a path with its evaluated index: `connection_points[2]` is
 /// `Step { name: "connection_points", index: Some(Num(2)) }`.
 #[derive(Clone, Debug, PartialEq)]
@@ -43,11 +48,16 @@ pub struct Options {
     pub budget: u64,
     /// Comparisons and logic give 1 and 0 instead of true and false (the template dialect).
     pub numeric_bool: bool,
+    /// `pi` and `e` are constants when the model has no such name (a format).
+    pub constants: bool,
+    /// `if(c, a, b)` evaluates only the branch it takes (a format); otherwise all three
+    /// values are evaluated, as templates always did.
+    pub lazy_if: bool,
 }
 
 impl Default for Options {
     fn default() -> Options {
-        Options { budget: DEFAULT_BUDGET, numeric_bool: false }
+        Options { budget: DEFAULT_BUDGET, numeric_bool: false, constants: true, lazy_if: true }
     }
 }
 
@@ -95,6 +105,29 @@ impl Eval<'_> {
         if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
     }
 
+    /// Pays for handling a value of `weight`.
+    fn charge(&mut self, weight: usize) -> Result<(), Fail> {
+        self.steps = self.steps.saturating_add((weight / WEIGHT_PER_STEP) as u64);
+        if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
+    }
+
+    /// Pays for looking at (comparing, turning into text) these values.
+    fn work(&mut self, values: &[&Value]) -> Result<(), Fail> {
+        let weight = values.iter().fold(0usize, |sum, v| sum.saturating_add(weight_of(v)));
+        self.charge(weight)
+    }
+
+    /// A value the evaluator made or got from the model: not longer than [`MAX_SIZE`], and
+    /// paid for by its weight.
+    fn take(&mut self, v: Value) -> Res {
+        let weight = match weight(&v, MAX_SIZE) {
+            Ok(left) => MAX_SIZE - left,
+            Err(()) => return Err(too_long()),
+        };
+        self.charge(weight)?;
+        Ok(v)
+    }
+
     fn boolean(&self, b: bool) -> Value {
         if self.options.numeric_bool { Value::Num(f64::from(u8::from(b))) } else { Value::Bool(b) }
     }
@@ -104,17 +137,23 @@ impl Eval<'_> {
         match &e.kind {
             Kind::Num(x) => Ok(Value::Num(*x)),
             Kind::Quantity(x, u) => Ok(Value::quantity(*x, u)),
-            Kind::Text(t) => Ok(Value::Text(t.clone())),
+            Kind::Text(t) => {
+                self.charge(t.len())?;
+                Ok(Value::Text(t.clone()))
+            }
             Kind::Bool(b) => Ok(Value::Bool(*b)),
             Kind::Empty => Ok(Value::Empty),
             Kind::Path(segs) => self.path(segs),
             Kind::List(items) => {
                 let mut v = Vec::with_capacity(items.len());
+                let mut held = 1;
                 for i in items {
                     self.tick()?;
-                    v.push(self.eval(i)?);
+                    let item = self.eval(i)?;
+                    grow(&mut held, weight_of(&item))?;
+                    v.push(item);
                 }
-                sized(Value::List(v))
+                self.take(Value::List(v))
             }
             Kind::Unary(Un::Neg, x) => Ok(negate(self.eval(x)?)?),
             Kind::Unary(Un::Not, x) => {
@@ -124,11 +163,14 @@ impl Eval<'_> {
             Kind::Binary(op, a, b) => self.binary(*op, a, b),
             Kind::Between(v, lo, hi) => {
                 let (v, lo, hi) = (self.eval(v)?, self.eval(lo)?, self.eval(hi)?);
+                self.work(&[&v, &lo, &hi])?;
                 let inside = order(&v, &lo)? != Ordering::Less && order(&v, &hi)? != Ordering::Greater;
                 Ok(self.boolean(inside))
             }
             Kind::In(v, list) => {
                 let (v, list) = (self.eval(v)?, self.eval(list)?);
+                let candidates = if let Value::List(items) = &list { items.len() } else { 1 };
+                self.charge(weight_of(&list).saturating_add(candidates.saturating_mul(weight_of(&v))))?;
                 let found = match &list {
                     Value::List(items) => items.iter().any(|i| equals(&v, i)),
                     other => equals(&v, other),
@@ -157,8 +199,9 @@ impl Eval<'_> {
     fn path(&mut self, segs: &[Seg]) -> Res {
         if let [s] = segs {
             if s.index.is_none() {
-                if let Some((_, v)) = self.scope.iter().rev().find(|(n, _)| *n == s.name) {
-                    return Ok(v.clone());
+                if let Some(at) = self.scope.iter().rposition(|(n, _)| *n == s.name) {
+                    self.charge(weight_of(&self.scope[at].1))?;
+                    return Ok(self.scope[at].1.clone());
                 }
             }
         }
@@ -172,10 +215,10 @@ impl Eval<'_> {
         }
         match self.resolve.path(&steps) {
             Ok(Value::Error(m)) | Err(ResolveError::Message(m)) => Err(Fail::Error(m)),
-            Ok(v) => Ok(v),
+            Ok(v) => self.take(v),
             Err(ResolveError::Unknown) => match steps.as_slice() {
-                [Step { name, index: None }] if name == "pi" => Ok(Value::Num(std::f64::consts::PI)),
-                [Step { name, index: None }] if name == "e" => Ok(Value::Num(std::f64::consts::E)),
+                [Step { name, index: None }] if name == "pi" && self.options.constants => Ok(Value::Num(std::f64::consts::PI)),
+                [Step { name, index: None }] if name == "e" && self.options.constants => Ok(Value::Num(std::f64::consts::E)),
                 _ => {
                     let dotted = steps.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(".");
                     Err(Fail::Error(tr_fmt!("Unknown name {} in the formula", dotted)))
@@ -200,12 +243,13 @@ impl Eval<'_> {
             }
             Bin::Eq | Bin::Ne | Bin::Lt | Bin::Le | Bin::Gt | Bin::Ge => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
+                self.work(&[&l, &r])?;
                 let holds = compare(op, &l, &r)?;
                 Ok(self.boolean(holds))
             }
             Bin::Join => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
-                sized(Value::Text(l.text() + &r.text()))
+                self.take(Value::Text(l.text() + &r.text()))
             }
             _ => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
@@ -230,18 +274,28 @@ impl Eval<'_> {
         self.tick()?;
         Ok(match pattern {
             Pattern::Any => true,
-            Pattern::Value(e) => equals(v, &self.eval(e)?),
+            Pattern::Value(e) => {
+                let x = self.eval(e)?;
+                self.work(&[v, &x])?;
+                equals(v, &x)
+            }
             Pattern::Range(lo, hi) => {
                 let (lo, hi) = (self.eval(lo)?, self.eval(hi)?);
+                self.work(&[v, &lo, &hi])?;
                 order(v, &lo)? != Ordering::Less && order(v, &hi)? != Ordering::Greater
             }
-            Pattern::Cmp(op, e) => compare(*op, v, &self.eval(e)?)?,
+            Pattern::Cmp(op, e) => {
+                let x = self.eval(e)?;
+                self.work(&[v, &x])?;
+                compare(*op, v, &x)?
+            }
         })
     }
 
     fn call(&mut self, name: &str, args: &[Arg]) -> Res {
         let value = self.call_unsized(name, args)?;
-        sized(value)
+        // These hand on a value that was paid for when it was made.
+        if matches!(name, "if" | "coalesce" | "default") { Ok(value) } else { self.take(value) }
     }
 
     fn call_unsized(&mut self, name: &str, args: &[Arg]) -> Res {
@@ -251,8 +305,13 @@ impl Eval<'_> {
         match name {
             "if" => {
                 arity(name, args.len() == 3)?;
-                let branch = if self.eval(&args[0].value)?.truth() { 1 } else { 2 };
-                self.eval(&args[branch].value)
+                if self.options.lazy_if {
+                    let branch = if self.eval(&args[0].value)?.truth() { 1 } else { 2 };
+                    return self.eval(&args[branch].value);
+                }
+                let (condition, then) = (self.eval(&args[0].value)?, self.eval(&args[1].value)?);
+                let otherwise = self.eval(&args[2].value)?;
+                Ok(if condition.truth() { then } else { otherwise })
             }
             "coalesce" => {
                 for a in args {
@@ -272,8 +331,11 @@ impl Eval<'_> {
             "sep" => Err(Fail::Error(tr_fmt!("{} belongs inside join", name))),
             _ => {
                 let mut values = Vec::with_capacity(args.len());
+                let mut held = 0;
                 for a in args {
-                    values.push(self.eval(&a.value)?);
+                    let v = self.eval(&a.value)?;
+                    grow(&mut held, weight_of(&v))?;
+                    values.push(v);
                 }
                 Ok(function(name, &values)?)
             }
@@ -287,17 +349,36 @@ impl Eval<'_> {
     fn join(&mut self, args: &[Arg]) -> Res {
         arity("join", !args.is_empty())?;
         let separator = self.eval(&args[0].value)?.text();
+        let mut held = separator.len();
         let mut items = Vec::new();
         for a in &args[1..] {
             self.tick()?;
             match &a.value.kind {
-                Kind::Call(name, parts) if name == "sep" => items.push(self.separator(parts)?),
+                Kind::Call(name, parts) if name == "sep" => {
+                    let item = self.separator(parts)?;
+                    if let Item::Separator { text, .. } = &item {
+                        grow(&mut held, text.len() + 1)?;
+                    }
+                    items.push(item);
+                }
                 _ => match self.eval(&a.value)? {
-                    Value::List(list) => items.extend(list.into_iter().map(|v| Item::Value(v.text()))),
-                    v => items.push(Item::Value(v.text())),
+                    Value::List(list) => {
+                        for v in list {
+                            let text = v.text();
+                            grow(&mut held, text.len() + 1)?;
+                            items.push(Item::Value(text));
+                        }
+                    }
+                    v => {
+                        let text = v.text();
+                        grow(&mut held, text.len() + 1)?;
+                        items.push(Item::Value(text));
+                    }
                 },
             }
         }
+        // The separator may stand between any two of the values.
+        grow(&mut held, separator.len().saturating_mul(items.len()))?;
         Ok(Value::Text(assemble(&separator, &items)))
     }
 
@@ -355,6 +436,7 @@ fn assemble(default: &str, items: &[Item]) -> String {
 }
 
 /// The weight of a value (see [`MAX_SIZE`]); counting stops once it is over the limit.
+/// Returns what is left of `left`.
 fn weight(v: &Value, mut left: usize) -> Result<usize, ()> {
     let mut stack = vec![v];
     while let Some(v) = stack.pop() {
@@ -371,12 +453,24 @@ fn weight(v: &Value, mut left: usize) -> Result<usize, ()> {
     Ok(left)
 }
 
-/// The value itself, or an error when it is too long.
-fn sized(v: Value) -> Res {
-    match weight(&v, MAX_SIZE) {
-        Ok(_) => Ok(v),
-        Err(()) => Err(Fail::Error(tr_fmt!("The value is longer than {} characters", MAX_SIZE))),
+/// The whole weight of a value.
+fn weight_of(v: &Value) -> usize {
+    match v {
+        Value::Text(t) | Value::Error(t) => t.len(),
+        Value::List(_) => weight(v, usize::MAX).map_or(usize::MAX, |left| usize::MAX - left),
+        _ => 1,
     }
+}
+
+fn too_long() -> Fail {
+    Fail::Error(tr_fmt!("The value is longer than {} characters", MAX_SIZE))
+}
+
+/// Adds `weight` to what is held at once while a list, the values of a call or a join are
+/// collected, and stops as soon as it is over the limit.
+fn grow(held: &mut usize, weight: usize) -> Result<(), Fail> {
+    *held = held.saturating_add(weight);
+    if *held > MAX_SIZE { Err(too_long()) } else { Ok(()) }
 }
 
 fn arity(name: &str, ok: bool) -> Result<(), Fail> {
@@ -393,19 +487,30 @@ fn finite(x: f64) -> Result<f64, String> {
 
 fn negate(v: Value) -> Result<Value, String> {
     match v {
+        // A temperature is negated in its own unit: -5 degC is not minus its kelvin.
+        Value::Quantity { si, group, unit } if unit.offset != 0.0 => {
+            Ok(Value::Quantity { si: finite(unit.to_si(-unit.from_si(si)))?, group, unit })
+        }
         Value::Quantity { si, group, unit } => Ok(Value::Quantity { si: -si, group, unit }),
         other => Ok(Value::Num(-other.num()?)),
     }
 }
 
-/// Whether two values are equal: numbers and quantities by value (a quantity only to
-/// one of its group), empty to anything with nothing to show, anything else by its text.
+/// Two quantities are equal when they differ by no more than the rounding of converting
+/// them: `700 mA` is `0.7 A`.
+fn close(x: f64, y: f64) -> bool {
+    x == y || (x - y).abs() <= 1e-12 * x.abs().max(y.abs())
+}
+
+/// Whether two values are equal: numbers by value, quantities by value (a quantity only to
+/// one of its group, up to rounding), empty to anything with nothing to show, anything
+/// else by its text.
 fn equals(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Num(x), Value::Num(y)) => x == y,
         (Value::Bool(x), Value::Bool(y)) => x == y,
         (Value::Bool(_), Value::Num(_)) | (Value::Num(_), Value::Bool(_)) => a.num() == b.num(),
-        (Value::Quantity { si: x, group: g, .. }, Value::Quantity { si: y, group: h, .. }) => g == h && x == y,
+        (Value::Quantity { si: x, group: g, .. }, Value::Quantity { si: y, group: h, .. }) => g == h && close(*x, *y),
         (Value::Date(x), Value::Date(y)) => x == y,
         (Value::List(x), Value::List(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| equals(p, q)),
         (Value::Empty, o) | (o, Value::Empty) => o.is_empty(),
@@ -417,7 +522,12 @@ fn equals(a: &Value, b: &Value) -> bool {
 /// numbers are numbers).
 fn order(a: &Value, b: &Value) -> Result<Ordering, String> {
     let (x, y) = match (a, b) {
-        (Value::Quantity { si: x, group: g, .. }, Value::Quantity { si: y, group: h, .. }) if g == h => (*x, *y),
+        (Value::Quantity { si: x, group: g, .. }, Value::Quantity { si: y, group: h, .. }) if g == h => {
+            if close(*x, *y) {
+                return Ok(Ordering::Equal);
+            }
+            (*x, *y)
+        }
         (Value::Quantity { .. }, _) | (_, Value::Quantity { .. }) => return Err(mixed(a, b)),
         (Value::Date(x), Value::Date(y)) => return Ok(x.cmp(y)),
         _ => (a.num()?, b.num()?),
@@ -453,20 +563,39 @@ fn calculate(op: Bin, x: f64, y: f64) -> Result<f64, String> {
 }
 
 /// `+ - * / mod rem div ^` on numbers and quantities: a quantity keeps the unit of its
-/// first operand; the ratio of two quantities of a group is a number.
+/// first operand; the ratio of two quantities of a group is a number. A unit with an offset
+/// (a temperature) calculates with its own number: `20 degC + 5 degC` is `25 degC`, `10 degC * 2`
+/// is `20 degC`; the second value of a sum is a difference.
 fn arithmetic(op: Bin, a: &Value, b: &Value) -> Result<Value, String> {
     match (a, b) {
-        (Value::Quantity { si: x, group: g, unit }, Value::Quantity { si: y, group: h, .. }) if g == h => match op {
-            Bin::Add | Bin::Sub | Bin::Mod | Bin::Rem => {
-                Ok(Value::Quantity { si: calculate(op, *x, *y)?, group: *g, unit })
+        (Value::Quantity { si: x, group: g, unit }, Value::Quantity { si: y, group: h, unit: other }) if g == h => {
+            let offset = unit.offset != 0.0 || other.offset != 0.0;
+            match op {
+                Bin::Add | Bin::Sub if offset => {
+                    let delta = if other.offset != 0.0 { other.from_si(*y) * other.factor } else { *y };
+                    let si = finite(if op == Bin::Add { x + delta } else { x - delta })?;
+                    Ok(Value::Quantity { si, group: *g, unit })
+                }
+                Bin::Add | Bin::Sub | Bin::Mod | Bin::Rem if !offset => {
+                    Ok(Value::Quantity { si: calculate(op, *x, *y)?, group: *g, unit })
+                }
+                Bin::Div if offset => Ok(Value::Num(calculate(op, unit.from_si(*x), other.from_si(*y))?)),
+                Bin::Div => Ok(Value::Num(calculate(op, *x, *y)?)),
+                _ => Err(mixed(a, b)),
             }
-            Bin::Div => Ok(Value::Num(calculate(op, *x, *y)?)),
-            _ => Err(mixed(a, b)),
-        },
+        }
         (Value::Quantity { si, group, unit }, other) if matches!(op, Bin::Mul | Bin::Div) => {
+            if unit.offset != 0.0 {
+                let n = calculate(op, unit.from_si(*si), other.num()?)?;
+                return Ok(Value::Quantity { si: finite(unit.to_si(n))?, group: *group, unit });
+            }
             Ok(Value::Quantity { si: calculate(op, *si, other.num()?)?, group: *group, unit })
         }
         (other, Value::Quantity { si, group, unit }) if op == Bin::Mul => {
+            if unit.offset != 0.0 {
+                let n = calculate(op, other.num()?, unit.from_si(*si))?;
+                return Ok(Value::Quantity { si: finite(unit.to_si(n))?, group: *group, unit });
+            }
             Ok(Value::Quantity { si: calculate(op, other.num()?, *si)?, group: *group, unit })
         }
         (Value::Quantity { .. }, _) | (_, Value::Quantity { .. }) => Err(mixed(a, b)),

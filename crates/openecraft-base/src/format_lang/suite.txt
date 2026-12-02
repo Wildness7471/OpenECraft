@@ -596,3 +596,31 @@ budget: 3
 let a = 1 + 2 + 3
 7
 => error: more than 3 steps
+
+## a negative temperature keeps its unit
+-5 degC
+=> -5 degC
+
+## the absolute value of a negative temperature
+abs(-5 degC)
+=> 5 degC
+
+## a temperature range with negative limits
+match 0 degC { -5 degC .. 40 degC => "in", _ => "out" }
+=> in
+
+## temperatures add in their own unit
+20 degC + 5 degC
+=> 25 degC
+
+## quantities in other units of one value are equal
+700 mA = 0.7 A
+=> true
+
+## quantities in other units compare at the limit
+2300 mA <= 2.3 A and 690 mA >= 0.69 A
+=> true
+
+## a number too large for a number is a syntax error
+1e999
+=> error: at 1e999
