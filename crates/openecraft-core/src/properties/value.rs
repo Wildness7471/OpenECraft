@@ -26,9 +26,9 @@ impl PropValue {
             PropValue::None => String::new(),
             PropValue::Text(s) | PropValue::Date(s) | PropValue::DateTime(s) => s.clone(),
             PropValue::Int(n) => n.to_string(),
-            PropValue::Real(x) => number_text(*x),
+            PropValue::Real(x) => x.to_string(),
             PropValue::Bool(b) => b.to_string(),
-            PropValue::Quantity { si, .. } => number_text(*si),
+            PropValue::Quantity { si, group } => format!("{} {}", number_text(*si), group.base().symbol),
         }
     }
 
@@ -49,10 +49,16 @@ impl PropValue {
     }
 }
 
-/// A number without trailing zeros ("5500", "0.5"); rounded to 9 digits against float noise.
+/// A number without trailing zeros ("5500", "0.5"); rounded to 12 significant digits against float noise.
 pub(super) fn number_text(x: f64) -> String {
-    let rounded = (x * 1e9).round() / 1e9;
-    if rounded.abs() < 1e15 { rounded.to_string() } else { x.to_string() }
+    format!("{x:.11e}").parse::<f64>().unwrap_or(x).to_string()
+}
+
+/// `YYYY-MM-DD`.
+pub(super) fn date(v: &str) -> Option<String> {
+    let parts: Vec<&str> = v.split('-').collect();
+    let ok = parts.len() == 3 && parts[0].len() == 4 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
+    ok.then(|| v.to_string())
 }
 
 /// `YYYY-MM-DD HH:MM` or `YYYY-MM-DDTHH:MM`, as `YYYY-MM-DDTHH:MM`.
@@ -81,8 +87,8 @@ impl PropDef {
                 "false" => PropValue::Bool(false),
                 _ => as_text(),
             },
-            DataType::Date => PropValue::Date(text.to_string()),
-            DataType::DateTime => PropValue::DateTime(text.to_string()),
+            DataType::Date => date(text).map_or_else(as_text, PropValue::Date),
+            DataType::DateTime => date_time(text).map_or_else(as_text, PropValue::DateTime),
             DataType::Quantity => match (self.unit_group(), text.parse()) {
                 (Some(group), Ok(si)) => PropValue::Quantity { si, group },
                 _ => as_text(),

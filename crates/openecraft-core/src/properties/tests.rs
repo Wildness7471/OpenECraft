@@ -446,7 +446,9 @@ fn quantity_is_parsed_with_its_unit_stored_in_si_and_shown_in_the_unit_asked() {
     set(&mut prj, &dev, "user.power", "2 hp").unwrap();
     assert_eq!(get(&prj, &dev, "user.power"), "1491.399744");
     set(&mut prj, &dev, "user.power", "300").unwrap();
-    assert_eq!(get(&prj, &dev, "user.power"), "300", "no unit means the base unit");
+    assert_eq!(get(&prj, &dev, "user.power"), "300000", "no unit means the unit of the property");
+    set(&mut prj, &dev, "user.power", "5.5").unwrap();
+    assert_eq!(display(&prj, &dev, "user.power"), "5.5 kW");
     set_value(&mut prj, &dev, "user.power", &PropValue::Quantity { si: 750.0, group: crate::units::UnitGroup::Power }).unwrap();
     assert_eq!(display(&prj, &dev, "user.power"), "0.75 kW");
     set(&mut prj, &dev, "user.power", "").unwrap();
@@ -519,4 +521,33 @@ fn unit_group_keys_round_trip() {
         assert_eq!(crate::units::UnitGroup::from_key(g.key()), Some(*g));
     }
     assert_eq!(crate::units::UnitGroup::from_key("nonsense"), None);
+}
+
+#[test]
+fn small_and_large_numbers_keep_their_digits_without_float_noise() {
+    let (mut prj, dev) = typed("user.r", DataType::Real, "", "");
+    set_value(&mut prj, &dev, "user.r", &PropValue::Real(1e-12)).unwrap();
+    assert_eq!(get_value(&prj, &dev, "user.r"), PropValue::Real(1e-12));
+    let (mut prj, dev) = typed("user.a", DataType::Quantity, "area", "mm2");
+    set(&mut prj, &dev, "user.a", "0.0001 mm2").unwrap();
+    assert_ne!(get(&prj, &dev, "user.a"), "0");
+    assert_eq!(value::number_text(1.1 * 3.6e9), "3960000000");
+}
+
+#[test]
+fn unknown_unit_group_is_refused_when_defined() {
+    let mut prj = Project::default();
+    let d = |g: &str| PropDef { key: "user.p".into(), name: "P".into(), class: ObjectClass::Device, ty: DataType::Quantity, unit_group: g.into(), ..Default::default() };
+    assert!(define(&mut prj, d("Power")).is_err());
+    assert!(define(&mut prj, d("pwr")).is_err());
+    assert!(define(&mut prj, d("power")).is_ok());
+}
+
+#[test]
+fn stored_text_that_does_not_fit_a_date_type_stays_text() {
+    let dt = PropDef { ty: DataType::DateTime, ..Default::default() };
+    let d = PropDef { ty: DataType::Date, ..Default::default() };
+    assert_eq!(dt.parse_value("next week"), PropValue::Text("next week".into()));
+    assert_eq!(d.parse_value("soon"), PropValue::Text("soon".into()));
+    assert_eq!(dt.parse_value("2026-12-01 10:30"), PropValue::DateTime("2026-12-01T10:30".into()));
 }

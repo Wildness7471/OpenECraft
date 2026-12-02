@@ -230,7 +230,7 @@ impl PropDef {
         let bad = || tr_fmt!("{}: invalid value \"{}\" ({})", self.title(), v, self.ty.title());
         match self.ty {
             DataType::Quantity => match self.unit_group() {
-                Some(g) => crate::units::parse(v, g).map(value::number_text).map_err(|_| bad()),
+                Some(g) => crate::units::parse_in(v, g, g.unit(&self.unit).unwrap_or(g.base())).map(value::number_text).map_err(|_| bad()),
                 None => Ok(v.to_string()),
             },
             DataType::DateTime => value::date_time(v).ok_or_else(bad),
@@ -247,11 +247,7 @@ impl PropDef {
             },
             DataType::Choice if self.choices.is_empty() => Ok(v.to_string()),
             DataType::Choice => self.choices.iter().find(|c| c.eq_ignore_ascii_case(v)).cloned().ok_or_else(|| tr_fmt!("{}: \"{}\" is not one of {}", self.title(), v, self.choices.join(", "))),
-            DataType::Date => {
-                let parts: Vec<&str> = v.split('-').collect();
-                let ok = parts.len() == 3 && parts[0].len() == 4 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
-                ok.then(|| v.to_string()).ok_or_else(bad)
-            }
+            DataType::Date => value::date(v).ok_or_else(bad),
         }
     }
 
@@ -458,6 +454,9 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     }
     if matches!(d.class, ObjectClass::Part) {
         return Err(tr("Part data is maintained in the parts management").into());
+    }
+    if !d.unit_group.is_empty() && d.unit_group().is_none() {
+        return Err(tr_fmt!("Unknown unit group: {}", d.unit_group));
     }
     let d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
     match prj.property_db.properties.iter_mut().find(|x| x.key == d.key) {

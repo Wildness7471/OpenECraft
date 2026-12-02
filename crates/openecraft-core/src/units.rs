@@ -207,12 +207,17 @@ static UNITS: &[Unit] = &[
 /// Reads a number with a decimal point or comma and an optional unit ("1,5 kW"; no
 /// unit means the base unit of the group) and returns the value in the SI base unit.
 pub fn parse(text: &str, group: UnitGroup) -> Result<f64, UnitError> {
+    parse_in(text, group, group.base())
+}
+
+/// Like [`parse`], but a number without a unit is read in `default`.
+pub fn parse_in(text: &str, group: UnitGroup, default: &Unit) -> Result<f64, UnitError> {
     let text = text.trim();
     let split = text.find(|c: char| !(c.is_ascii_digit() || "+-.,".contains(c))).unwrap_or(text.len());
     let (number, symbol) = (text[..split].trim(), text[split..].trim());
     let number = normalize(number).ok_or_else(|| UnitError::NoNumber(text.to_string()))?;
     let unit = if symbol.is_empty() {
-        group.base()
+        default
     } else {
         group.unit(symbol).ok_or_else(|| UnitError::UnknownUnit(symbol.to_string()))?
     };
