@@ -1,6 +1,7 @@
 use super::*;
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::sample::EXAMPLES;
+use openecraft_query::{Db, Error, Query};
 
 fn inputs(prj: &Project) -> (Vec<RoutedWire>, Vec<Connection>, Netlist) {
     let mut q = NetQueries::default();
@@ -88,7 +89,6 @@ fn same(a: &Routing, b: &Routing, what: &str) {
     assert_eq!(a.items.len(), b.items.len(), "{what}: items");
     for (x0, y0) in a.items.iter().zip(&b.items) {
         let (x, y) = (format!("{x0:?}"), format!("{y0:?}"));
-        assert!(x == y || x0.key != y0.key || x0.status == y0.status || { eprintln!("STATUS {} {:?} / {:?}", x0.key, x0.status, y0.status); false });
         let at = x.chars().zip(y.chars()).position(|(p, q)| p != q).unwrap_or(0);
         assert!(x == y, "{what}: item differs at {at}: {} / {}", &x[at.saturating_sub(150)..(at + 100).min(x.len())], &y[at.saturating_sub(150)..(at + 100).min(y.len())]);
     }
@@ -147,6 +147,18 @@ fn moving_a_part_routes_its_component_only() {
     assert_eq!(q.recomputed("routing_component"), 4);
 }
 
+
+/// Reads the length of a route only, as a check or a report would.
+const DEPENDENT: Query<(u64, String), u32> = Query { name: "dependent", run: dependent };
+
+fn dependent(db: &Db, arg: (u64, String)) -> Result<u32, Error> {
+    Ok(db.get(&LENGTH, arg)?.unwrap_or(0))
+}
+
+fn read_lengths(q: &RouteQueries, keys: &[String]) -> Vec<u32> {
+    keys.iter().map(|k| *q.db.get(&DEPENDENT, (q.owner[k], k.clone())).unwrap()).collect()
+}
+
 #[test]
 fn a_route_that_stays_as_it_is_stops_what_reads_its_length() {
     let prj = crate::sample::example("industrial_main_distribution").unwrap();
@@ -154,8 +166,9 @@ fn a_route_that_stays_as_it_is_stops_what_reads_its_length() {
     both(&prj, &mut q);
     let keys: Vec<String> = jobs_of(&prj).into_iter().map(|j| j.key).collect();
     let before: Vec<_> = keys.iter().map(|k| (q.route(k), q.route_length(k))).collect();
-    let (routes, lengths) = (q.recomputed("route"), q.recomputed("route_length"));
-    assert_eq!((routes, lengths), (keys.len(), keys.len()));
+    let lengths_before = read_lengths(&q, &keys);
+    let (routes, lengths, readers) = (q.recomputed("route"), q.recomputed("route_length"), q.recomputed("dependent"));
+    assert_eq!((routes, lengths, readers), (keys.len(), keys.len(), keys.len()));
     // The device the last route ends at moves: the routes before it stay as they were.
     let last = jobs_of(&prj).pop().unwrap();
     let id = last.ends.iter().find_map(|e| e.item).unwrap();
@@ -169,24 +182,55 @@ fn a_route_that_stays_as_it_is_stops_what_reads_its_length() {
     assert!(changed >= 1 && changed < keys.len(), "{changed} of {} routes changed", keys.len());
     assert_eq!(q.recomputed("route") - routes, keys.len(), "every route reads its component");
     assert_eq!(q.recomputed("route_length") - lengths, changed, "the lengths of the routes that did not change are not read again");
+    // What reads a length runs again only where the length differs, not where only the points do.
+    let lengths_after = read_lengths(&q, &keys);
+    let differs = lengths_before.iter().zip(&lengths_after).filter(|(b, a)| b != a).count();
+    assert!(differs >= 1, "a length changed");
+    assert_eq!(q.recomputed("dependent") - readers, differs, "readers of equal lengths are not run again");
+    assert!(differs <= changed);
 }
 
 #[test]
 fn the_routing_is_the_same_on_every_build() {
-    let mut prj = crate::sample::example("building_services").unwrap();
+    let prj = split(&crate::sample::example("industrial_main_distribution").unwrap());
     let (wiring, conns, open) = inputs(&prj);
     let jobs = super::super::jobs(&prj, &wiring, &conns, &open);
-    let run = |prj: &Project, jobs: Vec<Job>| {
+    let run = |q: &mut RouteQueries, prj: &Project| {
         let mut w = wiring.clone();
-        (RouteQueries::default().routing(prj, &mut w, jobs, &|_, _| {}), w)
+        (q.routing(prj, &mut w, jobs.clone(), &|_, _| {}), w)
     };
-    let first = run(&prj, jobs.clone());
-    assert!(run(&prj, jobs.clone()) == first, "repeated");
-    // The cables and the order of the jobs listed the other way round.
-    prj.cables.reverse();
-    let reversed = super::super::jobs(&prj, &wiring, &conns, &open);
-    assert!(reversed == jobs, "the jobs come in the order of their keys");
-    assert!(run(&prj, reversed) == first, "reordered");
+    let first = run(&mut RouteQueries::default(), &prj);
+    assert!(run(&mut RouteQueries::default(), &prj) == first, "repeated");
+    // Every component routed again on a warm database: parts moved, then back.
+    let mut moved = prj.clone();
+    for e in &mut moved.layout.enclosures {
+        e.items.iter_mut().for_each(|i| i.x += 40.0);
+    }
+    let mut q = RouteQueries::default();
+    assert!(run(&mut q, &prj) == first, "warm");
+    run(&mut q, &moved);
+    assert!(run(&mut q, &prj) == first, "moved and back");
 }
 
-
+#[test]
+fn a_route_that_cannot_be_laid_costs_its_own_component_the_straight_ways_out_only() {
+    let prj = split(&crate::sample::example("industrial_main_distribution").unwrap());
+    let (wiring, conns, open) = inputs(&prj);
+    let jobs = super::super::jobs(&prj, &wiring, &conns, &open);
+    let (of_job, _) = components(&prj, &jobs);
+    let run = |jobs: Vec<Job>| {
+        let mut w = wiring.clone();
+        RouteQueries::default().routing(&prj, &mut w, jobs, &|_, _| {})
+    };
+    let clean = run(jobs.clone());
+    let mut broken = jobs.clone();
+    // The first route ends at a place no route can come to.
+    broken[0].ends.iter_mut().for_each(|e| e.point = e.point.map(|p| [p[0] + 1.0e6, p[1], p[2]]));
+    let routing = run(broken);
+    assert!(routing.items.iter().any(|i| !i.routed()), "one route is stuck");
+    let others: Vec<&Job> = jobs.iter().enumerate().filter(|(n, _)| of_job[*n] != of_job[0]).map(|(_, j)| j).collect();
+    assert!(!others.is_empty());
+    for j in &others {
+        assert!(routing.item(&j.key) == clean.item(&j.key), "{}: the other component keeps its straight ways out", j.key);
+    }
+}

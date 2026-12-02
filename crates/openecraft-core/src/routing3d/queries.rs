@@ -21,16 +21,31 @@
 //! the cell, which is the same wherever a space is built, so a result is the same on every
 //! build and in every order of the jobs of other components.
 //!
+//! Where a component cannot route a route, the straight ways out of the ends are given up
+//! ([`super::route_straight_out_reach`]) by the jobs of that component only: independent
+//! components do not lose them for a failure elsewhere, so the other components keep
+//! them, where [`super::route_straight_out`] takes them from the jobs of the whole project.
+//!
 //! The merge of the components is the routing of the project. With several components the
 //! order of bundles and problems is by component, not by job as in [`super::route_straight_out`],
 //! which stays the oracle of the equality tests.
 
 use super::{panel, Job, Project, Routing, RoutedItem, RoutedWire, RouteKind, ROUTING_THREADS};
 use openecraft_query::{Db, Durability, Error, Query};
+use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The component of the jobs that are in no enclosure.
 const UNPLACED: u64 = u64::MAX;
+
+type Sink = (*const (dyn Fn(usize, usize) + 'static), usize, usize);
+
+thread_local! {
+    /// Where the routing being computed tells its progress, with the jobs done before the
+    /// component and all jobs (a query is a plain function of the database, so the sink,
+    /// which is no input, is handed over here).
+    static PROGRESS: Cell<Option<Sink>> = const { Cell::new(None) };
+}
 
 /// What the router reads for one component.
 #[derive(Clone, PartialEq)]
@@ -58,7 +73,14 @@ const LENGTH: Query<(u64, String), Option<u32>> = Query { name: "route_length", 
 fn routing_component(db: &Db, k: u64) -> Result<Part, Error> {
     let input = db.input::<u64, Input>("component", &k)?;
     let Input { view, jobs, mut wires, reach, .. } = Input::clone(&input);
-    let routing = super::route_straight_out_reach(&view, &mut wires, jobs, &|_, _| {}, crate::parallel::threads().min(ROUTING_THREADS), reach);
+    let sink = PROGRESS.with(Cell::get);
+    let progress = |n: usize, _: usize| {
+        // SAFETY: `RouteQueries::routing` sets the sink from a reference that outlives its `db.get` and clears it after.
+        if let Some((f, done, all)) = sink {
+            unsafe { (*f)(done + n, all) }
+        }
+    };
+    let routing = super::route_straight_out_reach(&view, &mut wires, jobs, &progress, crate::parallel::threads().min(ROUTING_THREADS), reach);
     Ok(Part { routing, wires })
 }
 
@@ -153,8 +175,8 @@ impl RouteQueries {
     }
 
     /// The routing of `jobs` (all of a project) with the components brought up to date;
-    /// `wiring` gets the wires as routed. `progress` is told the jobs done before each
-    /// component that has to be routed.
+    /// `wiring` gets the wires as routed. `progress` is told the routes done while
+    /// the components that have to be routed are.
     pub(super) fn routing(&mut self, prj: &Project, wiring: &mut [RoutedWire], jobs: Vec<Job>, progress: &dyn Fn(usize, usize)) -> Routing {
         let (of_job, of_enclosure) = components(prj, &jobs);
         let reach = jobs.iter().filter(|j| j.kind != RouteKind::Wire).map(|j| j.diameter / 2.0).fold(0.0, f32::max);
@@ -192,9 +214,13 @@ impl RouteQueries {
         let mut parts = Vec::new();
         let mut done = 0;
         for (&k, list) in &at {
-            progress(done, jobs.len());
+            // SAFETY: only the lifetime is erased; the sink is cleared before `progress` can end.
+            let f = unsafe { std::mem::transmute::<&dyn Fn(usize, usize), *const (dyn Fn(usize, usize) + 'static)>(progress) };
+            PROGRESS.with(|p| p.set(Some((f, done, jobs.len()))));
+            let part = self.db.get(&COMPONENT, k);
+            PROGRESS.with(|p| p.set(None));
             done += list.len();
-            match self.db.get(&COMPONENT, k) {
+            match part {
                 Ok(part) => parts.push(part),
                 // Cancelled or broken: the whole routing as before, from the wires as they were.
                 Err(_) => return super::route_straight_out(prj, wiring, jobs, progress, crate::parallel::threads().min(ROUTING_THREADS)),
