@@ -231,6 +231,7 @@ Cam profile switch NC	Kurvenschalter Öffner	Interrupteur à profil de came NF	I
 Cam profile switch NO	Kurvenschalter Schließer	Interrupteur à profil de came NO	Interruptor de perfil de leva NA
 Cam switch NC	Nockenschalter Öffner	Interrupteur à came NF	Interruptor de leva NC
 Cam switch NO	Nockenschalter Schließer	Interrupteur à came NO	Interruptor de leva NA
+Cannot compare {} with {}	{} lässt sich nicht mit {} vergleichen	Impossible de comparer {} avec {}	No se puede comparar {} con {}
 Cannot delete {}: {}	{} kann nicht gelöscht werden: {}	Impossible de supprimer {} : {}	No se puede borrar {}: {}
 Cannot read the DWG file: {}	Die DWG-Datei kann nicht gelesen werden: {}	Impossible de lire le fichier DWG : {}	No se puede leer el archivo DWG: {}
 Capacitive sensor, 2-wire	Kapazitiver Sensor, 2-Leiter	Capteur capacitif, 2 fils	Sensor capacitivo, 2 hilos
@@ -1199,7 +1200,6 @@ No surge protective device at the supply (IEC 60364-4-44)	Kein Überspannungssch
 No template of the user is named {}	Keine Vorlage des Benutzers heißt {}	Aucun modèle de l'utilisateur ne s'appelle {}	Ninguna plantilla del usuario se llama {}
 No terminal {}	Keine Klemme {}	Aucune borne {}	No hay borne {}
 No twin ferrule for {} at {} (wire to {})	Keine Zwillingsaderendhülse für {} an {} (Leitung nach {})	Aucun embout double pour {} en {} (fil vers {})	Ninguna puntera doble para {} en {} (cable hacia {})
-No user defined property {}	Keine benutzerdefinierte Eigenschaft {}	Aucune propriété utilisateur {}	No hay propiedad de usuario {}
 No wall near the point	Keine Wand in der Nähe des Punkts	Aucun mur près du point	No hay ninguna pared cerca del punto
 No wall {}	Keine Wand {}	Pas de mur {}	No hay pared {}
 No wires at the pins of {}	Keine Verbindungen an den Pins von {}	Aucun fil aux broches de {}	No hay cables en los pines de {}
@@ -1216,6 +1216,7 @@ Not a PDF file	Keine PDF-Datei	Ce n'est pas un fichier PDF	No es un archivo PDF
 Not a change request file: the column \"Number\" is missing	Keine Änderungsantragsdatei: die Spalte \"Number\" fehlt	Pas un fichier de demandes de modification : la colonne \"Number\" manque	No es un archivo de solicitudes de cambio: falta la columna \"Number\"
 Not a change request file: {}	Keine Änderungsantragsdatei: {}	Pas un fichier de demandes de modification : {}	No es un archivo de solicitudes de cambio: {}
 Not a check scheme: {}	Kein Prüfschema: {}	Ce n'est pas un schéma de vérification : {}	No es un esquema de comprobación: {}
+Not a comparison: {}	Kein Vergleich: {}	Pas une comparaison : {}	No es una comparación: {}
 Not a current in A: {}	Kein Strom in A: {}	Pas un courant en A : {}	No es una corriente en A: {}
 Not a number	Keine Zahl	Pas un nombre	No es un número
 Not a number: {}	Keine Zahl: {}	Pas un nombre : {}	No es un número: {}
@@ -1223,6 +1224,7 @@ Not a packed project	Kein gepacktes Projekt	Pas un projet compressé	No es un pr
 Not a plot style table	Keine Plotstiltabelle	Ce n'est pas une table de styles de tracé	No es una tabla de estilos de trazado
 Not a project database: {}	Keine Projektdatenbank: {}	Pas une base de données de projets : {}	No es una base de datos de proyectos: {}
 Not a project of Elektroplanung (.epr)	Kein Projekt von Elektroplanung (.epr)	Pas un projet d'Elektroplanung (.epr)	No es un proyecto de Elektroplanung (.epr)
+Not a property path: {}	Kein Eigenschaftspfad: {}	Pas un chemin de propriété : {}	No es una ruta de propiedad: {}
 Not a readable PNG image: {}	Kein lesbares PNG-Bild: {}	Image PNG illisible : {}	No es una imagen PNG legible: {}
 Not a settings scheme: {}	Kein Einstellungsschema: {}	Ce n'est pas un schéma de paramètres : {}	No es un esquema de ajustes: {}
 Not a structure template: {}	Keine Strukturvorlage: {}	Pas un modèle de structure : {}	No es una plantilla de estructura: {}
@@ -1390,7 +1392,6 @@ Panel layout settings	Einstellungen Schaltschrankaufbau	Paramètres d'implantati
 Panel legend	Schaltschranklegende	Légende de l'armoire	Leyenda del armario
 Parallel to the roof on roof hooks	Parallel zum Dach auf Dachhaken	Parallèle au toit sur crochets de toit	Paralelo a la cubierta sobre ganchos de tejado
 Part accessories	Artikelzubehör	Accessoires d'articles	Accesorios de artículos
-Part data is maintained in the parts management	Artikeldaten werden in der Artikelverwaltung gepflegt	Les données d'article sont gérées dans la gestion des articles	Los datos de artículo se gestionan en la gestión de artículos
 Part description	Artikelbeschreibung	Description de l'article	Descripción del artículo
 Part differs	Artikel abweichend	Article différent	Artículo distinto
 Part note	Artikelbemerkung	Remarque sur l'article	Nota del artículo
@@ -2365,6 +2366,7 @@ yellow	gelb	jaune	amarillo
 {} cannot be changed	{} kann nicht geändert werden	{} ne peut pas être modifié	{} no se puede modificar
 {} cannot be removed	{} kann nicht entfernt werden	{} ne peut pas être supprimé	{} no se puede quitar
 {} cannot be renamed	{} kann nicht umbenannt werden	{} ne peut pas être renommé	{} no se puede renombrar
+{} custom property values moved to property rows	{} Werte benutzerdefinierter Eigenschaften wurden in Eigenschaftszeilen verschoben	{} valeurs de propriétés personnalisées déplacées vers des lignes de propriétés	{} valores de propiedades personalizadas movidos a filas de propiedades
 {} differences taken over	{} Unterschiede übernommen	{} différences reprises	{} diferencias adoptadas
 {} does not fit {}: choose a part of its kind	{} passt nicht zu {}: einen Artikel seiner Art wählen	{} ne convient pas à {} : choisir un article de son type	{} no corresponde a {}: elija un artículo de su tipo
 {} duplicate ids renumbered	{} doppelte IDs neu nummeriert	{} ID en double renumérotés	{} ID duplicados renumerados
@@ -2375,6 +2377,7 @@ yellow	gelb	jaune	amarillo
 {} has no {} free rack units	{} hat keine {} freien Höheneinheiten	{} n'a pas {} unités libres	{} no tiene {} unidades libres
 {} has nothing to manufacture	{} hat nichts zu fertigen	{} n'a rien à fabriquer	{} no tiene nada que fabricar
 {} has three phases: it needs a three-phase protective device	{} hat drei Phasen: es braucht ein dreipoliges Schutzorgan	{} a trois phases : il lui faut un appareil de protection triphasé	{} tiene tres fases: necesita un dispositivo de protección trifásico
+{} has values: remove them before changing its unit group or type	{} hat Werte: Sie vor dem Ändern von Einheitengruppe oder Typ entfernen	{} a des valeurs : les supprimer avant de changer le groupe d’unités ou le type	{} tiene valores: elimínelos antes de cambiar el grupo de unidades o el tipo
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} enthält einen ungelösten Merge-Konflikt von git: die Datei wurde als Text zusammengeführt. Übernehmen Sie eine Version der Datei (git checkout --ours oder --theirs) und richten Sie dann den Merge-Treiber für geteilte Projekte ein (merge_project_file), bevor Sie erneut zusammenführen	{} contient un conflit de fusion git non résolu : le fichier a été fusionné comme du texte. Reprenez une version du fichier (git checkout --ours ou --theirs), puis configurez le pilote de fusion des projets fractionnés (merge_project_file) avant de fusionner à nouveau	{} contiene un conflicto de fusión de git sin resolver: el archivo se fusionó como texto. Tome una versión del archivo (git checkout --ours o --theirs) y configure después el controlador de fusión para proyectos divididos (merge_project_file) antes de volver a fusionar
 {} in all	{} insgesamt	{} au total	{} en total
 {} is a built-in function definition	{} ist eine eingebaute Funktionsdefinition	{} est une définition de fonction intégrée	{} es una definición de función integrada

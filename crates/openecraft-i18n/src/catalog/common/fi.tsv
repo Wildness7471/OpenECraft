@@ -374,6 +374,7 @@ No such section	Osiota ei ole
 No symbol with id {}	Ei symbolia tunnisteella {}
 No terminal {} on strip {}	Riviliitintä {} ei ole rimassa {}
 No title block of the project named {}	Projektissa ei ole nimiötä {}
+No user defined property {}	Käyttäjän määrittämää ominaisuutta {} ei ole
 Nominal size	Nimelliskoko
 Not OK	Ei OK
 Not a language code: {}	Ei kielikoodi: {}
@@ -432,6 +433,7 @@ Panel layout	Kaappiasennus
 Parameter {} has the wrong type	Parametrin {} tyyppi on väärä
 Part	Osa
 Part data	Osan tiedot
+Part data is maintained in the parts management	Osien tietoja ylläpidetään osien hallinnassa
 Part number	Osanumero
 Part number already exists	Osanumero on jo olemassa
 Part {}	Osa {}

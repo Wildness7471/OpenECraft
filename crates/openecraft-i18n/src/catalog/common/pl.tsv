@@ -374,6 +374,7 @@ No such section	Nie ma takiej sekcji
 No symbol with id {}	Brak symbolu o identyfikatorze {}
 No terminal {} on strip {}	Brak zacisku {} na listwie {}
 No title block of the project named {}	Brak tabliczki rysunkowej projektu o nazwie {}
+No user defined property {}	Brak właściwości zdefiniowanej przez użytkownika {}
 Nominal size	Średnica nominalna
 Not OK	Nie OK
 Not a language code: {}	To nie jest kod języka: {}
@@ -432,6 +433,7 @@ Panel layout	Zabudowa szafy
 Parameter {} has the wrong type	Parametr {} ma nieprawidłowy typ
 Part	Artykuł
 Part data	Dane artykułu
+Part data is maintained in the parts management	Dane artykułów są utrzymywane w zarządzaniu artykułami
 Part number	Numer artykułu
 Part number already exists	Numer artykułu już istnieje
 Part {}	Artykuł {}

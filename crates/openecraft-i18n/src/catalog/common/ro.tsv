@@ -374,6 +374,7 @@ No such section	Secțiunea nu există
 No symbol with id {}	Niciun simbol cu ID-ul {}
 No terminal {} on strip {}	Nu există borna {} pe șirul {}
 No title block of the project named {}	Niciun cartuș al proiectului numit {}
+No user defined property {}	Nu există proprietatea definită de utilizator {}
 Nominal size	Diametru nominal
 Not OK	Nu este OK
 Not a language code: {}	Nu este un cod de limbă: {}
@@ -432,6 +433,7 @@ Panel layout	Amplasare în tablou
 Parameter {} has the wrong type	Parametrul {} are tipul greșit
 Part	Articol
 Part data	Date articol
+Part data is maintained in the parts management	Datele articolelor sunt gestionate în administrarea articolelor
 Part number	Număr de articol
 Part number already exists	Numărul de articol există deja
 Part {}	Articolul {}

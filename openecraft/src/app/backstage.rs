@@ -197,6 +197,7 @@ impl App {
         let errors = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Error && !i.accepted).count();
         let warnings = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Warning && !i.accepted).count();
         let source = self.origin().label();
+        let unknown = openecraft_core::properties::unknown_rows(prj);
         egui::Grid::new("backstage_info").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
             for (k, v) in [
                 (tr("Project name"), prj.info.name.clone()),
@@ -212,6 +213,12 @@ impl App {
             ] {
                 ui.label(RichText::new(k).strong());
                 ui.label(v);
+                ui.end_row();
+            }
+            // Values of a newer file or of a removed property: kept and written back, read only.
+            if unknown > 0 {
+                ui.label(RichText::new(tr("Unreadable property values")).strong());
+                ui.label(unknown.to_string()).on_hover_text(tr("Kept in the file and written back, but this version cannot show them"));
                 ui.end_row();
             }
         });

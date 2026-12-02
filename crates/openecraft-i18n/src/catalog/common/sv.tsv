@@ -374,6 +374,7 @@ No such section	Avsnittet finns inte
 No symbol with id {}	Ingen symbol med ID {}
 No terminal {} on strip {}	Ingen plint {} på plintraden {}
 No title block of the project named {}	Ingen namnruta i projektet med namnet {}
+No user defined property {}	Ingen användardefinierad egenskap {}
 Nominal size	Nominell storlek
 Not OK	Inte OK
 Not a language code: {}	Inte en språkkod: {}
@@ -432,6 +433,7 @@ Panel layout	Skåplayout
 Parameter {} has the wrong type	Parametern {} har fel typ
 Part	Artikel
 Part data	Artikeldata
+Part data is maintained in the parts management	Artikeldata underhålls i artikelhanteringen
 Part number	Artikelnummer
 Part number already exists	Artikelnumret finns redan
 Part {}	Artikel {}

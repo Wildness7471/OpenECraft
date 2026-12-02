@@ -374,6 +374,7 @@ No such section	Нет такого раздела
 No symbol with id {}	Нет символа с ID {}
 No terminal {} on strip {}	Нет клеммы {} на колодке {}
 No title block of the project named {}	Нет основной надписи проекта с именем {}
+No user defined property {}	Нет пользовательского свойства {}
 Nominal size	Условный проход
 Not OK	Не OK
 Not a language code: {}	Не код языка: {}
@@ -432,6 +433,7 @@ Panel layout	Компоновка шкафа
 Parameter {} has the wrong type	Параметр {} имеет неверный тип
 Part	Изделие
 Part data	Данные изделия
+Part data is maintained in the parts management	Данные изделий ведутся в управлении изделиями
 Part number	Номер изделия
 Part number already exists	Номер изделия уже существует
 Part {}	Изделие {}

@@ -371,6 +371,7 @@ No such section	해당 구역이 없습니다
 No symbol with id {}	ID가 {}인 심볼 없음
 No terminal {} on strip {}	단자대 {1}에 단자 {0}이(가) 없습니다
 No title block of the project named {}	프로젝트에 이름이 {}인 표제란이 없습니다
+No user defined property {}	사용자 정의 속성 {}이(가) 없습니다
 Nominal size	호칭경
 Not OK	OK 아님
 Not a language code: {}	언어 코드가 아님: {}
@@ -429,6 +430,7 @@ Panel layout	패널 레이아웃
 Parameter {} has the wrong type	매개 변수 {}의 형식이 잘못되었습니다
 Part	부품
 Part data	부품 데이터
+Part data is maintained in the parts management	부품 데이터는 부품 관리에서 관리됩니다
 Part number	부품 번호
 Part number already exists	부품 번호가 이미 있습니다
 Part {}	부품 {}
