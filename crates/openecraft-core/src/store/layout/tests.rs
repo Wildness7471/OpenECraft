@@ -305,3 +305,182 @@ fn older_archives_are_still_read() {
     let v1 = zip_of(&[("project.oec", prj.to_json().as_bytes())]);
     assert!(archive::read_project(&v1).unwrap().0 == prj);
 }
+
+/// The demo with two title blocks (not in the order of their names) and a plot frame.
+fn with_items() -> Project {
+    let mut prj = demo_project();
+    for name in ["TB2", "TB1"] {
+        prj.forms.title_blocks.push(crate::model::forms::Form { name: name.into(), ..Default::default() });
+    }
+    prj.forms.frames.push(serde_json::from_str(r#"{"name": "F1"}"#).unwrap());
+    prj
+}
+
+fn library_files(dir: &Path) -> Vec<String> {
+    walk(&dir.join("library")).iter().map(|p| rel_path(dir, p)).collect()
+}
+
+fn disk(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+    walk(dir).iter().map(|p| (rel_path(dir, p), std::fs::read(p).unwrap())).collect()
+}
+
+/// Makes the folder look as an older version wrote it: the items in the data files.
+fn without_library(dir: &Path, prj: &Project) {
+    let _ = std::fs::remove_dir_all(dir.join("library"));
+    for (name, content) in storage::split(prj).unwrap().into_iter().filter(|(n, _)| n.starts_with("data/")) {
+        std::fs::create_dir_all(dir.join(&name).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(name), content).unwrap();
+    }
+}
+
+#[test]
+fn library_items_are_files_with_stable_bytes() {
+    let dir = temp_dir("library").join("plant");
+    let prj = with_items();
+    assert!(!prj.parts.is_empty());
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let files = library_files(&dir);
+    for kind in ["part", "title_block", "plot_frame"] {
+        assert!(files.iter().any(|f| f.starts_with(&format!("library/general/{kind}/"))), "{kind}");
+    }
+    assert!(files.iter().any(|f| f == "library/general/title_block.order.json"));
+    // The items are out of the data files.
+    assert!(!dir.join("data/parts").exists());
+    let forms = std::fs::read_to_string(dir.join("data/forms.json")).unwrap();
+    assert!(!forms.contains("title_blocks") && !forms.contains("TB1"));
+    // The envelope: fixed order of the keys, one value per line.
+    let part = files.iter().find(|f| f.starts_with("library/general/part/")).unwrap();
+    let text = std::fs::read_to_string(dir.join(part)).unwrap();
+    let keys: Vec<&str> = text.lines().filter(|l| l.starts_with("  \"")).map(|l| l.trim().split('"').nth(1).unwrap()).collect();
+    assert_eq!(keys, ["format", "id", "kind", "standard", "key", "name", "item"]);
+    assert!(text.lines().count() > 10 && text.ends_with("}\n"));
+    // Reload equal (also the order of the title blocks); a repeated save changes nothing.
+    let before = disk(&dir);
+    let loaded = folder.load().unwrap();
+    assert!(loaded.project == prj);
+    assert_eq!(loaded.project.forms.title_blocks.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["TB2", "TB1"]);
+    assert_eq!(folder.save(&prj).unwrap().changed, 0);
+    assert_eq!(disk(&dir), before);
+    // Only the item that changed is rewritten.
+    let mut edited = prj.clone();
+    edited.parts[0].description.push_str(" (edited)");
+    assert_eq!(folder.save(&edited).unwrap().changed, 1);
+    assert!(folder.load().unwrap().project == edited);
+    // A removed item loses its file.
+    let removed = edited.parts.remove(0);
+    edited.forms.frames.clear();
+    folder.save(&edited).unwrap();
+    assert!(folder.load().unwrap().project == edited);
+    assert!(!library_files(&dir).iter().any(|f| f.contains("plot_frame") || f.ends_with(&format!("{}.json", storage::file_stem(&removed.number)))));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_folder_without_a_library_opens_and_migrates_on_save() {
+    let dir = temp_dir("library-old").join("plant");
+    let prj = with_items();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    without_library(&dir, &prj);
+    assert!(dir.join("data/parts").is_dir() && !dir.join("library").exists());
+    let reopened = ProjectFolder::open(&dir.join(format!("{}.oecproj", file_stem(&prj.info.name)))).unwrap();
+    assert!(reopened.load().unwrap().project == prj);
+    let saved = reopened.save(&prj).unwrap();
+    assert!(saved.changed > 0 && saved.foreign == 0);
+    assert!(walk(&dir.join("data/parts")).is_empty() && library_files(&dir).len() > 3);
+    assert!(folder.load().unwrap().project == prj);
+    assert_eq!(folder.save(&prj).unwrap().changed, 0);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_leftover_temporary_file_is_ignored_and_a_stray_file_kept() {
+    let dir = temp_dir("library-tmp").join("plant");
+    let prj = with_items();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let part = library_files(&dir).into_iter().find(|f| f.starts_with("library/general/part/")).unwrap();
+    std::fs::write(dir.join(format!("{part}.tmp")), "{ half").unwrap();
+    std::fs::create_dir_all(dir.join("library/other/part")).unwrap();
+    std::fs::write(dir.join("library/other/part/x.json"), "{}").unwrap();
+    std::fs::write(dir.join("library/macro.json"), "{}").unwrap();
+    assert!(folder.load().unwrap().project == prj);
+    let mut edited = prj.clone();
+    edited.parts.clear();
+    assert_eq!(folder.save(&edited).unwrap().foreign, 0);
+    assert!(folder.load().unwrap().project == edited);
+    assert!(dir.join("library/other/part/x.json").is_file() && dir.join("library/macro.json").is_file());
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn an_item_file_changed_by_another_program_survives_a_save() {
+    let dir = temp_dir("library-foreign").join("plant");
+    let prj = with_items();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let mut mine = folder.load().unwrap().project;
+    let part = library_files(&dir).into_iter().find(|f| f.starts_with("library/general/part/")).unwrap();
+    let theirs = std::fs::read_to_string(dir.join(&part)).unwrap().replacen("\"name\": \"", "\"name\": \"theirs ", 1);
+    std::fs::write(dir.join(&part), &theirs).unwrap();
+    // The project changes the same item; another item is dropped.
+    mine.parts[0].description.push_str(" (mine)");
+    mine.forms.frames.clear();
+    let saved = folder.save(&mine).unwrap();
+    assert_eq!(saved.foreign, 1);
+    assert_eq!(std::fs::read_to_string(dir.join(&part)).unwrap(), theirs);
+    assert!(!library_files(&dir).iter().any(|f| f.contains("plot_frame")));
+    // A new item file of another program is counted and kept as well.
+    let added = format!("{}/zzz.json", part.rsplit_once('/').unwrap().0);
+    std::fs::write(dir.join(&added), "{}").unwrap();
+    assert_eq!(folder.save(&mine).unwrap().foreign, 2);
+    assert!(dir.join(&added).is_file());
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn commits_write_library_files_and_move_old_items() {
+    let dir = temp_dir("library-commit").join("plant");
+    let prj = with_items();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let mut edited = folder.load().unwrap().project;
+    edited.parts[0].description.push_str(" (edited)");
+    edited.forms.title_blocks.remove(0);
+    edited.forms.title_blocks[0].name = "TB3".into();
+    let saved = folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
+    assert_eq!(saved.foreign, 0);
+    assert!(!dir.join("data/parts").exists());
+    assert!(folder.load().unwrap().project == edited);
+    assert_eq!(library_files(&dir).iter().filter(|f| f.starts_with("library/general/title_block/")).count(), 1);
+    // A folder written before: the commit of one part moves it, the others stay readable.
+    let old = temp_dir("library-commit-old").join("plant");
+    let again = ProjectFolder::create(&old, &prj).unwrap();
+    without_library(&old, &prj);
+    let mut changed = again.load().unwrap().project;
+    changed.parts[0].description.push_str(" (edited)");
+    again.commit(&crate::store::Changeset::between(Some(&prj), &changed).unwrap()).unwrap();
+    assert!(again.load().unwrap().project == changed);
+    let last = changed.clone();
+    changed.parts.remove(0);
+    again.commit(&crate::store::Changeset::between(Some(&last), &changed).unwrap()).unwrap();
+    assert!(again.load().unwrap().project == changed);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    let _ = std::fs::remove_dir_all(old.parent().unwrap());
+}
+
+#[test]
+fn library_items_round_trip_through_an_archive() {
+    let base = temp_dir("library-oecz");
+    let prj = with_items();
+    let dir = base.join("plant");
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let mut edited = prj.clone();
+    edited.parts[0].description.push_str(" (unsaved)");
+    // The archive holds the items of the project it is made of, not those on disk.
+    let bytes = folder.archive(&edited, &ArchiveOptions::default()).unwrap();
+    let names: Vec<String> = zip::read_zip(&bytes).unwrap().into_iter().map(|(n, _)| n).collect();
+    assert!(names.iter().any(|n| n.starts_with("library/general/part/")) && !names.iter().any(|n| n.starts_with("data/parts/")));
+    let copy = base.join("copy");
+    let (unpacked, _) = ProjectFolder::unpack(&bytes, &copy).unwrap();
+    assert!(unpacked.load().unwrap().project == edited);
+    assert_eq!(library_files(&copy).len(), names.iter().filter(|n| n.starts_with("library/")).count());
+    assert!(archive::restore(&bytes).unwrap().0 == edited);
+    let _ = std::fs::remove_dir_all(&base);
+}
