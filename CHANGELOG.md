@@ -5,6 +5,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Report tables are kept between edits:** the rack elevation and the PV strings report are computed again only when the panel layout, the parts or the language changed; the other reports are computed again after every change, as before.
 - **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,

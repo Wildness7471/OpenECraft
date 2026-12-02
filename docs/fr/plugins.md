@@ -90,6 +90,8 @@ tel qu'il est affiché, dans son nom ou dans un mot-clé, sans tenir compte de l
 espaces ni de la ponctuation (`Report::matches`) : ainsi `VDE 0100 600` trouve le rapport
 de vérification par `DIN VDE 0100-600`.
 
+Les tables des rapports sont des requêtes (`openecraft_core::report_queries`) : elles sont conservées tant que le projet et la langue restent inchangés. Un rapport ajouté avec `reg.report(…)` lit tout, sa table est donc recalculée à chaque analyse, comme avant. Un rapport intégré peut définir `Report::reads` (une fonction d'un `Reader`, qui donne le projet par `project(&[Area::Layout, Area::Parts])`) pour déclarer ce qu'il lit ; sa table est alors conservée tant que ces zones ne changent pas. Le protocole externe est inchangé.
+
 Les textes donnés comme `&'static str` sont des entrées anglaises du catalogue (`tr_const!`,
 voir AGENTS.md) et sont affichés traduits. Les messages d'un contrôle portent soit un texte
 fini (`Issue::plain`) soit, comme les contrôles intégrés, une entrée du catalogue avec ses

@@ -89,6 +89,8 @@ título tal como se muestra, en su nombre o en una palabra clave, sin distinguir
 espacios ni puntuación (`Report::matches`), de modo que `VDE 0100 600` encuentra el informe
 de inspección y ensayo por `DIN VDE 0100-600`.
 
+Las tablas de los informes son consultas (`openecraft_core::report_queries`): se conservan mientras el proyecto y el idioma no cambien. Un informe añadido con `reg.report(…)` lee todo, por lo que su tabla se recalcula con cada análisis, como antes. Un informe integrado puede fijar `Report::reads` (una función de un `Reader`, que da el proyecto mediante `project(&[Area::Layout, Area::Parts])`) para declarar lo que lee; su tabla se conserva entonces mientras esas áreas no cambien. El protocolo externo no cambia.
+
 Los textos dados como `&'static str` son entradas del catálogo en inglés (`tr_const!`,
 véase AGENTS.md) y se muestran traducidos. Las incidencias de una comprobación llevan o
 bien un texto terminado (`Issue::plain`) o bien, como las comprobaciones integradas, una
