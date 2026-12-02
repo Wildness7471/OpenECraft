@@ -288,3 +288,21 @@ fn schemes_nothing_uses_are_listed_and_reported_by_a_check() {
     remove_scheme(&mut prj, "Unused");
     assert!(unused_schemes(&prj).is_empty());
 }
+
+#[test]
+fn a_library_merge_keeps_the_default_arrangements_the_project_chose() {
+    let mut prj = project();
+    define_scheme(&mut prj, arrangement("Mine")).unwrap();
+    set_default(&mut prj, "coil", "Mine").unwrap();
+    let lib = properties::Library {
+        schemes: vec![arrangement("Theirs")],
+        symbol_schemes: [("coil", "Theirs"), ("no", "Theirs"), ("nc", "Missing")].into_iter().map(|(a, b)| (a.to_string(), b.to_string())).collect(),
+        ..Default::default()
+    };
+    // The scheme and the default of the variant that had none; not the default of "coil",
+    // not one naming a scheme that does not exist.
+    assert_eq!(properties::merge_library(&mut prj, lib), 2);
+    assert_eq!(prj.property_db.symbol_schemes.get("coil").map(String::as_str), Some("Mine"));
+    assert_eq!(prj.property_db.symbol_schemes.get("no").map(String::as_str), Some("Theirs"));
+    assert!(!prj.property_db.symbol_schemes.contains_key("nc"));
+}

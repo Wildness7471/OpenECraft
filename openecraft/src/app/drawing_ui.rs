@@ -948,15 +948,15 @@ impl App {
             }
             if make_default {
                 let (symbol, name) = (s.sym.clone(), s.scheme.clone());
-                if let Err(e) = props::set_default(self.session.prj.legacy_mut(), &symbol, &name) {
+                if let Err(e) = self.session.edit(openecraft_core::engine::Origin::Editor, "set_default_property_scheme", |prj| props::set_default(prj, &symbol, &name)) {
                     self.notify_error(&ui.ctx().clone(), e);
                 }
             }
             if let Some(name) = drop_scheme {
-                props::remove_scheme(self.session.prj.legacy_mut(), &name);
+                self.session.edit(openecraft_core::engine::Origin::Editor, "remove_property_scheme", |prj| props::remove_scheme(prj, &name));
             }
             if let Some(from) = to_all {
-                let result = props::edit_many(self.session.prj.legacy_mut(), &[], |sc| Ok(props::take_settings(sc, &from)));
+                let result = self.session.edit(openecraft_core::engine::Origin::Editor, "edit_property_schemes", |prj| props::edit_many(prj, &[], |sc| Ok(props::take_settings(sc, &from))));
                 if let Err(e) = result {
                     self.notify_error(&ui.ctx().clone(), e);
                 }

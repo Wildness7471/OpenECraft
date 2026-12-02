@@ -471,9 +471,15 @@ impl Library {
             }
             n += 1;
         }
+        // The default of a symbol variant is a choice of the project, like a project
+        // default: a library only fills the variants without one, and only with a scheme
+        // that exists.
         for (symbol, scheme) in other.symbol_schemes {
-            self.symbol_schemes.insert(symbol, scheme);
-            n += 1;
+            let known = crate::props::builtin_scheme(&scheme).is_some() || self.schemes.iter().any(|x| x.name == scheme);
+            if known && !self.symbol_schemes.contains_key(&symbol) {
+                self.symbol_schemes.insert(symbol, scheme);
+                n += 1;
+            }
         }
         for (k, v) in other.project_defaults {
             self.project_defaults.entry(k).or_insert(v);
