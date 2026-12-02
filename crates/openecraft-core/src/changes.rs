@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use openecraft_query::Key;
 
-use crate::engine::{FieldValue, Op, Patch};
+use crate::engine::{FieldValue, Object, Op, Patch, TypedOp, PROJECT};
 use crate::model::{Layout, Page};
 
 /// One input that can change.
@@ -72,9 +72,37 @@ impl ChangeSet {
             match op {
                 Op::Legacy(p) | Op::Rebase(p) => set.extend(&ChangeSet::of_patch(p)),
                 Op::ReplaceProject => return ChangeSet::all(),
+                Op::Typed(t) => set.of_typed(t),
             }
         }
         set
+    }
+
+    /// A page object that is created, deleted or moved changes its page; a page changes the
+    /// list of pages too; a property changes the page it is on.
+    fn of_typed(&mut self, op: &TypedOp) {
+        let page = |s: &mut ChangeSet, id: u64| {
+            if id != PROJECT {
+                s.0.insert(Input::Page(id));
+            }
+        };
+        match op {
+            TypedOp::Create { at, object } | TypedOp::Delete { at, object } => match object {
+                Object::Page(pg) => {
+                    self.0.extend([Input::Pages, Input::Page(pg.id)]);
+                }
+                _ => page(self, at.parent),
+            },
+            TypedOp::SetProp { object, page: on, .. } | TypedOp::Update { object, page: on, .. } => page(self, if *on == PROJECT { *object } else { *on }),
+                        TypedOp::Move { from, to, .. } => {
+                page(self, from.parent);
+                page(self, to.parent);
+            }
+            TypedOp::Reorder { object, parent, .. } => match parent {
+                &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
+                parent => page(self, *parent),
+            },
+        }
     }
 
     pub fn extend(&mut self, other: &ChangeSet) {
