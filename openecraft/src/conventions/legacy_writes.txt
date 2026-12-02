@@ -55,7 +55,7 @@ crates/openecraft-api/src/builtin/tables.rs 7
 crates/openecraft-api/src/builtin/templates.rs 5
 crates/openecraft-api/src/builtin/terminals.rs 6
 crates/openecraft-api/src/builtin/testing.rs 1
-crates/openecraft-api/src/builtin/wiring.rs 13
+crates/openecraft-api/src/builtin/wiring.rs 5
 crates/openecraft-api/src/host.rs 2
 crates/openecraft-api/src/output.rs 12
 crates/openecraft-assistant/src/host.rs 3

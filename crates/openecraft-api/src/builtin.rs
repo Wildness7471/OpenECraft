@@ -287,6 +287,8 @@ pub const TYPED: &[&str] = &[
     "add_device_part", "set_device_part_quantity", "add_accessory",
     // structure
     "define_structure", "remove_structure", "tidy_structure", "set_structure_aspects", "set_page_tree", "set_work_area", "delete_work_area",
+    // wiring
+    "renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "mark_mounted", "set_termination", "set_ferrules", "remove_old_wiring_marks",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.
