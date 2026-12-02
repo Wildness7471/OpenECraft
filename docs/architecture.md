@@ -7,7 +7,7 @@ is in [architecture-analysis.md](architecture-analysis.md).
 ## Crates and their direction
 
 ```
-openecraft-query (generic engine, no dependencies; no caller yet)
+openecraft-query (generic engine, no dependencies) ─► openecraft-core (`changes`: input keys of a change)
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan

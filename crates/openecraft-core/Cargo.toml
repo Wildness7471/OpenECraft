@@ -11,6 +11,7 @@ serde_json = { version = "1", features = ["raw_value"] }
 serde_path_to_error = "0.1"
 openecraft-parts = { path = "../openecraft-parts" }
 openecraft-i18n = { path = "../openecraft-i18n" }
+openecraft-query = { path = "../openecraft-query" }
 openecraft-fonts = { path = "../openecraft-fonts" }
 openecraft-jt = { path = "../openecraft-jt" }
 openecraft-xt = { path = "../openecraft-xt" }
