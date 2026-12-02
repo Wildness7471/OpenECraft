@@ -6,7 +6,6 @@
 
 use openecraft_ui::icons::{self, Icon};
 use super::App;
-use openecraft_core::history::History;
 use crate::server_save::{Facts, State};
 use crate::remote::{Blocked, Link, NameError, Remote, Reply, Sent};
 use egui::{Color32, RichText};
@@ -74,9 +73,8 @@ impl App {
                     self.replace_project(prj, None);
                     self.session.prj.legacy_mut().next_id = next_id;
                     // Undo must not go back to the project opened before.
-                    let rev = self.session.history.rev + 1;
-                    self.session.history = History::new(&self.session.prj);
-                    self.session.history.rev = rev;
+                    self.session.history.replace(&self.session.prj, "open_remote");
+                    let rev = self.session.history.rev;
                     self.session.mark_saved();
                     self.remote.checked_rev = rev;
                     self.remote.shared = Some(shared);

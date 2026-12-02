@@ -457,3 +457,71 @@ fn model_view_pages_take_view_section_explosion_and_dimensions() {
     assert!(run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "dimension": "1,2,3" })).is_err());
     assert!(run(&mut s, "set_page", serde_json::json!({ "page": "1", "view": "top" })).is_err());
 }
+
+/// Runs `command` on the demo project as a transaction and checks the history: a failure
+/// changes nothing, a change is one step named after the command that undo and redo take back.
+/// Returns whether the command changed the project.
+fn check_transaction(p: &Plugins, command: &crate::Command, args: &Map<String, serde_json::Value>) -> Result<bool, String> {
+    use openecraft_core::engine::Origin as EngineOrigin;
+    use openecraft_core::history::History;
+    let mut prj = demo_project();
+    let mut h = History::new(&prj);
+    let (before, log) = (prj.clone(), h.log().clone());
+    match p.run_txn(command, &mut h, &mut prj, EngineOrigin::Cli, false, args) {
+        Err(e) => {
+            assert_eq!((&prj, h.log()), (&before, &log), "{}: a failure changes nothing", command.name);
+            Err(e)
+        }
+        Ok(_) if prj == before => {
+            assert_eq!(h.undo_steps(), 0, "{}: no change, no step", command.name);
+            Ok(false)
+        }
+        Ok(_) => {
+            let after = prj.clone();
+            assert_eq!(h.undo_steps(), 1, "{}", command.name);
+            let entry = h.log().entries().last().unwrap();
+            assert_eq!((entry.txn.command.as_str(), entry.txn.origin), (command.name.as_str(), EngineOrigin::Cli));
+            h.undo(&mut prj);
+            assert_eq!(prj, before, "{}: undo", command.name);
+            h.redo(&mut prj);
+            assert_eq!(prj, after, "{}: redo", command.name);
+            Ok(true)
+        }
+    }
+}
+
+/// Every built-in command that changes the project and needs no argument, run as a
+/// transaction.
+#[test]
+fn built_in_commands_run_as_undoable_transactions() {
+    let p = Plugins::new(Vec::<String>::new());
+    let (mut changed, mut failed) = (0, 0);
+    for command in p.commands().filter(|c| c.effect == crate::Effect::Change && c.params.iter().all(|a| !a.required)) {
+        match check_transaction(&p, command, &Map::new()) {
+            Ok(true) => changed += 1,
+            Ok(false) => {}
+            Err(_) => failed += 1,
+        }
+    }
+    assert!(changed >= 5, "only {changed} commands changed the project ({failed} failed)");
+}
+
+/// Editing commands with required parameters (devices, wiring, pages) with sample arguments
+/// for the demo project: each must work and change the project.
+#[test]
+fn commands_with_required_parameters_run_as_undoable_transactions() {
+    use serde_json::json;
+    let p = Plugins::new(Vec::<String>::new());
+    let table = [
+        ("rename_device", json!({ "tag": "-S4", "new_tag": "-S9" })),
+        ("set_page", json!({ "page": "2", "scale": 50.0 })),
+        ("place_symbol", json!({ "page": "2", "symbol": "coil", "x": 380, "y": 240, "tag": "-K99" })),
+        ("connect", json!({ "page": "3", "from": "-K1:A1", "to": "-K1:14" })),
+        ("delete_page", json!({ "page": "2" })),
+    ];
+    for (name, args) in table {
+        let command = p.command(name).unwrap_or_else(|| panic!("no command {name}"));
+        let changed = check_transaction(&p, command, args.as_object().unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert!(changed, "{name} changed nothing");
+    }
+}

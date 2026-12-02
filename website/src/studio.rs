@@ -307,7 +307,7 @@ impl Studio {
         // Renamed parameters are taken by their old names as well, as on the command line.
         let pairs: Vec<_> = pairs.into_iter().map(|(k, v)| (openecraft_api::builtin::renamed_param(&name, &k).map_or(k.clone(), String::from), v)).collect();
         let args = params::from_cli(&command.params, None, &pairs)?;
-        let answer = self.plugins.run(&command, self.session.prj.legacy_mut(), &args)?;
+        let answer = self.session.run_command(&self.plugins, &command, openecraft_core::engine::Origin::Editor, &args)?;
         self.session.clamp_page();
         // The answers that follow (state, reports) are of the project as the command left it.
         self.settle();

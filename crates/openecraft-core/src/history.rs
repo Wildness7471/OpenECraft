@@ -69,6 +69,16 @@ impl History {
         true
     }
 
+    /// Starts over with `prj` (opened or loaded again): undo must not bring back the
+    /// project before. `rev` goes on, so that caches are rebuilt.
+    pub fn replace(&mut self, prj: &Project, command: &str) {
+        self.engine.replace(self.client, self.origin, command, self.time_ms, prj.clone());
+        self.undo.clear();
+        self.redo.clear();
+        self.state = self.new_state();
+        self.rev += 1;
+    }
+
     fn new_state(&mut self) -> u64 {
         self.next_state += 1;
         self.next_state - 1
