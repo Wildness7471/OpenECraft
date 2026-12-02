@@ -46,6 +46,21 @@ State on 2026-12-01.
   different commits overwrite each other's artifacts there. Builders would be affected too.
 - 2.8 PR 2 (#83) and 2.7 PR 1 (#84) are stopped until there is disk space; their work is pushed, not reviewed.
 
+### Review of 2.7 PR 1 (#84, `d187853d`), by reading only
+
+Nothing was built or run. To fix and test before the pull request is ready:
+
+1. `parse.rs` `block`: each `let` recurses without `enter()`, so many `let` lines can overflow the stack.
+2. `parse.rs` `if_expr`: tries the block form, then parses again as a call. Calls nested in the condition
+   (`if(if(if(a, b, c), b, c), b, c)`) double the work per level.
+3. `eval.rs`: the step budget does not bound size. `let b = a & a`, repeated, doubles a text per line and can use
+   up the memory within 10,000 steps. Limit the length of texts and lists.
+4. Template formulas change, against "templates behave as before": `5--3` was 8 and is now 5 (a comment); `"
+"` in a
+   text is now a line break; parameters named like a keyword (`in`, `div`, `empty`, ...) no longer parse. The template
+   dialect needs its own lexer options and tests for these.
+5. `parse.rs` `tier`: operator chains inside nested parentheses may build a tree much deeper than `MAX_DEPTH`; test it.
+
 ## Questions for the maintainer
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
