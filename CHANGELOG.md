@@ -5,6 +5,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Report tables are kept between edits:** the rack elevation and the PV strings report are computed again only when the panel layout, the parts or the language changed; the other reports are computed again after every change, as before.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as

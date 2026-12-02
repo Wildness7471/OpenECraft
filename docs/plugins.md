@@ -84,6 +84,13 @@ and the website find a report by every word of the search in its title as shown,
 name or one keyword, ignoring case, spaces and punctuation (`Report::matches`), so
 `VDE 0100 600` finds the inspection and test report by `DIN VDE 0100-600`.
 
+The tables of the reports are queries (`openecraft_core::report_queries`): kept while the
+project and the language are as they were. A report added with `reg.report(…)` reads
+everything, so its table is computed again for every analysis, as before. A built-in
+report can set `Report::reads` (a function of a `Reader`, which gives the project through
+`project(&[Area::Layout, Area::Parts])`) to declare what it reads; its table is then kept
+while those areas do not change. The external protocol is unchanged.
+
 Texts given as `&'static str` are English catalog entries (`tr_const!`, see AGENTS.md)
 and are shown translated. Issues of a check carry either a finished text
 (`Issue::plain`) or, like the built-in checks, a catalog entry with its arguments

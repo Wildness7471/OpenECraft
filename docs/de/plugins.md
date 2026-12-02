@@ -90,6 +90,8 @@ in seinem Titel wie gezeigt, seinem Namen oder einem Schlüsselwort, ohne Rücks
 Groß- und Kleinschreibung, Leerzeichen und Satzzeichen (`Report::matches`), sodass
 `VDE 0100 600` das Prüfprotokoll über `DIN VDE 0100-600` findet.
 
+Die Tabellen der Berichte sind Abfragen (`openecraft_core::report_queries`): Sie bleiben erhalten, solange Projekt und Sprache unverändert sind. Ein mit `reg.report(…)` hinzugefügter Bericht liest alles, seine Tabelle wird daher wie bisher bei jeder Analyse neu berechnet. Ein eingebauter Bericht kann `Report::reads` setzen (eine Funktion eines `Reader`, der das Projekt über `project(&[Area::Layout, Area::Parts])` liefert) und so angeben, was er liest; seine Tabelle bleibt dann erhalten, solange diese Bereiche unverändert sind. Das externe Protokoll bleibt unverändert.
+
 Als `&'static str` angegebene Texte sind englische Katalogeinträge (`tr_const!`, siehe
 AGENTS.md) und werden übersetzt gezeigt. Meldungen einer Prüfung tragen entweder einen
 fertigen Text (`Issue::plain`) oder, wie die eingebauten Prüfungen, einen Katalogeintrag

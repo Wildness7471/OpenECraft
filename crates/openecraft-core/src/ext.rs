@@ -7,6 +7,7 @@ use crate::model::Project;
 use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
 use crate::issue::Issue;
+use crate::report_queries::Reader;
 use crate::table::Table;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -15,6 +16,8 @@ use std::sync::Arc;
 pub type CommandFn = dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send + Sync;
 pub type CheckFn = dyn Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync;
 pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send + Sync;
+/// A report that declares what it reads ([`Report::reads`]).
+pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
 pub type ExportFn = dyn Fn(&Project, &Analysis, &Args) -> Result<Export, String> + Send + Sync;
 pub type ImportFn = dyn Fn(&[u8], &Args) -> Result<Imported, String> + Send + Sync;
 pub type NotesFn = dyn Fn(&[u8]) -> Result<Vec<String>, String> + Send + Sync;
@@ -109,6 +112,10 @@ pub struct Report {
     /// follows (`DIN VDE 0100-600`, `IEC 60364-6`), other names of it.
     pub keywords: Vec<String>,
     pub run: Arc<ReportFn>,
+    /// The same report for the queries, declaring through its [`Reader`] what it reads, so
+    /// that its table is kept while that stays as it is. Without it `run` is wrapped and
+    /// counts as reading everything (computed again for every analysis).
+    pub reads: Option<Arc<ReadsFn>>,
 }
 
 impl Report {
@@ -205,7 +212,7 @@ impl Registry {
     }
 
     pub fn report(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Table, String> + Send + Sync + 'static) -> &mut Self {
-        self.reports.push(Report { name: name.into(), title: title.into(), keywords: Vec::new(), run: Arc::new(run) });
+        self.reports.push(Report { name: name.into(), title: title.into(), keywords: Vec::new(), run: Arc::new(run), reads: None });
         self
     }
 

@@ -10,6 +10,7 @@ pub use crate::parallel::{join, par_map, par_map_n, threads};
 use crate::model::{Project, ReportId};
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
+use crate::report_queries::ReportDb;
 use crate::table::Table;
 pub use queries::PanelQueries;
 use openecraft_i18n::tr;
@@ -53,8 +54,8 @@ pub struct Analysis {
     /// Reports the tables come from: the built-in ones until the host sets the
     /// reports of its registry ([`Analysis::set_reports`]).
     reports: Vec<Report>,
-    /// Generated report tables.
-    tables: Mutex<HashMap<ReportId, Arc<Table>>>,
+    /// The report tables as queries, kept with the [`Cache`] from analysis to analysis.
+    report_db: ReportDb,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
 }
@@ -108,6 +109,7 @@ pub struct Cache {
     routing: crate::routing3d::Cache,
     index: crate::index::IndexDb,
     panels: PanelQueries,
+    reports: ReportDb,
 }
 
 impl Cache {
@@ -172,7 +174,7 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let Cache { queries, routing: kept, index: queried, panels } = cache;
+        let Cache { queries, routing: kept, index: queried, panels, reports: kept_reports } = cache;
         queries.sync(prj);
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build(prj);
@@ -211,7 +213,7 @@ impl Analysis {
             routes_pending,
             field,
             reports: Vec::new(),
-            tables: Mutex::default(),
+            report_db: kept_reports.share(),
             layout: Mutex::default(),
         }
     }
@@ -225,29 +227,28 @@ impl Analysis {
     /// Takes the reports of the host's registry (built-in and of plugins).
     pub fn set_reports(&mut self, reports: impl IntoIterator<Item = Report>) {
         self.reports = reports.into_iter().collect();
-        self.clear_reports();
+        self.report_db.register(&self.reports);
     }
 
     /// The table of a report: generated on the first call (from the project the
-    /// analysis was built from) and kept. `None` for a report that is not registered.
+    /// analysis was built from) and kept, also for the analyses built next with the
+    /// same [`Cache`] while what the report reads stays as it is ([`crate::report_queries`]).
+    /// `None` for a report that is not registered.
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
-        if let Some(t) = self.tables.lock().ok().and_then(|m| m.get(&id).cloned()) {
-            return Some(t);
-        }
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
-        let table = Arc::new((r.run)(prj, self).unwrap_or_default());
-        if let Ok(mut m) = self.tables.lock() {
-            m.insert(id, table.clone());
-        }
-        Some(table)
+        Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())))
     }
 
-    /// Forgets the generated tables (e.g. after a change of the language).
+    /// How many report tables the queries computed so far, for tests.
+    #[cfg(test)]
+    pub(crate) fn reports_computed(&self) -> usize {
+        self.report_db.recomputed()
+    }
+
+    /// Forgets the findings of the layout checks. The report tables follow the language
+    /// and the project as queries and need no clearing.
     pub fn clear_reports(&self) {
-        if let Ok(mut m) = self.tables.lock() {
-            m.clear();
-        }
         if let Ok(mut m) = self.layout.lock() {
             m.clear();
         }

@@ -277,11 +277,12 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table"]),
     ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
-    ("analysis", &["ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "revision", "routing3d", "table"]),
+    ("analysis", &["ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
     ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "harness", "index", "installation", "integration", "issue", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
-    ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "text"]),
-    ("ext", &["analysis", "issue", "model", "params", "table"]),
+    ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "text"]),
+    ("ext", &["analysis", "issue", "model", "params", "report_queries", "table"]),
+    ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
     ("exporters", &["aml", "analysis", "dwg", "dxf", "export3d", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pdf", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
@@ -575,4 +576,39 @@ fn the_write_guard_fails_a_new_site_and_a_stale_count() {
     assert_eq!(fallen.len(), 2, "{fallen:?}");
     assert!(fallen[0].contains("lower the count") && fallen[1].starts_with("b.rs"));
     assert!(legacy_write_problems(&BTreeMap::from([("a.rs".to_string(), 2), ("b.rs".to_string(), 1)]), &listed).is_empty());
+}
+
+/// The ratchet of the query form of reports (`reads_everything.txt`): a built-in report
+/// without `Report::reads` is wrapped and counts as reading everything. One that is not
+/// on the list fails the test, so does one on the list that declares its reads now.
+const READS_EVERYTHING: &str = include_str!("reads_everything.txt");
+
+fn listed_wrapped(list: &str, kind: &str) -> BTreeSet<String> {
+    list.lines().map(str::trim).filter_map(|l| l.strip_prefix(kind)?.strip_prefix(' ')).map(str::to_string).collect()
+}
+
+fn wrapped_problems(found: &BTreeSet<String>, listed: &BTreeSet<String>, kind: &str) -> Vec<String> {
+    let mut problems: Vec<String> = found.difference(listed).map(|n| format!("{kind} {n}: reads everything, not on the list: declare its reads (`Report::reads`) instead of wrapping it")).collect();
+    problems.extend(listed.difference(found).map(|n| format!("{kind} {n}: no longer reads everything: remove the line from reads_everything.txt")));
+    problems
+}
+
+#[test]
+fn built_in_reports_that_read_everything_are_on_the_list() {
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let found: BTreeSet<String> = plugins.reports().filter(|r| r.reads.is_none()).map(|r| r.name.clone()).collect();
+    let problems = wrapped_problems(&found, &listed_wrapped(READS_EVERYTHING, "report"), "report");
+    assert!(problems.is_empty(), "reads-everything ratchet (openecraft/src/conventions/reads_everything.txt):\n{}", problems.join("\n"));
+    let lines: Vec<&str> = READS_EVERYTHING.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()).collect();
+    assert!(lines.windows(2).all(|w| w[0] <= w[1]), "reads_everything.txt is not sorted");
+}
+
+#[test]
+fn the_reads_everything_ratchet_fails_a_new_wrapper_and_a_migrated_report() {
+    let listed = listed_wrapped("# c\nreport a\ncheck b\nreport c\n", "report");
+    assert_eq!(listed, BTreeSet::from(["a".to_string(), "c".to_string()]));
+    let found = BTreeSet::from(["a".to_string(), "new".to_string()]);
+    let problems = wrapped_problems(&found, &listed, "report");
+    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert!(problems[0].starts_with("report new") && problems[1].starts_with("report c"));
 }
