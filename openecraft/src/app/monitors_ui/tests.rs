@@ -1,0 +1,39 @@
+use super::*;
+use crate::dock::LeftTab;
+
+fn app() -> App {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx));
+    app.own_windows = true;
+    app.set_workspace(Workspace::Panel);
+    app
+}
+
+#[test]
+fn a_monitor_restore_applies_the_windows_only() {
+    let mut app = app();
+    let mut layout = app.current_layout("setup");
+    layout.workspace = Workspace::Schematic.key().to_string();
+    layout.left_tab = LeftTab::Devices.key().to_string();
+    layout.ribbon = r#"{"junk":1}"#.into();
+    let (workspace, tab) = (app.workspace, crate::dock::active_tab(&app.dock));
+    app.apply_windows(&layout);
+    assert_eq!(app.workspace, workspace, "the workspace stays");
+    assert_eq!(crate::dock::active_tab(&app.dock), tab, "the navigator tab stays");
+    assert!(app.ribbon.custom == crate::ribbon::Custom::default(), "the ribbon stays");
+}
+
+#[test]
+fn a_monitor_restore_puts_project_windows_back_where_they_were() {
+    let mut app = app();
+    let mut prj = Project::new_default();
+    prj.info.name = "Second".into();
+    app.open_project_window(prj, None);
+    let n = *app.projects.ids().last().unwrap();
+    let place = WindowPlace { geometry: Some(Geometry::of([2000.0, 40.0], [1200.0, 800.0], 1.0)), maximized: true, fullscreen: false };
+    let mut layout = app.current_layout("setup");
+    layout.project_windows = vec![(n, place)];
+    app.apply_windows(&layout);
+    assert!(app.shell.windows.of_project(n).is_some(), "the window stays open");
+    assert_eq!(app.shell.windows.project_places(), vec![(n, place)]);
+}
