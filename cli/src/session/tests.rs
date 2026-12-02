@@ -187,7 +187,7 @@ fn a_project_folder_takes_every_command_without_a_save() {
         other.open(file.to_str().unwrap()).unwrap();
         other.project().unwrap().info.name.clone()
     };
-    s.project_mut().unwrap().info.name = "Changed".into();
+    s.legacy_mut().unwrap().info.name = "Changed".into();
     s.commit();
     assert!(!s.unsaved(), "written by the commit, no save_project");
     assert_eq!(name(&file), "Changed");
@@ -205,7 +205,7 @@ fn a_file_project_stays_unsaved_after_a_commit() {
     s.replace(Project::default(), None);
     let file = dir.join("a.oec");
     s.save(Some(file.to_str().unwrap())).unwrap();
-    s.project_mut().unwrap().info.name = "Changed".into();
+    s.legacy_mut().unwrap().info.name = "Changed".into();
     s.commit();
     assert!(s.unsaved());
 }

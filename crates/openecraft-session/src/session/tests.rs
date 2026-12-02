@@ -28,7 +28,7 @@ fn a_commit_writes_the_change_to_the_project_folder_and_undo_writes_it_back() {
     let mut s = open_folder(&manifest);
     assert!(s.saves_per_operation() && !s.dirty());
     let before = s.prj.info.name.clone();
-    s.prj.info.name = "Changed".into();
+    s.prj.legacy_mut().info.name = "Changed".into();
     s.commit(false);
     assert_eq!(stored_name(&manifest), before, "nothing is written while an edit is in progress");
     s.commit(true);
@@ -50,7 +50,7 @@ fn a_page_change_leaves_the_files_of_other_pages_alone() {
     let other = s.prj.pages.iter().position(|p| p.id != s.prj.pages[s.page].id).unwrap();
     let untouched = dir.join("plant").join("pages").join(format!("{}.json", s.prj.pages[other].id));
     let kept = std::fs::read(&untouched).unwrap();
-    s.prj.pages[s.page].name.push_str(" (edited)");
+    s.prj.legacy_mut().pages[s.page].name.push_str(" (edited)");
     s.commit(true);
     assert_eq!(std::fs::read(&untouched).unwrap(), kept);
     assert!(!s.dirty());
@@ -64,13 +64,13 @@ fn a_failed_write_keeps_the_project_unsaved_and_the_next_one_writes_everything()
     let kept = std::fs::read(&manifest).unwrap();
     // The manifest cannot be opened: the write fails.
     std::fs::remove_file(&manifest).unwrap();
-    s.prj.info.name = "First".into();
+    s.prj.legacy_mut().info.name = "First".into();
     s.commit(true);
     assert!(s.dirty() && s.take_save_error().is_some());
     s.commit(true);
     assert!(s.take_save_error().is_none(), "the same state is not tried every frame");
     std::fs::write(&manifest, kept).unwrap();
-    s.prj.info.name = "Second".into();
+    s.prj.legacy_mut().info.name = "Second".into();
     s.commit(true);
     assert!(!s.dirty());
     assert_eq!(stored_name(&manifest), "Second", "the edit of the failed write is not lost");
@@ -83,7 +83,7 @@ fn files_of_another_program_are_kept_and_counted_by_a_commit() {
     let id = s.prj.pages[s.page].id;
     let file = dir.join("plant").join("pages").join(format!("{id}.json"));
     std::fs::write(&file, "{\"foreign\":true}").unwrap();
-    s.prj.pages[s.page].name.push_str(" (edited)");
+    s.prj.legacy_mut().pages[s.page].name.push_str(" (edited)");
     s.commit(true);
     assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"foreign\":true}");
     assert_eq!(s.take_store_foreign(), 1);
@@ -93,7 +93,7 @@ fn files_of_another_program_are_kept_and_counted_by_a_commit() {
 fn projects_without_a_folder_are_saved_only_by_save() {
     let mut s = Session::new(demo_project(), Some("demo.oec".into()));
     assert!(!s.saves_per_operation());
-    s.prj.info.name = "Changed".into();
+    s.prj.legacy_mut().info.name = "Changed".into();
     s.commit(true);
     assert!(s.dirty());
 }
