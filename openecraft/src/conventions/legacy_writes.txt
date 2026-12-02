@@ -78,7 +78,6 @@ crates/openecraft-core/src/conndef.rs 2
 crates/openecraft-core/src/cross_select.rs 3
 crates/openecraft-core/src/device_boxes.rs 7
 crates/openecraft-core/src/document.rs 1
-crates/openecraft-core/src/dwg.rs 2
 crates/openecraft-core/src/dxf_import.rs 1
 crates/openecraft-core/src/dxf_import/symbols.rs 1
 crates/openecraft-core/src/electrofluid.rs 2
@@ -191,6 +190,7 @@ crates/openecraft-core/src/translation.rs 5
 crates/openecraft-core/src/verify.rs 1
 crates/openecraft-core/src/wirenum.rs 3
 crates/openecraft-core/src/wiring.rs 2
+crates/openecraft-formats/src/dwg.rs 2
 crates/openecraft-session/src/session.rs 13
 openecraft/src/app.rs 3
 openecraft/src/app/arrange_ui.rs 3

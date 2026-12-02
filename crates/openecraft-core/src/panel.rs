@@ -1090,7 +1090,7 @@ pub struct Cell {
     pub part: String,
 }
 
-pub(crate) fn part_by_number<'a>(prj: &'a Project, number: &str) -> Option<&'a crate::parts::Part> {
+pub fn part_by_number<'a>(prj: &'a Project, number: &str) -> Option<&'a crate::parts::Part> {
     prj.parts.iter().chain(crate::parts::catalog()).find(|p| p.number == number)
 }
 

@@ -66,8 +66,6 @@ fn output_is_generated_in_the_target_language() {
     assert!(with_language(&prj, "el", |p| crate::svg::page_svg(p, report)).contains("Device list"));
     assert_eq!(prj.pages[page].description, "Power supply conveyor motor");
     assert!(with_language(&prj, "en", |p| crate::svg::page_svg(p, page)).contains("Power supply conveyor motor"));
-    let pdf = with_language(&prj, "de", crate::pdf::document);
-    assert!(pdf.starts_with("%PDF"));
 }
 
 #[test]

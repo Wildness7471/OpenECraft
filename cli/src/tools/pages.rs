@@ -4,7 +4,8 @@ use super::common::*;
 use super::{optional, param, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_core::model::*;
-use openecraft_core::{dwg, dxf_import, frame, ops, page_templates, pdf_comments, sections, structure};
+use openecraft_formats::dwg;
+use openecraft_core::{dxf_import, frame, ops, page_templates, pdf_comments, sections, structure};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
