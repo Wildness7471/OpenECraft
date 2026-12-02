@@ -716,6 +716,25 @@ impl Clip {
                 }
             }
         }
+        // The rows of the copied objects travel as text in their values (a pasted object has
+        // new ids); the text is read like a row and becomes one again when it is changed.
+        if !project.property_rows.is_empty() {
+            for s in &mut self.symbols {
+                for (key, text) in crate::properties::row_texts(project, s.id) {
+                    s.values.entry(key).or_insert(text);
+                }
+            }
+            for (tag, device) in &mut self.devices {
+                for (key, text) in project.device_id(tag).map(|id| crate::properties::row_texts(project, id)).unwrap_or_default() {
+                    device.values.entry(key).or_insert(text);
+                }
+            }
+            for cable in &mut self.cables {
+                for (key, text) in crate::properties::row_texts(project, cable.id) {
+                    cable.values.entry(key).or_insert(text);
+                }
+            }
+        }
     }
     /// An empty clip (to be filled with items to insert).
     pub fn new() -> Clip {

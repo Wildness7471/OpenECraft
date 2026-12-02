@@ -259,6 +259,25 @@ fn copying_values_copies_rows() {
 }
 
 #[test]
+fn pasted_objects_bring_their_custom_values() {
+    let mut prj = project();
+    define(&mut prj, "user.note", DataType::Text, "", ObjectClass::Function);
+    define(&mut prj, "user.dev_note", DataType::Text, "", ObjectClass::Device);
+    properties::set(&mut prj, &Object::Function(10), "user.note", "copied").unwrap();
+    properties::set(&mut prj, &Object::Device("-M1".into()), "user.dev_note", "device").unwrap();
+    let mut clip = crate::ops::copy(&prj.pages[0], &std::collections::BTreeSet::from([10]));
+    clip.include_project_data(&prj);
+    let at = crate::geom::p(300.0, 300.0);
+    let new_ids = crate::ops::paste(&mut prj, 0, &clip, at);
+    let pasted = prj.pages[0].symbols.iter().find(|s| new_ids.contains(&s.id) && s.sym == "motor3").unwrap();
+    assert_ne!(pasted.id, 10);
+    let pasted = (Object::Function(pasted.id), Object::Device(pasted.tag.clone()));
+    assert_eq!(properties::get(&prj, &pasted.0, "user.note"), "copied");
+    assert_eq!(properties::get(&prj, &pasted.1, "user.dev_note"), "device");
+    assert_eq!(properties::get(&prj, &Object::Function(10), "user.note"), "copied");
+}
+
+#[test]
 fn a_device_without_data_gets_an_id_for_its_row() {
     let mut prj = project();
     define(&mut prj, "user.note", DataType::Text, "", ObjectClass::Device);

@@ -544,6 +544,19 @@ impl Project {
     }
 }
 
+/// The rows of an object as key and text, the way the `values` of an object that is
+/// copied hold them (clipboard, macros).
+pub fn row_texts(prj: &Project, object: rows::ObjectId) -> Vec<(String, String)> {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows
+        .of_object(object)
+        .filter_map(|(prop, index, value)| {
+            let key = &schema.by_id(prop)?.key;
+            Some((if index > 0 { format!("{key}[{index}]") } else { key.clone() }, rows::text_of(value)))
+        })
+        .collect()
+}
+
 /// The number of rows no definition explains or this version cannot read: values of a
 /// newer file, or of a property that was removed. They are kept and written back.
 pub fn unknown_rows(prj: &Project) -> usize {
