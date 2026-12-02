@@ -261,7 +261,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub(crate) fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, next_id, client, id_floor, symbol_cache } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, property_rows, next_id, client, id_floor, symbol_cache } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -315,6 +315,7 @@ impl Project {
             integration: integration.clone(),
             clients: clients.clone(),
             device_ids: device_ids.clone(),
+            property_rows: property_rows.clone(),
             next_id: *next_id,
             client: *client,
             id_floor: *id_floor,
