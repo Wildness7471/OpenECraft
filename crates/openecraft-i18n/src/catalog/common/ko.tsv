@@ -656,6 +656,7 @@ The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니
 There is a connection symbol at this point already	이 지점에는 이미 연결 기호가 있습니다
 Thermal	열
 This page sets no cookies, uses no tracking and loads nothing from other servers.	이 페이지는 쿠키를 설정하지 않고, 추적을 사용하지 않으며, 다른 서버에서 아무것도 불러오지 않습니다.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	이 프로젝트는 더 새로운 버전에서 작성되었으며(형식 {}) 저장할 수 없습니다: 해당 버전으로 여십시오
 Time	시간
 Title block	표제란
 To	끝
@@ -751,6 +752,7 @@ yes	예
 {} parts	부품 {}개
 {} symbols	심볼 {}개
 {} users	사용자 {}개
+{} was written by a newer version (format {}): open it with that version	{}은(는) 더 새로운 버전에서 작성되었습니다(형식 {}): 해당 버전으로 여십시오
 {} wires	전선 {}개
 {}, together with the wire to {}	{}, {}(으)로 가는 전선과 함께
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {}은(는) 바닥 설치형이 아닙니다. 바닥 설치형 부품을 선택하십시오

@@ -324,3 +324,24 @@ fn the_drilling_pattern_lists_every_hole_and_cutout_from_the_bottom_left() {
     assert!(t.rows.iter().any(|r| r[5] == "Ø4.2" && r[6] == "M5" && r[7] == crate::panel::Fastening::Tapped.title()));
     assert!(crate::reports::builtin().iter().any(|r| r.name == "drilling_pattern"));
 }
+
+#[test]
+fn the_device_list_shows_a_defined_quantity_in_the_unit_asked() {
+    use crate::properties::{self, DataType, Group, Object, ObjectClass, PropDef};
+    let mut prj = demo_project();
+    let def = PropDef { key: "user.drive_power".into(), name: "Drive power".into(), class: ObjectClass::Device, group: Group::Drive, ty: DataType::Quantity, unit_group: "power".into(), unit: "kW".into(), ..Default::default() };
+    properties::define(&mut prj, def).unwrap();
+    properties::set(&mut prj, &Object::Device("-K1".into()), "user.drive_power", "5,5 kW").unwrap();
+    let an = Analysis::build(&prj);
+    let at = |t: &Table| (t.column("Drive power").unwrap(), t.rows.iter().position(|r| r[0] == "-K1").unwrap());
+    let t = table(&prj, &an, ReportKind::DeviceList);
+    let (c, r) = at(&t);
+    assert_eq!(t.rows[r][c], "5.5 kW");
+    assert!(t.rows.iter().all(|row| row.len() == t.headers.len()));
+    let w: crate::tables::ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
+    let t = device_list_in(&prj, &an, &w);
+    let (c, r) = at(&t);
+    assert_eq!(t.rows[r][c], "5500 W");
+    let plain = Analysis::build(&demo_project());
+    assert_eq!(table(&demo_project(), &plain, ReportKind::DeviceList).headers.len(), 7);
+}

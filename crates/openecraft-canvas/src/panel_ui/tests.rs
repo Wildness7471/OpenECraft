@@ -3090,8 +3090,8 @@ fn bench_project_of_a_large_layout() {
     let scene = field_of_boxes(100);
     let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1600.0, 900.0));
     let (right, up, fwd) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
-    // Zoomed out (much of the field in view) and zoomed in (a part of it).
-    for f in [900.0, 5000.0] {
+    // Zoomed in (a part of the field in view) and zoomed out (much of it).
+    for (what, f) in [("zoomed in", 5000.0), ("zoomed out", 900.0)] {
         let camera = gpu3d::Camera { eye: [500.0, 120.0, -300.0], right, up, fwd, f };
         let t = std::time::Instant::now();
         let runs = 20;
@@ -3099,7 +3099,41 @@ fn bench_project_of_a_large_layout() {
         for _ in 0..runs {
             n = view3d::project(&scene, &camera, rect, 1.0, false).len();
         }
-        println!("{} objects, f {f}: {} primitives in view, project {:?}", scene.objects.len(), n, t.elapsed() / runs);
+        println!("{} objects, {what} (f {f}): {} primitives in view, project {:?}", scene.objects.len(), n, t.elapsed() / runs);
+    }
+}
+
+#[test]
+fn paint_order_of_overlapping_rectangles_keeps_the_order_of_all_pairs() {
+    use openecraft_core::parts::vec3;
+    let scene = field_of_boxes(12);
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+    let (right, up, fwd) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
+    for (eye, f) in [([100.0, 30.0, -200.0], 800.0), ([-80.0, 200.0, 150.0], 400.0), ([170.0, 20.0, -40.0], 1500.0)] {
+        let camera = gpu3d::Camera { eye, right, up, fwd, f };
+        let mut rects: Vec<Option<egui::Rect>> = scene.objects.iter().map(|&(lo, hi)| view3d::screen_rect(&camera, rect, lo, hi)).collect();
+        rects[5] = None; // a box behind the eye overlaps all
+        let mut pairs = view3d::overlapping_pairs(&rects);
+        pairs.sort();
+        let expect: Vec<(usize, usize)> = (0..rects.len()).flat_map(|i| (i + 1..rects.len()).map(move |j| (i, j))).filter(|&(i, j)| rects[i].zip(rects[j]).is_none_or(|(a, b)| a.intersects(b))).collect();
+        assert_eq!(pairs, expect);
+        // Every pair with a plane between the boxes is in the order, and the order is a permutation.
+        let order = vec3::paint_order_of(&scene.objects, eye, pairs.iter().copied());
+        let mut rank = vec![0; order.len()];
+        for (r, &i) in order.iter().enumerate() {
+            rank[i] = r;
+        }
+        let mut sorted = order.clone();
+        sorted.sort();
+        assert_eq!(sorted, (0..scene.objects.len()).collect::<Vec<_>>());
+        for &(i, j) in &pairs {
+            let (a, b) = (vec3::may_hide(&scene.objects[i], &scene.objects[j], eye), vec3::may_hide(&scene.objects[j], &scene.objects[i], eye));
+            if a && !b {
+                assert!(rank[j] < rank[i], "{j} before {i}");
+            } else if b && !a {
+                assert!(rank[i] < rank[j], "{i} before {j}");
+            }
+        }
     }
 }
 
