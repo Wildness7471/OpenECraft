@@ -271,3 +271,64 @@ fn the_settings_of_a_placed_property_are_set_and_kept_by_schemes() {
     assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power", "dock_to": "device.nothing" })).is_err());
     assert!(run(&mut s, "place_property", json!({ "id": id, "key": "device.nothing", "bold": true })).is_err());
 }
+
+#[test]
+fn arrangements_are_edited_together_defaulted_and_checked_for_use() {
+    let (mut s, id) = motor_session();
+    run(&mut s, "set_properties", json!({ "object": "device:-M1", "values": { "device.rated_power": "4", "device.speed": "1450" } })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power" })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.speed" })).unwrap();
+    // The texts a symbol draws itself get entries of their own, which a scheme keeps.
+    let r = run(&mut s, "arrange_symbol_text", json!({ "id": id, "target": "pin_labels", "settings": { "bold": true, "size": 3, "dx": 1.5 } })).unwrap();
+    assert_eq!((r["entry"]["size"].as_f64(), r["entry"]["text"]["bold"].as_bool()), (Some(3.0), Some(true)));
+    assert!(run(&mut s, "arrange_symbol_text", json!({ "id": id, "target": "title", "settings": {} })).is_err());
+    assert!(run(&mut s, "arrange_symbol_text", json!({ "id": id, "target": "pin_labels", "settings": { "size": 99 } })).is_err());
+    let plate = run(&mut s, "save_property_scheme", json!({ "name": "Plate", "id": id })).unwrap();
+    assert_eq!(plate["pin_labels"]["size"], 3.0);
+    let m2 = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "motor3", "x": 200, "y": 100 })).unwrap()["id"].as_u64().unwrap();
+    run(&mut s, "apply_property_scheme", json!({ "name": "Plate", "ids": [m2] })).unwrap();
+    run(&mut s, "save_property_scheme", json!({ "name": "Spare", "id": id })).unwrap();
+
+    // One setting for several schemes at once.
+    let r = run(&mut s, "edit_property_schemes", json!({ "settings": { "bold": true, "color": "#00ff00" } })).unwrap();
+    assert_eq!((r["schemes"].clone(), r["symbols"].clone()), (json!(["Plate", "Spare"]), json!(2)));
+    let r = run(&mut s, "edit_property_schemes", json!({ "schemes": "Plate", "key": "device.speed", "settings": { "italic": true } })).unwrap();
+    assert_eq!(r["schemes"], json!(["Plate"]));
+    let r = run(&mut s, "edit_property_schemes", json!({ "target": "contact_image", "settings": { "size": 4 } })).unwrap();
+    assert_eq!(r["schemes"], json!(["Plate", "Spare"]));
+    let list = run(&mut s, "list_property_schemes", json!({})).unwrap();
+    let plate = list.as_array().unwrap().iter().find(|x| x["name"] == "Plate").unwrap();
+    assert_eq!(plate["entries"][0]["settings"]["text"]["bold"], true);
+    assert_eq!(plate["entries"][1]["settings"]["text"]["italic"], true);
+    assert_eq!(plate["contact_image"]["size"], 4.0);
+    let r = run(&mut s, "edit_property_schemes", json!({ "schemes": "Spare", "target": "contact_image", "remove": true })).unwrap();
+    assert_eq!(r["schemes"], json!(["Spare"]));
+    // A wrong setting or scheme changes nothing.
+    let before = s.project_mut().unwrap().property_db.clone();
+    assert!(run(&mut s, "edit_property_schemes", json!({ "settings": { "width_factor": 50 } })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "schemes": "Nope", "settings": { "bold": false } })).is_err());
+    assert!(run(&mut s, "edit_property_schemes", json!({ "schemes": "Description", "settings": { "bold": false } })).is_err());
+    assert_eq!(s.project_mut().unwrap().property_db, before);
+
+    // Nothing uses a scheme until a symbol is taken from it or it is a default.
+    run(&mut s, "save_property_scheme", json!({ "name": "Idle", "id": m2 })).unwrap();
+    run(&mut s, "save_property_scheme", json!({ "name": "Plate", "id": m2 })).unwrap();
+    let unused = run(&mut s, "list_unused_property_schemes", json!({})).unwrap();
+    assert_eq!(unused.as_array().unwrap().iter().map(|x| x["name"].as_str().unwrap()).collect::<Vec<_>>(), ["Idle"]);
+    run(&mut s, "set_default_property_scheme", json!({ "symbol": "motor3", "scheme": "Idle" })).unwrap();
+    assert!(run(&mut s, "list_unused_property_schemes", json!({})).unwrap().as_array().unwrap().is_empty());
+    assert!(run(&mut s, "set_default_property_scheme", json!({ "symbol": "motor3", "scheme": "Nope" })).is_err());
+    run(&mut s, "set_default_property_scheme", json!({ "symbol": "motor3", "scheme": "Plate" })).unwrap();
+
+    // A symbol placed now gets the default; the check lists what is left over.
+    let m3 = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "motor3", "x": 240, "y": 100 })).unwrap()["id"].as_u64().unwrap();
+    let prj = s.project_mut().unwrap();
+    let placed = prj.pages[0].symbols.iter().find(|x| x.id == m3).unwrap();
+    assert_eq!((placed.scheme.as_str(), placed.props.len()), ("Plate", 2));
+    assert!(placed.pin_text.is_some() && placed.contact_text.is_some());
+    let an = openecraft_core::analysis::Analysis::with_builtin(prj);
+    let issues = s.plugins.check(s.project().unwrap(), &an);
+    let unused: Vec<String> = issues.iter().map(|i| i.message()).filter(|m| m.contains("arrangement")).collect();
+    assert_eq!(unused.len(), 1, "{unused:?}");
+    assert!(unused[0].contains("Idle"));
+}

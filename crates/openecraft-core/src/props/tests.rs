@@ -172,3 +172,119 @@ fn builtin_schemes_use_defined_properties() {
         }
     }
 }
+
+fn arrangement(name: &str) -> Scheme {
+    Scheme {
+        name: name.into(),
+        entries: vec![PlacedProp { key: "device.description".into(), offset: p(1.0, 2.0), ..Default::default() }],
+        pin_labels: Some(ArrangedText { size: 3.0, ..Default::default() }),
+        contact_image: Some(ArrangedText { offset: p(5.0, 0.0), text: PropText { bold: true, ..Default::default() }, ..Default::default() }),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn an_arrangement_goes_through_a_library_file_with_its_entries_and_defaults() {
+    let mut prj = project();
+    define_scheme(&mut prj, arrangement("Contactor")).unwrap();
+    set_default(&mut prj, "coil", "Contactor").unwrap();
+    let lib = properties::Library { schemes: prj.property_db.schemes.clone(), symbol_schemes: prj.property_db.symbol_schemes.clone(), ..Default::default() };
+    let back = properties::Library::from_json(&lib.to_json()).unwrap();
+    assert_eq!(back, lib);
+    let mut other = project();
+    assert_eq!(properties::merge_library(&mut other, back), 2);
+    assert_eq!(other.property_db.schemes, prj.property_db.schemes);
+    assert_eq!(other.property_db.symbol_schemes.get("coil").map(String::as_str), Some("Contactor"));
+    // A library file of an older version has neither the entries nor the defaults.
+    let old = properties::Library::from_json(r#"{"schemes":[{"name":"Old","entries":[]}]}"#).unwrap();
+    assert!(old.symbol_schemes.is_empty() && old.schemes[0].pin_labels.is_none() && old.schemes[0].contact_image.is_none());
+    assert!(!old.to_json().contains("pin_labels"));
+    let reopened = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(reopened.property_db, prj.property_db);
+}
+
+#[test]
+fn a_new_symbol_gets_the_default_arrangement_of_its_variant_or_function_definition() {
+    use crate::ops::{new_symbol, PlaceCtx};
+    let mut prj = project();
+    define_scheme(&mut prj, arrangement("Contactor")).unwrap();
+    define_scheme(&mut prj, Scheme { name: "Plain".into(), entries: vec![placed("device.parts")], ..Default::default() }).unwrap();
+    let def = prj.symbol("coil").unwrap();
+    let place = |prj: &mut Project| new_symbol(prj, 0, &PlaceCtx::default(), &def, p(40.0, 40.0), 0, false);
+    let none = place(&mut prj);
+    assert!(none.props.is_empty() && none.scheme.is_empty());
+
+    // The function definition of the symbol decides first ...
+    let key = crate::functions::default_for_symbol(&prj, "coil").key.clone();
+    prj.property_db.functions.push(crate::functions::FunctionDef { key, scheme: "Plain".into(), ..Default::default() });
+    let s = place(&mut prj);
+    assert_eq!((s.scheme.as_str(), s.props.iter().map(|e| e.key.as_str()).collect::<Vec<_>>()), ("Plain", vec!["device.parts"]));
+
+    // ... the default of the symbol variant wins over it.
+    set_default(&mut prj, "coil", "Contactor").unwrap();
+    let s = place(&mut prj);
+    assert_eq!(s.scheme, "Contactor");
+    assert_eq!(s.props.len(), 1);
+    assert_eq!(s.pin_text.as_ref().map(|a| a.size), Some(3.0));
+    assert!(s.contact_text.is_some());
+
+    // A symbol with a scheme of its own keeps it.
+    let mut own = SymbolInst { sym: "coil".into(), scheme: "Plain".into(), ..Default::default() };
+    assert!(!properties::apply_default_scheme(&prj, &mut own) && own.props.is_empty());
+
+    assert!(set_default(&mut prj, "coil", "Missing").is_err());
+    assert!(set_default(&mut prj, "nothing", "Plain").is_err());
+    set_default(&mut prj, "coil", "").unwrap();
+    assert!(prj.property_db.symbol_schemes.is_empty());
+}
+
+#[test]
+fn many_schemes_are_edited_together_and_placed_again_all_or_none() {
+    let mut prj = project();
+    for n in ["A", "B"] {
+        define_scheme(&mut prj, arrangement(n)).unwrap();
+    }
+    apply_to(&mut prj, "A", &[50]).unwrap();
+    let before = prj.clone();
+    // A failing edit leaves every scheme as it was.
+    let mut seen = 0;
+    let failed = edit_many(&mut prj, &[], |s| {
+        seen += 1;
+        s.entries[0].text.bold = true;
+        if s.name == "B" { Err("no".into()) } else { Ok(true) }
+    });
+    assert!(failed.is_err() && seen == 2);
+    assert_eq!(prj, before);
+    assert!(edit_many(&mut prj, &["Missing".into()], |_| Ok(true)).is_err());
+    assert!(edit_many(&mut prj, &["Description".into()], |_| Ok(true)).is_err(), "built-in schemes stay");
+
+    let (changed, symbols) = edit_many(&mut prj, &[], |s| {
+        s.entries[0].text.bold = true;
+        Ok(true)
+    })
+    .unwrap();
+    assert_eq!((changed, symbols), (vec!["A".to_string(), "B".to_string()], 1));
+    assert!(prj.pages[0].symbols[0].props[0].text.bold, "the symbol using A is placed again");
+    assert!(prj.property_db.schemes.iter().all(|s| s.entries[0].text.bold));
+    let (changed, _) = edit_many(&mut prj, &["B".into()], |s| Ok(s.name == "A")).unwrap();
+    assert!(changed.is_empty());
+}
+
+#[test]
+fn schemes_nothing_uses_are_listed_and_reported_by_a_check() {
+    let mut prj = project();
+    for n in ["Used", "Variant", "Function", "Unused"] {
+        define_scheme(&mut prj, arrangement(n)).unwrap();
+    }
+    apply_to(&mut prj, "Used", &[50]).unwrap();
+    set_default(&mut prj, "no", "Variant").unwrap();
+    prj.property_db.functions.push(crate::functions::FunctionDef { key: "mine".into(), scheme: "Function".into(), ..Default::default() });
+    assert_eq!(unused_schemes(&prj).iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["Unused"]);
+    let an = crate::analysis::Analysis::with_builtin(&prj);
+    let check = crate::checks::builtin().into_iter().find(|c| c.name == "property_arrangements").unwrap();
+    let issues = (check.run)(&prj, &an).unwrap();
+    assert_eq!(issues.len(), 1);
+    assert!(issues[0].message().contains("Unused"));
+    remove_scheme(&mut prj, "Unused");
+    assert!(unused_schemes(&prj).is_empty());
+}

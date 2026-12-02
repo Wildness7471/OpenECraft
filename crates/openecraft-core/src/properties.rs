@@ -317,7 +317,7 @@ pub fn builtin() -> &'static [PropDef] {
 
 impl Library {
     pub fn is_empty(&self) -> bool {
-        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty()
+        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.symbol_schemes.is_empty()
     }
 
     /// Gives every property without an id the next free one of `client`'s range, in
@@ -406,12 +406,38 @@ impl Library {
             }
             n += 1;
         }
+        for (symbol, scheme) in other.symbol_schemes {
+            self.symbol_schemes.insert(symbol, scheme);
+            n += 1;
+        }
         n
     }
 }
 
 fn builtin_def(key: &str) -> Option<&'static PropDef> {
     crate::schema::builtin_by_name(key)
+}
+
+/// The scheme a new symbol of the variant `symbol` (library key) gets: the default
+/// of the variant, else the one of its function definition.
+pub fn default_scheme<'a>(prj: &'a Project, symbol: &str) -> Option<&'a crate::props::Scheme> {
+    let named = prj.property_db.symbol_schemes.get(symbol).filter(|n| !n.is_empty());
+    let own = || {
+        let key = &functions::default_for_symbol(prj, symbol).key;
+        functions::get(prj, key).map(|d| &d.scheme).filter(|n| !n.is_empty())
+    };
+    crate::props::scheme(prj, named.or_else(own)?)
+}
+
+/// Places the default scheme of the variant at a symbol that was placed without one
+/// (nothing placed and no scheme chosen yet). Returns whether a scheme was applied.
+pub fn apply_default_scheme(prj: &Project, s: &mut SymbolInst) -> bool {
+    if !s.scheme.is_empty() || !s.props.is_empty() {
+        return false;
+    }
+    let Some(scheme) = default_scheme(prj, &s.sym) else { return false };
+    crate::props::apply_scheme(&prj.symbol_table(), s, scheme);
+    true
 }
 
 /// A user key must not look like a built-in one and must be usable in placeholders.

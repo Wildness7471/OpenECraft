@@ -843,6 +843,8 @@ impl App {
         let layer_names: Vec<String> = self.session.prj.layers.iter().map(|l| l.name.clone()).collect();
         let language_codes = self.session.prj.languages.all();
         let base_pins = symbols.get(&s.sym).map_or(0, |d| d.pins.len());
+        let has_contact_image = symbols.get(&s.sym).is_some_and(|d| matches!(d.func, openecraft_core::symbols::Func::Main { mirror: true }));
+        let unused: Vec<String> = props::unused_schemes(&self.session.prj).into_iter().map(|x| x.name.clone()).collect();
         let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty();
         egui::CollapsingHeader::new(tr("Property placement")).id_salt("placement").default_open(open).show(ui, |ui| {
             let added = super::properties_ui::key_picker(ui, &self.session.prj, &classes, false, tr("➕ Place property"));
@@ -888,10 +890,20 @@ impl App {
                 s.props.remove(i);
             }
             let keys: Vec<String> = s.props.iter().map(|pp| pp.key.clone()).collect();
+            let mut to_all = None;
             for (i, pp) in s.props.iter_mut().enumerate().filter(|_| remove.is_none()) {
                 let others: Vec<String> = keys.iter().enumerate().filter(|(j, k)| *j != i && **k != pp.key).map(|(_, k)| k.clone()).collect();
                 let cx = super::arrangement_ui::Context { others: &others, layers: &layer_names, languages: &language_codes, pins: base_pins };
                 super::arrangement_ui::settings(ui, i, &titles[i], pp, &cx);
+                if ui.small_button(tr_fmt!("Apply settings of {} to all schemes", titles[i])).on_hover_text(tr("Sets the text, format, box, value and unit settings of this property in every scheme of the project that places it and places the schemes again")).clicked() {
+                    to_all = Some(pp.clone());
+                }
+            }
+            if pins > 0 {
+                super::arrangement_ui::arranged(ui, "pin_labels", &tr("Connection point designations"), &mut s.pin_text);
+            }
+            if has_contact_image {
+                super::arrangement_ui::arranged(ui, "contact_image", &tr("Contact image"), &mut s.contact_text);
             }
             if let Some(k) = added {
                 props::add(&symbols, s, &k);
@@ -915,6 +927,40 @@ impl App {
                 }
                 ui.data_mut(|d| d.insert_temp(id, name));
             });
+            let mut make_default = false;
+            let mut drop_scheme = None;
+            ui.horizontal(|ui| {
+                if ui.add_enabled(!s.scheme.is_empty(), egui::Button::new(tr("Default for this symbol kind"))).on_hover_text(tr("New symbols of this kind get the properties of this scheme")).clicked() {
+                    make_default = true;
+                }
+            });
+            if !unused.is_empty() {
+                egui::CollapsingHeader::new(tr_fmt!("Unused schemes: {}", unused.len())).id_salt("unused schemes").show(ui, |ui| {
+                    for name in &unused {
+                        ui.horizontal(|ui| {
+                            ui.label(name);
+                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                                drop_scheme = Some(name.clone());
+                            }
+                        });
+                    }
+                });
+            }
+            if make_default {
+                let (symbol, name) = (s.sym.clone(), s.scheme.clone());
+                if let Err(e) = props::set_default(self.session.prj.legacy_mut(), &symbol, &name) {
+                    self.notify_error(&ui.ctx().clone(), e);
+                }
+            }
+            if let Some(name) = drop_scheme {
+                props::remove_scheme(self.session.prj.legacy_mut(), &name);
+            }
+            if let Some(from) = to_all {
+                let result = props::edit_many(self.session.prj.legacy_mut(), &[], |sc| Ok(props::take_settings(sc, &from)));
+                if let Err(e) = result {
+                    self.notify_error(&ui.ctx().clone(), e);
+                }
+            }
             if let Some(name) = apply_scheme {
                 let ids = [self.session.prj.pages[pi].symbols[si].id];
                 if let Err(e) = props::apply_to(self.session.prj.legacy_mut(), &name, &ids) {

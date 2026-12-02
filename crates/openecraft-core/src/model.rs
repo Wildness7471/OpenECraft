@@ -1311,6 +1311,12 @@ pub struct SymbolInst {
     /// Placement scheme the placed properties were taken from.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub scheme: String,
+    /// Arrangement entry of the connection point designations (from the scheme).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pin_text: Option<ArrangedText>,
+    /// Arrangement entry of the contact image (from the scheme).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contact_text: Option<ArrangedText>,
     /// Function definition; empty = the symbol's built-in one.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub function_def: String,
@@ -1494,6 +1500,8 @@ impl Default for SymbolInst {
             level: None,
             props: Vec::new(),
             scheme: String::new(),
+            pin_text: None,
+            contact_text: None,
             function_def: String::new(),
             values: BTreeMap::new(),
             plc_bindings: BTreeMap::new(),

@@ -52,6 +52,9 @@ pub struct Library {
     pub functions: Vec<FunctionDef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub schemes: Vec<super::props::Scheme>,
+    /// The scheme a symbol variant (library key) gets when it is placed without one.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub symbol_schemes: std::collections::BTreeMap<String, String>,
 }
 
 /// Definition of a property.

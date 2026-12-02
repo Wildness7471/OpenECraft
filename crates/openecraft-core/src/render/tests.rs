@@ -690,6 +690,101 @@ fn the_contact_image_of_a_turned_coil_stays_clear_of_its_pins() {
     assert!(image.iter().all(|t| t.0.y > b.max.y), "{image:?} {b:?}");
 }
 
+fn coil_with_contact(pin_text: Option<ArrangedText>, contact_text: Option<ArrangedText>) -> Rec {
+    let mut prj = Project::default();
+    let sym = |id: u64, key: &str, pos: P, pins: &[&str]| SymbolInst {
+        id,
+        sym: key.into(),
+        pos,
+        tag: "-K1".into(),
+        pins: pins.iter().map(|s| s.to_string()).collect(),
+        ..Default::default()
+    };
+    prj.pages[0].symbols.push(SymbolInst { pin_text, contact_text, ..sym(1, "coil", p(200.0, 100.0), &["A1", "A2"]) });
+    prj.pages[0].symbols.push(sym(2, "no", p(100.0, 60.0), &["13", "14"]));
+    let an = Analysis::with_builtin(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    d
+}
+
+fn text_of<'a>(d: &'a Rec, text: &str, near_x: f32) -> Vec<&'a (P, String, f32, Anchor)> {
+    d.texts.iter().filter(|t| t.1 == text && (t.0.x - near_x).abs() < 20.0).collect()
+}
+
+#[test]
+fn the_arrangement_entry_of_the_connection_point_designations_changes_their_drawing() {
+    let plain = coil_with_contact(None, None);
+    let base = text_of(&plain, "A1", 200.0);
+    assert_eq!(base.len(), 1);
+    assert!(plain.styled.iter().all(|(_, t, _)| t != "A1"), "without an entry the plain text call is used");
+
+    let entry = ArrangedText { size: 3.0, offset: p(2.0, 1.0), angle: 90.0, text: PropText { bold: true, width_factor: 0.8, ..Default::default() }, ..Default::default() };
+    let arranged = coil_with_contact(Some(entry), None);
+    let moved = text_of(&arranged, "A1", 200.0);
+    assert_eq!(moved.len(), 1);
+    assert_eq!(moved[0].0, base[0].0 + p(2.0, 1.0));
+    assert_eq!(moved[0].2, 3.0);
+    let style = arranged.styled.iter().find(|(_, t, _)| t == "A1").map(|s| s.2).unwrap();
+    assert!(style.bold && style.angle == 90.0 && style.width == 0.8);
+    // The other designations of the same symbol follow the entry, the other symbols do not.
+    assert_eq!(text_of(&arranged, "A2", 200.0)[0].2, 3.0);
+    assert_eq!(text_of(&arranged, "13", 100.0)[0].2, SMALL_SIZE);
+
+    let hidden = coil_with_contact(Some(ArrangedText { text: PropText { hidden: true, ..Default::default() }, ..Default::default() }), None);
+    assert!(text_of(&hidden, "A1", 200.0).is_empty() && text_of(&hidden, "A2", 200.0).is_empty());
+    assert_eq!(text_of(&hidden, "13", 100.0).len(), 1);
+}
+
+#[test]
+fn the_arrangement_entry_of_the_contact_image_changes_its_drawing() {
+    // The rows of the image repeat the contact designations below the coil.
+    let in_image = |d: &Rec, text: &str| d.texts.iter().filter(|t| t.1 == text && (t.0.x - 200.0).abs() < 20.0 && t.0.y > 100.0).cloned().collect::<Vec<_>>();
+    let plain = coil_with_contact(None, None);
+    let base = in_image(&plain, "13");
+    assert_eq!(base.len(), 1, "{:?}", plain.texts);
+    let lines = plain.line_positions.len();
+
+    let entry = ArrangedText { size: 3.0, offset: p(0.0, 4.0), text: PropText { italic: true, ..Default::default() }, ..Default::default() };
+    let arranged = coil_with_contact(None, Some(entry));
+    let moved = in_image(&arranged, "13");
+    assert_eq!(moved.len(), 1);
+    assert_eq!(moved[0].0, base[0].0 + p(0.0, 4.0));
+    assert_eq!(moved[0].2, 3.0);
+    assert!(arranged.styled.iter().any(|(_, t, s)| t == "13" && s.italic));
+    // The contact glyph moves with the texts; the pin designations of the coil stay.
+    assert_eq!(arranged.line_positions.len(), lines);
+    assert_eq!(text_of(&arranged, "A1", 200.0)[0].2, SMALL_SIZE);
+
+    let hidden = coil_with_contact(None, Some(ArrangedText { text: PropText { hidden: true, ..Default::default() }, ..Default::default() }));
+    assert!(in_image(&hidden, "13").is_empty() && in_image(&hidden, "14").is_empty());
+    assert!(hidden.line_positions.len() < lines, "the glyph of the image is not drawn either");
+}
+
+#[test]
+fn the_arrangement_entries_reach_svg_and_dxf_like_the_screen() {
+    let project = |entry: Option<ArrangedText>| {
+        let mut prj = Project::default();
+        prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(200.0, 100.0), pins: vec!["A1".into(), "A2".into()], pin_text: entry.clone(), contact_text: entry, ..Default::default() });
+        prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "no".into(), tag: "-K1".into(), pos: p(100.0, 60.0), pins: vec!["13".into(), "14".into()], ..Default::default() });
+        prj
+    };
+    let lines = |prj: &Project, text: &str| crate::svg::page_svg(prj, 0).lines().filter(|l| l.starts_with("<text") && l.ends_with(&format!(">{text}</text>"))).map(String::from).collect::<Vec<_>>();
+    let entry = ArrangedText { text: PropText { bold: true, width_factor: 0.8, font: PropFont::Mono, ..Default::default() }, ..Default::default() };
+    let plain = project(None);
+    let arranged = project(Some(entry));
+    for text in ["A1", "13"] {
+        let (before, after) = (lines(&plain, text), lines(&arranged, text));
+        assert!(!before[0].contains("font-weight") && before[0].contains(">"), "{before:?}");
+        // "13" is also the designation of the contact itself, the coil's image is the second one.
+        let drawn = after.iter().find(|l| l.contains("font-weight=\"bold\"")).unwrap_or_else(|| panic!("{text}: {after:?}"));
+        assert!(drawn.contains("scale(0.800 1)"), "{drawn}");
+    }
+    let (before, after) = (crate::dxf::pages_dxf(&plain, &[0]), crate::dxf::pages_dxf(&arranged, &[0]));
+    assert!(!before.contains("7\nMONO\n") && after.contains("7\nMONO\n"));
+    assert!(after.contains("41\n0.800\n"));
+}
+
 #[test]
 fn black_wires_are_drawn_black_not_in_the_wire_ink() {
     let mut prj = Project { wire_colors: true, ..Default::default() };

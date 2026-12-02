@@ -1008,7 +1008,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
 
     // Connection point designations
     for l in pin_labels::pin_label_places(prj, idx, page_i, def, s) {
-        d.text(l.pos, &s.pins[l.pin], SMALL_SIZE, l.anchor, l.v, text_ink);
+        arranged_text(d, prj, export, s.pin_text.as_ref(), l.pos, &s.pins[l.pin], SMALL_SIZE, l.anchor, l.v, text_ink);
     }
 
     // Cross reference of an interruption point, beside it
@@ -1047,7 +1047,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     if matches!(def.func, Func::Main { mirror: true }) {
         if let Some(dev) = idx.devices.get(&s.tag) {
             if !prj.xref.hide_contact_image {
-                draw_contact_image(d, prj, page_i, &s.tag, dev.auxs.as_slice(), &bounds, vertical, text_ink);
+                draw_contact_image(d, prj, export, s.contact_text.as_ref(), page_i, &s.tag, dev.auxs.as_slice(), &bounds, vertical, text_ink);
             }
         }
     }
@@ -1343,12 +1343,43 @@ fn draw_placed_prop(d: &mut dyn Draw, prj: &Project, export: bool, def: &SymbolD
     d.layer(None);
 }
 
+/// A text of a symbol drawn in the settings of its arrangement entry (font, width
+/// factor, style, colour, layer, angle, height); without an entry as it always was.
+#[allow(clippy::too_many_arguments)]
+fn arranged_text(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, pos: P, text: &str, size: f32, h: Anchor, v: VAnchor, ink: Ink) {
+    let Some(at) = at else { return d.text(pos, text, size, h, v, ink) };
+    if at.text.hidden || !graphics::shown(prj, &at.text.layer, export) {
+        return;
+    }
+    let layer = Some(at.text.layer.as_str()).filter(|l| !l.is_empty());
+    d.layer(layer);
+    let own = if ink == Ink::Text { at.text.color.or_else(|| layer.and_then(|l| graphics::color(prj, l))) } else { None };
+    let style = crate::text::TextStyle {
+        size: at.height(size),
+        h,
+        v,
+        angle: at.angle,
+        bold: at.text.bold,
+        italic: at.text.italic,
+        underline: at.text.underline,
+        width: at.text.factor(),
+        font: at.text.font,
+    };
+    d.styled_text(pos, text, &style, own.map_or(ink, Ink::Color));
+    d.layer(None);
+}
+
 /// Contact image row: kind, connection designations, cross reference and its page
 /// (None = reserve contact).
 type ContactRow = (ContactKind, Vec<String>, Option<(String, usize)>);
 
 #[allow(clippy::too_many_arguments)]
-fn draw_contact_image(d: &mut dyn Draw, prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], bounds: &R, vertical: bool, ink: Ink) {
+fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&ArrangedText>, page_i: usize, tag: &str, auxs: &[Loc], bounds: &R, vertical: bool, ink: Ink) {
+    if at.is_some_and(|a| a.text.hidden) {
+        return;
+    }
+    let size = at.map_or(SMALL_SIZE, |a| a.height(SMALL_SIZE));
+    let shift = at.map_or_else(P::default, |a| a.offset);
     // Rows: contact kind, connection designations, cross reference (None = reserve).
     let mut rows: Vec<ContactRow> = Vec::new();
     for loc in auxs {
@@ -1376,7 +1407,8 @@ fn draw_contact_image(d: &mut dyn Draw, prj: &Project, page_i: usize, tag: &str,
     }
     // Placed right of the outgoing wire so it does not overlap it; below a turned coil,
     // clear of its wires and connection point designations on both sides.
-    let (cx, mut y) = if vertical { (bounds.center().x + 7.5, bounds.max.y + 3.0) } else { (bounds.center().x, bounds.max.y + 3.0) };
+    let (cx, y) = if vertical { (bounds.center().x + 7.5, bounds.max.y + 3.0) } else { (bounds.center().x, bounds.max.y + 3.0) };
+    let (cx, mut y) = (cx + shift.x, y + shift.y);
     for (kind, pins, reference) in rows {
         let (text_ink, line_ink) = match (&reference, ink) {
             (None, Ink::Text) => (Ink::FrameText, Ink::Frame),
@@ -1394,15 +1426,15 @@ fn draw_contact_image(d: &mut dyn Draw, prj: &Project, page_i: usize, tag: &str,
             (pins.first().cloned().unwrap_or_default(), pins.get(1).cloned().unwrap_or_default())
         };
         mirror_glyph(d, p(cx, y), kind, line_ink);
-        d.text(p(cx - 3.6, y), &left, SMALL_SIZE, Anchor::Right, VAnchor::Middle, text_ink);
-        d.text(p(cx + 3.6, y), &right, SMALL_SIZE, Anchor::Left, VAnchor::Middle, text_ink);
-        let rx = (cx + 4.2 + right.chars().count() as f32 * SMALL_SIZE * 0.6).max(cx + 7.5);
+        arranged_text(d, prj, export, at, p(cx - 3.6, y), &left, size, Anchor::Right, VAnchor::Middle, text_ink);
+        arranged_text(d, prj, export, at, p(cx + 3.6, y), &right, size, Anchor::Left, VAnchor::Middle, text_ink);
+        let rx = (cx + 4.2 + right.chars().count() as f32 * size * 0.6).max(cx + 7.5);
         match reference {
             Some((r, page)) => {
-                d.text(p(rx, y), &r, SMALL_SIZE, Anchor::Left, VAnchor::Middle, Ink::CrossRef);
-                link_text(d, p(rx, y), &r, SMALL_SIZE, Anchor::Left, page);
+                arranged_text(d, prj, export, at, p(rx, y), &r, size, Anchor::Left, VAnchor::Middle, Ink::CrossRef);
+                link_text(d, p(rx, y), &r, size, Anchor::Left, page);
             }
-            None => d.text(p(rx, y), "reserve", SMALL_SIZE * 0.9, Anchor::Left, VAnchor::Middle, Ink::FrameText),
+            None => arranged_text(d, prj, export, at, p(rx, y), "reserve", size * 0.9, Anchor::Left, VAnchor::Middle, Ink::FrameText),
         }
         y += 3.0;
     }

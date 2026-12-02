@@ -297,6 +297,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         }
         Func::Potential | Func::Interruption | Func::Junction | Func::Graphic => {}
     }
+    crate::properties::apply_default_scheme(prj, &mut s);
     s
 }
 

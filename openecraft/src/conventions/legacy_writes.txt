@@ -42,7 +42,7 @@ crates/openecraft-api/src/builtin/plugs.rs 4
 crates/openecraft-api/src/builtin/potentials.rs 6
 crates/openecraft-api/src/builtin/preplanning.rs 3
 crates/openecraft-api/src/builtin/process.rs 14
-crates/openecraft-api/src/builtin/properties.rs 17
+crates/openecraft-api/src/builtin/properties.rs 21
 crates/openecraft-api/src/builtin/racks.rs 3
 crates/openecraft-api/src/builtin/reports.rs 3
 crates/openecraft-api/src/builtin/rooms.rs 14
@@ -144,7 +144,7 @@ crates/openecraft-core/src/project_templates.rs 1
 crates/openecraft-core/src/project_templates/starters.rs 2
 crates/openecraft-core/src/projects.rs 2
 crates/openecraft-core/src/properties.rs 13
-crates/openecraft-core/src/props.rs 4
+crates/openecraft-core/src/props.rs 6
 crates/openecraft-core/src/render/cable_labels.rs 1
 crates/openecraft-core/src/report_blocks.rs 6
 crates/openecraft-core/src/review.rs 4
@@ -204,7 +204,7 @@ openecraft/src/app/compare_ui.rs 3
 openecraft/src/app/config_ui.rs 2
 openecraft/src/app/cross_select_ui.rs 3
 openecraft/src/app/dock_ui.rs 3
-openecraft/src/app/drawing_ui.rs 23
+openecraft/src/app/drawing_ui.rs 26
 openecraft/src/app/electrical_ui.rs 13
 openecraft/src/app/engineering.rs 15
 openecraft/src/app/field_ui.rs 24

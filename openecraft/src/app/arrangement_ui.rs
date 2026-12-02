@@ -174,6 +174,49 @@ pub(super) fn settings(ui: &mut egui::Ui, i: usize, title: &str, pp: &mut Placed
     });
 }
 
+/// The entry of a text the symbol draws itself (the connection point designations or the
+/// contact image): none draws it as without an arrangement.
+pub(super) fn arranged(ui: &mut egui::Ui, id: &str, title: &str, entry: &mut Option<ArrangedText>) {
+    let key = |name: &str| ("arranged", id.to_string(), name.to_string());
+    egui::CollapsingHeader::new(title).id_salt(key("all")).default_open(entry.is_some()).show(ui, |ui| {
+        let mut own = entry.is_some();
+        if ui.checkbox(&mut own, tr("Own arrangement")).changed() {
+            *entry = own.then(ArrangedText::default);
+        }
+        let Some(at) = entry.as_mut() else { return };
+        egui::Grid::new(key("grid")).num_columns(2).show(ui, |ui| {
+            ui.label(tr("Size"));
+            number(ui, &mut at.size, 0.0..=10.0, " mm");
+            ui.end_row();
+            ui.label(tr("Angle"));
+            number(ui, &mut at.angle, -360.0..=360.0, "\u{b0}");
+            ui.end_row();
+            ui.label(tr("Offset"));
+            ui.horizontal(|ui| {
+                number(ui, &mut at.offset.x, -500.0..=500.0, " mm");
+                number(ui, &mut at.offset.y, -500.0..=500.0, " mm");
+            });
+            ui.end_row();
+            ui.label(tr("Width factor"));
+            number(ui, &mut at.text.width_factor, WIDTH_FACTOR, "");
+            ui.end_row();
+            ui.label(tr("Style"));
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut at.text.bold, tr("Bold"));
+                ui.checkbox(&mut at.text.italic, tr("Italic"));
+                ui.checkbox(&mut at.text.underline, tr("Underline"));
+            });
+            ui.end_row();
+            ui.label(tr("Visibility"));
+            let mut shown = !at.text.hidden;
+            if ui.checkbox(&mut shown, tr("Visible")).changed() {
+                at.text.hidden = !shown;
+            }
+            ui.end_row();
+        });
+    });
+}
+
 fn position_group(ui: &mut egui::Ui, i: usize, pp: &mut PlacedProp, cx: &Context) {
     let id = |name: &str| ("arrangement", i, name.to_string());
     egui::CollapsingHeader::new(tr("Position")).id_salt(id("position")).show(ui, |ui| {

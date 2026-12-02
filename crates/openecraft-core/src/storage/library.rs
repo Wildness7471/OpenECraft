@@ -1,5 +1,6 @@
 //! Library items as files of the project folder: `library/<standard>/<kind>/<stem>.json`,
-//! one item (a part, a symbol, a title block, a plot frame, a report scheme) in a
+//! one item (a part, a symbol, a title block, a plot frame, a report scheme, a
+//! property arrangement) in a
 //! minimal envelope (format version, ID, kind, standard, key, name, the item). The
 //! file is pretty JSON, one value per line with a fixed order of the keys, so that
 //! it is the same bytes under every save and merges as text. The order of the items
@@ -42,13 +43,14 @@ struct Kind {
 
 const FORMS: &str = "data/forms.json";
 
-const KINDS: [Kind; 6] = [
+const KINDS: [Kind; 7] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number" } },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key" } },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks" } },
     Kind { name: "plot_frame", source: Source::Whole { file: FORMS, field: "frames" } },
     Kind { name: "macro", source: Source::Whole { file: "data/layout.json", field: "macros" } },
     Kind { name: "report_scheme", source: Source::Whole { file: FORMS, field: "schemes" } },
+    Kind { name: "property_scheme", source: Source::Whole { file: "data/property_db.json", field: "schemes" } },
 ];
 
 #[derive(Serialize, Deserialize)]
