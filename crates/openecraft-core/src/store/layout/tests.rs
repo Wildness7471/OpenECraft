@@ -2,6 +2,7 @@ use super::*;
 use crate::document::Document;
 use crate::model::{Page, PageKind};
 use crate::sample::demo_project;
+use crate::store::conformance;
 use crate::zip::ZipWriter;
 
 fn temp_dir(name: &str) -> PathBuf {
@@ -571,4 +572,31 @@ fn a_database_folder_is_refused_without_a_database() {
     assert!(folder.save(&prj).unwrap_err().contains("project.oecdb"));
     assert!(folder.commit(&Changeset::between(None, &prj).unwrap()).unwrap_err().contains("project.oecdb"));
     assert!(!dir.join("project.json").exists());
+}
+
+/// No database is registered in this test binary: the folder keeps split files.
+#[test]
+fn the_project_folder_store_conforms_on_split_files() {
+    assert!(database().is_none());
+    let dir = temp_dir("store-split");
+    let demo = demo_project();
+    let (count, path) = (std::cell::Cell::new(0), |n: usize| dir.join(n.to_string()).join("Plant.oecproj"));
+    conformance::suite(
+        &demo,
+        |prj| {
+            count.set(count.get() + 1);
+            ProjectFolderStore::create(&path(count.get()), prj).unwrap()
+        },
+        |_| ProjectFolderStore::open(&path(count.get())).unwrap(),
+    );
+    count.set(100);
+    conformance::foreign_change(
+        &demo,
+        |prj| {
+            count.set(count.get() + 1);
+            ProjectFolderStore::create(&path(count.get()), prj).unwrap()
+        },
+        |_, page, theirs| std::fs::write(path(count.get()).parent().unwrap().join(page), theirs).unwrap(),
+    );
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -9,28 +9,6 @@ fn temp_dir(name: &str) -> PathBuf {
 }
 
 #[test]
-fn memory_store_conforms() {
-    conformance::suite(&demo_project(), |prj| MemoryStore::new(prj).unwrap(), |store| store);
-}
-
-#[test]
-fn folder_store_conforms() {
-    let dir = temp_dir("conforms");
-    let count = std::cell::Cell::new(0);
-    conformance::suite(
-        &demo_project(),
-        |prj| {
-            count.set(count.get() + 1);
-            let dir = dir.join(count.get().to_string());
-            std::fs::create_dir_all(&dir).unwrap();
-            FolderStore::create(&dir.join("plant.oecp"), prj).unwrap()
-        },
-        |store| FolderStore::open(&store.index).unwrap(),
-    );
-    let _ = std::fs::remove_dir_all(&dir);
-}
-
-#[test]
 fn changes_between_match_the_split_files() {
     let old = demo_project();
     let mut new = old.clone();
