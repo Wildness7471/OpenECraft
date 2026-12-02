@@ -199,13 +199,17 @@ impl App {
     fn project_tool_links(&mut self, ui: &mut egui::Ui) {
         use openecraft_core::properties::AcceptProperties;
         ui.strong(tr("Property definitions of inserted macros"));
+        let mut accept = self.session.prj.accept_properties_from_macros;
         for a in AcceptProperties::ALL {
             let title = match a {
                 AcceptProperties::Ask => tr("Ask"),
                 AcceptProperties::Always => tr("Take over"),
                 AcceptProperties::Never => tr("Do not take over"),
             };
-            ui.radio_value(&mut self.session.prj.legacy_mut().accept_properties_from_macros, a, title);
+            ui.radio_value(&mut accept, a, title);
+        }
+        if accept != self.session.prj.accept_properties_from_macros {
+            self.session.edit(openecraft_core::engine::Origin::Editor, "set_accept_properties_from_macros", |prj| prj.accept_properties_from_macros = accept);
         }
         ui.separator();
         ui.weak(tr("These settings are edited in their panes:"));

@@ -139,7 +139,7 @@ impl App {
                 return;
             }
             if yes {
-                macros::accept_properties(self.session.prj.legacy_mut(), &m);
+                self.session.edit(openecraft_core::engine::Origin::Editor, "accept_macro_properties", |prj| macros::accept_properties(prj, &m));
             }
             self.insert_macro_now(ctx, m);
         }
@@ -405,7 +405,7 @@ impl App {
         match action {
             Some(MacroAction::Insert(i)) => {
                 let m = self.macro_lib.macros[i].with_variant(&self.eng.macro_variant).unwrap_or_else(|| self.macro_lib.macros[i].clone());
-                let missing = macros::import_properties(self.session.prj.legacy_mut(), &m, true);
+                let missing = self.session.edit(openecraft_core::engine::Origin::Editor, "insert_macro", |prj| macros::import_properties(prj, &m, true));
                 if missing.is_empty() {
                     self.insert_macro_now(ctx, m);
                 } else {

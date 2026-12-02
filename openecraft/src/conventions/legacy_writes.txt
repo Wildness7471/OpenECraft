@@ -33,7 +33,7 @@ crates/openecraft-api/src/builtin/installation.rs 8
 crates/openecraft-api/src/builtin/integration.rs 4
 crates/openecraft-api/src/builtin/languages.rs 5
 crates/openecraft-api/src/builtin/lifecycle.rs 1
-crates/openecraft-api/src/builtin/management.rs 11
+crates/openecraft-api/src/builtin/management.rs 12
 crates/openecraft-api/src/builtin/manufacturing.rs 9
 crates/openecraft-api/src/builtin/pages.rs 14
 crates/openecraft-api/src/builtin/panel.rs 23
@@ -100,7 +100,7 @@ crates/openecraft-core/src/installation.rs 23
 crates/openecraft-core/src/integration.rs 4
 crates/openecraft-core/src/kicad/board.rs 1
 crates/openecraft-core/src/macro_boxes.rs 6
-crates/openecraft-core/src/macros.rs 1
+crates/openecraft-core/src/macros.rs 3
 crates/openecraft-core/src/manufacturing/configurator.rs 2
 crates/openecraft-core/src/manufacturing/feedback.rs 2
 crates/openecraft-core/src/manufacturing/handoff.rs 1
