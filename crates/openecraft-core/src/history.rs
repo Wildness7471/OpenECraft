@@ -31,6 +31,9 @@ pub struct History {
     pub origin: Origin,
     /// The core has no clock on wasm: the front end sets the time of the next steps.
     pub time_ms: u64,
+    /// Changes are grouped ([`History::begin_group`]): `Some(true)` once the group
+    /// has its undo step.
+    group: Option<bool>,
 }
 
 impl History {
@@ -47,6 +50,7 @@ impl History {
             client: ClientId::default(),
             origin: Origin::default(),
             time_ms: 0,
+            group: None,
         }
     }
 
@@ -86,6 +90,18 @@ impl History {
     fn stepped(&mut self, done: bool) -> bool {
         if !done {
             return false;
+        }
+        if self.group == Some(true) {
+            // A later change of the group: its undo step stays the one before the group.
+            self.engine.join_last(self.client);
+            self.state = self.new_state();
+            self.redo.clear();
+            self.rev += 1;
+            self.record();
+            return true;
+        }
+        if self.group.is_some() {
+            self.group = Some(true);
         }
         let state = self.new_state();
         self.undo.push(std::mem::replace(&mut self.state, state));
@@ -140,6 +156,20 @@ impl History {
         let mut set = ChangeSet::default();
         self.changes.iter().filter(|(r, _)| *r > rev).for_each(|(_, c)| set.extend(c));
         set
+    }
+
+    /// The changes committed until [`History::end_group`] become one undo step (the
+    /// requests of an AI assistant with many tool calls each).
+    pub fn begin_group(&mut self) {
+        self.group = Some(false);
+    }
+
+    pub fn end_group(&mut self) {
+        self.group = None;
+    }
+
+    pub fn in_group(&self) -> bool {
+        self.group.is_some()
     }
 
     fn new_state(&mut self) -> u64 {
@@ -199,6 +229,9 @@ impl History {
     pub fn undo(&mut self, prj: &mut Project) {
         // Fails only when the engine's project was changed behind its back: nothing to undo then.
         if let Ok(Some(_)) = self.engine.undo(self.client, self.time_ms) {
+            if self.group.is_some() {
+                self.group = Some(false);
+            }
             if let Some(id) = self.undo.pop() {
                 self.redo.push(std::mem::replace(&mut self.state, id));
             }
@@ -208,6 +241,9 @@ impl History {
 
     pub fn redo(&mut self, prj: &mut Project) {
         if let Ok(Some(_)) = self.engine.redo(self.client, self.time_ms) {
+            if self.group.is_some() {
+                self.group = Some(false);
+            }
             if let Some(id) = self.redo.pop() {
                 self.undo.push(std::mem::replace(&mut self.state, id));
             }

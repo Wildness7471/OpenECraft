@@ -9,6 +9,7 @@ use crate::zip::{read_zip, ZipWriter};
 #[cfg(test)]
 use crate::zip::{crc32, dos_date};
 use openecraft_i18n::{tr, tr_fmt};
+use crate::analysis::Analysis;
 use crate::model::{Project, FORMAT};
 use crate::storage;
 use serde::{Deserialize, Serialize};
@@ -25,15 +26,15 @@ const PROJECT_FILE: &str = "project.oec";
 const PDF_FILE: &str = "project.pdf";
 const MANIFEST_FILE: &str = "manifest.json";
 
-/// Writes the PDF of a project.
-pub type PdfWriter = fn(&Project) -> String;
+/// Writes the PDF of a project, drawn with the host's analysis (its reports).
+pub type PdfWriter = fn(&Project, &Analysis) -> String;
 
 #[derive(Clone, Debug, Default)]
 pub struct ArchiveOptions {
     pub comment: String,
     /// Archive date (`YYYY-MM-DD`).
     pub date: String,
-    /// Adds a PDF of all pages, written by this function (`openecraft_formats::pdf::document`;
+    /// Adds a PDF of all pages, written by this function (`openecraft_formats::pdf::document_with`;
     /// core draws no PDF itself).
     pub pdf: Option<PdfWriter>,
     /// Leaves out stored baselines and wiring marks.
@@ -170,8 +171,29 @@ pub fn read_project(bytes: &[u8]) -> Result<(Project, Conversion), String> {
     }
 }
 
-/// Writes the project into an archive.
+/// The reports the PDF of an archive is drawn with (built-in and of plugins).
+pub type Reports = Vec<crate::ext::Report>;
+
+/// The built-in reports, for an archive written without the host's registry.
+pub fn builtin_reports() -> Reports {
+    crate::reports::builtin()
+}
+
+/// The PDF of an archive, drawn by the host's writer with the reports of its registry.
+pub(crate) fn pdf_with(pdf: PdfWriter, prj: &Project, reports: Reports) -> String {
+    let mut an = Analysis::build(prj);
+    an.set_reports(reports);
+    pdf(prj, &an)
+}
+
+/// Writes the project into an archive; its PDF has the built-in reports.
 pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
+    archive_with(prj, opts, builtin_reports())
+}
+
+/// Writes the project into an archive; its PDF has the reports of a registry
+/// (built-in and of plugins), as the host shows the report pages.
+pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ext::Report>) -> Vec<u8> {
     let mut prj = prj.clone();
     prj.sync_device_ids();
     prj.format = prj.file_format();
@@ -199,7 +221,7 @@ pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
         }
     };
     if let Some(pdf) = opts.pdf {
-        zip.add(PDF_FILE, pdf(&prj).as_bytes());
+        zip.add(PDF_FILE, pdf_with(pdf, &prj, reports).as_bytes());
         files.push(PDF_FILE.to_string());
     }
     let manifest = Manifest {

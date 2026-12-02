@@ -7,8 +7,6 @@
 3D model	3D 模型
 3D routing	3D 布线
 3D view	3D 视图
-A page named {} already exists	名为 {} 的页已存在
-A page needs a name	页面需要名称
 A routing path needs {} points at least	布线路径至少需要 {} 个点
 A section cannot be moved into itself	分节不能移到其自身中
 Above	上方
@@ -38,6 +36,7 @@ Bill of materials	物料清单
 Bold	粗体
 Bottom	底板
 Bottom with removable gland plate	带可拆卸法兰板的底板
+Brake	制动器
 Breaking capacity	分断能力
 Breaking capacity of {} below the fault current at the origin	{} 的分断能力低于电源进线处的故障电流
 Bridge	桥接
@@ -58,6 +57,7 @@ Cannot write {}: {}	无法写入 {}：{}
 Catalog	目录
 Catalog id	目录 ID
 Category	类别
+Category, e.g. Motors	类别，例如电机
 Centre	中心
 Centred	居中
 Certificates	证书
@@ -68,6 +68,7 @@ Characteristic	特性
 Check settings	检查设置
 Checks	检查
 Circuit	回路
+Circuit breaker	断路器
 Circuits	回路
 Class	类别
 Classes	类别
@@ -99,6 +100,7 @@ Connections	连接
 Connector	连接器
 Contact voltage UB (V)	接触电压 UB (V)
 Contactor	接触器
+Content	内容
 Control	控制
 Control voltage	控制电压
 Controller	控制器
@@ -109,7 +111,9 @@ Cores	芯线
 Corner	角
 Cost of running closer than the segregation distance	布线距离小于隔离距离时的成本
 Count	数量
+Cover sheet	封面
 Created by	创建者
+Cross reference text	交叉引用文本
 Cross references	交叉引用
 Cross-section	截面积
 Crossing	交叉
@@ -132,6 +136,7 @@ Deny	拒绝
 Depth	深度
 Descending	降序
 Description	描述
+Description (page macros: default the page description)	描述（页宏：默认为页描述）
 Designation	标识
 Device	设备
 Device (PV generator) the modules belong to; its parts then count them in the bill of materials	组件所属的设备（光伏发电机）；其部件在物料清单中计算组件数量
@@ -144,11 +149,13 @@ Device {}	设备 {}
 Devices	设备
 Diameter (mm)	直径 (mm)
 Dimensions	尺寸
+Diode	二极管
 Direction	方向
 Discard	放弃
 Discard changes	放弃更改
+Disconnector, main switch	隔离开关、主开关
 Display	显示
-Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none	页的文档类型 (&)，例如 EFS（代码：list_structure）；留空：无
+Document	文档
 Documentation	文档
 Documents	文档
 Done	完成
@@ -206,6 +213,7 @@ Frame	外框
 Frequency	频率
 Frequency converter	变频器
 From	从
+Full page name	完整页名
 Function	功能
 Function (=)	功能 (=)
 Function definition	功能定义
@@ -214,6 +222,7 @@ Function test	功能测试
 Function text	功能文本
 Functional safety	功能安全
 Functions	功能
+Fuse	熔断器
 General	常规
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	组串所连接的光伏汇流箱（设备），从那里有一根直流主电缆通往每台逆变器；空：无
 Gives up a subproject: its pages are unlocked again	放弃子项目：其页重新解锁
@@ -227,6 +236,7 @@ Harness data	线束数据
 Harness tag, e.g. -WH1	线束标识符，例如 -WH1
 Harness {} has no wires	线束 {} 没有导线
 Harnesses	线束
+Heating	加热
 Height	高度
 Height above floor	离地高度
 Highest short-circuit current	最大短路电流
@@ -258,6 +268,7 @@ Internal (bottom)	内部（下）
 Interruption point	中断点
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	它与这些名称的所有者没有关联，也未获其认可或赞助。
 Italic	斜体
+Item ids (default: the whole page as a page macro)	元素 ID（默认：整页作为页宏）
 Its MPP tracker (input), from 1	其 MPP 跟踪器（输入），从 1 开始
 Job	作业
 Join the Discord server	加入 Discord 服务器
@@ -280,12 +291,15 @@ Legal and privacy	法定信息与隐私
 Legal notice	法定信息
 Legal notice of the operator, disclaimer and privacy notice	运营者的法定信息、免责声明和隐私声明
 Length	长度
+Letter-code class	字母代码类别
+Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
 Lifecycle	生命周期
 Light	浅色
 Limit (%)	限值 (%)
 Limits	限值
 Line	线
+Linear motor	直线电机
 Lines	直线
 Link	链接
 Linked	已关联
@@ -300,6 +314,8 @@ Logo	标志
 Loop impedance Zs (Ω)	回路阻抗 Zs (Ω)
 MTTFd (years)	MTTFd（年）
 Machine	机器
+Macro name	宏名称
+Macro of the library (default: its only macro)	库中的宏（默认：库中仅有的宏）
 Main	主
 Main earthing busbar (device) it is connected to; empty: none	所连接的总接地母线（设备）；空：无
 Main earthing terminal	总接地端子
@@ -321,6 +337,7 @@ Module	组件
 Modules	组件
 Modules in series	串联组件
 Modules side by side in a row	一行中并排的组件
+Motor	电机
 Motor protection switch	电机保护开关
 Mounted	已安装
 Mounting	安装
@@ -342,6 +359,7 @@ Never	从不
 New group	新建组
 New installation	新安装
 New name	新名称
+Next	下一页
 Next inspection	下次检验
 Next page	下一页
 No	否
@@ -352,16 +370,18 @@ No circuits found	未找到回路
 No connection point {}	没有连接点 {}
 No device {}	没有设备 {}
 No enclosure {}	没有机柜 {}
+No item with id {}	没有 ID 为 {} 的元素
+No items to save in {}	{} 中没有要保存的元素
 No labeling scheme named {}	没有名为 {} 的标记方案
 No machine {}	机器 {} 不存在
+No macro named {}	没有名为 {} 的宏
 No page named {}	没有名为 {} 的页
-No page template named {}	没有名为 {} 的页模板
 No page {}	页 {} 不存在
 No part {}	没有部件 {}
 No part {} in the project	项目中没有部件 {}
 No parts found	未找到部件
-No plot frame named {}	没有名为 {} 的图框
 No plug {}	没有插头 {}
+No project is open: use open_project or new_project first	未打开项目：请先使用 open_project 或 new_project
 No protective measure of its own	没有自身的保护措施
 No report block named {}	没有名为 {} 的报表块
 No segment {}	规划段 {} 不存在
@@ -374,6 +394,7 @@ No terminal {} on strip {}	端子排 {1} 上不存在端子 {0}
 No title block of the project named {}	项目中没有名为 {} 的标题栏
 No user defined property {}	用户定义属性 {} 不存在
 Nominal size	公称尺寸
+None	无
 Not OK	不合格
 Not a language code: {}	不是语言代码：{}
 Not a macro file: {}	不是宏文件：{}
@@ -400,8 +421,10 @@ Operating pressure	工作压力
 Option {}: {} is not one of its choices	选项 {}：{} 不是其选项值之一
 Order number	订货号
 Other	其他
+Other aspect	其他方面
 Outer diameter	外径
 Output	输出
+Output file; without it the content is returned	输出文件；如果不指定，则返回内容
 Output voltage (V)	输出电压 (V)
 Overview	概览
 Own item of the visual inspection	目视检查的自定义项目
@@ -423,6 +446,7 @@ Page names, separated by ','	页名，以 ',' 分隔
 Page properties	页属性
 Page templates	页模板
 Page type	页类型
+Page {}	页 {}
 Page {} is locked	页 {} 已锁定
 Page {} of {}	第 {} 页，共 {} 页
 Page {}: {}	页 {}：{}
@@ -434,6 +458,7 @@ Part data	部件数据
 Part data is maintained in the parts management	部件数据在部件管理中维护
 Part number	部件编号
 Part number already exists	部件编号已存在
+Part picture	部件图片
 Part {}	部件 {}
 Parts	部件
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	部件 (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
@@ -442,6 +467,7 @@ Password	密码
 Phase sequence	相序
 Phases	相
 Phone	电话
+Photovoltaics	光伏
 Picture	图片
 Pieces	件数
 Pin	插针
@@ -460,6 +486,7 @@ Polarity	极性
 Poles	极数
 Ports	端口
 Position	位置
+Position switch, proximity sensor	位置开关、接近开关
 Potential	电位
 Potential name	电位名称
 Potential overview	电位概览
@@ -476,6 +503,7 @@ Price unit	价格单位
 Privacy	隐私
 Problems	问题
 Process engineering	过程工程
+Product	产品
 Product group	产品组
 Product subgroup	产品子组
 Product top group	产品主组
@@ -496,6 +524,7 @@ Protective conductor (Ω)	保护导体 (Ω)
 Protective device	保护设备
 Protective measure	保护措施
 Pump	泵
+Push button, switch	按钮、开关
 Quantity	数量
 Quantity (default 1)	数量（默认 1）
 Quantity unit	数量单位
@@ -520,6 +549,7 @@ Register entry	注册登记
 Reject	拒绝
 Relative humidity	相对湿度
 Relay	继电器
+Relay, time relay, counter	继电器、时间继电器、计数器
 Released	已发布
 Released pages cannot be moved	无法移动已发布页
 Remark	备注
@@ -529,6 +559,7 @@ Remove the boundary	删除边界
 Remove the level	删除层级
 Remove the lightning protection system	删除防雷系统
 Remove the reference point	删除参考点
+Rename the devices whose letters do not fit the scheme	重命名字母不符合方案的设备
 Repair	维修
 Report	报表
 Report blocks	报表块
@@ -538,6 +569,7 @@ Reports	报表
 Represented by	代表人
 Required	要求
 Reserve	备用
+Resistor	电阻器
 Resolution	分辨率
 Responsible for the content	内容管理人
 Result	结果
@@ -592,6 +624,7 @@ Side	侧
 Sign in	登录
 Sign out	注销
 Sign the report	在报告上签名
+Signal lamp	信号灯
 Signed	已签名
 Signed by {} on {}	由 {} 于 {} 签名
 Signed in as {}	已作为 {} 登录
@@ -630,6 +663,7 @@ Symbolic address	符号地址
 Symbols	符号
 System	系统
 T-junction	T型节点
+Table of contents	目录
 Tables	表格
 Tag	标识符
 Technical characteristics	技术特性
@@ -651,6 +685,7 @@ Texts	文本
 The freestanding PV array {} stands outside the plot boundary	地面光伏阵列 {} 位于场地边界之外
 The identifier must not be empty	标识符不能为空
 The long side of the modules along the rows	组件长边沿行方向
+The macro needs a name	宏需要名称
 The page is released	该页已发布
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The template has no parameter {}	模板没有参数 {}
@@ -658,6 +693,7 @@ There is a connection symbol at this point already	此处已有连接符号
 Thermal	热
 This page sets no cookies, uses no tracking and loads nothing from other servers.	本页面不设置 Cookie，不使用跟踪，也不从其他服务器加载任何内容。
 This project was written by a newer version (format {}) and cannot be saved: open it with that version	此项目由较新版本写入（格式 {}），无法保存：请用该版本打开
+Thyristor, triac, transistor	晶闸管、双向晶闸管、晶体管
 Time	时间
 Title block	标题栏
 To	到
@@ -686,6 +722,7 @@ Unknown option {}	未知选项 {}
 Unknown parameter: {}	未知参数：{}
 Unknown part: {}	未知部件：{}
 Unknown property: {}	未知属性：{}
+Unknown report scheme: {}	未知报表方案：{}
 Unknown report: {}	未知报表：{}
 Unknown scheme: {}	未知方案：{}
 Unknown segment	未知规划段
@@ -698,6 +735,7 @@ User name	用户名
 Users	用户
 VAT ID	增值税号
 Value	值
+Variant of the macro (default: its first)	宏的变体（默认：第一个）
 Version	版本
 Viewer	查看者
 Visual inspection	目视检查
@@ -719,6 +757,8 @@ Wire numbering	导线编号
 Wired	已接线
 Wires	导线
 Wiring	接线
+X position in mm (window macros)	X 位置 (mm)（窗口宏）
+Y position in mm, downwards (window macros)	Y 位置 (mm)，向下（窗口宏）
 Yes	是
 Zs max (Ω)	Zs 最大值 (Ω)
 access denied	拒绝访问

@@ -11,7 +11,7 @@ use crate::parts::{Model2d, Prim2d};
 use crate::parts::{self, FnKind};
 use crate::analysis::Analysis;
 use crate::{graphics, references, structure, text, wirenum};
-use crate::symbols::{Anchor, BlockRow, ContactKind, FieldKind, Func, Prim, SymbolDef, SymbolRef};
+use crate::symbols::{Anchor, BlockRow, ContactKind, FieldKind, Func, PictureSource, Prim, SymbolDef, SymbolRef};
 use std::collections::{BTreeSet, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -108,6 +108,7 @@ pub use cable_labels::{core_labels, core_labels_with_index, core_text_bounds, pr
 
 mod interruption;
 pub mod jumps;
+mod part_picture;
 mod pin_labels;
 mod report_graphics;
 
@@ -149,15 +150,16 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
     let frame = crate::frame::of_page(prj, page_i);
     match page.kind {
         PageKind::Cover => draw_cover(d, prj, &frame),
-        PageKind::Report(kind) => {
-            if let Some(t) = crate::report_blocks::page_table(prj, an, page_i) {
+        PageKind::Report(kind) => match crate::report_blocks::page_table(prj, an, page_i) {
+            Some(t) => {
                 if let Some(layout) = &t.layout {
                     crate::forms::draw_layout(d, layout, &t, prj, page_i, frame.area().min);
                 } else if !(t.graphic && report_graphics::draw(d, kind, &t, &frame)) {
                     draw_report(d, &t, &frame);
                 }
             }
-        }
+            None => draw_missing_report(d, kind, &frame),
+        },
         PageKind::Mounting(id) => draw_mounting_page(d, prj, id, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
         PageKind::Model(id) => model_view::draw_page(d, prj, id, &page.model, &frame),
@@ -568,10 +570,11 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     let reference_lines = if references::has_field(def, s) { references::of_symbol(prj, idx, page_i, def, s) } else { Vec::new() };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
         else { crate::props::symbol_property_text(prj, page_i, s, key) };
+    let picture = |source| part_picture::of(prj, s, source);
     if tag != s.tag {
-        draw_symbol_resolved(d, def, &SymbolInst { tag, ..s.clone() }, ink, &property, &reference_lines);
+        draw_symbol_resolved(d, def, &SymbolInst { tag, ..s.clone() }, ink, &property, &reference_lines, Some(&picture));
     } else {
-        draw_symbol_resolved(d, def, s, ink, &property, &reference_lines);
+        draw_symbol_resolved(d, def, s, ink, &property, &reference_lines, Some(&picture));
     }
     draw_annotations(d, prj, idx, page_i, export, def, s, ink);
 }
@@ -597,10 +600,18 @@ pub fn symbol_links(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
 
 /// Draws only the symbol graphics (used for canvas, ghost and library previews).
 pub fn draw_symbol(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
-    draw_symbol_resolved(d, def, s, ink, &|key| s.values.get(key).cloned().unwrap_or_default(), &[]);
+    draw_symbol_resolved(d, def, s, ink, &|key| s.values.get(key).cloned().unwrap_or_default(), &[], None);
 }
 
-fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink, property: &dyn Fn(&str) -> String, refs: &[references::Reference]) {
+/// The pictures of the parts of a placed symbol ([`Prim::PartPicture`]); none where no
+/// project is at hand (previews), which show the placeholders' frames.
+type Pictures<'a> = Option<&'a dyn Fn(PictureSource) -> Option<crate::document::Document>>;
+
+/// What the fields of a placed symbol show: its properties, its cross references and the
+/// pictures of its parts.
+type Resolve<'a> = (&'a dyn Fn(&str) -> String, &'a [references::Reference], Pictures<'a>);
+
+fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink, property: &dyn Fn(&str) -> String, refs: &[references::Reference], pictures: Pictures) {
     // A device box drawn to its size.
     if let Some(sz) = s.size {
         let c = [p(0.0, 0.0), p(sz.x, 0.0), sz, p(0.0, sz.y)].map(|q| s.pos + q.transform(s.rot, false));
@@ -616,9 +627,9 @@ fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: 
         for pin in def.pins.iter().skip(preview.pins.len()) {
             preview.pins.push(pin.label.into());
         }
-        draw_prims_resolved(d, &def.prims, &preview, ink, property, refs, labels);
+        draw_prims_resolved(d, &def.prims, &preview, ink, (property, refs, pictures), labels);
     } else {
-        draw_prims_resolved(d, &def.prims, s, ink, property, refs, labels);
+        draw_prims_resolved(d, &def.prims, s, ink, (property, refs, pictures), labels);
     }
     if !labels {
         interruption::draw_label(d, def, s, ink);
@@ -627,7 +638,7 @@ fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: 
 
 /// Symbol graphics placed like the instance `s` (also used by the symbol editor).
 pub fn draw_prims(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: Ink) {
-    draw_prims_resolved(d, prims, s, ink, &|key| s.values.get(key).cloned().unwrap_or_default(), &[], true);
+    draw_prims_resolved(d, prims, s, ink, (&|key| s.values.get(key).cloned().unwrap_or_default(), &[], None), true);
 }
 
 fn field_text(s: &SymbolInst, kind: FieldKind) -> String {
@@ -649,7 +660,7 @@ fn field_text(s: &SymbolInst, kind: FieldKind) -> String {
 /// Symbol graphics, with or without the label fields (`labels`). Graphics with a colour
 /// of their own keep it in the line and frame inks (a coloured logo in the artwork of a
 /// plot frame), not when highlighted or greyed.
-fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: Ink, property: &dyn Fn(&str) -> String, refs: &[references::Reference], labels: bool) {
+fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: Ink, (property, refs, pictures): Resolve, labels: bool) {
     let tf = |q: P| s.pos + q.transform(s.rot, s.mirror);
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     let own = |color: &Option<[u8; 3]>, base: Ink| if matches!(ink, Ink::Line | Ink::Frame) { color.map(Ink::Color).unwrap_or(base) } else { base };
@@ -670,6 +681,11 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
                     ..Default::default()
                 };
                 d.image_quad(&image, &world);
+            }
+            Prim::PartPicture { source, corners, name, data } => {
+                let fallback = || (!data.is_empty()).then(|| crate::document::Document { name: name.clone(), data: data.clone() });
+                let picture = pictures.and_then(|of| of(*source)).or_else(fallback);
+                part_picture::draw(d, corners.map(tf), picture, pictures.is_none());
             }
             Prim::Path { pts, closed, fill, width, color, dashed } => {
                 let pen = own(color, ink);
@@ -1477,7 +1493,7 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
     if !f.artwork.is_empty() {
         let instance = SymbolInst::default();
         draw_prims_resolved(d, &f.artwork, &instance, Ink::Frame,
-            &|key| crate::props::symbol_property_text(prj, page_i, &instance, key), &[], true);
+            (&|key| crate::props::symbol_property_text(prj, page_i, &instance, key), &[], Some(&|_| None)), true);
         return;
     }
     let fi = Ink::Frame;
@@ -1569,6 +1585,15 @@ pub const REPORT_ROWS_PER_PAGE: usize = crate::report_blocks::ROWS_PER_PAGE;
 
 /// Height of the terminal line-up drawing above the table.
 const LINEUP_H: f32 = 58.0;
+
+/// A report page whose report no plugin provides (a plugin that is not loaded) and
+/// that has no frozen table: says so instead of staying empty.
+fn draw_missing_report(d: &mut dyn Draw, kind: ReportId, frame: &crate::frame::PlotFrame) {
+    let area = frame.area();
+    d.text(p(area.min.x + 7.0, area.min.y + 9.0), &kind.title(), 6.0, Anchor::Left, VAnchor::Middle, Ink::Text);
+    let note = tr_fmt!("Report {} is not available: the plugin that provides it is not loaded", kind.as_str());
+    d.text(area.center(), &note, 3.5, Anchor::Center, VAnchor::Middle, Ink::Text);
+}
 
 fn draw_report(d: &mut dyn Draw, t: &crate::report_blocks::PageTable, frame: &crate::frame::PlotFrame) {
     let area = frame.area();

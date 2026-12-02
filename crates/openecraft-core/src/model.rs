@@ -44,6 +44,7 @@ pub mod properties;
 pub mod prop_value;
 pub mod prop_rows;
 pub mod electrical;
+pub mod grid;
 pub mod integration;
 pub mod field;
 pub mod plc_hw;
@@ -213,6 +214,10 @@ pub struct Project {
     /// Supply, installation conditions, safety functions and rule sets.
     #[serde(skip_serializing_if = "electrical::Electrical::is_default")]
     pub electrical: electrical::Electrical,
+    /// Country, grid operator and site of the grid connection and the profiles of
+    /// grid operators the project brings along (`crate::grid`).
+    #[serde(skip_serializing_if = "grid::Grid::is_default")]
+    pub grid: grid::Grid,
     /// User defined properties, function definitions and placement schemes.
     #[serde(skip_serializing_if = "properties::Library::is_empty")]
     pub property_db: properties::Library,
@@ -267,7 +272,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub(crate) fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -311,6 +316,7 @@ impl Project {
             review: review.clone(),
             inspection: inspection.clone(),
             electrical: electrical.clone(),
+            grid: grid.clone(),
             property_db: property_db.clone(),
             accept_properties_from_macros: *accept_properties_from_macros,
             field: field.clone(),
@@ -376,6 +382,7 @@ impl Default for Project {
             review: Default::default(),
             inspection: Default::default(),
             electrical: Default::default(),
+            grid: Default::default(),
             property_db: Default::default(),
             field: Default::default(),
             subprojects: Default::default(),
@@ -817,13 +824,17 @@ pub struct Page {
     /// section's number.
     #[serde(skip_serializing_if = "is_zero")]
     pub section: u64,
-    /// Structure of the page (IEC 81346) without prefix signs: function (`=`),
-    /// installation site (`++`), location (`+`) and higher-level product (`-`).
-    /// Devices placed on the page inherit it.
+    /// Structure of the page (IEC 81346) without prefix signs: functional assignment
+    /// (`==`), function (`=`), installation site (`++`), location (`+`), other aspect
+    /// (`#`) and higher-level product (`-`). Devices placed on the page inherit it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub assignment: String,
     pub function: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub installation: String,
     pub location: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub other: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub product: String,
     /// Page aspects of the page designation (key → code, e.g. `document` → `EFS`),
@@ -1122,21 +1133,26 @@ impl LegendAt {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TagParts {
+    pub assignment: bool,
     pub function: bool,
     pub installation: bool,
     pub location: bool,
+    pub other: bool,
     pub product: bool,
 }
 
 impl Default for TagParts {
     fn default() -> Self {
-        TagParts { function: true, installation: true, location: true, product: true }
+        TagParts { assignment: true, function: true, installation: true, location: true, other: true, product: true }
     }
 }
 
 impl TagParts {
+    /// Only the device name (no aspect shown).
+    pub const NONE: TagParts = TagParts { assignment: false, function: false, installation: false, location: false, other: false, product: false };
+
     const fn of(function: bool, installation: bool, location: bool, product: bool) -> TagParts {
-        TagParts { function, installation, location, product }
+        TagParts { assignment: function, function, installation, location, other: installation, product }
     }
 
     /// The usual choices: the full tag, location and device, function and device, the
@@ -1163,9 +1179,11 @@ impl TagParts {
 
     pub fn get_mut(&mut self, a: structure::Aspect) -> &mut bool {
         match a {
+            structure::Aspect::Assignment => &mut self.assignment,
             structure::Aspect::Function => &mut self.function,
             structure::Aspect::Installation => &mut self.installation,
             structure::Aspect::Location => &mut self.location,
+            structure::Aspect::Other => &mut self.other,
             structure::Aspect::Product => &mut self.product,
         }
     }
@@ -1201,9 +1219,11 @@ impl Page {
             name: name.into(),
             description: description.into(),
             section: 0,
+            assignment: String::new(),
             function: String::new(),
             installation: String::new(),
             location: String::new(),
+            other: String::new(),
             product: String::new(),
             designation: BTreeMap::new(),
             locked: false,
@@ -2070,6 +2090,17 @@ pub enum XrefStructure {
     Never,
 }
 
+/// How a cross reference names the page it points to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum XrefPage {
+    /// The full page name (`/1.4.19.4`).
+    #[default]
+    Full,
+    /// Only the number within the section if the target is in the section of the
+    /// page the reference is on (`/19.4`), else the full name.
+    LocalInSection,
+}
+
 /// Which counterparts an interruption point refers to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum InterruptionMode {
@@ -2081,6 +2112,10 @@ pub enum InterruptionMode {
     Star,
     /// In schematic order, the 1st and 2nd, 3rd and 4th … refer to each other.
     Pairs,
+    /// From page to page: an outgoing point (arrow to the right or down) refers to the
+    /// incoming points of the next page with the name, an incoming point to the
+    /// outgoing points of the previous one (`+24V` running over many pages).
+    Chain,
 }
 
 /// How cross references are shown: `/3.4`, `/3.4.B`, `=A1/3.4` …
@@ -2097,7 +2132,14 @@ pub struct CrossRefs {
     #[serde(skip_serializing_if = "is_zero")]
     pub structure: XrefStructure,
     #[serde(skip_serializing_if = "is_zero")]
+    pub page: XrefPage,
+    #[serde(skip_serializing_if = "is_zero")]
     pub interruptions: InterruptionMode,
+    /// Text of the cross references of interruption points, with placeholders
+    /// (`{ref}`, `{device}:{pin}`, see [`crate::references::interruption_text`]);
+    /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
+    #[serde(skip_serializing_if = "is_default_interruption_text")]
+    pub interruption_text: String,
     /// Coils draw no contact image.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hide_contact_image: bool,
@@ -2105,8 +2147,15 @@ pub struct CrossRefs {
 
 impl Default for CrossRefs {
     fn default() -> Self {
-        CrossRefs { prefix: "/".into(), separator: ".".into(), row: false, structure: XrefStructure::Different, interruptions: InterruptionMode::All, hide_contact_image: false }
+        CrossRefs { prefix: "/".into(), separator: ".".into(), row: false, structure: XrefStructure::Different, page: XrefPage::Full, interruptions: InterruptionMode::All, interruption_text: DEFAULT_INTERRUPTION_TEXT.into(), hide_contact_image: false }
     }
+}
+
+/// The cross reference text of interruption points unless the project sets another.
+pub const DEFAULT_INTERRUPTION_TEXT: &str = "{ref}";
+
+fn is_default_interruption_text(text: &String) -> bool {
+    text == DEFAULT_INTERRUPTION_TEXT
 }
 
 impl CrossRefs {

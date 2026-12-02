@@ -64,6 +64,23 @@ fn text_encoding_and_metrics() {
     assert_eq!(pdf_string("1.5 mm² – x"), "1.5 mm\\262 \\226 x");
     assert_eq!(pdf_string("Ω"), "?");
     assert!((text_width("A", 10.0) - 6.67).abs() < 0.01);
+    // Text strings (bookmarks, title, file names): literals for ASCII, else UTF-16BE.
+    assert_eq!(text_string("=A1/1 (Main)"), "(=A1/1 \\(Main\\))");
+    assert_eq!(text_string("Łódź – Ω"), "<FEFF014100F30064017A00202013002003A9>");
+    assert_eq!(text_string("𝔸"), "<FEFFD835DD38>");
+}
+
+#[test]
+fn bookmarks_title_and_file_names_keep_their_letters() {
+    let mut prj = demo_project();
+    prj.info.name = "Zakład Łódź".into();
+    prj.pages[0].description = "Zasilanie główne – łączniki".into();
+    let pdf = document(&prj);
+    let utf16 = |s: &str| s.encode_utf16().map(|u| format!("{u:04X}")).collect::<String>();
+    assert!(pdf.contains(&format!("/Title <FEFF{}>", utf16("Zakład Łódź"))), "document title");
+    let first = format!("{} {}", openecraft_core::structure::page_full_name(&prj.pages[0]), prj.pages[0].description);
+    assert!(pdf.contains(&format!("/Title <FEFF{}>", utf16(&first))), "bookmark of the first page");
+    assert!(!pdf.contains("Zak?ad"));
 }
 
 fn png(color_type: u8) -> Vec<u8> {
@@ -443,4 +460,28 @@ fn placed_property_texts_use_the_width_factor_and_the_mono_font() {
     let line = pdf.lines().find(|l| l.contains("(Main contactor) Tj")).expect("placed text");
     assert!(line.contains("80.0 Tz") && line.contains("/FM1 "), "{line}");
     assert!(pdf.contains("/BaseFont /Courier ") && pdf.contains("/FM1 "), "the page lists the mono fonts");
+}
+
+// Moved from `openecraft_core::archive` with the PDF writer (core draws no PDF).
+#[test]
+fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
+    use openecraft_core::archive::{archive, archive_with, ArchiveOptions};
+    use openecraft_core::model::Page;
+    use openecraft_core::zip::read_zip;
+    const PDF_FILE: &str = "project.pdf";
+    let mut prj = openecraft_core::model::Project::new_default();
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "2", "Contents", PageKind::Report(openecraft_core::model::ReportId::new("plugin_contents"))));
+    let mut reg = openecraft_core::ext::Registry::default();
+    reg.report("plugin_contents", "Contents", |_, _| {
+        let mut t = openecraft_core::table::Table::new(["Page"]);
+        t.push(vec!["Pump station".into()], Some((0, 0)));
+        Ok(t)
+    });
+    let opts = ArchiveOptions { pdf: Some(document_with), ..Default::default() };
+    let pdf = |bytes: Vec<u8>| String::from_utf8(read_zip(&bytes).unwrap().into_iter().find(|f| f.0 == PDF_FILE).unwrap().1).unwrap();
+    let with = pdf(archive_with(&prj, &opts, openecraft_core::reports::builtin().into_iter().chain(reg.reports).collect()));
+    assert!(with.contains("(Pump station) Tj") && with.contains("/Subtype /Link"));
+    // Without the plugin the page says that its report is missing.
+    assert!(pdf(archive(&prj, &opts)).contains("is not available"));
 }

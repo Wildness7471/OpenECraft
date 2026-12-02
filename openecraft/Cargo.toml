@@ -39,6 +39,7 @@ openecraft-core = { path = "../crates/openecraft-core" }
 openecraft-formats = { path = "../crates/openecraft-formats" }
 openecraft-client = { path = "../crates/openecraft-client" }
 openecraft-api = { path = "../crates/openecraft-api" }
+openecraft-assistant = { path = "../crates/openecraft-assistant" }
 openecraft-view = { path = "../crates/openecraft-view" }
 openecraft-shell = { path = "../crates/openecraft-shell" }
 openecraft-session = { path = "../crates/openecraft-session" }

@@ -171,17 +171,15 @@ fn pdf_string(text: &str) -> String {
     out
 }
 
-/// A PDF text string: a literal, or UTF-16 with byte order mark beyond ASCII (PDF/A).
-fn pdf_text(text: &str) -> String {
-    if text.is_ascii() {
+/// A PDF text string with its delimiters (bookmarks, document information, file
+/// names): a literal for printable ASCII, else UTF-16BE with byte order mark, since
+/// readers take literals there as PDFDocEncoding, which lacks most letters (`ł`, `ő`, `Ω`).
+fn text_string(text: &str) -> String {
+    if text.chars().all(|c| matches!(c, ' '..='~')) {
         return format!("({})", pdf_string(text));
     }
-    let mut out = String::from("<FEFF");
-    for u in text.encode_utf16() {
-        let _ = write!(out, "{u:04X}");
-    }
-    out.push('>');
-    out
+    let hex: String = text.encode_utf16().map(|u| format!("{u:04X}")).collect();
+    format!("<FEFF{hex}>")
 }
 
 fn xml(text: &str) -> String {
@@ -756,7 +754,7 @@ fn write_outline(w: &mut Writer, next: &mut usize, nodes: &[Outline], parent: us
                 (title.as_str(), format!(" /First {first} 0 R /Last {last} 0 R /Count {n}"))
             }
         };
-        let mut bookmark = format!("<< /Title ({}) /Parent {parent} 0 R /Dest [{} 0 R /Fit]{inner}", pdf_string(title), page_obj(first_page(o)));
+        let mut bookmark = format!("<< /Title {} /Parent {parent} 0 R /Dest [{} 0 R /Fit]{inner}", text_string(title), page_obj(first_page(o)));
         if j > 0 {
             let _ = write!(bookmark, " /Prev {} 0 R", ids[j - 1]);
         }
@@ -782,7 +780,7 @@ fn write_layers<'a>(w: &mut Writer, next: &mut usize, pages: &'a [PdfDraw]) -> (
     let first = *next;
     *next += names.len();
     for (k, n) in names.iter().enumerate() {
-        w.obj(first + k, &format!("<< /Type /OCG /Name {} >>", pdf_text(n)));
+        w.obj(first + k, &format!("<< /Type /OCG /Name {} >>", text_string(n)));
     }
     (first, names)
 }
@@ -801,7 +799,7 @@ stream
 {hex}
 endstream", pdf_name(mime), hex.len(), bytes.len()),
     );
-    let name = pdf_text(file_name);
+    let name = text_string(file_name);
     let relationship = if pdfa { " /AFRelationship /Data" } else { "" };
     w.obj(spec, &format!("<< /Type /Filespec /F ({}) /UF {name} /EF << /F {file} 0 R >>{relationship} >>", pdf_string(file_name)));
     // PDF/A wants an appearance (a frame around the icon) and prints annotations.
@@ -837,7 +835,7 @@ fn finish(mut w: Writer, next: usize, pdfa: bool, names: &str, layers: (usize, &
     let mut extras = String::new();
     if !layer_names.is_empty() {
         let all: Vec<String> = (0..layer_names.len()).map(|k| format!("{} 0 R", ocg + k)).collect();
-        let _ = write!(extras, " /OCProperties << /OCGs [{0}] /D << /Name {1} /Order [{0}] >> >>", all.join(" "), pdf_text(tr("Layers")));
+        let _ = write!(extras, " /OCProperties << /OCGs [{0}] /D << /Name {1} /Order [{0}] >> >>", all.join(" "), text_string(tr("Layers")));
     }
     if pdfa {
         let (icc, intent) = (next, next + 1);
@@ -938,7 +936,7 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
     } else {
         w.obj(4, "<< /Type /Outlines /Count 0 >>");
     }
-    w.obj(5, &format!("<< /Title {} /Producer (OpenECraft) >>", pdf_text(&prj.info.name)));
+    w.obj(5, &format!("<< /Title {} /Producer (OpenECraft) >>", text_string(&prj.info.name)));
     let mut attachments = Vec::new();
     let mut files = Vec::new();
     // Annotations of PDF/A are printed.

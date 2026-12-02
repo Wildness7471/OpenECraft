@@ -19,8 +19,10 @@ check emc
 check ferrule_sizes
 check field_wiring
 check fluid_and_process
+check grid_operator
 check harnesses
 check installation
+check letter_codes
 check loads
 check mounting_pages
 check moved_lines

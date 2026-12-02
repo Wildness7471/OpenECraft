@@ -15,6 +15,7 @@ pub enum Cmd {
     Backstage,
     StartPage,
     NewProject,
+    ProjectWizard,
     NewFromTemplateFile,
     OpenDemo,
     OpenExample,
@@ -228,6 +229,7 @@ pub enum Cmd {
     Vault,
     ManagePlugins,
     PluginCommands,
+    Assistant,
     Help,
     Tutorial,
     About,
@@ -309,13 +311,14 @@ pub enum Cmd {
     TabletMode,
 }
 
-/// Commands that need no open project: after File › Close project only they run (the
-/// start page is shown instead of the pages and the layout); the others wait for a
-/// project.
+/// Commands that need no open project: after File › Close project and at the start only
+/// they run (File › Start is shown instead of the pages and the layout, panes open as
+/// windows over it); the others wait for a project.
 const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::Backstage,
     Cmd::StartPage,
     Cmd::NewProject,
+    Cmd::ProjectWizard,
     Cmd::NewFromTemplateFile,
     Cmd::OpenDemo,
     Cmd::OpenExample,
@@ -495,8 +498,10 @@ use Icon as I;
 pub static ALL: &[Def] = &[
     // ---------------------------------------------------------------- file
     d(C::Backstage, "file", tr_const!("File"), I::File).tip(tr_const!("Open, save, import, export, print and the settings")),
-    d(C::StartPage, "start_page", tr_const!("Start page"), I::Home).tool(ToolPane::Start),
+    d(C::StartPage, "start_page", tr_const!("Start page"), I::Home).tip(tr_const!("File › Start: new, recent, demo and example projects and the tutorial")),
     d(C::NewProject, "new_project", tr_const!("New project"), I::FileNew).keys("Ctrl+N"),
+    d(C::ProjectWizard, "project_wizard", tr_const!("Meter cabinet wizard…"), I::Template)
+        .tip(tr_const!("A meter cabinet and its distribution from a few answers: site and grid operator, building and loads, the manufacturers of the parts")),
     d(C::NewFromTemplateFile, "new_from_template_file", tr_const!("From a template file…"), I::Template)
         .tip(tr_const!("Any project file: its settings, forms, structure, potentials and pages start the new project")),
     d(C::OpenDemo, "open_demo", tr_const!("Open demo project"), I::Book),
@@ -796,6 +801,10 @@ pub static ALL: &[Def] = &[
     d(C::PluginCommands, "plugin_commands", tr_const!("Plugin commands"), I::Plugin)
         .tool(ToolPane::PluginCommands)
         .tip(tr_const!("The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab")),
+    d(C::Assistant, "ai_assistant", tr_const!("AI assistant"), I::Assistant)
+        .tool(ToolPane::Assistant)
+        .keys("Ctrl+Alt+I")
+        .tip(tr_const!("Chat with an AI model of your choice that reads the project and changes it with your approval")),
     d(C::Help, "help", tr_const!("Help"), I::Help).tool(ToolPane::Help).keys("F1").tip(tr_const!("Quick guide, tutorial and shortcuts; F1 opens the help of the pane in use")),
     d(C::Tutorial, "tutorial", tr_const!("Tutorial"), I::Book).tip(tr_const!("The tutorial in 13 chapters, from the first project to the automation")),
     d(C::About, "about", tr_const!("About OpenECraft"), I::Info).tip(tr_const!("Version and project page")),

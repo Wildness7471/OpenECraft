@@ -3,7 +3,7 @@
 Der Aufbau des Editors sowie die Befehle und Tasten der täglichen Arbeit. Neue Benutzer beginnen mit dem [Tutorial](tutorial.md).
 
 Der Editor ist wie EPLAN aufgebaut: ein **Menüband** mit der Registerkarte Datei
-(Backstage-Ansicht: Neu, Öffnen, Speichern, Import, Export, Drucken, Einstellungen) und
+(Backstage-Ansicht: Start, Neu, Öffnen, Speichern, Import, Export, Drucken, Einstellungen) und
 den Registerkarten *Start*, *Einfügen*, *Bearbeiten*, *Ansicht*, *Betriebsmittel*,
 *Verbindungen*, *Projektdaten*, *Werkzeuge*, *Stammdaten*, *Plugins* und *Hilfe*, dazu
 die Kontextregisterkarten *Layoutbereich* (Schaltschrankaufbau) und *Verdrahtung*
@@ -13,7 +13,10 @@ des Hauptfensters: Ziehen verschiebt das Fenster, ein Doppelklick maximiert es,
 Minimieren, Maximieren und Schließen stehen an ihrem rechten Ende und die Ränder des
 Fensters ändern seine Größe (*Einstellungen › Erscheinungsbild › Titelleiste des Systems
 verwenden* gibt dem Fenster die Titelleiste des Systems zurück; die Befehlszeilenoption
-`--system-title-bar` startet den Editor mit ihr und schaltet die Einstellung ein); andockbare **Fenster** für die Seite, die
+`--system-title-bar` startet den Editor mit ihr und schaltet die Einstellung ein; mit
+einem Intel-Grafiktreiber bis Build 20.19, etwa dem der HD Graphics 4400 und 4600, behält
+das Fenster sie immer, da diese Treiber ein Fenster ohne sie gegen den Mauszeiger
+verschoben zeichnen); andockbare **Fenster** für die Seite, die
 Navigatoren, das Einfügezentrum, die Eigenschaften, die Meldungen und jedes Werkzeug;
 eine **Statusleiste** mit Position, Raster, Ebene, Zoom, Sprache, Prüfergebnissen und den
 Meldungen der Sitzung.
@@ -60,12 +63,12 @@ Meldungen der Sitzung.
 | Schriftfelder / Berichtsformulare | *Stammdaten › Formulare und Rahmen*; je Seite in den Seiteneigenschaften |
 | Schaltschrankfertigung | Registerkarte *Layoutbereich*: *Sammelschiene*, *Ausschnitt*, *NC-Daten* (DXF / DWG / CSV) |
 | Türgeräte | *Layoutbereich › Tür (Vorderseite)* für Türgeräte und Ausschnitte, *Tür (Innenseite)* (gespiegelt) für Kabelkanäle und die Türverdrahtung; 3D: *Tür offen* in der Reihe von Schaltflächen oben in der 3D-Ansicht und in *Layoutbereich › Anzeigen*, der Öffnungswinkel im Menü eines Rechtsklicks (90 … 180°, gespeichert wie die anderen Benutzereinstellungen); die Reihe von Schaltflächen schaltet die Einstellungen von *Layoutbereich › Anzeigen* (Leitungen, offene Kabelkanäle, Wände davor, …), *Einstellungen › Erscheinungsbild › Ansichtsschaltflächen* blendet sie aus |
-| Schaltschrank verdrahten | Arbeitsbereich *Verdrahtung*: einen Draht in der Liste oder in 3D wählen, *Verdrahtet* / *Problem*, der Pfeil rechts neben dem aktuellen Draht blendet seine Einzelheiten für eine größere 3D-Ansicht aus; *Verdrahtung › Tablet-Modus* für Touchscreens; `--wiring` (Web: `#wiring`) startet im Arbeitsbereich Verdrahtung mit Tablet-Modus für diese Sitzung |
+| Schaltschrank verdrahten | Arbeitsbereich *Verdrahtung*: einen Draht in der Liste oder in 3D wählen, *Verdrahtet* / *Problem*, der Pfeil rechts neben dem aktuellen Draht blendet seine Einzelheiten für eine größere 3D-Ansicht aus; *Verdrahtung › Tablet-Modus* für Touchscreens; `--wiring` (Web: `#wiring`) startet im Arbeitsbereich Verdrahtung mit Tablet-Modus für diese Sitzung, `#wiring&server=/projects&open=<Projekt>` mit diesem Projekt des Projektservers ([Projektserver](project-server.md)) |
 | Projekttexte in mehreren Sprachen | *Projektdaten › Projektsprachen*: Zielsprachen, *Texte aus dem Projekt sammeln*, übersetzen (oder CSV für Übersetzer); *Projektdaten › Als PDF in Sprache exportieren* |
 | Prüfprotokoll | *Werkzeuge › Prüfprotokoll* (IEC 60364-6 / DIN VDE 0100-600, ohne Projektserver): die Protokolldaten, die Werte an der Einspeisung und die Besichtigung mit eigenen Punkten, die Grenzwerte, *Protokoll unterschreiben*, ein Abschnitt je SELV- / PELV-Quelle und je Stromkreis (aus dem Schaltplan ausgefüllt, *fehlt* markiert, *Im Schaltplan zeigen*); Werte werden übernommen, wenn ein Feld verlassen wird; *Excel exportieren*; die Webseite des Projektservers zeigt dasselbe Protokoll auf einem Tablet |
 | Schläuche / PLT-Stellen | Leitungen zwischen Fluid- / R&I-Anschlüssen zeichnen; Schlaucheigenschaften und Konfiguration in den Leitungseigenschaften; *Werkzeuge › Fluid und Verfahrenstechnik* (Schläuche, Gerätegruppen, Elektro-Fluid-Verknüpfungen und *Abgleichen*, PLT-Stellen) |
 | Kabelbäume | *Verbindungen › Kabelbäume*; die Leitungen zwischen zwei Betriebsmitteln auswählen › *Kabelbaum zuweisen*, oder je Verbindung in den Leitungseigenschaften; 3D-Topologie, Schutz, Befestigungen, Endenbehandlung, KBL, Kabelbaum-Schnittstelle und 3D-Export im Fenster |
-| Hilfe | `F1` öffnet das Tutorial-Kapitel des verwendeten Fensters; das Fenster Hilfe enthält die Kurzanleitung (die erste Stunde, mit Links in das Tutorial), das Tutorial, die Tastenkürzel; *Hilfe › Tutorial*, *Hilfe › Startseite* (alle 13 Kapitel), *Hilfe › Über OpenECraft*, *Hilfe › Versionsverlauf* (eine Seite je Version, nach Reihen gegliedert; beim ersten Start einer neuen Version zeigt *Neu in OpenECraft* ihre Änderungen), *Hilfe › Rechtliches und Datenschutz* (der Haftungsausschluss, die Datenschutzerklärung und, in einem gehosteten Web-Editor, das Impressum seines Betreibers) |
+| Hilfe | `F1` öffnet das Tutorial-Kapitel des verwendeten Fensters; das Fenster Hilfe enthält die Kurzanleitung (die erste Stunde, mit Links in das Tutorial), das Tutorial, die Tastenkürzel; *Hilfe › Tutorial*, *Hilfe › Startseite* (*Datei › Start* mit allen 13 Kapiteln), *Hilfe › Über OpenECraft*, *Hilfe › Versionsverlauf* (eine Seite je Version, nach Reihen gegliedert; beim ersten Start einer neuen Version zeigt *Neu in OpenECraft* ihre Änderungen), *Hilfe › Rechtliches und Datenschutz* (der Haftungsausschluss, die Datenschutzerklärung und, in einem gehosteten Web-Editor, das Impressum seines Betreibers) |
 | Dialoge | öffnen sich mittig über dem Editor und behalten den Platz und die Größe, die man ihnen gegeben hat; `Esc` schließt den obersten, *Abbrechen* verwirft die Eingaben; die Befehlssuche schließt sich bei einem Klick außerhalb |
 | Verschieben / Zoomen | Ziehen mit der rechten oder mittleren Maustaste / Mausrad (horizontales Mausrad und `Umschalt`+Mausrad verschieben seitlich; Tasten und Zusatztasten in *Einstellungen › Tasten und Gesten*), `F` passt die Seite ein; *Ansicht › Zoom*: Seite einpassen, Zoom 100 %, vergrößern, verkleinern |
 | Trackpad / Touchscreen | in jeder 2D- und 3D-Ansicht: Aufziehen zoomt, zwei Finger verschieben (auch zusammen mit dem Aufziehen); auf einem Touchscreen wirkt ein Finger wie die linke Maustaste. *Einstellungen › Tasten und Gesten › Mausrad und Touch*: Scrollen *Automatisch* (erkannte Trackpads verschieben, erkannte Mausräder zoomen); *Quelle de la molette*: *Windows-Trackpad annehmen* (Standard) behandelt unbekanntes punktbasiertes Scrollen oder Scrollen in Zeilenbruchteilen als Trackpad-Eingabe, während das Scrollen um ganze Zeilen und Seiten zoomt; *Streng* behandelt jede unbekannte Quelle als Mausrad; *Zoomt (Mausrad)* oder *Verschiebt (Trackpad)*, die Richtung des Verschiebens durch Scrollen umgekehrt, zwei Finger auf nur zoomen oder nur verschieben gestellt, drei Finger auf ihre eigene Wahl |
@@ -77,3 +80,30 @@ Meldungen der Sitzung.
 ## Gebogene Leitungen auf dem Blatt
 
 Im Auswahlmodus eine Leitung mit Strg ziehen, um sie zwischen ihren festen Endpunkten zu biegen. Den mittleren Griff der ausgewählten Kurve ziehen, um die Form am Raster zu ändern. Zum Verschieben an einer anderen Stelle ziehen. Den Griff auf die Gerade zwischen den Endpunkten ziehen, um die Leitung zu begradigen. Die Taste lässt sich in den Mausgesten einstellen. Druck und Export übernehmen die Kurve.
+
+## KI-Assistent
+
+*Plugins › KI-Assistent* (Strg+Alt+I) öffnet neben der Seite einen Chat mit einem
+KI-Modell Ihrer Wahl. In *Einstellungen › KI-Assistent* verbinden Sie Dienste mit Ihrem
+eigenen Schlüssel: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, ein
+Modell auf diesem Computer (Ollama, LM Studio) oder einen anderen Dienst mit der
+OpenAI-Schnittstelle; *Modelle laden* listet ihre Modelle auf. Schlüssel liegen in der
+Anmeldeinformationsverwaltung von Windows, anderswo bis der Editor schließt; nie in den
+Einstellungen oder im Projekt.
+
+- *Fragen* antwortet aus dem Projekt und ändert nichts; *Agent* darf es ändern. Der
+  Assistent nutzt die Befehle der Plugins, die Projektprüfung, die Auswertungen und die
+  Exporte: die Werkzeuge des MCP-Servers.
+- Eine Änderung wartet auf Sie: *Erlauben*, *In diesem Chat erlauben*, *Immer erlauben*
+  oder *Überspringen*. Was nur liest, läuft sofort.
+- Jede Anfrage ist ein Rückgängig-Schritt; *Wiederherstellen* an einer Anfrage kehrt zum
+  Stand davor zurück, mit Projekt und Chat.
+- Die Schaltflächen über der Eingabe wählen, was mit einer Anfrage mitgeht: die
+  angezeigte Seite, die Auswahl und die Meldungen der Prüfung. `#` nennt eine Seite oder
+  ein Gerät, `/` startet einen Prompt der Plugins
+  (`/draw_circuit ein Motorstarter mit Überlastrelais`).
+- Die Chats bleiben je Projekt erhalten (*Chats*). *KI-Assistenten fragen* im Menü einer
+  Meldung der Prüfung und der Auswahl auf der Seite übergibt sie dem Assistenten.
+- Agenten auf diesem Computer (Claude Code, VS Code, Cursor, Claude Desktop) können das
+  geöffnete Projekt über den MCP-Endpunkt des Editors nutzen, eingerichtet auf derselben
+  Einstellungsseite.

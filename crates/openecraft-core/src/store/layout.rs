@@ -339,6 +339,12 @@ impl ProjectFolder {
     /// files of the disk, never locks, temporary files, journals, `.cache/`, `output/` or
     /// `history/`. The `manifest.json` and the optional PDF are those of other archives.
     pub fn archive(&self, prj: &Project, opts: &ArchiveOptions) -> Result<Vec<u8>, String> {
+        self.archive_with(prj, opts, archive::builtin_reports())
+    }
+
+    /// `archive` with the PDF drawn with the reports of a registry (built-in and of
+    /// plugins), as `archive::archive_with`.
+    pub fn archive_with(&self, prj: &Project, opts: &ArchiveOptions, reports: archive::Reports) -> Result<Vec<u8>, String> {
         let mut prj = prj.clone();
         prj.sync_device_ids();
         prj.format = prj.file_format();
@@ -368,7 +374,7 @@ impl ProjectFolder {
         }
         let mut files: Vec<String> = entries.into_iter().map(|(n, _)| n).collect();
         if let Some(pdf) = opts.pdf {
-            zip.add(PDF_FILE, pdf(&prj).as_bytes());
+            zip.add(PDF_FILE, archive::pdf_with(pdf, &prj, reports).as_bytes());
             files.push(PDF_FILE.into());
         }
         let info = archive::Manifest {

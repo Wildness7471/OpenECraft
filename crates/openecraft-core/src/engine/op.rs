@@ -158,6 +158,7 @@ project_fields!(
     review: review::Review,
     inspection: inspection::Inspection,
     electrical: electrical::Electrical,
+    grid: grid::Grid,
     property_db: properties::Library,
     accept_properties_from_macros: properties::AcceptProperties,
     field: field::Field,
