@@ -21,7 +21,8 @@ State on 2026-12-01.
 | 1.18 S2 | #66 | `feat/gpu-frame` | Merged (arch/next `9f2110d7`). Draws only the runs of objects in view; runs less than 2,048 vertices apart merge, and more than 64 runs or 70 % of the vertices fall back to one draw of the whole part. 10,000 boxes in build order: zoomed in 1 call, 69,768 of 120,000 vertices; zoomed out and any shuffled order fall back to the full draw (never worse than before). Follow-up: sort objects by space when the buffers are built to keep the saving. GPU frame time not measured (no headless GL): 60 fps still unproven |
 | 1.18 S3 | #61 | `feat/paint-order` | Merged (arch/next `6aa355a4`). CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422); 21.6 ms when rerun on the loaded machine during the train |
 | 1.21 follow-ups | #69 | `feat/workspace-followups` | Merged (arch/next `63a994cf`, train C7). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked (CHANGELOG narrowed) |
-| 3.1 PR 10 | #76 | `feat/folder-oecdb` | Building: the project folder on `project.oecdb` (decision 0.17) |
+| 3.1 PR 10 | #76 | `feat/folder-oecdb` | Queued (`git lanes ready`, f7177f64). Reviewed by Opus, 5 findings fixed (no cached stores, foreign rows counted, read-only folders fall back to the split files, manifest stamped before the database). Not in it: `.oecz` v3 online backup, a command for `export_split` |
+| 3.2 | #88 | `feat/store-suite` | Building (on top of #76) |
 
 ## Next (README, "What each lane takes next")
 
