@@ -3055,7 +3055,7 @@ fn faces_of_objects_outside_the_view_are_left_out_and_none_in_view() {
 }
 
 /// A grid of `n * n` boxes of two faces each, seen from the side and above.
-fn field_of_boxes(n: usize) -> scene3d::Scene3d {
+pub(super) fn field_of_boxes(n: usize) -> scene3d::Scene3d {
     let mut s = scene3d::Scene3d::default();
     for i in 0..n * n {
         let (x, z) = ((i % n) as f32 * 30.0, (i / n) as f32 * 30.0);

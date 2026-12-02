@@ -17,6 +17,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Faster clicks in large 3D layouts:** a click in the 3D view finds the device under the
   pointer through the tree of the boxes instead of projecting the whole scene (about a
   microsecond on 10,000 boxes).
+- **Smoother large 3D layouts on the graphics card:** the 3D view draws only the equipment in view
+  (about a fifth to half of the vertices of a 10,000 box field, for a few tens of microseconds on
+  the processor), the picture stays the same.
 - **Library items are files:** a project folder holds the parts the project uses, its user
   symbols, title blocks, plot frames and report schemes as readable files, one per item,
   in `library/general/<kind>/` (pretty JSON, the same bytes under every save, so they

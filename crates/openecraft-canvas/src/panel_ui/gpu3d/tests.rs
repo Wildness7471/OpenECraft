@@ -112,3 +112,82 @@ fn tubes_are_drawn_as_faces_instead_of_their_lines() {
     assert_eq!((diameter(s.wires.first), diameter(s.top.first)), (2.4, 0.0));
 }
 
+
+fn frame_of(eye: V3, f: f32) -> Frame {
+    Frame { camera: Camera { eye, right: [1.0, 0.0, 0.0], up: [0.0, 1.0, 0.0], fwd: [0.0, 0.0, 1.0], f }, opacity: 1.0, hide_front: false, background: Color32::BLACK }
+}
+
+const VIEWPORT: Rect = Rect { min: Pos2::ZERO, max: Pos2::new(800.0, 600.0) };
+
+/// Vertices a list of runs draws.
+fn vertices(runs: &[Span]) -> Vec<i32> {
+    runs.iter().flat_map(|s| s.first..s.first + s.count).collect()
+}
+
+#[test]
+fn the_runs_drawn_are_the_vertices_of_the_objects_in_view() {
+    let scene = super::super::tests::field_of_boxes(30);
+    let g = geometry(&scene);
+    let frame = frame_of([100.0, 30.0, -200.0], 1600.0);
+    let p = plan(&scene, &g.spans, &frame, VIEWPORT);
+    let seen = super::super::view3d::visible_objects(&scene, &frame.camera, VIEWPORT);
+    assert!(seen.iter().any(|&s| s) && seen.iter().any(|&s| !s));
+    // Two quads (12 vertices) per object, in the order of the objects.
+    let expected: Vec<i32> = (0..scene.objects.len()).filter(|&o| seen[o]).flat_map(|o| o as i32 * 12..o as i32 * 12 + 12).collect();
+    assert_eq!(vertices(&p.runs[0]), expected);
+    assert!(expected.len() < g.spans.base.count as usize / 2);
+    // Runs that touch are one run.
+    assert!(p.runs[0].windows(2).all(|w| w[0].first + w[0].count < w[1].first));
+    assert!(p.runs[0].len() < seen.iter().filter(|&&s| s).count());
+    assert!(p.runs[1].is_empty() && p.runs[2].is_empty());
+}
+
+#[test]
+fn a_full_view_draws_everything_in_one_run() {
+    let scene = super::super::tests::field_of_boxes(30);
+    let g = geometry(&scene);
+    let p = plan(&scene, &g.spans, &frame_of([400.0, 300.0, -20000.0], 800.0), VIEWPORT);
+    assert_eq!(p.runs[0], vec![g.spans.base]);
+}
+
+#[test]
+fn what_belongs_to_no_object_is_always_drawn() {
+    let whole = Span { first: 10, count: 9 };
+    let grouped = [(0, Span { first: 13, count: 3 }), (1, Span { first: 16, count: 3 })];
+    assert_eq!(runs(whole, &grouped, &[false, false]), vec![Span { first: 10, count: 3 }]);
+    assert_eq!(runs(whole, &grouped, &[false, true]), vec![Span { first: 10, count: 3 }, Span { first: 16, count: 3 }]);
+    assert_eq!(runs(whole, &grouped, &[true, true]), vec![whole]);
+    assert_eq!(runs(Span { first: 4, count: 3 }, &[], &[]), vec![Span { first: 4, count: 3 }]);
+    assert!(runs(Span { first: 4, count: 0 }, &[], &[]).is_empty());
+}
+
+#[test]
+fn faces_are_grouped_by_object_without_changing_what_is_drawn() {
+    let mut scene = Scene3d { faces: vec![face(3, None, Some(1), false), face(4, None, None, false), face(3, None, Some(0), false), face(3, None, Some(1), false)], ..Default::default() };
+    scene.objects = vec![([0.0; 3], [1.0; 3]); 2];
+    scene.ducts = vec![false; 2];
+    let g = geometry(&scene);
+    assert_eq!(g.spans.base, Span { first: 0, count: 15 });
+    assert_eq!(g.spans.objects[0], vec![(0, Span { first: 6, count: 3 }), (1, Span { first: 9, count: 6 })]);
+}
+
+/// The processor's share of a frame at 10,000 boxes, zoomed out and zoomed in:
+/// `cargo test -p openecraft-canvas --release -- --ignored --nocapture bench_gpu_frame`
+#[test]
+#[ignore]
+fn bench_gpu_frame_of_a_large_layout() {
+    let scene = super::super::tests::field_of_boxes(100);
+    let g = geometry(&scene);
+    for f in [900.0, 5000.0] {
+        let frame = frame_of([500.0, 120.0, -300.0], f);
+        let n = 200;
+        let t = std::time::Instant::now();
+        let mut p = plan(&scene, &g.spans, &frame, VIEWPORT);
+        for _ in 1..n {
+            p = plan(&scene, &g.spans, &frame, VIEWPORT);
+        }
+        let cpu = t.elapsed() / n;
+        let drawn: i32 = p.runs[0].iter().map(|s| s.count).sum();
+        println!("f {f}: plan {cpu:?}; {} draw calls, {drawn} of {} vertices drawn (before: 1 call, all)", p.runs[0].len(), g.spans.base.count);
+    }
+}
