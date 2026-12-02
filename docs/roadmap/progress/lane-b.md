@@ -63,7 +63,7 @@ State on 2026-12-01.
 
 ## Questions for the maintainer
 
-**Open:** none of the twelve is answered yet. The maintainer answers them one by one; an earlier note that all were
+**Open:** all but number 5, which is answered in part. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -74,6 +74,10 @@ first option until answered.
 3. Plugin functions in formats: leave to 2.12 (lane A), or build in 2.7?
 4. Step budget: fixed 10,000 steps, or a project setting with a maximum?
 5. Error values: `#ERR` with the message in the tooltip plus a check finding, or an empty value?
+   **Answered 2026-12-02 (maintainer's own words):** "We should prevent this by only allowing properties to be deleted
+   if they are never used. The format should be checked in a way that we know 100%that it can't fail". So: deleting a
+   property that something uses is refused, and a format is checked when it is saved. Open: values that only the data
+   decides (division by zero, a text where a number is needed).
 6. Template formulas: keep the template dialect, or convert stored ones once through `archive::convert`?
 
 From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with the first option until answered.
