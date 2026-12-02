@@ -105,6 +105,7 @@ pub struct Cache {
     netlist: Scans,
     open: Scans,
     routing: crate::routing3d::Cache,
+    index: crate::index::IndexDb,
 }
 
 impl Cache {
@@ -169,9 +170,9 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let Cache { netlist: bridged, open: apart, routing: kept } = cache;
+        let Cache { netlist: bridged, open: apart, routing: kept, index: queried } = cache;
         let (netlist, open) = join(|| Netlist::build_with(prj, true, bridged), || Netlist::build_with(prj, false, apart));
-        let idx = Index::build(prj);
+        let idx = queried.build(prj);
         step(Step::Connections);
         let conns = connections(prj, &netlist, &open);
         step(Step::Wiring);
