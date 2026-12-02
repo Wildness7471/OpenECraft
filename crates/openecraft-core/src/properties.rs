@@ -471,6 +471,11 @@ impl Library {
             }
             n += 1;
         }
+        for (k, v) in other.project_defaults {
+            if !self.project_defaults.contains_key(&k) {
+                self.project_defaults.insert(k, v);
+            }
+        }
         n
     }
 }
@@ -596,6 +601,15 @@ pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
         let old = prj.property_db.properties.iter().find(|x| x.key == d.key || (!d.id.is_none() && x.id == d.id));
         old.is_none_or(|o| quantity_group(o) == quantity_group(d) || !has_values(prj, o))
     });
+    // A function default at a level its property does not allow is not taken over.
+    let own = lib.properties.clone();
+    for f in &mut lib.functions {
+        f.defaults.retain(|k, v| {
+            let name = split_key(k).0;
+            let pd = own.iter().find(|d| d.key == name).or_else(|| valid_key(prj, k));
+            v.trim().is_empty() || pd.is_none_or(|d| d.allows(OverrideLevel::Function))
+        });
+    }
     // An id with rows but no definition is a removed property's: its rows stay hidden.
     for d in &mut lib.properties {
         if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {
@@ -615,6 +629,8 @@ fn quantity_group(p: &PropDef) -> Option<String> {
 fn has_values(prj: &Project, d: &PropDef) -> bool {
     let has = |v: &Values| v.keys().any(|k| split_key(k).0 == d.key);
     prj.property_rows.has_prop(d.id)
+        || has(&prj.property_db.project_defaults)
+        || prj.property_db.functions.iter().any(|f| has(&f.defaults))
         || has(&prj.info.properties)
         || prj.pages.iter().any(|pg| has(&pg.values) || pg.symbols.iter().any(|s| has(&s.values)))
         || prj.devices.values().any(|x| has(&x.values))

@@ -115,7 +115,8 @@ impl App {
         match action {
             Some(Action::Import) => self.io.open(ctx, Purpose::PropertyLibrary),
             Some(Action::Export) => {
-                let json = self.session.prj.property_db.to_json();
+                // The values set for this project stay with it, out of the shared file.
+                let json = Library { project_defaults: Default::default(), ..self.session.prj.property_db.clone() }.to_json();
                 self.export(ctx, "properties.json".into(), (tr("OpenECraft property library"), "json"), json);
             }
             Some(Action::Reapply(name)) => {
@@ -506,6 +507,8 @@ fn function_details(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi,
                 }
                 if pd.as_ref().is_some_and(|d| d.check(v).is_err()) {
                     r.on_hover_text(tr("Invalid value"));
+                } else if let Some(d) = pd.as_ref().filter(|d| !v.trim().is_empty() && !d.allows(OverrideLevel::Function)) {
+                    r.on_hover_text(tr_fmt!("{} cannot be changed for a function definition", d.title()));
                 }
             }
             if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
@@ -518,7 +521,7 @@ fn function_details(ui: &mut egui::Ui, prj: &mut Project, st: &mut PropertiesUi,
         def.defaults.remove(&k);
     }
     let d2 = def.clone();
-    if let Some(k) = key_picker(ui, prj, &classes, true, tr("➕ Default value")) {
+    if let Some(k) = key_picker_at(ui, prj, &classes, true, Some(OverrideLevel::Function), tr("➕ Default value")) {
         if let Some(def) = prj.property_db.functions.iter_mut().find(|f| f.key == d2.key) {
             def.defaults.entry(k).or_default();
         }
@@ -844,7 +847,7 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
         }
         if origin == Origin::Stored && !d.field {
             if properties::overridden(prj, obj, k) {
-                ui.label(RichText::new("*").color(ui.visuals().warn_fg_color)).on_hover_text(tr_fmt!("Overridden: inherited value is {}", properties::inherited(prj, obj, k).unwrap_or_default()));
+                ui.label(RichText::new("*").color(ui.visuals().warn_fg_color)).on_hover_text(tr_fmt!("Overridden: inherited value is {}", d.format(&properties::inherited(prj, obj, k).unwrap_or_default())));
                 if icons::button(ui, Icon::Undo, tr("Reset to inherited")).clicked() {
                     commit = Some(String::new());
                 }
@@ -861,6 +864,11 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
 /// Menu that offers the property keys of some object classes; returns the chosen key.
 /// `editable`: only properties that can have values (function definition defaults).
 pub(super) fn key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, label: &str) -> Option<String> {
+    key_picker_at(ui, prj, classes, editable, None, label)
+}
+
+/// [`key_picker`] that offers only the properties whose value may be set at `level`.
+pub(super) fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, level: Option<OverrideLevel>, label: &str) -> Option<String> {
     let mut picked = None;
     // Stays open while the filter and index fields are used.
     let config = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
@@ -871,7 +879,7 @@ pub(super) fn key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClas
         let fl = f.to_lowercase();
         egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
             for c in classes {
-                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
+                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
                 if defs.is_empty() {
                     continue;
                 }

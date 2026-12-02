@@ -779,3 +779,30 @@ fn an_override_survives_a_change_of_the_project_default_and_the_levels_are_enfor
     // Built-in properties keep their levels, so none loses an editable value.
     assert!(builtin().iter().all(|d| d.override_levels.is_empty()));
 }
+
+#[test]
+fn a_project_default_keeps_the_unit_group_of_a_quantity() {
+    let mut prj = project();
+    let d = PropDef { key: "user.power".into(), name: "Power".into(), class: ObjectClass::Device, ty: DataType::Quantity, unit_group: "power".into(), ..Default::default() };
+    define(&mut prj, d.clone()).unwrap();
+    set_project_default(&mut prj, "user.power", "5 kW").unwrap();
+    assert!(define(&mut prj, PropDef { unit_group: "length".into(), ..d.clone() }).is_err());
+    assert!(define(&mut prj, PropDef { ty: DataType::Text, unit_group: String::new(), ..d }).is_err());
+}
+
+#[test]
+fn project_defaults_come_along_with_a_merge_without_replacing_the_projects_own() {
+    let mut prj = project();
+    let d = PropDef { key: "custom.zone".into(), name: "Zone".into(), class: ObjectClass::Device, ..Default::default() };
+    define(&mut prj, d.clone()).unwrap();
+    set_project_default(&mut prj, "custom.zone", "B").unwrap();
+    let mut other = project();
+    define(&mut other, d).unwrap();
+    set_project_default(&mut other, "custom.zone", "X").unwrap();
+    let lib = prj.property_db.clone();
+    merge_library(&mut other, lib.clone());
+    assert_eq!(project_default(&other, "custom.zone"), "X", "the project's own value wins");
+    let mut third = project();
+    merge_library(&mut third, lib);
+    assert_eq!(project_default(&third, "custom.zone"), "B");
+}

@@ -1668,7 +1668,6 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {} and {} are both ends of one function: the wire would short-circuit it	{} und {} sind beide Enden einer Funktion: die Leitung würde sie kurzschließen	{} et {} sont les deux extrémités d'une même fonction : le fil la court-circuiterait	{} y {} son los dos extremos de una función: el hilo la cortocircuitaría
 {} and {} are needed together	{} und {} werden zusammen benötigt	{} et {} sont nécessaires ensemble	{} y {} se necesitan juntos
 {} cannot be bayed to itself	{} kann nicht an sich selbst angereiht werden	{} ne peut pas être juxtaposée à elle-même	{} no puede alinearse consigo mismo
-{} cannot be changed for a function definition	{} kann nicht für eine Funktionsdefinition geändert werden	{} ne peut pas être modifié pour une définition de fonction	{} no se puede cambiar para una definición de función
 {} cannot be mounted on the {}	{} kann nicht auf {} montiert werden	{} ne peut pas être monté sur {}	{} no se puede montar en {}
 {} exists already: pass merge to make both one identifier	{} existiert bereits: geben Sie merge an, um beide zu einem Kennzeichen zusammenzufassen	{} existe déjà : indiquez merge pour réunir les deux en un seul identificateur	{} ya existe: indique merge para unir ambos en un solo identificador
 {} has no enclosure bayed to its right side	An {} ist rechts kein Schrank angereiht	{} n'a aucune armoire juxtaposée à droite	{} no tiene ningún armario alineado a su derecha
