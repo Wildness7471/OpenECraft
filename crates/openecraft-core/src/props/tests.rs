@@ -333,8 +333,10 @@ fn the_default_of_a_scaled_symbol_is_the_one_of_its_library_key() {
     prj.symbols.push(crate::symlib::UserSymbol { key: "user:x".into(), ..Default::default() });
     set_default(&mut prj, "user:x@0.5", "Contactor").unwrap();
     assert!(prj.property_db.symbol_schemes.contains_key("user:x"));
-    assert_eq!(properties::default_scheme(&prj, "user:x@0.5").map(|s| s.name.as_str()), Some("Contactor"));
     assert_eq!(properties::default_scheme(&prj, "user:x").map(|s| s.name.as_str()), Some("Contactor"));
+    let mut scaled = SymbolInst { sym: "user:x@0.5".into(), ..Default::default() };
+    assert!(properties::apply_default_scheme(&prj, &mut scaled));
+    assert_eq!(scaled.scheme, "Contactor");
 }
 
 #[test]

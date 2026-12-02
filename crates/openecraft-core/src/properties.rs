@@ -496,7 +496,6 @@ fn builtin_def(key: &str) -> Option<&'static PropDef> {
 /// of the variant, else the one of the first project function definition of that
 /// symbol that names a scheme (built-in definitions have none).
 pub fn default_scheme<'a>(prj: &'a Project, symbol: &str) -> Option<&'a crate::props::Scheme> {
-    let symbol = crate::symlib::scale_of(symbol).0;
     let named = prj.property_db.symbol_schemes.get(symbol).and_then(|n| crate::props::scheme(prj, n));
     let own = || prj.property_db.functions.iter().filter(|d| d.symbol == symbol && !d.scheme.is_empty()).find_map(|d| crate::props::scheme(prj, &d.scheme));
     named.or_else(own)
@@ -508,9 +507,17 @@ pub fn apply_default_scheme(prj: &Project, s: &mut SymbolInst) -> bool {
     if !s.scheme.is_empty() || !s.props.is_empty() {
         return false;
     }
-    let Some(scheme) = default_scheme(prj, &s.sym) else { return false };
+    let Some(scheme) = default_scheme(prj, s.library_key()) else { return false };
     crate::props::apply_scheme(&prj.symbol_table(), s, scheme);
     true
+}
+
+/// Places the scheme of a symbol again, for the size the symbol has now: its offsets
+/// are relative to the lower right corner.
+pub fn place_scheme_again(prj: &Project, s: &mut SymbolInst) {
+    if let Some(scheme) = crate::props::scheme(prj, &s.scheme) {
+        crate::props::apply_scheme(&prj.symbol_table(), s, scheme);
+    }
 }
 
 /// A user key must not look like a built-in one and must be usable in placeholders.

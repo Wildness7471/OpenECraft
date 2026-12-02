@@ -302,6 +302,11 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
     s
 }
 
+/// Places the scheme of a symbol again after its size changed.
+pub fn place_scheme_again(prj: &Project, s: &mut SymbolInst) {
+    crate::properties::place_scheme_again(prj, s);
+}
+
 /// Area of a text as written (placeholders not filled in; `render::text_bounds`
 /// knows the project).
 pub fn text_bounds(t: &TextItem) -> R {
