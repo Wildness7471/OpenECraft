@@ -14,7 +14,7 @@ use crate::model::*;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
-pub use crate::model::properties::{Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
+pub use crate::model::properties::{AcceptProperties, Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
 mod value;

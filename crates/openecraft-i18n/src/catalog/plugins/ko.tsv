@@ -187,7 +187,6 @@ Date (YYYY-MM-DD)	날짜(YYYY-MM-DD)
 Date of the acceptance	승인 날짜
 Default property values	속성 기본값
 Default symbol key	기본 심볼 키
-Default value	기본값
 Define the identifiers in use (default: true)	사용 중인 식별자 정의(기본값: true)
 Defines a reusable project function definition or changes it	재사용 가능한 프로젝트 기능 정의를 정의하거나 변경합니다
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	구조 식별자 또는 페이지 측면의 코드(문서 종류)를 정의하거나 설명을 변경합니다

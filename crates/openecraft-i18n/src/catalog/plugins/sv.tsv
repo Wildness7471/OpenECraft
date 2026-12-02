@@ -189,7 +189,6 @@ Date (YYYY-MM-DD)	Datum (ÅÅÅÅ-MM-DD)
 Date of the acceptance	Datum för godkännandet
 Default property values	Standardvärden för egenskaper
 Default symbol key	Nyckel för standardsymbol
-Default value	Standardvärde
 Define the identifiers in use (default: true)	Definiera de använda beteckningarna (standard: true)
 Defines a reusable project function definition or changes it	Definierar en återanvändbar funktionsdefinition i projektet eller ändrar den
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Definierar en strukturbeteckning eller en kod för en sidaspekt (dokumentslag) eller ändrar dess beskrivning

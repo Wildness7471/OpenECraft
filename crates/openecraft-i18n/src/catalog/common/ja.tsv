@@ -126,6 +126,7 @@ Dark	ダーク
 Data portal	データポータル
 Data type	データ型
 Date	日付
+Default value	既定値
 Delete	削除
 Deny	拒否
 Depth	奥行き
@@ -505,6 +506,7 @@ Range	範囲
 Rated current	定格電流
 Rated power	定格出力
 Rated voltage	定格電圧
+Read only	読み取り専用
 Rear wall	背板
 Reason for the test	試験の理由
 Rectangle	四角形
@@ -570,6 +572,7 @@ Section	セクション
 Segment	区間
 Select	選択
 Select a part in the tree or create a new one.	ツリーで部品を選択するか、新しい部品を作成してください。
+Selection list	選択リスト
 Sensor	センサー
 Sensors, switches, pushbuttons	センサー、スイッチ、押しボタン
 Server	サーバー

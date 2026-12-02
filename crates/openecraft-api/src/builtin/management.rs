@@ -97,6 +97,12 @@ pub static COMMANDS: &[Spec] = &[
         params: &[],
         run: apply_model_options,
     },
+    Spec {
+        name: "set_accept_properties_from_macros",
+        help: tr_const!("Sets whether macros bring their property definitions along when inserted (ask, always or never; ask counts as always here)"),
+        params: &[optional("value", Kind::Str, tr_const!("ask, always or never; empty: only report the setting"))],
+        run: set_accept_properties_from_macros,
+    },
 ];
 
 fn severity(s: Severity) -> &'static str {
@@ -209,6 +215,13 @@ fn unassign_model_option(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn set_model_option(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let moved = options::set_active(prj, a.req("name"), a.flag("active"))?;
     Ok(json!({ "moved": moved, "options": options_json(prj) }))
+}
+
+fn set_accept_properties_from_macros(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    if let Some(v) = a.str("value").filter(|v| !v.trim().is_empty()) {
+        prj.accept_properties_from_macros = openecraft_core::properties::AcceptProperties::from_key(v).ok_or_else(|| tr_fmt!("Unknown setting {}: use ask, always or never", v))?;
+    }
+    Ok(json!({ "accept_properties_from_macros": prj.accept_properties_from_macros.key() }))
 }
 
 fn apply_model_options(prj: &mut Project, _: &Args) -> Result<Value, String> {

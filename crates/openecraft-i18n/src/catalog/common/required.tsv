@@ -133,6 +133,7 @@ Dark	Dunkel	Sombre	Oscuro
 Data portal	Data Portal	Portail de données	Portal de datos
 Data type	Datentyp	Type de données	Tipo de datos
 Date	Datum	Date	Fecha
+Default value	Vorgabewert	Valeur par défaut	Valor por defecto
 Delete	Löschen	Supprimer	Eliminar
 Deny	Verweigern	Refuser	Denegar
 Depth	Tiefe	Profondeur	Profundidad
@@ -540,6 +541,7 @@ Range	Bereich	Plage	Rango
 Rated current	Bemessungsstrom	Courant assigné	Corriente nominal
 Rated power	Bemessungsleistung	Puissance assignée	Potencia nominal
 Rated voltage	Bemessungsspannung	Tension assignée	Tensión nominal
+Read only	Nur lesen	Lecture seule	Solo lectura
 Rear wall	Rückwand	Paroi arrière	Pared trasera
 Reason for the test	Anlass der Prüfung	Motif de la vérification	Motivo del ensayo
 Rectangle	Rechteck	Rectangle	Rectángulo
@@ -609,6 +611,7 @@ Section	Abschnitt	Section	Sección
 Segment	Abschnitt	Tronçon	Tramo
 Select	Auswählen	Sélectionner	Seleccionar
 Select a part in the tree or create a new one.	Wählen Sie einen Artikel im Baum oder legen Sie einen neuen an.	Sélectionnez un article dans l'arborescence ou créez-en un nouveau.	Selecciona un artículo en el árbol o crea uno nuevo.
+Selection list	Auswahlliste	Liste de sélection	Lista de selección
 Sensor	Sensor	Capteur	Sensor
 Sensors, switches, pushbuttons	Sensorik, Schalter und Taster	Capteurs, interrupteurs, boutons-poussoirs	Sensores, conmutadores y pulsadores
 Server	Server	Serveur	Servidor

@@ -128,6 +128,7 @@ Dark	Mörkt
 Data portal	Dataportal
 Data type	Datatyp
 Date	Datum
+Default value	Standardvärde
 Delete	Ta bort
 Deny	Neka
 Depth	Djup
@@ -508,6 +509,7 @@ Range	Område
 Rated current	Märkström
 Rated power	Märkeffekt
 Rated voltage	Märkspänning
+Read only	Skrivskyddad
 Rear wall	Bakvägg
 Reason for the test	Anledning till provningen
 Rectangle	Rektangel
@@ -574,6 +576,7 @@ Section	Avsnitt
 Segment	Avsnitt
 Select	Markera
 Select a part in the tree or create a new one.	Välj en artikel i trädet eller skapa en ny.
+Selection list	Vallista
 Sensor	Givare
 Sensors, switches, pushbuttons	Givare, brytare, tryckknappar
 Server	Server

@@ -187,7 +187,6 @@ Date (YYYY-MM-DD)	日期 (YYYY-MM-DD)
 Date of the acceptance	接受日期
 Default property values	属性的默认值
 Default symbol key	默认符号键
-Default value	默认值
 Define the identifiers in use (default: true)	定义已使用的标识符（默认：true）
 Defines a reusable project function definition or changes it	定义或更改可重用的项目功能定义
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	定义结构标识符或页方面的代码（文档类型），或更改其描述
