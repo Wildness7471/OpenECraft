@@ -3,6 +3,8 @@
 
 mod folder;
 mod sqlite;
+#[cfg(test)]
+mod stores;
 
 pub use folder::register;
 pub use sqlite::{SqliteStore, SCHEMA};

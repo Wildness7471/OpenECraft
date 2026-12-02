@@ -6,7 +6,7 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
-use openecraft_core::model::Project;
+use openecraft_core::model::{ArrangedKind, Project};
 use openecraft_core::parts::FnKind;
 use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue};
 use openecraft_core::schema::path::{self, Comparison, Path};
@@ -180,6 +180,41 @@ pub static COMMANDS: &[Spec] = &[
         help: tr_const!("Places the properties of a scheme at symbols; without ids it is placed again at all symbols using it"),
         params: &[param("name", Kind::Str, tr_const!("Name of the scheme")), optional("ids", Kind::Ids, tr_const!("Symbol ids"))],
         run: apply_scheme,
+    },
+    Spec {
+        name: "list_unused_property_schemes",
+        help: tr_const!("Lists the project's placement schemes that no symbol was taken from and that are no default of a symbol or function definition"),
+        params: &[],
+        run: list_unused_schemes,
+    },
+    Spec {
+        name: "edit_property_schemes",
+        help: tr_const!("Changes a setting of many placement schemes at once (all project schemes, or the named ones) and places them again at the symbols using them"),
+        params: &[
+            optional("schemes", Kind::Str, tr_const!("Names of the schemes separated by commas (empty: all project schemes)")),
+            optional("target", Kind::Str, tr_const!("What to change: properties (default), pin_labels or contact_image")),
+            optional("key", Kind::Str, tr_const!("Only the placed property with this key (target properties)")),
+            optional("settings", Kind::Object, tr_const!("Settings by the names of place_property (target properties) or of arrange_symbol_text")),
+            optional("remove", Kind::Bool, tr_const!("Remove the entry of pin_labels or contact_image instead")),
+        ],
+        run: edit_schemes,
+    },
+    Spec {
+        name: "arrange_symbol_text",
+        help: tr_const!("Sets how the connection point designations or the contact image of a symbol are drawn: text settings, height, angle and shift"),
+        params: &[
+            param("id", Kind::Int, tr_const!("Symbol id")),
+            param("target", Kind::Str, tr_const!("pin_labels or contact_image")),
+            optional("settings", Kind::Object, tr_const!("font, width_factor, bold, italic, underline, color, layer, hidden, size, angle, dx, dy")),
+            optional("remove", Kind::Bool, tr_const!("Remove the entry: the texts are drawn as without an arrangement")),
+        ],
+        run: arrange_symbol_text,
+    },
+    Spec {
+        name: "set_default_property_scheme",
+        help: tr_const!("Makes a placement scheme the default of a symbol variant: new symbols of it get its properties (empty scheme: none)"),
+        params: &[param("symbol", Kind::Str, tr_const!("Symbol library key")), optional("scheme", Kind::Str, tr_const!("Name of the scheme"))],
+        run: set_default_scheme,
     },
     Spec {
         name: "place_property",
@@ -496,7 +531,116 @@ fn assign_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn scheme_json(sc: &Scheme, used: usize) -> Value {
     let entries: Vec<Value> = sc.entries.iter().map(|e| json!({ "key": e.key, "dx": e.offset.x, "dy": e.offset.y, "size": e.size, "name": e.name, "settings": placement::settings_json(e) })).collect();
-    json!({ "name": sc.name, "title": sc.title(), "builtin": sc.builtin, "entries": entries, "used": used })
+    json!({ "name": sc.name, "title": sc.title(), "builtin": sc.builtin, "entries": entries, "used": used, "pin_labels": sc.pin_labels, "contact_image": sc.contact_image })
+}
+
+fn list_unused_schemes(prj: &mut Project, _: &Args) -> Result<Value, String> {
+    Ok(Value::Array(props::unused_schemes(prj).into_iter().map(|sc| scheme_json(sc, 0)).collect()))
+}
+
+fn names_of(text: &str) -> Vec<String> {
+    text.split(',').map(str::trim).filter(|n| !n.is_empty()).map(String::from).collect()
+}
+
+fn arranged_kind(a: &Args) -> Result<ArrangedKind, String> {
+    let t = a.req("target");
+    ArrangedKind::from_key(t).ok_or_else(|| tr_fmt!("Unknown value {} for {}", t, "target"))
+}
+
+fn settings_of(a: &Args) -> serde_json::Map<String, Value> {
+    a.value("settings").and_then(Value::as_object).cloned().unwrap_or_default()
+}
+
+fn check_arranged(kind: ArrangedKind, args: &Args) -> Result<(), String> {
+    if kind == ArrangedKind::ContactImage && args.value("angle").is_some() {
+        return Err(tr("The contact image cannot be turned").into());
+    }
+    Ok(())
+}
+
+fn edit_schemes(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let names = names_of(a.str("schemes").unwrap_or_default());
+    let target = a.str("target").map(str::trim).filter(|t| !t.is_empty() && *t != "properties");
+    let target = target.map(|t| ArrangedKind::from_key(t).ok_or_else(|| tr_fmt!("Unknown value {} for {}", t, "target"))).transpose()?;
+    let remove = a.flag("remove");
+    let settings = settings_of(a);
+    let args = Args(&settings);
+    let key = a.str("key").map(str::trim).filter(|k| !k.is_empty());
+    if remove && target.is_none() {
+        return Err(tr("Only the entries of pin_labels and contact_image can be removed").into());
+    }
+    if settings.is_empty() && !remove {
+        return Err(tr("Give the settings to change").into());
+    }
+    // The settings are checked once before any scheme is touched.
+    match target {
+        None => placement::apply(&mut openecraft_core::model::PlacedProp::default(), &args)?,
+        Some(kind) => {
+            check_arranged(kind, &args)?;
+            placement::apply_arranged(&mut Default::default(), &args)?
+        }
+    }
+    let (changed, symbols) = props::edit_many(prj, &names, |sc| match target {
+        None => {
+            let before = sc.entries.clone();
+            for e in sc.entries.iter_mut().filter(|e| key.is_none_or(|k| e.key == k)) {
+                placement::apply(e, &args)?;
+            }
+            // A text is docked to another one of the same scheme, not to itself.
+            for e in sc.entries.iter().zip(&before).filter(|(e, b)| e != b).map(|(e, _)| e) {
+                if let Some(d) = &e.position.dock {
+                    if d.to == e.key || !sc.entries.iter().any(|q| q.key == d.to) {
+                        return Err(tr_fmt!("Property {} is not placed in scheme {}", d.to, sc.name));
+                    }
+                }
+            }
+            Ok(sc.entries != before)
+        }
+        Some(kind) => {
+            let slot = if kind == ArrangedKind::PinLabels { &mut sc.pin_labels } else { &mut sc.contact_image };
+            let before = slot.clone();
+            if remove {
+                *slot = None;
+            } else {
+                placement::apply_arranged(slot.get_or_insert_with(Default::default), &args)?;
+            }
+            Ok(*slot != before)
+        }
+    })?;
+    Ok(json!({ "schemes": changed, "symbols": symbols }))
+}
+
+fn arrange_symbol_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = symbol_id(a)?;
+    let kind = arranged_kind(a)?;
+    let settings = settings_of(a);
+    check_arranged(kind, &Args(&settings))?;
+    let (pi, si) = prj
+        .pages
+        .iter()
+        .enumerate()
+        .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
+        .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    if !prj.pages[pi].is_editable() {
+        return Err(tr("The page is released").into());
+    }
+    let sym = &mut prj.pages[pi].symbols[si];
+    let slot = if kind == ArrangedKind::PinLabels { &mut sym.pin_text } else { &mut sym.contact_text };
+    if a.flag("remove") {
+        *slot = None;
+    } else {
+        let mut at = slot.clone().unwrap_or_default();
+        placement::apply_arranged(&mut at, &Args(&settings))?;
+        *slot = Some(at);
+    }
+    Ok(json!({ "id": id, "target": kind.key(), "entry": slot }))
+}
+
+fn set_default_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let symbol = a.req("symbol").trim();
+    let scheme = a.str("scheme").map(str::trim).unwrap_or_default();
+    props::set_default(prj, symbol, scheme)?;
+    Ok(json!({ "symbol": symbol, "scheme": scheme }))
 }
 
 fn list_schemes(prj: &mut Project, _: &Args) -> Result<Value, String> {

@@ -216,6 +216,9 @@ pub fn add_box(prj: &mut Project, page_i: usize, a: P, b: P, tag: &str, function
     }
     s.function_text = function_text.into();
     s.size = Some(p(r.width(), r.height()));
+    // The default arrangement was placed for the usual size of the box: its offsets are
+    // relative to the lower right corner, so place it again for the drawn one.
+    ops::place_scheme_again(prj, &mut s);
     let id = s.id;
     prj.pages[page_i].symbols.push(s);
     Ok(id)

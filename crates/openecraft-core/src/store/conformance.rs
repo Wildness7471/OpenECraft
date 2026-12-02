@@ -11,6 +11,57 @@ pub fn suite<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -> S, reop
     removals(demo, &make, &reopen);
     unknown_files_are_kept(demo, &make, &reopen);
     files_by_hash(demo, &make, &reopen);
+    empty_project(&make, &reopen);
+    large_project(demo, &make, &reopen);
+}
+
+/// For stores that count changes made behind their back: `interfere` changes the
+/// page file `name` to `theirs` outside the store, after the store was read. A commit
+/// that touches that page fails, the page stays as the other program wrote it, and
+/// the other changes of the commit are stored.
+pub fn foreign_change<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -> S, interfere: impl Fn(&mut S, &str, &[u8])) {
+    let mut store = make(demo);
+    store.load().unwrap();
+    let page = format!("pages/{}.json", demo.pages[0].id);
+    let mut other = demo.clone();
+    other.pages[0].name.push_str(" (other)");
+    let theirs = storage::split(&other).unwrap()[&page].clone();
+    interfere(&mut store, &page, &theirs);
+    let mut mine = demo.clone();
+    mine.pages[0].name.push_str(" (mine)");
+    mine.pages[1].name.push_str(" (mine)");
+    let set = Changeset::between(Some(demo), &mine).unwrap();
+    assert!(store.commit(&set).is_err(), "a commit over a foreign change is not reported as stored");
+    assert_eq!(store.meta().revision, 0);
+    assert_eq!(store.read_file(&page).unwrap().as_deref(), Some(&theirs[..]), "the foreign change is kept");
+    let second = store.read_file(&format!("pages/{}.json", demo.pages[1].id)).unwrap().unwrap();
+    assert!(String::from_utf8_lossy(&second).contains("(mine)"), "the other changes are stored");
+}
+
+fn empty_project<S: ProjectStore>(make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let prj = Project::default();
+    let store = reopen(make(&prj));
+    assert!(store.load().unwrap().project == prj, "a new empty project");
+}
+
+/// Some thousand pages: stored whole, then edited and shortened by one commit.
+fn large_project<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let mut old = demo.clone();
+    for n in 0..3000 {
+        let id = old.new_id();
+        old.pages.push(Page::new(id, &n.to_string(), "Bulk", crate::model::PageKind::Schematic));
+    }
+    let mut store = make(&old);
+    assert!(store.load().unwrap().project == old);
+    let mut new = old.clone();
+    new.pages.truncate(old.pages.len() - 1000);
+    new.pages[10].name.push_str(" (edited)");
+    let set = Changeset::between(Some(&old), &new).unwrap();
+    assert_eq!(set.removed.len(), 1000);
+    store.commit(&set).unwrap();
+    let store = reopen(store);
+    assert!(store.load().unwrap().project == new, "the large project survives a commit and a reopen");
+    assert_eq!(store.read_page(new.pages[10].id).unwrap().as_ref(), Some(&new.pages[10]));
 }
 
 /// The demo with a page less, a page changed and a page more.
