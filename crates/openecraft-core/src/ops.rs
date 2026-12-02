@@ -1560,5 +1560,8 @@ pub fn set_page_structure(prj: &mut Project, page: usize, structure: &crate::str
     }
 }
 
+mod emit;
+pub use emit::{delete_ops, emit, move_ops, paste_ops, place_symbol_ops, rotate_ops};
+
 #[cfg(test)]
 mod tests;
