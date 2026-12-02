@@ -23,6 +23,16 @@
    "at": 1796249232.7237933,
    "lane": "B",
    "sha": "18e9fc4bd2d89cd4e2fb616d3cd31055831d8677"
+  },
+  "feat/prop-arrangement-library": {
+   "at": 1796251050.0374372,
+   "lane": "B",
+   "sha": "c0581a2fb373e243427edcf04069913c54676711"
+  },
+  "feat/store-suite": {
+   "at": 1796251050.0374346,
+   "lane": "C",
+   "sha": "a61bd299ac2f271f3c9523076fa7cd7c87c2417f"
   }
  },
  "passed": {
@@ -31,22 +41,12 @@
   },
   "6a8b134329a75951ae7b012e276bdf684dbe42ec": {
    "at": 1796246803.7025135
-  }
- },
- "ready": {
-  "feat/prop-arrangement-library": {
-   "at": 1796248557.9574225,
-   "lane": "B",
-   "on": {},
-   "sha": "c0581a2fb373e243427edcf04069913c54676711"
   },
-  "feat/store-suite": {
-   "at": 1796248066.680634,
-   "lane": "C",
-   "on": {},
-   "sha": "a61bd299ac2f271f3c9523076fa7cd7c87c2417f"
+  "9d3170a7b07cdd1ab0c363fd26a65d6b2226de51": {
+   "at": 1796251050.0374384
   }
  },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
