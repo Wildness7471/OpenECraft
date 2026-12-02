@@ -262,7 +262,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("wiring", &["model", "panel", "production"]),
     ("production", &["dxf", "geom", "model", "netlist", "panel", "parts"]),
     ("parts", &["model", "symbols"]),
-    ("tables", &["electrical", "index", "inspection", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "properties", "sizing", "strips", "symbols", "wirenum"]),
+    ("tables", &["electrical", "index", "inspection", "model", "netlist", "ops", "panel", "parts", "plc", "plugs", "properties", "schema", "sizing", "strips", "symbols", "wirenum"]),
     ("revision", &["compare", "geom", "graphics", "model", "properties", "review", "structure"]),
     ("review", &["geom", "model", "render", "structure", "symbols"]),
     ("compare", &["model", "options", "panel", "properties", "revision", "structure"]),
@@ -273,14 +273,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("graphics", &["document", "geom", "model"]),
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
-    ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "structure", "symbols", "table"]),
+    ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table"]),
     ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table"]),
     ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
     ("analysis", &["ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
     ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "harness", "index", "installation", "integration", "issue", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
-    ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "text"]),
+    ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "tables", "text"]),
     ("ext", &["analysis", "issue", "model", "params", "report_queries", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
     ("exporters", &["aml", "analysis", "dwg", "dxf", "export3d", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pdf", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
@@ -318,7 +318,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
     ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
-    ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
+    ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
 #[test]

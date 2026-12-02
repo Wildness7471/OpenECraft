@@ -660,6 +660,7 @@ The template has no parameter {}	У шаблона нет параметра {}
 There is a connection symbol at this point already	В этой точке уже есть символ соединения
 Thermal	Тепловой режим
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Эта страница не устанавливает файлы cookie, не использует отслеживание и ничего не загружает с других серверов.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Этот проект записан более новой версией (формат {}) и не может быть сохранён: откройте его в этой версии
 Time	Время
 Title block	Основная надпись
 To	К
@@ -756,6 +757,7 @@ yes	да
 {} parts	Изделий: {}
 {} symbols	Символов: {}
 {} users	Пользователей: {}
+{} was written by a newer version (format {}): open it with that version	{} записан более новой версией (формат {}): откройте его в этой версии
 {} wires	Проводов: {}
 {}, together with the wire to {}	{}, вместе с проводом к {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не устанавливается на пол, выберите напольное изделие

@@ -1236,6 +1236,7 @@ Not a valid property library: {}	Keine gültige Eigenschaftsbibliothek: {}	Bibli
 Not a voltage in V: {}	Keine Spannung in V: {}	Pas une tension en V : {}	No es una tensión en V: {}
 Not an Excel workbook (.xlsx)	Keine Excel-Arbeitsmappe (.xlsx)	Pas un classeur Excel (.xlsx)	No es un libro de Excel (.xlsx)
 Not an image	Kein Bild	Pas une image	No es una imagen
+Not bounds as min..max: {}	Keine Grenzen als min..max: {}	Pas des bornes de la forme min..max : {}	No son límites como min..max: {}
 Not connected	Nicht aufgelegt	Non raccordé	No conectado
 Not in the single-line diagram	Nicht im Übersichtsschaltplan	Absent du schéma unifilaire	No está en el esquema unifilar
 Nothing to show in this model view	Diese Modellansicht zeigt nichts	Rien à afficher dans cette vue du modèle	Esta vista del modelo no muestra nada

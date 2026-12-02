@@ -660,6 +660,7 @@ The template has no parameter {}	Şablonda {} parametresi yok
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
 Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Bu sayfa çerez kullanmaz, izleme yapmaz ve başka sunuculardan hiçbir şey yüklemez.
+This project was written by a newer version (format {}) and cannot be saved: open it with that version	Bu proje daha yeni bir sürüm tarafından yazıldı (biçim {}) ve kaydedilemez: o sürümle açın
 Time	Zaman
 Title block	Antet
 To	Hedef
@@ -756,6 +757,7 @@ yes	evet
 {} parts	{} parça
 {} symbols	{} sembol
 {} users	{} kullanıcı
+{} was written by a newer version (format {}): open it with that version	{} daha yeni bir sürüm tarafından yazıldı (biçim {}): o sürümle açın
 {} wires	{} tel
 {}, together with the wire to {}	{}, {} yönündeki telle birlikte
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} zemine konmaz, zemine konan bir parça seçin

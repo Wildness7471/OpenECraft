@@ -630,3 +630,23 @@ fn office_installation_plans_draw_both_levels() {
         assert!(t.0.iter().any(|x| x == room) && t.0.iter().any(|x| x == description), "{room} {description} on page {i}");
     }
 }
+
+#[test]
+fn star_delta_motor_has_a_custom_quantity_property() {
+    use crate::properties::{self, Object, PropValue};
+    let (prj, an) = checked("star_delta_starter");
+    let motor = Object::Device("-M1".into());
+    // Stored in SI, shown in the display unit of its definition, no check complains.
+    assert_eq!(properties::get(&prj, &motor, "user.drive_power"), "1500");
+    assert_eq!(properties::display(&prj, &motor, "user.drive_power"), "1.5 kW");
+    assert!(matches!(properties::get_value(&prj, &motor, "user.drive_power"), PropValue::Quantity { si, .. } if si == 1500.0));
+    assert!(an.issues.iter().all(|i| i.severity != Severity::Error), "{:#?}", an.issues);
+    // The devices table has a column of it, in any unit of the group.
+    let (nl, open) = (crate::netlist::Netlist::build(&prj, true), crate::netlist::Netlist::build(&prj, false));
+    let column = crate::tables::column_index(&prj, crate::tables::TableKind::Devices, "Drive power").unwrap();
+    let row = |units: &crate::tables::ViewUnits| {
+        crate::tables::rows_in(&prj, &nl, &open, crate::tables::TableKind::Devices, units).into_iter().find(|r| r.key == "-M1").unwrap().cells[column].clone()
+    };
+    assert_eq!(row(&Default::default()), "1.5 kW");
+    assert_eq!(row(&[("user.drive_power".to_string(), "W".to_string())].into()), "1500 W");
+}
