@@ -281,7 +281,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
     ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "harness", "index", "installation", "integration", "issue", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
     ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "text"]),
-    ("ext", &["analysis", "issue", "model", "params", "report_queries", "table"]),
+    ("ext", &["analysis", "engine", "issue", "model", "params", "report_queries", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
     ("exporters", &["aml", "analysis", "dwg", "dxf", "export3d", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pdf", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
     // 7 output and exchange formats
@@ -497,13 +497,17 @@ fn the_legal_notice_is_set_the_same_way_everywhere() {
 /// (lower the number: a ratchet). Once the list is empty, no write bypasses an operation.
 const LEGACY_WRITES: &str = include_str!("legacy_writes.txt");
 
-/// Write sites of a source text: `&mut Project` (also with a path) and `legacy_mut(` calls,
+/// Write sites of a source text: `&mut Project` (also with a path), `legacy_mut(` and `legacy_edit(` calls,
 /// not counting comments and the definition of `legacy_mut`.
 fn write_sites(text: &str) -> usize {
     let mut n = 0;
     for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
         if !line.contains("fn legacy_mut") {
             n += line.matches("legacy_mut(").count();
+        }
+        // The context of a command (`Ctx::legacy_edit`) records what typed ops do not express as `Legacy`.
+        if !line.contains("fn legacy_edit") {
+            n += line.matches("legacy_edit(").count();
         }
         let mut rest = line;
         while let Some(i) = rest.find('&') {

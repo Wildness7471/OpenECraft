@@ -68,6 +68,11 @@ impl History {
         self.stepped(done)
     }
 
+    /// The commands whose steps must hold no `Op::Legacy` (see [`Engine::with_typed`]).
+    pub fn set_typed(&mut self, typed: &'static [&'static str]) {
+        self.engine.set_typed(typed);
+    }
+
     /// Makes `ops`, which were applied to `prj` already, one undo step named `command`
     /// (what `prj` holds beyond them is part of it, see [`Engine::apply_over`]). Returns
     /// whether a change was committed; a failing op changes nothing.
