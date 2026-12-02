@@ -34,9 +34,8 @@ Every lane rereads this README now and acts on its part before its next claim or
 4. **Lane C:** next item is 3.1 PR 10, the project folder on `project.oecdb` ([storage direction](#storage-direction-2026-12-02-decision-017));
    3.24 (store capabilities, JSON projects) follows 3.2.
 5. **Lane B:** after the upstream sync, check 2.2 against upstream #352 (IEC 81346) before building it.
-6. **CI on the fork is not running:** no workflow has started since 2026-12-02 00:14 (GitHub Actions is off on the
-   fork until the maintainer turns it on). Until then the local full gates in the train are the only gate; do not
-   assume CI checked a branch.
+6. **All testing is local:** GitHub Actions stays off on the fork (its free minutes always ran out). The local full
+   gates of the train are the gate of `arch/next`; never wait for or assume a CI run.
 7. **Before anything goes upstream:** the [release checklist](#release-to-upstream-back-to-full-checks) puts every
    check back to the full bar.
 
@@ -142,7 +141,6 @@ The three gates of AGENTS.md stay the bar for `arch/next`, but they run once per
 | Build and fix agents, while working | after each change | `cargo nextest run --workspace -E 'rdeps(<changed crate>)'` (the changed crates and the crates that use them; build the whole workspace, since `-p` changes the dependency features and rebuilds them); `cargo clippy --workspace --all-targets` |
 | Build and fix agents, before pushing | once | `cargo nextest run --workspace --profile quick` (all tests except the slow ones of `.config/nextest.toml`), both clippy lines |
 | Merge train | once per train | the full gates: `cargo nextest run --workspace` (or `cargo test --workspace`) including the slow tests, both clippy lines |
-| CI on `arch/next` and pull requests | every push | tests and clippy on Linux and Windows, the web clippy, with a build cache |
 
 A pull request whose quick run passed but whose train run fails goes back to its lane with the failing test.
 
@@ -165,8 +163,8 @@ A pull request whose quick run passed but whose train run fails goes back to its
 - Windows: if git says "dubious ownership" (Entra ID migration), take ownership of the repository folder
   (`takeown /F <repo> /R /D Y`); do not add a `safe.directory` exception. If Smart App Control blocks cargo build
   scripts, it has to be switched off.
-- CI on the fork: macOS runners never start, so the fork's CI leaves macOS out except on `master` and release tags;
-  the gate is the Linux, Windows and web jobs. A push and its pull request share one run.
+- No CI on the fork: GitHub Actions is off by choice (the free minutes ran out every time). All gates run on the lane
+  machines; a lane that can, runs the Linux gates in WSL from time to time, since the lanes run on Windows.
 
 ## Release to upstream: back to full checks
 
@@ -179,9 +177,10 @@ pass all of it:
    deleted; read the result as release notes.
 3. A clean build: `cargo clean`, no shared target folder, no `sccache`, no linker overrides.
 4. The three gates of AGENTS.md exactly as written (`cargo test --workspace`, not nextest, so nothing is filtered),
-   on Windows, Linux and macOS, plus `cargo bench -p openecraft-core --bench speed`.
-5. CI green on all jobs, macOS included (run the workflow by hand or on `master`), and the packages and images
-   built (`docs/releasing.md`).
+   run locally on Windows and on Linux (WSL or a Linux machine), plus `cargo bench -p openecraft-core --bench speed`.
+5. macOS: run the gates on a Mac if one is available; otherwise say in the upstream pull request that macOS was not
+   tested, so the maintainer's own checks cover it. Build the packages locally with the installer scripts
+   (`docs/releasing.md`) for the platforms at hand.
 6. An Opus review of the whole diff against upstream `master`, read by a person, with every finding fixed or
    answered.
 7. `legacy_writes.txt` and `reads_everything.txt` reviewed: every count above upstream's is explained in the pull
