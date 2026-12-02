@@ -400,7 +400,8 @@ impl App {
         let cover_page = self.session.prj.pages.iter().position(|p| p.kind == PageKind::Cover).unwrap_or(0);
         let cover_place = openecraft_core::render::cover_logo_place(&self.session.prj, &openecraft_core::frame::of_page(&self.session.prj, cover_page));
         window.open(&mut open).default_width(520.0).min_width(360.0).show(ctx, |ui| {
-            let info = &mut self.session.prj.info;
+            let prj = self.session.prj.legacy_mut();
+            let info = &mut prj.info;
             egui::Grid::new("prj").num_columns(2).show(ui, |ui| {
                 info_rows(ui, info);
                 ui.label(tr("Logo")).on_hover_text(tr("Shown on the cover page and by the image elements of title blocks that show the project logo"));
@@ -446,7 +447,7 @@ impl App {
                     ui.end_row();
                 }
                 ui.label(tr("Title block"));
-                let forms = &mut self.session.prj.forms;
+                let forms = &mut prj.forms;
                 let current = if forms.default_title_block.is_empty() { openecraft_core::forms::STANDARD.to_string() } else { forms.default_title_block.clone() };
                 egui::ComboBox::from_id_salt("prjtb").selected_text(&current).show_ui(ui, |ui| {
                     for n in prj_tb_names.iter().cloned() {
@@ -461,7 +462,7 @@ impl App {
             // The list fills the height the user gives the dialog (at least a few rows)
             // and scrolls; the slack below keeps the window from growing with it.
             let height = (ui.available_height() - 2.0 * ui.spacing().interact_size.y).max(PROPERTY_LIST_HEIGHT);
-            property_list(ui, &mut self.session.prj.info.properties, height);
+            property_list(ui, &mut self.session.prj.legacy_mut().info.properties, height);
         });
         self.show_project = open;
         if choose_logo {
@@ -473,7 +474,7 @@ impl App {
 
     /// The part selection and the small dialogs of the tools (they stay windows).
     pub(super) fn parts_management_and_part_selection_window(&mut self, ctx: &egui::Context) {
-        self.parts_ui.selector(ctx, &self.parts_db, &mut self.session.prj);
+        self.parts_ui.selector(ctx, &self.parts_db, self.session.prj.legacy_mut());
         self.rename_device_window(ctx);
         self.rename_cable_window(ctx);
         self.parts_import_window(ctx);
@@ -494,7 +495,7 @@ impl App {
     /// The parts management (database and project parts) as a pane.
     pub(super) fn parts_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        let actions = self.parts_ui.manager(ui, &mut self.parts_db, &mut self.session.prj);
+        let actions = self.parts_ui.manager(ui, &mut self.parts_db, self.session.prj.legacy_mut());
         self.parts_actions(&ctx, actions);
     }
 
@@ -525,7 +526,8 @@ impl App {
             let levels: Vec<(u64, String)> = self.session.prj.layout.buildings.iter().flat_map(|b| b.levels.iter().map(move |l| (l.id, format!("{} {}", b.name, l.name)))).collect();
             let sections = (!self.session.prj.sections.is_empty()).then(|| (self.section_choices(), openecraft_core::sections::of_page(&self.session.prj, pi)));
             window.open(&mut open).resizable(false).show(ctx, |ui| {
-                let pg = &mut self.session.prj.pages[pi];
+                let prj = self.session.prj.legacy_mut();
+                let pg = &mut prj.pages[pi];
                 egui::Grid::new("pgprops").num_columns(2).show(ui, |ui| {
                     ui.label(tr("Page name / number"));
                     ui.text_edit_singleline(&mut pg.name);
@@ -544,13 +546,13 @@ impl App {
                         for (k, title) in &reports {
                             ui.selectable_value(&mut pg.kind, PageKind::Report(*k), tr_fmt!("Report: {}", title));
                         }
-                        for e in &self.session.prj.layout.enclosures {
+                        for e in &prj.layout.enclosures {
                             ui.selectable_value(&mut pg.kind, PageKind::Mounting(e.id), tr_fmt!("Mounting layout {}", e.name));
                         }
-                        for e in &self.session.prj.layout.enclosures {
+                        for e in &prj.layout.enclosures {
                             ui.selectable_value(&mut pg.kind, PageKind::Drilling(e.id), tr_fmt!("Drilling pattern {}", e.name));
                         }
-                        for e in &self.session.prj.layout.enclosures {
+                        for e in &prj.layout.enclosures {
                             ui.selectable_value(&mut pg.kind, PageKind::Model(e.id), tr_fmt!("Model view {}", e.name));
                         }
                         // One entry; the level is chosen below with the other options of the plan.
@@ -596,9 +598,9 @@ impl App {
                     });
                 }
                 if let PageKind::InstallationPlan(level) = pg.kind {
-                    plan_page_options(ui, pg, &self.session.prj.layout, level);
+                    plan_page_options(ui, pg, &prj.layout, level);
                 }
-                model_page_options(ui, pg, &self.session.prj.layout);
+                model_page_options(ui, pg, &prj.layout);
                 if pg.kind == PageKind::Document {
                     ui.horizontal(|ui| {
                         match &pg.document {
@@ -643,11 +645,11 @@ impl App {
             None => {}
         }
         if let Some((dt, move_devices)) = apply_structure {
-            ops::set_page_structure(&mut self.session.prj, pi, &dt, move_devices);
+            ops::set_page_structure(self.session.prj.legacy_mut(), pi, &dt, move_devices);
         }
         if let Some((kind, code)) = apply_code {
             match openecraft_core::structure::check_code(kind, &code) {
-                Ok(code) => openecraft_core::structure::set_page_aspect(&mut self.session.prj, pi, kind, &code),
+                Ok(code) => openecraft_core::structure::set_page_aspect(self.session.prj.legacy_mut(), pi, kind, &code),
                 Err(e) => self.notify_error(ctx, e),
             }
         }

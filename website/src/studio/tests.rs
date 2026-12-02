@@ -83,7 +83,7 @@ fn a_change_shows_in_the_checks() {
     let wires = s.session.prj.pages[page].wires.len();
     assert!(wires > 0);
     assert_eq!(ok(&mut s, "state", "")["issues"].as_array().unwrap().iter().filter(|i| i["severity"] != "info").count(), 0);
-    s.session.prj.pages[page].wires.truncate(wires / 2);
+    s.session.prj.legacy_mut().pages[page].wires.truncate(wires / 2);
     s.settle();
     let problems = |s: &mut Studio| ok(s, "state", "")["issues"].as_array().unwrap().iter().filter(|i| i["severity"] != "info").count();
     assert!(problems(&mut s) > 0, "open connections are reported");

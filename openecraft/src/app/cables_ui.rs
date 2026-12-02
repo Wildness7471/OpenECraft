@@ -47,7 +47,7 @@ impl App {
         ui.scope(|ui| {
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::Plus, tr("New cable")).on_hover_text(tr("In the structure of the current page")).clicked() {
-                    ops::add_cable(&mut self.session.prj, &structure);
+                    ops::add_cable(self.session.prj.legacy_mut(), &structure);
                 }
                 if icons::text_button(ui, Icon::Report, tr("Cable overview")).clicked() {
                     overview = true;
@@ -55,14 +55,15 @@ impl App {
                 ui.weak(tr("Assign wires: select them in the schematic › Assign to cable."));
             });
             ui.separator();
-            let cable_parts = parts::group_choices(&self.session.prj.parts, Some(&self.parts_db), "Cables");
+            let prj = self.session.prj.legacy_mut();
+            let cable_parts = parts::group_choices(&prj.parts, Some(&self.parts_db), "Cables");
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
                 egui::Grid::new("cables").striped(true).num_columns(10).spacing([8.0, 4.0]).show(ui, |ui| {
                     for h in [tr("Cable"), tr("Type"), tr("Bus"), tr("Cores"), tr("Cross-section"), tr("Length"), tr("Part"), tr("Description"), tr("Used"), ""] {
                         ui.label(RichText::new(h).strong());
                     }
                     ui.end_row();
-                    for (i, c) in self.session.prj.cables.iter_mut().enumerate() {
+                    for (i, c) in prj.cables.iter_mut().enumerate() {
                         let old = c.tag.clone();
                         let old_part=c.part.clone();
                         if let Some(tag)=cable_tag_input(ui,c) {renamed.push((c.id,tag));}
@@ -106,25 +107,25 @@ impl App {
                         if c.part!=old_part {article_changes.push((old,old_part,c.part.clone()));}
                     }
                 });
-                if self.session.prj.cables.is_empty() {
+                if prj.cables.is_empty() {
                     ui.weak(tr("No cables defined."));
                 }
             });
         });
         for (tag, cores) in recored {
-            ops::remap_cable_cores(&mut self.session.prj, &tag, &cores);
+            ops::remap_cable_cores(self.session.prj.legacy_mut(), &tag, &cores);
         }
         for (tag,old,new) in article_changes {
-            ops::retarget_cable_part_references(&mut self.session.prj,&tag,&old,&new);
+            ops::retarget_cable_part_references(self.session.prj.legacy_mut(),&tag,&old,&new);
         }
         for (id, new) in renamed {
-            if let Err(error)=ops::rename_project_cable(&mut self.session.prj,id,&new) {self.notify_error(ui.ctx(),error);}
+            if let Err(error)=ops::rename_project_cable(self.session.prj.legacy_mut(),id,&new) {self.notify_error(ui.ctx(),error);}
         }
         if let Some(i) = remove {
-            ops::remove_cable(&mut self.session.prj, i);
+            ops::remove_cable(self.session.prj.legacy_mut(), i);
         }
         for n in picked {
-            parts::ensure_in_project(&mut self.session.prj, &self.parts_db, &n);
+            parts::ensure_in_project(self.session.prj.legacy_mut(), &self.parts_db, &n);
         }
         if overview {
             self.report_kind = ReportKind::CableOverview.into();
@@ -140,7 +141,7 @@ impl App {
         let numbered = nets.iter().filter(|n| !wirenum::number_of(&self.session.prj, n).is_empty()).count();
         let total = nets.len();
         ui.scope(|ui| {
-            let s = &mut self.session.prj.wire_numbering;
+            let s = &mut self.session.prj.legacy_mut().wire_numbering;
             for per in NumberPer::ALL {
                 ui.radio_value(&mut s.per, per, per.title());
             }
@@ -197,7 +198,7 @@ impl App {
             });
         });
         if number {
-            let n = wirenum::renumber(&mut self.session.prj, &self.session.analysis.open, &self.session.analysis.netlist, self.numbering_overwrite);
+            let n = wirenum::renumber(self.session.prj.legacy_mut(), &self.session.analysis.open, &self.session.analysis.netlist, self.numbering_overwrite);
             let text = match self.session.prj.wire_numbering.per {
                 NumberPer::Connection => tr_fmt!("{} connections numbered", n),
                 NumberPer::Wire => tr_fmt!("{} wires numbered", n),
@@ -205,7 +206,7 @@ impl App {
             self.notify(ctx, text);
         }
         if remove {
-            let n = wirenum::clear(&mut self.session.prj, self.numbering_overwrite);
+            let n = wirenum::clear(self.session.prj.legacy_mut(), self.numbering_overwrite);
             self.notify(ctx, tr_fmt!("Numbers removed from {} wires", n));
         }
     }

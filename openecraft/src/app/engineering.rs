@@ -98,7 +98,7 @@ impl App {
 
     fn insert_macro_now(&mut self, ctx: &egui::Context, m: Macro) {
         if m.kind == MacroKind::Page {
-            let at = macros::insert_page(&mut self.session.prj, self.session.page, &m, &self.eng.macro_values);
+            let at = macros::insert_page(self.session.prj.legacy_mut(), self.session.page, &m, &self.eng.macro_values);
             self.goto(at, 0);
             self.notify(ctx, tr_fmt!("Page macro {} inserted as page {}", m.name, self.session.prj.pages[at].name));
         } else {
@@ -139,7 +139,7 @@ impl App {
                 return;
             }
             if yes {
-                macros::accept_properties(&mut self.session.prj, &m);
+                macros::accept_properties(self.session.prj.legacy_mut(), &m);
             }
             self.insert_macro_now(ctx, m);
         }
@@ -405,7 +405,7 @@ impl App {
         match action {
             Some(MacroAction::Insert(i)) => {
                 let m = self.macro_lib.macros[i].with_variant(&self.eng.macro_variant).unwrap_or_else(|| self.macro_lib.macros[i].clone());
-                let missing = macros::import_properties(&mut self.session.prj, &m, true);
+                let missing = macros::import_properties(self.session.prj.legacy_mut(), &m, true);
                 if missing.is_empty() {
                     self.insert_macro_now(ctx, m);
                 } else {
@@ -417,7 +417,7 @@ impl App {
                 self.eng.macro_sel = None;
             }
             Some(MacroAction::UpdateBoxes) => {
-                let r = macro_boxes::update(&mut self.session.prj, &self.macro_lib);
+                let r = macro_boxes::update(self.session.prj.legacy_mut(), &self.macro_lib);
                 let mut msg = tr_fmt!("{} macro boxes updated", r.updated);
                 if r.locked > 0 {
                     msg = format!("{msg}\n{}", tr_fmt!("{} on released pages were left as they are", r.locked));
@@ -432,12 +432,12 @@ impl App {
                     self.editor.selection = macro_boxes::live_items(&self.session.prj.pages[pi], b);
                 }
             }
-            Some(MacroAction::SaveBox(pi, id)) => match macro_boxes::save_to_library(&mut self.session.prj, pi, id, &mut self.macro_lib) {
+            Some(MacroAction::SaveBox(pi, id)) => match macro_boxes::save_to_library(self.session.prj.legacy_mut(), pi, id, &mut self.macro_lib) {
                 Ok(()) => self.notify(ctx, tr("Macro saved to the library")),
                 Err(e) => self.notify_error(ctx, e),
             },
             Some(MacroAction::RemoveBox(pi, id)) => {
-                macro_boxes::remove(&mut self.session.prj, pi, id);
+                macro_boxes::remove(self.session.prj.legacy_mut(), pi, id);
             }
             Some(MacroAction::DeleteVariant(i, name)) => {
                 self.macro_lib.macros[i].remove_variant(&name);
@@ -462,7 +462,7 @@ impl App {
         let strip = self.eng.strip.clone();
         // A number left typed in a strip shown before goes to its terminal first.
         if let Some((id, text)) = pending_number(ui, egui::Id::unique("strip_number"), |id| strips::terminals(&self.session.prj, &strip).iter().any(|t| t.id == id)) {
-            if let Err(e) = commit_number(&mut self.session.prj, id, &text) {
+            if let Err(e) = commit_number(self.session.prj.legacy_mut(), id, &text) {
                 self.notify_error(ctx, e);
             }
         }
@@ -610,7 +610,7 @@ impl App {
         // and jumpers leave it as long as it is.
         if data != before {
             let spares = data.spares != before.spares;
-            let prj = &mut self.session.prj;
+            let prj = self.session.prj.legacy_mut();
             if spares {
                 openecraft_core::panel::refitting(prj, &strip, |prj| prj.strips.insert(strip.clone(), data));
             } else {
@@ -618,13 +618,13 @@ impl App {
             }
         }
         for (key, j) in jumpers_set {
-            strips::set_jumper(&mut self.session.prj, &strip, &key, j);
+            strips::set_jumper(self.session.prj.legacy_mut(), &strip, &key, j);
         }
         // A new designation as the window always gave it; a typed key with a level (`3@2`)
         // through the checked step.
         let (keyed, renamed): (Vec<_>, Vec<_>) = relabel.into_iter().partition(|r| strips::parse_key(&r.3).1.is_some());
         for (page, sym, _, new) in renamed {
-            if let Err(e) = openecraft_core::panel::relabel_terminal(&mut self.session.prj, &strip, page, sym, &new) {
+            if let Err(e) = openecraft_core::panel::relabel_terminal(self.session.prj.legacy_mut(), &strip, page, sym, &new) {
                 self.notify_error(ctx, e);
             }
         }
@@ -633,7 +633,7 @@ impl App {
             // Placed in the panel layout, the strip takes the length of its blocks after
             // changes of levels and of the order, as `set_terminal`, `set_strip` and
             // `renumber_strip` do.
-            let renumbered = openecraft_core::panel::refitting(&mut self.session.prj, &strip, |prj| {
+            let renumbered = openecraft_core::panel::refitting(self.session.prj.legacy_mut(), &strip, |prj| {
                 let mut refused = None;
                 for (t, level) in levels {
                     refused = strips::set_level(prj, &strip, &t, level).err().or(refused);
@@ -679,7 +679,7 @@ impl App {
         choices.dedup_by(|a, b| a.0 == b.0);
         let mut export: Option<bool> = None;
         let mut picked = Vec::new();
-        let s = &mut self.session.prj.marking;
+        let s = &mut self.session.prj.legacy_mut().marking;
         ui.scope(|ui| {
             ui.label(RichText::new(tr("Wire markers")).strong());
             ui.radio_value(&mut s.wire_text, WireText::Number, tr("Wire number on both ends"));
@@ -728,7 +728,7 @@ impl App {
             });
         });
         for number in picked {
-            parts::ensure_in_project(&mut self.session.prj, &self.parts_db, &number);
+            parts::ensure_in_project(self.session.prj.legacy_mut(), &self.parts_db, &number);
         }
         if let Some(excel) = export {
             let scheme = marking::scheme(&self.session.prj.marking, None).unwrap_or_default();
@@ -842,15 +842,15 @@ impl App {
             });
         });
         if data != before {
-            plc::set_card(&mut self.session.prj, &card, data);
+            plc::set_card(self.session.prj.legacy_mut(), &card, data);
         }
         for (point,address,symbolic,comment) in edits {
-            if let Err(problem)=plc::edit_point(&mut self.session.prj,&point,&address,&symbolic,&comment) {
+            if let Err(problem)=plc::edit_point(self.session.prj.legacy_mut(),&point,&address,&symbolic,&comment) {
                 self.notify(ctx,problem);
             }
         }
         if readdress {
-            let n = plc::readdress(&mut self.session.prj, &card);
+            let n = plc::readdress(self.session.prj.legacy_mut(), &card);
             self.notify(ctx, tr_fmt!("{}: {} addresses changed", card, n));
         }
         if export {

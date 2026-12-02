@@ -60,7 +60,7 @@ pub static TOOLS: &[Tool] = &[
 
 fn set_report_block(s: &mut Session, a: &Args) -> Result<Value, String> {
     let kind = a.str("kind").map(|k| report_id(&s.plugins, k)).transpose()?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let name = a.req("name").trim().to_string();
     let index = match prj.report_blocks.iter().position(|b| b.name == name) {
         Some(i) => i,
@@ -95,7 +95,7 @@ fn set_report_block(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn generate_report_blocks(s: &mut Session, a: &Args) -> Result<Value, String> {
     let reports: Vec<openecraft_api::Report> = s.plugins.reports().cloned().collect();
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let pages = match a.str("name") {
         Some(name) => {
             let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| tr_fmt!("No report block named {}", name))?;
@@ -110,7 +110,7 @@ fn generate_report_blocks(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn set_report_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
     let kind = report_id(&s.plugins, a.req("kind"))?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let name = a.req("name").trim().to_string();
     let form: ReportForm = serde_json::from_value(a.value("form").cloned().unwrap_or_default()).map_err(|e| tr_fmt!("Invalid form: {}", e))?;
     let scheme = ReportScheme { name: name.clone(), kind, form };

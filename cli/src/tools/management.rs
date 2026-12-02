@@ -305,14 +305,14 @@ fn extract_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     let sub = subproject::extract(&mut edited, a.req("name"), a.str("description").unwrap_or_default(), &pages, &today())?;
     let path = Path::new(a.req("path"));
     write(path, sub.to_json().as_bytes())?;
-    *s.project_mut()? = edited;
+    *s.legacy_mut()? = edited;
     s.commit();
     Ok(json!({ "path": path.display().to_string(), "pages": sub.pages.iter().map(|p| p.name.clone()).collect::<Vec<_>>(), "devices": sub.devices.len() }))
 }
 
 fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (sub, _, _) = crate::session::read_project(Path::new(a.req("path")))?;
-    let r = subproject::insert(s.project_mut()?, &sub, &today())?;
+    let r = subproject::insert(s.legacy_mut()?, &sub, &today())?;
     s.commit();
     Ok(json!({ "name": r.name, "pages_removed": r.pages_removed, "pages_inserted": r.pages_inserted, "devices": r.devices, "parts": r.parts, "renumbered": r.renumbered }))
 }

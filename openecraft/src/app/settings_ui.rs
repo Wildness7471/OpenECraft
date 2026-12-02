@@ -205,7 +205,7 @@ impl App {
                 AcceptProperties::Always => tr("Take over"),
                 AcceptProperties::Never => tr("Do not take over"),
             };
-            ui.radio_value(&mut self.session.prj.accept_properties_from_macros, a, title);
+            ui.radio_value(&mut self.session.prj.legacy_mut().accept_properties_from_macros, a, title);
         }
         ui.separator();
         ui.weak(tr("These settings are edited in their panes:"));

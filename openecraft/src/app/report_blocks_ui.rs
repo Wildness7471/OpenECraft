@@ -38,7 +38,7 @@ impl App {
         let title_of = |id: ReportId| reports.iter().find(|(k, _)| *k == id).map(|(_, t)| t.clone()).unwrap_or_else(|| id.title());
         ui.scope(|ui| {
             let ru = &mut self.report_blocks_ui;
-            let prj = &mut self.session.prj;
+            let prj = self.session.prj.legacy_mut();
             ui.horizontal(|ui| {
                 if icons::text_button(ui, Icon::Plus, tr("New block")).clicked() {
                     let name = (1..).map(|i| tr_fmt!("Block {}", i)).find(|n| !prj.report_blocks.iter().any(|b| &b.name == n)).unwrap_or_default();
@@ -149,14 +149,14 @@ impl App {
         match action {
             Some(Action::Generate(i)) => {
                 let name = self.session.prj.report_blocks[i].name.clone();
-                match report_blocks::generate(&mut self.session.prj, &self.session.analysis, i) {
+                match report_blocks::generate(self.session.prj.legacy_mut(), &self.session.analysis, i) {
                     Ok(n) => self.notify(ctx, tr_fmt!("Report block {}: {} pages generated", name, n)),
                     Err(e) => self.notify_error(ctx, e),
                 }
             }
             Some(Action::GenerateAll) => self.generate_report_blocks(ctx),
             Some(Action::Delete(i)) => {
-                self.session.prj.report_blocks.remove(i);
+                self.session.prj.legacy_mut().report_blocks.remove(i);
                 self.report_blocks_ui.selected = None;
             }
             Some(Action::Output) => {
@@ -176,7 +176,7 @@ impl App {
     }
 
     pub(super) fn generate_report_blocks(&mut self, ctx: &egui::Context) {
-        match report_blocks::generate_all(&mut self.session.prj) {
+        match report_blocks::generate_all(self.session.prj.legacy_mut()) {
             Ok(n) => self.notify(ctx, tr_fmt!("Report blocks updated: {} pages", n)),
             Err(e) => self.notify_error(ctx, e),
         }

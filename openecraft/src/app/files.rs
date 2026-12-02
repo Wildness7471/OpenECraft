@@ -97,7 +97,7 @@ impl App {
                 let folder = openecraft_core::store::layout::is_manifest(std::path::Path::new(&path));
                 if io::is_split(&path) || folder {
                     // Other copies of the folder may be edited from now on.
-                    self.session.prj.scatter_ids();
+                    self.session.prj.legacy_mut().scatter_ids();
                 }
                 self.session.file_name = Some(path.clone());
                 self.session.mark_saved();
@@ -138,7 +138,7 @@ impl App {
     fn import_forms(&mut self, ctx: &egui::Context, text: &str) {
         match openecraft_core::forms::FormLibrary::from_json(text) {
             Ok(lib) => {
-                let (blocks, schemes) = openecraft_core::forms::merge(&mut self.session.prj, lib);
+                let (blocks, schemes) = openecraft_core::forms::merge(self.session.prj.legacy_mut(), lib);
                 self.notify(ctx, tr_fmt!("Imported {} title blocks and {} report schemes", blocks, schemes));
             }
             Err(e) => self.notify_error(ctx, tr_fmt!("Not a title block file: {}", e)),
@@ -274,7 +274,7 @@ impl App {
                 Ok(Done::Export { name, title, extension, out: Ok(out) }) => self.export_bytes(ctx, name, (&title, &extension), &out),
                 Ok(Done::Export { out: Err(err), .. }) => self.notify_error(ctx, tr_fmt!("Export failed: {}", err)),
                 Ok(Done::Model { name, model }) => {
-                    let msg = match model.and_then(|m| self.parts_ui.assign_model(&name, m, &mut self.parts_db, &mut self.session.prj)) {
+                    let msg = match model.and_then(|m| self.parts_ui.assign_model(&name, m, &mut self.parts_db, self.session.prj.legacy_mut())) {
                         Ok(m) => m,
                         Err(e) => tr_fmt!("Model import failed: {}", e),
                     };
@@ -282,7 +282,7 @@ impl App {
                 }
                 Ok(Done::Parts { list, merge, source }) => self.add_parts(ctx, list, merge, source),
                 Ok(Done::FloorPlan { level, name, sheets: Ok(sheets) }) => {
-                    let msg = self.buildings_ui.floor.read(&mut self.session.prj, level, name, sheets);
+                    let msg = self.buildings_ui.floor.read(self.session.prj.legacy_mut(), level, name, sheets);
                     self.notify(ctx, msg);
                 }
                 Ok(Done::FloorPlan { sheets: Err(e), .. }) => self.notify_error(ctx, tr_fmt!("Floor plan import failed: {}", e)),
@@ -367,7 +367,7 @@ impl App {
     fn import_plot_styles(&mut self, ctx: &egui::Context, bytes: &[u8]) {
         match openecraft_core::plotstyle::parse(bytes) {
             Ok(table) => {
-                self.session.prj.plot_table = Some(table);
+                self.session.prj.legacy_mut().plot_table = Some(table);
                 self.notify(ctx, tr("Plot style table taken over; the PDF and SVG exports use it"));
             }
             Err(e) => self.notify_error(ctx, e),
@@ -396,7 +396,7 @@ impl App {
                     Done::Model { name, model }
                 }));
             }
-            Purpose::PlcTable => match openecraft_core::plc::import_symbol_table(&mut self.session.prj, &loaded.text()) {
+            Purpose::PlcTable => match openecraft_core::plc::import_symbol_table(self.session.prj.legacy_mut(), &loaded.text()) {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} PLC function texts updated", n)),
                 Err(e) => self.notify_error(ctx, tr_fmt!("Symbol table import failed: {}", e)),
             },
@@ -406,7 +406,7 @@ impl App {
             Purpose::Symbols | Purpose::Macros if loaded.name.to_ascii_lowercase().ends_with(".ema") => {
                 match openecraft_core::symlib::ema::decode_with_library(&openecraft_edz::decode_text(&loaded.bytes), &self.session.prj.symbols) {
                     Ok(variants) => {
-                        let n = openecraft_core::symlib::ema::import_project(&mut self.session.prj, &variants);
+                        let n = openecraft_core::symlib::ema::import_project(self.session.prj.legacy_mut(), &variants);
                         for m in variants.iter().filter_map(openecraft_core::macros::eplan_window) {
                             match self.macro_lib.macros.iter_mut().find(|old| old.name == m.name) {
                                 Some(old) if old.clip.symbol_defs.is_empty() => old.clip.symbol_defs = m.clip.symbol_defs,
@@ -425,7 +425,7 @@ impl App {
             Purpose::Symbols if openecraft_core::kicad::is_kind(&loaded.text(), "kicad_symbol_lib") => self.import_kicad_symbols(ctx, &loaded),
             Purpose::Symbols => match openecraft_core::symlib::SymbolLibrary::from_json(&loaded.text()) {
                 Ok(lib) => {
-                    let (added, replaced) = openecraft_core::symlib::merge(&mut self.session.prj.symbols, lib);
+                    let (added, replaced) = openecraft_core::symlib::merge(&mut self.session.prj.legacy_mut().symbols, lib);
                     self.symed.open = true;
                     self.notify(ctx, tr_fmt!("{} symbols added, {} replaced", added, replaced));
                 }
@@ -451,7 +451,7 @@ impl App {
                     Err(e) => self.notify_error(ctx, tr_fmt!("Table import failed: {}", e)),
                 }
             }
-            Purpose::Dictionary => match translation::from_csv(&mut self.session.prj, &loaded.text()) {
+            Purpose::Dictionary => match translation::from_csv(self.session.prj.legacy_mut(), &loaded.text()) {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} translations imported", n)),
                 Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
             },
@@ -459,7 +459,7 @@ impl App {
             Purpose::Aml | Purpose::DeviceDescription => self.plc_file_loaded(ctx, loaded.purpose, &loaded.name, &loaded.text()),
             Purpose::StructureTemplate => match structure::Structures::from_json(&loaded.text()) {
                 Ok(file) => {
-                    let n = self.session.prj.structures.merge(&file);
+                    let n = self.session.prj.legacy_mut().structures.merge(&file);
                     self.notify(ctx, tr_fmt!("{} structure identifiers added", n));
                 }
                 Err(e) => self.notify_error(ctx, e),
@@ -469,14 +469,14 @@ impl App {
             Purpose::FormImage | Purpose::Logo => {
                 let name = crate::io::short_name(&loaded.name).to_string();
                 match openecraft_core::forms::picture(&name, &loaded.bytes) {
-                    Some(pic) if loaded.purpose == Purpose::Logo => self.session.prj.info.logo = Some(pic),
+                    Some(pic) if loaded.purpose == Purpose::Logo => self.session.prj.legacy_mut().info.logo = Some(pic),
                     Some(pic) => self.forms_ui.picture_loaded(pic),
                     None => self.notify(ctx, tr_fmt!("{} is not a PNG or JPEG image", name)),
                 }
             }
             Purpose::PageTemplates => match openecraft_core::page_templates::Library::from_json(&loaded.text()) {
                 Ok(lib) => {
-                    let n = openecraft_core::page_templates::merge(&mut self.session.prj, lib);
+                    let n = openecraft_core::page_templates::merge(self.session.prj.legacy_mut(), lib);
                     self.notify(ctx, tr_fmt!("Imported {} page templates", n));
                 }
                 Err(e) => self.notify_error(ctx, tr_fmt!("Not a page template file: {}", e)),
@@ -485,13 +485,13 @@ impl App {
                 Ok((prj, _, _)) => self.compare_ui.set_file(io::short_name(&loaded.name), prj),
                 Err(e) => self.notify_error(ctx, e),
             },
-            Purpose::ChangeRequests => match openecraft_core::review::import_requests(&mut self.session.prj, &loaded.text()) {
+            Purpose::ChangeRequests => match openecraft_core::review::import_requests(self.session.prj.legacy_mut(), &loaded.text()) {
                 Ok((added, updated)) => self.notify(ctx, tr_fmt!("{} change requests added, {} updated", added, updated)),
                 Err(e) => self.notify_error(ctx, e),
             },
             Purpose::PdfComments => {
                 let (user, date) = (self.user_name(), self.today());
-                match openecraft_core::pdf_comments::import(&mut self.session.prj, &loaded.bytes, &user, &date) {
+                match openecraft_core::pdf_comments::import(self.session.prj.legacy_mut(), &loaded.bytes, &user, &date) {
                     Ok(r) => {
                         self.editor.review_layer = true;
                         let mut msg = tr_fmt!("{} comments, {} replies and {} markups imported", r.comments, r.replies, r.markups);
@@ -507,12 +507,12 @@ impl App {
                 }
             }
             Purpose::Preplanning => self.import_preplanning(ctx, &loaded.bytes),
-            Purpose::SettingsScheme => match openecraft_core::settings_scheme::apply(&mut self.session.prj, &loaded.text()) {
+            Purpose::SettingsScheme => match openecraft_core::settings_scheme::apply(self.session.prj.legacy_mut(), &loaded.text()) {
                 Ok(parts) => self.notify(ctx, tr_fmt!("Settings taken over: {}", parts.iter().map(|p| tr(p)).collect::<Vec<_>>().join(", "))),
                 Err(e) => self.notify_error(ctx, e),
             },
             Purpose::PlotStyles => self.import_plot_styles(ctx, &loaded.bytes),
-            Purpose::CheckScheme => match openecraft_core::checks::apply_scheme(&mut self.session.prj, &loaded.text()) {
+            Purpose::CheckScheme => match openecraft_core::checks::apply_scheme(self.session.prj.legacy_mut(), &loaded.text()) {
                 Ok(()) => self.notify(ctx, tr("Check scheme taken over")),
                 Err(e) => self.notify_error(ctx, e),
             },
@@ -678,12 +678,12 @@ impl App {
                 let facts = list.iter().map(|p| PartFacts::of(p, source.kind, &front_views)).collect();
                 for p in list {
                     // A part the project has already takes what the import brings.
-                    parts::refresh_in_project(&mut self.session.prj, &p);
+                    parts::refresh_in_project(self.session.prj.legacy_mut(), &p);
                     self.parts_db.upsert(p);
                 }
                 self.parts_db.sort();
-                parts::link_unassigned_plc_parts(&mut self.session.prj, &self.parts_db, None);
-                self.session.prj.refresh_rail_mounts();
+                parts::link_unassigned_plc_parts(self.session.prj.legacy_mut(), &self.parts_db, None);
+                self.session.prj.legacy_mut().refresh_rail_mounts();
                 self.show_parts_import(ctx, Report { source, outcome: Ok(facts), merged: merged.merged });
             }
             Err(e) => self.show_parts_import(ctx, Report::failed(source, e)),
@@ -706,7 +706,7 @@ impl App {
         let name = io::short_name(&loaded.name);
         let description = name.rsplit_once('.').map(|x| x.0).unwrap_or(name).to_string();
         let is_dwg = openecraft_core::dwg::is_dwg(&loaded.bytes);
-        match openecraft_core::dwg::import_drawing(&mut self.session.prj, &loaded.bytes, &description, self.session.page, Default::default()) {
+        match openecraft_core::dwg::import_drawing(self.session.prj.legacy_mut(), &loaded.bytes, &description, self.session.page, Default::default()) {
             Ok(r) => {
                 self.goto(r.page, 0);
                 let page = self.session.prj.pages[r.page].name.clone();
@@ -729,7 +729,7 @@ impl App {
         let file = io::short_name(&loaded.name);
         match openecraft_core::kicad::sym::import(&loaded.text(), file.rsplit_once('.').map_or(file, |x| x.0)) {
             Ok(symbols) => {
-                let (added, replaced) = openecraft_core::symlib::merge(&mut self.session.prj.symbols, openecraft_core::symlib::SymbolLibrary { symbols });
+                let (added, replaced) = openecraft_core::symlib::merge(&mut self.session.prj.legacy_mut().symbols, openecraft_core::symlib::SymbolLibrary { symbols });
                 self.symed.open = true;
                 self.notify(ctx, tr_fmt!("{} symbols added, {} replaced", added, replaced));
             }
@@ -740,7 +740,7 @@ impl App {
     /// The board of a KiCad netlist as a device on a new page after the current one.
     pub(super) fn import_kicad_board(&mut self, ctx: &egui::Context, loaded: &Loaded) {
         let opts = openecraft_core::kicad::board::Options { after: self.session.page, ..Default::default() };
-        match openecraft_core::kicad::net::read(&loaded.text()).and_then(|netlist| openecraft_core::kicad::board::import(&mut self.session.prj, &netlist, &opts)) {
+        match openecraft_core::kicad::net::read(&loaded.text()).and_then(|netlist| openecraft_core::kicad::board::import(self.session.prj.legacy_mut(), &netlist, &opts)) {
             Ok(r) => {
                 self.goto(r.page, 0);
                 let page = self.session.prj.pages[r.page].name.clone();

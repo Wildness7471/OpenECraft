@@ -46,11 +46,16 @@ impl History {
     /// or typing, so that a whole gesture becomes one undo step.
     /// Returns whether a change was committed.
     pub fn track(&mut self, prj: &Project, can_commit: bool) -> bool {
+        self.track_as(prj, can_commit, "")
+    }
+
+    /// Like [`History::track`], naming the command that made the step in the log.
+    pub fn track_as(&mut self, prj: &Project, can_commit: bool, command: &str) -> bool {
         if !can_commit {
             return false;
         }
         let Some(patch) = Patch::between(self.engine.project(), prj) else { return false };
-        let txn = Txn::new(self.client, self.origin, "", self.time_ms, vec![Op::Legacy(Box::new(patch))]);
+        let txn = Txn::new(self.client, self.origin, command, self.time_ms, vec![Op::Legacy(Box::new(patch))]);
         if self.engine.apply(txn).is_err() {
             return false;
         }

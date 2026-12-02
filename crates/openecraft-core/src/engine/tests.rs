@@ -117,3 +117,16 @@ fn bad_op_leaves_state_unchanged() {
     assert!(e.log().is_empty());
     assert!(!e.can_undo(A));
 }
+
+#[test]
+#[should_panic(expected = "typed but produced a Legacy op")]
+fn a_typed_command_may_not_produce_a_legacy_op() {
+    let mut e = engine().with_typed(&["set_id"]);
+    let _ = e.apply(set_id(A, 1, 2));
+}
+
+#[test]
+fn a_command_not_marked_typed_may_produce_a_legacy_op() {
+    let mut e = engine().with_typed(&["other"]);
+    assert!(e.apply(set_id(A, 1, 2)).is_ok());
+}
