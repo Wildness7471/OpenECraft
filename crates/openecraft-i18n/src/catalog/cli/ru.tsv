@@ -77,7 +77,6 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	Файл др
 File of the other side (%B of git)	Файл другой стороны (%B в git)
 File of this side, replaced by the result (%A of git)	Файл этой стороны, заменяется результатом (%A в git)
 File to embed	Файл для встраивания
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	Файл, в который сохраняется проект (.oec; .oecp: разделённый проект в папке файла)
 File to upload	Выгружаемый файл
 File to write	Записываемый файл
 File to write (xlsx)	Записываемый файл (xlsx)
@@ -200,7 +199,6 @@ Product top group: Electrical, Fluid, Mechanics or Process	Основная гр
 Profile whose column mapping is used	Профиль, сопоставление столбцов которого используется
 Project database file (JSON)	Файл базы данных проектов (JSON)
 Project database file (JSON) to update	Обновляемый файл базы данных проектов (JSON)
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Файл проекта (.oec), индекс разделённого проекта (.oecp) или архив (.oecz)
 Project file that gets the pages	Файл проекта, который получает листы
 Project file to write (default: the file itself; archives: next to it as .oec)	Записываемый файл проекта (по умолчанию: сам файл; архивы: рядом с ним как .oec)
 Project files, separated by ';'	Файлы проектов через ';'
@@ -282,7 +280,6 @@ Top edge in mm from the top of the title block area	Верхний край в �
 Undoes the last change	Отменяет последнее изменение
 Unknown command: {}. Run openecraft-cli help for a list.	Неизвестная команда: {}. Список команд: openecraft-cli help.
 Unknown example {}: see list_examples	Неизвестный пример {}: см. list_examples
-Unknown format {}: give oec, oecp or oecz	Неизвестный формат {}: укажите oec, oecp или oecz
 Unknown part {} (parts server: {})	Неизвестное изделие {} (сервер изделий: {})
 Unknown plugin: {}	Неизвестный плагин: {}
 Unknown report scheme: {}	Неизвестная схема отчёта: {}
@@ -297,7 +294,6 @@ Values of the parameters (name: value); the others keep their default	Значе
 Values of the parameters of the template (name: value, e.g. POWER_KW: 7.5); the others keep their default	Значения параметров шаблона (имя: значение, например POWER_KW: 7.5); остальные сохраняют значение по умолчанию
 Values to set (name: value; an empty value removes a property)	Задаваемые значения (имя: значение; пустое значение удаляет свойство)
 Vault user name (signs in)	Имя пользователя Vault (выполняет вход)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Что записывается: oec (файл проекта), oecp (разделённый проект в собственной папке) или oecz (архив); по умолчанию: по расширению выходного файла
 Width and height must be greater than 0	Ширина и высота должны быть больше 0
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Слова для поиска в названиях, именах и ключевых словах (стандартах, например VDE 0100-600) отчётов
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Вычисляет значения шаблона проекта для заданных параметров (номинальный ток, диапазоны уставок, изделия), не создавая проект

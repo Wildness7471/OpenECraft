@@ -25,7 +25,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   merge as text in git). A save rewrites only the items that changed, keeps an item file
   another program changed, and moves the items of a folder written before out of its
   `data/` files. A project archive (`.oecz`) carries the `library/` files.
-
 - **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,
@@ -70,7 +69,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   window and keeps one project.
 - **Project folder (`.oecproj`):** a project can live in a folder with `Name.oecproj` (name,
   file format, project ID, standards), `project.json`, `pages/`, `data/`, `documents/` (embedded
-  files by their hash) and `models/`. `convert_project` (command line, MCP) turns `.oec`, `.oecp`
+  files by their hash), `models/` and `library/` (see *Library items are files*). `convert_project` (command line, MCP) turns `.oec`, `.oecp`
   and `.oecz` files into one (a backup of a converted original stays beside it) and a folder
   exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
   and the project list open and save `.oecproj` files; a save keeps files that another program
@@ -88,9 +87,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   leaves the project marked unsaved and says so; files another program changed are kept. The
   command line and MCP write after every command. On the desktop a new project is saved as a
   project folder by default (Save and `new_project` with a path without extension); other project
-  files are saved by Save as before, and the web editor keeps its single file.
+  files are saved by Save as before, and the web editor keeps its single file. Limit: the files
+  of one save are written one after the other and not journaled across files yet (unlike a
+  split project), so a crash in the middle of a save can leave a mix of old and new files.
 - **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
-  database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
+  database (`project.oecdb`, WAL) behind `ProjectStore`; the project folder does not use it yet
+  and no front end does either.
 - **Model view pages with section, exploded view and hand dimensions:** *Layout
   space › Production › New model view page* adds a page with a parallel projection of
   the enclosure and everything in it (front, right side, top or isometric). The page

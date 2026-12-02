@@ -73,7 +73,6 @@ File id (see the attachments of parts_get)	파일 ID(parts_get의 attachments �
 File name in the vault	Vault 내 파일 이름
 File of the other program, e.g. a project of Elektroplanung (.epr)	다른 프로그램의 파일, 예: Elektroplanung 프로젝트 (.epr)
 File to embed	포함할 파일
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	프로젝트를 저장할 파일(.oec; .oecp: 파일의 폴더에 있는 분할 프로젝트)
 File to upload	업로드할 파일
 File to write	쓸 파일
 File to write (xlsx)	쓸 파일(xlsx)
@@ -194,7 +193,6 @@ Product top group: Electrical, Fluid, Mechanics or Process	제품 상위 그룹:
 Profile whose column mapping is used	열 매핑을 사용할 프로필
 Project database file (JSON)	프로젝트 데이터베이스 파일(JSON)
 Project database file (JSON) to update	업데이트할 프로젝트 데이터베이스 파일(JSON)
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	프로젝트 파일(.oec), 분할 프로젝트의 인덱스(.oecp) 또는 아카이브(.oecz)
 Project file that gets the pages	페이지를 받을 프로젝트 파일
 Project file to write (default: the file itself; archives: next to it as .oec)	쓸 프로젝트 파일(기본값: 파일 자체, 아카이브의 경우 옆에 .oec로)
 Project files, separated by ';'	프로젝트 파일(';'으로 구분)
@@ -275,7 +273,6 @@ Top edge in mm from the top of the title block area	위쪽 가장자리, 표제�
 Undoes the last change	마지막 변경을 실행 취소합니다
 Unknown command: {}. Run openecraft-cli help for a list.	알 수 없는 명령: {}. 목록을 보려면 openecraft-cli help를 실행하세요.
 Unknown example {}: see list_examples	알 수 없는 예제 {}: list_examples 참조
-Unknown format {}: give oec, oecp or oecz	알 수 없는 형식 {}: oec, oecp 또는 oecz를 지정하세요
 Unknown part {} (parts server: {})	알 수 없는 부품 {}(부품 서버: {})
 Unknown plugin: {}	알 수 없는 플러그인: {}
 Unknown report scheme: {}	알 수 없는 보고서 스키마: {}
@@ -290,7 +287,6 @@ Values of the parameters (name: value); the others keep their default	매개 변
 Values of the parameters of the template (name: value, e.g. POWER_KW: 7.5); the others keep their default	템플릿의 매개 변수 값(이름: 값, 예: POWER_KW: 7.5). 나머지는 기본값을 유지합니다
 Values to set (name: value; an empty value removes a property)	설정할 값(이름: 값, 값이 비어 있으면 속성 제거)
 Vault user name (signs in)	Vault 사용자 이름(로그인)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
 Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	보고서의 제목, 이름, 검색어 (VDE 0100-600 등 표준) 에서 찾을 단어
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	프로젝트를 시작하지 않고 주어진 매개 변수에 대한 프로젝트 템플릿의 값(정격 전류, 설정 범위, 부품)을 계산합니다

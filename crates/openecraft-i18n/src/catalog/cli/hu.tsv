@@ -77,7 +77,6 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	A másik prog
 File of the other side (%B of git)	A másik oldal fájlja (git %B)
 File of this side, replaced by the result (%A of git)	Ennek az oldalnak a fájlja, az eredmény váltja fel (git %A)
 File to embed	Beágyazandó fájl
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	A fájl, amelybe a projekt mentésre kerül (.oec; .oecp: felosztott projekt a fájl mappájában)
 File to upload	Feltöltendő fájl
 File to write	Írandó fájl
 File to write (xlsx)	Írandó fájl (xlsx)
@@ -200,7 +199,6 @@ Product top group: Electrical, Fluid, Mechanics or Process	Termék-főcsoport: E
 Profile whose column mapping is used	Profil, amelynek oszlop-hozzárendelése használatos
 Project database file (JSON)	Projektadatbázis-fájl (JSON)
 Project database file (JSON) to update	Frissítendő projektadatbázis-fájl (JSON)
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Projektfájl (.oec), felosztott projekt indexe (.oecp) vagy archívum (.oecz)
 Project file that gets the pages	Az oldalakat fogadó projektfájl
 Project file to write (default: the file itself; archives: next to it as .oec)	Írandó projektfájl (alapértelmezés: maga a fájl; archívumok: mellé .oec néven)
 Project files, separated by ';'	Projektfájlok, ';' karakterrel elválasztva
@@ -282,7 +280,6 @@ Top edge in mm from the top of the title block area	Felső szél mm-ben a szöve
 Undoes the last change	Visszavonja az utolsó módosítást
 Unknown command: {}. Run openecraft-cli help for a list.	Ismeretlen parancs: {}. A listát az openecraft-cli help parancs jeleníti meg.
 Unknown example {}: see list_examples	Ismeretlen példa: {}; lásd list_examples
-Unknown format {}: give oec, oecp or oecz	Ismeretlen formátum: {}; adjon meg oec, oecp vagy oecz értéket
 Unknown part {} (parts server: {})	Ismeretlen alkatrész: {} (alkatrészszerver: {})
 Unknown plugin: {}	Ismeretlen bővítmény: {}
 Unknown report scheme: {}	Ismeretlen kimutatásséma: {}
@@ -297,7 +294,6 @@ Values of the parameters (name: value); the others keep their default	A paramét
 Values of the parameters of the template (name: value, e.g. POWER_KW: 7.5); the others keep their default	A sablon paramétereinek értékei (név: érték, pl. POWER_KW: 7.5); a többi megtartja alapértelmezett értékét
 Values to set (name: value; an empty value removes a property)	Beállítandó értékek (név: érték; az üres érték eltávolítja a tulajdonságot)
 Vault user name (signs in)	Vault-felhasználónév (bejelentkezik)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Mi kerül kiírásra: oec (projektfájl), oecp (felosztott projekt saját mappában) vagy oecz (archívum); alapértelmezés: a kimenet kiterjesztése szerint
 Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	A kimutatások címében, nevében és keresőszavaiban (például VDE 0100-600 szabvány) keresendő szavak
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Kiszámítja egy projektsablon értékeit a megadott paraméterekhez (névleges áram, beállítási tartományok, cikkek) projekt indítása nélkül

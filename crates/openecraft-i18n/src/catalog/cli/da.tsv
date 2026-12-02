@@ -77,7 +77,6 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	Fil fra det a
 File of the other side (%B of git)	Den anden sides fil (%B i git)
 File of this side, replaced by the result (%A of git)	Denne sides fil, erstattes af resultatet (%A i git)
 File to embed	Fil, der skal integreres
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	Fil, som projektet gemmes i (.oec; .oecp: et opdelt projekt i filens mappe)
 File to upload	Fil, der skal uploades
 File to write	Fil, der skal skrives
 File to write (xlsx)	Fil, der skal skrives (xlsx)
@@ -200,7 +199,6 @@ Product top group: Electrical, Fluid, Mechanics or Process	Produkthovedgruppe: E
 Profile whose column mapping is used	Profil, hvis kolonnetilknytning bruges
 Project database file (JSON)	Projektdatabasefil (JSON)
 Project database file (JSON) to update	Projektdatabasefil (JSON), der skal opdateres
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Projektfil (.oec), indeks for et opdelt projekt (.oecp) eller arkiv (.oecz)
 Project file that gets the pages	Projektfil, der får siderne
 Project file to write (default: the file itself; archives: next to it as .oec)	Projektfil, der skal skrives (standard: selve filen; arkiver: ved siden af som .oec)
 Project files, separated by ';'	Projektfiler adskilt af ';'
@@ -282,7 +280,6 @@ Top edge in mm from the top of the title block area	Øverste kant i mm fra tegni
 Undoes the last change	Fortryder den seneste ændring
 Unknown command: {}. Run openecraft-cli help for a list.	Ukendt kommando: {}. Kør openecraft-cli help for at få en liste.
 Unknown example {}: see list_examples	Ukendt eksempel {}: se list_examples
-Unknown format {}: give oec, oecp or oecz	Ukendt format {}: angiv oec, oecp eller oecz
 Unknown part {} (parts server: {})	Ukendt artikel {} (artikelserver: {})
 Unknown plugin: {}	Ukendt plugin: {}
 Unknown report scheme: {}	Ukendt rapportskema: {}
@@ -297,7 +294,6 @@ Values of the parameters (name: value); the others keep their default	Parametren
 Values of the parameters of the template (name: value, e.g. POWER_KW: 7.5); the others keep their default	Værdier for skabelonens parametre (navn: værdi, f.eks. POWER_KW: 7.5); de øvrige beholder deres standardværdi
 Values to set (name: value; an empty value removes a property)	Værdier, der skal angives (navn: værdi; en tom værdi fjerner en egenskab)
 Vault user name (signs in)	Vault-brugernavn (logger på)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Hvad der skrives: oec (projektfil), oecp (opdelt projekt i sin egen mappe) eller oecz (arkiv); standard: efter outputfilens filendelse
 Width and height must be greater than 0	Bredde og højde skal være større end 0
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Ord at søge efter i rapporternes titler, navne og søgeord (standarder som VDE 0100-600)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beregner værdierne i en projektskabelon for de angivne parametre (mærkestrøm, indstillingsområder, artikler) uden at starte et projekt

@@ -77,7 +77,6 @@ File of the other program, e.g. a project of Elektroplanung (.epr)	Toisen ohjelm
 File of the other side (%B of git)	Toisen puolen tiedosto (gitin %B)
 File of this side, replaced by the result (%A of git)	Tämän puolen tiedosto, korvataan tuloksella (gitin %A)
 File to embed	Upotettava tiedosto
-File to save the project to (.oec; .oecp: a split project in the folder of the file)	Tiedosto, johon projekti tallennetaan (.oec; .oecp: jaettu projekti tiedoston kansiossa)
 File to upload	Palvelimelle ladattava tiedosto
 File to write	Kirjoitettava tiedosto
 File to write (xlsx)	Kirjoitettava tiedosto (xlsx)
@@ -200,7 +199,6 @@ Product top group: Electrical, Fluid, Mechanics or Process	Tuotteen pääryhmä:
 Profile whose column mapping is used	Profiili, jonka sarakemääritystä käytetään
 Project database file (JSON)	Projektitietokantatiedosto (JSON)
 Project database file (JSON) to update	Päivitettävä projektitietokantatiedosto (JSON)
-Project file (.oec), index of a split project (.oecp) or archive (.oecz)	Projektitiedosto (.oec), jaetun projektin hakemisto (.oecp) tai arkisto (.oecz)
 Project file that gets the pages	Projektitiedosto, joka saa sivut
 Project file to write (default: the file itself; archives: next to it as .oec)	Kirjoitettava projektitiedosto (oletus: tiedosto itse; arkistot: sen viereen .oec-tiedostona)
 Project files, separated by ';'	Projektitiedostot merkillä ';' erotettuina
@@ -282,7 +280,6 @@ Top edge in mm from the top of the title block area	Yläreuna millimetreinä nim
 Undoes the last change	Kumoaa viimeisimmän muutoksen
 Unknown command: {}. Run openecraft-cli help for a list.	Tuntematon komento: {}. Saat luettelon komennolla openecraft-cli help.
 Unknown example {}: see list_examples	Tuntematon esimerkki {}: katso list_examples
-Unknown format {}: give oec, oecp or oecz	Tuntematon muoto {}: anna oec, oecp tai oecz
 Unknown part {} (parts server: {})	Tuntematon osa {} (osapalvelin: {})
 Unknown plugin: {}	Tuntematon laajennus: {}
 Unknown report scheme: {}	Tuntematon raporttimalli: {}
@@ -297,7 +294,6 @@ Values of the parameters (name: value); the others keep their default	Parametrie
 Values of the parameters of the template (name: value, e.g. POWER_KW: 7.5); the others keep their default	Mallin parametrien arvot (nimi: arvo, esim. POWER_KW: 7.5); muut säilyttävät oletusarvonsa
 Values to set (name: value; an empty value removes a property)	Asetettavat arvot (nimi: arvo; tyhjä arvo poistaa ominaisuuden)
 Vault user name (signs in)	Vault-käyttäjänimi (kirjautuu sisään)
-What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Mitä kirjoitetaan: oec (projektitiedosto), oecp (jaettu projekti omassa kansiossaan) tai oecz (arkisto); oletus: tulosteen tiedostopäätteen mukaan
 Width and height must be greater than 0	Leveyden ja korkeuden on oltava suurempia kuin 0
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Raporttien otsikoista, nimistä ja hakusanoista (standardeista kuten VDE 0100-600) haettavat sanat
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Laskee projektimallin arvot annetuille parametreille (mitoitusvirta, asettelualueet, osat) aloittamatta projektia

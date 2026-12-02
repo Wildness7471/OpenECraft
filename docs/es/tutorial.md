@@ -32,6 +32,19 @@ pasos siguientes se pueden probar en él.
   escritorio lo guarda también como proyecto dividido (*Archivo › Guardar como proyecto
   dividido…*): una carpeta con el índice `<name>.oecp` y un archivo pequeño por página,
   dispositivo y artículo, de modo que un cambio solo toca los archivos a los que afecta.
+- La versión de escritorio inicia un proyecto nuevo como **carpeta de proyecto**
+  `Name.oecproj` (la carpeta contiene el archivo `Name.oecproj` con el nombre, el formato
+  de archivo, el ID del proyecto y las normas, `project.json`, las carpetas `pages`,
+  `data`, `documents` para los archivos incrustados, `models` y, cuando el proyecto las
+  usa, `library` con un archivo por formulario, cajetín, marco y macro en
+  `library/general/<kind>/`). Una carpeta de proyecto se guarda con cada cambio, también
+  al deshacer y rehacer: no hay nada que guardar, y *Archivo › Guardar como…* escribe una
+  carpeta nueva. *Archivar proyecto…* (`.oecz`) empaqueta la carpeta, con sus archivos
+  `library`, en un solo archivo para enviar. Límites: un guardado escribe varios archivos
+  uno tras otro y aún no está registrado en un diario entre ellos, de modo que un fallo
+  en mitad del guardado puede dejar una mezcla de archivos antiguos y nuevos; conserve
+  una copia o use git. La carpeta aún no usa una base de datos SQLite; la versión web
+  conserva su archivo único.
 - *Archivo › Cerrar el proyecto* (Ctrl+Shift+F4) cierra el proyecto, pregunta si
   guardar los cambios sin guardar y cierra sus páginas de esquema, disposiciones de
   armario y herramientas: solo queda la página de inicio hasta que se abre o se empieza

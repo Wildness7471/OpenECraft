@@ -17,7 +17,7 @@ pub static TOOLS: &[Tool] = &[
         name: "new_project",
         help: tr_const!("Creates a new project (optionally the demo project) and saves it if a path is given"),
         params: &[
-            optional("path", Kind::Str, tr_const!("File to save the project to (.oec; .oecp: a split project in the folder of the file)")),
+            optional("path", Kind::Str, tr_const!("File to save the project to (.oec; .oecproj: a project folder; .oecp: a split project in the folder of the file)")),
             optional("name", Kind::Str, tr_const!("Project name")),
             optional("demo", Kind::Bool, tr_const!("Start from the demo project")),
             optional("example", Kind::Str, tr_const!("Start from an example project (names: list_examples)")),
@@ -40,7 +40,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "open_project",
         help: tr_const!("Opens a project file or archive (files of older versions are converted)"),
-        params: &[param("path", Kind::Str, tr_const!("Project file (.oec), index of a split project (.oecp) or archive (.oecz)")), DISCARD],
+        params: &[param("path", Kind::Str, tr_const!("Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)")), DISCARD],
         needs_project: false,
         run: open_project,
     },

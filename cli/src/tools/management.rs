@@ -77,9 +77,9 @@ pub static TOOLS: &[Tool] = &[
         name: "convert_project",
         help: tr_const!("Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive"),
         params: &[
-            param("path", Kind::Str, tr_const!("Project file (.oec), index of a split project (.oecp) or archive (.oecz)")),
+            param("path", Kind::Str, tr_const!("Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)")),
             optional("output", Kind::Str, tr_const!("Project file to write (default: the file itself; archives: next to it as .oec)")),
-            optional("format", Kind::Str, tr_const!("What to write: oec (project file), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output")),
+            optional("format", Kind::Str, tr_const!("What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output")),
         ],
         needs_project: false,
         run: convert_project,
@@ -253,7 +253,7 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     }
     let format = a.str("format");
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
-        return Err(tr_fmt!("Unknown format {}: give oec, oecp or oecz", f));
+        return Err(tr_fmt!("Unknown format {}: give oec, oecproj, oecp or oecz", f));
     }
     // The converted file may replace the original: keep that as a backup.
     if layout::is_manifest(path) {
