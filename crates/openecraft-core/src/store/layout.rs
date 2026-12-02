@@ -279,7 +279,7 @@ impl ProjectFolder {
     /// Returns the folder, what was converted and the backup.
     pub fn import(source: &Path, dir: &Path) -> Result<(ProjectFolder, Conversion, Option<PathBuf>), String> {
         let packed = std::fs::read(source).ok().filter(|b| archive::is_archive(b));
-        if let Some(bytes) = packed.filter(|b| archive::manifest(b).is_ok_and(|m| m.version >= archive::FOLDER_VERSION)) {
+        if let Some(bytes) = packed.filter(|b| archive::manifest(b).is_ok_and(|m| m.version >= archive::ARCHIVE_VERSION)) {
             let (folder, conv) = ProjectFolder::unpack(&bytes, dir)?;
             return Ok((folder, conv, None));
         }
@@ -351,6 +351,10 @@ impl ProjectFolder {
     /// file through a temporary file and a rename) and opens it. The project is read
     /// before anything is written, so a damaged archive leaves the folder as it was.
     pub fn unpack(bytes: &[u8], dir: &Path) -> Result<(ProjectFolder, Conversion), String> {
+        let version = archive::manifest(bytes).map_or(0, |m| m.version);
+        if version > archive::ARCHIVE_VERSION {
+            return Err(tr_fmt!("The archive was written by a newer version (archive version {})", version));
+        }
         let entries = zip::read_zip(bytes)?;
         let (manifest, files) = archive::folder_files(&entries)?.ok_or_else(|| tr("The archive contains no project folder").to_string())?;
         let (_, conv) = storage::join(&files)?;
@@ -379,7 +383,7 @@ impl ProjectFolder {
 /// Files of an archive that belong into a project folder.
 fn in_folder(name: &str) -> bool {
     let top = ["pages/", "data/", "documents/", "models/", "library/"].iter().any(|t| name.starts_with(t));
-    !volatile(name) && (top || (!name.contains('/') && name != MANIFEST_FILE && name != PDF_FILE))
+    !name.ends_with('/') && !volatile(name) && (top || (!name.contains('/') && name != MANIFEST_FILE && name != PDF_FILE))
 }
 
 /// Files that are no part of a project: locks, files of a save in progress, journals and

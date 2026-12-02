@@ -18,7 +18,6 @@ pub const ARCHIVE_EXT: &str = "oecz";
 /// Version of the archives of a project folder (`ProjectFolder::archive`): its files as
 /// they are on disk. The newest version this one reads.
 pub const ARCHIVE_VERSION: u32 = 3;
-pub(crate) const FOLDER_VERSION: u32 = 3;
 /// Version of the archives of a project without a folder: the files of a split project.
 const SPLIT_VERSION: u32 = 2;
 /// The project of an archive of version 1.
@@ -216,9 +215,10 @@ pub fn restore(bytes: &[u8]) -> Result<(Project, Manifest, Conversion), String> 
     if manifest.version > ARCHIVE_VERSION {
         return Err(tr_fmt!("The archive was written by a newer version (archive version {})", manifest.version));
     }
+    let folder = folder_files(&entries)?;
     let (prj, conv) = match get(PROJECT_FILE) {
         Some(text) => convert(&String::from_utf8_lossy(text))?,
-        None if folder_files(&entries)?.is_some() => storage::join(&folder_files(&entries)?.map(|f| f.1).unwrap_or_default())?,
+        None if folder.is_some() => storage::join(&folder.map(|f| f.1).unwrap_or_default())?,
         None if get(storage::INDEX).is_some() => storage::join(&entries.into_iter().collect())?,
         None => return Err(tr("The archive contains no project").to_string()),
     };

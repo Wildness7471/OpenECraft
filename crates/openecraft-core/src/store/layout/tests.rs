@@ -279,6 +279,24 @@ fn unpacking_needs_an_empty_folder_and_safe_names() {
 }
 
 #[test]
+fn unpacking_skips_directory_entries_and_refuses_a_newer_archive() {
+    let base = temp_dir("oecz-dirs");
+    let prj = with_document();
+    let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
+    let bytes = folder.archive(&prj, &ArchiveOptions::default()).unwrap();
+    let entries = crate::zip::read_zip(&bytes).unwrap();
+    let mut all: Vec<(&str, &[u8])> = vec![("pages/", b""), ("models/", b"")];
+    all.extend(entries.iter().map(|(n, b)| (n.as_str(), b.as_slice())));
+    let (opened, _) = ProjectFolder::unpack(&zip_of(&all), &base.join("copy")).unwrap();
+    assert_eq!(opened.manifest, folder.manifest);
+    let newer = zip_of(&[("manifest.json", br#"{"version":99}"#), ("Plant.oecproj", b"{}")]);
+    let target = base.join("newer");
+    assert!(ProjectFolder::unpack(&newer, &target).unwrap_err().contains("newer version"));
+    assert!(!target.exists());
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
 fn older_archives_are_still_read() {
     let prj = demo_project();
     let bytes = archive::archive(&prj, &ArchiveOptions::default());
