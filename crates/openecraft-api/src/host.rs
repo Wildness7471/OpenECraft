@@ -7,6 +7,7 @@ use openecraft_core::engine::Origin as EngineOrigin;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::analysis::Analysis;
+use openecraft_core::ext::CheckQueries;
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_i18n::tr_fmt;
 use serde_json::{Map, Value};
@@ -240,26 +241,40 @@ impl Plugins {
     pub fn check(&self, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks(self.checks(), prj, an)
     }
+
+    /// Like [`Plugins::check`], keeping the results of the checks that declare what they read in `queries`.
+    pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
+        run_checks_in(queries, self.checks(), prj, an)
+    }
 }
 
 /// Runs `checks` that the project enables (e.g. the checks of [`Plugins::checks`] taken
 /// along to another thread) with the project's settings applied to what they find.
 pub fn run_checks<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis) -> Vec<Issue> {
+    run_checks_in(&mut CheckQueries::default(), checks, prj, an)
+}
+
+/// Like [`run_checks`], with the results of `queries` from the runs before: a check that
+/// declares what it reads runs again only when that changed; the others run now, at the
+/// same time where the platform has threads. The issues follow the order of the checks.
+pub fn run_checks_in<'a>(queries: &mut CheckQueries, checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis) -> Vec<Issue> {
     let checks: Vec<&Check> = checks.into_iter().filter(|c| openecraft_core::checks::is_enabled(prj, &c.name)).collect();
-    let found = openecraft_core::analysis::par_map(&checks, |c| {
-        let found = match (c.run)(prj, an) {
-            Ok(found) => found,
-            Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
-        };
-        found
-            .into_iter()
-            .map(|mut i| {
-                i.check = c.name.clone();
-                i
-            })
-            .collect::<Vec<_>>()
+    let mut found: Vec<Option<Vec<Issue>>> = checks.iter().map(|c| queries.issues(c, prj)).collect();
+    let wrapped: Vec<usize> = (0..checks.len()).filter(|&i| found[i].is_none()).collect();
+    let ran = openecraft_core::analysis::par_map(&wrapped, |&i| match (checks[i].run)(prj, an) {
+        Ok(found) => found,
+        Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", checks[i].name, e)],
     });
-    openecraft_core::checks::apply_settings(prj, found.into_iter().flatten().collect())
+    for (i, issues) in wrapped.into_iter().zip(ran) {
+        found[i] = Some(issues);
+    }
+    let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
+        issues.unwrap_or_default().into_iter().map(|mut i| {
+            i.check = c.name.clone();
+            i
+        })
+    });
+    openecraft_core::checks::apply_settings(prj, labelled.collect())
 }
 
 #[cfg(test)]

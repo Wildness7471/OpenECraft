@@ -106,9 +106,15 @@ pub struct Cache {
     queries: NetQueries,
     routing: crate::routing3d::Cache,
     index: crate::index::IndexDb,
+    checks: crate::ext::CheckQueries,
 }
 
 impl Cache {
+    /// The results of the checks that declare what they read, kept from build to build.
+    pub fn checks_mut(&mut self) -> &mut crate::ext::CheckQueries {
+        &mut self.checks
+    }
+
     /// Pages scanned again by the last build (both netlists).
     pub fn scanned(&self) -> usize {
         self.queries.scanned()
@@ -170,7 +176,7 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let Cache { queries, routing: kept, index: queried } = cache;
+        let Cache { queries, routing: kept, index: queried, .. } = cache;
         queries.sync(prj);
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build(prj);
