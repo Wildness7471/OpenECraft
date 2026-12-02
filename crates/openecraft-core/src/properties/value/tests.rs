@@ -19,6 +19,17 @@ fn quantity_is_read_in_si_and_shown_in_the_display_unit() {
 }
 
 #[test]
+fn quantity_text_has_no_floating_point_noise() {
+    let d = power();
+    assert_eq!(d.check("2,01 kW").unwrap(), "2010");
+    for kw in ["2.01", "4.02", "4.06", "8.03"] {
+        let text = d.check(&format!("{kw} kW")).unwrap();
+        assert_eq!(d.format(&text), format!("{kw} kW"));
+        assert_eq!(d.check(&format!("{kw} kW")).unwrap(), d.check(&format!("{} W", kw.parse::<f64>().unwrap() * 1000.0)).unwrap());
+    }
+}
+
+#[test]
 fn a_unit_of_another_group_is_refused() {
     let err = power().parse("5 m").unwrap_err();
     assert!(err.contains("5 m"), "{err}");

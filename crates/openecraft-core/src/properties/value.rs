@@ -28,7 +28,8 @@ impl PropValue {
             PropValue::None => String::new(),
             PropValue::Bool(b) => b.to_string(),
             PropValue::Int(n) => n.to_string(),
-            PropValue::Decimal(v) | PropValue::Quantity(v) => v.to_string(),
+            PropValue::Decimal(v) => v.to_string(),
+            PropValue::Quantity(v) => round_significant(*v).to_string(),
             PropValue::Text(s) | PropValue::Date(s) | PropValue::DateTime(s) | PropValue::Multi(s) | PropValue::Link(s) => s.clone(),
         }
     }
@@ -47,6 +48,14 @@ impl PropValue {
             _ => None,
         }
     }
+}
+
+/// Rounded to 12 significant digits, which drops the noise of the conversion to SI (2.01 kW is 2010 W, not 2009.9999999999998 W).
+fn round_significant(v: f64) -> f64 {
+    if !v.is_finite() || v == 0.0 {
+        return v;
+    }
+    format!("{v:.11e}").parse().unwrap_or(v)
 }
 
 #[cfg(test)]
