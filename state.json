@@ -21,6 +21,12 @@
    "lane": "C",
    "on": {},
    "sha": "f7177f642ac0b1d2c32d748429f745ac63196200"
+  },
+  "feat/format-core": {
+   "at": 1796245120.124635,
+   "lane": "B",
+   "on": {},
+   "sha": "18e9fc4bd2d89cd4e2fb616d3cd31055831d8677"
   }
  },
  "returned": {},
