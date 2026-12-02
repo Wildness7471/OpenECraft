@@ -73,10 +73,11 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/revision.rs` | Revisions: page snapshots, change detection, revision names, approval workflow |
 | `crates/openecraft-core/src/compare.rs` | Baselines, project comparison and taking differences over |
 | `crates/openecraft-core/src/review.rs` | Comments, redline / greenline markup, approvals, change requests (merged without locks) |
-| `crates/openecraft-core/src/pdf.rs` / `dxf.rs` | PDF and DXF export (through the `render::Draw` trait) |
+| `crates/openecraft-formats/src/pdf.rs` / `crates/openecraft-core/src/dxf.rs` | PDF and DXF export (through the `render::Draw` trait) |
 | `crates/openecraft-core/src/dxf_import.rs` | DXF import as a schematic page |
-| `crates/openecraft-core/src/dwg.rs` | DWG export and import (converted from / to DXF with `acadrust`) |
-| `crates/openecraft-core/src/export3d.rs` | 3D scene of the panel layout, glTF, STEP, IGES, IFC, JT and Parasolid export |
+| `crates/openecraft-formats/src/dwg.rs` | DWG export and import (converted from / to DXF with `acadrust`) |
+| `crates/openecraft-core/src/export3d.rs` | 3D scene of the panel layout |
+| `crates/openecraft-formats/src/export3d.rs` | glTF, STEP, IGES, IFC, JT and Parasolid export of the scene |
 | `crates/openecraft-parts/src/ifc.rs` | IFC import of part models (small STEP physical file reader) |
 | `crates/openecraft-parts/src/bmecat.rs` | BMEcat catalog import with ETIM / eCl@ss features (small XML reader in `xml.rs`) |
 | `crates/openecraft-parts/src/bundled.rs` | Manufacturer catalogs shipped with OpenECraft (`catalogs/<id>.json`): installed by the parts server, used by the example projects |

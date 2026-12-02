@@ -1,5 +1,8 @@
 use super::*;
-use crate::sample::demo_project;
+use openecraft_core::geom::p;
+use openecraft_core::model::{PageKind, Wire};
+use openecraft_core::plotstyle::OutputMode;
+use openecraft_core::sample::demo_project;
 
 #[test]
 fn document_structure_is_valid() {
@@ -78,11 +81,11 @@ fn png(color_type: u8) -> Vec<u8> {
 
 #[test]
 fn images_become_xobjects() {
-    let mut prj = crate::model::Project::default();
-    crate::graphics::add_image(&mut prj, 0, crate::geom::p(20.0, 20.0), "logo.png", &png(2), 40.0, "");
+    let mut prj = openecraft_core::model::Project::default();
+    openecraft_core::graphics::add_image(&mut prj, 0, openecraft_core::geom::p(20.0, 20.0), "logo.png", &png(2), 40.0, "");
     let jpeg = [0xFF, 0xD8, 0xFF, 0xC0, 0, 11, 8, 0, 1, 0, 2, 3, 0, 0, 0, 0xFF, 0xD9];
-    crate::graphics::add_image(&mut prj, 0, crate::geom::p(80.0, 20.0), "photo.jpg", &jpeg, 40.0, "");
-    crate::graphics::add_image(&mut prj, 0, crate::geom::p(140.0, 20.0), "alpha.png", &png(6), 40.0, "");
+    openecraft_core::graphics::add_image(&mut prj, 0, openecraft_core::geom::p(80.0, 20.0), "photo.jpg", &jpeg, 40.0, "");
+    openecraft_core::graphics::add_image(&mut prj, 0, openecraft_core::geom::p(140.0, 20.0), "alpha.png", &png(6), 40.0, "");
     let pdf = document(&prj);
     assert!(pdf.is_ascii());
     assert_eq!(pdf.matches("/Subtype /Image").count(), 4);
@@ -112,8 +115,8 @@ fn palette_png_transparency_is_preserved_as_a_soft_mask() {
 
 #[test]
 fn styled_texts_fonts_rotation_and_hyperlinks() {
-    use crate::geom::p;
-    use crate::model::*;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::*;
     let mut prj = Project::default();
     let pg = &mut prj.pages[0];
     pg.texts.push(TextItem { id: 1, pos: p(100.0, 100.0), text: "Up".into(), angle: 90.0, bold: true, ..Default::default() });
@@ -132,8 +135,8 @@ fn styled_texts_fonts_rotation_and_hyperlinks() {
 
 #[test]
 fn texts_beyond_winansi_use_the_embedded_font() {
-    use crate::geom::p;
-    use crate::model::*;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::*;
     assert!(needs_unicode("Łódź") && needs_unicode("Ωμ") && !needs_unicode("Grüße 1.5 mm² – €") && !needs_unicode("a?"));
     assert_eq!(ascii85(b"Man "), "9jqo^~>");
     assert_eq!(ascii85(&[0, 0, 0, 0]), "z~>");
@@ -158,7 +161,7 @@ fn texts_beyond_winansi_use_the_embedded_font() {
 
 #[test]
 fn selected_pages_only_with_links_among_them() {
-    let prj = crate::sample::demo_project();
+    let prj = openecraft_core::sample::demo_project();
     let an = Analysis::checked(&prj);
     let all = document_with(&prj, &an);
     let two = document_pages(&prj, &an, &[1, 2]);
@@ -179,7 +182,7 @@ fn characters_the_bundled_font_lacks_use_the_fallback_font() {
     assert!(set_fallback_font(epaint_default_fonts::HACK_REGULAR.to_vec()) || fallback_font().is_some());
     let mut prj = demo_project();
     let id = prj.new_id();
-    prj.pages[1].texts.push(crate::model::TextItem { id, pos: crate::geom::p(50.0, 50.0), text: format!("A{c}b"), size: 3.0, ..Default::default() });
+    prj.pages[1].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::p(50.0, 50.0), text: format!("A{c}b"), size: 3.0, ..Default::default() });
     let an = Analysis::checked(&prj);
     let pdf = document_with(&prj, &an);
     assert!(pdf.contains("/F6 "), "fallback font used");
@@ -190,7 +193,7 @@ fn characters_the_bundled_font_lacks_use_the_fallback_font() {
 fn chinese_japanese_and_korean_texts_use_the_bundled_fonts() {
     let mut prj = demo_project();
     let id = prj.new_id();
-    prj.pages[1].texts.push(crate::model::TextItem { id, pos: crate::geom::p(50.0, 50.0), text: "日本語 한국어".into(), size: 3.0, ..Default::default() });
+    prj.pages[1].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::p(50.0, 50.0), text: "日本語 한국어".into(), size: 3.0, ..Default::default() });
     let an = Analysis::checked(&prj);
     let pdf = openecraft_i18n::with_lang(openecraft_i18n::Lang::Ja, || document_with(&prj, &an));
     assert!(pdf.contains("OECCJK+NotoSansJP"), "the font of the language comes first");
@@ -212,7 +215,7 @@ fn plain_export_has_neither_layers_nor_metadata() {
 #[test]
 fn layers_become_optional_content_groups() {
     let mut prj = demo_project();
-    prj.pages[0].texts.push(crate::model::TextItem { layer: "Notes".into(), text: "hello".into(), ..Default::default() });
+    prj.pages[0].texts.push(openecraft_core::model::TextItem { layer: "Notes".into(), text: "hello".into(), ..Default::default() });
     let pdf = export(&prj, Options { pdfa: false, layers: true, ..Default::default() });
     assert!(pdf.starts_with("%PDF-1.5\n"));
     assert!(pdf.contains("/OCProperties << /OCGs [") && pdf.contains("/Type /OCG /Name (Notes)"));
@@ -269,8 +272,8 @@ fn pdfa_streams_have_exact_lengths_and_the_table_is_valid() {
 fn with_document(pdfa: bool) -> String {
     let mut prj = demo_project();
     let id = prj.new_id();
-    let mut doc = crate::model::Page::new(id, "8", "Data sheet", PageKind::Document);
-    doc.document = Some(crate::document::Document::new("S\u{e4}ule \u{20ac}.pdf", b"%PDF-1.4 test"));
+    let mut doc = openecraft_core::model::Page::new(id, "8", "Data sheet", PageKind::Document);
+    doc.document = Some(openecraft_core::document::Document::new("S\u{e4}ule \u{20ac}.pdf", b"%PDF-1.4 test"));
     prj.pages.push(doc);
     prj.baselines.push(Default::default());
     export(&prj, Options { pdfa, layers: false, ..Default::default() })
@@ -290,7 +293,7 @@ fn pdfa_attachments_are_associated_files_with_an_appearance() {
 fn pdfa_never_references_notdef() {
     let mut prj = demo_project();
     // No bundled or fallback font has a private use character.
-    prj.pages[0].texts.push(crate::model::TextItem { text: "a\u{e000}b".into(), ..Default::default() });
+    prj.pages[0].texts.push(openecraft_core::model::TextItem { text: "a\u{e000}b".into(), ..Default::default() });
     let pdf = export(&prj, Options { pdfa: true, layers: false, ..Default::default() });
     let mut shown = 0;
     for line in pdf.lines().filter(|l| l.contains(" Tj")) {
@@ -317,4 +320,111 @@ fn pdfa_passes_verapdf() {
     let out = std::process::Command::new("verapdf").args(["--flavour", "3b", "--format", "text"]).arg(&path).output().expect("verapdf on the PATH");
     let report = String::from_utf8_lossy(&out.stdout);
     assert!(report.starts_with("PASS"), "{report}");
+}
+
+// What other modules of openecraft-core show in a PDF.
+
+#[test]
+fn document_pages_are_attached_to_their_pages() {
+    let mut prj = Project::default();
+    let at = openecraft_core::document::add_page(&mut prj, 0, "manual.pdf", b"%PDF-1.4 test");
+    assert_eq!(prj.pages[at].kind, PageKind::Document);
+    let pdf = document(&prj);
+    assert!(pdf.contains("/Subtype /FileAttachment") && pdf.contains("/EmbeddedFiles"));
+    // The file is stored as hex in the PDF.
+    assert!(pdf.contains("255044462D312E342074657374>"));
+}
+
+#[test]
+fn the_pdf_export_reads_back_without_comments() {
+    let prj = demo_project();
+    let an = Analysis::checked(&prj);
+    let pdf = document_with(&prj, &an);
+    let a = openecraft_core::pdf_comments::read(pdf.as_bytes()).unwrap();
+    assert!(a.is_empty(), "cross reference links are no comments: {a:?}");
+}
+
+/// A colour-dependent plot style table: colour 1 (red) prints blue, colour 7 (black) prints red.
+fn plot_table() -> Vec<u8> {
+    const OBJECT: i64 = -1006632961;
+    let mut body = String::from("description=\"test\"
+aci_table{
+ 0=\"Color_1\"
+}
+scale_factor=1.0
+lineweight_table{
+ 0=0.000
+ 1=0.500
+ 2=0.700
+}
+plot_style{
+");
+    for n in 0..255 {
+        let (color, lw, screen) = match n {
+            0 => (0xC200_00FF_u32 as i64, 1, 100),
+            1 => (OBJECT, 0, 50),
+            6 => (0xC2FF_0000_u32 as i64, 2, 100),
+            _ => (OBJECT, 0, 100),
+        };
+        body.push_str(&format!(" {n}{{
+  name=\"Color_{}\"
+  color={color}
+  mode_color={color}
+  screen={screen}
+  lineweight={lw}
+ }}
+", n + 1));
+    }
+    body.push_str("}
+");
+    let mut out = "PIAFILEVERSION_2.0,CTBVER1,compress
+pmzlibcodec".as_bytes().to_vec();
+    out.extend_from_slice(&[0, 0, 1, 7]);
+    out.extend(miniz_oxide::deflate::compress_to_vec_zlib(body.as_bytes(), 6));
+    out
+}
+
+#[test]
+fn the_pdf_applies_the_plot_style_table_and_the_mode() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
+    prj.fix_next_id();
+    prj.plot_table = Some(openecraft_core::plotstyle::parse(&plot_table()).unwrap());
+    let an = Analysis::with_builtin(&prj);
+    let pdf = document_pages_with(&prj, &an, &[0], Default::default());
+    assert!(pdf.contains("1.000 0.000 0.000 RG"));
+    let plain = Project::default();
+    let an = Analysis::with_builtin(&plain);
+    let normal = document_pages_with(&plain, &an, &[0], Default::default());
+    assert!(normal.contains("0.330 0.330 0.330 RG"), "the frame is grey");
+    let bw = document_pages_with(&plain, &an, &[0], Options { output: OutputMode::BlackWhite, ..Default::default() });
+    assert!(!bw.contains("0.330 0.330 0.330 RG"), "the frame turns black");
+}
+
+#[test]
+fn pdf_layers_survive_the_output_mode() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
+    prj.fix_next_id();
+    let an = Analysis::with_builtin(&prj);
+    let options = Options { layers: true, output: OutputMode::BlackWhite, ..Default::default() };
+    let pdf = document_pages_with(&prj, &an, &[0], options);
+    for name in ["Wires", "Frame"] {
+        assert!(pdf.contains(&format!("/Name ({name})")), "{name} group");
+    }
+}
+
+#[test]
+fn text_with_a_width_factor_is_scaled_in_the_pdf() {
+    let mut prj = Project::default();
+    prj.pages[0].texts.push(openecraft_core::model::TextItem { text: "Narrow".into(), width_factor: 0.5, ..Default::default() });
+    assert!(document(&prj).contains("50.0 Tz"));
+}
+
+#[test]
+fn the_pdf_follows_the_language() {
+    let mut prj = demo_project();
+    prj.languages.targets = vec!["de".into()];
+    let pdf = openecraft_core::translation::with_language(&prj, "de", document);
+    assert!(pdf.starts_with("%PDF"));
 }
