@@ -16,8 +16,9 @@ State on 2026-12-02.
 | 2.3 PR 4 | #42 | `feat/commands-through-engine` | Merged, train 8 (arch/next `75cc99bb`); website logs as `Origin::Editor`; undo test covers commands without parameters plus 5 with |
 | 2.3 PR 5 | #46 | `feat/typed-ops` | Merged, train 9 (arch/next `d733ed17`); only delete, cut and paste emit typed ops so far: the canvas place / move / rotate tools and the drag txn (replacing `can_commit`) move to the editor PR of 6 to N |
 | 2.3 PR 6 | #64 | `feat/typed-pages` | Merged, train 11 (arch/next `6e9b236b`): the command context `Ctx`, the `TYPED` table; `delete_page` and `sort_pages` typed, the other pages commands wait for the section table (PR 8) |
-| 2.3 PR 7 | #72 | `feat/typed-devices` | Claimed, building: devices commands |
-| 2.3 PR 8 | #73 | `feat/typed-structure` | Claimed, building: structure commands, section table, the rest of pages |
+| 2.3 PR 7 | #72 | `feat/typed-devices` | Ready, train 12: devices commands typed (`TypedOp::Device` keyed by tag, `PartRow`); 4 commands stay legacy |
+| 2.3 PR 8 | #73 | `feat/typed-structure` | Ready, train 12: `TypedOp::SetField`; sections, cross references, structure commands typed; `set_page`, `rename_structure`, structure boxes wait on id-keyed device ops |
+| Upstream sync 1 | #77 | `sync/upstream-1` | Merged (arch/next `eb0047e2`): upstream master `701aa58c` |
 | 2.3 PR 9 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
@@ -28,7 +29,7 @@ State on 2026-12-02.
 | 2.4 B4 | #63 | `feat/query-routing` | Merged, train 11: `routing_component` and `route` queries; `kept`, `rerouted`, `routes_pending` not yet queries; an unroutable route drops the straight ways out of its own component only |
 | 2.4 B5 | #58 | `feat/query-reports` | Merged, train 10; rack elevation and PV strings declare their reads, the other reports are on the ratchet `reads_everything.txt` |
 | 2.4 B6 | #59 | `feat/query-checks` | Merged, train 10; checks have a local / global scope; 41 checks on the ratchet |
-| 2.4 C1 | #74 | `feat/query-session` | Claimed, building |
+| 2.4 C1 | #74 | `feat/query-session` | Reviewed, fix step running |
 | 2.4 C2, C3 | | | After C1 |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
 | 2.45 PR 1 | #45 | `refactor/core-base` | Merged (from lane D) |
@@ -61,3 +62,27 @@ State on 2026-12-02.
 - Train 10 (2026-12-02): #57, #58 and #59 merged into arch/next `1ab4d991` after a remerge over lane C's #51;
   B5 and B6 both added `reads_everything.txt` and its test, merged into one file with both tests; gates green.
 - Train 11 (2026-12-02): #63, #64 and #65 (lane D's 2.45 PR 2) merged into arch/next `6e9b236b`; clean merge, gates green.
+- Upstream sync 1 (2026-12-02): upstream master `701aa58c` (19 commits) merged into arch/next `eb0047e2` with #80;
+  48 conflicts resolved toward the target architecture (history stays the engine's with `begin_group` /
+  `end_group` and `Engine::join_last`; PDF writing stays in `openecraft-formats`; new editor and CLI writes go
+  through `Session::edit`; the 9 new built-in properties appended as ids 467 to 475). Ratchets raised in
+  `584e669c`, each line naming its upstream PR. Full gates green (nextest 4308 passed). Upstream syncs from now
+  on: roughly weekly, as lane A's next train.
+- Overlaps of the sync with the roadmap:
+  - #352 and #377 (IEC 81346: letter-code schemes as a plugin extension point, aspects == and #, type
+    designations %, further designations, letter classes, project letter codes) against 2.2 (lane B): treat 2.2
+    as partly done.
+  - #360 / #376 and the other new commands against 2.3 PR 7 to N: CLI `save_macro`, `list_macros`,
+    `delete_macro`, `insert_library_macro`; builtin `make_macro`, `list_letter_codes`, `set_letter_code`,
+    `list_type_designations`, `list_letter_classes`, the 8 `grid.rs` commands (#355); CLI `letter_schemes`,
+    `set_letter_scheme`; the output tools of `openecraft_api::output` (`add_page` writes; `check`, `report`,
+    `export` should read through queries).
+  - #337 / #357 (AI assistant, crate `openecraft-assistant`, MCP host) against 3.21 (lane C): the assistant pane
+    writes through `EditorHost` with `legacy_mut` and groups undo steps; lane C to move its tool writes onto
+    `Plugins::run_txn`.
+
+## Questions for the owner
+
+1. Upstream keeps a plain project readable by older versions (`BASE_FORMAT`, newer-data rule); arch/next writes one
+   format (`FORMAT = 4`), so the sync dropped that rule and changed two upstream tests to `FORMAT`. Keep one format,
+   or bring `BASE_FORMAT` back?
