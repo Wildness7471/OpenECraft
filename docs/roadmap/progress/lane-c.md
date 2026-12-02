@@ -16,10 +16,23 @@ State on 2026-12-01.
 | 3.1 PR 7 | #50 | `feat/oecz-folder` | Claimed, building (`.oecz` version 3 of the folder files) |
 | 3.1 PR 8 | #51 | `feat/library-files` | Claimed; builds after PR 7 merges (both change `layout.rs` save and load) |
 | 3.1 PR 9 | | | Docs and changelog |
-| 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven. Needs a measured benchmark |
+| 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
+| 1.18 S1 | | `feat/pick-bvh` | Picking through `Bvh::ray` plus a pick benchmark (mean under 1 ms at 10,000 boxes) |
+| 1.18 S2 | | | Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
+| 1.18 S3 | | | CPU paint order: test `may_hide` only for overlapping screen rects, heap of ready boxes (web and no-GL fallback) |
 | 1.21 follow-ups | #36 | | Merged; see below |
 
+## Next (README, "What each lane takes next")
+
+After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 3.18, 3.17, 3.4 (after PR 8), 3.13,
+3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request.
+
 ## Notes
+
+- 1.18 scoping (2026-12-02): the desktop draws on the GPU (`view3d.rs:214`, `gpu3d.rs`), which uploads the whole
+  scene and has no cull; the CPU `project()` measured in #20 runs on the desktop only for a click or hover, so a
+  zoomed-out click costs about 422 ms at 10,000 boxes. `pick_3d` scans projected faces; `paint_order`
+  (`vec3.rs:132`) is all pairs.
 
 - The project folder of PR 4 and 5 holds the split JSON files (`project.json`, `pages/`, `data/`), not
   `project.oecdb`: `openecraft-store-sqlite` has no caller yet. So PR 6 tests both the SQLite store and the folder
