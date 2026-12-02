@@ -307,6 +307,7 @@ Languages	Sprachen	Langues	Idiomas
 Last change	Letzte Änderung	Dernière modification	Último cambio
 Last changed	Zuletzt geändert	Dernière modification	Última modificación
 Last changed by	Zuletzt geändert von	Dernière modification par	Última modificación por
+Layer	Ebene	Calque	Capa
 Layers	Ebenen	Calques	Capas
 Leave out stored baselines and wiring marks	Gespeicherte Stände und Verdrahtungsmarkierungen weglassen	Omettre les états enregistrés et les marques de câblage	Omitir los estados guardados y las marcas de cableado
 Left	Links	Gauche	Izquierda
@@ -454,7 +455,7 @@ Number of down conductors (0: as many as the class needs for the walls)	Zahl der
 Number the sections 1, 2, 3 … on every level first	Zuerst die Abschnitte auf jeder Ebene mit 1, 2, 3 … nummerieren	Numéroter d'abord les sections 1, 2, 3 … à chaque niveau	Numerar primero las secciones 1, 2, 3 … en cada nivel
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Nummeriert die Betriebsmittelkennzeichen je Struktur und Kennbuchstabe in Schaltplanreihenfolge (Seite, Spalte, von oben nach unten)	Numérote les repères d'appareils par structure et lettre repère dans l'ordre du schéma (page, colonne, de haut en bas)	Numera las identificaciones de dispositivos por estructura y letra de código en el orden del esquema (página, columna, de arriba abajo)
 OK	OK	OK	OK
-Only rows containing this text	Nur Zeilen mit diesem Text	Seulement les lignes contenant ce texte	Solo filas que contienen este texto
+Only rows containing this text, or rows whose property satisfies a comparison such as power > 2 kW	Nur Zeilen mit diesem Text oder Zeilen, deren Eigenschaft einen Vergleich wie power > 2 kW erfüllt	Seulement les lignes contenant ce texte ou dont la propriété satisfait une comparaison comme power > 2 kW	Solo filas que contienen este texto o cuya propiedad cumple una comparación como power > 2 kW
 OpenECraft	OpenECraft	OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft wird ohne Gewährleistung bereitgestellt. Seine Berechnungen und Prüfungen unterstützen die Planung; eine Fachkraft muss die Ergebnisse anhand der geltenden Normen und Vorschriften prüfen.	OpenECraft est fourni sans garantie. Ses calculs et ses contrôles assistent l'étude ; une personne qualifiée doit vérifier les résultats au regard des normes et des règlements applicables.	OpenECraft se ofrece sin garantía. Sus cálculos y comprobaciones ayudan en el diseño; una persona cualificada debe verificar los resultados conforme a las normas y los reglamentos aplicables.
 Operating pressure	Betriebsdruck	Pression de service	Presión de servicio
@@ -844,6 +845,7 @@ the file exists already	die Datei existiert bereits	le fichier existe déjà	el 
 this is a folder	dies ist ein Ordner	c'est un dossier	es una carpeta
 yes	ja	oui	sí
 {} ({})	{} ({})	{} ({})	{} ({})
+{} cannot be changed for a function definition	{} kann nicht für eine Funktionsdefinition geändert werden	{} ne peut pas être modifié pour une définition de fonction	{} no se puede cambiar para una definición de función
 {} circuits	{} Stromkreise	{} circuits	{} circuitos
 {} does not stand on the floor: choose a part marked for floor mounting	{} steht nicht auf dem Boden: einen für Bodenmontage gekennzeichneten Artikel wählen	{} ne se pose pas au sol : choisissez un article marqué pour le montage au sol	{} no se apoya en el suelo: elija un artículo marcado para montaje en suelo
 {} exists already	{} existiert bereits	{} existe déjà	{} ya existe

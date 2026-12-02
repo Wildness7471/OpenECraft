@@ -13,8 +13,10 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub mod conformance;
+pub mod database;
 pub mod layout;
 
+pub use database::{database, set_database, RowDb};
 pub use layout::ProjectFolder;
 
 /// The split project folder with the tracking of foreign changes (`Tracked`). The one

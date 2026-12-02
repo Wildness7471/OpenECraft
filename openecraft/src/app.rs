@@ -32,6 +32,7 @@ use serde_json::Map;
 use std::collections::HashMap;
 
 mod arrange_ui;
+mod arrangement_ui;
 mod assistant_ui;
 mod backstage;
 mod cables_ui;

@@ -1,19 +1,21 @@
 //! Property database commands: property definitions, values of all objects, function
 //! definitions, placement schemes and property library files.
 
-use crate::builtin::common::{int_in, num_in};
+use crate::builtin::common::int_in;
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
-use openecraft_core::model::{PlacedProp, Project};
+use openecraft_core::model::Project;
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, PropDef, PropId, PropValue};
+use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue};
 use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
+
+mod placement;
 
 pub struct Properties;
 
@@ -70,6 +72,7 @@ pub static COMMANDS: &[Spec] = &[
             optional("unit_group", Kind::Str, tr_const!("Unit group of a quantity, e.g. power; values are stored in SI")),
             optional("bounds", Kind::Str, tr_const!("Smallest and largest value as min..max, either side may be left out")),
             optional("pattern", Kind::Str, tr_const!("Regular expression a value has to match")),
+            optional("overrides", Kind::Str, tr_const!("Levels at which a value may be set, separated by commas: project, function, object (default: all; library: none)")),
         ],
         run: define_property,
     },
@@ -113,6 +116,18 @@ pub static COMMANDS: &[Spec] = &[
         help: tr_const!("Sets property values of an object; an empty value removes it"),
         params: &[OBJECT, param("values", Kind::Object, tr_const!("Property keys and values, e.g. {\"device.rated_power\": \"5.5\"}"))],
         run: set_properties,
+    },
+    Spec {
+        name: "reset_property",
+        help: tr_const!("Removes the value of an object so that the inherited one shows again"),
+        params: &[OBJECT, param("keys", Kind::Str, tr_const!("Property keys separated by commas"))],
+        run: reset_property,
+    },
+    Spec {
+        name: "set_project_defaults",
+        help: tr_const!("Sets property values for the whole project, below the function definition and the object's own value; an empty value removes it"),
+        params: &[param("values", Kind::Object, tr_const!("Property keys and values, e.g. {\"device.rated_power\": \"5.5\"}"))],
+        run: set_project_defaults,
     },
     Spec {
         name: "list_function_definitions",
@@ -168,15 +183,8 @@ pub static COMMANDS: &[Spec] = &[
     },
     Spec {
         name: "place_property",
-        help: tr_const!("Shows a property as a text beside a symbol"),
-        params: &[
-            param("id", Kind::Int, tr_const!("Symbol id")),
-            param("key", Kind::Str, tr_const!("Property key")),
-            optional("dx", Kind::Num, tr_const!("Offset from the symbol position in mm (default: below the symbol)")),
-            optional("dy", Kind::Num, tr_const!("Offset from the symbol position in mm (default: below the symbol)")),
-            optional("size", Kind::Num, tr_const!("Text height in mm")),
-            optional("name", Kind::Bool, tr_const!("Show as \"Name: value\"")),
-        ],
+        help: tr_const!("Shows a property as a text beside a symbol, or changes the settings of the text already placed: text, format, text box, alignment box, value and unit and position"),
+        params: placement::PARAMS,
         run: place_property,
     },
 ];
@@ -204,6 +212,7 @@ fn def_json(d: &PropDef) -> Value {
         "indices": d.indices,
         "read_only": d.read_only,
         "builtin": d.builtin,
+        "overrides": OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).map(OverrideLevel::key).collect::<Vec<_>>(),
     })
 }
 
@@ -265,6 +274,10 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         unit_group: a.str("unit_group").unwrap_or_default().trim().into(),
         bounds: properties::parse_bounds(a.str("bounds").unwrap_or_default())?,
         pattern: a.str("pattern").unwrap_or_default().into(),
+        override_levels: match a.str("overrides").map(str::trim).filter(|t| !t.is_empty()) {
+            Some(text) => OverrideLevel::parse_list(text)?,
+            None => Vec::new(),
+        },
         ..Default::default()
     };
     properties::define(prj, d)?;
@@ -318,6 +331,7 @@ fn origin_key(o: Origin) -> &'static str {
         Origin::Device => "device",
         Origin::Part => "part",
         Origin::Page => "page",
+        Origin::Project => "project",
         Origin::Default => "default",
     }
 }
@@ -335,6 +349,7 @@ fn get_properties(prj: &mut Project, a: &Args) -> Result<Value, String> {
                 "value": properties::get(prj, &obj, &k),
                 "display": properties::display(prj, &obj, &k),
                 "origin": origin_key(properties::origin(prj, &obj, &k)),
+                "overridden": properties::overridden(prj, &obj, &k),
                 "editable": d.editable() && d.class != ObjectClass::Part,
             })
         });
@@ -356,6 +371,34 @@ fn set_properties(prj: &mut Project, a: &Args) -> Result<Value, String> {
         set.insert(k.clone(), Value::String(properties::get(prj, &obj, k)));
     }
     Ok(json!({ "object": obj.title(prj), "values": set }))
+}
+
+fn reset_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let obj = Object::parse(prj, a.req("object"))?;
+    let mut reset = Map::new();
+    for k in a.req("keys").split(',').map(str::trim).filter(|k| !k.is_empty()) {
+        if properties::valid_key(prj, k).is_none() {
+            return Err(tr_fmt!("Unknown property: {}", k));
+        }
+        if properties::stored(prj, &obj, k).is_some() {
+            openecraft_core::tables::set_property(prj, &obj, k, "")?;
+        }
+        reset.insert(k.to_string(), Value::String(properties::get(prj, &obj, k)));
+    }
+    Ok(json!({ "object": obj.title(prj), "values": reset }))
+}
+
+fn set_project_defaults(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let values: Map<String, Value> = a.value("values").and_then(Value::as_object).cloned().unwrap_or_default();
+    for (k, v) in &values {
+        let text = match v {
+            Value::String(t) => t.clone(),
+            Value::Null => String::new(),
+            other => other.to_string(),
+        };
+        properties::set_project_default(prj, k, &text)?;
+    }
+    Ok(json!({ "defaults": prj.property_db.project_defaults }))
 }
 
 fn function_json(d: &FunctionDef, used: usize) -> Value {
@@ -415,6 +458,9 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
         for (k, v) in defaults {
             let text = v.as_str().map(String::from).unwrap_or_else(|| v.to_string());
             let pd = properties::valid_key(prj, k).ok_or_else(|| tr_fmt!("Unknown property: {}", k))?;
+            if !text.trim().is_empty() && !pd.allows(OverrideLevel::Function) {
+                return Err(tr_fmt!("{} cannot be changed for a function definition", pd.title()));
+            }
             let text = pd.check(&text)?;
             if text.is_empty() {
                 d.defaults.remove(k);
@@ -449,7 +495,7 @@ fn assign_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 fn scheme_json(sc: &Scheme, used: usize) -> Value {
-    let entries: Vec<Value> = sc.entries.iter().map(|e| json!({ "key": e.key, "dx": e.offset.x, "dy": e.offset.y, "size": e.size, "name": e.name })).collect();
+    let entries: Vec<Value> = sc.entries.iter().map(|e| json!({ "key": e.key, "dx": e.offset.x, "dy": e.offset.y, "size": e.size, "name": e.name, "settings": placement::settings_json(e) })).collect();
     json!({ "name": sc.name, "title": sc.title(), "builtin": sc.builtin, "entries": entries, "used": used })
 }
 
@@ -501,22 +547,38 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if !prj.pages[pi].is_editable() {
         return Err(tr("The page is released").into());
     }
-    let sym = &mut prj.pages[pi].symbols[si];
-    props::add(&symbols, sym, key);
-    let pp: &mut PlacedProp = sym.props.last_mut().unwrap();
-    if let Some(dx) = a.num("dx") {
-        pp.offset.x = dx;
-    }
-    if let Some(dy) = a.num("dy") {
-        pp.offset.y = dy;
-    }
-    if let Some(size) = num_in(a, "size", 1.0, 10.0)? {
-        pp.size = size;
-    }
-    pp.name = a.flag("name");
     let sym = &prj.pages[pi].symbols[si];
-    let text = props::text(prj, pi, sym, sym.props.last().unwrap());
-    Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len() }))
+    // A property placed already keeps its text and gets the settings named.
+    let at = sym.props.iter().position(|pp| pp.key == key);
+    let mut pp = match at {
+        Some(i) => sym.props[i].clone(),
+        None => {
+            let mut probe = sym.clone();
+            props::add(&symbols, &mut probe, key);
+            probe.props.pop().unwrap()
+        }
+    };
+    placement::apply(&mut pp, a)?;
+    if let Some(d) = &pp.position.dock {
+        if d.to == pp.key || !sym.props.iter().any(|q| q.key == d.to) {
+            return Err(tr_fmt!("Property {} is not placed at symbol {}", d.to, id));
+        }
+    }
+    let settings = placement::settings_json(&pp);
+    let sym = &mut prj.pages[pi].symbols[si];
+    let at = match at {
+        Some(i) => {
+            sym.props[i] = pp;
+            i
+        }
+        None => {
+            sym.props.push(pp);
+            sym.props.len() - 1
+        }
+    };
+    let sym = &prj.pages[pi].symbols[si];
+    let text = props::text(prj, pi, sym, &sym.props[at]);
+    Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
 }
 
 fn rename_cable(prj: &mut Project, a: &Args) -> Result<Value, String> {
