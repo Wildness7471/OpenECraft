@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::store::ProjectFolder;
 use crate::testing::{session, temp_dir};
 
 #[test]

@@ -68,13 +68,9 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
 /// Files that still read and write a project folder through `ProjectFolder` itself (load,
 /// save, commit, archive, import) instead of the `ProjectStore` trait (`ProjectFolderStore`,
 /// roadmap 3.2). New code goes through the trait; this list may only shrink.
-const PROJECT_FOLDER_CALLERS: &[&str] = &[
-    "cli/src/session.rs",
-    "cli/src/tools/management.rs",
-    "crates/openecraft-session/src/session.rs",
-    "openecraft/src/app/projects_ui.rs",
-    "openecraft/src/io.rs",
-];
+/// What is left is the archive (`.oecz`) of a folder: it packs the `models/` and `library/`
+/// files of the folder itself, which are no part of a store's project.
+const PROJECT_FOLDER_CALLERS: &[&str] = &["cli/src/tools/management.rs", "openecraft/src/app/projects_ui.rs"];
 
 #[test]
 fn project_folders_are_reached_through_the_store_by_new_code() {

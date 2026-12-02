@@ -775,17 +775,38 @@ fn new_id(dir: &Path, name: &str) -> String {
 pub struct ProjectFolderStore {
     folder: ProjectFolder,
     revision: Revision,
+    last: Saved,
 }
 
 impl ProjectFolderStore {
     /// Opens the folder of a manifest; the project is read with [`ProjectStore::load`].
     pub fn open(manifest: &Path) -> Result<ProjectFolderStore, String> {
-        Ok(ProjectFolderStore { folder: ProjectFolder::open(manifest)?, revision: 0 })
+        Ok(ProjectFolderStore { folder: ProjectFolder::open(manifest)?, revision: 0, last: Saved::default() })
     }
 
     /// Writes `prj` into the new or empty folder of `manifest` and opens it.
     pub fn create(manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
-        Ok(ProjectFolderStore { folder: ProjectFolder::create_at(manifest, prj)?, revision: 0 })
+        Ok(ProjectFolderStore { folder: ProjectFolder::create_at(manifest, prj)?, revision: 0, last: Saved::default() })
+    }
+
+    /// Saves `prj` as the project of `manifest`: a new folder is created, an existing one
+    /// is saved over. Files another program changed are kept and counted in [`Saved::foreign`].
+    pub fn save_to(manifest: &Path, prj: &Project) -> Result<Saved, String> {
+        if manifest.is_file() {
+            ProjectFolderStore::open(manifest)?.save_counted(prj)
+        } else {
+            ProjectFolderStore::create(manifest, prj).map(|_| Saved::default())
+        }
+    }
+
+    /// A save or commit that kept files of another program is refused as the trait says:
+    /// the other files are written, the caller reads the project again and saves what is left.
+    fn finished(&mut self) -> Result<Revision, String> {
+        if self.last.foreign > 0 {
+            return Err(tr_fmt!("{} files were changed by another program and kept as they are", self.last.foreign));
+        }
+        self.revision += 1;
+        Ok(self.revision)
     }
 }
 
@@ -794,13 +815,17 @@ impl ProjectStore for ProjectFolderStore {
         self.folder.load()
     }
     fn commit(&mut self, changes: &Changeset) -> Result<Revision, String> {
-        let saved = self.folder.commit(changes)?;
-        if saved.foreign > 0 {
-            // The other files of the changeset are written; the caller reads the project again and saves what is left.
-            return Err(tr_fmt!("{} files were changed by another program and kept as they are", saved.foreign));
-        }
-        self.revision += 1;
-        Ok(self.revision)
+        self.last = Saved::default();
+        self.last = self.folder.commit(changes)?;
+        self.finished()
+    }
+    fn save(&mut self, prj: &Project) -> Result<Revision, String> {
+        self.last = Saved::default();
+        self.last = self.folder.save(prj)?;
+        self.finished()
+    }
+    fn saved(&self) -> Saved {
+        self.last
     }
     // shortcut: loads the whole project for one page, until pages are read on demand (roadmap 3.3)
     fn read_page(&self, id: u64) -> Result<Option<Page>, String> {

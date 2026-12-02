@@ -3,7 +3,7 @@
 //! page, when the analysis is rebuilt) are unit tested; `App` adds the windows.
 
 use openecraft_core::store::split_folder::Tracked;
-use openecraft_core::store::{layout, Changeset, ProjectFolder};
+use openecraft_core::store::{layout, Changeset, ProjectFolderStore, ProjectStore};
 use openecraft_api::{Check, Plugins, Report};
 use openecraft_core::analysis::{self, Analysis, Cache, Issue, Progress, Step};
 use openecraft_core::engine::{EngineError, Op, TypedOp};
@@ -410,8 +410,8 @@ impl Session {
         if !self.dirty() || self.store_failed == Some(self.history.state()) {
             return;
         }
-        let folder = self.file_name.as_deref().map(std::path::Path::new).ok_or_else(String::new).and_then(ProjectFolder::open);
-        match folder.and_then(|folder| Changeset::between(Some(base), &self.prj).and_then(|set| folder.commit(&set))) {
+        let folder = self.file_name.as_deref().map(std::path::Path::new).ok_or_else(String::new).and_then(ProjectFolderStore::open);
+        match folder.and_then(|mut store| Changeset::between(Some(base), &self.prj).and_then(|set| store.commit_counted(&set))) {
             Ok(saved) => {
                 self.stored = Some(self.prj.clone());
                 self.store_failed = None;

@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::store::ProjectFolder;
 use openecraft_core::sample::demo_project;
 
 /// Empty directory for the files of one test.
