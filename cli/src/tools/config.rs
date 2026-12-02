@@ -86,7 +86,7 @@ fn export_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
-    let taken = openecraft_core::settings_scheme::apply(s.project_mut()?, &text)?;
+    let taken = openecraft_core::settings_scheme::apply(s.legacy_mut()?, &text)?;
     Ok(json!({ "taken": taken }))
 }
 
@@ -96,7 +96,7 @@ fn import_plot_styles(s: &mut Session, a: &Args) -> Result<Value, String> {
     let table = openecraft_core::plotstyle::parse(&bytes)?;
     let styles = table.styles.len();
     let color_dependent = table.color_dependent;
-    s.project_mut()?.plot_table = Some(table);
+    s.legacy_mut()?.plot_table = Some(table);
     Ok(json!({ "styles": styles, "color_dependent": color_dependent }))
 }
 
@@ -109,7 +109,7 @@ fn export_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     openecraft_core::checks::apply_scheme(prj, &text)?;
     Ok(json!({ "disabled": prj.check_settings.disabled, "levels": prj.check_settings.levels.len() }))
 }
@@ -118,7 +118,7 @@ fn update_macro_boxes(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("macros");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
     let lib = MacroLibrary::from_json(&text).map_err(|e| tr_fmt!("Not a macro file: {}", e))?;
-    let r = openecraft_core::macro_boxes::update(s.project_mut()?, &lib);
+    let r = openecraft_core::macro_boxes::update(s.legacy_mut()?, &lib);
     Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing }))
 }
 
@@ -130,7 +130,7 @@ fn import_preplanning(s: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         openecraft_core::xlsx::rows_of_csv(String::from_utf8_lossy(&bytes).trim_start_matches('\u{feff}'))
     };
-    let (segments, added, updated) = preplanning::import_rows(s.project_mut()?, &rows)?;
+    let (segments, added, updated) = preplanning::import_rows(s.legacy_mut()?, &rows)?;
     Ok(json!({ "segments_created": segments, "devices_added": added, "devices_updated": updated }))
 }
 
@@ -138,7 +138,7 @@ fn generate_preplanning_pages(s: &mut Session, a: &Args) -> Result<Value, String
     let path = a.req("macros");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
     let lib = MacroLibrary::from_json(&text).map_err(|e| tr_fmt!("Not a macro file: {}", e))?;
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let roots: Vec<u64> = match a.str("segment") {
         Some(p) => {
             let want = p.trim().trim_matches('/');
@@ -159,7 +159,7 @@ fn generate_pages(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("macros");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
     let lib = MacroLibrary::from_json(&text).map_err(|e| tr_fmt!("Not a macro file: {}", e))?;
-    let g = config::generate(s.project_mut()?, &lib)?;
+    let g = config::generate(s.legacy_mut()?, &lib)?;
     Ok(json!({ "removed": g.removed, "pages": g.pages }))
 }
 

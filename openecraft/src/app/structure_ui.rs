@@ -61,7 +61,7 @@ impl App {
         let rows = structure::overview(&self.session.prj);
         let codes = structure::code_overview(&self.session.prj);
         let st = &mut self.structure_ui;
-        let structures = &mut self.session.prj.structures;
+        let structures = &mut self.session.prj.legacy_mut().structures;
         ui.scope(|ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("Template"));
@@ -246,7 +246,7 @@ impl App {
         });
         match action {
             Some(Action::Template) => {
-                let n = structure::apply_template(&mut self.session.prj.structures, &TEMPLATES[self.structure_ui.template]);
+                let n = structure::apply_template(&mut self.session.prj.legacy_mut().structures, &TEMPLATES[self.structure_ui.template]);
                 self.notify(ctx, tr_fmt!("{} structure identifiers added", n));
             }
             Some(Action::LoadTemplate) => self.io.open(ctx, Purpose::StructureTemplate),
@@ -255,18 +255,18 @@ impl App {
                 self.export(ctx, "structure.json".into(), (tr("OpenECraft structure template"), "json"), json);
             }
             Some(Action::DefineUsed) => {
-                let n = structure::define_used(&mut self.session.prj);
+                let n = structure::define_used(self.session.prj.legacy_mut());
                 self.notify(ctx, tr_fmt!("{} structure identifiers added", n));
             }
             Some(Action::RemoveUnused) => {
-                let n = structure::remove_unused(&mut self.session.prj);
+                let n = structure::remove_unused(self.session.prj.legacy_mut());
                 self.notify(ctx, tr_fmt!("{} unused structure identifiers removed", n));
             }
-            Some(Action::Rename(a, old, new)) => match structure::rename(&mut self.session.prj, a, &old, &new) {
+            Some(Action::Rename(a, old, new)) => match structure::rename(self.session.prj.legacy_mut(), a, &old, &new) {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} renamed: {} pages and devices", a.format(&old), n)),
                 Err(e) => self.notify_error(ctx, e),
             },
-            Some(Action::RenameCode(kind, old, new)) => match structure::check_code(kind, &new).and_then(|new| structure::rename_code(&mut self.session.prj, kind, &old, &new)) {
+            Some(Action::RenameCode(kind, old, new)) => match structure::check_code(kind, &new).and_then(|new| structure::rename_code(self.session.prj.legacy_mut(), kind, &old, &new)) {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} renamed: {} pages and devices", kind.format(&old), n)),
                 Err(e) => self.notify_error(ctx, e),
             },

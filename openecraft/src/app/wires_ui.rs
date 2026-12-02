@@ -34,7 +34,7 @@ pub fn tee_title(s: TeeStyle) -> &'static str {
 
 impl App {
     pub(super) fn wires_body(&mut self, ui: &mut egui::Ui) {
-        let s = &mut self.session.prj.wire_settings;
+        let s = &mut self.session.prj.legacy_mut().wire_settings;
         ui.label(RichText::new(tr("Wires crossing without connection")).strong());
         for v in JumpStyle::ALL {
             ui.radio_value(&mut s.jump, *v, jump_title(*v));

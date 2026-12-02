@@ -96,7 +96,7 @@ fn write_or_return(a: &Args, content: String) -> Result<Value, String> {
 }
 
 fn export(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let an = Analysis::with_builtin(prj);
     if a.req("connector") == "exchange" {
         return write_or_return(a, integration::exchange(prj, &an));
@@ -124,7 +124,7 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, Some(path)) => integration::decode(c, &std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?)?,
         (None, None) => return Err(tr_fmt!("Missing parameter: {}", "path")),
     };
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     let mut map = match a.str("profile") {
         Some(name) => prj.integration.profile(name).ok_or_else(|| tr_fmt!("No profile named {}", name))?.mapping.clone(),
         None => BTreeMap::new(),
@@ -150,7 +150,7 @@ fn import_kicad(s: &mut Session, a: &Args) -> Result<Value, String> {
     let text = read(path)?;
     let mut args = a.0.clone();
     args.remove("path");
-    let prj = s.project_mut()?;
+    let prj = s.legacy_mut()?;
     if openecraft_core::kicad::is_kind(&text, "kicad_symbol_lib") {
         let file = path.rsplit(['/', '\\']).next().unwrap_or(path);
         args.entry("library").or_insert_with(|| json!(file.rsplit_once('.').map_or(file, |x| x.0)));
