@@ -189,7 +189,6 @@ Date (YYYY-MM-DD)	Datum (RRRR-MM-DD)
 Date of the acceptance	Datum přijetí
 Default property values	Výchozí hodnoty vlastností
 Default symbol key	Klíč výchozího symbolu
-Default value	Výchozí hodnota
 Define the identifiers in use (default: true)	Definovat použité identifikátory (výchozí: true)
 Defines a reusable project function definition or changes it	Definuje opakovaně použitelnou projektovou definici funkce nebo ji změní
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Definuje identifikátor struktury nebo kód aspektu stránky (druh dokumentu) nebo změní jeho popis

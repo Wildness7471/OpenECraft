@@ -213,6 +213,15 @@ commande `insert_macro` accepte une macro native sous forme de chaîne JSON ains
 `x` et `y`. L'éditeur, la CLI et MCP exposent la même commande. Les grands objets de
 paramètres de la CLI peuvent être fournis comme `--json @parameters.json` pour éviter les
 limites d'arguments du shell.
+Une macro peut porter `properties`, les définitions de propriétés utilisateur que ses
+valeurs utilisent (facultatif ; les anciennes macros n'en ont pas). À l'insertion d'une
+macro, le réglage de projet `accept_properties_from_macros` (`ask`, `always`, `never`)
+décide si les définitions manquantes au projet sont fusionnées dans sa base de
+propriétés (par ID, puis clé, comme `import_property_library`). `insert_macro` traite
+`ask` comme `always` ; seul l'éditeur pose la question. Une définition dont l'ID est déjà
+celui d'une autre définition du projet reçoit un nouvel ID.
+`set_accept_properties_from_macros` (`value` : `ask`, `always` ou `never` ; sans `value`
+elle indique le réglage) modifie le réglage.
 Les broches de symboles utilisateur peuvent régler `internal: true` pour des noeuds de
 rattachement de cavaliers. Elles participent toujours aux ponts locaux mais n'apparaissent
 pas comme extrémités physiques d'appareil. Un fil qui traverse une broche interne s'y

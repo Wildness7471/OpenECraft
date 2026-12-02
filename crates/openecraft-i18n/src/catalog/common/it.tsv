@@ -128,6 +128,7 @@ Dark	Scuro
 Data portal	Data Portal
 Data type	Tipo di dati
 Date	Data
+Default value	Valore predefinito
 Delete	Elimina
 Deny	Nega
 Depth	Profondità
@@ -508,6 +509,7 @@ Range	Campo
 Rated current	Corrente nominale
 Rated power	Potenza nominale
 Rated voltage	Tensione nominale
+Read only	Sola lettura
 Rear wall	Parete posteriore
 Reason for the test	Motivo della verifica
 Rectangle	Rettangolo
@@ -574,6 +576,7 @@ Section	Sezione
 Segment	Tratto
 Select	Seleziona
 Select a part in the tree or create a new one.	Seleziona un articolo nell'albero o creane uno nuovo.
+Selection list	Elenco di selezione
 Sensor	Sensore
 Sensors, switches, pushbuttons	Sensori, interruttori, pulsanti
 Server	Server

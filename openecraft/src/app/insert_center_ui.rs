@@ -364,7 +364,11 @@ impl App {
             Entry::Macro(n) => {
                 let Some(m) = self.macro_lib.get(n).cloned() else { return };
                 let values = Default::default();
-                if m.kind == MacroKind::Page {
+                let missing = self.session.edit(openecraft_core::engine::Origin::Editor, "insert_macro", |prj| openecraft_core::macros::import_properties(prj, &m, true));
+                if !missing.is_empty() {
+                    // The dialog asks, then inserts the macro like the macro list does.
+                    self.ask_macro_properties(m, missing);
+                } else if m.kind == MacroKind::Page {
                     let at = openecraft_core::macros::insert_page(self.session.prj.legacy_mut(), self.session.page, &m, &values);
                     self.goto(at, 0);
                 } else {

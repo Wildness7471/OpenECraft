@@ -128,6 +128,7 @@ Dark	Întunecat
 Data portal	Portal de date
 Data type	Tip de date
 Date	Dată
+Default value	Valoare implicită
 Delete	Ștergere
 Deny	Refuzare
 Depth	Adâncime
@@ -508,6 +509,7 @@ Range	Domeniu
 Rated current	Curent nominal
 Rated power	Putere nominală
 Rated voltage	Tensiune nominală
+Read only	Doar citire
 Rear wall	Perete din spate
 Reason for the test	Motivul verificării
 Rectangle	Dreptunghi
@@ -574,6 +576,7 @@ Section	Secțiune
 Segment	Segment
 Select	Selectare
 Select a part in the tree or create a new one.	Selectați un articol din arbore sau creați unul nou.
+Selection list	Listă de selecție
 Sensor	Senzor
 Sensors, switches, pushbuttons	Senzori, comutatoare, butoane
 Server	Server

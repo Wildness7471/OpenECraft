@@ -210,6 +210,15 @@ Befehl `insert_macro` nimmt ein natives Makro als JSON-Zeichenkette sowie `page`
 und `y` an. Editor, CLI und MCP stellen denselben Befehl bereit. Große
 CLI-Parameterobjekte können als `--json @parameters.json` übergeben werden, um die
 Grenzen für Shell-Argumente zu umgehen.
+Ein Makro kann `properties` tragen, die benutzerdefinierten Eigenschaftsdefinitionen,
+die seine Werte verwenden (optional; ältere Makros haben keine). Beim Einfügen eines
+Makros entscheidet die Projekteinstellung `accept_properties_from_macros` (`ask`,
+`always`, `never`), ob Definitionen, die dem Projekt fehlen, in seine Eigenschaftsdatenbank
+übernommen werden (nach ID, dann Schlüssel, wie `import_property_library`). `insert_macro`
+behandelt `ask` wie `always`; nur der Editor fragt. Eine Definition, deren ID schon eine
+andere Definition des Projekts hat, erhält eine neue ID. `set_accept_properties_from_macros`
+(`value`: `ask`, `always` oder `never`; ohne `value` meldet es die Einstellung) ändert
+die Einstellung.
 Anschlüsse von Benutzersymbolen können `internal: true` für Anschlussknoten von Brücken
 setzen. Sie nehmen weiterhin an lokalen Brücken teil, erscheinen aber nicht als
 physische Endpunkte des Betriebsmittels. Ein Leiter, der durch einen internen Anschluss

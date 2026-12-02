@@ -189,7 +189,6 @@ Date (YYYY-MM-DD)	Tarih (YYYY-AA-GG)
 Date of the acceptance	Kabul tarihi
 Default property values	Varsayılan özellik değerleri
 Default symbol key	Varsayılan sembol anahtarı
-Default value	Varsayılan değer
 Define the identifiers in use (default: true)	Kullanılan tanımlayıcıları tanımla (varsayılan: true)
 Defines a reusable project function definition or changes it	Yeniden kullanılabilir bir proje fonksiyon tanımı tanımlar veya değiştirir
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Bir yapı tanımlayıcısını veya bir sayfa yönünün kodunu (belge türü) tanımlar ya da açıklamasını değiştirir

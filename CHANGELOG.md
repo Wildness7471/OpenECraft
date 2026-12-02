@@ -10,6 +10,17 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   named after the command and the front end. A command that fails changes nothing; the
   devices following structure boxes and the cable glands added after it are undone
   with it. Opening or replacing a project starts the log anew.
+- **Macros carry their property definitions:** a saved macro keeps the user defined
+  property definitions its values use. When it is inserted into a project that lacks
+  them, the project setting *Property definitions of inserted macros* (Settings ›
+  Further project settings: ask, take over, do not take over) decides; the editor asks
+  with a dialog, the command line and MCP take them over unless the setting is
+  "never". Older macro files load as before.
+- **Property catalog on the website:** `reference/properties/` lists every built-in property by object
+  class and category, and a page for every property (`reference/property-<key>/`, in English,
+  German, French and Spanish) gives its key, permanent id, object classes, data type, unit,
+  selection list and whether it is read only; a new property gets its page with the next
+  build, a test fails otherwise.
 - **Workspaces per monitor setup:** the places of the main window, the windows of panes
   and the windows of projects (position, size, maximized) and the arrangement of the
   panes are kept in one JSON file per setup of the monitors (`workspaces` folder of the

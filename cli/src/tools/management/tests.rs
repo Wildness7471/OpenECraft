@@ -224,3 +224,14 @@ fn parked_pages_of_a_model_option_are_found_by_their_full_name() {
     let out = run(&mut s, "unassign_model_option", json!({ "pages": "=A2/4" })).unwrap();
     assert_eq!(out["unassigned"], 1);
 }
+
+#[test]
+fn accept_properties_setting_is_set_and_read() {
+    let mut s = demo_session();
+    let out = run(&mut s, "set_accept_properties_from_macros", json!({})).unwrap();
+    assert_eq!(out["accept_properties_from_macros"], "ask");
+    let out = run(&mut s, "set_accept_properties_from_macros", json!({ "value": "never" })).unwrap();
+    assert_eq!(out["accept_properties_from_macros"], "never");
+    assert!(run(&mut s, "set_accept_properties_from_macros", json!({ "value": "maybe" })).is_err());
+    assert_eq!(s.project().unwrap().accept_properties_from_macros, openecraft_core::properties::AcceptProperties::Never);
+}

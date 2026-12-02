@@ -149,6 +149,7 @@ project_fields!(
     inspection: inspection::Inspection,
     electrical: electrical::Electrical,
     property_db: properties::Library,
+    accept_properties_from_macros: properties::AcceptProperties,
     field: field::Field,
     subprojects: subproject::Subprojects,
     model_options: options::ModelOptions,
