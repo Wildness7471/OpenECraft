@@ -27,13 +27,9 @@ panel layout. Most steps below can be tried on it.
   For version control (git) the desktop version also saves it as a split project
   (*File › Save as split project…*): a folder with the index `<name>.oecp` and one
   small file per page, device and part, so a change touches only the files it concerns.
-- The desktop version starts a new project as a **project folder** `Name.oecproj` (the
-  folder holds the file `Name.oecproj` with the name, file format, project ID and
+- The first *File › Save* of a new project on the desktop writes a **project folder** `Name.oecproj` (the folder holds the file `Name.oecproj` with the name, file format, project ID and
   standards, `project.json`, the folders `pages`, `data`, `documents` for embedded
-  files, `models` and, once the project uses them, `library` with one file per form,
-  title block, plot frame and macro in `library/general/<kind>/`). A project folder is
-  saved on every change, also undo and redo: there is nothing to save, and *File ›
-  Save as…* writes a new folder. *Archive project…* (`.oecz`) packs the folder, with its
+  files, `models` and, once the project uses them, `library` with one file per part, symbol, title block, plot frame, report scheme and macro in `library/general/<kind>/`). From then on a project folder is saved on every change, also undo and redo: there is nothing more to save, and *File › Save as…* writes a new folder. *Archive project…* (`.oecz`) packs the folder, with its
   `library` files, into one file to send. Limits: a save writes several files one after
   the other and is not journaled across them yet, so a crash in the middle of a save can
   leave a mix of old and new files; keep a copy or use git. The folder does not use a

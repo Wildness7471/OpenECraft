@@ -20,7 +20,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   microsecond on 10,000 boxes).
 - **Checks say what they read:** a check of a plugin can say `"scope": "local"` or `"global"` in its answer to `describe` (default `global`), and a check in Rust can declare the part of the project it reads and then runs again only when that part changes ([plugins](docs/plugins.md)).
 - **Library items are files:** a project folder holds the parts the project uses, its user
-  symbols, title blocks, plot frames and report schemes as readable files, one per item,
+  symbols, title blocks, plot frames, macros and report schemes as readable files, one per item,
   in `library/general/<kind>/` (pretty JSON, the same bytes under every save, so they
   merge as text in git). A save rewrites only the items that changed, keeps an item file
   another program changed, and moves the items of a folder written before out of its

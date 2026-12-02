@@ -141,7 +141,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    suite every backend runs; `store/layout` is the project folder `Name.oecproj`:
    manifest with name, format, layout, project ID and standards, `project.json`,
    `pages/`, `data/`, `documents/`, `models/` and `library/general/<kind>/<stem>.json`
-   for forms, title blocks, plot frames and macros, `FOLDER_LAYOUT` 2 once library files
+   for parts, symbols, title blocks, plot frames, report schemes and macros, `FOLDER_LAYOUT` 2 once library files
    exist; it saves every committed change, only the files that changed, and packs the
    folder as an `.oecz` archive of version 3, versions 1 and 2 still read; the files of
    one save are not journaled across files, unlike the split project's `.oecp-save`;

@@ -33,13 +33,10 @@ sich daran ausprobieren.
   speichern…*): ein Ordner mit dem Index `<name>.oecp` und einer kleinen Datei je Seite,
   Betriebsmittel und Artikel, sodass eine Änderung nur die Dateien berührt, die sie
   betrifft.
-- Die Desktop-Version beginnt ein neues Projekt als **Projektordner** `Name.oecproj` (der
+- Das erste *Datei › Speichern* eines neuen Projekts schreibt in der Desktop-Version einen **Projektordner** `Name.oecproj` (der
   Ordner enthält die Datei `Name.oecproj` mit Name, Dateiformat, Projekt-ID und Normen,
   `project.json`, die Ordner `pages`, `data`, `documents` für eingebettete Dateien,
-  `models` und, sobald das Projekt sie nutzt, `library` mit einer Datei je Formular,
-  Schriftfeld, Plotrahmen und Makro in `library/general/<kind>/`). Ein Projektordner wird
-  bei jeder Änderung gespeichert, auch bei Rückgängig und Wiederholen: Es gibt nichts zu
-  speichern, und *Datei › Speichern unter…* schreibt einen neuen Ordner. *Projekt
+  `models` und, sobald das Projekt sie nutzt, `library` mit einer Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema und Makro in `library/general/<kind>/`). Danach wird ein Projektordner bei jeder Änderung gespeichert, auch bei Rückgängig und Wiederholen: Es gibt nichts mehr zu speichern, und *Datei › Speichern unter…* schreibt einen neuen Ordner. *Projekt
   archivieren…* (`.oecz`) packt den Ordner mit seinen `library`-Dateien in eine Datei zum
   Versenden. Grenzen: Ein Speichern schreibt mehrere Dateien nacheinander und ist über
   sie hinweg noch nicht journalisiert, sodass ein Absturz mitten im Speichern eine
