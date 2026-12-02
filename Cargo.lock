@@ -3584,6 +3584,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "openecraft-base"
+version = "0.1.4"
+dependencies = [
+ "epaint_default_fonts",
+ "miniz_oxide 0.8.9",
+ "openecraft-i18n",
+ "openecraft-parts",
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "openecraft-canvas"
 version = "0.1.4"
 dependencies = [
@@ -3640,6 +3653,7 @@ dependencies = [
  "acadrust",
  "epaint_default_fonts",
  "miniz_oxide 0.8.9",
+ "openecraft-base",
  "openecraft-fonts",
  "openecraft-i18n",
  "openecraft-jt",

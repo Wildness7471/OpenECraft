@@ -11,7 +11,8 @@ openecraft-query (generic engine, no dependencies) ─► openecraft-core (`chan
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
-                  └─► openecraft-core ─► openecraft-api ─► editor, cli
+                  ├─► openecraft-base (foundations of the model; i18n, parts)
+                  └─► openecraft-core (re-exports openecraft-base) ─► openecraft-api ─► editor, cli
                            │                 ▲
 openecraft-client ─► openecraft-ui ──────────┘ (editor, parts-manager)
 openecraft-core ─► openecraft-store-sqlite (ProjectStore in SQLite, native only; also i18n for its error texts)
@@ -71,13 +72,13 @@ openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of t
 The crate is one compilation unit, so the compiler does not stop a module from
 reaching upwards. `openecraft/src/conventions/tests.rs` (`core_modules_respect_the_layer_rules`)
 does: `CORE_RULES` lists every module with the modules it may refer to (`crate::…`
-paths outside comments). The table pins the current graph: a new edge fails the test,
+paths outside comments; the foundations of `openecraft-base` are not listed, they cannot refer to core). The table pins the current graph: a new edge fails the test,
 removing an edge means shortening a list. Entries that point upwards are the known
 exceptions, to be removed over time.
 
 Layers, bottom up (a module may use its own layer and the layers below):
 
-1. Foundations without dependencies: `geom`, `xml`, `zip`, `sexpr` (S-expressions of KiCad's files), `xlsx` (Excel workbooks), `qr`
+1. Foundations without dependencies (the crate `openecraft-base`, which `openecraft-core` re-exports module by module, so the paths stay `openecraft_core::geom`; the compiler keeps it free of core): `geom`, `xml`, `zip`, `sexpr` (S-expressions of KiCad's files), `xlsx` (Excel workbooks), `qr`
    (QR codes), `units` (physical units: conversion, parsing, formatting), `raster` (grey images, PNG, morphology), `wallscan` (walls, doors,
    windows and rooms found in a floor plan on paper; uses `raster`),
    `ttf` (TrueType reader and

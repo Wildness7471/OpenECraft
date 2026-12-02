@@ -77,8 +77,16 @@ pub fn crate_references(text: &str) -> BTreeSet<String> {
     out
 }
 
+/// The foundation modules `openecraft-core` re-exports from `openecraft-base`
+/// (`pub use openecraft_base::{…};` in its `lib.rs`): they stay names core modules refer to.
+pub fn base_modules() -> Vec<String> {
+    let lib = std::fs::read_to_string(core_src().join("lib.rs")).unwrap();
+    let list = lib.split("pub use openecraft_base::{").nth(1).and_then(|r| r.split('}').next()).expect("openecraft_base re-export in lib.rs");
+    list.split(',').map(|m| m.trim().to_string()).filter(|m| !m.is_empty()).collect()
+}
+
 /// The modules of `openecraft-core` (declared in its `lib.rs`) with the modules each
-/// of them refers to through `crate::…` paths.
+/// of them refers to through `crate::…` paths, those of `openecraft-base` included.
 pub fn core_module_dependencies() -> BTreeMap<String, BTreeSet<String>> {
     let src = core_src();
     let lib = std::fs::read_to_string(src.join("lib.rs")).unwrap();
@@ -88,12 +96,13 @@ pub fn core_module_dependencies() -> BTreeMap<String, BTreeSet<String>> {
         .map(|m| m.trim_end_matches(';').to_string())
         .collect();
     assert!(modules.len() > 20, "core modules not found in lib.rs");
+    let known: Vec<String> = modules.iter().cloned().chain(base_modules()).collect();
     let mut out = BTreeMap::new();
     for module in &modules {
         let mut refs = BTreeSet::new();
         for file in module_sources(&src, module) {
             let text = std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
-            refs.extend(crate_references(&text).into_iter().filter(|r| modules.contains(r) && r != module));
+            refs.extend(crate_references(&text).into_iter().filter(|r| known.contains(r) && r != module));
         }
         out.insert(module.clone(), refs);
     }
