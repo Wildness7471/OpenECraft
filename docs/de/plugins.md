@@ -178,7 +178,10 @@ ist), `add` (er fügt dem Projekt nur etwas hinzu) oder `change` (er kann änder
 oder entfernen, was da ist; der Standard). Der MCP-Server gibt es als Annotationen des
 Werkzeugs weiter (`readOnlyHint`, `destructiveHint`), nach denen ein Client entscheidet,
 ob er seinen Benutzer vor einem Aufruf fragt; ein Plugin in Rust sagt es mit
-`.effect(Effect::Read)` nach `reg.command(…)`. Der Titel eines Werkzeugs ist sein Name
+`.effect(Effect::Read)` nach `reg.command(…)`; `.scope(Scope::Local)` nach `reg.check(…)`
+sagt, dass eine Prüfung nur liest, was in ihrer Nähe ist, und `Check::declared(name, title,
+read, run)` macht eine Prüfung, die nur neu läuft, wenn sich ihr Ausschnitt des Projekts
+(was `read` liefert) ändert. Der Titel eines Werkzeugs ist sein Name
 in Wörtern (`set_spares`: *Set spares*).
 
 `describe` wird einmal gefragt, wenn das Plugin geladen wird; Prüfungen laufen im Editor

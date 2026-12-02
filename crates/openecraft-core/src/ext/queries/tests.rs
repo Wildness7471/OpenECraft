@@ -24,6 +24,8 @@ fn mounting_marks_follow_their_edits_and_ignore_the_rest() {
     // An edit of something it does not read recomputes nothing.
     prj.info.name = "Other".into();
     prj.pages[0].name = "Renamed".into();
+    prj.layout.wire_reserve += 10.0;
+    prj.layout.duct_fill_limit += 1.0;
     assert_eq!(q.issues(&check, &prj).unwrap(), found);
     assert_eq!(q.recomputed(), first + 1);
     prj.mounting_marks.clear();
@@ -41,6 +43,7 @@ fn integration_reports_a_blocked_part_until_it_is_released() {
     assert_eq!(q.issues(&check, &prj).unwrap().len(), 1);
     assert_eq!(q.recomputed(), first + 1);
     prj.cables.clear();
+    prj.devices.get_mut("-K1").unwrap().parts[0].count = 5;
     prj.mounting_marks.push(stale_mark());
     assert_eq!(q.issues(&check, &prj).unwrap().len(), 1);
     assert_eq!(q.recomputed(), first + 1, "a mounting mark is not read");

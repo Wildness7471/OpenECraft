@@ -168,7 +168,9 @@ is), `add` (it only adds to the project) or `change` (it may change, replace or 
 what is there; the default). The MCP server passes it on as the annotations of the
 tool (`readOnlyHint`, `destructiveHint`), by which a client decides whether to ask its
 user before a call; a plugin in Rust says it with `.effect(Effect::Read)` after
-`reg.command(…)`. The title of a tool is its name as words (`set_spares`: *Set spares*).
+`reg.command(…)`; `.scope(Scope::Local)` after `reg.check(…)` says that a check reads
+only what it is near, and `Check::declared(name, title, read, run)` makes a check that
+runs again only when its slice of the project (what `read` returns) changes. The title of a tool is its name as words (`set_spares`: *Set spares*).
 
 `describe` is asked once when the plugin is loaded; checks run after every change of
 the project in the editor, so they should answer quickly. The project's check settings

@@ -179,7 +179,10 @@ reste tel quel), `add` (elle ne fait qu'ajouter au projet) ou `change` (elle peu
 remplacer ou supprimer ce qui existe ; la valeur par défaut). Le serveur MCP le transmet
 comme annotations de l'outil (`readOnlyHint`, `destructiveHint`), d'après lesquelles un
 client décide de demander ou non à son utilisateur avant un appel ; un plugin en Rust le
-dit avec `.effect(Effect::Read)` après `reg.command(…)`. Le titre d'un outil est son nom
+dit avec `.effect(Effect::Read)` après `reg.command(…)` ; `.scope(Scope::Local)` après
+`reg.check(…)` dit qu'un contrôle ne lit que ce qui est près de lui, et
+`Check::declared(name, title, read, run)` crée un contrôle qui ne se relance que si sa
+partie du projet (ce que renvoie `read`) change. Le titre d'un outil est son nom
 en mots (`set_spares` : *Set spares*).
 
 `describe` est demandé une fois au chargement du plugin ; les contrôles s'exécutent après

@@ -264,7 +264,7 @@ mod engine_path {
 fn declared_and_wrapped_checks_run_like_the_plain_functions() {
     let checks = openecraft_core::checks::builtin();
     let mut queries = CheckQueries::default();
-    for e in openecraft_core::sample::EXAMPLES.iter().take(4) {
+    for e in openecraft_core::sample::EXAMPLES.iter() {
         let prj = (e.build)();
         let an = Analysis::build(&prj);
         let before: Vec<Issue> = openecraft_core::checks::apply_settings(

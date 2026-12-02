@@ -179,7 +179,10 @@ comprobación avisa de un nombre de página usado dos veces.
 el valor por defecto). El servidor MCP lo pasa como anotaciones de la herramienta
 (`readOnlyHint`, `destructiveHint`), según las cuales un cliente decide si pregunta a su
 usuario antes de una llamada; un plugin en Rust lo dice con `.effect(Effect::Read)`
-después de `reg.command(…)`. El título de una herramienta es su nombre en palabras
+después de `reg.command(…)`; `.scope(Scope::Local)` después de `reg.check(…)` dice que una
+comprobación solo lee lo que tiene cerca, y `Check::declared(name, title, read, run)`
+crea una comprobación que solo se ejecuta de nuevo cuando cambia su parte del proyecto
+(lo que devuelve `read`). El título de una herramienta es su nombre en palabras
 (`set_spares`: *Set spares*).
 
 `describe` se pide una vez cuando se carga el plugin; las comprobaciones se ejecutan tras
