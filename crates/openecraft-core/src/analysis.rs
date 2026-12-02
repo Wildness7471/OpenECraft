@@ -112,6 +112,8 @@ pub struct Cache {
     panels: PanelQueries,
     reports: ReportDb,
     checks: crate::ext::CheckQueries,
+    /// What changed in the project since the build before, for the next build only.
+    changes: Option<crate::changes::ChangeSet>,
 }
 
 impl Cache {
@@ -130,6 +132,20 @@ impl Cache {
     /// How many report tables were computed (not counting kept ones).
     pub fn reports_recomputed(&self) -> usize {
         self.reports.recomputed()
+    }
+
+    /// Tells the cache what changed in the project since its last build
+    /// ([`crate::history::History::changes_since`]): the next build compares only the pages
+    /// and enclosures the change set names with the ones it holds, instead of all of them.
+    /// Only for a project that differs from the last one built by these changes alone.
+    pub fn set_changes(&mut self, changes: crate::changes::ChangeSet) {
+        self.changes = Some(changes);
+    }
+
+    /// Pages and enclosures the last build compared with the ones the queries hold
+    /// (all of them without [`Cache::set_changes`]).
+    pub fn compared(&self) -> usize {
+        self.queries.compared() + self.index.compared() + self.panels.compared()
     }
 
     /// Pages scanned again by the last build (both netlists).
@@ -193,14 +209,19 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
+        // Old files keep page id 0 (or repeated ids): a change set names no page there.
+        let changes = cache.changes.take().filter(|_| {
+            let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
+            ids.len() == prj.pages.len() && !ids.contains(&0)
+        });
         let Cache { queries, routing: kept, index: queried, panels, reports: kept_reports, .. } = cache;
-        queries.sync(prj);
+        queries.sync_changed(prj, changes.as_ref());
         let (netlist, open) = queries.netlists(prj);
-        let idx = queried.build(prj);
+        let idx = queried.build_changed(prj, changes.as_ref());
         step(Step::Connections);
         let conns = queries.connections(prj, &netlist, &open);
         step(Step::Wiring);
-        panels.sync(prj, &conns);
+        panels.sync_changed(prj, &conns, changes.as_ref());
         let (mut wiring, open_wires) = panels.wiring(prj, &conns);
         // The queries are not shared between threads: these two run before the routing.
         let (field, changes) = (panels.field(prj, &conns), panels.changes(prj));
