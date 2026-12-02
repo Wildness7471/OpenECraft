@@ -4,7 +4,7 @@ Where the development of the roadmap stands, and how to pick it up again. Work h
 `Wildness7471/OpenECraft`, branch `arch/next`, one pull request per roadmap item. The maintainer approved code pull
 requests into `arch/next` and asked to continue as if the target architecture were approved.
 
-State on 2026-12-01.
+State on 2026-12-01, when the work split into three lanes.
 
 ## Merged into `arch/next`
 
@@ -26,28 +26,30 @@ State on 2026-12-01.
 | #16 | 1.11 | Komax, Schleuniger, Rittal wire machine exports |
 | #17 | 1.16 | Arrow keys in the ribbon, Add New in the pane menu |
 | #18 | 3.1 PR 1 | `ProjectStore` trait, memory and folder backends |
+| #19 | 1.17 | Command line with aliases, window and crossing selection, polar points |
+| #20 | 1.18 | 3D view culls and orders only the equipment in view (done-when not met: 60 fps, picking under 1 ms not proven) |
+| #21 | 1.19 | A page in a window of its own with the ribbon |
+| #22 | 2.3 PR 1 | Operation vocabulary and engine skeleton |
+| #23 | 3.1 PR 3 | `openecraft-store-sqlite` crate |
+| #24 | 1.24 | Plot style tables (.ctb, .stb), colour, grey and black-and-white output |
+| #25 | 1.14 | Section views, exploded views and dimensions on model view pages |
+| #26 | 2.6 PR 2 | Property IDs, extended property definitions |
+| #27 | 3.1 PR 2 | Every caller through `ProjectStore` |
+| #28 | 2.3 PR 2 | `History` over the engine |
+| #29 | 1.20 | Several projects open at once, each window naming its project |
+| #30 | 3.1 PR 4 | Project folder and `.oecproj` |
+| #31 | 2.6 PR 3 | Schema facade |
+| #34 | 2.3 PR 3 | Write guard and the ratchet `legacy_writes.txt` |
+| #36 | 1.21 | Workspaces per monitor setup (follow-ups in [progress/lane-c.md](progress/lane-c.md)) |
+| #37 | 2.4 A1 | `openecraft-query` engine crate (merge train 7) |
+| #38 | 3.1 PR 5 | Saving per operation (merge train 7) |
+| #39 | 2.6 PR 4 | Typed values, unit-aware read and write (merge train 7) |
 
-`arch/next` is at `773fd763`; `cargo test --workspace` passed there (3760 tests).
+## From here on: three lanes
 
-## Open, not merged
-
-| Branch | Item | State | Next step |
-| --- | --- | --- | --- |
-| `wip/merge-train-2` | #19-#22 | `arch/next` with #22, #21, #19 and #20 merged; conflicts resolved; gates **not run** | Run the three gates on it, fix, fast-forward `arch/next` to it; delete the four feature branches |
-| `feat/op-engine-skeleton` (PR #22) | 2.3 PR 1 | Reviewed, fixed | Merged by the train above |
-| `feat/page-windows` (PR #21) | 1.19 | Reviewed, fixed | Merged by the train above |
-| `feat/command-line` (PR #19) | 1.17 | Reviewed, fixed | Merged by the train above |
-| `feat/3d-view-speed` (PR #20) | 1.18 | Done-when not met (60 fps, picking under 1 ms not proven); CI failed on clippy `manual_is_multiple_of`, fixed at the branch tip | Merged by the train above; item stays open |
-| `feat/model-view-sections` | 1.14 | Implementation, review fixes and a merge of `arch/next` pushed; final gates and PR not done | Run gates, open the PR; `wip/model-view-sections-15` holds an older fix attempt, compare and delete |
-| `feat/prop-ids` | 2.6 PR 2 | `wip:` commit, unfinished | Finish with the item workflow |
-| `feat/store-callers` | 3.1 PR 2 | `wip:` commit, unfinished | Finish with the item workflow |
-| `feat/store-sqlite` | 3.1 PR 3 | `wip:` commit, unfinished | Finish with the item workflow |
-| `feat/plot-styles` | 1.24 | `wip:` commits, unfinished | Finish with the item workflow |
-
-## Next items after those
-
-2.3 PR 2 (History over the engine), then 2.3 PR 3 and 4 in series; 1.20 (needs 1.19); 1.21 (needs 1.20); 2.6 PR 3
-(after PR 2); 3.1 PR 4 (needs PR 1 and 3); 2.4 after 2.3. Plans: [plans/](plans/).
+Work continues on three computers, one lane each. State, claims, rules and the waiting questions are in
+[progress/README.md](progress/README.md) and the lane files there. The workflow script is
+[tools/phase-items.js](tools/phase-items.js).
 
 ## How the work runs
 
@@ -67,11 +69,4 @@ State on 2026-12-01.
 
 ## Questions waiting for the maintainer
 
-Asked one at a time, each with an explanation, a recommendation and what EPLAN does:
-
-1. The 14 rows marked as left out of the roadmap (groups A to D; EEC formats; EEC diagram editor).
-2. [D-AG05](decisions.md#d-ag05): how the content of a switched-off project option is kept.
-3. [0.12](decisions.md#d-0-12): review of the content of the generated benchmark projects.
-4. Confirm the provisional defaults [P-1 to P-7](decisions.md#provisional-defaults).
-5. Whether to merge PR #2 (`docs/architecture-first` into `docs/roadmap`).
-6. The limits of the 5,000-page benchmark, which were extrapolated, not measured.
+Moved to [progress/README.md](progress/README.md#questions-waiting-for-the-maintainer).
