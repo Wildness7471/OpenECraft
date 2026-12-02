@@ -364,7 +364,7 @@ fn base_modules_respect_their_rules() {
 const FORMATS_RULES: &[(&str, &[&str])] = &[
     ("pdf", &["analysis", "document", "frame", "geom", "model", "page_tree", "plotstyle", "render", "structure", "symbols", "text", "ttf"]),
     ("dwg", &["analysis", "dxf", "dxf_import", "model", "panel", "production"]),
-    ("export3d", &["analysis", "document", "harness_export", "model", "parts"]),
+    ("export3d", &["analysis", "document", "export3d", "harness_export", "model", "parts"]),
     ("exporters", &["crate::dwg", "crate::export3d", "crate::pdf", "exporters", "ext", "page_select", "params"]),
 ];
 
