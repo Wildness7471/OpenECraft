@@ -1,5 +1,8 @@
 # Lane D progress
 
+**Retired 2026-12-02.** There are three computers, so lane A owns 2.45 and 2.46 from now on and records
+them in [lane-a.md](lane-a.md). The history below stays as it was.
+
 Lane D owns roadmap [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`) and
 [2.46](../phase-2-object-model.md#2-46) (editor panes without `&mut App`). It runs on the computer of lane A, in a
 session of its own; since 2026-12-02 lane A's session runs it. Pull requests go into `arch/next`, titled `[D] <item>: <title>`.
