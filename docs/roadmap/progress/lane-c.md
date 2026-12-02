@@ -17,7 +17,7 @@ State on 2026-12-01.
 | 3.1 PR 8 | #51 | `feat/library-files` | Building |
 | 3.1 PR 9 | | | Docs and changelog |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
-| 1.18 S1 | #52 | `feat/pick-bvh` | Claimed, building: picking through `Bvh::ray` plus a pick benchmark (mean under 1 ms at 10,000 boxes) |
+| 1.18 S1 | #52 | `feat/pick-bvh` | Reviewed, in merge train. Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
 | 1.18 S2 | | | Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
 | 1.18 S3 | | | CPU paint order: test `may_hide` only for overlapping screen rects, heap of ready boxes (web and no-GL fallback) |
 | 1.21 follow-ups | #36 | | Merged; see below |
