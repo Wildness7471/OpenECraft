@@ -1,9 +1,11 @@
 //! The engine owns a project and changes it only by applying transactions
-//! of typed operations (`docs/roadmap/plans/2-3-operations.md`). This is the
-//! skeleton: the only operation is `Op::Legacy`, a before / after patch of
-//! top-level project fields. No front end uses it yet.
+//! of typed operations (`docs/roadmap/plans/2-3-operations.md`). `Op::Legacy` is a
+//! before / after patch of top-level project fields, what comparison finds; `Op::Typed`
+//! (`object.rs`) creates, deletes, sets, moves and reorders the pages and what they hold,
+//! addressed by hidden id.
 
 mod log;
+mod object;
 mod op;
 mod txn;
 
@@ -11,6 +13,7 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
+pub use object::{copy_objects, find, page_ops, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};
@@ -69,6 +72,25 @@ impl Engine {
             txn.command
         );
         self.run(&txn)?;
+        Ok(Some(self.record(txn)))
+    }
+
+    /// Like [`Engine::apply`] for ops that were applied to a working copy of the project,
+    /// `working`, as well: what the working copy holds beyond the ops (the fixups that
+    /// follow a change, such as the ids of new devices) joins the transaction as one
+    /// `Op::Legacy`, so that the step undoes it too. `None` when nothing changed.
+    pub fn apply_over(&mut self, mut txn: Txn, working: &Project) -> Result<Option<u64>, EngineError> {
+        self.run(&txn)?;
+        if let Some(rest) = Patch::between(&self.prj, working) {
+            // Taken from the engine's own project, so it fits.
+            rest.changes.iter().for_each(|c| c.after.put(&mut self.prj));
+            txn.ops.push(Op::Legacy(Box::new(rest)));
+        }
+        Ok((!txn.ops.is_empty()).then(|| self.record(txn)))
+    }
+
+    /// Logs an applied transaction and makes it the newest undo step of its client.
+    fn record(&mut self, txn: Txn) -> u64 {
         self.redo.remove(&txn.client);
         let seq = self.log.push(Kind::Do, txn.clone());
         let stack = self.undo.entry(txn.client).or_default();
@@ -76,7 +98,7 @@ impl Engine {
         if stack.len() > self.limit {
             stack.remove(0);
         }
-        Ok(Some(seq))
+        seq
     }
 
     pub fn undo_steps(&self, client: ClientId) -> usize {

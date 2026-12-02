@@ -124,3 +124,43 @@ fn replacing_the_project_changes_everything() {
     assert_eq!(h.changes_since(rev), ChangeSet::all());
     assert!(h.changes_since(h.rev).is_empty());
 }
+
+#[test]
+fn typed_ops_give_the_keys_of_the_objects_they_touch() {
+    use crate::engine::{Object, Op, Place, PropRef, TypedOp, Value, PROJECT};
+    let (prj, _, page) = setup();
+    let i = index(&prj, page);
+    let other = prj.pages.iter().find(|p| p.id != page).map(|p| p.id).unwrap();
+    let sym = prj.pages[i].symbols[0].id;
+    let of = |op: TypedOp| ChangeSet::of_ops(&[Op::Typed(op)]);
+    let new_sym = Object::Symbol(Box::new(crate::model::SymbolInst { id: 9_000_001, ..Default::default() }));
+    let new_page = Object::Page(Box::new(crate::model::Page { id: 9_000_002, ..Default::default() }));
+    assert_eq!(of(TypedOp::Create { at: Place { parent: page, index: 0 }, object: new_sym.clone() }), set(&[Input::Page(page)]));
+    assert_eq!(of(TypedOp::Delete { at: Place { parent: page, index: 0 }, object: new_sym }), set(&[Input::Page(page)]));
+    assert_eq!(of(TypedOp::Create { at: Place { parent: PROJECT, index: 0 }, object: new_page }), set(&[Input::Pages, Input::Page(9_000_002)]));
+    let moved = TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(1.0, 2.0))).unwrap();
+    assert_eq!(of(moved), set(&[Input::Page(page)]));
+    let renamed = TypedOp::set(&prj, page, PropRef::PageName, Value::Text("zz".into())).unwrap();
+    assert_eq!(of(renamed), set(&[Input::Page(page)]));
+    let (from, _) = crate::engine::find(&prj, sym).unwrap();
+    assert_eq!(of(TypedOp::Move { object: sym, from, to: Place { parent: other, index: 0 } }), set(&[Input::Page(page), Input::Page(other)]));
+    assert_eq!(of(TypedOp::Reorder { object: sym, parent: page, from: 0, to: 1 }), set(&[Input::Page(page)]));
+    assert_eq!(of(TypedOp::Reorder { object: page, parent: PROJECT, from: 0, to: 1 }), set(&[Input::Pages, Input::Page(page)]));
+    let obj = crate::engine::find(&prj, sym).unwrap().1;
+    assert_eq!(of(TypedOp::Update { object: sym, page, before: obj.clone(), after: obj }), set(&[Input::Page(page)]));
+}
+
+#[test]
+fn a_typed_step_in_the_history_reports_its_keys_and_undo_the_same() {
+    use crate::engine::{Op, PropRef, TypedOp, Value};
+    let (mut prj, mut h, page) = setup();
+    let sym = prj.pages[index(&prj, page)].symbols[0].id;
+    let rev = h.rev;
+    let op = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolRot, Value::Quarters(3)).unwrap());
+    op.apply(&mut prj).unwrap();
+    assert!(h.track_ops(&prj, vec![op], "rotate"));
+    assert_eq!(h.changes_since(rev), set(&[Input::Page(page)]));
+    let rev = h.rev;
+    h.undo(&mut prj);
+    assert_eq!(h.changes_since(rev), set(&[Input::Page(page)]));
+}

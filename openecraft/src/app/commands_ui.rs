@@ -326,14 +326,13 @@ impl App {
                 ctx.copy_text(clip.to_text());
                 self.editor.clip = Some(clip);
                 if cmd == Cmd::Cut {
-                    ops::delete(&mut self.session.prj.legacy_mut().pages[page], &items);
-                    self.editor.selection.clear();
+                    self.delete_items(page, &items, "cut");
                 }
             }
             Cmd::Paste => {
                 if let Some(clip) = self.editor.clip.clone() {
                     let at = self.editor.paste_point();
-                    self.editor.selection = ops::paste(self.session.prj.legacy_mut(), page, &clip, at);
+                    self.editor.selection = self.paste_items(page, &clip, at);
                     self.editor.set_tool(Tool::Select);
                     let n = self.editor.selection.len();
                     self.notify(ctx, super::counted(n, tr("1 object pasted"), tr_fmt!("{} objects pasted", n)));
@@ -373,8 +372,7 @@ impl App {
             Cmd::Redo => self.redo(),
             Cmd::Delete => {
                 let items = self.editor.items(&self.session.prj, page);
-                ops::delete(&mut self.session.prj.legacy_mut().pages[page], &items);
-                self.editor.selection.clear();
+                self.delete_items(page, &items, "delete");
             }
             Cmd::DeleteCompletely => self.delete_completely(ctx),
             Cmd::Rotate => {
@@ -663,6 +661,23 @@ impl App {
             }
             _ => {}
         }
+    }
+
+    /// Deletes the items of page `page` as one undo step of typed ops (undo brings back the
+    /// same objects under their ids), and clears the selection.
+    fn delete_items(&mut self, page: usize, items: &std::collections::BTreeSet<u64>, command: &str) {
+        if let Some(ops) = ops::delete_ops(&self.session.prj, page, items) {
+            // The ops were made from this very project: they fit.
+            _ = self.session.edit_ops(openecraft_core::engine::Origin::Editor, command, ops);
+        }
+        self.editor.selection.clear();
+    }
+
+    /// Pastes `clip` into page `page` as one undo step of typed ops; the ids of the new items.
+    fn paste_items(&mut self, page: usize, clip: &ops::Clip, at: openecraft_core::geom::P) -> std::collections::BTreeSet<u64> {
+        let Some((ids, ops)) = ops::paste_ops(&self.session.prj, page, clip, at) else { return Default::default() };
+        _ = self.session.edit_ops(openecraft_core::engine::Origin::Editor, "paste", ops);
+        ids
     }
 
     /// Deletes page `page` (undo brings it back).
