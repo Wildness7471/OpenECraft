@@ -100,7 +100,8 @@ impl Store {
                 let file = dir.join(format!("{name}.{OLD_EXT}"));
                 let project = Project::read_json(&std::fs::read_to_string(&file)?).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {e}", file.display())))?;
                 if project.format > FORMAT {
-                    return Err(invalid(newer_message(project.format)));
+                    log::error!("skipping {}: {}", file.display(), newer_message(project.format));
+                    continue;
                 }
                 let mut project = project;
                 project.normalize();
@@ -115,7 +116,8 @@ impl Store {
             } else {
                 let (project, conv, files) = folder::open_tracked(&path).map_err(invalid)?;
                 if conv.newer() {
-                    return Err(invalid(newer_message(conv.from)));
+                    log::error!("skipping {}: {}", path.display(), newer_message(conv.from));
+                    continue;
                 }
                 tracked.insert(name.clone(), Some(files));
                 project
