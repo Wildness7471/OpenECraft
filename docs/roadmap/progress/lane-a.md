@@ -5,7 +5,7 @@ Lane A owns roadmap [2.3](../plans/2-3-operations.md) (operations) from PR 4 to 
 queries, the navigator and commands that no open pull request claims. Pull requests go into `arch/next`, titled
 `[A] <item>: <title>`.
 
-State on 2026-12-01.
+State on 2026-12-02.
 
 ## Items
 
@@ -13,13 +13,15 @@ State on 2026-12-01.
 | --- | --- | --- | --- |
 | 2.3 PR 1 to 3 | #22, #28, #34 | | Merged (engine, History over it, write guard) |
 | 2.4 A1 | #37 | `feat/query-engine` | Merged (arch/next `92d752c1`) |
-| 2.3 PR 4 | #42 | `feat/commands-through-engine` | Claimed, building (commands run through the engine: CLI, MCP, website, Plugins tab) |
-| 2.3 PR 5 | | | After PR 4: typed ops for the core objects |
+| 2.3 PR 4 | #42 | `feat/commands-through-engine` | Merged, train 8 (arch/next `75cc99bb`); website logs as `Origin::Editor`; undo test covers commands without parameters plus 5 with |
+| 2.3 PR 5 | #46 | `feat/typed-ops` | Claimed, building (typed ops for the core objects) |
 | 2.3 PR 6 to N | | | After PR 5: one PR per `builtin/<area>.rs`, can run in parallel |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
-| 2.4 A2 | #43 | `feat/change-sets` | Claimed, building (change sets from the snapshot diff) |
-| 2.4 A3 | #44 | `feat/query-bench` | Claimed, building (bench harness, recompute counters, large-project generator) |
-| 2.4 B1 to B6 | | | After A2 |
+| 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
+| 2.4 A3 | #44 | `feat/query-bench` | Merged, train 8 (was already met by A1 and 1.1; pins the generator) |
+| 2.4 B1 | #47 | `feat/query-index` | Claimed, building |
+| 2.4 B2 | #48 | `feat/query-netlist` | Claimed, building |
+| 2.4 B3 to B6 | | | After B1 / B2 |
 | 2.4 C1 to C3 | | | After B |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
 
@@ -40,3 +42,6 @@ State on 2026-12-01.
   `cargo check -p openecraft-core` from clean before and after, merge with a train. Then 2.45 PR 2 (output formats)
   after 2.3 PR 5, PR 3 (analysis), and 2.46 after the editor part of 2.3 PR 6 to N. To judge on #45: the rules among
   the 16 moved modules are no longer pinned by CORE_RULES; `read_zip_limited` became `pub`.
+- Train 8 (2026-12-02): #42, #43, #44 and #45 merged into arch/next `75cc99bb`; all three gates green (3 known
+  warnings). Build scripts crash (`0xc0000005`) when a worktree sits in the Temp folder: keep train worktrees under
+  `.claude/worktrees/`.
