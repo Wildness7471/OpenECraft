@@ -67,6 +67,10 @@ pub struct Session {
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
+    /// The format of the file the project was read from when a newer version wrote it:
+    /// the project is read only and never written, since this version would stamp
+    /// data it does not know with its own format ([`Session::mark_newer`]).
+    newer: Option<u32>,
     /// A project folder (`.oecproj`) is saved per operation: the project as the folder
     /// holds it, which every committed change is written against ([`Session::commit`]).
     /// None: the project has no folder (Save writes it).
@@ -175,6 +179,7 @@ impl Session {
             saved,
             file_name,
             tracked,
+            newer: None,
             stored: None,
             store_failed: None,
             save_error: None,
@@ -212,6 +217,7 @@ impl Session {
             None => track(self.prj.legacy_mut(), file_name.as_deref()),
         };
         self.file_name = file_name;
+        self.newer = None;
         self.attach_store();
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
@@ -347,6 +353,32 @@ impl Session {
         self.store_failed = None;
     }
 
+    /// The project was read from a file a newer version wrote (`format`): it opens read
+    /// only and every save, also to a new file, is refused, because this version
+    /// would stamp data it cannot upgrade with its own format number.
+    pub fn mark_newer(&mut self, format: u32) {
+        self.newer = Some(format);
+        self.stored = None;
+    }
+
+    /// The format of the newer version that wrote the project, if one did.
+    pub fn newer_format(&self) -> Option<u32> {
+        self.newer
+    }
+
+    /// Why the editor shows the project read only, if it does.
+    pub fn read_only_reason(&self) -> Option<String> {
+        self.newer.map(|f| openecraft_i18n::tr_fmt!("Written by a newer version (format {}): open read-only", f))
+    }
+
+    /// The error a save of this project gets, if it may not be written.
+    pub fn refuse_write(&self) -> Result<(), String> {
+        match self.newer {
+            Some(f) => Err(openecraft_i18n::tr_fmt!("This project was written by a newer version (format {}) and cannot be saved: open it with that version", f)),
+            None => Ok(()),
+        }
+    }
+
     /// The project is saved per operation: it has a folder.
     pub fn saves_per_operation(&self) -> bool {
         self.stored.is_some()
@@ -366,6 +398,9 @@ impl Session {
     /// step. shortcut: on the calling thread, only the changed files; a writer thread
     /// when a write is seen to stop the window (plan 3-1 PR 3).
     fn flush_store(&mut self) {
+        if self.newer.is_some() {
+            return;
+        }
         let Some(base) = &self.stored else { return };
         if !self.dirty() || self.store_failed == Some(self.history.state()) {
             return;
@@ -535,7 +570,7 @@ impl Session {
                 self.open_in_background(plugins.checks().cloned().collect(), plugins.reports().cloned().collect());
             } else {
                 let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| std::mem::take(&mut self.analysis.routing));
-                self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a| plugins.check(p, a), &|_| {});
+                self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {});
                 self.analysis_rev = self.history.rev;
                 self.analysis_lang = lang;
                 if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
@@ -580,7 +615,7 @@ impl Session {
                 };
                 let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     openecraft_i18n::with_lang(lang, || {
-                        let an = analyse(&prj, &mut cache, None, reports, |p, a| openecraft_api::run_checks(&checks, p, a), &progress);
+                        let an = analyse(&prj, &mut cache, None, reports, |p, a, q| openecraft_api::run_checks_in(q, &checks, p, a), &progress);
                         (an, cache)
                     })
                 }));
@@ -729,7 +764,7 @@ impl Snapshot {
     /// the language of the editor when the snapshot was taken.
     pub fn analyse(&mut self) -> Analysis {
         let Snapshot { prj, cache, checks, reports, lang } = self;
-        openecraft_i18n::with_lang(*lang, || analyse(prj, cache, None, reports.clone(), |p, a| openecraft_api::run_checks(checks.iter(), p, a), &|_| {}))
+        openecraft_i18n::with_lang(*lang, || analyse(prj, cache, None, reports.clone(), |p, a, q| openecraft_api::run_checks_in(q, checks.iter(), p, a), &|_| {}))
     }
 }
 
@@ -753,14 +788,14 @@ pub fn search_routing(project: &str, lang: &str, prebuilt: &str) -> Result<Strin
 /// The analysis of `prj` with the reports and the issues `check` finds, telling
 /// `progress` each step; with `before`, the 3D routing is not searched
 /// ([`Analysis::build_kept`]).
-pub fn analyse(prj: &Project, cache: &mut Cache, before: Option<&openecraft_core::routing3d::Routing>, reports: impl IntoIterator<Item = Report>, check: impl Fn(&Project, &Analysis) -> Vec<Issue>, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
+pub fn analyse(prj: &Project, cache: &mut Cache, before: Option<&openecraft_core::routing3d::Routing>, reports: impl IntoIterator<Item = Report>, check: impl Fn(&Project, &Analysis, &mut openecraft_core::ext::CheckQueries) -> Vec<Issue>, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
     let mut an = match before {
         Some(before) => Analysis::build_kept(prj, cache, before),
         None => Analysis::build_progress(prj, cache, progress),
     };
     an.set_reports(reports);
     progress(Progress { step: Step::Checks, done: 0, total: 0 });
-    an.issues = check(prj, &an);
+    an.issues = check(prj, &an, cache.checks_mut());
     an.issues.sort_by_key(|i| i.severity);
     an
 }

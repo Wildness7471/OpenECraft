@@ -22,6 +22,7 @@
 //! project saved before.
 
 pub mod folder;
+pub mod library;
 pub mod merge;
 
 use crate::archive::{self, Conversion};
@@ -551,7 +552,7 @@ fn raw<T: Serialize>(value: &T) -> Raw {
 }
 
 /// Content of a JSON file: one line.
-fn line<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
+pub(crate) fn line<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
     let mut text = serde_json::to_string(value).map_err(unwritable)?;
     text.push('\n');
     Ok(text.into_bytes())
@@ -571,7 +572,7 @@ fn records<'a>(files: &'a Files, folder: &str) -> impl Iterator<Item = &'a Strin
 /// part numbers and names: characters that are not safe in file names are replaced,
 /// the hash keeps the names of different keys apart (also on file systems that
 /// ignore case).
-fn file_stem(key: &str) -> String {
+pub(crate) fn file_stem(key: &str) -> String {
     let name: String = key.chars().take(48).map(|c| if c.is_ascii_alphanumeric() || "-_+=.".contains(c) { c } else { '_' }).collect();
     format!("{name}~{}", &sha256(key.as_bytes())[..8])
 }
@@ -579,7 +580,7 @@ fn file_stem(key: &str) -> String {
 /// Path of the record file `stem` of `folder`. A project has thousands of devices
 /// and parts: `spread` puts their files into 16 folders, by the first digit of the
 /// hash in the name or the last hex digit of an id.
-fn record_path(folder: &str, stem: &str, spread: bool) -> String {
+pub(crate) fn record_path(folder: &str, stem: &str, spread: bool) -> String {
     if !spread {
         return format!("{folder}/{stem}.json");
     }

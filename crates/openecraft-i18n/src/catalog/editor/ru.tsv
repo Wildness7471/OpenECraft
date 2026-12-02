@@ -2522,6 +2522,7 @@ Workspaces	Рабочие пространства
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Рабочие пространства для схемы, компоновки шкафа, помощников монтажа проводов и сборки, рецензирования и предварительного планирования.
 Wrap width (mm)	Ширина переноса (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записать файл для другой системы; последующие импорты выявляют конфликты относительно этого экспорта
+Written by a newer version (format {}): open read-only	Записан более новой версией (формат {}): открыт только для чтения
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ГГГГ-ММ-ДД
 You may only view this project.	Вы можете только просматривать этот проект.

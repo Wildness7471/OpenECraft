@@ -270,7 +270,7 @@ impl SegmentUse {
     }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Plan {
     pub cables: Vec<FieldCable>,
     pub segments: Vec<SegmentUse>,

@@ -5,6 +5,19 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Faster 3D view without a graphics card:** the painting order of the equipment only
+  compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
+  instead of 420 ms).
+- **Report tables are kept between edits:** the rack elevation and the PV strings report are computed again only when the panel layout, the parts or the language changed; the other reports are computed again after every change, as before.
+- **Defined properties in the editor and the tables:** the property definition editor sets
+  the object classes a property applies to, a quantity with its unit group and display
+  unit, bounds and a pattern; the value of a quantity is typed as `5.5 kW` or as a number
+  with a unit chosen in a list. The tables of devices, cables and pages get a column for
+  every property defined by the project, in the unit asked for (`table_get` takes
+  `units`), edited, filled and exported as CSV like the others. The star-delta example
+  gains a drive power in kW on its motor.
+  A number typed into such a column is read in the unit the column shows, a CSV names the
+  column by its property key, and the device list report gets the same columns.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as
@@ -14,9 +27,22 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   pages, symbols, wires and texts, devices, cables and property definitions, also in split
   projects and archives. Older files are converted when opened, with a backup of the
   original, and `convert_project` converts them without opening the editor.
+- **Files of a newer format open read-only:** a project a newer version wrote opens read
+  only in the editor, and Save, Save As and the automatic save refuse it, so the data
+  this version does not know is never stamped with an older format number. The command
+  line and the MCP server refuse to save it, and the project server neither opens nor
+  accepts a project of a newer format.
 - **Faster clicks in large 3D layouts:** a click in the 3D view finds the device under the
   pointer through the tree of the boxes instead of projecting the whole scene (about a
   microsecond on 10,000 boxes).
+- **Checks say what they read:** a check of a plugin can say `"scope": "local"` or `"global"` in its answer to `describe` (default `global`), and a check in Rust can declare the part of the project it reads and then runs again only when that part changes ([plugins](docs/plugins.md)).
+- **Library items are files:** a project folder holds the parts the project uses, its user
+  symbols, title blocks, plot frames and report schemes as readable files, one per item,
+  in `library/general/<kind>/` (pretty JSON, the same bytes under every save, so they
+  merge as text in git). A save rewrites only the items that changed, keeps an item file
+  another program changed, and moves the items of a folder written before out of its
+  `data/` files. A project archive (`.oecz`) carries the `library/` files.
+
 - **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,

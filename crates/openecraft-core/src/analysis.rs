@@ -10,7 +10,9 @@ pub use crate::parallel::{join, par_map, par_map_n, threads};
 use crate::model::{Project, ReportId};
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
+use crate::report_queries::ReportDb;
 use crate::table::Table;
+pub use queries::PanelQueries;
 use openecraft_i18n::tr;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -52,8 +54,8 @@ pub struct Analysis {
     /// Reports the tables come from: the built-in ones until the host sets the
     /// reports of its registry ([`Analysis::set_reports`]).
     reports: Vec<Report>,
-    /// Generated report tables.
-    tables: Mutex<HashMap<ReportId, Arc<Table>>>,
+    /// The report tables as queries, kept with the [`Cache`] from analysis to analysis.
+    report_db: ReportDb,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
 }
@@ -106,9 +108,17 @@ pub struct Cache {
     queries: NetQueries,
     routing: crate::routing3d::Cache,
     index: crate::index::IndexDb,
+    panels: PanelQueries,
+    reports: ReportDb,
+    checks: crate::ext::CheckQueries,
 }
 
 impl Cache {
+    /// The results of the checks that declare what they read, kept from build to build.
+    pub fn checks_mut(&mut self) -> &mut crate::ext::CheckQueries {
+        &mut self.checks
+    }
+
     /// Pages scanned again by the last build (both netlists).
     pub fn scanned(&self) -> usize {
         self.queries.scanned()
@@ -170,30 +180,29 @@ impl Analysis {
     fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
-        let Cache { queries, routing: kept, index: queried } = cache;
+        let Cache { queries, routing: kept, index: queried, panels, reports: kept_reports, .. } = cache;
         queries.sync(prj);
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build(prj);
         step(Step::Connections);
         let conns = queries.connections(prj, &netlist, &open);
         step(Step::Wiring);
-        let (mut wiring, open_wires) = panel::virtual_wiring(prj, &conns);
+        panels.sync(prj, &conns);
+        let (mut wiring, open_wires) = panels.wiring(prj, &conns);
+        // The queries are not shared between threads: these two run before the routing.
+        let (field, changes) = (panels.field(prj, &conns), panels.changes(prj));
         step(Step::Routing);
-        // The field plan and the revision marks do not need the routing.
-        let ((routing, routes_pending), (field, changes)) = join(
-            || match before {
-                None => (crate::routing3d::analyse_cached(prj, &mut wiring, &conns, &open, kept, &|done, total| progress(Progress { step: Step::Routing, done, total })), false),
-                Some(before) => match crate::routing3d::kept(prj, &mut wiring, &conns, &open, kept) {
-                    Some(routing) => (routing, false),
-                    // Only control points changed: the routes they lead searched again now,
-                    // among the others where they lie, until the whole routing is done.
-                    None => (crate::routing3d::rerouted(prj, &mut wiring, &conns, &open, kept).unwrap_or_else(|| before.interim(prj.layout.enclosures.len())), true),
-                },
+        let (routing, routes_pending) = match before {
+            None => (crate::routing3d::analyse_cached(prj, &mut wiring, &conns, &open, kept, &|done, total| progress(Progress { step: Step::Routing, done, total })), false),
+            Some(before) => match crate::routing3d::kept(prj, &mut wiring, &conns, &open, kept) {
+                Some(routing) => (routing, false),
+                // Only control points changed: the routes they lead searched again now,
+                // among the others where they lie, until the whole routing is done.
+                None => (crate::routing3d::rerouted(prj, &mut wiring, &conns, &open, kept).unwrap_or_else(|| before.interim(prj.layout.enclosures.len())), true),
             },
-            || (crate::field::plan(prj, &conns), crate::revision::pending(prj)),
-        );
+        };
         step(Step::Ducts);
-        let fill = panel::duct_fill(prj, &wiring, &crate::routing3d::duct_contents(prj, &routing));
+        let fill = panels.duct_fill(prj, &wiring, &crate::routing3d::duct_contents(prj, &routing));
         Analysis {
             id: NEXT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             index: idx,
@@ -203,14 +212,14 @@ impl Analysis {
             wiring,
             open_wires,
             changes,
-            ends: crate::production::Ends::new(prj, &conns),
+            ends: panels.ends(prj, &conns),
             connections: conns,
             duct_fill: fill,
             routing,
             routes_pending,
             field,
             reports: Vec::new(),
-            tables: Mutex::default(),
+            report_db: kept_reports.share(),
             layout: Mutex::default(),
         }
     }
@@ -224,29 +233,28 @@ impl Analysis {
     /// Takes the reports of the host's registry (built-in and of plugins).
     pub fn set_reports(&mut self, reports: impl IntoIterator<Item = Report>) {
         self.reports = reports.into_iter().collect();
-        self.clear_reports();
+        self.report_db.register(&self.reports);
     }
 
     /// The table of a report: generated on the first call (from the project the
-    /// analysis was built from) and kept. `None` for a report that is not registered.
+    /// analysis was built from) and kept, also for the analyses built next with the
+    /// same [`Cache`] while what the report reads stays as it is ([`crate::report_queries`]).
+    /// `None` for a report that is not registered.
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
-        if let Some(t) = self.tables.lock().ok().and_then(|m| m.get(&id).cloned()) {
-            return Some(t);
-        }
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
-        let table = Arc::new((r.run)(prj, self).unwrap_or_default());
-        if let Ok(mut m) = self.tables.lock() {
-            m.insert(id, table.clone());
-        }
-        Some(table)
+        Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())))
     }
 
-    /// Forgets the generated tables (e.g. after a change of the language).
+    /// How many report tables the queries computed so far, for tests.
+    #[cfg(test)]
+    pub(crate) fn reports_computed(&self) -> usize {
+        self.report_db.recomputed()
+    }
+
+    /// Forgets the findings of the layout checks. The report tables follow the language
+    /// and the project as queries and need no clearing.
     pub fn clear_reports(&self) {
-        if let Ok(mut m) = self.tables.lock() {
-            m.clear();
-        }
         if let Ok(mut m) = self.layout.lock() {
             m.clear();
         }
@@ -268,5 +276,6 @@ impl Analysis {
 
 }
 
+mod queries;
 #[cfg(test)]
 mod tests;
