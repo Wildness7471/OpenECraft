@@ -318,7 +318,7 @@ impl Session {
             && !self.searched
             && self.opening.is_none()
             && !self.prj.layout.enclosures.is_empty()
-            && (self.stale || self.analysis_rev != self.history.rev || self.analysis_lang != openecraft_i18n::lang())
+            && self.analysis_outdated(openecraft_i18n::lang())
     }
 
     /// Puts the files of the split project in place as an earlier run of the app
@@ -586,23 +586,11 @@ impl Session {
         }
     }
 
-    /// The analysis needs a build: the language, the plugins or the project changed. The
-    /// project changed when the change sets of the history since the analysis
-    /// ([`History::changes_since`]) are not empty; the queries of the cache then take
-    /// from the build what they have to compute again (an edit that is undone before the
-    /// frame computes nothing).
-    fn analysis_outdated(&mut self, lang: openecraft_i18n::Lang) -> bool {
-        if self.stale || self.analysis_lang != lang {
-            return true;
-        }
-        if self.analysis_rev == self.history.rev {
-            return false;
-        }
-        if self.history.changes_since(self.analysis_rev).is_empty() {
-            self.analysis_rev = self.history.rev;
-            return false;
-        }
-        true
+    /// The analysis needs a build: the language, the plugins or the project (revision)
+    /// changed. The queries of the cache then take from the build what they have to
+    /// compute again (an edit that is undone before the frame computes nothing).
+    fn analysis_outdated(&self, lang: openecraft_i18n::Lang) -> bool {
+        self.stale || self.analysis_lang != lang || self.analysis_rev != self.history.rev
     }
 
     /// The query databases of the analysis, for counters.
