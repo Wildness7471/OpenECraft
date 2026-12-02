@@ -158,9 +158,18 @@ Layers, bottom up (a module may use its own layer and the layers below):
    symbol for a placed symbol, the conversion, the rooms and doors in the drawing of a
    floor plan and their building in the layout; `docs/epr-format.md`).
 8. Project files, sharing, verification: `archive`, `storage` (the project as a set of
-   files: the split format for version control), `store` (`ProjectStore`: a project
+   files: the split format for version control; `storage/library` writes the items of a
+   project's library, one pretty JSON file each), `store` (`ProjectStore`: a project
    as a store of changesets, with a memory and a split folder backend and the conformance
-   suite every backend runs), `share` (share links: the project in
+   suite every backend runs; `store/layout` is the project folder `Name.oecproj`:
+   manifest with name, format, layout, project ID and standards, `project.json`,
+   `pages/`, `data/`, `documents/`, `models/` and `library/general/<kind>/<stem>.json`
+   for parts, symbols, title blocks, plot frames, report schemes and macros, `FOLDER_LAYOUT` 2 once library files
+   exist; it saves every committed change, only the files that changed, and packs the
+   folder as an `.oecz` archive of version 3, versions 1 and 2 still read; the files of
+   one save are not journaled across files, unlike the split project's `.oecp-save`;
+   the SQLite backend lives in `openecraft-store-sqlite` and no front end uses it yet),
+   `share` (share links: the project in
    the address of the web editor), `collab`, `projects`, `verify`, `sample`,
    `project_templates` (bundled and user templates, their parameters, formulas and page
    conditions, the templates folder; the bundled motor starters are drawn with the
