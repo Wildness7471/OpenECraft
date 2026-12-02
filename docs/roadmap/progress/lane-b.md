@@ -23,6 +23,7 @@ State on 2026-12-01.
 | 2.14 | #62 | `feat/prop-overrides` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
 | 2.8 PR 1 | #78 | `feat/prop-arrangements` | Reviewed and fixed: every placement setting of an arrangement, drawn through `Draw`; waits for #77 |
 | 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Building, stacked on #78: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
+| 2.7 | | | Plan written ([2-7-format-language.md](../plans/2-7-format-language.md), 8 PRs); PR 1 next |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
@@ -42,4 +43,12 @@ State on 2026-12-01.
 
 ## Questions for the maintainer
 
-None yet.
+From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
+first option until answered.
+
+1. Format suite on the web: `wasm32-wasip1` with `wasmtime`, or `wasm-bindgen-test` on `wasm32-unknown-unknown`?
+2. Regex backreferences and look-arounds: out of 2.7 (later `fancy-regex`), or drop them from `properties.md`?
+3. Plugin functions in formats: leave to 2.12 (lane A), or build in 2.7?
+4. Step budget: fixed 10,000 steps, or a project setting with a maximum?
+5. Error values: `#ERR` with the message in the tooltip plus a check finding, or an empty value?
+6. Template formulas: keep the template dialect, or convert stored ones once through `archive::convert`?
