@@ -69,7 +69,7 @@ impl<'a> Ctx<'a> {
     /// (`ops`, `sections`, `numbering`, ...): `f` runs on a copy, and what it did to the
     /// pages and what they hold becomes typed ops ([`project_ops`]) that are recorded and
     /// applied. A failing `f` changes nothing; so does a change that typed ops do not
-    /// express (the fields of the project besides its pages): that is an error, never a
+    /// express (the fields of the project besides its pages, device rows and parts): that is an error, never a
     /// silent `Legacy` op, so a command that needs it uses [`Ctx::legacy_edit`] until ops
     /// of its own exist.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
@@ -98,7 +98,7 @@ impl<'a> Ctx<'a> {
     }
 }
 
-/// What turns `before` into `after`: typed ops for the pages where they express it, and a
+/// What turns `before` into `after`: typed ops for the pages, device rows and parts where they express it, and a
 /// patch of the rest (all of it when the pages cannot be expressed).
 fn split(before: &Project, after: &Project) -> (Vec<TypedOp>, Option<Patch>) {
     let mut pages_only = before.clone();
@@ -113,7 +113,7 @@ fn split(before: &Project, after: &Project) -> (Vec<TypedOp>, Option<Patch>) {
 
 /// The typed ops that turn `before` into `after`: deletes, then the new order of the pages
 /// that stay, then creates, then the changes of fields and of what stays. `None` when typed
-/// ops do not express the difference (a field of the project besides its pages differs,
+/// ops do not express the difference (a field of the project besides its pages, device rows and parts differs,
 /// objects of a kind changed their order, ids repeat): the ops are applied to a copy of
 /// `before` and must give `after` exactly.
 pub fn project_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
