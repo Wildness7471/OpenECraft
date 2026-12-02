@@ -92,6 +92,7 @@ pub mod protection;
 pub mod render;
 pub mod schema;
 pub mod report_blocks;
+pub mod report_queries;
 pub mod reports;
 pub mod review;
 pub mod revision;

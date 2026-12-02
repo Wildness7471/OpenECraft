@@ -1230,6 +1230,7 @@ pub enum Align {
 }
 
 /// A wire's stretch in a duct.
+#[derive(Clone, Debug, PartialEq)]
 pub struct Stretch {
     pub from: f32,
     pub to: f32,

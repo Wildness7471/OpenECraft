@@ -13,7 +13,7 @@ use super::split_folder::{self, Saved};
 use super::{Changeset, Loaded};
 use crate::archive::{self, ArchiveOptions, Conversion};
 use crate::model::Project;
-use crate::storage::{self, Files, EMBEDDED, FILE_REF};
+use crate::storage::{self, library, Files, EMBEDDED, FILE_REF};
 use crate::zip::{self, ZipWriter};
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -26,10 +26,10 @@ const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
 /// The index of the split format on disk.
 const INDEX_FILE: &str = "project.json";
-const LIBRARY: &str = "library";
+const LIBRARY: &str = library::DIR;
 const MANIFEST_FILE: &str = "manifest.json";
 const PDF_FILE: &str = "project.pdf";
-const ATTRIBUTES: &str = "# OpenECraft project folder: no conversion of line ends, merged record by record\n# (git config merge.openecraft.driver, see docs/command-line.md).\n*.oecproj -text\nproject.json -text merge=openecraft\npages/*.json -text merge=openecraft\ndata/**/*.json -text merge=openecraft\ndocuments/** binary\nmodels/** binary\n";
+const ATTRIBUTES: &str = "# OpenECraft project folder: no conversion of line ends, merged record by record\n# (git config merge.openecraft.driver, see docs/command-line.md).\n*.oecproj -text\nproject.json -text merge=openecraft\npages/*.json -text merge=openecraft\ndata/**/*.json -text merge=openecraft\ndocuments/** binary\nmodels/** binary\nlibrary/**/*.json -text\n";
 const IGNORE: &str = "# OpenECraft: lock and files of a save in progress\n.lock\n*.tmp\n";
 
 /// Hashes of the files of a folder as they were when its project was read or last
@@ -136,10 +136,21 @@ impl ProjectFolder {
     pub fn open(manifest: &Path) -> Result<ProjectFolder, String> {
         let bytes = std::fs::read(manifest).map_err(|e| cannot_read(manifest, &e))?;
         let data: Manifest = serde_json::from_slice(&bytes).map_err(|e| tr_fmt!("Not a valid project file: {}", e))?;
-        if data.layout > storage::LAYOUT {
+        if data.layout > FOLDER_LAYOUT {
             return Err(tr_fmt!("The project was written by a newer version (file layout {})", data.layout));
         }
         Ok(ProjectFolder { manifest_path: manifest.to_path_buf(), manifest: data })
+    }
+
+    /// Raises the layout of the manifest on disk before library files appear.
+    fn stamp(&self, layout: u32) -> Result<(), String> {
+        let base = ProjectFolder::open(&self.manifest_path).map_or_else(|_| self.manifest.clone(), |f| f.manifest);
+        if base.layout >= layout {
+            return Ok(());
+        }
+        let json = serde_json::to_string_pretty(&Manifest { layout, ..base }).map_err(|e| e.to_string())? + "
+";
+        write_atomic(&self.manifest_path, json.as_bytes())
     }
 
     fn dir(&self) -> &Path {
@@ -163,6 +174,16 @@ impl ProjectFolder {
                 files.insert(rel, content);
             }
         }
+        let mut items = Files::new();
+        for path in walk(&dir.join(LIBRARY)) {
+            let rel = rel_path(dir, &path);
+            if library::is_file(&rel) {
+                let content = std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
+                seen.insert(rel.clone(), storage::sha256(&content));
+                items.insert(rel, content);
+            }
+        }
+        library::restore(&mut files, &items)?;
         let named = format!("\"{FILE_REF}{EMBEDDED}");
         let mut wanted = BTreeSet::new();
         for content in files.values() {
@@ -192,22 +213,29 @@ impl ProjectFolder {
         let mut prj = prj.clone();
         prj.sync_device_ids();
         prj.format = prj.file_format();
-        let files = storage::split(&prj)?;
+        let mut files = storage::split(&prj)?;
+        library::extract(&mut files)?;
         let dir = self.dir();
         make_dir(&dir.join(MODELS))?;
         // shortcut: a folder this process did not read is taken as it is now, so a save over it keeps nothing of others
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.manifest_path).cloned()).unwrap_or_else(|| hash_disk(dir));
         let mut saved = Saved::default();
-        // The index last: it names the files that belong to the project.
-        let rest = files.iter().filter(|(name, _)| *name != storage::INDEX);
-        for (name, content) in rest.chain(files.get_key_value(storage::INDEX)) {
+        let layout = layout_of(files.keys());
+        if layout > self.manifest.layout {
+            self.stamp(layout)?;
+        }
+        // The library files first (the record files lose their items), the index last.
+        for (name, content) in write_order(files.iter()) {
             write_file(dir, name, content, &mut seen, &mut saved)?;
         }
         // Pages and records the project dropped, and embedded files it replaced: only
         // those it read itself; the others came from elsewhere.
-        for top in ["pages", "data", DOCUMENTS] {
+        for top in ["pages", "data", DOCUMENTS, LIBRARY] {
             for path in walk(&dir.join(top)) {
                 let rel = rel_path(dir, &path);
+                if top == LIBRARY && !library::is_file(&rel) {
+                    continue;
+                }
                 let named = if top == DOCUMENTS { format!("{EMBEDDED}{}", &rel[DOCUMENTS.len() + 1..]) } else { rel.clone() };
                 if (top == DOCUMENTS || rel.ends_with(".json")) && !files.contains_key(&named) {
                     let known = match seen.get(&rel) {
@@ -231,7 +259,7 @@ impl ProjectFolder {
         }
         // The ID and the standards may have been changed on disk meanwhile.
         let base = ProjectFolder::open(&self.manifest_path).map_or_else(|_| self.manifest.clone(), |f| f.manifest);
-        let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout: storage::LAYOUT, ..base };
+        let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout, ..base };
         let json = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())? + "\n";
         if std::fs::read(&self.manifest_path).map_or(true, |old| old != json.as_bytes()) {
             write_atomic(&self.manifest_path, json.as_bytes())?;
@@ -250,12 +278,22 @@ impl ProjectFolder {
         let dir = self.dir();
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.manifest_path).cloned()).unwrap_or_else(|| hash_disk(dir));
         let mut saved = Saved::default();
-        let all = [&changes.pages, &changes.records, &changes.files];
-        let named = all.iter().flat_map(|set| set.iter()).filter(|(name, _)| *name != storage::INDEX);
-        for (name, content) in named.chain(changes.records.get_key_value(storage::INDEX)) {
+        // The items of the library go to their own files; their record files in `data/`
+        // (a folder written before) go with them.
+        let mut records = changes.records.clone();
+        let mut removed = changes.removed.clone();
+        removed.extend(library::extract(&mut records)?);
+        removed.extend(library::removals(&changes.removed));
+        removed.extend(library::stale(&records, &changes.records, seen.keys()));
+        let all = [&changes.pages, &records, &changes.files];
+        let layout = layout_of(all.iter().flat_map(|set| set.keys()));
+        if layout > self.manifest.layout {
+            self.stamp(layout)?;
+        }
+        for (name, content) in write_order(all.iter().flat_map(|set| set.iter())) {
             write_file(dir, name, content, &mut seen, &mut saved)?;
         }
-        for name in &changes.removed {
+        for name in &removed {
             let rel = disk_name(name);
             let path = dir.join(&rel);
             let known = match (seen.get(&rel), std::fs::read(&path)) {
@@ -308,16 +346,18 @@ impl ProjectFolder {
             prj.baselines.clear();
             prj.wiring_marks.clear();
         }
-        let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout: storage::LAYOUT, ..self.manifest.clone() };
+        let mut split = storage::split(&prj)?;
+        library::extract(&mut split)?;
+        let layout = layout_of(split.keys());
+        let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout, ..self.manifest.clone() };
         let manifest_name = self.manifest_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| format!("{}.{EXT}", file_stem(&prj.info.name)));
         let mut entries: Vec<(String, Vec<u8>)> = vec![(manifest_name, (serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())? + "\n").into_bytes())];
-        let split = storage::split(&prj)?;
         entries.extend(split.get_key_value(storage::INDEX).into_iter().chain(split.iter().filter(|(n, _)| *n != storage::INDEX)).map(|(n, c)| (disk_name(n), c.clone())));
         entries.extend([(".gitattributes".to_string(), ATTRIBUTES.as_bytes().to_vec()), (".gitignore".to_string(), IGNORE.as_bytes().to_vec())]);
         for top in [MODELS, LIBRARY] {
             for path in walk(&self.dir().join(top)) {
                 let rel = rel_path(self.dir(), &path);
-                if !volatile(&rel) {
+                if !volatile(&rel) && !library::is_file(&rel) {
                     entries.push((rel, std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?));
                 }
             }
@@ -393,6 +433,23 @@ fn volatile(rel: &str) -> bool {
     rel.split('/').any(|c| matches!(c, ".cache" | "output" | "history")) || [".tmp", ".lock", ".journal", "-journal", "-wal", "-shm"].iter().any(|e| file.ends_with(e))
 }
 
+/// Version of the folder format: 2 once `library/` holds files (an older version
+/// would ignore them and overwrite their items with stale ones); `storage::LAYOUT`,
+/// which the split and archive formats of released versions share, stays 1.
+const FOLDER_LAYOUT: u32 = 2;
+
+fn layout_of<'a>(names: impl IntoIterator<Item = &'a String>) -> u32 {
+    if names.into_iter().any(|n| library::is_file(n)) { FOLDER_LAYOUT } else { storage::LAYOUT }
+}
+
+/// Library files first, the index last, the rest between: the record files lose their
+/// items, so a failure after them must not leave the items nowhere.
+fn write_order<'a>(files: impl Iterator<Item = (&'a String, &'a Vec<u8>)>) -> Vec<(&'a String, &'a Vec<u8>)> {
+    let mut files: Vec<_> = files.collect();
+    files.sort_by_key(|(name, _)| if name.starts_with("library/") { 0 } else if *name == storage::INDEX { 2 } else { 1 });
+    files
+}
+
 /// Writes one file of the split format into the folder unless it holds the content
 /// already; a file another program changed since it was read is kept and counted.
 fn write_file(dir: &Path, name: &str, content: &[u8], seen: &mut Seen, saved: &mut Saved) -> Result<(), String> {
@@ -454,8 +511,11 @@ fn remember(manifest: &Path, seen: Seen) {
 /// The files of the folder as they are now.
 fn hash_disk(dir: &Path) -> Seen {
     let mut seen = Seen::new();
-    for top in ["pages", "data", DOCUMENTS] {
+    for top in ["pages", "data", DOCUMENTS, LIBRARY] {
         for path in walk(&dir.join(top)) {
+            if top == LIBRARY && !library::is_file(&rel_path(dir, &path)) {
+                continue;
+            }
             let hash = if top == DOCUMENTS { String::new() } else { std::fs::read(&path).map(|c| storage::sha256(&c)).unwrap_or_default() };
             seen.insert(rel_path(dir, &path), hash);
         }
