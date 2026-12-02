@@ -34,3 +34,9 @@ State on 2026-12-01.
   fan PR 6 to N out wide; give the "reads everything" wrapper (P-5) a ratchet file like `legacy_writes.txt` in the
   2.4 PR that adds it (B5/B6). Lane D's 2.45 (`openecraft-base` leaf crate) merges after lane A's train of #42 to #44
   or rebases onto it; lane A tells lane D before PR 5 merges.
+- 2026-12-01: lane A took over lane D ([lane-d.md](lane-d.md)) from the architecture review session. Order: after the
+  train of #42 to #44, merge arch/next into `refactor/core-base` (#45, 2.45 PR 1), fix the CORE_RULES and
+  `docs/architecture.md` lines, run all three gates including the full `cargo test --workspace`, measure
+  `cargo check -p openecraft-core` from clean before and after, merge with a train. Then 2.45 PR 2 (output formats)
+  after 2.3 PR 5, PR 3 (analysis), and 2.46 after the editor part of 2.3 PR 6 to N. To judge on #45: the rules among
+  the 16 moved modules are no longer pinned by CORE_RULES; `read_zip_limited` became `pub`.
