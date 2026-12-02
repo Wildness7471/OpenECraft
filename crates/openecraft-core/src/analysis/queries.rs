@@ -24,6 +24,7 @@
 //!
 //! The legacy functions stay beside them as the oracle of the equality tests.
 
+use crate::changes::ChangeSet;
 use crate::field::{self, Field, Plan};
 use crate::model::panel::{Enclosure, ItemKind, PanelItem};
 use crate::model::{Page, Project, SymbolInst};
@@ -224,17 +225,42 @@ pub struct PanelQueries {
     db: Db,
     enclosures: Vec<Held>,
     pages: Vec<Arc<Page>>,
+    /// The numbers of pages and enclosures of the last sync; none before it.
+    shape: Option<(usize, usize)>,
+    /// Pages and enclosures the last sync read again or compared.
+    compared: usize,
 }
 
 impl PanelQueries {
     /// Takes the project and its connections as the inputs of the queries; only what
     /// differs from the last call changes an input.
     pub fn sync(&mut self, prj: &Project, conns: &[Connection]) {
+        self.sync_changed(prj, conns, None);
+    }
+
+    /// Like [`PanelQueries::sync`] for a project that differs from the last one synced by
+    /// `changes` only: a page or enclosure they do not name is not read again, the project
+    /// beyond them only when they name more than pages. `None`: compare everything.
+    pub fn sync_changed(&mut self, prj: &Project, conns: &[Connection], changes: Option<&ChangeSet>) {
         let low = Durability::Low;
+        self.compared = 0;
+        let beyond = changes.is_none_or(ChangeSet::beyond_pages);
+        // A database that holds nothing yet takes everything.
+        let shape = (prj.pages.len(), prj.layout.enclosures.len());
+        let known = changes.filter(|_| self.shape == Some(shape));
+        self.shape = Some(shape);
         self.db.set_input("conns", &(), conns.to_vec(), low);
-        self.db.set_input("rest", &(), bare(prj), low);
+        if beyond {
+            self.db.set_input("rest", &(), bare(prj), low);
+            self.db.set_input("field", &(), prj.field.clone(), low);
+            self.db.set_input("revisions", &(), prj.revisions.clone(), low);
+        }
         self.db.set_input("pages", &(), prj.pages.len(), low);
         for (i, p) in prj.pages.iter().enumerate() {
+            if known.is_some_and(|c| !c.page_may_differ(p.id)) {
+                continue;
+            }
+            self.compared += 1;
             let symbols: Vec<SymbolInst> = p
                 .symbols
                 .iter()
@@ -246,11 +272,12 @@ impl PanelQueries {
                 .collect();
             self.db.set_input("symbols", &(i as u64), symbols, low);
         }
-        self.db.set_input("field", &(), prj.field.clone(), low);
-        self.db.set_input("revisions", &(), prj.revisions.clone(), low);
         // The pages the revision changes are compared on matter with a released revision only.
         if crate::revision::last_released(prj).is_some() {
             for (i, p) in prj.pages.iter().enumerate() {
+                if self.pages.get(i).is_some() && known.is_some_and(|c| !c.page_may_differ(p.id)) {
+                    continue;
+                }
                 if self.pages.get(i).is_none_or(|have| **have != *p) {
                     let new = Arc::new(p.clone());
                     match self.pages.get_mut(i) {
@@ -266,6 +293,10 @@ impl PanelQueries {
         self.enclosures.truncate(enclosures.len());
         self.db.set_input("enclosures", &(), enclosures.len(), low);
         for (ei, e) in enclosures.iter().enumerate() {
+            if known.is_some_and(|c| !c.enclosure_may_differ(e.id)) {
+                continue;
+            }
+            self.compared += 1;
             if self.enclosures.get(ei).is_none_or(|have| **have != *e) {
                 let new = Arc::new(e.clone());
                 match self.enclosures.get_mut(ei) {
@@ -275,6 +306,11 @@ impl PanelQueries {
                 self.db.set_input("enclosure", &(ei as u64), new, low);
             }
         }
+    }
+
+    /// Pages and enclosures the last [`PanelQueries::sync`] read again or compared.
+    pub fn compared(&self) -> usize {
+        self.compared
     }
 
     /// How often the query of this name ran since the first sync.

@@ -3,6 +3,7 @@
 //! [`IndexDb`] feeds a project to the engine and keeps the results from build to build;
 //! [`Index::build`] stays as the legacy path the tests compare with.
 
+use crate::changes::ChangeSet;
 use super::{DeviceEntry, Index, Loc};
 use crate::model::{DeviceBoxRole, Page, PageKind, Project};
 use crate::symbols::Func;
@@ -112,19 +113,35 @@ fn project_index(db: &Db, _: ()) -> Result<Index, Error> {
 pub struct IndexDb {
     db: Db,
     pages: BTreeMap<PageKey, Arc<Page>>,
+    /// Pages the last build compared with the ones held.
+    compared: usize,
 }
 
 impl IndexDb {
     /// The index of `prj`; only the pages that differ from the last call are read again.
     pub fn build(&mut self, prj: &Project) -> Index {
+        self.build_changed(prj, None)
+    }
+
+    /// Like [`IndexDb::build`] for a project that differs from the last one by `changes`
+    /// only: a page they do not name is not compared, the symbol table only when they
+    /// name more than pages. `None`: compare everything.
+    pub fn build_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) -> Index {
+        self.compared = 0;
         let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
         let keyed = ids.len() == prj.pages.len() && !ids.contains(&0);
         let keys: Vec<PageKey> = prj.pages.iter().enumerate().map(|(i, p)| if keyed { (0, p.id) } else { (1, i as u64) }).collect();
         // shortcut: inputs of removed pages stay in the database, upgrade when sessions run long on projects that lose many pages.
         let live: std::collections::BTreeSet<PageKey> = keys.iter().copied().collect();
         self.pages.retain(|k, _| live.contains(k));
-        self.db.set_input("symbols", &(), SymbolsIn(prj.symbol_table()), Durability::High);
+        if changes.is_none_or(ChangeSet::beyond_pages) {
+            self.db.set_input("symbols", &(), SymbolsIn(prj.symbol_table()), Durability::High);
+        }
         for (key, page) in keys.iter().zip(&prj.pages) {
+            if changes.is_some_and(|c| !c.page_may_differ(page.id)) && self.pages.contains_key(key) {
+                continue;
+            }
+            self.compared += 1;
             if self.pages.get(key).is_some_and(|have| **have == *page) {
                 continue;
             }
@@ -134,6 +151,11 @@ impl IndexDb {
         }
         self.db.set_input("page_keys", &(), keys, Durability::Low);
         (*self.db.get(&PROJECT_INDEX, ()).expect("the index queries read inputs that are set and are not cancelled")).clone()
+    }
+
+    /// Pages the last [`IndexDb::build`] compared with the ones held.
+    pub fn compared(&self) -> usize {
+        self.compared
     }
 
     /// How often the query of this name ran (`page_index`, `project_index`), for tests.

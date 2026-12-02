@@ -117,6 +117,19 @@ fn enclosures_and_pages_without_ids_still_report_an_edit() {
 }
 
 #[test]
+fn a_change_set_tells_which_inputs_may_differ() {
+    let page = set(&[Input::Page(7)]);
+    assert!(page.page_may_differ(7) && !page.page_may_differ(8));
+    assert!(!page.beyond_pages() && !page.enclosure_may_differ(7));
+    assert!(set(&[Input::Pages]).page_may_differ(8) && !set(&[Input::Pages]).beyond_pages());
+    assert!(set(&[Input::Enclosure(3)]).enclosure_may_differ(3) && set(&[Input::Enclosure(3)]).beyond_pages());
+    assert!(set(&[Input::Area("strips")]).beyond_pages() && !set(&[Input::Area("strips")]).page_may_differ(7));
+    let all = ChangeSet::all();
+    assert!(all.page_may_differ(1) && all.enclosure_may_differ(1) && all.beyond_pages());
+    assert!(!ChangeSet::default().page_may_differ(1) && !ChangeSet::default().beyond_pages());
+}
+
+#[test]
 fn replacing_the_project_changes_everything() {
     let mut h = History::new(&demo_project());
     let rev = h.rev;
