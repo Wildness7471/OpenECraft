@@ -237,7 +237,11 @@ impl Plugins {
         let (result, ops) = match &command.ctx {
             Some(body) => {
                 let mut ctx = Ctx::new(prj);
-                let result = body(&mut ctx, &Args(&args));
+                let mut result = body(&mut ctx, &Args(&args));
+                // The ids of new devices are part of the step (`device_ids`), not a leftover of it.
+                if result.is_ok() && sync_ids {
+                    result = result.and_then(|v| ctx.edit(|p| Ok(p.sync_device_ids())).map(|_| v));
+                }
                 (result, Some(ctx.into_ops()))
             }
             None => ((command.run)(prj, &Args(&args)), None),
