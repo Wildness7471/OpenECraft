@@ -62,9 +62,10 @@ pub mod manufacturing;
 pub mod climate;
 pub mod props;
 /// The file format this version writes and the newest it reads: 3 has the hidden
-/// object ids with the client table ([`crate::objectid`]). Files of the formats 1 and
-/// 2 are converted when opened ([`crate::archive::convert`]).
-pub const FORMAT: u32 = 3;
+/// object ids with the client table ([`crate::objectid`]), 4 the property rows
+/// ([`crate::properties::rows`]). Files of the formats 1 to 3 are converted when
+/// opened ([`crate::archive::convert`]).
+pub const FORMAT: u32 = 4;
 /// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
 pub const ID_SLOT: u64 = 1024;
 /// Number of those places.
@@ -237,6 +238,10 @@ pub struct Project {
     /// Hidden ids of the devices by tag, which follow a rename.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub device_ids: BTreeMap<String, u64>,
+    /// Values of custom and unit properties by object and property id
+    /// ([`crate::properties::rows`]), also rows this version cannot read.
+    #[serde(skip_serializing_if = "crate::properties::rows::PropRows::is_empty")]
+    pub property_rows: crate::properties::rows::PropRows,
     pub next_id: u64,
     /// Client this working copy creates objects for (not stored; 0: a local install).
     #[serde(skip)]
@@ -305,6 +310,7 @@ impl Default for Project {
             integration: Default::default(),
             clients: Default::default(),
             device_ids: BTreeMap::new(),
+            property_rows: Default::default(),
             next_id: 1,
             client: 0,
             id_floor: IdFloor::default(),

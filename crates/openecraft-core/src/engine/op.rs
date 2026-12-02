@@ -154,6 +154,7 @@ project_fields!(
     integration: integration::Integration,
     clients: crate::objectid::Clients,
     device_ids: BTreeMap<String, u64>,
+    property_rows: crate::properties::rows::PropRows,
     next_id: u64,
     client: u16,
 );

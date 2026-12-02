@@ -822,23 +822,62 @@ fn page(prj: &Project, id: u64) -> Option<&Page> {
     prj.pages.iter().find(|p| p.id == id)
 }
 
+/// The objects whose property rows belong to a page: the page and its symbols.
+fn page_objects(p: &Page) -> impl Iterator<Item = u64> + '_ {
+    std::iter::once(p.id).chain(p.symbols.iter().map(|s| s.id))
+}
+
+/// The property rows of the page's objects.
+fn page_rows(prj: &Project, p: &Page) -> crate::properties::rows::PropRows {
+    if prj.property_rows.is_empty() {
+        return Default::default();
+    }
+    let ids: BTreeSet<u64> = page_objects(p).collect();
+    prj.property_rows.extract(|id| ids.contains(&id))
+}
+
+/// The property rows of the objects that are not on a page (project, devices, cables).
+fn project_rows(prj: &Project) -> crate::properties::rows::PropRows {
+    if prj.property_rows.is_empty() {
+        return Default::default();
+    }
+    let on_pages: BTreeSet<u64> = prj.pages.iter().flat_map(page_objects).collect();
+    prj.property_rows.extract(|id| !on_pages.contains(&id))
+}
+
 /// Combines the server's project (`theirs`) with a user's (`mine`): what `owned`
 /// covers comes from `mine`, everything else from `theirs`. Pages that only `mine`
 /// has are new pages of the project-wide data. `next_id` is the one of `mine`.
 pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     let order = if owned.project { mine } else { theirs };
+    // Pages taken from `mine`, with the property rows of their objects.
+    let mut from_mine = BTreeSet::new();
     let pages = order
         .pages
         .iter()
         .map(|p| {
             let take_mine = owned.pages.contains(&p.id) || page(theirs, p.id).is_none();
             match (take_mine, page(mine, p.id)) {
-                (true, Some(m)) => m.clone(),
+                (true, Some(m)) => {
+                    from_mine.insert(p.id);
+                    m.clone()
+                }
                 _ => page(theirs, p.id).unwrap_or(p).clone(),
             }
         })
-        .collect();
+        .collect::<Vec<Page>>();
     let mut out = if owned.project { data_clone(mine) } else { data_clone(theirs) };
+    // The values of custom properties of a page and its symbols belong to the page: the
+    // rows are merged by key, each from the side its page comes from.
+    if !mine.property_rows.is_empty() || !theirs.property_rows.is_empty() {
+        let on_pages: BTreeSet<u64> = pages.iter().flat_map(page_objects).collect();
+        out.property_rows.remove_where(|id| on_pages.contains(&id));
+        for p in &pages {
+            let side = if from_mine.contains(&p.id) { mine } else { theirs };
+            let ids: BTreeSet<u64> = page_objects(p).collect();
+            out.property_rows.absorb(side.property_rows.extract(|id| ids.contains(&id)));
+        }
+    }
     out.pages = pages;
     out.review = crate::review::merge(&theirs.review, &mine.review);
     out.inspection = crate::inspection::merge(&theirs.inspection, &mine.inspection);
@@ -916,6 +955,7 @@ fn with_data(out: &mut Project, src: &Project) {
         inspection: _,
         clients,
         device_ids,
+        property_rows,
         next_id: _,
         client: _,
         id_floor: _,
@@ -965,6 +1005,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.integration = integration.clone();
     out.clients = clients.clone();
     out.device_ids = device_ids.clone();
+    out.property_rows = property_rows.clone();
     out.check_settings = check_settings.clone();
     out.xref = xref.clone();
     out.mounting_marks = mounting_marks.clone();
@@ -1027,6 +1068,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         inspection: _,
         clients,
         device_ids: _,
+        property_rows: _,
         next_id: _,
         client: _,
         id_floor: _,
@@ -1080,6 +1122,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *xref == b.xref
         && *mounting_marks == b.mounting_marks
         && *preplanning == b.preplanning
+        && (a.property_rows == b.property_rows || project_rows(a) == project_rows(b))
 }
 
 /// What differs between `a` and `b`. Changes of pages that `a` does not have count
@@ -1088,7 +1131,7 @@ pub fn changes(a: &Project, b: &Project) -> BTreeSet<Target> {
     let mut out = BTreeSet::new();
     for pb in &b.pages {
         match page(a, pb.id) {
-            Some(pa) if pa == pb => {}
+            Some(pa) if pa == pb && (a.property_rows == b.property_rows || page_rows(a, pa) == page_rows(b, pb)) => {}
             Some(_) => {
                 out.insert(Target::Page(pb.id));
             }
