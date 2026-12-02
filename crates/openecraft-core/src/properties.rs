@@ -897,7 +897,7 @@ const CHAIN: [Level; 6] = [Level::Own, Level::Device, Level::Symbol, Level::Part
 
 fn provide(level: Level, prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Option<String> {
     match level {
-        Level::Own => stored(prj, obj, key).map(str::to_string),
+        Level::Own => stored(prj, obj, key).map(|v| v.into_owned()),
         Level::Symbol => function_def(prj, obj).and_then(|f| f.defaults.get(key)).filter(|v| !v.is_empty()).cloned(),
         Level::Part if !d.fallback.is_empty() => Some(get(prj, obj, &d.fallback)).filter(|v| !v.is_empty()),
         Level::Default => Some(d.default.clone()).filter(|v| !v.is_empty()),
