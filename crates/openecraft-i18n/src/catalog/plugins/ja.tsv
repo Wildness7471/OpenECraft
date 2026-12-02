@@ -187,7 +187,6 @@ Date (YYYY-MM-DD)	日付 (YYYY-MM-DD)
 Date of the acceptance	承認日
 Default property values	プロパティの既定値
 Default symbol key	既定シンボルのキー
-Default value	既定値
 Define the identifiers in use (default: true)	使用中の識別子を定義する (既定: true)
 Defines a reusable project function definition or changes it	再利用可能なプロジェクト機能定義を定義または変更します
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	構造識別子またはページアスペクトのコード (文書種別) を定義するか、その説明を変更します

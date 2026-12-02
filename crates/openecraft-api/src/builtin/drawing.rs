@@ -813,6 +813,7 @@ fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(values)=>serde_json::from_value(values.clone()).map_err(|error|error.to_string())?,
         None=>std::collections::BTreeMap::new(),
     };
+    openecraft_core::macros::import_properties(prj, &m, false);
     let clip=m.resolve(&values);
     let ids = ops::paste(prj, page, &clip, p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default()));
     Ok(json!({ "ids": ids, "symbol_definitions": m.clip.symbol_defs.len() }))

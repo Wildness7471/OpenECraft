@@ -126,6 +126,7 @@ Dark	深色
 Data portal	数据门户
 Data type	数据类型
 Date	日期
+Default value	默认值
 Delete	删除
 Deny	拒绝
 Depth	深度
@@ -505,6 +506,7 @@ Range	范围
 Rated current	额定电流
 Rated power	额定功率
 Rated voltage	额定电压
+Read only	只读
 Rear wall	后板
 Reason for the test	测试原因
 Rectangle	矩形
@@ -570,6 +572,7 @@ Section	分节
 Segment	布线段
 Select	选择
 Select a part in the tree or create a new one.	在树中选择一个部件或新建一个部件。
+Selection list	选择列表
 Sensor	传感器
 Sensors, switches, pushbuttons	传感器、开关、按钮
 Server	服务器

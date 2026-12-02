@@ -128,6 +128,7 @@ Dark	Koyu
 Data portal	Veri portalı
 Data type	Veri tipi
 Date	Tarih
+Default value	Varsayılan değer
 Delete	Sil
 Deny	Reddet
 Depth	Derinlik
@@ -508,6 +509,7 @@ Range	Aralık
 Rated current	Anma akımı
 Rated power	Anma gücü
 Rated voltage	Anma gerilimi
+Read only	Salt okunur
 Rear wall	Arka duvar
 Reason for the test	Test nedeni
 Rectangle	Dikdörtgen
@@ -574,6 +576,7 @@ Section	Bölüm
 Segment	Segment
 Select	Seç
 Select a part in the tree or create a new one.	Ağaçta bir parça seçin veya yeni bir parça oluşturun.
+Selection list	Seçim listesi
 Sensor	Sensör
 Sensors, switches, pushbuttons	Sensörler, şalterler, butonlar
 Server	Sunucu
