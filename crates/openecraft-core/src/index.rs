@@ -4,9 +4,9 @@ use crate::geom::P;
 use crate::model::{natural_cmp, DeviceBoxRole, InterruptionMode, PageKind, Project, XrefStructure};
 use crate::structure;
 use crate::symbols::Func;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Loc {
     pub page: usize,
     pub sym_id: u64,
@@ -43,7 +43,7 @@ impl Loc {
     }
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct DeviceEntry {
     pub mains: Vec<Loc>,
     pub auxs: Vec<Loc>,
@@ -55,12 +55,12 @@ pub struct DeviceEntry {
     pub boxes: Vec<Loc>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Index {
     pub devices: BTreeMap<String, DeviceEntry>,
-    pub interruptions: HashMap<String, Vec<Loc>>,
+    pub interruptions: BTreeMap<String, Vec<Loc>>,
     /// Cable assignments across all pages: page, wire id, core designation.
-    pub cable_cores: HashMap<String, Vec<(usize, u64, String)>>,
+    pub cable_cores: BTreeMap<String, Vec<(usize, u64, String)>>,
 }
 
 impl Index {
@@ -129,6 +129,9 @@ impl Index {
         v
     }
 }
+
+mod query;
+pub use query::IndexDb;
 
 #[cfg(test)]
 mod tests;

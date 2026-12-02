@@ -64,7 +64,22 @@ impl History {
         }
         let Some(patch) = Patch::between(self.engine.project(), prj) else { return false };
         let txn = Txn::new(self.client, self.origin, command, self.time_ms, vec![Op::Legacy(Box::new(patch))]);
-        if self.engine.apply(txn).is_err() {
+        let done = self.engine.apply(txn).is_ok();
+        self.stepped(done)
+    }
+
+    /// Makes `ops`, which were applied to `prj` already, one undo step named `command`
+    /// (what `prj` holds beyond them is part of it, see [`Engine::apply_over`]). Returns
+    /// whether a change was committed; a failing op changes nothing.
+    pub fn track_ops(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> bool {
+        let txn = Txn::new(self.client, self.origin, command, self.time_ms, ops);
+        let done = matches!(self.engine.apply_over(txn, prj), Ok(Some(_)));
+        self.stepped(done)
+    }
+
+    /// Moves the states on after a step was applied (or not).
+    fn stepped(&mut self, done: bool) -> bool {
+        if !done {
             return false;
         }
         let state = self.new_state();
@@ -195,11 +210,16 @@ impl History {
         }
     }
 
-    /// Sets `prj` to the committed project, keeping the two fields that take no part in comparison.
-    fn restore(&mut self, prj: &mut Project) {
+    /// Puts `prj` back to the committed project, dropping what was changed since.
+    pub fn revert(&self, prj: &mut Project) {
         let (floor, cache) = (prj.id_floor, prj.symbol_cache.clone());
         *prj = self.engine.project().clone();
         (prj.id_floor, prj.symbol_cache) = (floor, cache);
+    }
+
+    /// Sets `prj` to the committed project, keeping the two fields that take no part in comparison.
+    fn restore(&mut self, prj: &mut Project) {
+        self.revert(prj);
         self.rev += 1;
         self.record();
     }
