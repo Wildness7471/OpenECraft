@@ -40,10 +40,11 @@ State on 2026-12-01.
   Full workspace test runs on this machine (16 GB) failed with "invalid metadata" under memory pressure; lane B
   runs the tests one package at a time with `-j 6`.
 - Lane B commits before 2026-12-01 20:00 carry the `Wildness7471` noreply address; later ones the lane identity.
-- A shared `target-dir` breaks when worktrees of different commits build at once: cargo names a workspace
-  crate's artifacts the same in every worktree, so one build overwrites another's (seen 2026-12-02 as
-  `unresolved import openecraft_api::output` and invalid metadata). Trains build with their own
-  `CARGO_TARGET_DIR`; builders may share one.
+- 2026-12-02: the train of #62, #68 and #78 (local branch `train/b9`) has not passed its gates and is not pushed.
+  Three builds at once ran this machine out of memory and disk (C: full). A workspace test build also failed twice
+  with `unresolved import openecraft_api::output` in the shared `target-dir`. Suspected, not proven: worktrees of
+  different commits overwrite each other's artifacts there. Builders would be affected too.
+- 2.8 PR 2 (#83) and 2.7 PR 1 (#84) are stopped until there is disk space; their work is pushed, not reviewed.
 
 ## Questions for the maintainer
 
