@@ -378,6 +378,13 @@ pub(super) struct Scene3d {
     pub ducts: Vec<bool>,
     /// A tree over `objects` that finds those in view (see [`super::view3d::project`]).
     pub bvh: openecraft_core::parts::bvh::Bvh,
+    /// The item each of `objects` is (none: not pickable, like the drives).
+    pub object_item: Vec<Option<(usize, u64)>>,
+    /// The faces of each of `objects` that are an item's, for the exact hit in its box.
+    pub object_faces: Vec<Vec<u32>>,
+    /// Faces pickable that belong to no object (rails, cutouts, PV arrays), see
+    /// [`Scene3d::index_picks`].
+    pub loose_faces: Vec<usize>,
     /// Front edges of the enclosures.
     pub outlines: Vec<(V3, V3)>,
     /// The boundary of the plot on the ground and the reference point.
@@ -2076,7 +2083,29 @@ impl PanelUi {
             }
         }
         s.bvh = openecraft_core::parts::bvh::Bvh::build(&reach);
+        s.index_picks();
         s
+    }
+}
+
+impl Scene3d {
+    /// Fills `object_item` and `loose_faces` from the faces, for [`super::view3d::pick_face`].
+    pub(super) fn index_picks(&mut self) {
+        self.object_item = vec![None; self.objects.len()];
+        self.object_faces = vec![Vec::new(); self.objects.len()];
+        self.loose_faces.clear();
+        for (i, f) in self.faces.iter().enumerate() {
+            match f.obj {
+                Some(o) => {
+                    self.object_item[o] = self.object_item[o].or(f.item);
+                    if f.item.is_some() {
+                        self.object_faces[o].push(i as u32);
+                    }
+                }
+                None if f.item.is_some() || f.pv.is_some() => self.loose_faces.push(i),
+                None => {}
+            }
+        }
     }
 }
 

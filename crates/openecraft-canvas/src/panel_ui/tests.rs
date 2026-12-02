@@ -3068,6 +3068,7 @@ fn field_of_boxes(n: usize) -> scene3d::Scene3d {
         }
     }
     s.bvh = openecraft_core::parts::bvh::Bvh::build(&s.objects);
+    s.index_picks();
     s
 }
 
@@ -3099,5 +3100,87 @@ fn bench_project_of_a_large_layout() {
             n = view3d::project(&scene, &camera, rect, 1.0, false).len();
         }
         println!("{} objects, f {f}: {} primitives in view, project {:?}", scene.objects.len(), n, t.elapsed() / runs);
+    }
+}
+
+/// What the painted faces say is under `ptr`: the last item face in painting order, a PV
+/// array nearer to the eye than it winning (the scan `pick_face` replaced).
+fn painted_pick(prims: &[view3d::Prim], ptr: egui::Pos2) -> Option<(Option<(usize, u64)>, Option<u64>)> {
+    let under = |prim: &view3d::Prim| match prim {
+        view3d::Prim::Face { pts, z, n, item, pv, .. } if (item.is_some() || pv.is_some()) && view3d::point_in_convex(ptr, &pts[..*n as usize]) => Some((*item, *pv, z[..*n as usize].iter().sum::<f32>() / *n as f32)),
+        _ => None,
+    };
+    let last = prims.iter().rev().find_map(under);
+    let pv = prims.iter().filter_map(under).filter(|t| t.1.is_some()).min_by(|a, b| a.2.total_cmp(&b.2));
+    match (last, pv) {
+        (Some(l), Some(p)) if p.2 < l.2 => Some((p.0, p.1)),
+        (l, p) => l.or(p).map(|t| (t.0, t.1)),
+    }
+}
+
+#[test]
+fn picking_through_the_tree_agrees_with_the_painted_faces() {
+    let prj = openecraft_core::sample::example("pump_room").unwrap();
+    let an = Analysis::build(&prj);
+    let room = prj.layout.enclosures.iter().position(|e| e.is_room()).unwrap();
+    let mut ui = PanelUi { show_wires: true, ..Default::default() };
+    let shown = ui.shown_3d(&prj, room);
+    let scene = ui.scene_3d(&egui::Context::default(), &prj, &an, room, &shown);
+    assert!(scene.object_item.iter().filter(|i| i.is_some()).count() > 3);
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+    let (b0, b1) = scene.bounds;
+    let mid = [0, 1, 2].map(|k| (b0[k] + b1[k]) / 2.0);
+    let size = (0..3).map(|k| b1[k] - b0[k]).fold(0.0, f32::max);
+    let (mut hits, mut same, mut differ) = (0, 0, Vec::new());
+    for (yaw, pitch) in [(0.4f32, 0.3f32), (-0.8, 0.5), (2.5, 0.2), (1.2, 0.9)] {
+        let fwd = [yaw.sin() * pitch.cos(), -pitch.sin(), -yaw.cos() * pitch.cos()];
+        let right = vec3::norm(vec3::cross(fwd, [0.0, 1.0, 0.0]));
+        let up = vec3::cross(right, fwd);
+        let eye = [0, 1, 2].map(|k| mid[k] - fwd[k] * size * 0.7);
+        let camera = gpu3d::Camera { eye, right, up, fwd, f: 700.0 };
+        let prims = view3d::project(&scene, &camera, rect, 1.0, false);
+        for gx in 0..40 {
+            for gy in 0..30 {
+                let ptr = egui::pos2(10.0 + gx as f32 * 20.0 + 0.37, 10.0 + gy as f32 * 20.0 + 0.61);
+                let old = painted_pick(&prims, ptr);
+                let new = view3d::pick_face(&scene, &camera, rect, ptr).map(|t| (t.0, t.1));
+                hits += old.is_some() as usize;
+                if old == new {
+                    same += 1;
+                } else {
+                    differ.push((yaw, pitch, ptr, old, new));
+                }
+            }
+        }
+    }
+    assert!(hits > 500, "only {hits} pointer positions on an item");
+    // Only a rail or duct nearer than a device is picked where the painting shows the device.
+    assert!(differ.iter().all(|d| d.4.is_some_and(|n| n.0.is_some_and(|(k, id)| prj.layout.enclosures[k].item(id).is_some_and(|i| i.kind != ItemKind::Device)))) && differ.len() * 100 <= same, "{} differ, {same} agree: {:?}", differ.len(), &differ[..differ.len().min(5)]);
+}
+
+/// `cargo test -p openecraft-canvas --release -- --ignored --nocapture bench_pick`
+#[test]
+#[ignore]
+fn bench_pick_of_a_large_layout() {
+    let scene = field_of_boxes(100);
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1600.0, 900.0));
+    let (right, up, fwd) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
+    for f in [900.0, 5000.0] {
+        let camera = gpu3d::Camera { eye: [500.0, 120.0, -300.0], right, up, fwd, f };
+        let (mut total, mut max, mut found) = (std::time::Duration::ZERO, std::time::Duration::ZERO, 0);
+        let runs = 1000;
+        for i in 0..runs {
+            let ptr = egui::pos2((i * 37 % 1600) as f32 + 0.5, (i * 91 % 900) as f32 + 0.5);
+            let t = std::time::Instant::now();
+            found += view3d::pick_face(&scene, &camera, rect, ptr).is_some() as usize;
+            let d = t.elapsed();
+            total += d;
+            max = max.max(d);
+        }
+        let mean = total / runs;
+        println!("{} objects, f {f}: {found} of {runs} picks hit, mean {mean:?}, max {max:?}", scene.objects.len());
+        if !cfg!(debug_assertions) {
+            assert!(mean < std::time::Duration::from_millis(1), "mean {mean:?}");
+        }
     }
 }
