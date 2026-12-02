@@ -631,7 +631,7 @@ fn assert_chain_equals_frozen(name: &str, prj: &Project) {
             let same = match (old_o, new_o) {
                 (a, b) if a == b => true,
                 (Origin::Default, Origin::Part) => !d.fallback.is_empty(),
-                (_, Origin::Model) => !old.is_empty() && crate::model::plc_hw::bindings::property(key).is_some(),
+                (Origin::Default, Origin::Model) => crate::model::plc_hw::bindings::property(key).is_some(),
                 _ => false,
             };
             assert!(same, "{name}: origin of {key} of {obj:?}: {old_o:?} -> {new_o:?}");
@@ -679,6 +679,19 @@ fn every_level_of_the_chain_present_or_absent() {
     set(&mut prj, &dev, "custom.level", "8").unwrap();
     assert_eq!(seen(&prj, "custom.level"), ("8".to_string(), Origin::Stored));
     assert!(stored(&prj, &dev, key).is_none(), "the resolved value is never stored");
+}
+
+#[test]
+fn an_own_plc_channel_value_reports_stored() {
+    let mut prj = project();
+    let ch = crate::symbols::PlcChannelDef { key: "ch0".into(), index: 0, input: Some(true), data_type: "Bool".into(), ..Default::default() };
+    prj.symbols.push(crate::symlib::UserSymbol { key: "user:module1".into(), func: crate::symbols::Func::Plc, plc_channels: vec![ch], ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 100, sym: "user:module1".into(), tag: "-A1".into(), ..Default::default() });
+    let f = Object::Function(100);
+    set(&mut prj, &f, "function.plc_address[1]", "I0.0").unwrap();
+    assert!(stored(&prj, &f, "function.plc_address[1]").is_some());
+    assert_eq!(get(&prj, &f, "function.plc_address[1]"), "I0.0");
+    assert_eq!(origin(&prj, &f, "function.plc_address[1]"), Origin::Stored);
 }
 
 #[test]

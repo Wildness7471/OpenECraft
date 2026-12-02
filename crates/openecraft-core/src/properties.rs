@@ -687,7 +687,10 @@ fn resolve(prj: &Project, obj: &Object, key: &str) -> (String, Level) {
     let Some(d) = def(prj, key) else { return (String::new(), Level::Model) };
     if let Object::Function(id)=obj {
         if let Some((field,index))=crate::model::plc_hw::bindings::property(key) {
-            if let Some(value)=crate::model::plc_hw::bindings::value(prj,*id,index,field) {return (value, Level::Model);}
+            if let Some(value)=crate::model::plc_hw::bindings::value(prj,*id,index,field) {
+                let level = if stored(prj, obj, key).is_some() { Level::Own } else { Level::Model };
+                return (value, level);
+            }
         }
     }
     if d.class == ObjectClass::Part {

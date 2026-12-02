@@ -524,6 +524,7 @@ Default	Implicit
 Default ({})	Implicit ({})
 Default label	Etichetă implicită
 Default medium	Mediu implicit
+Default of the definition	Implicit al definiției
 Default rules	Reguli implicite
 Default values	Valori implicite
 Define	Definire
@@ -870,6 +871,7 @@ From row to row; 0: free of shade in winter	De la rând la rând; 0: fără umbr
 From the 3D routing	Din traseul 3D
 From the function definition	Din definiția de funcție
 From the left end	De la capătul stâng
+From the part data	Din datele articolului
 From the top left corner of the drawing area	De la colțul stânga sus al zonei de desen
 From – to	De la – până la
 Full screen	Ecran complet

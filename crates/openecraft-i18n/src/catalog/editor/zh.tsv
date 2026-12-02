@@ -520,6 +520,7 @@ Default	默认
 Default ({})	默认（{}）
 Default label	默认标签
 Default medium	默认介质
+Default of the definition	定义的默认值
 Default rules	默认规则
 Default values	默认值
 Define	定义
@@ -860,6 +861,7 @@ From a template file…	来自模板文件…
 From row to row; 0: free of shade in winter	行与行之间；0：冬季无遮挡
 From the function definition	来自功能定义
 From the left end	距左端
+From the part data	来自部件数据
 From the top left corner of the drawing area	从绘图区域左上角起
 From – to	从 – 到
 Full screen	全屏
