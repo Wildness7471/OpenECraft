@@ -2,6 +2,7 @@
 //! the docked panes (page, navigators, Insert center, properties, panel layout, wiring
 //! assistant, tools), the status bar and the dialogs.
 
+use openecraft_core::store::ProjectStore as _;
 use openecraft_i18n::{tr, tr_fmt};
 use crate::commands::Cmd;
 use crate::editor::{symbol_icon, Editor, Tool};
@@ -855,7 +856,7 @@ impl App {
             app.session.mark_unsaved();
             // The folder as it is on disk is what the recovered changes are written against.
             if let Some(path) = app.session.file_name.clone().filter(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
-                if let Ok(loaded) = openecraft_core::store::ProjectFolder::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
+                if let Ok(loaded) = openecraft_core::store::ProjectFolderStore::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
                     app.session.attach_store_to(loaded.project);
                 }
             }
@@ -865,7 +866,7 @@ impl App {
             }
         } else if let Some(path) = app.session.file_name.clone().filter(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
             // A project folder is read again, so that it is saved per operation from the start.
-            if let Ok(loaded) = openecraft_core::store::ProjectFolder::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
+            if let Ok(loaded) = openecraft_core::store::ProjectFolderStore::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
                 app.session.replace(loaded.project, Some(path), None);
             }
         }

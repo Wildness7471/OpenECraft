@@ -268,12 +268,16 @@ struct Rec {
     line_positions: Vec<(P,P)>,
     page_links: Vec<(P,P,usize)>,
     images: Vec<(String, [P; 4])>,
+    now: Option<String>,
+    line_layers: Vec<Option<String>>,
+    text_inks: Vec<(String, Ink)>,
 }
 
 impl Draw for Rec {
     fn line(&mut self, a: P, b: P, _: f32, ink: Ink, _: bool) {
         self.lines.push(ink);
         self.line_positions.push((a,b));
+        self.line_layers.push(self.now.clone());
     }
     fn poly(&mut self, pts: &[P], _: bool, _: f32, ink: Ink, fill: bool) {
         self.polys.push((pts.to_vec(), ink, fill));
@@ -284,6 +288,7 @@ impl Draw for Rec {
     }
     fn styled_text(&mut self, pos: P, text: &str, style: &TextStyle, ink: Ink) {
         self.styled.push((pos, text.into(), *style));
+        self.text_inks.push((text.into(), ink));
         self.text(pos, text, style.size, style.h, style.v, ink);
     }
     fn rect(&mut self, a: P, b: P, _: f32, _: Ink, _: bool) {
@@ -293,6 +298,7 @@ impl Draw for Rec {
         self.urls.push((min, max, url.into()));
     }
     fn link(&mut self, min:P, max:P, page:usize) { self.page_links.push((min,max,page)); }
+    fn layer(&mut self, name: Option<&str>) { self.now = name.map(String::from); }
     fn image_quad(&mut self, img: &ImageItem, corners: &[P; 4]) {
         self.images.push((img.file.name.clone(), *corners));
     }
@@ -775,6 +781,166 @@ fn the_contact_image_of_a_turned_coil_stays_clear_of_its_pins() {
     let image: Vec<_> = d.texts.iter().filter(near).filter(|t| t.1 == "13" || t.1 == "14").collect();
     assert_eq!(image.len(), 2, "{:?}", d.texts);
     assert!(image.iter().all(|t| t.0.y > b.max.y), "{image:?} {b:?}");
+}
+
+fn coil_with_contact(pin_text: Option<ArrangedText>, contact_text: Option<ArrangedText>) -> Rec {
+    let mut prj = Project::default();
+    let sym = |id: u64, key: &str, pos: P, pins: &[&str]| SymbolInst {
+        id,
+        sym: key.into(),
+        pos,
+        tag: "-K1".into(),
+        pins: pins.iter().map(|s| s.to_string()).collect(),
+        ..Default::default()
+    };
+    prj.pages[0].symbols.push(SymbolInst { pin_text, contact_text, ..sym(1, "coil", p(200.0, 100.0), &["A1", "A2"]) });
+    prj.pages[0].symbols.push(sym(2, "no", p(100.0, 60.0), &["13", "14"]));
+    let an = Analysis::with_builtin(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    d
+}
+
+fn text_of<'a>(d: &'a Rec, text: &str, near_x: f32) -> Vec<&'a (P, String, f32, Anchor)> {
+    d.texts.iter().filter(|t| t.1 == text && (t.0.x - near_x).abs() < 20.0).collect()
+}
+
+#[test]
+fn the_arrangement_entry_of_the_connection_point_designations_changes_their_drawing() {
+    let plain = coil_with_contact(None, None);
+    let base = text_of(&plain, "A1", 200.0);
+    assert_eq!(base.len(), 1);
+    assert!(plain.styled.iter().all(|(_, t, _)| t != "A1"), "without an entry the plain text call is used");
+
+    let entry = ArrangedText { size: 3.0, offset: p(2.0, 1.0), angle: 90.0, text: PropText { bold: true, width_factor: 0.8, ..Default::default() } };
+    let arranged = coil_with_contact(Some(entry), None);
+    let moved = text_of(&arranged, "A1", 200.0);
+    assert_eq!(moved.len(), 1);
+    assert_eq!(moved[0].0, base[0].0 + p(2.0, 1.0));
+    assert_eq!(moved[0].2, 3.0);
+    let style = arranged.styled.iter().find(|(_, t, _)| t == "A1").map(|s| s.2).unwrap();
+    assert!(style.bold && style.angle == 90.0 && style.width == 0.8);
+    // The other designations of the same symbol follow the entry, the other symbols do not.
+    assert_eq!(text_of(&arranged, "A2", 200.0)[0].2, 3.0);
+    assert_eq!(text_of(&arranged, "13", 100.0)[0].2, SMALL_SIZE);
+
+    let hidden = coil_with_contact(Some(ArrangedText { text: PropText { hidden: true, ..Default::default() }, ..Default::default() }), None);
+    assert!(text_of(&hidden, "A1", 200.0).is_empty() && text_of(&hidden, "A2", 200.0).is_empty());
+    assert_eq!(text_of(&hidden, "13", 100.0).len(), 1);
+}
+
+#[test]
+fn the_arrangement_entry_of_the_contact_image_changes_its_drawing() {
+    // The rows of the image repeat the contact designations below the coil.
+    let in_image = |d: &Rec, text: &str| d.texts.iter().filter(|t| t.1 == text && (t.0.x - 200.0).abs() < 20.0 && t.0.y > 100.0).cloned().collect::<Vec<_>>();
+    let plain = coil_with_contact(None, None);
+    let base = in_image(&plain, "13");
+    assert_eq!(base.len(), 1, "{:?}", plain.texts);
+    let lines = plain.line_positions.len();
+
+    let entry = ArrangedText { size: 3.0, offset: p(0.0, 4.0), text: PropText { italic: true, ..Default::default() }, ..Default::default() };
+    let arranged = coil_with_contact(None, Some(entry));
+    let moved = in_image(&arranged, "13");
+    assert_eq!(moved.len(), 1);
+    assert_eq!(moved[0].0, base[0].0 + p(0.0, 4.0));
+    assert_eq!(moved[0].2, 3.0);
+    assert!(arranged.styled.iter().any(|(_, t, s)| t == "13" && s.italic));
+    // The contact glyph moves with the texts; the pin designations of the coil stay.
+    assert_eq!(arranged.line_positions.len(), lines);
+    assert_eq!(text_of(&arranged, "A1", 200.0)[0].2, SMALL_SIZE);
+
+    let hidden = coil_with_contact(None, Some(ArrangedText { text: PropText { hidden: true, ..Default::default() }, ..Default::default() }));
+    assert!(in_image(&hidden, "13").is_empty() && in_image(&hidden, "14").is_empty());
+    assert!(hidden.line_positions.len() < lines, "the glyph of the image is not drawn either");
+}
+
+fn coil_page(prj_setup: impl Fn(&mut Project), pin_text: Option<ArrangedText>, contact_text: Option<ArrangedText>, second_contact: bool) -> Rec {
+    let mut prj = Project::default();
+    prj_setup(&mut prj);
+    let sym = |id: u64, key: &str, pos: P, pins: &[&str]| SymbolInst { id, sym: key.into(), pos, tag: "-K1".into(), pins: pins.iter().map(|s| s.to_string()).collect(), ..Default::default() };
+    prj.pages[0].symbols.push(SymbolInst { pin_text, contact_text, ..sym(1, "coil", p(200.0, 100.0), &["A1", "A2"]) });
+    prj.pages[0].symbols.push(sym(2, "no", p(100.0, 60.0), &["13", "14"]));
+    if second_contact {
+        prj.pages[0].symbols.push(sym(3, "no", p(140.0, 60.0), &["23", "24"]));
+    }
+    let an = Analysis::with_builtin(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    d
+}
+
+fn in_contact_image<'a>(d: &'a Rec, text: &str) -> Vec<&'a (P, String, TextStyle)> {
+    d.styled.iter().filter(|t| t.1 == text && (t.0.x - 200.0).abs() < 20.0 && t.0.y > 100.0).collect()
+}
+
+#[test]
+fn colour_underline_and_layer_of_both_entries_reach_the_drawing() {
+    let layer = |visible: bool| move |prj: &mut Project| {
+        let mut l = crate::graphics::Layer::new("Marks");
+        l.visible = visible;
+        l.color = Some([9, 8, 7]);
+        prj.layers.push(l);
+    };
+    let entry = ArrangedText { text: PropText { underline: true, color: Some([1, 2, 3]), layer: "Marks".into(), ..Default::default() }, ..Default::default() };
+    let d = coil_page(layer(true), Some(entry.clone()), Some(entry.clone()), false);
+    for (text, found) in [("A1", d.styled.iter().filter(|t| t.1 == "A1").collect::<Vec<_>>()), ("13", in_contact_image(&d, "13"))] {
+        assert_eq!(found.len(), 1, "{text}");
+        assert!(found[0].2.underline, "{text}");
+        assert!(d.text_inks.contains(&(text.to_string(), Ink::Color([1, 2, 3]))), "{text}: {:?}", d.text_inks);
+    }
+    // The glyphs of the image are on the layer of the entry too.
+    let plain = coil_page(|_| {}, None, None, false);
+    let glyph = d.line_layers.iter().filter(|l| l.as_deref() == Some("Marks")).count();
+    assert!(glyph >= 2, "{:?}", d.line_layers);
+    assert_eq!(d.line_positions.len(), plain.line_positions.len());
+
+    // A hidden layer and the hidden flag draw nothing of the entry: no text, no glyph, no link.
+    let by_layer = coil_page(layer(false), Some(entry.clone()), Some(entry), false);
+    let by_flag = coil_page(|_| {}, Some(ArrangedText { text: PropText { hidden: true, ..Default::default() }, ..Default::default() }), Some(ArrangedText { text: PropText { hidden: true, ..Default::default() }, ..Default::default() }), false);
+    assert!(by_layer.styled.iter().all(|t| t.1 != "A1" && t.1 != "13") && by_layer.texts.iter().all(|t| t.1 != "A1" || t.0.x < 100.0));
+    assert_eq!(by_layer.line_positions, by_flag.line_positions);
+    assert_eq!(by_layer.page_links, by_flag.page_links);
+}
+
+#[test]
+fn the_contact_image_stays_upright_and_its_rows_keep_clear_of_each_other() {
+    let rows = |d: &Rec| {
+        let y = |text: &str| d.texts.iter().find(|t| t.1 == text && (t.0.x - 200.0).abs() < 20.0 && t.0.y > 100.0).map(|t| t.0.y).unwrap();
+        y("23") - y("13")
+    };
+    let plain = coil_page(|_| {}, None, None, true);
+    let big = coil_page(|_| {}, None, Some(ArrangedText { size: 6.0, ..Default::default() }), true);
+    assert_eq!(rows(&plain), 3.0);
+    assert!((rows(&big) - 3.0 * 6.0 / SMALL_SIZE).abs() < 0.01, "{}", rows(&big));
+    // The angle of the entry is no setting of the image: nothing turns, nothing moves.
+    let turned = coil_page(|_| {}, None, Some(ArrangedText { size: 6.0, angle: 90.0, ..Default::default() }), true);
+    assert!(turned.styled.iter().filter(|t| t.0.y > 100.0 && (t.0.x - 200.0).abs() < 20.0).all(|t| t.2.angle == 0.0));
+    assert_eq!(turned.texts.iter().map(|t| t.0).collect::<Vec<_>>(), big.texts.iter().map(|t| t.0).collect::<Vec<_>>());
+    assert_eq!(turned.line_positions, big.line_positions);
+}
+
+#[test]
+fn the_arrangement_entries_reach_svg_and_dxf_like_the_screen() {
+    let project = |entry: Option<ArrangedText>| {
+        let mut prj = Project::default();
+        prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(200.0, 100.0), pins: vec!["A1".into(), "A2".into()], pin_text: entry.clone(), contact_text: entry, ..Default::default() });
+        prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "no".into(), tag: "-K1".into(), pos: p(100.0, 60.0), pins: vec!["13".into(), "14".into()], ..Default::default() });
+        prj
+    };
+    let lines = |prj: &Project, text: &str| crate::svg::page_svg(prj, 0).lines().filter(|l| l.starts_with("<text") && l.ends_with(&format!(">{text}</text>"))).map(String::from).collect::<Vec<_>>();
+    let entry = ArrangedText { text: PropText { bold: true, width_factor: 0.8, font: PropFont::Mono, ..Default::default() }, ..Default::default() };
+    let plain = project(None);
+    let arranged = project(Some(entry));
+    for text in ["A1", "13"] {
+        let (before, after) = (lines(&plain, text), lines(&arranged, text));
+        assert!(!before[0].contains("font-weight") && before[0].contains(">"), "{before:?}");
+        // "13" is also the designation of the contact itself, the coil's image is the second one.
+        let drawn = after.iter().find(|l| l.contains("font-weight=\"bold\"")).unwrap_or_else(|| panic!("{text}: {after:?}"));
+        assert!(drawn.contains("scale(0.800 1)"), "{drawn}");
+    }
+    let (before, after) = (crate::dxf::pages_dxf(&plain, &[0]), crate::dxf::pages_dxf(&arranged, &[0]));
+    assert!(!before.contains("7\nMONO\n") && after.contains("7\nMONO\n"));
+    assert!(after.contains("41\n0.800\n"));
 }
 
 #[test]

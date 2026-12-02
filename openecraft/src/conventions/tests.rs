@@ -59,9 +59,49 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
             found.push(name);
         }
     }
+    assert_pins_in_use(SPLIT_FOLDER_CALLERS, |text| text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains(&needle)));
     assert!(found.is_empty(), "load and save through ProjectStore (FolderStore) instead of store::split_folder in:
 {}", found.join("
 "));
+}
+
+/// Files that still read and write a project folder through `ProjectFolder` itself (load,
+/// save, commit, archive, import) instead of the `ProjectStore` trait (`ProjectFolderStore`,
+/// roadmap 3.2). New code goes through the trait; this list may only shrink.
+const PROJECT_FOLDER_CALLERS: &[&str] = &[
+    "cli/src/session.rs",
+    "cli/src/tools/management.rs",
+    "crates/openecraft-session/src/session.rs",
+    "openecraft/src/app/projects_ui.rs",
+    "openecraft/src/io.rs",
+];
+
+#[test]
+fn project_folders_are_reached_through_the_store_by_new_code() {
+    let mut found = Vec::new();
+    for file in all_rust_files() {
+        let name = display(&file);
+        if name.starts_with("crates/openecraft-core/src/store") || name == "openecraft/src/conventions/tests.rs" || is_test_file(&file) || PROJECT_FOLDER_CALLERS.contains(&name.as_str()) {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).unwrap();
+        if names_project_folder(&text) {
+            found.push(name);
+        }
+    }
+    assert!(found.is_empty(), "use ProjectStore (ProjectFolderStore) instead of ProjectFolder in:\n{}", found.join("\n"));
+    assert_pins_in_use(PROJECT_FOLDER_CALLERS, names_project_folder);
+}
+
+fn names_project_folder(text: &str) -> bool {
+    let names_it = |l: &str| l.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == "ProjectFolder");
+    text.lines().any(|l| !l.trim_start().starts_with("//") && names_it(l))
+}
+
+/// A pinned file that no longer uses the pinned API has to leave its list: the lists only shrink.
+fn assert_pins_in_use(pins: &[&str], uses: impl Fn(&str) -> bool) {
+    let stale: Vec<_> = pins.iter().filter(|name| !uses(&std::fs::read_to_string(root().join(name)).unwrap())).collect();
+    assert!(stale.is_empty(), "remove from the pinned list, they no longer use the API: {stale:?}");
 }
 
 fn all_rust_files() -> Vec<PathBuf> {
@@ -374,7 +414,7 @@ fn core_modules_respect_the_layer_rules() {
 /// The rules among the modules of `openecraft-base`, which the compiler does not enforce
 /// (it only keeps them from referring to core): each refers to the modules listed, nothing
 /// else. Modules without an entry refer to none.
-const BASE_RULES: &[(&str, &[&str])] = &[("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
+const BASE_RULES: &[(&str, &[&str])] = &[("format_lang", &["units"]), ("formula", &["format_lang"]), ("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
 
 #[test]
 fn base_modules_respect_their_rules() {

@@ -8,7 +8,7 @@ use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
-use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolder, ProjectStore};
+use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolder, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 
@@ -180,7 +180,7 @@ impl Session {
             if saved.foreign > 0 {
                 // Another program changed files of the folder meanwhile: they were
                 // kept, the project is read again with them.
-                let Loaded { project, .. } = ProjectFolder::open(&path)?.load()?;
+                let Loaded { project, .. } = ProjectFolderStore::open(&path)?.load()?;
                 self.replace_tracked(project, Some(path.clone()), None);
             } else {
                 self.legacy_mut()?.scatter_ids();
@@ -224,9 +224,9 @@ impl Session {
         if prj == saved {
             return;
         }
-        let done = Changeset::between(Some(saved), prj).and_then(|set| ProjectFolder::open(path)?.commit(&set));
-        // Files another program changed stay as they are (counted): a full save by `write_back` reads them in.
-        if done.is_ok_and(|saved| saved.foreign == 0) {
+        let done = Changeset::between(Some(saved), prj).and_then(|set| ProjectFolderStore::open(path)?.commit(&set));
+        // An error also covers files another program changed (kept as they are): a full save by `write_back` reads them in.
+        if done.is_ok() {
             self.saved = self.project.clone();
         }
     }
@@ -312,7 +312,7 @@ pub fn read_project(path: &Path) -> Result<(Project, Conversion, bool), String> 
         return Ok((prj, conv, false));
     }
     if layout::is_manifest(path) {
-        let Loaded { project: prj, conversion: conv } = ProjectFolder::open(path)?.load()?;
+        let Loaded { project: prj, conversion: conv } = ProjectFolderStore::open(path)?.load()?;
         return Ok((prj, conv, false));
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;

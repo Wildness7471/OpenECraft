@@ -382,7 +382,7 @@ pub fn builtin() -> &'static [PropDef] {
 
 impl Library {
     pub fn is_empty(&self) -> bool {
-        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.project_defaults.is_empty()
+        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.symbol_schemes.is_empty() && self.project_defaults.is_empty()
     }
 
     /// Gives every property without an id the next free one of `client`'s range, in
@@ -471,6 +471,16 @@ impl Library {
             }
             n += 1;
         }
+        // The default of a symbol variant is a choice of the project, like a project
+        // default: a library only fills the variants without one, and only with a scheme
+        // that exists.
+        for (symbol, scheme) in other.symbol_schemes {
+            let known = crate::props::builtin_scheme(&scheme).is_some() || self.schemes.iter().any(|x| x.name == scheme);
+            if known && !self.symbol_schemes.contains_key(&symbol) {
+                self.symbol_schemes.insert(symbol, scheme);
+                n += 1;
+            }
+        }
         for (k, v) in other.project_defaults {
             self.project_defaults.entry(k).or_insert(v);
         }
@@ -480,6 +490,34 @@ impl Library {
 
 fn builtin_def(key: &str) -> Option<&'static PropDef> {
     crate::schema::builtin_by_name(key)
+}
+
+/// The scheme a new symbol of the variant `symbol` (library key) gets: the default
+/// of the variant, else the one of the first project function definition of that
+/// symbol that names a scheme (built-in definitions have none).
+pub fn default_scheme<'a>(prj: &'a Project, symbol: &str) -> Option<&'a crate::props::Scheme> {
+    let named = prj.property_db.symbol_schemes.get(symbol).and_then(|n| crate::props::scheme(prj, n));
+    let own = || prj.property_db.functions.iter().filter(|d| d.symbol == symbol && !d.scheme.is_empty()).find_map(|d| crate::props::scheme(prj, &d.scheme));
+    named.or_else(own)
+}
+
+/// Places the default scheme of the variant at a symbol that was placed without one
+/// (nothing placed and no scheme chosen yet). Returns whether a scheme was applied.
+pub fn apply_default_scheme(prj: &Project, s: &mut SymbolInst) -> bool {
+    if !s.scheme.is_empty() || !s.props.is_empty() {
+        return false;
+    }
+    let Some(scheme) = default_scheme(prj, s.library_key()) else { return false };
+    crate::props::apply_scheme(&prj.symbol_table(), s, scheme);
+    true
+}
+
+/// Places the scheme of a symbol again, for the size the symbol has now: its offsets
+/// are relative to the lower right corner.
+pub fn place_scheme_again(prj: &Project, s: &mut SymbolInst) {
+    if let Some(scheme) = crate::props::scheme(prj, &s.scheme) {
+        crate::props::apply_scheme(&prj.symbol_table(), s, scheme);
+    }
 }
 
 /// A user key must not look like a built-in one and must be usable in placeholders.
