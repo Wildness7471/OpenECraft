@@ -5,6 +5,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Faster 3D view without a graphics card:** the painting order of the equipment only
+  compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
+  instead of 420 ms).
 - **Faster clicks in large 3D layouts:** a click in the 3D view finds the device under the
   pointer through the tree of the boxes instead of projecting the whole scene (about a
   microsecond on 10,000 boxes).
