@@ -6,6 +6,7 @@ use openecraft_core::store::split_folder::Tracked;
 use openecraft_core::store::{layout, Changeset, ProjectFolder};
 use openecraft_api::{Check, Plugins, Report};
 use openecraft_core::analysis::{self, Analysis, Cache, Issue, Progress, Step};
+use openecraft_core::engine::{EngineError, Op, TypedOp};
 use openecraft_core::history::History;
 use openecraft_core::index::Index;
 use openecraft_core::model::{PageKind, Project};
@@ -48,6 +49,9 @@ pub struct Session {
     /// Index of the page shown.
     pub page: usize,
     pub history: History,
+    /// Typed ops applied to the project since the last commit: one transaction, whatever
+    /// number of frames a drag took ([`Session::apply_ops`]).
+    open: Vec<Op>,
     pub analysis: Analysis,
     /// Page scans of the last analysis: only changed pages are scanned again.
     cache: Cache,
@@ -161,6 +165,7 @@ impl Session {
             prj: Prj(prj),
             page,
             history,
+            open: Vec::new(),
             analysis: Analysis::default(),
             cache: Cache::default(),
             analysis_rev: 0,
@@ -413,6 +418,53 @@ impl Session {
         r
     }
 
+    /// Applies typed ops to the project and keeps them open: they become one undo step at
+    /// the next [`Session::commit`] that may commit, however many calls came before (the
+    /// frames of a drag). A failing op changes nothing, the earlier ones of the call are
+    /// taken back.
+    pub fn apply_ops(&mut self, ops: Vec<Op>) -> Result<(), EngineError> {
+        for (i, op) in ops.iter().enumerate() {
+            if let Err(e) = op.apply(&mut self.prj.0) {
+                ops[..i].iter().rev().for_each(|o| _ = o.inverse().apply(&mut self.prj.0));
+                return Err(e);
+            }
+        }
+        ops.into_iter().for_each(|op| self.open_op(op));
+        Ok(())
+    }
+
+    /// Like [`Session::apply_ops`], committed at once as one undo step named `command`.
+    pub fn edit_ops(&mut self, origin: openecraft_core::engine::Origin, command: &str, ops: Vec<Op>) -> Result<(), EngineError> {
+        self.apply_ops(ops)?;
+        let before = std::mem::replace(&mut self.history.origin, origin);
+        self.commit_as(true, command);
+        self.history.origin = before;
+        Ok(())
+    }
+
+    /// Whether ops wait for the end of the gesture.
+    pub fn has_open_ops(&self) -> bool {
+        !self.open.is_empty()
+    }
+
+    /// Adds `op` to the open ones; setting a property twice (every frame of a drag) leaves one op.
+    fn open_op(&mut self, op: Op) {
+        // shortcut: scans back over the open property ops, upgrade to an index when a drag of thousands of objects shows in a profile.
+        if let Op::Typed(TypedOp::SetProp { object, prop, after, .. }) = &op {
+            let found = self.open.iter().rposition(|o| !matches!(o, Op::Typed(TypedOp::SetProp { .. }))).map_or(0, |i| i + 1);
+            let same = self.open[found..].iter().position(|o| matches!(o, Op::Typed(TypedOp::SetProp { object: x, prop: y, .. }) if x == object && y == prop));
+            if let Some(i) = same {
+                let Op::Typed(TypedOp::SetProp { before, after: now, .. }) = &mut self.open[found + i] else { return };
+                *now = after.clone();
+                if before == now {
+                    self.open.remove(found + i);
+                }
+                return;
+            }
+        }
+        self.open.push(op);
+    }
+
     /// Runs a command of `plugins` as one transaction (see `Plugins::run_txn`): when it fails
     /// the project is as it was; the fixups of structure boxes and cable glands are part of
     /// its undo step. Gives its answer with what the fixups did added.
@@ -440,7 +492,17 @@ impl Session {
             // New cables leaving an enclosure get their cable glands.
             openecraft_core::routing3d::glands::follow(self.prj.legacy_mut(), self.history.committed());
         }
-        let changed = self.history.track_as(&self.prj, can_commit, command);
+        let changed = if can_commit && !self.open.is_empty() {
+            let ops = std::mem::take(&mut self.open);
+            let done = self.history.track_ops(&self.prj, ops, command);
+            if !done {
+                // The log and the project disagree (an op did not fit): the log is the truth.
+                self.history.revert(&mut self.prj.0);
+            }
+            done
+        } else {
+            self.history.track_as(&self.prj, can_commit, command)
+        };
         if can_commit {
             self.flush_store();
         }
@@ -624,10 +686,12 @@ impl Session {
     }
 
     pub fn undo(&mut self) {
+        self.open.clear();
         self.history.undo(self.prj.legacy_mut());
     }
 
     pub fn redo(&mut self) {
+        self.open.clear();
         self.history.redo(self.prj.legacy_mut());
     }
 

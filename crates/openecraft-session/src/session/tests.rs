@@ -677,3 +677,117 @@ fn edit_commits_one_named_undo_step_from_its_origin() {
     s.undo();
     assert_eq!(s.prj.info.name, Project::default().info.name);
 }
+
+mod typed {
+    use super::*;
+    use openecraft_core::engine::{Op, Origin, PropRef, TypedOp, Value};
+    use openecraft_core::geom::p;
+
+    fn session() -> (Session, u64) {
+        let s = Session::new(demo_project(), None);
+        let id = s.prj.pages.iter().flat_map(|pg| &pg.symbols).next().unwrap().id;
+        (s, id)
+    }
+
+    fn pos(s: &Session, id: u64) -> openecraft_core::geom::P {
+        s.prj.pages.iter().flat_map(|pg| &pg.symbols).find(|x| x.id == id).unwrap().pos
+    }
+
+    fn set_pos(s: &Session, id: u64, x: f32) -> Op {
+        Op::Typed(TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(p(x, 7.0))).unwrap())
+    }
+
+    #[test]
+    fn a_drag_is_one_undo_step_however_many_frames_it_took() {
+        let (mut s, id) = session();
+        let start = pos(&s, id);
+        let steps = s.history.undo_steps();
+        for x in 1..=60 {
+            let op = set_pos(&s, id, x as f32);
+            s.apply_ops(vec![op]).unwrap();
+            // The user is still dragging: nothing is committed.
+            assert!(!s.commit(false));
+        }
+        assert_eq!(s.history.undo_steps(), steps);
+        assert!(s.has_open_ops() && s.commit(true));
+        assert_eq!(s.history.undo_steps(), steps + 1);
+        // The 60 frames are one op.
+        let entry = s.history.log().entries().last().unwrap();
+        assert_eq!(entry.txn.ops.len(), 1);
+        assert_eq!(pos(&s, id), p(60.0, 7.0));
+        s.undo();
+        assert_eq!(pos(&s, id), start);
+        s.redo();
+        assert_eq!(pos(&s, id), p(60.0, 7.0));
+    }
+
+    #[test]
+    fn a_drag_that_ends_where_it_began_is_no_step() {
+        let (mut s, id) = session();
+        let start = pos(&s, id);
+        let steps = s.history.undo_steps();
+        for x in [start.x + 5.0, start.x] {
+            let op = Op::Typed(TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(p(x, start.y))).unwrap());
+            s.apply_ops(vec![op]).unwrap();
+        }
+        assert!(!s.commit(true));
+        assert_eq!(s.history.undo_steps(), steps);
+    }
+
+    #[test]
+    fn a_failing_op_changes_nothing() {
+        let (mut s, id) = session();
+        let before = s.prj.clone();
+        let good = set_pos(&s, id, 11.0);
+        let rot = s.prj.pages.iter().flat_map(|pg| &pg.symbols).find(|x| x.id == id).unwrap().rot;
+        let stale = Op::Typed(TypedOp::SetProp { object: id, page: 0, prop: PropRef::SymbolRot, before: Value::Quarters((rot + 1) % 4), after: Value::Quarters(1) });
+        assert!(s.apply_ops(vec![good, stale]).is_err());
+        assert!(!s.has_open_ops());
+        assert!(s.prj == before);
+    }
+
+    #[test]
+    fn delete_paste_and_undo_keep_the_ids() {
+        use openecraft_core::ops;
+        let (mut s, _) = session();
+        let page = s.prj.pages.iter().position(|pg| pg.symbols.len() > 1).unwrap();
+        let sel: std::collections::BTreeSet<u64> = s.prj.pages[page].symbols.iter().map(|x| x.id).take(2).collect();
+        let before = s.prj.clone();
+        let ops = ops::delete_ops(&s.prj, page, &sel).unwrap();
+        s.edit_ops(Origin::Editor, "delete", ops).unwrap();
+        assert!(s.prj.pages[page].symbols.iter().all(|x| !sel.contains(&x.id)));
+        s.undo();
+        assert!(s.prj == before);
+        s.redo();
+        s.undo();
+        let ids: Vec<u64> = s.prj.pages[page].symbols.iter().map(|x| x.id).collect();
+        assert_eq!(ids, before.pages[page].symbols.iter().map(|x| x.id).collect::<Vec<_>>());
+
+        let clip = ops::copy(&s.prj.pages[page], &sel);
+        let (pasted, ops) = ops::paste_ops(&s.prj, page, &clip, p(500.0, 500.0)).unwrap();
+        s.edit_ops(Origin::Editor, "paste", ops).unwrap();
+        let has = |s: &Session| pasted.iter().all(|id| s.prj.pages[page].symbols.iter().any(|x| x.id == *id));
+        assert!(has(&s));
+        s.undo();
+        assert!(!pasted.iter().any(|id| s.prj.pages[page].symbols.iter().any(|x| x.id == *id)));
+        s.redo();
+        assert!(has(&s));
+    }
+
+    #[test]
+    fn what_the_working_copy_gains_beyond_the_ops_joins_the_step() {
+        // A new device gets its hidden id at the commit; undo takes it back with the symbol.
+        let (mut s, _) = session();
+        let page = 0;
+        let def = s.prj.symbol("cb1").unwrap();
+        let (id, ops) = openecraft_core::ops::place_symbol_ops(&s.prj, page, &Default::default(), &def, p(40.0, 40.0), 0, false).unwrap();
+        s.edit_ops(Origin::Editor, "place", ops).unwrap();
+        let tag = s.prj.pages[page].symbols.iter().find(|x| x.id == id).unwrap().tag.clone();
+        assert!(s.prj.device_id(&tag).is_some());
+        let with = s.prj.clone();
+        s.undo();
+        assert!(s.prj.device_id(&tag).is_none());
+        s.redo();
+        assert!(s.prj == with);
+    }
+}

@@ -1,0 +1,420 @@
+//! The typed operations over the objects of a project, addressed by their hidden id
+//! ([`crate::objectid`]): pages and what a page holds. The variants of [`TypedOp`] are
+//! serialised by name and must never be renamed (a log written later has to be read);
+//! a new kind or property is a new variant.
+
+use serde::{Deserialize, Serialize};
+
+use crate::geom::P;
+use crate::model::*;
+
+use super::op::EngineError;
+
+/// The parent of a page: the project itself.
+pub const PROJECT: u64 = 0;
+
+/// Where an object sits: the id of its parent (a page, or [`PROJECT`] for a page) and
+/// its index in the parent's list of objects of its kind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Place {
+    pub parent: u64,
+    pub index: usize,
+}
+
+macro_rules! page_objects {
+    ($($V:ident($T:ty) => $f:ident),* $(,)?) => {
+        /// An object with its data, as `Create` brings it and `Delete` takes it away.
+        // Boxed, so that an op stays small whatever it carries.
+        #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+        #[serde(rename_all = "snake_case")]
+        pub enum Object {
+            Page(Box<Page>),
+            $($V(Box<$T>)),*
+        }
+
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+        #[serde(rename_all = "snake_case")]
+        pub enum ObjectKind {
+            Page,
+            $($V),*
+        }
+
+        impl Object {
+            pub fn id(&self) -> u64 {
+                match self { Object::Page(o) => o.id, $(Object::$V(o) => o.id),* }
+            }
+
+            pub fn kind(&self) -> ObjectKind {
+                match self { Object::Page(_) => ObjectKind::Page, $(Object::$V(_) => ObjectKind::$V),* }
+            }
+        }
+
+        /// The object `id` of `p` with its place.
+        pub fn find(p: &Project, id: u64) -> Option<(Place, Object)> {
+            if let Some(i) = p.pages.iter().position(|x| x.id == id) {
+                return Some((Place { parent: PROJECT, index: i }, Object::Page(Box::new(p.pages[i].clone()))));
+            }
+            for pg in &p.pages {
+                $(if let Some(i) = pg.$f.iter().position(|x| x.id == id) {
+                    return Some((Place { parent: pg.id, index: i }, Object::$V(Box::new(pg.$f[i].clone()))));
+                })*
+            }
+            None
+        }
+
+        fn exists(p: &Project, id: u64) -> bool {
+            p.pages.iter().any(|pg| pg.id == id $(|| pg.$f.iter().any(|x| x.id == id))*)
+        }
+
+        fn page_mut(p: &mut Project, id: u64) -> Result<&mut Page, EngineError> {
+            p.pages.iter_mut().find(|x| x.id == id).ok_or_else(|| EngineError::Missing(id))
+        }
+
+        /// Puts `o` at `at`; the id must be new.
+        pub(super) fn insert(p: &mut Project, at: Place, o: &Object) -> Result<(), EngineError> {
+            if exists(p, o.id()) {
+                return Err(EngineError::Invalid(format!("object {} exists already", o.id())));
+            }
+            let bad = || EngineError::Invalid(format!("no place {} in {} for object {}", at.index, at.parent, o.id()));
+            match o {
+                Object::Page(x) => {
+                    if at.parent != PROJECT || at.index > p.pages.len() {
+                        return Err(bad());
+                    }
+                    p.pages.insert(at.index, (**x).clone());
+                }
+                $(Object::$V(x) => {
+                    let pg = page_mut(p, at.parent)?;
+                    if at.index > pg.$f.len() {
+                        return Err(bad());
+                    }
+                    pg.$f.insert(at.index, (**x).clone());
+                })*
+            }
+            Ok(())
+        }
+
+        /// Takes `o` away from `at`; what is there must equal it.
+        pub(super) fn remove(p: &mut Project, at: Place, o: &Object) -> Result<(), EngineError> {
+            let stale = || EngineError::Stale(format!("object {}", o.id()));
+            match o {
+                Object::Page(x) => {
+                    if at.parent != PROJECT || p.pages.get(at.index) != Some(&**x) {
+                        return Err(stale());
+                    }
+                    p.pages.remove(at.index);
+                }
+                $(Object::$V(x) => {
+                    let pg = page_mut(p, at.parent)?;
+                    if pg.$f.get(at.index) != Some(&**x) {
+                        return Err(stale());
+                    }
+                    pg.$f.remove(at.index);
+                })*
+            }
+            Ok(())
+        }
+
+        /// Takes the object `id` of kind `kind` out of `at` and puts it at `to`; the
+        /// object stays what it is (it is not compared, only found by its id).
+        pub(super) fn relocate(p: &mut Project, id: u64, from: Place, to: Place) -> Result<(), EngineError> {
+            let (at, o) = find(p, id).ok_or(EngineError::Missing(id))?;
+            if at != from {
+                return Err(EngineError::Stale(format!("place of object {id}")));
+            }
+            remove(p, at, &o)?;
+            if let Err(e) = insert(p, to, &o) {
+                insert(p, at, &o)?;
+                return Err(e);
+            }
+            Ok(())
+        }
+
+        /// Gives `to` the objects of `from` (all that page_ops looks at).
+        pub fn copy_objects(from: &Page, to: &mut Page) {
+            $(to.$f.clone_from(&from.$f);)*
+        }
+
+        /// The ops that turn the objects of page `before` into those of `after` (the fields of
+        /// the page itself are not looked at): deletes, then creates, then the changes of what
+        /// stays. `None` when objects of a kind changed their order (not expressed here).
+        pub fn page_ops(before: &Page, after: &Page) -> Option<Vec<TypedOp>> {
+            let parent = before.id;
+            let mut out = Vec::new();
+            let mut changed = Vec::new();
+            $(diff_list(parent, &before.$f, &after.$f, |x| x.id, |x| Object::$V(Box::new(x.clone())), &mut out, &mut changed)?;)*
+            for (a, b) in changed {
+                out.extend(changed_ops(parent, a, b));
+            }
+            Some(out)
+        }
+    };
+}
+
+/// Deletes (last first), then creates (first first) for one list of a page; the pairs that
+/// stay but differ go to `changed`. `None` when the objects that stay changed their order.
+fn diff_list<T: PartialEq>(
+    parent: u64,
+    a: &[T],
+    b: &[T],
+    id: impl Fn(&T) -> u64,
+    obj: impl Fn(&T) -> Object,
+    out: &mut Vec<TypedOp>,
+    changed: &mut Vec<(Object, Object)>,
+) -> Option<()> {
+    let before: std::collections::HashMap<u64, &T> = a.iter().map(|x| (id(x), x)).collect();
+    let after: std::collections::HashMap<u64, &T> = b.iter().map(|x| (id(x), x)).collect();
+    // Ids that repeat cannot be told apart: no ops.
+    if before.len() != a.len() || after.len() != b.len() {
+        return None;
+    }
+    let kept_a = a.iter().filter(|x| after.contains_key(&id(x))).map(&id);
+    if kept_a.ne(b.iter().filter(|x| before.contains_key(&id(x))).map(&id)) {
+        return None;
+    }
+    for (index, x) in a.iter().enumerate().rev().filter(|(_, x)| !after.contains_key(&id(x))) {
+        out.push(TypedOp::Delete { at: Place { parent, index }, object: obj(x) });
+    }
+    for (index, x) in b.iter().enumerate().filter(|(_, x)| !before.contains_key(&id(x))) {
+        out.push(TypedOp::Create { at: Place { parent, index }, object: obj(x) });
+    }
+    changed.extend(b.iter().filter_map(|x| before.get(&id(x)).filter(|o| **o != x).map(|o| (obj(o), obj(x)))));
+    Some(())
+}
+
+/// The ops for an object that stays and differs: property ops where its fields have a
+/// [`PropRef`] (all that differ), else the object as a whole.
+fn changed_ops(page: u64, a: Object, b: Object) -> Vec<TypedOp> {
+    if let (Object::Symbol(x), Object::Symbol(y)) = (&a, &b) {
+        let mut rest = (**x).clone();
+        let mut ops = Vec::new();
+        let id = x.id;
+        macro_rules! prop {
+            ($f:ident, $p:expr, $v:expr) => {
+                if x.$f != y.$f {
+                    ops.push(TypedOp::SetProp { object: id, page, prop: $p, before: $v(x.$f.clone()), after: $v(y.$f.clone()) });
+                    rest.$f = y.$f.clone();
+                }
+            };
+        }
+        prop!(tag, PropRef::SymbolTag, Value::Text);
+        prop!(label, PropRef::SymbolLabel, Value::Text);
+        prop!(function_text, PropRef::SymbolFunctionText, Value::Text);
+        prop!(pos, PropRef::SymbolPos, Value::Pos);
+        prop!(rot, PropRef::SymbolRot, Value::Quarters);
+        prop!(mirror, PropRef::SymbolMirror, Value::Flag);
+        if rest == **y {
+            return ops;
+        }
+    }
+    vec![TypedOp::Update { object: a.id(), page, before: a, after: b }]
+}
+
+page_objects!(
+    Symbol(SymbolInst) => symbols,
+    Wire(Wire) => wires,
+    Text(TextItem) => texts,
+    Shape(Shape) => shapes,
+    Dimension(Dimension) => dimensions,
+    Image(ImageItem) => images,
+    ConnDef(ConnDef) => conn_defs,
+    CableDef(CableDef) => cable_defs,
+    Junction(Junction) => junctions,
+    StructureBox(structure::StructureBox) => structure_boxes,
+);
+
+/// A known field of a kind of object. Until the property paths of roadmap 2.6 exist, this
+/// list is the address of a property; 2.6 replaces it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PropRef {
+    PageName,
+    PageDescription,
+    SymbolTag,
+    SymbolLabel,
+    SymbolFunctionText,
+    SymbolPos,
+    SymbolRot,
+    SymbolMirror,
+}
+
+/// The value of a property.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Value {
+    Text(String),
+    Pos(P),
+    /// Quarter turns.
+    Quarters(u8),
+    Flag(bool),
+}
+
+impl PropRef {
+    fn kind(self) -> ObjectKind {
+        match self {
+            PropRef::PageName | PropRef::PageDescription => ObjectKind::Page,
+            _ => ObjectKind::Symbol,
+        }
+    }
+
+    /// The value now; `None` when there is no such object.
+    pub fn get(self, p: &Project, id: u64) -> Option<Value> {
+        Some(match self {
+            PropRef::PageName => Value::Text(p.pages.iter().find(|x| x.id == id)?.name.clone()),
+            PropRef::PageDescription => Value::Text(p.pages.iter().find(|x| x.id == id)?.description.clone()),
+            _ => {
+                let s = p.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id)?;
+                match self {
+                    PropRef::SymbolTag => Value::Text(s.tag.clone()),
+                    PropRef::SymbolLabel => Value::Text(s.label.clone()),
+                    PropRef::SymbolFunctionText => Value::Text(s.function_text.clone()),
+                    PropRef::SymbolPos => Value::Pos(s.pos),
+                    PropRef::SymbolRot => Value::Quarters(s.rot),
+                    _ => Value::Flag(s.mirror),
+                }
+            }
+        })
+    }
+
+    /// Sets the value; the kind of `v` must be the property's.
+    pub(super) fn set(self, p: &mut Project, id: u64, v: &Value) -> Result<(), EngineError> {
+        let wrong = || EngineError::Invalid(format!("{self:?} cannot hold {v:?}"));
+        if self.kind() == ObjectKind::Page {
+            let pg = p.pages.iter_mut().find(|x| x.id == id).ok_or(EngineError::Missing(id))?;
+            let Value::Text(t) = v else { return Err(wrong()) };
+            *(if self == PropRef::PageName { &mut pg.name } else { &mut pg.description }) = t.clone();
+            return Ok(());
+        }
+        let s = p.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
+        match (self, v) {
+            (PropRef::SymbolTag, Value::Text(t)) => s.tag = t.clone(),
+            (PropRef::SymbolLabel, Value::Text(t)) => s.label = t.clone(),
+            (PropRef::SymbolFunctionText, Value::Text(t)) => s.function_text = t.clone(),
+            (PropRef::SymbolPos, Value::Pos(x)) => s.pos = *x,
+            (PropRef::SymbolRot, Value::Quarters(x)) => s.rot = *x,
+            (PropRef::SymbolMirror, Value::Flag(x)) => s.mirror = *x,
+            _ => return Err(wrong()),
+        }
+        Ok(())
+    }
+}
+
+/// A typed operation. Everything in it is data, so that it can be logged and sent.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TypedOp {
+    /// Puts a new object (its id is its own) at a place.
+    Create { at: Place, object: Object },
+    /// Takes an object away; it carries what it removed, which makes the inverse.
+    Delete { at: Place, object: Object },
+    /// Changes one property of `object`, which is on `page` (the id of the page, [`PROJECT`] for a page itself); `before` is what it must be now (else another change came in between).
+    SetProp { object: u64, page: u64, prop: PropRef, before: Value, after: Value },
+    /// Replaces the data of an object as a whole: for the objects whose fields have no
+    /// [`PropRef`] yet (2.6 replaces this by property paths).
+    Update { object: u64, page: u64, before: Object, after: Object },
+    /// Moves an object of a page to another page (symbols to the page of their sheet, ...).
+    Move { object: u64, from: Place, to: Place },
+    /// Moves an object within its parent.
+    Reorder { object: u64, parent: u64, from: usize, to: usize },
+}
+
+impl TypedOp {
+    /// The op that creates `object` as the last of its kind in `parent`.
+    pub fn create(p: &Project, parent: u64, object: Object) -> TypedOp {
+        let index = match &object {
+            Object::Page(_) => p.pages.len(),
+            o => p.pages.iter().find(|pg| pg.id == parent).map_or(0, |pg| count(pg, o.kind())),
+        };
+        TypedOp::Create { at: Place { parent, index }, object }
+    }
+
+    /// The op that deletes object `id`; `None` when there is none.
+    pub fn delete(p: &Project, id: u64) -> Option<TypedOp> {
+        find(p, id).map(|(at, object)| TypedOp::Delete { at, object })
+    }
+
+    /// The op that sets a property to `after`; `None` when there is no such object.
+    pub fn set(p: &Project, object: u64, prop: PropRef, after: Value) -> Option<TypedOp> {
+        let before = prop.get(p, object)?;
+        let page = if prop.kind() == ObjectKind::Page { PROJECT } else { p.pages.iter().find(|pg| pg.symbols.iter().any(|s| s.id == object))?.id };
+        Some(TypedOp::SetProp { object, page, prop, before, after })
+    }
+
+    pub fn inverse(&self) -> TypedOp {
+        match self {
+            TypedOp::Create { at, object } => TypedOp::Delete { at: *at, object: object.clone() },
+            TypedOp::Delete { at, object } => TypedOp::Create { at: *at, object: object.clone() },
+            TypedOp::SetProp { object, page, prop, before, after } => TypedOp::SetProp { object: *object, page: *page, prop: *prop, before: after.clone(), after: before.clone() },
+            TypedOp::Update { object, page, before, after } => TypedOp::Update { object: *object, page: *page, before: after.clone(), after: before.clone() },
+            TypedOp::Move { object, from, to } => TypedOp::Move { object: *object, from: *to, to: *from },
+            TypedOp::Reorder { object, parent, from, to } => TypedOp::Reorder { object: *object, parent: *parent, from: *to, to: *from },
+        }
+    }
+
+    pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
+        match self {
+            TypedOp::Create { at, object } => insert(p, *at, object),
+            TypedOp::Delete { at, object } => remove(p, *at, object),
+            TypedOp::SetProp { object, prop, before, after, .. } => {
+                match prop.get(p, *object) {
+                    None => return Err(EngineError::Missing(*object)),
+                    Some(now) if now != *before => return Err(EngineError::Stale(format!("{prop:?} of object {object}"))),
+                    Some(_) => {}
+                }
+                prop.set(p, *object, after)
+            }
+            TypedOp::Update { object, before, after, .. } => {
+                if before.id() != *object || after.id() != *object || before.kind() != after.kind() {
+                    return Err(EngineError::Invalid(format!("update of object {object} must keep its id and kind")));
+                }
+                let (at, _) = find(p, *object).ok_or(EngineError::Missing(*object))?;
+                remove(p, at, before)?;
+                insert(p, at, after)
+            }
+            TypedOp::Move { object, from, to } => {
+                if from.parent == to.parent {
+                    return Err(EngineError::Invalid("move within a parent is a reorder".into()));
+                }
+                relocate(p, *object, *from, *to)
+            }
+            TypedOp::Reorder { object, parent, from, to } => {
+                let (at, _) = find(p, *object).ok_or(EngineError::Missing(*object))?;
+                if at.parent != *parent || at.index != *from {
+                    return Err(EngineError::Stale(format!("place of object {object}")));
+                }
+                // The target index counts after the object left its place.
+                relocate(p, *object, at, Place { parent: *parent, index: *to })
+            }
+        }
+    }
+
+    /// Ids of the objects the op touches (and, for what it creates or deletes, the page or project it sits in).
+    pub fn objects(&self) -> Vec<u64> {
+        match self {
+            TypedOp::Create { at, object } | TypedOp::Delete { at, object } => vec![object.id(), at.parent],
+            TypedOp::SetProp { object, page, .. } => vec![*object, *page],
+            TypedOp::Update { object, page, .. } => vec![*object, *page],
+            TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
+            TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
+        }
+    }
+}
+
+fn count(pg: &Page, kind: ObjectKind) -> usize {
+    match kind {
+        ObjectKind::Page => 0,
+        ObjectKind::Symbol => pg.symbols.len(),
+        ObjectKind::Wire => pg.wires.len(),
+        ObjectKind::Text => pg.texts.len(),
+        ObjectKind::Shape => pg.shapes.len(),
+        ObjectKind::Dimension => pg.dimensions.len(),
+        ObjectKind::Image => pg.images.len(),
+        ObjectKind::ConnDef => pg.conn_defs.len(),
+        ObjectKind::CableDef => pg.cable_defs.len(),
+        ObjectKind::Junction => pg.junctions.len(),
+        ObjectKind::StructureBox => pg.structure_boxes.len(),
+    }
+}
+
+#[cfg(test)]
+mod tests;
