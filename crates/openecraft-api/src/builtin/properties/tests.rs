@@ -46,7 +46,7 @@ fn properties_are_defined_with_kinds_bounds_and_listed_with_their_ids() {
     let list = run(&mut s, "list_property_definitions", json!({"filter":"user.rating","class":"cable"})).unwrap();
     assert_eq!(list[0]["id"], id);
     assert_eq!(list[0]["unit_group"], "current");
-    for bad in [json!({"kinds":"part"}), json!({"kinds":"nothing"}), json!({"bounds":"5..1"}), json!({"bounds":"five"}), json!({"unit_group":"nope"}), json!({"id":id + 1})] {
+    for bad in [json!({"kinds":"part"}), json!({"kinds":"nothing"}), json!({"kinds":"cable"}), json!({"bounds":"5..1"}), json!({"bounds":"five"}), json!({"unit_group":"nope"}), json!({"id":id + 1})] {
         let mut args = json!({"key":"user.rating","name":"Rating","class":"device"});
         args.as_object_mut().unwrap().extend(bad.as_object().unwrap().clone());
         assert!(run(&mut s, "define_property", args).is_err(), "{bad}");

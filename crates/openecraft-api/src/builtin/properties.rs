@@ -264,10 +264,15 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(t) => DataType::from_key(t).ok_or_else(|| tr_fmt!("Unknown data type: {}", t))?,
         None => DataType::Text,
     };
+    let class = class_of(a.req("class"))?;
+    let kinds = kinds_of(a.str("kinds").unwrap_or_default())?;
+    if !kinds.is_empty() && !kinds.contains(&class) {
+        return Err(tr_fmt!("The kinds must include the class {}", class.key()));
+    }
     let d = PropDef {
         key: a.req("key").trim().into(),
         name: a.req("name").trim().into(),
-        class: class_of(a.req("class"))?,
+        class,
         group: Group::User,
         ty,
         unit: a.str("unit").unwrap_or_default().into(),
@@ -275,7 +280,7 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         indices: int_in(a, "indices", 0, 500)?.unwrap_or(0) as u16,
         default: a.str("default").unwrap_or_default().into(),
         description: a.str("description").unwrap_or_default().into(),
-        kinds: kinds_of(a.str("kinds").unwrap_or_default())?,
+        kinds,
         unit_group: a.str("unit_group").unwrap_or_default().trim().into(),
         bounds: bounds_of(a.str("bounds").unwrap_or_default())?,
         pattern: a.str("pattern").unwrap_or_default().into(),
@@ -306,9 +311,9 @@ fn query_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let compare = a.str("compare").filter(|c| !c.trim().is_empty()).map(Comparison::parse).transpose()?;
     let mut found = Vec::new();
     for obj in path::objects(prj, kind) {
-        let value = path::resolve(prj, &obj, &path)?;
+        let (value, unit) = path::resolve_with_unit(prj, &obj, &path)?;
         let hit = match &compare {
-            Some(c) => c.matches(&value)?,
+            Some(c) => c.matches(&value, unit)?,
             None => value != PropValue::None,
         };
         if hit {

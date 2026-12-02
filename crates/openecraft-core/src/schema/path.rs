@@ -15,6 +15,7 @@ use crate::model::properties::{ObjectClass, PropDef};
 use crate::model::Project;
 use crate::properties::{self, Object, PropValue};
 use crate::schema::{applies, Schema};
+use crate::units::{Unit, UnitGroup};
 use openecraft_i18n::tr_fmt;
 use std::fmt;
 
@@ -36,7 +37,7 @@ impl Path {
             None => (text, None),
         };
         let names: Vec<String> = body.split('.').map(|n| n.trim().to_string()).collect();
-        let name_ok = |n: &String| !n.is_empty() && n.chars().all(|c| c.is_alphanumeric() || c == '_');
+        let name_ok = |n: &String| !n.is_empty() && n.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-');
         if !names.iter().all(name_ok) {
             return Err(bad());
         }
@@ -108,6 +109,11 @@ fn key_at(prj: &Project, obj: &Object, names: &[String], index: Option<u16>) -> 
             }
         }
     }
+    if def.is_none() && names.len() == 2 {
+        if let Some(kind) = ObjectClass::from_key(&names[0]).filter(|k| classes.contains(k)) {
+            def = schema.by_short_name(kind, &names[1])?;
+        }
+    }
     let Some(def) = def else { return Ok(None) };
     let key = match index {
         Some(i) => format!("{}[{i}]", def.key),
@@ -119,11 +125,28 @@ fn key_at(prj: &Project, obj: &Object, names: &[String], index: Option<u16>) -> 
 
 /// The value of the path at an object (`PropValue::None` when it has none).
 pub fn resolve(prj: &Project, start: &Object, path: &Path) -> Result<PropValue, String> {
+    resolve_with_unit(prj, start, path).map(|(value, _)| value)
+}
+
+/// The unit group and unit a plain number of a property is in (`rated_power` is a real in kW).
+pub type NumberUnit = (UnitGroup, &'static Unit);
+
+fn number_unit(d: &PropDef) -> Option<NumberUnit> {
+    if d.unit.is_empty() {
+        return None;
+    }
+    let groups = UnitGroup::from_key(&d.unit_group).into_iter().chain(UnitGroup::ALL.iter().copied());
+    groups.into_iter().find_map(|g| g.unit(&d.unit).map(|u| (g, u)))
+}
+
+/// Like [`resolve`], with the unit of a numeric property, to compare it with `5 kW`.
+pub fn resolve_with_unit(prj: &Project, start: &Object, path: &Path) -> Result<(PropValue, Option<NumberUnit>), String> {
     let mut obj = start.clone();
     let mut names = &path.names[..];
     loop {
         if let Some(key) = key_at(prj, &obj, names, path.index)? {
-            return Ok(properties::get_value(prj, &obj, &key));
+            let unit = properties::def(prj, &key).and_then(number_unit);
+            return Ok((properties::get_value(prj, &obj, &key), unit));
         }
         match names.split_first() {
             Some((first, rest)) if !rest.is_empty() && Hop::from_name(first).is_some() => {
@@ -217,7 +240,7 @@ impl Comparison {
     }
 
     /// Whether the value satisfies it; no value never does. An operand that does not fit the value's type or unit group is an error.
-    pub fn matches(&self, value: &PropValue) -> Result<bool, String> {
+    pub fn matches(&self, value: &PropValue, unit: Option<NumberUnit>) -> Result<bool, String> {
         use std::cmp::Ordering;
         let bad = || tr_fmt!("Cannot compare {} with {}", value.to_text(), self.operand);
         let order = |o: Ordering| -> Result<bool, String> {
@@ -235,6 +258,11 @@ impl Comparison {
         match value {
             PropValue::None => Ok(false),
             PropValue::Quantity { si, group } => number(*si, crate::units::parse(&self.operand, *group).map_err(|_| bad())?),
+            PropValue::Int(_) | PropValue::Real(_) if self.op != Op::Contains && unit.is_some() => {
+                let (group, unit) = unit.unwrap();
+                let operand = crate::units::parse_in(&self.operand, group, unit).map_err(|_| bad())?;
+                number(unit.to_si(value.number().unwrap_or_default()), operand)
+            }
             PropValue::Int(_) | PropValue::Real(_) if self.op != Op::Contains => {
                 number(value.number().unwrap_or_default(), self.operand.replace(',', ".").parse().map_err(|_| bad())?)
             }

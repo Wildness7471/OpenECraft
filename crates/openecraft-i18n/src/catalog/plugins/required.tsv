@@ -1385,6 +1385,7 @@ The end: from or to	Das Ende: from oder to	L'extrémité : from ou to	El extremo
 The feedback (CSV with header or JSON)	Die Rückmeldung (CSV mit Kopfzeile oder JSON)	Le retour (CSV avec en-tête ou JSON)	La retroalimentación (CSV con encabezado o JSON)
 The first page number must not be negative	Die erste Seitennummer darf nicht negativ sein	Le premier numéro de page ne doit pas être négatif	El primer número de página no debe ser negativo
 The items would leave the page	Die Elemente würden die Seite verlassen	Les éléments sortiraient de la page	Los elementos saldrían de la página
+The kinds must include the class {}	Die Arten müssen die Klasse {} enthalten	Les genres doivent inclure la classe {}	Los tipos deben incluir la clase {}
 The length must not be negative	Die Länge darf nicht negativ sein	La longueur ne doit pas être négative	La longitud no debe ser negativa
 The line of a crossing is vertical or horizontal, not {}	Die Linie einer Kreuzung ist vertical oder horizontal, nicht {}	La ligne d'un croisement est vertical ou horizontal, pas {}	La línea de un cruce es vertical u horizontal, no {}
 The message text, kept for the list of accepted messages	Der Meldungstext, für die Liste der akzeptierten Meldungen	Le texte du message, conservé pour la liste des messages acceptés	El texto del mensaje, guardado para la lista de mensajes aceptados

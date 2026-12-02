@@ -123,24 +123,66 @@ fn objects_of_a_kind_are_listed_and_can_be_named() {
 fn comparisons_read_the_operand_in_the_type_of_the_value() {
     let kw = |x: f64| PropValue::Quantity { si: x * 1000.0, group: UnitGroup::Power };
     let c = |t: &str| Comparison::parse(t).unwrap();
-    assert!(c("> 5 kW").matches(&kw(5.5)).unwrap());
-    assert!(!c("> 5 kW").matches(&kw(5.0)).unwrap());
-    assert!(c(">= 5000 W").matches(&kw(5.0)).unwrap());
-    assert!(c("5 kW").matches(&kw(5.0)).unwrap());
-    assert!(c("= 5,0 kW").matches(&kw(5.0)).unwrap());
-    assert!(c("!= 5 kW").matches(&kw(4.0)).unwrap());
-    assert!(c("< 1 MW").matches(&kw(5.0)).unwrap());
-    assert!(!c("> 5 kW").matches(&PropValue::None).unwrap());
-    assert!(c("> 5 m").matches(&kw(5.0)).is_err());
-    assert!(c("> lots").matches(&kw(5.0)).is_err());
-    assert!(c("> 2").matches(&PropValue::Int(3)).unwrap());
-    assert!(c("<= 2.5").matches(&PropValue::Real(2.5)).unwrap());
-    assert!(c("yes").matches(&PropValue::Bool(true)).unwrap());
-    assert!(c("= false").matches(&PropValue::Bool(true)).is_ok_and(|m| !m));
-    assert!(c("> true").matches(&PropValue::Bool(true)).is_err());
-    assert!(c("= acme").matches(&PropValue::Text("ACME".into())).unwrap());
-    assert!(c("~ cm").matches(&PropValue::Text("Acme".into())).unwrap());
-    assert!(c("< 2025-01-01").matches(&PropValue::Date("2024-06-01".into())).unwrap());
-    assert!(c("~ 5").matches(&PropValue::Int(5)).unwrap());
+    assert!(c("> 5 kW").matches(&kw(5.5), None).unwrap());
+    assert!(!c("> 5 kW").matches(&kw(5.0), None).unwrap());
+    assert!(c(">= 5000 W").matches(&kw(5.0), None).unwrap());
+    assert!(c("5 kW").matches(&kw(5.0), None).unwrap());
+    assert!(c("= 5,0 kW").matches(&kw(5.0), None).unwrap());
+    assert!(c("!= 5 kW").matches(&kw(4.0), None).unwrap());
+    assert!(c("< 1 MW").matches(&kw(5.0), None).unwrap());
+    assert!(!c("> 5 kW").matches(&PropValue::None, None).unwrap());
+    assert!(c("> 5 m").matches(&kw(5.0), None).is_err());
+    assert!(c("> lots").matches(&kw(5.0), None).is_err());
+    assert!(c("> 2").matches(&PropValue::Int(3), None).unwrap());
+    assert!(c("<= 2.5").matches(&PropValue::Real(2.5), None).unwrap());
+    assert!(c("yes").matches(&PropValue::Bool(true), None).unwrap());
+    assert!(c("= false").matches(&PropValue::Bool(true), None).is_ok_and(|m| !m));
+    assert!(c("> true").matches(&PropValue::Bool(true), None).is_err());
+    assert!(c("= acme").matches(&PropValue::Text("ACME".into()), None).unwrap());
+    assert!(c("~ cm").matches(&PropValue::Text("Acme".into()), None).unwrap());
+    assert!(c("< 2025-01-01").matches(&PropValue::Date("2024-06-01".into()), None).unwrap());
+    assert!(c("~ 5").matches(&PropValue::Int(5), None).unwrap());
     assert!(Comparison::parse(">").is_err() && Comparison::parse("").is_err());
+}
+
+#[test]
+fn a_kind_and_a_short_name_reach_properties_of_any_kind_and_names_may_have_dashes() {
+    use crate::model::Cable;
+    let mut prj = project();
+    prj.cables.push(Cable { id: 50, tag: "-W1".into(), ..Default::default() });
+    let mut cable = power_prop("user.code", ObjectClass::Cable);
+    cable.ty = DataType::Text;
+    cable.unit.clear();
+    cable.unit_group.clear();
+    define(&mut prj, cable).unwrap();
+    let mut page = cable_page_prop();
+    page.kinds = vec![ObjectClass::Page];
+    define(&mut prj, page).unwrap();
+    let w1 = Object::Cable("-W1".into());
+    set(&mut prj, &w1, "user.code", "X7").unwrap();
+    assert_eq!(resolve(&prj, &w1, &path("cable.code")).unwrap(), PropValue::Text("X7".into()));
+    assert_eq!(resolve(&prj, &w1, &path("code")).unwrap(), PropValue::Text("X7".into()));
+    let page = Object::Page(prj.pages[0].id);
+    set(&mut prj, &page, "user.sheet-tag", "S1").unwrap();
+    assert_eq!(resolve(&prj, &page, &path("page.sheet-tag")).unwrap(), PropValue::Text("S1".into()));
+    // A kind the object does not have is not a way to a property.
+    assert!(resolve(&prj, &w1, &path("page.sheet-tag")).is_err());
+}
+
+fn cable_page_prop() -> PropDef {
+    PropDef { key: "user.sheet-tag".into(), name: "Sheet tag".into(), class: ObjectClass::Page, group: Group::User, ..Default::default() }
+}
+
+#[test]
+fn built_in_numbers_with_a_unit_compare_with_a_quantity_operand() {
+    let mut prj = project();
+    let m1 = Object::Device("-M1".into());
+    set(&mut prj, &m1, "device.rated_power", "7.5").unwrap();
+    let (value, unit) = resolve_with_unit(&prj, &m1, &path("device.rated_power")).unwrap();
+    let c = |t: &str| Comparison::parse(t).unwrap();
+    assert!(c("> 5 kW").matches(&value, unit).unwrap());
+    assert!(c("> 5000 W").matches(&value, unit).unwrap());
+    assert!(!c("> 8 kW").matches(&value, unit).unwrap());
+    assert!(c("= 7.5").matches(&value, unit).unwrap());
+    assert!(c("> 5 V").matches(&value, unit).is_err());
 }
