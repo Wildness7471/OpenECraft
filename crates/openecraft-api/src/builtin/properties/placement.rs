@@ -69,6 +69,53 @@ fn colour(v: &str) -> Result<Option<[u8; 3]>, String> {
     Ok(Some([(n >> 16) as u8, (n >> 8) as u8, n as u8]))
 }
 
+/// Sets the text settings (font, width factor, style, colour, layer, hidden) the
+/// arguments name; the others stay.
+fn apply_text(text: &mut PropText, a: &Args) -> Result<(), String> {
+    let flag = |name: &str, field: &mut bool| {
+        if a.value(name).is_some() {
+            *field = a.flag(name);
+        }
+    };
+    if let Some(font) = choice(a, "font", &[("default", PropFont::Default), ("mono", PropFont::Mono)])? {
+        text.font = font;
+    }
+    if let Some(f) = num_in(a, "width_factor", *WIDTH_FACTOR.start(), *WIDTH_FACTOR.end())? {
+        text.width_factor = f;
+    }
+    flag("bold", &mut text.bold);
+    flag("italic", &mut text.italic);
+    flag("underline", &mut text.underline);
+    if let Some(c) = a.str("color") {
+        text.color = colour(c)?;
+    }
+    if let Some(l) = a.str("layer") {
+        text.layer = l.trim().into();
+    }
+    flag("hidden", &mut text.hidden);
+    Ok(())
+}
+
+/// Sets the settings of an arrangement entry of the connection point designations or
+/// the contact image the arguments name (the text settings, `size`, `angle`, `dx`
+/// and `dy` as the shift).
+pub fn apply_arranged(at: &mut ArrangedText, a: &Args) -> Result<(), String> {
+    apply_text(&mut at.text, a)?;
+    if let Some(size) = num_in(a, "size", 1.0, 10.0)? {
+        at.size = size;
+    }
+    if let Some(angle) = num_in(a, "angle", -360.0, 360.0)? {
+        at.angle = angle;
+    }
+    if let Some(dx) = a.num("dx") {
+        at.offset.x = dx;
+    }
+    if let Some(dy) = a.num("dy") {
+        at.offset.y = dy;
+    }
+    Ok(())
+}
+
 /// Sets the settings the arguments name; the others stay.
 pub fn apply(pp: &mut PlacedProp, a: &Args) -> Result<(), String> {
     if let Some(dx) = a.num("dx") {
@@ -86,22 +133,7 @@ pub fn apply(pp: &mut PlacedProp, a: &Args) -> Result<(), String> {
         }
     };
     flag("name", &mut pp.name);
-    if let Some(font) = choice(a, "font", &[("default", PropFont::Default), ("mono", PropFont::Mono)])? {
-        pp.text.font = font;
-    }
-    if let Some(f) = num_in(a, "width_factor", *WIDTH_FACTOR.start(), *WIDTH_FACTOR.end())? {
-        pp.text.width_factor = f;
-    }
-    flag("bold", &mut pp.text.bold);
-    flag("italic", &mut pp.text.italic);
-    flag("underline", &mut pp.text.underline);
-    if let Some(c) = a.str("color") {
-        pp.text.color = colour(c)?;
-    }
-    if let Some(l) = a.str("layer") {
-        pp.text.layer = l.trim().into();
-    }
-    flag("hidden", &mut pp.text.hidden);
+    apply_text(&mut pp.text, a)?;
     if let Some(h) = choice(a, "anchor", &[("left", Anchor::Left), ("center", Anchor::Center), ("centre", Anchor::Center), ("right", Anchor::Right)])? {
         pp.anchor = h;
     }

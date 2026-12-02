@@ -296,3 +296,16 @@ fn boxes_refer_to_their_device_and_the_device_to_its_boxes() {
     assert_eq!(at(&prj, 0, main), [Some(1)]);
     assert_eq!(at(&prj, 1, e), [Some(0)]);
 }
+
+#[test]
+fn the_default_arrangement_of_a_box_is_placed_for_the_size_it_is_drawn_with() {
+    let mut prj = Project::default();
+    let entry = crate::model::PlacedProp { key: "device.description".into(), offset: p(1.0, 2.0), ..Default::default() };
+    crate::props::define_scheme(&mut prj, crate::props::Scheme { name: "Box".into(), entries: vec![entry], ..Default::default() }).unwrap();
+    crate::props::set_default(&mut prj, DEVICE_BOX, "Box").unwrap();
+    let id = add_box(&mut prj, 0, p(40.0, 40.0), p(120.0, 100.0), "", "").unwrap();
+    let b = sym(&prj, id);
+    let corner = crate::props::reference(&prj.symbol_table(), b);
+    assert!(corner.x >= 80.0 && corner.y >= 60.0, "{corner:?}");
+    assert_eq!(b.props[0].offset, p(1.0, 2.0) + corner);
+}

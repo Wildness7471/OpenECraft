@@ -157,6 +157,7 @@ pub fn builtin_schemes() -> &'static [Scheme] {
                 description: String::new(),
                 entries: keys.iter().enumerate().map(|(i, k)| PlacedProp { key: k.to_string(), offset: p(0.0, i as f32 * 2.8), ..Default::default() }).collect(),
                 builtin: true,
+                ..Default::default()
             })
             .collect()
     })
@@ -189,14 +190,91 @@ fn moved_by(pp: &PlacedProp, reference: P) -> P {
 pub fn capture(symbols: &Symbols, s: &SymbolInst, name: &str) -> Scheme {
     let r = reference(symbols, s);
     let entries = s.props.iter().map(|pp| PlacedProp { offset: pp.offset - moved_by(pp, r), ..pp.clone() }).collect();
-    Scheme { name: name.trim().into(), description: String::new(), entries, builtin: false }
+    Scheme { name: name.trim().into(), entries, pin_labels: s.pin_text.clone(), contact_image: s.contact_text.clone(), ..Default::default() }
 }
 
 /// Places the properties of a scheme at a symbol (replacing the ones placed so far).
 pub fn apply_scheme(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme) {
     let r = reference(symbols, s);
     s.props = scheme.entries.iter().map(|e| PlacedProp { offset: e.offset + moved_by(e, r), ..e.clone() }).collect();
+    s.pin_text = scheme.pin_labels.clone();
+    s.contact_text = scheme.contact_image.clone();
     s.scheme = scheme.name.clone();
+}
+
+/// Makes a scheme the default of a symbol variant (empty `scheme_name`: none).
+pub fn set_default(prj: &mut Project, symbol: &str, scheme_name: &str) -> Result<(), String> {
+    let symbol = crate::symlib::scale_of(symbol.trim()).0;
+    if prj.symbol(symbol).is_none() {
+        return Err(tr_fmt!("Unknown symbol: {}", symbol));
+    }
+    if scheme_name.is_empty() {
+        prj.property_db.symbol_schemes.remove(symbol);
+    } else if scheme(prj, scheme_name).is_none() {
+        return Err(tr_fmt!("Unknown scheme: {}", scheme_name));
+    } else {
+        prj.property_db.symbol_schemes.insert(symbol.into(), scheme_name.into());
+    }
+    Ok(())
+}
+
+/// The project's schemes that nothing uses: no symbol was taken from them and they
+/// are no default of a symbol variant or function definition.
+pub fn unused_schemes(prj: &Project) -> Vec<&Scheme> {
+    prj.property_db.unused_schemes(&prj.scheme_usage())
+}
+
+/// Takes the settings of the placed property `from` (text height, horizontal alignment, text, format, text box, alignment
+/// box, value and unit, name shown; not its place) into the entries of the scheme that
+/// show the same property. Returns whether an entry changed.
+pub fn take_settings(scheme: &mut Scheme, from: &PlacedProp) -> bool {
+    let mut changed = false;
+    for e in scheme.entries.iter_mut().filter(|e| e.key == from.key) {
+        let before = e.clone();
+        *e = PlacedProp {
+            name: from.name,
+            size: from.size,
+            anchor: from.anchor,
+            text: from.text.clone(),
+            format: from.format.clone(),
+            text_box: from.text_box.clone(),
+            fit: from.fit.clone(),
+            value: from.value.clone(),
+            ..before.clone()
+        };
+        changed |= *e != before;
+    }
+    changed
+}
+
+/// Changes the schemes `names` (empty: all project schemes) with `edit`, which tells
+/// whether it changed the scheme it got, and places every changed scheme again at the
+/// symbols using it. All or none: nothing changes when `edit` or the check fails.
+/// Returns the names of the schemes changed and the number of symbols updated.
+pub fn edit_many(prj: &mut Project, names: &[String], mut edit: impl FnMut(&mut Scheme) -> Result<bool, String>) -> Result<(Vec<String>, usize), String> {
+    for n in names {
+        if builtin_scheme(n).is_some() {
+            return Err(tr_fmt!("{} is a built-in scheme", n));
+        }
+        if !prj.property_db.schemes.iter().any(|s| &s.name == n) {
+            return Err(tr_fmt!("Unknown scheme: {}", n));
+        }
+    }
+    let mut changed = Vec::new();
+    let mut edited = prj.property_db.schemes.clone();
+    for s in edited.iter_mut().filter(|s| names.is_empty() || names.contains(&s.name)) {
+        if edit(s)? {
+            changed.push(s.name.clone());
+        }
+    }
+    for s in edited.iter().filter(|s| changed.contains(&s.name)) {
+        if let Some(e) = s.entries.iter().find(|e| properties::valid_key(prj, &e.key).is_none()) {
+            return Err(tr_fmt!("Unknown property: {}", e.key));
+        }
+    }
+    prj.property_db.schemes = edited;
+    let symbols = changed.iter().map(|n| reapply(prj, n)).sum();
+    Ok((changed, symbols))
 }
 
 /// Adds or replaces a project scheme.
@@ -221,6 +299,8 @@ pub fn define_scheme(prj: &mut Project, scheme: Scheme) -> Result<(), String> {
 /// Removes a project scheme; symbols using it keep their placed properties.
 pub fn remove_scheme(prj: &mut Project, name: &str) {
     prj.property_db.schemes.retain(|s| s.name != name);
+    prj.property_db.symbol_schemes.retain(|_, n| n != name);
+    prj.property_db.functions.iter_mut().filter(|d| d.scheme == name).for_each(|d| d.scheme.clear());
     for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.scheme == name) {
         s.scheme.clear();
     }
