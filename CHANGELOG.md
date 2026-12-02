@@ -5,6 +5,7 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **3D routing follows the edits it depends on:** the routes of cabinets, rooms and line-ups that share no space are searched in groups; moving a part in one cabinet routes only its group again, the others keep their routes.
 - **Faster 3D view without a graphics card:** the painting order of the equipment only
   compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
   instead of 420 ms).

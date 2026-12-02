@@ -18,4 +18,5 @@ parasolid-core = "0.3.7"
 
 [dev-dependencies]
 openecraft-core = { path = "../openecraft-core" }
+openecraft-formats = { path = "../openecraft-formats" }
 openecraft-xt = { path = "../openecraft-xt" }

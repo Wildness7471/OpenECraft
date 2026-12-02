@@ -2,8 +2,9 @@
 //! of typed operations (`docs/roadmap/plans/2-3-operations.md`). `Op::Legacy` is a
 //! before / after patch of top-level project fields, what comparison finds; `Op::Typed`
 //! (`object.rs`) creates, deletes, sets, moves and reorders the pages and what they hold,
-//! addressed by hidden id.
+//! addressed by hidden id. `Ctx` is what a command works on: its methods make typed ops.
 
+mod ctx;
 mod log;
 mod object;
 mod op;
@@ -13,14 +14,11 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
-pub use object::{copy_objects, find, page_ops, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
+pub use ctx::{project_ops, Ctx};
+pub use object::{copy_objects, find, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};
-
-/// Commands converted to typed operations: in debug and test builds `Engine::apply`
-/// panics when one of them still produces `Op::Legacy`. None is converted yet.
-pub const TYPED_COMMANDS: &[&str] = &[];
 
 pub struct Engine {
     prj: Project,
@@ -36,7 +34,7 @@ pub struct Engine {
 
 impl Engine {
     pub fn new(prj: Project) -> Engine {
-        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), limit: usize::MAX, typed: TYPED_COMMANDS }
+        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), limit: usize::MAX, typed: &[] }
     }
 
     /// Keeps at most `steps` undo steps per client (the oldest are dropped).
@@ -46,10 +44,16 @@ impl Engine {
         self
     }
 
-    /// Replaces the list of typed commands (tests).
+    /// Replaces the list of typed commands: in debug and test builds a transaction of one
+    /// of them that holds an `Op::Legacy` of the command itself panics (the commands of
+    /// `openecraft_api::builtin::TYPED`).
     pub fn with_typed(mut self, typed: &'static [&'static str]) -> Engine {
         self.typed = typed;
         self
+    }
+
+    pub fn set_typed(&mut self, typed: &'static [&'static str]) {
+        self.typed = typed;
     }
 
     pub fn project(&self) -> &Project {
@@ -80,6 +84,11 @@ impl Engine {
     /// follow a change, such as the ids of new devices) joins the transaction as one
     /// `Op::Legacy`, so that the step undoes it too. `None` when nothing changed.
     pub fn apply_over(&mut self, mut txn: Txn, working: &Project) -> Result<Option<u64>, EngineError> {
+        debug_assert!(
+            !(self.typed.contains(&txn.command.as_str()) && txn.ops.iter().any(|o| matches!(o, Op::Legacy(_)))),
+            "command {} is typed but produced a Legacy op",
+            txn.command
+        );
         self.run(&txn)?;
         if let Some(rest) = Patch::between(&self.prj, working) {
             // Taken from the engine's own project, so it fits.

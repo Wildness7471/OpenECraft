@@ -1,6 +1,7 @@
 //! Headless project model of OpenECraft, shared by the editor and the command line /
 //! MCP front end: pages, symbols, devices, netlist, checks, reports, panel layout and
-//! the SVG / PDF / DXF / DWG export. Contains no UI code.
+//! the SVG / DXF export. Contains no UI code. PDF, DWG and the 3D exchange files are in
+//! `openecraft-formats`.
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
 pub use openecraft_base::{
@@ -21,7 +22,6 @@ pub mod checks;
 pub mod conndef;
 pub mod devdesc;
 pub mod device_boxes;
-pub mod dwg;
 pub mod dxf;
 pub mod dxf_import;
 pub mod epr;
@@ -72,7 +72,6 @@ pub mod panel;
 pub mod parts;
 pub mod nailboard;
 pub mod page_select;
-pub mod pdf;
 pub mod preplanning;
 pub mod settings_scheme;
 pub mod pdf_comments;
