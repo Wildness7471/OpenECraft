@@ -52,6 +52,13 @@ State on 2026-12-01.
   deeper than 80 levels and formats deeper than 64 are refused, flat `+` and `&` chains count too (the old template
   parser had no limit). Lifting it needs left chains evaluated, printed and dropped in a loop.
 
+- 2.2 checked against upstream #352 (on `arch/next` since the sync), by reading: #352 brings letter codes, the aspects
+  `==` and `#`, identifier levels with a rename that takes the levels below along, and type designations. It does not
+  touch how identifiers are stored: pages still hold `function` and `location` as text, `Project.devices` is keyed by
+  the tag text and placed objects carry `tag: String`. The done-when of 2.2 (no tag stored as text) is still open
+  in full, and its reach makes it larger than the M in the roadmap: it gets a plan first, built on
+  [standards.md](../../architecture/standards.md) and #352's aspects and levels.
+
 ## Questions for the maintainer
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
