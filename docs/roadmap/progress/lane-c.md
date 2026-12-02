@@ -15,14 +15,14 @@ State on 2026-12-01.
 | 3.1 PR 6 | #49 | `feat/crash-test` | Merged (arch/next `1b29b969`): kill test of `SqliteStore` only. The folder kill test is not done: `ProjectFolder::save` has no journal over several files, and reusing `storage/folder.rs`'s journal means widening its path confinement (new design). 3.1 done-when stays open |
 | 3.1 PR 7 | #50 | `feat/oecz-folder` | Merged (arch/next `1b29b969`): archive version 3 of the folder files |
 | 3.1 PR 8 | #51 | `feat/library-files` | Merged (arch/next `db3a6951`): forms, title blocks, plot frames, macros as `library/general/<kind>/<stem>.json`. Second review: write `library/` before `data/`, and `FOLDER_LAYOUT` 2 in `Name.oecproj` (not `storage::LAYOUT`, which released versions read) so older builds refuse a folder with library files |
-| 3.1 PR 9 | #67 | `feat/folder-store-docs` | Reviewed, ready; not merged yet (train C6 stopped before its push; the earlier "merged" note was wrong). Train C7 merges it with #69 |
+| 3.1 PR 9 | #67 | `feat/folder-store-docs` | Merged (arch/next `87eefbdd`, train C7) |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
 | 1.18 S1 | #52 | `feat/pick-bvh` | Merged (arch/next `a3dccd3c`). Picking through `Bvh::ray`: mean 0.53 to 0.54 us, max 8.7 us at 10,000 objects (was about 422 ms zoomed out). Picking half of the done-when met |
 | 1.18 S2 | #66 | `feat/gpu-frame` | Merged (arch/next `9f2110d7`). Draws only the runs of objects in view; runs less than 2,048 vertices apart merge, and more than 64 runs or 70 % of the vertices fall back to one draw of the whole part. 10,000 boxes in build order: zoomed in 1 call, 69,768 of 120,000 vertices; zoomed out and any shuffled order fall back to the full draw (never worse than before). Follow-up: sort objects by space when the buffers are built to keep the saving. GPU frame time not measured (no headless GL): 60 fps still unproven |
 | 1.18 S3 | #61 | `feat/paint-order` | Merged (arch/next `6aa355a4`). CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422); 21.6 ms when rerun on the loaded machine during the train |
-| 1.21 follow-ups | #69 | `feat/workspace-followups` | Reviewed, ready; its train stopped before pushing (git blocked by the folder owner after the Entra ID migration, 2026-12-02). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked. Train C7 merges it with #67 onto the upstream sync |
-| 3.1 PR 10 | #76 | `feat/folder-oecdb` | Claimed: the project folder on `project.oecdb` (decision 0.17); builds after the 1.21 follow-ups |
-| 1.21 follow-ups | #69 | `feat/workspace-followups` | Reviewed, ready; its train stopped before pushing (git blocked by the folder owner after the Entra ID migration, 2026-12-02). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked. Train C7 merges it with #67 onto the upstream sync |
+| 1.21 follow-ups | #69 | `feat/workspace-followups` | Merged (arch/next `63a994cf`, train C7). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked (CHANGELOG narrowed) |
+| 3.1 PR 10 | #76 | `feat/folder-oecdb` | Building: the project folder on `project.oecdb` (decision 0.17) |
+| 1.21 follow-ups | #69 | `feat/workspace-followups` | Merged (arch/next `63a994cf`, train C7). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked (CHANGELOG narrowed) |
 
 ## Next (README, "What each lane takes next")
 
@@ -32,6 +32,9 @@ Builds run one at a time with 2 jobs at idle priority (2026-12-02, the maintaine
 
 ## Notes
 
+- Train C7 (2026-12-02, #67 and #69 onto the upstream sync, arch/next `9d9333bd`): first train with nextest, the shared
+  target folder and rust-lld; 4,307 of 4,310 passed, the 3 i18n catalog failures were a misplaced cli entry, fixed by
+  `tidy` (27 of 27 after). Both clippy lines: known warnings only.
 - Merge train C1 (2026-12-02, #49 and #50): gates passed except three tests skipped because they hung for hours at
   almost no CPU while other builds ran: `panel_ui::tests::nothing_drawn_in_3d_clips_anything`,
   `panel_ui::tests::parts_placed_in_a_room_go_into_the_schematic_for_the_protective_device_chosen` (canvas) and
