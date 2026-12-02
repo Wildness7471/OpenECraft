@@ -516,10 +516,10 @@ DXF imported as page {}: {} lines, {} texts (not imported: {})	DXF をページ 
 Dashed	破線
 Decimals	小数点以下の桁数
 Default	既定
-Default (part data or definition)	既定値 (部品データまたは定義)
 Default ({})	既定（{}）
 Default label	既定のラベル
 Default medium	既定の媒体
+Default of the definition	定義の既定値
 Default rules	既定のルール
 Default values	既定値
 Define	定義
@@ -860,6 +860,7 @@ From a template file…	テンプレートファイルから…
 From row to row; 0: free of shade in winter	列から列まで。0：冬に影ができない
 From the function definition	機能定義から
 From the left end	左端から
+From the part data	部品データから
 From the top left corner of the drawing area	図面領域の左上隅から
 From – to	から – まで
 Full screen	全画面表示
