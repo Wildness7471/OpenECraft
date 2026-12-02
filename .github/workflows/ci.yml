@@ -8,6 +8,12 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# A push and the pull request of the same commit share one run: the later one cancels the
+# earlier one.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
 # Release builds are reproducible: the Rust version (dtolnay/rust-toolchain@<version>) and
 # the versions of cargo-about and trunk are pinned, cargo runs with --locked.
 #
@@ -20,13 +26,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, ubuntu-24.04, macos-15]
+        # A fork's own branches skip macOS (its runners do not start there); master, release
+        # tags and the upstream repository test all three.
+        os: ${{ fromJSON((github.repository_owner == 'nilres' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/')) && '["windows-2025", "ubuntu-24.04", "macos-15"]' || '["windows-2025", "ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.97.0
         with:
           components: clippy
+      # Build cache of the dependencies and the workspace; never for a release tag, which
+      # builds from scratch.
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: Linux dependencies
         if: runner.os == 'Linux'
         run: |
@@ -97,6 +109,7 @@ jobs:
 
   # Both architectures, joined into universal programs by the job macos-dmg.
   build-macos:
+    if: ${{ github.repository_owner == 'nilres' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/') }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -307,6 +320,8 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
           components: clippy
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - uses: taiki-e/install-action@v2
         with:
           tool: trunk@0.22.1,cargo-about@0.9.3
