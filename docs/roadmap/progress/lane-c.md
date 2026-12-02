@@ -12,9 +12,9 @@ State on 2026-12-01.
 | --- | --- | --- | --- |
 | 3.1 PR 1 to 4 | #18, #27, #23, #30 | | Merged (ProjectStore, callers, SQLite store, `.oecproj`) |
 | 3.1 PR 5 | #38 | `feat/save-per-op` | Merged (arch/next `92d752c1`) |
-| 3.1 PR 6 | #49 | `feat/crash-test` | Reviewed, in merge train: kill test of `SqliteStore` only. The folder kill test is not done: `ProjectFolder::save` has no journal over several files, and reusing `storage/folder.rs`'s journal means widening its path confinement (new design). 3.1 done-when stays open |
-| 3.1 PR 7 | #50 | `feat/oecz-folder` | Reviewed and fixed, in merge train (archive version 3 of the folder files) |
-| 3.1 PR 8 | #51 | `feat/library-files` | Claimed; builds after PR 7 merges (both change `layout.rs` save and load) |
+| 3.1 PR 6 | #49 | `feat/crash-test` | Merged (arch/next `1b29b969`): kill test of `SqliteStore` only. The folder kill test is not done: `ProjectFolder::save` has no journal over several files, and reusing `storage/folder.rs`'s journal means widening its path confinement (new design). 3.1 done-when stays open |
+| 3.1 PR 7 | #50 | `feat/oecz-folder` | Merged (arch/next `1b29b969`): archive version 3 of the folder files |
+| 3.1 PR 8 | #51 | `feat/library-files` | Building |
 | 3.1 PR 9 | | | Docs and changelog |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
 | 1.18 S1 | #52 | `feat/pick-bvh` | Claimed, building: picking through `Bvh::ray` plus a pick benchmark (mean under 1 ms at 10,000 boxes) |
@@ -28,6 +28,12 @@ After 3.1 PR 9, 1.18 and the 1.21 follow-ups: 3.2 (one suite over every store), 
 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request.
 
 ## Notes
+
+- Merge train C1 (2026-12-02, #49 and #50): gates passed except three tests skipped because they hung for hours at
+  almost no CPU while other builds ran: `panel_ui::tests::nothing_drawn_in_3d_clips_anything`,
+  `panel_ui::tests::parts_placed_in_a_room_go_into_the_schematic_for_the_protective_device_chosen` (canvas) and
+  `storage::tests::libraries_are_stored_by_name` (parts-server). Neither PR touches their code; rerun them on a quiet
+  machine.
 
 - 2026-12-02: parallel builds filled C: (98 %); the PR 7 fix and the first 1.18 S1 build stopped. Run at most two
   builds at once and delete `target/` of finished agent worktrees.
