@@ -64,6 +64,38 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
 "));
 }
 
+/// Files that still read and write a project folder through `ProjectFolder` itself (load,
+/// save, commit, archive, import) instead of the `ProjectStore` trait (`ProjectFolderStore`,
+/// roadmap 3.2). New code goes through the trait; this list may only shrink.
+const PROJECT_FOLDER_CALLERS: &[&str] = &[
+    "cli/src/session.rs",
+    "cli/src/tools/management.rs",
+    "crates/openecraft-core/src/archive.rs",
+    "crates/openecraft-core/src/projects.rs",
+    "crates/openecraft-session/src/session.rs",
+    "crates/openecraft-store-sqlite/src/folder.rs",
+    "openecraft/src/app.rs",
+    "openecraft/src/app/projects_ui.rs",
+    "openecraft/src/io.rs",
+];
+
+#[test]
+fn project_folders_are_reached_through_the_store_by_new_code() {
+    let mut found = Vec::new();
+    for file in all_rust_files() {
+        let name = display(&file);
+        if name.starts_with("crates/openecraft-core/src/store") || name == "openecraft/src/conventions/tests.rs" || is_test_file(&file) || PROJECT_FOLDER_CALLERS.contains(&name.as_str()) {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).unwrap();
+        let names_it = |l: &str| l.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == "ProjectFolder");
+        if text.lines().any(|l| !l.trim_start().starts_with("//") && names_it(l)) {
+            found.push(name);
+        }
+    }
+    assert!(found.is_empty(), "use ProjectStore (ProjectFolderStore) instead of ProjectFolder in:\n{}", found.join("\n"));
+}
+
 fn all_rust_files() -> Vec<PathBuf> {
     source_dirs().iter().flat_map(|d| rust_files(d)).collect()
 }

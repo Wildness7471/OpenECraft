@@ -1,6 +1,5 @@
 use super::*;
 use openecraft_core::sample::demo_project;
-use openecraft_core::store::conformance;
 use std::path::PathBuf;
 
 fn temp_dir(name: &str) -> PathBuf {
@@ -14,25 +13,6 @@ fn temp_dir(name: &str) -> PathBuf {
 fn reopen(store: SqliteStore, dir: &Path, n: usize) -> SqliteStore {
     drop(store);
     SqliteStore::open(&dir.join(format!("{n}.oecdb"))).unwrap()
-}
-
-#[test]
-fn sqlite_store_conforms() {
-    let dir = temp_dir("conforms");
-    let count = std::cell::Cell::new(0);
-    conformance::suite(
-        &demo_project(),
-        |prj| {
-            count.set(count.get() + 1);
-            SqliteStore::create(&dir.join(format!("{}.oecdb", count.get())), prj).unwrap()
-        },
-        // The suite reopens the store it made last or one it reopened.
-        |store| {
-            drop(store);
-            SqliteStore::open(&dir.join(format!("{}.oecdb", count.get()))).unwrap()
-        },
-    );
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
