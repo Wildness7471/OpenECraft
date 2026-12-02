@@ -18,20 +18,22 @@
    "at": 1796246803.7025106,
    "lane": "C",
    "sha": "f7177f642ac0b1d2c32d748429f745ac63196200"
+  },
+  "feat/format-core": {
+   "at": 1796249232.7237933,
+   "lane": "B",
+   "sha": "18e9fc4bd2d89cd4e2fb616d3cd31055831d8677"
   }
  },
  "passed": {
+  "118f9b664a2e1ba2406c0ab87b93e4e38bf74217": {
+   "at": 1796249232.7237957
+  },
   "6a8b134329a75951ae7b012e276bdf684dbe42ec": {
    "at": 1796246803.7025135
   }
  },
  "ready": {
-  "feat/format-core": {
-   "at": 1796245120.124635,
-   "lane": "B",
-   "on": {},
-   "sha": "18e9fc4bd2d89cd4e2fb616d3cd31055831d8677"
-  },
   "feat/prop-arrangement-library": {
    "at": 1796248557.9574225,
    "lane": "B",
