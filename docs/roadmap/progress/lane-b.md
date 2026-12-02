@@ -14,7 +14,7 @@ State on 2026-12-01.
 | 2.6 PR 5 | #40 | | Merged (arch/next `0750741a`) |
 | 2.6 PR 6 | #54 | `feat/prop-chain` | Building (phase-items workflow) |
 | 2.6 PR 7 | #53 | | Merged (arch/next `0750741a`; #41 closed, superseded by #53 after a squash) |
-| 2.6 PR 8 | | | Next after PR 6 (PR 5 and 7 are in) |
+| 2.6 PR 8 | #56 | `feat/prop-ui` | Claimed; builds after PR 6 merges (both change `properties.rs`) |
 | 2.6 PR 9 | #32 | | Merged (arch/next `1c129132`) |
 | 2.9 | #33 | | Merged (arch/next `1c129132`) |
 | 2.10 | #55 | `feat/forward-versions` | Building (phase-items workflow) |
