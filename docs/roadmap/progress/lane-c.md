@@ -22,11 +22,10 @@ State on 2026-12-01.
 | 1.18 S3 | #61 | `feat/paint-order` | Merged (arch/next `6aa355a4`). CPU projection at 10,000 boxes: zoomed in 2.9 ms (was 19), zoomed out 11.6 ms (was 422); 21.6 ms when rerun on the loaded machine during the train |
 | 1.21 follow-ups | #69 | `feat/workspace-followups` | Merged (arch/next `63a994cf`, train C7). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked (CHANGELOG narrowed) |
 | 3.1 PR 10 | #76 | `feat/folder-oecdb` | Building: the project folder on `project.oecdb` (decision 0.17) |
-| 1.21 follow-ups | #69 | `feat/workspace-followups` | Merged (arch/next `63a994cf`, train C7). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked (CHANGELOG narrowed) |
 
 ## Next (README, "What each lane takes next")
 
-After 3.1 PR 9 and the 1.21 follow-ups: 3.1 PR 10 (the folder on `project.oecdb`), 3.2 (one suite over every store), 3.24 (store capabilities, journal of JSON saves), 3.18, 3.17, 3.4, 3.13, 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Merge nothing into `arch/next` while lane A's upstream sync train runs.
+After 3.1 PR 9 and the 1.21 follow-ups: 3.1 PR 10 (the folder on `project.oecdb`), 3.2 (one suite over every store), 3.24 (store capabilities, journal of JSON saves), 3.18, 3.17, 3.4, 3.13, 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Lane C no longer runs trains of its own: a reviewed pull request is queued with `git lanes ready <branch>`; this computer runs `git lanes watch` (2026-12-02: strongest, so it runs the trains of all lanes, at Idle priority) and builds without a shared `target-dir`.
 
 Builds run one at a time with 2 jobs at idle priority (2026-12-02, the maintainer uses the computer).
 
