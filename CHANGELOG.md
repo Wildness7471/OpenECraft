@@ -9,6 +9,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as
   its own origin (`part`) instead of `default`.
+- **Forward-only file versions:** fields of a project file this version does not know
+  (from a newer version or a plugin) are kept when the file is saved, at the project, its
+  pages, symbols, wires and texts, devices, cables and property definitions, also in split
+  projects and archives. Older files are converted when opened, with a backup of the
+  original, and `convert_project` converts them without opening the editor.
 - **Property paths and queries:** `query_property` finds the objects of a class whose property has a value or satisfies a comparison such as `> 5 kW` (paths like `device.rated_power`, `rated_power` or `device.part.manufacturer`; quantities are compared in SI). `define_property` takes `id`, `kinds`, `unit_group`, `bounds` and `pattern` and the type `quantity`, `list_property_definitions` shows id, kinds and unit group, and `rename_property` gives a user property a new key and keeps its id and values.
 - **Commands are recorded:** a command of the Plugins tab, the command line, the MCP
   server and the website demos runs as one transaction of the project's operation log,

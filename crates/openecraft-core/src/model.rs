@@ -63,6 +63,7 @@ pub mod frame;
 pub mod manufacturing;
 pub mod climate;
 pub mod props;
+pub mod extra;
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]). Files of the formats 1 to 3 are converted when
@@ -255,6 +256,9 @@ pub struct Project {
     /// Lookup table of the user symbols (not stored, never compared).
     #[serde(skip)]
     pub symbol_cache: crate::symlib::SymbolCache,
+    /// Fields this version does not know, kept as they were read ([`extra::Extra`]).
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Default for Project {
@@ -317,6 +321,7 @@ impl Default for Project {
             client: 0,
             id_floor: IdFloor::default(),
             symbol_cache: Default::default(),
+            extra: Default::default(),
         };
         let id = prj.new_id();
         prj.pages.push(Page::new(id, "1", "Schematic", PageKind::Schematic));
@@ -823,6 +828,9 @@ pub struct Page {
     /// check "Lines left by a move" lists those that still end open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 /// An end of a wire that a move left where it was.
@@ -1152,6 +1160,7 @@ impl Page {
             macro_boxes: Vec::new(),
             structure_boxes: Vec::new(),
             moved_lines: Vec::new(),
+            extra: Default::default(),
         }
     }
 
@@ -1252,6 +1261,9 @@ pub struct SymbolInst {
     /// What a device box does for the device of its tag (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "DeviceBoxRole::is_device")]
     pub box_role: DeviceBoxRole,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 /// What a device box does for the device of its tag.
@@ -1418,6 +1430,7 @@ impl Default for SymbolInst {
             size: None,
             pin_label: None,
             box_role: DeviceBoxRole::Device,
+            extra: Default::default(),
         }
     }
 }
@@ -1712,6 +1725,9 @@ pub struct Wire {
     /// automatic position.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cable_offset: Option<P>,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Wire {
@@ -1818,6 +1834,9 @@ pub struct Cable {
     /// Cable property values.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: properties::Values,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Cable {
@@ -2166,6 +2185,9 @@ pub struct TextItem {
     /// have none of their own.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub path_function: bool,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl Default for TextItem {
@@ -2189,6 +2211,7 @@ impl Default for TextItem {
             background: false,
             link: String::new(),
             path_function: false,
+            extra: Default::default(),
         }
     }
 }
@@ -2636,6 +2659,9 @@ pub struct DeviceData {
     /// Device property values.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: properties::Values,
+    /// Fields this version does not know, kept as they were read.
+    #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
+    pub extra: extra::Extra,
 }
 
 impl PropKind {

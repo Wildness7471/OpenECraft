@@ -30,7 +30,7 @@ use crate::model::document::{with_reader, with_writer};
 use crate::model::{Page, Project};
 use openecraft_i18n::tr_fmt;
 use openecraft_parts::Shared;
-use serde::ser::{Impossible, SerializeStruct};
+use serde::ser::{Impossible, SerializeMap, SerializeStruct};
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::value::RawValue;
 use sha2::{Digest, Sha256};
@@ -230,6 +230,8 @@ struct Capture<'a> {
 struct Captured<'a> {
     skip: &'a dyn Fn(&str) -> bool,
     fields: Fields,
+    /// Key of the entry whose value is next (a map).
+    key: String,
 }
 
 impl SerializeStruct for Captured<'_> {
@@ -245,6 +247,95 @@ impl SerializeStruct for Captured<'_> {
 
     fn end(self) -> Result<Fields, Self::Error> {
         Ok(self.fields)
+    }
+}
+
+macro_rules! key_unsupported {
+    ($($method:ident($($arg:ty),*))*) => {
+        $(fn $method(self $(, _: $arg)*) -> Result<String, Self::Error> {
+            not_a_project()
+        })*
+    };
+}
+
+/// A project with fields it does not know serializes as a map (`flatten`): the keys
+/// of its entries are text.
+impl SerializeMap for Captured<'_> {
+    type Ok = Fields;
+    type Error = serde_json::Error;
+
+    fn serialize_key<T: ?Sized + Serialize>(&mut self, key: &T) -> Result<(), Self::Error> {
+        self.key = key.serialize(KeyName)?;
+        Ok(())
+    }
+
+    fn serialize_value<T: ?Sized + Serialize>(&mut self, value: &T) -> Result<(), Self::Error> {
+        if !(self.skip)(&self.key) {
+            self.fields.insert(std::mem::take(&mut self.key), serde_json::value::to_raw_value(value)?);
+        }
+        Ok(())
+    }
+
+    fn end(self) -> Result<Fields, Self::Error> {
+        Ok(self.fields)
+    }
+}
+
+/// Takes the text of a map key.
+struct KeyName;
+
+impl Serializer for KeyName {
+    type Ok = String;
+    type Error = serde_json::Error;
+    type SerializeSeq = Impossible<String, Self::Error>;
+    type SerializeTuple = Impossible<String, Self::Error>;
+    type SerializeTupleStruct = Impossible<String, Self::Error>;
+    type SerializeTupleVariant = Impossible<String, Self::Error>;
+    type SerializeMap = Impossible<String, Self::Error>;
+    type SerializeStruct = Impossible<String, Self::Error>;
+    type SerializeStructVariant = Impossible<String, Self::Error>;
+
+    fn serialize_str(self, v: &str) -> Result<String, Self::Error> {
+        Ok(v.into())
+    }
+    fn collect_str<T: ?Sized + std::fmt::Display>(self, v: &T) -> Result<String, Self::Error> {
+        Ok(v.to_string())
+    }
+    fn serialize_some<T: ?Sized + Serialize>(self, v: &T) -> Result<String, Self::Error> {
+        v.serialize(self)
+    }
+    fn serialize_newtype_struct<T: ?Sized + Serialize>(self, _: &'static str, v: &T) -> Result<String, Self::Error> {
+        v.serialize(self)
+    }
+    key_unsupported! {
+        serialize_bool(bool) serialize_i8(i8) serialize_i16(i16) serialize_i32(i32) serialize_i64(i64)
+        serialize_u8(u8) serialize_u16(u16) serialize_u32(u32) serialize_u64(u64) serialize_f32(f32) serialize_f64(f64)
+        serialize_char(char) serialize_bytes(&[u8]) serialize_none() serialize_unit()
+        serialize_unit_struct(&'static str) serialize_unit_variant(&'static str, u32, &'static str)
+    }
+    fn serialize_newtype_variant<T: ?Sized + Serialize>(self, _: &'static str, _: u32, _: &'static str, _: &T) -> Result<String, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_seq(self, _: Option<usize>) -> Result<Self::SerializeSeq, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_tuple(self, _: usize) -> Result<Self::SerializeTuple, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_tuple_struct(self, _: &'static str, _: usize) -> Result<Self::SerializeTupleStruct, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_tuple_variant(self, _: &'static str, _: u32, _: &'static str, _: usize) -> Result<Self::SerializeTupleVariant, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_map(self, _: Option<usize>) -> Result<Self::SerializeMap, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_struct(self, _: &'static str, _: usize) -> Result<Self::SerializeStruct, Self::Error> {
+        not_a_project()
+    }
+    fn serialize_struct_variant(self, _: &'static str, _: u32, _: &'static str, _: usize) -> Result<Self::SerializeStructVariant, Self::Error> {
+        not_a_project()
     }
 }
 
@@ -268,12 +359,12 @@ impl<'a> Serializer for Capture<'a> {
     type SerializeTuple = Impossible<Fields, Self::Error>;
     type SerializeTupleStruct = Impossible<Fields, Self::Error>;
     type SerializeTupleVariant = Impossible<Fields, Self::Error>;
-    type SerializeMap = Impossible<Fields, Self::Error>;
+    type SerializeMap = Captured<'a>;
     type SerializeStruct = Captured<'a>;
     type SerializeStructVariant = Impossible<Fields, Self::Error>;
 
     fn serialize_struct(self, _: &'static str, _: usize) -> Result<Captured<'a>, Self::Error> {
-        Ok(Captured { skip: self.skip, fields: Fields::new() })
+        Ok(Captured { skip: self.skip, fields: Fields::new(), key: String::new() })
     }
 
     no_value! {
@@ -305,7 +396,7 @@ impl<'a> Serializer for Capture<'a> {
         not_a_project()
     }
     fn serialize_map(self, _: Option<usize>) -> Result<Self::SerializeMap, Self::Error> {
-        not_a_project()
+        Ok(Captured { skip: self.skip, fields: Fields::new(), key: String::new() })
     }
     fn serialize_struct_variant(self, _: &'static str, _: u32, _: &'static str, _: usize) -> Result<Self::SerializeStructVariant, Self::Error> {
         not_a_project()
