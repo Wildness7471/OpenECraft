@@ -15,12 +15,13 @@ State on 2026-12-01.
 | 2.6 PR 6 | #54 | | Merged (arch/next `67712690`) |
 | 2.6 PR 7 | #53 | | Merged (arch/next `0750741a`; #41 closed, superseded by #53 after a squash) |
 | 2.6 PR 8 | #56 | `feat/prop-ui` | Merged (`60adec9b`) |
-| 2.6 PR 8 follow-up | #68 | `feat/prop-filters` | Building: filters, search, forms and verify read through the registry |
+| 2.6 PR 8 follow-up | #68 | `feat/prop-filters` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
 | 2.6 PR 9 | #32 | | Merged (arch/next `1c129132`) |
 | 2.9 | #33 | | Merged (arch/next `1c129132`) |
 | 2.10 | #55 | | Merged (arch/next `67712690`); unknown fields kept at eight levels, `convert` tool, fixtures |
 | 2.10 follow-up | #60 | `feat/newer-read-only` | Merged (`60adec9b`) |
-| 2.14 | #62 | `feat/prop-overrides` | Building (phase-items workflow) |
+| 2.14 | #62 | `feat/prop-overrides` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
+| 2.8 PR 1 | #78 | `feat/prop-arrangements` | Building: every placement setting of an arrangement, drawn through `Draw`; library items in PR 2 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
