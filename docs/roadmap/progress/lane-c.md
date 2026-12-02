@@ -17,7 +17,7 @@ State on 2026-12-01.
 | 3.1 PR 8 | #51 | `feat/library-files` | Claimed; builds after PR 7 merges (both change `layout.rs` save and load) |
 | 3.1 PR 9 | | | Docs and changelog |
 | 1.18 | #20 | | Merged, done-when not met: 60 fps and picking under 1 ms not proven |
-| 1.18 S1 | | `feat/pick-bvh` | Picking through `Bvh::ray` plus a pick benchmark (mean under 1 ms at 10,000 boxes) |
+| 1.18 S1 | #52 | `feat/pick-bvh` | Claimed, building: picking through `Bvh::ray` plus a pick benchmark (mean under 1 ms at 10,000 boxes) |
 | 1.18 S2 | | | Time the frame of the GPU path the desktop really uses; cull per object range before drawing |
 | 1.18 S3 | | | CPU paint order: test `may_hide` only for overlapping screen rects, heap of ready boxes (web and no-GL fallback) |
 | 1.21 follow-ups | #36 | | Merged; see below |
