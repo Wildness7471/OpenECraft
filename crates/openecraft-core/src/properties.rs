@@ -12,11 +12,14 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::functions::{self, FunctionDef};
 use crate::model::*;
 use crate::symbols::Func;
+use crate::units::{self, Unit, UnitGroup};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 pub use crate::model::properties::{Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
+mod value;
+pub use value::PropValue;
 
 impl ObjectClass {
     pub const ALL: [ObjectClass; 8] = [
@@ -219,39 +222,79 @@ impl PropDef {
         !self.read_only
     }
 
-    /// Checks and normalises a value for this property ("" = no value).
-    pub fn check(&self, value: &str) -> Result<String, String> {
+    /// The unit group of a quantity: a `Quantity` or a number with a `unit_group`
+    /// (stored in SI); built-in numbers with a `unit` text stay plain numbers.
+    pub fn quantity_group(&self) -> Option<UnitGroup> {
+        let typed = self.ty == DataType::Quantity || (self.ty == DataType::Real && !self.unit_group.is_empty());
+        typed.then(|| UnitGroup::from_key(&self.unit_group)).flatten()
+    }
+
+    /// Unit a quantity is shown in: `unit` while it belongs to the group, else the SI unit.
+    pub fn display_unit(&self) -> Option<&'static Unit> {
+        let g = self.quantity_group()?;
+        Some(g.unit(&self.unit).unwrap_or_else(|| g.base()))
+    }
+
+    /// Reads a typed value from text ("" = none); quantities take a unit ("5,5 kW").
+    pub fn parse(&self, value: &str) -> Result<PropValue, String> {
         let v = value.trim();
         if v.is_empty() {
-            return Ok(String::new());
+            return Ok(PropValue::None);
         }
         let bad = || tr_fmt!("{}: invalid value \"{}\" ({})", self.title(), v, self.ty.title());
+        if let Some(g) = self.quantity_group() {
+            return units::parse(v, g).map(PropValue::Quantity).map_err(|_| bad());
+        }
         match self.ty {
-            DataType::Text | DataType::Link | DataType::DateTime | DataType::Quantity => Ok(v.to_string()),
-            DataType::MultiLine | DataType::MultiText => Ok(value.trim_end().to_string()),
-            DataType::Integer => v.parse::<i64>().map(|n| n.to_string()).map_err(|_| bad()),
-            DataType::Real => v.replace(',', ".").parse::<f64>().map(|_| v.replace(',', ".")).map_err(|_| bad()),
+            DataType::Text | DataType::Quantity => Ok(PropValue::Text(v.to_string())),
+            DataType::Link => Ok(PropValue::Link(v.to_string())),
+            DataType::DateTime => Ok(PropValue::DateTime(v.to_string())),
+            DataType::MultiLine => Ok(PropValue::Text(value.trim_end().to_string())),
+            DataType::MultiText => Ok(PropValue::Multi(value.trim_end().to_string())),
+            DataType::Integer => v.parse::<i64>().map(PropValue::Int).map_err(|_| bad()),
+            DataType::Real => v.replace(',', ".").parse::<f64>().map(PropValue::Decimal).map_err(|_| bad()),
             DataType::Bool => match v.to_lowercase().as_str() {
-                "true" | "yes" | "1" | "x" => Ok("true".into()),
-                "false" | "no" | "0" => Ok("false".into()),
-                _ if v == tr("Yes") => Ok("true".into()),
-                _ if v == tr("No") => Ok("false".into()),
+                "true" | "yes" | "1" | "x" => Ok(PropValue::Bool(true)),
+                "false" | "no" | "0" => Ok(PropValue::Bool(false)),
+                _ if v == tr("Yes") => Ok(PropValue::Bool(true)),
+                _ if v == tr("No") => Ok(PropValue::Bool(false)),
                 _ => Err(bad()),
             },
-            DataType::Choice if self.choices.is_empty() => Ok(v.to_string()),
-            DataType::Choice => self.choices.iter().find(|c| c.eq_ignore_ascii_case(v)).cloned().ok_or_else(|| tr_fmt!("{}: \"{}\" is not one of {}", self.title(), v, self.choices.join(", "))),
+            DataType::Choice if self.choices.is_empty() => Ok(PropValue::Text(v.to_string())),
+            DataType::Choice => self
+                .choices
+                .iter()
+                .find(|c| c.eq_ignore_ascii_case(v))
+                .map(|c| PropValue::Text(c.clone()))
+                .ok_or_else(|| tr_fmt!("{}: \"{}\" is not one of {}", self.title(), v, self.choices.join(", "))),
             DataType::Date => {
                 let parts: Vec<&str> = v.split('-').collect();
                 let ok = parts.len() == 3 && parts[0].len() == 4 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
-                ok.then(|| v.to_string()).ok_or_else(bad)
+                ok.then(|| PropValue::Date(v.to_string())).ok_or_else(bad)
             }
         }
     }
 
-    /// Value as shown: with unit, yes / no translated.
+    /// Checks and normalises a value for this property ("" = no value); the stored text.
+    pub fn check(&self, value: &str) -> Result<String, String> {
+        let parsed = self.parse(value)?;
+        // A plain number keeps its written digits ("24.0"), only the comma becomes a point.
+        Ok(match (&parsed, self.ty) {
+            (PropValue::Decimal(_), DataType::Real) => value.trim().replace(',', "."),
+            _ => parsed.to_text(),
+        })
+    }
+
+    /// Value as shown: with unit, yes / no translated; quantities in `display_unit`.
     pub fn format(&self, value: &str) -> String {
         if value.is_empty() {
             return String::new();
+        }
+        if let Some(u) = self.display_unit() {
+            return match self.parse(value) {
+                Ok(v @ PropValue::Quantity(_)) => v.display_in(u).unwrap_or_default(),
+                _ => value.into(),
+            };
         }
         match self.ty {
             DataType::Bool => match value {
@@ -662,6 +705,21 @@ pub fn get(prj: &Project, obj: &Object, key: &str) -> String {
 pub fn display(prj: &Project, obj: &Object, key: &str) -> String {
     let v = get(prj, obj, key);
     def(prj, key).map(|d| d.format(&v)).unwrap_or(v)
+}
+
+/// Typed value of a property (`PropValue::None` = none); the text of `get`, parsed.
+pub fn get_value(prj: &Project, obj: &Object, key: &str) -> PropValue {
+    let text = get(prj, obj, key);
+    match def(prj, key).map(|d| d.parse(&text)) {
+        Some(Ok(v)) => v,
+        _ if text.is_empty() => PropValue::None,
+        _ => PropValue::Text(text),
+    }
+}
+
+/// Sets a typed value through `set`, so its rules and `PropDef::check` apply.
+pub fn set_value(prj: &mut Project, obj: &Object, key: &str, value: &PropValue) -> Result<(), String> {
+    set(prj, obj, key, &value.to_text())
 }
 
 /// Where a shown value comes from.
