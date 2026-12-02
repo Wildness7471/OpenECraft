@@ -55,12 +55,14 @@ pub struct Query<A, V> {
     pub run: fn(&Db, A) -> Result<V, Error>,
 }
 
+#[derive(Clone)]
 struct InputSlot {
     value: Value,
     changed_at: Revision,
     durability: Durability,
 }
 
+#[derive(Clone)]
 struct Memo {
     name: &'static str,
     value: Value,
@@ -93,6 +95,24 @@ struct State {
 /// The database: inputs, memoised queries and the reads between them.
 /// One thread evaluates at a time (`&Db` inside a query, `&mut Db` to set inputs).
 pub struct Db(RefCell<State>);
+
+/// A copy keeps the inputs and the memoised results (shared `Arc` values) and goes on on
+/// its own; it gets a token of its own.
+impl Clone for Db {
+    fn clone(&self) -> Self {
+        let s = self.0.borrow();
+        Db(RefCell::new(State {
+            rev: s.rev,
+            last_high: s.last_high,
+            inputs: s.inputs.clone(),
+            memos: s.memos.clone(),
+            frames: Vec::new(),
+            counts: s.counts.clone(),
+            checks: s.checks,
+            cancel: Cancel::new(),
+        }))
+    }
+}
 
 impl Default for Db {
     fn default() -> Self {

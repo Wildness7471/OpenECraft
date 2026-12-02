@@ -71,10 +71,11 @@ fn netlist(db: &Db, bridge: u64) -> Result<Netlist, Error> {
 }
 
 /// Symbols whose pins touch nothing and are alone on their nets in both netlists.
-fn inert(scan: &PageScan, nl: &Netlist) -> std::collections::HashSet<u64> {
+fn inert(scan: &PageScan, nl: &Netlist, pi: usize) -> std::collections::HashSet<u64> {
     let mut pins: HashMap<u64, (usize, bool)> = HashMap::new();
-    for &(_, id, pin, ..) in &scan.pins {
-        let alone = nl.pin_net.get(&(id, pin)).is_some_and(|&n| nl.nets[n].pins.len() == 1 && nl.nets[n].wires.is_empty() && nl.nets[n].view_pins.is_empty());
+    for &(si, id, pin, ..) in &scan.pins {
+        // The net's one pin must be this very instance: ids may repeat across pages.
+        let alone = nl.pin_net.get(&(id, pin)).is_some_and(|&n| nl.nets[n].pins == [PinRef { page: pi, sym: si, pin }] && nl.nets[n].wires.is_empty() && nl.nets[n].view_pins.is_empty());
         let e = pins.entry(id).or_insert((0, true));
         e.0 += 1;
         e.1 &= alone;
@@ -92,9 +93,11 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
     let held = page(db, key)?;
     let mut page = Page::clone(&held);
     if schematic == 1 {
+        let pages = db.input::<(), Pages>("pages", &())?;
+        let pi = pages.iter().position(|&(k, _)| k == key).expect("page of the list");
         let (nl, open) = (db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
         let (scan, scan_open) = (db.get(&SCAN, (key, 1))?, db.get(&SCAN, (key, 0))?);
-        let (bridged, apart) = (inert(&scan, &nl), inert(&scan_open, &open));
+        let (bridged, apart) = (inert(&scan, &nl, pi), inert(&scan_open, &open, pi));
         for s in page.symbols.iter_mut().filter(|s| bridged.contains(&s.id) && apart.contains(&s.id)) {
             (s.pos, s.rot, s.mirror, s.size) = (crate::geom::p(0.0, 0.0), 0, false, None);
         }
@@ -120,21 +123,13 @@ fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
 
 /// The netlists and connections of a project, brought up to date by what changed since
 /// the last call of [`NetQueries::sync`].
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct NetQueries {
     db: Db,
     pages: HashMap<u64, Arc<Page>>,
     symbols: Option<crate::model::symlib::SymbolList>,
-    rest: Option<Arc<Project>>,
     /// Scans run when the last sync began.
     mark: usize,
-}
-
-/// A copy keeps nothing: it starts the queries again (a [`Db`] is not cloned).
-impl Clone for NetQueries {
-    fn clone(&self) -> Self {
-        NetQueries::default()
-    }
 }
 
 impl NetQueries {
@@ -146,11 +141,7 @@ impl NetQueries {
             self.symbols = Some(prj.symbols.clone());
             self.db.set_input("symbols", &(), prj.symbols.clone(), Durability::High);
         }
-        let rest = Arc::new(prj.without_pages());
-        if self.rest.as_deref() != Some(&*rest) {
-            self.rest = Some(rest.clone());
-            self.db.set_input("rest", &(), (*rest).clone(), Durability::High);
-        }
+        self.db.set_input("rest", &(), prj.without_pages(), Durability::High);
         self.db.set_input("jumpers", &(), crate::strips::jumper_groups(prj), Durability::High);
         let mut list: Pages = Vec::with_capacity(prj.pages.len());
         let mut seen = HashSet::new();

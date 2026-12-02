@@ -91,6 +91,34 @@ fn moving_a_symbol_that_connects_computes_the_connections_again() {
 }
 
 #[test]
+fn symbols_sharing_an_id_on_two_pages_are_told_apart() {
+    let mut prj = crate::sample::demo_project();
+    let page = schematic(&prj);
+    let (nl, ..) = legacy(&prj);
+    let wired = prj.pages[page].symbols.iter().position(|s| prj.symbol(&s.sym).is_some_and(|d| (0..d.pins.len()).any(|i| nl.pin_net.get(&(s.id, i)).is_some_and(|&n| nl.nets[n].pins.len() > 1)))).unwrap();
+    let later = (page + 1..prj.pages.len()).find(|&i| prj.pages[i].kind == PageKind::Schematic).expect("a later schematic page");
+    let at = lonely(&mut prj, later);
+    prj.pages[later].symbols[at].id = prj.pages[page].symbols[wired].id;
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "before");
+    let conns = q.recomputed("connections");
+    prj.pages[page].symbols[wired].pos = prj.pages[page].symbols[wired].pos + p(0.0, 7.0);
+    assert_same(&prj, &mut q, "moved");
+    assert_eq!(q.recomputed("connections"), conns + 1);
+}
+
+#[test]
+fn a_copy_of_the_queries_keeps_the_scans() {
+    let prj = crate::sample::demo_project();
+    let mut q = NetQueries::default();
+    queried(&mut q, &prj);
+    let mut copy = q.clone();
+    let scans = copy.recomputed("page_scan");
+    assert_same(&prj, &mut copy, "copy");
+    assert_eq!(copy.recomputed("page_scan"), scans);
+}
+
+#[test]
 fn every_symbol_moved_alone_gives_what_the_legacy_build_gives() {
     let mut prj = crate::sample::demo_project();
     let mut q = NetQueries::default();
@@ -149,4 +177,33 @@ fn a_project_without_its_pages_is_the_project_with_none() {
     let mut bare = prj.clone();
     bare.pages.clear();
     assert!(prj.without_pages() == bare);
+}
+
+/// `cargo test -p openecraft-core --release bench_edit -- --ignored --nocapture`
+#[test]
+#[ignore = "timing, run by hand"]
+fn bench_edit_against_the_legacy_build() {
+    use std::time::Instant;
+    let mut prj = crate::sample::bench_project(200, 1);
+    let page = schematic(&prj);
+    let at = lonely(&mut prj, page);
+    let mut q = NetQueries::default();
+    let t = Instant::now();
+    queried(&mut q, &prj);
+    println!("queries, cold: {:?}", t.elapsed());
+    let t = Instant::now();
+    legacy(&prj);
+    println!("legacy, cold: {:?}", t.elapsed());
+    prj.pages[page].symbols[at].pos = p(520.0, 320.0);
+    let t = Instant::now();
+    queried(&mut q, &prj);
+    println!("queries, unconnected move: {:?}", t.elapsed());
+    let wired = prj.pages[page].symbols.iter().position(|s| s.id != prj.pages[page].symbols[at].id).unwrap();
+    prj.pages[page].symbols[wired].pos = prj.pages[page].symbols[wired].pos + p(0.0, 7.0);
+    let t = Instant::now();
+    queried(&mut q, &prj);
+    println!("queries, other move: {:?}", t.elapsed());
+    let t = Instant::now();
+    legacy(&prj);
+    println!("legacy, any edit (no warm scans): {:?}", t.elapsed());
 }
