@@ -397,7 +397,6 @@ Device group {}: {} is not in the schematic	Laiteryhmä {}: {} ei ole piirikaavi
 Device list	Laiteluettelo
 Device marker	Laitekilpi
 Device tag {} must not contain blanks or the separators ; | ,	Tunnus {} ei saa sisältää välilyöntejä tai erottimia ; | ,
-Device tag {} must start with -, = or +	Tunnuksen {} on alettava merkillä -, = tai +
 Device {} already exists	Laite {} on jo olemassa
 Device {} does not exist	Laitetta {} ei ole olemassa
 Devices and connection points	Laitteet ja liitäntäpisteet

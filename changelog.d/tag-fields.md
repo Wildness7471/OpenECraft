@@ -1,0 +1,2 @@
+- **Renaming a device follows it everywhere:** the wiring marks, the frozen routes, control points and laying of wires and hoses, the inspection results and sources, the solar arrays (device, earthing, combiner) and the harness end treatments named the old tag after a rename of a device or of a structure level; they now take the new one.
+- **Tags with the aspect `#`:** a device tag such as `#S1-K1` and a page designation such as `#S1` are accepted.

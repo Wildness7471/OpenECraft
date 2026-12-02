@@ -397,7 +397,6 @@ Device group {}: {} is not in the schematic	Grupo de dispositivos {}: {} não es
 Device list	Lista de dispositivos
 Device marker	Marcador de dispositivo
 Device tag {} must not contain blanks or the separators ; | ,	A identificação {} não pode conter espaços nem os separadores ; | ,
-Device tag {} must start with -, = or +	A identificação {} deve começar com -, = ou +
 Device {} already exists	O dispositivo {} já existe
 Device {} does not exist	O dispositivo {} não existe
 Devices and connection points	Dispositivos e pontos de conexão

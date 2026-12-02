@@ -26,6 +26,8 @@ use crate::geom::{P as Pt, R};
 use crate::model::{natural_cmp, Page, PageKind, Project};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod tag_fields;
+
 impl Aspect {
     pub const ALL: [Aspect; 6] = [Aspect::Assignment, Aspect::Function, Aspect::Installation, Aspect::Location, Aspect::Other, Aspect::Product];
 
@@ -469,7 +471,7 @@ pub fn name_taken(prj: &Project, except: Option<usize>, name: &str, designation:
 pub fn parse_designation(s: &str) -> Option<(Dt, BTreeMap<String, String>)> {
     let s = s.trim();
     let is_sign = |c: char| PAGE_ASPECTS.iter().any(|k| k.prefix.starts_with(c));
-    if !(s.starts_with(['=', '+', '-']) || s.starts_with(is_sign)) || s.contains('/') {
+    if !(s.starts_with(['=', '+', '-', '#']) || s.starts_with(is_sign)) || s.contains('/') {
         return None;
     }
     let cut = s.find(is_sign).unwrap_or(s.len());

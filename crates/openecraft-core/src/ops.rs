@@ -1319,8 +1319,8 @@ pub fn check_tag(tag: &str) -> Result<(), String> {
     if tag.trim().is_empty() {
         return Err(openecraft_i18n::tr("A device tag must not be empty").to_string());
     }
-    if !tag.starts_with(['-', '=', '+']) {
-        return Err(openecraft_i18n::tr_fmt!("Device tag {} must start with -, = or +", tag));
+    if !tag.starts_with(['-', '=', '+', '#']) {
+        return Err(openecraft_i18n::tr_fmt!("Device tag {} must start with -, =, + or #", tag));
     }
     if tag.chars().any(|c| c.is_whitespace() || c.is_control() || matches!(c, ';' | '|' | ',')) {
         return Err(openecraft_i18n::tr_fmt!("Device tag {} must not contain blanks or the separators ; | ,", tag));
@@ -1371,72 +1371,15 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
         prj.cables.iter_mut().find(|cable|cable.id==id).unwrap().tag=new.into();
         rename_cable(prj,old,new);return;
     }
-    for pg in &mut prj.pages {
-        for s in &mut pg.symbols {
-            if s.tag == old && !s.values.get("function.cable").is_some_and(|value|value==old) {
-                s.tag = new.to_string();
-            }
-        }
+    // Every field that names a device (`structure::tag_fields`); a request record that
+    // named it gets a new revision, so that shared projects take it over.
+    let named: Vec<bool> = prj.review.requests.iter().map(|r| r.devices.iter().any(|t| t == old)).collect();
+    crate::structure::tag_fields::visit(prj, &mut crate::structure::tag_fields::renamer(old, new));
+    for (r, named) in prj.review.requests.iter_mut().zip(named) {
+        r.rev += u64::from(named);
     }
-    if let Some(d) = prj.devices.remove(old) {
-        prj.devices.entry(new.to_string()).or_insert(d);
-    }
-    for device in prj.devices.values_mut() {
-        if device.values.get("device.material_owner").is_some_and(|v|v==old) {device.values.insert("device.material_owner".into(),new.into());}
-    }
-    for enclosure in &mut prj.layout.enclosures {
-        if enclosure.device_tag==old {enclosure.device_tag=new.into();}
-        if enclosure.owner_device==old {enclosure.owner_device=new.into();}
-        for it in &mut enclosure.items {
-            if it.tag == old {it.tag = new.to_string();}
-            if it.owner_device==old {it.owner_device=new.into();}
-        }
-    }
-    crate::harness::rename_device(prj, old, new);
-    prj.layout.rename_device(old, new);
-    if let Some(d) = prj.strips.remove(old) {
-        prj.strips.entry(new.to_string()).or_insert(d);
-    }
-    if let Some(d) = prj.plugs.remove(old) {
-        prj.plugs.entry(new.to_string()).or_insert(d);
-    }
-    if let Some(d) = prj.plc_cards.remove(old) {
-        prj.plc_cards.entry(new.to_string()).or_insert(d);
-    }
-    crate::plc_hw::rename_device(prj, old, new);
-    crate::electrofluid::rename_device(prj, old, new);
-    prj.field.rename_device(old, new);
-    // Lists of device tags elsewhere, and the symbols of inactive options.
-    let rename = |tags: &mut Vec<String>| {
-        let mut changed = false;
-        for t in tags.iter_mut().filter(|t| *t == old) {
-            *t = new.to_string();
-            changed = true;
-        }
-        changed
-    };
-    for l in &mut prj.pct_loops {
-        rename(&mut l.devices);
-    }
-    for s in prj.electrical.safety.iter_mut().flat_map(|f| f.subsystems.iter_mut()) {
-        rename(&mut s.devices);
-        rename(&mut s.channel2);
-    }
-    for r in &mut prj.review.requests {
-        if rename(&mut r.devices) {
-            // A new revision of the record, so that shared projects take it over.
-            r.rev += 1;
-        }
-    }
-    for p in prj.model_options.options.iter_mut().flat_map(|o| o.parked.iter_mut()) {
-        let symbols: Vec<&mut SymbolInst> = match &mut p.item {
-            crate::model::options::Item::Symbol(s) => vec![s.as_mut()],
-            crate::model::options::Item::Page(pg) => pg.symbols.iter_mut().collect(),
-            _ => Vec::new(),
-        };
-        for s in symbols.into_iter().filter(|s| s.tag == old && !s.values.get("function.cable").is_some_and(|value|value==old)) {
-            s.tag = new.to_string();
-        }
+    for c in prj.harnesses.iter_mut().flat_map(|h| h.connections.iter_mut()) {
+        *c = crate::harness::key(&c[0], &c[1]);
     }
 }
 

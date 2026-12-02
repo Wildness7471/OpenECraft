@@ -268,7 +268,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 4 evaluation of the model
     ("index", &["frame", "geom", "model", "sections", "structure", "symbols", "symlib"]),
     ("netlist", &["device_boxes", "geom", "harness", "issue", "model", "panel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
-    ("structure", &["geom", "model", "ops", "sections"]),
+    ("structure", &["geom", "harness", "model", "ops", "sections"]),
     ("sections", &["model"]),
     ("engine", &["geom", "model", "objectid"]),
     ("page_tree", &["model", "sections", "structure"]),
