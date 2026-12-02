@@ -55,3 +55,4 @@ never stated from memory.
 | [0011](0011-3d-snap-pairs-then-constraints.md) | 3D snap pairs, then constraints | Accepted 2026-11-30 | [D-AG08](../roadmap/decisions.md#d-ag08) |
 | [0012](0012-sections-as-saved-filters.md) | Sections as saved filters | Accepted 2026-11-30 | [D-AG21](../roadmap/decisions.md#d-ag21) |
 | [0013](0013-harness-design-in-editor.md) | Harness design in the editor | Accepted 2026-11-30 | [D-AG26](../roadmap/decisions.md#d-ag26) |
+| [0014](0014-store-capabilities.md) | JSON and SQLite projects, with store capabilities | Accepted 2026-12-02 | [0.17](../roadmap/phase-0-decisions.md#0-17) |

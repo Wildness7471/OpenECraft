@@ -171,8 +171,9 @@ values go to a side table instead of another column.
 
 ## Interchange
 
-- `.oec` and the split JSON format stay, for export and git. Whether they also stay a writable store with a
-  smaller feature set is decision [0.17](../roadmap/decisions.md#d-0-17), still open.
+- `.oec` and the split JSON format stay as project stores beside the database, with fewer capabilities
+  ([ADR 0014](../adr/0014-store-capabilities.md)): they keep git workflows, save on request through a journal, and
+  lack the features built in SQL. Projects convert both ways.
 - A project folder can live on a network share. Only one app ever writes its database there, the host of the
   session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because SQLite's locking
   is unreliable when several computers write to a share.

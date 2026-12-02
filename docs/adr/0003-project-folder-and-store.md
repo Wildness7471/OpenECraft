@@ -50,8 +50,7 @@ The maintainer and a contributor asked on [nilres/OpenECraft#362](https://github
 to keep the JSON formats for small projects and for teams that keep projects in git. This ADR stands: `project.oecdb`
 is the working format, and features that need a database are built in SQL behind `ProjectStore`. Whether the JSON
 formats also stay a writable store with a smaller, declared feature set is decision
-[0.17](../roadmap/decisions.md#d-0-17), open until the contributor answers. Until then, nothing is built that only
-works on JSON projects, and nothing that needs the database is built on the split files.
+[0.17](../roadmap/decisions.md#d-0-17), decided by [ADR 0014](0014-store-capabilities.md).
 
 ## Links
 
