@@ -120,7 +120,7 @@ operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, 
   stay an export.
 - `.oecz` version 3 takes the database as a consistent copy made by the store (SQLite online backup), not the raw file.
 - The 3.1 done-when "survives a kill during a save" is then the kill test of PR 6 on the folder's own store; no journal
-  over the split files is needed. If decision 0.17 keeps JSON as a writable store, that journal comes back as part of it.
+  over the split files is needed here. The journal for JSON projects is item 3.24 (decision 0.17).
 - Tests: create, edit, reopen equal; a split-file folder converts; kill test through the folder; `.oecz` round trip.
 
 ## Order and parallelism
@@ -164,6 +164,6 @@ glyph and catalog tests.
 1. May PR 1-3 start before 2.1 merges and rebase later, or should they wait?
 2. Is a first schema of raw JSON rows mirroring the split format (proposed) acceptable, with typed columns coming in 2.x and 3.4?
 3. Should the split folder (`.oecp`) stay a supported project format, or become import and export only once PR 5 lands?
-   Pending: decision [0.17](../decisions.md#d-0-17); until then import and export only, and no feature is built for it.
+   Decided by [0.17](../decisions.md#d-0-17): it stays a writable store with fewer capabilities (item 3.24).
 4. Should the project server keep `<name>.state.json` and its folder storage for now, or move onto `ProjectStore` in PR 2?
 5. Until 3.14, should the browser keep the IndexedDB autosave of the whole project (proposed)?
