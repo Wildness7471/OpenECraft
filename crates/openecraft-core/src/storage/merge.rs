@@ -263,15 +263,20 @@ fn keyed(list: &[Node], names: bool) -> Option<Entries<'_>> {
     }
 }
 
-/// The records of a list by their `id`; none if a record has none or ids repeat.
+/// The records of a list by their `id`; none if a record has none or ids repeat. A
+/// property row has none: it is named by its object, property and index.
 fn by_id(list: &[Node]) -> Option<Entries<'_>> {
     let mut seen = BTreeSet::new();
     list.iter()
         .map(|node| {
             let Node::Map(fields) = node else { return None };
-            let id = match fields.iter().find(|(k, _)| k == "id")? {
-                (_, Node::Value(Value::Number(n))) => n.to_string(),
-                _ => return None,
+            let number = |name: &str| match fields.iter().find(|(k, _)| k == name) {
+                Some((_, Node::Value(Value::Number(n)))) => Some(n.to_string()),
+                _ => None,
+            };
+            let id = match number("id") {
+                Some(id) => id,
+                None => format!("row:{}.{}.{}", number("object")?, number("prop")?, number("index").unwrap_or_else(|| "0".into())),
             };
             seen.insert(id.clone()).then_some((id, node))
         })
