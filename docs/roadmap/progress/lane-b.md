@@ -15,15 +15,15 @@ State on 2026-12-01.
 | 2.6 PR 6 | #54 | | Merged (arch/next `67712690`) |
 | 2.6 PR 7 | #53 | | Merged (arch/next `0750741a`; #41 closed, superseded by #53 after a squash) |
 | 2.6 PR 8 | #56 | `feat/prop-ui` | Merged (`60adec9b`) |
-| 2.6 PR 8 follow-up | #68 | `feat/prop-filters` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
+| 2.6 PR 8 follow-up | #68 | `feat/prop-filters` | Merged (arch/next `0620c016`) |
 | 2.6 PR 9 | #32 | | Merged (arch/next `1c129132`) |
 | 2.9 | #33 | | Merged (arch/next `1c129132`) |
 | 2.10 | #55 | | Merged (arch/next `67712690`); unknown fields kept at eight levels, `convert` tool, fixtures |
 | 2.10 follow-up | #60 | `feat/newer-read-only` | Merged (`60adec9b`) |
-| 2.14 | #62 | `feat/prop-overrides` | Reviewed and fixed; waits for lane A's upstream sync train (#77) |
-| 2.8 PR 1 | #78 | `feat/prop-arrangements` | Reviewed and fixed: every placement setting of an arrangement, drawn through `Draw`; waits for #77 |
-| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Building, stacked on #78: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
-| 2.7 PR 1 | #84 | `feat/format-core` | Building: language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
+| 2.14 | #62 | `feat/prop-overrides` | Merged (arch/next `0620c016`) |
+| 2.8 PR 1 | #78 | `feat/prop-arrangements` | Merged (arch/next `0620c016`); every placement setting of an arrangement, drawn through `Draw` |
+| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Paused: unfinished work pushed, next after #84: arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones |
+| 2.7 PR 1 | #84 | `feat/format-core` | Fixing the review notes below: language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
@@ -40,11 +40,12 @@ State on 2026-12-01.
   Full workspace test runs on this machine (16 GB) failed with "invalid metadata" under memory pressure; lane B
   runs the tests one package at a time with `-j 6`.
 - Lane B commits before 2026-12-01 20:00 carry the `Wildness7471` noreply address; later ones the lane identity.
-- 2026-12-02: the train of #62, #68 and #78 (local branch `train/b9`) has not passed its gates and is not pushed.
-  Three builds at once ran this machine out of memory and disk (C: full). A workspace test build also failed twice
-  with `unresolved import openecraft_api::output` in the shared `target-dir`. Suspected, not proven: worktrees of
-  different commits overwrite each other's artifacts there. Builders would be affected too.
-- 2.8 PR 2 (#83) and 2.7 PR 1 (#84) are stopped until there is disk space; their work is pushed, not reviewed.
+- 2026-12-02: the train of #62, #68 and #78 passed all 4,388 tests and both clippy runs and is merged. Before that,
+  builds failed with a full disk (old worktree `target` folders, 109 GB) and with rustc out of memory.
+  `OneDrive.Sync.Service` held 32 GB of committed memory; the maintainer shut it down. Lane B runs one build at a time.
+- Two workspace test builds failed with `unresolved import openecraft_api::output` in the shared `target-dir`.
+  Suspected, not proven: worktrees of different commits overwrite each other's artifacts there when they build at
+  the same time. The train used its own `CARGO_TARGET_DIR`.
 
 ### Review of 2.7 PR 1 (#84, `d187853d`), by reading only
 
