@@ -120,6 +120,24 @@ impl ChangeSet {
         self.0.contains(&input)
     }
 
+    /// Whether the page with hidden id `id` (or any page, when the list of pages changed)
+    /// may differ from what a query database holds. A database that holds nothing of the
+    /// page compares it whatever this says.
+    pub fn page_may_differ(&self, id: u64) -> bool {
+        self.contains(Input::All) || self.contains(Input::Pages) || self.contains(Input::Page(id))
+    }
+
+    /// As [`ChangeSet::page_may_differ`] for the enclosure with hidden id `id`.
+    pub fn enclosure_may_differ(&self, id: u64) -> bool {
+        self.contains(Input::All) || self.contains(Input::Layout) || self.contains(Input::Enclosure(id))
+    }
+
+    /// Whether something beyond the pages changed (the panel layout, the library, a
+    /// side table): what the project holds besides its pages is read again.
+    pub fn beyond_pages(&self) -> bool {
+        self.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages))
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = Input> + '_ {
         self.0.iter().copied()
     }

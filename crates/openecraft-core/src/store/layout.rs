@@ -15,9 +15,9 @@
 //! shortcut: no journal over several files and no `.lock`; the rows are safe in the database, `library/` files are written before its transaction, so a kill between the two mixes old library items with the old rows
 
 use super::split_folder::{self, Saved};
-use super::{database, Changeset, Loaded, RowDb};
+use super::{database, Changeset, Loaded, Meta, ProjectStore, Revision, RowDb};
 use crate::archive::{self, ArchiveOptions, Conversion};
-use crate::model::Project;
+use crate::model::{Page, Project};
 use crate::storage::{self, library, Files, EMBEDDED, FILE_REF};
 use crate::zip::{self, ZipWriter};
 use openecraft_i18n::{io_error, tr, tr_fmt};
@@ -396,7 +396,7 @@ impl ProjectFolder {
         let mut removed = changes.removed.clone();
         removed.extend(library::extract(&mut records)?);
         removed.extend(library::removals(&changes.removed));
-        removed.extend(library::stale(&records, &changes.records, seen.keys()));
+        removed.extend(library::stale(&records, &changes.records, &changes.removed, seen.keys()));
         let all = [&changes.pages, &records, &changes.files];
         let layout = layout_of(all.iter().flat_map(|set| set.keys())).max(if db.is_some() { DB_LAYOUT } else { 0 });
         if layout > self.manifest.layout {
@@ -767,6 +767,75 @@ fn file_stem(name: &str) -> String {
 fn new_id(dir: &Path, name: &str) -> String {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     storage::sha256(format!("{name}|{}|{nanos}|{}", dir.display(), std::process::id()).as_bytes())[..32].to_string()
+}
+
+/// A project folder as a [`ProjectStore`]: the same trait the memory and database
+/// stores implement, so the engine and the conformance suite reach a folder like any
+/// store. Reads go to the rows (database or split files) and `documents/`.
+pub struct ProjectFolderStore {
+    folder: ProjectFolder,
+    revision: Revision,
+}
+
+impl ProjectFolderStore {
+    /// Opens the folder of a manifest; the project is read with [`ProjectStore::load`].
+    pub fn open(manifest: &Path) -> Result<ProjectFolderStore, String> {
+        Ok(ProjectFolderStore { folder: ProjectFolder::open(manifest)?, revision: 0 })
+    }
+
+    /// Writes `prj` into the new or empty folder of `manifest` and opens it.
+    pub fn create(manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
+        Ok(ProjectFolderStore { folder: ProjectFolder::create_at(manifest, prj)?, revision: 0 })
+    }
+}
+
+impl ProjectStore for ProjectFolderStore {
+    fn load(&self) -> Result<Loaded, String> {
+        self.folder.load()
+    }
+    fn commit(&mut self, changes: &Changeset) -> Result<Revision, String> {
+        let saved = self.folder.commit(changes)?;
+        if saved.foreign > 0 {
+            // The other files of the changeset are written; the caller reads the project again and saves what is left.
+            return Err(tr_fmt!("{} files were changed by another program and kept as they are", saved.foreign));
+        }
+        self.revision += 1;
+        Ok(self.revision)
+    }
+    // shortcut: loads the whole project for one page, until pages are read on demand (roadmap 3.3)
+    fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
+        Ok(self.load()?.project.pages.into_iter().find(|pg| pg.id == id))
+    }
+    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
+        let (hash, path) = storage::embedded_path(ext, bytes);
+        if self.get_file(&hash)?.is_none() {
+            let mut set = Changeset::default();
+            set.files.insert(path, bytes.to_vec());
+            self.commit(&set)?;
+        }
+        Ok(hash)
+    }
+    fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
+        let prefix = format!("{hash}.");
+        let found = walk(&self.folder.dir().join(DOCUMENTS)).into_iter().find(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&prefix)));
+        found.map(|p| std::fs::read(&p).map_err(|e| cannot_read(&p, &e))).transpose()
+    }
+    // shortcut: reads the whole database for one row, until single rows are read (roadmap 3.3)
+    fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
+        if let (true, Some(db)) = (is_row(path) && self.folder.db_path().is_file(), database()) {
+            return Ok(db.read(&self.folder.db_path())?.remove(path));
+        }
+        let file = self.folder.dir().join(disk_name(path));
+        match std::fs::read(&file) {
+            Ok(bytes) => Ok(Some(bytes)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(cannot_read(&file, &e)),
+        }
+    }
+    // shortcut: `files` counts only `documents/`, until the metadata counts every file
+    fn meta(&self) -> Meta {
+        Meta { revision: self.revision, layout: storage::LAYOUT, files: walk(&self.folder.dir().join(DOCUMENTS)).len() }
+    }
 }
 
 #[cfg(test)]

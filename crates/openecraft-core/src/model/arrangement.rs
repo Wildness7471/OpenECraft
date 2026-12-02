@@ -246,3 +246,55 @@ pub struct PropPosition {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub y_from_row: bool,
 }
+
+/// Which text of a symbol that is not a placed property an arrangement entry styles.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArrangedKind {
+    /// The connection point designations.
+    PinLabels,
+    /// The contact image of a coil (the cross reference image of its contacts).
+    ContactImage,
+}
+
+impl ArrangedKind {
+    pub const ALL: [ArrangedKind; 2] = [ArrangedKind::PinLabels, ArrangedKind::ContactImage];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            ArrangedKind::PinLabels => "pin_labels",
+            ArrangedKind::ContactImage => "contact_image",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<ArrangedKind> {
+        ArrangedKind::ALL.into_iter().find(|k| k.key() == key.trim())
+    }
+}
+
+/// Arrangement entry of a text the symbol draws itself, the connection point
+/// designations or the contact image: the text settings of a placed property, the
+/// text height (0 = the usual one), the angle and the shift of the texts on the page.
+/// A symbol without an entry draws these texts as before. The contact image is drawn
+/// upright whatever the angle: its rows, glyphs and links stay together.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ArrangedText {
+    #[serde(skip_serializing_if = "is_zero")]
+    pub text: PropText,
+    /// Text height in mm, 0 = the usual one.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub size: f32,
+    /// Degrees, counter-clockwise.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub angle: f32,
+    /// Shift of the texts in page millimetres.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub offset: P,
+}
+
+impl ArrangedText {
+    /// The text height: the entry's, else `usual`.
+    pub fn height(&self, usual: f32) -> f32 {
+        if self.size > 0.0 { self.size } else { usual }
+    }
+}

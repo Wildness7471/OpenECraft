@@ -7,7 +7,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
 use crate::model::Project;
 use crate::properties::{self, Object};
-use crate::store::{is_split_index, FolderStore, Loaded, ProjectFolder, ProjectStore};
+use crate::store::{is_split_index, FolderStore, Loaded, ProjectFolderStore, ProjectStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -73,7 +73,7 @@ impl Entry {
             };
         }
         if crate::store::layout::is_manifest(file) {
-            return match ProjectFolder::open(file).and_then(|f| f.load()) {
+            return match ProjectFolderStore::open(file).and_then(|f| f.load()) {
                 Ok(Loaded { project: prj, conversion: conv }) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
                 Err(error) => failed(error),
             };

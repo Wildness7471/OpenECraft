@@ -52,3 +52,17 @@ fn a_newer_or_damaged_item_file_is_refused_with_its_path() {
     library.insert("library/general/part/a.json".into(), b"{ half".to_vec());
     assert!(restore(&mut Files::new(), &library).unwrap_err().contains("library/general/part/a.json"));
 }
+
+#[test]
+fn a_property_arrangement_is_a_library_file_of_its_own() {
+    let mut prj = demo_project();
+    prj.property_db.schemes.push(crate::model::props::Scheme { name: "Contactor".into(), pin_labels: Some(Default::default()), ..Default::default() });
+    prj.property_db.symbol_schemes.insert("coil".into(), "Contactor".into());
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let library: Files = files.iter().filter(|(p, _)| is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    assert!(library.keys().any(|p| p.starts_with("library/general/property_scheme/")), "{:?}", library.keys().collect::<Vec<_>>());
+    let mut back: Files = files.into_iter().filter(|(p, _)| !is_file(p)).collect();
+    restore(&mut back, &library).unwrap();
+    assert!(storage::join(&back).unwrap().0 == prj);
+}

@@ -17,7 +17,7 @@ pub mod database;
 pub mod layout;
 
 pub use database::{database, set_database, RowDb};
-pub use layout::ProjectFolder;
+pub use layout::{ProjectFolder, ProjectFolderStore};
 
 /// The split project folder with the tracking of foreign changes (`Tracked`). The one
 /// place that names `storage::folder`: callers reach it here (a convention test). A save
