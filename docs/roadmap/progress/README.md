@@ -7,10 +7,11 @@ into `arch/next` and asked to continue as if the target architecture were approv
 
 | Lane | File | Owns | When blocked, takes |
 | --- | --- | --- | --- |
-| A | [lane-a.md](lane-a.md) | [2.3](../plans/2-3-operations.md) PR 4 to last, then [2.4](../plans/2-4-incremental-queries.md) A2 to C3 | Phase-2 items on queries, the navigator and commands |
+| A | [lane-a.md](lane-a.md) | [2.3](../plans/2-3-operations.md) PR 4 to last, then [2.4](../plans/2-4-incremental-queries.md) A2 to C3; [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`) and [2.46](../phase-2-object-model.md#2-46) (panes without `&mut App`), taken over from lane D | Phase-2 items on queries, the navigator and commands |
 | B | [lane-b.md](lane-b.md) | [2.6](../plans/2-6-schema-registry.md) PR 5 to 9 | Phase-2 items on properties and units |
 | C | [lane-c.md](lane-c.md) | [3.1](../plans/3-1-project-folder-store.md) PR 6 to 9, then 1.18 and the 1.21 follow-ups | Phase-3 items on files and sharing, phase-1 leftovers |
-| D | [lane-d.md](lane-d.md) | [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`), then [2.46](../phase-2-object-model.md#2-46) (panes without `&mut App`) | Nothing: its items move files every lane touches, so it waits for the merge trains |
+
+Lane D was retired on 2026-12-02 (there are three computers); its file [lane-d.md](lane-d.md) keeps its history.
 
 The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.md).
 
@@ -41,7 +42,8 @@ items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 | After 2.3 | | | [3.5](../phase-3-project-file.md#3-5), [3.8](../phase-3-project-file.md#3-8), [3.9](../phase-3-project-file.md#3-9), [3.12](../phase-3-project-file.md#3-12), [3.15](../phase-3-project-file.md#3-15), [3.19](../phase-3-project-file.md#3-19), [3.21](../phase-3-project-file.md#3-21), [3.22](../phase-3-project-file.md#3-22), [3.16](../phase-3-project-file.md#3-16) |
 | After the spine | 2.19, 2.43, 2.20, 2.41, 2.34, 2.25, 2.33, 2.31, 2.40, then 2.21, 2.29, 2.30 | 2.36, 2.38, 2.35, 2.32, 2.37, 2.22, 2.23 (needs D-AG05), 3.20 | 2.26, 2.27, 2.28, 2.39, then 2.42 and 2.24 with lane B |
 
-Lane D keeps 2.45 and 2.46 only. When phases 2 and 3 are merged, the lanes split
+Lane A merges the pull requests of 2.45 and 2.46 right after a train, never in the middle of one: they move files
+every lane touches. When phases 2 and 3 are merged, the lanes split
 [phase 4](../phase-4-parity/README.md) by area file: lane A 03 to 10 and 25, lane B 11 to 15, 22 and 28, lane C 01,
 02, 16 to 21, 23, 24, 26 and 27; phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
 its column takes the first free row of another column and says so on that lane's last pull request.
@@ -86,13 +88,18 @@ owns merging them, because most conflicts are in its code.
    Wildness7471/OpenECraft --state open`): an item with an open pull request belongs to that lane. Never build an
    item another lane owns; ask on its pull request instead.
 2. **One pull request per item**, built with [../tools/phase-items.js](../tools/phase-items.js) (Workflow tool;
-   args `[{key, branch, item, spec}]`): Sonnet build in an agent-owned worktree, independent review, Sonnet fix,
-   pull request.
+   args `[{key, branch, item, spec, size}]`): a Sonnet build in an agent-owned worktree, then an **Opus review**. M,
+   L and XL items get a Sonnet fix after it; S items are reviewed and fixed by the same Opus agent, one round less.
+   Opus reviews because a missed bug costs a train: every finding it catches saves a full gate run later.
 3. **Each lane merges its own pull requests** with a merge train (one agent in its own worktree): `git merge --no-ff`
-   the reviewed branches onto `origin/arch/next`, resolve, run the three gates of AGENTS.md, then
+   the reviewed branches onto `origin/arch/next`, resolve, run the **full gates** (below), then
    `git push origin HEAD:arch/next`. Fast-forward only. If the push is refused, another lane merged first: fetch,
    merge the new `arch/next`, run the gates again, push again. Never force-push.
-4. **Conflicts:** `CHANGELOG.md` keeps both entries; catalog `.tsv` files take both lines and run
+   Batch: a train takes every reviewed pull request of the lane that is ready, not one at a time, so the full
+   gates run once for all of them.
+4. **Conflicts:** a user-visible change adds a fragment `changelog.d/<branch-key>.md` (one or more `- **…**`
+   bullets as in `CHANGELOG.md`) instead of editing `CHANGELOG.md`, so pull requests no longer conflict there;
+   an older branch that edited `CHANGELOG.md` keeps both entries. Catalog `.tsv` files take both lines and run
    `cargo run -p openecraft-i18n --example tidy`; `[workspace] members` keeps both.
 5. **Write guard (2.3 PR 3):** new direct writes to the project fail the ratchet
    `openecraft/src/conventions/legacy_writes.txt`. Route new writes through `Session::edit`; raise a count only
@@ -101,16 +108,61 @@ owns merging them, because most conflicts are in its code.
    `--ff-only` first). Only edit your own lane file; shared notes go in this README by a separate commit.
 7. Commit as `240749296+jarrett-meyer@users.noreply.github.com`. Never post on the upstream `nilres/OpenECraft`.
 
+## Fast loop and full gates (2026-12-02)
+
+The three gates of AGENTS.md stay the bar for `arch/next`, but they run once per train, not after every edit:
+
+| Step | Runs | Gates |
+| --- | --- | --- |
+| Build and fix agents, while working | after each change | `cargo nextest run --workspace -E 'rdeps(<changed crate>)'` (the changed crates and the crates that use them; build the whole workspace, since `-p` changes the dependency features and rebuilds them); `cargo clippy --workspace --all-targets` |
+| Build and fix agents, before pushing | once | `cargo nextest run --workspace --profile quick` (all tests except the slow ones of `.config/nextest.toml`), both clippy lines |
+| Merge train | once per train | the full gates: `cargo nextest run --workspace` (or `cargo test --workspace`) including the slow tests, both clippy lines |
+| CI on `arch/next` and pull requests | every push | tests and clippy on Linux and Windows, the web clippy, with a build cache |
+
+A pull request whose quick run passed but whose train run fails goes back to its lane with the failing test.
+
 ## Machine notes
 
-- Set `CARGO_INCREMENTAL=0` and delete `target/` after a push; parallel builds filled the disk twice.
+- **Keep build caches.** Do not delete `target/` after a push and do not set `CARGO_INCREMENTAL=0`: every build
+  was cold. Instead, each machine sets one shared target folder for all worktrees in its user cargo config
+  (`~/.cargo/config.toml`: `[build] target-dir = "C:/cargo-target"`) and, where installed, `sccache`
+  (`[build] rustc-wrapper = "sccache"`); clean it with `cargo clean` only when the disk runs low. Run at most two
+  builds at once. `arch/next` builds tests and debug programs with line tables only (`[profile.dev]`). Measured
+  2026-12-02 on 4 cores: rebuilding the test binaries after an edit of `openecraft-core` takes 32 s instead of
+  193 s, a cold build 767 s instead of 889 s, `target/` 14 GB instead of 22 GB.
+- **Faster linking:** on Windows set `[target.x86_64-pc-windows-msvc] linker = "rust-lld.exe"` in the user cargo
+  config; on Linux use `mold` (`-C link-arg=-fuse-ld=mold`). Machine settings, not committed.
+- **nextest:** `cargo install cargo-nextest --locked` once per machine.
 - Known warnings (not new): `epr/convert.rs:1286`, `app/harness_ui.rs:254` and `:260`. Known flaky on Windows:
   `credentials::windows::tests::all_store_operations_wait_for_the_same_target_lock` (rerun alone).
-- The `openecraft-canvas` panel 3D tests take tens of minutes on a loaded machine; let them finish.
+- The slow tests (over a minute each, measured 2026-12-02 on 4 cores: the canvas test binary takes 618 s, core 282 s)
+  are listed in `.config/nextest.toml`; the quick profile skips them, the train runs them.
 - Windows: if git says "dubious ownership" (Entra ID migration), take ownership of the repository folder
   (`takeown /F <repo> /R /D Y`); do not add a `safe.directory` exception. If Smart App Control blocks cargo build
   scripts, it has to be switched off.
-- CI on the fork: macOS runners never start; the gate is the Linux, Windows and web jobs.
+- CI on the fork: macOS runners never start, so the fork's CI leaves macOS out except on `master` and release tags;
+  the gate is the Linux, Windows and web jobs. A push and its pull request share one run.
+
+## Release to upstream: back to full checks
+
+Everything above trades checks for speed inside the fork. Before anything goes to `nilres/OpenECraft` (a pull
+request of a finished item, or `arch/next` as a whole), the release branch is put back to the full bar and must
+pass all of it:
+
+1. Merge the latest upstream `master`; resolve and keep upstream's features working.
+2. `python changelog.d/assemble.py`: the fragments go into `CHANGELOG.md` under the unreleased version and are
+   deleted; read the result as release notes.
+3. A clean build: `cargo clean`, no shared target folder, no `sccache`, no linker overrides.
+4. The three gates of AGENTS.md exactly as written (`cargo test --workspace`, not nextest, so nothing is filtered),
+   on Windows, Linux and macOS, plus `cargo bench -p openecraft-core --bench speed`.
+5. CI green on all jobs, macOS included (run the workflow by hand or on `master`), and the packages and images
+   built (`docs/releasing.md`).
+6. An Opus review of the whole diff against upstream `master`, read by a person, with every finding fixed or
+   answered.
+7. `legacy_writes.txt` and `reads_everything.txt` reviewed: every count above upstream's is explained in the pull
+   request.
+8. Upstream's rules hold: AGENTS.md, the clean room pledge, translations in the four languages, docs in four
+   languages, no fork-only tooling left in the diff that upstream did not ask for.
 
 ## Questions waiting for the maintainer
 

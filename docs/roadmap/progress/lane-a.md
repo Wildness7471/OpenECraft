@@ -31,6 +31,10 @@ State on 2026-12-02.
 | 2.4 C1 | #74 | `feat/query-session` | Claimed, building |
 | 2.4 C2, C3 | | | After C1 |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
+| 2.45 PR 1 | #45 | `refactor/core-base` | Merged (from lane D) |
+| 2.45 PR 2 | #65 | `refactor/core-formats` | Merged, train 11 (arch/next `6e9b236b`) |
+| 2.45 PR 3 | | | After PR 2: analysis with checks and reports (from lane D) |
+| 2.46 | | | After the editor's part of 2.3 PR 6 to N (from lane D) |
 
 ## Notes
 
