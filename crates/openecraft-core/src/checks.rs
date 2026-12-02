@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 fn entry(name: &'static str, title: &'static str, run: impl Fn(&Project, &Analysis) -> Vec<Issue> + Send + Sync + 'static) -> Check {
-    Check { name: name.into(), title: title.into(), run: Arc::new(move |prj, an| Ok(run(prj, an))) }
+    Check { name: name.into(), title: title.into(), run: Arc::new(move |prj, an| Ok(run(prj, an))), scope: Default::default(), reads: Default::default() }
 }
 
 /// The built-in checks in the order their issues are listed.
@@ -34,7 +34,7 @@ pub fn builtin() -> Vec<Check> {
         entry("terminal_strips_and_plc", tr_const!("Terminal strips and PLC addresses"), |prj, an| check_strips_and_plc(prj, &an.netlist)),
         entry("plc_hardware", tr_const!("PLC hardware"), |prj, _| crate::plc_hw::problems(prj)),
         entry("duct_fill", tr_const!("Duct fill levels"), |prj, an| check_duct_fill(prj, &an.duct_fill)),
-        entry("climate", tr_const!("Enclosure climate"), |prj, _| check_climate(prj)),
+        entry("climate", tr_const!("Enclosure climate"), |prj, _| check_climate(prj)).local(),
         entry("connection_definitions", tr_const!("Connection definitions"), |prj, an| crate::conndef::problems(prj, &an.open)),
         entry("connection_symbols", tr_const!("Connection symbols"), |prj, an| crate::netlist::junctions::problems(prj, &an.open)),
         entry("cable_definitions", tr_const!("Cable definitions"), |prj, _| crate::cabledef::problems(prj)),
@@ -52,9 +52,9 @@ pub fn builtin() -> Vec<Check> {
         entry("twin_ferrules", tr_const!("Twin ferrules"), |prj, an| check_twin_ferrules(prj, &an.ends)),
         entry("ferrule_sizes", tr_const!("Ferrule sizes"), |prj, an| check_ferrule_sizes(prj, &an.ends, &an.wiring)),
         entry("clamp_wires", tr_const!("Wires at connection points"), |prj, an| check_clamp_wires(prj, &an.connections)),
-        entry("mounting_marks", tr_const!("Mounting marks"), |prj, _| check_mounting_marks(prj)),
+        Check::declared("mounting_marks", tr_const!("Mounting marks"), |prj| (prj.layout.enclosures.clone(), prj.mounting_marks.clone()), |(enclosures, marks)| check_mounting_marks(&Project { layout: crate::model::Layout { enclosures: enclosures.clone(), ..Default::default() }, mounting_marks: marks.clone(), ..Project::default() })),
         entry("preplanning", tr_const!("Pre-planning"), |prj, an| crate::preplanning::issues(prj, &an.index)),
-        entry("integration", tr_const!("Enterprise integration"), |prj, _| crate::integration::problems(prj)),
+        Check::declared("integration", tr_const!("Enterprise integration"), |prj| (prj.integration.clone(), prj.devices.iter().map(|(t, d)| (t.clone(), d.parts.iter().map(|r| r.number.clone()).collect::<Vec<_>>())).collect::<Vec<_>>()), |(integration, devices)| crate::integration::problems(&Project { integration: integration.clone(), devices: devices.iter().map(|(t, nums)| (t.clone(), crate::model::DeviceData { parts: nums.iter().map(|n| crate::model::PartRef { number: n.clone(), count: 1, total: false }).collect(), ..Default::default() })).collect(), ..Project::default() })),
         entry("field_wiring", tr_const!("Field wiring"), |_, an| an.field.issues.clone()),
         entry("buildings", tr_const!("Buildings, levels and shafts"), |prj, _| crate::panel::buildings::problems(prj)),
         entry("installation", tr_const!("Installation circuits"), |prj, an| crate::installation::problems(prj, &an.netlist, &an.connections, Some(&|k: &str| an.routing.routed_length(k)))),

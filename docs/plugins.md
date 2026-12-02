@@ -84,6 +84,13 @@ and the website find a report by every word of the search in its title as shown,
 name or one keyword, ignoring case, spaces and punctuation (`Report::matches`), so
 `VDE 0100 600` finds the inspection and test report by `DIN VDE 0100-600`.
 
+The tables of the reports are queries (`openecraft_core::report_queries`): kept while the
+project and the language are as they were. A report added with `reg.report(…)` reads
+everything, so its table is computed again for every analysis, as before. A built-in
+report can set `Report::reads` (a function of a `Reader`, which gives the project through
+`project(&[Area::Layout, Area::Parts])`) to declare what it reads; its table is then kept
+while those areas do not change. The external protocol is unchanged.
+
 Texts given as `&'static str` are English catalog entries (`tr_const!`, see AGENTS.md)
 and are shown translated. Issues of a check carry either a finished text
 (`Issue::plain`) or, like the built-in checks, a catalog entry with its arguments
@@ -137,7 +144,7 @@ project; using a separate updated CLI does not give an older editor these featur
 
 | Request | Answer |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (all lists optional, `params` of exporters and `keywords` of reports too; `notes` of an importer is `true` when the plugin answers `import_notes`) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
@@ -168,7 +175,9 @@ is), `add` (it only adds to the project) or `change` (it may change, replace or 
 what is there; the default). The MCP server passes it on as the annotations of the
 tool (`readOnlyHint`, `destructiveHint`), by which a client decides whether to ask its
 user before a call; a plugin in Rust says it with `.effect(Effect::Read)` after
-`reg.command(…)`. The title of a tool is its name as words (`set_spares`: *Set spares*).
+`reg.command(…)`; `.scope(Scope::Local)` after `reg.check(…)` says that a check reads
+only what it is near, and `Check::declared(name, title, read, run)` makes a check that
+runs again only when its slice of the project (what `read` returns) changes. The title of a tool is its name as words (`set_spares`: *Set spares*).
 
 `describe` is asked once when the plugin is loaded; checks run after every change of
 the project in the editor, so they should answer quickly. The project's check settings

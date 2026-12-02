@@ -243,7 +243,12 @@ pub(crate) fn folder_files(entries: &[(String, Vec<u8>)]) -> Result<Option<(Stri
     }
     let Some((manifest, _)) = entries.iter().find(|(n, _)| !n.contains('/') && n.to_ascii_lowercase().ends_with(".oecproj")) else { return Ok(None) };
     let mut files = storage::Files::new();
+    let mut items = storage::Files::new();
     for (name, content) in entries {
+        if crate::storage::library::is_file(name) {
+            items.insert(name.clone(), content.clone());
+            continue;
+        }
         let split = if name == "project.json" {
             storage::INDEX.to_string()
         } else if let Some(file) = name.strip_prefix("documents/") {
@@ -255,6 +260,7 @@ pub(crate) fn folder_files(entries: &[(String, Vec<u8>)]) -> Result<Option<(Stri
         };
         files.insert(split, content.clone());
     }
+    crate::storage::library::restore(&mut files, &items)?;
     Ok(Some((manifest.clone(), files)))
 }
 

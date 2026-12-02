@@ -48,7 +48,7 @@ fn api_version() -> u32 {
 #[serde(default)]
 struct Description {
     commands: Vec<CommandDesc>,
-    checks: Vec<Named>,
+    checks: Vec<CheckDesc>,
     reports: Vec<ReportDesc>,
     exporters: Vec<ExporterDesc>,
     importers: Vec<ImporterDesc>,
@@ -75,10 +75,13 @@ struct CommandDesc {
 }
 
 #[derive(Deserialize)]
-struct Named {
+struct CheckDesc {
     name: String,
     #[serde(default)]
     title: String,
+    /// `local` or `global` (default): see `openecraft_core::ext::Scope`.
+    #[serde(default)]
+    scope: openecraft_core::ext::Scope,
 }
 
 #[derive(Deserialize)]
@@ -310,7 +313,8 @@ impl Plugin for External {
                 let mut answer = ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj) }))?;
                 let found: Vec<IssueDesc> = decode(answer.get_mut("issues").map(Value::take).unwrap_or(json!([])))?;
                 Ok(found.into_iter().map(|d| issue(d, prj.pages.len())).collect())
-            });
+            })
+            .scope(c.scope);
         }
         for r in desc.reports {
             let (t, name) = (self.transport.clone(), r.name.clone());
