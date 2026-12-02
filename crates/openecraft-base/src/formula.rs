@@ -9,7 +9,7 @@
 //! lexer, parser and evaluator, with the values of a template as names (texts that read
 //! as numbers are numbers) and comparisons that give 1 and 0.
 
-use crate::format_lang::{self, Options, Resolve, ResolveError, Step};
+use crate::format_lang::{self, Dialect, Options, Resolve, ResolveError, Step};
 use std::collections::BTreeMap;
 
 /// Result of a formula: a number or a text.
@@ -54,7 +54,7 @@ impl Resolve for Params<'_> {
 /// Evaluates `formula` with the values of the names it uses (texts that read as
 /// numbers are numbers).
 pub fn eval(formula: &str, values: &BTreeMap<String, String>) -> Result<Value, String> {
-    let expr = format_lang::parse(formula).map_err(|e| e.message)?;
+    let expr = format_lang::parse_dialect(formula, Dialect::Template).map_err(|e| e.message)?;
     let options = Options { numeric_bool: true, ..Options::default() };
     match format_lang::evaluate(&expr, &mut Params(values), &options).value {
         format_lang::Value::Error(e) => Err(e),
@@ -66,7 +66,7 @@ pub fn eval(formula: &str, values: &BTreeMap<String, String>) -> Result<Value, S
 
 /// Names a formula uses (values and functions aside).
 pub fn names(formula: &str) -> Vec<String> {
-    match format_lang::parse(formula) {
+    match format_lang::parse_dialect(formula, Dialect::Template) {
         Ok(expr) => format_lang::names(&expr),
         Err(_) => Vec::new(),
     }

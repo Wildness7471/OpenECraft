@@ -1,7 +1,7 @@
 //! The syntax tree of the format language and its parser (recursive descent). Errors
 //! carry the span of the token where the text stops making sense.
 
-use super::lex::{lex, FormatError, Span, Tok, Token, KEYWORDS};
+use super::lex::{lex_with, Dialect, FormatError, Span, Tok, Token, KEYWORDS};
 use crate::units::Unit;
 use openecraft_i18n::tr_fmt;
 
@@ -160,12 +160,68 @@ impl Bin {
 
 /// Parses a format: `let` lines and an expression.
 pub fn parse(source: &str) -> Result<Expr, FormatError> {
-    let tokens = lex(source)?;
-    let mut p = Parser { tokens, at: 0, depth: 0, end: source.len() };
+    parse_dialect(source, Dialect::Format)
+}
+
+/// Parses a text in a dialect. The tree it returns is at most [`MAX_DEPTH`] levels deep,
+/// so that evaluating, printing and dropping it need a small stack.
+pub fn parse_dialect(source: &str, dialect: Dialect) -> Result<Expr, FormatError> {
+    let tokens = lex_with(source, dialect)?;
+    let mut p = Parser { tokens, at: 0, depth: 0, end: source.len(), words: dialect == Dialect::Format };
     let e = p.block()?;
-    match p.tokens.get(p.at) {
+    if let Some(t) = p.tokens.get(p.at) {
+        return Err(p.unexpected_at(t.clone()));
+    }
+    match too_deep(&e) {
+        Some(span) => Err(FormatError::new(span, tr_fmt!("The formula is nested too deeply"))),
         None => Ok(e),
-        Some(t) => Err(p.unexpected_at(t.clone())),
+    }
+}
+
+/// The place of the first expression deeper than [`MAX_DEPTH`] in the tree (counted
+/// without recursion): operator chains in nested parentheses add up in the tree where the
+/// parser's own depth does not see them.
+fn too_deep(root: &Expr) -> Option<Span> {
+    let mut stack = vec![(root, 1usize)];
+    let mut kids = Vec::new();
+    while let Some((e, depth)) = stack.pop() {
+        if depth > MAX_DEPTH {
+            return Some(e.span);
+        }
+        kids.clear();
+        children(e, &mut kids);
+        stack.extend(kids.iter().map(|k| (*k, depth + 1)));
+    }
+    None
+}
+
+/// The expressions directly below `e`.
+fn children<'a>(e: &'a Expr, out: &mut Vec<&'a Expr>) {
+    match &e.kind {
+        Kind::Num(_) | Kind::Quantity(..) | Kind::Text(_) | Kind::Bool(_) | Kind::Empty => {}
+        Kind::Path(segs) => out.extend(segs.iter().filter_map(|s| s.index.as_deref())),
+        Kind::List(items) => out.extend(items),
+        Kind::Unary(_, x) => out.push(x),
+        Kind::Binary(_, a, b) | Kind::In(a, b) | Kind::Let(_, a, b) => out.extend([&**a, &**b]),
+        Kind::Between(a, b, c) => out.extend([&**a, &**b, &**c]),
+        Kind::Call(_, args) => out.extend(args.iter().map(|a| &a.value)),
+        Kind::If(c, t, o) => {
+            out.extend([&**c, &**t]);
+            out.extend(o.as_deref());
+        }
+        Kind::Match(v, arms) => {
+            out.push(v);
+            for arm in arms {
+                out.push(&arm.body);
+                for p in &arm.patterns {
+                    match p {
+                        Pattern::Any => {}
+                        Pattern::Value(x) | Pattern::Cmp(_, x) => out.push(x),
+                        Pattern::Range(a, b) => out.extend([a, b]),
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -176,6 +232,8 @@ struct Parser {
     at: usize,
     depth: usize,
     end: usize,
+    /// The keywords and their operators are read (a format); templates have none.
+    words: bool,
 }
 
 impl Parser {
@@ -200,7 +258,7 @@ impl Parser {
     }
 
     fn is_word(&self, word: &str) -> bool {
-        matches!(self.peek(), Some(Tok::Name(n)) if n == word)
+        self.words && matches!(self.peek(), Some(Tok::Name(n)) if n == word)
     }
 
     fn eat_op(&mut self, op: &str) -> bool {
@@ -238,25 +296,33 @@ impl Parser {
         Ok(())
     }
 
-    /// `let` lines and the expression that closes a block.
+    /// `let` lines and the expression that closes a block. Every `let` is a level of the
+    /// tree, so it counts as nesting (the lines are read in a loop, not by recursion).
     fn block(&mut self) -> Res<Expr> {
-        if self.is_word("let") {
+        let depth = self.depth;
+        let mut lets = Vec::new();
+        while self.is_word("let") {
             let start = self.span();
             self.at += 1;
+            self.enter()?;
             let name = self.name()?;
             self.expect_op("=")?;
             let value = self.expr()?;
-            let body = self.block()?;
-            let span = start.to(body.span);
-            return Ok(Expr { kind: Kind::Let(name, Box::new(value), Box::new(body)), span });
+            lets.push((name, value, start));
         }
-        self.expr()
+        let mut body = self.expr()?;
+        self.depth = depth;
+        for (name, value, start) in lets.into_iter().rev() {
+            let span = start.to(body.span);
+            body = Expr { kind: Kind::Let(name, Box::new(value), Box::new(body)), span };
+        }
+        Ok(body)
     }
 
     /// A name that is not a keyword.
     fn name(&mut self) -> Res<String> {
         match self.peek() {
-            Some(Tok::Name(n)) if !KEYWORDS.contains(&n.as_str()) => {
+            Some(Tok::Name(n)) if !self.words || !KEYWORDS.contains(&n.as_str()) => {
                 let n = n.clone();
                 self.at += 1;
                 Ok(n)
@@ -289,7 +355,7 @@ impl Parser {
                 "/" => Bin::Div,
                 _ => return None,
             },
-            Tok::Name(n) => match n.as_str() {
+            Tok::Name(n) if self.words => match n.as_str() {
                 "or" => Bin::Or,
                 "xor" => Bin::Xor,
                 "and" => Bin::And,
@@ -431,18 +497,20 @@ impl Parser {
     }
 
     fn word(&mut self, n: &str, span: Span) -> Res<Expr> {
-        match n {
-            "true" | "false" | "empty" => {
-                self.at += 1;
-                let kind = if n == "empty" { Kind::Empty } else { Kind::Bool(n == "true") };
-                Ok(Expr { kind, span })
+        if self.words {
+            match n {
+                "true" | "false" | "empty" => {
+                    self.at += 1;
+                    let kind = if n == "empty" { Kind::Empty } else { Kind::Bool(n == "true") };
+                    return Ok(Expr { kind, span });
+                }
+                "if" => return self.if_expr(),
+                "match" => return self.match_expr(),
+                _ if KEYWORDS.contains(&n) => return Err(self.unexpected()),
+                _ => {}
             }
-            "if" => self.if_expr(),
-            "match" => self.match_expr(),
-            _ if KEYWORDS.contains(&n) => Err(self.unexpected()),
-            _ if matches!(self.peek_at(1), Some(Tok::Op("("))) => self.call(n, span),
-            _ => self.path(),
         }
+        if matches!(self.peek_at(1), Some(Tok::Op("("))) { self.call(n, span) } else { self.path() }
     }
 
     fn call(&mut self, name: &str, start: Span) -> Res<Expr> {
@@ -487,26 +555,34 @@ impl Parser {
         Ok(Expr { kind: Kind::Path(segs), span: start.to(self.last_span()) })
     }
 
-    /// `if c { a } else { b }`, or the call `if(c, a, b)` when the text is no block form.
+    /// `if c { a } else { b }`, or the call `if(c, a, b)`: it is the call when the
+    /// parentheses after `if` hold a comma at their top level, so that the text is read once.
     fn if_expr(&mut self) -> Res<Expr> {
-        let (start, at, depth) = (self.span(), self.at, self.depth);
-        self.at += 1;
-        let block = self.if_block(start);
-        match block {
-            Ok(e) => Ok(e),
-            Err(e) if matches!(self.tokens.get(at + 1).map(|t| &t.tok), Some(Tok::Op("("))) => {
-                self.at = at;
-                self.depth = depth;
-                let call = self.call("if", start);
-                match call {
-                    // The call `if(a)` of a block that is wrong further on.
-                    Ok(_) if self.is_op("{") => Err(e),
-                    Err(c) if c.span.start < e.span.start => Err(e),
-                    other => other,
-                }
-            }
-            Err(e) => Err(e),
+        let start = self.span();
+        if matches!(self.peek_at(1), Some(Tok::Op("("))) && self.has_comma(self.at + 1) {
+            return self.call("if", start);
         }
+        self.at += 1;
+        self.if_block(start)
+    }
+
+    /// Whether the brackets that open at token `open` hold a comma outside any brackets of their own.
+    fn has_comma(&self, open: usize) -> bool {
+        let mut level = 0usize;
+        for t in &self.tokens[open..] {
+            match &t.tok {
+                Tok::Op("(" | "[" | "{") => level += 1,
+                Tok::Op(")" | "]" | "}") => {
+                    level = level.saturating_sub(1);
+                    if level == 0 {
+                        return false;
+                    }
+                }
+                Tok::Op(",") if level == 1 => return true,
+                _ => {}
+            }
+        }
+        false
     }
 
     fn if_block(&mut self, start: Span) -> Res<Expr> {
@@ -516,7 +592,10 @@ impl Parser {
         self.expect_op("}")?;
         let otherwise = if self.eat_word("else") {
             Some(Box::new(if self.is_word("if") {
-                self.if_expr()?
+                self.enter()?;
+                let chained = self.if_expr();
+                self.depth -= 1;
+                chained?
             } else {
                 self.expect_op("{")?;
                 let e = self.block()?;

@@ -86,8 +86,29 @@ const OPS: &[&str] = &[
     ".", ":",
 ];
 
+/// Which of the two dialects a text is read in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Dialect {
+    /// The format language: comments, escapes in texts, units, keywords, paths and blocks.
+    #[default]
+    Format,
+    /// The formulas of templates, read as they always were: `--` is two minuses, a
+    /// backslash in a text is a backslash, every word is a name, a number is no quantity
+    /// and there are no paths, lists or blocks.
+    Template,
+}
+
+const TEMPLATE_OPS: &[&str] = &["<=", ">=", "!=", "+", "-", "*", "/", "^", "(", ")", ",", "&", "=", "<", ">"];
+
 /// The tokens of `source`; comments (`--` to the end of the line) are dropped.
+#[cfg(test)]
 pub fn lex(source: &str) -> Result<Vec<Token>, FormatError> {
+    lex_with(source, Dialect::Format)
+}
+
+/// The tokens of `source` in a dialect.
+pub fn lex_with(source: &str, dialect: Dialect) -> Result<Vec<Token>, FormatError> {
+    let template = dialect == Dialect::Template;
     let chars: Vec<(usize, char)> = source.char_indices().collect();
     let at = |i: usize| chars.get(i).map(|c| c.1);
     let pos = |i: usize| chars.get(i).map_or(source.len(), |c| c.0);
@@ -98,16 +119,16 @@ pub fn lex(source: &str) -> Result<Vec<Token>, FormatError> {
         let tok = if c.is_whitespace() {
             i += 1;
             continue;
-        } else if c == '-' && at(i + 1) == Some('-') {
+        } else if !template && c == '-' && at(i + 1) == Some('-') {
             while at(i).is_some_and(|c| c != '\n') {
                 i += 1;
             }
             continue;
         } else if c.is_ascii_digit() || (c == '.' && at(i + 1).is_some_and(|d| d.is_ascii_digit())) {
-            i = number_end(&at, i);
+            i = if template { template_number_end(&at, i) } else { number_end(&at, i) };
             let text = &source[pos(start)..pos(i)];
             let x: f64 = text.parse().map_err(|_| syntax(Span { start: pos(start), end: pos(i) }, text))?;
-            match unit_after(&chars, source, i) {
+            match unit_after(&chars, source, i).filter(|_| !template) {
                 Some((unit, end)) => {
                     i = end;
                     Tok::Quantity(x, unit)
@@ -115,7 +136,8 @@ pub fn lex(source: &str) -> Result<Vec<Token>, FormatError> {
                 None => Tok::Num(x),
             }
         } else if c == '"' {
-            let (text, end) = text_literal(&chars, i).ok_or_else(|| syntax(Span { start: pos(i), end: source.len() }, "\""))?;
+            let literal = if template { plain_text_literal(&chars, i) } else { text_literal(&chars, i) };
+            let (text, end) = literal.ok_or_else(|| syntax(Span { start: pos(i), end: source.len() }, "\""))?;
             i = end;
             Tok::Text(text)
         } else if c.is_alphabetic() || c == '_' {
@@ -125,7 +147,8 @@ pub fn lex(source: &str) -> Result<Vec<Token>, FormatError> {
             Tok::Name(source[pos(start)..pos(i)].to_string())
         } else {
             let rest = &source[pos(i)..];
-            let Some(op) = OPS.iter().find(|o| rest.starts_with(**o)) else {
+            let ops = if template { TEMPLATE_OPS } else { OPS };
+            let Some(op) = ops.iter().find(|o| rest.starts_with(**o)) else {
                 return Err(syntax(Span { start: pos(i), end: pos(i + 1) }, &c.to_string()));
             };
             i += op.chars().count();
@@ -159,6 +182,29 @@ fn number_end(at: &impl Fn(usize) -> Option<char>, mut i: usize) -> usize {
         }
     }
     i
+}
+
+/// The end of a number of a template: digits and dots (`1.` is fine, `1.2.3` is not), an exponent.
+fn template_number_end(at: &impl Fn(usize) -> Option<char>, mut i: usize) -> usize {
+    while at(i).is_some_and(|c| c.is_ascii_digit() || c == '.') {
+        i += 1;
+    }
+    if matches!(at(i), Some('e' | 'E')) {
+        let j = if matches!(at(i + 1), Some('-' | '+')) { i + 2 } else { i + 1 };
+        if at(j).is_some_and(|d| d.is_ascii_digit()) {
+            i = j;
+            while at(i).is_some_and(|d| d.is_ascii_digit()) {
+                i += 1;
+            }
+        }
+    }
+    i
+}
+
+/// A text literal of a template: everything up to the next quote, no escapes.
+fn plain_text_literal(chars: &[(usize, char)], i: usize) -> Option<(String, usize)> {
+    let end = chars[i + 1..].iter().position(|c| c.1 == '"')?;
+    Some((chars[i + 1..i + 1 + end].iter().map(|c| c.1).collect(), i + end + 2))
 }
 
 /// A text literal from the quote at `i`: `\"`, `\\`, `\n` and `\t` are escapes, any other

@@ -10,6 +10,11 @@ use std::cmp::Ordering;
 /// The steps a format may take unless its caller says otherwise.
 pub const DEFAULT_BUDGET: u64 = 10_000;
 
+/// The most a value may weigh: a text counts its bytes, a list one and what it holds. The
+/// step budget bounds the number of steps, this bounds the memory a step can use (`let b = a & a`
+/// doubles a text per line). A longer value is an `Error`.
+pub const MAX_SIZE: usize = 100_000;
+
 /// One step of a path with its evaluated index: `connection_points[2]` is
 /// `Step { name: "connection_points", index: Some(Num(2)) }`.
 #[derive(Clone, Debug, PartialEq)]
@@ -109,7 +114,7 @@ impl Eval<'_> {
                     self.tick()?;
                     v.push(self.eval(i)?);
                 }
-                Ok(Value::List(v))
+                sized(Value::List(v))
             }
             Kind::Unary(Un::Neg, x) => Ok(negate(self.eval(x)?)?),
             Kind::Unary(Un::Not, x) => {
@@ -200,7 +205,7 @@ impl Eval<'_> {
             }
             Bin::Join => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
-                Ok(Value::Text(l.text() + &r.text()))
+                sized(Value::Text(l.text() + &r.text()))
             }
             _ => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
@@ -235,6 +240,11 @@ impl Eval<'_> {
     }
 
     fn call(&mut self, name: &str, args: &[Arg]) -> Res {
+        let value = self.call_unsized(name, args)?;
+        sized(value)
+    }
+
+    fn call_unsized(&mut self, name: &str, args: &[Arg]) -> Res {
         if name != "sep" && args.iter().any(|a| a.name.is_some()) {
             return Err(Fail::Error(tr_fmt!("{} takes no named values", name)));
         }
@@ -342,6 +352,31 @@ fn assemble(default: &str, items: &[Item]) -> String {
         }
     }
     out
+}
+
+/// The weight of a value (see [`MAX_SIZE`]); counting stops once it is over the limit.
+fn weight(v: &Value, mut left: usize) -> Result<usize, ()> {
+    let mut stack = vec![v];
+    while let Some(v) = stack.pop() {
+        let w = match v {
+            Value::Text(t) | Value::Error(t) => t.len(),
+            Value::List(items) => {
+                stack.extend(items);
+                1
+            }
+            _ => 1,
+        };
+        left = left.checked_sub(w).ok_or(())?;
+    }
+    Ok(left)
+}
+
+/// The value itself, or an error when it is too long.
+fn sized(v: Value) -> Res {
+    match weight(&v, MAX_SIZE) {
+        Ok(_) => Ok(v),
+        Err(()) => Err(Fail::Error(tr_fmt!("The value is longer than {} characters", MAX_SIZE))),
+    }
 }
 
 fn arity(name: &str, ok: bool) -> Result<(), Fail> {

@@ -145,3 +145,109 @@ fn spans_cover_the_text() {
     let e = ok("a + (b * c)");
     assert_eq!((e.span.start, e.span.end), (0, 11));
 }
+
+/// The depth of a tree, counted without recursion.
+fn tree_depth(e: &Expr) -> usize {
+    fn children(e: &Expr) -> Vec<&Expr> {
+        match &e.kind {
+            Kind::Num(_) | Kind::Quantity(..) | Kind::Text(_) | Kind::Bool(_) | Kind::Empty => Vec::new(),
+            Kind::Path(segs) => segs.iter().filter_map(|s| s.index.as_deref()).collect(),
+            Kind::List(items) => items.iter().collect(),
+            Kind::Unary(_, x) => vec![x],
+            Kind::Binary(_, a, b) | Kind::In(a, b) | Kind::Let(_, a, b) => vec![a, b],
+            Kind::Between(a, b, c) => vec![a, b, c],
+            Kind::Call(_, args) => args.iter().map(|a| &a.value).collect(),
+            Kind::If(c, t, o) => [Some(&**c), Some(&**t), o.as_deref()].into_iter().flatten().collect(),
+            Kind::Match(v, arms) => {
+                let mut out = vec![&**v];
+                for arm in arms {
+                    out.push(&arm.body);
+                    for p in &arm.patterns {
+                        match p {
+                            Pattern::Any => {}
+                            Pattern::Value(x) | Pattern::Cmp(_, x) => out.push(x),
+                            Pattern::Range(a, b) => out.extend([a, b]),
+                        }
+                    }
+                }
+                out
+            }
+        }
+    }
+    let (mut deepest, mut stack) = (0, vec![(e, 1)]);
+    while let Some((e, d)) = stack.pop() {
+        deepest = deepest.max(d);
+        stack.extend(children(e).into_iter().map(|c| (c, d + 1)));
+    }
+    deepest
+}
+
+#[test]
+fn many_let_lines_are_bounded() {
+    let lets = |n: usize| (0..n).map(|i| format!("let a{i} = 1\n")).collect::<String>() + "a0";
+    assert!(parse(&lets(MAX_DEPTH - 4)).is_ok());
+    assert!(bad(&lets(MAX_DEPTH + 10)).message.contains("nested too deeply"));
+    // Nothing of the text can make the parser or the drop of the tree go deep.
+    assert!(bad(&lets(100_000)).message.contains("nested too deeply"));
+}
+
+#[test]
+fn else_if_chains_are_bounded() {
+    let chain = |n: usize| format!("if a {{ 1 }}{} else {{ 2 }}", " else if a { 1 }".repeat(n));
+    assert!(parse(&chain(10)).is_ok());
+    assert!(bad(&chain(100_000)).message.contains("nested too deeply"));
+}
+
+#[test]
+fn calls_of_if_nested_in_the_condition_parse_at_once() {
+    let start = std::time::Instant::now();
+    let mut source = String::from("a");
+    for _ in 0..(MAX_DEPTH - 6) {
+        source = format!("if({source}, b, c)");
+    }
+    assert!(parse(&source).is_ok());
+    let mut blocks = String::from("a");
+    for _ in 0..((MAX_DEPTH - 6) / 2 - 2) {
+        blocks = format!("if ({blocks}) {{ b }} else {{ c }}");
+    }
+    assert!(parse(&blocks).is_ok());
+    let mut deeper = String::from("a");
+    for _ in 0..200 {
+        deeper = format!("if({deeper}, b, c)");
+    }
+    assert!(bad(&deeper).message.contains("nested too deeply"));
+    assert!(start.elapsed().as_secs() < 2, "{:?}", start.elapsed());
+}
+
+#[test]
+fn if_with_commas_in_its_parentheses_is_the_call() {
+    assert!(matches!(ok("if(f(a, b), 1, 2)").kind, Kind::Call(..)));
+    assert!(matches!(ok("if (f(a, b)) { 1 }").kind, Kind::If(..)));
+    assert!(matches!(ok("if ([1, 2] = x) { 1 }").kind, Kind::If(..)));
+}
+
+#[test]
+fn chains_inside_parentheses_keep_the_tree_shallow() {
+    // Every level is a short chain at a small parser depth, but the trees add up.
+    let nest = |levels: usize| {
+        let mut source = String::from("1");
+        for _ in 0..levels {
+            source = format!("({source} + {})", vec!["1"; 20].join(" + "));
+        }
+        source
+    };
+    assert!(bad(&nest(40)).message.contains("nested too deeply"));
+    assert!(tree_depth(&ok(&nest(2))) <= MAX_DEPTH);
+}
+
+#[test]
+fn every_tree_the_parser_returns_is_at_most_max_depth_deep() {
+    for source in [
+        vec!["1"; MAX_DEPTH - 2].join(" + "),
+        format!("{}1", "- ".repeat(MAX_DEPTH - 2)),
+        format!("{}1{}", "(".repeat(MAX_DEPTH - 2), ")".repeat(MAX_DEPTH - 2)),
+        "a ^ ".repeat(MAX_DEPTH - 3) + "a",
+    ] {
+        assert!(tree_depth(&ok(&source)) <= MAX_DEPTH, "{source}");
+    }
+}

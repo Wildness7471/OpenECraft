@@ -18,6 +18,10 @@
 //! is no keyword: `10 A`, `2.5 mm²` and `5 min` are quantities, `min(a, b)` is a
 //! function, `1e3` is a number, `e` alone is the constant, and `3 in` is not 3 inches
 //! (`in` is a keyword). A `--` always starts a comment: write `5 - -3`, not `5--3`.
+//!
+//! Texts and lists are bounded in size ([`MAX_SIZE`]) and trees in depth ([`MAX_DEPTH`]).
+//! The template dialect ([`Dialect::Template`]) has none of this syntax: the formulas of
+//! templates are read as they always were.
 
 mod eval;
 mod lex;
@@ -25,9 +29,9 @@ mod parse;
 mod print;
 mod value;
 
-pub use eval::{evaluate, Builtin, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, FUNCTIONS, LAZY_FUNCTIONS};
-pub use lex::{find_unit, FormatError, Span, KEYWORDS};
-pub use parse::{parse, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH};
+pub use eval::{evaluate, Builtin, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, FUNCTIONS, LAZY_FUNCTIONS, MAX_SIZE};
+pub use lex::{find_unit, Dialect, FormatError, Span, KEYWORDS};
+pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH};
 pub use print::print;
 pub use value::{civil_from_days, date_text, days_from_civil, number_text, Value};
 

@@ -204,3 +204,77 @@ fn the_deepest_format_fits_a_small_stack() {
         .unwrap();
     handle.join().unwrap();
 }
+
+/// The template dialect (`formula`) reads what the old template parser read: no comments, no
+/// escapes in texts, no keywords, no units.
+fn template(formula: &str, pairs: &[(&str, &str)]) -> Result<String, String> {
+    let values: BTreeMap<String, String> = pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    crate::formula::eval(formula, &values).map(|v| v.text())
+}
+
+#[test]
+fn templates_read_two_minuses_as_two_minuses() {
+    assert_eq!(template("5--3", &[]).unwrap(), "8");
+    assert_eq!(template("5 -- 3", &[]).unwrap(), "8");
+    assert_eq!(template("--3", &[]).unwrap(), "3");
+    assert_eq!(template("1 -- 2 + 4", &[]).unwrap(), "7");
+    // A format still starts a comment with them.
+    assert_eq!(evaluate(&parse("5 -- 3").unwrap(), &mut Names::default(), &Options::default()).value, Value::Num(5.0));
+}
+
+#[test]
+fn templates_keep_a_backslash_in_a_text() {
+    assert_eq!(template("\"a\\nb\"", &[]).unwrap(), "a\\nb");
+    assert_eq!(template("\"a\\nb\"", &[]).unwrap().chars().count(), 4);
+    assert_eq!(template("\"a\\\" & \"b\"", &[]).unwrap(), "a\\b");
+    assert_eq!(template("\"a\\\\b\"", &[]).unwrap(), "a\\\\b");
+    assert_eq!(template("\"a\\tb\"", &[]).unwrap(), "a\\tb");
+    let out = evaluate(&parse("\"a\\nb\"").unwrap(), &mut Names::default(), &Options::default());
+    assert_eq!(out.value.text(), "a\nb", "a format reads the escape");
+}
+
+#[test]
+fn templates_take_keywords_as_names() {
+    for word in KEYWORDS.iter().filter(|w| **w != "_") {
+        let formula = format!("{word} + 1");
+        assert_eq!(template(&formula, &[(word, "41")]).unwrap(), "42", "{word}");
+        assert_eq!(names_of(&formula), [word.to_string()], "{word}");
+    }
+    assert_eq!(template("in + div * mod - rem", &[("in", "1"), ("div", "2"), ("mod", "3"), ("rem", "4")]).unwrap(), "3");
+    assert_eq!(template("empty & true & false", &[("empty", "a"), ("true", "b"), ("false", "c")]).unwrap(), "abc");
+    assert_eq!(template("if(not, match, let)", &[("not", "1"), ("match", "x"), ("let", "y")]).unwrap(), "x");
+    assert_eq!(template("_ & else", &[("_", "a"), ("else", "b")]).unwrap(), "ab");
+    // No operator of a format: the words stay names, so two of them in a row are a mistake.
+    assert!(template("a and b", &[("a", "1"), ("b", "1"), ("and", "1")]).is_err());
+    assert!(template("a in b", &[("a", "1"), ("b", "1"), ("in", "1")]).is_err());
+}
+
+fn names_of(formula: &str) -> Vec<String> {
+    crate::formula::names(formula)
+}
+
+#[test]
+fn templates_have_no_units_blocks_or_paths() {
+    for bad in ["3 A", "10A", "2.5 mm", "5 min", "1e", "2x", "a.b", "a[1]", "{1}", "[1]", "1 .. 2", "a <> b", "f(x: 1)", "let a = 1\na"] {
+        let e = template(bad, &[("a", "1"), ("b", "1"), ("A", "1"), ("x", "1"), ("min", "1"), ("mm", "1")]).unwrap_err();
+        assert!(e.contains("Syntax error") || e.contains("ends too early"), "{bad}: {e}");
+    }
+}
+
+#[test]
+fn templates_read_numbers_as_before() {
+    assert_eq!(template("1. + 2", &[]).unwrap(), "3");
+    assert_eq!(template(".5 + 1", &[]).unwrap(), "1.5");
+    assert_eq!(template("1e3 + 1E-1", &[]).unwrap(), "1000.1");
+    assert!(template("1.2.3", &[]).unwrap_err().contains("at 1.2.3"));
+    assert!(template("1 2", &[]).unwrap_err().contains("at 2"));
+    assert!(template("1e", &[("e", "5")]).unwrap_err().contains("at e"));
+}
+
+#[test]
+fn templates_keep_their_functions_and_laziness_of_if() {
+    assert_eq!(template("max(1, 2) + min(3, 4)", &[]).unwrap(), "5");
+    assert_eq!(template("if(1, \"a\", \"b\")", &[]).unwrap(), "a");
+    assert_eq!(template("(1 < 2) + (2 < 1)", &[]).unwrap(), "1");
+    assert!(template("1 +", &[]).unwrap_err().contains("ends too early"));
+}

@@ -202,3 +202,37 @@ fn math_comes_from_libm() {
     assert_eq!(bits("sqrt(2)"), libm::sqrt(2.0).to_bits());
     assert_eq!(bits("round(2.675, 2)"), (libm::round(2.675 * 100.0) / 100.0).to_bits());
 }
+
+#[test]
+fn a_text_cannot_grow_past_the_limit() {
+    // 22 doublings of ten characters would be 40 million characters.
+    let mut source = String::from("let a0 = \"xxxxxxxxxx\"\n");
+    for i in 1..=22 {
+        source.push_str(&format!("let a{i} = a{} & a{}\n", i - 1, i - 1));
+    }
+    source.push_str("a22");
+    let out = run(&source);
+    assert!(matches!(&out.value, Value::Error(e) if e.contains("longer than")), "{:?}", out.value.kind());
+    assert!(out.steps < 100, "{}", out.steps);
+}
+
+#[test]
+fn a_list_cannot_grow_past_the_limit() {
+    let mut source = String::from("let a0 = [1, 2, 3]\n");
+    for i in 1..=17 {
+        source.push_str(&format!("let a{i} = [a{}, a{}]\n", i - 1, i - 1));
+    }
+    source.push_str("a17");
+    let out = run(&source);
+    assert!(matches!(&out.value, Value::Error(e) if e.contains("longer than")), "{:?}", out.value.kind());
+}
+
+#[test]
+fn join_and_text_are_bounded_too() {
+    let big = format!("\"{}\"", "x".repeat(60_000));
+    for source in [format!("join(\"-\", {big}, {big})"), format!("{big} & {big}"), format!("text({big}) & {big}")] {
+        let out = run(&source);
+        assert!(matches!(&out.value, Value::Error(e) if e.contains("longer than")), "{:?}", out.value.kind());
+    }
+    assert_eq!(run(&format!("{big} & \"y\"")).value.text().len(), 60_001);
+}
