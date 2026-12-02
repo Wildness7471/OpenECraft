@@ -287,6 +287,12 @@ pub const TYPED: &[&str] = &[
     "add_device_part", "set_device_part_quantity", "add_accessory",
     // structure
     "define_structure", "remove_structure", "tidy_structure", "set_structure_aspects", "set_page_tree", "set_work_area", "delete_work_area",
+    // drawing
+    "merge_symbol_definitions", "set_pin_connection_directions", "import_ema", "set_symbol_junction_paths", "wire_settings",
+    "insert_macro", "make_macro", "list_symbols", "place_symbol", "place_part", "update_symbol", "place_pin_label", "add_wire", "connect", "update_wire",
+    "add_text", "update_text", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
+    "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
+    "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.
