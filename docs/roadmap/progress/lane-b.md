@@ -63,7 +63,7 @@ State on 2026-12-01.
 
 ## Questions for the maintainer
 
-**Open:** all but number 5, which is answered in part. The maintainer answers them one by one; an earlier note that all were
+**Open:** all but number 5. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -76,8 +76,11 @@ first option until answered.
 5. Error values: `#ERR` with the message in the tooltip plus a check finding, or an empty value?
    **Answered 2026-12-02 (maintainer's own words):** "We should prevent this by only allowing properties to be deleted
    if they are never used. The format should be checked in a way that we know 100%that it can't fail". So: deleting a
-   property that something uses is refused, and a format is checked when it is saved. Open: values that only the data
-   decides (division by zero, a text where a number is needed).
+   property that something uses is refused, and a format is checked when it is saved.
+   On failures that depend on the data: "Well if something isn't filled out it should be blank. Errors should show
+   #ERROR. But our operations should handle blanks". Lane B reads this as: an operation with a blank value gives a
+   blank, `join` skips blanks, a real error (division by zero) shows `#ERROR` (not `#ERR`). The language of #84 gives
+   an error for a calculation with an empty value and has to change; #90 refuses deleting a property in use.
 6. Template formulas: keep the template dialect, or convert stored ones once through `archive::convert`?
 
 From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with the first option until answered.
