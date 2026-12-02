@@ -50,5 +50,18 @@ fn every_store_conforms() {
         |prj| ProjectFolderStore::create(&next(&folder, &count).join("Plant.oecproj"), prj).unwrap(),
         |_| ProjectFolderStore::open(&folder.join(count.get().to_string()).join("Plant.oecproj")).unwrap(),
     );
+
+    // Another program changes a row of the database behind the folder's back.
+    let (folder, count) = (dir.join("foreign"), Cell::new(0));
+    conformance::foreign_change(
+        &demo,
+        |prj| ProjectFolderStore::create(&next(&folder, &count).join("Plant.oecproj"), prj).unwrap(),
+        |_, page, theirs| {
+            let mut other = SqliteStore::open(&folder.join(count.get().to_string()).join("project.oecdb")).unwrap();
+            let mut set = openecraft_core::store::Changeset::default();
+            set.pages.insert(page.into(), theirs.to_vec());
+            openecraft_core::store::ProjectStore::commit(&mut other, &set).unwrap();
+        },
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

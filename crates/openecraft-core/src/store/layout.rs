@@ -787,10 +787,6 @@ impl ProjectFolderStore {
     pub fn create(manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
         Ok(ProjectFolderStore { folder: ProjectFolder::create_at(manifest, prj)?, revision: 0 })
     }
-
-    pub fn folder(&self) -> &ProjectFolder {
-        &self.folder
-    }
 }
 
 impl ProjectStore for ProjectFolderStore {
@@ -798,10 +794,15 @@ impl ProjectStore for ProjectFolderStore {
         self.folder.load()
     }
     fn commit(&mut self, changes: &Changeset) -> Result<Revision, String> {
-        self.folder.commit(changes)?;
+        let saved = self.folder.commit(changes)?;
+        if saved.foreign > 0 {
+            // The other files of the changeset are written; the caller reads the project again and saves what is left.
+            return Err(tr_fmt!("{} files were changed by another program and kept as they are", saved.foreign));
+        }
         self.revision += 1;
         Ok(self.revision)
     }
+    // shortcut: loads the whole project for one page, until pages are read on demand (roadmap 3.3)
     fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
         Ok(self.load()?.project.pages.into_iter().find(|pg| pg.id == id))
     }
@@ -819,13 +820,19 @@ impl ProjectStore for ProjectFolderStore {
         let found = walk(&self.folder.dir().join(DOCUMENTS)).into_iter().find(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&prefix)));
         found.map(|p| std::fs::read(&p).map_err(|e| cannot_read(&p, &e))).transpose()
     }
+    // shortcut: reads the whole database for one row, until single rows are read (roadmap 3.3)
     fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
         if let (true, Some(db)) = (is_row(path) && self.folder.db_path().is_file(), database()) {
             return Ok(db.read(&self.folder.db_path())?.remove(path));
         }
         let file = self.folder.dir().join(disk_name(path));
-        Ok(std::fs::read(&file).ok())
+        match std::fs::read(&file) {
+            Ok(bytes) => Ok(Some(bytes)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(cannot_read(&file, &e)),
+        }
     }
+    // shortcut: `files` counts only `documents/`, until the metadata counts every file
     fn meta(&self) -> Meta {
         Meta { revision: self.revision, layout: storage::LAYOUT, files: walk(&self.folder.dir().join(DOCUMENTS)).len() }
     }

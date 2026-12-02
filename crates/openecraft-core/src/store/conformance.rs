@@ -15,6 +15,29 @@ pub fn suite<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -> S, reop
     large_project(demo, &make, &reopen);
 }
 
+/// For stores that count changes made behind their back: `interfere` changes the
+/// page file `name` to `theirs` outside the store, after the store was read. A commit
+/// that touches that page fails, the page stays as the other program wrote it, and
+/// the other changes of the commit are stored.
+pub fn foreign_change<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -> S, interfere: impl Fn(&mut S, &str, &[u8])) {
+    let mut store = make(demo);
+    store.load().unwrap();
+    let page = format!("pages/{}.json", demo.pages[0].id);
+    let mut other = demo.clone();
+    other.pages[0].name.push_str(" (other)");
+    let theirs = storage::split(&other).unwrap()[&page].clone();
+    interfere(&mut store, &page, &theirs);
+    let mut mine = demo.clone();
+    mine.pages[0].name.push_str(" (mine)");
+    mine.pages[1].name.push_str(" (mine)");
+    let set = Changeset::between(Some(demo), &mine).unwrap();
+    assert!(store.commit(&set).is_err(), "a commit over a foreign change is not reported as stored");
+    assert_eq!(store.meta().revision, 0);
+    assert_eq!(store.read_file(&page).unwrap().as_deref(), Some(&theirs[..]), "the foreign change is kept");
+    let second = store.read_file(&format!("pages/{}.json", demo.pages[1].id)).unwrap().unwrap();
+    assert!(String::from_utf8_lossy(&second).contains("(mine)"), "the other changes are stored");
+}
+
 fn empty_project<S: ProjectStore>(make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
     let prj = Project::default();
     let store = reopen(make(&prj));

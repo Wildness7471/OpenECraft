@@ -5,6 +5,7 @@ pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
 use openecraft_core::store::layout::{self, ProjectFolder};
+use openecraft_core::store::{ProjectFolderStore, ProjectStore as _};
 use openecraft_core::store::split_folder::{self as folder, Tracked};
 use openecraft_i18n::tr;
 use std::path::Path;
@@ -156,7 +157,7 @@ pub fn open_project(name: &str, bytes: &[u8]) -> Result<(Project, Conversion, bo
         if !openecraft_ui::io::has_file_system() {
             return Err(tr("A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.").into());
         }
-        let loaded = ProjectFolder::open(Path::new(name))?.load()?;
+        let loaded = ProjectFolderStore::open(Path::new(name))?.load()?;
         return Ok((loaded.project, loaded.conversion, false, None));
     }
     if !is_split(name) {

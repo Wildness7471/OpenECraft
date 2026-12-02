@@ -59,6 +59,7 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
             found.push(name);
         }
     }
+    assert_pins_in_use(SPLIT_FOLDER_CALLERS, |text| text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains(&needle)));
     assert!(found.is_empty(), "load and save through ProjectStore (FolderStore) instead of store::split_folder in:
 {}", found.join("
 "));
@@ -70,11 +71,7 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
 const PROJECT_FOLDER_CALLERS: &[&str] = &[
     "cli/src/session.rs",
     "cli/src/tools/management.rs",
-    "crates/openecraft-core/src/archive.rs",
-    "crates/openecraft-core/src/projects.rs",
     "crates/openecraft-session/src/session.rs",
-    "crates/openecraft-store-sqlite/src/folder.rs",
-    "openecraft/src/app.rs",
     "openecraft/src/app/projects_ui.rs",
     "openecraft/src/io.rs",
 ];
@@ -88,12 +85,23 @@ fn project_folders_are_reached_through_the_store_by_new_code() {
             continue;
         }
         let text = std::fs::read_to_string(&file).unwrap();
-        let names_it = |l: &str| l.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == "ProjectFolder");
-        if text.lines().any(|l| !l.trim_start().starts_with("//") && names_it(l)) {
+        if names_project_folder(&text) {
             found.push(name);
         }
     }
     assert!(found.is_empty(), "use ProjectStore (ProjectFolderStore) instead of ProjectFolder in:\n{}", found.join("\n"));
+    assert_pins_in_use(PROJECT_FOLDER_CALLERS, names_project_folder);
+}
+
+fn names_project_folder(text: &str) -> bool {
+    let names_it = |l: &str| l.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == "ProjectFolder");
+    text.lines().any(|l| !l.trim_start().starts_with("//") && names_it(l))
+}
+
+/// A pinned file that no longer uses the pinned API has to leave its list: the lists only shrink.
+fn assert_pins_in_use(pins: &[&str], uses: impl Fn(&str) -> bool) {
+    let stale: Vec<_> = pins.iter().filter(|name| !uses(&std::fs::read_to_string(root().join(name)).unwrap())).collect();
+    assert!(stale.is_empty(), "remove from the pinned list, they no longer use the API: {stale:?}");
 }
 
 fn all_rust_files() -> Vec<PathBuf> {
