@@ -10,6 +10,7 @@ into `arch/next` and asked to continue as if the target architecture were approv
 | A | [lane-a.md](lane-a.md) | [2.3](../plans/2-3-operations.md) PR 4 to last, then [2.4](../plans/2-4-incremental-queries.md) A2 to C3 | Phase-2 items on queries, the navigator and commands |
 | B | [lane-b.md](lane-b.md) | [2.6](../plans/2-6-schema-registry.md) PR 5 to 9 | Phase-2 items on properties and units |
 | C | [lane-c.md](lane-c.md) | [3.1](../plans/3-1-project-folder-store.md) PR 6 to 9, then 1.18 and the 1.21 follow-ups | Phase-3 items on files and sharing, phase-1 leftovers |
+| D | [lane-d.md](lane-d.md) | [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`), then [2.46](../phase-2-object-model.md#2-46) (panes without `&mut App`) | Nothing: its items move files every lane touches, so it waits for the merge trains |
 
 The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.md).
 

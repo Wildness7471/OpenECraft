@@ -4,6 +4,10 @@ Foundations: hidden IDs, operations, incremental queries, the property schema an
 
 Back to the [roadmap](README.md). Item numbers are stable: rows of the reference link to them.
 
+**Order (2026-12-02).** The spine comes first: 2.3 and 2.4 are finished end to end, with `Op::Legacy` (P-1) and the
+"reads everything" wrapper (P-5) deleted, before any item from 2.19 on starts. A feature built while a bypass exists
+can skip the new path without a test noticing.
+
 | # | Item | Needs | Size | Done when |
 | --- | --- | --- | --- | --- |
 | <a id="2-1"></a>2.1 | ObjectIds beneath the device tags and names (counter and client number), client table, file format 3 with conversion | 0.1, 0.6 | L | Every object has a permanent ObjectId, a rename keeps all references, and a format 2 project converts and round-trips in a test. |
@@ -50,5 +54,7 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 | <a id="2-42"></a>2.42 | Harness and cable design model inside the editor, on the 3D, routing and line kinds (D-AG26). Architecture: [AG-26](../architecture/coverage.md#ag-26-scope-of-harness-and-cable-design-adr) | 2.26, 2.27, 2.29 | XL | A sample harness is designed on the 3D layout, routed, and its manufacturing data derives from it, covered by a test. |
 | <a id="2-43"></a>2.43 | Connection points with stable IDs and logic attributes. Architecture: [AG-27](../architecture/domain-model.md) | 2.19 | S | A connection point keeps its ID through symbol changes and carries its logic attributes, covered by a test. |
 | <a id="2-44"></a>2.44 | API surface: operation events, extension points, stored scripts. Architecture: [AG-28](../architecture/automation.md) | 2.3, 2.12 | M | A script stored in the project reacts to an operation event and runs the same from the editor, CLI and MCP. |
+| <a id="2-45"></a>2.45 | Split `openecraft-core` along its layers: the foundation modules as `openecraft-base` first (core re-exports them, no caller changes); then the output and exchange formats with `acadrust`, PNG and the PDF fonts; then analysis with checks and reports. Each step is one pull request that moves files and changes no behaviour | PR 1: –; later steps: 2.3 PR 5 | L | The compiler enforces the layers the `CORE_RULES` table lists for the moved modules, a server that draws nothing builds without `acadrust`, and no test changed its result. |
+| <a id="2-46"></a>2.46 | Editor panes take the session and their own state instead of `&mut App`: every write through `Session::edit`, `App` left as the composition root | 2.3 (the editor's part of PR 6 to N) | L | No pane function has `&mut App` as a parameter (a convention test with a ratchet file, counts only fall), and a pane is unit tested without a window. |
 
 **Done when** the visible page and open reports are up to date within 100 ms of an edit and a project reopens in under 1 s.
