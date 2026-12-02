@@ -91,7 +91,8 @@ impl<'a> Schema<'a> {
     }
 }
 
-fn applies(d: &PropDef, kind: ObjectClass) -> bool {
+/// Whether a definition applies to objects of a kind.
+pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
     if d.kinds.is_empty() { d.class == kind } else { d.kinds.contains(&kind) }
 }
 
@@ -154,6 +155,8 @@ pub fn remove(prj: &mut Project, id: PropId) -> Result<usize, String> {
         None => Err(tr_fmt!("No user defined property {}", id.0)),
     }
 }
+
+pub mod path;
 
 #[cfg(test)]
 mod tests;

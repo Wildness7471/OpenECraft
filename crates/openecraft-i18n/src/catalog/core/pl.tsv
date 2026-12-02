@@ -1008,7 +1008,6 @@ No such object: {}	Brak obiektu: {}
 No surge protective device at the supply (IEC 60364-4-44)	Brak ogranicznika przepięć na zasilaniu (IEC 60364-4-44)
 No template of the user is named {}	Żaden szablon użytkownika nie nazywa się {}
 No terminal {}	Brak zacisku {}
-No user defined property {}	Brak właściwości zdefiniowanej przez użytkownika {}
 No wires at the pins of {}	Brak przewodów na pinach {}
 Nominal discharge current	Znamionowy prąd wyładowczy
 Non-return valve	Zawór zwrotny
@@ -1177,7 +1176,6 @@ Panel layout settings	Ustawienia zabudowy szafy
 Panel legend	Legenda szafy
 Parallel to the roof on roof hooks	Równolegle do dachu na hakach dachowych
 Part accessories	Akcesoria części
-Part data is maintained in the parts management	Dane artykułów są utrzymywane w zarządzaniu artykułami
 Part description	Opis artykułu
 Part differs	Inny artykuł
 Part note	Uwaga do artykułu

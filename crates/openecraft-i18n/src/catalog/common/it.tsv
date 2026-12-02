@@ -374,6 +374,7 @@ No such section	Sezione inesistente
 No symbol with id {}	Nessun simbolo con ID {}
 No terminal {} on strip {}	Nessun morsetto {} sulla morsettiera {}
 No title block of the project named {}	Nessun cartiglio del progetto di nome {}
+No user defined property {}	Nessuna proprietà definita dall'utente {}
 Nominal size	Diametro nominale
 Not OK	Non OK
 Not a language code: {}	Non è un codice lingua: {}
@@ -432,6 +433,7 @@ Panel layout	Layout del quadro
 Parameter {} has the wrong type	Il parametro {} ha il tipo errato
 Part	Articolo
 Part data	Dati articolo
+Part data is maintained in the parts management	I dati degli articoli vengono gestiti nella gestione articoli
 Part number	Codice articolo
 Part number already exists	Il codice articolo esiste già
 Part {}	Articolo {}

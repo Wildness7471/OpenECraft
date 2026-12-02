@@ -1008,7 +1008,6 @@ No such object: {}	Objeto inexistente: {}
 No surge protective device at the supply (IEC 60364-4-44)	Nenhum dispositivo de proteção contra surtos na alimentação (IEC 60364-4-44)
 No template of the user is named {}	Nenhum modelo do usuário se chama {}
 No terminal {}	Nenhum borne {}
-No user defined property {}	Nenhuma propriedade definida pelo usuário {}
 No wires at the pins of {}	Nenhum fio nos pinos de {}
 Nominal discharge current	Corrente nominal de descarga
 Non-return valve	Válvula de retenção
@@ -1177,7 +1176,6 @@ Panel layout settings	Configurações do layout do painel
 Panel legend	Legenda do painel
 Parallel to the roof on roof hooks	Paralelo ao telhado sobre ganchos
 Part accessories	Acessórios de peças
-Part data is maintained in the parts management	Os dados de peças são mantidos no gerenciamento de peças
 Part description	Descrição da peça
 Part differs	Peça diferente
 Part note	Observação da peça

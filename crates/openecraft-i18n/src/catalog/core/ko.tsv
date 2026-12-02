@@ -990,7 +990,6 @@ No such object: {}	해당 개체가 없습니다: {}
 No surge protective device at the supply (IEC 60364-4-44)	전원 공급부에 서지 보호 장치가 없습니다(IEC 60364-4-44)
 No template of the user is named {}	이름이 {}인 사용자 템플릿이 없습니다
 No terminal {}	단자 {} 없음
-No user defined property {}	사용자 정의 속성 {}이(가) 없습니다
 No wires at the pins of {}	{}의 핀에 전선이 없습니다
 Nominal discharge current	공칭 방전 전류
 Non-return valve	논리턴 밸브
@@ -1151,7 +1150,6 @@ Panel layout settings	패널 레이아웃 설정
 Panel legend	패널 범례
 Parallel to the roof on roof hooks	지붕 후크 위에 지붕과 평행
 Part accessories	부품 액세서리
-Part data is maintained in the parts management	부품 데이터는 부품 관리에서 관리됩니다
 Part description	부품 설명
 Part differs	부품이 다름
 Part note	부품 메모

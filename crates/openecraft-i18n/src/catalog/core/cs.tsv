@@ -1008,7 +1008,6 @@ No such object: {}	Žádný takový objekt: {}
 No surge protective device at the supply (IEC 60364-4-44)	Na přívodu není přepěťová ochrana (IEC 60364-4-44)
 No template of the user is named {}	Žádná šablona uživatele se nejmenuje {}
 No terminal {}	Žádná svorka {}
-No user defined property {}	Žádná uživatelsky definovaná vlastnost {}
 No wires at the pins of {}	Žádné vodiče na pinech {}
 Nominal discharge current	Jmenovitý výbojový proud
 Non-return valve	Zpětný ventil
@@ -1177,7 +1176,6 @@ Panel layout settings	Nastavení rozvržení rozváděče
 Panel legend	Legenda rozváděče
 Parallel to the roof on roof hooks	Rovnoběžně se střechou na střešních hácích
 Part accessories	Příslušenství dílů
-Part data is maintained in the parts management	Data artiklů se spravují ve správě artiklů
 Part description	Popis artiklu
 Part differs	Artikl se liší
 Part note	Poznámka k artiklu

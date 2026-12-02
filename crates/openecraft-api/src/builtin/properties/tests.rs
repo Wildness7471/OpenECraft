@@ -36,6 +36,62 @@ fn live_function_references_are_read_only_and_queryable_through_the_registry() {
 }
 
 #[test]
+fn properties_are_defined_with_kinds_bounds_and_listed_with_their_ids() {
+    let mut s = new_session();
+    let d = run(&mut s, "define_property", json!({"key":"user.rating","name":"Rating","class":"device","kinds":"device, cable","type":"quantity","unit_group":"current","unit":"A","bounds":"0..630","pattern":"^[0-9.]+$"})).unwrap();
+    assert_eq!(d["kinds"], json!(["device", "cable"]));
+    assert_eq!(d["bounds"], json!({"min": 0.0, "max": 630.0}));
+    assert_eq!(d["pattern"], "^[0-9.]+$");
+    let id = d["id"].as_u64().unwrap();
+    let list = run(&mut s, "list_property_definitions", json!({"filter":"user.rating","class":"cable"})).unwrap();
+    assert_eq!(list[0]["id"], id);
+    assert_eq!(list[0]["unit_group"], "current");
+    for bad in [json!({"kinds":"part"}), json!({"kinds":"nothing"}), json!({"kinds":"cable"}), json!({"bounds":"5..1"}), json!({"bounds":"five"}), json!({"unit_group":"nope"}), json!({"id":id + 1})] {
+        let mut args = json!({"key":"user.rating","name":"Rating","class":"device"});
+        args.as_object_mut().unwrap().extend(bad.as_object().unwrap().clone());
+        assert!(run(&mut s, "define_property", args).is_err(), "{bad}");
+    }
+    // The id names the property when it is changed; a different key is not a change.
+    let again = run(&mut s, "define_property", json!({"id":id,"key":"user.rating","name":"Rated current","class":"device"})).unwrap();
+    assert_eq!((again["id"].as_u64(), again["name"].as_str()), (Some(id), Some("Rated current")));
+    assert!(run(&mut s, "define_property", json!({"id":id,"key":"user.other","name":"X","class":"device"})).is_err());
+}
+
+#[test]
+fn a_renamed_property_keeps_its_id_and_values() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":"-K1","x":40,"y":40})).unwrap();
+    let d = run(&mut s, "define_property", json!({"key":"user.code","name":"Code","class":"device"})).unwrap();
+    run(&mut s, "set_properties", json!({"object":"device:-K1","values":{"user.code":"A7"}})).unwrap();
+    let r = run(&mut s, "rename_property", json!({"property":"user.code","key":"user.customer_code"})).unwrap();
+    assert_eq!(r["property"]["id"], d["id"]);
+    assert_eq!(r["values_moved"], 0, "the value is a row of the id: it follows without moving");
+    let by_id = run(&mut s, "rename_property", json!({"property":d["id"].to_string(),"key":"user.cc"})).unwrap();
+    assert_eq!(by_id["property"]["key"], "user.cc");
+    let q = run(&mut s, "query_property", json!({"path":"cc","kind":"device"})).unwrap();
+    assert_eq!((q["count"].as_u64(), q["objects"][0]["value"].as_str()), (Some(1), Some("A7")));
+    assert!(run(&mut s, "rename_property", json!({"property":"device.rated_power","key":"user.x"})).is_err());
+    assert!(run(&mut s, "rename_property", json!({"property":"user.cc","key":"bad key"})).is_err());
+}
+
+#[test]
+fn queries_find_objects_by_path_with_and_without_a_comparison() {
+    let mut s = new_session();
+    for tag in ["-Q1", "-Q2"] {
+        run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":tag,"x":40,"y":40})).unwrap();
+    }
+    run(&mut s, "set_properties", json!({"object":"device:-Q1","values":{"device.rated_voltage":"400"}})).unwrap();
+    let has = run(&mut s, "query_property", json!({"path":"device.rated_voltage"})).unwrap();
+    assert_eq!(has["count"], 1);
+    assert_eq!(has["objects"][0]["object"], "device:-Q1");
+    let none = run(&mut s, "query_property", json!({"path":"device.rated_voltage","compare":"< 400"})).unwrap();
+    assert_eq!(none["count"], 0);
+    assert!(run(&mut s, "query_property", json!({"path":"rated_voltage"})).is_err());
+    assert!(run(&mut s, "query_property", json!({"path":"device.nothing"})).is_err());
+    assert!(run(&mut s, "query_property", json!({"path":"device.rated_voltage","compare":">"})).is_err());
+}
+
+#[test]
 fn live_sheet_frame_fields_are_available_through_the_shared_property_registry() {
     let mut s=new_session();
     run(&mut s,"set_page",json!({"page":"1","name":"16","function":"Site","location":"CC1"})).unwrap();
