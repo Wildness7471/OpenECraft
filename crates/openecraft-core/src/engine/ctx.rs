@@ -103,6 +103,8 @@ impl<'a> Ctx<'a> {
 fn split(before: &Project, after: &Project) -> (Vec<TypedOp>, Option<Patch>) {
     let mut pages_only = before.clone();
     pages_only.pages.clone_from(&after.pages);
+    pages_only.devices.clone_from(&after.devices);
+    pages_only.parts.clone_from(&after.parts);
     match project_ops(before, &pages_only) {
         Some(typed) => (typed, Patch::between(&pages_only, after)),
         None => (Vec::new(), Patch::between(before, after)),
@@ -155,7 +157,7 @@ pub fn project_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
         .filter(|(_, pg)| !in_a.contains(&pg.id))
         .map(|(index, pg)| TypedOp::Create { at: Place { parent: PROJECT, index }, object: Object::Page(Box::new(pg.clone())) })
         .collect();
-    let ops: Vec<TypedOp> = [deletes, reorders, pages, creates, changes].concat();
+    let ops: Vec<TypedOp> = [deletes, reorders, pages, creates, changes, super::tables::table_ops(before, after)].concat();
     let mut check = before.clone();
     for op in &ops {
         op.apply(&mut check).ok()?;
