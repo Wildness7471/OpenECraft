@@ -1939,7 +1939,9 @@ The PDF file has nothing to show	Die PDF-Datei enthält nichts Darstellbares	Le 
 The PDF has no pages that can be read	Das PDF hat keine lesbaren Seiten	Le PDF n'a aucune page lisible	El PDF no tiene páginas legibles
 The answer is OK, Not OK or Not applicable, not {}	Die Antwort ist OK, Nicht OK oder Entfällt, nicht {}	La réponse est OK, Non conforme ou Sans objet, pas {}	La respuesta es OK, No conforme o No aplicable, no {}
 The archive contains no project	Das Archiv enthält kein Projekt	L'archive ne contient aucun projet	El archivo comprimido no contiene ningún proyecto
+The archive contains no project folder	Das Archiv enthält keinen Projektordner	L'archive ne contient aucun dossier de projet	El archivo comprimido no contiene ninguna carpeta de proyecto
 The archive has no manifest	Das Archiv hat kein Manifest	L'archive n'a pas de manifeste	El archivo comprimido no tiene manifiesto
+The archive holds the file name {}, which leaves the folder	Das Archiv enthält den Dateinamen {}, der aus dem Ordner herausführt	L'archive contient le nom de fichier {}, qui sort du dossier	El archivo comprimido contiene el nombre de archivo {}, que sale de la carpeta
 The archive is damaged	Das Archiv ist beschädigt	L'archive est endommagée	El archivo comprimido está dañado
 The archive unpacks to more than {} MB	Das Archiv entpackt sich zu mehr als {} MB	L'archive se décompresse en plus de {} Mo	El archivo comprimido se descomprime en más de {} MB
 The archive was written by a newer version (archive version {})	Das Archiv wurde von einer neueren Version geschrieben (Archivversion {})	L'archive a été écrite par une version plus récente (version d'archive {})	El archivo comprimido fue escrito por una versión más reciente (versión de archivo comprimido {})

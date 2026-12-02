@@ -42,7 +42,7 @@ fn archive_contains_project_files_and_manifest() {
     let bytes = archive(&prj, &opts);
     let m = manifest(&bytes).unwrap();
     assert_eq!((m.name.as_str(), m.archived.as_str(), m.comment.as_str(), m.format), ("Demo conveyor", "2026-10-24", "Handover", FORMAT));
-    assert_eq!(m.version, ARCHIVE_VERSION);
+    assert_eq!(m.version, SPLIT_VERSION);
     // The files of a split project, its index first, and the PDF.
     assert_eq!((m.files.first().map(String::as_str), m.files.last().map(String::as_str)), (Some(storage::INDEX), Some("project.pdf")));
     let embedded: Vec<&String> = m.files.iter().filter(|f| f.starts_with("files/")).collect();
