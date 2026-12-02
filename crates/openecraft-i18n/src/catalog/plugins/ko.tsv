@@ -301,7 +301,6 @@ Figure	지표
 File to write (xlsx)	쓸 파일(xlsx)
 Files cannot be written here: leave out the path to get the content	여기서는 파일을 쓸 수 없습니다: 내용을 받으려면 경로를 생략하십시오
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	모든 (필터링된) 행의 열에서 텍스트를 찾아 바꿉니다. 찾을 텍스트가 없으면 열을 바꿀 텍스트로 채웁니다
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	프로젝트 전체에서 텍스트를 찾습니다: 페이지, 장치 태그, 기능 텍스트, 자유 텍스트, 전선 번호, 단자, 케이블, 부품, 설명
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	레이아웃을 수용하는 외함 시스템의 가장 작은 표준 크기를 찾아 적용합니다
 Fingerprint of the message as shown by check	check에 표시되는 메시지의 지문
 First address of the subnet, e.g. 192.168.0.0	서브넷의 첫 번째 주소(예: 192.168.0.0)
@@ -654,7 +653,6 @@ Only shows the package, no job is recorded	패키지만 표시하고 작업은 �
 Only shows what would change	변경될 내용만 표시
 Only the pages of this work area (list_structure)	이 작업 영역의 페이지만(list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	이 식별 문자만(쉼표로 구분, 예: K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	이 종류만(쉼표로 구분): page, device, function_text, text, wire_number, terminal, cable, part, description
 Only these kinds, separated by commas: page, function_text, text, description	이 종류만(쉼표로 구분): page, function_text, text, description
 Only these pages (names separated by commas)	이 페이지만(이름은 쉼표로 구분)
 Only this part number	이 부품 번호만

@@ -303,7 +303,6 @@ Figure	Показатель
 File to write (xlsx)	Записываемый файл (xlsx)
 Files cannot be written here: leave out the path to get the content	Здесь нельзя записывать файлы: не указывайте путь, чтобы получить содержимое
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Находит и заменяет текст в столбце всех (отфильтрованных) строк; без искомого текста столбец заполняется заменой
-Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions	Ищет текст во всём проекте: листы, обозначения устройств, тексты функций, свободные тексты, номера проводов, клеммы, кабели, изделия, описания
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Находит наименьший стандартный размер системы корпусов, вмещающий компоновку, и применяет его
 Fingerprint of the message as shown by check	Отпечаток сообщения, как показывает check
 First address of the subnet, e.g. 192.168.0.0	Первый адрес подсети, например 192.168.0.0
@@ -660,7 +659,6 @@ Only shows the package, no job is recorded	Только показывает п�
 Only shows what would change	Только показывает, что изменится
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)
 Only these identifying letters (separated by commas, e.g. K,Q)	Только эти буквенные коды (через запятую, например K,Q)
-Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description	Только эти виды, через запятую: page, device, function_text, text, wire_number, terminal, cable, part, description
 Only these kinds, separated by commas: page, function_text, text, description	Только эти виды, через запятую: page, function_text, text, description
 Only these pages (names separated by commas)	Только эти листы (имена через запятую)
 Only this part number	Только этот номер изделия

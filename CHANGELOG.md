@@ -28,6 +28,12 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   gains a drive power in kW on its motor.
   A number typed into such a column is read in the unit the column shows, a CSV names the
   column by its property key, and the device list report gets the same columns.
+- **Search and filters read defined properties:** Find has a kind "Properties" that matches
+  the values of the properties the project defines, and the `find` command takes `property`
+  (key, short name or title) and `compare` (`> 2 kW` matches 5500 W, in any unit of the
+  property); the table filter accepts `power > 2 kW` as well as text, in the editor,
+  `table_get`, `table_replace` and the command line. An unknown property or a unit of
+  another group is refused with a message. `{prop:...}` in forms also takes short names.
 - **Property values resolve through one chain:** a property without an own value takes the
   default of the function definition, then part data, then the definition default, in an
   order fixed in code; the properties panel and `get_properties` now name part data as
