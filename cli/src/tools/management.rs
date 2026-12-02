@@ -6,7 +6,7 @@ use crate::session::Session;
 use openecraft_core::archive::{self, ArchiveOptions, ARCHIVE_EXT};
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::storage::{merge, INDEX_EXT};
-use openecraft_core::store::{layout, split_folder as folder, FolderStore, ProjectFolder};
+use openecraft_core::store::{layout, is_split_index, FolderStore, ProjectFolder};
 use openecraft_core::subproject;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -256,7 +256,7 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
     let output = match (a.str("output"), format) {
         (Some(o), _) => PathBuf::from(o),
         // A split project gets a folder of its own, named like the file.
-        (None, Some(INDEX_EXT)) if !folder::is_index(path) => {
+        (None, Some(INDEX_EXT)) if !is_split_index(path) => {
             let stem = path.file_stem().unwrap_or_default();
             let mut file = stem.to_owned();
             file.push(format!(".{INDEX_EXT}"));

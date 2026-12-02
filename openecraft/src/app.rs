@@ -811,6 +811,11 @@ impl App {
             if let Ok((prj, _, read)) = openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
                 app.session.replace(prj, Some(path), Some(read));
             }
+        } else if let Some(path) = app.session.file_name.clone().filter(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
+            // A project folder is read again, so that it is saved per operation from the start.
+            if let Ok(loaded) = openecraft_core::store::ProjectFolder::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
+                app.session.replace(loaded.project, Some(path), None);
+            }
         }
         app.mounting_ui.active = workspace == Workspace::Mounting;
         app.ribbon.follow_workspace(workspace);
@@ -1494,6 +1499,13 @@ impl eframe::App for App {
         }
         for kept in std::mem::take(&mut self.session.structure_kept) {
             self.notify_warning(&ctx, kept);
+        }
+        if let Some(e) = self.session.take_save_error() {
+            self.notify_error(&ctx, tr_fmt!("The changes could not be saved: {}", e));
+        }
+        let foreign = self.session.take_store_foreign();
+        if foreign > 0 {
+            self.notify_warning(&ctx, tr_fmt!("Another program changed files of the project meanwhile ({}): they were kept and your changes to them are not written; open the project again to see them", foreign));
         }
         let close = matches!(self.discard.pending(), Some(Replace::Close { .. }));
         if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.remote.busy() || self.vault.busy()) {

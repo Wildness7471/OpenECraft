@@ -8,7 +8,7 @@ use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
-use openecraft_core::store::{layout, split_folder as folder, FolderStore, Loaded, ProjectFolder, ProjectStore};
+use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolder, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 
@@ -162,6 +162,21 @@ impl Session {
         Ok(path)
     }
 
+    /// A project folder takes every change at once: the changes of `project` since
+    /// the last write go into the folder. A failed write leaves the project unsaved,
+    /// so that `write_back` tries again with a full save and reports the error.
+    fn write_folder(&mut self) {
+        let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
+        if prj == saved {
+            return;
+        }
+        let done = Changeset::between(Some(saved), prj).and_then(|set| ProjectFolder::open(path)?.commit(&set));
+        // Files another program changed stay as they are (counted): a full save by `write_back` reads them in.
+        if done.is_ok_and(|saved| saved.foreign == 0) {
+            self.saved = self.project.clone();
+        }
+    }
+
     /// The project has changes that are not in its file.
     pub fn unsaved(&self) -> bool {
         self.project.is_some() && self.saved != self.project
@@ -195,9 +210,16 @@ impl Session {
 
     /// Makes the changes of a tool one undo step.
     pub fn commit(&mut self) {
+        if self.path.as_deref().is_some_and(layout::is_manifest) {
+            // Devices placed in any way get their hidden id now, so it stays the same in every write.
+            if let Some(prj) = &mut self.project {
+                prj.sync_device_ids();
+            }
+        }
         if let (Some(h), Some(prj)) = (&mut self.history, &self.project) {
             h.track(prj, true);
         }
+        self.write_folder();
     }
 
     pub fn can_undo(&self) -> bool {
@@ -213,6 +235,7 @@ impl Session {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_undo();
         h.undo(prj);
+        self.write_folder();
         Ok(can)
     }
 
@@ -220,6 +243,7 @@ impl Session {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_redo();
         h.redo(prj);
+        self.write_folder();
         Ok(can)
     }
 }

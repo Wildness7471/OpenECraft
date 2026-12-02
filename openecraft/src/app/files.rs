@@ -101,6 +101,8 @@ impl App {
                 }
                 self.session.file_name = Some(path.clone());
                 self.session.mark_saved();
+                // A project folder takes every change from now on.
+                self.session.attach_store();
                 // Saved locally: no longer a copy of the server project.
                 self.recovery = None;
                 if foreign == 0 {

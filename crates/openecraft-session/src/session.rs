@@ -3,6 +3,7 @@
 //! page, when the analysis is rebuilt) are unit tested; `App` adds the windows.
 
 use openecraft_core::store::split_folder::Tracked;
+use openecraft_core::store::{layout, Changeset, ProjectFolder};
 use openecraft_api::{Check, Plugins, Report};
 use openecraft_core::analysis::{self, Analysis, Cache, Issue, Progress, Step};
 use openecraft_core::history::History;
@@ -30,6 +31,16 @@ pub struct Session {
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
+    /// A project folder (`.oecproj`) is saved per operation: the project as the folder
+    /// holds it, which every committed change is written against ([`Session::commit`]).
+    /// None: the project has no folder (Save writes it).
+    stored: Option<Project>,
+    /// The history state whose write failed (not tried again until the state changes)
+    /// and the error to show once.
+    store_failed: Option<u64>,
+    save_error: Option<String>,
+    /// Files of the folder another program changed that a write would have replaced.
+    store_foreign: usize,
     /// The project is new to the session (at its start or replaced) and has no analysis
     /// yet: the next one is built in the background (`opening`).
     replaced: bool,
@@ -127,6 +138,10 @@ impl Session {
             saved,
             file_name,
             tracked,
+            stored: None,
+            store_failed: None,
+            save_error: None,
+            store_foreign: 0,
             replaced: true,
             opening: None,
             waiting: None,
@@ -160,6 +175,7 @@ impl Session {
             None => track(&mut self.prj, file_name.as_deref()),
         };
         self.file_name = file_name;
+        self.attach_store();
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
         let rev = self.history.rev + 1;
@@ -277,6 +293,53 @@ impl Session {
         self.mark_saved();
     }
 
+    /// The project was just read from, or saved to, its folder (`.oecproj`): from now on
+    /// every committed change is written to it ([`Session::commit`]). Without a folder
+    /// the project is saved only by Save.
+    pub fn attach_store(&mut self) {
+        let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
+        self.stored = folder.map(|_| self.prj.clone());
+        self.store_failed = None;
+    }
+
+    /// The project is saved per operation: it has a folder.
+    pub fn saves_per_operation(&self) -> bool {
+        self.stored.is_some()
+    }
+
+    /// The error of the last write to the folder, once. The project stays unsaved.
+    pub fn take_save_error(&mut self) -> Option<String> {
+        self.save_error.take()
+    }
+
+    /// Files another program changed that the last writes did not replace, once.
+    pub fn take_store_foreign(&mut self) -> usize {
+        std::mem::take(&mut self.store_foreign)
+    }
+
+    /// Writes what changed since the folder was written (an edit, undo or redo) as one
+    /// step. shortcut: on the calling thread, only the changed files; a writer thread
+    /// when a write is seen to stop the window (plan 3-1 PR 3).
+    fn flush_store(&mut self) {
+        let Some(base) = &self.stored else { return };
+        if !self.dirty() || self.store_failed == Some(self.history.state()) {
+            return;
+        }
+        let folder = self.file_name.as_deref().map(std::path::Path::new).ok_or_else(String::new).and_then(ProjectFolder::open);
+        match folder.and_then(|folder| Changeset::between(Some(base), &self.prj).and_then(|set| folder.commit(&set))) {
+            Ok(saved) => {
+                self.stored = Some(self.prj.clone());
+                self.store_failed = None;
+                self.store_foreign += saved.foreign;
+                self.mark_saved();
+            }
+            Err(e) => {
+                self.store_failed = Some(self.history.state());
+                self.save_error = Some(e);
+            }
+        }
+    }
+
     /// Changes since the last save (undo back to the saved state leaves none).
     pub fn dirty(&self) -> bool {
         self.saved != Some(self.history.state())
@@ -315,7 +378,11 @@ impl Session {
             // New cables leaving an enclosure get their cable glands.
             openecraft_core::routing3d::glands::follow(&mut self.prj, self.history.committed());
         }
-        self.history.track(&self.prj, can_commit)
+        let changed = self.history.track(&self.prj, can_commit);
+        if can_commit {
+            self.flush_store();
+        }
+        changed
     }
 
     /// Rebuilds the analysis after a committed change or a change of the language

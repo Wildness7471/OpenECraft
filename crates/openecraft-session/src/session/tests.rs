@@ -1,6 +1,102 @@
 use super::*;
 use openecraft_core::model::Page;
 use openecraft_core::sample::demo_project;
+use openecraft_core::store::{layout, ProjectFolder};
+
+fn project_folder(tag: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    (dir, manifest)
+}
+
+fn open_folder(manifest: &std::path::Path) -> Session {
+    let mut s = Session::new(Project::default(), None);
+    let loaded = ProjectFolder::open(manifest).unwrap().load().unwrap();
+    s.replace(loaded.project, Some(manifest.display().to_string()), None);
+    s
+}
+
+fn stored_name(manifest: &std::path::Path) -> String {
+    ProjectFolder::open(manifest).unwrap().load().unwrap().project.info.name
+}
+
+#[test]
+fn a_commit_writes_the_change_to_the_project_folder_and_undo_writes_it_back() {
+    let (_dir, manifest) = project_folder("per-op");
+    let mut s = open_folder(&manifest);
+    assert!(s.saves_per_operation() && !s.dirty());
+    let before = s.prj.info.name.clone();
+    s.prj.info.name = "Changed".into();
+    s.commit(false);
+    assert_eq!(stored_name(&manifest), before, "nothing is written while an edit is in progress");
+    s.commit(true);
+    assert!(!s.dirty(), "written at once: nothing to save");
+    assert_eq!(stored_name(&manifest), "Changed");
+    s.undo();
+    s.commit(true);
+    assert!(!s.dirty());
+    assert_eq!(stored_name(&manifest), before);
+    s.redo();
+    s.commit(true);
+    assert_eq!(stored_name(&manifest), "Changed");
+}
+
+#[test]
+fn a_page_change_leaves_the_files_of_other_pages_alone() {
+    let (dir, manifest) = project_folder("one-file");
+    let mut s = open_folder(&manifest);
+    let other = s.prj.pages.iter().position(|p| p.id != s.prj.pages[s.page].id).unwrap();
+    let untouched = dir.join("plant").join("pages").join(format!("{}.json", s.prj.pages[other].id));
+    let kept = std::fs::read(&untouched).unwrap();
+    s.prj.pages[s.page].name.push_str(" (edited)");
+    s.commit(true);
+    assert_eq!(std::fs::read(&untouched).unwrap(), kept);
+    assert!(!s.dirty());
+    assert_eq!(s.take_store_foreign(), 0);
+}
+
+#[test]
+fn a_failed_write_keeps_the_project_unsaved_and_the_next_one_writes_everything() {
+    let (_dir, manifest) = project_folder("failed");
+    let mut s = open_folder(&manifest);
+    let kept = std::fs::read(&manifest).unwrap();
+    // The manifest cannot be opened: the write fails.
+    std::fs::remove_file(&manifest).unwrap();
+    s.prj.info.name = "First".into();
+    s.commit(true);
+    assert!(s.dirty() && s.take_save_error().is_some());
+    s.commit(true);
+    assert!(s.take_save_error().is_none(), "the same state is not tried every frame");
+    std::fs::write(&manifest, kept).unwrap();
+    s.prj.info.name = "Second".into();
+    s.commit(true);
+    assert!(!s.dirty());
+    assert_eq!(stored_name(&manifest), "Second", "the edit of the failed write is not lost");
+}
+
+#[test]
+fn files_of_another_program_are_kept_and_counted_by_a_commit() {
+    let (dir, manifest) = project_folder("foreign-commit");
+    let mut s = open_folder(&manifest);
+    let id = s.prj.pages[s.page].id;
+    let file = dir.join("plant").join("pages").join(format!("{id}.json"));
+    std::fs::write(&file, "{\"foreign\":true}").unwrap();
+    s.prj.pages[s.page].name.push_str(" (edited)");
+    s.commit(true);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "{\"foreign\":true}");
+    assert_eq!(s.take_store_foreign(), 1);
+}
+
+#[test]
+fn projects_without_a_folder_are_saved_only_by_save() {
+    let mut s = Session::new(demo_project(), Some("demo.oec".into()));
+    assert!(!s.saves_per_operation());
+    s.prj.info.name = "Changed".into();
+    s.commit(true);
+    assert!(s.dirty());
+}
 
 #[test]
 fn a_new_session_starts_clean_on_the_first_schematic_page() {

@@ -20,6 +20,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   exports to `.oec` (library). The editor (Save As with a `.oecproj` name), the command line, MCP
   and the project list open and save `.oecproj` files; a save keeps files that another program
   (a pull) changed meanwhile and tells so; old files open unchanged.
+- **Saved per operation (project folders):** a project opened from or saved to a `.oecproj` folder
+  writes every finished change (also undo and redo) to the folder at once, only the files that
+  changed, so Save is no longer needed and nothing is lost when the program stops. A failed write
+  leaves the project marked unsaved and says so; files another program changed are kept. The
+  command line and MCP write after every command. Other project files are saved by Save as before.
 - **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
   database (`project.oecdb`, WAL) behind `ProjectStore`; no front end uses it yet.
 - **Model view pages with section, exploded view and hand dimensions:** *Layout

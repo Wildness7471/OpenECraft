@@ -162,3 +162,39 @@ fn saving_to_a_new_manifest_makes_a_project_folder() {
     other.open(path.to_str().unwrap()).unwrap();
     assert_eq!(other.project().unwrap().pages.len(), s.project().unwrap().pages.len());
 }
+
+#[test]
+fn a_project_folder_takes_every_command_without_a_save() {
+    let dir = temp_dir("session-per-operation");
+    let mut s = session();
+    s.replace(openecraft_core::sample::demo_project(), None);
+    ProjectFolder::create(&dir.join("plant"), s.project().unwrap()).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    s.open(file.to_str().unwrap()).unwrap();
+    let name = |file: &Path| {
+        let mut other = session();
+        other.open(file.to_str().unwrap()).unwrap();
+        other.project().unwrap().info.name.clone()
+    };
+    s.project_mut().unwrap().info.name = "Changed".into();
+    s.commit();
+    assert!(!s.unsaved(), "written by the commit, no save_project");
+    assert_eq!(name(&file), "Changed");
+    assert!(s.undo().unwrap());
+    assert!(!s.unsaved());
+    assert_ne!(name(&file), "Changed", "undo writes the inverse change");
+    assert!(s.redo().unwrap());
+    assert_eq!(name(&file), "Changed");
+}
+
+#[test]
+fn a_file_project_stays_unsaved_after_a_commit() {
+    let dir = temp_dir("session-per-operation-file");
+    let mut s = session();
+    s.replace(Project::default(), None);
+    let file = dir.join("a.oec");
+    s.save(Some(file.to_str().unwrap())).unwrap();
+    s.project_mut().unwrap().info.name = "Changed".into();
+    s.commit();
+    assert!(s.unsaved());
+}
