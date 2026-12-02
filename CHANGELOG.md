@@ -44,6 +44,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Faster clicks in large 3D layouts:** a click in the 3D view finds the device under the
   pointer through the tree of the boxes instead of projecting the whole scene (about a
   microsecond on 10,000 boxes).
+- **Smoother large 3D layouts on the graphics card:** the 3D view draws only the equipment in view
+  (about a fifth to half of the vertices of a 10,000 box field, for a few tens of microseconds on
+  the processor), the picture stays the same.
 - **Checks say what they read:** a check of a plugin can say `"scope": "local"` or `"global"` in its answer to `describe` (default `global`), and a check in Rust can declare the part of the project it reads and then runs again only when that part changes ([plugins](docs/plugins.md)).
 - **Library items are files:** a project folder holds the parts the project uses, its user
   symbols, title blocks, plot frames and report schemes as readable files, one per item,
