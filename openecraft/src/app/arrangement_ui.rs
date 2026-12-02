@@ -170,30 +170,35 @@ pub(super) fn settings(ui: &mut egui::Ui, i: usize, title: &str, pp: &mut Placed
                 ui.end_row();
             });
         });
-        egui::CollapsingHeader::new(tr("Position")).id_salt(id("position")).show(ui, |ui| {
-            egui::Grid::new(id("position grid")).num_columns(2).show(ui, |ui| {
-                ui.label(tr("Docked to"));
-                docking(ui, id("dock"), &mut pp.position.dock, cx.others);
-                ui.end_row();
-                ui.label(tr("Centred docked texts"));
-                ui.add(egui::DragValue::new(&mut pp.position.centring).range(0..=3));
-                ui.end_row();
-                ui.label(tr("Base point"));
-                base_point(ui, id("base"), &mut pp.position.base, cx.pins);
-                ui.end_row();
-                ui.label(tr("Offset"));
-                ui.horizontal(|ui| {
-                    ui.add(egui::DragValue::new(&mut pp.offset.x).speed(0.1).suffix(" mm"));
-                    ui.add(egui::DragValue::new(&mut pp.offset.y).speed(0.1).suffix(" mm"));
-                });
-                ui.end_row();
-                ui.label("");
-                ui.vertical(|ui| {
-                    ui.checkbox(&mut pp.position.x_from_column, tr("X from the column of the page path"));
-                    ui.checkbox(&mut pp.position.y_from_row, tr("Y from the row of the page path"));
-                });
-                ui.end_row();
+        position_group(ui, i, pp, cx);
+    });
+}
+
+fn position_group(ui: &mut egui::Ui, i: usize, pp: &mut PlacedProp, cx: &Context) {
+    let id = |name: &str| ("arrangement", i, name.to_string());
+    egui::CollapsingHeader::new(tr("Position")).id_salt(id("position")).show(ui, |ui| {
+        egui::Grid::new(id("position grid")).num_columns(2).show(ui, |ui| {
+            ui.label(tr("Docked to"));
+            docking(ui, id("dock"), &mut pp.position.dock, cx.others);
+            ui.end_row();
+            ui.label(tr("Centred docked texts"));
+            ui.add(egui::DragValue::new(&mut pp.position.centring).range(0..=3));
+            ui.end_row();
+            ui.label(tr("Base point"));
+            base_point(ui, id("base"), &mut pp.position.base, cx.pins);
+            ui.end_row();
+            ui.label(tr("Offset"));
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut pp.offset.x).speed(0.1).suffix(" mm"));
+                ui.add(egui::DragValue::new(&mut pp.offset.y).speed(0.1).suffix(" mm"));
             });
+            ui.end_row();
+            ui.label("");
+            ui.vertical(|ui| {
+                ui.checkbox(&mut pp.position.x_from_column, tr("X from the column of the page path"));
+                ui.checkbox(&mut pp.position.y_from_row, tr("Y from the row of the page path"));
+            });
+            ui.end_row();
         });
     });
 }
