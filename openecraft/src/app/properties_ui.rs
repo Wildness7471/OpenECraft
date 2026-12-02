@@ -8,7 +8,7 @@ use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use crate::io::Purpose;
 use openecraft_core::model::*;
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, DataType, Group, Library, Object, ObjectClass, Origin, PropDef};
+use openecraft_core::properties::{self, DataType, Group, Library, Object, ObjectClass, Origin, OverrideLevel, PropDef};
 use openecraft_core::props::{self, Scheme};
 use openecraft_core::symbols::{self, Anchor};
 use openecraft_core::units::UnitGroup;
@@ -357,6 +357,24 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
         ui.add(egui::TextEdit::singleline(&mut d.pattern).desired_width(160.0)).on_hover_text(tr("Regular expression a value has to match"));
         ui.label(tr("Description"));
         ui.text_edit_singleline(&mut d.description);
+        ui.end_row();
+        ui.label(tr("Values may be set for")).on_hover_text(tr("The levels at which a value may be set: for the project, in a function definition, for a single object"));
+        ui.horizontal(|ui| {
+            let mut levels: Vec<OverrideLevel> = OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).collect();
+            let before = levels.clone();
+            for l in OverrideLevel::ALL {
+                let mut on = levels.contains(&l);
+                if ui.checkbox(&mut on, tr(l.title())).changed() {
+                    levels.retain(|x| *x != l);
+                    if on {
+                        levels.push(l);
+                    }
+                }
+            }
+            if levels != before {
+                d.override_levels = OverrideLevel::stored(levels.iter().map(|l| l.key().to_string()).collect());
+            }
+        });
         ui.end_row();
     });
 }
@@ -795,6 +813,7 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
                 let r = match origin {
                     Origin::FunctionDefinition => r.on_hover_text(tr("From the function definition")),
                     Origin::Part => r.on_hover_text(tr("From the part data")),
+                    Origin::Project => r.on_hover_text(tr("Set for the project")),
                     Origin::Default => r.on_hover_text(tr("Default of the definition")),
                     _ => r,
                 };
@@ -823,8 +842,15 @@ fn property_row(ui: &mut egui::Ui, prj: &mut Project, obj: &Object, st: &mut Gri
         if !d.unit.is_empty() && !matches!(d.ty, DataType::Bool | DataType::Choice) && d.unit_group().is_none() {
             ui.weak(&d.unit);
         }
-        if origin == Origin::Stored && !d.field && icons::button(ui, Icon::Delete, tr("Remove the value")).clicked() {
-            commit = Some(String::new());
+        if origin == Origin::Stored && !d.field {
+            if properties::overridden(prj, obj, k) {
+                ui.label(RichText::new("*").color(ui.visuals().warn_fg_color)).on_hover_text(tr_fmt!("Overridden: inherited value is {}", properties::inherited(prj, obj, k).unwrap_or_default()));
+                if icons::button(ui, Icon::Undo, tr("Reset to inherited")).clicked() {
+                    commit = Some(String::new());
+                }
+            } else if icons::button(ui, Icon::Delete, tr("Remove the value")).clicked() {
+                commit = Some(String::new());
+            }
         }
     });
     if let Some(v) = commit {

@@ -700,6 +700,7 @@ fn the_order_of_the_chain_is_fixed_in_code() {
     assert_eq!(pos(Level::Own), 0);
     assert_eq!(pos(Level::Default), CHAIN.len() - 1);
     assert!(pos(Level::Device) < pos(Level::Symbol) && pos(Level::Symbol) < pos(Level::Part) && pos(Level::Part) < pos(Level::Page));
+    assert!(pos(Level::Page) < pos(Level::Project) && pos(Level::Project) + 1 == pos(Level::Default), "the project default sits just above the definition default");
 }
 
 #[test]
@@ -724,4 +725,57 @@ fn value_editor_reads_5_5_kw_and_a_bare_number_in_the_unit_chosen() {
     assert_eq!(d.format_in("", "W"), "");
     let text = PropDef { ty: DataType::Text, ..d };
     assert_eq!(text.entry_text("12", "kW"), "12");
+}
+
+#[test]
+fn the_project_level_sits_between_the_function_definition_and_the_definition_default() {
+    let mut prj = project();
+    let dev = Object::Device("-M1".into());
+    let key = "device.efficiency_class";
+    assert_eq!(origin(&prj, &dev, key), Origin::None);
+    set_project_default(&mut prj, key, "IE2").unwrap();
+    assert_eq!((get(&prj, &dev, key), origin(&prj, &dev, key)), ("IE2".to_string(), Origin::Project));
+    let mut f = functions::derive(&prj, functions::builtin_def("fn.motor3").unwrap());
+    f.defaults.insert(key.into(), "IE4".into());
+    let k = f.key.clone();
+    functions::define(&mut prj, f).unwrap();
+    functions::assign(&mut prj, 10, &k).unwrap();
+    assert_eq!((get(&prj, &dev, key), origin(&prj, &dev, key)), ("IE4".to_string(), Origin::FunctionDefinition));
+    assert_eq!(inherited(&prj, &dev, key).as_deref(), Some("IE4"));
+    set(&mut prj, &dev, key, "IE3").unwrap();
+    assert!(overridden(&prj, &dev, key));
+    set(&mut prj, &dev, key, "").unwrap();
+    assert!(!overridden(&prj, &dev, key));
+}
+
+#[test]
+fn an_override_survives_a_change_of_the_project_default_and_the_levels_are_enforced() {
+    let mut prj = project();
+    prj.devices.insert("-M2".into(), DeviceData::default());
+    prj.pages[0].symbols.push(SymbolInst { id: 13, sym: "motor3".into(), tag: "-M2".into(), ..Default::default() });
+    let d = PropDef { key: "custom.zone".into(), name: "Zone".into(), class: ObjectClass::Device, default: "A".into(), ..Default::default() };
+    define(&mut prj, d.clone()).unwrap();
+    let (m1, m2) = (Object::Device("-M1".into()), Object::Device("-M2".into()));
+    set_project_default(&mut prj, "custom.zone", "B").unwrap();
+    set(&mut prj, &m1, "custom.zone", "Z").unwrap();
+    set_project_default(&mut prj, "custom.zone", "C").unwrap();
+    assert_eq!((get(&prj, &m1, "custom.zone"), origin(&prj, &m1, "custom.zone")), ("Z".to_string(), Origin::Stored));
+    assert_eq!((get(&prj, &m2, "custom.zone"), origin(&prj, &m2, "custom.zone")), ("C".to_string(), Origin::Project));
+    // Renaming and removing the property take the project default with them.
+    let id = def(&prj, "custom.zone").unwrap().id;
+    crate::schema::rename(&mut prj, id, "custom.area").unwrap();
+    assert_eq!(project_default(&prj, "custom.area"), "C");
+    assert_eq!(project_default(&prj, "custom.zone"), "");
+    undefine(&mut prj, "custom.area").unwrap();
+    assert!(prj.property_db.project_defaults.is_empty());
+    // An old file has no levels and no project defaults: every level is allowed.
+    let old: PropDef = serde_json::from_str(r#"{"key":"custom.x","name":"X"}"#).unwrap();
+    assert!(OverrideLevel::ALL.into_iter().all(|l| old.allows(l)));
+    let narrow = PropDef { override_levels: vec!["object".into()], ..d };
+    assert!(narrow.allows(OverrideLevel::Object) && !narrow.allows(OverrideLevel::Project) && !narrow.allows(OverrideLevel::Function));
+    assert_eq!(OverrideLevel::parse_list("project, function,object").unwrap(), Vec::<String>::new());
+    assert_eq!(OverrideLevel::parse_list("library").unwrap(), ["library"]);
+    assert!(OverrideLevel::parse_list("sometimes").is_err());
+    // Built-in properties keep their levels, so none loses an editable value.
+    assert!(builtin().iter().all(|d| d.override_levels.is_empty()));
 }
