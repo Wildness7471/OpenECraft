@@ -189,7 +189,6 @@ Date (YYYY-MM-DD)	Дата (РРРР-ММ-ДД)
 Date of the acceptance	Дата прийняття
 Default property values	Значення властивостей за замовчуванням
 Default symbol key	Ключ символу за замовчуванням
-Default value	Значення за замовчуванням
 Define the identifiers in use (default: true)	Визначити використані позначення (за замовчуванням: true)
 Defines a reusable project function definition or changes it	Задає визначення функції проєкту для повторного використання або змінює його
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Визначає структурне позначення або код аспекту сторінки (вид документа) чи змінює його опис

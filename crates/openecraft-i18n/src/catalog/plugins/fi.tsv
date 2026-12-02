@@ -189,7 +189,6 @@ Date (YYYY-MM-DD)	Päivämäärä (VVVV-KK-PP)
 Date of the acceptance	Hyväksynnän päivämäärä
 Default property values	Ominaisuuksien oletusarvot
 Default symbol key	Oletussymbolin avain
-Default value	Oletusarvo
 Define the identifiers in use (default: true)	Määritä käytössä olevat tunnukset (oletus: true)
 Defines a reusable project function definition or changes it	Määrittää uudelleenkäytettävän projektin toimintomäärittelyn tai muuttaa sitä
 Defines a structure identifier or a code of a page aspect (document kind) or changes its description	Määrittää rakennetunnuksen tai sivuaspektin koodin (dokumenttilaji) tai muuttaa sen kuvausta
