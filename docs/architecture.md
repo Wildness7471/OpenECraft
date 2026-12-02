@@ -100,9 +100,12 @@ Layers, bottom up (a module may use its own layer and the layers below):
    windows and rooms found in a floor plan on paper; uses `raster`),
    `ttf` (TrueType reader and
    subsetter for PDF fonts), `params` (typed parameters and
-   `Text`), `table` (report tables), `parallel` (work spread over the threads), `formula`
-   (the formulas of project templates: numbers, texts, names, operators, functions such
-   as `step`), `issue` (`Issue`, `Severity`; a built-in check's
+   `Text`), `table` (report tables), `parallel` (work spread over the threads), `format_lang`
+   (the format language of block properties: lexer, parser, printer, values with units,
+   tree evaluator with a step budget, `libm` mathematics; knows no model, see "Format
+   language on the web target") and `formula`
+   (the formulas of project templates, a dialect of `format_lang`: numbers, texts, names,
+   operators, functions such as `step`), `issue` (`Issue`, `Severity`; a built-in check's
    message is an English template with its arguments, `issue!(severity, target, "…",
    args)`, translated by `Issue::message()` where it is shown, so that the analysis
    survives a language change and MCP clients get a stable `key`; plugin and generated
@@ -254,6 +257,26 @@ refer to each other (the registry kinds take an `&Analysis`).
 5. Texts: English in the code, through `tr` / `tr_fmt!` / `tr_const!`, with catalog
    entries in the four required languages and, where possible, the further ones (see
    AGENTS.md).
+
+## Format language on the web target
+
+`openecraft_base::format_lang` (roadmap 2.7, ADR 0007) is the expression language of block
+properties: lexer, parser, printer, values with units, a tree evaluator with a step budget,
+mathematics on `libm`. It knows no model (names and paths come from a `Resolve`), and
+`formula` (the formulas of project templates) is its template dialect. Its data-driven suite
+`crates/openecraft-base/src/format_lang/suite.txt` runs with `cargo test -p openecraft-base
+format_lang` and, unchanged, on `wasm32-wasip1`, so that results are the same bits natively and
+on the web:
+
+```bash
+rustup target add wasm32-wasip1
+CARGO_TARGET_WASM32_WASIP1_RUNNER="node $PWD/crates/openecraft-base/tests-wasi-runner.mjs" \
+  cargo test -p openecraft-base --target wasm32-wasip1 format_lang
+```
+
+The runner (`crates/openecraft-base/tests-wasi-runner.mjs`) starts the test program with
+`node:wasi`; with `wasmtime` installed use `CARGO_TARGET_WASM32_WASIP1_RUNNER=wasmtime` instead.
+`cargo test -p openecraft-base --target wasm32-wasip1 --no-run` only builds it.
 
 ## Benchmarks
 

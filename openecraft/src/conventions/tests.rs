@@ -342,7 +342,7 @@ fn core_modules_respect_the_layer_rules() {
 /// The rules among the modules of `openecraft-base`, which the compiler does not enforce
 /// (it only keeps them from referring to core): each refers to the modules listed, nothing
 /// else. Modules without an entry refer to none.
-const BASE_RULES: &[(&str, &[&str])] = &[("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
+const BASE_RULES: &[(&str, &[&str])] = &[("format_lang", &["units"]), ("formula", &["format_lang"]), ("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
 
 #[test]
 fn base_modules_respect_their_rules() {

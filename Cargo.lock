@@ -3590,6 +3590,7 @@ name = "openecraft-base"
 version = "0.1.4"
 dependencies = [
  "epaint_default_fonts",
+ "libm",
  "miniz_oxide 0.8.9",
  "openecraft-i18n",
  "openecraft-parts",
