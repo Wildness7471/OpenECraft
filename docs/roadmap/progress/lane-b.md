@@ -22,9 +22,10 @@ State on 2026-12-01.
 | 2.10 follow-up | #60 | `feat/newer-read-only` | Merged (`60adec9b`) |
 | 2.14 | #62 | `feat/prop-overrides` | Merged (arch/next `0620c016`) |
 | 2.8 PR 1 | #78 | `feat/prop-arrangements` | Merged (arch/next `0620c016`); every placement setting of an arrangement, drawn through `Draw` |
-| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Queued (`c0581a2f`): arrangements as library items, defaults per variant, connection point and contact image entries, bulk edit, unused ones; the 16 further languages lack its new texts |
+| 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Merged (arch/next `2fb973b5`), 2.8 is complete; the 16 further languages lack its new texts |
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.7 PR 2 | #90 | `feat/block-formats` | Building, stacked on #84 and #83: formats on property definitions, names bound to property IDs, `eval_format` |
+| 2.2 | | | Plan being written (no code yet) |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
