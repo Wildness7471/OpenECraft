@@ -183,6 +183,35 @@ fn ui_texts_are_translated() {
     );
 }
 
+/// A `DragValue` with a range clamps the value it shows into the range by default, also
+/// when nobody edits it: a stored value outside the range (an imported form, a value set
+/// by the command line) is changed by looking at it (#365). Every ranged one says how it
+/// treats existing values: `clamp_existing_to_range(false)` for data, `(true)` only for
+/// UI state that must stay in the range (e.g. an index).
+#[test]
+fn drag_values_keep_the_values_they_show() {
+    let mut violations = Vec::new();
+    for path in all_rust_files().into_iter().filter(|p| !is_test_file(p)) {
+        let text = std::fs::read_to_string(&path).unwrap();
+        for (line, methods) in drag_value_chains(&text) {
+            if methods.iter().any(|m| m == "range") && !methods.iter().any(|m| m == "clamp_existing_to_range") {
+                violations.push(format!("{}:{line}", display(&path)));
+            }
+        }
+    }
+    assert!(violations.is_empty(), "a DragValue with a range changes the value it shows: add `.clamp_existing_to_range(false)`:\n{}", violations.join("\n"));
+}
+
+#[test]
+fn drag_value_chains_are_read_across_lines() {
+    let text = "let a = ui.add(egui::DragValue::new(&mut v.x).speed(0.5));\n\
+        // ui.add(egui::DragValue::new(&mut old).range(0..=1));\n\
+        ui.add(egui::DragValue::new(&mut f(\"(\", ')'))\n    .range(lo..=hi.min(9))\n    // the unit\n    .suffix(\" mm)\"))\n\
+        .on_hover_text(tr(\"x\"));\n";
+    let chains = drag_value_chains(text);
+    assert_eq!(chains, vec![(1, vec!["speed".to_string()]), (3, vec!["range".to_string(), "suffix".to_string()])]);
+}
+
 /// Dependency rules inside `openecraft-core` (see `docs/architecture.md`): a module may
 /// refer only to the modules listed for it, which pins the current graph so that no new
 /// edge appears unnoticed. Remove an entry from a list when you take a dependency away;
@@ -197,7 +226,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 3 the project file format (data only)
     ("model", &["geom", "objectid", "symbols", "symlib", "units"]),
     // 4 evaluation of the model
-    ("index", &["frame", "geom", "model", "structure", "symbols", "symlib"]),
+    ("index", &["frame", "geom", "model", "sections", "structure", "symbols", "symlib"]),
     ("netlist", &["device_boxes", "geom", "harness", "issue", "model", "panel", "potentials", "strips", "symbols", "symlib", "wirenum"]),
     ("structure", &["geom", "model", "ops", "sections"]),
     ("sections", &["model"]),
@@ -223,7 +252,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("schema", &["model", "properties", "units"]),
     ("props", &["geom", "model", "properties", "symbols", "symlib"]),
     // 5 feature logic and page editing
-    ("ops", &["device_boxes", "electrofluid", "engine", "geom", "graphics", "harness", "model", "plc_hw", "properties", "sections", "structure", "symbols", "symlib", "text"]),
+    ("ops", &["device_boxes", "electrofluid", "engine", "geom", "graphics", "harness", "letter_codes", "model", "plc_hw", "properties", "sections", "structure", "symbols", "symlib", "text"]),
+    ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols"]),
     ("panel", &["climate", "electrofluid", "geom", "harness", "issue", "model", "netlist", "parts", "production", "raster", "strips", "symbols", "wallscan"]),
     ("climate", &["model", "panel", "parts"]),
     ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
@@ -237,13 +267,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),
     ("marking", &["index", "model", "netlist", "panel", "strips", "structure", "xlsx"]),
     ("fluid", &["issue", "model", "netlist", "panel", "symbols", "wirenum"]),
-    ("references", &["index", "model", "structure", "symbols"]),
+    ("references", &["frame", "index", "model", "netlist", "structure", "symbols"]),
     ("electrofluid", &["fluid", "index", "issue", "model", "references", "structure", "symbols"]),
     ("process", &["index", "model", "symbols"]),
     ("plc", &["frame", "model", "netlist", "plc_hw", "symbols", "symlib", "text"]),
     ("plc_hw", &["devdesc", "issue", "model", "ops", "parts", "plc"]),
     ("devdesc", &["model", "parts", "xml"]),
-    ("installation", &["electrical", "frame", "geom", "issue", "loads", "model", "netlist", "ops", "panel", "parts", "protection", "rules", "shortcircuit", "sizing", "symbols"]),
+    ("installation", &["electrical", "frame", "geom", "issue", "letter_codes", "loads", "model", "netlist", "ops", "panel", "parts", "protection", "rules", "shortcircuit", "sizing", "symbols"]),
+    ("grid", &["issue", "model", "panel", "parts"]),
     ("electrical", &["model", "netlist", "parts", "potentials", "properties", "protection", "sizing"]),
     ("protection", &["electrical", "model", "parts", "sizing"]),
     ("sizing", &["issue", "model", "netlist", "parts", "potentials", "production", "rules", "symbols", "wirenum"]),
@@ -267,7 +298,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("review", &["geom", "model", "render", "structure", "symbols"]),
     ("compare", &["model", "options", "panel", "properties", "revision", "structure"]),
     ("config", &["macros", "model"]),
-    ("macros", &["model", "ops", "properties", "symbols", "symlib"]),
+    ("macros", &["device_boxes", "model", "ops", "properties", "symbols", "symlib"]),
     ("page_templates", &["model", "ops", "structure"]),
     ("subproject", &["model", "options", "properties", "schema", "structure", "symlib"]),
     ("graphics", &["document", "geom", "model"]),
@@ -279,7 +310,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 6 derived data, checks, reports, registry
     ("analysis", &["ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
-    ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "harness", "index", "installation", "integration", "issue", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
+    ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "grid", "harness", "index", "installation", "integration", "issue", "letter_codes", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
     ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "tables", "text"]),
     ("ext", &["analysis", "engine", "issue", "model", "params", "report_queries", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
@@ -309,11 +340,12 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["document", "model", "storage", "zip"]),
+    ("archive", &["analysis", "document", "ext", "model", "pdf", "reports", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
     ("store", &["archive", "model", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
+    ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
     ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
     ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),

@@ -56,7 +56,7 @@ impl Session {
             newer: None,
             server,
             vault,
-            plugins: Plugins::new(crate::tools::all().map(|t| t.name)),
+            plugins: Plugins::new(crate::tools::names()),
             mcp_tools: Vec::new(),
             mcp_root: None,
             templates: None,
@@ -85,6 +85,12 @@ impl Session {
             h.origin = before;
         }
         Ok(r)
+    }
+
+    /// The plugins and the open project, for the tools of `openecraft_api::output`;
+    /// their writes are found by comparison like those of `legacy_mut`.
+    pub fn plugins_and_project(&mut self) -> (&Plugins, Option<&mut Project>) {
+        (&self.plugins, self.project.as_mut())
     }
 
     /// Replaces the project. `path` is the file it was read from (counts as saved).

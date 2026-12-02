@@ -9,6 +9,7 @@ OpenECraft se amplía mediante el crate `openecraft-api`. Un plugin añade
 | Informe | tabla generada a partir del proyecto | panel *Informes*, páginas de informe y bloques de informes | `report --kind <name>` |
 | Exportador | archivo generado a partir del proyecto | *Archivo › Exportación* | `export --format <name>` |
 | Importador | archivo de proyecto de otro programa, leído como proyecto nuevo | *Archivo › Importación › Importar proyecto de otro programa…* y *Archivo › Abrir* | `import_project` |
+| Instrucción | tarea para un asistente de IA, escrita a partir del proyecto y sus parámetros | `/name` en el panel *Asistente de IA* | `list_prompts`, `get_prompt`; MCP `prompts/list`, `prompts/get` |
 
 Un importador lee los bytes de un archivo y responde con un proyecto propio y, en
 frases, con lo que el archivo contiene y el proyecto no (`Registry::importer`, con las
@@ -20,6 +21,11 @@ de importarlo (`Registry::notes`): el editor muestra estas frases sobre los par�
 la línea de comandos con `import_project --inspect`. El plugin integrado
 `project_imports` lee los proyectos de Elektroplanung (`.epr`) y nombra las hojas que
 no caben en su página.
+
+Una instrucción (`Registry::prompt`) es una tarea frecuente para un asistente de IA: su
+texto, para el modelo y en inglés, se escribe a partir del proyecto y de los parámetros
+que da el usuario. El plugin integrado `assistant_prompts` tiene `review_project`,
+`fix_errors`, `explain_page`, `draw_circuit` y `suggest_parts`.
 
 Los nombres van en snake_case y son únicos entre todos los plugins; los comandos no deben
 tomar el nombre de una herramienta integrada. Los cambios que un comando hace en el
@@ -107,6 +113,41 @@ entrada del catálogo con sus argumentos
 que `Issue::message()` representa en el idioma actual; la herramienta `check` informa de la
 plantilla como `key` junto al mensaje.
 
+Un **esquema de códigos de letras** dice cómo se escriben las letras de los
+identificadores de dispositivo: el código de cada clase de objetos de
+`openecraft_core::letter_codes::CLASSES` (`relay`, `contactor`, `fuse`, `motor`,
+`cable`, …), otros códigos aceptados tras `|`:
+
+```rust
+use openecraft_api::LetterScheme;
+
+reg.letter_scheme(LetterScheme {
+    name: "company_x".into(),
+    title: "Company X".into(),
+    description: "Two letters, contactors as KM".into(),
+    codes: [("contactor".to_string(), "KM|QA".to_string()), ("relay".to_string(), "KA".to_string()), ("winch".to_string(), "MW".to_string())].into(),
+    classes: [("winch".to_string(), "Winch".to_string())].into(),
+    one_letter: false,
+});
+```
+
+Un proyecto que elige el esquema (*Gestión de identificadores de estructura ›
+Códigos de letras*, `letter_schemes`) lo guarda con sus códigos, de modo que sigue
+siendo legible sin el plugin: los dispositivos nuevos reciben el primer código de su
+clase, la comprobación *Códigos de letras de los identificadores de dispositivo*
+notifica los identificadores cuyas letras no encajan con ninguno de los códigos (cuenta
+un nivel más grueso o más fino, `Q` y `QAA` encajan con `QA`), y la conversión los
+renombra. Una clase sin código conserva las letras del símbolo (con `one_letter` solo
+la primera). Los esquemas integrados (IEC 81346-2:2009 con una o dos letras, IEC
+81346-2:2019, DIN 40719-2) son entradas del plugin `structure`; `letter_schemes`
+con `codes` lista las clases.
+
+Un esquema puede aportar clases propias (`classes`, clave → título) con sus códigos:
+los dispositivos las reciben como las integradas, por la clase asignada a ellos
+(propiedad `device.letter_class`), por un símbolo de usuario o por el grupo de
+productos de su pieza; la comprobación notifica un dispositivo de una clase que el
+proyecto no conoce.
+
 ## Plugins externos
 
 Un plugin externo es un programa en cualquier lenguaje en una carpeta propia:
@@ -139,7 +180,7 @@ Para cada petición OpenECraft inicia el programa (`run`, en la carpeta del plug
 un objeto JSON en su stdin y lee un objeto JSON de su stdout, ambos en UTF-8
 (Python se inicia con `PYTHONUTF8=1` y `PYTHONIOENCODING=utf-8`; donde `python3` no está
 instalado, como en Windows, se inicia `python` en su lugar). Cada petición
-tiene `"api": 1` y un `method`. Una respuesta `{"error": "message"}` (o un código de salida
+tiene `"api": 1`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
 distinto de cero, con el mensaje en stderr) es un error. `project` es el proyecto como en
 un archivo `.oec`. Un programa que no ha respondido al cabo de 5 minutos se detiene y la
 petición falla. Los plugins se ejecutan con los derechos del usuario: cargue solo carpetas
@@ -156,13 +197,14 @@ editor más antiguo.
 
 | Petición | Respuesta |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`; los esquemas de códigos de letras son solo datos, no sigue ninguna petición) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` solo si el comando lo modificó |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` opcionales; `page` sola señala la página, una página que el proyecto no tiene no señala nada |
-| `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]]}` |
+| `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` opcional, uno por fila (`null`: ninguno): adónde lleva la fila, un enlace en la página de informe y en el PDF; `item` opcional, una página que el proyecto no tiene no lleva a ninguna parte |
 | `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content"}` (texto; `params` contiene lo que pasó la interfaz: por convención `page`, el nombre de una página, y `file`, el nombre del archivo) |
 | `{"method": "import", "name", "params": {…}, "data": "<base64>"}` | `{"project": {…}, "left_out": ["…"]}` – `data` es el contenido del archivo, codificado en base64; `left_out` (opcional) dice en frases lo que el archivo contiene y el proyecto no |
 | `{"method": "import_notes", "name", "data": "<base64>"}` | `{"notes": ["…"]}` – solo se pide a un importador descrito con `"notes": true`: lo que hay que saber del archivo antes de importarlo, en frases; a una frase pueden seguirle líneas de detalles (tras `\n`), que el editor enumera debajo |
+| `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "la solicitud para el modelo"}` – solo se pide para una instrucción de `describe` |
 
 Clases de parámetros: `str`, `int`, `num`, `bool`, `ids` (lista de identificadores de
 elemento), `points` (lista de `[x, y]` en mm), `object` (objeto JSON). `required` es `true`
@@ -177,6 +219,13 @@ muestra: `{"Report": "terminal_diagram"}` (un informe por su nombre en `list_rep
 también el de un plugin), `{"Mounting": 12}` y `{"Drilling": 12}` (el identificador de
 la envolvente). Un proyecto que OpenECraft no puede leer se rechaza con el lugar del
 error (`pages[2].kind.Report: invalid type: unit variant, expected newtype variant`).
+
+Una página de informe de un informe de plugin se calcula cada vez que se dibuja: en el
+editor y en cada exportación (PDF, SVG, DXF, DWG, el PDF de un archivo) de un host que
+ha cargado el plugin. Donde el plugin no está cargado, la página muestra su tabla
+congelada (`report.frozen` de la página) si tiene una, si no una nota de que el informe
+no está disponible. Una tabla congelada guarda en `links` adónde llevan sus filas: por
+fila `[<page id>, <item id>]` (elemento 0: la página) o `null`.
 
 Un comando que construye una serie de páginas rellena la página de inicio de un proyecto
 nuevo (su única página, una página de esquema sin contenido;
@@ -555,6 +604,15 @@ portables antes de pegar; los marcadores de posición desconocidos quedan litera
 valores no válidos que no son cadenas fallan antes de cualquier edición.
 Omitir el parámetro conserva el texto de plantilla sin resolver existente. Esta opción está
 disponible mediante el registro compartido en todas las interfaces.
+
+`macro` también puede ser una biblioteca de macros (la exportación JSON del editor):
+`name` elige la macro, que puede omitirse cuando la biblioteca solo contiene una, y
+`variant` una de sus variantes (por defecto la primera). Una macro de ventana se pega en
+`x` / `y` y se registra como caja de macro (`macro_box` de la respuesta), como al
+colocarla en el editor; una macro de página se inserta como página nueva tras `page`
+(`page` de la respuesta). `make_macro` devuelve la macro de elementos de una página
+(`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
+artículos que usa, sin cambiar el proyecto.
 
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los

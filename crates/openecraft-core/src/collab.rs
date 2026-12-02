@@ -942,6 +942,7 @@ fn with_data(out: &mut Project, src: &Project) {
         workflow,
         baselines,
         electrical,
+        grid,
         property_db,
         accept_properties_from_macros,
         format: _,
@@ -1000,6 +1001,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.workflow = workflow.clone();
     out.baselines = baselines.clone();
     out.electrical = electrical.clone();
+    out.grid = grid.clone();
     out.property_db = property_db.clone();
     out.accept_properties_from_macros = *accept_properties_from_macros;
     out.field = field.clone();
@@ -1057,6 +1059,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         workflow,
         baselines,
         electrical,
+        grid,
         property_db,
         accept_properties_from_macros,
         field,
@@ -1116,6 +1119,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *workflow == b.workflow
         && *baselines == b.baselines
         && *electrical == b.electrical
+        && *grid == b.grid
         && *property_db == b.property_db
         && *accept_properties_from_macros == b.accept_properties_from_macros
         && *field == b.field

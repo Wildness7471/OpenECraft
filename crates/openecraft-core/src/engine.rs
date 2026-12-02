@@ -110,6 +110,15 @@ impl Engine {
         seq
     }
 
+    /// Joins the newest undo step of `client` into the one before it, so that undo takes
+    /// both back at once (a group of changes, `History::begin_group`).
+    pub fn join_last(&mut self, client: ClientId) {
+        if let Some(stack) = self.undo.get_mut(&client).filter(|s| s.len() > 1) {
+            let last = stack.pop().expect("two steps");
+            stack.last_mut().expect("one step").ops.extend(last.ops);
+        }
+    }
+
     pub fn undo_steps(&self, client: ClientId) -> usize {
         self.undo.get(&client).map_or(0, Vec::len)
     }

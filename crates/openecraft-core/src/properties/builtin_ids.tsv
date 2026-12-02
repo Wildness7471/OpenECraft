@@ -464,3 +464,12 @@
 464	part.fits
 465	part.certificates
 466	part.datasheet
+467	page.assignment
+468	page.other
+469	device.assignment
+470	device.other
+471	device.type_designation
+472	device.part_type
+473	device.designations
+474	device.letter_class
+475	function.cross_reference_text

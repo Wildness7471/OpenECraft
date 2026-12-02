@@ -25,6 +25,7 @@ openecraft-shell, openecraft-core, openecraft-ui ─► openecraft-canvas (page 
 openecraft-auth (parts) ─► parts-server (parts, i18n), project-server (core, parts)
 openecraft-web (parts, i18n; the servers' web pages) ─► parts-server, project-server
 openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of the website writes) ─► website (its build and tests)
+openecraft-api ─► openecraft-assistant (AI providers, agent loop, tools for agents, MCP) ─► editor, cli
 ```
 
 - Library crates live under `crates/`; executables are `openecraft/` (editor),
@@ -47,6 +48,11 @@ openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of t
   ([website.md](website.md)) builds its live demos from them, with the plugins of
   `openecraft-api` for checks, reports, commands and exports; the editor binary adds
   the windows, files, servers and settings around them.
+- `openecraft-assistant` is the AI assistant without UI and without input / output of
+  its own: the wire formats of the AI services, the loop of a request with its
+  approvals, the tools a host offers agents (`Host`: the editor's open project, the
+  command line's project file) and the MCP protocol both serve. The editor sends its
+  requests and keeps keys and chats; the command line serves MCP on stdin / stdout.
 - `openecraft-site` writes the pages of the website that come from the library crates
   and the repository instead of from a hand: the symbol library, the example
   projects, the documentation, the release notes and the content files of
@@ -132,7 +138,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    wrapping, rotation, path function texts), `engine` (owns a project, changes it by
    transactions of typed operations with a log and per-client undo; the interim
    `Legacy` patch op, the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Move and Reorder over hidden object ids, `PropRef`, `page_ops`); `engine::Ctx` (`engine/ctx.rs`) is what a built-in command works on: `ctx.project()` reads, `ctx.set` / `create` / `delete` make typed ops, `ctx.edit(|p| ..)` runs a core function that takes a `&mut Project` and turns what it did to the pages into typed ops (an error for anything else), `ctx.legacy_edit` records the rest as one `Legacy` op (counted by the write guard). A command registered with `Registry::command_ctx` / a `CtxSpec` table (`builtin::add_ctx_commands`) is run by `Plugins::run_txn` through a `Ctx`, and its ops are the step; one listed in `builtin::TYPED` (one line per area) must not need `legacy_edit`: `Engine::apply_over` panics in debug and test builds when its step holds a `Legacy` op. An area PR moves its commands from the `Spec` table to a `CtxSpec` table, lists them in `TYPED` and lowers its line of `legacy_writes.txt`; what typed ops cannot express yet (project side tables, other kinds of objects) waits for ops of its own (follow-up of the pages area: `set_page` with a structure change that renames devices, `renumber_pages` with sections, the section commands `add_section` / `set_section` / `delete_section` and `set_cross_references` need typed ops for the section table and the project settings, then move into `CtxSpec` and `TYPED`); `ops::emit` turns the edits of `ops` into them, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
-5. Feature logic and page editing: `ops`, `routing` (schematic wires: routes, wires that follow a move), `arrange` (align, distribute, multiple copy), `device_boxes` (freely drawn device boxes and their device connection points; `ops` uses it for new points), `grips` (the grips of a selected shape, image, dimension, structure or device box: what dragging one changes; turning shapes, images and texts; `grips::symbol`: the same for the elements of a symbol in the symbol editor), `panel`, `electrical`, `installation` (outlets, switches and lights in the rooms and the final circuits feeding them: cable lengths, voltage drops, spare protective devices), `fluid`, `plc`,
+5. Feature logic and page editing: `ops`, `letter_codes` (the letters of device tags after IEC 81346-2: object classes of devices from their own class, symbol or part, schemes with classes of their own, the letters of new devices, conversion), `routing` (schematic wires: routes, wires that follow a move), `arrange` (align, distribute, multiple copy), `device_boxes` (freely drawn device boxes and their device connection points; `ops` uses it for new points), `grips` (the grips of a selected shape, image, dimension, structure or device box: what dragging one changes; turning shapes, images and texts; `grips::symbol`: the same for the elements of a symbol in the symbol editor), `panel`, `electrical`, `installation` (outlets, switches and lights in the rooms and the final circuits feeding them: cable lengths, voltage drops, spare protective devices), `fluid`, `plc`,
    `plc_hw`, `field`, `routing3d`, `strips`, `plugs`, `pinout` (connector faces, flat cables), `harness`, `marking`, `forms`,
    `inspection` (the inspection and test report: its data, visual inspection and
    signature, the circuits with their limits and results, the verdicts; shared projects
@@ -164,7 +170,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    page builder of `sample`).
 
 Known upward edges (listed in `CORE_RULES`, to be removed): `structure`, `macros`,
-`page_templates` and `document` use `ops`; `field`, `document` and `review` draw with
+`page_templates` and `document` use `ops` (`macros` also `device_boxes`, for the points
+of a saved device box); `field`, `document` and `review` draw with
 `render` (and `field` with `svg`); `production` writes DXF; `panel` uses `analysis`
 (routed wiring), `plc_hw` uses `ops`; `model` and `symlib` refer to each other
 (`Project` carries the `symlib::SymbolCache` of its user symbols). `analysis` and `ext`

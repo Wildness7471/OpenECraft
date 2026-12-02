@@ -261,7 +261,7 @@ pub static TABS: &[Tab] = &[
         title: tr_const!("Plugins"),
         key_tip: 'G',
         context: false,
-        groups: &[g("plugin_commands", tr_const!("Plugins"), &[L(C::PluginCommands), L(C::ManagePlugins)])],
+        groups: &[g("plugin_commands", tr_const!("Plugins"), &[L(C::Assistant), L(C::PluginCommands), L(C::ManagePlugins)])],
     },
     Tab {
         id: TabId::Help,
@@ -357,7 +357,9 @@ pub fn collapsed(full: &[f32], short: &[f32], available: f32) -> Vec<bool> {
 /// A page of the backstage view (File tab).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
-    Home,
+    /// The start page: new, recent, demo and example projects, the tutorial; shown
+    /// alone while no project is open.
+    Start,
     New,
     Open,
     Import,
@@ -376,7 +378,7 @@ pub enum Entry {
 }
 
 pub static BACKSTAGE: &[Entry] = &[
-    Entry::Page(Page::Home),
+    Entry::Page(Page::Start),
     Entry::Page(Page::New),
     Entry::Page(Page::Open),
     Entry::Command(C::Save),
@@ -398,7 +400,7 @@ pub static BACKSTAGE: &[Entry] = &[
 impl Page {
     pub fn title(self) -> &'static str {
         match self {
-            Page::Home => tr_const!("Home"),
+            Page::Start => tr_const!("Start"),
             Page::New => tr_const!("New"),
             Page::Open => tr_const!("Open project"),
             Page::Import => tr_const!("Import"),
@@ -412,7 +414,7 @@ impl Page {
     pub fn icon(self) -> openecraft_ui::icons::Icon {
         use openecraft_ui::icons::Icon as I;
         match self {
-            Page::Home => I::Home,
+            Page::Start => I::Home,
             Page::New => I::FileNew,
             Page::Open => I::FolderOpen,
             Page::Import => I::Download,
@@ -427,8 +429,8 @@ impl Page {
     /// templates, exporters).
     pub fn commands(self) -> &'static [Cmd] {
         match self {
-            Page::Home => &[C::NewProject, C::Open, C::OpenDemo, C::StartPage],
-            Page::New => &[C::NewProject, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
+            Page::Start => &[C::NewProject, C::ProjectWizard, C::Open, C::OpenDemo, C::NewFromTemplateFile, C::OpenExample, C::StartPage],
+            Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
             Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
             Page::Import => &[C::ImportProject, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates],
             Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault],
@@ -436,6 +438,11 @@ impl Page {
             Page::Info => &[C::ProjectProperties, C::ProjectManagement, C::MessagesPane, C::Revisions],
             Page::Help => &[C::Help, C::Tutorial, C::Shortcuts, C::CommandSearch, C::CustomizeRibbon, C::About, C::VersionHistory, C::Legal, C::ReportBug, C::CheckForUpdates, C::InstallUpdate, C::DownloadUpdate, C::SkipUpdate, C::PostponeUpdate],
         }
+    }
+
+    /// The page shows the open project (disabled while none is open).
+    pub fn needs_project(self) -> bool {
+        matches!(self, Page::Export | Page::Print | Page::Info)
     }
 }
 
