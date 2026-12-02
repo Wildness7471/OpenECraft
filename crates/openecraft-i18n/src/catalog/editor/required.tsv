@@ -393,8 +393,8 @@ Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
 Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wandleuchten	Plafonniers, spots encastrés et appliques	Luminarias de techo, downlights y apliques
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
 Centre curve	Mittellinie	Ligne médiane	Línea central
-Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
 Centred docked texts	Zentrierte angedockte Texte	Textes ancrés centrés	Textos acoplados centrados
+Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
 Change requests	Änderungsanträge	Demandes de modification	Solicitudes de cambio
@@ -1591,9 +1591,9 @@ Module area	Modulfläche	Surface des modules	Superficie de módulos
 Module part; its size comes from the part	Modulartikel; seine Größe kommt vom Artikel	Article du module ; sa taille vient de l'article	Artículo del módulo; su tamaño viene del artículo
 Module spaces to keep free	Frei zu haltende Teilungseinheiten	Modules à garder libres	Módulos que deben quedar libres
 Modules on top of each other on a table	Module übereinander auf einem Modultisch	Modules superposés sur une table	Módulos uno encima de otro en una mesa
-Most places of the postcode's region are served by {}	Die meisten Orte im Postleitbereich versorgt {}	La plupart des localités de la zone postale sont desservies par {}	La mayoría de las localidades de la zona postal las abastece {}
 Monospace	Festbreitenschrift	Chasse fixe	Monoespaciada
 Month/day/year	Monat/Tag/Jahr	Mois/jour/année	Mes/día/año
+Most places of the postcode's region are served by {}	Die meisten Orte im Postleitbereich versorgt {}	La plupart des localités de la zone postale sont desservies par {}	La mayoría de las localidades de la zona postal las abastece {}
 Motors feed the short circuit	Motoren speisen den Kurzschluss	Les moteurs alimentent le court-circuit	Los motores alimentan el cortocircuito
 Mounted on	Montiert auf	Monté sur	Montado en
 Mounting assistant: the panel items in mounting order with their place and part	Montageassistent: die Teile des Schaltschranks in Montagereihenfolge mit Platz und Artikel	Assistant de montage : les éléments de l'armoire dans l'ordre de montage avec leur position et leur article	Asistente de montaje: los elementos del armario en orden de montaje con su posición y artículo
@@ -3209,8 +3209,8 @@ X from the column of the page path	X aus der Spalte des Seitenpfads	X depuis la 
 X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}
 Y from the row of the page path	Y aus der Zeile des Seitenpfads	Y depuis la ligne du chemin de page	Y de la fila de la ruta de página
 YYYY-MM-DD	JJJJ-MM-TT	AAAA-MM-JJ	AAAA-MM-DD
-You are responsible for the data	Sie sind für die Daten verantwortlich	Vous êtes responsable des données	Usted es responsable de los datos
 Year-month-day	Jahr-Monat-Tag	Année-mois-jour	Año-mes-día
+You are responsible for the data	Sie sind für die Daten verantwortlich	Vous êtes responsable des données	Usted es responsable de los datos
 You may only view this project.	Sie dürfen dieses Projekt nur ansehen.	Vous pouvez seulement consulter ce projet.	Solo puede ver este proyecto.
 You may review this project: comments, markup and approvals, no other changes.	Sie dürfen dieses Projekt prüfen: Kommentare, Markierungen und Freigaben, keine anderen Änderungen.	Vous pouvez réviser ce projet : commentaires, annotations et approbations, aucune autre modification.	Puede revisar este proyecto: comentarios, marcas y aprobaciones, ningún otro cambio.
 You use OpenECraft {}. Each version has a page with its changes.	Sie verwenden OpenECraft {}. Jede Version hat eine Seite mit ihren Änderungen.	Vous utilisez OpenECraft {}. Chaque version a une page avec ses modifications.	Usa OpenECraft {}. Cada versión tiene una página con sus cambios.

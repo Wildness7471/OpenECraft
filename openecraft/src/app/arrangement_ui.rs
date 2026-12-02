@@ -26,7 +26,7 @@ fn pick<T: Copy + PartialEq>(ui: &mut egui::Ui, id: impl std::hash::Hash + std::
 }
 
 fn number(ui: &mut egui::Ui, value: &mut f32, range: std::ops::RangeInclusive<f32>, suffix: &str) {
-    ui.add(egui::DragValue::new(value).range(range).speed(0.1).suffix(suffix));
+    ui.add(egui::DragValue::new(value).range(range).clamp_existing_to_range(false).speed(0.1).suffix(suffix));
 }
 
 /// The settings of the placed property `i`, in groups the user opens as needed.
@@ -153,7 +153,7 @@ pub(super) fn settings(ui: &mut egui::Ui, i: usize, title: &str, pp: &mut Placed
                         pp.value.decimals = set.then_some(2);
                     }
                     if let Some(n) = pp.value.decimals.as_mut() {
-                        ui.add(egui::DragValue::new(n).range(0..=12));
+                        ui.add(egui::DragValue::new(n).range(0..=12).clamp_existing_to_range(false));
                     }
                 });
                 ui.end_row();
@@ -186,7 +186,7 @@ fn position_group(ui: &mut egui::Ui, i: usize, pp: &mut PlacedProp, cx: &Context
             }
             ui.end_row();
             ui.label(tr("Centred docked texts"));
-            ui.add(egui::DragValue::new(&mut pp.position.centring).range(0..=3));
+            ui.add(egui::DragValue::new(&mut pp.position.centring).range(0..=3).clamp_existing_to_range(false));
             ui.end_row();
             ui.label(tr("Base point"));
             base_point(ui, id("base"), &mut pp.position.base, cx.pins);
