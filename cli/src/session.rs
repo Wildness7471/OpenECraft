@@ -144,6 +144,11 @@ impl Session {
         Ok(conv)
     }
 
+    /// Marks the project as read from a file of a newer version (when it was not opened by [`Session::open`]).
+    pub(crate) fn mark_newer(&mut self, conv: &Conversion) {
+        self.newer = conv.newer().then_some(conv.from);
+    }
+
     /// The error a save gets when a newer version wrote the project: there is no way to write its data correctly.
     pub fn refuse_write(&self) -> Result<(), String> {
         match self.newer {

@@ -574,7 +574,10 @@ impl App {
                 .clicked()
             {
                 let name = self.remote.new_name.clone();
-                self.remote.create(&name, &self.session.prj);
+                match self.session.refuse_write() {
+                    Ok(()) => self.remote.create(&name, &self.session.prj),
+                    Err(e) => self.notify_warning(&ui.ctx().clone(), e),
+                }
             }
         });
         self.kept_section(ui, false);

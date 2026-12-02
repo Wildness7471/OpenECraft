@@ -2523,6 +2523,7 @@ Workspaces	Werkruimten
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Werkruimten voor het schema, de kastlay-out, de bedradings- en montageassistenten, de review en de voorplanning.
 Wrap width (mm)	Afbreekbreedte (mm)
 Write the file for the other system; later imports detect conflicts against this export	Het bestand voor het andere systeem schrijven; latere imports detecteren conflicten ten opzichte van deze export
+Written by a newer version (format {}): open read-only	Geschreven door een nieuwere versie (formaat {}): alleen-lezen geopend
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	JJJJ-MM-DD
 You may only view this project.	Je mag dit project alleen bekijken.

@@ -44,7 +44,7 @@ impl App {
         }
         // A project opened from the vault (and not saved locally since) goes back to it.
         if main && self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
-            self.check_in_project();
+            self.check_in_project(ctx);
             return;
         }
         let ext = self.project_ext();
@@ -396,6 +396,7 @@ impl App {
             Purpose::Project => self.open_loaded_project(ctx, &loaded, false),
             Purpose::ProjectInWindow => self.open_loaded_project(ctx, &loaded, true),
             Purpose::ProjectTemplate => match io::read_project(&loaded.name, &loaded.bytes) {
+                Ok((_, conv, _)) if conv.newer() => self.notify_error(ctx, tr_fmt!("{} was written by a newer version (format {}): open it with that version", io::short_name(&loaded.name), conv.from)),
                 Ok((t, _, _)) => {
                     let prj = openecraft_core::project_templates::from_template(&t, tr("New project"), &openecraft_ui::io::today());
                     self.replace_project(prj, None);

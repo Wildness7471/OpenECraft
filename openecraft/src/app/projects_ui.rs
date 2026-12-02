@@ -461,7 +461,12 @@ impl App {
     }
 
     pub(super) fn insert_subproject(&mut self, ctx: &egui::Context, loaded: &io::Loaded) {
-        let result = io::read_project(&loaded.name, &loaded.bytes).and_then(|(sub, _, _)| subproject::insert(self.session.prj.legacy_mut(), &sub, &fs::today()));
+        let result = io::read_project(&loaded.name, &loaded.bytes).and_then(|(sub, conv, _)| {
+            if conv.newer() {
+                return Err(tr_fmt!("{} was written by a newer version (format {}): open it with that version", io::short_name(&loaded.name), conv.from));
+            }
+            subproject::insert(self.session.prj.legacy_mut(), &sub, &fs::today())
+        });
         match result {
             Ok(r) => {
                 self.editor.selection.clear();
