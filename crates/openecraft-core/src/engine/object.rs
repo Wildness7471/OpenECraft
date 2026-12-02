@@ -234,6 +234,19 @@ page_objects!(
 pub enum PropRef {
     PageName,
     PageDescription,
+    PageSection,
+    PageFunction,
+    PageInstallation,
+    PageLocation,
+    PageProduct,
+    PageDesignation,
+    PageLocked,
+    PageCondition,
+    PageTitleBlock,
+    PageFrame,
+    PageScale,
+    PagePlan,
+    PageModel,
     SymbolTag,
     SymbolLabel,
     SymbolFunctionText,
@@ -251,32 +264,73 @@ pub enum Value {
     /// Quarter turns.
     Quarters(u8),
     Flag(bool),
+    /// The id of another object (the section of a page, 0: none).
+    Id(u64),
+    Num(f32),
+    Map(std::collections::BTreeMap<String, String>),
+    Plan(Box<PlanView>),
+    Model(Box<ModelView>),
 }
 
 impl PropRef {
+    /// The fields of a page.
+    pub const PAGE: [PropRef; 15] = [
+        PropRef::PageName,
+        PropRef::PageDescription,
+        PropRef::PageSection,
+        PropRef::PageFunction,
+        PropRef::PageInstallation,
+        PropRef::PageLocation,
+        PropRef::PageProduct,
+        PropRef::PageDesignation,
+        PropRef::PageLocked,
+        PropRef::PageCondition,
+        PropRef::PageTitleBlock,
+        PropRef::PageFrame,
+        PropRef::PageScale,
+        PropRef::PagePlan,
+        PropRef::PageModel,
+    ];
+
     fn kind(self) -> ObjectKind {
+        if Self::PAGE.contains(&self) { ObjectKind::Page } else { ObjectKind::Symbol }
+    }
+
+    /// The value of a page field.
+    fn of_page(self, pg: &Page) -> Value {
         match self {
-            PropRef::PageName | PropRef::PageDescription => ObjectKind::Page,
-            _ => ObjectKind::Symbol,
+            PropRef::PageName => Value::Text(pg.name.clone()),
+            PropRef::PageDescription => Value::Text(pg.description.clone()),
+            PropRef::PageSection => Value::Id(pg.section),
+            PropRef::PageFunction => Value::Text(pg.function.clone()),
+            PropRef::PageInstallation => Value::Text(pg.installation.clone()),
+            PropRef::PageLocation => Value::Text(pg.location.clone()),
+            PropRef::PageProduct => Value::Text(pg.product.clone()),
+            PropRef::PageDesignation => Value::Map(pg.designation.clone()),
+            PropRef::PageLocked => Value::Flag(pg.locked),
+            PropRef::PageCondition => Value::Text(pg.condition.clone()),
+            PropRef::PageTitleBlock => Value::Text(pg.title_block.clone()),
+            PropRef::PageFrame => Value::Text(pg.frame.clone()),
+            PropRef::PageScale => Value::Num(pg.scale),
+            PropRef::PagePlan => Value::Plan(Box::new(pg.plan.clone())),
+            PropRef::PageModel => Value::Model(Box::new(pg.model.clone())),
+            _ => unreachable!("{self:?} is no page field"),
         }
     }
 
     /// The value now; `None` when there is no such object.
     pub fn get(self, p: &Project, id: u64) -> Option<Value> {
+        if self.kind() == ObjectKind::Page {
+            return Some(self.of_page(p.pages.iter().find(|x| x.id == id)?));
+        }
+        let s = p.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id)?;
         Some(match self {
-            PropRef::PageName => Value::Text(p.pages.iter().find(|x| x.id == id)?.name.clone()),
-            PropRef::PageDescription => Value::Text(p.pages.iter().find(|x| x.id == id)?.description.clone()),
-            _ => {
-                let s = p.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id)?;
-                match self {
-                    PropRef::SymbolTag => Value::Text(s.tag.clone()),
-                    PropRef::SymbolLabel => Value::Text(s.label.clone()),
-                    PropRef::SymbolFunctionText => Value::Text(s.function_text.clone()),
-                    PropRef::SymbolPos => Value::Pos(s.pos),
-                    PropRef::SymbolRot => Value::Quarters(s.rot),
-                    _ => Value::Flag(s.mirror),
-                }
-            }
+            PropRef::SymbolTag => Value::Text(s.tag.clone()),
+            PropRef::SymbolLabel => Value::Text(s.label.clone()),
+            PropRef::SymbolFunctionText => Value::Text(s.function_text.clone()),
+            PropRef::SymbolPos => Value::Pos(s.pos),
+            PropRef::SymbolRot => Value::Quarters(s.rot),
+            _ => Value::Flag(s.mirror),
         })
     }
 
@@ -285,8 +339,24 @@ impl PropRef {
         let wrong = || EngineError::Invalid(format!("{self:?} cannot hold {v:?}"));
         if self.kind() == ObjectKind::Page {
             let pg = p.pages.iter_mut().find(|x| x.id == id).ok_or(EngineError::Missing(id))?;
-            let Value::Text(t) = v else { return Err(wrong()) };
-            *(if self == PropRef::PageName { &mut pg.name } else { &mut pg.description }) = t.clone();
+            match (self, v) {
+                (PropRef::PageName, Value::Text(t)) => pg.name = t.clone(),
+                (PropRef::PageDescription, Value::Text(t)) => pg.description = t.clone(),
+                (PropRef::PageSection, Value::Id(x)) => pg.section = *x,
+                (PropRef::PageFunction, Value::Text(t)) => pg.function = t.clone(),
+                (PropRef::PageInstallation, Value::Text(t)) => pg.installation = t.clone(),
+                (PropRef::PageLocation, Value::Text(t)) => pg.location = t.clone(),
+                (PropRef::PageProduct, Value::Text(t)) => pg.product = t.clone(),
+                (PropRef::PageDesignation, Value::Map(m)) => pg.designation = m.clone(),
+                (PropRef::PageLocked, Value::Flag(x)) => pg.locked = *x,
+                (PropRef::PageCondition, Value::Text(t)) => pg.condition = t.clone(),
+                (PropRef::PageTitleBlock, Value::Text(t)) => pg.title_block = t.clone(),
+                (PropRef::PageFrame, Value::Text(t)) => pg.frame = t.clone(),
+                (PropRef::PageScale, Value::Num(x)) => pg.scale = *x,
+                (PropRef::PagePlan, Value::Plan(x)) => pg.plan = (**x).clone(),
+                (PropRef::PageModel, Value::Model(x)) => pg.model = (**x).clone(),
+                _ => return Err(wrong()),
+            }
             return Ok(());
         }
         let s = p.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
@@ -301,6 +371,17 @@ impl PropRef {
         }
         Ok(())
     }
+}
+
+/// The ops that set the fields of page `before` that differ in `after` (same id).
+pub fn page_props(before: &Page, after: &Page) -> Vec<TypedOp> {
+    PropRef::PAGE
+        .into_iter()
+        .filter_map(|prop| {
+            let (a, b) = (prop.of_page(before), prop.of_page(after));
+            (a != b).then_some(TypedOp::SetProp { object: before.id, page: PROJECT, prop, before: a, after: b })
+        })
+        .collect()
 }
 
 /// A typed operation. Everything in it is data, so that it can be logged and sent.

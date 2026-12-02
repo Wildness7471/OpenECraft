@@ -3,6 +3,7 @@
 //! exporters and importers from the registries of `openecraft_api::Plugins`, so an
 //! extension is available everywhere at once.
 
+use crate::engine::Ctx;
 use crate::model::Project;
 use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
@@ -15,6 +16,8 @@ use std::any::Any;
 use std::sync::Arc;
 
 pub type CommandFn = dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send + Sync;
+/// The body of a command that works through a [`Ctx`] and so makes typed ops only.
+pub type CtxFn = dyn Fn(&mut Ctx, &Args) -> Result<Value, String> + Send + Sync;
 pub type CheckFn = dyn Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync;
 pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send + Sync;
 /// A report that declares what it reads ([`Report::reads`]).
@@ -95,7 +98,12 @@ pub struct Command {
     pub help: Text,
     pub params: Vec<Param>,
     pub effect: Effect,
+    /// What every host can call; for a command with a [`Command::ctx`] it runs that body on a
+    /// context and drops the ops.
     pub run: Arc<CommandFn>,
+    /// The body of a command that makes typed ops through a [`Ctx`] (`Registry::command_ctx`):
+    /// `Plugins::run_txn` records the ops as the step instead of finding the change by comparison.
+    pub ctx: Option<Arc<CtxFn>>,
 }
 
 /// Adds its issues to the project check.
@@ -274,7 +282,22 @@ pub struct Registry {
 
 impl Registry {
     pub fn command(&mut self, name: impl Into<String>, help: impl Into<Text>, params: Vec<Param>, run: impl Fn(&mut Project, &Args) -> Result<Value, String> + Send + Sync + 'static) -> &mut Self {
-        self.commands.push(Command { name: name.into(), help: help.into(), params, effect: Effect::default(), run: Arc::new(run) });
+        self.commands.push(Command { name: name.into(), help: help.into(), params, effect: Effect::default(), run: Arc::new(run), ctx: None });
+        self
+    }
+
+    /// Like [`Registry::command`] for a body that takes a [`Ctx`]: every change it makes is a
+    /// typed op, so the step it makes in a history keeps the ids of what it creates, deletes
+    /// and moves, and holds no `Op::Legacy`.
+    pub fn command_ctx(&mut self, name: impl Into<String>, help: impl Into<Text>, params: Vec<Param>, run: fn(&mut Ctx, &Args) -> Result<Value, String>) -> &mut Self {
+        self.commands.push(Command {
+            name: name.into(),
+            help: help.into(),
+            params,
+            effect: Effect::default(),
+            run: Arc::new(move |prj, args| run(&mut Ctx::new(prj), args)),
+            ctx: Some(Arc::new(run)),
+        });
         self
     }
 

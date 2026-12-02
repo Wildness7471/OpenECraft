@@ -3,7 +3,7 @@
 use crate::params::{self, Args};
 use crate::{Check, Command, Exporter, Importer, Registry, Report};
 use crate::{external, is_snake_case, Info, Plugin};
-use openecraft_core::engine::Origin as EngineOrigin;
+use openecraft_core::engine::{Ctx, Origin as EngineOrigin};
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::analysis::Analysis;
@@ -66,6 +66,9 @@ impl Plugins {
             // The built-in commands are classified in one table.
             for c in &mut registry.commands {
                 c.effect = crate::builtin::effect(&c.name);
+                if c.ctx.is_none() && crate::builtin::TYPED.contains(&c.name.as_str()) {
+                    return Err(tr_fmt!("Plugin {}: command {} is listed in builtin::TYPED but has no context body", info.id, c.name));
+                }
             }
         }
         let mut seen: Vec<(&str, &str)> = Vec::new();
@@ -205,7 +208,17 @@ impl Plugins {
         let args = crate::builtin::current_names(&command.name, args);
         params::check(&command.params, &args)?;
         let before = prj.clone();
-        let mut value = match (command.run)(prj, &Args(&args)) {
+        history.set_typed(crate::builtin::TYPED);
+        // A command with a context body makes its ops itself; the others are found by comparison.
+        let (result, ops) = match &command.ctx {
+            Some(body) => {
+                let mut ctx = Ctx::new(prj);
+                let result = body(&mut ctx, &Args(&args));
+                (result, Some(ctx.into_ops()))
+            }
+            None => ((command.run)(prj, &Args(&args)), None),
+        };
+        let mut value = match result {
             Ok(v) => v,
             Err(e) => {
                 *prj = before;
@@ -229,7 +242,19 @@ impl Plugins {
             }
         }
         let own = std::mem::replace(&mut history.origin, origin);
-        history.track_as(prj, true, &command.name);
+        match ops {
+            Some(ops) => {
+                // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
+                // That patch holds the pending edit, not the command's own change, so it is no breach of TYPED.
+                if !history.track_ops(prj, ops, &command.name) {
+                    history.set_typed(&[]);
+                    history.track_as(prj, true, &command.name);
+                    history.set_typed(crate::builtin::TYPED);
+                }
+                true
+            }
+            None => history.track_as(prj, true, &command.name),
+        };
         history.origin = own;
         Ok((value, kept))
     }

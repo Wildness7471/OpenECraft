@@ -34,7 +34,7 @@ crates/openecraft-api/src/builtin/languages.rs 5
 crates/openecraft-api/src/builtin/lifecycle.rs 1
 crates/openecraft-api/src/builtin/management.rs 12
 crates/openecraft-api/src/builtin/manufacturing.rs 9
-crates/openecraft-api/src/builtin/pages.rs 14
+crates/openecraft-api/src/builtin/pages.rs 10
 crates/openecraft-api/src/builtin/panel.rs 23
 crates/openecraft-api/src/builtin/panel_checks.rs 5
 crates/openecraft-api/src/builtin/plc.rs 12
@@ -82,6 +82,7 @@ crates/openecraft-core/src/dwg.rs 2
 crates/openecraft-core/src/dxf_import.rs 1
 crates/openecraft-core/src/dxf_import/symbols.rs 1
 crates/openecraft-core/src/electrofluid.rs 2
+crates/openecraft-core/src/engine/ctx.rs 4
 crates/openecraft-core/src/engine/object.rs 6
 crates/openecraft-core/src/engine/op.rs 3
 crates/openecraft-core/src/epr/convert.rs 2
