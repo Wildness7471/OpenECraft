@@ -73,7 +73,7 @@ fn edit_records_typed_ops_and_refuses_what_they_do_not_express() {
     .unwrap();
     assert!(ctx
         .edit(|p| {
-            p.next_id += 1;
+            p.wire_colors = !p.wire_colors;
             Ok(())
         })
         .is_err());
@@ -82,7 +82,7 @@ fn edit_records_typed_ops_and_refuses_what_they_do_not_express() {
     assert_eq!(ops.len(), 1);
     assert!(matches!(&ops[0], Op::Typed(TypedOp::SetProp { prop: PropRef::PageDescription, .. })));
     assert_eq!(prj.pages[1].description, "d");
-    assert_eq!(prj.next_id, before.next_id, "a refused change leaves the project as it was");
+    assert_eq!(prj.wire_colors, before.wire_colors, "a refused change leaves the project as it was");
 }
 
 #[test]
@@ -92,7 +92,7 @@ fn legacy_edit_keeps_the_rest_as_one_legacy_op() {
     let mut ctx = Ctx::new(&mut prj);
     ctx.legacy_edit(|p| {
         p.pages[0].name = "A".into();
-        p.next_id += 5;
+        p.wire_colors = !p.wire_colors;
         Ok(())
     })
     .unwrap();
@@ -115,7 +115,7 @@ fn a_typed_command_that_needs_legacy_edit_panics_in_debug_builds() {
     let before = prj.clone();
     let mut ctx = Ctx::new(&mut prj);
     ctx.legacy_edit(|p| {
-        p.next_id += 1;
+        p.wire_colors = !p.wire_colors;
         Ok(())
     })
     .unwrap();
@@ -140,4 +140,42 @@ fn set_create_and_delete_apply_to_the_project_and_record_ops() {
     ctx.create(PROJECT, Object::Page(Box::new(Page { id, ..Default::default() }))).unwrap();
     assert_eq!(ctx.ops().len(), 3);
     assert_eq!((prj.pages[0].name.as_str(), prj.pages.len(), prj.pages.last().unwrap().id), ("N", 3, id));
+}
+
+#[test]
+fn a_field_op_sets_the_field_checks_the_old_value_and_inverts() {
+    use crate::engine::FieldValue;
+    use std::sync::Arc;
+    let before = project();
+    let mut after = before.clone();
+    after.xref.prefix = "#".into();
+    let op = TypedOp::SetField { before: Arc::new(FieldValue::xref(before.xref.clone())), after: Arc::new(FieldValue::xref(after.xref.clone())) };
+    let mut p = before.clone();
+    op.apply(&mut p).unwrap();
+    assert_eq!(p, after);
+    assert!(op.apply(&mut p).is_err(), "the old value is not there any more");
+    op.inverse().apply(&mut p).unwrap();
+    assert_eq!(p, before);
+    let mismatch = TypedOp::SetField { before: Arc::new(FieldValue::xref(before.xref.clone())), after: Arc::new(FieldValue::wire_colors(true)) };
+    assert!(mismatch.apply(&mut p).is_err());
+}
+
+#[test]
+fn edit_turns_the_listed_fields_into_field_ops_and_refuses_the_others() {
+    let mut prj = project();
+    let mut ctx = Ctx::new(&mut prj);
+    ctx.edit(|p| {
+        p.xref.prefix = "#".into();
+        p.pages[0].name = "First".into();
+        Ok(())
+    })
+    .unwrap();
+    assert!(ctx.ops().iter().all(|o| matches!(o, Op::Typed(_))));
+    assert!(ctx.ops().iter().any(|o| matches!(o, Op::Typed(TypedOp::SetField { .. }))));
+    assert!(ctx.edit(|p| {
+        p.wire_colors = !p.wire_colors;
+        Ok(())
+    })
+    .is_err());
+    assert_eq!(ctx.project().xref.prefix, "#");
 }
