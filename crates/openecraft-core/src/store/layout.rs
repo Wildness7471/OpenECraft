@@ -10,7 +10,7 @@
 //! shortcut: no journal over several files and no `.lock`, the database store (PR 3, 5, 6) takes over the crash safety
 
 use super::split_folder::{self, Saved};
-use super::Loaded;
+use super::{Changeset, Loaded};
 use crate::archive::{self, Conversion};
 use crate::model::Project;
 use crate::storage::{self, Files, EMBEDDED, FILE_REF};
@@ -197,30 +197,7 @@ impl ProjectFolder {
         // The index last: it names the files that belong to the project.
         let rest = files.iter().filter(|(name, _)| *name != storage::INDEX);
         for (name, content) in rest.chain(files.get_key_value(storage::INDEX)) {
-            let rel = disk_name(name);
-            let path = dir.join(&rel);
-            if name.starts_with(EMBEDDED) {
-                // Named by their content.
-                if !path.is_file() {
-                    write_atomic(&path, content)?;
-                    saved.changed += 1;
-                }
-                seen.insert(rel, String::new());
-                continue;
-            }
-            let new = storage::sha256(content);
-            match std::fs::read(&path) {
-                Ok(old) if old == *content => {}
-                Ok(old) if seen.get(&rel) != Some(&storage::sha256(&old)) => {
-                    saved.foreign += 1;
-                    continue;
-                }
-                _ => {
-                    write_atomic(&path, content)?;
-                    saved.changed += 1;
-                }
-            }
-            seen.insert(rel, new);
+            write_file(dir, name, content, &mut seen, &mut saved)?;
         }
         // Pages and records the project dropped, and embedded files it replaced: only
         // those it read itself; the others came from elsewhere.
@@ -260,6 +237,38 @@ impl ProjectFolder {
         Ok(saved)
     }
 
+    /// Applies the changes of one operation: only the files of the changeset are written
+    /// (the index last) and removed, with the rules of [`ProjectFolder::save`]: what
+    /// another program changed is kept and counted. The manifest stays as it is until a
+    /// full save. Needs the project read through [`ProjectFolder::load`] in this process
+    /// (otherwise the files are taken as they are now).
+    pub fn commit(&self, changes: &Changeset) -> Result<Saved, String> {
+        let dir = self.dir();
+        let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.manifest_path).cloned()).unwrap_or_else(|| hash_disk(dir));
+        let mut saved = Saved::default();
+        let all = [&changes.pages, &changes.records, &changes.files];
+        let named = all.iter().flat_map(|set| set.iter()).filter(|(name, _)| *name != storage::INDEX);
+        for (name, content) in named.chain(changes.records.get_key_value(storage::INDEX)) {
+            write_file(dir, name, content, &mut seen, &mut saved)?;
+        }
+        for name in &changes.removed {
+            let rel = disk_name(name);
+            let path = dir.join(&rel);
+            let known = match (seen.get(&rel), std::fs::read(&path)) {
+                (Some(h), Ok(old)) => *h == storage::sha256(&old),
+                _ => false,
+            };
+            if known && std::fs::remove_file(&path).is_ok() {
+                seen.remove(&rel);
+                saved.changed += 1;
+            } else if path.is_file() {
+                saved.foreign += 1;
+            }
+        }
+        remember(&self.manifest_path, seen);
+        Ok(saved)
+    }
+
     /// Turns a project file (`.oec`), an archive (`.oecz`) or a split project (`.oecp`
     /// index) into the new project folder `dir`. The original stays; when opening it
     /// converted it, a backup of it is made beside it (`archive::backup_original`).
@@ -282,6 +291,36 @@ impl ProjectFolder {
         let json = self.load()?.project.to_json();
         std::fs::write(file, json).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), io_error(&e)))
     }
+}
+
+/// Writes one file of the split format into the folder unless it holds the content
+/// already; a file another program changed since it was read is kept and counted.
+fn write_file(dir: &Path, name: &str, content: &[u8], seen: &mut Seen, saved: &mut Saved) -> Result<(), String> {
+    let rel = disk_name(name);
+    let path = dir.join(&rel);
+    if name.starts_with(EMBEDDED) {
+        // Named by their content.
+        if !path.is_file() {
+            write_atomic(&path, content)?;
+            saved.changed += 1;
+        }
+        seen.insert(rel, String::new());
+        return Ok(());
+    }
+    let new = storage::sha256(content);
+    match std::fs::read(&path) {
+        Ok(old) if old == content => {}
+        Ok(old) if seen.get(&rel) != Some(&storage::sha256(&old)) => {
+            saved.foreign += 1;
+            return Ok(());
+        }
+        _ => {
+            write_atomic(&path, content)?;
+            saved.changed += 1;
+        }
+    }
+    seen.insert(rel, new);
+    Ok(())
 }
 
 /// `files/<hash>.<ext>` is `documents/<hash>.<ext>` on disk, the index is `project.json`.

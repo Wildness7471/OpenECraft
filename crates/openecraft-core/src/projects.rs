@@ -7,7 +7,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::archive;
 use crate::model::Project;
 use crate::properties::{self, Object};
-use crate::store::{split_folder as folder, FolderStore, Loaded, ProjectFolder, ProjectStore};
+use crate::store::{is_split_index, FolderStore, Loaded, ProjectFolder, ProjectStore};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -66,7 +66,7 @@ impl Entry {
     pub fn load(path: &str, verify: bool) -> Entry {
         let file = std::path::Path::new(path);
         let failed = |error: String| Entry { path: path.into(), error, ..Default::default() };
-        if folder::is_index(file) {
+        if is_split_index(file) {
             return match FolderStore::open(file).and_then(|s| s.load()) {
                 Ok(Loaded { project: prj, conversion: conv }) => Entry { format: conv.from, ..Entry::of(path, &prj, verify) },
                 Err(error) => failed(error),
@@ -276,7 +276,7 @@ impl Batch {
     /// Returns the changes and the new index entry of a file that was written.
     pub fn apply_on_disk(&self, path: &str, date: &str, write: bool) -> Result<(Vec<Change>, Option<Entry>), String> {
         let file = std::path::Path::new(path);
-        if folder::is_index(file) {
+        if is_split_index(file) {
             let mut prj = FolderStore::open(file)?.load()?.project;
             let changes = self.apply(&mut prj)?;
             if changes.is_empty() || !write {

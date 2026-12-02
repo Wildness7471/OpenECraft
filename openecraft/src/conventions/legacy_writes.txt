@@ -142,7 +142,7 @@ crates/openecraft-core/src/production.rs 2
 crates/openecraft-core/src/project_templates.rs 1
 crates/openecraft-core/src/project_templates/starters.rs 2
 crates/openecraft-core/src/projects.rs 2
-crates/openecraft-core/src/properties.rs 9
+crates/openecraft-core/src/properties.rs 10
 crates/openecraft-core/src/props.rs 4
 crates/openecraft-core/src/render/cable_labels.rs 1
 crates/openecraft-core/src/report_blocks.rs 6

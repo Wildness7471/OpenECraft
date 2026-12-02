@@ -33,12 +33,10 @@ fn the_storage_folder_module_is_named_only_inside_store() {
 
 /// Files that still call the folder functions through the `store::split_folder` facade:
 /// `is_index` and `place` (paths) and `Tracked` / `save_tracked` / `open_tracked` (a save that
-/// compares with the files read is not a commit of `ProjectStore` yet). Plan 3-1 PR 5 folds them
-/// into the store; until then this list may only shrink.
+/// compares with the files read is not a commit of `ProjectStore` yet). A project folder (`.oecproj`) is saved per operation through `ProjectFolder::commit`
+/// (plan 3-1 PR 5); the split format keeps these callers until it is retired. This list may only shrink.
 const SPLIT_FOLDER_CALLERS: &[&str] = &[
     "cli/src/session.rs",
-    "cli/src/tools/management.rs",
-    "crates/openecraft-core/src/projects.rs",
     "crates/openecraft-session/src/session.rs",
     "crates/openecraft-session/src/session/tests.rs",
     "openecraft/src/app.rs",
@@ -235,7 +233,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("identity", &["model", "objectid", "options"]),
     ("potentials", &["model", "netlist", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols"]),
-    ("properties", &["frame", "functions", "model", "parts", "props", "references", "schema", "sections", "sizing", "structure", "symbols"]),
+    ("properties", &["frame", "functions", "model", "parts", "props", "references", "schema", "sections", "sizing", "structure", "symbols", "units"]),
     ("schema", &["model", "properties"]),
     ("props", &["geom", "model", "properties", "symbols", "symlib"]),
     // 5 feature logic and page editing

@@ -84,7 +84,7 @@ pub struct PropDef {
     /// Object classes the property applies to; empty = `class` alone.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub kinds: Vec<ObjectClass>,
-    /// Name of a unit group of `crate::units`; stored and shown only.
+    /// Unit group key of `crate::units` (`UnitGroup::key`): quantities are parsed in it and stored in SI.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub unit_group: String,
     /// Name shown instead of `name` while not empty.

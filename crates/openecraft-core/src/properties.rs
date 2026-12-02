@@ -17,6 +17,8 @@ use std::sync::OnceLock;
 pub use crate::model::properties::{AcceptProperties, Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
+mod value;
+pub use value::PropValue;
 
 impl ObjectClass {
     pub const ALL: [ObjectClass; 8] = [
@@ -227,7 +229,12 @@ impl PropDef {
         }
         let bad = || tr_fmt!("{}: invalid value \"{}\" ({})", self.title(), v, self.ty.title());
         match self.ty {
-            DataType::Text | DataType::Link | DataType::DateTime | DataType::Quantity => Ok(v.to_string()),
+            DataType::Quantity => match self.unit_group() {
+                Some(g) => crate::units::parse_in(v, g, g.unit(&self.unit).unwrap_or(g.base())).map(value::number_text).map_err(|_| bad()),
+                None => Ok(v.to_string()),
+            },
+            DataType::DateTime => value::date_time(v).ok_or_else(bad),
+            DataType::Text | DataType::Link => Ok(v.to_string()),
             DataType::MultiLine | DataType::MultiText => Ok(value.trim_end().to_string()),
             DataType::Integer => v.parse::<i64>().map(|n| n.to_string()).map_err(|_| bad()),
             DataType::Real => v.replace(',', ".").parse::<f64>().map(|_| v.replace(',', ".")).map_err(|_| bad()),
@@ -240,12 +247,13 @@ impl PropDef {
             },
             DataType::Choice if self.choices.is_empty() => Ok(v.to_string()),
             DataType::Choice => self.choices.iter().find(|c| c.eq_ignore_ascii_case(v)).cloned().ok_or_else(|| tr_fmt!("{}: \"{}\" is not one of {}", self.title(), v, self.choices.join(", "))),
-            DataType::Date => {
-                let parts: Vec<&str> = v.split('-').collect();
-                let ok = parts.len() == 3 && parts[0].len() == 4 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()));
-                ok.then(|| v.to_string()).ok_or_else(bad)
-            }
+            DataType::Date => value::date(v).ok_or_else(bad),
         }
+    }
+
+    /// The unit group of a quantity property, if its name is known.
+    pub fn unit_group(&self) -> Option<crate::units::UnitGroup> {
+        crate::units::UnitGroup::from_key(&self.unit_group)
     }
 
     /// Value as shown: with unit, yes / no translated.
@@ -258,6 +266,13 @@ impl PropDef {
                 "true" => tr("Yes").into(),
                 "false" => tr("No").into(),
                 v => v.into(),
+            },
+            DataType::Quantity if self.unit_group().is_some() => match self.parse_value(value) {
+                PropValue::Quantity { si, group } => {
+                    let unit = group.unit(&self.unit).unwrap_or(group.base());
+                    format!("{} {}", value::shown(unit.from_si(si)), unit.symbol)
+                }
+                _ => value.into(),
             },
             DataType::Real | DataType::Integer if !self.unit.is_empty() && value.parse::<f64>().is_ok() => format!("{value} {}", self.unit),
             _ => value.into(),
@@ -439,6 +454,9 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     }
     if matches!(d.class, ObjectClass::Part) {
         return Err(tr("Part data is maintained in the parts management").into());
+    }
+    if !d.unit_group.is_empty() && d.unit_group().is_none() {
+        return Err(tr_fmt!("Unknown unit group: {}", d.unit_group));
     }
     let d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
     match prj.property_db.properties.iter_mut().find(|x| x.key == d.key) {
@@ -656,6 +674,17 @@ pub fn get(prj: &Project, obj: &Object, key: &str) -> String {
         }
     }
     d.default.clone()
+}
+
+/// The typed value of a property (`PropValue::None` = no value); a quantity is in SI.
+pub fn get_value(prj: &Project, obj: &Object, key: &str) -> PropValue {
+    let text = get(prj, obj, key);
+    def(prj, key).map_or(PropValue::Text(text.clone()), |d| d.parse_value(&text))
+}
+
+/// Sets a typed value; checked like `set` (a quantity is a number in SI).
+pub fn set_value(prj: &mut Project, obj: &Object, key: &str, value: &PropValue) -> Result<(), String> {
+    set(prj, obj, key, &value.to_text())
 }
 
 /// Value as shown (unit, yes / no).
