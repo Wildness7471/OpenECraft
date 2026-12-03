@@ -61,7 +61,7 @@ pub(super) fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: 
     {
         let mut create = false;
         let mut lock = None;
-                let mut action = None;
+        let mut action = None;
         let r = &mut *st;
         if r.name.is_empty() {
             r.name = revision::next_name(&session.prj);
