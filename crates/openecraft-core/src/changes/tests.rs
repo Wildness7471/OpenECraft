@@ -72,7 +72,9 @@ fn removed_and_moved_pages_and_the_layout() {
     let rev = h.rev;
     prj.pages.reverse();
     h.track(&prj, true);
-    assert_eq!(h.changes_since(rev), set(&[Input::Pages]));
+    // Reorders of pages: the list of pages, and the pages moved.
+    let moved = h.changes_since(rev);
+    assert!(moved.contains(Input::Pages) && !moved.beyond_pages(), "{moved:?}");
     let rev = h.rev;
     prj.layout.ferrules = !prj.layout.ferrules;
     h.track(&prj, true);

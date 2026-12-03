@@ -1,4 +1,4 @@
-//! Operations. `Legacy` is the interim one: what snapshot comparison finds.
+//! Operations: typed ones (`object.rs`), and the changes of the whole project (rebase, replace).
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -13,7 +13,6 @@ use super::object::TypedOp;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Op {
-    Legacy(Box<Patch>),
     /// A change made to the project and to every step of the history alike (what other
     /// users of a shared project did): the steps are rewritten, none is undone across it.
     Rebase(Box<Patch>),
@@ -112,6 +111,16 @@ macro_rules! project_fields {
             })*
             out
         }
+
+        /// [`changed`] without the pages, device rows and parts (which [`TypedOp`] has ops of its own for):
+        /// their values are not cloned.
+        pub(super) fn changed_beside_objects(a: &Project, b: &Project) -> Vec<Change> {
+            let mut out = Vec::new();
+            $(if !matches!(stringify!($f), "pages" | "devices" | "parts") && a.$f != b.$f {
+                out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
+            })*
+            out
+        }
     };
 }
 
@@ -199,7 +208,6 @@ impl Patch {
 impl Op {
     pub fn inverse(&self) -> Op {
         match self {
-            Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
             Op::Rebase(p) => Op::Rebase(Box::new(p.inverse())),
             Op::ReplaceProject => Op::ReplaceProject,
             Op::Typed(t) => Op::Typed(t.inverse()),
@@ -208,7 +216,7 @@ impl Op {
 
     pub fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
-            Op::Legacy(patch) | Op::Rebase(patch) => patch.apply(p),
+            Op::Rebase(patch) => patch.apply(p),
             Op::ReplaceProject => Ok(()),
             Op::Typed(t) => t.apply(p),
         }
