@@ -64,6 +64,11 @@
    "lane": "A",
    "sha": "8ee8ef439b1160b00841c39e07c9c45d62dc5485"
   },
+  "refactor/panes-without-app": {
+   "at": 1796274556.6155527,
+   "lane": "A",
+   "sha": "c17adaf826a10ec0a3d5820c416ca69c4a626c8c"
+  },
   "refactor/query-facade-clients": {
    "at": 1796271959.924306,
    "lane": "A",
@@ -103,18 +108,14 @@
   "b39f9284ff3cfcc5855c03b791f0ea4273f7d28e": {
    "at": 1796256318.3962717
   },
+  "cb7b44a62bc6e205cf0fc9b0d28b6de13545bdd4": {
+   "at": 1796274556.6155546
+  },
   "d168fd9aa9dcf66b0990cc9893452a28fc2c7ca8": {
    "at": 1796271959.924307
   }
  },
- "ready": {
-  "refactor/panes-without-app": {
-   "at": 1796273679.104172,
-   "lane": "A",
-   "on": {},
-   "sha": "c17adaf826a10ec0a3d5820c416ca69c4a626c8c"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
