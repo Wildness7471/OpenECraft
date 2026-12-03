@@ -29,6 +29,11 @@
    "lane": "B",
    "sha": "18e9fc4bd2d89cd4e2fb616d3cd31055831d8677"
   },
+  "feat/no-legacy-op": {
+   "at": 1796308745.5846744,
+   "lane": "A",
+   "sha": "ac4c04d9f4d6f53d96669945f2d8671fc656bd07"
+  },
   "feat/prop-arrangement-library": {
    "at": 1796251050.0374372,
    "lane": "B",
@@ -144,6 +149,9 @@
   "07e2f7b073705a46037bf9b74475350a736c989a": {
    "at": 1796278443.241468
   },
+  "0ab32daea8b6b66a039e5d6a898a8e6f11fb69a0": {
+   "at": 1796308745.5846756
+  },
   "10e18cada82754218eeb826de69936f9742fc529": {
    "at": 1796303496.502159
   },
@@ -205,16 +213,7 @@
    "at": 1796307243.7776277
   }
  },
- "ready": {
-  "feat/no-legacy-op": {
-   "at": 1796307512.4058096,
-   "lane": "A",
-   "on": {
-    "feat/typed-last-areas": "ef3f3989a85c5249bcc13a3ac5700dcdabe3a404"
-   },
-   "sha": "ac4c04d9f4d6f53d96669945f2d8671fc656bd07"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
