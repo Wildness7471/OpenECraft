@@ -46,7 +46,7 @@ Plant A/
 
 ### Journal lines
 
-One line per transaction, JSON, appended by a writer thread and flushed per transaction:
+One line per transaction, JSON, appended by a writer thread and handed to the operating system per transaction ([decision 1](#decisions-2026-12-03)):
 
 ```json
 {"seq": 4711, "client": "12", "time": "2026-12-03T14:05:09.120Z", "front_end": "editor", "command": "move_symbol", "ops": [{"set": {"id": "12.88", "prop": "pos", "old": [100, 80], "new": [120, 80]}}]}
@@ -82,7 +82,7 @@ One line per transaction, JSON, appended by a writer thread and flushed per tran
 
 ### History
 
-- A segment per client and editing session (`history/<client>/<date>-<session>.jsonl`), appended only by that
+- A segment per client, editing session and day ([decision 3](#decisions-2026-12-03); `history/<client>/<date>-<session>.jsonl`), appended only by that
   session, so two branches never append to the same file and merges never conflict.
 - Plain JSON lines in the working tree; git compresses them.
 - Each segment starts with the hash of the segment it follows (on the same client), so a missing or changed segment
@@ -117,7 +117,7 @@ by another program is merged, not overwritten.
 **PR 3 (M). Replay.** Open with replay, the hash check, the merge of stale ops and the dialog per property. Tests: kill
 after an op, replay over files changed by git, idempotent replay.
 
-**PR 4 (M). History.** Segments per client and session, hash chain, library revisions as entries; 3.15 builds its
+**PR 4 (M). History.** Segments per client, session and day, hash chain, library revisions as entries; 3.15 builds its
 queries, undo across sessions and the clean-up command on it. Tests: two branches merge their history without a
 conflict, a changed segment fails the chain.
 

@@ -11,7 +11,7 @@ versioned.
 - **Grouping:** a high-level operation, such as inserting a macro, is one transaction. A drag is one undo step.
 - **Journalled on every operation:** each operation is appended to the operation journal the moment it is made, so
   a crash of the app loses nothing that was done. A drag is written once, when it ends. The project's files follow
-  after a short idle time, on Save and on close ([ADR 0015](../adr/0015-json-project-store.md)).
+  in batches, after 2 s without an edit, at most every 10 s, on Save and on close ([ADR 0015](../adr/0015-json-project-store.md)).
 - **Fast opening:** the files hold the current state, so opening a project replays at most the few operations of the
   journal not yet folded into them. A long history costs disk space, not speed.
 - **Snapshots** mark revisions and branch points. A snapshot is the list of file hashes at that moment and keeps only
@@ -30,7 +30,7 @@ state.
   agent, plugin) and the command that produced it.
 - Every operation is appended, as it is made, to the operation journal (`journal/`), which also serves undo and
   sync; once its operations are folded into the project's files, they move to `history/`, which is part of the
-  project and committed to git: plain JSON lines (git compresses them), one segment per client and editing session
+  project and committed to git: plain JSON lines (git compresses them), one segment per client, editing session and day
   (`history/<client>/<date>-<session>.jsonl`), so two branches never append to the same file. Each segment records
   the hash of the segment it follows, so a missing or changed segment is noticed.
 - Revisions of library items are history entries too: the operation that changes an item records its new hash and
