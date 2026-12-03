@@ -89,7 +89,7 @@ of the moved modules or in `crates/openecraft-analysis/tests/it`, which may use 
 `testkit` through its feature of the same name. Core keeps what the registries share
 with the rest of the project: the check settings (`checks`: levels, switched off checks,
 accepted messages, scheme files), the registry types (`ext`), `Analysis` with its
-query databases (`CheckQueries` in `Cache`, `ReportDb` in `Analysis`: the analysis owns
+query databases (`CheckQueries` in `QueryDb`, `ReportDb` in `Analysis`: the analysis owns
 the caches of the reports and checks a host registers, so they cannot leave core) and the
 production wire list, which a core exporter writes.
 
@@ -209,9 +209,13 @@ refer to each other (the registry kinds take an `&Analysis`).
   history, the analysis (rebuilt after committed changes and language changes, with the
   reports and checks of the registry), the device index, the saved revision and the
   file name. It has no UI code and is unit tested; `App` adds the windows. The
-  analysis is incremental: `analysis::Cache` keeps the netlist scan of every page
-  (`netlist::Scans`, keyed by page id and a fingerprint of its wires and symbols), so
-  a change scans only the changed pages again; the checks run on several threads where
+  analysis is incremental: it owns a `analysis::QueryDb`, the query databases of the
+  index, the netlists, the panel wiring, the routing, the reports and the checks
+  (`openecraft-query`; there is no other path: a one-off `Analysis::build` runs the
+  same queries on a fresh `QueryDb`), so a change recomputes only the queries that
+  read it, and a page is scanned again only when its own page scan query is out of
+  date; the property test `crates/openecraft-analysis/tests/it/incremental.rs` compares
+  the kept results after random edits with a fresh recompute; the checks run on several threads where
   the platform has them (`analysis::par_map`, sequential in the browser).
 - `openecraft/src/autosave.rs` keeps the autosaved project and parts database in the
   app's `openecraft_ui::io::Store` (a file per key on the desktop, IndexedDB in the
@@ -221,7 +225,7 @@ refer to each other (the registry kinds take an `&Analysis`).
   (exports with an analysis of their own from `Session::snapshot`, reading model and
   parts files); `App` applies the results when they are there. After an edit that
   changes routes the session searches the 3D routing on another thread as well
-  (`Analysis::build_kept`, `routes_pending`). Without threads (the browser) the work
+  (`QueryDb::analyse_kept`, `routes_pending`). Without threads (the browser) the work
   is done at once.
 - `openecraft/src/updater.rs` updates the installed editor from the GitHub releases on a
   thread of its own (`openecraft_client::update`: the latest release, versions, the file

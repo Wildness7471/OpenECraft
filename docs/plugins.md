@@ -102,7 +102,11 @@ project and the language are as they were. A report added with `reg.report(…)`
 everything, so its table is computed again for every analysis, as before. A built-in
 report can set `Report::reads` (a function of a `Reader`, which gives the project through
 `project(&[Area::Layout, Area::Parts])`) to declare what it reads; its table is then kept
-while those areas do not change. The external protocol is unchanged.
+while those areas do not change. Checks are queries the same way: `reg.check(…)` reads
+everything and runs for every analysis, `Check::declared` names what it reads and its issues
+are kept in the `CheckQueries` of the session's `QueryDb` until that changes. A registry
+entry is the unit of the query; no front end keeps its own cache beside it. The external
+protocol is unchanged.
 
 Texts given as `&'static str` are English catalog entries (`tr_const!`, see AGENTS.md)
 and are shown translated. Issues of a check carry either a finished text

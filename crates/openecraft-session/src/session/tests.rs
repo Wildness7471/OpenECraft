@@ -355,8 +355,8 @@ fn without_threads_the_opened_project_is_analysed_once_its_loading_screen_was_sh
 fn a_routing_searched_elsewhere_is_awaited_and_taken() {
     let plugins = Plugins::new(Vec::<String>::new());
     let prj = (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "conveyor").unwrap().build)();
-    let mut elsewhere = Cache::default();
-    let found = Analysis::build_with(&prj, &mut elsewhere);
+    let mut elsewhere = QueryDb::default();
+    let found = elsewhere.analyse(&prj);
     assert!(!found.routing.items.is_empty());
     let searched = elsewhere.routing_searched().unwrap();
 
@@ -395,8 +395,8 @@ fn without_threads_the_routing_of_an_opened_panel_layout_is_searched_elsewhere()
     let plugins = Plugins::new(Vec::<String>::new());
     let prj = (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "conveyor").unwrap().build)();
     assert!(!prj.layout.enclosures.is_empty());
-    let mut elsewhere = Cache::default();
-    let found = Analysis::build_with(&prj, &mut elsewhere);
+    let mut elsewhere = QueryDb::default();
+    let found = elsewhere.analyse(&prj);
     let searched = elsewhere.routing_searched().unwrap();
 
     // The desktop builds it on another thread.
@@ -983,8 +983,8 @@ mod queries {
         // The netlist queries, the index and the panel queries compare the one page.
         assert_eq!(s.queries().compared(), 3);
         same_as_fresh(&s);
-        let mut fresh = Cache::default();
-        Analysis::build_with(&s.prj, &mut fresh);
+        let mut fresh = QueryDb::default();
+        fresh.analyse(&s.prj);
         assert_eq!(fresh.compared(), 3 * pages, "without a change set every page is compared");
     }
 
