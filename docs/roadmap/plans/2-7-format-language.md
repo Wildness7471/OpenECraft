@@ -22,6 +22,12 @@ edits the same tree. Roadmap done-when, made concrete:
 
 ## What exists today
 
+**State on `arch/next` `0f05c9ad` (2026-12-03).** PR 1 is merged (#84): the language core is
+`crates/openecraft-base/src/format_lang/` (`lex`, `parse`, `eval`, `print`, `value`, `suite.txt`, about 3,000 lines),
+with the step budget, and `formula.rs` is now the template dialect on top of it (`Dialect`, `Resolve`). PR 2 (#90,
+`FormatDef` on `PropDef`) is reviewed and waits in lane B. The list below is the state before PR 1 (`249fa02e`), kept
+for the steps that still cite it.
+
 - `crates/openecraft-base/src/formula.rs` (362 lines, tests in `formula/tests.rs`): the formulas of project templates.
   Recursive-descent parser straight to a value: numbers, quoted texts, names, `+ - * / ^`, `= != < <= > >=` (true is
   1), `&` (joins), `sqrt abs round ceil floor min max if step`. `Value` is `Num | Text`. `names()` lists the names.
@@ -31,7 +37,8 @@ edits the same tree. Roadmap done-when, made concrete:
   pattern, protection, override levels, `read_only`, `field`, `fallback`, but no format. Computed values are Rust
   (`properties.rs` `computed()`, `part_value`).
 - Read path: `properties::resolve` (Model level: PLC binding, part, read-only/field; then `CHAIN` own, device, symbol,
-  part, page, default), `get`, `get_value` (typed `PropValue` in `model/prop_value.rs`, quantity in SI).
+  part, page, project, default, the order of
+  [properties.md](../../architecture/properties.md#property-definitions)), `get`, `get_value` (typed `PropValue` in `model/prop_value.rs`, quantity in SI).
 - `schema.rs`: `Schema::of(prj)` with `by_id`, `by_name`, `by_short_name`; `schema::rename` keeps the ID and rewrites
   values and placed property keys (custom properties only). `schema/path.rs`: `Path::parse`, `resolve`,
   `resolve_with_unit`, hops `part` and `device` only, `Comparison` for `query_property`.

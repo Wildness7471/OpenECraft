@@ -1,7 +1,9 @@
 # Plan 3.1 + 3.2: project folder and `ProjectStore`
 
-Roadmap items [3.1](../phase-3-project-file.md#3-1) (project folder: `.oecproj`, `project.oecdb` saved per operation,
-library items as files, `.oecz`) and [3.2](../phase-3-project-file.md#3-2) (`ProjectStore` with SQLite).
+Roadmap items [3.1](../phase-3-project-file.md#3-1) (project folder: `.oecproj`, the project as split JSON files saved
+through a journal, library items as files, `.oecz`) and [3.2](../phase-3-project-file.md#3-2) (`ProjectStore` with the
+memory, folder and archive implementations). Written for a SQLite store; PR 3, 6 and 10 and the Strategy describe that
+path as it was built, and PR 11 (3.24) undoes it.
 Design: [ADR 0003](../../adr/0003-project-folder-and-store.md), [storage.md](../../architecture/storage.md),
 [versions.md](../../architecture/versions.md). Decisions used: 0.3, 0.6 (format 3, forward only), 0.8 (browser = OPFS,
 later). Base: branch `feat/object-ids-format-3` (item 2.1), assumed merged first.
@@ -14,8 +16,10 @@ journal (3.26) and a daily `.oecz` backup.
 
 ## Goal and done-when
 
-- 3.1: a project saves on every operation, survives a kill during a save, and round-trips through an `.oecz` archive in tests.
-- 3.2: the engine reads and writes only through `ProjectStore`, and one test suite runs against the SQLite implementation.
+- 3.1: a project survives a kill during a save, unchanged and changed, and round-trips through an `.oecz` archive in
+  tests. (Before 0.18: "saves on every operation"; saving every operation is now the journal of 3.26.)
+- 3.2: the engine reads and writes only through `ProjectStore`, and one test suite runs against every implementation
+  (memory, folder, archive). (Before 0.18: against the SQLite implementation.)
 
 ## Current state (base: `feat/object-ids-format-3`)
 
@@ -39,12 +43,13 @@ journal (3.26) and a daily `.oecz` backup.
   (`openecraft/src/conventions/tests.rs` `CORE_RULES`); the wasm clippy line covers `openecraft`, parts manager, website.
 - Library items (forms, title blocks, macros, parts used) live inside `Project` fields, not as files.
 
-## Target (summary only)
+## Target (summary only; since 0.18)
 
-Folder `Name/` with `Name.oecproj`, `project.oecdb` (SQLite, WAL), `library/<standard>/<kind>/*.json`, `documents/`,
-`models/`, `history/`, `backup.oecdb`, `.cache/`, `output/`, `.lock`; one `ProjectStore` trait with SQLite behind it
-(desktop and server) and the browser backend later (0.8, 3.14). Operations are transactions; open reads the current state,
-never replays the log. Tables and layout: storage.md.
+Folder `Name/` with `Name.oecproj`, `project.json`, `pages/`, `data/`, `library/<standard>/<kind>/*.json`, `documents/`,
+`models/`, `journal/`, `history/`, `backup.oecz`, `.cache/`, `output/`, `.lock`; one `ProjectStore` trait with the memory,
+folder and archive implementations, and the browser's OPFS later (0.8, 3.14), all through one file system layer. Open
+reads the current state from the files and replays at most the unfolded operations of the journal (3.26). Layout:
+storage.md. *Before 0.18 the target was `project.oecdb` (SQLite, WAL) and `backup.oecdb`.*
 
 ## Strategy (strangler)
 
@@ -103,7 +108,8 @@ server working until the last PR moves the default.
 
 **PR 7. `.oecz` of a project folder** (3.1)
 - `ARCHIVE_VERSION` 3: the folder as a ZIP (`.oecproj`, `project.oecdb` made with SQLite online backup, `library/`,
-  `documents/`, `models/`; no `history/`, `.cache/`, `output/`, never `.lock`). `archive::restore` / `read_project` keep
+  `documents/`, `models/`; no `history/`, `.cache/`, `output/`, never `.lock`). *Changed 2026-12-03: `history/` is
+  project data since 0.18 and goes into the archive by default; exporting without history is an option (3.15).* `archive::restore` / `read_project` keep
   reading versions 1 and 2. Unpack into a new empty folder. Round-trip test: folder, `.oecz`, folder, equal project.
 
 **PR 8. Library items as files** (3.1, mechanism only)
@@ -126,7 +132,7 @@ operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, 
   stay an export.
 - `.oecz` version 3 takes the database as a consistent copy made by the store (SQLite online backup), not the raw file.
 - The 3.1 done-when "survives a kill during a save" is then the kill test of PR 6 on the folder's own store; no journal
-  over the split files is needed here. The journal for JSON projects is item 3.24 (decision 0.17).
+  over the split files is needed here. The journal for JSON projects is item 3.26 (decision 0.18).
 - Tests: create, edit, reopen equal; a split-file folder converts; kill test through the folder; `.oecz` round trip.
 
 **PR 11. The project folder back on its JSON files** (3.24; added 2026-12-02; waits for decision 0.18)

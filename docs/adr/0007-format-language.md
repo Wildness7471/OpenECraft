@@ -7,9 +7,9 @@
 
 ## Context
 
-Computed texts exist in several unrelated forms today: the project-template formulas of
-`crates/openecraft-core/src/formula.rs` (numbers, strings, `if`, `step`, a handful of math functions), report column
-code in `crates/openecraft-core/src/reports/`, and per-feature text assembly in Rust. Reports, filters, labels and checks
+As of 2026-11-30, computed texts existed in several unrelated forms: the project-template formulas of
+`crates/openecraft-core/src/formula.rs` (since moved to `openecraft-base`) (numbers, strings, `if`, `step`, a handful of math functions), report column
+code in `crates/openecraft-core/src/reports/` (now `openecraft-analysis`), and per-feature text assembly in Rust. Reports, filters, labels and checks
 cannot share an expression, and a user cannot define a computed property without a code change.
 
 ## Decision

@@ -8,6 +8,16 @@ them; it says how to get there from the code as it is.
 Assumed base: item 2.1 (hidden `ObjectId`s, file format 3, branch `feat/object-ids-format-3`) has landed. Code cited
 below is from the `objectids` checkout (`fe9b5020`), read-only.
 
+**State on `arch/next` `0f05c9ad` (2026-12-03).** A1 to C3 are merged ([lane A](../progress/lane-a.md)):
+`openecraft-query` exists, `Session` owns a `QueryDb` (`session.rs`), change sets come from operations
+(`ChangeSet::of_ops`, `history.rs`), and `Scans`, `page_fingerprint` and `build_with` are gone, so the *Current state*
+below describes the code before the work. Still open: `routing3d::Cache` and the `kept`, `rerouted` and
+`routes_pending` fields are not queries yet (B4); 43 checks and 53 reports are on the ratchet `reads_everything.txt`;
+`Session::refresh` still runs `Index::build` every frame while editing and `refresh_analysis` runs the analysis with
+all checks on the UI thread; D1 to D3 wait. Measured at 2,000 pages and 80,000 devices, a full analysis takes 6.1 to
+6.3 s ([storage.md](../../architecture/storage.md#speed-of-the-storage-layer)). Phase E below (added 2026-12-03) is the
+work that brings an edit at that size under the 100 ms of [speed.md](../../architecture/speed.md).
+
 ## Goal and done-when
 
 Derived values (nets, cross references, checks, reports, routing, computed block properties) are queries that record what
@@ -170,8 +180,52 @@ also the test that enforces 2.3's "no write bypasses an operation".
 "Evaluating block properties": compile once per format, reverse index, large changes as a job. Blocked on the format
 language (2.7).
 
-**PR D3. Budgets in CI** (with 1.1). Benchmarks at 1,000 and 5,000 pages for: 10,000 affected block properties visible page
-< 100 ms, open with cached results computes nothing (needs 2.11).
+**PR D3. Budgets in the merge train** (with 1.1). Benchmarks at 500, 2,000 (80,000 devices) and 5,000 pages, run by the
+benchmark gate of the merge train: 10,000 affected block properties visible page < 100 ms, open with cached results
+computes nothing (needs 2.11). The edit benchmark goes through `History` and `set_changes` and includes the checks
+(`run_checks_in`), reports the time per step from `Progress`, and its limit (30 s today against the 100 ms target) is
+lowered as each step of Phase E lands (a ratchet).
+
+### Phase E: an edit at 2,000 pages (added 2026-12-03)
+
+Each step has the "edit invalidates it" and "unrelated edit does not recompute it" tests and a benchmark result in the
+PR.
+
+**PR E1 (S). No per-frame index.** `Session::refresh` stops calling `Index::build(&self.prj)` while editing and reads
+the index query of the `QueryDb`. Test: an idle frame and an edit frame compute the index once per change set.
+
+**PR E2 (M). Analysis off the UI thread.** `refresh_analysis` runs on a worker (the jobs API of 2.5, 1.3) with
+cancellation by revision; the browser keeps the synchronous path until 1.6. The UI shows the last complete results
+until the new ones arrive. Test: a slow check does not delay a frame; a newer revision cancels the older run.
+
+**PR E3 (S per check, L in all). Burn down `reads_everything.txt` by measured cost.** Profile every check and report on
+`bench_project(2000)` and declare the reads of the most expensive first. Until a global check is declared it runs as a
+cancellable background job after the edit, so the edit and the local checks (only for changed pages, through `Scope`)
+are not held up. The ratchet file lists each entry with its measured time and the burn-down follows that order.
+
+**PR E4 (M to L). Split the "rest" input.** The net and panel queries take the project minus its pages as one input
+(`netlist/queries.rs`, `analysis/queries.rs`), and `ChangeSet::of_typed` maps any device edit to `Area("devices")`, so
+one device edit rebuilds all connections and every panel query. Split it into keyed inputs by record group, the same
+groups as the `data/` files ([plan 3.25](3-25-readable-files.md)), devices by ObjectId, and areas (strips, cables,
+properties) of their own; `of_typed` emits the record key. Connections become a query per page merged with early
+cut-off; "conns" is no longer reset on every build; `Durability::High` only for libraries and symbols. Test: a device
+edit recomputes the connections of the pages that show that device only.
+
+**PR E5 (M to L). Shared pages and groups.** Pages and record groups are held as `Arc` and copied on write
+(`Arc::make_mut`), so query inputs, `History`, `Snapshot` and the writer share them; `set_input` compares pointers
+first. Today each query database keeps its own copy of every page (net, index, panels), `History`'s engine another and
+the session one more, and `Session::snapshot` deep-clones all of them. Test: a snapshot of 2,000 pages allocates no
+page; an edit copies one page.
+
+**PR E6 (M). Results cache keyed by file hashes** (with 2.11 and 3.27, one cache layer). The results of each page (its
+scan, index entries, local findings) are stored in `.cache/results/` keyed by the hash of its engineering file from the
+open cache, the engine version and the language; a reopen recomputes only changed pages and rebuilds global results
+from the cached page results. Test: reopening an unchanged 2,000-page project computes no page.
+
+**PR E7 (S to M). Memory and eviction.** Size accounting per query name; results of pages not shown are dropped after
+a number of revisions (they are recomputable) and inputs of removed pages are evicted (today they never are:
+`netlist/queries.rs`, `index/query.rs`). Decided 2026-12-03, replacing "decide in C1" of the risks. Test: removing
+500 pages frees their inputs; memory after an hour of edits stays within a bound.
 
 ## Parallelism and dependencies
 
@@ -180,6 +234,7 @@ A1 -+-> B1 -+-> B2 -> B3 -> B4 --+
 A2 -+        |                    +-> C1 -> C2 -> C3
 A3 -+        +-> B5, B6 (+ follow-ups, many parallel) --+
 2.3 -> D1 ; 2.6/2.7 -> D2 ; 1.1 -> D3 ; 2.5/1.3/1.6 -> visible-first job scheduling (C1 keeps a synchronous fallback)
+E1 now ; 2.5 -> E2 ; E3 any time, check by check ; 3.25 -> E4 ; E5 any time ; 2.11/3.27 -> E6 ; E7 after E5
 ```
 
 Item links: 2.3 is "assume lands later"; 2.4 starts on snapshot diffs and does not wait for it. 2.5 (jobs) and 1.3
@@ -210,7 +265,7 @@ whoever builds them before A1 merges. 2.11 (results cache) needs the stable inpu
   agree owners; 1.3 should build on A1's token rather than invent its own.
 - **WASM.** No threads in the browser until 1.6; queries must run single threaded and without `std::thread`; keep
   `cfg(target_arch)` out of the crate (AGENTS.md rule).
-- **Memory.** Memo tables for 5,000 pages; add size accounting and an eviction rule for non-visible results (decide in C1).
+- **Memory.** Memo tables for 5,000 pages and several copies of each page; Arc sharing (E5) and the eviction rule (E7).
 
 ## Tests per step (summary)
 
@@ -224,12 +279,10 @@ Convention: tests in `src/<module>/tests.rs`, never inline.
 
 ## Open questions for the maintainer
 
-1. Where does the engine sit: generic crate below `openecraft-core` (reusable, cleaner) or inside it (simpler access to
-   `Project`)? The plan assumes a generic `openecraft-query` that core depends on.
-2. Use the `salsa` crate or an own small engine? Salsa gives cancellation and durability but is heavy, changes its API often
-   and has unproven WASM behaviour with our snapshot model. The plan assumes own engine; confirm.
-3. Is it acceptable that checks and reports keep a coarse "reads everything" wrapper for a long time, with migration to
-   declared reads done check by check (after B5/B6)? Or must all be declared before C3?
+1. Where does the engine sit? Answered by [P-4](../decisions.md#p-4): a generic crate `openecraft-query`.
+2. `salsa` or an own engine? Answered by [P-4](../decisions.md#p-4): an own small engine.
+3. A coarse "reads everything" wrapper for a long time? Answered by [P-5](../decisions.md#p-5): allowed, with a ratchet;
+   the burn-down follows measured cost (E3).
 4. Granularity before 2.6: page-level keys plus coarse area keys (library, settings, layout per enclosure) are enough for
    B1-B4. Agree that property-level keys wait for D2.
 5. Who owns `history.rs` and `session.rs` between 1.2, 1.3 and 2.4 (one PR author at a time, to avoid conflicts)?

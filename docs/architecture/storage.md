@@ -16,8 +16,9 @@ Plant A/
                              object per line) and, when the page has drawn content, its graphics file
                              (`17.graphics.json`: lines, shapes, free texts, dimensions, pictures)
   data/                      records (devices, cables, terminal strips, …) grouped 16 of a kind per file by a key
-                             that follows from the ID; parts by manufacturer; `clients/<n>.json`, one file per
-                             client number; one file per area of the project-wide data
+                             that follows from the ID; one file per part, in a folder per manufacturer;
+                             `clients/<n>.json`, one file per client number; one file per area of the project-wide
+                             data
   journal/                   the operation journal: operations not yet folded into the files (not in git)
   revisions/                 revision snapshots: the list of file hashes at each revision and the files that
                              changed, once each by hash
@@ -52,18 +53,23 @@ Plant A/
   documents/                 embedded documents: datasheets, PDFs, pictures, DWG pages
   models/                    3D models of the parts, one folder per manufacturer
   output/                    exports made from the project: PDF, DXF, reports; can be deleted
-  history/                   the full history: folded operations as JSON lines, one segment per client and editing
-                             session; committed to git, like the rest of the project
+  history/                   the full history: folded operations as JSON lines, one segment per client, editing
+                             session and day (UTC); committed to git, like the rest of the project
   backup.oecz                one daily backup of the project (section [Backups and integrity](#backups-and-integrity))
   .cache/                    open cache, results cache and search indexes; can always be deleted and rebuilt
   .session                   the host of a shared session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share))
-  .lock                      who has the project open, while it is open
+  .lock                      held, with an exclusive lock of the operating system, by the program that writes the
+                             project; a second program joins it as a client (section [Several programs on one computer](collaboration.md#several-programs-on-one-computer))
+  .gitignore                 `journal/`, `.cache/`, `.session`, `.lock`, `output/`, `backup.oecz`
+  .gitattributes             no line-end conversion of any project file (`history/**` and `*.jsonl` included, so the
+                             hash chain of the history holds) and the merge driver for `project.json`, `pages/`, `data/`
 ```
 
 Pictures and models that belong to one library item sit in a folder of the same name beside its JSON file.
 
 The same folder serves local projects, server projects, client copies and archives. For sending by email, a project
-is packed into one archive file (`.oecz`) and unpacked again.
+is packed into one archive file (`.oecz`) and unpacked again; the archive holds `history/` unless it is exported
+without history (3.15).
 
 **The project file** ([EPLAN's link file](../eplan-reference/01-project.md), [E-01-041](../eplan-reference/01-project.md), [E-01-042](../eplan-reference/01-project.md)). Its benefits are kept here:
 
@@ -127,9 +133,19 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
 **Documents and models** are ordinary files with readable names. The project's records refer to each by its hidden ID.
 
 **In the browser** the project folder lives in the browser's private file system (OPFS). It is opened from and saved
-to a `.oecz` archive, or, in browsers that allow it, a folder on the computer.
+to a `.oecz` archive, or, in browsers that allow it, a folder on the computer. The first tab that opens a project is
+its host and writes it; a second tab joins that tab as a client, as a guest joins a shared session, and takes over
+when the host tab closes.
 
-**Hash and date together.** The hash (BLAKE3) says whether two copies differ. The item's history and its date say
+**One file system layer.** The stores, the operation journal and the caches reach files only through a small file
+system interface (read, write, rename, list with size and time, flush, lock), with one implementation per platform:
+the local disk on desktops and servers, OPFS through a worker in the browser, and later the app storage and document
+providers of tablets and phones, which hand out handles rather than paths. Nothing else in the engine calls the
+operating system's file functions.
+
+**Hash and date together.** The hash says whether two copies differ. Every hash of the project is BLAKE3: library
+items, `journal/folded.json`, the open cache, snapshots and the tracking of the split files (SHA-256 on `arch/next`
+today, changed with plan 3.25 PR 1). The item's history and its date say
 which copy is newer, so an older version is never taken over a newer one.
 
 - Every library item, document, model and cached result records the hash of its content.
@@ -157,7 +173,7 @@ are generated, and their user data sits on definition points of the page ([domai
 | Part | Design |
 | --- | --- |
 | Pages | Engineering file `pages/<id>.json` (`pages/0.17.json`): the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one property per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
-| Records | Grouped 16 of a kind per file by default (a project setting per kind: 1, 16, 64 or 256), by a key that follows from the ID: kind blocks or counter modulo N ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)), decided by benchmark; a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts have one file each, `data/parts/<prefix>/<rest of the number>.json`, the same file as in the parts library |
+| Records | Grouped 16 of a kind per file by default (a project setting per kind: 1, 16, 64 or 256), by kind blocks: aligned blocks of IDs reserved for the kind from the client's counter ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)); a file is named by its range (`data/devices/0.0-15.json`) and is a JSON object keyed by ID, one property per line. A record changes file only by the size rule (one above 64 KB gets a file of its own, named by its ID, and goes back below 48 KB) or a relayout of its kind. Parts have one file each, `data/parts/<prefix>/<rest of the number>.json`, the same file as in the parts library: the part number is written exactly in the file, and the file name is only a safe form of it |
 | Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
 | Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
 | Multilingual values | A small JSON object per value, one entry per language |
@@ -177,7 +193,7 @@ Plan [3.25](../roadmap/plans/3-25-readable-files.md) builds this form.
 written `"client.counter"` (`"3.17"`: object 17 of client 3); in memory it is a 64-bit number ([ADR 0001](../adr/0001-object-ids.md)).
 
 - Every object has a hidden ID: objects, geometry, connectivity, links, operations, snapshots, library items,
-  documents and models. A record's file is named by its ID.
+  documents and models. A record's file follows from its ID (its group's range, or the ID itself for a large record).
 - Objects refer to each other only by these IDs. A function points to its device by the device's ID; a definition
   point points to its line, or for an unplaced connection to its two connection points, by their IDs.
 - Device tags, page numbers, terminal numbers and other names are stored as properties. Renaming one changes a
@@ -199,13 +215,17 @@ written `"client.counter"` (`"3.17"`: object 17 of client 3); in memory it is a 
 - A project folder can live on a network share. Only one app ever writes its files there, the host of the session
   (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because file
   locks are unreliable when several computers write to a share.
+- A folder synchronised by a cloud service (OneDrive, Dropbox, Google Drive) serves one user at a time: the service
+  copies files late and cannot enforce the lock on `.session`, so two computers could each host and the service
+  would make conflict copies. The editor recognises such a folder, warns, and offers the project server or git for
+  a team.
 
 Resolves [AG-22](coverage.md#ag-22-exchange-foreign-ids-import-mapping-external-editing-export-profiles).
 
 Importers and exporters are plugins ([automation.md](automation.md#extension-points)); what follows is what the
 engine gives them so that every format behaves alike.
 
-**Foreign keys.** A table `foreign_key` has the rows (object ID, system, foreign ID), unique on (system, foreign ID).
+**Foreign keys.** Records of the kind `foreign_keys` hold (object ID, system, foreign ID), unique on (system, foreign ID).
 A system is a name such as a PLC exchange format, an automation markup language, a spreadsheet round trip or a
 customer's ERP. A foreign key is data of the project: it is set by an operation, so it is logged, undone and shared,
 and an object can have one per system.
@@ -254,7 +274,7 @@ Resolves [AG-24](coverage.md#ag-24-settings-levels-and-project-maintenance).
 **Levels.** A setting is a property with a definition, so the override levels of
 [properties.md](properties.md#property-definitions) apply: program default, company (a master library's
 `schemes/settings` item), workstation, user and project. The **project's settings are properties of the project
-row**, stored with the project and shared in a session; the other levels are files outside the project (the user's
+record**, stored with the project and shared in a session; the other levels are files outside the project (the user's
 and the workstation's profile, the master library), never part of it. A setting shows the level it comes from and
 can be reset to the level above ([E-01-010](../eplan-reference/01-project.md)).
 
@@ -272,7 +292,7 @@ maintenance entry).
 | Command | Kind | What it does |
 | --- | --- | --- |
 | Compress project | Batch of operations | Removes what a scheme names: unplaced functions and connections, unused data, completed-planning data, optionally limited by a filter of the structure ([E-01-110](../eplan-reference/01-project.md), [E-01-111](../eplan-reference/01-project.md)); previewed as a list |
-| Remove unused library items | Batch | Removes items nothing refers to, found through the links table |
+| Remove unused library items | Batch | Removes items nothing refers to, found through the index of links |
 | Remove resolved state | Batch | Drops finding states and counters whose findings or scopes no longer exist ([queries.md](queries.md#checks)) |
 | Reorganise | Job | Folds the operation journal into the files, rewrites every file in the current layout, removes files nothing refers to and rebuilds the caches; the integrity check runs after ([E-01-112](../eplan-reference/01-project.md)) |
 | Synchronise from a master or another project | Batch | Offers layers, property definitions, arrangements, check schemes, report templates and settings from a source with the diff of the hash and date rules above; the same mechanism as updating a library ([E-01-120](../eplan-reference/01-project.md), [E-01-121](../eplan-reference/01-project.md)) |
@@ -285,7 +305,10 @@ Compress never touches what the checks or a released revision need; it refuses a
 **Can a project be damaged?** A half-finished write cannot damage it. Every operation is appended to the operation
 journal at once; the files are written through the save journal (changed files beside the old ones, a journal that
 names them, then the renames), so after a crash or power cut the project is as it was before the save or after it,
-and the operation journal replays what was not folded yet. Library files are written to a temporary file and
+and the operation journal replays what was not folded yet. For a power cut this needs the order of a durable fold:
+the new files and the save journal are flushed to the disk before the renames, and the folder after them, before
+any journal line is dropped (plan [3.26](../roadmap/plans/3-26-operation-journal.md#folding); `arch/next` flushes
+nothing yet, so today only a crash of the app is covered). Library files are written to a temporary file and
 renamed. What can still damage a project is outside the software: a failing disk, a share that reports a write as
 done before it is, a bad text merge, or a project copied while it is open. Against these:
 
@@ -302,6 +325,10 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   operation journal and `history/`, so at most the last moment of work is lost.
 - **Copying safely:** copying or archiving a project from the app first folds the journal; the `.lock` file warns
   when a project is copied while it is open.
+- **Write errors:** when the journal cannot be written (disk full, a lost share or USB drive), the editor keeps the
+  operations in memory, turns read-only with a banner that says why, and writes them as soon as it can; a fold that
+  fails, or a rename refused because another program holds the file (antivirus, search indexer, sync tools on
+  Windows), is retried with backoff. Nothing confirmed is dropped.
 
 ## Speed of the storage layer
 
@@ -328,14 +355,17 @@ magnitude, not budgets:
 | Decision | Why |
 | --- | --- |
 | Operation journal | An operation is applied in memory first, so the screen shows it at once; a writer thread appends it to the journal within milliseconds. The UI never waits for the disk |
-| Fold after idle time | The changed files are written a few seconds after the last edit, on Save and on close, all in one save; a burst of edits writes each file once |
+| Batched folds | The changed files are written after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch and before a commit, all in one save; a burst of edits writes each file once |
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
-| Open cache | `.cache/open.bin` holds a binary image of the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated |
-| Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported |
+| Open cache | `.cache/open.bin` holds a binary image of the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed |
+| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hash of the page's engineering file, the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones |
+| Indexes at open | The in-memory indexes the engine needs are named and kept in the open cache with the model, so an open does not scan every record: links back to their source, objects made by a generator, finding states by key, library keys, and the last change of each object and page (revision, author, time), derived from `history/` and the journal rather than stored in the files |
+| Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported. On tablets and phones this is required, not only faster: memory, not time, is the limit there |
+| Shared pages | Pages and record groups are shared, not copied (`Arc` with copy on write), between the project, the undo history, the inputs of the queries, snapshots and the writer, so a page is held once in memory and a snapshot costs no copy |
 | Compact memory model | Objects sit in arrays indexed through their ID; property IDs are small integers; numbers are stored in SI units; repeated texts are stored once |
 | Navigation indexes in memory | Device to functions, connection point to target, page to objects, cable to cores. Each operation updates them, so a path step is a lookup, not a search |
-| Browser | The same files in the browser's private file system (OPFS), written by a worker |
+| Browser | The same files in the browser's private file system (OPFS), written by a worker through the file system layer; one tab hosts, others join it |
 
 **Objects with hundreds of properties.** A placed function may have 600 to 1,000 properties. It stays fast because:
 

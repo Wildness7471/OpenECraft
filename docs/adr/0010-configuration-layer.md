@@ -38,7 +38,8 @@ external tool.
 - Positive: generation of whole projects from a configuration, with regeneration that is safe for hand edits; a clear
   place for the existing options and generation rules to grow.
 - Negative: the largest scope decision of the roadmap; a class model, an editor and a job path to build and test; the
-  provenance field must be added to operations.md and to the stored rows early, even before the layer exists.
+  provenance field must be a property of the made objects' records early, even before the layer exists (amended
+  2026-12-03: a record property, not a field of the operations; [configuration.md](../architecture/configuration.md)).
 - Rules out: ending at macros and options only, and a separate configuration product beside the editor.
 
 ## Alternatives considered

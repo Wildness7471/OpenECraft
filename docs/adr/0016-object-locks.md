@@ -32,16 +32,21 @@ the engine writes the page file with both changes.
   name. Others see locked objects marked in their colour of presence.
 - **Bulk operations** (renumbering, a macro update, an import) take the locks of every object they touch at once or
   are refused with the list of holders. Released revisions stay write-protected.
-- **Without a session** (offline edits replayed later, branches, git merges) there is nothing to lock: the rule per
-  property of collaboration.md decides, and the user is told.
+- **Without a session** (offline edits replayed later, branches, git merges) there is nothing to lock: the user
+  decides each conflict on one property ([collaboration.md](../architecture/collaboration.md)).
+- **Same property in live editing:** when an operation reaches the writer for a property changed since its author
+  saw it (a lease that ran out, an edit made without a lock), the writer holds it back and shows its author both
+  values; the author decides (added 2026-12-03).
 
 ## Feasibility (checked 2026-12-03, upstream `984c1f4`)
 
 The project server already has what object locks need, keyed by page: `Sessions::lock` in
 `project-server/src/sessions.rs` takes all targets of a request or none, a session keeps its locks alive by heartbeat
 and loses them when it ends, and `collab::Target` names what is locked (`Project`, `Page(id)`). Object locks add a
-target `Object(ObjectId)` and an index from ObjectId to holder (today's `locks()` scans every session, which is fine
-for pages, not for thousands of objects). They need ObjectIds on every object (2.1, 2.2) and operations that name the
+target `Object(ObjectId)` and an index from ObjectId to holder (today's `locks()` scans every session and `lock()`
+every lock, which is fine for pages, not for thousands of objects). The 30 s lease per lock is new work too: today a
+server lock ends only with its session, 90 s after the last of its heartbeats every 15 s (`collab.rs`,
+`sessions.rs`; checked on `arch/next` `0f05c9ad`). They need ObjectIds on every object (2.1, 2.2) and operations that name the
 objects they change (2.3), so the writer can check each operation against the table. Item 5.17 builds them; the page
 locks of today's server stay until it ships.
 

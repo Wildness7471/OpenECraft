@@ -2,7 +2,7 @@
 
 Roadmap item [2.6](../phase-2-object-model.md#2-6) (size L, needs 0.5 and 2.1). Decision:
 [ADR 0005](../../adr/0005-schema-registry.md). Design: [properties.md](../../architecture/properties.md#property-definitions),
-[storage.md](../../architecture/storage.md) (rows, columns, speed), [versions.md](../../architecture/versions.md#schema-evolution-and-versions).
+[storage.md](../../architecture/storage.md) (files, speed), [versions.md](../../architecture/versions.md#schema-evolution-and-versions).
 This plan assumes item 2.1 (hidden ObjectIds, file format 3, client table, branch `feat/object-ids-format-3`) has landed.
 Cited code is the checkout `.claude/worktrees/objectids` (base `fe9b5020`).
 
@@ -10,7 +10,8 @@ Cited code is the checkout `.claude/worktrees/objectids` (base `fe9b5020`).
 
 Every property, built-in or custom, is one definition in a schema registry with a hidden permanent ID, a dotted name,
 object kinds, a value type, a unit group (SI storage), input kind, default, bounds, pattern, protection and override
-levels. Values are rows keyed by (object ID, property ID). Roadmap done-when: **a custom property with a unit is added,
+levels. Values are keyed by (object ID, property ID): a sorted list in memory, a JSON object per object in the files
+([ADR 0005 amendment](../../adr/0005-schema-registry.md#amendment-2026-12-03)). Roadmap done-when: **a custom property with a unit is added,
 stored, queried and shown without a code change, covered by a test.** Added = through the API command and the editor
 dialog; stored = saved and reloaded; queried = found by property path and unit-aware comparison from API, CLI and MCP;
 shown = in the property dialog, a table column and a report, converted to the unit the view asks for.
@@ -50,13 +51,15 @@ validation and protection enforcement (2.36), regions (2.37). 2.6 leaves the slo
 
 See the architecture; only the shape that drives the steps:
 
-1. `PropId` (permanent, u32 in memory, from the client-numbered ID space of 2.1) plus name, displayed name, kinds, type,
+1. `PropId` (permanent; today a u32 with a range per client, to become an ObjectId written `"client.counter"`, see
+   [Later](#later-not-26-depends-on-3132)) plus name, displayed name, kinds, type,
    unit group, input, default, bounds, pattern, protection, override levels, deprecated.
 2. `Schema` registry in core: built-in table + project/library definitions; lookup by ID, full name, short name.
 3. `PropValue` typed (bool, int, decimal, text, date, datetime, multilingual text, quantity in SI, link), rows
    `(ObjectId, PropId) -> PropValue`; text API kept as a shim.
 4. `units` module: groups (length, power, current, voltage, ...) with SI factors, parse "5.5 kW", format in a wanted unit.
-5. Resolution chain own, device, region, part, symbol, page, default; result never stored.
+5. Resolution chain of [properties.md](../../architecture/properties.md#property-definitions): own, device, region,
+   symbol, part, page, project, default; result never stored.
 6. Property path resolver (`device.part.rated_voltage`, short names, indices) used by queries and later by formats (2.7).
 7. Unknown properties (IDs not in the registry) are kept on save.
 
@@ -126,7 +129,7 @@ functions. No step changes a stored value's meaning without an upgrade step in `
 
 ### PR 6: Resolution chain and `origin`
 - Replace the ad-hoc order in `properties::get` with a chain of providers: own value, device, region (empty slot until
-  2.37), part, symbol (function definition `defaults`), page, definition default. Mapping of today: `defaults` of the
+  2.37), symbol (function definition `defaults`), part, page, project, definition default (built as `CHAIN`). Mapping of today: `defaults` of the
   function definition = symbol level; `fallback` = device/part level where it already points there; keep `Origin`
   variants and add `Device`, `Part`, `Symbol`, `Page`. The result is never stored.
 - Tests: table of every level present/absent; moving the order is not possible by data; a test that `get` with the
@@ -166,7 +169,10 @@ functions. No step changes a stored value's meaning without an upgrade step in `
 Properties written as a JSON object per object, keyed by property ID, one object per line of the split files (item
 3.25, [ADR 0015](../../adr/0015-json-project-store.md)); the `PropRows` sorted vec is the in-memory form, so the change
 is storage only. Move built-in text values from `values` maps to rows by an
-upgrade step once 3.2 lands; delete `Values` and the shim then.
+upgrade step once 3.2 lands; delete `Values` and the shim then. With it (amended 2026-12-03,
+[ADR 0005](../../adr/0005-schema-registry.md#amendment-2026-12-03)): `PropId` becomes an ObjectId, written
+`"client.counter"`; built-in properties keep fixed IDs of client 0, custom ones take IDs from the client's counter, and
+an upgrade step maps the old `u32` IDs (`(client + 1) << 16` ranges) to them.
 
 ## Order and parallelism
 
@@ -209,7 +215,8 @@ PR: `cargo test --workspace`, clippy for desktop and wasm targets (AGENTS.md); u
 2. Stored unit of existing built-in properties (`Real` with `unit` such as kW): keep their legacy stored unit until an
    upgrade step after 3.2, or convert to SI at once in the format step? The plan keeps the legacy unit (no value changes).
 3. Built-in property IDs: reserve a fixed range (for example below 100,000, client-independent) in `ROWS`? The plan
-   assumes yes, so every client has the same ID for `device.rated_voltage`.
+   assumes yes, so every client has the same ID for `device.rated_voltage`. Decided 2026-12-03: fixed IDs of client 0
+   ([ADR 0005](../../adr/0005-schema-registry.md#amendment-2026-12-03)).
 4. Done-when says "stored, queried": is storage in the JSON project file plus the in-memory row table acceptable for
    2.6? Decided by [0.18](../decisions.md#d-0-18): the JSON files are the store, there are no typed columns.
 5. Short names and EPLAN numbers: the current keys (`device.rated_voltage`) are already dotted. Keep them as the

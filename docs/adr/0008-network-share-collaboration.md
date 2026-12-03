@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-11-30 |
+| **Status** | Accepted 2026-11-30; amended 2026-12-03 (see Review) |
 | **Roadmap item** | [0.15](../roadmap/phase-0-decisions.md#0-15) |
 
 ## Context
@@ -23,9 +23,11 @@ On a shared folder, **the app of one user hosts the session and the others join 
 - Guests read the session file and connect directly over the local network with the team-server protocol. Each takes its
   own client number ([ADR 0001](0001-object-ids.md)).
 - Only the host writes the database, in exclusive mode (so the WAL journal works on the share). The host puts every operation
-  in order ([ADR 0002](0002-operations-write-path.md)) and broadcasts it; conflicts are decided per property.
+  in order ([ADR 0002](0002-operations-write-path.md)) and broadcasts it; conflicts are decided per property. *(Amended: the
+  host writes the JSON files and the operation journal, and the user decides a conflict on one property; see Review.)*
 - The host hands over when it closes; when the heartbeat stops a guest takes over after a few seconds, the database recovers
-  from its journal, and guests resend unconfirmed edits. Every takeover raises a session number, and a host that finds a
+  from its journal, and guests resend unconfirmed edits. *(Amended: the new host replays the old host's operation journal;
+  see Review.)* Every takeover raises a session number, and a host that finds a
   higher one stops writing and rejoins as a guest.
 - A project can name a permanent owner machine that hosts whenever it runs.
 - The connection is encrypted and guests check the host's certificate against the session file. Only people who can read
@@ -49,7 +51,7 @@ On a shared folder, **the app of one user hosts the session and the others join 
 - **Peer-to-peer CRDT.** No host, but CRDTs are ruled out for property-level rules and rights
   ([README of the architecture](../architecture/README.md)).
 
-## Review 2026-12-02
+## Review 2026-12-02 and 2026-12-03
 
 The decision also stands with [ADR 0015](0015-json-project-store.md) (accepted 2026-12-03): the host is still the only writer, of the project's
 JSON files and operation journal instead of a database, and an atomic rename replaces SQLite's exclusive mode. A
@@ -62,6 +64,12 @@ writers); every save also checks the session number. The host writes its state i
 client number, session number, heartbeat, last folded operation, journal segment, save in progress, address,
 version) so the next host knows where it stands, and a takeover is recorded there. 5.11 proves it with a failure
 test: a host stalled in the middle of a save cannot change a file after the takeover.
+
+Also decided 2026-12-03: a conflict on one property is decided by the user, in a replay and in live editing (the
+host holds the later edit back and shows its author both values). The same host and guest rule serves two programs
+on one computer (the editor and an agent, two browser tabs): the first is the host, the next joins it as a client
+([collaboration.md](../architecture/collaboration.md#several-programs-on-one-computer)). Cloud-synced folders cannot
+enforce the lock on `.session` and serve one user at a time.
 
 ## Links
 

@@ -18,17 +18,19 @@ rejects.
   cannot edit them until the edit ends, the holder disconnects or a 30 s lease runs out; an operation on an object
   another client holds is rejected with the holder's name. Locks belong to objects, not files: two people edit
   different symbols of one page at once, and the writer writes the page file with both changes.
-- **Conflicts per property where nothing can lock:** edits made offline and replayed later, branches and git merges
-  never conflict on different objects or properties. For the same property the later edit wins and both users are
-  told.
+- **Conflicts per property:** edits made offline and replayed later, branches and git merges never conflict on
+  different objects or properties. For the same property the user decides, in every mode: a replay or merge shows
+  both values per object and property, and in live editing, where locks make it rare (a lease that ran out, an
+  edit made without a lock), the writer holds the later edit back and shows its author both values; the author
+  decides which stays.
 - **Deleted objects:** an edit to an object someone else has deleted is rejected, and its author is told.
 - **Automatic names are given by the host.** An operation that needs the next free device tag, wire number or page
   number asks for it, and the host fills it in when it puts the operation in order. Two people inserting a contactor
   at the same moment therefore get `-K5` and `-K6`, not two `-K5` that would be merged into one device.
 - **Presence and offline:** live cursors, selections and locked objects; offline edits are replayed on reconnect;
   bulk operations lock every object they touch or are refused; released revisions are write-protected.
-- **Client numbers:** each user, device, agent or branch that joins gets one (section [IDs](ids-and-names.md#ids)), so offline edits
-  never collide.
+- **Client numbers:** each user, device, agent or branch that joins gets the lowest unused one (section
+  [IDs](ids-and-names.md#ids)), so offline edits never collide.
 - **Protocol:** versioned WebSocket messages `Join`, `Ops`, `Ack` / `Reject`, `Broadcast`, `Presence`, `Results` and
   `Fetch`. Today's page-lock server keeps working until co-authoring ships.
 
@@ -45,7 +47,7 @@ session, as the team server would; the others join it.
 3. **One writer.** Only the host writes the project's files and operation journal on the share
    ([ADR 0015](../adr/0015-json-project-store.md)); guests never write them. The host also holds the object locks.
 4. **Editing.** Guests see their own edits at once; the host puts every edit in order and sends it to all.
-   Conflicts are handled per property, as on the server. Others' edits arrive within 1 to 5 ms on a local network.
+   Conflicts on one property are decided by the user, as on the server. Others' edits arrive within 1 to 5 ms on a local network.
 5. **Handing over.** When the host closes the project, it hands the role to a connected guest, which already holds
    the current state and takes over writing.
 6. **Host crash.** When the heartbeat stops, a guest takes over after a few seconds: it finishes or rolls back the
@@ -76,6 +78,27 @@ the host.
 **When guests cannot reach the host,** for example behind a firewall, they open the project read-only and are told
 why. A user who works alone can also check the project out: the project is locked for others, edited in a local
 working copy at local speed, and written back to the share as one complete replacement on closing.
+
+**Cloud-synced folders** (OneDrive, Dropbox, Google Drive) cannot enforce the lock on `.session` and copy files late,
+so they serve one user at a time; the editor warns when a project in such a folder is opened for a shared session
+([storage.md](storage.md#interchange)).
+
+## Several programs on one computer
+
+Two programs may open the same project folder on one computer: the editor and an AI agent through the command line
+or MCP, two editor windows of different installs, or two tabs of the web editor. The same rule as on a share applies,
+with the same protocol over a local connection, so there is always one writer:
+
+- **The first program to open the project is its host.** It holds `.lock` with an exclusive lock of the operating
+  system (on a local disk) and writes `.session` with a local address. In the browser the first tab is the host and
+  holds the project's OPFS files.
+- **The next program joins as a client.** It reads `.session` and sends its operations to the host, which puts them
+  in order and writes them; it never writes the files. A command line run that finds a host does the same, so an
+  agent's edits appear in the open editor at once. Browser tabs reach the host tab through a channel of the browser.
+- **Handing over.** When the host closes, a connected client takes over writing, as on a share; when the host
+  crashes, its lock ends with it and the next program takes over and replays the journal.
+- Before item [5.14](../roadmap/phase-5-co-authoring.md#5-14) brings live agents, a client that cannot join opens the
+  project read-only and says why.
 
 ## Working sections and subprojects
 

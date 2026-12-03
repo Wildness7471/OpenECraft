@@ -2,7 +2,8 @@
 
 Every decision the roadmap needs, decided or open, in one list. Decided ones record the choice and the date; open ones
 state the question, the options and the recommendation. IDs are stable: `D-AGnn` for the architecture gaps of
-[coverage.md](../architecture/coverage.md), `0.n` for the items of [phase 0](phase-0-decisions.md), `D-OQn` for the
+[coverage.md](../architecture/coverage.md), `0.n` for the items of [phase 0](phase-0-decisions.md), `D-Sn` for the decisions on storage and sharing of
+2026-12-03, `D-OQn` for the
 [open questions](../architecture/open-questions.md) of the architecture.
 
 ## Architecture gaps
@@ -53,6 +54,28 @@ The questions of [open-questions.md](../architecture/open-questions.md):
 | <a id="d-oq5"></a>5 | Support window: see 0.7 | 2026-11-30 |
 | <a id="d-oq6"></a>6 | Full history on by default, with a clean-up command; exports leave it out unless asked | 2026-11-30 |
 | <a id="d-oq7"></a>7 | Exports carry stable IDs derived from the project and object IDs (name-based UUIDs) in every format with an ID field; imports match by ID first, then by tag | 2026-11-30 |
+
+<a id="d-2026-12-03"></a>
+## Storage, journal and sharing (2026-12-03)
+
+Decided in the review of the architecture and the roadmap on 2026-12-03, after decisions 0.18 and 0.19. Items
+[3.26](phase-3-project-file.md#3-26), [3.28](phase-3-project-file.md#3-28), [3.30](phase-3-project-file.md#3-30),
+[5.11](phase-5-co-authoring.md#5-11), [5.17](phase-5-co-authoring.md#5-17) and [5.18](phase-5-co-authoring.md#5-18)
+carry them out.
+
+| ID | Decision |
+| --- | --- |
+| <a id="d-s1"></a>D-S1 | Two edits of the same property: the user decides, everywhere: in a live session, on a replay after a pull and for offline edits. Edits of different properties merge without a question. |
+| <a id="d-s2"></a>D-S2 | One writer per folder, also on one computer: the first program to open a local folder hosts, a second (an editor, the command line, an MCP agent) joins it as a client through `.session`, and the host hands over when it closes. In the browser the first tab of a project hosts and a second tab joins it as a client. |
+| <a id="d-s3"></a>D-S3 | The part number is written exactly inside its file; the file name is only a safe representation of it (characters a file system refuses and reserved names escaped, a hash suffix when long, case clashes reported by `check`). |
+| <a id="d-s4"></a>D-S4 | IDs: each client's counter counts up from 0. Client numbers are a random unused number per working copy, registered in `data/clients/<n>.json`. A clash (two copies took the same number before either pushed) is found on pull or merge and resolved before the merge: the local copy takes a new client number and its unpushed objects and their references are renumbered. A join to a shared session or the server takes the lowest unused number. |
+| <a id="d-s5"></a>D-S5 | One hash algorithm, BLAKE3, for file hashes, `folded.json`, the open cache, snapshots and library items. |
+| <a id="d-s6"></a>D-S6 | History segments are dated in UTC; the command line and MCP append to one segment per client and day, not one per run; every line carries a version, the host's sequence number and the session. |
+| <a id="d-s7"></a>D-S7 | A `.oecz` archive carries the history by default; an export without history is a choice. |
+| <a id="d-s8"></a>D-S8 | Synced folders (OneDrive, Dropbox) are fine for one user and not supported for shared sessions, which they cannot lock; the editor detects them and warns. |
+| <a id="d-s9"></a>D-S9 | Durability: a fold flushes the new files, then the save journal, renames, then flushes the folder; a journal that cannot be written turns the editor read-only with a banner, keeping the operations in memory. |
+| <a id="d-s10"></a>D-S10 | The project's files are read and written through one file system layer with an implementation per platform (desktop, OPFS, Android, iOS); git in the editor is desktop only, other platforms work on git projects through the project server. |
+| <a id="d-s11"></a>D-S11 | Roadmap order: the **Needs** of an item decide when it can start, not its phase; 2.3 is finished before 1.2 and 1.3; the jobs API (2.5) comes before 1.3 and 1.6; 1.7 is folded into 5.17. |
 
 ## Provisional defaults
 

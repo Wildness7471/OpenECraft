@@ -46,11 +46,11 @@ class with one instance in the project.
 
 ## Model
 
-Two kinds of rows, one in the library and one in the project.
+Two kinds of records, one in the library and one in the project.
 
 ### Component classes (library kind `component_class`)
 
-A class is one JSON library item ([storage.md](storage.md#storage)), like a macro or a symbol. Its rows:
+A class is one JSON library item ([storage.md](storage.md#storage)), like a macro or a symbol. Its parts:
 
 | Part | Holds |
 | --- | --- |
@@ -70,19 +70,20 @@ through children (rejected on save).
 Library rules of [storage.md](storage.md#storage) apply: the project keeps a copy of each item it uses, and a newer
 library copy is offered with a diff (compared by hash and history).
 
-### Configuration instances (project rows)
+### Configuration instances (project records)
 
-| Table | Fields |
+| Record kind | Fields |
 | --- | --- |
 | `config_instance` | ID, class ID and version, name, structure identifiers (where it lands in the project), `state` (`current`, `outdated`, `generated`) |
 | `config_value` | Instance ID, parameter ID, value, `source` (`user`, `default`, `rule`, `data_source`) |
-| `config_child` | Instance ID, parent instance (or null), child slot ID, resolved class, enabled flag; one row per component of the resolved tree |
-| `config_generation` | ID, instance ID, batch ID (the operation batch), time, author, inputs hash, summary |
+| `config_pin` | Instance ID, child slot path, enabled flag; one record per component a person switched on or off by hand |
+| `config_generation` | ID, instance ID, batch ID (the operation batch), inputs hash, summary; author and time come from the history entry of the batch |
 
-`config_child` is the tree of components the rules resolve; a switched-off component stays as a row with
-`enabled = false` and is skipped by generation and by formulas ([E-28-009](../eplan-reference/28-engineering-configuration.md)).
-The tree is a derived query over the class and the values; it is stored only so that a regeneration can tell what
-changed and so that a person can pin a component on by hand (`source = user`).
+The tree of components the rules resolve is a derived query over the class, the values and the pins, never stored; a
+switched-off component is in it with `enabled = false` and is skipped by generation and by formulas
+([E-28-009](../eplan-reference/28-engineering-configuration.md)). Only the pins a person sets are stored (`config_pin`).
+A regeneration tells what changed from the provenance of the objects the last generation made, not from a stored
+tree.
 
 Values with `source = user` survive a re-resolution; values with `source = rule` are recomputed. This is the same split
 the properties use between a typed value and a format ([properties.md](properties.md#block-properties-and-formats)).
@@ -122,7 +123,7 @@ An output is a recipe on a class: it names an operation or a template and the ex
 | Output | Result in the project | EPLAN rows |
 | --- | --- | --- |
 | `schematic` | A page or fragment from a page macro, or a window macro placed with a value set, under the instance's structure identifiers; connections by plug and socket matching | [E-28-031](../eplan-reference/28-engineering-configuration.md), [E-28-033](../eplan-reference/28-engineering-configuration.md), [E-28-034](../eplan-reference/28-engineering-configuration.md), [E-28-012](../eplan-reference/28-engineering-configuration.md) |
-| `layout` | Parts placed in a 3D layout space by mounting surface, handle and mate or by coordinate ([layout-3d.md](layout-3d.md), being written) | [E-28-037](../eplan-reference/28-engineering-configuration.md), [E-28-038](../eplan-reference/28-engineering-configuration.md) |
+| `layout` | Parts placed in a 3D layout space by mounting surface, handle and mate or by coordinate ([layout-3d.md](layout-3d.md)) | [E-28-037](../eplan-reference/28-engineering-configuration.md), [E-28-038](../eplan-reference/28-engineering-configuration.md) |
 | `devices` | Devices, parts and function templates, with names from the numbering schemes | [E-28-011](../eplan-reference/28-engineering-configuration.md) |
 | `plc` | PLC structure and addresses ([domain-model.md](domain-model.md#plc-structure)); the address functions calculate them | [E-28-011](../eplan-reference/28-engineering-configuration.md) |
 | `text` | A text, HTML or XML file from a template with control structures, formulas and replace parameters | [E-28-029](../eplan-reference/28-engineering-configuration.md), [E-28-030](../eplan-reference/28-engineering-configuration.md) |
@@ -143,14 +144,14 @@ Resolves the provenance rule of AG-06 option B.
    ([automation.md](automation.md#agents-and-automation)).
 3. **Apply.** The operations run as one [batch](operations.md#operations-and-history), one undo step. Recomputing and
    redrawing wait until the batch ends.
-4. **Record.** A `config_generation` row stores the batch ID, the author and the inputs hash.
+4. **Record.** A `config_generation` record stores the batch ID, the author and the inputs hash.
 
 **Provenance.** Every object a generation makes carries a *provenance* field: generator (the instance ID and the output
-ID), input hash (parameter values and class versions it read) and batch ID. The field is stored on the row, so it
-travels with copy, move and merge, and the query `made_by(instance, output)` is an index lookup. It is proposed as a
-field of the operations in [operations.md](operations.md#operations-and-history) (a decision recorded in
-[open-questions.md](open-questions.md) when the field is added there), and is the same field the generated report pages
-and generated pages of [domain-model.md](domain-model.md#page-kinds) use; those two files name AG-06 for it.
+ID), input hash (parameter values and class versions it read) and batch ID. The field is a property of the made
+object's record, written by the operation that creates it like any property, so it travels with copy, move and merge
+and operations need no field of their own. The query `made_by(instance, output)` is a lookup in an in-memory index
+kept in the open cache ([storage.md](storage.md#storage)). It is the same field the generated report pages and
+generated pages of [domain-model.md](domain-model.md#page-kinds) use; those two files name AG-06 for it.
 
 **Regeneration rules.**
 
@@ -160,9 +161,9 @@ and generated pages of [domain-model.md](domain-model.md#page-kinds) use; those 
   moved parameter does not recreate everything. The matching object keeps its ID, so references, numbers and data
   entered on it stay.
 - A generated object a person edited is detected by comparing it with the object the last generation made (the stored
-  inputs hash and the object's own change count). The plan lists such an object as a *conflict*. The default resolution,
-  set per output, is `keep` (the edit wins and the object leaves the generated set), `replace` or `ask`. Which default
-  fits is an open point for the user; the recommendation is `ask` on a person's run and `keep` on a job.
+  inputs hash and the object's last change, taken from the history index). The plan lists such an object as a
+  *conflict*, and the user decides: `keep` (the edit wins and the object leaves the generated set) or `replace`. A job
+  never decides alone: it keeps the edit and lists the conflict for a person (decided 2026-12-03).
 - A component that is switched off has its generated objects deleted by the plan, and they come back with the same
   keys when it is switched on. This is the opposite of the project options question
   ([D-AG05](../roadmap/decisions.md#d-ag05), open): a switched-off *option* keeps or moves the content of a macro, while
@@ -206,7 +207,8 @@ and generated pages of [domain-model.md](domain-model.md#page-kinds) use; those 
   run by the command line, the MCP server or a schedule; the project server keeps the results, with a retention
   setting ([E-28-018](../eplan-reference/28-engineering-configuration.md)).
 - **Several people.** Two people generating the same instance is a conflict of the batch rules of
-  [collaboration.md](collaboration.md); the instance row is lockable like a page.
+  [collaboration.md](collaboration.md); a generation takes the object locks of the instance and of every object it
+  will change at once, as a bulk operation, or is refused ([ADR 0016](../adr/0016-object-locks.md)).
 
 ## The editing pane
 
@@ -252,9 +254,8 @@ a plugin adds an output kind (for a PLC vendor, say) the way it adds a report.
 
 ## Open points
 
-1. Provenance field on operations: to be added to [operations.md](operations.md#operations-and-history) by the owner
-   of that file (AG-06 resolution).
-2. Default for a conflict on a regenerated, hand-edited object (`keep`, `replace`, `ask`).
+1. Provenance: decided 2026-12-03, a property of the made object's record (above), no field of the operations.
+2. Conflict on a regenerated, hand-edited object: decided 2026-12-03, the user decides (above).
 3. How much of the EPLAN formula reference the format language needs added; check against
    [properties.md](properties.md#formula-additions).
 4. [D-AG05](../roadmap/decisions.md#d-ag05) is open; this file does not depend on its answer.

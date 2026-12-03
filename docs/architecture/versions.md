@@ -7,17 +7,19 @@ app.
 
 | Change | How it is done |
 | --- | --- |
-| Add a property or kind | A registry entry and a new version; a shipped property also gets its column in the upgrade step |
+| Add a property or kind | A registry entry and a new version; values of a shipped property are moved into it by the upgrade step |
 | Rename | A forward upgrade step |
 | Remove | Move the data first |
 
-Old operations are upgraded when read, never rewritten.
+Old operations are upgraded when read, never rewritten. Every line of the operation journal and of `history/` names
+the version of its operation format (`"v"`), so a reader knows which upgrade steps to apply.
 
 - **Forward only:** files are upgraded on open. This also fixes silent data loss: today's model drops unknown fields
   on save.
 - **Old files always open:** upgrade steps are kept, plus a standalone converter for very old formats, because machine
   documentation must stay readable for years.
-- **Baseline:** the first release with this architecture, file format 3, is the start. From then on every version
+- **Baseline:** the format of the first release with this architecture is the start (`arch/next` writes format 4
+  today). From then on every version
   only moves forward from the one before, and every later release can upgrade every file written since the
   baseline. Files from before the baseline are converted once, by the converter, on the way in.
 - **Upgrade before opening:** a project in an older format is upgraded before it opens, after a backup is made. A

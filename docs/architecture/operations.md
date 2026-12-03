@@ -11,7 +11,8 @@ versioned.
 - **Grouping:** a high-level operation, such as inserting a macro, is one transaction. A drag is one undo step.
 - **Journalled on every operation:** each operation is appended to the operation journal the moment it is made, so
   a crash of the app loses nothing that was done. A drag is written once, when it ends. The project's files follow
-  in batches, after 2 s without an edit, at most every 10 s, on Save and on close ([ADR 0015](../adr/0015-json-project-store.md)).
+  in batches, after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch, before a
+  git command of the editor and when the pre-commit hook asks ([ADR 0015](../adr/0015-json-project-store.md)).
 - **Fast opening:** the files hold the current state, so opening a project replays at most the few operations of the
   journal not yet folded into them. A long history costs disk space, not speed.
 - **Snapshots** mark revisions and branch points. A snapshot is the list of file hashes at that moment and keeps only
@@ -27,12 +28,16 @@ can later see exactly how the project was made. The engine never reads it in nor
 state.
 
 - Each operation records its author (the client), its time, the front end it came from (editor, command line, MCP
-  agent, plugin) and the command that produced it.
+  agent, plugin) and the command that produced it. Each transaction also carries the writer's sequence number, which
+  never restarts (not on open, not on a replacement of the project), and the ID of the editing session, so the order
+  of the operations of all clients can be rebuilt from the history, and the version of the operation format, so old
+  lines are upgraded when read ([versions.md](versions.md)).
 - Every operation is appended, as it is made, to the operation journal (`journal/`), which also serves undo and
   sync; once its operations are folded into the project's files, they move to `history/`, which is part of the
   project and committed to git: plain JSON lines (git compresses them), one segment per client, editing session and day
-  (`history/<client>/<date>-<session>.jsonl`), so two branches never append to the same file. Each segment records
-  the hash of the segment it follows, so a missing or changed segment is noticed.
+  (`history/<client>/<date>-<session>.jsonl`, the date in UTC), so two branches never append to the same file. Each
+  segment records the hash of the segment it follows, so a missing or changed segment is noticed. The runs of the
+  command line and MCP of one client append to one segment per day, not one per run.
 - Revisions of library items are history entries too: the operation that changes an item records its new hash and
   the hash it was made from. A library folder shared by several projects keeps a `history/` of its own.
 - Because the history is kept beside the project's data files, a damaged file can be rebuilt from the daily backup
@@ -84,8 +89,8 @@ state of its counters is project data.
 | Reuse | `never`, or `fill gaps`: a freed value is taken again |
 | Order | For offline runs, a sort expression over the targets |
 
-**Counter state.** A table `counter` has one row per (group, scope key): `next` and `lowest_free`. It changes only
-through operations, so it is undone, synchronised and logged like data.
+**Counter state.** The numbering area of the project (`data/numbering.json`) has one entry per (group, scope key):
+`next` and `lowest_free`. It changes only through operations, so it is undone, synchronised and logged like data.
 
 **Allocating.** An operation that needs a value carries a placeholder (`auto`, group). The host, which puts
 operations in order ([collaboration.md](collaboration.md)), replaces it in the same transaction: it takes
@@ -122,21 +127,21 @@ an unplaced one is an operation that moves the value, not an allocation.
 Resolves [AG-07](coverage.md#ag-07-revision-data-project-comparison-and-verification-of-an-incoming-project).
 Comparison is in [queries.md](queries.md#comparison).
 
-A revision is a row, not only a snapshot.
+A revision is a record, not only a snapshot.
 
-| Table | Fields |
+| Record kind | Fields |
 | --- | --- |
 | `revision` | ID, index (text with a sort key), name, comment, date, author (client), snapshot ID, state (`draft`, `released`), reference flag |
-| `revision_page` | Revision, page ID, index, description, reason, user, date; one row per modified page or layout space |
+| `revision_page` | Revision, page ID, index, description, reason, user, date; one record per modified page or layout space |
 
 - **Release** ([E-19-026](../eplan-reference/19-revisions.md)) is one operation: it makes the snapshot, sets the state
   and, with the reference flag, the project's reference copy. Pages changed afterwards are drafts of the next
   revision by comparison with that snapshot.
-- **Rows of `revision_page` are filled** from the comparison with the previous snapshot, so a page needs no manual
+- **Records of `revision_page` are filled** from the comparison with the previous snapshot, so a page needs no manual
   marking; the user edits only index, description and reason
   ([E-19-053](../eplan-reference/19-revisions.md), [E-19-054](../eplan-reference/19-revisions.md)). A project property
   gives the highest index ([E-19-028](../eplan-reference/19-revisions.md)).
 - **Revision overview and page revision data** are reports (report blocks, [queries.md](queries.md#report-blocks))
-  over these two tables, so they update and can be frozen like any report
+  over these two kinds, so they update and can be frozen like any report
   ([E-19-055](../eplan-reference/19-revisions.md)).
-- Reference projects are read-only archives of a revision, with creator and date in their project row.
+- Reference projects are read-only archives of a revision, with creator and date in their project record.

@@ -19,7 +19,7 @@ redraw, a split by a device and a standard switch.
 As in EPLAN, connections are generated from the drawing; data entered on a connection is stored on **connection definition
 points** placed on the line ([E-06-001](../eplan-reference/06-connections.md), [E-06-021](../eplan-reference/06-connections.md)).
 
-- There is no `connections` table. The connection query yields connections from lines and connection points.
+- There is no `connections` record kind. The connection query yields connections from lines and connection points.
 - `definition_point` is an object kind with an ID ([ADR 0001](0001-object-ids.md)): line, position `t` (0 to 1), a target
   (`this` connection or `bundle`) and property values with the usual override levels. A pre-planned connection with no line
   names its two connection points.
@@ -37,11 +37,12 @@ points** placed on the line ([E-06-001](../eplan-reference/06-connections.md), [
   survives redraws and standard switches because point IDs are kept.
 - Negative: the key changes when an endpoint point is replaced; users must understand that numbers live on points; the
   existing `conndef.rs` and the wire fields that hold numbers must be moved to points.
-- Rules out: a stored connection row with an own ID and a number written directly on a derived net.
+- Rules out: a stored connection record with an own ID and a number written directly on a derived net.
 
 ## Alternatives considered
 
-- **Stored connection rows.** A stable ID, but every redraw must reconcile them with the drawing and stale rows appear.
+- **Stored connection records.** A stable ID, but every redraw must reconcile them with the drawing and stale records
+  appear.
 - **Data on the wire segment.** Simple, but a line split by a device or a bend loses or duplicates the data.
 - **Store on the two connection points.** Stable, but a net of more than two points and a pre-planned connection fit badly.
 

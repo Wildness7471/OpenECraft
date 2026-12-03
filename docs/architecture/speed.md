@@ -1,8 +1,8 @@
 # Editing speed
 
-The speed budgets that CI enforces and how the canvas meets them.
+The speed budgets that the benchmark gate of the merge train enforces and how the canvas meets them.
 
-| Budget (CI benchmark at 1,000 and 5,000 pages) | Target |
+| Budget (benchmark at 500, 2,000 and 5,000 pages; 2,000 is the typical size) | Target |
 | --- | --- |
 | Frame while panning or dragging; own edit visible | < 16 ms |
 | Visible page and open reports up to date | < 100 ms |
@@ -13,7 +13,15 @@ The speed budgets that CI enforces and how the canvas meets them.
 | Edit on a 2,000-page project: visible page and its checks up to date (a full analysis took 6.1 to 6.3 s on 2026-12-03, [storage.md](storage.md#speed-of-the-storage-layer)) | < 100 ms |
 
 Analysis is the largest cost: a full analysis grows faster than the project (4 times the pages took about 10 times
-as long), so incremental analysis (2.4) and analysis on worker threads (1.3) come before any other speed work.
+as long), so incremental analysis (2.4) and analysis on worker threads (1.3, on the jobs of 2.5) come before any
+other speed work. Checks and reports that still read the whole project are converted in order of their measured
+cost, the most expensive first; until then they run as a background job after an edit, not on the UI thread.
+
+**How the budgets are held.** The benchmark runs in the merge train's gates on the strongest lane computer. Its
+limits start at the measured time plus half and are lowered as work lands (a ratchet), never raised to make a
+change pass; the edit benchmark goes through the operations and their change sets and includes the checks, as an
+edit in the editor does. Memory is measured beside time: on tablets and phones memory, not time, is the limit, and
+pages on demand (3.3, 3.27) keep only the engineering content and the shown pages in memory.
 
 How the canvas meets them, as in a CAD program:
 

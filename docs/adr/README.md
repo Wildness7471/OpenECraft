@@ -42,14 +42,14 @@ never stated from memory.
 
 | No. | Title | Status | Roadmap item |
 | --- | --- | --- | --- |
-| [0001](0001-object-ids.md) | ObjectIds beneath device tags and names | Accepted 2026-11-30 | [0.1](../roadmap/phase-0-decisions.md#0-1) |
+| [0001](0001-object-ids.md) | ObjectIds beneath device tags and names | Accepted 2026-11-30; amended 2026-12-03 by 3.28 | [0.1](../roadmap/phase-0-decisions.md#0-1) |
 | [0002](0002-operations-write-path.md) | Operations as the only write path | Accepted 2026-11-30 | [0.2](../roadmap/phase-0-decisions.md#0-2) |
 | [0003](0003-project-folder-and-store.md) | Project folder, `.oecdb` database and `ProjectStore` | Accepted 2026-11-30; database parts superseded by 0015 | [0.3](../roadmap/phase-0-decisions.md#0-3) |
 | [0004](0004-incremental-analysis.md) | Incremental analysis off the UI thread | Accepted 2026-11-30 | [0.4](../roadmap/phase-0-decisions.md#0-4) |
 | [0005](0005-schema-registry.md) | Schema registry with custom properties | Accepted 2026-11-30 | [0.5](../roadmap/phase-0-decisions.md#0-5) |
 | [0006](0006-standards-as-library-items.md) | Standards as library items | Accepted 2026-11-30 | [0.13](../roadmap/phase-0-decisions.md#0-13) |
 | [0007](0007-format-language.md) | The format language of block properties | Accepted 2026-11-30 | [0.14](../roadmap/phase-0-decisions.md#0-14) |
-| [0008](0008-network-share-collaboration.md) | Collaboration on network shares | Accepted 2026-11-30 | [0.15](../roadmap/phase-0-decisions.md#0-15) |
+| [0008](0008-network-share-collaboration.md) | Collaboration on network shares | Accepted 2026-11-30; amended 2026-12-03 | [0.15](../roadmap/phase-0-decisions.md#0-15) |
 | [0009](0009-connections-on-definition-points.md) | Connections with data on definition points | Accepted 2026-11-30 | [D-AG02](../roadmap/decisions.md#d-ag02) |
 | [0010](0010-configuration-layer.md) | Configuration layer in scope | Accepted 2026-11-30 | [D-AG06](../roadmap/decisions.md#d-ag06) |
 | [0011](0011-3d-snap-pairs-then-constraints.md) | 3D snap pairs, then constraints | Accepted 2026-11-30 | [D-AG08](../roadmap/decisions.md#d-ag08) |

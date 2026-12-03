@@ -28,8 +28,8 @@ A **standard** is a library of every kind of item drawn or written one way (IEC,
   next, down to General. The first that has it wins.
 - Every kind resolves the same way (symbols, macros, plot frames, forms, title blocks, reports, tables, schemes,
   arrangements, parts); a kind may have its own list.
-- Placed objects refer to a row of the project's table of library keys, which has a hidden ID, so the rule that no
-  user-facing value is a reference still holds ([ADR 0001](0001-object-ids.md)).
+- Placed objects refer to a record of the project's library keys (`library_keys` in `data/`), which has a hidden
+  ID, so the rule that no user-facing value is a reference still holds ([ADR 0001](0001-object-ids.md)).
 - The project keeps a copy of every item it resolved in the folder of its standard, so it opens without the company
   libraries ([ADR 0003](0003-project-folder-and-store.md)).
 - Switching standards is editing the list; connection points are matched by designation, so wires stay connected, and an

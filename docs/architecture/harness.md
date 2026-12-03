@@ -79,7 +79,7 @@ user confirms, as with the automatism of E-27-042, not a hidden rule.
 
 Wires and cables are the **lines** of [domain-model.md](domain-model.md#bundles-of-connections). A wire is a line of
 `media = cable` with one core; a multi-core cable is a line with several cores; a shield, a twist and a ribbon cable
-are shield and link rows of that section. Nothing in this file duplicates them. What a harness needs beyond them is
+are shield and link records of that section. Nothing in this file duplicates them. What a harness needs beyond them is
 added there as properties of core and line (the fabrication data: stripping length from and to, wire terminal, seal,
 colour, cross-section; [E-27-041](../eplan-reference/27-harness-cable-prod.md),
 [E-27-165](../eplan-reference/27-harness-cable-prod.md)) and as the harness membership above. Fabrication data are
@@ -91,8 +91,8 @@ schematic's connection point, which is what makes the exchange a query.
 
 ### The 3D topology
 
-The topology is placed objects in a layout space, using the routing tables of [queries.md](queries.md#routing) without
-new tables where they fit. The harness adds kinds that the routing network has no field for:
+The topology is placed objects in a layout space, using the routing record kinds of [queries.md](queries.md#routing)
+without new kinds where they fit. The harness adds kinds that the routing network has no field for:
 
 | Table | Fields |
 | --- | --- |
@@ -125,9 +125,9 @@ The workspace is the 3D layout of [layout-3d.md](layout-3d.md) with a harness mo
   handle pairs ([D-AG08](../roadmap/decisions.md#d-ag08)); a connector placed on a surface uses the same snapping
   as a device on a mounting panel. Accessories attach to their parent
   ([E-27-017](../eplan-reference/27-harness-cable-prod.md) accessory lists place their parts when the parent is placed).
-- **Constraints, cutting planes, highlight, scenarios.** Constraints are rows above. Cutting planes and highlight are
+- **Constraints, cutting planes, highlight, scenarios.** Constraints are records above. Cutting planes and highlight are
   view state, saved with the workspace's view settings, not project data. A **scenario** (named steps with a stored
-  view, a done flag, an order; [E-27-044](../eplan-reference/27-harness-cable-prod.md)) is a project row, so assembly
+  view, a done flag, an order; [E-27-044](../eplan-reference/27-harness-cable-prod.md)) is a project record, so assembly
   instructions travel with the harness.
 - **Rapid prototyping** ([E-27-045](../eplan-reference/27-harness-cable-prod.md)): a part that has no library item is a
   placed part with `provisional = true` and a snapshot of its properties; replacing it with a library item keeps its
@@ -150,7 +150,7 @@ rules. Nothing about it is a second algorithm.
   ducts) are nodes and segments of the network with a capacity.
 - **Commands** ([E-27-050](../eplan-reference/27-harness-cable-prod.md)): route all, route the selection, route
   unrouted wires, route unrouted cables; the targets (into bundles, trays, ducts, leading parts, clips) are filters of
-  the query's candidate segments. Each is an operation batch that writes `route_pin` rows only where a person pinned a
+  the query's candidate segments. Each is an operation batch that writes `route_pin` records only where a person pinned a
   route; the route itself stays derived, so it is recomputed when geometry moves, as the Routing section says.
 - **New bundle through unrouted wires.** Routing makes a `bundle_curve` and the nodes it needs as proposals in the plan
   of a dry run; accepting writes them (an operation), because a bundle that people edit is stored.
@@ -162,8 +162,9 @@ rules. Nothing about it is a second algorithm.
 - **Checks.** The task list ([E-27-052](../eplan-reference/27-harness-cable-prod.md)) is the [findings](queries.md#checks)
   of harness checks: unrouted wires, a twist with fewer than two wires, minimum bend radius, over-full ducts,
   a pin without terminal or seal where its part requires one, wires of one pin outside the allowed cross-section range.
-  User tasks (notes with a resolved state) are `finding_state` rows with no check behind them. Batch resolve is a
-  command; findings that need input stay listed.
+  User tasks (notes with a resolved state) are records of their own kind, `harness_task`, listed beside the findings;
+  they are not finding states, so the maintenance that drops finding states without a finding never removes them.
+  Batch resolve is a command; findings that need input stay listed.
 
 ## Nailboard and cable drawing
 
@@ -171,7 +172,7 @@ Both are **derived documents** with a stored layer of edits, which is how the pa
 [domain-model.md](domain-model.md#page-kinds) already handle a generated page.
 
 - **Nailboard** ([E-27-060](../eplan-reference/27-harness-cable-prod.md)): a 2D flattening of one harness. A page of
-  kind `nailboard`, owned by the harness (`origin = automatic` for the geometry, hand edits stored apart). Derived
+  kind `nailboard`, owned by the harness (`origin = automatic` for the geometry, regenerated by comparison; hand edits on the page's edit layer). Derived
   from the topology: segments straightened to their formboard length, branches angled by a rule or by the stored
   `layout2d` position of each node, nails at the control points. Stored edits: a node's 2D position, a segment's
   fixed angle, annotation, dimensions. Re-deriving keeps the stored edits that still apply and lists those that
@@ -209,7 +210,7 @@ Harness parts are library items of the existing part library ([storage.md](stora
 - Part rows, product groups, function templates, versions and the master-data sync are the ones of
   `openecraft-parts`. The category mapping of the P8 sync ([E-27-015](../eplan-reference/27-harness-cable-prod.md)) is
   a mapping of the part's product group ([domain-model.md](domain-model.md#part-references-and-function-templates));
-  a part is one row with a harness-relevant property set, not a copy.
+  a part is one record with a harness-relevant property set, not a copy.
 - The 3D model is the part's mesh with handles and mounting points of [layout-3d.md](layout-3d.md), and its pin
   objects are connection points with a position.
 - **Text import** ([E-27-112](../eplan-reference/27-harness-cable-prod.md)) is an import scheme
@@ -258,7 +259,7 @@ All as exporters and importers of the registry, so each is in the editor, the co
 ## Revisions, variants and several users
 
 - **Revisions** ([E-27-034](../eplan-reference/27-harness-cable-prod.md)): a harness document revision is a project
-  snapshot of the harness's rows ([Revisions](operations.md#revisions)), read-only, openable beside the original.
+  snapshot of the harness's records ([Revisions](operations.md#revisions)), read-only, openable beside the original.
   Promoting a revision makes it the editable state through an operation that is itself in the history.
 - **Several users** ([E-27-033](../eplan-reference/27-harness-cable-prod.md)): a harness unit is lockable like a page
   ([collaboration.md](collaboration.md)); other users open it read-only. The project-structure change reaching others

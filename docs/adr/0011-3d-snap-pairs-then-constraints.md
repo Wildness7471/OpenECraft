@@ -21,8 +21,8 @@ Both, in stages, with one storage model.
    rail or plate has matching mounting features; the user snaps a part's handle onto a mounting point
    ([E-16-084](../eplan-reference/16-panel-layout.md)). The result is a placement with a transform and a parent.
 2. **Later: parametric constraints** kept by a constraint solver (roadmap item 6.17). Constraints are stored in the same
-   model from the start (as rows that relate two placements and mounting features, with a kind and parameters), so the
-   solver adds no storage change. Until the solver exists the constraint rows are kept and evaluated as snap pairs.
+   model from the start (as records that relate two placements and mounting features, with a kind and parameters), so the
+   solver adds no storage change. Until the solver exists the constraint records are kept and evaluated as snap pairs.
 - 3D placements are functions of their devices ([object-model.md](../architecture/object-model.md)), with IDs
   ([ADR 0001](0001-object-ids.md)); every change is an operation ([ADR 0002](0002-operations-write-path.md)).
 - The solver is an incremental query that proposes transforms ([ADR 0004](0004-incremental-analysis.md)); a user
@@ -34,9 +34,9 @@ Both, in stages, with one storage model.
 
 - Positive: the first 3D features ship without a solver; no storage migration when the solver arrives; the model matches
   how mounting is described in the reference.
-- Negative: constraint rows have to be designed now, before any solver exists; two behaviours (snap now, solve later)
+- Negative: constraint records have to be designed now, before any solver exists; two behaviours (snap now, solve later)
   must give the same result on existing placements, so the solver needs regression projects.
-- Rules out: placement by transform only with no relation rows, and a solver whose result is stored in the project instead of
+- Rules out: placement by transform only with no relation records, and a solver whose result is stored in the project instead of
   proposed.
 
 ## Alternatives considered

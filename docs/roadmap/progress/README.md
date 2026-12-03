@@ -7,9 +7,9 @@ into `arch/next` and asked to continue as if the target architecture were approv
 
 | Lane | File | Owns | When blocked, takes |
 | --- | --- | --- | --- |
-| A | [lane-a.md](lane-a.md) | [2.3](../plans/2-3-operations.md) PR 4 to last, then [2.4](../plans/2-4-incremental-queries.md) A2 to C3; [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`) and [2.46](../phase-2-object-model.md#2-46) (panes without `&mut App`), taken over from lane D | Phase-2 items on queries, the navigator and commands |
-| B | [lane-b.md](lane-b.md) | [2.6](../plans/2-6-schema-registry.md) PR 5 to 9 | Phase-2 items on properties and units |
-| C | [lane-c.md](lane-c.md) | [3.1](../plans/3-1-project-folder-store.md) PR 6 to 9, then 1.18 and the 1.21 follow-ups | Phase-3 items on files and sharing, phase-1 leftovers |
+| A | [lane-a.md](lane-a.md) | [2.3](../plans/2-3-operations.md) to its last pull request, then [1.2](../phase-1-speed.md#1-2), [2.5](../phase-2-object-model.md#2-5) and [1.3](../phase-1-speed.md#1-3) (2026-12-03; [2.4](../plans/2-4-incremental-queries.md) A2 to C3 are merged); [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`) and [2.46](../phase-2-object-model.md#2-46) (panes without `&mut App`), taken over from lane D | Phase-2 items on queries, the navigator and commands |
+| B | [lane-b.md](lane-b.md) | [2.6](../plans/2-6-schema-registry.md) PR 5 to 9 (merged); paused 2026-12-03: #90, #92, then 2.2a, 2.7 and 2.2b after 2.3 | Phase-2 items on properties and units |
+| C | [lane-c.md](lane-c.md) | The JSON store (2026-12-03): [3.24](../phase-3-project-file.md#3-24), the benchmark of plan 3.25, [3.28](../phase-3-project-file.md#3-28), [3.30](../phase-3-project-file.md#3-30), [3.25](../phase-3-project-file.md#3-25)a, [3.26](../phase-3-project-file.md#3-26), [3.3](../phase-3-project-file.md#3-3) with [3.27](../phase-3-project-file.md#3-27), [3.14](../phase-3-project-file.md#3-14) | Phase-3 items on files and sharing, phase-1 leftovers |
 
 Lane D was retired on 2026-12-02 (there are three computers); its file [lane-d.md](lane-d.md) keeps its history.
 
@@ -44,8 +44,8 @@ Every lane rereads this README now and acts on its part before its next claim or
    request and run the full gates once; user-visible changes add `changelog.d/<key>.md`, not `CHANGELOG.md` lines.
 3. **Lane A:** owns 2.45 and 2.46 (lane D retired) and the [upstream sync](#upstream-sync-2026-12-02-owner-lane-a),
    queued with `git lanes ready` like every other branch.
-4. **Lane C:** finish 3.2 (#89), then 3.24 (3.1 PR 11: the folder back on its JSON files) and
-   [plan 3.25](../plans/3-25-readable-files.md) ([JSON store only](#json-store-only-decision-018)).
+4. **Lane C:** 3.2 (#89) is merged; next 3.24 (3.1 PR 11: the folder back on its JSON files) and the order of
+   [JSON store only](#json-store-only-decision-018).
 5. **Lane B:** after the upstream sync, check 2.2 against upstream #352 (IEC 81346) before building it.
 6. **All testing is local:** GitHub Actions stays off on the fork (its free minutes always ran out). The local full
    gates of the train are the gate of `arch/next`; never wait for or assume a CI run.
@@ -60,29 +60,29 @@ lane file. Take the rows in order; skip a row that still waits and come back to 
 [../plans/](../plans/) gets one first when it is size L or XL (a pull request of its own on `docs/architecture-first`,
 split into pull requests like the four plans there); S and M items are one pull request each.
 
-**The spine rule holds** ([phase 2](../phase-2-object-model.md)): nothing from 2.19 on starts before 2.3 and 2.4 are
+**The spine rule holds** ([phase 2](../phase-2-object-model.md)): no domain item from 2.19 to 2.44 starts before 2.3 and 2.4 are
 finished and `Op::Legacy` and the "reads everything" wrapper are deleted. Rows marked *after the spine* wait for that;
 items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 
 | Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
 | --- | --- | --- | --- |
-| 1 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) (first: analysis speed, 2026-12-03) | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store (#89); then [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11) and [3.25](../plans/3-25-readable-files.md) PR 1 to 4 ([JSON store only](#json-store-only-decision-018)) |
-| 2 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
-| 3 | [2.18](../phase-2-object-model.md#2-18) batches | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
-| 4 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
-| 5 | [1.6](../phase-1-speed.md#1-6) WASM threads | [2.15](../phase-2-object-model.md#2-15) manual order | [3.13](../phase-3-project-file.md#3-13) content hashes |
-| 6 | [2.12](../phase-2-object-model.md#2-12) plugin extension points | [2.10](../phase-2-object-model.md#2-10) forward-only versions | [3.6](../phase-3-project-file.md#3-6) standards |
-| 7 | [2.16](../phase-2-object-model.md#2-16), [2.17](../phase-2-object-model.md#2-17) main functions, merged devices | [3.23](../phase-3-project-file.md#3-23) settings levels | [3.7](../phase-3-project-file.md#3-7) structured item numbers |
-| 8 | [2.11](../phase-2-object-model.md#2-11) results cache (needs 3.1) | [3.11](../phase-3-project-file.md#3-11) system dictionary (needs 3.4) | [3.10](../phase-3-project-file.md#3-10) parts as files |
-| 9 | [2.13](../phase-2-object-model.md#2-13), [2.44](../phase-2-object-model.md#2-44) WASM plugins, API surface | | [3.3](../phase-3-project-file.md#3-3) pages on demand with [3.27](../phase-3-project-file.md#3-27) open cache, [3.14](../phase-3-project-file.md#3-14) storage speed |
-| 10 | | | [1.7](../phase-1-speed.md#1-7) server lock, [1.4](../phase-1-speed.md#1-4) retained GPU scene |
-| After 2.3 | | | [3.26](../phase-3-project-file.md#3-26), [3.5](../phase-3-project-file.md#3-5), [3.8](../phase-3-project-file.md#3-8), [3.9](../phase-3-project-file.md#3-9), [3.12](../phase-3-project-file.md#3-12), [3.15](../phase-3-project-file.md#3-15), [3.19](../phase-3-project-file.md#3-19), [3.21](../phase-3-project-file.md#3-21), [3.22](../phase-3-project-file.md#3-22), [3.16](../phase-3-project-file.md#3-16) |
+| 1 | finish [2.3](../plans/2-3-operations.md): remerge and queue #106, then #107, the remaining legacy writes, 2.3 last (remove `Op::Legacy`) (order changed 2026-12-03) | recheck and queue #90 (2.7 PR 2) and #92 (2.2a PR 1) | [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11, [JSON store only](#json-store-only-decision-018)) |
+| 2 | [1.2](../phase-1-speed.md#1-2) remove `track_as` and the per-frame `Index::build` (after 2.3 last); the benchmark gate of [1.1](../phase-1-speed.md#1-1) in the train | [2.2](../phase-2-object-model.md#2-2)a identifiers with hidden IDs (PR 2 to 4) | the benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 (line format) |
+| 3 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.7](../phase-2-object-model.md#2-7) format language, PR 3 to 8 | [3.28](../phase-3-project-file.md#3-28) client numbers of working copies |
+| 4 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads, on 2.5; [2.4](../plans/2-4-incremental-queries.md) burn-down of `reads_everything.txt` by measured cost and the split of the "rest" input | 2.2b device tags (after 2.3; plan 2.2 PR 5 unblocks 3.25b) | [3.30](../phase-3-project-file.md#3-30) file system layer |
+| 5 | [2.18](../phase-2-object-model.md#2-18) batches | [2.15](../phase-2-object-model.md#2-15) manual order | [3.25](../phase-3-project-file.md#3-25) 3.25a readable split files (plan PRs 1 to 4, 7) |
+| 6 | [1.6](../phase-1-speed.md#1-6) WASM threads, on 2.5 | [3.23](../phase-3-project-file.md#3-23) settings levels | [3.17](../phase-3-project-file.md#3-17) 3.17a check on open and daily backup, [3.18](../phase-3-project-file.md#3-18) project IDs |
+| 7 | [2.12](../phase-2-object-model.md#2-12) plugin extension points | [3.11](../phase-3-project-file.md#3-11) system dictionary (needs 3.4) | [3.27](../phase-3-project-file.md#3-27) open cache with [3.3](../phase-3-project-file.md#3-3) pages on demand (needs 3.25a; beside 3.26) |
+| 8 | [2.16](../phase-2-object-model.md#2-16), [2.17](../phase-2-object-model.md#2-17) main functions, merged devices |  | [3.4](../phase-3-project-file.md#3-4) one file per library item, [3.13](../phase-3-project-file.md#3-13) content hashes |
+| 9 | [2.11](../phase-2-object-model.md#2-11) results cache, one cache layer with 3.27 (needs 3.27) |  | [3.6](../phase-3-project-file.md#3-6) standards, [3.7](../phase-3-project-file.md#3-7) structured item numbers, [3.10](../phase-3-project-file.md#3-10) parts as files |
+| 10 | [2.13](../phase-2-object-model.md#2-13), [2.44](../phase-2-object-model.md#2-44) WASM plugins, API surface |  | [3.14](../phase-3-project-file.md#3-14) storage speed, [1.4](../phase-1-speed.md#1-4) retained GPU scene |
+| After 2.3 | | | [3.26](../phase-3-project-file.md#3-26) first (plan 3.26), [3.17](../phase-3-project-file.md#3-17)b, [3.25](../phase-3-project-file.md#3-25)b (after 2.2b), [3.29](../phase-3-project-file.md#3-29), [3.5](../phase-3-project-file.md#3-5), [3.8](../phase-3-project-file.md#3-8), [3.9](../phase-3-project-file.md#3-9), [3.12](../phase-3-project-file.md#3-12), [3.15](../phase-3-project-file.md#3-15), [3.19](../phase-3-project-file.md#3-19), [3.21](../phase-3-project-file.md#3-21), [3.22](../phase-3-project-file.md#3-22), [3.16](../phase-3-project-file.md#3-16) |
 | After the spine | 2.19, 2.43, 2.20, 2.41, 2.34, 2.25, 2.33, 2.31, 2.40, then 2.21, 2.29, 2.30 | 2.36, 2.38, 2.35, 2.32, 2.37, 2.22, 2.23 (needs D-AG05), 3.20 | 2.26, 2.27, 2.28, 2.39, then 2.42 and 2.24 with lane B |
 
 Lane A merges the pull requests of 2.45 and 2.46 right after a train, never in the middle of one: they move files
 every lane touches. When phases 2 and 3 are merged, the lanes split
-[phase 4](../phase-4-parity/README.md) by area file: lane A 03 to 10 and 25, lane B 11 to 15, 22 and 28, lane C 01,
-02, 16 to 21, 23, 24, 26 and 27; phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
+[phase 4](../phase-4-parity/README.md) by area file: lane A 03 to 10 and 25, lane B 11 to 15, 22, 28 and 28b, lane C 01,
+02, 16 to 21, 23, 24, 24b, 26, 27 and 27b (the items of its *After phase 5* list wait for phase 5); phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
 its column takes the first free row of another column and says so on that lane's last pull request.
 
 ## JSON store only (decision 0.18)
@@ -105,14 +105,16 @@ pause of SQLite work that held from 2026-12-03 while 0.18 was open is now a stan
 
 1. [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11): the folder back on its JSON files, `.oecdb` folders
    converted on open, the new `.gitignore`.
-2. The benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 at 500, 2,000 and 5,000 pages: line format
-   and grouping key (kind blocks or counter modulo N).
+2. The benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 at 500, 2,000 and 5,000 pages: the line
+   format (the grouping key is decided: kind blocks).
 3. [3.28](../phase-3-project-file.md#3-28) client numbers of working copies, then
-   [3.25](../phase-3-project-file.md#3-25) (its PR 5 after plan 2.2 PR 5).
-4. [3.26](../phase-3-project-file.md#3-26) operation journal: a plan first; built after the last pull request of
-   2.3 (the typed operations; lane A's #106 and #107 resolve their conflicts with `arch/next` first).
-5. [3.3](../phase-3-project-file.md#3-3) with [3.27](../phase-3-project-file.md#3-27), then
-   [3.14](../phase-3-project-file.md#3-14).
+   [3.30](../phase-3-project-file.md#3-30) the file system layer, then [3.25](../phase-3-project-file.md#3-25)a
+   (3.25b after plan 2.2 PR 5).
+4. [3.26](../phase-3-project-file.md#3-26) operation journal ([plan](../plans/3-26-operation-journal.md)), after the
+   last pull request of 2.3 (the typed operations; lane A's #106 and #107 resolve their conflicts with `arch/next`
+   first).
+5. [3.3](../phase-3-project-file.md#3-3) with [3.27](../phase-3-project-file.md#3-27) (beside 3.26: both need only
+   3.25a), then [3.14](../phase-3-project-file.md#3-14).
 
 **Enforced by `git lanes`** ([../tools/lanes.py](../tools/lanes.py) `storage_pause`, while this section's heading is
 here): `git lanes ready` refuses, and the train sends back, a branch that adds SQL statements, a new file of
@@ -218,6 +220,10 @@ The three gates of AGENTS.md stay the bar for `arch/next`, but they run once per
 
 A pull request whose quick run passed but whose train run fails goes back to its lane with the failing test.
 
+The speed budgets of [1.1](../phase-1-speed.md#1-1) are not a gate yet (2026-12-03): with CI off, no step runs
+`cargo bench -p openecraft-analysis --bench speed`, and its limits are far above the budgets. 1.1 adds it to the
+train's gates with ratcheted limits.
+
 ## Machine notes
 
 - **Keep build caches.** Do not set `CARGO_INCREMENTAL=0`. `git lanes cargo` keeps the builds in
@@ -251,7 +257,7 @@ pass all of it:
    deleted; read the result as release notes.
 3. A clean build: `cargo clean`, no shared target folder, no `sccache`, no linker overrides.
 4. The three gates of AGENTS.md exactly as written (`cargo test --workspace`, not nextest, so nothing is filtered),
-   run locally on Windows and on Linux (WSL or a Linux machine), plus `cargo bench -p openecraft-core --bench speed`.
+   run locally on Windows and on Linux (WSL or a Linux machine), plus `cargo bench -p openecraft-analysis --bench speed`.
 5. macOS: run the gates on a Mac if one is available; otherwise say in the upstream pull request that macOS was not
    tested, so the maintainer's own checks cover it. Build the packages locally with the installer scripts
    (`docs/releasing.md`) for the platforms at hand.

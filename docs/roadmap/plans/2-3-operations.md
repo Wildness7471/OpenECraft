@@ -109,6 +109,7 @@ operations and their inverses".
 - **Performance.** Per-op cost must stay below today's full clone plus `==` per frame. Ops record only old values; `Legacy` diffing is per field and skipped while `can_commit` is false;
   the log is bounded in memory until 3.1. A benchmark on the largest sample project is added in PR 2 and checked in every later PR. A drag must stay one txn.
 - **File compatibility.** 2.3 saves no log, so no file change. Op serialisation is versioned from the start so 3.1 and 3.15 can persist it; no variant is renamed after a release.
+- **Persisting the log (3.26).** The journal keeps its own sequence number, since `Log` restarts on open and on `replace`; a replay treats an op whose target already holds its new value as applied (today a second `SetProp` is `Stale`); and a `Legacy` or `Rebase` patch is journalled as the names of its changed fields only, folded at once ([plan 3.26](3-26-operation-journal.md#journal-lines)).
 - **Merge conflicts.** Area PRs touch the same trees as other phase-1 and phase-2 work (`model.rs`, `ops.rs`, `builtin/*`). Convert a file in one PR, avoid reformatting, rebase often.
   The allowlist file conflicts easily: one line per file, sorted.
 - **Plugin protocol.** Must stay backwards compatible; a returned project is diffed, not refused.

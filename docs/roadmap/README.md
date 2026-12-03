@@ -20,8 +20,10 @@ Basis: `master` at bc21060d (27 November 2026). Sizes are relative effort: S, M,
 | 6 | Beyond EPLAN | 2 to 5, per item | [phase-6-beyond.md](phase-6-beyond.md) |
 | C | Content: symbols, catalogs, forms, manual, translations | runs alongside | [content.md](content.md) |
 
-A phase starts when the phases it needs are done; items within a phase can be built in parallel. No feature item is
-started before the foundation items in its **Needs** column.
+The **Needs** column of each item decides when it can start, not its phase (decided 2026-12-03,
+[D-S11](decisions.md#d-s11)): an item starts when every item it needs is done, so phase-3 items run while phase 2 is
+open, and the few phase-4 items that need a phase-5 or phase-6 item wait for it. The phases give the order of
+emphasis; items within a phase can be built in parallel.
 
 ## Item numbers
 
