@@ -11,14 +11,14 @@ fn project(name: &str, company: &str) -> Project {
 #[test]
 fn entries_are_read_from_files_and_archives() {
     let prj = demo_project();
-    let e = Entry::read("/p/demo.oec", prj.to_json().as_bytes(), true);
+    let e = Entry::read("/p/demo.oec", prj.to_json().as_bytes(), Some(crate::testkit::checked_analysis));
     assert_eq!((e.name.as_str(), e.pages, e.format, e.archive), ("Demo conveyor", prj.pages.len(), crate::model::FORMAT, false));
     assert!(e.devices > 3);
     assert_eq!(e.verified, Some((0, 0)));
     let z = archive::archive(&prj, &Default::default());
-    let a = Entry::read("/p/demo.oecz", &z, false);
+    let a = Entry::read("/p/demo.oecz", &z, None);
     assert!(a.archive && a.verified.is_none() && a.error.is_empty());
-    let bad = Entry::read("/p/bad.oec", b"nope", false);
+    let bad = Entry::read("/p/bad.oec", b"nope", None);
     assert!(!bad.error.is_empty());
     assert!(is_project_file("/x/A.OEC") && is_project_file("b.oecz") && is_project_file("d/Plant.OECPROJ") && !is_project_file("c.json"));
 }
@@ -27,7 +27,7 @@ fn entries_are_read_from_files_and_archives() {
 fn queries_match_text_fields_and_properties() {
     let mut prj = project("Line 4 conveyor", "ACME");
     prj.info.properties.insert("customer".into(), "Big Plant Ltd".into());
-    let e = Entry::of("/jobs/2026/line4.oec", &prj, false);
+    let e = Entry::of("/jobs/2026/line4.oec", &prj, None);
     assert!(e.matches(""));
     assert!(e.matches("conveyor"));
     assert!(e.matches("plant"));
@@ -41,10 +41,10 @@ fn queries_match_text_fields_and_properties() {
 #[test]
 fn database_keeps_one_entry_per_file() {
     let mut db = Database::default();
-    db.update_folder("/a", vec![Entry::of("/a/2.oec", &project("B", ""), false), Entry::of("/a/1.oec", &project("A", ""), false)]);
-    db.upsert(Entry::of("/b/3.oec", &project("A", "X"), false));
+    db.update_folder("/a", vec![Entry::of("/a/2.oec", &project("B", ""), None), Entry::of("/a/1.oec", &project("A", ""), None)]);
+    db.upsert(Entry::of("/b/3.oec", &project("A", "X"), None));
     assert_eq!(db.entries.iter().map(|e| e.path.as_str()).collect::<Vec<_>>(), vec!["/a/1.oec", "/b/3.oec", "/a/2.oec"]);
-    db.update_folder("/a", vec![Entry::of("/a/1.oec", &project("A2", ""), false)]);
+    db.update_folder("/a", vec![Entry::of("/a/1.oec", &project("A2", ""), None)]);
     assert_eq!(db.entries.len(), 2);
     assert_eq!(db.folders, vec!["/a"]);
     assert_eq!(db.search("company=x").len(), 1);

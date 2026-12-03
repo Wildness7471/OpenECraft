@@ -48,8 +48,8 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// Index entry of a project file (`verify`: also runs the verification).
-    pub fn read(path: &str, bytes: &[u8], verify: bool) -> Entry {
+    /// Index entry of a project file (`verify`: also runs the verification with the analysis it builds).
+    pub fn read(path: &str, bytes: &[u8], verify: Option<crate::verify::Analyse>) -> Entry {
         match archive::read_project(bytes) {
             Ok((prj, conv)) => {
                 let mut e = Entry::of(path, &prj, verify);
@@ -63,7 +63,7 @@ impl Entry {
 
     /// Index entry of a file found on disk: a project file or archive, or the index
     /// of a split project (read with its folder).
-    pub fn load(path: &str, verify: bool) -> Entry {
+    pub fn load(path: &str, verify: Option<crate::verify::Analyse>) -> Entry {
         let file = std::path::Path::new(path);
         let failed = |error: String| Entry { path: path.into(), error, ..Default::default() };
         if is_split_index(file) {
@@ -84,10 +84,10 @@ impl Entry {
         }
     }
 
-    pub fn of(path: &str, prj: &Project, verify: bool) -> Entry {
+    pub fn of(path: &str, prj: &Project, verify: Option<crate::verify::Analyse>) -> Entry {
         let i = &prj.info;
-        let verified = verify.then(|| {
-            let v = crate::verify::verify(prj);
+        let verified = verify.map(|analyse| {
+            let v = crate::verify::verify_with(prj, &analyse(prj));
             let sev = crate::issue::Severity::Error;
             (v.count(sev) + v.check_errors, v.count(crate::issue::Severity::Warning) + v.check_warnings)
         });
@@ -274,7 +274,7 @@ impl Batch {
     /// Applies the batch to a file on disk (a project file, an archive or the index
     /// of a split project) and writes it back if something changed (`write`).
     /// Returns the changes and the new index entry of a file that was written.
-    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<archive::PdfWriter>) -> Result<(Vec<Change>, Option<Entry>), String> {
+    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<(archive::PdfWriter, archive::Reports)>) -> Result<(Vec<Change>, Option<Entry>), String> {
         let file = std::path::Path::new(path);
         if is_split_index(file) {
             let mut prj = FolderStore::open(file)?.load()?.project;
@@ -283,13 +283,13 @@ impl Batch {
                 return Ok((changes, None));
             }
             FolderStore::create(file, &prj)?;
-            return Ok((changes, Some(Entry::of(path, &prj, false))));
+            return Ok((changes, Some(Entry::of(path, &prj, None))));
         }
         let bytes = std::fs::read(file).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
         match self.apply_to_file(&bytes, date, pdf)? {
             (changes, Some(new)) if write => {
                 std::fs::write(file, &new).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
-                Ok((changes, Some(Entry::read(path, &new, false))))
+                Ok((changes, Some(Entry::read(path, &new, None))))
             }
             (changes, _) => Ok((changes, None)),
         }
@@ -298,7 +298,7 @@ impl Batch {
     /// Applies the changes to a project file. Returns the changes and the new file
     /// content (none if nothing changed). Archives are written as archives again, with the PDF
     /// `pdf` writes if they had one.
-    pub fn apply_to_file(&self, bytes: &[u8], date: &str, pdf: Option<archive::PdfWriter>) -> Result<(Vec<Change>, Option<Vec<u8>>), String> {
+    pub fn apply_to_file(&self, bytes: &[u8], date: &str, pdf: Option<(archive::PdfWriter, archive::Reports)>) -> Result<(Vec<Change>, Option<Vec<u8>>), String> {
         let (mut prj, _) = archive::read_project(bytes)?;
         let changes = self.apply(&mut prj)?;
         if changes.is_empty() {
@@ -307,7 +307,8 @@ impl Batch {
         let out = if archive::is_archive(bytes) {
             let m = archive::manifest(bytes).unwrap_or_default();
             let pdf = pdf.filter(|_| m.files.iter().any(|f| f == "project.pdf"));
-            archive::archive(&prj, &archive::ArchiveOptions { comment: m.comment, date: date.into(), pdf, compact: false })
+            let (pdf, reports) = pdf.unzip();
+            archive::archive_with(&prj, &archive::ArchiveOptions { comment: m.comment, date: date.into(), pdf, compact: false }, reports.unwrap_or_default())
         } else {
             prj.to_json().into_bytes()
         };
