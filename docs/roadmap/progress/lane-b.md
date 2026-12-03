@@ -5,7 +5,7 @@ chain, property paths, editor and reports on the registry, library files). When 
 properties and units that no open pull request claims. Pull requests go into `arch/next` on the fork, titled
 `[B] <item>: <title>`.
 
-State on 2026-12-03: unpaused. #90, #92, #111 and #114 are merged; now 2.2a PR 4, changing released
+State on 2026-12-03: unpaused. #90, #92, #111 and #114 are merged, #115 is queued; now changing released
 pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the last pull request of 2.3.
 
 ## Items
@@ -29,7 +29,8 @@ pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the l
 | 2.2a PR 1 | #92 | `feat/tag-fields` | Merged (arch/next `bf27b378`) |
 | 2.2a PR 2 | #111 | `feat/structure-segments` | Merged (arch/next `ed8ead02`); file format 5 |
 | 2.2a PR 3 | #114 | `feat/structure-refs` | Merged (arch/next `a901ed55`); file format 6, opening 1,000 pages +1.7 % for all of 2.2a so far |
-| 2.2a PR 4 | #115 | `feat/structure-holders` | Claimed (draft) 2026-12-03, building; on top of #114 |
+| 2.2a PR 4 | #115 | `feat/structure-holders` | Queued 2026-12-03 at `bd0934f3`; file format 7 |
+| Released pages through a revision (question 12) | #116 | `feat/released-revision` | Claimed (draft) 2026-12-03, building |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
@@ -76,7 +77,11 @@ pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the l
   that (question 8). Known gap: when one branch drops a row nobody used any more and the other branch begins to use it,
   git merges cleanly, the page reads `?<id>` and `openecraft verify` reports it.
 - 2.2a PR 4 (#115): `RenameSegment` is an operation in `engine/` (lane A reviews it); a merge of two identifiers stays
-  expressed by the ordinary typed ops, which undo exactly.
+  expressed by the ordinary typed ops, which undo exactly. A rename that moves a level to another parent adds or
+  drops parent rows through the `sync_structure_ids` fixup of the command, not in the operation; a test checks that
+  it undoes and redoes exactly. Speed: opening 1,000 pages against `6e434c8e` (before 2.2a), ten alternating runs
+  each: +1.4 % over the six quiet pairs, -1.6 % over all ten, earlier rounds +1.4 % to +3.5 %. The run-to-run spread
+  (5.8 to 7.4 s) is larger than the difference, so the 3 % limit is likely met but not shown cleanly.
 
 ### To do beside the items (noted at the pause of 2026-12-03)
 
