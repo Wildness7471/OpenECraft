@@ -2,6 +2,10 @@
 
 Foundations: the project folder, the storage layer, library items, standards and history.
 
+**Storage pause (2026-12-03):** the storage items below are written for the JSON store of decision
+[0.18](decisions.md#d-0-18), which is proposed, not decided. Until it is signed off, SQLite work and the JSON store
+items 3.24 to 3.27 wait, and store-neutral items go on ([storage pause](progress/README.md#storage-pause-2026-12-03-decision-018-proposed)).
+
 Back to the [roadmap](README.md). Item numbers are stable: rows of the reference link to them.
 
 | # | Item | Needs | Size | Done when |

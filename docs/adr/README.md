@@ -44,7 +44,7 @@ never stated from memory.
 | --- | --- | --- | --- |
 | [0001](0001-object-ids.md) | ObjectIds beneath device tags and names | Accepted 2026-11-30 | [0.1](../roadmap/phase-0-decisions.md#0-1) |
 | [0002](0002-operations-write-path.md) | Operations as the only write path | Accepted 2026-11-30 | [0.2](../roadmap/phase-0-decisions.md#0-2) |
-| [0003](0003-project-folder-and-store.md) | Project folder, `.oecdb` database and `ProjectStore` | Superseded by 0015 | [0.3](../roadmap/phase-0-decisions.md#0-3) |
+| [0003](0003-project-folder-and-store.md) | Project folder, `.oecdb` database and `ProjectStore` | Accepted 2026-11-30; database parts paused for 0015 | [0.3](../roadmap/phase-0-decisions.md#0-3) |
 | [0004](0004-incremental-analysis.md) | Incremental analysis off the UI thread | Accepted 2026-11-30 | [0.4](../roadmap/phase-0-decisions.md#0-4) |
 | [0005](0005-schema-registry.md) | Schema registry with custom properties | Accepted 2026-11-30 | [0.5](../roadmap/phase-0-decisions.md#0-5) |
 | [0006](0006-standards-as-library-items.md) | Standards as library items | Accepted 2026-11-30 | [0.13](../roadmap/phase-0-decisions.md#0-13) |
@@ -55,6 +55,6 @@ never stated from memory.
 | [0011](0011-3d-snap-pairs-then-constraints.md) | 3D snap pairs, then constraints | Accepted 2026-11-30 | [D-AG08](../roadmap/decisions.md#d-ag08) |
 | [0012](0012-sections-as-saved-filters.md) | Sections as saved filters | Accepted 2026-11-30 | [D-AG21](../roadmap/decisions.md#d-ag21) |
 | [0013](0013-harness-design-in-editor.md) | Harness design in the editor | Accepted 2026-11-30 | [D-AG26](../roadmap/decisions.md#d-ag26) |
-| [0014](0014-store-capabilities.md) | JSON and SQLite projects, with store capabilities | Superseded by 0015 | [0.17](../roadmap/phase-0-decisions.md#0-17) |
-| [0015](0015-json-project-store.md) | JSON files are the one project store | Accepted 2026-12-02 | [0.18](../roadmap/phase-0-decisions.md#0-18) |
-| [0016](0016-object-locks.md) | Object locks in shared sessions | Accepted 2026-12-02 | [0.19](../roadmap/phase-0-decisions.md#0-19) |
+| [0014](0014-store-capabilities.md) | JSON and SQLite projects, with store capabilities | Accepted 2026-12-02; paused for 0015 | [0.17](../roadmap/phase-0-decisions.md#0-17) |
+| [0015](0015-json-project-store.md) | JSON files are the one project store | Proposed | [0.18](../roadmap/phase-0-decisions.md#0-18) |
+| [0016](0016-object-locks.md) | Object locks in shared sessions | Proposed | [0.19](../roadmap/phase-0-decisions.md#0-19) |

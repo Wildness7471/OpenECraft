@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Superseded by [0015](0015-json-project-store.md) (accepted 2026-12-02) |
+| **Status** | Accepted 2026-12-02; paused 2026-12-03 for [0015](0015-json-project-store.md) (proposed) |
 | **Roadmap item** | [0.17](../roadmap/phase-0-decisions.md#0-17) |
 
 ## Context
@@ -50,10 +50,11 @@ maintainer proposed that each store report what it can do and the engine turn fe
 - **Every feature on both stores.** Keeps parity, but history, branches and queries would need a second implementation
   over files.
 
-## Superseded 2026-12-02
+## Paused 2026-12-03
 
-[ADR 0015](0015-json-project-store.md) makes JSON the one store and builds the features of the table above on files,
-so there are no store capabilities to declare.
+[ADR 0015](0015-json-project-store.md) (proposed) would make JSON the one store and build the features of the table
+above on files, so there would be no store capabilities to declare. Until it is decided, no feature is built for
+SQLite only.
 
 ## Links
 

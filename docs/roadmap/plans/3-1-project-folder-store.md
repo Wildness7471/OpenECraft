@@ -6,8 +6,9 @@ Design: [ADR 0003](../../adr/0003-project-folder-and-store.md), [storage.md](../
 [versions.md](../../architecture/versions.md). Decisions used: 0.3, 0.6 (format 3, forward only), 0.8 (browser = OPFS,
 later). Base: branch `feat/object-ids-format-3` (item 2.1), assumed merged first.
 
-**Changed 2026-12-02 by decision [0.18](../decisions.md#d-0-18) ([ADR 0015](../../adr/0015-json-project-store.md)):**
-the JSON files are the one store. PR 1 to 9 stand; PR 10 (the folder on `project.oecdb`) is undone by PR 11, and the
+**Proposed 2026-12-02 by decision [0.18](../decisions.md#d-0-18) ([ADR 0015](../../adr/0015-json-project-store.md)),
+not decided; until then the [storage pause](../progress/README.md#storage-pause-2026-12-03-decision-018-proposed) holds:**
+the JSON files would be the one store. PR 1 to 9 stand; PR 10 (the folder on `project.oecdb`) is undone by PR 11, and the
 SQLite parts of the target below (`project.oecdb`, `backup.oecdb`, WAL) are replaced by the split files, the operation
 journal (3.26) and a daily `.oecz` backup.
 
@@ -128,7 +129,7 @@ operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, 
   over the split files is needed here. The journal for JSON projects is item 3.24 (decision 0.17).
 - Tests: create, edit, reopen equal; a split-file folder converts; kill test through the folder; `.oecz` round trip.
 
-**PR 11. The project folder back on its JSON files** (3.24; added 2026-12-02, decision 0.18)
+**PR 11. The project folder back on its JSON files** (3.24; added 2026-12-02; waits for decision 0.18)
 - `ProjectFolder` stores the project as the split files again (`Name.oecproj`, `pages/`, `data/`) through the save
   journal of `storage/folder.rs`; new projects write no database.
 - A folder with `project.oecdb` (made by a build of PR 10) converts to files on open, after a backup of the folder

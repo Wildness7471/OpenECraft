@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-12-02 |
+| **Status** | Proposed 2026-12-02; until it is decided, SQLite work is paused ([storage pause](../roadmap/progress/README.md#storage-pause-2026-12-03-decision-018-proposed)) |
 | **Roadmap item** | [0.18](../roadmap/phase-0-decisions.md#0-18) |
 
 ## Context
@@ -61,6 +61,10 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   source of truth. The parts server keeps its own SQLite storage.
 - **`openecraft-store-sqlite`** only converts `project.oecdb` folders made by builds of `arch/next` back to files, and
   is removed one release later.
+
+- **Flexible for both until it is decided.** Everything above `ProjectStore` stays store-neutral: operations on
+  objects keyed by ObjectId, no SQL or file paths outside the stores, no feature for one store only, one conformance
+  suite over every store. Whichever store is chosen, the engine does not change.
 
 ## Consequences
 
