@@ -188,3 +188,50 @@ fn the_page_of_a_project_stays_in_its_window() {
     assert!(!w.move_to(&mut main, Pane::Project(1), b));
     assert_eq!(w.of_project(1), Some(a));
 }
+
+#[test]
+fn windows_on_a_monitor_that_is_gone_come_onto_the_first_monitor() {
+    use crate::monitors::Monitor;
+    let left = Monitor { x: 0, y: 0, w: 1920, h: 1080 };
+    let mut main = default_tree_for(Workspace::Panel);
+    let mut w = PaneWindows::default();
+    let a = w.open(&mut main, Pane::LayoutView).unwrap();
+    let b = w.open(&mut main, Pane::Tool(ToolPane::Reports)).unwrap();
+    w.get_mut(a).unwrap().geometry = Some(Geometry::of([2500.0, 100.0], [3000.0, 2000.0], 1.0));
+    w.get_mut(b).unwrap().geometry = Some(Geometry::of([300.0, 200.0], [800.0, 600.0], 1.0));
+    w.get_mut(a).unwrap().maximized = true;
+    w.clamp(&[left]);
+    let g = w.get(a).unwrap().geometry.unwrap();
+    assert!(left.holds(g.pixels) && g.size[0] <= 1440.0 && g.size[1] <= 810.0);
+    assert!(!w.get(a).unwrap().maximized);
+    // A window that is on a monitor stays.
+    assert_eq!(w.get(b).unwrap().geometry, Some(Geometry::of([300.0, 200.0], [800.0, 600.0], 1.0)));
+    // No monitors known: nothing moves.
+    let before = w.clone();
+    w.clamp(&[]);
+    assert_eq!(w, before);
+}
+
+#[test]
+fn the_places_of_project_windows_come_back_onto_the_windows_taken_out() {
+    let mut main = default_tree_for(Workspace::Panel);
+    let mut w = PaneWindows::default();
+    let a = w.open(&mut main, Pane::Project(1)).unwrap();
+    w.open(&mut main, Pane::Project(2)).unwrap();
+    w.open(&mut main, Pane::LayoutView).unwrap();
+    w.get_mut(a).unwrap().geometry = Some(Geometry::of([2500.0, 100.0], [800.0, 600.0], 1.0));
+    w.get_mut(a).unwrap().maximized = true;
+    let places = w.project_places();
+    assert_eq!(places.len(), 2, "windows of panes have no project");
+    // The windows are moved by the system, then the saved places are given back.
+    let mut projects = w.take_projects();
+    for p in &mut projects {
+        p.geometry = None;
+        p.maximized = false;
+    }
+    PaneWindows::place_projects(&mut projects, &places);
+    let one = projects.iter().find(|p| p.project() == Some(1)).unwrap();
+    assert_eq!(one.geometry, Some(Geometry::of([2500.0, 100.0], [800.0, 600.0], 1.0)));
+    assert!(one.maximized);
+    assert_eq!(projects.iter().find(|p| p.project() == Some(2)).unwrap().geometry, None);
+}

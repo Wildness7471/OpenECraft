@@ -44,6 +44,7 @@ mod commands_ui;
 mod cross_select_ui;
 mod dialog;
 mod dock_ui;
+mod monitors_ui;
 mod pane_windows_ui;
 mod project_windows_ui;
 mod files;
@@ -356,6 +357,8 @@ pub struct App {
     window_placed: HashMap<u32, pane_windows_ui::Placed>,
     /// Where the main window opens next time (`pane_windows_ui::MainWindow`).
     main_window: pane_windows_ui::MainWindow,
+    /// The file of the setup of the monitors (`monitors_ui`).
+    monitor_setups: monitors_ui::MonitorSetups,
     /// Panes can have windows of their own (not in the browser).
     own_windows: bool,
     /// The main window has the title bar of the system (`window_frame_ui`), as last told.
@@ -704,6 +707,7 @@ impl App {
             raise_window: None,
             cross: cross_select_ui::CrossState::default(),
             window_placed: HashMap::new(),
+            monitor_setups: Default::default(),
             main_window: pane_windows_ui::MainWindow::new(cc.storage),
             own_windows: false,
             decorated: !openecraft_ui::io::OWN_TITLE_BAR,
@@ -1476,6 +1480,7 @@ impl eframe::App for App {
         self.own_windows = !ctx.embed_viewports();
         self.read_graphics(frame.gl().map(|gl| gl.as_ref()));
         self.follow_title_bar(&ctx);
+        self.follow_monitors(&ctx);
         crate::style::set_dark(self.dark);
         self.apply_scale(&ctx);
         self.panel_ui.wall_opacity = self.shell.wall_opacity;
