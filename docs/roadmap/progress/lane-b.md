@@ -28,7 +28,8 @@ the last pull request of 2.3.
 | 2.7 PR 2 | #90 | `feat/block-formats` | Merged (arch/next `c87a0165`) |
 | 2.2a PR 1 | #92 | `feat/tag-fields` | Merged (arch/next `bf27b378`) |
 | 2.2a PR 2 | #111 | `feat/structure-segments` | Merged (arch/next `ed8ead02`); file format 5 |
-| 2.2a PR 3 | #114 | `feat/structure-refs` | Claimed (draft) 2026-12-03, building; on top of #111 |
+| 2.2a PR 3 | #114 | `feat/structure-refs` | Queued at `ecdf463e` 2026-12-03; file format 6, opening 1,000 pages +1.7 % for all of 2.2a so far |
+| 2.2a PR 4 | #115 | `feat/structure-holders` | Claimed (draft) 2026-12-03, building; on top of #114 |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
@@ -70,6 +71,12 @@ the last pull request of 2.3.
   `StructureRef` in memory, no `names::refresh`, no ratchet, no hook in `engine/`. It depends on question 7 (first
   option). Left for PR 4 or later: a merge that follows a rename of the other side by ID, and a persisted operation
   log (3.26), whose ops would still hold texts.
+- #114 departs from decision 14 of plan 2.2: a format 5 build refuses a format 6 file (an identifier field is an object
+  there, `{"id": 17}`) instead of opening it read-only without structure. Nothing is lost, and the open part of
+  question 8 stays. Known gap: when one branch drops a row nobody used any more and the other branch begins to use it,
+  git merges cleanly, the page reads `?<id>` and `openecraft verify` reports it.
+- 2.2a PR 4 (#115): `RenameSegment` is an operation in `engine/` (lane A reviews it); a merge of two identifiers stays
+  expressed by the ordinary typed ops, which undo exactly.
 
 ### To do beside the items (noted at the pause of 2026-12-03)
 
