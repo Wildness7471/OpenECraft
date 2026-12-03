@@ -44,6 +44,11 @@
    "lane": "A",
    "sha": "d44fe69a7fb3b28b7b93862aa776e4493b6f4cd4"
   },
+  "feat/typed-terminals": {
+   "at": 1796279373.4308977,
+   "lane": "A",
+   "sha": "7427290735f4a04a88fb92a13877d65141e3759b"
+  },
   "feat/typed-wiring": {
    "at": 1796256318.3962705,
    "lane": "A",
@@ -121,6 +126,9 @@
   "a6736f23b01e7835b553e5e4c1ccc2eac0feb537": {
    "at": 1796254306.873948
   },
+  "a75fdf9bedd34a718ea748afcedea2c92767d292": {
+   "at": 1796279373.4308987
+  },
   "b39f9284ff3cfcc5855c03b791f0ea4273f7d28e": {
    "at": 1796256318.3962717
   },
@@ -131,14 +139,7 @@
    "at": 1796271959.924307
   }
  },
- "ready": {
-  "feat/typed-terminals": {
-   "at": 1796278547.9601467,
-   "lane": "A",
-   "on": {},
-   "sha": "7427290735f4a04a88fb92a13877d65141e3759b"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
