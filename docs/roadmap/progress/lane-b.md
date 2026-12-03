@@ -5,8 +5,8 @@ chain, property paths, editor and reports on the registry, library files). When 
 properties and units that no open pull request claims. Pull requests go into `arch/next` on the fork, titled
 `[B] <item>: <title>`.
 
-State on 2026-12-03: unpaused. #90, #92, #111, #114 and #115 are merged (2.2a is done); now changing released
-pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the last pull request of 2.3.
+State on 2026-12-03: unpaused. #90, #92, #111, #114 and #115 are merged (2.2a is done), #116 (released pages
+through a new revision, question 12) is queued; now 2.7 PR 3 to 8, then 2.2b after the last pull request of 2.3.
 
 ## Items
 
@@ -30,7 +30,7 @@ pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the l
 | 2.2a PR 2 | #111 | `feat/structure-segments` | Merged (arch/next `ed8ead02`); file format 5 |
 | 2.2a PR 3 | #114 | `feat/structure-refs` | Merged (arch/next `a901ed55`); file format 6, opening 1,000 pages +1.7 % for all of 2.2a so far |
 | 2.2a PR 4 | #115 | `feat/structure-holders` | Merged (arch/next `7e39339a`); file format 7 |
-| Released pages through a revision (question 12) | #116 | `feat/released-revision` | Claimed (draft) 2026-12-03, building |
+| Released pages through a revision (question 12) | #116 | `feat/released-revision` | Queued 2026-12-03 at `e9c9b403`; first slice, no format change |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
@@ -83,7 +83,15 @@ pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the l
   each: +1.4 % over the six quiet pairs, -1.6 % over all ten, earlier rounds +1.4 % to +3.5 %. The run-to-run spread
   (5.8 to 7.4 s) is larger than the difference, so the 3 % limit is likely met but not shown cleanly.
 
+- Released pages (#116): the refusal is one typed `Refusal`; the command line and MCP take `start_revision`, the
+  host handles the yes once (draft revision, unlock only those pages, rerun, one undo step). Subproject pages are
+  told apart by `subprojects.children` with `out`, so no format change. The editor prompts for renames of devices,
+  cables and structure levels and for letter codes.
+
 ### To do beside the items (noted at the pause of 2026-12-03)
+
+- Released pages, rest of #116: `delete_page`, generated pages of `config.rs`, `report_blocks`, the `cli/` tools that
+  are not commands; in the editor the prompt for table cells, the properties panel and the symbol dialogs.
 
 1. Formats (#90) store their bindings with the `u32` `PropId`. The upgrade of property IDs to ObjectIds (plan 2-6, *Later*)
    has to rewrite these bindings too.
