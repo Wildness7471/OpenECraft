@@ -69,6 +69,11 @@
    "lane": "A",
    "sha": "c17adaf826a10ec0a3d5820c416ca69c4a626c8c"
   },
+  "refactor/panes-without-app-2": {
+   "at": 1796278443.2414665,
+   "lane": "A",
+   "sha": "2c7c8746cb6d1a06450c2ea19152547ce01b0e7a"
+  },
   "refactor/query-delete-legacy": {
    "at": 1796276710.6498632,
    "lane": "A",
@@ -86,6 +91,9 @@
   }
  },
  "passed": {
+  "07e2f7b073705a46037bf9b74475350a736c989a": {
+   "at": 1796278443.241468
+  },
   "118f9b664a2e1ba2406c0ab87b93e4e38bf74217": {
    "at": 1796249232.7237957
   },
@@ -123,14 +131,7 @@
    "at": 1796271959.924307
   }
  },
- "ready": {
-  "refactor/panes-without-app-2": {
-   "at": 1796277529.8560278,
-   "lane": "A",
-   "on": {},
-   "sha": "2c7c8746cb6d1a06450c2ea19152547ce01b0e7a"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
