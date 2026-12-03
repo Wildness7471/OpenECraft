@@ -308,6 +308,8 @@ pub const TYPED: &[&str] = &[
     "enclosure_climate", "size_wires",
     "remove_report_block",
     "use_successor_parts",
+    // terminals
+    "set_terminal", "set_jumper_kind", "set_strip", "renumber_strip",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.
