@@ -26,6 +26,9 @@ const WEIGHT_PER_STEP: usize = 100;
 pub struct Step {
     pub name: String,
     pub index: Option<Value>,
+    /// Where the name starts in the text (bytes), so that a model that bound a name to
+    /// what it stands for can find the binding of this very place.
+    pub start: usize,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -40,6 +43,16 @@ pub enum ResolveError {
 /// the template dialect over its parameters. A resolver records what it was asked.
 pub trait Resolve {
     fn path(&mut self, steps: &[Step]) -> Result<Value, ResolveError>;
+
+    /// Called before every [`Resolve::path`] with the steps taken so far, for a model that
+    /// runs evaluations of its own while it resolves a path and shares the budget with them.
+    fn progress(&mut self, _steps: u64) {}
+
+    /// The steps the evaluations of the last [`Resolve::path`] took, paid by this one; the
+    /// resolver forgets them.
+    fn spent(&mut self) -> u64 {
+        0
+    }
 }
 
 pub struct Options {
@@ -102,6 +115,12 @@ struct Eval<'a> {
 impl Eval<'_> {
     fn tick(&mut self) -> Result<(), Fail> {
         self.steps += 1;
+        if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
+    }
+
+    /// Pays for steps another evaluation took.
+    fn charge_steps(&mut self, steps: u64) -> Result<(), Fail> {
+        self.steps = self.steps.saturating_add(steps);
         if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
     }
 
@@ -211,14 +230,18 @@ impl Eval<'_> {
                 Some(i) => Some(self.eval(i)?),
                 None => None,
             };
-            steps.push(Step { name: s.name.clone(), index });
+            steps.push(Step { name: s.name.clone(), index, start: s.span.start });
         }
-        match self.resolve.path(&steps) {
+        self.resolve.progress(self.steps);
+        let found = self.resolve.path(&steps);
+        let extra = self.resolve.spent();
+        self.charge_steps(extra)?;
+        match found {
             Ok(Value::Error(m)) | Err(ResolveError::Message(m)) => Err(Fail::Error(m)),
             Ok(v) => self.take(v),
             Err(ResolveError::Unknown) => match steps.as_slice() {
-                [Step { name, index: None }] if name == "pi" && self.options.constants => Ok(Value::Num(std::f64::consts::PI)),
-                [Step { name, index: None }] if name == "e" && self.options.constants => Ok(Value::Num(std::f64::consts::E)),
+                [Step { name, index: None, .. }] if name == "pi" && self.options.constants => Ok(Value::Num(std::f64::consts::PI)),
+                [Step { name, index: None, .. }] if name == "e" && self.options.constants => Ok(Value::Num(std::f64::consts::E)),
                 _ => {
                     let dotted = steps.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(".");
                     Err(Fail::Error(tr_fmt!("Unknown name {} in the formula", dotted)))

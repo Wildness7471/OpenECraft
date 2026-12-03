@@ -44,6 +44,14 @@ impl Path {
         Ok(Path { names, index })
     }
 
+    /// A path of names already split (the steps of a format); only the last name may have an index.
+    pub fn from_names(names: Vec<String>, index: Option<u16>) -> Result<Path, String> {
+        if names.is_empty() || names.iter().any(|n| n.is_empty()) {
+            return Err(tr_fmt!("Not a property path: {}", names.join(".")));
+        }
+        Ok(Path { names, index })
+    }
+
     /// The first name when it is an object kind (`device` of `device.rated_power`).
     pub fn kind(&self) -> Option<ObjectClass> {
         ObjectClass::from_key(self.names.first()?)
@@ -96,13 +104,23 @@ impl Hop {
 }
 
 /// The key (with index) of the property the names denote at this object, if there is one.
-fn key_at(prj: &Project, obj: &Object, names: &[String], index: Option<u16>) -> Result<Option<String>, String> {
+fn key_at<'a>(prj: &'a Project, obj: &Object, names: &[String], index: Option<u16>) -> Result<Option<(String, &'a PropDef)>, String> {
+    let Some(def) = def_for(prj, &obj.classes(prj), names)? else { return Ok(None) };
+    let key = match index {
+        Some(i) => format!("{}[{i}]", def.key),
+        None => def.key.clone(),
+    };
+    properties::valid_key(prj, &key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
+    Ok(Some((key, def)))
+}
+
+/// The definition the names denote at an object of these classes, if there is one.
+fn def_for<'a>(prj: &'a Project, classes: &[ObjectClass], names: &[String]) -> Result<Option<&'a PropDef>, String> {
     let schema = Schema::of(prj);
-    let classes = obj.classes(prj);
     let name = names.join(".");
     let mut def: Option<&PropDef> = schema.by_name(&name).filter(|d| classes.iter().any(|c| applies(d, *c)));
     if def.is_none() && names.len() == 1 {
-        for class in &classes {
+        for class in classes {
             if let Some(d) = schema.by_short_name(*class, &name)? {
                 def = Some(d);
                 break;
@@ -114,13 +132,7 @@ fn key_at(prj: &Project, obj: &Object, names: &[String], index: Option<u16>) -> 
             def = schema.by_short_name(kind, &names[1])?;
         }
     }
-    let Some(def) = def else { return Ok(None) };
-    let key = match index {
-        Some(i) => format!("{}[{i}]", def.key),
-        None => def.key.clone(),
-    };
-    properties::valid_key(prj, &key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
-    Ok(Some(key))
+    Ok(def)
 }
 
 /// The value of the path at an object (`PropValue::None` when it has none).
@@ -144,9 +156,8 @@ pub fn resolve_with_unit(prj: &Project, start: &Object, path: &Path) -> Result<(
     let mut obj = start.clone();
     let mut names = &path.names[..];
     loop {
-        if let Some(key) = key_at(prj, &obj, names, path.index)? {
-            let unit = properties::def(prj, &key).and_then(number_unit);
-            return Ok((properties::get_value(prj, &obj, &key), unit));
+        if let Some((key, def)) = key_at(prj, &obj, names, path.index)? {
+            return Ok((properties::get_value(prj, &obj, &key), number_unit(def)));
         }
         match names.split_first() {
             Some((first, rest)) if !rest.is_empty() && Hop::from_name(first).is_some() => {
@@ -154,6 +165,74 @@ pub fn resolve_with_unit(prj: &Project, start: &Object, path: &Path) -> Result<(
                 names = rest;
             }
             _ => return Err(tr_fmt!("Unknown property: {}", path)),
+        }
+    }
+}
+
+/// The property a path names, with the object it is read at (after the hops).
+pub struct Located<'a> {
+    pub object: Object,
+    /// The key with its index (`user.tap[2]`).
+    pub key: String,
+    pub def: &'a PropDef,
+    /// The unit a plain number of the property is in.
+    pub unit: Option<NumberUnit>,
+}
+
+/// Where a path leads, without reading the value: `Ok(None)` when no property fits the
+/// path (what [`resolve`] reports as unknown).
+pub fn locate<'a>(prj: &'a Project, start: &Object, path: &Path) -> Result<Option<Located<'a>>, String> {
+    let mut obj = start.clone();
+    let mut names = &path.names[..];
+    loop {
+        if let Some((key, def)) = key_at(prj, &obj, names, path.index)? {
+            return Ok(Some(Located { object: obj, key, def, unit: number_unit(def) }));
+        }
+        match names.split_first() {
+            Some((first, rest)) if !rest.is_empty() && Hop::from_name(first).is_some() => {
+                obj = Hop::from_name(first).unwrap().apply(prj, &obj);
+                names = rest;
+            }
+            _ => return Ok(None),
+        }
+    }
+}
+
+/// Where the property `def` is read at the object the hops lead to: the way a path leads
+/// there, but with the property known (a name of a format that is bound to it), so that what
+/// the text says no longer matters. `Ok(None)` when the object has no such property.
+pub fn locate_def<'a>(prj: &'a Project, start: &Object, hops: &[String], def: &'a PropDef, index: Option<u16>) -> Result<Option<Located<'a>>, String> {
+    let mut obj = start.clone();
+    for name in hops {
+        let hop = Hop::from_name(name).ok_or_else(|| tr_fmt!("Not a property path: {}", name))?;
+        obj = hop.apply(prj, &obj);
+    }
+    // No check of the class: a name with a kind in front (`device.code` read at a function)
+    // reads the property at the object itself, where it is inherited.
+    let key = match index {
+        Some(i) => format!("{}[{i}]", def.key),
+        None => def.key.clone(),
+    };
+    properties::valid_key(prj, &key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
+    Ok(Some(Located { object: obj, key, def, unit: number_unit(def) }))
+}
+
+/// The property the names denote for objects of these classes, found as [`locate`] finds it
+/// but without an object: the number of leading names that are hops (`device.` of
+/// `device.part.manufacturer`), then the definition, whose name the rest is written in.
+pub fn naming<'a>(prj: &'a Project, classes: &[ObjectClass], names: &[String]) -> Result<Option<(usize, &'a PropDef)>, String> {
+    let mut classes = classes.to_vec();
+    let mut skipped = 0;
+    loop {
+        if let Some(def) = def_for(prj, &classes, &names[skipped..])? {
+            return Ok(Some((skipped, def)));
+        }
+        match names[skipped..].split_first() {
+            Some((first, rest)) if !rest.is_empty() && Hop::from_name(first).is_some() => {
+                classes = if *first == "part" { vec![ObjectClass::Part] } else { vec![ObjectClass::Device, ObjectClass::Part] };
+                skipped += 1;
+            }
+            _ => return Ok(None),
         }
     }
 }
