@@ -183,3 +183,14 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("apply_cable_part", json!({ "cable": "-W5", "part": "GEN.CBL-4G1.5" }));
     c.covers(CTX_COMMANDS);
 }
+
+#[test]
+fn a_cable_command_adds_the_missing_glands_inside_its_typed_step() {
+    use crate::builtin::step_testing::Chain;
+    let mut c = Chain::new(demo().project().unwrap().clone());
+    // An old file: glands added automatically, but the cable's gland is missing.
+    c.prj.layout.auto_glands = true;
+    c.prj.layout.enclosures.iter_mut().for_each(|e| e.items.retain(|i| !i.part.starts_with("GEN.GLAND")));
+    c.step("set_cable", json!({ "cable": "-W1", "length": 9 }));
+    assert!(c.prj.layout.enclosures.iter().flat_map(|e| &e.items).any(|i| i.part.starts_with("GEN.GLAND")), "the gland follows");
+}
