@@ -82,7 +82,7 @@ the last pull request of 2.3.
 
 1. Formats (#90) store their bindings with the `u32` `PropId`. The upgrade of property IDs to ObjectIds (plan 2-6, *Later*)
    has to rewrite these bindings too.
-2. Ask question 12.
+2. Build the answer to question 12: a way to change released pages through a new revision (a pull request of its own).
 3. A pull request for the answers to questions 4 and 5: blanks pass through calculations, `#ERROR` instead of `#ERR`,
    deleting a property in use is refused, formats are checked when saved, the step budget is a project setting. Then
    the format suite on `wasm32-unknown-unknown` (1) and the conversion of template formulas (6). `fancy-regex` (2)
@@ -92,7 +92,7 @@ the last pull request of 2.3.
 
 ## Questions for the maintainer
 
-**Open:** number 12; 1 to 11 are answered. The maintainer answers them one by one; an earlier note that all were
+**Open:** none; 1 to 12 are answered. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -138,3 +138,13 @@ From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with t
 11. Roadmap: 2.2 stays for 2.2a and 2.2b gets an item of its own, or one row of size L?
     **Answered 2026-12-03:** one row of size L, as the roadmap has it.
 12. Renaming an identifier used on released pages: allowed and listed, or refused as for a single device?
+    **Answered 2026-12-03:** allowed, the pages are listed, and the next revision is started. The maintainer wants this
+    for every edit of a released page, also of a single device: do not just refuse. Say that the page is released and
+    let the user start a revision that keeps what the released page looks like, make the change and possibly release
+    again. Lane B's proposal, not built and not yet placed in the order (near [F19.5](../phase-4-parity/19-revisions.md#f19-5)):
+    - One prompt names the released pages an edit would change and offers the next revision. Yes keeps the released
+      state (a page locked without a revision gets a snapshot first), starts the next revision as a draft, unlocks
+      only the pages named and makes the edit, all as one undo step. Releasing again is the existing step.
+    - The command line and MCP get a parameter for that yes; without it the refusal names the parameter.
+    - Pages of subprojects are locked for another reason (`subproject.rs`): no prompt unlocks them.
+    - Today `revision::create` releases at once without an approval workflow, so starting a draft needs a way of its own.
