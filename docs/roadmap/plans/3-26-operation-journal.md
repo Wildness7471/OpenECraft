@@ -30,9 +30,9 @@ costs what changed, not what the project holds.
   applying a line twice is a conflict today, not a no-op.
 - **No flush:** nothing in `openecraft-core`, the session, the command line or the project server calls `sync_all`;
   the save journal survives a crash of the app, not a power cut.
-- **Operations** `engine/op.rs`: `Op::Typed(TypedOp)` addresses objects by ID; `Op::Legacy(Patch)` is the interim
-  snapshot diff, counted by the `legacy_writes.txt` ratchet; `Rebase` and `ReplaceProject` mark foreign changes and
-  opens. 2.3 PR 14 and 15 (#106, #107, lane A) type the last areas.
+- **Operations** `engine/op.rs`: `Op::Typed(TypedOp)` addresses objects by ID; `Rebase` and `ReplaceProject` mark foreign changes and
+  opens. `Op::Legacy` is gone (2.3 PR 16, `da7c3509`): `engine::diff` makes every step typed, and when ids repeat it
+  falls back to a `SetField` that carries whole `pages`, `devices` or `parts` (`TypedOp::is_whole_objects`). 2.3 PR 14 and 15 (#106, #107, lane A) type the last areas.
 - **Saves** `store.rs`: `ProjectStore::commit(&Changeset)`, with `Changeset::between(old, new)` comparing the whole
   project (`storage::split_since`), which is why even an unchanged save grows with the project (415 to 538 ms at
   2,000 pages, [storage.md](../../architecture/storage.md#speed-of-the-storage-layer)).
@@ -70,10 +70,12 @@ One line per transaction, JSON, appended by a writer thread and handed to the op
   value, the op is applied; anything else is `Stale`. Applying a line twice therefore gives the same result.
 - **Torn last line:** a line without its newline or that does not parse, at the end of a segment, is from a crash
   and is ignored; anywhere else it is an error that `check` reports.
-- **Legacy patches:** an `Op::Legacy` or `Op::Rebase` patch holds whole top-level fields (all pages, the device map),
-  about 57 MB at 2,000 pages, so its line holds only the names of the fields it changed, and the writer folds those
-  fields' files at once. Until the fold such an edit is as safe as a save today; the history records which fields
-  changed, without values. The ratchet keeps them few, and the spine rule deletes them.
+- **Whole-field operations:** an `Op::Rebase` patch, or a typed `SetField` that carries whole `pages`, `devices` or
+  `parts` (`TypedOp::is_whole_objects`), holds whole top-level fields, about 57 MB at 2,000 pages, so its line holds
+  only the names of the fields it changed, and the writer folds those fields' files at once. Until the fold such an
+  edit is as safe as a save today; the history records which fields changed, without values. `Ctx::edit` refuses
+  them; open question for lane C: whether `History::track_as` can still emit one, and if not, whether the rule is
+  needed for `Rebase` only (amended 2026-12-03).
 
 ### Folding
 
@@ -113,13 +115,14 @@ One line per transaction, JSON, appended by a writer thread and handed to the op
 - A segment per client, editing session and day ([decision 3](#decisions-2026-12-03); `history/<client>/<date>-<session>.jsonl`,
   the date in UTC), appended only by that session, so two branches never append to the same file and merges never
   conflict. A run of the command line or MCP is not an editing session of its own: the runs of one client append
-  to one segment per day.
+  to one segment per day and branch (the branch is part of the session name, amended 2026-12-03 in the
+  [review](../decisions.md#d-s6)), so two branches never share a file.
 - Plain JSON lines in the working tree; git compresses them. `.gitattributes` turns off line-end conversion for
   `history/**` and `*.jsonl`, since a converted line would break the hash chain.
 - Each line keeps the writer's sequence number and the session, so the order of all clients' operations, and the
   project at any moment, can be rebuilt across segments.
-- Each segment starts with the hash of the segment it follows (on the same client), so a missing or changed segment
-  is found; the segments of several branches form a tree, as commits do.
+- Each segment starts with the hashes of the segments it follows (on the same client; several after a merge), so a
+  missing or changed segment is found; the segments of several branches form a graph, as commits do.
 - Library item revisions are history entries: the op that changes an item records its new and previous hash.
 - Privacy: author names and deleted content are in the history; exports without history and a clean-up command (3.15)
   remove them where a project is handed on.
@@ -127,7 +130,7 @@ One line per transaction, JSON, appended by a writer thread and handed to the op
 ### Other front ends
 
 - **Shared session:** only the host journals ([ADR 0008](../../adr/0008-network-share-collaboration.md)), and each
-  transaction reaches the share before the host confirms it. A takeover waits for the lock on `.session`, then
+  transaction reaches the share before the host confirms it. A takeover waits until the old host's lease has expired and creates the next session file ([ADR 0008](../../adr/0008-network-share-collaboration.md#review-2026-12-03-file-lease)), then
   compares sequence numbers: the new host keeps whichever is further, the old host's journal or the transactions it
   received as a guest, and guests resend what was not confirmed.
 - **Server:** the same, with the server's disk.
@@ -146,10 +149,10 @@ One line per transaction, JSON, appended by a writer thread and handed to the op
 ## Steps (each a pull request: buildable, tested, editor, CLI/MCP and website work as before)
 
 **PR 1 (M). Journal writer.** The line format with `v`, `seq`, `client` and `session`, the writer's own sequence
-number continued on open, a writer thread fed by the engine through a channel, segments, the torn-line rule, legacy
+number continued on open, a writer thread fed by the engine through a channel, segments, the torn-line rule, whole-field
 lines as changed fields, write errors kept in memory. Tests: lines round-trip, a torn last line is ignored, the UI
-thread never blocks on a slow writer, the sequence continues after a reopen and a replacement, a legacy edit writes
-no patch, a full disk turns the editor read-only and loses nothing.
+thread never blocks on a slow writer, the sequence continues after a reopen and a replacement, an operation for which `TypedOp::is_whole_objects` holds writes
+only its field names, a full disk turns the editor read-only and loses nothing.
 
 **PR 2 (M). Fold from operations.** Objects touched → files, the fold through the save journal with `folded.json`,
 the durable order and the retried renames, the fold times of decision 2, the check for foreign changes of decision
@@ -213,7 +216,7 @@ catalog tests.
    branch switch, before a git command of the editor and when the pre-commit hook asks for it. Both times are
    settings.
 3. **History segments:** a new segment per editing session and per day (UTC); command line and MCP runs of one
-   client share one segment per day.
+   client share one segment per day and branch.
 4. **No lost foreign change:** before a fold writes a file, the writer checks that the file has not changed since it
    was read. If it has (an agent, an editor, a `git pull`), the change is merged first as in a replay; a fold never
    overwrites a change it did not make.

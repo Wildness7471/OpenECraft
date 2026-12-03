@@ -19,6 +19,15 @@ The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.
 
 Every lane rereads this README now and acts on its part before its next claim or train:
 
+- **New 2026-12-03: decisions D-R1 to D-R10** ([review of the plan](../decisions.md#d-r)). Read them before the next
+  claim: convert as you touch it instead of the spine (D-R3), the file lease on shares (D-R2), the merge analysis
+  3.31 (D-R1), undo across sessions in 3.15 (D-R4), no opening of newer projects (D-R5), the later wave 6.19 (D-R7),
+  the 500-page benchmark in every train (D-R8) and no SQLite conversion in 3.24 (D-R10). `Op::Legacy` is already
+  removed on `arch/next` (`da7c3509`, #112). Follow-ups in code: lane A makes the guard of
+  `conventions/tests.rs` count only real bypasses (helpers inside `Ctx::edit` exempt); lane B reopens 2.10 (refuse newer
+  formats); lane C runs the 500-page benchmark of the `scale` example in every train (`lanes.py`, decision 0.12) and
+  deletes `openecraft-store-sqlite` in 3.24. Plugin operations are item 2.47 (lane A, with 2.12).
+
 - **JSON store only (decision [0.18](../decisions.md#d-0-18), accepted 2026-12-03).** Read
   [JSON store only](#json-store-only-decision-018) before claiming anything on storage, history, revisions or
   collaboration. The project is stored as JSON files; nothing new is built on `openecraft-store-sqlite` or on SQL.
@@ -60,9 +69,10 @@ lane file. Take the rows in order; skip a row that still waits and come back to 
 [../plans/](../plans/) gets one first when it is size L or XL (a pull request of its own on `docs/architecture-first`,
 split into pull requests like the four plans there); S and M items are one pull request each.
 
-**The spine rule holds** ([phase 2](../phase-2-object-model.md)): no domain item from 2.19 to 2.44 starts before 2.3 and 2.4 are
-finished and `Op::Legacy` and the "reads everything" wrapper are deleted. Rows marked *after the spine* wait for that;
-items of phase 3 that need 2.3 wait for the last pull request of 2.3.
+**Convert as you touch it** ([D-R3](../decisions.md#d-r3), 2026-12-03, replaces the spine rule): both ratchet files are
+frozen; a domain item from 2.19 to 2.44 starts when its **Needs** are done and first converts the ratchet entries of the
+areas it changes. The rows marked *after the spine* below may start on that rule; items of phase 3 that need 2.3 wait
+for the last pull request of 2.3.
 
 | Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
 | --- | --- | --- | --- |

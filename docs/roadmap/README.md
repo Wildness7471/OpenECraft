@@ -5,7 +5,8 @@ the foundations (object model, operations, storage, queries, speed), then the fe
 foundations. Every gap of the [EPLAN reference](../eplan-reference/README.md) is a roadmap item here or is left out
 on purpose (`✗` with a reason).
 
-Basis: `master` at bc21060d (27 November 2026). Sizes are relative effort: S, M, L, XL.
+Basis: `master` at bc21060d (27 November 2026); what the code could already do then is in [baseline.md](baseline.md).
+Sizes are relative effort: S, M, L, XL.
 
 ## Phases at a glance
 
@@ -13,7 +14,7 @@ Basis: `master` at bc21060d (27 November 2026). Sizes are relative effort: S, M,
 | --- | --- | --- | --- |
 | 0 | Decisions: ADRs, open questions | – | [phase-0-decisions.md](phase-0-decisions.md), [decisions.md](decisions.md) |
 | 1 | Local speed and quick parity on the current model | 0 | [phase-1-speed.md](phase-1-speed.md) |
-| 2 | Foundations: object model, operations, queries, properties | 0, 1 | [phase-2-object-model.md](phase-2-object-model.md) |
+| 2 | Foundations: object model, operations, queries, properties | 0 | [phase-2-object-model.md](phase-2-object-model.md) |
 | 3 | Foundations: project file, storage, libraries, standards, history | 2 | [phase-3-project-file.md](phase-3-project-file.md) |
 | 4 | EPLAN parity: the features of every area, on the new model | 2, 3 (per item) | [phase-4-parity/](phase-4-parity/README.md) |
 | 5 | Co-authoring and enterprise | 3 | [phase-5-co-authoring.md](phase-5-co-authoring.md) |

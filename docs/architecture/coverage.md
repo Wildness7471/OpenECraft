@@ -83,7 +83,7 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   definition points; potentials and signals as concepts of their own; a correction run that fixes stale data.
 - **Rows.** E-06-001, E-06-012, E-06-016, E-06-018, E-06-019, E-06-031, E-06-058, E-06-067, E-06-075, E-25-001,
   E-09-019.
-- **Why not carried.** The architecture derives nets as incremental queries and its connectivity tables hold
+- **Why not carried.** The architecture derives nets as incremental queries and its connectivity records hold
   "connection points by their IDs", but it does not say whether a connection is a stored row. A purely derived
   connection has no ID to hang user data on; an unplaced connection has no geometry to derive from.
 - **Resolution (ADR).** Question: what is a connection?
@@ -110,7 +110,7 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 - **Resolution (change).** Add to object-model.md "Compound devices": strip and plug are devices whose children are
   functions ordered by sort key; a level is a property `level` plus a membership rule checked as a query (adjacent,
   same tag); a distributed terminal is several placements of one function (AG-01) with a piece index; a jumper is a
-  row in the links table with a kind and the connection point IDs it joins; independent areas are a derived grouping.
+  record of the links data with a kind and the connection point IDs it joins; independent areas are a derived grouping.
 
 ### AG-04 Part references, function templates, accessories, assemblies and part variants
 
@@ -430,8 +430,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 - **Rows.** E-01-010, E-01-016, E-01-110, E-01-111, E-01-112, E-01-120, E-01-121, E-01-132, E-01-192.
 - **Why not carried.** The override levels of properties and `schemes/settings` exist, and backup and library updates
   are described. Where project settings are stored, and the maintenance commands, are not.
-- **Resolution (change).** State in storage.md that project settings are properties of the project row with the
-  existing override levels; list maintenance as commands (compress, remove unused library items, vacuum, synchronise)
+- **Resolution (change).** State in storage.md that project settings are properties of the project (`.oecproj`) with the
+  existing override levels; list maintenance as commands (compress, remove unused library items, rebuild caches, synchronise)
   that are operations or jobs.
 
 ### AG-25 Navigators, filters and trees as stored query definitions

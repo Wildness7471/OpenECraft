@@ -28,7 +28,7 @@ can later see exactly how the project was made. The engine never reads it in nor
 state.
 
 - Each operation records its author (the client), its time, the front end it came from (editor, command line, MCP
-  agent, plugin) and the command that produced it. Each transaction also carries the writer's sequence number, which
+  agent, plugin) and the command that produced it. Each transaction also carries the writer's sequence number (the host's in a shared session), which
   never restarts (not on open, not on a replacement of the project), and the ID of the editing session, so the order
   of the operations of all clients can be rebuilt from the history, and the version of the operation format, so old
   lines are upgraded when read ([versions.md](versions.md)).
@@ -36,8 +36,9 @@ state.
   sync; once its operations are folded into the project's files, they move to `history/`, which is part of the
   project and committed to git: plain JSON lines (git compresses them), one segment per client, editing session and day
   (`history/<client>/<date>-<session>.jsonl`, the date in UTC), so two branches never append to the same file. Each
-  segment records the hash of the segment it follows, so a missing or changed segment is noticed. The runs of the
-  command line and MCP of one client append to one segment per day, not one per run.
+  segment records the hashes of the segments it follows (several after a merge), so a missing or changed segment is
+  noticed. The runs of the command line and MCP of one client append to one segment per day and branch, not one per
+  run, so that two branches never share a file (the branch is part of the session name).
 - Revisions of library items are history entries too: the operation that changes an item records its new hash and
   the hash it was made from. A library folder shared by several projects keeps a `history/` of its own.
 - Because the history is kept beside the project's data files, a damaged file can be rebuilt from the daily backup
@@ -72,6 +73,29 @@ Rights are those of the inverse operations; an agent undoes its own work like a 
 operations are ordered, so two undo requests at once are decided in sequence and cannot both succeed on the same
 property.
 
+<a id="undo-across-sessions"></a>
+## Undo across sessions
+
+Decided 2026-12-03 ([D-R4](../roadmap/decisions.md#d-r4)), built in [3.15](../roadmap/phase-3-project-file.md#3-15).
+The in-memory table of the steps above serves the open session. After a reopen, a takeover or a pull, the same check
+runs on the history instead:
+
+- **The stack.** A client's undo stack is its own groups in the history, newest first, minus the groups already undone
+  (an undo is itself a group marked `undo of g`, so the stack is rebuilt by reading, never stored separately). There
+  is no limit: the whole history is the stack. The further back a group lies, the likelier a later edit by someone
+  else blocks it; such a change is reverted through a revision comparison ([Revisions](#revisions)) instead.
+- **The order.** Lines are ordered by the segment chain (each segment names the segments it follows) and, inside a
+  segment, by the sequence number of the program that wrote it, the host in a shared session. "Later than *g*" means
+  after *g* in that order.
+- **The check.** The open cache ([storage.md](storage.md#speed-of-the-storage-layer)) holds an index from each object
+  to the history lines that wrote it. Undoing *g* reads only the lines after *g* for the objects *g* wrote; the undo
+  is allowed when none of them wrote the same property or structural fact, and refused with the author and time of
+  the later write otherwise, as in step 4.
+- **Merges are barriers.** Lines that reached the branch through a git merge or pull are not ordered against *g*: a
+  property that both sides changed since their common base cannot be undone across the merge (as `Rebase` in the
+  session log), other properties can.
+- **A takeover** changes nothing: the new host reads the same history and journal.
+
 ## Allocation
 
 Resolves [AG-13](coverage.md#ag-13-numbering-and-allocation).
@@ -95,9 +119,20 @@ state of its counters is project data.
 **Allocating.** An operation that needs a value carries a placeholder (`auto`, group). The host, which puts
 operations in order ([collaboration.md](collaboration.md)), replaces it in the same transaction: it takes
 `lowest_free` (with *fill gaps*) or `next`, and **checks the value against the name index** of the scope; a value in
-use, because someone typed it, is skipped. The counter is therefore never trusted alone, and a clash cannot occur.
-Two people inserting at once get consecutive values. Allocation is a lookup in the name index: O(log n). Offline
-edits that need a value are resolved when they are replayed on reconnect.
+use, because someone typed it, is skipped. The counter is therefore never trusted alone, and within one host a clash
+cannot occur. Two people inserting at once get consecutive values. Allocation is a lookup in the name index:
+O(log n). Offline edits that need a value are resolved when they are replayed on reconnect.
+
+**Automatic values are marked.** The operation that receives an allocated value records it as given automatically
+(its group and scope key) in the history. Typed values are not marked.
+
+**Git branches.** Two branches allocate without a common host, so both can give `-K5` to different contactors. The
+merge analysis ([3.31](../roadmap/phase-3-project-file.md#3-31), [D-R1](../roadmap/decisions.md#d-r1)) compares both
+sides since their common base, before the merge (as a warning in the editor's git pane and on the command line) and
+after it (in the merge driver): it lists values given automatically on both sides, the same object edited on both,
+edits of objects the other side deleted and clashes of client numbers, and offers the fixes. Values given
+automatically on the incoming side are given again from the merged counters, as one operation the user can review
+and undo; typed values that clash are reported for the user to decide.
 
 **Freeing.** Deleting an object or renaming it away lowers `lowest_free` of its scope when the value fits the
 scheme's format; no pool of values is stored, because the free values are the gaps in the name index.

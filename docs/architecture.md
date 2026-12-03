@@ -2,7 +2,8 @@
 
 How the crates fit together, where a new feature goes, and which rules are enforced
 by tests. The analysis that led to the current structure, with the refactoring plan,
-is in [architecture-analysis.md](architecture-analysis.md).
+is in [architecture-analysis.md](architecture-analysis.md). The architecture the code is moving to is in
+[architecture/](architecture/README.md), the plan in [roadmap/](roadmap/README.md).
 
 ## Crates and their direction
 
@@ -239,8 +240,9 @@ refer to each other (the registry kinds take an `&Analysis`).
 - **Long functions.** `clippy.toml` sets `too-many-lines-threshold = 150` and the editor
   and core enable `clippy::too_many_lines` outside tests. Existing offenders carry an
   explicit `#[allow(clippy::too_many_lines)]`; remove the allow when you split one.
-- **Undo** stays snapshot based (`history.rs`): mutate the project freely, the history
-  commits by comparison. Heavy payloads (part models, embedded documents) are shared
+- **Undo** is snapshot based today (`history.rs`): the history commits by comparison. It is
+  being replaced by typed operations ([ADR 0002](adr/0002-operations-write-path.md), roadmap
+  item 2.3); new code writes through operations or `Ctx::edit`. Heavy payloads (part models, embedded documents) are shared
   with `Arc` so that comparison and cloning stay cheap.
 - **No crate split (2026-10-24).** After the layering, `cargo check -p openecraft-core`
   from a clean build of the crate takes 16 s on the development machine, and the

@@ -21,7 +21,7 @@ A project is a folder. The pieces are in [storage.md](../architecture/storage.md
   written in its own transaction when it is made; there is no Save command. The current state is stored, so opening never
   replays the log.
 - `library/`: the library items the project uses, one JSON file each, one folder per standard
-  ([ADR 0006](0006-standards-as-library-items.md)); `documents/`, `models/`, `history/` (compressed operation segments),
+  ([ADR 0006](0006-standards-as-library-items.md)); `documents/`, `models/`, `history/` (compressed operation segments; plain JSON lines since [ADR 0015](0015-json-project-store.md)),
   `backup.oecdb`, `.cache/` (can be deleted) and `output/`.
 - `ProjectStore` is the one storage trait the engine uses: SQLite on desktop and server, the browser backend chosen by
   item 0.8, Postgres later and only if an enterprise needs it. Nothing above the trait knows the backend.

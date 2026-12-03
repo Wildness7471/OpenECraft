@@ -5,6 +5,14 @@ Roadmap item [2.3](../phase-2-object-model.md#2-3). Depends on 0.2 ([ADR 0002](.
 [operations.md](../../architecture/operations.md), [ids-and-names.md](../../architecture/ids-and-names.md),
 [object-model.md](../../architecture/object-model.md). Not repeated here.
 
+**State 2026-12-03.** `Op::Legacy` is gone (PR 16, `da7c3509`): `engine::diff` turns every step into typed operations,
+objects by ID, and `Ctx::edit` runs the core helpers that still take `&mut Project` on a copy and records what they
+changed as typed operations; it refuses a change that would set pages, device rows or parts whole (ids that repeat).
+What remains of the last PR follows [D-R3](../decisions.md#d-r3): the writes of `legacy_writes.txt` that bypass an
+engine step become explicit edits, helpers inside `Ctx::edit` are not bypasses, and the ratchet is frozen. Questions
+2 and 4 below are answered by that; a project with repeated ids is refused at load (with repair) or tested to edit
+through `Ctx::edit`, a test still to be added.
+
 ## Goal and done-when
 
 Every change to a project, from the editor, command line, MCP, plugins and importers, is a typed, invertible operation applied by one engine.
@@ -69,7 +77,9 @@ behaviour-identical swap, easy to review.
 - A `conventions` test scans the workspace for `&mut Project` parameters, writes through `session.prj` and `legacy_mut` calls and compares them with an allowlist
   `openecraft/src/conventions/legacy_writes.txt` (path, count). It fails when a site appears off the list and when a listed count falls (forcing the list down: a ratchet).
   This is the roadmap's "test fails any write that bypasses an operation" once the list is empty.
-- Debug and test builds: `Engine::apply` panics on a `Legacy` op from a command marked typed (PR 6 on).
+- Debug and test builds: `Engine::apply` panics on a `Legacy` op from a command marked typed (PR 6 on). Release builds
+  do not check this (`Engine::check_typed`); the tests are the guard. `Op::Legacy` itself is gone since PR 16
+  (`da7c3509`).
 About 20 call sites change in `openecraft`, `website`, `cli`.
 
 **PR 4. Commands run through the engine (CLI, MCP, website, editor Plugins tab).**
@@ -91,8 +101,8 @@ produce `Legacy` (the check of PR 3). Order by use: `pages`, `devices`, `structu
 PR removes its entries from `legacy_writes.txt`.
 
 **Last PR. Remove the fallback.**
-Delete `Op::Legacy`, `legacy_mut`, the allowlist, snapshot `PartialEq` tracking and `History`; `Session.history` becomes `engine`; `rev` is the op sequence number. The bypass test has an
-empty allowlist and fails any `&mut Project` outside `engine/`. Update AGENTS.md (the "Undo" rule says to mutate the `Project` and rely on snapshot comparison) to "every feature defines its
+Delete `Op::Legacy` (done, PR 16), `legacy_mut`, snapshot `PartialEq` tracking and `History`; `Session.history` becomes `engine`; `rev` is the op sequence number. The bypass test has no
+real bypass left and fails any new one; `&mut Project` inside an engine step (`Ctx::edit`) is allowed ([D-R3](../decisions.md#d-r3), amended 2026-12-03). Update AGENTS.md (the "Undo" rule says to mutate the `Project` and rely on snapshot comparison) to "every feature defines its
 operations and their inverses".
 
 ## Order, parallelism, dependencies
@@ -131,7 +141,7 @@ operations and their inverses".
 ## Open questions for the maintainer
 
 1. Property addressing before 2.6: typed `PropRef` per kind (proposed; more work per kind, checked by the compiler) or generic serde paths (covers everything fast, loses types)?
-2. How long may `Op::Legacy` live? Only the ratchet as pressure, or a named release by which the allowlist must be empty?
+2. How long may `Op::Legacy` live? *Answered: it is gone (PR 16); the ratchet is frozen and falls area by area ([D-R3](../decisions.md#d-r3)).*
 3. Where does the engine live: `openecraft-core` (proposed; `ops.rs` needs it) or a new `openecraft-engine` crate?
 4. External plugins: keep returning a whole project that is diffed into one op, or require ops from the next `API_VERSION` on?
 5. Undo list in the UI: show command names from the log (catalog entries for about 150 commands) or a generic "Edit" until editor ops are named?

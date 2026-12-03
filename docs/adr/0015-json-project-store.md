@@ -54,11 +54,12 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   reach the disk before the renames, and the folder after them. A crash of the app loses nothing, a power cut at
   most about a second: the next open replays the operations after that number if the files still match those
   hashes, and otherwise merges or asks. The journal's sequence number is the writer's own and never restarts;
-  each line names its client, editing session and format version. Operations hold final values, and an operation
-  whose target already holds its new value counts as applied, so a replay is idempotent; a torn last line is
+  each line names its client, editing session and format version. Operations hold final values, and a line whose
+  sequence number is at or below the last applied one for its writer is skipped, so a replay is idempotent (a check
+  of the target's value alone would be wrong for a value changed A to B and back to A; amended 2026-12-03); a torn last line is
   ignored; folded operations move to `history/`, so the journal stays small. When the journal cannot be written,
   the editor keeps the operations in memory and turns read-only until it can.
-- **Git sees only the project.** The folder's `.gitignore` lists `journal/`, `.cache/`, `.session`, `.lock`,
+- **Git sees only the project.** The folder's `.gitignore` lists `journal/`, `.cache/`, `.session/`, `.save/`, `.lock`,
   `output/` and `backup.oecz`; its `.gitattributes` turns off line-end conversion for every project file,
   `history/` included, so the hash chain of the history survives a checkout on Windows. The history is part of the project (decided 2026-12-03): `history/` is committed, in
   plain JSON lines that git compresses, one segment per client, editing session and day, so two branches never append
@@ -73,7 +74,7 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 | Feature | How |
 | --- | --- |
 | Crash safety | Operation journal plus the save journal over the files of one save |
-| Full history, audit, undo across sessions | Folded operations move to `history/` (committed to git), one segment per client, session and day, each naming the hash of the segment it follows |
+| Full history, audit, undo across sessions | Folded operations move to `history/` (committed to git), one segment per client, session and day (the command line and MCP: per client, day and branch), each naming the hashes of the segments it follows |
 | Revisions and comparisons | A snapshot is the list of file hashes at the revision; unchanged files are shared, changed ones kept once by hash |
 | Fast open | `.cache/open.bin`, a binary image of the model checked against the size and change time of each file (from the folder listing) and the hash of any file whose size or time changed or is too close to the cache's own time to trust, plus pages loaded on demand |
 | Queries and search | In-memory indexes; search across projects through a rebuildable index in `.cache/` |
@@ -84,8 +85,8 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 - **`ProjectStore` stays** (memory, folder, archive), so a database store can still be added behind it if a measured
   need appears; Postgres is not planned. SQLite may serve as a rebuildable cache or index in `.cache/`, never as the
   source of truth. The parts server keeps its own SQLite storage.
-- **`openecraft-store-sqlite`** only converts `project.oecdb` folders made by builds of `arch/next` back to files, and
-  is removed one release later.
+- **`openecraft-store-sqlite`** is deleted (amended 2026-12-03, [D-R10](../roadmap/decisions.md#d-r10)): no release
+  wrote `project.oecdb`, so there is nothing to convert.
 
 - **Store-neutral engine.** Everything above `ProjectStore` stays independent of the files: operations on objects
   keyed by ObjectId, no file paths outside the stores and no file access outside one small file system layer with

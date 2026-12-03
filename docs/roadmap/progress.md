@@ -4,7 +4,8 @@ Where the development of the roadmap stands, and how to pick it up again. Work h
 `Wildness7471/OpenECraft`, branch `arch/next`, one pull request per roadmap item. The maintainer approved code pull
 requests into `arch/next` and asked to continue as if the target architecture were approved.
 
-State on 2026-12-01, when the work split into three lanes.
+This file is the history up to 2026-12-01, when the work split into three lanes; the current state is in
+[progress/README.md](progress/README.md).
 
 ## Merged into `arch/next`
 

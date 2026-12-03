@@ -58,7 +58,7 @@ is derived from the operation log, so there is no second source of truth.
 - **After the commit,** never inside the writer thread or the transaction: an event is delivered when the group is
   stored, coalesced per transaction or batch, so a batch of 10,000 changes is one event with 10,000 IDs
   ([E-01-182](../eplan-reference/01-project.md), [E-24-038](../eplan-reference/24-automation.md)).
-- **Before removal** ([E-24-038](../eplan-reference/24-automation.md)): a Rust plugin may register a check that runs
+- **Before removal** ([E-24-038](../eplan-reference/24-automation.md)): a plugin, in-process or external ([2.47](../roadmap/phase-2-object-model.md#2-47)), may register a check that runs
   when an operation that deletes objects is applied, and may reject it with a message, in the same place as the
   protection check ([properties.md](properties.md#validation-and-protection)). It sees the group, not a partly applied
   state, and has the same step budget as a format.
@@ -87,6 +87,12 @@ Front ends take them from the registry and never special-case a built-in one.
 | Function | New | A pure, costed function of the format language ([properties.md](properties.md#block-properties-and-formats)) | `describe`, `call` |
 | Property editor | New | A declarative form (fields, choices, validation) for one property in the editor; a graphical editor is not available to external processes ([E-24-092](../eplan-reference/24b-actions.md)) | `describe` |
 | View | New | A view definition, ribbon tab or pane contributed as library items ([queries.md](queries.md#views)) | `describe` |
+| Operation kind | New ([2.47](../roadmap/phase-2-object-model.md#2-47)) | Operations of the plugin's own kinds with their inverse for undo and redo, and their merge and conflict rules | `describe`, `apply`, `invert`, `merge` |
+
+Plugins have the powers of built-in features ([D-R6](../roadmap/decisions.md#d-r6)): their own operation and record
+kinds, undo and redo, merge rules and every hook, in-process and external alike. Until item 2.47 is merged, the engine
+records what a plugin's command changes as typed operations ([P-3](../roadmap/decisions.md#p-3)), so undo, history
+and sharing already work, with the built-in merge rules.
 
 **Versions.** `api` in `plugin.json` is the lowest API version the plugin needs; the host advertises its version and
 its extension points, as it advertises `project_features` today. Adding an optional field, method or extension point

@@ -218,9 +218,10 @@ the session one more, and `Session::snapshot` deep-clones all of them. Test: a s
 page; an edit copies one page.
 
 **PR E6 (M). Results cache keyed by file hashes** (with 2.11 and 3.27, one cache layer). The results of each page (its
-scan, index entries, local findings) are stored in `.cache/results/` keyed by the hash of its engineering file from the
-open cache, the engine version and the language; a reopen recomputes only changed pages and rebuilds global results
-from the cached page results. Test: reopening an unchanged 2,000-page project computes no page.
+scan, index entries, local findings) are stored in `.cache/results/` keyed by the hashes of every input the query read (its engineering file from the
+open cache and the records, parts, library items and standards it looked up; corrected 2026-12-03, a page's file alone
+misses a changed part), the engine version and the language; a reopen recomputes only changed pages and rebuilds global results
+from the cached page results. Tests: reopening an unchanged 2,000-page project computes no page; changing a part's rated voltage and reopening recomputes the pages that use the part.
 
 **PR E7 (S to M). Memory and eviction.** Size accounting per query name; results of pages not shown are dropped after
 a number of revisions (they are recomputable) and inputs of removed pages are evicted (today they never are:

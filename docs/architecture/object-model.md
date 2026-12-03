@@ -45,7 +45,9 @@ the definition.
 **Devices with the same tag are one device.** When two devices end up with the same tag, through a rename, a paste
 or edits made offline by two people, they are merged into one device ([E-03-034](../eplan-reference/03-structure.md)). The merge is an operation
 of its own, so it is logged and can be undone, and the project check reports what does not fit, such as two main
-functions.
+functions. Two devices that only a git merge gave the same tag are never merged automatically: the merge analysis
+([3.31](../roadmap/phase-3-project-file.md#3-31)) reports them and gives the automatic tag of the incoming side again
+([operations.md](operations.md#allocation)).
 
 **What the IDs add.**
 

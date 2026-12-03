@@ -138,14 +138,14 @@ operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, 
 **PR 11. The project folder back on its JSON files** (3.24; added 2026-12-02; waits for decision 0.18)
 - `ProjectFolder` stores the project as the split files again (`Name.oecproj`, `pages/`, `data/`) through the save
   journal of `storage/folder.rs`; new projects write no database.
-- A folder with `project.oecdb` (made by a build of PR 10) converts to files on open, after a backup of the folder
-  (0.6); the converted folder raises `FOLDER_LAYOUT`, so a PR 10 build refuses it instead of reading a stale database.
-- `openecraft-store-sqlite` keeps only the reading half for this conversion; the desktop editor and the command line
-  register it, nothing writes through it. It is removed one release later.
+- No conversion of `project.oecdb` folders (amended 2026-12-03, [D-R10](../decisions.md#d-r10)): no release wrote
+  one. The folder raises `FOLDER_LAYOUT`, so a PR 10 build refuses a folder of PR 11.
+- `openecraft-store-sqlite` is deleted: the crate, its member line in the root `Cargo.toml`, its callers in the editor
+  and the command line, and its tests.
 - The 3.1 done-when "survives a kill during a save" becomes the kill test of the folder's save journal, unchanged and
   changed project (the open note of lane C on PR 6).
 - `.oecz` version 3 holds the folder's files; no SQLite copy is needed.
-- Tests: create, edit, reopen equal; an `.oecdb` folder converts unchanged; kill test through the folder; `.oecz` round
+- Tests: create, edit, reopen equal; kill test through the folder; `.oecz` round
   trip; the conformance suite (3.2) over memory, folder and archive.
 
 ## Order and parallelism

@@ -66,7 +66,7 @@ interface.
 | [collaboration.md](collaboration.md) | Co-authoring, network share, mark-up |
 | [automation.md](automation.md) | AI agents and scripts |
 | [versions.md](versions.md) | Schema evolution and versions |
-| [coverage.md](coverage.md) | The gaps against EPLAN (AG-01 to AG-27) and where each is resolved |
+| [coverage.md](coverage.md) | The gaps against EPLAN (AG-01 to AG-28) and where each is resolved |
 | [open-questions.md](open-questions.md) | Questions already decided, with their answers |
 
 ## Where to start

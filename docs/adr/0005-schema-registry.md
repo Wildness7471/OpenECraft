@@ -28,7 +28,8 @@ Every property, built-in or custom, is a definition in one schema registry
 - Definitions are library items, exported and imported as files, and travel with macros; a project setting decides
   whether definitions that arrive with a macro are accepted.
 - Changing a value type or object kinds happens only in a versioned upgrade step that converts stored values
-  ([versions.md](../architecture/versions.md#schema-evolution-and-versions)). Unknown properties of a newer file are kept.
+  ([versions.md](../architecture/versions.md#schema-evolution-and-versions)). Unknown properties of a newer file are kept. *(Amended 2026-12-03: a file of a newer format is not opened at all,
+  [D-R5](../roadmap/decisions.md#d-r5).)*
 - Values resolve in the fixed order of [properties.md](../architecture/properties.md#property-definitions) (own, device,
   region, symbol, part, page, project, default); the result is never stored.
 

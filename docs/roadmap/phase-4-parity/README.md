@@ -45,7 +45,7 @@ Back to the [roadmap](../README.md). Item numbers are stable: rows of the refere
 
 | # | Item | Needs | Size | Done when |
 | --- | --- | --- | --- | --- |
-| <a id="4-1"></a>4.1 | EPLAN project import from EPLAN's XML exports, with a mapping of EPLAN symbols (needs 0.11) | 0.11, 2.19, 2.20, 3.4 | L | The EPLAN sample projects of 0.11 import with their symbols mapped and pass the checks without errors. |
+| <a id="4-1"></a>4.1 | EPLAN project import from EPLAN's XML exports, with a mapping of EPLAN symbols (needs 0.11) | 0.11, 2.19, 2.20, 3.4, 2.2, 2.21, 2.29, 2.30, 3.22 | L | The EPLAN sample projects of 0.11 import with their symbols mapped and pass the checks without errors. |
 | <a id="4-2"></a>4.2 | Macros with several representation types in one macro: multi-line, single-line, panel layout, pre-planning | 2.19, 3.4 | M | One macro holds all four representation types and placing it on each kind of page draws the matching one. |
 | <a id="4-3"></a>4.3 | Macro projects and automatic macro generation | 4.2 | M | A macro project generates its macros automatically and the generated files equal a reference set in a test. |
 | <a id="4-4"></a>4.4 | Part variants, part data per language, price lists in several currencies | 2.22 | M | A part shows its text in the project language and its price in a chosen currency, and variants select by rule. |

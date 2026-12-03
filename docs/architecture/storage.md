@@ -57,10 +57,11 @@ Plant A/
                              session and day (UTC); committed to git, like the rest of the project
   backup.oecz                one daily backup of the project (section [Backups and integrity](#backups-and-integrity))
   .cache/                    open cache, results cache and search indexes; can always be deleted and rebuilt
-  .session                   the host of a shared session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share))
+  .session/                  one file per session, the highest number is the host's lease (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share))
   .lock                      held, with an exclusive lock of the operating system, by the program that writes the
-                             project; a second program joins it as a client (section [Several programs on one computer](collaboration.md#several-programs-on-one-computer))
-  .gitignore                 `journal/`, `.cache/`, `.session`, `.lock`, `output/`, `backup.oecz`
+                             project on a local disk (on a share the `.session/` lease is the only guard); a second program joins it as a client (section [Several programs on one computer](collaboration.md#several-programs-on-one-computer))
+  .save/                     saves staged by the host of a shared session, per session number
+  .gitignore                 `journal/`, `.cache/`, `.session/`, `.save/`, `.lock`, `output/`, `backup.oecz`
   .gitattributes             no line-end conversion of any project file (`history/**` and `*.jsonl` included, so the
                              hash chain of the history holds) and the merge driver for `project.json`, `pages/`, `data/`
 ```
@@ -216,7 +217,7 @@ written `"client.counter"` (`"3.17"`: object 17 of client 3); in memory it is a 
   (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because file
   locks are unreliable when several computers write to a share.
 - A folder synchronised by a cloud service (OneDrive, Dropbox, Google Drive) serves one user at a time: the service
-  copies files late and cannot enforce the lock on `.session`, so two computers could each host and the service
+  copies files late and cannot create a session file exclusively, so two computers could each host and the service
   would make conflict copies. The editor recognises such a folder, warns, and offers the project server or git for
   a team.
 
@@ -359,7 +360,7 @@ magnitude, not budgets:
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
 | Open cache | `.cache/open.bin` holds a binary image of the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed |
-| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hash of the page's engineering file, the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones |
+| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hashes of every input the query read (the page's engineering file and the records, parts, library items and standards it looked up, as the incremental queries record them), the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones |
 | Indexes at open | The in-memory indexes the engine needs are named and kept in the open cache with the model, so an open does not scan every record: links back to their source, objects made by a generator, finding states by key, library keys, and the last change of each object and page (revision, author, time), derived from `history/` and the journal rather than stored in the files |
 | Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported. On tablets and phones this is required, not only faster: memory, not time, is the limit there |
 | Shared pages | Pages and record groups are shared, not copied (`Arc` with copy on write), between the project, the undo history, the inputs of the queries, snapshots and the writer, so a page is held once in memory and a snapshot costs no copy |

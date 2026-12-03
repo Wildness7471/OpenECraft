@@ -16,7 +16,7 @@ Roadmap item [2.2](../phase-2-object-model.md#2-2) (size M there, needs 2.1). De
 ## Goal and done-when
 
 "Stored" means every persisted form: project file, project folder, a persisted operation log (question 1); the
-SQLite store is gone with decision [0.18](../decisions.md#d-0-18), except for the conversion of old `.oecdb` folders.
+SQLite store is gone with decision [0.18](../decisions.md#d-0-18) and [D-R10](../decisions.md#d-r10), without a conversion.
 
 1. **Rename:** for every example project, rename each level of each aspect. One segment row changes in the store form.
    Every tag, cable tag, page designation and report that showed the old level shows the new one.
@@ -55,7 +55,7 @@ Paths are in `crates/openecraft-core/src/` unless a crate is named.
   `Rule::Map`, one record per tag. The SQLite store of 3.1 PR 10 holds the same records (`records(field, key, json)`)
   until 3.24 converts it back to files.
 - **Versions:** `FORMAT = 4`, steps in `archive::convert`. A newer format opens read-only in the editor; the command
-  line refuses to save it and the project server to open it. Five open feature branches looked at also have 4.
+  line refuses to save it and the project server to open it (today; [2.10](../phase-2-object-model.md#2-10) refuses it everywhere, [D-R5](../decisions.md#d-r5)). Five open feature branches looked at also have 4.
 - **Plugins:** `openecraft-api/src/external.rs` sends the serde form of `Project` and reads a whole project back.
 
 **Upstream #352 (`f473e39d`) brought:** letter code schemes, the aspects `==` and `#`, levels as a tree computed from the
@@ -69,7 +69,7 @@ levels, references instead of text, a device key other than the tag.
   `combiner` of the solar arrays. After a rename these point to a device that is gone.
 - `ops::check_tag` refuses a tag starting with `#`, and `structure::parse_designation` such a designation.
 - `PropRef::PAGE` (`engine/object.rs`) has no `==` and no `#`: a changed `Page.assignment` or `Page.other` falls back to
-  `Legacy`, or is an error in `Ctx::edit`. Lane A's file: tell lane A.
+  a whole-field `SetField` (`Op::Legacy` is gone since 2.3 PR 16), or is an error in `Ctx::edit`. Lane A's file: tell lane A.
 - `Dt::parse` keeps the last of a repeated aspect (`=A1=B2` gives `=B2`): such a tag cannot be rebuilt from its parts.
 
 ## Size: counts
@@ -180,7 +180,7 @@ and write of random identifiers; upgrade; two clients add one identifier. Done w
 **PR 3 (M). Pages and boxes refer to rows.** `model.rs`, `model/structure.rs`, `names.rs` (new), the two forms, `storage.rs`
 (with C; no new rule), `engine/object.rs` and `changes.rs` (with A), `archive.rs` (next `FORMAT`), `external.rs`, ratchet
 `openecraft/src/conventions/structure_text.txt`. Tests: the exchange form of every example is unchanged; texts equal rows
-after every command and its undo, also with `Legacy` ops; queries after a rename equal a full rebuild; `conformance.rs` on
+after every command and its undo, also with whole-field `SetField` ops (formerly `Legacy`); queries after a rename equal a full rebuild; `conformance.rs` on
 every store; paste and macro into another project; a snapshot keeps its texts. Done when: both done-when tests pass for
 pages and boxes and the bench holds.
 
@@ -208,7 +208,7 @@ stations, marks, terminations, routes, `function.cable`, `device.material_owner`
 entry of the list of 2.2a PR 1 is an ID, a pattern or a named exception.
 
 **PR 5 (M). Switch the store form.** Next `FORMAT`; record keys change from tag to ID, so also the next `storage::LAYOUT`
-(the ID-keyed groups of [plan 3.25](3-25-readable-files.md) PR 5 build on it) and, while `openecraft-store-sqlite` still converts old folders (3.24), the same step in that conversion (with C). `TypedOp::Device` is keyed by ID and `rename_structure` becomes
+(the ID-keyed groups of [plan 3.25](3-25-readable-files.md) PR 5 build on it) (no step in a SQLite conversion: [D-R10](../decisions.md#d-r10)). `TypedOp::Device` is keyed by ID and `rename_structure` becomes
 `TYPED` (with A). Tests: both done-when tests, upgrades from every format, a kill during an upgrade. Docs:
 `docs/architecture.md`, `docs/plugins.md` in four languages, changelog fragment. Done when: 2.2 is done.
 
@@ -229,7 +229,7 @@ entry of the list of 2.2a PR 1 is an ID, a pattern or a named exception.
 - **Text and ID drift apart** while both are in memory. Guard: one `refresh`, setters, the ratchet, the test after every
   op; `verify` reports and repairs it.
 - **An exchange file written in store form** loses its tags. Guard: exchange is the default; old and new JSON are compared.
-- **Undo with `Legacy` patches** in 2.2a: a patch that has `structures` but not `pages` leaves old texts. PR 3 tests it.
+- **Undo with whole-field patches** (formerly `Legacy`, now a `SetField` of whole fields or a `Rebase`) in 2.2a: a patch that has `structures` but not `pages` leaves old texts. PR 3 tests it.
 - **Conflicts** in `model.rs`, `ops.rs` and `engine/`: both PR 3 merge right after a train.
 - **Format numbers** clash with other lanes: take the next free one in the train. Several steps are cheap only while no
   release has format 4 (**assumption**).

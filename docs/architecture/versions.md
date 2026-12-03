@@ -2,8 +2,8 @@
 
 How the model changes without breaking files: forward-only upgrades, support window and the baseline format.
 
-**In short:** files and versions only move forward. Old files always open; a newer file opens read-only in an older
-app.
+**In short:** files and versions only move forward. Old files always open after the user agrees to upgrade them; an
+older app never opens a newer file ([D-R5](../roadmap/decisions.md#d-r5), as in EPLAN).
 
 | Change | How it is done |
 | --- | --- |
@@ -22,8 +22,14 @@ the version of its operation format (`"v"`), so a reader knows which upgrade ste
   today). From then on every version
   only moves forward from the one before, and every later release can upgrade every file written since the
   baseline. Files from before the baseline are converted once, by the converter, on the way in.
-- **Upgrade before opening:** a project in an older format is upgraded before it opens, after a backup is made. A
-  project in a newer format than the app opens read-only on a local installation and not at all on a server.
+- **Upgrade before opening:** a project in an older format asks the user to upgrade it to the current format. Yes
+  makes a backup and upgrades it; no leaves it closed. A project in a newer format than the app is not opened at
+  all, locally or on a server: the app names the version that wrote it and where to get it. Unknown fields of a
+  newer file therefore never need to be kept.
+- **Git:** the upgrade is a commit of its own ("Upgrade project to format N"), so the diffs of real work stay small.
+  Everyone on the team then needs an app that reads format N; the merge driver refuses a file in a format newer
+  than its own and tells the user to update the app, and the merge analysis ([3.31](../roadmap/phase-3-project-file.md#3-31))
+  warns before a pull that brings a newer format.
 - **Same version on a server:** a server, and the host of a shared session, accept only clients of their own
   version, and upgrade every project to their format before anyone opens it. Updating a team means updating server
   and clients together.

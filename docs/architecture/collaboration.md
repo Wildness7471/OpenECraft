@@ -50,24 +50,26 @@ session, as the team server would; the others join it.
    Conflicts on one property are decided by the user, as on the server. Others' edits arrive within 1 to 5 ms on a local network.
 5. **Handing over.** When the host closes the project, it hands the role to a connected guest, which already holds
    the current state and takes over writing.
-6. **Host crash.** When the heartbeat stops, a guest takes over after a few seconds: it finishes or rolls back the
+6. **Host crash.** When the heartbeat is older than the lease (2 minutes by default), a guest takes over: it finishes or rolls back the
    old host's save journal, replays its operation journal (each edit reached the share before the old host confirmed
    it; the new host keeps whichever is further, that journal or the edits it received), and guests resend the edits the old host had not
    confirmed. The old host's locks end with it.
-   - The host keeps the session file (`.session`) current, so whoever takes over knows where it stands: host
+   - The host keeps its session file (`.session/<n>.json`, `n` the session number) current, so whoever takes over knows where it stands: host
      computer, user and client number, session number, start time and last heartbeat, the number of the last
      folded operation and the current journal segment, whether a save is in progress and which files it names,
      the address guests connect to, and the app version. A takeover appends who took over from whom, when and why.
-     The host keeps `.session` open with an exclusive lock that the file server enforces, so a takeover waits until
-     the server has dropped a stalled host (tens of seconds, an estimate), and every save also checks the session
-     number.
-   - Every takeover raises a session number in the session file. A host that finds a higher number than its own,
+     The session is a lease kept in files only, never in locks of the file server ([ADR 0008](../adr/0008-network-share-collaboration.md#review-2026-12-03-file-lease)):
+     the host renews its file every 15 s, and a guest takes over by creating the next number with exclusive create
+     once the lease has expired, so two guests trying at once get one winner.
+   - Every takeover raises the session number. A host lists `.session/` before every save and every renewal; when it finds a higher number than its own,
      for example after its network came back, stops writing at once and rejoins as a guest, so two hosts never
      write at the same time.
    - Checking the number is not enough on its own: a host that stalls after its check (a paused virtual machine, a
      long garbage collection of the file server) can still finish a write after the takeover, and an atomic rename
-     does not stop it. The fencing is designed in item [5.11](../roadmap/phase-5-co-authoring.md#5-11) and proven by
-     a failure test: a host stalled in the middle of a save cannot change a file after a guest took over.
+     does not stop it. Saves are therefore staged in `.save/<n>/`, and a new host first moves the old host's staging
+     folder aside, so a host that wakes in the middle of a save has nothing left to rename. Item
+     [5.11](../roadmap/phase-5-co-authoring.md#5-11) proves it by failure tests on Windows Server, Samba and a NAS: a host
+     stalled in the middle of a save, or a laptop that sleeps and wakes, cannot change a file after a guest took over.
 7. **Permanent owner.** A project can name one machine that hosts whenever it runs, such as the lead engineer's
    computer or an always-on workstation. Others then join it.
 
@@ -77,9 +79,10 @@ the host.
 
 **When guests cannot reach the host,** for example behind a firewall, they open the project read-only and are told
 why. A user who works alone can also check the project out: the project is locked for others, edited in a local
-working copy at local speed, and written back to the share as one complete replacement on closing.
+working copy at local speed, and written back to the share as one complete replacement on closing. The check-out is
+a lease like a host's, so a laptop that crashes while it holds one locks the others out only until the lease expires.
 
-**Cloud-synced folders** (OneDrive, Dropbox, Google Drive) cannot enforce the lock on `.session` and copy files late,
+**Cloud-synced folders** (OneDrive, Dropbox, Google Drive) cannot create a file exclusively across computers and copy files late,
 so they serve one user at a time; the editor warns when a project in such a folder is opened for a shared session
 ([storage.md](storage.md#interchange)).
 
@@ -90,7 +93,8 @@ or MCP, two editor windows of different installs, or two tabs of the web editor.
 with the same protocol over a local connection, so there is always one writer:
 
 - **The first program to open the project is its host.** It holds `.lock` with an exclusive lock of the operating
-  system (on a local disk) and writes `.session` with a local address. In the browser the first tab is the host and
+  system (on a local disk only; on a network share the `.session/` lease is the only guard) and writes its session
+  file with a local address. In the browser the first tab is the host and
   holds the project's OPFS files.
 - **The next program joins as a client.** It reads `.session` and sends its operations to the host, which puts them
   in order and writes them; it never writes the files. A command line run that finds a host does the same, so an

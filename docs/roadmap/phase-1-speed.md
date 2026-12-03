@@ -6,7 +6,7 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 
 | # | Item | Needs | Size | Done when |
 | --- | --- | --- | --- | --- |
-| <a id="1-1"></a>1.1 | Benchmarks with enforced speed budgets: `cargo bench -p openecraft-analysis --bench speed` at 500, 2,000 (80,000 devices, the typical size) and 5,000 pages; the edit benchmark goes through `History` and the change set and includes the checks; a gate of the merge train (`git lanes`) while CI is off on the fork, with limits ratcheted to the measured time ×1.5 as work lands, the storage benchmarks of plans 3.25 and 3.26 added when they exist. State 2026-12-03: the benchmark exists (#5), the gate does not run and its limits (40 s open, 30 s edit) are far above the budgets | 0.12 | M | The merge train runs the benchmarks at 500, 2,000 and 5,000 pages and sends back a branch that exceeds a budget of speed.md or the ratcheted limit. |
+| <a id="1-1"></a>1.1 | Benchmarks with enforced speed budgets: `cargo bench -p openecraft-analysis --bench speed` at 500, 2,000 (80,000 devices, the typical size) and 5,000 pages; the edit benchmark goes through `History` and the change set and includes the checks; a gate of the merge train (`git lanes`) while CI is off on the fork, with limits ratcheted to the measured time ×1.5 as work lands, the storage benchmarks of plans 3.25 and 3.26 added when they exist. State 2026-12-03: the benchmark exists (#5), the gate does not run and its limits (40 s open, 30 s edit) are far above the budgets. Decided 2026-12-03 ([D-R8](decisions.md#d-r8)): the 500-page benchmark runs in every train now, on the projects of the upstream `scale` example (decision [0.12](decisions.md#d-0-12)), with the current measurement ×1.5 as its first limit; the 2,000- and 5,000-page runs nightly; 0.12 only reviews the content of the projects | – | M | Every train runs the 500-page benchmark and sends back a branch that exceeds its ratcheted limit, the nightly run reports the 2,000- and 5,000-page results against the budgets of speed.md, and no limit was ever raised. |
 | <a id="1-2"></a>1.2 | Tracked changes instead of comparing the whole project every frame: after the last pull request of 2.3, remove the whole-project fallback of history (`track_as`) and the `Index::build` of every frame in `Session::refresh` (the index query of 2.4 replaces it) | 2.3 | M | An idle frame does no project comparison and a benchmark shows an own edit costing time in proportion to the change only. |
 | <a id="1-3"></a>1.3 | Analysis and checks on worker threads, built on the jobs API of 2.5: `refresh_analysis` runs on a worker, cancelled by revision; checks that still read everything run as a background job after the edit, local checks only for the changed pages | 1.2, 2.5 | L | A benchmark shows the UI thread never blocked by a check or report run, and an edit during a run cancels it. |
 | <a id="1-4"></a>1.4 | Retained GPU scene with instanced symbols and a glyph atlas | – | L | A 5,000-page project pans and drags at 60 fps in the frame benchmark, with the same pictures as before in the render tests. |
@@ -33,3 +33,19 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 | <a id="1-25"></a>1.25 | Reconnecting moved connection points with corners, or a list of warnings to review, as a project setting | – | M | Moving a device reconnects its lines with corners or lists a warning per line, by the project setting, covered by tests. |
 
 **Done when** pages pan and drag at 60 fps at 5,000 pages, an own edit shows in under 16 ms, and the merge train enforces the budgets.
+
+<a id="migration-to-the-new-model"></a>
+## Migration to the new model
+
+Decided 2026-12-03 ([D-R9](decisions.md#d-r9)): phase-1 items built on the current model are moved to the new model,
+not built again. Each moves in the item named below, is checked there against the budgets of
+[speed.md](../architecture/speed.md) and is adjusted where it misses them. The other phase-1 items work on the
+canvas, the views or the speed of the current model and need no migration.
+
+| Item | Built on the current model | Moves in |
+| --- | --- | --- |
+| [1.8](#1-8) cross-probing | Finds the device by tag in each view | [2.19](phase-2-object-model.md#2-19): by ObjectId and placement |
+| [1.10](#1-10) PLCnext export, [1.11](#1-11) wire machine exports | Exporters over today's rows | [3.22](phase-3-project-file.md#3-22): export profiles and stable IDs |
+| [1.13](#1-13) DXF / DWG blocks as symbols | Symbols and tags as today's text | [3.22](phase-3-project-file.md#3-22) (import mapping, dry run) with [3.4](phase-3-project-file.md#3-4) (symbols as library items) |
+| [1.23](#1-23) layer manager, [1.24](#1-24) plot styles | Layers and plot styles in the project settings | [3.4](phase-3-project-file.md#3-4): library items, sort keys of [2.15](phase-2-object-model.md#2-15) |
+| [1.25](#1-25) reconnecting moved connection points | Line ends and today's connection points; a project setting | [2.43](phase-2-object-model.md#2-43) (stable connection points) and [3.23](phase-3-project-file.md#3-23) (settings levels) |
