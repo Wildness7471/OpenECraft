@@ -268,7 +268,7 @@ fn drawing(bytes: &[u8]) -> Result<Value, String> {
     if !import.skipped.is_empty() {
         facts.push(json!([tr("Not imported"), import.skipped.join(", ")]));
     }
-    Ok(json!({ "svg": svg::page_svg(&project, import.page), "facts": facts, "files": if dwg::is_dwg(bytes) { ["drawing_svg", "drawing_pdf", "drawing_dxf"] } else { ["drawing_svg", "drawing_pdf", "drawing_dwg"] } }))
+    Ok(json!({ "svg": svg::page_svg_with(&project, &openecraft_core::analysis::Analysis::with_builtin(&project), import.page), "facts": facts, "files": if dwg::is_dwg(bytes) { ["drawing_svg", "drawing_pdf", "drawing_dxf"] } else { ["drawing_svg", "drawing_pdf", "drawing_dwg"] } }))
 }
 
 /// The parts of a parts file (EDZ, EPLAN XML, BMEcat, CSV, JSON) as a table.
@@ -294,7 +294,7 @@ fn parts(bytes: &[u8]) -> Result<Value, String> {
 pub fn file(name: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
     let known = FILES.iter().any(|file| file.0 == name);
     match name {
-        "drawing_svg" => imported(bytes).map(|(project, import)| svg::page_svg(&project, import.page).into_bytes()),
+        "drawing_svg" => imported(bytes).map(|(project, import)| svg::page_svg_with(&project, &openecraft_core::analysis::Analysis::with_builtin(&project), import.page).into_bytes()),
         "drawing_pdf" => imported(bytes).map(|(project, _)| pdf::document(&project).into_bytes()),
         "drawing_dxf" => dwg::to_dxf(bytes).map(String::into_bytes),
         "drawing_dwg" => dwg::from_dxf(&String::from_utf8_lossy(bytes)),
