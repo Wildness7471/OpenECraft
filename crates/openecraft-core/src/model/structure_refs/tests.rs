@@ -522,26 +522,26 @@ fn saving_since_the_last_project_rewrites_a_page_whose_text_has_another_row() {
 
 #[test]
 fn dropping_and_recreating_a_row_saves_the_page_files_of_the_new_row() {
+    use crate::store::{FolderStore, ProjectStore};
     let mut last = structured();
     let dir = std::env::temp_dir().join(format!("openecraft-structure-refs-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let index = dir.join("p").join(crate::storage::INDEX);
-    std::fs::create_dir_all(index.parent().unwrap()).unwrap();
-    let mut tracked = None;
-    crate::store::split_folder::save_tracked(&index, &last, &mut tracked).unwrap();
+    std::fs::create_dir_all(&dir).unwrap();
+    let index = dir.join(crate::storage::INDEX);
+    let mut store = FolderStore::create(&index, &last).unwrap();
     // The rows of the location CAB1 are dropped and made again: pages with equal texts, other ids.
     let old = last.structures.segment(Aspect::Location, "CAB1").unwrap().id;
     last.structures.segments.retain(|s| !(s.aspect == Aspect::Location && s.identifier.starts_with("CAB1")));
-    let (pages, _) = (last.pages.clone(), 0);
+    let pages = last.pages.clone();
     last.sync_device_ids();
     assert_eq!(last.pages, pages);
     assert_ne!(last.structures.segment(Aspect::Location, "CAB1").unwrap().id, old);
-    crate::store::split_folder::save_tracked(&index, &last, &mut tracked).unwrap();
-    let (opened, conv) = crate::store::split_folder::open(&index).unwrap();
-    assert!(!conv.converted());
-    assert!(opened == last);
-    assert_eq!(opened.pages[0].location, "CAB1");
-    assert_eq!(opened.pages[2].structure_boxes[0].structure.location, "CAB1.L");
+    store.save(&last).unwrap();
+    let opened = FolderStore::open(&index).unwrap().load().unwrap();
+    assert!(!opened.conversion.converted());
+    assert!(opened.project == last);
+    assert_eq!(opened.project.pages[0].location, "CAB1");
+    assert_eq!(opened.project.pages[2].structure_boxes[0].structure.location, "CAB1.L");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -718,17 +718,14 @@ fn the_first_save_of_a_folder_of_the_older_format_writes_its_page_files_as_rows(
     let _ = std::fs::remove_dir_all(&dir);
     let index = dir.join(crate::storage::INDEX);
     std::fs::create_dir_all(&dir).unwrap();
-    let store = FolderStore::create(&index, &prj).unwrap();
-    drop(store);
+    drop(FolderStore::create(&index, &prj).unwrap());
     // The folder as format 5 wrote it: the pages with their texts, the index of that format.
-    let mut files = crate::store::split_folder::read(&index).unwrap();
     for pg in &prj.pages {
-        files.insert(format!("pages/{}.json", pg.id), crate::storage::line(pg).unwrap());
+        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), crate::storage::line(pg).unwrap()).unwrap();
     }
-    let mut v: Value = serde_json::from_slice(&files[crate::storage::INDEX]).unwrap();
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
     v["project"]["format"] = json!(5);
-    files.insert(crate::storage::INDEX.into(), crate::storage::line(&v).unwrap());
-    crate::store::split_folder::write(&index, &files).unwrap();
+    std::fs::write(&index, crate::storage::line(&v).unwrap()).unwrap();
     let mut store = FolderStore::open(&index).unwrap();
     let loaded = store.load().unwrap();
     assert!(loaded.conversion.converted() && loaded.conversion.from == 5);
