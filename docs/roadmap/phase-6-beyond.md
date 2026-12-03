@@ -18,7 +18,7 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 | <a id="6-10"></a>6.10 | Explanations and proposed fixes for check messages | 2.4 | M | Each check message links an explanation and a proposed fix that applies as one undoable operation. |
 | <a id="6-11"></a>6.11 | AI assistant inside the editor, on the MCP tools | 6.8 | M | The assistant answers a request by previewing a diff through the dry run and applies it only after approval. |
 | <a id="6-12"></a>6.12 | Layout and routing optimisation | 2.5 | L | An optimisation job shortens the routes of a sample enclosure against its baseline and can be cancelled. |
-| <a id="6-13"></a>6.13 | Cross-project analytics | 5.9 | M | A query over several projects on the Postgres store returns the expected counts on sample projects. |
+| <a id="6-13"></a>6.13 | Cross-project analytics over a rebuildable index of several project folders (no shared database, [ADR 0015](../adr/0015-json-project-store.md)) | 3.10, 3.14 | M | A query over several projects returns the expected counts on sample projects, and deleting the index rebuilds it. |
 | <a id="6-14"></a>6.14 | Digital twin: as-built handover | 3.1 | L | A project hands over as an as-built package that opens and verifies in a clean install. |
 | <a id="6-15"></a>6.15 | Procurement with live prices and availability | 3.10 | M | A bill of materials shows live price and availability from a test supplier source and falls back when offline. |
 | <a id="6-16"></a>6.16 | Tablet and phone app with its own touch interface, on the viewer of 5.16, once the platform is stable | 5.16 | XL | The app opens a project from the server and edits with touch, and the usability tests on a tablet and a phone pass. |

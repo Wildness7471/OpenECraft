@@ -46,8 +46,8 @@ never collide.
 
 - **Keep names as identity.** No migration, but renames stay a patch of every reference and co-authoring cannot
   merge a rename with another edit.
-- **UUIDs for every object.** Global uniqueness without a client table, but 16 bytes per reference, a larger and slower
-  SQLite and no append-only ranges.
+- **UUIDs for every object.** Global uniqueness without a client table, but 16 bytes per reference, larger files and indexes
+  and no append-only ranges.
 - **Counter only, no client number.** Smallest, but two offline computers would create the same ID.
 
 ## Links

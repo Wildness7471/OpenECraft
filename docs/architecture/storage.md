@@ -3,7 +3,7 @@
 The project folder, its JSON files, library items, hashes and master libraries, tables, backends, backups and the speed of the storage layer.
 
 **In short:** a project is a folder of readable JSON files ([ADR 0015](../adr/0015-json-project-store.md)). It holds a
-small project file that people open, the project data split into one file per page and one per record, and the
+small project file that people open, the project data split into files per page and groups of records, and the
 project's library items and documents as ordinary files. Copying the folder copies the whole project, and git can
 diff, merge and review it.
 
@@ -11,9 +11,12 @@ diff, merge and review it.
 Plant A/
   Plant A.oecproj            the file people open: name, format version, state, the project's ID and the master
                              libraries it uses, in order
-  pages/                     one JSON file per page: its symbols, wires, texts and shapes, one object per line
-  data/                      one JSON file per record (device, part, cable, …), named by ObjectId, in 16 folders,
-                             and one file per area of the project-wide data
+  project.json               the index: layout version, page order, small project-wide fields
+  pages/                     per page its engineering file (`17.json`: symbols, wires, definition points, one
+                             object per line) and, when the page has drawn content, its graphics file
+                             (`17.graphics.json`: lines, shapes, free texts, dimensions, pictures)
+  data/                      records (devices, cables, terminal strips, …) grouped by ObjectId range, 1,024 per
+                             file (`devices/0.json`); parts by manufacturer; one file per area of the project-wide data
   journal/                   the operation journal: operations not yet folded into the files (not in git)
   revisions/                 revision snapshots: the list of file hashes at each revision and the files that
                              changed, once each by hash
@@ -147,19 +150,21 @@ are generated, and their user data sits on definition points of the page ([domai
 
 | Part | Design |
 | --- | --- |
-| Pages | One file per page, `pages/<id>.json`: the page's own properties, then its symbols, wires, definition points, texts and shapes, one object per line |
-| Records | One file per device, part, cable, terminal strip and so on, `data/<kind>/<x>/<id>.json`, spread over 16 folders so that none grows too large |
+| Pages | Engineering file `pages/<id>.json`: the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one object per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
+| Records | Grouped by ObjectId range, 1,024 per file and one group per client number: `data/<kind>/<n>.json`, `data/<kind>/<client>.<n>.json`; a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
 | Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
 | Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
 | Multilingual values | A small JSON object per value, one entry per language |
 | Large values | Long texts and notes as values of their own lines; embedded files in `documents/` by hash |
 | Order | Lists keep their order in an `order.json` beside the records, so adding a record does not rewrite the others |
 
-**One object per line, not one file per object.** Each symbol, wire or record property group is one line in a fixed
-key order, so moving a symbol is a one-line diff and the merge driver (`merge_project_file`) merges two branches by
-line and record. Splitting further, a file per symbol, would give the same diffs with hundreds of thousands of files
-in a large project, and opening would read them all. Files are written to a temporary file and renamed, through the
-save journal, so a save is all or nothing.
+**One object per line, not one file per object.** Each symbol or wire of a page and each property of a record is one
+line in a fixed key order, defaults left out, so moving a symbol or renaming a device is a one-line diff and the merge
+driver (`merge_project_file`) merges two branches by line and record. Splitting further, a file per symbol or per
+device, would give the same diffs with hundreds of thousands of files in a large project, and opening would read
+them all: a 2,000-page project with 80,000 devices is 84,000 files with one file per record and about 2,100 with
+groups. Files are written to a temporary file and renamed, through the save journal, so a save is all or nothing.
+Plan [3.25](../roadmap/plans/3-25-readable-files.md) builds this form.
 
 **Every object is keyed by a hidden ID.** No user-facing value is ever a key or a reference.
 
@@ -292,9 +297,17 @@ done before it is, a bad text merge, or a project copied while it is open. Again
 
 ## Speed of the storage layer
 
-Measured 2026-12-02 on 500 pages, 20,000 devices and 2,000 parts (`storage/folder/tests.rs`, release, 4 cores): one
-changed page saves in 99 ms and one changed device in 191 ms, writing only that file; the full netlist builds in
-10 ms; the split project opens in 1.3 s from 22,561 files, the single file in 0.45 s.
+Measured on the synthetic project of `storage/folder/tests.rs` (release, 4 cores), with today's split format (one
+file per record, single-line files):
+
+| Project | Files | First save | Save, one device changed | Save, nothing changed | Open |
+| --- | --- | --- | --- | --- | --- |
+| 500 pages, 20,000 devices (2026-12-02) | 22,561 | – | 191 ms | – | 1.3 s (single file: 0.45 s) |
+| 2,000 pages, 80,000 devices (2026-12-03) | 84,065 | 15 s | 1,113 ms | 538 ms | – |
+
+A changed page saves in 99 ms at 500 pages and the full netlist builds in 10 ms. A save still compares the whole
+project to find what changed, so it grows with the project; the operation journal (3.26) and grouped files (3.25)
+make it depend only on what changed, and plan 3.25 PR 6 repeats these measurements at 500, 2,000 and 5,000 pages.
 
 | Decision | Why |
 | --- | --- |
@@ -303,7 +316,7 @@ changed page saves in 99 ms and one changed device in 191 ms, writing only that 
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
 | Open cache | `.cache/open.bin` holds a binary image of the model, used when the hashes of the files match; otherwise the files are read in parallel and the cache is rebuilt |
-| Pages on demand | Pages that are not shown are read when needed, so opening reads the index, the records and the visible page |
+| Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported |
 | Compact memory model | Objects sit in arrays indexed through their ID; property IDs are small integers; numbers are stored in SI units; repeated texts are stored once |
 | Navigation indexes in memory | Device to functions, connection point to target, page to objects, cable to cores. Each operation updates them, so a path step is a lookup, not a search |
 | Browser | The same files in the browser's private file system (OPFS), written by a worker |

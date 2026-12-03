@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed 2026-12-02; until it is decided, SQLite work is paused ([storage pause](../roadmap/progress/README.md#storage-pause-2026-12-03-decision-018-proposed)) |
+| **Status** | Accepted 2026-12-03 (proposed 2026-12-02); no SQLite project store is built ([JSON store only](../roadmap/progress/README.md#json-store-only-decision-018)) |
 | **Roadmap item** | [0.18](../roadmap/phase-0-decisions.md#0-18) |
 
 ## Context
@@ -31,10 +31,15 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   `pages/`, `data/`, beside `library/`, `documents/` and `models/` as before. `.oec` (one file) and `.oecz` (an
   archive) are the same project in one file. There is no SQLite project store.
 - **Readable diffs.** Records are keyed and named by ObjectId ([ADR 0001](0001-object-ids.md)), not by tag, so a
-  rename changes one value. Every file is written with one object per line (a symbol, a wire, a property), in a
-  fixed key order, so a change is a one-line diff and the merge driver merges by line and record. Files are not split
-  finer than one per page and one per record: more files make opening slower, and lines already give per-object
-  diffs and merges.
+  rename changes one value. Every file is written in one canonical form: one property per line for a record, one
+  object per line for the placed objects of a page (a symbol, a wire), a fixed key order and defaults left out, so a
+  change is a one-line diff and the merge driver merges by line and record.
+- **Few files.** Records are grouped by ID range into files of 1,024 (`data/devices/0.json`, one group per client
+  number), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
+  wires, definition points, everything a check, report or connection reads) and, only when it has any, its drawn
+  content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 2,100 files instead of
+  84,000. Objects are not split into files of their own: lines already give per-object diffs and merges. Plan
+  [3.25](../roadmap/plans/3-25-readable-files.md).
 - **Operations are journalled at once and folded into the files later.** An operation is applied in memory
   ([ADR 0002](0002-operations-write-path.md)) and appended within milliseconds by a writer thread to the operation
   journal (`journal/`, JSON lines, flushed per operation). The changed files are written after a short idle time,
@@ -62,9 +67,9 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 - **`openecraft-store-sqlite`** only converts `project.oecdb` folders made by builds of `arch/next` back to files, and
   is removed one release later.
 
-- **Flexible for both until it is decided.** Everything above `ProjectStore` stays store-neutral: operations on
-  objects keyed by ObjectId, no SQL or file paths outside the stores, no feature for one store only, one conformance
-  suite over every store. Whichever store is chosen, the engine does not change.
+- **Store-neutral engine.** Everything above `ProjectStore` stays independent of the files: operations on objects
+  keyed by ObjectId, no file paths outside the stores, one conformance suite over every store (memory, folder,
+  archive, the browser's).
 
 ## Consequences
 
@@ -87,6 +92,9 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   hundreds of thousands of files and open far slower, above all on Windows; one object per line gives the same diffs.
 - **Single-line JSON files (today's split format).** Smallest files, but a one-symbol change shows as a changed page
   in GitHub Desktop and pull requests.
+- **One file per record (today's split format).** A record never shares a file, but 80,000 devices are 80,000 files,
+  which make opening, git and virus scanners slow; groups by ID range keep the path stable with 1,024 times fewer
+  files.
 
 ## Links
 

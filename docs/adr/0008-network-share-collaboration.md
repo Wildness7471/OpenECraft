@@ -51,7 +51,7 @@ On a shared folder, **the app of one user hosts the session and the others join 
 
 ## Review 2026-12-02
 
-The decision also stands with [ADR 0015](0015-json-project-store.md) (proposed): the host is still the only writer, of the project's
+The decision also stands with [ADR 0015](0015-json-project-store.md) (accepted 2026-12-03): the host is still the only writer, of the project's
 JSON files and operation journal instead of a database, and an atomic rename replaces SQLite's exclusive mode. A
 takeover replays the old host's journal. [ADR 0016](0016-object-locks.md) adds object locks held by the host.
 

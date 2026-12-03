@@ -15,7 +15,8 @@ Roadmap item [2.2](../phase-2-object-model.md#2-2) (size M there, needs 2.1). De
 
 ## Goal and done-when
 
-"Stored" means every persisted form: project file, project folder, SQLite, a persisted operation log (question 1).
+"Stored" means every persisted form: project file, project folder, a persisted operation log (question 1); the
+SQLite store is gone with decision [0.18](../decisions.md#d-0-18), except for the conversion of old `.oecdb` folders.
 
 1. **Rename:** for every example project, rename each level of each aspect. One segment row changes in the store form.
    Every tag, cable tag, page designation and report that showed the old level shows the new one.
@@ -51,7 +52,8 @@ Paths are in `crates/openecraft-core/src/` unless a crate is named.
   goes through `SetField`. `rename_device`, `rename_structure`, `set_page` and structure boxes use `legacy_edit`.
   [Lane A](../progress/lane-a.md) notes that the last three "wait on id-keyed device ops".
 - **Stores:** in `RULES` of `storage.rs` `structures` is one file; `devices`, `strips`, `plugs`, `plc_cards` are
-  `Rule::Map`, one record per tag. SQLite holds the same records (`records(field, key, json)`).
+  `Rule::Map`, one record per tag. The SQLite store of 3.1 PR 10 holds the same records (`records(field, key, json)`)
+  until 3.24 converts it back to files.
 - **Versions:** `FORMAT = 4`, steps in `archive::convert`. A newer format opens read-only in the editor; the command
   line refuses to save it and the project server to open it. Five open feature branches looked at also have 4.
 - **Plugins:** `openecraft-api/src/external.rs` sends the serde form of `Project` and reads a whole project back.
@@ -119,7 +121,7 @@ keys come on top. PR 1 writes the exact list.
 6. **Readable text stays in memory as derived data.** `Page.function` and later `SymbolInst.tag` stay for readers, are
    filled from the rows and not written in the store form. One function fills them (`names::refresh`), only setters
    change them, a ratchet file counts other writes. They stay part of `PartialEq`: queries compare pages to cut off early.
-7. **Two written forms.** *Store form* (files, folder, SQLite, project server): IDs only. *Exchange form*: today's JSON
+7. **Two written forms.** *Store form* (files, folder, project server): IDs only. *Exchange form*: today's JSON
    with texts, for `Clip`, macros, templates, revision snapshots and external plugins. A thread-local switch chooses, as
    `with_writer` in `model/document.rs` does. Exchange is the default: a lost text would be silent there. Reading: an ID the
    project knows wins, else the text is looked up and gets a row (`names::adopt`). Plugins get no IDs in the holders, so
@@ -205,7 +207,7 @@ stations, marks, terminations, routes, `function.cable`, `device.material_owner`
 entry of the list of 2.2a PR 1 is an ID, a pattern or a named exception.
 
 **PR 5 (M). Switch the store form.** Next `FORMAT`; record keys change from tag to ID, so also the next `storage::LAYOUT`
-and, while `openecraft-store-sqlite` still converts old folders (3.24), the same step in that conversion (with C). `TypedOp::Device` is keyed by ID and `rename_structure` becomes
+(the ID-keyed groups of [plan 3.25](3-25-readable-files.md) PR 5 build on it) and, while `openecraft-store-sqlite` still converts old folders (3.24), the same step in that conversion (with C). `TypedOp::Device` is keyed by ID and `rename_structure` becomes
 `TYPED` (with A). Tests: both done-when tests, upgrades from every format, a kill during an upgrade. Docs:
 `docs/architecture.md`, `docs/plugins.md` in four languages, changelog fragment. Done when: 2.2 is done.
 

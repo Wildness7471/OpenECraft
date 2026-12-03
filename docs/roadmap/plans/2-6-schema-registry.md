@@ -16,8 +16,8 @@ dialog; stored = saved and reloaded; queried = found by property path and unit-a
 shown = in the property dialog, a table column and a report, converted to the unit the view asks for.
 
 Not in 2.6 (own items): format language (2.7), arrangements (2.8), catalog pages (2.9), override levels UI (2.14),
-validation and protection enforcement (2.36), regions (2.37), SQLite columns/JSONB (3.1, 3.2). 2.6 leaves the slots they
-need.
+validation and protection enforcement (2.36), regions (2.37). 2.6 leaves the slots they need. There are no SQLite columns: the JSON files are the store
+([0.18](../decisions.md#d-0-18)).
 
 ## Current state
 

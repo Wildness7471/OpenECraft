@@ -19,10 +19,10 @@ The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.
 
 Every lane rereads this README now and acts on its part before its next claim or train:
 
-- **Storage pause (2026-12-03): no SQLite work.** Read [Storage pause](#storage-pause-2026-12-03-decision-018-proposed)
-  before claiming anything on storage, history, revisions or collaboration. Nothing new is built on
-  `openecraft-store-sqlite` or on SQL until decision [0.18](../decisions.md#d-0-18) is signed off; store-neutral work
-  goes on.
+- **JSON store only (decision [0.18](../decisions.md#d-0-18), accepted 2026-12-03).** Read
+  [JSON store only](#json-store-only-decision-018) before claiming anything on storage, history, revisions or
+  collaboration. The project is stored as JSON files; nothing new is built on `openecraft-store-sqlite` or on SQL.
+  The JSON store items (3.1 PR 11 / 3.24, then 3.25, 3.26, 3.27) are open to claim. Run `git lanes update` once.
 
 0. **New, do this first: one train for all lanes** ([coordination](#coordination-git-lanes)). No lane runs its own
    train or pushes `arch/next` any more.
@@ -44,9 +44,8 @@ Every lane rereads this README now and acts on its part before its next claim or
    request and run the full gates once; user-visible changes add `changelog.d/<key>.md`, not `CHANGELOG.md` lines.
 3. **Lane A:** owns 2.45 and 2.46 (lane D retired) and the [upstream sync](#upstream-sync-2026-12-02-owner-lane-a),
    queued with `git lanes ready` like every other branch.
-4. **Lane C:** finish 3.2 (#89), then store-neutral items only: the
-   [storage pause](#storage-pause-2026-12-03-decision-018-proposed) holds all SQLite work and the JSON store items
-   (3.1 PR 11, 3.24 to 3.27) until decision 0.18 is signed off.
+4. **Lane C:** finish 3.2 (#89), then 3.24 (3.1 PR 11: the folder back on its JSON files) and
+   [plan 3.25](../plans/3-25-readable-files.md) ([JSON store only](#json-store-only-decision-018)).
 5. **Lane B:** after the upstream sync, check 2.2 against upstream #352 (IEC 81346) before building it.
 6. **All testing is local:** GitHub Actions stays off on the fork (its free minutes always ran out). The local full
    gates of the train are the gate of `arch/next`; never wait for or assume a CI run.
@@ -67,7 +66,7 @@ items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 
 | Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
 | --- | --- | --- | --- |
-| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store (#89); then the store-neutral rows below. Storage items wait for 0.18 ([pause](#storage-pause-2026-12-03-decision-018-proposed)) |
+| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store (#89); then [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11) and [3.25](../plans/3-25-readable-files.md) PR 1 to 4 ([JSON store only](#json-store-only-decision-018)) |
 | 2 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
 | 3 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
 | 4 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
@@ -86,51 +85,48 @@ every lane touches. When phases 2 and 3 are merged, the lanes split
 02, 16 to 21, 23, 24, 26 and 27; phases 5 and 6 are split when phase 4 is half done. A lane that reaches the end of
 its column takes the first free row of another column and says so on that lane's last pull request.
 
-## Storage pause (2026-12-03, decision [0.18](../decisions.md#d-0-18) proposed)
+## JSON store only (decision 0.18)
 
-The project store is leaning to JSON files ([ADR 0015](../../adr/0015-json-project-store.md), proposed) instead of
-SQLite ([ADR 0014](../../adr/0014-store-capabilities.md)), but it is not decided. Until 0.18 is signed off, nothing is
-built that would tie the project to SQLite, and nothing SQLite is torn down either. Whatever is decided, the code has
-to work over either store.
+Decision [0.18](../decisions.md#d-0-18) was accepted on 2026-12-03: the project is stored as split JSON files
+([ADR 0015](../../adr/0015-json-project-store.md)); ADR 0014 and the database parts of ADR 0003 are superseded. The
+pause of SQLite work that held from 2026-12-03 while 0.18 was open is now a standing rule.
 
-**Paused** (do not claim; a running pull request stops at its next commit and says so on the pull request):
+**Not built** (do not claim; a running pull request stops and says so on the pull request):
 
 - New code, schema or migrations in `openecraft-store-sqlite`, and new callers of `SqliteStore` or `rusqlite` outside
-  the parts server. The crate stays as it is, built and tested; fixes that keep it compiling are allowed.
+  the parts server. The crate stays built and tested until 3.24 cuts it down to the conversion of `.oecdb` folders;
+  fixes that keep it compiling are allowed.
 - Follow-ups of 3.1 PR 10 (`.oecz` version 3 with an online backup of the database, the `export_split` command).
-- Anything built on the `ops` or `snapshots` tables or on `backup.oecdb`: the database parts of 3.15 (history),
-  3.17 (backups and integrity), 3.19 (revision snapshots) and 3.12 (branches).
-- The SQLite parts of 3.14 (WAL, one writer of a database, SQLite on OPFS) and 5.9 (Postgres).
-- Features declared "SQLite only" or store capabilities of [3.24](../phase-3-project-file.md#3-24) as ADR 0014
-  wrote them.
-- Also paused, the other way: 3.1 PR 11 (the folder back on JSON files, `.oecdb` folders converted), 3.25 (readable
-  split files), 3.26 (operation journal) and 3.27 (open cache) wait for the sign-off too. Plans for them may be
-  written.
+- Anything on the `ops` or `snapshots` tables or on `backup.oecdb`. History (3.15), backups (3.17), revision
+  snapshots (3.19) and branches (3.12) are built on the operation journal and the files, as their rows say.
+- WAL, a database writer or SQLite on OPFS (3.14), Postgres (5.9), store capabilities or "SQLite only" features.
 
-**Goes on**, because both stores need it:
+**Open now**, in this order (lane C, [What each lane takes next](#what-each-lane-takes-next)):
 
-- `ProjectStore` and its conformance suite over every store (3.2, #89): the engine reads and writes only through it.
-- Operations as the only write path (2.3) and ObjectIds (2.1, 2.2): every store saves operations on objects keyed by
-  ID.
-- Incremental analysis (2.4), library items as JSON files (3.4), content hashes (3.13), project IDs (3.18), standards
-  (3.6, 3.7) and the rest of phases 1 and 2.
-- The save journal over the split files of `storage/folder.rs` and its kill test: the JSON store needs it either way.
+1. [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11): the folder back on its JSON files, `.oecdb` folders
+   converted on open.
+2. [3.25](../phase-3-project-file.md#3-25), [plan](../plans/3-25-readable-files.md): canonical form, engineering and
+   graphics files, records grouped by ID; its PR 5 after plan 2.2 PR 5.
+3. [3.26](../phase-3-project-file.md#3-26) operation journal (after the last pull request of 2.3), then
+   [3.3](../phase-3-project-file.md#3-3) with [3.27](../phase-3-project-file.md#3-27) and
+   [3.14](../phase-3-project-file.md#3-14).
 
 **Enforced by `git lanes`** ([../tools/lanes.py](../tools/lanes.py) `storage_pause`, while this section's heading is
 here): `git lanes ready` refuses, and the train sends back, a branch that adds SQL statements, a new file of
 `openecraft-store-sqlite` (its tests excepted) or a new use of `rusqlite`, `SqliteStore` or the crate outside the crate
-and the parts server. A fix that only keeps the store compiling passes with a commit line
-`Storage-pause: <why>`, which the train prints. Lifting the pause is renaming or removing this heading on
-`docs/architecture-first`; `git lanes update` is not needed for it.
+and the parts server. Removing SQLite code passes (the check counts what a branch adds). A fix that only keeps the
+store compiling, or the conversion of `.oecdb` folders of 3.24, passes with a commit line `Storage-pause: <why>`,
+which the train prints. The heading `## Storage pause` of before is still recognised; computers run `git lanes update`
+once so that their copy knows the new heading.
 
-**Rules that keep both stores possible** (reviews check them):
+**Rules of the store** (reviews check them):
 
 1. Nothing above `ProjectStore` names a store: no `rusqlite`, no SQL, no file paths of the split format outside
    `storage`, `store` and `openecraft-store-sqlite`.
 2. A store holds the current state and the operations not yet folded into it, keyed by ObjectId. History,
-   revisions, branches and locks are designed on operations and IDs, never on tables or on files.
-3. A feature is never declared for one store only. If it seems to need a database, write down why on the pull
-   request and stop; it goes into 0.18.
+   revisions, branches and locks are designed on operations and IDs, never on files.
+3. A feature that seems to need a database is built on the files, the journal and in-memory indexes; if it cannot
+   be, write down why on the pull request and stop. SQLite may only be a rebuildable cache or index in `.cache/`.
 4. Derived data (connections, netlists, report tables, full tags) is never stored.
 5. Every store passes the same conformance suite; a new store test goes into the suite, not into one store.
 

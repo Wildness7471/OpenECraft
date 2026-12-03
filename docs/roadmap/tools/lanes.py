@@ -46,9 +46,9 @@ KNOWN = re.compile(r"loop variable `\w+` is (only )?used to index[^\n]*\n\s+--> 
 MACHINE = re.compile(
     r"os error 1455|os error 112\b|paging file|memory allocation of|out of memory|No space left|not enough space"
     r"|0xc000012d|0xc000001d|0xc0000005|STATUS_|invalid metadata files|cannot be mapped|SIGKILL", re.I)
-# The storage pause of the progress README (decision 0.18): while its heading is there, nothing is
-# queued or merged that builds on SQLite.
-PAUSE = ("docs/roadmap/progress/README.md", "\n## Storage pause")
+# The JSON store rule of the progress README (decision 0.18, first a pause): while its heading is
+# there, nothing is queued or merged that builds on SQLite.
+PAUSE = ("docs/roadmap/progress/README.md", ("\n## JSON store only", "\n## Storage pause"))
 SQLITE = "crates/openecraft-store-sqlite/"
 SQL = re.compile(r"\b(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b"
                  r"|\bPRAGMA\s+user_version", re.I)
@@ -205,11 +205,11 @@ def conflicts(base, tip):
 
 
 def storage_pause(base, tip):
-    """What `tip` adds that builds on SQLite while the storage pause holds: SQL statements, new
+    """What `tip` adds that builds on SQLite while the JSON store rule holds: SQL statements, new
     files of the SQLite store and new uses of it outside the store and the parts server. A
     commit line `Storage-pause: <why>` lets it through (a fix that keeps the store compiling)."""
     readme = git("show", f"{DOCS}:{PAUSE[0]}", ok=True)
-    if readme.returncode or PAUSE[1] not in readme.stdout:
+    if readme.returncode or not any(h in readme.stdout for h in PAUSE[1]):
         return []
     found, counts, path = [], {}, None
     for line in git("diff", "--name-only", "--diff-filter=A", f"{base}...{tip}").splitlines():
@@ -650,7 +650,7 @@ def cmd_ready(branch):
         raise Stop(f"{branch} conflicts with {TARGET}; merge it first: " + ", ".join(f for f in files if f))
     paused = storage_pause(f"origin/{TARGET}", tip)
     if paused:
-        raise Stop(f"{branch} builds on SQLite during the storage pause (decision 0.18, progress README): "
+        raise Stop(f"{branch} builds on SQLite, which decision 0.18 rules out (progress README, JSON store only): "
                    + "; ".join(paused) + ". A fix that only keeps the store compiling names its reason in a "
                    "commit line 'Storage-pause: <why>'")
 

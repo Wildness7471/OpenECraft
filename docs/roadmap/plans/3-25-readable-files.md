@@ -1,0 +1,188 @@
+# Plan 3.25: Readable split files
+
+Roadmap item [3.25](../phase-3-project-file.md#3-25) (readable split files). Design:
+[ADR 0015](../../adr/0015-json-project-store.md) (accepted 2026-12-03), [storage.md](../../architecture/storage.md#storage),
+[ADR 0001](../../adr/0001-object-ids.md). Lane C. Cited code is `arch/next` at `997fba16`, read and not run.
+**Assumption** marks what was not verified in code.
+
+**Decided:** the JSON files are the one store (decision [0.18](../decisions.md#d-0-18), accepted 2026-12-03;
+[JSON store only](../progress/README.md#json-store-only-decision-018)). 3.25 comes after 3.24 (the folder back on its
+files) and before 3.26 (operation journal).
+
+## Goal and done-when
+
+The project's files are readable in a text editor and by AI agents, a change is made in one place, and the layout
+stays fast at any project size.
+
+1. **One change, one place.** Renaming a device changes one line of one file; moving a symbol changes one line of its
+   page; changing a free text or a drawn line changes only the page's graphics file.
+2. **Merges.** Two branches that move different symbols of a page, or change different devices of one group file,
+   merge without conflict through the merge driver, and as plain text where the records are apart.
+3. **File count.** A project of 2,000 pages and 80,000 devices has at most about 2,500 files besides its
+   graphics files, documents and models (today 84,065).
+4. **Speed.** The benchmark of [storage.md](../../architecture/storage.md#speed-of-the-storage-layer) is not slower than
+   its baseline for any step, and saving one changed device does not grow with the project.
+
+## Current state (`arch/next`)
+
+- **Split format** `crates/openecraft-core/src/storage.rs` (`LAYOUT = 1`, `RULES`, `split`, `split_since`, `join`):
+  an index (`project.json` in the folder, `*.oecp` alone), `pages/<id>.json`, `data/<field>/<x>/<stem>.json` in 16
+  folders, `data/<field>/order.json`, `data/<field>.json`. Every file is one line (`line`).
+- **Rules:** `devices`, `strips`, `plugs`, `plc_cards`, `import_sources` are `Rule::Map` (one file per entry, named by
+  tag plus 8 hex digits of its hash); `cables`, `harnesses` `Rule::List("id")`; `parts` `Rule::List("number")`;
+  `symbols` `Rule::List("key")`; the rest `Rule::Whole`.
+- **Keys:** the four device maps are keyed by tag (`Project::devices: BTreeMap<String, DeviceData>`), with ObjectIds in
+  `device_ids`. Plan [2.2](2-2-structure-identifiers.md) PR 5 switches the store form to IDs (the "store form" of its
+  point 7); the readable layout of devices builds on it.
+- **Pages:** `Page` (`model.rs`) holds the engineering content (`symbols`, `wires`, `conn_defs`, `cable_defs`,
+  `junctions`, `structure_boxes`, `macro_boxes`, `values`, `report`) and drawn content (`texts`, `shapes`,
+  `dimensions`, `images`, `document`) in one struct and one file.
+- **Folder:** `store/layout.rs` (`ProjectFolder`, `FOLDER_LAYOUT`) writes the split files beside `library/`,
+  `documents/`, `models/`; the merge driver is `merge_project_file` (record by record over the split files).
+- **Measured** (synthetic project of `storage/folder/tests.rs`, 2,000 pages, 80,000 devices): 84,065 files, 15 s for
+  the first save, 1,113 ms to save one changed device, 538 ms for a save with nothing changed.
+
+## Target
+
+```text
+Plant A/
+  Plant A.oecproj
+  project.json                 index: layout version, page order, small project-wide fields
+  pages/17.json                the page's engineering content (always)
+  pages/17.graphics.json       the page's drawn content (only when the page has any)
+  data/devices/0.json          devices with IDs 0 to 1,023 of client 0
+  data/devices/1.json          IDs 1,024 to 2,047
+  data/devices/3.0.json        client 3, IDs 0 to 1,023 of its range
+  data/devices/52.json         a record above the size limit, alone
+  data/cables/0.json  data/strips/0.json  data/plugs/0.json  data/plc_cards/0.json  data/harnesses/0.json
+  data/parts/SIE.json          the parts of one manufacturer prefix (part numbers are keys)
+  data/structure.json  data/layout.json  …   one file per project-wide area, as today
+  library/  documents/  models/  journal/  history/  .cache/
+```
+
+### 1. Grouped records
+
+| Records | Group by | File | Why |
+| --- | --- | --- | --- |
+| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | ID range: counter / 1,024, per client | `data/<kind>/<n>.json`, `data/<kind>/<client>.<n>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
+| Keyed by part number | Manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>.json` | Part numbers never change; readable; matches the manufacturer folders of the library |
+| Project-wide areas | – | `data/<area>.json` | Unchanged |
+
+- A group file is a JSON object keyed by ID (or part number), sorted, one record after the other.
+- **Large records** above 64 KB in the canonical form get a file of their own, `data/<kind>/<id>.json`, and leave
+  their group; one that shrinks below 48 KB goes back (no flapping at the limit).
+- **Order** of a list whose order means something (cables in the cable list) stays in `data/<kind>/order.json`;
+  maps sorted by key need none.
+- Group size 1,024 is the default; PR 6 measures 1,024 and 4,096 and keeps the better.
+
+### 2. Engineering and graphics apart
+
+The rule: **what any check, report, connection or cross-reference reads is engineering; what is only drawn is
+graphics.**
+
+| Engineering (`pages/<id>.json`) | Graphics (`pages/<id>.graphics.json`) |
+| --- | --- |
+| Page properties, structure, designation, frame, title block, scale, condition, report part, `values` | `shapes`: lines, rectangles, circles, arcs, hatches |
+| `symbols` with their own texts (tag, function text), `wires`, `junctions` | `texts` that are free texts |
+| `conn_defs`, `cable_defs`, `structure_boxes`, `macro_boxes` | `dimensions`, `images` |
+| Path function texts and device boxes (read by analysis) | `document` (the reference of an embedded page) |
+
+- **Assumption:** the split of `texts` and `shapes` above. PR 2 starts by listing every reader of each `Page` field in
+  `netlist`, `analysis`, `checks`, `reports`, `references`, `functions` and `device_boxes`; a field any of them reads is
+  engineering, also when the table above says otherwise.
+- The graphics file exists only when the page has drawn content; removing the last drawn object removes it.
+- Opening reads the engineering file of every page (analysis needs them all) and the graphics file only for a page
+  that is drawn ([3.3](../phase-3-project-file.md#3-3), [3.27](../phase-3-project-file.md#3-27)). An edit of
+  graphics only invalidates no analysis query ([2.4](../phase-2-object-model.md#2-4)).
+
+### 3. Canonical writing
+
+One writer (`storage::canonical`) for every split file, so the same project always gives the same bytes:
+
+- A record or a page: **one property per line**, indented by two spaces.
+- A list of placed objects (symbols, wires, shapes, …) and the entries of a group file: **one object per line** when
+  it fits in 120 characters, else one property per line.
+- **Small values stay inline:** points as `[x, y]`, scalar lists, and objects of scalars that fit on one line.
+- **Key order:** `id` first, then `name` or `tag`, then the struct's field order.
+- **Defaults are left out:** every field with a default gets `skip_serializing_if` (an audit in PR 1, with a test that
+  a default page and record write nothing but their keys).
+- **Numbers:** a whole number without `.0` (`60`, not `60.0`); readers accept both.
+- Keys of maps sorted; line ends `\n`; a final newline.
+
+### 4. References and names
+
+- Objects that people rename (devices, functions, pages, cables, structure identifiers) are referenced by ObjectId
+  (plan 2.2's store form). Parts by part number and library items by key, both stable by design; properties by name.
+- A record's name or tag is its second line, so `grep '"tag": "-K1"' data/devices` finds it.
+- **Resolved view:** a command `show_file` (command line and MCP) prints a project file with every ID followed by the
+  name it refers to, for people and agents reading the files.
+
+## Steps (each a pull request: buildable, tested, editor, CLI/MCP and website work as before)
+
+**PR 1 (M). Canonical writer.** `storage::canonical` replaces `line` for every split file; the `skip_serializing_if`
+audit of `Page`, `SymbolInst`, `Wire`, `DeviceData`, `Cable` and the rest; whole numbers without `.0`. `LAYOUT` 2;
+layout 1 still reads. Tests: same bytes after a second save, a default object writes only its keys, every example
+project round-trips, a one-symbol move is a one-line diff.
+
+**PR 2 (M). Engineering and graphics apart.** The reader list of every `Page` field (above), the split in `split` and
+`join`, the graphics file only when needed. No change to `Page` in memory. Tests: an edit of a free text changes only
+the graphics file, a page without drawn content has no graphics file, analysis of a project equals the analysis with
+the graphics files removed.
+
+**PR 3 (M). Grouped records by ID.** `Rule::Group` for `cables` and `harnesses` (already keyed by ID) and the
+size limit; the merge driver merges a group file record by record. Tests: path from the ID, a record never changes
+file, a large record moves out and back with hysteresis, merges of two branches that change different records of one
+group file.
+
+**PR 4 (S). Parts by manufacturer prefix.** `parts` into `data/parts/<prefix>.json`. Tests as PR 3.
+
+**PR 5 (M). Device maps grouped** (after plan 2.2 PR 5, which keys them by ID). `devices`, `strips`, `plugs`,
+`plc_cards` as `Rule::Group`. Done-when 1 and 3 are met here.
+
+**PR 6 (S). Benchmarks and baseline.** The test of `storage/folder/tests.rs` takes its size from the environment
+(`OEC_PAGES`, `OEC_DEVICES`) and runs at 500, 2,000 and 5,000 pages with group sizes 1,024 and 4,096; results into
+[storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 4.
+
+**PR 7 (S). `show_file`.** The resolved view on the command line and MCP (a tool of `cli/src/tools/`, it reads files),
+with help texts in the catalog.
+
+**Conversion.** Every PR that raises `LAYOUT` reads the layout before it and writes the new one with the next save;
+the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder instead of reading it half. `.oec` and
+`.oecz` are unaffected (they hold the project, not the split files) except that `.oecz` packs the new split files.
+
+## Order and parallelism
+
+- After 3.24 (3.1 PR 11). PR 1 first (every later PR writes through it). PR 2, 3 and 4 in parallel. PR 5 after
+  plan 2.2 PR 5. PR 6 after PR 3 (again after PR 5). PR 7 any time after PR 1.
+- **With other items:** 3.26 (operation journal) and 3.27 (open cache) build on the file layout of PR 2 and PR 3; 3.3
+  (pages on demand) on PR 2. 3.24 (the folder back on JSON files) comes before PR 1: `arch/next` stores the folder
+  in `project.oecdb` since 3.1 PR 10.
+
+## Risks
+
+- **Group files as merge hot spots:** two people adding devices on one branch base append to the same group file.
+  New IDs of different clients go to different files (ADR 0001); within one client they merge by record through the
+  driver. Without the driver, git may conflict where two records were appended at the same place: the driver is
+  set up once per clone, as today.
+- **Save cost of a group:** rewriting a file of 1,024 records (about 150 to 500 KB) per change. With the operation
+  journal (3.26) a file is written once per fold, not per edit. PR 6 measures it.
+- **The engineering and graphics rule drifts:** a check added later reads a graphics field and misses edits. A test
+  lists the `Page` fields of each side and fails for a new field that is in neither list.
+- **Layout churn:** three layout raises in a row. Land PR 1 to 4 in one train if possible.
+
+## Tests per step
+
+PR 1: byte-stable second save, default objects, examples round trip, one-line diffs. PR 2: graphics-only edits,
+no empty graphics file, equal analysis without graphics, the field list test. PR 3 and 4: path from key, stable file,
+large records, merges by record. PR 5: done-when 1 and 3 on the examples and the benchmark project. PR 6: the
+benchmark at three sizes. PR 7: `show_file` names every ID of a page and a group file. Every PR: `cargo test
+--workspace`, both clippy lines, glyph and catalog tests, layout upgrade from the version before.
+
+## Open questions for the maintainer
+
+1. **Written form of IDs:** ADR 0001 makes an ID `client × 2⁴⁷ + counter`. Write it as the number (`422212465065985`
+   for client 3) or as `"3.17"`? The text is readable and safe in JavaScript, which loses precision above 2⁵³; the
+   number is what the code holds. Proposed: `"client.counter"` in the files, the number in memory.
+2. **Group size** 1,024 or 4,096 (PR 6 measures both).
+3. **Folder names:** keep `data/<kind>/` or move the kinds to the top of the project folder (`devices/`, `cables/`)?
+   Proposed: keep `data/`, so the top shows the project file, pages, data, library, documents and models.
