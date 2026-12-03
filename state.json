@@ -91,7 +91,14 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {},
+ "ready": {
+  "refactor/core-analysis-registries": {
+   "at": 1796268878.4325812,
+   "lane": "A",
+   "on": {},
+   "sha": "0b104196b3664c8abd6dc5ed7c8ac2cb9ddf0cc2"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
