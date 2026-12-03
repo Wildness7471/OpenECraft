@@ -363,7 +363,7 @@ pub fn output_to_project(src: &Project, an: &Analysis, pages: &[usize], target: 
 /// [`output_to_project`] on a project file: returns the changed file content.
 pub fn output_to_file(src: &Project, an: &Analysis, pages: &[usize], target: &str) -> Result<(String, usize), String> {
     // Not `Project::from_json`: that registers the symbols of the other project.
-    let mut prj: Project = serde_json::from_str(target).map_err(|e| tr_fmt!("Not a valid project file: {}", e))?;
+    let mut prj = Project::read_json(target)?;
     let n = output_to_project(src, an, pages, &mut prj)?;
     Ok((prj.to_json(), n))
 }

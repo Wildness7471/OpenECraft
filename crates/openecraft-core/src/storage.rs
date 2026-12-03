@@ -28,6 +28,7 @@ pub mod merge;
 use crate::archive::{self, Conversion};
 use crate::document::{base64_encode, Document};
 use crate::model::document::{with_reader, with_writer};
+use crate::model::structure_refs::{self, Rows};
 use crate::model::{Page, Project};
 use openecraft_i18n::tr_fmt;
 use openecraft_parts::Shared;
@@ -166,6 +167,13 @@ fn unwritable(e: serde_json::Error) -> String {
 /// was saved before), and which were left out. The pages and each field stored on
 /// its own are compared, so the cost follows what changed. Without `last`: all files.
 pub fn split_since(prj: &Project, last: Option<&Project>) -> Result<(Files, Kept), String> {
+    split_since_as(prj, last, false)
+}
+
+/// [`split_since`]; with `upgrade` the pages that hold structure identifiers are written even
+/// when they equal those of `last`: `last` was read from files of an older format, whose pages
+/// name the identifiers by text.
+pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> Result<(Files, Kept), String> {
     let completed = prj.complete();
     let prj = &*completed;
     let mut kept = Kept { embedded: last.is_some(), fields: last.map(|last| same_fields(prj, last)).unwrap_or_default(), ..Default::default() };
@@ -177,20 +185,27 @@ pub fn split_since(prj: &Project, last: Option<&Project>) -> Result<(Files, Kept
     let unique = |pages: &[Page]| pages.iter().map(|pg| pg.id).collect::<BTreeSet<_>>().len() == pages.len();
     let own_pages = unique(&prj.pages);
     let before: BTreeMap<u64, &Page> = last.filter(|last| unique(&last.pages)).map(|last| last.pages.iter().map(|pg| (pg.id, pg)).collect()).unwrap_or_default();
-    let mut project = with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
-        if own_pages {
-            for pg in &prj.pages {
-                let name = format!("{PAGES}/{}.json", pg.id);
-                if before.get(&pg.id) == Some(&pg) {
-                    kept.pages.insert(name);
-                } else {
-                    files.insert(name, line(pg)?);
+    // The pages name their structure identifiers by the id of their row (`structure_refs`): the same
+    // texts with other rows are another page file.
+    let rows = Rows::of(&prj.structures);
+    let last_rows = last.filter(|last| last.structures.segments != prj.structures.segments).map(|last| Rows::of(&last.structures));
+    let unchanged = |pg: &Page, was: &Page| pg == was && !(upgrade && structure_refs::held_on(pg) > 0) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg));
+    let mut project = structure_refs::store_form(&rows, || {
+        with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
+            if own_pages {
+                for pg in &prj.pages {
+                    let name = format!("{PAGES}/{}.json", pg.id);
+                    if before.get(&pg.id).is_some_and(|was| unchanged(pg, was)) {
+                        kept.pages.insert(name);
+                    } else {
+                        files.insert(name, structure_refs::pages_scope(|| line(pg))?);
+                    }
+                    index.pages.push(pg.id.to_string());
                 }
-                index.pages.push(pg.id.to_string());
             }
-        }
-        let skip = |field: &str| (own_pages && field == PAGES) || kept.fields.contains(&field);
-        prj.serialize(Capture { skip: &skip }).map_err(unwritable)
+            let skip = |field: &str| (own_pages && field == PAGES) || kept.fields.contains(&field);
+            prj.serialize(Capture { skip: &skip }).map_err(unwritable)
+        })
     })?;
     project.insert("format".into(), raw(&prj.file_format()));
     for (field, rule) in RULES {

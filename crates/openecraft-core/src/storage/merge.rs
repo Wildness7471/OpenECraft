@@ -134,6 +134,9 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
         }
         _ => m.merge(base.as_ref(), &ours, &theirs),
     };
+    // The pages are files of their own and name their identifiers by the id of a row: a row one
+    // side dropped as unused may be named by a page of the other side.
+    let merged = if name == "structures.json" { keep_rows(merged, &[&ours, &theirs], base.as_ref()) } else { merged };
     Ok(Merged { content: super::line(&merged)?, conflicts: m.conflicts })
 }
 
@@ -245,6 +248,70 @@ impl Merge {
         }
         out
     }
+}
+
+/// The rows of the structure management ([`crate::model::structure`]) of a node.
+fn segments(node: &Node) -> &[Node] {
+    match node {
+        Node::Map(fields) => match fields.iter().find(|(k, _)| k == "segments") {
+            Some((_, Node::List(rows))) => rows,
+            _ => &[],
+        },
+        _ => &[],
+    }
+}
+
+fn number(row: &Node, name: &str) -> u64 {
+    match row {
+        Node::Map(fields) => fields.iter().find(|(k, _)| k == name).and_then(|(_, v)| if let Node::Value(Value::Number(n)) = v { n.as_u64() } else { None }).unwrap_or(0),
+        _ => 0,
+    }
+}
+
+fn defined(row: &Node) -> bool {
+    matches!(row, Node::Map(fields) if fields.iter().any(|(k, v)| k == "defined" && *v == Node::Value(Value::Bool(true))))
+}
+
+/// The merged structure file with every row back that a side still had and that no side
+/// defined (the next save drops it when no page names it, losing it would lose the structure of
+/// a page that does), and the rows above a row that is there (a level without the level above
+/// would read as a top level).
+fn keep_rows(merged: Node, sides: &[&Node], base: Option<&Node>) -> Node {
+    let Node::Map(mut fields) = merged else { return merged };
+    let Some(at) = fields.iter().position(|(k, _)| k == "segments") else {
+        // Nothing merged to keep rows in: a side with rows, none in the result.
+        if sides.iter().all(|side| segments(side).is_empty()) {
+            return Node::Map(fields);
+        }
+        fields.push(("segments".into(), Node::List(Vec::new())));
+        return keep_rows(Node::Map(fields), sides, base);
+    };
+    let Node::List(rows) = &mut fields[at].1 else { return Node::Map(fields) };
+    let mut present: std::collections::BTreeSet<u64> = rows.iter().map(|r| number(r, "id")).collect();
+    let before = rows.len();
+    let from = |id: u64| sides.iter().copied().chain(base).flat_map(segments).find(|r| number(r, "id") == id).cloned();
+    for row in sides.iter().flat_map(|side| segments(side)) {
+        let id = number(row, "id");
+        if id != 0 && !defined(row) && present.insert(id) {
+            rows.push(row.clone());
+        }
+    }
+    let mut i = 0;
+    while i < rows.len() {
+        let parent = number(&rows[i], "parent");
+        if parent != 0 && !present.contains(&parent) {
+            if let Some(row) = from(parent) {
+                present.insert(parent);
+                rows.push(row);
+            }
+        }
+        i += 1;
+    }
+    if rows.len() > before {
+        // As the writer orders them: by aspect, then id.
+        rows.sort_by_key(|r| (number(r, "aspect"), number(r, "id")));
+    }
+    Node::Map(fields)
 }
 
 fn fields(map: &[(String, Node)]) -> Entries<'_> {
