@@ -53,6 +53,11 @@
    "at": 1796257974.5643668,
    "lane": "A",
    "sha": "13b530e95f365ea75142a06f4aa6d98e1c0287ff"
+  },
+  "test/typed-drawing-steps": {
+   "at": 1796260368.2352977,
+   "lane": "A",
+   "sha": "eee9366a0c0643e864aa64d3e2f88d5462acb629"
   }
  },
  "passed": {
@@ -65,6 +70,9 @@
   "6a8b134329a75951ae7b012e276bdf684dbe42ec": {
    "at": 1796246803.7025135
   },
+  "9ca5751ee17edcd1c832d3c7b5960a2c56a3c9b7": {
+   "at": 1796260368.235299
+  },
   "9d3170a7b07cdd1ab0c363fd26a65d6b2226de51": {
    "at": 1796251050.0374384
   },
@@ -75,14 +83,7 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {
-  "test/typed-drawing-steps": {
-   "at": 1796259479.2116358,
-   "lane": "A",
-   "on": {},
-   "sha": "eee9366a0c0643e864aa64d3e2f88d5462acb629"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
