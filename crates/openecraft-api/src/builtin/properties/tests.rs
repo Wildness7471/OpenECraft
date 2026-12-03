@@ -393,6 +393,23 @@ fn block_properties_are_defined_evaluated_renamed_and_bounded_through_the_regist
     let bad = run(&mut s, "eval_format", json!({"object":"device:-K1","text":"\"open"})).unwrap();
     assert!(bad["errors"][0].as_str().unwrap().contains("at character"), "{bad}");
 
+    // check_format: a good format with its estimate, a syntax error, an unknown name, a dear one.
+    let good = run(&mut s, "check_format", json!({"text":"user.label & \"!\""})).unwrap();
+    assert_eq!((good["ok"].as_bool(), good["errors"].as_array().unwrap().len(), good["expensive"].as_bool()), (Some(true), 0, Some(false)));
+    assert!(good["cost"].as_u64().unwrap() > 0, "{good}");
+    assert_eq!(good["reads"], json!(["user.label"]));
+    let syntax = run(&mut s, "check_format", json!({"text":"\"open"})).unwrap();
+    assert_eq!((syntax["ok"].as_bool(), syntax["cost"].as_u64()), (Some(false), Some(0)));
+    assert!(syntax["errors"][0].as_str().unwrap().contains("at character"), "{syntax}");
+    let unknown = run(&mut s, "check_format", json!({"text":"user.label & user.nothing & pi","class":"device"})).unwrap();
+    assert_eq!(unknown["ok"], false);
+    assert_eq!(unknown["errors"].as_array().unwrap().len(), 1, "{unknown}");
+    assert!(unknown["errors"][0].as_str().unwrap().contains("user.nothing"), "{unknown}");
+    let dear = run(&mut s, "check_format", json!({"text":format!("join(\",\", {})", vec!["1"; 1500].join(", "))})).unwrap();
+    assert_eq!((dear["ok"].as_bool(), dear["expensive"].as_bool()), (Some(true), Some(true)));
+    assert!(dear["cost"].as_u64().unwrap() > dear["limit"].as_u64().unwrap());
+    assert!(run(&mut s, "check_format", json!({"text":"1","class":"nonsense"})).is_err());
+
     // A rename shows the new name in the format; redefining without a format keeps it.
     run(&mut s, "rename_property", json!({"property":code["id"].as_u64().unwrap().to_string(),"key":"user.ident"})).unwrap();
     let listed = run(&mut s, "list_property_definitions", json!({"filter":"user.label"})).unwrap();

@@ -39,7 +39,7 @@ crates/openecraft-api/src/builtin/plc.rs 3
 crates/openecraft-api/src/builtin/plugs.rs 3
 crates/openecraft-api/src/builtin/potentials.rs 1
 crates/openecraft-api/src/builtin/process.rs 5
-crates/openecraft-api/src/builtin/properties.rs 24
+crates/openecraft-api/src/builtin/properties.rs 25
 crates/openecraft-api/src/builtin/racks.rs 1
 crates/openecraft-api/src/builtin/reports.rs 2
 crates/openecraft-api/src/builtin/rooms.rs 2
@@ -174,7 +174,7 @@ crates/openecraft-core/src/sample/plant.rs 6
 crates/openecraft-core/src/sample/press.rs 3
 crates/openecraft-core/src/sample/pump_room.rs 1
 crates/openecraft-core/src/sample/room.rs 1
-crates/openecraft-core/src/sample/star_delta.rs 4
+crates/openecraft-core/src/sample/star_delta.rs 5
 crates/openecraft-core/src/schema.rs 2
 crates/openecraft-core/src/search.rs 1
 crates/openecraft-core/src/sections.rs 12

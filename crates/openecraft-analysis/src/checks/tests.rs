@@ -17,6 +17,37 @@ fn a_removed_function_part_is_reported_at_its_symbol() {
 use openecraft_core::sample::demo_project;
 
 #[test]
+fn the_expensive_formats_check_fires_above_its_limit_only() {
+    use openecraft_core::block_format::EXPENSIVE_STEPS;
+    use openecraft_core::properties::{define, FormatDef, Group, ObjectClass, PropDef};
+    let block = |key: &str, items: usize| PropDef {
+        key: key.into(),
+        name: key.into(),
+        class: ObjectClass::Device,
+        group: Group::User,
+        override_levels: vec!["library".into()],
+        format: FormatDef { text: format!("join(\",\", {})", vec!["1"; items].join(", ")), ..Default::default() },
+        ..Default::default()
+    };
+    let mut prj = Project::default();
+    define(&mut prj, block("user.cheap", 100)).unwrap();
+    assert!(check_expensive_formats(&prj).is_empty());
+    define(&mut prj, block("user.dear", EXPENSIVE_STEPS as usize)).unwrap();
+    let issues = check_expensive_formats(&prj);
+    assert_eq!(issues.len(), 1);
+    assert_eq!(issues[0].severity, Severity::Warning);
+    assert!(issues[0].message().contains("user.dear"), "{}", issues[0].message());
+    // It is a registered check of the built-in list.
+    let check = builtin().into_iter().find(|c| c.name == "expensive_formats").expect("registered");
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    assert_eq!((check.run)(&prj, &an).unwrap().len(), 1);
+    // A format at the limit of the budget is over it too, but a short one is not flagged.
+    let mut prj = Project::default();
+    define(&mut prj, block("user.cheap", EXPENSIVE_STEPS as usize / 4)).unwrap();
+    assert!(check_expensive_formats(&prj).is_empty());
+}
+
+#[test]
 fn built_in_checks_have_unique_snake_case_names() {
     let checks = builtin();
     let mut names = std::collections::HashSet::new();

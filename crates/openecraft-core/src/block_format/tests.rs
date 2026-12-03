@@ -626,3 +626,80 @@ fn block_properties_read_through_a_hop() {
     assert_eq!(text_of(&prj, "user.f_label"), "\"F:\" & device.user.ident");
     assert_eq!(get(&prj, &Object::Function(10), "user.f_label"), "F:A7");
 }
+
+// ------------------------------------------------------------------- programs and cost
+
+#[test]
+fn the_cache_gives_the_same_program_for_the_same_bound_text_and_a_new_one_after_a_change() {
+    let a = program("1 + x", &[]).unwrap();
+    let compiled_once = compiled();
+    assert!(Rc::ptr_eq(&a, &program("1 + x", &[]).unwrap()));
+    assert_eq!(compiled(), compiled_once, "no second compile");
+    // Another text, or the same text bound to other properties, is another program.
+    assert!(!Rc::ptr_eq(&a, &program("1 + y", &[]).unwrap()));
+    let bound = [Binding { start: 4, end: 5, id: PropId(70_000) }];
+    let b = program("1 + x", &bound).unwrap();
+    assert!(!Rc::ptr_eq(&a, &b));
+    assert!(Rc::ptr_eq(&b, &program("1 + x", &bound).unwrap()));
+    let rebound = [Binding { id: PropId(70_001), ..bound[0] }];
+    assert!(!Rc::ptr_eq(&b, &program("1 + x", &rebound).unwrap()));
+    assert_eq!(cache_key("1 + x", &bound), cache_key("1 + x", &bound));
+    assert_ne!(cache_key("1 + x", &bound), cache_key("1 + x", &rebound));
+    assert_ne!(cache_key("1 + x", &[]), cache_key("1 + y", &[]));
+    // What does not parse is no program, and none is kept for it.
+    assert!(program("1 +", &[]).is_err());
+}
+
+#[test]
+fn a_block_property_runs_compiled_once_and_again_after_its_format_changes() {
+    let mut prj = project();
+    define(&mut prj, user("user.code")).unwrap();
+    define(&mut prj, block("user.label", "\"X\" & user.code", &["library"])).unwrap();
+    set(&mut prj, &dev(), "user.code", "A7").unwrap();
+    assert_eq!(get(&prj, &dev(), "user.label"), "XA7");
+    let first = compiled();
+    for _ in 0..20 {
+        assert_eq!(get(&prj, &dev(), "user.label"), "XA7");
+    }
+    assert_eq!(compiled(), first, "the program is compiled once");
+    define(&mut prj, PropDef { format: FormatDef { text: "\"Y\" & user.code".into(), ..Default::default() }, ..block("user.label", "", &["library"]) }).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.label"), "YA7");
+    assert_eq!(compiled(), first + 1, "a changed format is compiled again");
+    // A text with a syntax error gives its error each time and is never a program.
+    let c = evaluate_text(&prj, &dev(), "1 +");
+    assert!(c.is_err());
+}
+
+#[test]
+fn the_cost_estimate_is_the_steps_of_the_program_and_grows_with_what_it_does() {
+    let mut prj = project();
+    define(&mut prj, user("user.code")).unwrap();
+    define(&mut prj, block("user.small", "user.code & \"!\"", &["library"])).unwrap();
+    let items = |n: usize| format!("join(\",\", {})", vec!["1"; n].join(", "));
+    define(&mut prj, block("user.big", &items(1000), &["library"])).unwrap();
+    let cost_of = |key: &str| cost(&prj, properties::def(&prj, key).unwrap()).unwrap();
+    let (small, big) = (cost_of("user.small"), cost_of("user.big"));
+    assert!(small < 10 && big > 2000, "{small} {big}");
+    // For a format that reads no set, the estimate is what a run takes (and the run stays within it).
+    set(&mut prj, &dev(), "user.code", "A7").unwrap();
+    let run = compute(&prj, &dev(), properties::def(&prj, "user.small").unwrap(), "user.small");
+    assert_eq!(run.steps, small);
+    assert_eq!(cost(&prj, properties::def(&prj, "user.code").unwrap()), None, "no format, no estimate");
+    // Only the one above the limit is expensive.
+    assert_eq!(expensive(&prj).iter().map(|e| e.0.as_str()).collect::<Vec<_>>(), ["user.big"]);
+}
+
+#[test]
+fn a_format_text_is_checked_for_syntax_names_and_cost() {
+    let mut prj = project();
+    define(&mut prj, user("user.code")).unwrap();
+    let good = check(&prj, ObjectClass::Device, "-- label\n\"X\" & user.code & code & pi");
+    assert_eq!((good.errors.len(), good.reads.clone()), (0, vec!["user.code".to_string()]));
+    assert!(good.cost > 0);
+    let unknown = check(&prj, ObjectClass::Device, "user.code & user.nothing & other.thing");
+    assert_eq!(unknown.errors.len(), 2, "{:?}", unknown.errors);
+    assert!(unknown.errors[0].contains("user.nothing"), "{:?}", unknown.errors);
+    let syntax = check(&prj, ObjectClass::Device, "(1 +");
+    assert_eq!((syntax.errors.len(), syntax.cost), (1, 0));
+    assert!(syntax.errors[0].contains("at character"), "{:?}", syntax.errors);
+}
