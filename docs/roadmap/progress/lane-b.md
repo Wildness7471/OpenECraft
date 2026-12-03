@@ -82,7 +82,7 @@ the last pull request of 2.3.
 
 1. Formats (#90) store their bindings with the `u32` `PropId`. The upgrade of property IDs to ObjectIds (plan 2-6, *Later*)
    has to rewrite these bindings too.
-2. Ask questions 11 and 12 one at a time.
+2. Ask question 12.
 3. A pull request for the answers to questions 4 and 5: blanks pass through calculations, `#ERROR` instead of `#ERR`,
    deleting a property in use is refused, formats are checked when saved, the step budget is a project setting. Then
    the format suite on `wasm32-unknown-unknown` (1) and the conversion of template formulas (6). `fancy-regex` (2)
@@ -92,7 +92,7 @@ the last pull request of 2.3.
 
 ## Questions for the maintainer
 
-**Open:** numbers 11 and 12; 1 to 10 are answered. The maintainer answers them one by one; an earlier note that all were
+**Open:** number 12; 1 to 11 are answered. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -136,4 +136,5 @@ From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with t
 10. 2.2b: a step of its own right after 2.3, or part of 2.19?
     **Answered 2026-12-03:** a step of its own right after 2.3.
 11. Roadmap: 2.2 stays for 2.2a and 2.2b gets an item of its own, or one row of size L?
+    **Answered 2026-12-03:** one row of size L, as the roadmap has it.
 12. Renaming an identifier used on released pages: allowed and listed, or refused as for a single device?
