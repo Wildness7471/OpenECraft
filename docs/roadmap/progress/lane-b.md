@@ -72,8 +72,8 @@ the last pull request of 2.3.
   option). Left for PR 4 or later: a merge that follows a rename of the other side by ID, and a persisted operation
   log (3.26), whose ops would still hold texts.
 - #114 departs from decision 14 of plan 2.2: a format 5 build refuses a format 6 file (an identifier field is an object
-  there, `{"id": 17}`) instead of opening it read-only without structure. Nothing is lost, and the open part of
-  question 8 stays. Known gap: when one branch drops a row nobody used any more and the other branch begins to use it,
+  there, `{"id": 17}`) instead of opening it read-only without structure. The maintainer confirmed
+  that (question 8). Known gap: when one branch drops a row nobody used any more and the other branch begins to use it,
   git merges cleanly, the page reads `?<id>` and `openecraft verify` reports it.
 - 2.2a PR 4 (#115): `RenameSegment` is an operation in `engine/` (lane A reviews it); a merge of two identifiers stays
   expressed by the ordinary typed ops, which undo exactly.
@@ -82,7 +82,7 @@ the last pull request of 2.3.
 
 1. Formats (#90) store their bindings with the `u32` `PropId`. The upgrade of property IDs to ObjectIds (plan 2-6, *Later*)
    has to rewrite these bindings too.
-2. Ask questions 8 to 12 one at a time.
+2. Ask questions 9 to 12 one at a time.
 3. A pull request for the answers to questions 4 and 5: blanks pass through calculations, `#ERROR` instead of `#ERR`,
    deleting a property in use is refused, formats are checked when saved, the step budget is a project setting. Then
    the format suite on `wasm32-unknown-unknown` (1) and the conversion of template formulas (6). `fancy-regex` (2)
@@ -92,7 +92,7 @@ the last pull request of 2.3.
 
 ## Questions for the maintainer
 
-**Open:** numbers 8 to 12; 1 to 7 are answered. The maintainer answers them one by one; an earlier note that all were
+**Open:** numbers 9 to 12; 1 to 8 are answered. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -128,6 +128,9 @@ From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with t
    again only when a name it comes from changes. Lane B reads this for 2.2b as: the cache is never saved, and a refresh
    after an operation touches only the tags that depend on what changed, not the whole project.
 8. Older versions: no text copy (they open the file read-only, without structure), or a copy that breaks the done-when?
+   **Answered 2026-12-03:** neither: older versions refuse the file, as #114 does. This replaces decision 14 of plan 2.2.
+   Reason: v0.1.4 does not open a newer format read-only (read in its code, not tried), so a save there would drop the
+   structure. 2.2b keeps to it: a new file must never open in an older version with its tags missing.
 9. Page codes such as `&EFS`: stay text until 4.6, or become segments now?
 10. 2.2b: a step of its own right after 2.3, or part of 2.19?
 11. Roadmap: 2.2 stays for 2.2a and 2.2b gets an item of its own, or one row of size L?
