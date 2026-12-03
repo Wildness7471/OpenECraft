@@ -5,6 +5,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Faster 3D view when zoomed in on a large panel layout:** the processor drawing of the
+  3D view and the picking of a click leave out the equipment outside the view, found with
+  a bounding volume tree over the boxes (`openecraft_parts::bvh`). In a field of 10 000
+  boxes, a view of a part of it takes 19 ms and the whole field 420 ms. The whole field
+  is still slow (ordering all pairs of boxes), and the graphics card drawing is unchanged. Nothing looks different.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
