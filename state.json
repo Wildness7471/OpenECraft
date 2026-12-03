@@ -189,17 +189,15 @@
    "at": 1796283148.5558827
   }
  },
- "ready": {},
- "returned": {
+ "ready": {
   "feat/typed-large-areas": {
-   "at": 1796302545.1116123,
-   "files": [
-    "openecraft/src/conventions/legacy_writes.txt"
-   ],
+   "at": 1796306228.1283937,
    "lane": "A",
-   "sha": "4fbc2b8c3328f015af6bb5bc00df6e3907446342",
-   "why": "conflicts with arch/next or a branch queued before it"
-  },
+   "on": {},
+   "sha": "1c0d50b129b934c2b2a3d81bc9533b1ec47d97c0"
+  }
+ },
+ "returned": {
   "feat/typed-last-areas": {
    "at": 1796292686.4156444,
    "files": [
