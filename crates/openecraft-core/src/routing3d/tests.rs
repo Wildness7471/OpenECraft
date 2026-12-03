@@ -146,11 +146,11 @@ fn rules_and_frozen_routes_round_trip() {
 #[test]
 fn the_routing_is_reused_while_nothing_it_depends_on_changes() {
     let mut prj = demo_project();
-    let mut cache = crate::analysis::Cache::default();
+    let mut cache = crate::analysis::QueryDb::default();
     // Routes searched by a build (progress is told before each one).
-    let searched = |prj: &Project, cache: &mut crate::analysis::Cache| {
+    let searched = |prj: &Project, cache: &mut crate::analysis::QueryDb| {
         let routes = std::sync::atomic::AtomicUsize::new(0);
-        let an = Analysis::build_progress(prj, cache, &|p| {
+        let an = cache.analyse_progress(prj, &|p| {
             if p.step == crate::analysis::Step::Routing && p.total > 0 {
                 routes.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             }
@@ -190,18 +190,18 @@ fn an_interim_routing_keeps_what_still_fits() {
 #[test]
 fn a_kept_routing_is_only_taken_from_the_cache() {
     let mut prj = demo_project();
-    let mut cache = crate::analysis::Cache::default();
-    let full = Analysis::build_with(&prj, &mut cache);
+    let mut cache = crate::analysis::QueryDb::default();
+    let full = cache.analyse(&prj);
     let it = prj.layout.enclosures[0].items.iter_mut().find(|i| i.tag == "-K1").unwrap();
     it.x += 25.0;
-    let kept = Analysis::build_kept(&prj, &mut cache, &full.routing);
+    let kept = cache.analyse_kept(&prj, &full.routing);
     assert!(kept.routes_pending);
     assert_eq!(kept.routing, full.routing.interim(prj.layout.enclosures.len()));
     // Once a build elsewhere routed the project, its routing is taken.
     let mut elsewhere = cache.clone();
-    let routed = Analysis::build_with(&prj, &mut elsewhere);
+    let routed = elsewhere.analyse(&prj);
     cache.keep_routing(elsewhere);
-    let kept = Analysis::build_kept(&prj, &mut cache, &full.routing);
+    let kept = cache.analyse_kept(&prj, &full.routing);
     assert!(!kept.routes_pending);
     assert!(kept.routing == routed.routing && kept.wiring == routed.wiring);
 }

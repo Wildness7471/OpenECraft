@@ -2,12 +2,12 @@ use openecraft_analysis::reports::builtin;
 use openecraft_core::ext::Report;
 use openecraft_core::model::Project;
 use std::sync::Arc;
-use openecraft_core::analysis::{Analysis, Cache};
+use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::model::{ReportId, ReportKind};
 use openecraft_i18n::{with_lang, Lang};
 
-fn analysis(prj: &Project, cache: &mut Cache, reports: &[Report]) -> Analysis {
-    let mut an = Analysis::build_with(prj, cache);
+fn analysis(prj: &Project, cache: &mut QueryDb, reports: &[Report]) -> Analysis {
+    let mut an = cache.analyse(prj);
     an.set_reports(reports.iter().cloned());
     an
 }
@@ -22,7 +22,7 @@ const MIGRATED: [ReportKind; 2] = [ReportKind::RackElevation, ReportKind::PvStri
 fn a_report_that_declares_its_reads_is_kept_by_an_unrelated_edit_and_computed_again_by_its_own() {
     let reports = builtin();
     let mut prj = example("conveyor");
-    let mut cache = Cache::default();
+    let mut cache = QueryDb::default();
     let first = analysis(&prj, &mut cache, &reports);
     let before: Vec<_> = MIGRATED.iter().map(|k| first.report(&prj, *k).unwrap()).collect();
     assert_eq!(first.reports_computed(), 2);
@@ -55,7 +55,7 @@ fn a_report_that_declares_its_reads_is_kept_by_an_unrelated_edit_and_computed_ag
 fn a_change_of_the_layout_changes_the_table() {
     let reports = builtin();
     let mut prj = example("conveyor");
-    let mut cache = Cache::default();
+    let mut cache = QueryDb::default();
     let before = analysis(&prj, &mut cache, &reports).report(&prj, ReportKind::RackElevation).unwrap();
     assert!(before.rows.is_empty(), "the example has no rack");
     prj.layout.enclosures.clear();
@@ -70,7 +70,7 @@ fn wrapped_reports_equal_the_direct_run_on_the_examples() {
     let reports = builtin();
     for e in openecraft_core::sample::EXAMPLES {
         let prj = (e.build)();
-        let an = analysis(&prj, &mut Cache::default(), &reports);
+        let an = analysis(&prj, &mut QueryDb::default(), &reports);
         for r in &reports {
             let direct = (r.run)(&prj, &an).unwrap_or_default();
             assert_eq!(*an.report(&prj, ReportId::new(&r.name)).unwrap(), direct, "{} in {}", r.name, e.key);
@@ -82,7 +82,7 @@ fn wrapped_reports_equal_the_direct_run_on_the_examples() {
 fn a_wrapped_report_is_computed_again_with_every_analysis() {
     let reports = builtin();
     let prj = example("conveyor");
-    let mut cache = Cache::default();
+    let mut cache = QueryDb::default();
     let (first, second) = (analysis(&prj, &mut cache, &reports), analysis(&prj, &mut cache, &reports));
     let toc = ReportId::new(ReportKind::TableOfContents.name());
     let a = first.report(&prj, toc).unwrap();
@@ -97,7 +97,7 @@ fn a_wrapped_report_is_computed_again_with_every_analysis() {
 fn a_switch_of_the_language_computes_the_reports_again() {
     let reports = builtin();
     let prj = example("conveyor");
-    let an = with_lang(Lang::En, || analysis(&prj, &mut Cache::default(), &reports));
+    let an = with_lang(Lang::En, || analysis(&prj, &mut QueryDb::default(), &reports));
     let ask = |lang| with_lang(lang, || an.report(&prj, ReportKind::PvStrings).unwrap());
     let (en, de) = (ask(Lang::En), ask(Lang::De));
     assert_ne!(en.rows, de.rows);
@@ -118,6 +118,6 @@ fn a_report_asked_for_by_a_report_does_not_lock_up() {
         reads: None,
     });
     let prj = example("conveyor");
-    let an = analysis(&prj, &mut Cache::default(), &reports);
+    let an = analysis(&prj, &mut QueryDb::default(), &reports);
     assert_eq!(*an.report(&prj, ReportId::new("outer")).unwrap(), *an.report(&prj, ReportId::new(&inner)).unwrap());
 }

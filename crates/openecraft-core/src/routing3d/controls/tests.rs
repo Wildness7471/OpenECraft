@@ -185,17 +185,17 @@ fn a_long_detour_through_a_control_point_does_not_run_into_itself() {
 #[test]
 fn a_changed_control_point_is_routed_at_once_among_the_other_routes() {
     let prj = demo_project();
-    let mut cache = crate::analysis::Cache::default();
-    let an = Analysis::build_with(&prj, &mut cache);
+    let mut cache = crate::analysis::QueryDb::default();
+    let an = cache.analyse(&prj);
     let mut moved = prj.clone();
     add_control(&mut moved, &an.routing, "-W1", an.routing.item("-W1").unwrap().points[2]).unwrap();
     move_control(&mut moved, "-W1", 0, [300.0, 650.0, 150.0]).unwrap();
     // Until the whole routing is searched again: the route of -W1 searched now, the
     // others where they were.
-    let quick = Analysis::build_kept(&moved, &mut cache.clone(), &an.routing);
+    let quick = cache.clone().analyse_kept(&moved, &an.routing);
     assert!(quick.routes_pending);
     assert_eq!(quick.routing.rerouted, vec!["-W1".to_string()]);
-    let full = Analysis::build_with(&moved, &mut cache.clone());
+    let full = cache.clone().analyse(&moved);
     assert!(full.routing.rerouted.is_empty());
     let (q, f) = (quick.routing.item("-W1").unwrap(), full.routing.item("-W1").unwrap());
     assert_eq!((q.controls.len(), q.points.clone(), q.control_error.clone()), (f.controls.len(), f.points.clone(), f.control_error.clone()));
@@ -206,6 +206,6 @@ fn a_changed_control_point_is_routed_at_once_among_the_other_routes() {
     // More than control points changed: the routing before stands in for it.
     let mut other = moved.clone();
     other.layout.routing.grid += 5.0;
-    let interim = Analysis::build_kept(&other, &mut cache.clone(), &an.routing);
+    let interim = cache.clone().analyse_kept(&other, &an.routing);
     assert!(interim.routes_pending && interim.routing.rerouted.is_empty());
 }

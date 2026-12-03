@@ -1,5 +1,5 @@
 use super::*;
-use openecraft_core::analysis::Cache;
+use openecraft_core::analysis::QueryDb;
 
 #[test]
 fn the_page_calls_functions_the_module_has() {
@@ -206,7 +206,7 @@ fn the_worker_of_the_page_searches_the_routing() {
     assert_eq!(job["example"], EXAMPLE, "the page has the routing of an unchanged example from its build");
     let routing = search_routing(job["project"].as_str().unwrap(), job["lang"].as_str().unwrap(), "").unwrap();
     // A routing from the build of the page is taken if it is of the project.
-    let prebuilt = Cache::routing_for_any_language(&routing).unwrap();
+    let prebuilt = QueryDb::routing_for_any_language(&routing).unwrap();
     assert_eq!(search_routing(job["project"].as_str().unwrap(), job["lang"].as_str().unwrap(), &prebuilt).unwrap(), routing);
     let other = search_routing(&serde_json::to_string(&(sample::EXAMPLES.iter().find(|e| e.key == "conveyor").unwrap().build)()).unwrap(), "en", "").unwrap();
     assert_eq!(search_routing(job["project"].as_str().unwrap(), job["lang"].as_str().unwrap(), &other).unwrap(), routing);

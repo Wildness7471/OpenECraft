@@ -38,7 +38,7 @@ deleted in the schematic shows in the check, in the reports and in the next expo
   searches the 3D routing of a project that is opened or shown in another language,
   which takes seconds for a big one and would stop the page (a page has one thread):
   the studio hands it the project (`project`), waits (`Session::await_routing`) and
-  takes the routing it found (`routed`, `Cache::adopt_routing`). The page keeps the
+  takes the routing it found (`routed`, `QueryDb::adopt_routing`). The page keeps the
   routings by language and project, for the visit and in a cache of the browser
   named after the build of the module (Cache Storage, `openecraft-routing-…`): an
   example opened again is there at once, a changed project is searched. In a browser without
