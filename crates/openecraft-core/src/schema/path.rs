@@ -207,9 +207,8 @@ pub fn locate_def<'a>(prj: &'a Project, start: &Object, hops: &[String], def: &'
         let hop = Hop::from_name(name).ok_or_else(|| tr_fmt!("Not a property path: {}", name))?;
         obj = hop.apply(prj, &obj);
     }
-    if !obj.classes(prj).iter().any(|c| applies(def, *c)) {
-        return Ok(None);
-    }
+    // No check of the class: a name with a kind in front (`device.code` read at a function)
+    // reads the property at the object itself, where it is inherited.
     let key = match index {
         Some(i) => format!("{}[{i}]", def.key),
         None => def.key.clone(),

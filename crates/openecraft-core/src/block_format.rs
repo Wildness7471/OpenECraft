@@ -134,32 +134,33 @@ pub fn bind(prj: &Project, d: &PropDef, text: &str, keep: &[Binding]) -> Result<
 
 /// Binds the names of every format that no binding covers yet (a property defined after a
 /// format that reads it, a merge that dropped a binding).
-pub fn rebind_names(prj: &mut Project) {
-    let bound: Vec<(usize, FormatDef)> = prj
-        .property_db
+/// Returns the formats that change, with the index of their definition; the caller stores them.
+pub fn rebound(prj: &Project) -> Vec<(usize, FormatDef)> {
+    prj.property_db
         .properties
         .iter()
         .enumerate()
         .filter(|(_, d)| !d.format.is_empty())
         .filter_map(|(i, d)| bind(prj, d, &d.format.text, &d.format.bindings).ok().filter(|f| *f != d.format).map(|f| (i, f)))
-        .collect();
-    for (i, f) in bound {
-        prj.property_db.properties[i].format = f;
-    }
+        .collect()
 }
 
 /// Makes the text of every format name the properties its bindings stand for, as they are
 /// called now (after a merge gave a property another key): the places whose text no longer
 /// names the property get its full key, if the text can say so.
-pub fn refresh(prj: &mut Project) {
-    rebind_names(prj);
-    let mut fixed: Vec<(usize, FormatDef)> = Vec::new();
+/// Returns the formats that change (also those [`rebound`] gives), with the index of their
+/// definition; the caller stores them.
+pub fn refreshed(prj: &Project) -> Vec<(usize, FormatDef)> {
+    let schema = Schema::of(prj);
+    let mut rebinds = rebound(prj);
+    let mut out = Vec::new();
     for (i, d) in prj.property_db.properties.iter().enumerate().filter(|(_, d)| !d.format.is_empty()) {
-        let schema = Schema::of(prj);
-        let mut f = d.format.clone();
+        let bound = rebinds.iter().position(|(j, _)| *j == i).map(|at| rebinds.swap_remove(at).1);
+        let mut f = bound.clone().unwrap_or_else(|| d.format.clone());
         let mut ids: Vec<PropId> = f.bindings.iter().map(|b| b.id).collect();
+        ids.sort_by_key(|i| i.0);
         ids.dedup();
-        let mut changed = false;
+        let mut changed = bound.is_some();
         for id in ids {
             let Some(key) = schema.by_id(id).map(|x| x.key.clone()) else { continue };
             let (g, n) = rewrite(&f, |b, old| (b.id == id && !names_key(old, &key)).then(|| key.clone()));
@@ -169,12 +170,10 @@ pub fn refresh(prj: &mut Project) {
             }
         }
         if changed {
-            fixed.push((i, f));
+            out.push((i, f));
         }
     }
-    for (i, f) in fixed {
-        prj.property_db.properties[i].format = f;
-    }
+    out
 }
 
 /// Whether the text a binding covers still names the property with this key.

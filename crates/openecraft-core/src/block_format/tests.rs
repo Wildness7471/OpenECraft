@@ -313,7 +313,8 @@ fn chain(prj: &mut Project, n: usize, shape: &dyn Fn(&str) -> String) {
 fn deep_formats_in_a_long_chain_never_overflow_a_small_stack() {
     // One evaluation of a tree 50 levels deep with the chain of 15 reading each other would
     // nest 750 levels: the sum is bounded, so a chain of such links is refused, not run.
-    let shapes: Vec<Box<dyn Fn(&str) -> String + Send>> = vec![
+    type Shape = Box<dyn Fn(&str) -> String + Send>;
+    let shapes: Vec<Shape> = vec![
         Box::new(|p| format!("{}{p}{}", "(".repeat(60), ")".repeat(60))),
         Box::new(|p| format!("{p}{}", " & \"1\"".repeat(60))),
         Box::new(|p| format!("{}{p}{}", "if(true, ".repeat(30), ", \"no\")".repeat(30))),
@@ -353,7 +354,7 @@ fn nested_work_counts_against_the_one_budget_and_is_reported() {
     assert!(matches!(c.value, Value::Text(_)));
     assert!(c.steps > 1000, "the steps of the nested property are included: {}", c.steps);
     // Nine of them in a row do not fit the budget of the whole, however small each one is.
-    let nine = vec!["user.many"; 9].join(" & ");
+    let nine = ["user.many"; 9].join(" & ");
     let c = evaluate_text(&prj, &dev(), &nine).unwrap();
     assert!(matches!(&c.value, Value::Error(m) if m.contains("10000")), "{:?}", c.value);
     assert!(c.steps <= format_lang::DEFAULT_BUDGET);
@@ -563,6 +564,49 @@ fn a_merge_keeps_the_formats_of_the_project_bound_when_a_property_gets_another_i
     assert!(!lab.format.bindings.is_empty() && lab.format.bindings.iter().all(|b| b.id == base), "{:?} {base:?}", lab.format.bindings);
     let shown = get(&mine, &dev(), "user.lab");
     assert_ne!(shown, ERROR_TEXT, "{:?}", error(&mine, &dev(), "user.lab"));
+}
+
+#[test]
+fn a_bound_read_equals_the_read_by_name_for_every_form_of_a_path() {
+    let mut prj = project();
+    define(&mut prj, user("user.code")).unwrap();
+    define(&mut prj, PropDef { class: ObjectClass::Project, ..user("user.proj") }).unwrap();
+    define(&mut prj, PropDef { class: ObjectClass::Function, ..user("user.fn") }).unwrap();
+    define(&mut prj, PropDef { class: ObjectClass::Terminal, ..user("user.tp") }).unwrap();
+    set(&mut prj, &dev(), "user.code", "D").unwrap();
+    set(&mut prj, &Object::Project, "user.proj", "P").unwrap();
+    let t = function_in(&mut prj, 20, "term");
+    set(&mut prj, &t, "user.fn", "F").unwrap();
+    set(&mut prj, &t, "user.tp", "T").unwrap();
+    let cases: [(Object, ObjectClass, &str); 6] = [
+        (t.clone(), ObjectClass::Function, "device.code"),
+        (t.clone(), ObjectClass::Function, "device.user.code"),
+        (dev(), ObjectClass::Device, "code & user.code"),
+        (t.clone(), ObjectClass::Terminal, "fn"),
+        (t.clone(), ObjectClass::Function, "tp"),
+        (t.clone(), ObjectClass::Function, "if(true, device.code, \"x\")"),
+    ];
+    for (i, (obj, class, text)) in cases.into_iter().enumerate() {
+        let key = format!("user.eq{i}");
+        define(&mut prj, PropDef { class, ..block(&key, text, &["library"]) }).unwrap();
+        let by_name = evaluate_text(&prj, &obj, text).unwrap().value;
+        assert!(!matches!(by_name, Value::Error(_)), "{text}: {by_name:?}");
+        assert_eq!(get(&prj, &obj, &key), by_name.text(), "{text}");
+    }
+}
+
+#[test]
+fn saving_a_draft_opened_before_a_rename_keeps_the_value() {
+    let mut prj = project();
+    define(&mut prj, user("user.code")).unwrap();
+    define(&mut prj, block("user.label", "user.code", &["library"])).unwrap();
+    set(&mut prj, &dev(), "user.code", "A7").unwrap();
+    let draft = properties::def(&prj, "user.label").unwrap().clone();
+    let id = id_of(&prj, "user.code");
+    schema::rename(&mut prj, id, "user.ident").unwrap();
+    define(&mut prj, draft).unwrap();
+    assert_eq!(get(&prj, &dev(), "user.label"), "A7");
+    assert_eq!(text_of(&prj, "user.label"), "user.ident");
 }
 
 #[test]

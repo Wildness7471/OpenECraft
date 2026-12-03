@@ -629,7 +629,10 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         crate::block_format::parse(&format_text).map_err(|e| crate::block_format::describe(&format_text, &e))?;
     }
     // The same text keeps the bindings it had; only the names without one are bound.
-    let kept: Vec<Binding> = prj.property_db.properties.iter().find(|x| x.key == d.key).filter(|x| x.format.text == format_text).map(|x| x.format.bindings.clone()).unwrap_or_default();
+    // A text that differs (a draft opened before a rename) brings its own bindings: only those
+    // that still fall on a name of the text are used.
+    let stored = prj.property_db.properties.iter().find(|x| x.key == d.key).filter(|x| x.format.text == format_text).map(|x| x.format.bindings.clone());
+    let kept: Vec<Binding> = stored.unwrap_or_else(|| d.format.bindings.clone());
     d.format = FormatDef::default();
     if !d.override_levels.is_empty() {
         d.override_levels = OverrideLevel::parse_list(&d.override_levels.join(","))?;
@@ -657,6 +660,10 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         let bound = def(prj, &d_key).map(|x| crate::block_format::bind(prj, x, &format_text, &kept)).transpose()?;
         if let (Some(f), Some(x)) = (bound, prj.property_db.properties.iter_mut().find(|x| x.key == d_key)) {
             x.format = f;
+        }
+        // The text names the properties as they are called now.
+        for (i, f) in crate::block_format::refreshed(prj) {
+            prj.property_db.properties[i].format = f;
         }
     }
     Ok(())
@@ -723,7 +730,9 @@ pub(crate) fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Ve
     let client = prj.client;
     let n = prj.property_db.merge_above(lib, client, floor);
     prj.property_db.rebind_formats(bound, false);
-    crate::block_format::refresh(prj);
+    for (i, f) in crate::block_format::refreshed(prj) {
+        prj.property_db.properties[i].format = f;
+    }
     n
 }
 

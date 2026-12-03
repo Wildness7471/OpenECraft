@@ -123,7 +123,9 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     // The formats that read the property show its new name; their bindings keep their
     // meaning. Names no binding covers yet are bound first (a property defined after the
     // format that reads it), and a text that cannot say the new name stops the rename.
-    crate::block_format::rebind_names(prj);
+    for (i, f) in crate::block_format::rebound(prj) {
+        prj.property_db.properties[i].format = f;
+    }
     if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
         d.key = new_key.into();
     }
