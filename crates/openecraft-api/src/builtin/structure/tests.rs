@@ -125,3 +125,218 @@ fn deleting_a_structure_box_drops_the_rows_only_its_devices_needed_in_the_same_s
     assert!(openecraft_core::structure::device_tags(&after).iter().all(|t| !t.contains("ZZ")), "the devices followed");
     assert!(after.structures.segment(Aspect::Function, "ZZ").is_none());
 }
+
+/// What a `rename_structure` step did: the project after, and the ops of the step.
+struct Renamed {
+    after: Project,
+    ops: Vec<openecraft_core::engine::Op>,
+}
+
+/// Runs `rename_structure` as a step and takes it back and makes it again through the history: undo gives the project
+/// before and redo the one after, exactly. `None` when the command refuses (a tag that exists already).
+fn rename_step(p: &crate::Plugins, prj: &Project, aspect: Aspect, old: &str, new: &str, merge: bool) -> Option<Renamed> {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::history::History;
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    let args = json!({ "aspect": aspect.key(), "id": old, "new_id": new, "merge": merge });
+    p.run_txn(p.command("rename_structure").unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap()).ok()?;
+    let ops = h.log().entries().last().unwrap().txn.ops.clone();
+    assert!(ops.iter().all(|o| matches!(o, openecraft_core::engine::Op::Typed(t) if !t.is_whole_objects())), "{old} -> {new}: the objects were set whole: {ops:?}");
+    let after = work.clone();
+    for _ in 0..2 {
+        h.undo(&mut work);
+        assert!(work == *prj, "{old} -> {new}: undo restores the project");
+        h.redo(&mut work);
+        assert!(work == after, "{old} -> {new}: redo makes the change again");
+    }
+    Some(Renamed { after, ops })
+}
+
+fn segment_ops(ops: &[openecraft_core::engine::Op]) -> Vec<&openecraft_core::engine::TypedOp> {
+    ops.iter().filter_map(|o| if let openecraft_core::engine::Op::Typed(t @ openecraft_core::engine::TypedOp::RenameSegment { .. }) = o { Some(t) } else { None }).collect()
+}
+
+/// The projects of the rename tests: the demo and every example, with their rows.
+fn rename_projects() -> Vec<(String, Project)> {
+    let mut all = vec![("demo".to_string(), demo_project())];
+    all.extend(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), (e.build)())));
+    all.into_iter()
+        .map(|(name, mut prj)| {
+            prj.normalize();
+            (name, prj)
+        })
+        .collect()
+}
+
+fn free_name(prj: &Project, aspect: Aspect, id: &str) -> Option<String> {
+    let new = match openecraft_core::model::structure::split_level(aspect, id) {
+        Some((up, join, _)) => format!("{up}{join}ZQ9"),
+        None => "ZQ9".to_string(),
+    };
+    prj.structures.segment(aspect, &new).is_none().then_some(new)
+}
+
+#[test]
+fn the_structure_part_of_a_rename_is_one_op_that_undoes_and_redoes_exactly_for_every_level_of_every_example() {
+    let (p, _) = setup();
+    let (mut steps, mut with_devices) = (0, 0);
+    for (name, prj) in rename_projects() {
+        for seg in &prj.structures.segments {
+            let Some(new) = free_name(&prj, seg.aspect, &seg.identifier) else { continue };
+            let Some(done) = rename_step(&p, &prj, seg.aspect, &seg.identifier, &new, false) else { continue };
+            let ops = segment_ops(&done.ops);
+            assert_eq!(ops.len(), 1, "{name}: {} -> {new}: {:?}", seg.identifier, done.ops);
+            assert!(matches!(ops[0], openecraft_core::engine::TypedOp::RenameSegment { id, before, after } if *id == seg.id && *before == seg.identifier && *after == new));
+            // No page and no row is set by an op of its own: the one op does it.
+            assert!(!done.ops.iter().any(|o| matches!(o, openecraft_core::engine::Op::Typed(openecraft_core::engine::TypedOp::SetProp { prop, .. }) if matches!(prop, openecraft_core::engine::PropRef::PageFunction | openecraft_core::engine::PropRef::PageLocation))), "{name}: {} -> {new}", seg.identifier);
+            assert!(!done.ops.iter().any(|o| matches!(o, openecraft_core::engine::Op::Typed(openecraft_core::engine::TypedOp::SetField { after, .. }) if matches!(after.name(), "structures" | "report_blocks" | "preplanning"))), "{name}: {} -> {new}: {:?}", seg.identifier, done.ops);
+            with_devices += usize::from(done.ops.len() > 1);
+            steps += 1;
+        }
+    }
+    assert!(steps > 100 && with_devices > 10, "{steps} steps, {with_devices} with devices");
+}
+
+#[test]
+fn a_rename_to_an_identifier_that_exists_is_no_segment_op_and_undoes_exactly() {
+    let (p, _) = setup();
+    let mut merged = 0;
+    for (name, prj) in rename_projects() {
+        for aspect in [Aspect::Function, Aspect::Location] {
+            let ids: Vec<&str> = prj.structures.segments.iter().filter(|s| s.aspect == aspect && !s.identifier.contains('.')).map(|s| s.identifier.as_str()).collect();
+            for pair in ids.windows(2) {
+                let Some(done) = rename_step(&p, &prj, aspect, pair[0], pair[1], true) else { continue };
+                assert!(segment_ops(&done.ops).is_empty(), "{name}: {} -> {}: a merge is no segment op", pair[0], pair[1]);
+                assert!(done.after.structures.segment(aspect, pair[0]).is_none(), "{name}: the old row is gone");
+                merged += 1;
+            }
+        }
+    }
+    assert!(merged > 5, "{merged}");
+    // Without the flag the command still refuses, with the same message.
+    let prj = with_two_functions();
+    let mut work = prj.clone();
+    let mut h = openecraft_core::history::History::new(&work);
+    let args = json!({ "aspect": "function", "id": "QQ", "new_id": "YY" });
+    let e = p.run_txn(p.command("rename_structure").unwrap(), &mut h, &mut work, openecraft_core::engine::Origin::Cli, true, args.as_object().unwrap()).unwrap_err();
+    assert_eq!(e, "=YY exists already: pass merge to make both one identifier");
+    assert!(work == prj);
+}
+
+fn with_two_functions() -> Project {
+    let mut prj = demo_project();
+    prj.pages[0].function = "QQ".into();
+    prj.pages[1].function = "YY".into();
+    prj.normalize();
+    prj
+}
+
+#[test]
+fn the_answer_of_a_rename_is_that_of_the_whole_rename() {
+    let (p, _) = setup();
+    let prj = with_two_functions();
+    let run = |args: serde_json::Value| {
+        let mut work = prj.clone();
+        let mut h = openecraft_core::history::History::new(&work);
+        p.run_txn(p.command("rename_structure").unwrap(), &mut h, &mut work, openecraft_core::engine::Origin::Cli, true, args.as_object().unwrap())
+    };
+    let (answer, _) = run(json!({ "aspect": "function", "id": "QQ", "new_id": "ZZ" })).unwrap();
+    assert_eq!(answer, json!({ "renamed": 1, "identifier": "=ZZ" }));
+    let (answer, _) = run(json!({ "aspect": "function", "id": "QQ", "new_id": "QQ" })).unwrap();
+    assert_eq!(answer, json!({ "renamed": 0, "identifier": "=QQ" }));
+    let (answer, _) = run(json!({ "aspect": "function", "id": "QQ", "new_id": "YY", "merge": true })).unwrap();
+    assert_eq!(answer["identifier"], "=YY");
+    assert_eq!(run(json!({ "aspect": "function", "id": "NOSUCH", "new_id": "ZZ" })).unwrap_err(), "No identifier =NOSUCH in the project");
+}
+
+#[test]
+fn the_change_set_of_a_rename_names_the_pages_it_changed_as_it_did_before() {
+    use openecraft_core::changes::ChangeSet;
+    let (p, _) = setup();
+    let mut compared = 0;
+    for (name, prj) in rename_projects() {
+        for seg in &prj.structures.segments {
+            let Some(new) = free_name(&prj, seg.aspect, &seg.identifier) else { continue };
+            let Some(done) = rename_step(&p, &prj, seg.aspect, &seg.identifier, &new, false) else { continue };
+            // What the same rename gave before: the ops of the difference of the two projects.
+            let before = ChangeSet::of_ops(&openecraft_core::engine::diff(&prj, &done.after).into_iter().map(openecraft_core::engine::Op::Typed).collect::<Vec<_>>());
+            let now = ChangeSet::of_ops_in(&done.ops, &done.after);
+            for input in before.iter().filter(|i| !matches!(i, Input::Area("device_ids" | "structures"))) {
+                assert!(now.contains(input), "{name}: {} -> {new}: {input:?} is missing in {now:?}", seg.identifier);
+            }
+            // Not more than the pages with a holder of the level, the areas it touches and what the devices touch.
+            assert!(!now.contains(Input::Pages) && !now.contains(Input::All), "{name}: {} -> {new}: {now:?}", seg.identifier);
+            assert!(now.contains(Input::Area("structures")));
+            for input in now.iter().filter(|i| matches!(i, Input::Page(_))) {
+                assert!(before.contains(input), "{name}: {} -> {new}: {input:?} is no change", seg.identifier);
+            }
+            compared += 1;
+        }
+    }
+    assert!(compared > 100);
+}
+
+#[test]
+fn queries_after_a_rename_its_undo_and_its_redo_equal_a_full_rebuild() {
+    use openecraft_core::analysis::{Analysis, QueryDb};
+    use openecraft_core::engine::Origin;
+    use openecraft_core::history::History;
+    let (p, _) = setup();
+    let same = |prj: &Project, kept: &mut Analysis, what: &str| {
+        let mut fresh = Analysis::build(prj);
+        assert!(kept.netlist == fresh.netlist, "netlist after {what}");
+        assert!(kept.index == fresh.index, "index after {what}");
+        assert!(kept.connections == fresh.connections, "connections after {what}");
+        assert!(kept.wiring == fresh.wiring, "wiring after {what}");
+        assert!(kept.changes == fresh.changes, "revision changes after {what}");
+        let all = openecraft_analysis::reports::builtin();
+        kept.set_reports(all.iter().cloned());
+        fresh.set_reports(all.iter().cloned());
+        for r in &all {
+            let id = openecraft_core::model::ReportId::new(&r.name);
+            assert!(kept.report(prj, id) == fresh.report(prj, id), "report {} after {what}", r.name);
+        }
+    };
+    let mut tried = 0;
+    let mut projects: Vec<_> = rename_projects().into_iter().filter(|(_, prj)| !prj.structures.segments.is_empty()).collect();
+    projects.sort_by_key(|(_, prj)| prj.pages.len());
+    for (name, prj) in projects.into_iter().take(1) {
+        // The first and the deepest level of each aspect.
+        let mut levels: Vec<(Aspect, String)> = Vec::new();
+        for aspect in Aspect::ALL {
+            let of: Vec<&str> = prj.structures.segments.iter().filter(|s| s.aspect == aspect).map(|s| s.identifier.as_str()).collect();
+            levels.extend(of.first().into_iter().chain(of.iter().max_by_key(|s| s.len())).map(|s| (aspect, s.to_string())));
+        }
+        for (aspect, old) in levels {
+            let Some(new) = free_name(&prj, aspect, &old) else { continue };
+            let mut work = prj.clone();
+            let mut db = QueryDb::default();
+            drop(db.analyse(&work));
+            let mut h = History::new(&work);
+            let args = json!({ "aspect": aspect.key(), "id": old, "new_id": new });
+            let rev = h.rev;
+            if p.run_txn(p.command("rename_structure").unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap()).is_err() {
+                continue;
+            }
+            let what = format!("{name}: {old} -> {new}");
+           
+            db.set_changes(h.changes_since(rev));
+            let mut kept = db.analyse(&work);
+            same(&work, &mut kept, &what);
+            let rev = h.rev;
+            h.undo(&mut work);
+            db.set_changes(h.changes_since(rev));
+            let mut kept = db.analyse(&work);
+            same(&work, &mut kept, &format!("undo of {what}"));
+            assert!(work == prj);
+            let rev = h.rev;
+            h.redo(&mut work);
+            db.set_changes(h.changes_since(rev));
+            let mut kept = db.analyse(&work);
+            same(&work, &mut kept, &format!("redo of {what}"));
+            tried += 1;
+        }
+    }
+    assert!(tried >= 4, "{tried}");
+}
