@@ -64,6 +64,11 @@
    "lane": "A",
    "sha": "1c0d50b129b934c2b2a3d81bc9533b1ec47d97c0"
   },
+  "feat/typed-last-areas": {
+   "at": 1796307891.700652,
+   "lane": "A",
+   "sha": "ef3f3989a85c5249bcc13a3ac5700dcdabe3a404"
+  },
   "feat/typed-medium-areas": {
    "at": 1796293310.0498393,
    "lane": "A",
@@ -193,6 +198,9 @@
   "d7c750794fc22be01f787ad6b3f7a1cf28a9b72e": {
    "at": 1796283148.5558827
   },
+  "e44230af8b1d7c81f9af088d4861cba2767901d9": {
+   "at": 1796307891.7006533
+  },
   "ea0707b37bff3eeb02a11427811dd8b1a7f59e54": {
    "at": 1796307243.7776277
   }
@@ -205,14 +213,6 @@
     "feat/typed-last-areas": "ef3f3989a85c5249bcc13a3ac5700dcdabe3a404"
    },
    "sha": "ac4c04d9f4d6f53d96669945f2d8671fc656bd07"
-  },
-  "feat/typed-last-areas": {
-   "at": 1796307007.8792372,
-   "lane": "A",
-   "on": {
-    "feat/typed-large-areas": "1c0d50b129b934c2b2a3d81bc9533b1ec47d97c0"
-   },
-   "sha": "ef3f3989a85c5249bcc13a3ac5700dcdabe3a404"
   }
  },
  "returned": {},
