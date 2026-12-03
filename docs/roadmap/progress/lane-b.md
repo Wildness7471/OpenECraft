@@ -123,6 +123,10 @@ From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with t
 
 7. "No tag stored as text": the saved forms only, with the text derived in memory, or no text field in memory either?
    **Answered 2026-12-03:** IDs in the files, text in memory (the first option).
+   How the maintainer sees it: a name is stored in one place, so a rename changes one spot in the files, and who reads
+   the files alone looks the ID up. The text in memory is a calculated cache, and the dependency tree calculates it
+   again only when a name it comes from changes. Lane B reads this for 2.2b as: the cache is never saved, and a refresh
+   after an operation touches only the tags that depend on what changed, not the whole project.
 8. Older versions: no text copy (they open the file read-only, without structure), or a copy that breaks the done-when?
 9. Page codes such as `&EFS`: stay text until 4.6, or become segments now?
 10. 2.2b: a step of its own right after 2.3, or part of 2.19?
