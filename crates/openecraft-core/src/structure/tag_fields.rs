@@ -1,19 +1,23 @@
 //! Every field of the project that holds the tag of a device or cable, a connection
-//! point (`tag:pin`) or the key of a wire or route made of them (roadmap 2.2a).
+//! point (`tag:pin`), the key of a route made of them, a structure identifier or a
+//! pattern of one (roadmap 2.2a).
 //!
-//! [`visit`] is the one list of them: a rename ([`renamer`], used by
-//! [`crate::ops::rename_device`]) and the tests that look for a tag left behind both go
-//! through it, so a new field is added in one place. Maps keyed by tag are visited by
-//! their keys too. A field that holds a tag on purpose as text, or looks like one and is
-//! not, is named in `tests.rs` (`NOT_VISITED`); a new `tag: String` style field of
-//! `model/` that is neither visited nor named there fails a test.
+//! [`visit`] is the one list of them: [`crate::ops::rename_device`], the routes of
+//! [`crate::ops::rename_cable`] and [`super::rename`] go through it, so a new field is
+//! added in one place. Maps keyed by tag are visited by their keys too. The tests fail
+//! for a new field of `model/` that looks like a tag and is neither visited nor named
+//! in `tests.rs` (`NOT_VISITED`), and for an old tag left in a stored example.
 //!
-//! Not visited: the page structure (`Page::function` …, structure boxes, work areas and
-//! the defined identifiers, see [`super::rename`]), further designations and the
-//! structure of the property rows.
+//! Not visited: texts people typed, page codes (`&EFS`), revisions, baselines, the
+//! source records of importers, and names of enclosures and buildings (often a location,
+//! but free text).
 
+use super::{page_aspect_mut, Aspect, FURTHER_DESIGNATIONS};
 use crate::model::options::Item;
-use crate::model::{Project, SymbolInst};
+use crate::model::panel::PvArray;
+use crate::model::structure::Dt;
+use crate::model::{Page, Project, SymbolInst};
+use std::collections::BTreeMap;
 
 /// What a visited text holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,47 +32,43 @@ pub enum Kind {
     /// The key of a route: a wire `a|b` with two connection points, a tube
     /// `hose:a|b`, a cable its tag.
     Route,
+    /// A place of the route network: a device tag, or a location (`+CAB1`) that is found
+    /// by the name of its enclosure too and therefore stays in [`super::rename`].
+    Place,
+    /// Patterns of device tags, separated by `,`: typed, no rename changes them.
+    Tags,
+    /// Further designations of a device, one per line.
+    Designations,
+    /// A structure identifier without its sign (`A1.P2`).
+    Level(Aspect),
+    /// An identifier of the structure management.
+    Entry(Aspect),
+    /// A pattern of structure identifiers.
+    Pattern(Aspect),
 }
 
 /// Calls `f` with every text of the project that names a device, a cable, a connection
 /// point or a route, and with every key of a map by tag (the map is built again with
 /// the changed keys; an entry that already exists under the new key stays).
 pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
-    for pg in &mut prj.pages {
-        symbols(&mut pg.symbols, f);
-        for w in &mut pg.wires {
-            f(Kind::Cable, &mut w.cable);
-        }
-        for c in &mut pg.conn_defs {
-            f(Kind::Cable, &mut c.cable);
-        }
-        for c in &mut pg.cable_defs {
-            f(Kind::Cable, &mut c.cable);
-        }
-    }
+    prj.pages.iter_mut().for_each(|pg| page(pg, f));
     for p in prj.model_options.options.iter_mut().flat_map(|o| o.parked.iter_mut()) {
         match &mut p.item {
-            Item::Symbol(s) => symbols(std::slice::from_mut(s.as_mut()), f),
-            Item::Page(pg) => {
-                symbols(&mut pg.symbols, f);
-                for w in &mut pg.wires {
-                    f(Kind::Cable, &mut w.cable);
-                }
-                for c in &mut pg.conn_defs {
-                    f(Kind::Cable, &mut c.cable);
-                }
-                for c in &mut pg.cable_defs {
-                    f(Kind::Cable, &mut c.cable);
-                }
-            }
+            Item::Page(pg) => page(pg, f),
+            Item::Symbol(s) => symbol(s, f),
             Item::Wire(w) => f(Kind::Cable, &mut w.cable),
             Item::ConnDef(c) => f(Kind::Cable, &mut c.cable),
             Item::CableDef(c) => f(Kind::Cable, &mut c.cable),
-            _ => {}
+            Item::Text(_) | Item::Shape(_) | Item::Dimension(_) | Item::Image(_) | Item::Junction(_) => {}
         }
     }
     for c in &mut prj.cables {
         f(Kind::Cable, &mut c.tag);
+        for key in ["cable.source", "cable.target"] {
+            if let Some(v) = c.values.get_mut(key) {
+                f(Kind::Device, v);
+            }
+        }
     }
     for h in &mut prj.harnesses {
         f(Kind::Cable, &mut h.tag);
@@ -77,6 +77,7 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
                 f(Kind::Pin, end);
             }
         }
+        h.nodes.iter_mut().flat_map(|n| n.connectors.iter_mut()).for_each(|t| f(Kind::Device, t));
         for e in &mut h.ends {
             f(Kind::Device, &mut e.device);
         }
@@ -87,8 +88,13 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     rekey(&mut prj.plc_cards, Kind::Device, f, |_, _| {});
     rekey(&mut prj.device_ids, Kind::Device, f, |_, _| {});
     for d in prj.devices.values_mut() {
-        if let Some(v) = d.values.get_mut("device.material_owner") {
-            f(Kind::Device, v);
+        for key in ["device.material_owner", "device.driven_by"] {
+            if let Some(v) = d.values.get_mut(key) {
+                f(Kind::Device, v);
+            }
+        }
+        if let Some(v) = d.values.get_mut(FURTHER_DESIGNATIONS) {
+            f(Kind::Designations, v);
         }
     }
     for e in &mut prj.layout.enclosures {
@@ -110,10 +116,10 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
         f(Kind::Route, &mut r.key);
     }
     rekey(&mut prj.layout.laying, Kind::Route, f, |_, _| {});
-    for a in &mut prj.layout.plot.solar {
-        f(Kind::Device, &mut a.device);
-        f(Kind::Device, &mut a.earthing);
-        f(Kind::Device, &mut a.combiner);
+    prj.layout.plot.solar.iter_mut().for_each(|a| solar(a, f));
+    for b in &mut prj.layout.buildings {
+        b.electrodes.iter_mut().for_each(|e| f(Kind::Device, &mut e.busbar));
+        b.roofs.iter_mut().flat_map(|r| r.solar.iter_mut()).for_each(|a| solar(a, f));
     }
     for m in &mut prj.wiring_marks {
         f(Kind::Pin, &mut m.from);
@@ -140,7 +146,7 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
         f(Kind::Device, t);
     }
     for p in &mut prj.field.places {
-        f(Kind::Device, &mut p.tag);
+        f(Kind::Place, &mut p.tag);
     }
     for b in &mut prj.field.bonds {
         f(Kind::Device, &mut b.a);
@@ -163,32 +169,71 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     for r in &mut prj.review.requests {
         r.devices.iter_mut().for_each(|t| f(Kind::Device, t));
     }
-}
-
-fn symbols(list: &mut [SymbolInst], f: &mut dyn FnMut(Kind, &mut String)) {
-    for s in list {
-        let cable = s.values.get("function.cable").is_some_and(|v| *v == s.tag);
-        f(if cable { Kind::Cable } else { Kind::Device }, &mut s.tag);
-        if let Some(v) = s.values.get_mut("function.cable") {
-            f(Kind::Cable, v);
-        }
+    for b in &mut prj.report_blocks {
+        f(Kind::Tags, &mut b.groups);
+        f(Kind::Level(Aspect::Function), &mut b.function);
+        f(Kind::Level(Aspect::Location), &mut b.location);
+    }
+    for s in &mut prj.preplanning.segments {
+        f(Kind::Level(Aspect::Function), &mut s.function);
+        f(Kind::Level(Aspect::Location), &mut s.location);
+    }
+    for e in &mut prj.structures.entries {
+        f(Kind::Entry(e.aspect), &mut e.id);
+    }
+    for w in &mut prj.structures.work_areas {
+        levels(&mut w.filter, Kind::Pattern, f);
     }
 }
 
-/// Builds a map again with the keys `f` changes. An entry under a key that exists
-/// already (an unchanged one) stays; `merge` joins the moved value into it otherwise
-/// the moved one is dropped.
-fn rekey<V>(map: &mut std::collections::BTreeMap<String, V>, kind: Kind, f: &mut dyn FnMut(Kind, &mut String), merge: impl Fn(&mut V, V)) {
-    let mut moved = Vec::new();
-    for key in map.keys().cloned().collect::<Vec<_>>() {
-        let mut to = key.clone();
+fn page(pg: &mut Page, f: &mut dyn FnMut(Kind, &mut String)) {
+    for a in Aspect::ALL {
+        f(Kind::Level(a), page_aspect_mut(pg, a));
+    }
+    for b in &mut pg.structure_boxes {
+        levels(&mut b.structure, Kind::Level, f);
+    }
+    pg.symbols.iter_mut().for_each(|s| symbol(s, f));
+    pg.wires.iter_mut().for_each(|w| f(Kind::Cable, &mut w.cable));
+    pg.conn_defs.iter_mut().for_each(|c| f(Kind::Cable, &mut c.cable));
+    pg.cable_defs.iter_mut().for_each(|c| f(Kind::Cable, &mut c.cable));
+}
+
+fn levels(dt: &mut Dt, kind: fn(Aspect) -> Kind, f: &mut dyn FnMut(Kind, &mut String)) {
+    for a in Aspect::ALL {
+        f(kind(a), dt.get_mut(a));
+    }
+}
+
+fn symbol(s: &mut SymbolInst, f: &mut dyn FnMut(Kind, &mut String)) {
+    let cable = s.values.get("function.cable").is_some_and(|v| *v == s.tag);
+    f(if cable { Kind::Cable } else { Kind::Device }, &mut s.tag);
+    if let Some(v) = s.values.get_mut("function.cable") {
+        f(Kind::Cable, v);
+    }
+}
+
+fn solar(a: &mut PvArray, f: &mut dyn FnMut(Kind, &mut String)) {
+    f(Kind::Device, &mut a.device);
+    f(Kind::Device, &mut a.earthing);
+    f(Kind::Device, &mut a.combiner);
+    a.strings.iter_mut().for_each(|s| f(Kind::Device, &mut s.inverter));
+}
+
+/// Moves the entries of a map to the keys `f` changes. An entry that exists under the
+/// new key stays; `merge` joins the moved value into it.
+fn rekey<V>(map: &mut BTreeMap<String, V>, kind: Kind, f: &mut dyn FnMut(Kind, &mut String), merge: impl Fn(&mut V, V)) {
+    let mut renamed = Vec::new();
+    // One buffer for all keys: a rename of many devices comes here for each of them.
+    let mut to = String::new();
+    for key in map.keys() {
+        to.clone_from(key);
         f(kind, &mut to);
-        if to != key {
-            if let Some(v) = map.remove(&key) {
-                moved.push((to, v));
-            }
+        if to != *key {
+            renamed.push((key.clone(), to.clone()));
         }
     }
+    let moved: Vec<(String, V)> = renamed.into_iter().filter_map(|(key, to)| Some((to, map.remove(&key)?))).collect();
     for (to, v) in moved {
         match map.get_mut(&to) {
             Some(kept) => merge(kept, v),
@@ -199,54 +244,34 @@ fn rekey<V>(map: &mut std::collections::BTreeMap<String, V>, kind: Kind, f: &mut
     }
 }
 
-/// Every text [`visit`] reaches, with its kind.
-pub fn texts(prj: &Project) -> Vec<(Kind, String)> {
-    let mut copy = prj.clone();
-    let mut all = Vec::new();
-    visit(&mut copy, &mut |k, s| all.push((k, s.clone())));
-    all
-}
-
 /// `tag` or `tag:pin` with `old` as the tag renamed to `new`.
-pub fn rename_pin(s: &mut String, old: &str, new: &str) {
-    if s == old {
-        *s = new.to_string();
-    } else if let Some(pin) = s.strip_prefix(old).and_then(|r| r.strip_prefix(':')) {
-        *s = format!("{new}:{pin}");
+fn rename_pin(s: &mut String, old: &str, new: &str) {
+    if s.strip_prefix(old).is_some_and(|rest| rest.is_empty() || rest.starts_with(':')) {
+        s.replace_range(..old.len(), new);
     }
 }
 
-/// A route key (`a|b`, `hose:a|b`, a tag) with `old` renamed to `new` in its ends.
-pub fn rename_route(s: &mut String, old: &str, new: &str) {
-    let (prefix, ends) = match s.strip_prefix("hose:") {
-        Some(rest) => ("hose:", rest),
-        None => ("", s.as_str()),
-    };
-    let renamed: Vec<String> = ends
-        .split('|')
-        .map(|end| {
-            let mut end = end.to_string();
-            rename_pin(&mut end, old, new);
-            end
-        })
-        .collect();
-    *s = format!("{prefix}{}", renamed.join("|"));
+/// The route key of a wire or tube with `old` renamed to `new` in its ends; the key of a
+/// cable (its tag) stays, also when a device has the same tag.
+fn rename_route(s: &mut String, old: &str, new: &str) {
+    if !s.contains('|') || !s.contains(old) {
+        return;
+    }
+    let (prefix, ends) = s.strip_prefix("hose:").map_or(("", s.as_str()), |ends| ("hose:", ends));
+    let mut ends: Vec<String> = ends.split('|').map(String::from).collect();
+    ends.iter_mut().for_each(|end| rename_pin(end, old, new));
+    *s = format!("{prefix}{}", ends.join("|"));
 }
 
 /// What [`visit`] does to rename the device `old` to `new`: the cable and harness tags
-/// stay. The caller keeps the order of the harness connections
-/// ([`crate::harness::key`]) and gives the request records that named the device a new
-/// revision.
+/// stay. The caller keeps the order of the harness connections and gives the request
+/// records that named the device a new revision.
 pub fn renamer<'a>(old: &'a str, new: &'a str) -> impl FnMut(Kind, &mut String) + 'a {
     move |kind, s| match kind {
-        Kind::Device => {
-            if s == old {
-                *s = new.to_string();
-            }
-        }
+        Kind::Device | Kind::Place if s == old => *s = new.to_string(),
         Kind::Pin => rename_pin(s, old, new),
         Kind::Route => rename_route(s, old, new),
-        Kind::Cable => {}
+        _ => {}
     }
 }
 

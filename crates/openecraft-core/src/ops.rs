@@ -1334,7 +1334,7 @@ fn check_renamed_tag(old:&str,new:&str)->Result<(),String> {
     if result.is_ok() {return result}
     if let (Some(before),Some(after))=(old.rfind('-'),new.rfind('-')) {
         let prefix=&new[..after];
-        if !prefix.is_empty() && prefix==&old[..before] && prefix.starts_with(['=','+','-'])
+        if !prefix.is_empty() && prefix==&old[..before] && prefix.starts_with(['=','+','-','#'])
             && !prefix.chars().any(|c|c.is_control() || matches!(c,';'|'|'|',')) && check_tag(&new[after..]).is_ok() {return Ok(())}
     }
     result
@@ -1425,6 +1425,8 @@ pub fn rename_cable(prj: &mut Project, old: &str, new: &str) {
         c.cable = new.to_string();
     }
     prj.field.rename_cable(old, new);
+    use crate::structure::tag_fields::{visit, Kind};
+    visit(prj, &mut |kind, key| if kind == Kind::Route && key == old { *key = new.to_string() });
 }
 
 /// Commits a complete cable tag edit; invalid drafts leave the project unchanged.

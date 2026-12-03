@@ -397,6 +397,7 @@ Device group {}: {} is not in the schematic	Apparatgrupp {}: {} finns inte i sch
 Device list	Apparatlista
 Device marker	Apparatskylt
 Device tag {} must not contain blanks or the separators ; | ,	Beteckningen {} får inte innehålla blanksteg eller avgränsarna ; | ,
+Device tag {} must start with -, =, + or #	Beteckningen {} måste börja med -, =, + eller #
 Device {} already exists	Apparat {} finns redan
 Device {} does not exist	Apparat {} finns inte
 Devices and connection points	Apparater och anslutningspunkter

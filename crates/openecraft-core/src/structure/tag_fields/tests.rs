@@ -1,11 +1,16 @@
 use super::*;
 use crate::history::History;
-use crate::model::harness::{End, Harness};
+use crate::model::harness::{End, Harness, Node};
 use crate::model::inspection::{SourceResult, TestResult};
-use crate::model::panel::PvArray;
+use crate::model::panel::{Building, Electrode, PvArray, PvString, Roof};
 use crate::model::routing3d::{FrozenRoute, Laying, RouteControl};
 use crate::model::wiring::WiringMark;
+use crate::model::preplanning::Segment;
+use crate::model::report_blocks::ReportBlock;
+use crate::model::structure::{StructureBox, WorkArea};
+use crate::model::Cable;
 use crate::structure::{Aspect, Dt};
+use serde_json::Value;
 
 /// Fields that look like a tag by their name and are none (or are text on purpose).
 const NOT_VISITED: &[(&str, &str)] = &[
@@ -14,11 +19,20 @@ const NOT_VISITED: &[(&str, &str)] = &[
     ("Dock.to", "property key of a placed text"),
     ("ClassRule.a", "name of a collision class"),
     ("ClassRule.b", "name of a collision class"),
+    ("Clip.devices", "the clipboard, not the project"),
+    ("UserSymbol.letter", "letters of new tags, not a tag"),
+    ("Feedback.item", "record of the workshop as it came in"),
     ("PlannedDevice.tag", "tag within the structure of a planned segment, not a device of the project (roadmap 2.2a PR 4)"),
 ];
 
 /// The fields [`visit`] reaches that the guard test looks for by name.
 const VISITED: &[&str] = &[
+    "Project.devices",
+    "Project.strips",
+    "Project.plugs",
+    "Project.plc_cards",
+    "Project.device_ids",
+    "FluidSettings.links",
     "SymbolInst.tag",
     "Wire.cable",
     "ConnDef.cable",
@@ -41,6 +55,9 @@ const VISITED: &[&str] = &[
     "PvArray.device",
     "PvArray.earthing",
     "PvArray.combiner",
+    "PvString.inverter",
+    "Electrode.busbar",
+    "Node.connectors",
     "Enclosure.device_tag",
     "Enclosure.owner_device",
     "PanelItem.tag",
@@ -55,7 +72,8 @@ const VISITED: &[&str] = &[
     "WiringMark.to",
 ];
 
-const WATCHED: &[&str] = &["tag", "cable", "device", "device_tag", "owner_device", "circuit", "earthing", "combiner", "devices", "channel2", "members", "at", "from", "to", "a", "b"];
+/// Names that are looked at whatever their comment says.
+const WATCHED: &[&str] = &["inverter", "busbar", "connectors", "tag", "cable", "device", "device_tag", "owner_device", "circuit", "earthing", "combiner", "devices", "channel2", "members", "at", "from", "to", "a", "b"];
 
 /// The demo project with every kind of field that names the device `-K1`.
 fn project() -> Project {
@@ -67,11 +85,19 @@ fn project() -> Project {
     prj.wiring_marks.push(WiringMark { from: "-K1:13".into(), to: "-X1:1".into(), ..Default::default() });
     prj.inspection.results.push(TestResult { circuit: "-K1".into(), ..Default::default() });
     prj.inspection.sources.push(SourceResult { device: "-K1".into(), ..Default::default() });
-    prj.layout.plot.solar.push(PvArray { device: "-K1".into(), earthing: "-K1".into(), combiner: "-K1".into(), ..Default::default() });
+    prj.layout.plot.solar.push(PvArray { device: "-K1".into(), earthing: "-K1".into(), combiner: "-K1".into(), strings: vec![PvString { inverter: "-K1".into(), ..Default::default() }], ..Default::default() });
+    prj.layout.buildings.push(Building { electrodes: vec![Electrode { busbar: "-K1".into(), ..Default::default() }], roofs: vec![Roof { solar: vec![PvArray { device: "-K1".into(), ..Default::default() }], ..Default::default() }], ..Default::default() });
+    prj.devices.entry("-X1".into()).or_default().values.insert(crate::panel::DRIVEN_BY.into(), "-K1".into());
+    let values = [("cable.source".to_string(), "-K1".to_string()), ("cable.target".to_string(), "-K1".to_string())];
+    prj.cables.push(Cable { id: 91, tag: "-W91".into(), values: values.into_iter().collect(), ..Default::default() });
+    prj.layout.frozen.insert(0, FrozenRoute { key: "-W91".into(), ..Default::default() });
+    prj.layout.controls.insert(0, RouteControl { key: "-W91".into(), ..Default::default() });
+    prj.layout.laying.insert("-W91".into(), Laying::Wall);
     prj.harnesses.push(Harness {
         id: 90,
         tag: "-WH9".into(),
         connections: vec![["-K1:13".into(), "-X1:1".into()]],
+        nodes: vec![Node { connectors: vec!["-K1".into()], ..Default::default() }],
         ends: vec![End { device: "-K1".into(), pin: "13".into(), ..Default::default() }],
         ..Default::default()
     });
@@ -81,15 +107,66 @@ fn project() -> Project {
 fn tags_of(kind: Kind, s: &str) -> Vec<String> {
     let tag = |s: &str| s.split(':').next().unwrap_or("").to_string();
     match kind {
-        Kind::Device | Kind::Cable => vec![s.to_string()],
+        Kind::Device | Kind::Cable | Kind::Place => vec![s.to_string()],
         Kind::Pin => vec![tag(s)],
         Kind::Route => s.trim_start_matches("hose:").split('|').map(tag).collect(),
+        Kind::Tags | Kind::Designations | Kind::Level(_) | Kind::Entry(_) | Kind::Pattern(_) => Vec::new(),
     }
 }
 
 /// The texts of the project that still name `tag`.
 fn naming(prj: &Project, tag: &str) -> Vec<String> {
     texts(prj).into_iter().filter(|(k, s)| tags_of(*k, s).iter().any(|t| t == tag)).map(|(_, s)| s).collect()
+}
+
+/// Every text [`visit`] reaches, with its kind.
+fn texts(prj: &Project) -> Vec<(Kind, String)> {
+    let mut all = Vec::new();
+    visit(&mut prj.clone(), &mut |k, s| all.push((k, s.clone())));
+    all
+}
+
+/// Where the stored project still names a tag of `old` (alone, as `tag:pin` or as an end
+/// of a route): paths and texts, also of fields [`visit`] does not know.
+fn stored(prj: &Project, old: &dyn Fn(&str) -> bool) -> Vec<String> {
+    fn walk(v: &Value, path: &str, f: &mut dyn FnMut(&str, &str)) {
+        match v {
+            Value::String(s) => f(path, s),
+            Value::Array(a) => a.iter().for_each(|v| walk(v, path, f)),
+            Value::Object(o) => o.iter().for_each(|(k, v)| {
+                f(path, k);
+                walk(v, &format!("{path}/{k}"), f);
+            }),
+            _ => {}
+        }
+    }
+    // Texts people typed and the project as it was.
+    const KEPT: [&str; 4] = ["/pages/texts/text", "/baselines/", "/revisions/", "/import_sources"];
+    let mut left = Vec::new();
+    walk(&serde_json::to_value(prj).unwrap(), "", &mut |path, s| {
+        if KEPT.iter().any(|k| path.starts_with(k)) {
+            return;
+        }
+        if s.strip_prefix("hose:").unwrap_or(s).split('|').any(|end| old(end) || end.rsplit_once(':').is_some_and(|(tag, _)| old(tag))) {
+            left.push(format!("{path}: {s}"));
+        }
+    });
+    left
+}
+
+#[test]
+fn renaming_every_device_of_every_example_leaves_no_old_tag_in_the_file() {
+    let examples = crate::sample::EXAMPLES.iter().map(|e| (e.key, (e.build)()));
+    for (name, mut prj) in examples.chain([("every kind", project())]) {
+        let old: std::collections::BTreeSet<String> = crate::structure::device_tags(&prj).into_iter().filter(|t| t.starts_with(['-', '=', '+', '#'])).collect();
+        for tag in &old {
+            let new = format!("{tag}Z9");
+            crate::ops::rename_device(&mut prj, tag, &new);
+            prj.harnesses.iter_mut().filter(|h| h.tag == *tag).for_each(|h| h.tag = new.clone());
+        }
+        let left = stored(&prj, &|s| old.contains(s));
+        assert!(left.is_empty(), "{name}: {} texts with an old tag: {:#?}", left.len(), &left[..left.len().min(40)]);
+    }
 }
 
 #[test]
@@ -150,54 +227,77 @@ fn rename_and_undo_restore_every_field() {
     assert!(naming(&prj, "-K1").is_empty());
 }
 
-/// The levels of the tags of a project: aspect and identifier.
-fn levels(prj: &Project) -> Vec<(Aspect, String)> {
+/// The identifiers of a project, also the ones in its tags. A place of the route network
+/// may be a location alone and keeps it.
+fn identifiers(prj: &Project) -> std::collections::BTreeSet<(Aspect, String)> {
     let mut all = std::collections::BTreeSet::new();
-    for tag in crate::structure::device_tags(prj) {
-        let dt = Dt::parse(&tag);
-        for a in Aspect::ALL {
-            if !dt.get(a).is_empty() {
-                all.insert((a as u8, dt.get(a).to_string()));
+    for (kind, text) in texts(prj) {
+        match kind {
+            Kind::Level(a) | Kind::Entry(a) | Kind::Pattern(a) => {
+                all.insert((a, text));
+            }
+            Kind::Place if !text.contains('-') => {}
+            _ => {
+                let tags = if kind == Kind::Designations { text.lines().map(String::from).collect() } else { tags_of(kind, &text) };
+                for dt in tags.iter().map(|t| Dt::parse(t)) {
+                    all.extend(Aspect::ALL.map(|a| (a, dt.get(a).to_string())));
+                }
             }
         }
     }
-    for pg in &prj.pages {
-        let dt = Dt::of_page(pg);
-        for a in Aspect::ALL {
-            if !dt.get(a).is_empty() {
-                all.insert((a as u8, dt.get(a).to_string()));
-            }
-        }
-    }
-    all.into_iter().map(|(a, id)| (Aspect::ALL[Aspect::ALL.iter().position(|x| *x as u8 == a).unwrap()], id)).collect()
+    all.retain(|(_, id)| !id.is_empty());
+    all
 }
 
-fn at_or_below(aspect: Aspect, id: &str, level: &str) -> bool {
-    id == level || id.strip_prefix(level).is_some_and(|rest| rest.starts_with('.') || (aspect == Aspect::Product && rest.starts_with('-')))
+fn rename_each_level(name: &str, prj: &Project) {
+    for (aspect, level) in identifiers(prj) {
+        let mut renamed = prj.clone();
+        crate::structure::rename(&mut renamed, aspect, &level, "Z9").unwrap_or_else(|e| panic!("{name}: {level}: {e}"));
+        let left: Vec<_> = identifiers(&renamed).into_iter().filter(|(a, id)| *a == aspect && crate::structure::renamed(aspect, id, &level, "Z9").is_some()).collect();
+        assert!(left.is_empty(), "{name}: {left:?} left after {level} -> Z9");
+    }
 }
 
 #[test]
-fn renaming_a_level_leaves_no_field_with_the_old_one() {
+fn renaming_each_level_leaves_no_field_with_the_old_one() {
     for example in crate::sample::EXAMPLES {
-        let prj = (example.build)();
-        for (aspect, level) in levels(&prj).into_iter().take(12) {
-            let mut renamed = prj.clone();
-            let new = format!("{level}Z9");
-            if crate::structure::rename(&mut renamed, aspect, &level, &new).is_err() {
-                continue;
-            }
-            for (kind, text) in texts(&renamed) {
-                for tag in tags_of(kind, &text) {
-                    let dt = Dt::parse(&tag);
-                    assert!(!at_or_below(aspect, dt.get(aspect), &level) || dt.get(aspect) == new, "{}: {text} still has {level} after {level} -> {new}", example.key);
-                }
-            }
-            for pg in &renamed.pages {
-                let id = Dt::of_page(pg).get(aspect).to_string();
-                assert!(!at_or_below(aspect, &id, &level) || id.starts_with(&new), "{}: a page still has {level}", example.key);
-            }
-        }
+        rename_each_level(example.key, &(example.build)());
     }
+    // Every kind of field, in a structure.
+    let mut prj = project();
+    crate::ops::rename_device(&mut prj, "-K1", "=A1.P2+CAB7#S1-U1-K1");
+    crate::ops::rename_device(&mut prj, "-W91", "=A1.P2-W91");
+    prj.harnesses.last_mut().unwrap().tag = "=A1.P2-WH9".into();
+    prj.devices.get_mut("-X1").unwrap().values.insert(FURTHER_DESIGNATIONS.into(), "=A1+CAB7-X9".into());
+    prj.report_blocks.push(ReportBlock { function: "A1".into(), location: "CAB7".into(), ..Default::default() });
+    prj.preplanning.segments.push(Segment { function: "A1".into(), location: "CAB7".into(), ..Default::default() });
+    prj.structures.define(Aspect::Function, "A1", "Press");
+    let dt = Dt { function: "A1".into(), ..Default::default() };
+    prj.structures.work_areas.push(WorkArea { name: "Press".into(), filter: dt.clone() });
+    dt.apply_to(&mut prj.pages[0]);
+    prj.pages[0].structure_boxes.push(StructureBox { structure: dt, ..Default::default() });
+    rename_each_level("every kind", &prj);
+    crate::structure::rename(&mut prj, Aspect::Function, "A1", "B1").unwrap();
+    assert!(prj.layout.frozen.iter().any(|r| r.key == "=B1.P2-W91"));
+    assert!(prj.layout.controls.iter().any(|r| r.key == "=B1.P2-W91"));
+    assert_eq!(prj.layout.laying.get("=B1.P2-W91"), Some(&Laying::Wall));
+    assert_eq!((prj.report_blocks.last().unwrap().function.as_str(), prj.preplanning.segments.last().unwrap().function.as_str()), ("B1", "B1"));
+    assert_eq!(prj.structures.entry(Aspect::Function, "B1").map(|e| e.description.as_str()), Some("Press"));
+}
+
+#[test]
+fn a_cable_route_stays_with_the_cable_when_a_device_has_its_tag() {
+    let mut prj = project();
+    prj.devices.entry("-W91".into()).or_default();
+    crate::ops::rename_device(&mut prj, "-W91", "-K91");
+    assert!(prj.cable("-W91").is_some());
+    assert!(prj.layout.frozen.iter().any(|r| r.key == "-W91"));
+    assert!(prj.layout.laying.contains_key("-W91"));
+}
+
+#[test]
+fn an_imported_prefix_with_a_blank_may_start_with_hash() {
+    assert_eq!(crate::ops::rename_problem(&project(), "#S 1-K1", "#S 1-K99"), None);
 }
 
 #[test]
@@ -219,8 +319,8 @@ fn a_repeated_aspect_keeps_the_last_one_today() {
     assert_eq!(dt.tag(), "=B2-K1");
 }
 
-/// `Struct.field` of every field of `model.rs` and `model/` that has the name of a
-/// field that holds a tag.
+/// `Struct.field` of every text field, list or map of texts of `model.rs` and `model/`
+/// with a name of [`WATCHED`] or a comment that speaks of a tag or a device.
 fn candidates() -> Vec<(String, String)> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
     let mut files = vec![format!("{root}/model.rs")];
@@ -233,14 +333,23 @@ fn candidates() -> Vec<(String, String)> {
     let mut found = Vec::new();
     for file in files {
         let text = std::fs::read_to_string(&file).unwrap();
-        let mut current = String::new();
+        let (mut current, mut comment) = (String::new(), String::new());
         for line in text.lines() {
             let line = line.trim();
+            if let Some(text) = line.strip_prefix("///") {
+                comment.push_str(text);
+                continue;
+            }
+            if line.starts_with("#[") {
+                continue;
+            }
+            let comment = std::mem::take(&mut comment);
             if let Some(rest) = line.strip_prefix("pub struct ") {
                 current = rest.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap_or("").to_string();
             } else if let Some(rest) = line.strip_prefix("pub ") {
-                let Some((name, ty)) = rest.split_once(": ") else { continue };
-                if WATCHED.contains(&name) && (ty.starts_with("String,") || ty.starts_with("Vec<String>,")) {
+                let Some((name, ty)) = rest.split_once(':') else { continue };
+                let speaks = comment.split(|c: char| !c.is_alphanumeric()).any(|w| w == "tag" || w == "tags") || comment.contains("Device (");
+                if ty.contains("String") && !name.contains('(') && (WATCHED.contains(&name) || speaks) {
                     found.push((file.rsplit(['/', '\\']).next().unwrap().to_string(), format!("{current}.{name}")));
                 }
             }
@@ -253,10 +362,8 @@ fn candidates() -> Vec<(String, String)> {
 fn every_field_that_looks_like_a_tag_is_visited_or_named() {
     let found = candidates();
     assert!(found.len() > 25, "the scan found only {}", found.len());
-    for (file, field) in &found {
-        let known = VISITED.contains(&field.as_str()) || NOT_VISITED.iter().any(|(f, _)| f == field);
-        assert!(known, "model/{file}: {field} looks like a field with a tag. Visit it in structure/tag_fields.rs and add it to VISITED, or add it to NOT_VISITED with the reason");
-    }
+    let unknown: Vec<_> = found.iter().filter(|(_, field)| !VISITED.contains(&field.as_str()) && NOT_VISITED.iter().all(|(f, _)| f != field)).collect();
+    assert!(unknown.is_empty(), "{unknown:?} look like fields with a tag. Visit each in structure/tag_fields.rs and add it to VISITED, or add it to NOT_VISITED with the reason");
     for field in VISITED.iter().chain(NOT_VISITED.iter().map(|(f, _)| f)) {
         assert!(found.iter().any(|(_, f)| f == field), "{field} is listed in the test but no such field exists any more");
     }
