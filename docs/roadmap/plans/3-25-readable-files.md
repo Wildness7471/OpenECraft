@@ -75,7 +75,14 @@ Plant A/
   their group; one that shrinks below 48 KB goes back (no flapping at the limit).
 - **Order** of a list whose order means something (cables in the cable list) stays in `data/<kind>/order.json`;
   maps sorted by key need none.
-- Group size 1,024 is the default; PR 6 measures 1,024 and 4,096 and keeps the better.
+- **Group size 1,024** for every kind. A device record is about 80 bytes on one line today (`{"parts":[…],
+  "description":""}`), about 200 to 300 bytes in the canonical form and up to 1 to 2 KB once it carries properties,
+  so a group file is roughly 0.2 to 2 MB. A fold rewrites the whole group, so the write cost grows with the group
+  size (a few ms at 1,024); the file count barely matters for records (80,000 devices are 79 files at 1,024 against
+  2,000 to 4,000 page files) and the open cache hides it. 4,096 would save about 60 files but make every fold write
+  up to 8 MB and the files slow to read in an editor; 256 would add files and gain nothing. PR 6 measures 256, 1,024
+  and 4,096 and confirms the default; a kind whose records grow large (cables with many cores) may get a smaller
+  size in `project.json`.
 - **Fixed ranges, not dynamic groups.** Groups that split or merge by size (as a B-tree does) would move records
   between files when a neighbour grows, and two branches could split the same group differently, so git would show
   moves and conflicts that are not edits. Fixed ranges keep a record's path a function of its ID alone. What may
@@ -119,6 +126,20 @@ One writer (`storage::canonical`) for every split file, so the same project alwa
 
 ### 4. References and names
 
+**Finding a device.** Records are grouped by ID, not by place, so the file does not tell where a device sits.
+Grouping by structure (`data/devices/=PLANT+CAB1.json`) would read better but break "one change, one place":
+moving a device to another cabinet would move its record to another file, and two branches that move different
+devices would conflict. Placing a record by its structure at creation and never moving it (speed-neutral, since all
+groups are read on open anyway) was also weighed: it reads well at first and then drifts, so a file named `+CAB1`
+would hold devices of `+CAB2`. Finding stays easy without either:
+
+- The tag is the second line of each record, after its ID: `grep -rn '"tag": "-K1"' data/devices` finds every
+  `-K1` with its file and line, and the lines around it show its structure IDs and part.
+- `find_device` (command line and MCP, PR 7) takes a full tag such as `=PLANT+CAB1-K1` and prints the file, the line
+  and the record with every ID resolved; `show_file` prints a whole group file resolved the same way.
+- Records of one macro or one import were created together, so they sit next to each other in a group file.
+- No index of tags is written to the project: it would be derived data (rule 4 of the store) and a merge hot spot.
+
 - **Written form of IDs (decided 2026-12-03):** `"client.counter"`, a JSON string, always with both parts:
   `"0.17"` is object 17 of client 0, `"3.17"` object 17 of client 3. In memory the ID stays the 64-bit number of
   [ADR 0001](../../adr/0001-object-ids.md) (`client × 2⁴⁷ + counter`); the strings exist only in the files and are
@@ -155,11 +176,11 @@ group file.
 `plc_cards` as `Rule::Group`. Done-when 1 and 3 are met here.
 
 **PR 6 (S). Benchmarks and baseline.** The test of `storage/folder/tests.rs` takes its size from the environment
-(`OEC_PAGES`, `OEC_DEVICES`) and runs at 500, 2,000 and 5,000 pages with group sizes 1,024 and 4,096; results into
+(`OEC_PAGES`, `OEC_DEVICES`) and runs at 500, 2,000 and 5,000 pages with group sizes 256, 1,024 and 4,096; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 4.
 
-**PR 7 (S). `show_file`.** The resolved view on the command line and MCP (a tool of `cli/src/tools/`, it reads files),
-with help texts in the catalog.
+**PR 7 (S). `show_file` and `find_device`.** The resolved view of a file and the lookup of a full tag to its file
+and line, on the command line and MCP (tools of `cli/src/tools/`, they read files), with help texts in the catalog.
 
 **Conversion.** Every PR that raises `LAYOUT` reads the layout before it and writes the new one with the next save;
 the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder instead of reading it half. `.oec` and
@@ -179,7 +200,7 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
   New IDs of different clients go to different files (ADR 0001); within one client they merge by record through the
   driver. Without the driver, git may conflict where two records were appended at the same place: the driver is
   set up once per clone, as today.
-- **Save cost of a group:** rewriting a file of 1,024 records (about 150 to 500 KB) per change. With the operation
+- **Save cost of a group:** rewriting a file of 1,024 records (about 0.2 to 2 MB) per change. With the operation
   journal (3.26) a file is written once per fold, not per edit. PR 6 measures it.
 - **The engineering and graphics rule drifts:** a check added later reads a graphics field and misses edits. A test
   lists the `Page` fields of each side and fails for a new field that is in neither list.
@@ -190,12 +211,12 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
 PR 1: byte-stable second save, default objects, examples round trip, one-line diffs. PR 2: graphics-only edits,
 no empty graphics file, equal analysis without graphics, the field list test. PR 3 and 4: path from key, stable file,
 large records, merges by record. PR 5: done-when 1 and 3 on the examples and the benchmark project. PR 6: the
-benchmark at three sizes. PR 7: `show_file` names every ID of a page and a group file. Every PR: `cargo test
+benchmark at three sizes. PR 7: `show_file` names every ID of a page and a group file, `find_device` finds a full tag. Every PR: `cargo test
 --workspace`, both clippy lines, glyph and catalog tests, layout upgrade from the version before.
 
 ## Open questions for the maintainer
 
 1. ~~Written form of IDs~~: decided 2026-12-03, `"client.counter"` strings ([section 4](#4-references-and-names)).
-2. **Group size** 1,024 or 4,096 (PR 6 measures both).
-3. **Folder names:** keep `data/<kind>/` or move the kinds to the top of the project folder (`devices/`, `cables/`)?
-   Proposed: keep `data/`, so the top shows the project file, pages, data, library, documents and models.
+2. **Group size:** 1,024 recommended ([section 1](#1-grouped-records)); PR 6 confirms it against 256 and 4,096.
+3. ~~Folder names~~: decided 2026-12-03, records stay in `data/<kind>/`, so the top of the folder shows the project
+   file, pages, data, library, documents and models.
