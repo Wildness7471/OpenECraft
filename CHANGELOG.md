@@ -5,6 +5,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Smoother large 3D layouts on the graphics card:** the 3D view draws only the equipment in view
+  (about a fifth to half of the vertices of a 10,000 box field, for a few tens of microseconds on
+  the processor), the picture stays the same.
 - **Faster 3D view when zoomed in on a large panel layout:** the processor drawing of the
   3D view and the picking of a click leave out the equipment outside the view, found with
   a bounding volume tree over the boxes (`openecraft_parts::bvh`). In a field of 10 000
