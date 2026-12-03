@@ -85,3 +85,43 @@ fn letter_codes_and_structure_box_edits_are_typed_steps_that_undo() {
     let id = boxed.pages.iter().find(|pg| pg.id == page.id).unwrap().structure_boxes.last().unwrap().id;
     step(&p, &boxed, "update_structure_box", json!({ "page": page.name, "id": id, "x2": 120, "function": "YY" }), true, &[page.id]);
 }
+
+#[test]
+fn the_rows_of_the_levels_follow_a_command_in_its_own_step_and_a_rename_keeps_their_ids() {
+    let (p, prj) = setup();
+    let row = |prj: &Project, aspect: Aspect, id: &str| prj.structures.segment(aspect, id).map(|s| s.id);
+    let mut current = prj.clone();
+    current.sync_device_ids();
+    assert_eq!(current, prj, "the project is current");
+    let page = prj.pages.iter().find(|pg| pg.is_editable()).unwrap();
+    // A new identifier gets its rows (and those of the levels above) with the command, and the undo takes them away.
+    let args = json!({ "page": page.name, "function": "QQ.7", "location": "NEWPLACE" });
+    let after = step(&p, &prj, "set_page", args, true, &[page.id]);
+    let (above, level) = (row(&after, Aspect::Function, "QQ"), row(&after, Aspect::Function, "QQ.7"));
+    assert!(above.is_some() && level.is_some() && above != level);
+    assert!(row(&after, Aspect::Location, "NEWPLACE").is_some() && row(&prj, Aspect::Function, "QQ.7").is_none());
+    // A rename moves the row: the id stays, and the level above is not touched.
+    let renamed = step(&p, &after, "rename_structure", json!({ "aspect": "function", "id": "QQ.7", "new_id": "QQ.8" }), true, &[page.id]);
+    assert_eq!((row(&renamed, Aspect::Function, "QQ"), row(&renamed, Aspect::Function, "QQ.8")), (above, level));
+    assert!(row(&renamed, Aspect::Function, "QQ.7").is_none());
+    // A definition keeps the id of the identifier in use.
+    let defined = step(&p, &renamed, "define_structure", json!({ "aspect": "function", "id": "QQ.8", "description": "Eight" }), true, &[]);
+    assert_eq!(row(&defined, Aspect::Function, "QQ.8"), level);
+    assert!(defined.structures.entry(Aspect::Function, "QQ.8").is_some());
+}
+
+#[test]
+fn deleting_a_structure_box_drops_the_rows_only_its_devices_needed_in_the_same_step() {
+    let (p, prj) = setup();
+    let symbols = prj.symbol_table();
+    let is_main = |sym: &str| matches!(symbols.get(sym).map(|d| d.func), Some(openecraft_core::symbols::Func::Main { .. }));
+    let page = prj.pages.iter().find(|pg| pg.is_editable() && pg.symbols.iter().any(|s| is_main(&s.sym) && !s.tag.is_empty())).unwrap();
+    let pos = page.symbols.iter().find(|s| is_main(&s.sym) && !s.tag.is_empty()).unwrap().pos;
+    let args = json!({ "page": page.name, "x1": pos.x - 10.0, "y1": pos.y - 10.0, "x2": pos.x + 10.0, "y2": pos.y + 10.0, "function": "ZZ" });
+    let boxed = step(&p, &prj, "add_structure_box", args, true, &[page.id]);
+    assert!(boxed.structures.segment(Aspect::Function, "ZZ").is_some());
+    let id = boxed.pages.iter().find(|pg| pg.id == page.id).unwrap().structure_boxes.last().unwrap().id;
+    let after = step(&p, &boxed, "delete_items", json!({ "page": page.name, "ids": [id] }), true, &[page.id]);
+    assert!(openecraft_core::structure::device_tags(&after).iter().all(|t| !t.contains("ZZ")), "the devices followed");
+    assert!(after.structures.segment(Aspect::Function, "ZZ").is_none());
+}

@@ -889,6 +889,8 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     for (tag, id) in &mine.device_ids {
         out.device_ids.entry(tag.clone()).or_insert(*id);
     }
+    // The same for the identifiers of pages added without the lock: one row each, theirs keeps its id.
+    out.structures.join(&theirs.structures, &mine.structures);
     out.sync_device_ids();
     out
 }
@@ -1111,7 +1113,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *pct_loops == b.pct_loops
         && *languages == b.languages
         && *wiring_marks == b.wiring_marks
-        && *structures == b.structures
+        && structures.same_content(&b.structures)
         && *page_templates == b.page_templates
         && *layers == b.layers
         && *default_layers == b.default_layers

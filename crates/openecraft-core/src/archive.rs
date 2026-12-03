@@ -154,6 +154,13 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("{} custom property values moved to property rows", moved));
         }
     }
+    if from < 5 {
+        // Format 5 gives every level of a structure identifier a hidden id and writes one row per level.
+        let levels = prj.structures.segments.len();
+        if levels > 0 {
+            steps.push(tr_fmt!("hidden ids added to {} structure identifiers", levels));
+        }
+    }
     Ok((prj, Conversion { from, steps }))
 }
 

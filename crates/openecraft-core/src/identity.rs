@@ -6,8 +6,8 @@ use std::collections::BTreeSet;
 
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
-    /// panel layout, cables, harnesses, field wiring, the parked content of options
-    /// and the devices.
+    /// panel layout, cables, harnesses, field wiring, the parked content of options,
+    /// the devices and the levels of the structure identifiers.
     pub fn object_ids(&self) -> Vec<u64> {
         let mut ids = Vec::new();
         for pg in &self.pages {
@@ -31,6 +31,7 @@ impl Project {
         ids.extend(f.bonds.iter().map(|x| x.id).chain(f.accessories.iter().map(|x| x.id)));
         ids.extend(self.model_options.ids());
         ids.extend(self.device_ids.values());
+        ids.extend(self.structures.segments.iter().map(|s| s.id).filter(|id| *id != 0));
         ids
     }
 
@@ -45,10 +46,11 @@ impl Project {
         placed.chain(self.unplaced_tags()).filter(|t| !t.is_empty()).collect()
     }
 
-    /// Whether every device has an id and no id is left over.
+    /// Whether every device and every structure identifier has an id and no id is left
+    /// over.
     pub(crate) fn device_ids_current(&self) -> bool {
         let tags = self.device_tags();
-        tags.len() == self.device_ids.len() && tags.iter().all(|t| self.device_ids.contains_key(*t)) && !self.has_dead_rows()
+        tags.len() == self.device_ids.len() && tags.iter().all(|t| self.device_ids.contains_key(*t)) && !self.has_dead_rows() && self.structure_ids_current()
     }
 
     /// Whether property rows of objects that are gone are left (see [`Project::sync_device_ids`]).
@@ -67,8 +69,10 @@ impl Project {
     }
 
     /// Gives every device without one an id and drops the ids of devices that are
-    /// gone. A renamed device brings its id along ([`crate::ops::rename_device`]).
+    /// gone. A renamed device brings its id along ([`crate::ops::rename_device`]). The
+    /// levels of the structure identifiers get theirs too ([`Project::sync_structure_ids`]).
     pub fn sync_device_ids(&mut self) {
+        self.sync_structure_ids();
         let tags: BTreeSet<String> = self.device_tags().into_iter().map(String::from).collect();
         self.device_ids.retain(|t, _| tags.contains(t));
         for tag in tags {

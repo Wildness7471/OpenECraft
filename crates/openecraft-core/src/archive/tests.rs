@@ -159,11 +159,12 @@ fn user_properties_of_older_files_get_ids_when_converted() {
 }
 
 /// One fixture per format version `convert` still reads (see `fixtures/`).
-const FIXTURES: [(u32, &str); 4] = [
+const FIXTURES: [(u32, &str); 5] = [
     (0, include_str!("fixtures/format0.oec")),
     (1, include_str!("fixtures/format1.oec")),
     (2, include_str!("fixtures/format2.oec")),
     (3, include_str!("fixtures/format3.oec")),
+    (4, include_str!("fixtures/format4.oec")),
 ];
 
 /// The project file in an archive of version 1.
@@ -201,6 +202,7 @@ fn the_steps_of_each_fixture_are_reported() {
     has(1, "3 report references");
     has(2, "2 user properties");
     assert_eq!(steps(3), vec!["2 custom property values moved to property rows".to_string()]);
+    assert_eq!(steps(4), vec!["hidden ids added to 13 structure identifiers".to_string()]);
     let (prj, _) = convert(FIXTURES[3].1).unwrap();
     assert_eq!(prj.devices["-M1"].values.keys().map(String::as_str).collect::<Vec<_>>(), ["device.technical"]);
 }
@@ -286,4 +288,36 @@ fn a_file_of_a_newer_format_keeps_what_this_version_does_not_know() {
     // The unknown fields are kept in memory; the format number is not part of this check.
     saved["format"] = original["format"].clone();
     assert_eq!(saved, original);
+}
+
+#[test]
+fn the_identifiers_of_a_format_4_file_get_rows_with_ids_and_keep_their_texts() {
+    use crate::model::structure::Aspect::{self, Assignment, Function, Location, Other, Product};
+    let (prj, conv) = convert(FIXTURES[4].1).unwrap();
+    assert_eq!(conv.from, 4);
+    let s = &prj.structures;
+    assert_eq!(s.segments.len(), 13);
+    assert!(s.segments.iter().all(|x| x.id != 0));
+    let defined: Vec<(Aspect, &str, &str)> = s.entries().map(|e| (e.aspect, e.identifier.as_str(), e.description.as_str())).collect();
+    assert_eq!(
+        defined,
+        [(Assignment, "PRD", "Production"), (Function, "A1", "Conveyor"), (Function, "A1.P2", "Pump 2"), (Location, "CAB1", "Main cabinet"), (Other, "S1", "Safety"), (Product, "U1-A3", "Drive")]
+    );
+    // Used but not defined, the levels above them too; the texts of the pages did not change.
+    for (aspect, id) in [(Function, "B7"), (Function, "B7.2"), (Function, "B7.2.1"), (Function, "C4"), (Function, "C4.1"), (Location, "FIELD"), (Product, "U1")] {
+        assert!(s.segment(aspect, id).is_some_and(|x| !x.defined), "{id}");
+    }
+    assert_eq!((prj.pages[1].function.as_str(), prj.pages[1].product.as_str(), prj.pages[0].assignment.as_str()), ("B7.2.1", "U1-A3", "PRD"));
+    assert_eq!(prj.object_ids().len(), prj.object_ids().iter().collect::<std::collections::BTreeSet<_>>().len());
+    // Written as rows, one per level, and read back without a step.
+    let text = prj.to_json();
+    assert!(text.contains("\"segments\"") && !text.contains("\"entries\"") && !text.contains("more_aspects"));
+    let (again, conv) = convert(&text).unwrap();
+    assert_eq!(conv, Conversion { from: FORMAT, steps: Vec::new() });
+    assert_eq!(again.structures, prj.structures);
+    // The same in an archive and in the files of a folder.
+    let (restored, _, _) = restore(&archive_with(&prj, &Default::default(), Vec::new())).unwrap();
+    assert_eq!(restored.structures, prj.structures);
+    let (joined, _) = storage::join(&storage::split(&prj).unwrap()).unwrap();
+    assert_eq!(joined.structures, prj.structures);
 }

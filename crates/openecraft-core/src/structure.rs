@@ -26,6 +26,7 @@ use crate::geom::{P as Pt, R};
 use crate::model::{natural_cmp, Page, PageKind, Project};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod segments;
 pub mod tag_fields;
 
 impl Aspect {
@@ -682,28 +683,51 @@ impl Structures {
         }
     }
 
-    pub fn entry(&self, aspect: Aspect, id: &str) -> Option<&Entry> {
-        self.entries.iter().find(|e| e.aspect == aspect && e.id == id)
+    /// The defined identifiers, sorted by aspect and identifier.
+    pub fn entries(&self) -> impl Iterator<Item = &StructureSegment> {
+        self.segments.iter().filter(|s| s.defined)
     }
 
-    /// Defines an identifier or changes its description.
+    /// The defined identifier `id` of `aspect`.
+    pub fn entry(&self, aspect: Aspect, id: &str) -> Option<&StructureSegment> {
+        self.segments.iter().find(|e| e.defined && e.aspect == aspect && e.identifier == id)
+    }
+
+    /// The row of `id`, defined or not.
+    pub fn segment(&self, aspect: Aspect, id: &str) -> Option<&StructureSegment> {
+        self.segments.iter().find(|e| e.aspect == aspect && e.identifier == id)
+    }
+
+    /// Defines an identifier or changes its description; the row of an identifier in use
+    /// keeps its id.
     pub fn define(&mut self, aspect: Aspect, id: &str, description: &str) {
-        let id = clean_aspect(id);
-        match self.entries.iter_mut().find(|e| e.aspect == aspect && e.id == id) {
-            Some(e) => e.description = description.to_string(),
-            None => self.entries.push(Entry { aspect, id, description: description.to_string() }),
+        let identifier = clean_aspect(id);
+        match self.segments.iter_mut().find(|e| e.aspect == aspect && e.identifier == identifier) {
+            Some(e) => {
+                e.description = description.to_string();
+                e.defined = true;
+            }
+            None => self.segments.push(StructureSegment { id: 0, aspect, identifier, description: description.to_string(), defined: true }),
         }
         self.sort();
     }
 
+    /// Takes an identifier out of the structure management. A row that has an id stays
+    /// undefined (pages or devices may use it, and a level above one in use keeps its
+    /// id); [`crate::structure::segments`] drops it once nothing needs it.
     pub fn remove(&mut self, aspect: Aspect, id: &str) -> bool {
-        let n = self.entries.len();
-        self.entries.retain(|e| !(e.aspect == aspect && e.id == id));
-        self.entries.len() != n
+        let Some(i) = self.segments.iter().position(|e| e.defined && e.aspect == aspect && e.identifier == id) else { return false };
+        if self.segments[i].id == 0 {
+            self.segments.remove(i);
+        } else {
+            self.segments[i].defined = false;
+            self.segments[i].description.clear();
+        }
+        true
     }
 
-    fn sort(&mut self) {
-        self.entries.sort_by(|a, b| a.aspect.cmp(&b.aspect).then_with(|| natural_cmp(&a.id, &b.id)));
+    pub(crate) fn sort(&mut self) {
+        self.segments.sort_by(|a, b| a.aspect.cmp(&b.aspect).then_with(|| natural_cmp(&a.identifier, &b.identifier)));
     }
 
     /// Keys of the aspects and page aspects the pages use, in designation order.
@@ -792,7 +816,7 @@ impl Structures {
 
     /// File of a user template: aspects, identifiers and work areas.
     pub fn to_json(&self) -> String {
-        serde_json::to_string_pretty(self).unwrap_or_default()
+        serde_json::to_string_pretty(&self.template()).unwrap_or_default()
     }
 
     pub fn from_json(text: &str) -> Result<Structures, String> {
@@ -825,9 +849,9 @@ impl Structures {
                 }
             }
         }
-        for e in &other.entries {
-            if self.entry(e.aspect, &e.id).is_none() {
-                self.define(e.aspect, &e.id, &e.description);
+        for e in other.entries() {
+            if self.entry(e.aspect, &e.identifier).is_none() {
+                self.define(e.aspect, &e.identifier, &e.description);
                 n += 1;
             }
         }
@@ -891,7 +915,7 @@ pub struct Template {
 }
 
 use Aspect::{Assignment as FA, Function as F, Installation as I, Location as L, Other as O, Product as P};
-pub use crate::model::structure::{Aspect, BoxCorner, BoxLine, Code, Dt, Entry, PageAspect, PageNumbers, StructureBox, Structures, WorkArea};
+pub use crate::model::structure::{Aspect, BoxCorner, BoxLine, Code, Dt, PageAspect, PageNumbers, StructureBox, StructureSegment, Structures, WorkArea};
 
 pub static TEMPLATES: &[Template] = &[
     Template { name: tr_const!("Function and location"), aspects: &[F, L], entries: &[], scheme: "", codes: &[] },
@@ -1012,7 +1036,7 @@ pub fn template(name: &str) -> Option<&'static Template> {
 pub fn apply_template(s: &mut Structures, t: &Template) -> usize {
     let mut other = Structures {
         aspects: t.aspects.to_vec(),
-        entries: t.entries.iter().map(|(aspect, id, d)| Entry { aspect: *aspect, id: id.to_string(), description: tr(d).to_string() }).collect(),
+        segments: t.entries.iter().map(|(aspect, id, d)| StructureSegment { id: 0, aspect: *aspect, identifier: id.to_string(), description: tr(d).to_string(), defined: true }).collect(),
         ..Default::default()
     };
     for (key, id, d) in t.codes {
@@ -1110,9 +1134,8 @@ pub struct Usage {
 pub fn overview(prj: &Project) -> Vec<Usage> {
     let mut rows: Vec<Usage> = prj
         .structures
-        .entries
-        .iter()
-        .map(|e| Usage { aspect: e.aspect, id: e.id.clone(), description: e.description.clone(), defined: true, pages: 0, devices: 0 })
+        .entries()
+        .map(|e| Usage { aspect: e.aspect, id: e.identifier.clone(), description: e.description.clone(), defined: true, pages: 0, devices: 0 })
         .collect();
     let mut row = |a: Aspect, id: &str| -> usize {
         match rows.iter().position(|r| r.aspect == a && r.id == id) {
@@ -1204,6 +1227,8 @@ pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result
         }
     }
     let n = renames.len() + prj.pages.iter().filter(|pg| renamed(aspect, Dt::of_page(pg).get(aspect), &old, &new).is_some()).count();
+    // The rows of the levels exist before they are renamed, so that they keep their ids.
+    prj.sync_structure_ids();
     tag_fields::visit(prj, &mut |kind, s| {
         if kind == tag_fields::Kind::Level(aspect) || kind == tag_fields::Kind::Pattern(aspect) {
             if let Some(id) = renamed(aspect, s, &old, &new) {
@@ -1238,17 +1263,38 @@ pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result
             .collect();
         *v = lines.join("\n");
     }
-    let s = &mut prj.structures;
-    let moved: Vec<(String, String)> = s.entries.iter().filter(|e| e.aspect == aspect).filter_map(|e| renamed(aspect, &e.id, &old, &new).map(|to| (e.id.clone(), to))).collect();
-    for (from, to) in moved {
-        if let Some(e) = s.entries.iter().position(|e| e.aspect == aspect && e.id == from) {
-            let e = s.entries.remove(e);
-            if s.entry(aspect, &to).is_none() {
-                s.define(aspect, &to, &e.description);
+    rename_segments(&mut prj.structures, aspect, &old, &new);
+    Ok(n)
+}
+
+/// Renames the rows of the level `old` and those below it, each keeping its id. An
+/// identifier that exists already takes the renamed row's place: it stays (defined,
+/// when either was) and the renamed row goes.
+fn rename_segments(s: &mut Structures, aspect: Aspect, old: &str, new: &str) {
+    let moved: Vec<usize> = (0..s.segments.len()).filter(|&i| s.segments[i].aspect == aspect && renamed(aspect, &s.segments[i].identifier, old, new).is_some()).collect();
+    let mut gone = BTreeSet::new();
+    for &i in &moved {
+        let Some(to) = renamed(aspect, &s.segments[i].identifier, old, new) else { continue };
+        let kept = (0..s.segments.len()).find(|j| !moved.contains(j) && s.segments[*j].aspect == aspect && s.segments[*j].identifier == to);
+        match kept {
+            Some(j) => {
+                let (defined, description) = (s.segments[i].defined, std::mem::take(&mut s.segments[i].description));
+                if defined && !s.segments[j].defined {
+                    s.segments[j].defined = true;
+                    s.segments[j].description = description;
+                }
+                gone.insert(i);
             }
+            None => s.segments[i].identifier = to,
         }
     }
-    Ok(n)
+    // The file writes the rows by id, so that a rename changes the rows of the renamed levels only.
+    let mut at = 0;
+    s.segments.retain(|_| {
+        at += 1;
+        !gone.contains(&(at - 1))
+    });
+    s.sort();
 }
 
 /// `id` with its level `old` and the levels below renamed to `new` (`A1.P2` with `A1`
@@ -1267,7 +1313,7 @@ fn renamed(aspect: Aspect, id: &str, old: &str, new: &str) -> Option<String> {
 pub fn problems(prj: &Project) -> Vec<String> {
     let mut out = Vec::new();
     let usage = overview(prj);
-    if !prj.structures.entries.is_empty() {
+    if prj.structures.entries().next().is_some() {
         out.extend(usage.iter().filter(|u| !u.defined).map(|u| tr_fmt!("Structure identifier {} is not defined in the structure management", u.aspect.format(&u.id))));
     }
     for u in code_overview(prj).into_iter().filter(|u| !u.defined) {

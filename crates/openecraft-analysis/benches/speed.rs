@@ -35,6 +35,8 @@ const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(1
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
 const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
 const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0] };
+const SYNC: Budget = Budget { name: "sync ids (current)", target_ms: None, limit_ms: [1_000.0, 10_000.0] };
+const SYNC_STRUCTURE: Budget = Budget { name: "  of it: structure rows", target_ms: None, limit_ms: [500.0, 5_000.0] };
 const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [15_000.0, 120_000.0] };
 
 /// A Draw that only counts what it is given.
@@ -91,6 +93,11 @@ fn main() {
         let mut prj = bench_project(pages, SEED);
         let json = prj.to_json();
         ok &= report(pages, size, &OPEN, median_ms(runs(3), || drop(Analysis::build(&Project::from_json(&json).expect("project")))));
+
+        // After every edit the ids of the devices and of the structure levels are synced: a project that is current must cost little.
+        prj.sync_device_ids();
+        ok &= report(pages, size, &SYNC, median_ms(runs(5), || prj.sync_device_ids()));
+        ok &= report(pages, size, &SYNC_STRUCTURE, median_ms(runs(5), || prj.sync_structure_ids()));
 
         let mut cache = QueryDb::default();
         let mut an = cache.analyse(&prj);
