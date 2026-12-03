@@ -299,3 +299,19 @@ fn side_by_side_shows_two_documents_at_once() {
     side_by_side(&mut tree, Pane::Page, Pane::LayoutView);
     assert_eq!(panes(&tree).len(), panes(&from_json(&before).unwrap()).len());
 }
+
+#[test]
+fn add_beside_puts_a_closed_pane_into_the_tabs_of_another() {
+    let mut tree = default_tree_for(Workspace::Schematic);
+    let tool = Pane::Tool(ToolPane::ALL[0]);
+    assert!(find(&tree, tool).is_none());
+    assert!(add_beside(&mut tree, Pane::Page, tool));
+    let up = |p| tree.tiles.parent_of(find(&tree, p).unwrap());
+    assert_eq!(up(tool), up(Pane::Page), "a tab of the page's tabs");
+    assert!(visible(&tree).contains(&tool), "the new tab is active");
+    // Open already or anchor missing: nothing changes.
+    assert!(!add_beside(&mut tree, Pane::Page, tool));
+    let mut closed = default_tree_for(Workspace::Schematic);
+    close(&mut closed, Pane::Properties);
+    assert!(!add_beside(&mut closed, Pane::Properties, tool));
+}
