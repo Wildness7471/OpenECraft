@@ -75,7 +75,14 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {},
+ "ready": {
+  "test/typed-drawing-steps": {
+   "at": 1796259479.2116358,
+   "lane": "A",
+   "on": {},
+   "sha": "eee9366a0c0643e864aa64d3e2f88d5462acb629"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
