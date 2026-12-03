@@ -465,6 +465,16 @@ fn core_does_not_depend_on_the_heavy_formats() {
     }
 }
 
+/// `openecraft-analysis` sits directly above core and takes nothing else: its tests and
+/// exports run on core's registries only.
+#[test]
+fn analysis_depends_only_on_core() {
+    let manifest = std::fs::read_to_string(root().join("crates/openecraft-analysis/Cargo.toml")).unwrap();
+    let normal = manifest.split("[dev-dependencies]").next().unwrap();
+    let deps: Vec<&str> = normal.split("[dependencies]").nth(1).unwrap().lines().filter_map(|l| l.split(" =").next().filter(|_| l.contains('='))).collect();
+    assert_eq!(deps, ["openecraft-core"], "openecraft-analysis may depend on openecraft-core only");
+}
+
 #[test]
 fn base_modules_are_declared_in_openecraft_base_and_not_in_core() {
     let base_lib = std::fs::read_to_string(root().join("crates/openecraft-base/src/lib.rs")).unwrap();
