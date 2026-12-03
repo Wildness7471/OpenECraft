@@ -61,7 +61,11 @@ pub static COMMANDS: &[Spec] = &[
         params: &[],
         run: list_letter_codes,
     },
-    Spec {
+];
+
+/// The commands that change the structure management through a [`Ctx`].
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
         name: "set_letter_code",
         help: tr_const!("Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on"),
         params: &[
@@ -71,10 +75,6 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: set_letter_code,
     },
-];
-
-/// The commands that change the structure management through a [`Ctx`].
-pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "define_structure",
         help: tr_const!("Defines a structure identifier or a code of a page aspect (document kind) or changes its description"),
@@ -293,15 +293,17 @@ fn list_letter_codes(prj: &mut Project, _: &Args) -> Result<Value, String> {
     Ok(json!({ "scheme": letter_scheme_json(prj), "classes": rows }))
 }
 
-fn set_letter_code(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let class = a.req("class").trim();
-    let code = letter_codes::set_code(prj, class, a.str("code"))?;
-    let renamed = match letter_codes::scheme(prj).filter(|_| a.flag("convert")) {
-        Some(s) => letter_codes::convert(prj, &s)?,
-        None => Vec::new(),
-    };
-    let renamed: Vec<Value> = renamed.into_iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
-    Ok(json!({ "class": class, "code": code, "scheme": letter_scheme_json(prj), "renamed": renamed, "not_fitting": letter_codes::problems(prj).len() }))
+fn set_letter_code(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let class = a.req("class").trim();
+        let code = letter_codes::set_code(prj, class, a.str("code"))?;
+        let renamed = match letter_codes::scheme(prj).filter(|_| a.flag("convert")) {
+            Some(s) => letter_codes::convert(prj, &s)?,
+            None => Vec::new(),
+        };
+        let renamed: Vec<Value> = renamed.into_iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
+        Ok(json!({ "class": class, "code": code, "scheme": letter_scheme_json(prj), "renamed": renamed, "not_fitting": letter_codes::problems(prj).len() }))
+    })
 }
 
 fn define_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -356,7 +358,7 @@ fn remove_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn rename_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
         if let Level::Page(kind) = level(a)? {
             let (old, new) = (structure::check_code(kind, a.req("id"))?, structure::check_code(kind, a.req("new_id"))?);
             let known = structure::code_overview(prj);
@@ -552,7 +554,7 @@ fn after_box_change(prj: &mut Project, before: &Project, page: usize, id: u64) -
 }
 
 fn add_structure_box(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
         let i = editable(prj, a.req("page"))?;
         let before = prj.clone();
         let mut b = structure_boxes::new_box(prj, corner(a, 1, P::default()), corner(a, 2, P::default()), Dt::default(), "");
@@ -564,7 +566,7 @@ fn add_structure_box(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn update_structure_box(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
         let i = editable(prj, a.req("page"))?;
         let id = a.int("id").unwrap_or_default() as u64;
         let before = prj.clone();
