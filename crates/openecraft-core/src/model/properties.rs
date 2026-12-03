@@ -114,6 +114,10 @@ pub struct PropDef {
     pub inherit_from_region: bool,
     #[serde(skip)]
     pub builtin: bool,
+    /// The format that computes the value of a block property (roadmap 2.7); empty = a
+    /// stored property.
+    #[serde(skip_serializing_if = "FormatDef::is_empty")]
+    pub format: FormatDef,
     /// Computed or taken from the model, cannot be changed.
     #[serde(skip)]
     pub read_only: bool,
@@ -126,6 +130,35 @@ pub struct PropDef {
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "crate::model::extra::Extra::is_empty")]
     pub extra: crate::model::extra::Extra,
+}
+
+/// The format of a block property: its text in the format language and the properties
+/// its names are bound to, so that renaming a property keeps the format's meaning
+/// (`block_format`). Plain data: the model does not know the language.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FormatDef {
+    /// Version of the language the text was written for (`format_lang::LANGUAGE_VERSION`).
+    pub version: u32,
+    pub text: String,
+    /// The names of the text that stand for a property, by byte range.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub bindings: Vec<Binding>,
+}
+
+impl FormatDef {
+    /// No format: the property is stored.
+    pub fn is_empty(&self) -> bool {
+        self.text.trim().is_empty()
+    }
+}
+
+/// A name in the text of a format (`start..end`, bytes) and the property it stands for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Binding {
+    pub start: usize,
+    pub end: usize,
+    pub id: PropId,
 }
 
 /// Permanent identity of a property definition. 0 = none; 1..[`PropId::FIRST_CUSTOM`]

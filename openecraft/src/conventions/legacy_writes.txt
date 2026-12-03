@@ -39,7 +39,7 @@ crates/openecraft-api/src/builtin/plc.rs 3
 crates/openecraft-api/src/builtin/plugs.rs 3
 crates/openecraft-api/src/builtin/potentials.rs 1
 crates/openecraft-api/src/builtin/process.rs 5
-crates/openecraft-api/src/builtin/properties.rs 23
+crates/openecraft-api/src/builtin/properties.rs 24
 crates/openecraft-api/src/builtin/racks.rs 1
 crates/openecraft-api/src/builtin/reports.rs 2
 crates/openecraft-api/src/builtin/rooms.rs 2
@@ -79,7 +79,7 @@ crates/openecraft-core/src/device_boxes.rs 7
 crates/openecraft-core/src/document.rs 1
 crates/openecraft-core/src/dxf_import.rs 1
 crates/openecraft-core/src/dxf_import/symbols.rs 1
-crates/openecraft-core/src/electrofluid.rs 2
+crates/openecraft-core/src/electrofluid.rs 1
 crates/openecraft-core/src/engine/ctx.rs 3
 crates/openecraft-core/src/engine/object.rs 6
 crates/openecraft-core/src/engine/op.rs 3
@@ -93,7 +93,7 @@ crates/openecraft-core/src/functions.rs 3
 crates/openecraft-core/src/graphics.rs 4
 crates/openecraft-core/src/grid.rs 1
 crates/openecraft-core/src/grips.rs 2
-crates/openecraft-core/src/harness.rs 2
+crates/openecraft-core/src/harness.rs 1
 crates/openecraft-core/src/harness/topology.rs 2
 crates/openecraft-core/src/history.rs 5
 crates/openecraft-core/src/inspection.rs 4
@@ -138,7 +138,7 @@ crates/openecraft-core/src/pdf_comments.rs 1
 crates/openecraft-core/src/pinout.rs 1
 crates/openecraft-core/src/plc.rs 7
 crates/openecraft-core/src/plc/channels.rs 5
-crates/openecraft-core/src/plc_hw.rs 10
+crates/openecraft-core/src/plc_hw.rs 9
 crates/openecraft-core/src/plugs.rs 2
 crates/openecraft-core/src/preplanning.rs 8
 crates/openecraft-core/src/production.rs 2
@@ -146,7 +146,7 @@ crates/openecraft-core/src/project_templates.rs 1
 crates/openecraft-core/src/project_templates/starters.rs 2
 crates/openecraft-core/src/project_wizard/build.rs 8
 crates/openecraft-core/src/projects.rs 2
-crates/openecraft-core/src/properties.rs 14
+crates/openecraft-core/src/properties.rs 15
 crates/openecraft-core/src/props.rs 6
 crates/openecraft-core/src/render/cable_labels.rs 1
 crates/openecraft-core/src/report_blocks.rs 5
@@ -183,6 +183,7 @@ crates/openecraft-core/src/singleline.rs 6
 crates/openecraft-core/src/sizing.rs 1
 crates/openecraft-core/src/strips.rs 12
 crates/openecraft-core/src/structure.rs 5
+crates/openecraft-core/src/structure/tag_fields.rs 1
 crates/openecraft-core/src/structure_boxes.rs 2
 crates/openecraft-core/src/subproject.rs 5
 crates/openecraft-core/src/symlib/ema.rs 3
