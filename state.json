@@ -195,19 +195,17 @@
    "lane": "A",
    "on": {},
    "sha": "1c0d50b129b934c2b2a3d81bc9533b1ec47d97c0"
-  }
- },
- "returned": {
+  },
   "feat/typed-last-areas": {
-   "at": 1796292686.4156444,
-   "files": [
-    "openecraft/src/conventions/legacy_writes.txt"
-   ],
+   "at": 1796307007.8792372,
    "lane": "A",
-   "sha": "294de0a9dd88ad22344e9ec836a7ba89515f4378",
-   "why": "conflicts with arch/next or a branch queued before it"
+   "on": {
+    "feat/typed-large-areas": "1c0d50b129b934c2b2a3d81bc9533b1ec47d97c0"
+   },
+   "sha": "ef3f3989a85c5249bcc13a3ac5700dcdabe3a404"
   }
  },
+ "returned": {},
  "sick": {},
  "train": {
   "lane": "A",
