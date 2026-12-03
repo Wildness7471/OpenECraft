@@ -5,7 +5,7 @@ Lane A owns roadmap [2.3](../plans/2-3-operations.md) (operations) from PR 4 to 
 queries, the navigator and commands that no open pull request claims. Pull requests go into `arch/next`, titled
 `[A] <item>: <title>`.
 
-State on 2026-12-02.
+State on 2026-12-03, 04:20.
 
 ## Items
 
@@ -19,8 +19,13 @@ State on 2026-12-02.
 | 2.3 PR 7 | #72 | `feat/typed-devices` | Merged, train 12 (arch/next `ca915013`): devices commands typed (`TypedOp::Device` keyed by tag, `PartRow`); 4 commands stay legacy |
 | 2.3 PR 8 | #73 | `feat/typed-structure` | Merged, train 12: `TypedOp::SetField`; sections, cross references, structure commands typed; `set_page`, `rename_structure`, structure boxes wait on id-keyed device ops |
 | Upstream sync 1 | #77 | `sync/upstream-1` | Merged (arch/next `eb0047e2`): upstream master `701aa58c` |
-| 2.3 PR 9 | #85 | `feat/typed-drawing` | Claimed, building: drawing commands |
-| 2.3 PR 10 | #86 | `feat/typed-wiring` | Claimed, building: wiring commands |
+| 2.3 PR 9 | #85 | `feat/typed-drawing` | Merged; step tests #94 merged |
+| 2.3 PR 10 | #86 | `feat/typed-wiring` | Merged |
+| 2.3 PR 11 | #101 | `feat/typed-terminals` | Merged |
+| 2.3 PR 12 | #103 | `feat/typed-small-areas` | Merged: 13 small areas |
+| 2.3 PR 13 | #104 | `feat/typed-medium-areas` | Queued, in the 04:10 train: 14 medium areas; `place_installation`, `generate_meter_cabinet` stay legacy |
+| 2.3 PR 14 | #106 | `feat/typed-large-areas` | Sent back 04:10: conflicts in `engine/ctx.rs` (FIELD_OPS) and `legacy_writes.txt`; remerge arch/next (keep both sides), queue again first |
+| 2.3 PR 15 | #107 | `feat/typed-last-areas` | Sent back 04:11, same conflicts; remerge after #106 lands, queue again; adds the fix-ups (glands, structure boxes) inside `ctx.edit` in host.rs `run_txn` |
 | 2.3 PR 11 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
@@ -32,13 +37,25 @@ State on 2026-12-02.
 | 2.4 B5 | #58 | `feat/query-reports` | Merged, train 10; rack elevation and PV strings declare their reads, the other reports are on the ratchet `reads_everything.txt` |
 | 2.4 B6 | #59 | `feat/query-checks` | Merged, train 10; checks have a local / global scope; 41 checks on the ratchet |
 | 2.4 C1a | #74 | `feat/query-session` | Merged, train 12: session counters, stale flag, warm index snapshot |
-| 2.4 C1b | #87 | `feat/query-session-db` | Claimed, building: change sets into the query databases, lazy getters, db-only snapshot |
-| 2.4 C2, C3 | | | After C1 |
+| 2.4 C1b | #87 | `feat/query-session-db` | Merged |
+| 2.4 C2 | #97 | `refactor/query-facade-clients` | Merged |
+| 2.4 C3 | #99 | `refactor/query-delete-legacy` | Merged: legacy path removed, randomised incremental-equals-full test |
 | 2.4 D1 to D3 | | | Wait on 2.3, 2.6 / 2.7 and 1.1 |
 | 2.45 PR 1 | #45 | `refactor/core-base` | Merged (from lane D) |
 | 2.45 PR 2 | #65 | `refactor/core-formats` | Merged, train 11 (arch/next `6e9b236b`) |
-| 2.45 PR 3 | | | After PR 2: analysis with checks and reports (from lane D) |
-| 2.46 | | | After the editor's part of 2.3 PR 6 to N (from lane D) |
+| 2.45 PR 3 | #91, #95, #96 | `refactor/core-analysis*` | Merged in three slices: crate `openecraft-analysis` |
+| 2.46 PR 1 to 3 | #98, #100, #102 | `refactor/panes-without-app*` | Merged: ratchet `panes_on_app.txt`, 12 panes moved |
+| 2.46 PR 4 | #105 | `refactor/panes-without-app-4` | Queued, in the 04:10 train: harness, preplanning, process, templates; their writes still use `legacy_mut()` |
+
+## Resume point (2026-12-03, stopped on request)
+
+- Running: the 04:10 train with #105 and #104; the watch runs on this computer. Let it finish.
+- Next: remerge `feat/typed-large-areas` (#106) with arch/next, keep both sides in `engine/ctx.rs` and
+  `legacy_writes.txt`, `git lanes ready`; after it merges the same for `feat/typed-last-areas` (#107).
+- Then: 2.3 `place_installation` and `generate_meter_cabinet`, the remaining `legacy_writes.txt` lines, editor
+  canvas tools and drag txn, 2.3 last (remove `Op::Legacy`); 2.46 PR 5+ (move the PR 4 panes' writes to
+  `Session::edit`, the rest of `panes_on_app.txt`); 2.4 D1 after 2.3.
+- Worktree ownership flips back to the Entra ID owner (seen in `lanes-train` at 04:00): retake with takeown.
 
 ## Notes
 
