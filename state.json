@@ -221,7 +221,14 @@
    "at": 1796307243.7776277
   }
  },
- "ready": {},
+ "ready": {
+  "feat/structure-refs": {
+   "at": 1796315562.008267,
+   "lane": "B",
+   "on": {},
+   "sha": "ecdf463e2078eb075c17eb9b82e49f66390a9e65"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
