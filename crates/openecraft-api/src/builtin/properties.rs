@@ -5,10 +5,12 @@ use crate::builtin::common::int_in;
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
+use openecraft_core::block_format;
+use openecraft_core::format_lang::Value as FormatValue;
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use openecraft_core::model::{ArrangedKind, Project};
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue};
+use openecraft_core::properties::{self, DataType, FormatDef, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue};
 use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
@@ -73,8 +75,15 @@ pub static COMMANDS: &[Spec] = &[
             optional("bounds", Kind::Str, tr_const!("Smallest and largest value as min..max, either side may be left out")),
             optional("pattern", Kind::Str, tr_const!("Regular expression a value has to match")),
             optional("overrides", Kind::Str, tr_const!("Levels at which a value may be set, separated by commas: project, function, object (default: all; library: none)")),
+            optional("format", Kind::Str, tr_const!("Format that computes the value (a block property); an empty text removes it, without it a format stays as it is. A value set at an allowed override level wins over it")),
         ],
         run: define_property,
+    },
+    Spec {
+        name: "eval_format",
+        help: tr_const!("Evaluates a format for an object: its value, the steps taken, the properties it read and the errors"),
+        params: &[OBJECT, param("text", Kind::Str, tr_const!("The format, e.g. join(\" / \", name, device.rated_voltage)"))],
+        run: eval_format,
     },
     Spec {
         name: "rename_property",
@@ -246,6 +255,7 @@ fn def_json(d: &PropDef) -> Value {
         "choices": d.choices,
         "indices": d.indices,
         "read_only": d.read_only,
+        "format": d.format.text,
         "builtin": d.builtin,
         "overrides": OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).map(OverrideLevel::key).collect::<Vec<_>>(),
     })
@@ -313,10 +323,35 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
             Some(text) => OverrideLevel::parse_list(text)?,
             None => Vec::new(),
         },
+        // Redefining a property without a format keeps its format; an empty one removes it.
+        format: FormatDef {
+            text: match a.str("format") {
+                Some(text) => text.to_string(),
+                None => properties::def(prj, key).map(|d| d.format.text.clone()).unwrap_or_default(),
+            },
+            ..Default::default()
+        },
         ..Default::default()
     };
     properties::define(prj, d)?;
     Ok(def_json(properties::def(prj, key).unwrap()))
+}
+
+fn eval_format(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let obj = Object::parse(prj, a.req("object"))?;
+    let text = a.req("text");
+    match block_format::evaluate_text(prj, &obj, text) {
+        Err(e) => Ok(json!({ "object": obj.title(prj), "text": "", "type": "error", "steps": 0, "reads": [], "errors": [block_format::describe(text, &e)] })),
+        Ok(c) => {
+            let errors: Vec<String> = match &c.value {
+                FormatValue::Error(m) => vec![m.clone()],
+                _ => Vec::new(),
+            };
+            let shown = if errors.is_empty() { c.value.text() } else { block_format::ERROR_TEXT.to_string() };
+            let reads: Vec<Value> = c.reads.iter().map(|r| json!({ "object": r.object, "property": r.key })).collect();
+            Ok(json!({ "object": obj.title(prj), "text": shown, "type": c.value.kind(), "steps": c.steps, "reads": reads, "errors": errors }))
+        }
+    }
 }
 
 fn rename_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -386,6 +421,7 @@ fn get_properties(prj: &mut Project, a: &Args) -> Result<Value, String> {
                 "origin": origin_key(properties::origin(prj, &obj, &k)),
                 "overridden": properties::overridden(prj, &obj, &k),
                 "editable": d.editable() && d.class != ObjectClass::Part,
+                "error": block_format::error(prj, &obj, &k),
             })
         });
     let function = properties::function_def(prj, &obj).map(|f| f.key.clone());
