@@ -48,11 +48,19 @@
    "at": 1796256318.3962705,
    "lane": "A",
    "sha": "f02f7cefc86f19c0c26b33de400459dc41d82a21"
+  },
+  "refactor/core-analysis": {
+   "at": 1796257974.5643668,
+   "lane": "A",
+   "sha": "13b530e95f365ea75142a06f4aa6d98e1c0287ff"
   }
  },
  "passed": {
   "118f9b664a2e1ba2406c0ab87b93e4e38bf74217": {
    "at": 1796249232.7237957
+  },
+  "2d3a99041b308591918c3f778fee8c39e2a2eb76": {
+   "at": 1796257974.564368
   },
   "6a8b134329a75951ae7b012e276bdf684dbe42ec": {
    "at": 1796246803.7025135
@@ -67,14 +75,7 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {
-  "refactor/core-analysis": {
-   "at": 1796256956.9392538,
-   "lane": "A",
-   "on": {},
-   "sha": "13b530e95f365ea75142a06f4aa6d98e1c0287ff"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
