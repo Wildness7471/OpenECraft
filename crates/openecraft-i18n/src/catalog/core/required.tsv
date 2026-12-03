@@ -2418,6 +2418,7 @@ green-yellow	grün-gelb	vert-jaune	verde-amarillo
 grey	grau	gris	gris
 heat exchanger {} W/K	Wärmetauscher {} W/K	échangeur thermique {} W/K	intercambiador de calor {} W/K
 hidden ids added to {} devices	Versteckte IDs wurden {} Geräten hinzugefügt	identifiants cachés ajoutés à {} appareils	identificadores ocultos añadidos a {} aparatos
+hidden ids added to {} structure identifiers	Versteckte IDs wurden {} Strukturkennzeichen hinzugefügt	identifiants cachés ajoutés à {} identifiants de structure	identificadores ocultos añadidos a {} identificadores de estructura
 hidden ids added to {} user properties	Versteckte IDs wurden {} benutzerdefinierten Eigenschaften hinzugefügt	identifiants cachés ajoutés à {} propriétés personnalisées	identificadores ocultos añadidos a {} propiedades definidas por el usuario
 high	hoch	haute	alta
 implemented	umgesetzt	réalisée	implementada

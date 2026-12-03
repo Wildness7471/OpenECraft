@@ -69,9 +69,10 @@ pub use arrangement::*;
 pub mod extra;
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
-/// ([`crate::properties::rows`]). Files of the formats 1 to 3 are converted when
-/// opened ([`crate::archive::convert`]).
-pub const FORMAT: u32 = 4;
+/// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
+/// structure identifier ([`crate::structure::segments`]). Files of the formats 0 to 4
+/// are converted when opened ([`crate::archive::convert`]).
+pub const FORMAT: u32 = 5;
 /// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
 pub const ID_SLOT: u64 = 1024;
 /// Number of those places.
