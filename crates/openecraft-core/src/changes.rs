@@ -70,7 +70,7 @@ impl ChangeSet {
         let mut set = ChangeSet::default();
         for op in ops {
             match op {
-                Op::Legacy(p) | Op::Rebase(p) => set.extend(&ChangeSet::of_patch(p)),
+                Op::Rebase(p) => set.extend(&ChangeSet::of_patch(p)),
                 Op::ReplaceProject => return ChangeSet::all(),
                 Op::Typed(t) => set.of_typed(t),
             }

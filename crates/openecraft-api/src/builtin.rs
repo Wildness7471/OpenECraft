@@ -275,11 +275,10 @@ pub fn add_ctx_commands(reg: &mut Registry, specs: &[CtxSpec]) -> Result<(), Str
 }
 
 /// The built-in commands converted to typed operations, one line per area: each is a
-/// [`CtxSpec`] of its area, and a step it makes in a history holds no `Op::Legacy` (debug
-/// and test builds panic; `Plugins::add` refuses a listed command without a context body).
-/// An area moves its commands from its `Spec` table to a `CtxSpec` table, changes the
-/// project through the `Ctx` (`legacy_edit` where an helper still needs a `&mut Project`)
-/// and adds the names that need no `legacy_edit` here (docs/architecture.md).
+/// [`CtxSpec`] of its area, and a step it makes in a history never sets the pages, device rows
+/// or parts whole (debug and test builds panic; `Plugins::add` refuses a listed command without
+/// a context body). An area moves its commands from its `Spec` table to a `CtxSpec` table,
+/// changes the project through the `Ctx` and adds their names here (docs/architecture.md).
 pub const TYPED: &[&str] = &[
     // pages
     "delete_page", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_cross_references",

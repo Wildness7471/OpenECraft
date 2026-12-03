@@ -1,10 +1,10 @@
 //! Undo / redo of a project edited in place: every committed change of the project
 //! (from the canvas, the property panel, dialogs, ...) becomes one undo step. A thin
 //! wrapper over the [`Engine`]: `track` finds what changed by comparison and applies it
-//! as one `Op::Legacy` transaction (`docs/roadmap/plans/2-3-operations.md`).
+//! as one transaction of typed ops (`engine::diff`, `docs/roadmap/plans/2-3-operations.md`).
 
 use crate::changes::ChangeSet;
-use crate::engine::{ClientId, Engine, Log, Op, Origin, Patch, Txn};
+use crate::engine::{ClientId, Engine, Log, Op, Origin, Txn};
 use crate::model::Project;
 
 const MAX_STEPS: usize = 200;
@@ -66,13 +66,16 @@ impl History {
         if !can_commit {
             return false;
         }
-        let Some(patch) = Patch::between(self.engine.project(), prj) else { return false };
-        let txn = Txn::new(self.client, self.origin, command, self.time_ms, vec![Op::Legacy(Box::new(patch))]);
+        let ops: Vec<Op> = crate::engine::diff(self.engine.project(), prj).into_iter().map(Op::Typed).collect();
+        if ops.is_empty() {
+            return false;
+        }
+        let txn = Txn::new(self.client, self.origin, command, self.time_ms, ops);
         let done = self.engine.apply(txn).is_ok();
         self.stepped(done)
     }
 
-    /// The commands whose steps must hold no `Op::Legacy` (see [`Engine::with_typed`]).
+    /// The commands whose steps must not set the pages, device rows or parts whole (see [`Engine::with_typed`]).
     pub fn set_typed(&mut self, typed: &'static [&'static str]) {
         self.engine.set_typed(typed);
     }
