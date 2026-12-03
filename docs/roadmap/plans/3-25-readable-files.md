@@ -48,13 +48,13 @@ stays fast at any project size.
 Plant A/
   Plant A.oecproj
   project.json                 index: layout version, page order, small project-wide fields
-  pages/17.json                the page's engineering content (always)
-  pages/17.graphics.json       the page's drawn content (only when the page has any)
-  data/devices/0.json          devices with IDs 0 to 1,023 of client 0
-  data/devices/1.json          IDs 1,024 to 2,047
-  data/devices/3.0.json        client 3, IDs 0 to 1,023 of its range
-  data/devices/52.json         a record above the size limit, alone
-  data/cables/0.json  data/strips/0.json  data/plugs/0.json  data/plc_cards/0.json  data/harnesses/0.json
+  pages/0.17.json              the engineering content of page 0.17 (always)
+  pages/0.17.graphics.json     its drawn content (only when the page has any)
+  data/devices/0.0-1023.json   devices 0.0 to 0.1023 (client 0)
+  data/devices/0.1024-2047.json
+  data/devices/3.0-1023.json   devices 3.0 to 3.1023 (client 3)
+  data/devices/0.52.json       device 0.52 alone: a record above the size limit
+  data/cables/0.0-1023.json  data/strips/…  data/plugs/…  data/plc_cards/…  data/harnesses/…
   data/parts/SIE.json          the parts of one manufacturer prefix (part numbers are keys)
   data/structure.json  data/layout.json  …   one file per project-wide area, as today
   library/  documents/  models/  journal/  history/  .cache/
@@ -64,11 +64,13 @@ Plant A/
 
 | Records | Group by | File | Why |
 | --- | --- | --- | --- |
-| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | ID range: counter / 1,024, per client | `data/<kind>/<n>.json`, `data/<kind>/<client>.<n>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
+| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | ID range: counter / 1,024, per client | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
 | Keyed by part number | Manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>.json` | Part numbers never change; readable; matches the manufacturer folders of the library |
 | Project-wide areas | – | `data/<area>.json` | Unchanged |
 
 - A group file is a JSON object keyed by ID (or part number), sorted, one record after the other.
+- **File names tell what a file holds:** a range (`0.0-1023`) is a group, an ID (`0.52`) is one record; an ID never
+  contains `-`, so the two never clash, and the range also shows the group size.
 - **Large records** above 64 KB in the canonical form get a file of their own, `data/<kind>/<id>.json`, and leave
   their group; one that shrinks below 48 KB goes back (no flapping at the limit).
 - **Order** of a list whose order means something (cables in the cable list) stays in `data/<kind>/order.json`;
@@ -117,6 +119,13 @@ One writer (`storage::canonical`) for every split file, so the same project alwa
 
 ### 4. References and names
 
+- **Written form of IDs (decided 2026-12-03):** `"client.counter"`, a JSON string, always with both parts:
+  `"0.17"` is object 17 of client 0, `"3.17"` object 17 of client 3. In memory the ID stays the 64-bit number of
+  [ADR 0001](../../adr/0001-object-ids.md) (`client × 2⁴⁷ + counter`); the strings exist only in the files and are
+  read once on open (not at all from the open cache). Reasons: readable (whose object it is), safe in JavaScript,
+  which loses precision above 2⁵³, easy to search (`grep '"3.17"'`). Measured: reading a million records with two IDs
+  each took 111 ms with numbers and 111 ms with strings (serde_json, release build), and the files were 11 % smaller
+  with strings. Readers of layout 1 numbers keep working through the conversion.
 - Objects that people rename (devices, functions, pages, cables, structure identifiers) are referenced by ObjectId
   (plan 2.2's store form). Parts by part number and library items by key, both stable by design; properties by name.
 - A record's name or tag is its second line, so `grep '"tag": "-K1"' data/devices` finds it.
@@ -126,7 +135,7 @@ One writer (`storage::canonical`) for every split file, so the same project alwa
 ## Steps (each a pull request: buildable, tested, editor, CLI/MCP and website work as before)
 
 **PR 1 (M). Canonical writer.** `storage::canonical` replaces `line` for every split file; the `skip_serializing_if`
-audit of `Page`, `SymbolInst`, `Wire`, `DeviceData`, `Cable` and the rest; whole numbers without `.0`. `LAYOUT` 2;
+audit of `Page`, `SymbolInst`, `Wire`, `DeviceData`, `Cable` and the rest; whole numbers without `.0`; IDs written as `"client.counter"` strings. `LAYOUT` 2;
 layout 1 still reads. Tests: same bytes after a second save, a default object writes only its keys, every example
 project round-trips, a one-symbol move is a one-line diff.
 
@@ -186,12 +195,7 @@ benchmark at three sizes. PR 7: `show_file` names every ID of a page and a group
 
 ## Open questions for the maintainer
 
-1. **Written form of IDs:** ADR 0001 makes an ID `client × 2⁴⁷ + counter`. Write it as the number (`422212465065985`
-   for client 3) or as `"3.17"`? The text is readable and safe in JavaScript, which loses precision above 2⁵³; the
-   number is what the code holds. Proposed: `"client.counter"` in the files, the number in memory. Speed is no
-   argument either way: reading a million records with two IDs each took 111 ms with numbers and 111 ms with
-   `"c.n"` strings (serde_json, release build, 2026-12-03), and the files were 11 % smaller with strings; the
-   strings exist only in the files and are turned into numbers once on open (not at all from the open cache).
+1. ~~Written form of IDs~~: decided 2026-12-03, `"client.counter"` strings ([section 4](#4-references-and-names)).
 2. **Group size** 1,024 or 4,096 (PR 6 measures both).
 3. **Folder names:** keep `data/<kind>/` or move the kinds to the top of the project folder (`devices/`, `cables/`)?
    Proposed: keep `data/`, so the top shows the project file, pages, data, library, documents and models.

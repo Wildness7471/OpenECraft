@@ -30,6 +30,9 @@ never collide.
   ([ADR 0006](0006-standards-as-library-items.md)).
 - Pasting between projects, or merging two projects, gives the copies new IDs and keeps a map from old to new.
 - Needs a file format change; whether it is a new format number is decided in item 0.6.
+- **Written form** (added 2026-12-03): in the project's files an ID is the string `"client.counter"`, always with both
+  parts (`"0.17"`, `"3.17"`), so it is readable and safe in JavaScript; in memory it is the 64-bit number. A file named
+  by an ID uses the same form (`pages/0.17.json`). Plan [3.25](../roadmap/plans/3-25-readable-files.md).
 
 ## Consequences
 

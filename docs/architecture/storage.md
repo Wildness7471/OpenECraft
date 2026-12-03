@@ -16,7 +16,7 @@ Plant A/
                              object per line) and, when the page has drawn content, its graphics file
                              (`17.graphics.json`: lines, shapes, free texts, dimensions, pictures)
   data/                      records (devices, cables, terminal strips, …) grouped by ObjectId range, 1,024 per
-                             file (`devices/0.json`); parts by manufacturer; one file per area of the project-wide data
+                             file (`devices/0.0-1023.json`); parts by manufacturer; one file per area of the project-wide data
   journal/                   the operation journal: operations not yet folded into the files (not in git)
   revisions/                 revision snapshots: the list of file hashes at each revision and the files that
                              changed, once each by hash
@@ -150,8 +150,8 @@ are generated, and their user data sits on definition points of the page ([domai
 
 | Part | Design |
 | --- | --- |
-| Pages | Engineering file `pages/<id>.json`: the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one object per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
-| Records | Grouped by ObjectId range, 1,024 per file and one group per client number: `data/<kind>/<n>.json`, `data/<kind>/<client>.<n>.json`; a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
+| Pages | Engineering file `pages/<id>.json` (`pages/0.17.json`): the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one object per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
+| Records | Grouped by ObjectId range, 1,024 per file and one group per client number: `data/<kind>/<client>.<first>-<last>.json` (`devices/0.0-1023.json`); a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
 | Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
 | Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
 | Multilingual values | A small JSON object per value, one entry per language |
@@ -166,7 +166,8 @@ them all: a 2,000-page project with 80,000 devices is 84,000 files with one file
 groups. Files are written to a temporary file and renamed, through the save journal, so a save is all or nothing.
 Plan [3.25](../roadmap/plans/3-25-readable-files.md) builds this form.
 
-**Every object is keyed by a hidden ID.** No user-facing value is ever a key or a reference.
+**Every object is keyed by a hidden ID.** No user-facing value is ever a key or a reference. In the files an ID is
+written `"client.counter"` (`"3.17"`: object 17 of client 3); in memory it is a 64-bit number ([ADR 0001](../adr/0001-object-ids.md)).
 
 - Every object has a hidden ID: objects, geometry, connectivity, links, operations, snapshots, library items,
   documents and models. A record's file is named by its ID.

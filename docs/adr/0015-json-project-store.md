@@ -31,10 +31,10 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   `pages/`, `data/`, beside `library/`, `documents/` and `models/` as before. `.oec` (one file) and `.oecz` (an
   archive) are the same project in one file. There is no SQLite project store.
 - **Readable diffs.** Records are keyed and named by ObjectId ([ADR 0001](0001-object-ids.md)), not by tag, so a
-  rename changes one value. Every file is written in one canonical form: one property per line for a record, one
+  rename changes one value; IDs are written `"client.counter"` (`"3.17"`). Every file is written in one canonical form: one property per line for a record, one
   object per line for the placed objects of a page (a symbol, a wire), a fixed key order and defaults left out, so a
   change is a one-line diff and the merge driver merges by line and record.
-- **Few files.** Records are grouped by ID range into files of 1,024 (`data/devices/0.json`, one group per client
+- **Few files.** Records are grouped by ID range into files of 1,024 (`data/devices/0.0-1023.json`, one group per client
   number), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
   wires, definition points, everything a check, report or connection reads) and, only when it has any, its drawn
   content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 2,100 files instead of
