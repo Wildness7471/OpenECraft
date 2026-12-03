@@ -18,6 +18,7 @@
 //! everywhere; ids are resolved at the end of [`Project::read_json`] ([`reading`]).
 
 use crate::model::structure::{Aspect, Dt, Structures};
+use crate::model::structure_levels::Held;
 use crate::model::preplanning::Segment;
 use crate::model::report_blocks::ReportBlock;
 use crate::model::{Page, Project};
@@ -384,8 +385,12 @@ impl Project {
             by_id[s.aspect as usize].entry(s.id).or_insert_with(|| clean(&s.identifier));
         }
         let mut replaced = 0;
-        // The holders of `Project::visit_levels` are those written by row.
-        self.visit_levels(&mut |_, aspect, text| {
+        // The levels of `Project::visit_levels` are those written by row; the patterns (the filters of the work
+        // areas) are plain text and never hold a stand-in.
+        self.visit_levels(&mut |held, aspect, text| {
+            if held == Held::Pattern {
+                return;
+            }
             let Some(id) = text.strip_prefix(PENDING_MARK).and_then(|n| n.parse::<u64>().ok()) else { return };
             *text = by_id[aspect as usize].get(&id).cloned().unwrap_or_else(|| missing_row_text(id));
             replaced += 1;

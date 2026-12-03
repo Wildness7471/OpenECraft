@@ -135,6 +135,14 @@ struct Renamed {
 /// Runs `rename_structure` as a step and takes it back and makes it again through the history: undo gives the project
 /// before and redo the one after, exactly. `None` when the command refuses (a tag that exists already).
 fn rename_step(p: &crate::Plugins, prj: &Project, aspect: Aspect, old: &str, new: &str, merge: bool) -> Option<Renamed> {
+    let done = rename_exact(p, prj, aspect, old, new, merge)?;
+    assert!(done.ops.iter().all(|o| matches!(o, openecraft_core::engine::Op::Typed(t) if !t.is_whole_objects())), "{old} -> {new}: the objects were set whole: {:?}", done.ops);
+    Some(done)
+}
+
+/// Like [`rename_step`] without the demand that no object is set whole: a rename to another parent adds or drops the
+/// rows of the parents with the sync after the command.
+fn rename_exact(p: &crate::Plugins, prj: &Project, aspect: Aspect, old: &str, new: &str, merge: bool) -> Option<Renamed> {
     use openecraft_core::engine::Origin;
     use openecraft_core::history::History;
     let mut work = prj.clone();
@@ -142,7 +150,6 @@ fn rename_step(p: &crate::Plugins, prj: &Project, aspect: Aspect, old: &str, new
     let args = json!({ "aspect": aspect.key(), "id": old, "new_id": new, "merge": merge });
     p.run_txn(p.command("rename_structure").unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap()).ok()?;
     let ops = h.log().entries().last().unwrap().txn.ops.clone();
-    assert!(ops.iter().all(|o| matches!(o, openecraft_core::engine::Op::Typed(t) if !t.is_whole_objects())), "{old} -> {new}: the objects were set whole: {ops:?}");
     let after = work.clone();
     for _ in 0..2 {
         h.undo(&mut work);
@@ -196,6 +203,34 @@ fn the_structure_part_of_a_rename_is_one_op_that_undoes_and_redoes_exactly_for_e
         }
     }
     assert!(steps > 100 && with_devices > 10, "{steps} steps, {with_devices} with devices");
+}
+
+#[test]
+fn a_rename_to_another_parent_adds_or_drops_parent_rows_and_undoes_and_redoes_exactly() {
+    let (p, _) = setup();
+    let mut prj = demo_project();
+    for (i, (function, location)) in [("A1.P2", "CAB1.L"), ("A1.P3.M", "CAB1"), ("B7.2.1", "FLD.S1"), ("A1", "FLD")].into_iter().enumerate() {
+        prj.pages[i].function = function.into();
+        prj.pages[i].location = location.into();
+    }
+    prj.normalize();
+    let (mut added, mut dropped, mut tried) = (0, 0, 0);
+    for seg in &prj.structures.segments {
+        let Some((up, join, last)) = openecraft_core::model::structure::split_level(seg.aspect, &seg.identifier) else { continue };
+        for new in [format!("ZQ8{join}{last}"), "ZQ9".to_string(), format!("A1{join}{last}X")] {
+            if prj.structures.segment(seg.aspect, &new).is_some() {
+                continue;
+            }
+            let Some(done) = rename_exact(&p, &prj, seg.aspect, &seg.identifier, &new, false) else { continue };
+            tried += 1;
+            assert!(done.after.structures.segment(seg.aspect, &seg.identifier).is_none(), "{} -> {new}", seg.identifier);
+            assert_eq!(segment_ops(&done.ops).len(), 1, "{} -> {new}", seg.identifier);
+            let has = |q: &Project, id: &str| q.structures.segment(seg.aspect, id).is_some();
+            added += usize::from(has(&done.after, "ZQ8") && !has(&prj, "ZQ8"));
+            dropped += usize::from(has(&prj, up) && !has(&done.after, up));
+        }
+    }
+    assert!(tried > 5 && added > 0 && dropped > 0, "{tried} tried, {added} with an added parent, {dropped} with a dropped parent");
 }
 
 #[test]
@@ -320,7 +355,7 @@ fn queries_after_a_rename_its_undo_and_its_redo_equal_a_full_rebuild() {
                 continue;
             }
             let what = format!("{name}: {old} -> {new}");
-           
+
             db.set_changes(h.changes_since(rev));
             let mut kept = db.analyse(&work);
             same(&work, &mut kept, &what);

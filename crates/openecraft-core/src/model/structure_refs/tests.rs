@@ -1028,6 +1028,8 @@ fn no_stand_in_survives_in_blocks_and_segments_in_any_reading_path() {
         v["report_blocks"][0]["function"] = json!(text);
         v["preplanning"]["segments"][0]["function"] = json!(text);
         v["preplanning"]["segments"][1]["location"] = json!({"id": 5});
+        // A pattern of a work area is plain text: a mark in it is no stand-in for a row.
+        v["structures"]["work_areas"] = json!([{"name": "w", "filter": {"function": text}}]);
         v["baselines"] = json!([{"name": "b", "project": {"report_blocks": [{"name": "x", "function": {"id": 5}}], "preplanning": {"segments": [{"id": 1, "location": {"id": 6}}]}}}]);
         for back in [
             Project::from_json(&v.to_string()).unwrap(),
@@ -1035,6 +1037,9 @@ fn no_stand_in_survives_in_blocks_and_segments_in_any_reading_path() {
             serde_json::from_value::<Project>(v.clone()).unwrap(),
             crate::archive::convert(&v.to_string()).unwrap().0,
         ] {
+            let mut back = back;
+            assert_eq!(back.structures.work_areas[0].filter.function, text, "the filter of a work area stays as it is");
+            back.structures.work_areas.clear();
             assert!(!serde_json::to_string(&back).unwrap().contains("\\u0001"), "{text:?}");
             assert!(!back.report_blocks[0].function.contains(mark) && !back.preplanning.segments[0].function.contains(mark));
             assert!(back.baselines[0].project.0.report_blocks[0].function.starts_with('?'));
