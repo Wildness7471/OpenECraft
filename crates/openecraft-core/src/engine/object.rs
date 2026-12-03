@@ -225,6 +225,7 @@ page_objects!(
     CableDef(CableDef) => cable_defs,
     Junction(Junction) => junctions,
     StructureBox(structure::StructureBox) => structure_boxes,
+    MacroBox(macro_box::MacroBox) => macro_boxes,
 );
 
 /// A known field of a kind of object. Until the property paths of roadmap 2.6 exist, this
@@ -524,6 +525,7 @@ fn count(pg: &Page, kind: ObjectKind) -> usize {
         ObjectKind::CableDef => pg.cable_defs.len(),
         ObjectKind::Junction => pg.junctions.len(),
         ObjectKind::StructureBox => pg.structure_boxes.len(),
+        ObjectKind::MacroBox => pg.macro_boxes.len(),
     }
 }
 

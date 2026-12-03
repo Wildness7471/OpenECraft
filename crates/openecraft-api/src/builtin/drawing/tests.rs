@@ -1,4 +1,79 @@
 use super::*;
+use crate::builtin::step_testing::{setup, step};
+use crate::builtin::TYPED;
+
+#[test]
+fn the_typed_drawing_commands_have_a_context_body() {
+    let (p, _) = setup();
+    for c in CTX_COMMANDS {
+        assert!(p.command(c.name).unwrap().ctx.is_some(), "{}", c.name);
+        assert!(TYPED.contains(&c.name), "{} is not typed", c.name);
+    }
+}
+
+/// Every typed drawing command, run in a chain on the demo project: only typed ops,
+/// undo and redo exact with the ids kept, the key of the page in the change set.
+#[test]
+fn drawing_commands_make_only_typed_ops() {
+    let (p, mut prj) = setup();
+    prj.pages.retain(|x| x.is_editable() && !x.locked);
+    let page = prj.pages[0].id;
+    let pg = prj.pages[0].name.clone();
+    let go = |prj: &mut Project, name: &str, args: Value| {
+        *prj = step(&p, prj, name, args, TYPED.contains(&name), &[page]);
+    };
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 300, "y": 200, "tag": "-K9"}));
+    let sym = prj.pages[0].symbols.last().unwrap().id;
+    go(&mut prj, "update_symbol", json!({"page": pg, "id": sym, "x": 310, "y": 210, "function_text": "Test"}));
+    go(&mut prj, "move_items", json!({"page": pg, "ids": [sym], "dx": 20, "dy": 0}));
+    go(&mut prj, "copy_items", json!({"page": pg, "ids": [sym], "dx": 0, "dy": 40}));
+    go(&mut prj, "add_wire", json!({"page": pg, "points": [[20, 10], [60, 10]]}));
+    let wire = prj.pages[0].wires.last().unwrap().id;
+    go(&mut prj, "update_wire", json!({"page": pg, "id": wire, "number": "W77"}));
+    go(&mut prj, "move_wire_end", json!({"page": pg, "id": wire, "end": "to", "x": 80, "y": 10}));
+    go(&mut prj, "add_text", json!({"page": pg, "x": 30, "y": 30, "text": "Hello"}));
+    let text = prj.pages[0].texts.last().unwrap().id;
+    go(&mut prj, "update_text", json!({"page": pg, "id": text, "text": "Bye", "bold": true}));
+    go(&mut prj, "align_items", json!({"page": pg, "ids": [sym, text], "align": "left"}));
+    go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
+    go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
+    go(&mut prj, "add_t_junction", json!({"page": pg, "x": 40, "y": 10, "direction": "down"}));
+    go(&mut prj, "add_corner", json!({"page": pg, "x": 220, "y": 30}));
+    go(&mut prj, "add_crossing", json!({"page": pg, "x": 240, "y": 40}));
+    go(&mut prj, "add_bridge", json!({"page": pg, "x": 260, "y": 50}));
+    go(&mut prj, "delete_items", json!({"page": pg, "ids": [text]}));
+}
+
+/// Cases outside the page objects: property values of a deleted symbol, a terminal level
+/// in a placed strip and a macro that brings property definitions.
+#[test]
+fn drawing_commands_with_side_tables_are_typed() {
+    use openecraft_core::model::prop_value::PropValue;
+    use openecraft_core::properties::{all_defs, define, ObjectClass, PropDef};
+    let (p, mut prj) = setup();
+    let pi = prj.pages.iter().position(|x| x.is_editable() && !x.locked && !x.symbols.is_empty()).unwrap();
+    let page = prj.pages[pi].id;
+    let pg = prj.pages[pi].name.clone();
+    let def = PropDef { key: "user.t".into(), name: "T".into(), class: ObjectClass::Function, ..Default::default() };
+    define(&mut prj, def).unwrap();
+    let prop = all_defs(&prj).find(|d| d.key == "user.t").unwrap().id;
+    let sym = prj.pages[pi].symbols[0].id;
+    prj.property_rows.set(sym, prop, 0, Some(PropValue::Text("x".into())));
+    let after = step(&p, &prj, "delete_items", json!({"page": pg, "ids": [sym]}), true, &[page]);
+    assert!(!after.property_rows.has_object(sym));
+
+    let list = openecraft_core::strips::terminals(&prj, "-X1");
+    let three = list.iter().find(|t| t.label == "3").unwrap().clone();
+    let tpg = prj.pages[three.page].name.clone();
+    step(&p, &prj, "update_symbol", json!({"page": tpg, "id": three.id, "label": "3@2"}), true, &[]);
+
+    let ids = [sym].into_iter().collect();
+    let m = serde_json::to_value(openecraft_core::macros::capture(&prj, pi, Some(&ids), "M").unwrap()).unwrap();
+    let mut bare = openecraft_core::sample::demo_project();
+    bare.property_db.properties.clear();
+    let bare_page = bare.pages[pi].id;
+    step(&p, &bare, "insert_macro", json!({"page": pg, "macro": m.to_string(), "x": 40, "y": 40}), true, &[bare_page]);
+}
 
 fn page_svg(prj: &Project, page: usize) -> String {
     openecraft_core::svg::page_svg_with(prj, &openecraft_core::analysis::Analysis::with_builtin(prj), page)

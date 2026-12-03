@@ -58,6 +58,9 @@ pub struct Session {
     /// The history revision whose change sets the analysis has taken
     /// ([`Session::analysis_outdated`]).
     analysis_rev: u64,
+    /// The history revision the queries of `cache` hold the project of; none: they hold
+    /// another project or none (the next build compares everything).
+    cache_rev: Option<u64>,
     /// The next `refresh` builds the analysis whatever changed ([`Session::invalidate`]).
     stale: bool,
     analysis_lang: openecraft_i18n::Lang,
@@ -177,6 +180,7 @@ impl Session {
             analysis: Analysis::default(),
             cache: Cache::default(),
             analysis_rev: 0,
+            cache_rev: None,
             stale: false,
             analysis_lang: openecraft_i18n::lang(),
             index: Index::default(),
@@ -229,6 +233,7 @@ impl Session {
         self.history.replace(&self.prj, "replace_project");
         self.mark_saved();
         self.replaced = true;
+        self.cache_rev = None;
         self.opening = None;
         self.open.clear();
         self.waiting = None;
@@ -574,9 +579,14 @@ impl Session {
             if self.replaced {
                 self.open_in_background(plugins.checks().cloned().collect(), plugins.reports().cloned().collect());
             } else {
+                // The queries take what the edits since their last build changed, not the whole project.
+                if let Some(rev) = self.cache_rev {
+                    self.cache.set_changes(self.history.changes_since(rev));
+                }
                 let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| std::mem::take(&mut self.analysis.routing));
                 self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {});
                 self.analysis_rev = self.history.rev;
+                self.cache_rev = Some(self.history.rev);
                 self.stale = false;
                 self.analysis_lang = lang;
                 if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
@@ -623,6 +633,7 @@ impl Session {
         let (rev, lang) = (self.history.rev, openecraft_i18n::lang());
         let prj = self.prj.clone();
         let mut cache = std::mem::take(&mut self.cache);
+        self.cache_rev = None;
         let job = {
             let shared = shared.clone();
             move || {
@@ -667,6 +678,7 @@ impl Session {
         match result {
             Ok((analysis, cache)) => {
                 self.cache = cache;
+                self.cache_rev = Some(rev);
                 if rev == self.history.rev && lang == openecraft_i18n::lang() {
                     self.analysis = analysis;
                     self.analysis_rev = rev;

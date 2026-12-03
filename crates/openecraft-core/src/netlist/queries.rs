@@ -18,6 +18,7 @@
 //! oracle of the equality tests.
 
 use super::*;
+use crate::changes::ChangeSet;
 use openecraft_query::{Db, Durability, Error, Query};
 use std::collections::HashMap;
 
@@ -130,19 +131,32 @@ pub struct NetQueries {
     symbols: Option<crate::model::symlib::SymbolList>,
     /// Scans run when the last sync began.
     mark: usize,
+    /// Pages the last sync compared with the ones held.
+    compared: usize,
 }
 
 impl NetQueries {
     /// Takes the project as the inputs of the queries; only what differs from the last
     /// call changes an input.
     pub fn sync(&mut self, prj: &Project) {
+        self.sync_changed(prj, None);
+    }
+
+    /// Like [`NetQueries::sync`] for a project that differs from the last one synced by
+    /// `changes` only: a page they do not name is not compared, the project beyond its
+    /// pages only when they name more than pages. `None`: compare everything.
+    pub fn sync_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) {
         self.mark = self.db.recomputed(SCAN.name);
+        self.compared = 0;
+        let beyond = changes.is_none_or(ChangeSet::beyond_pages);
         if self.symbols.as_ref().is_none_or(|s| !s.same_snapshot(&prj.symbols)) {
             self.symbols = Some(prj.symbols.clone());
             self.db.set_input("symbols", &(), prj.symbols.clone(), Durability::High);
         }
-        self.db.set_input("rest", &(), prj.without_pages(), Durability::High);
-        self.db.set_input("jumpers", &(), crate::strips::jumper_groups(prj), Durability::High);
+        if beyond {
+            self.db.set_input("rest", &(), prj.without_pages(), Durability::High);
+            self.db.set_input("jumpers", &(), crate::strips::jumper_groups(prj), Durability::High);
+        }
         let mut list: Pages = Vec::with_capacity(prj.pages.len());
         let mut seen = HashSet::new();
         for p in &prj.pages {
@@ -151,10 +165,14 @@ impl NetQueries {
             while !seen.insert(key) {
                 key = key.wrapping_add(0x9e37_79b9_7f4a_7c15);
             }
-            if self.pages.get(&key).is_none_or(|have| **have != *p) {
-                let new = Arc::new(p.clone());
-                self.pages.insert(key, new.clone());
-                self.db.set_input("page", &key, new, Durability::Low);
+            let kept = changes.is_some_and(|c| !c.page_may_differ(p.id)) && self.pages.contains_key(&key);
+            if !kept {
+                self.compared += 1;
+                if self.pages.get(&key).is_none_or(|have| **have != *p) {
+                    let new = Arc::new(p.clone());
+                    self.pages.insert(key, new.clone());
+                    self.db.set_input("page", &key, new, Durability::Low);
+                }
             }
             list.push((key, p.kind == PageKind::Schematic));
         }
@@ -166,6 +184,11 @@ impl NetQueries {
     /// Pages scanned again since the last [`NetQueries::sync`] (both netlists).
     pub fn scanned(&self) -> usize {
         self.recomputed(SCAN.name) - self.mark
+    }
+
+    /// Pages the last [`NetQueries::sync`] compared with the ones held.
+    pub fn compared(&self) -> usize {
+        self.compared
     }
 
     /// How often the query of this name ran since the first sync.
