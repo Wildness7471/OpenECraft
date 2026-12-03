@@ -237,7 +237,14 @@
    "at": 1796307243.7776277
   }
  },
- "ready": {},
+ "ready": {
+  "feat/released-revision": {
+   "at": 1796332719.4970343,
+   "lane": "B",
+   "on": {},
+   "sha": "e9c9b403313bba0829592d95eb56e8994c8f427b"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
