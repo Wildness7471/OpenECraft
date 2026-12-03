@@ -50,7 +50,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     assert!(back == prj && !archive && !conv.converted());
     assert!(read_project(&dir.join("none.oecp").display().to_string(), b"").is_err());
 
-    let zip = openecraft_core::archive::archive(&prj, &Default::default());
+    let zip = openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new());
     let (back, _, archive) = read_project("demo.oecz", &zip).unwrap();
     assert!(back == prj && archive);
 }

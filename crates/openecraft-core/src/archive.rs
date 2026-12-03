@@ -174,11 +174,6 @@ pub fn read_project(bytes: &[u8]) -> Result<(Project, Conversion), String> {
 /// The reports the PDF of an archive is drawn with (built-in and of plugins).
 pub type Reports = Vec<crate::ext::Report>;
 
-/// The built-in reports, for an archive written without the host's registry.
-pub fn builtin_reports() -> Reports {
-    crate::reports::builtin()
-}
-
 /// The PDF of an archive, drawn by the host's writer with the reports of its registry.
 pub(crate) fn pdf_with(pdf: PdfWriter, prj: &Project, reports: Reports) -> String {
     let mut an = Analysis::build(prj);
@@ -187,8 +182,9 @@ pub(crate) fn pdf_with(pdf: PdfWriter, prj: &Project, reports: Reports) -> Strin
 }
 
 /// Writes the project into an archive; its PDF has the built-in reports.
+#[cfg(test)]
 pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
-    archive_with(prj, opts, builtin_reports())
+    archive_with(prj, opts, crate::testkit::builtin_reports())
 }
 
 /// Writes the project into an archive; its PDF has the reports of a registry
