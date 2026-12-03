@@ -80,9 +80,8 @@ fn edit(prj: &mut Project, rng: &mut Rng) -> String {
         8 => {
             // the symbol library changes: a new definition, or a renamed one
             if prj.symbols.is_empty() || rng.below(2) == 0 {
-                let mut d = openecraft_core::model::symlib::UserSymbol::default();
-                d.key = format!("user.{}", prj.symbols.len());
-                prj.symbols.push(d);
+                let key = format!("user.{}", prj.symbols.len());
+                prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key, ..Default::default() });
             } else {
                 let i = rng.below(prj.symbols.len());
                 prj.symbols[i].name.push('x');
