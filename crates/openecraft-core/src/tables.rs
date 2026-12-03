@@ -818,21 +818,27 @@ pub fn matches(row: &Row, filter: &str) -> bool {
 }
 
 /// Replaces `find` by `replace` in column `column` of the given rows. Returns the
-/// number of changed cells and the problems.
+/// number of changed cells, the problems and the released pages of the rows it refused
+/// (all of them, so that one revision can take every row).
 /// An empty `find` sets the whole cell (fill).
 #[allow(clippy::too_many_arguments)]
-pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits) -> (usize, Vec<String>) {
-    let (mut changed, mut problems) = (0, Vec::new());
+pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits) -> (usize, Vec<String>, crate::model::released::Refusal) {
+    let (mut changed, mut problems, mut refused) = (0, Vec::new(), crate::model::released::Refusal::default());
     for r in rows {
         let Some(cell) = r.cells.get(column) else { continue };
         let new = if find.is_empty() { replace.to_string() } else if cell.contains(find) { cell.replace(find, replace) } else { continue };
         match set_cell(prj, open, kind, &r.key, column, &new, units) {
             Ok(true) => changed += 1,
             Ok(false) => {}
-            Err(e) => problems.push(format!("{}: {e}", r.cells.first().cloned().unwrap_or_default())),
+            Err(e) => {
+                if let Some(refusal) = crate::model::released::take(&e) {
+                    refused.merge(refusal);
+                }
+                problems.push(format!("{}: {e}", r.cells.first().cloned().unwrap_or_default()));
+            }
         }
     }
-    (changed, problems)
+    (changed, problems, refused)
 }
 
 #[cfg(test)]

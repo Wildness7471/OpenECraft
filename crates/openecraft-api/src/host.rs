@@ -13,11 +13,11 @@ use openecraft_i18n::tr_fmt;
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 
-/// Environment variable with folders of external plugins (separated like `PATH`).
 /// The parameter every built-in command that changes the project takes: yes to starting the next revision when the
 /// edit would change released pages (see [`Plugins::run_txn`]).
 pub const START_REVISION: &str = "start_revision";
 
+/// Environment variable with folders of external plugins (separated like `PATH`).
 pub const PLUGIN_PATH_VAR: &str = "OPENECRAFT_PLUGINS";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -41,6 +41,8 @@ pub struct Plugins {
     pub errors: Vec<String>,
     /// Command names of the front end itself, which plugins must not take.
     reserved: Vec<String>,
+    /// Today's date for a revision a command starts (`start_revision`); the front end sets it, this crate reads no clock.
+    pub today: Option<fn() -> String>,
 }
 
 impl Plugins {
@@ -221,11 +223,12 @@ impl Plugins {
         let args = crate::builtin::current_names(&command.name, args);
         params::check(&command.params, &args)?;
         let before = prj.clone();
+        openecraft_core::model::released::clear();
         let result = (command.run)(prj, &Args(&args));
         if result.is_err() {
             *prj = before;
         }
-        result
+        result.map_err(|e| openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()))
     }
 
     /// Like [`Plugins::run`], as one transaction of `history` named after the command and
@@ -246,7 +249,8 @@ impl Plugins {
         if let (Err(e), true) = (&run.0, args.get(START_REVISION).and_then(Value::as_bool).unwrap_or(false)) {
             if let Some(refusal) = openecraft_core::model::released::take(e).filter(|r| r.can_start_revision()) {
                 *prj = before.clone();
-                run = Self::attempt(command, history, prj, sync_ids, &args, Some(&refusal.pages));
+                let date = self.today.map(|f| f()).unwrap_or_default();
+                run = Self::attempt(command, history, prj, sync_ids, &args, Some((&refusal.pages, &date)));
             }
         }
         let (result, ops, fixups) = run;
@@ -254,7 +258,8 @@ impl Plugins {
             Ok(v) => v,
             Err(e) => {
                 *prj = before;
-                return Err(e);
+                // An edit of released pages that was not started: the error names the parameter.
+                return Err(openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()));
             }
         };
         if sync_ids {
@@ -300,15 +305,15 @@ impl Plugins {
     /// One run of `command` on `prj`, with the next revision started for the released pages `start` first. Gives its
     /// result, the ops of a command with a context body and the fixups that followed it.
     #[allow(clippy::type_complexity)]
-    fn attempt(command: &Command, history: &History, prj: &mut Project, sync_ids: bool, args: &Map<String, Value>, start: Option<&[u64]>) -> (Result<Value, String>, Option<Vec<openecraft_core::engine::Op>>, Option<(Vec<String>, openecraft_core::routing3d::glands::Glands)>) {
+    fn attempt(command: &Command, history: &History, prj: &mut Project, sync_ids: bool, args: &Map<String, Value>, start: Option<(&[u64], &str)>) -> (Result<Value, String>, Option<Vec<openecraft_core::engine::Op>>, Option<(Vec<String>, openecraft_core::routing3d::glands::Glands)>) {
         let mut fixups = None;
         let (result, ops) = match &command.ctx {
             Some(body) => {
                 let mut ctx = Ctx::new(prj);
                 let mut result = match start {
-                    Some(pages) => ctx.edit(|p| {
+                    Some((pages, date)) => ctx.edit(|p| {
                         let author = p.info.creator.clone();
-                        openecraft_core::revision::start_next(p, pages, "", &author).map(|_| ())
+                        openecraft_core::revision::start_next(p, pages, date, &author).map(|_| ())
                     }),
                     None => Ok(()),
                 }
@@ -337,9 +342,9 @@ impl Plugins {
             }
             None => {
                 let started = match start {
-                    Some(pages) => {
+                    Some((pages, date)) => {
                         let author = prj.info.creator.clone();
-                        openecraft_core::revision::start_next(prj, pages, "", &author).map(|_| ())
+                        openecraft_core::revision::start_next(prj, pages, date, &author).map(|_| ())
                     }
                     None => Ok(()),
                 };

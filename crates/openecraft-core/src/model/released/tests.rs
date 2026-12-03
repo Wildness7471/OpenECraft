@@ -37,12 +37,14 @@ fn a_subproject_that_is_back_holds_nothing() {
 }
 
 #[test]
-fn the_message_names_the_pages_and_the_parameter_and_gives_the_refusal_back_once() {
+fn the_message_names_the_pages_and_only_the_command_line_names_the_parameter_and_gives_the_refusal_back_once() {
     clear();
     let prj = locked_demo();
     let refusal = Refusal::of(&prj, prj.pages.iter().map(|p| p.id));
     let message = refusal.clone().refuse();
-    assert!(message.contains("start_revision") && refusal.names.iter().all(|n| message.contains(n.as_str())), "{message}");
+    assert!(!message.contains("start_revision") && refusal.names.iter().all(|n| message.contains(n.as_str())), "{message}");
+    let command = refusal.command_message();
+    assert!(command.contains("start_revision") && refusal.names.iter().all(|n| command.contains(n.as_str())), "{command}");
     assert_eq!(take("another error"), None);
     // The wrong text took it away: no refusal outlives its error.
     assert_eq!(take(&message), None);

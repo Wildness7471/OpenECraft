@@ -311,9 +311,24 @@ pub fn next_name(prj: &Project) -> String {
     if let Some(i) = open_revision(prj) {
         return prj.revisions[i].name.clone();
     }
-    let Some(last) = prj.revisions.last().map(|r| r.name.trim().to_string()) else {
-        return "A".into();
-    };
+    match prj.revisions.last() {
+        Some(last) => successor(&last.name),
+        None => "A".into(),
+    }
+}
+
+/// The name of the revision that takes a change of released pages ([`start_next`]): the open one, otherwise the
+/// next. A project without any revision releases `A` first, so the change goes into `B`.
+pub fn next_for_change(prj: &Project) -> String {
+    if prj.revisions.is_empty() {
+        return successor("A");
+    }
+    next_name(prj)
+}
+
+/// The name after `last`: A → B, Z → AA, 01 → 02.
+fn successor(last: &str) -> String {
+    let last = last.trim().to_string();
     if let Ok(n) = last.parse::<u32>() {
         return format!("{:0width$}", n + 1, width = last.len());
     }
@@ -383,6 +398,31 @@ pub fn start_next(prj: &mut Project, ids: &[u64], date: &str, author: &str) -> R
         pg.locked = false;
     }
     Ok(name)
+}
+
+/// Runs `f`; when it is refused for released pages ([`crate::model::released::Refusal`]) and `start` says yes, the
+/// next revision is started for them ([`start_next`]) and `f` runs again, in one change: nothing is changed when
+/// that fails too. For callers that are not a command of the host.
+pub fn change_in_next_revision<R>(prj: &mut Project, start: bool, date: &str, mut f: impl FnMut(&mut Project) -> Result<R, String>) -> Result<R, String> {
+    use crate::model::released;
+    released::clear();
+    let author = prj.info.creator.clone();
+    let mut work = prj.clone();
+    let error = match f(&mut work) {
+        Ok(done) => {
+            *prj = work;
+            return Ok(done);
+        }
+        Err(e) => e,
+    };
+    let refusal = released::take(&error);
+    let Some(refusal) = refusal.as_ref().filter(|r| start && r.can_start_revision()) else {
+        return Err(refusal.map_or(error, |r| r.command_message()));
+    };
+    let mut work = prj.clone();
+    let done = start_next(&mut work, &refusal.pages, date, &author).and_then(|_| f(&mut work))?;
+    *prj = work;
+    Ok(done)
 }
 
 fn finish_release(prj: &mut Project, i: usize, lock: bool) {

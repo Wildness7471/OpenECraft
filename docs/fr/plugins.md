@@ -246,6 +246,12 @@ dit avec `.effect(Effect::Read)` après `reg.command(…)` ; `.scope(Scope::Loca
 partie du projet (ce que renvoie `read`) change. Le titre d'un outil est son nom
 en mots (`set_spares` : *Set spares*).
 
+Chaque commande intégrée d'effet `change` prend le paramètre `start_revision` (`openecraft_api::START_REVISION`, dans la
+description de la commande) : lorsque la modification changerait des pages libérées, l'hôte démarre la révision suivante
+pour ces pages exactement et relance la commande, dans la même étape d'annulation ; sans lui la commande échoue avec une
+erreur qui nomme les pages et le paramètre. Une commande refuse des pages libérées avec `openecraft_core::model::released::Refusal`
+(`refuse()` donne le texte de l'erreur) ; un plugin en Rust ou externe n'a le paramètre que s'il le déclare lui-même.
+
 `describe` est demandé une fois au chargement du plugin ; les contrôles s'exécutent après
 chaque modification du projet dans l'éditeur, ils doivent donc répondre vite. Les paramètres
 de contrôle du projet s'appliquent aussi aux messages des plugins : un contrôle peut être

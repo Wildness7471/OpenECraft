@@ -55,10 +55,33 @@ impl Refusal {
         self.held.is_empty() && !self.pages.is_empty()
     }
 
-    /// The refusal as text for the command line and MCP; it names the parameter that says yes.
+    /// Adds the pages of `other` (the rows of one edit refuse one by one).
+    pub fn merge(&mut self, other: Refusal) {
+        for (id, name) in other.pages.into_iter().zip(other.names) {
+            if !self.pages.contains(&id) {
+                self.pages.push(id);
+                self.names.push(name);
+            }
+        }
+        for held in other.held {
+            if !self.held.contains(&held) {
+                self.held.push(held);
+            }
+        }
+    }
+
+    /// The refusal as text, the same wherever it is shown: the editor asks what to do instead of naming a parameter.
     pub fn message(&self) -> String {
         if let Some((page, sub)) = self.held.first() {
             return tr_fmt!("Page {} is out in subproject {}: insert or discard the subproject first", page, sub);
+        }
+        tr_fmt!("The edit would change the released pages {}: start the next revision to change them", self.names.join(", "))
+    }
+
+    /// The refusal as text for the command line and MCP: it names the parameter that says yes.
+    pub fn command_message(&self) -> String {
+        if !self.can_start_revision() {
+            return self.message();
         }
         tr_fmt!("The edit would change the released pages {}: start the next revision (parameter start_revision) to change them", self.names.join(", "))
     }

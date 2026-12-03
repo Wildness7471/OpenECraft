@@ -30,3 +30,45 @@ fn pages_a_subproject_holds_get_no_prompt() {
     assert!(!app.ask_next_revision("rename_device", refusal, |_| Ok(())));
     assert!(app.released.is_none());
 }
+
+/// A level of the structure that a page holds: its aspect and identifier.
+fn used_level(prj: &Project) -> (openecraft_core::structure::Aspect, String) {
+    use openecraft_core::structure::{Aspect, Dt};
+    prj.pages
+        .iter()
+        .find_map(|pg| Aspect::ALL.iter().find_map(|a| Some((*a, Dt::of_page(pg).get(*a).to_string())).filter(|(_, id)| !id.is_empty())))
+        .expect("a page with a structure identifier")
+}
+
+#[test]
+fn renaming_a_level_of_released_pages_offers_the_next_revision_and_one_undo_takes_it_back() {
+    let (mut app, _) = released_app();
+    let ctx = egui::Context::default();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.pages[0].function = "A1".into();
+    revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
+    app.replace_project(prj, None);
+    let (aspect, old) = used_level(&app.session.prj);
+    let before = app.session.prj.clone();
+    app.rename_level(&ctx, aspect, old.clone(), "ZZ9".into());
+    assert!(app.released.is_some(), "no prompt");
+    assert_eq!(app.session.prj, before);
+    // Yes: the next revision takes the rename, as one undo step.
+    let prompt = app.released.take().unwrap();
+    app.session.edit_in_next_revision(Origin::Editor, "rename_structure", &prompt.refusal, "2026-12-03", |prj| openecraft_core::structure::rename(prj, aspect, &old, "ZZ9").map(|_| ())).unwrap();
+    assert_eq!(app.session.prj.revisions.len(), 2);
+    assert!(app.session.prj.pages.iter().any(|pg| openecraft_core::structure::Dt::of_page(pg).get(aspect) == "ZZ9" && !pg.locked));
+    app.session.undo();
+    assert_eq!(app.session.prj, before);
+}
+
+#[test]
+fn the_prompt_names_the_revision_that_takes_the_change() {
+    let (mut app, _) = released_app();
+    // Locked by hand, nothing released: revision A is released first, the change goes into B.
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.pages.iter_mut().for_each(|p| p.locked = true);
+    app.replace_project(prj, None);
+    assert_eq!(revision::next_name(&app.session.prj), "A");
+    assert_eq!(revision::next_for_change(&app.session.prj), "B");
+}

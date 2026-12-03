@@ -275,3 +275,54 @@ fn a_revision_in_review_or_a_subproject_stops_it() {
     assert!(e.contains("subproject sub"), "{e}");
     assert_eq!(prj, before);
 }
+
+#[test]
+fn the_name_for_a_change_is_the_one_start_next_gives() {
+    // Nothing released yet: A is released first, the change goes into B.
+    let mut prj = demo_project();
+    prj.pages.iter_mut().for_each(|p| p.locked = true);
+    assert_eq!(next_name(&prj), "A");
+    assert_eq!(next_for_change(&prj), "B");
+    let id = prj.pages[0].id;
+    assert_eq!(start_next(&mut prj, &[id], "", "").unwrap(), "B");
+    // With a draft open, and after a release.
+    assert_eq!(next_for_change(&prj), "B");
+    let mut prj = released_demo();
+    let id = prj.pages[0].id;
+    assert_eq!(next_for_change(&prj), "B");
+    assert_eq!(start_next(&mut prj, &[id], "", "").unwrap(), "B");
+    assert_eq!(next_for_change(&prj), "B");
+}
+
+#[test]
+fn a_change_in_the_next_revision_needs_the_yes_and_is_all_or_nothing() {
+    use crate::model::released::Refusal;
+    let mut prj = released_demo();
+    let before = prj.clone();
+    let id = prj.pages[1].id;
+    let edit = |prj: &mut Project| {
+        let refusal = Refusal::of(prj, [id]);
+        if !refusal.is_empty() {
+            return Err(refusal.refuse());
+        }
+        prj.info.description = "changed".into();
+        Ok(())
+    };
+    let e = change_in_next_revision(&mut prj, false, "2026-12-01", edit).unwrap_err();
+    assert!(e.contains("start_revision"), "{e}");
+    assert_eq!(prj, before);
+    change_in_next_revision(&mut prj, true, "2026-12-01", edit).unwrap();
+    assert_eq!((prj.info.description.as_str(), prj.revisions[1].date.as_str()), ("changed", "2026-12-01"));
+    // A later error takes the revision back too.
+    let mut prj = before.clone();
+    let e = change_in_next_revision(&mut prj, true, "", |prj| {
+        let refusal = Refusal::of(prj, [id]);
+        if !refusal.is_empty() {
+            return Err(refusal.refuse());
+        }
+        Err::<(), _>("no".to_string())
+    })
+    .unwrap_err();
+    assert_eq!(e, "no");
+    assert_eq!(prj, before);
+}

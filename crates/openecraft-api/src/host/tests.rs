@@ -412,7 +412,7 @@ mod released_pages {
         let before = prj.clone();
         let mut h = History::new(&prj);
         let e = rename(&p, &mut h, &mut prj, &tag, false).unwrap_err();
-        assert_eq!(e, ops::rename_released(&before, &tag).message());
+        assert_eq!(e, ops::rename_released(&before, &tag).command_message());
         assert!(e.contains("start_revision") && on.iter().all(|n| e.contains(n.as_str())), "{e}");
         assert_eq!(ops::rename_released(&before, &tag).names, on);
         assert_eq!(prj, before);
@@ -510,6 +510,53 @@ mod released_pages {
         let a = json!({ "tag": "-NOPE", "new_tag": "-NOPE9", "start_revision": true });
         let e = p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, true, &args(a)).unwrap_err();
         assert!(e.contains("No device"), "{e}");
+        assert_eq!(prj, before);
+    }
+
+    #[test]
+    fn the_started_revision_has_the_date_of_the_clock() {
+        let (mut p, mut prj, tag, _) = released();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        let dated = |p: &Plugins, prj: &mut Project, h: &mut History| {
+            let a = json!({ "tag": tag, "new_tag": format!("{tag}9"), "start_revision": true });
+            p.run_txn(p.command("rename_device").unwrap(), h, prj, EngineOrigin::Mcp, true, &args(a)).unwrap();
+        };
+        p.today = Some(|| "2026-12-03".to_string());
+        dated(&p, &mut prj, &mut h);
+        assert_eq!(prj.revisions[1].date, "2026-12-03");
+        h.undo(&mut prj);
+        assert_eq!(prj, before);
+        // A project without any revision: the revision released first has the date too.
+        let (mut prj, mut h) = (before.clone(), History::new(&before));
+        prj.revisions.clear();
+        prj.baselines.clear();
+        dated(&p, &mut prj, &mut h);
+        assert!(prj.revisions.iter().all(|r| r.date == "2026-12-03") && prj.baselines.iter().all(|b| b.date == "2026-12-03"), "{:?}", prj.revisions.iter().map(|r| &r.date).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn table_replace_takes_every_row_of_released_pages_into_one_revision() {
+        let (p, mut prj, _, _) = released();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        let run = |p: &Plugins, prj: &mut Project, h: &mut History, start: bool| {
+            let mut a = json!({ "table": "devices", "column": "description", "replace": "Checked" });
+            if start {
+                a["start_revision"] = json!(true);
+            }
+            p.run_txn(p.command("table_replace").unwrap(), h, prj, EngineOrigin::Mcp, true, &args(a)).map(|(v, _)| v)
+        };
+        // Without the parameter nothing changes and the refusal names it; no partial result.
+        let e = run(&p, &mut prj, &mut h, false).unwrap_err();
+        assert!(e.contains("start_revision"), "{e}");
+        assert_eq!(prj, before);
+        let done = run(&p, &mut prj, &mut h, true).unwrap();
+        assert!(done["changed"].as_u64().unwrap() > 1, "{done}");
+        assert_eq!(done["problems"].as_array().map(Vec::len), Some(0));
+        assert_eq!(prj.revisions.len(), 2);
+        assert_eq!(h.undo_steps(), 1);
+        h.undo(&mut prj);
         assert_eq!(prj, before);
     }
 

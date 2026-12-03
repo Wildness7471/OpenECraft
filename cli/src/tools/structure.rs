@@ -17,6 +17,7 @@ pub static TOOLS: &[Tool] = &[
             optional("scheme", Kind::Str, tr_const!("Name of the scheme to choose; none = the letters of the symbols, unchecked")),
             optional("convert", Kind::Bool, tr_const!("Rename the devices whose letters do not fit the scheme")),
             optional("codes", Kind::Bool, tr_const!("Also list the code of every object class")),
+            optional(openecraft_api::START_REVISION, Kind::Bool, tr_const!("Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now")),
         ],
         needs_project: false,
         run: letter_schemes,
@@ -87,9 +88,10 @@ fn set_letter_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     let scheme = s.plugins.letter_scheme(&name).cloned().ok_or_else(|| tr_fmt!("Unknown letter code scheme: {}", name))?;
     let convert = a.flag("convert");
+    let (start, date) = (a.flag(openecraft_api::START_REVISION), crate::tools::today());
     let renamed = s.edit("set_letter_scheme", |prj| {
         if convert {
-            letter_codes::convert(prj, &scheme)
+            openecraft_core::revision::change_in_next_revision(prj, start, &date, |prj| letter_codes::convert(prj, &scheme))
         } else {
             prj.structures.letters = Some(letter_codes::stored(&scheme));
             Ok(Vec::new())

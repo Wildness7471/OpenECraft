@@ -31,7 +31,7 @@ impl App {
     pub(super) fn released_window(&mut self, ctx: &egui::Context) {
         let Some(mut prompt) = self.released.take() else { return };
         let (window, esc) = self.dialogs.window(ctx, tr("Released pages"), "released_pages", None);
-        let name = openecraft_core::revision::next_name(&self.session.prj);
+        let name = openecraft_core::revision::next_for_change(&self.session.prj);
         let (mut open, mut start, mut cancel) = (!esc, false, false);
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             ui.label(tr_fmt!("This change would edit the released pages {}.", prompt.refusal.names.join(", ")));
