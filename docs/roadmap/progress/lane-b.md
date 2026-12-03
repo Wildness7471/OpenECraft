@@ -31,6 +31,7 @@ through a new revision, question 12) is queued; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.2a PR 3 | #114 | `feat/structure-refs` | Merged (arch/next `a901ed55`); file format 6, opening 1,000 pages +1.7 % for all of 2.2a so far |
 | 2.2a PR 4 | #115 | `feat/structure-holders` | Merged (arch/next `7e39339a`); file format 7 |
 | Released pages through a revision (question 12) | #116 | `feat/released-revision` | Queued 2026-12-03 at `e9c9b403`; first slice, no format change |
+| 2.7 PR 3 | #117 | `feat/format-compile` | Claimed (draft) 2026-12-03, building |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
