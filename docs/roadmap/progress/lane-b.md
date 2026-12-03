@@ -27,7 +27,8 @@ the last pull request of 2.3.
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.7 PR 2 | #90 | `feat/block-formats` | Reviewed and fixed; merged with `arch/next` `0f05c9ad`, the gates are running on #90 and #92 together. Next: `git lanes ready` |
 | 2.2a PR 1 | #92 | `feat/tag-fields` | Reviewed and fixed; merged with `arch/next` `0f05c9ad`, gates with #90. Next: `git lanes ready` |
-| 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), not started: 2.2a (4 PRs, identifiers with hidden IDs) next after #90, 2.2b (5 PRs, device tags) after 2.3 |
+| 2.2a PR 2 | #111 | `feat/structure-segments` | Claimed (draft) 2026-12-03, building; stacked on #92 |
+| 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
 ## Notes
