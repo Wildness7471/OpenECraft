@@ -213,7 +213,14 @@
    "at": 1796307243.7776277
   }
  },
- "ready": {},
+ "ready": {
+  "feat/structure-segments": {
+   "at": 1796309204.8694313,
+   "lane": "B",
+   "on": {},
+   "sha": "dd07942dee74eaef500e71d0755a5b61950e08b1"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
