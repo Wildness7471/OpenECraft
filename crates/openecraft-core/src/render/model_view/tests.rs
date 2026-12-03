@@ -8,7 +8,7 @@ fn page_with(view: ModelView) -> String {
     let at = { let n = prj.pages.len(); crate::ops::add_page(&mut prj, PageKind::Model(id), n) };
     assert!(prj.pages[at].description.contains(&prj.layout.enclosures[0].name));
     prj.pages[at].model = view;
-    crate::svg::page_svg(&prj, at)
+    crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), at)
 }
 
 fn polygons(svg: &str) -> usize {
@@ -64,5 +64,5 @@ fn old_files_load_without_a_model_view_and_new_ones_keep_it() {
 fn a_model_view_without_its_enclosure_says_so() {
     let mut prj = demo_project();
     let at = { let n = prj.pages.len(); crate::ops::add_page(&mut prj, PageKind::Model(9_999_999), n) };
-    assert!(crate::svg::page_svg(&prj, at).contains("Enclosure not found"));
+    assert!(crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), at).contains("Enclosure not found"));
 }

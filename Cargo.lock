@@ -3561,6 +3561,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "openecraft-analysis"
+version = "0.1.4"
+dependencies = [
+ "openecraft-core",
+ "serde_json",
+]
+
+[[package]]
 name = "openecraft-api"
 version = "0.1.4"
 dependencies = [

@@ -34,6 +34,6 @@ fn document_pages_are_inserted_and_exported() {
     let pg = &prj.pages[at];
     assert_eq!((pg.kind, pg.description.as_str()), (PageKind::Document, "manual"));
     assert!(!pg.is_editable());
-    let svg = crate::svg::page_svg(&prj, at);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), at);
     assert!(svg.contains("manual.pdf"));
 }

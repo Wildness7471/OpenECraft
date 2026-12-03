@@ -126,6 +126,6 @@ fn narrow_lettering_with_a_width_factor() {
     assert_eq!(back.width_factor, 0.5);
     let mut prj = Project::default();
     prj.pages[0].texts.push(narrow);
-    assert!(crate::svg::page_svg(&prj, 0).contains("scale(0.500 1)"));
-    assert!(crate::dxf::pages_dxf(&prj, &[0]).contains("\n41\n0.500\n"));
+    assert!(crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 0).contains("scale(0.500 1)"));
+    assert!(crate::dxf::pages_dxf_with(&prj, &crate::reports::Analysis::with_builtin(&prj), &[0]).contains("\n41\n0.500\n"));
 }

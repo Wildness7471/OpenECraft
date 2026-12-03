@@ -185,7 +185,7 @@ fn deleting_an_object_drops_its_rows_when_the_project_is_written() {
     assert_eq!(back.property_rows.get(10, note, 0), None);
     assert_eq!(back.property_rows.get(20, cable_note, 0), None);
     assert!(back.property_rows.get(11, note, 0).is_some());
-    let files = crate::archive::archive(&prj, &crate::archive::ArchiveOptions::default());
+    let files = crate::archive::archive_with(&prj, &crate::archive::ArchiveOptions::default(), crate::reports::builtin());
     assert_eq!(crate::archive::restore(&files).unwrap().0.property_rows.len(), 1);
 }
 

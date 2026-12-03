@@ -75,6 +75,16 @@ openecraft-api ─► openecraft-assistant (AI providers, agent loop, tools for 
   the jobs in the background, the command line (`cli/src/vault.rs`) blocking; item
   links reach the project through the PLM connector of `openecraft_core::integration`.
 
+## Analysis outside `openecraft-core`
+
+`openecraft-analysis` depends on core and puts the built-in checks and reports together
+with the exports that need an analysis (`page_svg`, `pages_dxf`, `archive`, `generate_all`,
+`verify`). Core code takes the analysis and the reports from its callers and never names
+the built-in registries (a convention test enforces it, and core's `testkit` no longer has
+a `CORE_RULES` edge to them); the tests of core that need the built-in registries
+and are not about one module's internals live in `crates/openecraft-analysis/tests/it`.
+The registries themselves move there with `CheckQueries` and `ReportDb` (roadmap 2.45 PR 3).
+
 ## Formats outside `openecraft-core`
 
 `openecraft-formats` holds the output and exchange formats with heavy dependencies:

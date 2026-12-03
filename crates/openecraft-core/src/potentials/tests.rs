@@ -195,7 +195,7 @@ fn wires_are_exported_in_their_colour_when_enabled() {
     feed(&mut prj, "pot_n", "N");
     sym(&mut prj, "pot_pe", 200.0, 96.0, "", "PE");
     wire(&mut prj, 200.0, 100.0, 200.0, 140.0);
-    let svg = |prj: &Project| crate::svg::page_svg(prj, 0);
+    let svg = |prj: &Project| crate::svg::page_svg_with(prj, &crate::reports::Analysis::with_builtin(prj), 0);
     assert!(!svg(&prj).contains("#1e5ad2"));
     prj.wire_colors = true;
     let out = svg(&prj);

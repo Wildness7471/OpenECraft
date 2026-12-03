@@ -84,11 +84,6 @@ fn unused<'a, V>(map: &'a BTreeMap<String, V>, tags: &BTreeSet<String>, field: &
 /// The analysis with the reports and checks of the host, the check results of a verification come from.
 pub type Analyse = fn(&Project) -> Analysis;
 
-#[cfg(test)]
-pub fn verify(prj: &Project) -> Verification {
-    verify_with(prj, &crate::testkit::checked_analysis(prj))
-}
-
 /// The verification with the issues of the analysis `an` (its checks have run).
 pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     let mut v = Vec::new();
@@ -255,6 +250,3 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     }
     done
 }
-
-#[cfg(test)]
-mod tests;
