@@ -4,6 +4,7 @@
 //! parts, potentials, strips, plugs, PLC cards); everything else is compared per
 //! section.
 
+use crate::model::structure::StructureSegment;
 use crate::model::{natural_cmp, Page, Project};
 use crate::revision::{ChangeKind, Snapshot};
 use openecraft_i18n::{tr, tr_fmt};
@@ -157,13 +158,20 @@ impl Section {
             Section::Process => to.pct_loops = from.pct_loops.clone(),
             Section::Languages => to.languages = from.languages.clone(),
             Section::Structures => {
-                // The project `from` may be another one: a row whose id another object here has gets a new one.
-                to.structures.segments.clear();
-                let others: std::collections::BTreeSet<u64> = to.object_ids().into_iter().collect();
+                // The ids belong to `to`: an identifier it has keeps its id, a new one gets its own (`from` may be another project),
+                // and a row only `to` has stays, undefined, until nothing needs it.
+                let old = std::mem::take(&mut to.structures.segments);
                 to.structures = from.structures.clone();
-                for s in to.structures.segments.iter_mut().filter(|s| others.contains(&s.id)) {
-                    s.id = 0;
+                for s in &mut to.structures.segments {
+                    s.id = old.iter().find(|o| o.aspect == s.aspect && o.identifier == s.identifier).map_or(0, |o| o.id);
                 }
+                for o in old {
+                    if !to.structures.segments.iter().any(|s| s.aspect == o.aspect && s.identifier == o.identifier) {
+                        to.structures.segments.push(StructureSegment { defined: false, description: String::new(), ..o });
+                    }
+                }
+                to.structures.sort();
+                to.fix_next_id();
                 to.sync_structure_ids();
             }
             Section::PageTemplates => to.page_templates = from.page_templates.clone(),

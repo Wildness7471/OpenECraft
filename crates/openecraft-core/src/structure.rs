@@ -1288,12 +1288,13 @@ fn rename_segments(s: &mut Structures, aspect: Aspect, old: &str, new: &str) {
             None => s.segments[i].identifier = to,
         }
     }
-    // The rows stay where they are, so that a rename changes the rows of the renamed levels only.
+    // The file writes the rows by id, so that a rename changes the rows of the renamed levels only.
     let mut at = 0;
     s.segments.retain(|_| {
         at += 1;
         !gone.contains(&(at - 1))
     });
+    s.sort();
 }
 
 /// `id` with its level `old` and the levels below renamed to `new` (`A1.P2` with `A1`

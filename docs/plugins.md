@@ -207,6 +207,8 @@ Parameter kinds: `str`, `int`, `num`, `bool`, `ids` (list of item ids), `points`
 A command that answers with an error leaves the project unchanged, also in the editor
 and the MCP server.
 
+The structure identifiers are in the text form in `project.structures` (`entries` per aspect, as in a structure template file), without the hidden ids of their levels. The host carries the ids over to the project a command answers with, by aspect and identifier; a project answered with `segments` rows works too. `API_VERSION` stays the same.
+
 Every page of `project` has a `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` or `"Document"`, and for a page that shows something of the project, what
 it shows: `{"Report": "terminal_diagram"}` (a report by its name in `list_reports`,

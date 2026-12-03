@@ -205,6 +205,24 @@ fn a_rename_changes_exactly_one_row_of_the_stored_structures() {
 }
 
 #[test]
+fn the_definitions_stay_sorted_after_a_rename_and_later_edits_move_no_stored_row() {
+    let mut prj = project();
+    rename(&mut prj, F, "A1", "Z9").unwrap();
+    let defined: Vec<String> = prj.structures.entries().filter(|e| e.aspect == F).map(|e| e.identifier.clone()).collect();
+    assert_eq!(defined, ["UNUSED", "Z9"]);
+    let before = rows_of(&prj);
+    prj.structures.define(F, "B5", "New");
+    prj.sync_device_ids();
+    let after = rows_of(&prj);
+    assert_eq!(after.len(), before.len() + 1);
+    assert!(before.iter().all(|r| after.contains(r)), "the rows already there are unchanged");
+    // The same rows come back, in the same file order, after a save and a reload.
+    let back = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(rows_of(&back), after);
+    assert_eq!(back.structures, prj.structures);
+}
+
+#[test]
 fn the_ids_of_the_aspects_in_the_file_are_fixed() {
     let ids: Vec<u64> = Aspect::ALL.into_iter().map(Aspect::reserved_id).collect();
     assert_eq!(ids, [1, 2, 3, 4, 5, 6]);
@@ -219,14 +237,40 @@ fn a_structure_section_taken_from_another_project_gets_no_id_another_object_has(
     use crate::compare::{self, Item, Section};
     let mut to = project();
     let mut from = Project::default();
-    // The id of a page of `to`, and one of a symbol, are rows of the other project.
+    // The id of a page of `to`, one of a symbol, and one at the counter of `to` are rows of the other project.
     from.structures.segments.push(StructureSegment { id: to.pages[0].id, aspect: F, identifier: "X1".into(), description: "x".into(), defined: true });
     from.structures.segments.push(StructureSegment { id: 5_000_000, aspect: F, identifier: "X2".into(), description: String::new(), defined: true });
+    from.structures.segments.push(StructureSegment { id: to.next_id, aspect: F, identifier: "X3".into(), description: String::new(), defined: true });
     compare::take(&mut to, &from, &Item::Section(Section::Structures));
-    assert!(to.structures.entry(F, "X1").is_some() && to.structures.entry(F, "X2").is_some());
-    assert_eq!(row(&to, F, "X2").id, 5_000_000, "an id nothing else has stays");
+    assert!(["X1", "X2", "X3"].iter().all(|x| to.structures.entry(F, x).is_some()));
+    // Later ids are new ones, whatever the other project had.
+    let next = to.new_id();
     let ids = to.object_ids();
+    assert!(!ids.contains(&next));
     assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(), ids.len(), "{ids:?}");
+    assert!(to.structure_ids_current());
+}
+
+#[test]
+fn taking_back_a_structure_section_keeps_the_ids_of_the_identifiers_in_use() {
+    use crate::compare::{self, Item, Section};
+    let mut to = project();
+    let before = to.clone();
+    // An older version of the same project: another definition, one identifier less in use.
+    let mut from = before.clone();
+    from.structures.define(F, "A1", "Older text");
+    from.structures.remove(F, "UNUSED");
+    let used = [(F, "A1"), (F, "A1.P2"), (F, "A1.P3"), (F, "A1.P3.M"), (L, "CAB1"), (L, "FIELD"), (P, "U1-A3")];
+    // The ids of `from` are not those of `to`.
+    for s in &mut from.structures.segments {
+        s.id += 1000;
+    }
+    compare::take(&mut to, &from, &Item::Section(Section::Structures));
+    for (aspect, id) in used {
+        assert_eq!(row(&to, aspect, id).id, row(&before, aspect, id).id, "{id}");
+    }
+    assert_eq!(row(&to, F, "A1").description, "Older text");
+    assert!(to.structures.entry(F, "UNUSED").is_none() && to.structures.segment(F, "UNUSED").is_none(), "nothing needs it");
     assert!(to.structure_ids_current());
 }
 
@@ -311,6 +355,7 @@ fn random_identifiers_are_written_and_read_back_equal() {
             .map(|(i, (aspect, identifier))| StructureSegment { id: 5000 + (round * 10 + i) as u64, aspect, identifier, description: String::new(), defined: false })
             .collect();
         s.segments.extend(extra);
+        s.sort();
         let text = serde_json::to_string(&s).unwrap();
         let back: Structures = serde_json::from_str(&text).unwrap();
         assert_eq!(back, s, "round {round}: {text}");
@@ -338,6 +383,7 @@ fn odd_identifiers_are_written_without_loss() {
                     n += 1;
                 }
             }
+            s.sort();
             let back: Structures = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
             assert_eq!(back, s, "{id:?} with levels: {with_levels}");
         }
@@ -349,11 +395,14 @@ fn rows_are_read_in_any_order_and_a_missing_parent_or_a_cycle_does_not_hang() {
     use serde_json::json;
     let read = |rows: serde_json::Value| -> Vec<(u64, String)> {
         let s: Structures = serde_json::from_value(json!({ "segments": rows })).unwrap();
-        s.segments.iter().map(|x| (x.id, x.identifier.clone())).collect()
+        let mut got: Vec<(u64, String)> = s.segments.iter().map(|x| (x.id, x.identifier.clone())).collect();
+        // Read in the order of the structure management, not that of the rows: compared by id.
+        got.sort();
+        got
     };
     // Children before parents.
     let got = read(json!([{ "id": 3, "aspect": 2, "parent": 2, "text": "M" }, { "id": 2, "aspect": 2, "parent": 1, "text": "P2" }, { "id": 1, "aspect": 2, "text": "A1" }]));
-    assert_eq!(got, [(3, "A1.P2.M".into()), (2, "A1.P2".into()), (1, "A1".into())]);
+    assert_eq!(got, [(1, "A1".into()), (2, "A1.P2".into()), (3, "A1.P2.M".into())]);
     // A parent that is not there, one of another aspect, itself and a loop: top levels.
     let got = read(json!([
         { "id": 1, "aspect": "function", "parent": 99, "text": "X" },
@@ -506,6 +555,74 @@ fn two_clients_adding_one_identifier_offline_end_with_one_row() {
     let out = merge(&theirs, &mine, &Owned { project: true, pages: [page_id].into() });
     assert_eq!(out.structures.segments.iter().filter(|s| s.identifier == "NEW.7").count(), 1);
     assert_eq!(row(&out, F, "NEW.7").id, theirs_row.id);
+    assert!(out.structure_ids_current());
+}
+
+/// The server's project and mine from one base, merged with `owned`.
+fn merged(base: &Project, theirs: impl FnOnce(&mut Project), mine: impl FnOnce(&mut Project), owned: &Owned) -> Project {
+    let (mut t, mut m) = (base.clone(), base.clone());
+    t.use_client(1);
+    m.use_client(2);
+    theirs(&mut t);
+    mine(&mut m);
+    t.sync_device_ids();
+    m.sync_device_ids();
+    merge(&t, &m, owned)
+}
+
+#[test]
+fn a_renamed_level_keeps_its_id_when_its_old_name_is_used_again_in_a_merge() {
+    let mut base = project();
+    base.pages[1].location = "RENAMED".into();
+    base.sync_device_ids();
+    let old = row(&base, L, "RENAMED").id;
+    let owned = Owned { project: true, pages: [base.pages[0].id, base.pages[1].id].into() };
+    // With the project lock I rename RENAMED and use the old name for another level.
+    let out = merged(&base, |_| {}, |m| {
+        rename(m, L, "RENAMED", "MOVED").unwrap();
+        m.pages[0].location = "RENAMED".into();
+    }, &owned);
+    assert_eq!(row(&out, L, "MOVED").id, old, "the rename kept its id");
+    assert_ne!(row(&out, L, "RENAMED").id, old);
+    assert!(out.structure_ids_current());
+}
+
+#[test]
+fn a_rename_of_an_undefined_identifier_without_the_project_lock_keeps_its_id() {
+    let mut base = project();
+    base.pages[1].location = "RENAMED".into();
+    base.sync_device_ids();
+    let old = row(&base, L, "RENAMED").id;
+    // Only my page uses it; I hold its lock, not the project's.
+    let owned = Owned { project: false, pages: [base.pages[1].id].into() };
+    let out = merged(&base, |_| {}, |m| {
+        rename(m, L, "RENAMED", "MOVED").unwrap();
+    }, &owned);
+    assert_eq!(row(&out, L, "MOVED").id, old);
+    assert!(out.structures.segment(L, "RENAMED").is_none());
+    assert!(out.structure_ids_current());
+    let ids = out.object_ids();
+    assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(), ids.len());
+}
+
+#[test]
+fn a_definition_removed_by_the_lock_holder_keeps_the_id_of_the_page_that_uses_it() {
+    let mut base = project();
+    base.structures.define(L, "LATER", "Defined");
+    base.sync_device_ids();
+    let old = row(&base, L, "LATER").id;
+    // The server's side removed the unused definition; I start using it on my page.
+    let owned = Owned { project: false, pages: [base.pages[1].id].into() };
+    let out = merged(&base, |t| {
+        t.structures.remove(L, "LATER");
+    }, |m| m.pages[1].location = "LATER".into(), &owned);
+    assert_eq!(row(&out, L, "LATER").id, old);
+    assert!(out.structures.entry(L, "LATER").is_none(), "the definition stays removed");
+    // And the other way round: a definition only I have, nobody uses, is gone.
+    let out = merged(&base, |_| {}, |m| {
+        m.structures.define(L, "ONLYMINE", "x");
+    }, &Owned { project: false, pages: BTreeSet::new() });
+    assert!(out.structures.segment(L, "ONLYMINE").is_none());
     assert!(out.structure_ids_current());
 }
 

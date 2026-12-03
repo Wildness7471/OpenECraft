@@ -538,6 +538,8 @@ impl Session {
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.
             openecraft_core::routing3d::glands::follow(self.prj.legacy_mut(), self.history.committed());
+            // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
+            self.prj.legacy_mut().sync_device_ids();
         }
         let changed = if can_commit && !self.open.is_empty() {
             let ops = std::mem::take(&mut self.open);

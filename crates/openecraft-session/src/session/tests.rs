@@ -600,6 +600,30 @@ fn a_device_moved_into_a_structure_box_takes_its_structure_in_the_same_undo_step
 }
 
 #[test]
+fn a_structure_box_change_leaves_no_phantom_undo_step_behind() {
+    use openecraft_core::geom::p;
+    use openecraft_core::structure::Dt;
+    let mut prj = Project::default();
+    let b = openecraft_core::structure_boxes::new_box(&mut prj, p(100.0, 100.0), p(200.0, 200.0), Dt::parse_structure("+FIELD"), "");
+    prj.pages[0].structure_boxes.push(b);
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "coil".into(), pos: p(150.0, 150.0), tag: "+FIELD-K2".into(), ..Default::default() });
+    let mut s = Session::new(prj, None);
+    let rows = |s: &Session| s.prj.structures.segments.iter().map(|r| r.identifier.clone()).collect::<Vec<_>>();
+    assert!(rows(&s).contains(&"FIELD".to_string()));
+    s.prj.legacy_mut().pages[0].structure_boxes[0].structure = Dt::parse_structure("+YARD");
+    assert!(s.commit(true));
+    assert_eq!(s.prj.pages[0].symbols[0].tag, "+YARD-K2");
+    assert!(!rows(&s).contains(&"FIELD".to_string()));
+    // The next frames change nothing: one undo step, and redo stays possible after an undo.
+    assert!(!s.commit(true));
+    s.undo();
+    assert!(!s.commit(true));
+    assert!(s.history.can_redo());
+    assert_eq!(s.prj.pages[0].symbols[0].tag, "+FIELD-K2");
+}
+
+#[test]
 fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
     use openecraft_core::store::split_folder as folder;
     let dir = std::env::temp_dir().join(format!("openecraft-session-foreign-{}", std::process::id()));

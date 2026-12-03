@@ -195,30 +195,46 @@ impl Structures {
             && defined(self) == defined(other)
     }
 
+    /// Gives the rows without an id the id of the row of `from` with the same identifier,
+    /// and takes the rows of `from` this one lacks over, undefined (the sync that follows
+    /// drops them when nothing needs them). For a project that went through a program that
+    /// knows the identifiers by their text only (an external plugin).
+    pub fn carry_ids(&mut self, from: &Structures) {
+        let mut taken: HashSet<u64> = self.segments.iter().map(|s| s.id).filter(|id| *id != 0).collect();
+        for s in self.segments.iter_mut().filter(|s| s.id == 0) {
+            if let Some(f) = from.segments.iter().find(|f| f.aspect == s.aspect && f.identifier == s.identifier && !taken.contains(&f.id)) {
+                s.id = f.id;
+                taken.insert(f.id);
+            }
+        }
+        for f in &from.segments {
+            if !self.segments.iter().any(|s| s.aspect == f.aspect && s.identifier == f.identifier) && taken.insert(f.id) {
+                self.segments.push(StructureSegment { defined: false, description: String::new(), ..f.clone() });
+            }
+        }
+        self.sort();
+    }
+
     /// Joins the rows of the two sides of a merge ([`crate::collab::merge`]) into this
     /// one, which was taken from one of them: an identifier both have is one row and
-    /// `theirs` keeps its id; an undefined row only one side has (an identifier of a
-    /// page it added) is taken over with its id. Definitions are not taken: they belong
-    /// to the side that holds the project lock.
+    /// `theirs` keeps its id, unless another row here has that id (a level that was
+    /// renamed and its old name used again); a row only one side has is taken over with
+    /// its id, undefined (definitions belong to the side that holds the project lock),
+    /// and the sync that follows drops it when nothing needs it. Two rows with one id
+    /// (one side renamed the level) are told apart by that sync, which keeps the id of
+    /// the one still in use.
     pub(crate) fn join(&mut self, theirs: &Structures, mine: &Structures) {
-        for t in &theirs.segments {
-            match self.segments.iter_mut().find(|s| s.aspect == t.aspect && s.identifier == t.identifier) {
-                Some(s) if t.id != 0 => s.id = t.id,
-                Some(_) => {}
-                None if !t.defined => self.segments.push(t.clone()),
-                None => {}
+        let same = |a: &StructureSegment, b: &StructureSegment| a.aspect == b.aspect && a.identifier == b.identifier;
+        for t in theirs.segments.iter().filter(|t| t.id != 0) {
+            if let Some(i) = self.segments.iter().position(|s| same(s, t)) {
+                if self.segments[i].id != t.id && !self.segments.iter().any(|s| s.id == t.id) {
+                    self.segments[i].id = t.id;
+                }
             }
         }
-        for m in mine.segments.iter().filter(|m| !m.defined) {
-            if !self.segments.iter().any(|s| s.aspect == m.aspect && s.identifier == m.identifier) {
-                self.segments.push(m.clone());
-            }
-        }
-        // An id that two rows would share is given again by the sync that follows.
-        let mut ids = HashSet::new();
-        for s in &mut self.segments {
-            if s.id != 0 && !ids.insert(s.id) {
-                s.id = 0;
+        for t in theirs.segments.iter().chain(&mine.segments) {
+            if !self.segments.iter().any(|s| same(s, t)) {
+                self.segments.push(StructureSegment { defined: false, description: String::new(), ..t.clone() });
             }
         }
         self.sort();

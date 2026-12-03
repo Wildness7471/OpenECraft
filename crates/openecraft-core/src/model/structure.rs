@@ -193,7 +193,9 @@ pub fn split_level(aspect: Aspect, id: &str) -> Option<(&str, char, &str)> {
 
 /// The rows of the segments. A level refers to the row above it when that has an id;
 /// else the row holds the whole identifier, so that any state is written without loss.
-fn write_rows(segments: Vec<StructureSegment>) -> Vec<Row> {
+fn write_rows(mut segments: Vec<StructureSegment>) -> Vec<Row> {
+    // By aspect and id, not by text: a rename changes the row of the level only, never the order.
+    segments.sort_by_key(|s| (s.aspect, s.id));
     let mut ids: HashMap<(Aspect, String), u64> = HashMap::new();
     for s in segments.iter().filter(|s| s.id != 0) {
         ids.entry((s.aspect, s.identifier.clone())).or_insert(s.id);
@@ -273,7 +275,10 @@ impl From<Stored> for Structures {
             // Back in the order of the aspects, as the structure management keeps them.
             segments.sort_by_key(|e| e.aspect);
         }
-        Structures { aspects, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers }
+        let mut read = Structures { aspects, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers };
+        // The file is not in the order of the texts: the structure management is.
+        read.sort();
+        read
     }
 }
 
