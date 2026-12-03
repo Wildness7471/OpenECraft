@@ -484,6 +484,16 @@ impl TypedOp {
                 if before.id() != *object || after.id() != *object || before.kind() != after.kind() {
                     return Err(EngineError::Invalid(format!("update of object {object} must keep its id and kind")));
                 }
+                if let (Object::Page(b), Object::Page(a)) = (before, after) {
+                    // The fields of a page (`engine::diff` keeps its objects as they are): swapped in place,
+                    // without checking the ids of every object it holds against the project.
+                    let pg = p.pages.iter_mut().find(|pg| pg.id == *object).ok_or(EngineError::Missing(*object))?;
+                    if *pg != **b {
+                        return Err(EngineError::Stale(format!("page {object}")));
+                    }
+                    *pg = (**a).clone();
+                    return Ok(());
+                }
                 let (at, _) = find(p, *object).ok_or(EngineError::Missing(*object))?;
                 remove(p, at, before)?;
                 insert(p, at, after)

@@ -112,6 +112,14 @@ fn edit_records_typed_ops_for_every_change() {
     })
     .unwrap();
     assert!(ctx.edit(|p| -> Result<(), String> { p.pages.clear(); Err("no".into()) }).is_err());
+    // Two symbols with one id: refused, nothing changes.
+    assert!(ctx
+        .edit(|p| {
+            let twin = p.pages[0].symbols[0].clone();
+            p.pages[0].symbols.push(twin);
+            Ok(())
+        })
+        .is_err());
     let ops = ctx.into_ops();
     assert_eq!(ops.len(), 2);
     assert!(matches!(&ops[0], Op::Typed(TypedOp::SetProp { prop: PropRef::PageDescription, .. })));

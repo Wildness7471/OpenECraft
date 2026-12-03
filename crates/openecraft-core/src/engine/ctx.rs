@@ -67,11 +67,15 @@ impl<'a> Ctx<'a> {
 
     /// The compatible form for the functions of the core that change a `&mut Project`
     /// (`ops`, `sections`, `numbering`, ...): `f` runs on a copy, and what it did becomes
-    /// typed ops ([`diff`]) that are recorded and applied. A failing `f` changes nothing.
+    /// typed ops ([`diff`]) that are recorded and applied. A failing `f` changes nothing; so
+    /// does a change that would set the pages, device rows or parts whole (ids that repeat): an error.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
         let mut after = self.prj.clone();
         let result = f(&mut after)?;
         let typed = diff(self.prj, &after);
+        if typed.iter().any(TypedOp::is_whole_objects) {
+            return Err(openecraft_i18n::tr("The change gives objects ids that repeat").into());
+        }
         *self.prj = after;
         self.ops.extend(typed.into_iter().map(Op::Typed));
         Ok(result)
