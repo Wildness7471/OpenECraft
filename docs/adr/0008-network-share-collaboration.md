@@ -55,6 +55,10 @@ The decision also stands with [ADR 0015](0015-json-project-store.md) (accepted 2
 JSON files and operation journal instead of a database, and an atomic rename replaces SQLite's exclusive mode. A
 takeover replays the old host's journal. [ADR 0016](0016-object-locks.md) adds object locks held by the host.
 
+Open (2026-12-03): the session number and an atomic rename do not stop a host that stalls after its check from
+finishing a write after a takeover. 5.11 needs a fencing design (for example a lock on `.session` that the file
+server enforces, or writes the new host can reject) and a failure test that a stalled old host cannot write.
+
 ## Links
 
 - [collaboration.md#collaboration-on-a-network-share](../architecture/collaboration.md#collaboration-on-a-network-share), [storage.md#storage](../architecture/storage.md#storage)

@@ -23,6 +23,9 @@ ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47
 - **Why the client number comes first:** the IDs of each client form one continuous range, so new objects always
   come at the end of their range, records of one client are grouped in their own files and the order of the files
   stays stable.
+- **Working copies without a server** (git clones, copies on a share): each computer picks a random unused client
+  number and records it in `data/clients/<n>.json`, mapped to a random computer ID in the user's settings folder;
+  two computers that pick the same number conflict visibly in git ([ADR 0001](../adr/0001-object-ids.md)).
 - **Server:** each user, device, agent or branch that joins a project gets the next client number from the project's
   client table and keeps it. It can then create objects offline without ever colliding with another client.
 - **The client table** records who each client is, so every ID shows who created the object. The rename and audit

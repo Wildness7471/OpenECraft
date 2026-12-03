@@ -54,6 +54,10 @@ session, as the team server would; the others join it.
    - Every takeover raises a session number in the session file. A host that finds a higher number than its own,
      for example after its network came back, stops writing at once and rejoins as a guest, so two hosts never
      write at the same time.
+   - Checking the number is not enough on its own: a host that stalls after its check (a paused virtual machine, a
+     long garbage collection of the file server) can still finish a write after the takeover, and an atomic rename
+     does not stop it. The fencing is designed in item [5.11](../roadmap/phase-5-co-authoring.md#5-11) and proven by
+     a failure test: a host stalled in the middle of a save cannot change a file after a guest took over.
 7. **Permanent owner.** A project can name one machine that hosts whenever it runs, such as the lead engineer's
    computer or an always-on workstation. Others then join it.
 

@@ -32,10 +32,12 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   `pages/`, `data/`, beside `library/`, `documents/` and `models/` as before. `.oec` (one file) and `.oecz` (an
   archive) are the same project in one file. There is no SQLite project store.
 - **Readable diffs.** Records are keyed and named by ObjectId ([ADR 0001](0001-object-ids.md)), not by tag, so a
-  rename changes one value; IDs are written `"client.counter"` (`"3.17"`). Every file is written in one canonical form: one property per line for a record, one
-  object per line for the placed objects of a page (a symbol, a wire), a fixed key order and defaults left out, so a
-  change is a one-line diff and the merge driver merges by line and record.
-- **Few files.** Records are grouped by ID range into files of 16 by default (`data/devices/0.0-15.json`, one group per
+  rename changes one value; IDs are written `"client.counter"` (`"3.17"`). Every file is written in one canonical form: one property per line everywhere, symbols and
+  wires included, points inline (`[120, 80]`) and a list of points one point per line, a fixed key order and
+  defaults left out; length never changes the layout. A change is a one-line diff and the merge driver merges by
+  line and record. Dense numeric data such as meshes stays in native files.
+- **Few files.** Records are grouped 16 of a kind to a file by default, by a key that follows from the ID (kind
+  blocks or counter modulo N, decided by benchmark) (`data/devices/0.0-15.json`, one group per
   client number; a project setting per kind of 1, 16, 64 or 256), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
   wires, definition points, everything a check, report or connection reads) and, only when it has any, its drawn
   content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 7,000 files instead of
@@ -44,8 +46,14 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 - **Operations are journalled at once and folded into the files later.** An operation is applied in memory
   ([ADR 0002](0002-operations-write-path.md)) and appended within milliseconds by a writer thread to the operation
   journal (`journal/`, JSON lines, flushed per operation). The changed files are written after a short idle time,
-  on Save and on close, all together through the existing multi-file save journal. A crash loses nothing: the next
-  open replays the journal. Git sees only the files; `journal/` is ignored.
+  on Save and on close, all together through the existing multi-file save journal, which also records the number of
+  the last folded operation and the hashes of the files. A crash loses nothing: the next open replays the operations
+  after that number if the files still match those hashes, and otherwise merges or asks. Operations hold final
+  values, so a replay is idempotent; a torn last line is ignored; folded operations move to `history/`, compressed,
+  so the journal stays small.
+- **Git sees only the project.** The folder's `.gitignore` lists `journal/`, `.cache/`, `.session`, `.lock`,
+  `output/` and `backup.oecz`, and `history/` by default (it holds deleted content and author names; a project can
+  choose to share it).
 - **One writer.** In every mode exactly one engine writes the files: the app alone, the host of a shared session
   ([ADR 0008](0008-network-share-collaboration.md)) or the server. Co-authoring and object locks
   ([ADR 0016](0016-object-locks.md)) live in that engine, not in the files.

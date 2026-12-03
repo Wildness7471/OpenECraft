@@ -65,7 +65,7 @@ Plant A/
 
 | Records | Group by | File | Why |
 | --- | --- | --- | --- |
-| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | ID range: counter / group size (16), per client | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
+| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | 16 records of the kind per file, by a key that follows from the ID ([grouping key](#grouping-key-open)) | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
 | Keyed by part number | Manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>.json` | Part numbers never change; readable; matches the manufacturer folders of the library |
 | Project-wide areas | – | `data/<area>.json` | Unchanged |
 
@@ -95,6 +95,21 @@ Plant A/
   `git add`, 6 times the clone), in zips (47 % larger), on Windows, shares and sync tools (not measured here), and
   gains per-file history (`git log` of one device) and merges of different devices that never touch one file; it
   stays a setting for teams that want that. 256 is for very large projects on slow shares.
+- <a id="grouping-key-open"></a>**Grouping key (open, decided by the benchmark of PR 6).** Every kind of object takes
+  its ID from one counter (`Project::new_id`, 311 calls in `openecraft-core` on `arch/next` `0f05c9ad`): pages,
+  symbols, wires, functions and devices alike, and `scatter_ids` jumps the counter on every open of a folder. A
+  range of 16 IDs therefore holds about one device, and plain ID ranges would give nearly one file per device. Two
+  keys keep a group dense, and both keep the path a function of the ID:
+  - **Kind blocks (proposed):** a grouped kind (devices, strips, plugs, PLC cards, cables, harnesses) takes its IDs
+    from a block of 16 aligned IDs reserved for that kind from the client's counter; when the block is full the next
+    free aligned block is reserved. A group file is one block (`devices/0.4096-4111.json`), records made together sit
+    together, and the size never needs to change as the project grows. Costs: an ID allocator per grouped kind; gaps
+    where a block is left half full (after a branch switch or a reclone a new block is started).
+  - **Counter modulo N:** the record's file is `counter % N` with a fixed number N of files per kind, stored in
+    `project.json` (`devices/07.json`). Simple, dense and independent of how IDs are spent, but N has to grow with
+    the project (an explicit relayout), and records made together are spread over all files, so a macro of 50
+    devices touches up to 50 files.
+  The size of 16 records per file holds for either key.
 - **Changing the size** is a relayout command, committed on its own: every record of the kind moves to its new file,
   so open branches should be merged first and the command says so. The editor suggests a change (smaller groups when
   a group file passes about 1 MB, groups when a size-1 project passes about 20,000 files) and never changes it alone.
@@ -127,10 +142,12 @@ graphics.**
 
 One writer (`storage::canonical`) for every split file, so the same project always gives the same bytes:
 
-- A record or a page: **one property per line**, indented by two spaces.
-- A list of placed objects (symbols, wires, shapes, …) and the entries of a group file: **one object per line** when
-  it fits in 120 characters, else one property per line.
-- **Small values stay inline:** points as `[x, y]`, scalar lists, and objects of scalars that fit on one line.
+- **One property per line everywhere** (decided 2026-12-03): records, pages, and each placed object of a page
+  (symbol, wire, shape, …), indented by two spaces per level. Length never changes the layout, so a property always
+  sits on a line of its own, whatever its neighbours.
+- **Points stay inline** (`"pos": [120, 80]`); a list of points has one point per line, so moving one bend of a wire
+  changes one line.
+- **Dense numeric data** (meshes, scanned plans) stays in native files beside the JSON (`models/`, `documents/`).
 - **Key order:** `id` first, then `name` or `tag`, then the struct's field order.
 - **Defaults are left out:** every field with a default gets `skip_serializing_if` (an audit in PR 1, with a test that
   a default page and record write nothing but their keys).
@@ -165,6 +182,21 @@ would hold devices of `+CAB2`. Finding stays easy without either:
 - A record's name or tag is its second line, so `grep '"tag": "-K1"' data/devices` finds it.
 - **Resolved view:** a command `show_file` (command line and MCP) prints a project file with every ID followed by the
   name it refers to, for people and agents reading the files.
+
+### 5. Client numbers of working copies (decided 2026-12-03)
+
+Plain git clones have no server to hand out client numbers, and today's answer, a random jump of the counter on every
+open (`Project::scatter_ids`, called from `track` in `openecraft-session`), makes IDs long and groups sparse.
+Instead ([ADR 0001](../../adr/0001-object-ids.md)):
+
+- Each computer picks a random unused client number for the project and records it in a file of its own,
+  `data/clients/<n>.json` (`data/clients/12.json`), mapped to the computer's ID, so a reclone on the same computer
+  reuses the number. Two computers that pick the same number add the same file, which git shows as a conflict.
+- The computer ID is a random ID that OpenECraft creates once in the user's settings folder, not a hardware or
+  Windows ID; the display name in the client file is optional.
+- The counter starts at a random position once per working copy, above the IDs in use, and then continues from a
+  record kept on the computer outside git. IDs of deleted objects are never reused, also after a branch switch.
+- This replaces `data/next_id.json` and the jump on every open.
 
 ## Steps (each a pull request: buildable, tested, editor, CLI/MCP and website work as before)
 
@@ -203,7 +235,9 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
 
 ## Order and parallelism
 
-- After 3.24 (3.1 PR 11). PR 1 first (every later PR writes through it). PR 2, 3 and 4 in parallel. PR 5 after
+- After 3.24 (3.1 PR 11). The benchmark of PR 6 runs first, on today's format and on prototypes of the line format and
+  both grouping keys at 500, 2,000 and 5,000 pages; then the client numbers of [section 5](#5-client-numbers-of-working-copies-decided-2026-12-03)
+  (item [3.28](../phase-3-project-file.md#3-28)); then PR 1 (every later PR writes through it). PR 2, 3 and 4 in parallel. PR 5 after
   plan 2.2 PR 5. PR 6 after PR 3 (again after PR 5). PR 7 any time after PR 1.
 - **With other items:** 3.26 (operation journal) and 3.27 (open cache) build on the file layout of PR 2 and PR 3; 3.3
   (pages on demand) on PR 2. 3.24 (the folder back on JSON files) comes before PR 1: `arch/next` stores the folder
@@ -232,6 +266,8 @@ benchmark at four sizes on both systems. PR 7: `show_file` names every ID of a p
 ## Open questions for the maintainer
 
 1. ~~Written form of IDs~~: decided 2026-12-03, `"client.counter"` strings ([section 4](#4-references-and-names)).
+4. **Grouping key:** kind blocks (proposed) or counter modulo N ([section 1](#grouping-key-open)); the benchmark of
+   PR 6 runs first and decides.
 2. ~~Group size~~: decided 2026-12-03, 16 by default and a project setting per kind ([section 1](#1-grouped-records));
    PR 6 confirms it on Windows and a network share.
 3. ~~Folder names~~: decided 2026-12-03, records stay in `data/<kind>/`, so the top of the folder shows the project

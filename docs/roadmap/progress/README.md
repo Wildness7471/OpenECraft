@@ -104,11 +104,14 @@ pause of SQLite work that held from 2026-12-03 while 0.18 was open is now a stan
 **Open now**, in this order (lane C, [What each lane takes next](#what-each-lane-takes-next)):
 
 1. [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11): the folder back on its JSON files, `.oecdb` folders
-   converted on open.
-2. [3.25](../phase-3-project-file.md#3-25), [plan](../plans/3-25-readable-files.md): canonical form, engineering and
-   graphics files, records grouped by ID; its PR 5 after plan 2.2 PR 5.
-3. [3.26](../phase-3-project-file.md#3-26) operation journal (after the last pull request of 2.3), then
-   [3.3](../phase-3-project-file.md#3-3) with [3.27](../phase-3-project-file.md#3-27) and
+   converted on open, the new `.gitignore`.
+2. The benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 at 500, 2,000 and 5,000 pages: line format
+   and grouping key (kind blocks or counter modulo N).
+3. [3.28](../phase-3-project-file.md#3-28) client numbers of working copies, then
+   [3.25](../phase-3-project-file.md#3-25) (its PR 5 after plan 2.2 PR 5).
+4. [3.26](../phase-3-project-file.md#3-26) operation journal: a plan first; built after the last pull request of
+   2.3 (the typed operations; lane A's #106 and #107 resolve their conflicts with `arch/next` first).
+5. [3.3](../phase-3-project-file.md#3-3) with [3.27](../phase-3-project-file.md#3-27), then
    [3.14](../phase-3-project-file.md#3-14).
 
 **Enforced by `git lanes`** ([../tools/lanes.py](../tools/lanes.py) `storage_pause`, while this section's heading is

@@ -15,8 +15,9 @@ Plant A/
   pages/                     per page its engineering file (`17.json`: symbols, wires, definition points, one
                              object per line) and, when the page has drawn content, its graphics file
                              (`17.graphics.json`: lines, shapes, free texts, dimensions, pictures)
-  data/                      records (devices, cables, terminal strips, …) grouped by ObjectId range, 16 per
-                             file (`devices/0.0-15.json`); parts by manufacturer; one file per area of the project-wide data
+  data/                      records (devices, cables, terminal strips, …) grouped 16 of a kind per file by a key
+                             that follows from the ID; parts by manufacturer; `clients/<n>.json`, one file per
+                             client number; one file per area of the project-wide data
   journal/                   the operation journal: operations not yet folded into the files (not in git)
   revisions/                 revision snapshots: the list of file hashes at each revision and the files that
                              changed, once each by hash
@@ -100,6 +101,10 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
 - Every file has the same envelope: hidden ID, key (the item number, or the name of a macro), kind, standard,
   format version, displayed name, revision, hash, previous hash, changed date and content. Keys are written in a fixed order with one value per line, so a change
   shows as a small diff in git.
+- Proposed 2026-12-03 (open): keep the hash and the changed date out of the item files where they can be derived
+  (the hash from the content, the date from git or the history), because two branches that edit an item in
+  parallel always conflict on those lines, and GitHub's merge button does not run the merge driver. Open: where the
+  previous hash and the revision history then live.
 - Pictures and 3D models an item needs are files beside it, referred to by name and hash.
 - Users can look into the folder, copy items from other projects into it, or replace items in bulk, for example
   every plot frame at once.
@@ -150,16 +155,17 @@ are generated, and their user data sits on definition points of the page ([domai
 
 | Part | Design |
 | --- | --- |
-| Pages | Engineering file `pages/<id>.json` (`pages/0.17.json`): the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one object per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
-| Records | Grouped by ObjectId range, 16 per file by default (a project setting per kind: 1, 16, 64 or 256) and one group per client number: `data/<kind>/<client>.<first>-<last>.json` (`devices/0.0-15.json`); a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
+| Pages | Engineering file `pages/<id>.json` (`pages/0.17.json`): the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one property per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
+| Records | Grouped 16 of a kind per file by default (a project setting per kind: 1, 16, 64 or 256), by a key that follows from the ID: kind blocks or counter modulo N ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)), decided by benchmark; a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
 | Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
 | Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
 | Multilingual values | A small JSON object per value, one entry per language |
 | Large values | Long texts and notes as values of their own lines; embedded files in `documents/` by hash |
 | Order | Lists keep their order in an `order.json` beside the records, so adding a record does not rewrite the others |
 
-**One object per line, not one file per object.** Each symbol or wire of a page and each property of a record is one
-line in a fixed key order, defaults left out, so moving a symbol or renaming a device is a one-line diff and the merge
+**One property per line, not one file per object.** Every property of a record, a page and each symbol or wire on
+it is one line in a fixed key order, defaults left out; points stay inline (`[120, 80]`), a list of points has one
+point per line, and length never changes the layout. Moving a symbol or renaming a device is a one-line diff and the merge
 driver (`merge_project_file`) merges two branches by line and record. Splitting further, a file per symbol or per
 device, would give the same diffs with hundreds of thousands of files in a large project, and git, sync tools and an open
 without the cache would handle them all: a 2,000-page project with 80,000 devices is 84,000 files with one file per record and about 7,000 with

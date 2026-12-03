@@ -33,6 +33,12 @@ never collide.
 - **Written form** (added 2026-12-03): in the project's files an ID is the string `"client.counter"`, always with both
   parts (`"0.17"`, `"3.17"`), so it is readable and safe in JavaScript; in memory it is the 64-bit number. A file named
   by an ID uses the same form (`pages/0.17.json`). Plan [3.25](../roadmap/plans/3-25-readable-files.md).
+- **Working copies without a server** (added 2026-12-03): each computer picks a random unused client number for the
+  project and records it in `data/clients/<n>.json`, mapped to a random computer ID kept in the user's settings
+  folder, so a reclone reuses it and two computers picking the same number conflict visibly in git. The counter
+  starts at a random position once per working copy and continues from a record kept outside git; IDs are never
+  reused, also after a branch switch. This replaces the random jump of the counter on every open (item
+  [3.28](../roadmap/phase-3-project-file.md#3-28)).
 
 ## Consequences
 
