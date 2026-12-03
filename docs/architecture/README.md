@@ -4,7 +4,7 @@
 | --- | --- |
 | **Status** | Proposal for discussion. Comments, questions and changes are welcome as GitHub issues or pull requests against the files of this folder |
 | **Scope** | The storage and software architecture OpenECraft is moving to; what is built when is in the [roadmap](../roadmap/README.md) |
-| **Open points** | Listed in [open-questions.md](open-questions.md) |
+| **Open points** | In [decisions.md](../roadmap/decisions.md) and the [questions waiting for the maintainer](../roadmap/progress/README.md#questions-waiting-for-the-maintainer); [open-questions.md](open-questions.md) keeps the questions already decided |
 
 The storage and software architecture the platform items of the [roadmap](../roadmap/README.md) build, split by topic so that a task reads only the file it needs. How EPLAN structures
 the same things is collected in [eplan-reference/structure.md](../eplan-reference/structure.md); this folder holds only OpenECraft's design.
@@ -18,12 +18,12 @@ the same things is collected in [eplan-reference/structure.md](../eplan-referenc
 | One engine | The same Rust engine runs natively, in the browser and on the server |
 | EPLAN's behaviour, better storage | Users work as in EPLAN; hidden IDs, operations and readable files sit below |
 | Everything is an operation | Every change, from any front end, is a typed, versioned and logged operation |
-| IDs, not strings | Every row has a hidden, permanent ID; names are editable values |
+| IDs, not strings | Every object has a hidden, permanent ID; names are editable values |
 | Readable files | Library items are one JSON file each; the project is a folder people can look into |
 | Compute only what changed | Every derived value is an incremental, cached query |
 | The UI thread only draws | Analysis, routing, exports and plugins run as background jobs |
 | Forward only | Versions only move forward; old files are upgraded |
-| Measured | Speed budgets are enforced in CI |
+| Measured | Speed budgets are enforced by the benchmark gate of the merge train |
 | Clean room | EPLAN informs concepts only ([CONTRIBUTING.md](../../CONTRIBUTING.md)) |
 
 Not planned: CRDTs (a host or server orders edits), a database as the project store ([ADR 0015](../adr/0015-json-project-store.md)), and instant
@@ -50,6 +50,7 @@ interface.
 | --- | --- |
 | [rationale.md](rationale.md) | Where the design follows EPLAN and where it changes it |
 | [object-model.md](object-model.md) | Names, devices, main functions, manual order |
+| [domain-model.md](domain-model.md) | The kinds of object: functions, placements, connection points, devices, cables, PLC, planning, pages |
 | [ids-and-names.md](ids-and-names.md) | Hidden IDs, item numbers, numbering schemes |
 | [standards.md](standards.md) | Standards lists, structure identifiers |
 | [properties.md](properties.md) | Property definitions, block properties, arrangements |
@@ -65,7 +66,8 @@ interface.
 | [collaboration.md](collaboration.md) | Co-authoring, network share, mark-up |
 | [automation.md](automation.md) | AI agents and scripts |
 | [versions.md](versions.md) | Schema evolution and versions |
-| [open-questions.md](open-questions.md) | What is still to be decided |
+| [coverage.md](coverage.md) | The gaps against EPLAN (AG-01 to AG-27) and where each is resolved |
+| [open-questions.md](open-questions.md) | Questions already decided, with their answers |
 
 ## Where to start
 

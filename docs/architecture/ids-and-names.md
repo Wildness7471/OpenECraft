@@ -2,7 +2,7 @@
 
 The hidden IDs of objects inside a project, the identifiers and structured item numbers of library items, and the numbering schemes.
 
-The rows these IDs name (functions, placements, connection points, lines, PLC cards and so on) are in [domain-model.md](domain-model.md).
+The records these IDs name (functions, placements, connection points, lines, PLC cards and so on) are in [domain-model.md](domain-model.md).
 
 ## IDs
 
@@ -18,16 +18,27 @@ ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47
   is object 17 of client 0, `"3.17"` object 17 of client 3. In memory it is the 64-bit number. The string is readable,
   safe in JavaScript (which loses precision above 2⁵³) and as fast to read as a number (measured,
   [plan 3.25](../roadmap/plans/3-25-readable-files.md#4-references-and-names)).
-- **Local install:** the project has one client, number 0, so its IDs are `"0.1"`, `"0.2"`, `"0.3"` … Nothing needs
-  coordinating.
+- **The counter starts at 0 for every client** and counts up, so IDs stay short: client 12 makes `"12.0"`,
+  `"12.1"`, `"12.2"` … A kind whose records are grouped in files takes aligned blocks of 16 (its group size) from the
+  same counter (kind blocks, [plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)). The counter and
+  the open block of each kind are kept per computer, project and client in the user's settings folder, so a new
+  editing session or a run of the command line continues them instead of starting new blocks.
+- **A new project** made on a computer gets that computer's client number like any working copy (below); a project
+  from before 3.28 keeps client 0, registered in `data/clients/0.json`.
 - **Why the client number comes first:** the IDs of each client form one continuous range, so new objects always
   come at the end of their range, records of one client are grouped in their own files and the order of the files
   stays stable.
 - **Working copies without a server** (git clones, copies on a share): each computer picks a random unused client
-  number and records it in `data/clients/<n>.json`, mapped to a random computer ID in the user's settings folder;
-  two computers that pick the same number conflict visibly in git ([ADR 0001](../adr/0001-object-ids.md)).
-- **Server:** each user, device, agent or branch that joins a project gets the next client number from the project's
-  client table and keeps it. It can then create objects offline without ever colliding with another client.
+  number, one of the 65,536 the 16-bit client number allows, and records it in `data/clients/<n>.json`, mapped to a
+  random computer ID in the user's settings folder, so a reclone on the same computer reuses it
+  ([ADR 0001](../adr/0001-object-ids.md), item [3.28](../roadmap/phase-3-project-file.md#3-28)).
+- **A clash** (two working copies picked the same number before either pushed) is found when a pull or merge brings
+  in a `data/clients/<n>.json` with another computer ID. Before merging, the editor, `openecraft-cli` or the merge
+  driver gives the local copy a new client number and renumbers its objects that were not pushed yet, with every
+  reference to them, and then merges. Pushed objects are never renumbered.
+- **Server:** each user, device, agent or branch that joins a project gets the lowest unused client number of the
+  project's client table and keeps it. It can then create objects offline without ever colliding with another
+  client. This replaces today's project server, which reserves a block of 1,000,000 counters per session.
 - **The client table** records who each client is, so every ID shows who created the object. The rename and audit
   logs use this.
 
@@ -112,8 +123,8 @@ are the one exception: they are named, not numbered (below).
 - **Sorted by segment:** segments compare as numbers where they are numbers, so `1.20.9` comes before `1.20.10`.
   Numbers are given in steps of 10, so a new item fits between two existing ones; where there is no gap, a further
   segment does (`1.10.20.10.15.1`).
-- **No cost in speed:** item numbers are never row keys. Placed objects refer to the hidden ID of the project's
-  library key row, and numbers are compared only when an item is resolved, for example on opening or when the
+- **No cost in speed:** item numbers are never record keys. Placed objects refer to the hidden ID of the project's
+  library key record, and numbers are compared only when an item is resolved, for example on opening or when the
   standard is switched.
 - **Schemes describe, they do not limit:** a numbering scheme per kind (symbols, macros, plot frames, forms, parts
   …) is a library item that names the segments, translates those names and suggests the steps. A company can add a

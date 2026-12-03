@@ -8,9 +8,9 @@ and computed off the UI thread.
 | Piece | What it does |
 | --- | --- |
 | Incremental queries | Compute nets, cross references, checks, reports, routing and computed properties, in the style of `salsa`. Each query depends on individual properties. Libraries are marked durable, so page edits skip them |
-| Immutable snapshots | Let workers, plugins and servers read the project without copying or locking it |
+| Immutable snapshots | Let workers, plugins and servers read the project without copying or locking it: pages and record groups are shared (`Arc`, copied on write), so a snapshot costs one pointer per page and group, not a copy |
 | Jobs | Run heavy work locally or on a server through one API. They can be cancelled and report progress and partial results |
-| Results cache | `.cache/` in the project folder, keyed by the hashes of its inputs and the engine version. Filled in the background; can always be rebuilt. The visible page is always computed locally first |
+| Results cache | `.cache/` in the project folder, one cache layer with the open cache ([storage.md](storage.md#storage)): the results of a page (its scan, index entries, local findings) are keyed by the hash of its engineering file, the engine version and the language, so a reopen recomputes only changed pages; global results are rebuilt from the cached page results. Filled in the background; can always be rebuilt. The visible page is always computed locally first |
 | Determinism | Shared results are identical on native, WASM and server |
 | Analyses and plugins | Incremental queries in Rust or sandboxed WASM. Units are part of the schema. New properties appear in tables, reports, filters and MCP without code |
 
@@ -105,7 +105,7 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
   Pairs of an ambiguous key are reported as such and not paired.
 - **What is compared.** The same scheme lists per kind the properties compared and whether added and deleted
   objects of that kind count as changes ([E-19-043](../eplan-reference/19-revisions.md)). It may list project
-  settings too: project settings are properties of the project row ([storage.md](storage.md#settings-and-maintenance)),
+  settings too: project settings are properties of the project record ([storage.md](storage.md#settings-and-maintenance)),
   so settings and data use one mechanism ([E-15-004](../eplan-reference/15-checks.md),
   [E-15-005](../eplan-reference/15-checks.md)).
 - **Deleted objects.** A deletion is in the operation log and the snapshots, so the comparison and the revision
@@ -133,8 +133,8 @@ A check is an incremental query that returns **findings**. Built-in checks and t
   renames and moves. A plugin that supplies no discriminator gets the hash of its message template and arguments.
 - **Derived and cached.** Findings are results in the results cache; a finding that no longer holds disappears on
   the next recompute without any operation.
-- **Acceptance and completion** are rows `finding_state` (finding key, state, author, date, comment), changed only
-  by operations, so they travel with the project, can be undone and appear in the history. A state row whose
+- **Acceptance and completion** are records `finding_state` (finding key, state, author, date, comment), changed only
+  by operations, so they travel with the project, can be undone and appear in the history. A state record whose
   finding is gone stays; one whose object is deleted is deleted with it; maintenance removes the rest
   ([storage.md](storage.md#settings-and-maintenance)). Filters such as "only completed" are filters on the key's
   state ([E-15-019](../eplan-reference/15-checks.md)).
@@ -159,9 +159,9 @@ A check is an incremental query that returns **findings**. Built-in checks and t
 Resolves [AG-09](coverage.md#ag-09-routing-networks-and-routes-as-derived-data). A connection here is identified by its
 derived key ([Connections and definition points](domain-model.md#connections-and-definition-points)).
 
-**Stored (rows, changed by operations).**
+**Stored (records, changed by operations).**
 
-| Table | Fields |
+| Record kind | Fields |
 | --- | --- |
 | `route_node` | ID, placement (page or layout space), position, elevation, kind (bend, opening, junction, entry, enclosure opening), optional connection point ([E-09-062](../eplan-reference/09-cables.md)) |
 | `route_segment` | ID, node A, node B, medium class (wire, cable, tube, pipe), cross-section, length override (empty = geometric), closed flag |
@@ -225,7 +225,7 @@ properties, such as a structure identifier or a device tag, that the objects ins
 
 Resolves [AG-15](coverage.md#ag-15-report-blocks-generated-pages-and-forms).
 
-A report that produces pages is stored as a **report block**: a row with the report definition key, the form key,
+A report that produces pages is stored as a **report block**: a record with the report definition key, the form key,
 the scope (an object set, such as a structure level), options and a state.
 
 | Field | Meaning |
@@ -236,13 +236,13 @@ the scope (an object set, such as a structure level), options and a state.
 | Options | Generate a page even when the result is empty; combine the results of several groups on one page with a minimum number of rows per group ([E-14-022](../eplan-reference/14-reports-forms.md)) |
 | Result hash | The hash of the query result the pages were last made from |
 
-- **Generated pages are project objects,** ordinary pages and placed elements, linked to their block (the links
-  table); they are not cache. Sorting into the page structure uses the page kind and the sort keys
+- **Generated pages are project objects,** ordinary pages and placed elements, linked to their block (records of
+  `links`); they are not cache. Sorting into the page structure uses the page kind and the sort keys
   ([E-14-001](../eplan-reference/14-reports-forms.md)).
 - **Regenerating** is one operation per block: run the report query, lay the result out with the form, compare with
   the existing pages and emit operations only for what changed. Page *i* of the block keeps its ID; pages are added
   or removed at the end. An unchanged page therefore gets no operation, so the changed-pages filter is a filter on
-  the page's changed date ([E-14-035](../eplan-reference/14-reports-forms.md)).
+  the page's last change, taken from the history index ([E-14-035](../eplan-reference/14-reports-forms.md)).
 - **Out of date** is derived: the block's result hash differs from the current query result. The report overview
   lists out-of-date blocks; *Update* regenerates a selected level, always whole blocks
   ([E-14-033](../eplan-reference/14-reports-forms.md)); a setting regenerates stale blocks at the end of each batch.
@@ -252,7 +252,7 @@ the scope (an object set, such as a structure level), options and a state.
 - **Forms** stay library items. A form has areas with placeholders bound to format expressions, a fill rule
   (by row or by column, and the direction), a row count per page, and aggregates over an area (page sum, carry-over,
   [E-14-048](../eplan-reference/14-reports-forms.md)). The revision overview and the page revision data are reports
-  on the revision tables ([operations.md](operations.md#revisions)).
+  on the revision records ([operations.md](operations.md#revisions)).
 - **Labels and files** are report definitions with a file output and an export profile
   ([E-14-066](../eplan-reference/14-reports-forms.md)).
 

@@ -5,7 +5,7 @@ Lane A owns roadmap [2.3](../plans/2-3-operations.md) (operations) from PR 4 to 
 queries, the navigator and commands that no open pull request claims. Pull requests go into `arch/next`, titled
 `[A] <item>: <title>`.
 
-State on 2026-12-03, 04:20.
+State on 2026-12-03, 12:30 (order changed 2026-12-03: finish 2.3 first, then 1.2 and 1.3).
 
 ## Items
 
@@ -23,7 +23,7 @@ State on 2026-12-03, 04:20.
 | 2.3 PR 10 | #86 | `feat/typed-wiring` | Merged |
 | 2.3 PR 11 | #101 | `feat/typed-terminals` | Merged |
 | 2.3 PR 12 | #103 | `feat/typed-small-areas` | Merged: 13 small areas |
-| 2.3 PR 13 | #104 | `feat/typed-medium-areas` | Queued, in the 04:10 train: 14 medium areas; `place_installation`, `generate_meter_cabinet` stay legacy |
+| 2.3 PR 13 | #104 | `feat/typed-medium-areas` | Merged (arch/next `42d98d16`): 14 medium areas; `place_installation`, `generate_meter_cabinet` stay legacy |
 | 2.3 PR 14 | #106 | `feat/typed-large-areas` | Sent back 04:10: conflicts in `engine/ctx.rs` (FIELD_OPS) and `legacy_writes.txt`; remerge arch/next (keep both sides), queue again first |
 | 2.3 PR 15 | #107 | `feat/typed-last-areas` | Sent back 04:11, same conflicts; remerge after #106 lands, queue again; adds the fix-ups (glands, structure boxes) inside `ctx.edit` in host.rs `run_txn` |
 | 2.3 PR 11 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
@@ -45,16 +45,18 @@ State on 2026-12-03, 04:20.
 | 2.45 PR 2 | #65 | `refactor/core-formats` | Merged, train 11 (arch/next `6e9b236b`) |
 | 2.45 PR 3 | #91, #95, #96 | `refactor/core-analysis*` | Merged in three slices: crate `openecraft-analysis` |
 | 2.46 PR 1 to 3 | #98, #100, #102 | `refactor/panes-without-app*` | Merged: ratchet `panes_on_app.txt`, 12 panes moved |
-| 2.46 PR 4 | #105 | `refactor/panes-without-app-4` | Queued, in the 04:10 train: harness, preplanning, process, templates; their writes still use `legacy_mut()` |
+| 2.46 PR 4 | #105 | `refactor/panes-without-app-4` | Merged (arch/next `1d712499`): harness, preplanning, process, templates; their writes still use `legacy_mut()` |
 
 ## Resume point (2026-12-03, stopped on request)
 
-- Running: the 04:10 train with #105 and #104; the watch runs on this computer. Let it finish.
+- The 04:10 train merged #104 and #105.
 - Next: remerge `feat/typed-large-areas` (#106) with arch/next, keep both sides in `engine/ctx.rs` and
   `legacy_writes.txt`, `git lanes ready`; after it merges the same for `feat/typed-last-areas` (#107).
 - Then: 2.3 `place_installation` and `generate_meter_cabinet`, the remaining `legacy_writes.txt` lines, editor
-  canvas tools and drag txn, 2.3 last (remove `Op::Legacy`); 2.46 PR 5+ (move the PR 4 panes' writes to
-  `Session::edit`, the rest of `panes_on_app.txt`); 2.4 D1 after 2.3.
+  canvas tools and drag txn, 2.3 last (remove `Op::Legacy`; it unblocks 3.26, 2.2b and the spine).
+- After 2.3 last: [1.2](../phase-1-speed.md#1-2) (remove `track_as` and the per-frame `Index::build`), then
+  [2.5](../phase-2-object-model.md#2-5) jobs API and [1.3](../phase-1-speed.md#1-3) on it; 2.46 PR 5+ (move the PR 4
+  panes' writes to `Session::edit`, the rest of `panes_on_app.txt`); 2.4 D1 after 2.3.
 - Worktree ownership flips back to the Entra ID owner (seen in `lanes-train` at 04:00): retake with takeown.
 
 ## Notes
@@ -104,7 +106,8 @@ State on 2026-12-03, 04:20.
   #69; PR 7 and PR 8 both extended the engine (Device / PartRow and SetField, kept side by side); the upstream
   `set_letter_code` keeps 4 legacy writes in `structure.rs`. Full gates green (nextest 4332 passed).
 - The properties area of 2.3 waits until lane B's #62 and #68 (properties) merge; drawing and wiring go first.
-- This machine now uses the shared target folder `C:/cargo-target` and `rust-lld` (`~/.cargo/config.toml`).
+- Superseded 2026-12-02: this machine used the shared target folder `C:/cargo-target`; a shared `target-dir` builds
+  the wrong code ([README](README.md#read-first-changes-of-2026-12-02)), so it is removed. `rust-lld` stays.
 
 ## Questions for the owner
 

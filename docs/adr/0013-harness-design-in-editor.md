@@ -28,7 +28,7 @@ Harness and cable design is part of the model and is fully integrated into the e
 - A harness, its variants and its revisions are objects in the project with IDs ([ADR 0001](0001-object-ids.md)); every change
   is an operation ([ADR 0002](0002-operations-write-path.md)), so several designers can work in one project.
 - Routing and auto-routing run as incremental queries and jobs ([ADR 0004](0004-incremental-analysis.md)); manual routes are
-  stored rows that the query respects.
+  stored records that the query respects.
 - KBL and the harness interface stay as import and export formats.
 - Detailed tables go into a new architecture section before the first implementation item, after the layout and routing
   kinds are fixed.

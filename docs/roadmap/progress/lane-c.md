@@ -1,10 +1,11 @@
 # Lane C progress
 
-Lane C owns roadmap [3.1](../plans/3-1-project-folder-store.md) (project folder store) from PR 6 to 9, then the
-unmet done-when of 1.18 and the follow-ups of 1.21. When blocked it takes phase-3 items on files and sharing that no
+Lane C owned roadmap [3.1](../plans/3-1-project-folder-store.md) (project folder store) PR 6 to 9, 1.18 and the
+follow-ups of 1.21 (merged). Since 2026-12-03 it owns the JSON store: 3.24, the benchmark of plan 3.25, 3.28, 3.30,
+3.25a, 3.26, 3.3 with 3.27, 3.14 ([README](README.md#json-store-only-decision-018)). When blocked it takes phase-3 items on files and sharing that no
 open pull request claims. Pull requests go into `arch/next`, titled `[C] <item>: <title>`.
 
-State on 2026-12-01.
+State on 2026-12-03.
 
 ## Items
 
@@ -23,18 +24,18 @@ State on 2026-12-01.
 | 1.21 follow-ups | #69 | `feat/workspace-followups` | Merged (arch/next `63a994cf`, train C7). Code on arch/next already covered all five; this adds `App::restore_setup` (UI-free) and regression tests; dialog places stay untracked (CHANGELOG narrowed) |
 | 3.1 PR 10 | #76 | `feat/folder-oecdb` | Merged (train of lane A). Not in it: `.oecz` v3 online backup, a command for `export_split` |
 | 3.2 | #88 | `feat/store-suite` | Merged (train of lane A). One conformance suite over MemoryStore, SqliteStore and the project folder store (database and split files), foreign changes counted; loads and the CLI commit go through `ProjectFolderStore`; ratchets pin the remaining direct callers. Done-when partial |
-| 3.2 PR 2 | #89 | `feat/store-engine` | Queued (75bbf523). Full saves, creation and save counts through `ProjectStore`; the `ProjectFolder` ratchet lists only the 2 archive callers. Not done: the split `.oecp` format (7 pinned callers) moves when `FolderStore` counts foreign changes, a later pull request of 3.2 |
+| 3.2 PR 2 | #89 | `feat/store-engine` | Merged (arch/next `0f05c9ad`). Full saves, creation and save counts through `ProjectStore`; the `ProjectFolder` ratchet lists only the 2 archive callers. Not done: the split `.oecp` format (7 pinned callers) moves when `FolderStore` counts foreign changes, a later pull request of 3.2 |
 
 ## Next (README, "What each lane takes next")
 
-JSON store only (README, decision 0.18 accepted 2026-12-03): finish 3.2 (#89, one suite over every store), then 3.24 (3.1 PR 11, the folder back on its JSON files), the benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 (line format, grouping key), 3.28 (client numbers), plan 3.25 PR 1 to 4; 3.26 after the last pull request of 2.3, plan first. No new SQLite work. Between them: 3.18, 3.17, 3.4, 3.13, 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Lane C no longer runs trains of its own: a reviewed pull request is queued with `git lanes ready <branch>`; this computer runs `git lanes watch` (2026-12-02: strongest, so it runs the trains of all lanes, at Idle priority) and builds without a shared `target-dir`.
+JSON store only (README, decision 0.18 accepted 2026-12-03; order of 2026-12-03): 3.2 (#89) is merged; next 3.24 (3.1 PR 11, the folder back on its JSON files), the benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 (line format; the grouping key is decided: kind blocks), 3.28 (client numbers), 3.30 (file system layer), 3.25a; 3.26 after the last pull request of 2.3 ([plan](../plans/3-26-operation-journal.md)), 3.27 with 3.3 beside it; 3.25b after 2.2b. No new SQLite work. Between them: 3.17a, 3.18, 3.4, 3.13, 3.6, 3.7, 3.10, 3.14 and 1.4 (1.7 is folded into 5.17); phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Lane C no longer runs trains of its own: a reviewed pull request is queued with `git lanes ready <branch>`; this computer runs `git lanes watch` (2026-12-02: strongest, so it runs the trains of all lanes, at Idle priority) and builds without a shared `target-dir`.
 
 Builds run one at a time with 2 jobs at idle priority (2026-12-02, the maintainer uses the computer).
 
 ## Notes
 
 - Train C7 (2026-12-02, #67 and #69 onto the upstream sync, arch/next `9d9333bd`): first train with nextest, the shared
-  target folder and rust-lld; 4,307 of 4,310 passed, the 3 i18n catalog failures were a misplaced cli entry, fixed by
+  target folder (since removed: it builds the wrong code, README) and rust-lld; 4,307 of 4,310 passed, the 3 i18n catalog failures were a misplaced cli entry, fixed by
   `tidy` (27 of 27 after). Both clippy lines: known warnings only.
 - Merge train C1 (2026-12-02, #49 and #50): gates passed except three tests skipped because they hung for hours at
   almost no CPU while other builds ran: `panel_ui::tests::nothing_drawn_in_3d_clips_anything`,

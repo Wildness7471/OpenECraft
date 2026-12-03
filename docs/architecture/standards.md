@@ -36,9 +36,10 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
 - **Inside the project.** The project keeps a copy of every item it resolved, in the folder of its standard
   (section [Storage](storage.md#storage)), so it opens and draws without the company's libraries. Adding a standard to the list
   copies the items it is needed for.
-- **Library keys.** Each key in use is a row of the project's table of library keys (kind, key) with a hidden ID.
-  Placed objects refer to that row, so the rule that no user-facing value is a reference still holds, and
-  renumbering or renaming an item changes one row.
+- **Library keys.** Each key in use is a record of the kind `library_keys` (kind, key) with a hidden ID, kept in
+  `data/` like other records ([storage.md](storage.md#storage)). Placed objects and page files refer to that record by
+  ID, so the rule that no user-facing value is a reference still holds, and renumbering or renaming an item changes
+  one line.
 
 **Keeping connections when connection points move.** When a new symbol, a changed symbol or an edit puts a
 connection point slightly off its wire:

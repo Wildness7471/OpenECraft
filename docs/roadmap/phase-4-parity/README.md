@@ -62,4 +62,11 @@ Back to the [roadmap](../README.md). Item numbers are stable: rows of the refere
 | <a id="4-15"></a>4.15 | 3D harness routing on the machine's MCAD geometry | 2.42 | L | A harness routes through imported machine geometry and its lengths match a reference model within tolerance. |
 | <a id="4-16"></a>4.16 | Exporters declare the characters their targets accept, map the rest and list every changed tag | 2.2 | S | An export to a target with a limited character set maps the rest and lists every changed tag, covered by a test. |
 
-**Done when** the EPLAN sample projects of 0.11 import and pass the checks, and no row of the [EPLAN reference](../../eplan-reference/README.md) is ☐ without a built item or a ✗ with a reason.
+**After phase 5.** These items need an item of phase 5 or 6 and are built after it, outside the done-when of this
+phase: [F01.10](01-project.md#f01-10), [F04.15](04-devices.md#f04-15), [F19.5](19-revisions.md#f19-5),
+[F20.1](20-collaboration.md#f20-1) to [F20.4](20-collaboration.md#f20-4), [F20.6](20-collaboration.md#f20-6) to
+[F20.9](20-collaboration.md#f20-9), [F24.7](24-automation.md#f24-7), [F25.8](25-numbering.md#f25-8),
+[F26.8](26-manufacturing.md#f26-8), [F26.11](26-manufacturing.md#f26-11), [F26.12](26-manufacturing.md#f26-12) and
+[F28.11](28-engineering-configuration.md#f28-11).
+
+**Done when** the EPLAN sample projects of 0.11 import and pass the checks, and no row of the [EPLAN reference](../../eplan-reference/README.md) is ☐ without a built item or a ✗ with a reason; the items listed under *After phase 5* are done with the phase they need.

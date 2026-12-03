@@ -53,4 +53,4 @@ is no other write path.
 
 - [operations.md#operations-and-history](../architecture/operations.md#operations-and-history)
 - [Roadmap 0.2](../roadmap/phase-0-decisions.md#0-2)
-- Related: [ADR 0003](0003-project-folder-and-store.md) (operations are saved as made), [ADR 0008](0008-network-share-collaboration.md)
+- Related: [ADR 0015](0015-json-project-store.md) (operations are journalled as made and folded into the files), [ADR 0008](0008-network-share-collaboration.md)

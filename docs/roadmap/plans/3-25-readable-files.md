@@ -2,7 +2,7 @@
 
 Roadmap item [3.25](../phase-3-project-file.md#3-25) (readable split files). Design:
 [ADR 0015](../../adr/0015-json-project-store.md) (accepted 2026-12-03), [storage.md](../../architecture/storage.md#storage),
-[ADR 0001](../../adr/0001-object-ids.md). Lane C. Cited code is `arch/next` at `997fba16`, read and not run.
+[ADR 0001](../../adr/0001-object-ids.md). Lane C. Cited code is `arch/next` at `0f05c9ad`, read and not run.
 **Assumption** marks what was not verified in code.
 
 **Decided:** the JSON files are the one store (decision [0.18](../decisions.md#d-0-18), accepted 2026-12-03;
@@ -65,8 +65,8 @@ Plant A/
 
 | Records | Group by | File | Why |
 | --- | --- | --- | --- |
-| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | 16 records of the kind per file: a block of IDs reserved for the kind ([kind blocks](#grouping-key-open)) | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
-| Keyed by part number | One file per part (decided 2026-12-03), in a folder per manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>/<rest of the number>.json`, the same file as in the parts library (3.10), so comparing a project's part with the library is one hash (3.13); a project uses hundreds of parts, not tens of thousands | Part numbers never change; readable; matches the manufacturer folders of the library |
+| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | 16 records of the kind per file: a block of IDs reserved for the kind ([kind blocks](#grouping-key-open)) | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record changes file only by the size rule or a relayout; the path follows from the ID; new records of a client append to its newest file |
+| Keyed by part number | One file per part (decided 2026-12-03), in a folder per manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>/<rest of the number>.json` ([part file names](#part-file-names)), the same file as in the parts library (3.10), so comparing a project's part with the library is one hash (3.13); a project uses hundreds of parts, not tens of thousands | Part numbers never change; readable; matches the manufacturer folders of the library |
 | Project-wide areas | – | `data/<area>.json` | Unchanged |
 
 - A group file is a JSON object keyed by ID (or part number), sorted, one record after the other.
@@ -74,6 +74,14 @@ Plant A/
   contains `-`, so the two never clash, and the range also shows the group size.
 - **Large records** above 64 KB in the canonical form get a file of their own, `data/<kind>/<id>.json`, and leave
   their group; one that shrinks below 48 KB goes back (no flapping at the limit).
+- <a id="part-file-names"></a>**Part file names** (decided 2026-12-03). The part number is written exactly in the file
+  (`"number"`, its second line); the file name is only a safe form of it, the same on every system and in the parts
+  library. Characters no file system allows (`/ \ : * ? " < > |`, control characters, `%`) are written `%` and two
+  hex digits; a trailing dot or space and the reserved names of Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`,
+  `LPT1` to `LPT9`) get a `%` before them. A number with a lower-case letter, or whose name would pass 100
+  characters, gets `~` and 8 hex digits of the BLAKE3 hash of the exact number, so two numbers that differ only in
+  case never share a file on Windows or macOS. Readers take the number from the file, never from its name; `check`
+  reports a file whose name does not match its number.
 - **Order** of a list whose order means something (cables in the cable list) stays in `data/<kind>/order.json`;
   maps sorted by key need none.
 - **Group size 16** by default, a project setting per kind in `project.json`: 1, 16, 64 or 256 (powers of 4, so a
@@ -96,13 +104,14 @@ Plant A/
   gains per-file history (`git log` of one device) and merges of different devices that never touch one file; it
   stays a setting for teams that want that. 256 is for very large projects on slow shares.
 - <a id="grouping-key-open"></a>**Grouping key: kind blocks (decided 2026-12-03).** Every kind of object takes its
-  ID from one counter (`Project::new_id`, 311 calls in `openecraft-core` on `arch/next` `0f05c9ad`), so a plain range
+  ID from one counter (`Project::new_id`, about 125 calls in `openecraft-core` outside tests on `arch/next` `0f05c9ad`), so a plain range
   of 16 IDs would hold about one device. IDs stay unique across all objects ([ADR 0001](../../adr/0001-object-ids.md)),
   and a grouped kind (devices, strips, plugs, PLC cards, cables, harnesses) takes its IDs from a block of aligned IDs
   reserved for that kind from the client's counter, as large as the kind's group size; when the block is full the
   next free aligned block is reserved. A group file is one block (`devices/0.112-127.json`), records made together
-  sit together, and nothing changes as the project grows. A block left half full (after a branch switch or a
-  reclone) stays so; the next record starts a new block. Rejected: bits of the ID for the kind (IDs no longer unique
+  sit together, and nothing changes as the project grows. The open block of each kind is kept with the counter on
+  the computer (section 5), so the next editing session or command line run fills it instead of starting a new one.
+  A block left half full (after a branch switch or a reclone) stays so; the next record starts a new block. Rejected: bits of the ID for the kind (IDs no longer unique
   without the kind, a kind fixed into the ID, a change of ADR 0001) and counter modulo N (records made together
   spread over all files, N grows with the project).
 - **Changing the size** is a relayout command, committed on its own: every record of the kind moves to its new file,
@@ -181,22 +190,42 @@ would hold devices of `+CAB2`. Finding stays easy without either:
 ### 5. Client numbers of working copies (decided 2026-12-03)
 
 Plain git clones have no server to hand out client numbers, and today's answer, a random jump of the counter on every
-open (`Project::scatter_ids`, called from `track` in `openecraft-session`), makes IDs long and groups sparse.
-Instead ([ADR 0001](../../adr/0001-object-ids.md)):
+open (`Project::scatter_ids`, called in `openecraft-session` from `track` and `Session::replace`, in
+`cli/src/session.rs` and in the editor's `app/files.rs`), makes IDs long and groups sparse. Instead
+([ADR 0001](../../adr/0001-object-ids.md)):
 
-- Each computer picks a random unused client number for the project and records it in a file of its own,
-  `data/clients/<n>.json` (`data/clients/12.json`), mapped to the computer's ID, so a reclone on the same computer
-  reuses the number. Two computers that pick the same number add the same file, which git shows as a conflict.
+- Each computer picks a random unused client number for the project, one of the 65,536 of the 16-bit client number,
+  and records it in a file of its own, `data/clients/<n>.json` (`data/clients/12.json`), mapped to the computer's
+  ID, so a reclone on the same computer reuses the number. A project from before this keeps client 0 and registers
+  it in `data/clients/0.json`.
 - The computer ID is a random ID that OpenECraft creates once in the user's settings folder, not a hardware or
   Windows ID; the display name in the client file is optional.
-- The counter starts at a random position once per working copy, above the IDs in use, and then continues from a
-  record kept on the computer outside git. IDs of deleted objects are never reused, also after a branch switch.
+- The counter of every client starts at 0 and counts up (`"12.0"`, `"12.1"`, …), so IDs stay short; kind blocks take
+  aligned blocks of 16 from it. The counter and each kind's open block continue from a record kept on the computer
+  outside git, per project and client. IDs of deleted objects are never reused, also after a branch switch.
+- **A clash** (two working copies picked the same number before either pushed) is found when a pull or merge brings
+  in a `data/clients/<n>.json` with another computer ID. Before merging, the editor, `openecraft-cli` or the merge
+  driver gives the local copy a new client number and renumbers its unpushed objects and every reference to them,
+  then merges. Objects that were pushed are never renumbered.
+- A server join takes the lowest unused client number, so the high random numbers of working copies never fill the
+  table (today `Clients::join` takes the highest plus one).
 - This replaces `data/next_id.json` and the jump on every open.
+- Tests (item [3.28](../phase-3-project-file.md#3-28)): two clones that add objects apart merge without an ID used
+  twice; a reclone reuses its number; two clones that picked the same number merge after the local one is
+  renumbered, with every reference intact and nothing pushed renumbered; IDs start at 0 and stay short; no ID is
+  reused after a branch switch; a command line run continues the open block of a kind.
 
 ## Steps (each a pull request: buildable, tested, editor, CLI/MCP and website work as before)
 
+**PR 0 (S). File system layer.** Before PR 1 adds file code: the small interface of
+[storage.md](../../architecture/storage.md#storage) (read, write, rename, list with size and time, flush, lock) with
+the local disk behind it; `storage/folder.rs`, `store/layout.rs` and the archive call it instead of `std::fs`, and a
+conventions test keeps `std::fs` out of the stores. Tests: the conformance suite over the disk and a memory file
+system.
+
 **PR 1 (M). Canonical writer.** `storage::canonical` replaces `line` for every split file; the `skip_serializing_if`
-audit of `Page`, `SymbolInst`, `Wire`, `DeviceData`, `Cable` and the rest; whole numbers without `.0`; IDs written as `"client.counter"` strings. `LAYOUT` 2;
+audit of `Page`, `SymbolInst`, `Wire`, `DeviceData`, `Cable` and the rest; whole numbers without `.0`; IDs written as
+`"client.counter"` strings; the tracking hashes change from SHA-256 to BLAKE3. `LAYOUT` 2;
 layout 1 still reads. Tests: same bytes after a second save, a default object writes only its keys, every example
 project round-trips, a one-symbol move is a one-line diff.
 
@@ -210,7 +239,10 @@ size limit; the merge driver merges a group file record by record. Tests: path f
 file, a large record moves out and back with hysteresis, merges of two branches that change different records of one
 group file.
 
-**PR 4 (S). One file per part.** `parts` into `data/parts/<prefix>/<rest>.json`, the file format of the parts library (3.10). Tests: path from the part number, the file equals the library's file of the same part, merges of two branches that change different parts.
+**PR 4 (S). One file per part.** `parts` into `data/parts/<prefix>/<rest>.json`, the file format of the parts library
+(3.10), with the [part file names](#part-file-names). Tests: path from the part number, the exact number read back
+from the file, each escaped character and reserved name, two numbers that differ only in case in two files, the file
+equals the library's file of the same part, merges of two branches that change different parts.
 
 **PR 5 (M). Device maps grouped** (after plan 2.2 PR 5, which keys them by ID). `devices`, `strips`, `plugs`,
 `plc_cards` as `Rule::Group`. Done-when 1 and 3 are met here.
@@ -238,13 +270,17 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
 
 ## Order and parallelism
 
-- After 3.24 (3.1 PR 11). The benchmark of PR 6 runs first, on today's format and on prototypes of the line format and
+- After 3.24 (3.1 PR 11). PR 0 and the benchmark of PR 6 run first, on today's format and on prototypes of the line format and
   of kind blocks at 500, 2,000 and 5,000 pages; then the client numbers of [section 5](#5-client-numbers-of-working-copies-decided-2026-12-03)
   (item [3.28](../phase-3-project-file.md#3-28)); then PR 1 (every later PR writes through it). PR 2, 3 and 4 in parallel. PR 5 after
   plan 2.2 PR 5. PR 6 after PR 3 (again after PR 5). PR 7 any time after PR 1.
 - **With other items:** 3.26 (operation journal) and 3.27 (open cache) build on the file layout of PR 2 and PR 3; 3.3
   (pages on demand) on PR 2. 3.24 (the folder back on JSON files) comes before PR 1: `arch/next` stores the folder
-  in `project.oecdb` since 3.1 PR 10.
+  in `project.oecdb` since 3.1 PR 10. The `.gitattributes` of 3.24 covers `history/**` and `*.jsonl` (no line-end
+  conversion) besides the split files.
+- **Memory** (with 2.4): pages and record groups are held as `Arc` with copy on write in `Project`, so the project, the
+  undo history, the query inputs, snapshots and the writer share them instead of holding four copies; a group file
+  maps to one shared group.
 
 ## Risks
 
@@ -269,8 +305,8 @@ benchmark at four sizes on both systems. PR 7: `fmt` makes a hand-edited file ca
 ## Open questions for the maintainer
 
 1. ~~Written form of IDs~~: decided 2026-12-03, `"client.counter"` strings ([section 4](#4-references-and-names)).
-4. ~~Grouping key~~: decided 2026-12-03, kind blocks ([section 1](#grouping-key-open)).
 2. ~~Group size~~: decided 2026-12-03, 16 by default and a project setting per kind ([section 1](#1-grouped-records));
    PR 6 confirms it on Windows and a network share.
 3. ~~Folder names~~: decided 2026-12-03, records stay in `data/<kind>/`, so the top of the folder shows the project
    file, pages, data, library, documents and models.
+4. ~~Grouping key~~: decided 2026-12-03, kind blocks ([section 1](#grouping-key-open)).

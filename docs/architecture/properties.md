@@ -14,13 +14,13 @@ Built-in and custom properties have the same definition. Custom properties have 
 
 | Field | Meaning |
 | --- | --- |
-| ID | Hidden and permanent, as for every object |
+| ID | Hidden and permanent, an ObjectId like every object's, written `"client.counter"` in files ([ids-and-names.md](ids-and-names.md)) |
 | Name | Readable and namespaced with dots, for example `core.device.rated_voltage` or `acme.motor.duty_cycle`. The dots form the levels of the property tree. Editable, because references use the ID |
 | Displayed name | Translatable |
 | Description | Translatable; shown in selection dialogs and the property catalog |
 | Object kinds | The kinds it applies to: project, page, device, function, terminal, connection, cable, PLC point, part, part reference, segment, interruption point and so on. A property on part references is also indexed on every object that can carry parts |
 | Value type | Boolean, integer, decimal, date, date and time, single-language text, multilingual text, value with unit, link |
-| Unit group | For values with unit: the quantity, such as power or length. Values are stored in SI units and shown in the unit the view asks for |
+| Unit group | For values with unit: the quantity, such as power or length. Values are stored in SI units and shown in the unit the view asks for; lengths and angles are entered and shown in millimetres and degrees unless the view asks otherwise |
 | Input | Free input, selection list, free input with selection list, self-extending selection list (new entries join the list), or block property (computed by a format) |
 | Choices | The entries of a selection list, translatable, in a set order |
 | Default | The value while none is set |
@@ -37,6 +37,9 @@ Built-in and custom properties have the same definition. Custom properties have 
 
 Rules:
 
+- **Where values live.** A value is written in the object's own record, keyed by the property's ID
+  ([storage.md](storage.md#storage)); in memory an index by property serves tables, filters and reports. A property
+  edit therefore changes the file of that object only.
 - The value type and the object kinds change only through an upgrade step that converts the stored values (section
   [Schema evolution and versions](versions.md#schema-evolution-and-versions)).
 - Custom properties travel with macros and library items. A project setting decides whether property definitions
@@ -47,11 +50,21 @@ Rules:
   list of names with their IDs. When a property is renamed, the format still finds it by ID and its text is shown
   with the new name, also in master libraries and projects that are not open. The same holds for report
   definitions, filters and every other place that names a property, a function definition or a library item.
-- **Order of resolution when read.** The object's own value, then its device, the containing region (innermost
-  first, only for properties that opt in), the part, the symbol, the page and the default. The region comes before
-  part and symbol because it is placed by the user on this page; a device's own value still wins. The result is
-  resolved when read and never stored, so moving an object into or out of a region changes it without an edit of
-  the object.
+- **Order of resolution when read.** The first level that has a value wins; the result is resolved when read and
+  never stored, so moving an object into or out of a region changes it without an edit of the object. This table is
+  the one order; the code's `CHAIN` (`properties.rs`) follows it.
+
+  | # | Level | Note |
+  | --- | --- | --- |
+  | 1 | Own | The object's own value |
+  | 2 | Device | The device the object belongs to |
+  | 3 | Region | The containing region, innermost first, only for properties that opt in (*Inherit from region*); placed by the user on this page, so it comes before symbol and part; not built yet |
+  | 4 | Symbol | The symbol's value |
+  | 5 | Part | The part's value |
+  | 6 | Page | The page's value |
+  | 7 | Project | The project's value |
+  | 8 | Default | The definition's default |
+
 - **Short names.** A short name such as `rated_voltage` is found among the properties of the object's kind; the full
   name is needed only where two namespaces use the same short name.
 

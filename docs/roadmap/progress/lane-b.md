@@ -5,7 +5,7 @@ chain, property paths, editor and reports on the registry, library files). When 
 properties and units that no open pull request claims. Pull requests go into `arch/next` on the fork, titled
 `[B] <item>: <title>`.
 
-State on 2026-12-01.
+State on 2026-12-03 (paused, see below).
 
 ## Items
 

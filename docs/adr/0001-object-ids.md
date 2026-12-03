@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-11-30 |
+| **Status** | Accepted 2026-11-30; amended 2026-12-03 by [3.28](../roadmap/phase-3-project-file.md#3-28) (client numbers of working copies) |
 | **Roadmap item** | [0.1](../roadmap/phase-0-decisions.md#0-1) |
 
 ## Context
@@ -20,7 +20,8 @@ and filters, and cheap incremental queries do.
 Every object inside a project gets a hidden, permanent 64-bit ObjectId: `client × 2^47 + counter`, a 16-bit client number
 in the high bits and a 47-bit counter. A local install is client 0, so IDs are 1, 2, 3 and so on. A user, device, agent or
 branch that joins a shared project takes the next number from the project's client table and keeps it, so offline edits
-never collide.
+never collide. *Amended 2026-12-03 (3.28): a working copy picks its client number as in "Working copies" below, the
+counter of every client starts at 0, and a join takes the lowest unused number.*
 
 - Names (the device tag `-K1`, a page number, a cable tag) stay the readable identity, are editable and may be duplicated;
   functions with one device tag form one device, as in the model of [object-model.md](../architecture/object-model.md).
@@ -35,9 +36,11 @@ never collide.
   by an ID uses the same form (`pages/0.17.json`). Plan [3.25](../roadmap/plans/3-25-readable-files.md).
 - **Working copies without a server** (added 2026-12-03): each computer picks a random unused client number for the
   project and records it in `data/clients/<n>.json`, mapped to a random computer ID kept in the user's settings
-  folder, so a reclone reuses it and two computers picking the same number conflict visibly in git. The counter
-  starts at a random position once per working copy and continues from a record kept outside git; IDs are never
-  reused, also after a branch switch. This replaces the random jump of the counter on every open (item
+  folder, so a reclone reuses it. The counter of every client starts at 0 and continues from a record kept on the
+  computer outside git; IDs are never reused, also after a branch switch. Two working copies that picked the same
+  number before either pushed are found when a pull or merge brings in a `data/clients/<n>.json` with another
+  computer ID: before merging, the local copy takes a new client number and renumbers its unpushed objects and the
+  references to them. This replaces the random jump of the counter on every open (item
   [3.28](../roadmap/phase-3-project-file.md#3-28)).
 - **Kind blocks** (added 2026-12-03): IDs stay unique across all objects. A kind whose records are grouped in files
   (devices, cables, …) takes its IDs from a block of aligned IDs reserved for it from the client's counter, so a

@@ -6,7 +6,7 @@ The 3D layout space holds cabinets, panels, rails, ducts, busbars and devices as
 
 Built on [object-model.md](object-model.md) (a 3D placement is a function placed in a layout space) and [domain-model.md](domain-model.md#functions-placements-and-representations) (the `placements` table). Roadmap item [2.26](../roadmap/phase-2-object-model.md) builds it.
 
-**Conventions.** As in [domain-model.md](domain-model.md): every row has an `id`; `x_id` points to a row; `key` points to a library item. Lengths are in millimetres, angles in degrees, in the right-handed layout space frame (X red, Y green, Z blue, [E-16-043](../eplan-reference/16-panel-layout.md)). A transform is a 4x4 matrix stored as translation (3 numbers) and rotation (quaternion, 4 numbers); no scale, because a part has its real size.
+**Conventions.** As in [domain-model.md](domain-model.md): a table is a record kind and a row a record in the project's files ([storage.md](storage.md#storage)); every record has an `id`; `x_id` points to a record; `key` points to a library item. Lengths are in millimetres, angles in degrees: placement geometry is drawing coordinates, like the positions on a page, so it is the one exception to SI storage of property values ([properties.md](properties.md#property-definitions)). They are in the right-handed layout space frame (X red, Y green, Z blue, [E-16-043](../eplan-reference/16-panel-layout.md)). A transform is a 4x4 matrix stored as translation (3 numbers) and rotation (quaternion, 4 numbers); no scale, because a part has its real size.
 
 ## Layout spaces
 
@@ -28,7 +28,7 @@ A layout space is an object of its own, not a page ([E-16-043](../eplan-referenc
 
 ## Placements
 
-A 3D placement is a row of the `placements` table of [domain-model.md](domain-model.md#functions-placements-and-representations) with `type_key` of a 3D representation type and `container_id` of a layout space. Its 2D columns `x`, `y`, `rotation` and `mirror` are replaced by the columns below; one table keeps cross references, selection and "first reference" working across 2D and 3D. The columns here live in a side table `placements_3d` keyed by the placement `id`, so a 2D placement carries nothing it does not use.
+A 3D placement is a row of the `placements` table of [domain-model.md](domain-model.md#functions-placements-and-representations) with `type_key` of a 3D representation type and `container_id` of a layout space. Its 2D columns `x`, `y`, `rotation` and `mirror` are replaced by the columns below; one table keeps cross references, selection and "first reference" working across 2D and 3D. The columns here live in a side record kind `placements_3d` keyed by the placement `id`, so a 2D placement carries nothing it does not use.
 
 **`placements_3d`**
 

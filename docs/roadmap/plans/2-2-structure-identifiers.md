@@ -152,7 +152,8 @@ with a value `Structure`. Old `PropRef` variants stay readable. Apply and undo b
 **2.4 queries.** The change set of a rename lists every page with a holder of the segment or a level below it, and the
 areas it touches; else queries keep old texts. Index and netlist by ID come later and make a rename cheaper.
 **Shared projects.** A user without the project lock may bring new segments with a page: `collab::merge` takes missing
-rows over, joins equal ones and refreshes. Client numbers and scattered IDs prevent ID clashes as for other objects.
+rows over, joins equal ones and refreshes. Client numbers prevent ID clashes as for other objects (scattered IDs
+give way to client numbers per working copy, item [3.28](../phase-3-project-file.md#3-28)).
 
 **Performance.** Reading a tag costs what it costs today. Loading fills each text once, by one lookup. A rename walks the
 project once, not once per device as `rename_device` does. Budget: `cargo bench -p openecraft-core --bench speed` stays
