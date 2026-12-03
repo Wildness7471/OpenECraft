@@ -167,7 +167,7 @@ fn statistics_counts_the_demo_project() {
     let out = p.run(p.command("project_statistics").unwrap(), &mut prj, &Map::new()).unwrap();
     assert_eq!(out["pages"], prj.pages.len());
     assert_eq!(out["errors"], 0);
-    let table = (p.report("project_statistics").unwrap().run)(&prj, &Analysis::checked(&prj)).unwrap();
+    let table = (p.report("project_statistics").unwrap().run)(&prj, &openecraft_analysis::checked_analysis(&prj)).unwrap();
     assert_eq!(table.rows.len(), 8);
     let tags = (p.exporter("device_tags").unwrap().run)(&prj, &Analysis::build(&prj), &Args(&Map::new())).unwrap().text().unwrap();
     assert_eq!(tags.lines().count(), openecraft_core::structure::device_tags(&prj).len());
@@ -184,7 +184,7 @@ fn project_checks_are_a_built_in_plugin() {
     let names: Vec<&str> = p.checks().map(|c| c.name.as_str()).collect();
     assert!(names.contains(&"devices") && names.contains(&"panel_layout"), "{names:?}");
     let issues = p.check(&prj, &an);
-    assert!(issues.len() >= Analysis::checked(&prj).issues.len());
+    assert!(issues.len() >= openecraft_analysis::checked_analysis(&prj).issues.len());
     assert!(p.list().iter().any(|l| l.info.id == "project_checks"));
 }
 
@@ -413,7 +413,7 @@ fn projects_of_other_programs_are_imported() {
 fn the_fuse_overview_lists_the_protective_devices() {
     let p = Plugins::new(Vec::<String>::new());
     let prj = openecraft_core::sample::demo_project();
-    let table = (p.report("fuse_overview").unwrap().run)(&prj, &Analysis::checked(&prj)).unwrap();
+    let table = (p.report("fuse_overview").unwrap().run)(&prj, &openecraft_analysis::checked_analysis(&prj)).unwrap();
     assert_eq!(table.headers.len(), 4);
     assert!(!table.rows.is_empty());
     for row in &table.rows {

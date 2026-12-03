@@ -4,7 +4,7 @@
 //! pipes) that are kept apart from the electrical ones.
 
 pub mod junctions;
-mod paths;
+pub mod paths;
 pub use paths::LocalRoutes;
 mod contacts;
 mod queries;
@@ -17,7 +17,7 @@ use crate::device_boxes;
 use crate::model::{Page, PageKind, Project, SymbolInst};
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{HashMap, HashSet};
-use std::hash::{Hash, Hasher};
+use std::hash::Hash;
 use std::sync::Arc;
 
 /// The function property naming the connection points of a symbol left free on purpose
@@ -88,7 +88,7 @@ impl Uf {
 
 /// What one schematic page contributes to a netlist: its connection points joined by
 /// wires and by the bridges inside symbols. It depends only on the page and the symbol
-/// definitions, so [`Scans`] keeps it while both stay the same.
+/// definitions, so the `page_scan` query keeps it while both stay the same.
 /// A connection point on a pin view.
 #[derive(Clone, PartialEq)]
 struct ShownPin {
@@ -281,51 +281,6 @@ impl PageScan {
     }
 }
 
-/// The page scans of a netlist, kept between builds: a page is scanned again only when
-/// it or the symbol definitions changed (incremental analysis of large projects).
-#[derive(Clone, Default)]
-pub struct Scans {
-    symbols: crate::model::symlib::SymbolList,
-    /// Page id -> (fingerprint of the page, scan)
-    pages: HashMap<u64, (u64, Arc<PageScan>)>,
-    /// Pages scanned by the last build (not taken from earlier builds).
-    pub scanned: usize,
-}
-
-impl Scans {
-    fn get(&mut self, prj: &Project, page: &Page, bridge_terminals: bool) -> Arc<PageScan> {
-        let fp = page_fingerprint(prj, page);
-        if let Some((have, scan)) = self.pages.get(&page.id) {
-            if *have == fp {
-                return scan.clone();
-            }
-        }
-        self.scanned += 1;
-        let scan = Arc::new(PageScan::new(prj, page, bridge_terminals));
-        self.pages.insert(page.id, (fp, scan.clone()));
-        scan
-    }
-}
-
-/// Fingerprint of what a page scan reads from the page.
-fn page_fingerprint(prj: &Project, page: &Page) -> u64 {
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    let explicit = contacts::enabled(prj, page);
-    page.values.get("page.explicit_wire_junctions").hash(&mut h);
-    page.wires.len().hash(&mut h);
-    for w in &page.wires {
-        (w.id, w.a.key(), w.b.key(), w.bend.map(|pair| pair.map(|p| (p.x.to_bits(), p.y.to_bits()))), w.explicit_junctions).hash(&mut h);
-    }
-    page.symbols.len().hash(&mut h);
-    for s in &page.symbols {
-        (s.id, &s.sym, s.pos.key(), s.rot, s.mirror, &s.tag, &s.label, s.values.get("function.connection_scope"), &s.pins, s.size.map(|q| q.key()), s.box_role).hash(&mut h);
-    }
-    for j in page.junctions.iter().filter(|j| explicit || j.connects()) {
-        j.pos.key().hash(&mut h);
-    }
-    h.finish()
-}
-
 /// End points of all wires on a page plus the number of wires ending at each point.
 fn wire_ends(page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut ends: HashMap<(i64, i64), (P, usize)> = HashMap::new();
@@ -436,23 +391,8 @@ impl Netlist {
     /// are kept as separate nets (used for terminal diagrams and wire numbers); with
     /// `true` the jumpers of terminal strips connect their terminals as well.
     pub fn build(prj: &Project, bridge_terminals: bool) -> Netlist {
-        Netlist::build_with(prj, bridge_terminals, &mut Scans::default())
-    }
-
-    /// Like [`Netlist::build`], scanning only the pages that changed since the last
-    /// build with the same `scans` (and the same `bridge_terminals`).
-    pub fn build_with(prj: &Project, bridge_terminals: bool, scans: &mut Scans) -> Netlist {
-        if !scans.symbols.same_snapshot(&prj.symbols) {
-            *scans = Scans { symbols: prj.symbols.clone(), ..Scans::default() };
-        }
-        scans.scanned = 0;
         let pages: Vec<(usize, Arc<PageScan>)> =
-            prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic).map(|(pi, p)| (pi, scans.get(prj, p, bridge_terminals))).collect();
-        if scans.pages.len() > pages.len() {
-            let ids: std::collections::HashSet<u64> = prj.pages.iter().map(|p| p.id).collect();
-            scans.pages.retain(|id, _| ids.contains(id));
-        }
-
+            prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic).map(|(pi, p)| (pi, Arc::new(PageScan::new(prj, p, bridge_terminals)))).collect();
         let jumpers = if bridge_terminals { crate::strips::jumper_groups(prj) } else { Vec::new() };
         Netlist::assemble(bridge_terminals, &pages, &|pi| &prj.pages[pi], &jumpers)
     }

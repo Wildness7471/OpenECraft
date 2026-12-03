@@ -47,14 +47,14 @@ pub struct Analysis {
     /// 3D routing of wires, cables and tubes.
     pub routing: crate::routing3d::Routing,
     /// `routing` is what is left of the routing of an earlier state until the routing
-    /// of this one is ready ([`Analysis::build_kept`]).
+    /// of this one is ready ([`QueryDb::analyse_kept`]).
     pub routes_pending: bool,
     /// Cables planned through the route network of the plant.
     pub field: crate::field::Plan,
     /// Reports the tables come from: the built-in ones until the host sets the
     /// reports of its registry ([`Analysis::set_reports`]).
     reports: Vec<Report>,
-    /// The report tables as queries, kept with the [`Cache`] from analysis to analysis.
+    /// The report tables as queries, kept with the [`QueryDb`] from analysis to analysis.
     report_db: ReportDb,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
@@ -102,10 +102,10 @@ pub struct Progress {
 /// What an analysis keeps for the next one of the same project: the queries of the
 /// netlists and connections (a page is scanned again only when it or the symbol
 /// library changed) and the 3D routing while nothing it depends on changed are
-/// reused (see [`Analysis::build_with`]). A clone is a snapshot of the query databases (it
+/// reused (see [`QueryDb::analyse`]). A clone is a snapshot of the query databases (it
 /// keeps their results and goes on on its own), except the report tables, which start again.
 #[derive(Clone, Default)]
-pub struct Cache {
+pub struct QueryDb {
     queries: NetQueries,
     routing: crate::routing3d::Cache,
     index: crate::index::IndexDb,
@@ -116,7 +116,7 @@ pub struct Cache {
     changes: Option<crate::changes::ChangeSet>,
 }
 
-impl Cache {
+impl QueryDb {
     /// The results of the checks that declare what they read, kept from build to build.
     pub fn checks_mut(&mut self) -> &mut crate::ext::CheckQueries {
         &mut self.checks
@@ -143,7 +143,7 @@ impl Cache {
     }
 
     /// Pages and enclosures the last build compared with the ones the queries hold
-    /// (all of them without [`Cache::set_changes`]).
+    /// (all of them without [`QueryDb::set_changes`]).
     pub fn compared(&self) -> usize {
         self.queries.compared() + self.index.compared() + self.panels.compared()
     }
@@ -153,20 +153,20 @@ impl Cache {
         self.queries.scanned()
     }
 
-    /// The 3D routing kept here as text, for [`Cache::adopt_routing`] of a build of
+    /// The 3D routing kept here as text, for [`QueryDb::adopt_routing`] of a build of
     /// the same project where it cannot be handed over otherwise (another process,
     /// the worker of a web page); none before the first build.
     pub fn routing_searched(&self) -> Option<String> {
         self.routing.searched()
     }
 
-    /// Takes a 3D routing searched elsewhere ([`Cache::routing_searched`]): the next
+    /// Takes a 3D routing searched elsewhere ([`QueryDb::routing_searched`]): the next
     /// build takes it instead of searching, if it is of the same wiring and language.
     pub fn adopt_routing(&mut self, searched: &str) -> Result<(), String> {
         self.routing.adopt(searched)
     }
 
-    /// A routing ([`Cache::routing_searched`]) as one of any language, for a routing
+    /// A routing ([`QueryDb::routing_searched`]) as one of any language, for a routing
     /// known to have no translated text (the same in several languages).
     pub fn routing_for_any_language(searched: &str) -> Result<String, String> {
         crate::routing3d::Cache::for_any_language(searched)
@@ -174,39 +174,46 @@ impl Cache {
 
     /// Takes the 3D routing kept by `other` (a build of the same project elsewhere,
     /// e.g. in the background).
-    pub fn keep_routing(&mut self, other: Cache) {
+    pub fn keep_routing(&mut self, other: QueryDb) {
         self.routing = other.routing;
     }
 }
 
 impl Analysis {
+    /// The analysis of a project on query databases of its own: nothing kept, for one
+    /// use (tests, exports, commands that change the project). A front end that analyses
+    /// again and again keeps a [`QueryDb`] and asks it ([`QueryDb::analyse`]).
     pub fn build(prj: &Project) -> Analysis {
-        Analysis::build_with(prj, &mut Cache::default())
+        QueryDb::default().analyse(prj)
     }
 
-    /// Like [`Analysis::build`], taking from `cache` what did not change since the last
-    /// build with it. On machines with several cores the two netlists are built at
-    /// the same time.
-    pub fn build_with(prj: &Project, cache: &mut Cache) -> Analysis {
-        Analysis::build_progress(prj, cache, &|_| {})
+}
+
+impl QueryDb {
+    /// The analysis of `prj`, taking from the databases what did not change since the
+    /// last one. On machines with several cores the two netlists are built at the same time.
+    pub fn analyse(&mut self, prj: &Project) -> Analysis {
+        self.analyse_progress(prj, &|_| {})
     }
 
-    /// Like [`Analysis::build_with`], telling `progress` each step it begins and, in
-    /// the 3D routing, each route.
-    pub fn build_progress(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
-        Analysis::build_inner(prj, cache, progress, None)
+    /// Like [`QueryDb::analyse`], telling `progress` each step it begins and, in the 3D
+    /// routing, each route.
+    pub fn analyse_progress(&mut self, prj: &Project, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
+        Analysis::build_inner(prj, self, progress, None)
     }
 
-    /// Like [`Analysis::build_with`], but the 3D routing is not searched: it is taken
-    /// from `cache` where nothing it depends on changed, otherwise what still fits of
+    /// Like [`QueryDb::analyse`], but the 3D routing is not searched: it is taken from
+    /// the databases where nothing it depends on changed, otherwise what still fits of
     /// `before` (the routing of an earlier state) stands in for it, and
     /// [`Analysis::routes_pending`] is set. Fast enough after every edit; the routing is
-    /// searched by a build elsewhere and handed over with [`Cache::keep_routing`].
-    pub fn build_kept(prj: &Project, cache: &mut Cache, before: &crate::routing3d::Routing) -> Analysis {
-        Analysis::build_inner(prj, cache, &|_| {}, Some(before))
+    /// searched by an analysis elsewhere and handed over with [`QueryDb::keep_routing`].
+    pub fn analyse_kept(&mut self, prj: &Project, before: &crate::routing3d::Routing) -> Analysis {
+        Analysis::build_inner(prj, self, &|_| {}, Some(before))
     }
+}
 
-    fn build_inner(prj: &Project, cache: &mut Cache, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
+impl Analysis {
+    fn build_inner(prj: &Project, cache: &mut QueryDb, progress: &(dyn Fn(Progress) + Sync), before: Option<&crate::routing3d::Routing>) -> Analysis {
         let step = |step| progress(Progress { step, done: 0, total: 0 });
         step(Step::Netlists);
         // Old files keep page id 0 (or repeated ids): a change set names no page there.
@@ -214,7 +221,7 @@ impl Analysis {
             let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
             ids.len() == prj.pages.len() && !ids.contains(&0)
         });
-        let Cache { queries, routing: kept, index: queried, panels, reports: kept_reports, .. } = cache;
+        let QueryDb { queries, routing: kept, index: queried, panels, reports: kept_reports, .. } = cache;
         queries.sync_changed(prj, changes.as_ref());
         let (netlist, open) = queries.netlists(prj);
         let idx = queried.build_changed(prj, changes.as_ref());
@@ -272,7 +279,7 @@ impl Analysis {
 
     /// The table of a report: generated on the first call (from the project the
     /// analysis was built from) and kept, also for the analyses built next with the
-    /// same [`Cache`] while what the report reads stays as it is ([`crate::report_queries`]).
+    /// same [`QueryDb`] while what the report reads stays as it is ([`crate::report_queries`]).
     /// `None` for a report that is not registered.
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
@@ -281,8 +288,7 @@ impl Analysis {
     }
 
     /// How many report tables the queries computed so far, for tests.
-    #[cfg(test)]
-    pub(crate) fn reports_computed(&self) -> usize {
+    pub fn reports_computed(&self) -> usize {
         self.report_db.recomputed()
     }
 

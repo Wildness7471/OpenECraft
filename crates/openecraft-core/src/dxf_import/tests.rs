@@ -108,7 +108,7 @@ fn source_coordinates_survive_units_fitting_and_page_translation() {
 fn exported_pages_come_back() {
     let demo = demo_project();
     let page = demo.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
-    let text = crate::dxf::pages_dxf(&demo, &[page]);
+    let text = crate::dxf::pages_dxf_with(&demo, &crate::analysis::Analysis::build(&demo), &[page]);
     let (prj, r) = import(&text, true);
     assert!(r.lines > 50 && r.texts > 5, "{r:?}");
     assert!(prj.pages[r.page].texts.iter().any(|t| t.text.contains("-K1")));

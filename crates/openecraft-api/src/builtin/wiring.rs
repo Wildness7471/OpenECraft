@@ -231,7 +231,7 @@ fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn harness_nailboard(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = a.req("harness");
-    let an = Analysis::checked(prj);
+    let an = openecraft_analysis::checked_analysis(prj);
     let nb = openecraft_core::nailboard::layout(prj, &an, tag).ok_or_else(|| tr_fmt!("Harness {} has no wires", tag))?;
     let branches: Vec<Value> = nb
         .branches
@@ -455,7 +455,7 @@ fn end_json(at: &str, e: Option<EndTreatment>, twin: Option<&Twin>) -> Value {
 }
 
 fn set_termination(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
         let at = a.req("at").trim().to_string();
         let to = a.str("to").unwrap_or_default().trim().to_string();
         if at.is_empty() {
@@ -489,7 +489,7 @@ fn terminations(prj: &mut Project, _: &Args) -> Result<Value, String> {
 }
 
 fn set_ferrules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
         if let Some(on) = a.value("ferrules").and_then(Value::as_bool) {
             prj.layout.ferrules = on;
         }

@@ -173,7 +173,7 @@ fn projects_edited_on_two_branches_merge_file_by_file() {
     assert_eq!(merged.pages.len(), base.pages.len() + 1);
     assert!(!merged.parts.iter().any(|p| p.number == part.number));
     assert_eq!(merged.next_id, ours.next_id);
-    assert!(crate::verify::verify(&merged).findings.iter().all(|f| f.severity != crate::issue::Severity::Error));
+    assert!(crate::verify::verify_with(&merged, &crate::analysis::Analysis::build(&merged)).findings.iter().all(|f| f.severity != crate::issue::Severity::Error));
 
     // Both sides create an object: the same id on two pages. The files merge, the
     // verification finds the id and repairs it.
@@ -185,7 +185,7 @@ fn projects_edited_on_two_branches_merge_file_by_file() {
     assert_eq!(merged.pages.len(), ours.pages.len());
     assert!(split(&merged).unwrap().contains_key(INDEX));
     let _ = crate::verify::repair(&mut merged);
-    assert!(crate::verify::verify(&merged).findings.iter().all(|f| !f.repairable));
+    assert!(crate::verify::verify_with(&merged, &crate::analysis::Analysis::build(&merged)).findings.iter().all(|f| !f.repairable));
 }
 
 #[test]

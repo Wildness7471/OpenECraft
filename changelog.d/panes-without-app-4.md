@@ -1,0 +1,1 @@
+- Internal: the pre-planning, process, harness and project template panes work on the open project (session) and their own state instead of the whole editor.

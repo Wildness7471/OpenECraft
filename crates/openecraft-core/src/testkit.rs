@@ -5,21 +5,6 @@ use crate::geom::p;
 use crate::model::*;
 use crate::parts::{FnKind, FunctionTemplate, PartRef};
 
-/// The analysis with the built-in reports and the issues of the built-in checks.
-pub fn checked_analysis(prj: &Project) -> crate::analysis::Analysis {
-    crate::analysis::Analysis::checked(prj)
-}
-
-/// The analysis with the built-in reports.
-pub fn builtin_analysis(prj: &Project) -> crate::analysis::Analysis {
-    crate::analysis::Analysis::with_builtin(prj)
-}
-
-/// The built-in reports.
-pub fn builtin_reports() -> Vec<crate::ext::Report> {
-    crate::reports::builtin()
-}
-
 pub struct Kit {
     pub prj: Project,
 }
@@ -93,7 +78,7 @@ impl Kit {
 /// Makes the wires of the first connection of harness -WH1 a core of a new cable
 /// `-W77` (the demo harness has no cable).
 pub fn with_cable(prj: &mut Project) {
-    let an = crate::analysis::Analysis::checked(prj);
+    let an = crate::analysis::Analysis::build(prj);
     let c = an.connections.iter().find(|c| c.harness == "-WH1").unwrap();
     let net = an.open.nets.iter().find(|n| n.pins.contains(&c.a) && n.pins.contains(&c.b)).unwrap().clone();
     for (pi, id) in &net.wires {

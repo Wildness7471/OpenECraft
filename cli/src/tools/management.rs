@@ -6,7 +6,7 @@ use crate::session::Session;
 use openecraft_core::archive::{self, ArchiveOptions, ARCHIVE_EXT};
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::storage::{merge, INDEX_EXT};
-use openecraft_core::store::{layout, is_split_index, FolderStore, ProjectFolder};
+use openecraft_core::store::{layout, is_split_index, FolderStore, ProjectFolder, ProjectFolderStore};
 use openecraft_core::subproject;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -159,7 +159,7 @@ fn scan(folder: &str, verify: Option<openecraft_core::verify::Analyse>) -> Resul
 
 fn index_projects(_: &mut Session, a: &Args) -> Result<Value, String> {
     let folder = a.req("folder");
-    let found = scan(folder, a.flag("verify").then_some(openecraft_core::analysis::Analysis::checked as openecraft_core::verify::Analyse))?;
+    let found = scan(folder, a.flag("verify").then_some(openecraft_analysis::checked_analysis as openecraft_core::verify::Analyse))?;
     let mut db = match a.str("database") {
         Some(path) if Path::new(path).exists() => Database::from_json(&String::from_utf8_lossy(&read(Path::new(path))?))?,
         _ => Database::default(),
@@ -218,7 +218,7 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
         if !query.is_empty() && !Entry::load(&name, None).matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_formats::pdf::document_with, openecraft_core::reports::builtin()))) {
+        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_formats::pdf::document_with, openecraft_analysis::reports::builtin()))) {
             Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
             Err(e) => out.push(json!({ "file": name, "error": e })),
         }
@@ -288,11 +288,11 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
             FolderStore::create(&output, &prj)?;
         }
         layout::EXT => {
-            ProjectFolder::create_at(&output, &prj)?;
+            ProjectFolderStore::create(&output, &prj)?;
         }
         ARCHIVE_EXT => {
             let opts = ArchiveOptions { date: today(), ..Default::default() };
-            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_core::reports::builtin())? } else { archive::archive_with(&prj, &opts, openecraft_core::reports::builtin()) };
+            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_analysis::reports::builtin())? } else { archive::archive_with(&prj, &opts, openecraft_analysis::reports::builtin()) };
             write(&output, &bytes)?
         }
         _ => write(&output, prj.to_json().as_bytes())?,

@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::store::ProjectFolder;
 use crate::testing::{session, temp_dir};
 
 #[test]
@@ -235,4 +236,23 @@ fn a_project_of_a_newer_format_is_never_saved() {
     // Another project lifts the refusal.
     s.replace(Project::default(), None);
     s.save(Some(dir.join("fresh.oec").to_str().unwrap())).unwrap();
+}
+
+#[test]
+fn analysis_after_edits_equals_a_fresh_one() {
+    use crate::testing::{new_session, run};
+    use openecraft_core::analysis::{Analysis, Issue};
+    let messages = |v: &[Issue]| v.iter().map(|i| i.message()).collect::<Vec<_>>();
+    let mut s = new_session();
+    for (i, tag) in ["-K1", "-K2", "-K3"].iter().enumerate() {
+        run(&mut s, "place_symbol", serde_json::json!({ "page": "1", "symbol": "coil", "x": 100 + 40 * i, "y": 100, "tag": tag })).unwrap();
+        let kept = s.checked().unwrap();
+        let an = Analysis::build(s.project().unwrap());
+        let mut fresh = s.plugins.check(s.project().unwrap(), &an);
+        fresh.sort_by_key(|i| i.severity);
+        assert_eq!(messages(&kept.issues), messages(&fresh), "issues after {tag}");
+        assert_eq!((kept.connections.len(), kept.wiring.len()), (an.connections.len(), an.wiring.len()));
+    }
+    run(&mut s, "undo", serde_json::json!({})).unwrap();
+    assert_eq!(s.checked().unwrap().connections.len(), Analysis::build(s.project().unwrap()).connections.len());
 }

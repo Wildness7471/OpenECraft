@@ -4,7 +4,6 @@ use super::{optional, param, Args, Kind, Param, Tool};
 use crate::session::Session;
 use openecraft_core::index::Index;
 use openecraft_core::model::*;
-use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::Severity;
 use openecraft_core::sample;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -99,11 +98,9 @@ fn ensure_unsaved_ok(s: &Session, a: &Args) -> Result<(), String> {
     Ok(())
 }
 
-fn summary(s: &Session) -> Result<Value, String> {
+fn summary(s: &mut Session) -> Result<Value, String> {
+    let an = s.checked()?;
     let prj = s.project()?;
-    let mut an = Analysis::build(prj);
-    an.issues = s.plugins.check(prj, &an);
-    an.issues.sort_by_key(|i| i.severity);
     let count = |sev| an.issues.iter().filter(|i| i.severity == sev).count();
     let i = &prj.info;
     Ok(json!({

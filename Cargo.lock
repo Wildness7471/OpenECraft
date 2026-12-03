@@ -3537,6 +3537,7 @@ dependencies = [
  "env_logger",
  "image",
  "log",
+ "openecraft-analysis",
  "openecraft-api",
  "openecraft-assistant",
  "openecraft-canvas",
@@ -3561,9 +3562,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "openecraft-analysis"
+version = "0.1.4"
+dependencies = [
+ "openecraft-core",
+ "openecraft-i18n",
+ "openecraft-parts",
+ "serde_json",
+]
+
+[[package]]
 name = "openecraft-api"
 version = "0.1.4"
 dependencies = [
+ "openecraft-analysis",
  "openecraft-core",
  "openecraft-formats",
  "openecraft-i18n",
@@ -3621,6 +3633,7 @@ dependencies = [
  "eframe",
  "egui",
  "log",
+ "openecraft-analysis",
  "openecraft-core",
  "openecraft-edz",
  "openecraft-i18n",
@@ -3635,6 +3648,7 @@ dependencies = [
 name = "openecraft-cli"
 version = "0.1.4"
 dependencies = [
+ "openecraft-analysis",
  "openecraft-api",
  "openecraft-assistant",
  "openecraft-client",
@@ -3644,6 +3658,7 @@ dependencies = [
  "openecraft-i18n",
  "openecraft-parts",
  "openecraft-scan",
+ "openecraft-session",
  "openecraft-store-sqlite",
  "serde",
  "serde_json",
@@ -3707,6 +3722,7 @@ dependencies = [
  "acadrust",
  "epaint_default_fonts",
  "miniz_oxide 0.8.9",
+ "openecraft-analysis",
  "openecraft-core",
  "openecraft-fonts",
  "openecraft-i18n",
@@ -3787,6 +3803,7 @@ dependencies = [
  "env_logger",
  "http-body-util",
  "log",
+ "openecraft-analysis",
  "openecraft-auth",
  "openecraft-core",
  "openecraft-i18n",
@@ -3842,6 +3859,7 @@ name = "openecraft-site"
 version = "0.1.4"
 dependencies = [
  "epaint_default_fonts",
+ "openecraft-analysis",
  "openecraft-api",
  "openecraft-core",
  "openecraft-i18n",
@@ -3932,6 +3950,7 @@ dependencies = [
  "egui",
  "env_logger",
  "log",
+ "openecraft-analysis",
  "openecraft-api",
  "openecraft-canvas",
  "openecraft-core",

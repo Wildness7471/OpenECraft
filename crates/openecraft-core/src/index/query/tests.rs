@@ -101,9 +101,9 @@ fn edits_keep_the_result_equal_to_a_full_build() {
 #[test]
 fn the_analysis_takes_its_index_from_the_queries() {
     let prj = sample::demo_project();
-    let mut cache = crate::analysis::Cache::default();
-    let an = crate::analysis::Analysis::build_with(&prj, &mut cache);
+    let mut cache = crate::analysis::QueryDb::default();
+    let an = cache.analyse(&prj);
     assert_same(&prj, &an.index, "analysis");
-    let again = crate::analysis::Analysis::build_with(&prj, &mut cache);
+    let again = cache.analyse(&prj);
     assert_same(&prj, &again.index, "second analysis");
 }

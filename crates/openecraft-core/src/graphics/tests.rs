@@ -163,8 +163,8 @@ fn project_with_styled_items(layer: &str) -> Project {
 
 #[test]
 fn layer_settings_change_the_drawing_and_the_exports() {
-    let plain = crate::svg::page_svg(&project_with_styled_items(""), 0);
-    let svg = crate::svg::page_svg(&project_with_styled_items("Styled"), 0);
+    let plain = crate::svg::page_svg_with(&project_with_styled_items(""), &crate::analysis::Analysis::build(&project_with_styled_items("")), 0);
+    let svg = crate::svg::page_svg_with(&project_with_styled_items("Styled"), &crate::analysis::Analysis::build(&project_with_styled_items("Styled")), 0);
     assert!(!plain.contains("stroke-width=\"0.77\"") && !plain.contains("font-weight=\"bold\"") && !plain.contains("#e37f7f"));
     // Weight, line type, colour mixed with the paper (50 %: 200 -> 227, 0 -> 127), text style.
     assert!(svg.contains("stroke=\"#e37f7f\" stroke-width=\"0.77\" stroke-linecap=\"round\" stroke-dasharray"), "{svg}");
@@ -175,9 +175,9 @@ fn layer_settings_change_the_drawing_and_the_exports() {
     // Items with their own weight and dashes keep them.
     let mut prj = project_with_styled_items("Styled");
     prj.pages[0].shapes[0].width = 1.9;
-    assert!(crate::svg::page_svg(&prj, 0).contains("stroke-width=\"1.90\""));
+    assert!(crate::svg::page_svg_with(&prj, &crate::analysis::Analysis::build(&prj), 0).contains("stroke-width=\"1.90\""));
 
-    let dxf = crate::dxf::pages_dxf(&project_with_styled_items("Styled"), &[0]);
+    let dxf = crate::dxf::pages_dxf_with(&project_with_styled_items("Styled"), &crate::analysis::Analysis::build(&project_with_styled_items("Styled")), &[0]);
     let table = &dxf[dxf.find("USER_STYLED").unwrap()..];
     let record = &table[..table.find("\n0\nENDTAB").unwrap()];
     assert_eq!(record.replace('\n', " "), "USER_STYLED 70 0 62 7 6 DASHED 420 13107200 370 80 440 33554559");
@@ -188,7 +188,7 @@ fn layer_settings_change_the_drawing_and_the_exports() {
 fn dash_dot_layers_draw_strokes() {
     let mut prj = project_with_styled_items("Styled");
     prj.layers[0].line_type = LineType::DashDot;
-    let svg = crate::svg::page_svg(&prj, 0);
+    let svg = crate::svg::page_svg_with(&prj, &crate::analysis::Analysis::build(&prj), 0);
     assert!(svg.matches("stroke-width=\"0.77\"").count() > 6, "the line is cut into strokes");
     assert!(!svg.contains("stroke-width=\"0.77\" stroke-linecap=\"round\" stroke-dasharray"));
 }

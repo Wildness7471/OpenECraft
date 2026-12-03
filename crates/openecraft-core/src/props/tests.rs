@@ -44,9 +44,9 @@ fn shared_graphics_render_each_cable_context_and_update_after_inventory_edits() 
         prj.pages[0].symbols.push(SymbolInst {id:id+1,sym:"user:cable_context".into(),pos:p(id as f32,20.),tag:"Caption".into(),
             values:std::collections::BTreeMap::from([("function.cable".into(),tag.into())]),..Default::default()});
     }
-    let before=crate::svg::page_svg(&prj,0);assert!(before.contains("First cable") && before.contains("Second cable"));
+    let before=crate::svg::page_svg_with(&prj, &crate::analysis::Analysis::build(&prj), 0);assert!(before.contains("First cable") && before.contains("Second cable"));
     prj.cables[0].cable_type="Edited cable".into();
-    let saved=Project::from_json(&prj.to_json()).unwrap();let after=crate::svg::page_svg(&saved,0);
+    let saved=Project::from_json(&prj.to_json()).unwrap();let after=crate::svg::page_svg_with(&saved, &crate::analysis::Analysis::build(&saved), 0);
     assert!(after.contains("Edited cable") && after.contains("Second cable"));assert!(!after.contains("First cable"));
 }
 
@@ -270,7 +270,7 @@ fn many_schemes_are_edited_together_and_placed_again_all_or_none() {
 }
 
 #[test]
-fn schemes_nothing_uses_are_listed_and_reported_by_a_check() {
+fn schemes_nothing_uses_are_listed() {
     let mut prj = project();
     for n in ["Used", "Variant", "Function", "Unused"] {
         define_scheme(&mut prj, arrangement(n)).unwrap();
@@ -279,11 +279,6 @@ fn schemes_nothing_uses_are_listed_and_reported_by_a_check() {
     set_default(&mut prj, "no", "Variant").unwrap();
     prj.property_db.functions.push(crate::functions::FunctionDef { key: "mine".into(), scheme: "Function".into(), ..Default::default() });
     assert_eq!(unused_schemes(&prj).iter().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["Unused"]);
-    let an = crate::analysis::Analysis::with_builtin(&prj);
-    let check = crate::checks::builtin().into_iter().find(|c| c.name == "property_arrangements").unwrap();
-    let issues = (check.run)(&prj, &an).unwrap();
-    assert_eq!(issues.len(), 1);
-    assert!(issues[0].message().contains("Unused"));
     remove_scheme(&mut prj, "Unused");
     assert!(unused_schemes(&prj).is_empty());
 }

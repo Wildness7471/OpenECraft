@@ -693,11 +693,6 @@ fn xmp(title: &str) -> String {
     format!("<< /Type /Metadata /Subtype /XML /Length {} >>\nstream\n{packet}\nendstream", packet.len())
 }
 
-/// All pages of the project as one PDF document.
-pub fn document(prj: &Project) -> String {
-    document_with(prj, &Analysis::with_builtin(prj))
-}
-
 /// All pages as PDF, drawn with the host's analysis (its reports, its index).
 pub fn document_with(prj: &Project, an: &Analysis) -> String {
     document_pages(prj, an, &(0..prj.pages.len()).collect::<Vec<_>>())

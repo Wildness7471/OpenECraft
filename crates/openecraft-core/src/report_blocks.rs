@@ -6,7 +6,7 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::forms::{self, ReportForm};
 use crate::model::*;
-use crate::reports::Table;
+use crate::table::Table;
 use crate::analysis::Analysis;
 use std::collections::VecDeque;
 pub use crate::model::report_blocks::{LineupBox, PageTable, ReportBlock, ReportPart};
@@ -30,7 +30,7 @@ impl Default for ReportBlock {
     }
 }
 
-fn column(table: &Table, name: &str) -> Option<usize> {
+pub fn column(table: &Table, name: &str) -> Option<usize> {
     table.column(name)
 }
 
@@ -309,12 +309,6 @@ pub fn rename_block(prj: &mut Project, old: &str, new: &str) -> bool {
         r.block = new.to_string();
     }
     true
-}
-
-/// Generates all report blocks with the built-in reports. Returns the number of pages.
-#[cfg(test)]
-pub fn generate_all(prj: &mut Project) -> Result<usize, String> {
-    generate_all_with(prj, crate::testkit::builtin_reports())
 }
 
 /// Generates all report blocks with the reports of a registry (built-in and of plugins).
