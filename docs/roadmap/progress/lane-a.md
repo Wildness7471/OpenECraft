@@ -5,7 +5,7 @@ Lane A owns roadmap [2.3](../plans/2-3-operations.md) (operations) from PR 4 to 
 queries, the navigator and commands that no open pull request claims. Pull requests go into `arch/next`, titled
 `[A] <item>: <title>`.
 
-State on 2026-12-03, 12:30 (order changed 2026-12-03: finish 2.3 first, then 1.2 and 1.3).
+State on 2026-12-03, 14:30 (order changed 2026-12-03: finish 2.3 first, then 1.2, 2.5 and 1.3).
 
 ## Items
 
@@ -24,8 +24,8 @@ State on 2026-12-03, 12:30 (order changed 2026-12-03: finish 2.3 first, then 1.2
 | 2.3 PR 11 | #101 | `feat/typed-terminals` | Merged |
 | 2.3 PR 12 | #103 | `feat/typed-small-areas` | Merged: 13 small areas |
 | 2.3 PR 13 | #104 | `feat/typed-medium-areas` | Merged (arch/next `42d98d16`): 14 medium areas; `place_installation`, `generate_meter_cabinet` stay legacy |
-| 2.3 PR 14 | #106 | `feat/typed-large-areas` | Sent back 04:10: conflicts in `engine/ctx.rs` (FIELD_OPS) and `legacy_writes.txt`; remerge arch/next (keep both sides), queue again first |
-| 2.3 PR 15 | #107 | `feat/typed-last-areas` | Sent back 04:11, same conflicts; remerge after #106 lands, queue again; adds the fix-ups (glands, structure boxes) inside `ctx.edit` in host.rs `run_txn` |
+| 2.3 PR 14 | #106 | `feat/typed-large-areas` | Remerged with arch/next (FIELD_OPS union, lower counts), quick tests and clippy green; queued at `4fbc2b8c` |
+| 2.3 PR 15 | #107 | `feat/typed-last-areas` | Remerged with arch/next and #106 (TYPED lists of both kept); queued after #106; adds the fix-ups (glands, structure boxes) inside `ctx.edit` in host.rs `run_txn` |
 | 2.3 PR 11 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
 | 2.3 last | | | Remove the `Op::Legacy` fallback |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
