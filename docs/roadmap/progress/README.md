@@ -19,7 +19,7 @@ The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.
 
 Every lane rereads this README now and acts on its part before its next claim or train:
 
-- **New 2026-12-03: upstream issues mapped** ([../upstream.md](../upstream.md)). Check it before a claim: 6.1
+- **New 2026-12-03: upstream issues mapped, with owners** ([../upstream.md](../upstream.md)). Check it before a claim: issues with an upstream owner are not built by the lanes; 6.1
   (simulation) and 4.9 (mounting planes) are built upstream and not by the lanes, and the bugs under "Fix on master"
   are left to upstream contributors.
 
