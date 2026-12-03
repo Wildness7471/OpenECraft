@@ -24,8 +24,8 @@ State on 2026-12-01.
 | 2.8 PR 1 | #78 | `feat/prop-arrangements` | Merged (arch/next `0620c016`); every placement setting of an arrangement, drawn through `Draw` |
 | 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Merged (arch/next `2fb973b5`), 2.8 is complete; the 16 further languages lack its new texts |
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
-| 2.7 PR 2 | #90 | `feat/block-formats` | Building, stacked on #84 and #83: formats on property definitions, names bound to property IDs, `eval_format` |
-| 2.2a PR 1 | #92 | `feat/tag-fields` | Building: one list of every field that holds a tag, renames that miss fields ([plan](../plans/2-2-structure-identifiers.md)) |
+| 2.7 PR 2 | #90 | `feat/block-formats` | Reviewed and fixed; `arch/next` `ef19e853` merged in (`4061980a`), that merge is not tested. Next: recheck, then `git lanes ready` |
+| 2.2a PR 1 | #92 | `feat/tag-fields` | Reviewed and fixed (`4ba37798`), not queued. Next: recheck with the latest `arch/next`, then `git lanes ready` |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), not started: 2.2a (4 PRs, identifiers with hidden IDs) next after #90, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
@@ -60,6 +60,19 @@ State on 2026-12-01.
   the tag text and placed objects carry `tag: String`. The done-when of 2.2 (no tag stored as text) is still open
   in full, and its reach makes it larger than the M in the roadmap: it gets a plan first, built on
   [standards.md](../../architecture/standards.md) and #352's aspects and levels.
+
+### Paused 2026-12-03 at the maintainer's request
+
+Nothing is building and nothing of lane B is queued. To continue, in this order:
+
+1. Recheck and queue #90 and #92 (both touch `legacy_writes.txt`).
+2. Ask questions 7 to 12 one at a time. Question 7 was shown when the app restarted; no answer arrived.
+3. A pull request for the answers to questions 4 and 5: blanks pass through calculations, `#ERROR` instead of `#ERR`,
+   deleting a property in use is refused, formats are checked when saved, the step budget is a project setting. Then
+   the format suite on `wasm32-unknown-unknown` (1) and the conversion of template formulas (6). `fancy-regex` (2)
+   comes with 2.7 PR 6.
+4. For lane A: #92 changes `rename_device`, `rename_cable`, `check_tag` and `check_renamed_tag` in `ops.rs`;
+   `PropRef::PAGE` has no `==` and no `#` (found by reading).
 
 ## Questions for the maintainer
 
