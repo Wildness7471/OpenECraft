@@ -54,6 +54,11 @@
    "lane": "A",
    "sha": "13b530e95f365ea75142a06f4aa6d98e1c0287ff"
   },
+  "refactor/core-analysis-registries": {
+   "at": 1796269847.2689557,
+   "lane": "A",
+   "sha": "0b104196b3664c8abd6dc5ed7c8ac2cb9ddf0cc2"
+  },
   "refactor/core-analysis-tests": {
    "at": 1796262540.9871838,
    "lane": "A",
@@ -68,6 +73,9 @@
  "passed": {
   "118f9b664a2e1ba2406c0ab87b93e4e38bf74217": {
    "at": 1796249232.7237957
+  },
+  "1747180e09aaa26695b6db1cae7d35bf74acb485": {
+   "at": 1796269847.2689571
   },
   "2d3a99041b308591918c3f778fee8c39e2a2eb76": {
    "at": 1796257974.564368
@@ -91,14 +99,7 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {
-  "refactor/core-analysis-registries": {
-   "at": 1796268878.4325812,
-   "lane": "A",
-   "on": {},
-   "sha": "0b104196b3664c8abd6dc5ed7c8ac2cb9ddf0cc2"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
