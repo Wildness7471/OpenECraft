@@ -234,6 +234,7 @@ impl Plugins {
         let before = prj.clone();
         history.set_typed(crate::builtin::TYPED);
         // A command with a context body makes its ops itself; the others are found by comparison.
+        let mut fixups = None;
         let (result, ops) = match &command.ctx {
             Some(body) => {
                 let mut ctx = Ctx::new(prj);
@@ -241,6 +242,18 @@ impl Plugins {
                 // The ids of new devices are part of the step (`device_ids`), not a leftover of it.
                 if sync_ids {
                     result = result.and_then(|v| ctx.edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
+                }
+                // The fixups are part of the command's ops too, so they are no breach of TYPED.
+                if result.is_ok() {
+                    let before = history.committed();
+                    let mut done = None;
+                    let _ = ctx.edit(|p| {
+                        let kept = openecraft_core::structure_boxes::follow(p, before);
+                        let glands = openecraft_core::routing3d::glands::follow(p, before);
+                        done = Some((kept, glands));
+                        Ok(())
+                    });
+                    fixups = done;
                 }
                 (result, Some(ctx.into_ops()))
             }
@@ -256,8 +269,10 @@ impl Plugins {
         if sync_ids {
             prj.sync_device_ids();
         }
-        let kept = openecraft_core::structure_boxes::follow(prj, history.committed());
-        let glands = openecraft_core::routing3d::glands::follow(prj, history.committed());
+        let (kept, glands) = fixups.unwrap_or_else(|| {
+            let kept = openecraft_core::structure_boxes::follow(prj, history.committed());
+            (kept, openecraft_core::routing3d::glands::follow(prj, history.committed()))
+        });
         if let Some(map) = value.as_object_mut() {
             if !kept.is_empty() {
                 map.insert("structure_kept".into(), Value::from(kept.clone()));

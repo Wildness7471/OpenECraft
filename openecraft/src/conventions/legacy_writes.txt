@@ -18,7 +18,7 @@ cli/src/tools/structure.rs 2
 cli/src/tools/tables.rs 1
 cli/src/tools/vault.rs 2
 crates/openecraft-api/src/builtin.rs 1
-crates/openecraft-api/src/builtin/buildings.rs 37
+crates/openecraft-api/src/builtin/buildings.rs 6
 crates/openecraft-api/src/builtin/check_settings.rs 1
 crates/openecraft-api/src/builtin/config.rs 2
 crates/openecraft-api/src/builtin/device_boxes.rs 1
@@ -34,7 +34,7 @@ crates/openecraft-api/src/builtin/languages.rs 2
 crates/openecraft-api/src/builtin/management.rs 3
 crates/openecraft-api/src/builtin/manufacturing.rs 2
 crates/openecraft-api/src/builtin/pages.rs 4
-crates/openecraft-api/src/builtin/panel.rs 23
+crates/openecraft-api/src/builtin/panel.rs 4
 crates/openecraft-api/src/builtin/plc.rs 3
 crates/openecraft-api/src/builtin/plugs.rs 3
 crates/openecraft-api/src/builtin/potentials.rs 1
@@ -43,7 +43,7 @@ crates/openecraft-api/src/builtin/properties.rs 24
 crates/openecraft-api/src/builtin/racks.rs 1
 crates/openecraft-api/src/builtin/reports.rs 2
 crates/openecraft-api/src/builtin/rooms.rs 2
-crates/openecraft-api/src/builtin/routing.rs 19
+crates/openecraft-api/src/builtin/routing.rs 5
 crates/openecraft-api/src/builtin/sheets.rs 3
 crates/openecraft-api/src/builtin/singleline.rs 1
 crates/openecraft-api/src/builtin/structure.rs 6

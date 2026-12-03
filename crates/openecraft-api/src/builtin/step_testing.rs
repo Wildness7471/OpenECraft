@@ -44,6 +44,39 @@ pub fn setup() -> (Plugins, Project) {
     (Plugins::new(Vec::<String>::new()), demo_project())
 }
 
+/// A project taken from step to step: [`Chain::step`] checks one command as [`step`] does and
+/// goes on with its result, [`Chain::prepare`] only runs a command to set things up, and
+/// [`Chain::covers`] fails for a command of `specs` no step ran.
+pub struct Chain {
+    pub plugins: Plugins,
+    pub prj: Project,
+    done: Vec<String>,
+}
+
+impl Chain {
+    pub fn new(mut prj: Project) -> Chain {
+        prj.normalize();
+        Chain { plugins: Plugins::new(Vec::<String>::new()), prj, done: Vec::new() }
+    }
+
+    pub fn prepare(&mut self, name: &str, args: serde_json::Value) -> serde_json::Value {
+        let command = self.plugins.command(name).unwrap().clone();
+        self.plugins.run(&command, &mut self.prj, args.as_object().unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"))
+    }
+
+    pub fn step(&mut self, name: &str, args: serde_json::Value) {
+        self.prj = step(&self.plugins, &self.prj, name, args, true, &[]);
+        self.done.push(name.into());
+    }
+
+    pub fn covers(&self, specs: &[crate::builtin::CtxSpec]) {
+        for s in specs {
+            assert!(self.done.iter().any(|d| d == s.name), "{}: no typed step", s.name);
+            assert!(crate::builtin::TYPED.contains(&s.name), "{}: not in TYPED", s.name);
+        }
+    }
+}
+
 /// The inputs a command's step changes.
 pub fn changes(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value) -> ChangeSet {
     let mut work = prj.clone();
