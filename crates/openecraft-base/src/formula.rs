@@ -44,7 +44,7 @@ struct Params<'a>(&'a BTreeMap<String, String>);
 impl Resolve for Params<'_> {
     fn path(&mut self, steps: &[Step]) -> Result<format_lang::Value, ResolveError> {
         match steps {
-            [Step { name, index: None }] => {
+            [Step { name, index: None, .. }] => {
                 self.0.get(name).map(|v| format_lang::Value::parse(v)).ok_or(ResolveError::Unknown)
             }
             _ => Err(ResolveError::Unknown),

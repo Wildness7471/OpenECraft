@@ -147,11 +147,11 @@ Layers, bottom up (a module may use its own layer and the layers below):
    their data types from here and keep the logic.
 4. Evaluation of the model that everything else builds on: `index`, `references` (live function and discipline links), `netlist` (with
    `netlist::junctions`, the target tracing of directed T-junctions),
-   `structure` (with the page aspects of a page designation such as the document
+   `structure` (with `structure::tag_fields`, the one list of the fields that hold a device or cable tag, a `tag:pin`, a route key or a structure identifier, which the renames of devices and structure levels go through; with the page aspects of a page designation such as the document
    kind), `sections` (page sections: tree, numbers in the page names), `page_tree`
    (the pages grouped by the levels of their designation, sorting by designation), `frame`, `wirenum`, `history`, `translation`, `options`,
    `objectid` (hidden object ids: client number and counter, the client table) and `identity` (all ids of a project, the ids of its devices),
-   `potentials`, `functions`, `properties`, `schema` (the registry of property definitions: by id, full and short name; `model::prop_value` / `model::prop_rows`: the values and the property rows of a project), `props`, `numbering` (device and page
+   `potentials`, `functions`, `properties`, `schema` (the registry of property definitions: by id, full and short name; `model::prop_value` / `model::prop_rows`: the values and the property rows of a project), `block_format` (block properties: the format of a definition, `model::properties::FormatDef`, bound to property ids when the definition is saved, evaluated through `format_lang` over `schema::path` with one shared step budget, a cycle check and a nesting limit; a rename rewrites only the spans of the renamed name), `props`, `numbering` (device and page
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts), `engine` (owns a project, changes it by
    transactions of typed operations with a log and per-client undo; the interim

@@ -26,6 +26,8 @@ use crate::geom::{P as Pt, R};
 use crate::model::{natural_cmp, Page, PageKind, Project};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod tag_fields;
+
 impl Aspect {
     pub const ALL: [Aspect; 6] = [Aspect::Assignment, Aspect::Function, Aspect::Installation, Aspect::Location, Aspect::Other, Aspect::Product];
 
@@ -469,7 +471,7 @@ pub fn name_taken(prj: &Project, except: Option<usize>, name: &str, designation:
 pub fn parse_designation(s: &str) -> Option<(Dt, BTreeMap<String, String>)> {
     let s = s.trim();
     let is_sign = |c: char| PAGE_ASPECTS.iter().any(|k| k.prefix.starts_with(c));
-    if !(s.starts_with(['=', '+', '-']) || s.starts_with(is_sign)) || s.contains('/') {
+    if !(s.starts_with(['=', '+', '-', '#']) || s.starts_with(is_sign)) || s.contains('/') {
         return None;
     }
     let cut = s.find(is_sign).unwrap_or(s.len());
@@ -1177,8 +1179,8 @@ pub fn remove_unused(prj: &mut Project) -> usize {
 
 /// Renames an identifier and the levels below it (`A1` → `B1` also makes `A1.P2`
 /// `B1.P2`) in the whole project: pages, structure boxes, device tags (with all their
-/// data, see [`crate::ops::rename_device`]), cables, harnesses, definitions and work
-/// areas. Returns the number of renamed pages and devices; fails without changes
+/// data, see [`crate::ops::rename_device`]), cables, harnesses, definitions, work
+/// areas, report blocks and pre-planning. Returns the number of renamed pages and devices; fails without changes
 /// when a renamed device tag exists already.
 pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result<usize, String> {
     let (old, new) = (clean_aspect(old), clean_aspect(new));
@@ -1201,20 +1203,14 @@ pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result
             renames.push((tag.clone(), to));
         }
     }
-    let mut n = renames.len();
-    for pg in &mut prj.pages {
-        let mut dt = Dt::of_page(pg);
-        if let Some(id) = renamed(aspect, dt.get(aspect), &old, &new) {
-            *dt.get_mut(aspect) = id;
-            dt.apply_to(pg);
-            n += 1;
-        }
-        for b in &mut pg.structure_boxes {
-            if let Some(id) = renamed(aspect, b.structure.get(aspect), &old, &new) {
-                *b.structure.get_mut(aspect) = id;
+    let n = renames.len() + prj.pages.iter().filter(|pg| renamed(aspect, Dt::of_page(pg).get(aspect), &old, &new).is_some()).count();
+    tag_fields::visit(prj, &mut |kind, s| {
+        if kind == tag_fields::Kind::Level(aspect) || kind == tag_fields::Kind::Pattern(aspect) {
+            if let Some(id) = renamed(aspect, s, &old, &new) {
+                *s = id;
             }
         }
-    }
+    });
     for (from, to) in &renames {
         crate::ops::rename_device(prj, from, to);
         if let Some(c) = prj.cables.iter_mut().find(|c| c.tag == *from) {
@@ -1250,11 +1246,6 @@ pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result
             if s.entry(aspect, &to).is_none() {
                 s.define(aspect, &to, &e.description);
             }
-        }
-    }
-    for w in &mut s.work_areas {
-        if let Some(id) = renamed(aspect, w.filter.get(aspect), &old, &new) {
-            *w.filter.get_mut(aspect) = id;
         }
     }
     Ok(n)
