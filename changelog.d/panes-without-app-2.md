@@ -1,0 +1,1 @@
+- Internal: the find, potentials, languages, inspection, tables and compare panes work on the open project (session) and their own state instead of the whole editor, and change the project through edits of the session.

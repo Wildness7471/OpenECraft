@@ -430,10 +430,44 @@ impl App {
             T::Start => self.start_page(ui),
             T::Help => self.help_pane(ui),
             T::Reports => self.reports_pane(ui),
-            T::Tables => self.tables_pane(ui),
-            T::Find => self.find_pane(ui),
+            T::Tables => {
+                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some((name, csv)) = out.csv {
+                    self.export(&ctx, name, ("CSV", "csv"), csv);
+                }
+                if let Some((name, bytes)) = out.xlsx {
+                    self.export_bytes(&ctx, name, ("Excel", "xlsx"), &bytes);
+                }
+                if let Some(kind) = out.import {
+                    self.io.open(&ctx, Purpose::Table(kind));
+                }
+                for n in out.notices {
+                    self.notify(&ctx, n);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
+            T::Find => {
+                let out = super::find_ui::find_pane(&mut self.session, &mut self.find_ui, ui);
+                if let Some(n) = out.notice {
+                    self.notify(&ui.ctx().clone(), n);
+                }
+                if let Some((p, id)) = out.jump {
+                    self.goto(p, id);
+                }
+                if let Some(pane) = out.show {
+                    self.show_pane(pane);
+                }
+            }
             T::Cables => self.cables_pane(ui),
-            T::Potentials => self.potentials_pane(ui),
+            T::Potentials => {
+                if super::potentials_ui::potentials_pane(&mut self.session, ui) {
+                    self.report_kind = ReportKind::PotentialList.into();
+                    self.show_reports = true;
+                }
+            }
             T::TerminalStrips => self.strips_pane(ui),
             T::Plugs => {
                 let out = super::plugs_ui::plugs_pane(&mut self.session, &mut self.plugs_ui, ui);
@@ -452,7 +486,20 @@ impl App {
             T::FieldWiring => self.field_pane(ui),
             T::Buildings => self.buildings_pane(ui),
             T::Revisions => self.revisions_pane(ui),
-            T::Compare => self.compare_pane(ui),
+            T::Compare => {
+                let user = self.user_name();
+                let out = super::compare_ui::compare_pane(&mut self.session, &mut self.compare_ui, &user, ui);
+                let ctx = ui.ctx().clone();
+                if out.open_file {
+                    self.io.open(&ctx, Purpose::Compare);
+                }
+                if let Some(n) = out.notice {
+                    self.notify(&ctx, n);
+                }
+                if let Some(pi) = out.jump {
+                    self.goto(pi, 0);
+                }
+            }
             T::ChangeRequests => self.requests_pane(ui),
             T::Preplanning => self.preplanning_pane(ui),
             T::SingleLine => {
@@ -462,9 +509,37 @@ impl App {
             }
             T::Process => self.process_pane(ui),
             T::Electrical => self.electrical_pane(ui),
-            T::Inspection => self.inspection_pane(ui),
+            T::Inspection => {
+                let user = self.user_name();
+                let out = super::inspection_ui::inspection_pane(&mut self.session, &mut self.inspection_ui, &user, ui);
+                if let Some((name, bytes)) = out.excel {
+                    self.export_bytes(&ui.ctx().clone(), name, ("Excel", "xlsx"), &bytes);
+                }
+                if out.reports {
+                    self.report_kind = ReportKind::InspectionSummary.into();
+                    self.show_reports = true;
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::Integration => self.integration_pane(ui),
-            T::Languages => self.languages_pane(ui),
+            T::Languages => {
+                let out = super::languages_ui::languages_pane(&mut self.session, &mut self.languages_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(csv) = out.csv {
+                    self.export(&ctx, "dictionary.csv".into(), ("CSV", "csv"), csv);
+                }
+                if out.import_csv {
+                    self.io.open(&ctx, Purpose::Dictionary);
+                }
+                if let Some(l) = out.pdf {
+                    self.export_pdf_in(&ctx, &l);
+                }
+                if let Some(n) = out.notice {
+                    self.notify(&ctx, n);
+                }
+            }
             T::Configurator => self.config_pane(ui),
             T::ProjectTemplate => self.template_pane(ui),
             T::Projects => self.projects_pane(ui),
