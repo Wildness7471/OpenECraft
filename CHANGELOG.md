@@ -5,6 +5,13 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Object snaps and a spatial index per page:** *Edit > Object snap* snaps the pointer to
+  endpoints, midpoints, intersections, perpendicular feet, tangent points and centres of
+  wires, lines, polylines, circles, arcs and the connection points of symbols, with a marker
+  and the name of the snap at the pointer (perpendicular and tangent start from the last
+  point of the wire or graphic being drawn). Selecting and snapping look only at the items
+  near the pointer through an R-tree of the page, so both stay under 1 ms on a page of
+  50,000 objects.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
