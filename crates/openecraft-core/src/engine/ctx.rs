@@ -103,10 +103,12 @@ impl<'a> Ctx<'a> {
 /// the structure management, the counter of new ids (sections take theirs from it), the cable table, the
 /// device ids, the user symbols, the wire settings, the property values and definitions, the panel
 /// layout and the terminal strips (the drawing commands), the wire numbering, the labeling settings,
-/// the wiring and mounting marks (the wiring commands).
+/// the wiring and mounting marks (the wiring commands), the potentials with the wire defaults and colours, the project languages,
+/// the template definition, the check settings, the integration profiles, the pre-planning and the report blocks.
 pub const FIELD_OPS: &[&str] = &[
     "sections", "xref", "structures", "next_id", "cables", "device_ids", "symbols", "wire_settings", "property_rows", "property_db", "layout", "strips",
-    "wire_numbering", "marking", "wiring_marks", "mounting_marks",
+    "wire_numbering", "marking", "wiring_marks", "mounting_marks", "potentials", "wire_defaults", "wire_colors", "languages", "template", "check_settings", "integration",
+    "preplanning", "report_blocks",
 ];
 
 /// What turns `before` into `after`: typed ops for the pages, device rows and parts where
