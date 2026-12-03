@@ -123,7 +123,14 @@
    "at": 1796271959.924307
   }
  },
- "ready": {},
+ "ready": {
+  "refactor/panes-without-app-2": {
+   "at": 1796277529.8560278,
+   "lane": "A",
+   "on": {},
+   "sha": "2c7c8746cb6d1a06450c2ea19152547ce01b0e7a"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
