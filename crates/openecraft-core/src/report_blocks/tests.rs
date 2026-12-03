@@ -1,14 +1,6 @@
 use super::*;
-use crate::forms::{FilterOp, ReportScheme, RowFilter, SortKey};
+use crate::forms::ReportScheme;
 use crate::sample::demo_project;
-
-fn block(name: &str, kind: ReportKind) -> ReportBlock {
-    ReportBlock { name: name.into(), kind: kind.into(), ..Default::default() }
-}
-
-fn block_pages_of(prj: &Project, name: &str) -> Vec<usize> {
-    report_pages(prj, Some(name))
-}
 
 #[test]
 fn wildcards() {
@@ -18,27 +10,6 @@ fn wildcards() {
     assert!(!matches("-X?", "-X12"));
     assert!(matches("-A1, -X*", "-X3"));
     assert!(!matches("-A1; -B*", "-X3"));
-}
-
-#[test]
-fn schemes_filter_and_sort_the_rows() {
-    let prj = demo_project();
-    let an = Analysis::checked(&prj);
-    let table = &an.report(&prj, ReportKind::ConnectionList).unwrap();
-    let form = ReportForm {
-        filters: vec![RowFilter { column: "Cable".into(), op: FilterOp::Equals, value: "-w1".into() }],
-        sort: vec![SortKey { column: "Core".into(), descending: true }],
-        ..Default::default()
-    };
-    let t = scheme_table(table, Some(&form));
-    let cores: Vec<&str> = t.rows.iter().map(|r| r[8].as_str()).collect();
-    assert_eq!(cores, vec!["GY", "GNYE", "BN", "BK"]);
-    assert_eq!(t.rows.len(), t.targets.len());
-    // Unknown columns are ignored.
-    let form = ReportForm { filters: vec![RowFilter { column: "Nope".into(), op: FilterOp::Empty, value: String::new() }], ..Default::default() };
-    assert_eq!(scheme_table(table, Some(&form)).rows.len(), table.rows.len());
-    assert!(RowFilter { op: FilterOp::NotEmpty, ..Default::default() }.passes("x"));
-    assert!(RowFilter { op: FilterOp::StartsWith, value: "-K".into(), ..Default::default() }.passes("-k1:A1"));
 }
 
 #[test]
@@ -52,65 +23,6 @@ fn named_schemes_are_found_by_report_and_name() {
     assert_eq!(forms::report_form(&prj, ReportKind::DeviceList, "Other").unwrap().title, "Default");
     assert!(forms::report_form(&prj, ReportKind::BillOfMaterials, "Workshop").is_none());
     assert_eq!(forms::scheme_names(&prj, ReportKind::DeviceList), vec!["Workshop".to_string()]);
-}
-
-#[test]
-fn blocks_generate_one_page_set_per_group_and_replace_them() {
-    let mut prj = demo_project();
-    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::CableConnections.into(), form: ReportForm { rows: 3, ..Default::default() } });
-    prj.report_blocks.push(ReportBlock { scheme: "Short".into(), function: "A1".into(), ..block("Cables", ReportKind::CableConnections) });
-    let an = Analysis::checked(&prj);
-    let before = prj.pages.len();
-    // -W1 has four cores: two pages with three rows each.
-    assert_eq!(generate(&mut prj, &an, 0), Ok(2));
-    let pages = block_pages_of(&prj, "Cables");
-    assert_eq!(pages.len(), 2);
-    assert_eq!(prj.pages.len(), before + 2);
-    let names: Vec<String> = pages.iter().map(|&i| prj.pages[i].name.clone()).collect();
-    assert_eq!(prj.pages[pages[0]].function, "A1");
-    let an = Analysis::checked(&prj);
-    let first = page_table(&prj, &an, pages[0]).unwrap();
-    let second = page_table(&prj, &an, pages[1]).unwrap();
-    assert_eq!((first.rows.len(), second.rows.len()), (3, 1));
-    assert!(first.continued && !second.continued);
-    assert_eq!(first.title, "Cable connection diagram -W1");
-    assert_eq!(second.rows[0][4], "GNYE");
-    // Generating again keeps place and page names.
-    assert_eq!(generate(&mut prj, &an, 0), Ok(2));
-    let again = block_pages_of(&prj, "Cables");
-    assert_eq!(again, pages);
-    assert_eq!(again.iter().map(|&i| prj.pages[i].name.clone()).collect::<Vec<_>>(), names);
-    // Released pages stop the block.
-    prj.pages[pages[0]].locked = true;
-    assert!(generate(&mut prj, &an, 0).is_err());
-    assert_eq!(prj.pages.len(), before + 2);
-}
-
-#[test]
-fn report_tables_get_totals_shading_and_alignment() {
-    let mut prj = demo_project();
-    let page = prj.pages.iter().position(|p| p.kind == PageKind::Report(ReportKind::BillOfMaterials.into())).unwrap();
-    let an = Analysis::checked(&prj);
-    let table = an.report(&prj, ReportKind::BillOfMaterials).unwrap();
-    let qty = column(&table, "Qty").unwrap();
-    let sum: f64 = table.rows.iter().filter_map(|r| cell_number(&r[qty]).map(|n| n.0)).sum();
-    let form = ReportForm {
-        totals: vec!["Qty".into()],
-        // All rows on the page: the total row follows the last one.
-        rows: 80,
-        shade_rows: true,
-        align: [("Qty".to_string(), crate::symbols::Anchor::Right)].into(),
-        ..Default::default()
-    };
-    prj.forms.reports.insert(ReportKind::BillOfMaterials.into(), form);
-    let t = page_table(&prj, &an, page).unwrap();
-    assert_eq!(t.more, 0);
-    assert!(t.shade_rows);
-    assert_eq!(t.align[qty], crate::symbols::Anchor::Right);
-    assert_eq!(t.align[0], crate::symbols::Anchor::Left);
-    assert_eq!(t.totals[0], "Total");
-    assert_eq!(t.totals[qty], format!("{sum}"));
-    assert!(crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page).contains(">Total<"));
 }
 
 #[test]

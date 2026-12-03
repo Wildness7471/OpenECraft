@@ -44,7 +44,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/singleline.rs` | Single-line / multi-line engineering: device status, checks, transformation in both directions |
 | `crates/openecraft-core/src/netlist.rs` | Connectivity analysis (nets / potentials, junctions) |
 | `crates/openecraft-core/src/index.rs` | Device and cross-reference index |
-| `crates/openecraft-core/src/reports.rs` | Reports and project check |
+| `crates/openecraft-analysis/src/reports.rs` | Built-in reports; the built-in checks are in `checks.rs` beside it |
 | `crates/openecraft-core/src/render.rs` | Backend independent page renderer (used by canvas and SVG) |
 | `crates/openecraft-canvas/src/editor.rs` | Interactive canvas (tools, hit testing, pan/zoom) |
 | `openecraft/src/frame_stats.rs` | Frame time and frames per second for the title bar |

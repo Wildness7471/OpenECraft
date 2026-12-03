@@ -54,6 +54,3 @@ impl CheckQueries {
         self.db.recomputed(CHECK.name)
     }
 }
-
-#[cfg(test)]
-mod tests;

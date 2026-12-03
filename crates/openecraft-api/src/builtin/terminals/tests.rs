@@ -123,7 +123,7 @@ fn a_jumper_follows_its_terminal_to_another_level() {
     run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "id": ones[1], "level": 3 })).unwrap();
     let jumpers = s.project().unwrap().strips["-X1"].jumpers.clone();
     assert_eq!(jumpers.into_iter().collect::<Vec<_>>(), [("1@3".to_string(), 4)]);
-    let an = openecraft_core::analysis::Analysis::checked(s.project().unwrap());
+    let an = openecraft_analysis::checked_analysis(s.project().unwrap());
     assert!(!an.issues.iter().any(|i| i.message().contains("which is not placed")));
 
     // A level another symbol has already is refused.
@@ -299,7 +299,7 @@ fn a_jumper_given_with_a_level_goes_to_the_new_key() {
     run(&mut s, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "level": 2, "jumper": 5 })).unwrap();
     let p = s.project().unwrap();
     assert_eq!(p.strips["-X1"].jumpers.iter().map(|(k, j)| (k.as_str(), *j)).collect::<Vec<_>>(), [("1@2", 5)]);
-    let an = openecraft_core::analysis::Analysis::checked(p);
+    let an = openecraft_analysis::checked_analysis(p);
     assert!(!an.issues.iter().any(|i| i.message().contains("which is not placed")));
 }
 

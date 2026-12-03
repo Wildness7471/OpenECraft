@@ -4,7 +4,7 @@
 //! pipes) that are kept apart from the electrical ones.
 
 pub mod junctions;
-mod paths;
+pub mod paths;
 pub use paths::LocalRoutes;
 mod contacts;
 mod queries;

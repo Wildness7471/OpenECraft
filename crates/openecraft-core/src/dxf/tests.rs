@@ -11,7 +11,7 @@ fn pairs(dxf: &str) -> Vec<(i32, &str)> {
 #[test]
 fn page_as_dxf() {
     let prj = demo_project();
-    let dxf = pages_dxf_with(&prj, &crate::reports::Analysis::with_builtin(&prj), &[1]);
+    let dxf = pages_dxf_with(&prj, &Analysis::build(&prj), &[1]);
     let p = pairs(&dxf);
     assert_eq!(p.last(), Some(&(0, "EOF")));
     let count = |kind: &str| p.iter().filter(|x| **x == (0, kind)).count();
@@ -34,7 +34,7 @@ fn page_as_dxf() {
 #[test]
 fn pages_side_by_side_and_unicode() {
     let prj = demo_project();
-    let dxf = pages_dxf_with(&prj, &crate::reports::Analysis::with_builtin(&prj), &[1, 2]);
+    let dxf = pages_dxf_with(&prj, &Analysis::build(&prj), &[1, 2]);
     let max_x = pairs(&dxf).iter().filter(|(c, _)| *c == 10).filter_map(|(_, v)| v.parse::<f32>().ok()).fold(0.0, f32::max);
     assert!(max_x > 420.0 + 20.0, "{max_x}");
     assert_eq!(dxf_text("1.5 mm²"), "1.5 mm\\U+00B2");

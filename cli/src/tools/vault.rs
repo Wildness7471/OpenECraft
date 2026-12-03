@@ -8,7 +8,6 @@ use crate::session::Session;
 use crate::vault::Origin;
 use openecraft_api::builtin::integration::connector;
 use openecraft_client::vault::{item_records, Entry, Target, Upload, ROOT};
-use openecraft_core::analysis::Analysis;
 use openecraft_core::archive;
 use openecraft_core::integration;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -246,7 +245,7 @@ fn upload_content(s: &mut Session, a: &Args, name: Option<&str>) -> Result<(Vec<
     }
     if a.str("connector").is_some() {
         let prj = s.legacy_mut()?;
-        let an = Analysis::with_builtin(prj);
+        let an = openecraft_analysis::builtin_analysis(prj);
         if a.req("connector") == "exchange" {
             return Ok((integration::exchange(prj, &an).into_bytes(), format!("{stem}_exchange.json")));
         }
@@ -309,7 +308,7 @@ fn sync_items(s: &mut Session, a: &Args) -> Result<Value, String> {
     let text = item_records(&found);
     let c = integration::connector("plm").ok_or_else(|| tr_fmt!("Unknown connector: {}", "plm"))?;
     let prj = s.legacy_mut()?;
-    let an = Analysis::with_builtin(prj);
+    let an = openecraft_analysis::builtin_analysis(prj);
     let preview = integration::import(prj, &an, c, &text, &BTreeMap::new())?;
     let applied = if a.flag("apply") { Some(integration::apply(prj, &an, c, &preview.changes, a.flag("overwrite"), a.str("date").unwrap_or_default())) } else { None };
     Ok(json!({

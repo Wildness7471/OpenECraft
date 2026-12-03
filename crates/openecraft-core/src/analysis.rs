@@ -281,8 +281,7 @@ impl Analysis {
     }
 
     /// How many report tables the queries computed so far, for tests.
-    #[cfg(test)]
-    pub(crate) fn reports_computed(&self) -> usize {
+    pub fn reports_computed(&self) -> usize {
         self.report_db.recomputed()
     }
 

@@ -1,7 +1,9 @@
-use super::*;
-use crate::analysis::{Analysis, Cache};
-use crate::model::{ReportId, ReportKind};
-use crate::reports::builtin;
+use openecraft_analysis::reports::builtin;
+use openecraft_core::ext::Report;
+use openecraft_core::model::Project;
+use std::sync::Arc;
+use openecraft_core::analysis::{Analysis, Cache};
+use openecraft_core::model::{ReportId, ReportKind};
 use openecraft_i18n::{with_lang, Lang};
 
 fn analysis(prj: &Project, cache: &mut Cache, reports: &[Report]) -> Analysis {
@@ -11,7 +13,7 @@ fn analysis(prj: &Project, cache: &mut Cache, reports: &[Report]) -> Analysis {
 }
 
 fn example(key: &str) -> Project {
-    (crate::sample::EXAMPLES.iter().find(|e| e.key == key).unwrap().build)()
+    (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == key).unwrap().build)()
 }
 
 const MIGRATED: [ReportKind; 2] = [ReportKind::RackElevation, ReportKind::PvStrings];
@@ -58,7 +60,7 @@ fn a_change_of_the_layout_changes_the_table() {
     assert!(before.rows.is_empty(), "the example has no rack");
     prj.layout.enclosures.clear();
     prj.layout.enclosures.push(Default::default());
-    prj.layout.enclosures[0].build.system = crate::panel::rack::RACK_SYSTEM.into();
+    prj.layout.enclosures[0].build.system = openecraft_core::panel::rack::RACK_SYSTEM.into();
     let after = analysis(&prj, &mut cache, &reports).report(&prj, ReportKind::RackElevation).unwrap();
     assert!(!after.rows.is_empty());
 }
@@ -66,7 +68,7 @@ fn a_change_of_the_layout_changes_the_table() {
 #[test]
 fn wrapped_reports_equal_the_direct_run_on_the_examples() {
     let reports = builtin();
-    for e in crate::sample::EXAMPLES {
+    for e in openecraft_core::sample::EXAMPLES {
         let prj = (e.build)();
         let an = analysis(&prj, &mut Cache::default(), &reports);
         for r in &reports {
@@ -110,7 +112,7 @@ fn a_report_asked_for_by_a_report_does_not_lock_up() {
     let asked = inner.clone();
     reports.push(Report {
         name: "outer".into(),
-        title: crate::params::Text::Borrowed("Outer"),
+        title: openecraft_core::params::Text::Borrowed("Outer"),
         keywords: Vec::new(),
         run: Arc::new(move |prj, an| Ok((*an.report(prj, ReportId::new(&asked)).unwrap()).clone())),
         reads: None,

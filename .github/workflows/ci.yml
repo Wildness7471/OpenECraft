@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.97.0
-      - run: cargo bench -p openecraft-core --bench speed --locked
+      - run: cargo bench -p openecraft-analysis --bench speed --locked
 
   # The release programs with a static C runtime, for the setup and the MCP bundle.
   build-windows:

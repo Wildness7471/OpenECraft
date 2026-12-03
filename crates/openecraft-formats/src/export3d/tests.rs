@@ -271,7 +271,7 @@ fn a_part_models_colours_are_exported_to_gltf() {
 #[test]
 fn the_harness_bundle_is_exported_in_3d() {
     let mut prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     openecraft_core::harness::topology::store(&mut prj, &an, "-WH1").unwrap();
     let g = harness_gltf(&prj, &an, None).unwrap();
     assert!(g.contains("\"version\":\"2.0\"") && g.contains("\"-WH1\""));

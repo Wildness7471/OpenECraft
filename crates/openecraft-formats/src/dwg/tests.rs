@@ -2,6 +2,10 @@ use super::*;
 use openecraft_core::panel::Face;
 use openecraft_core::sample::demo_project;
 
+fn pages_dwg(prj: &Project, pages: &[usize]) -> Result<Vec<u8>, String> {
+    pages_dwg_with(prj, &openecraft_analysis::builtin_analysis(prj), pages)
+}
+
 fn k1_page(prj: &Project) -> usize {
     prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap()
 }
@@ -21,7 +25,7 @@ fn exported_pages_come_back() {
     let demo = demo_project();
     let page = k1_page(&demo);
     let mut prj = Project::default();
-    let from_dxf = dxf_import::import_page(&mut prj, &openecraft_core::dxf::pages_dxf_with(&demo, &openecraft_core::analysis::Analysis::with_builtin(&demo), &[page]), "x", 0, DxfOptions::default()).unwrap();
+    let from_dxf = dxf_import::import_page(&mut prj, &openecraft_core::dxf::pages_dxf_with(&demo, &openecraft_analysis::builtin_analysis(&demo), &[page]), "x", 0, DxfOptions::default()).unwrap();
     let mut prj = Project::default();
     let r = import_page(&mut prj, &pages_dwg(&demo, &[page]).unwrap(), "Old drawing", 0, DxfOptions::default()).unwrap();
     assert_eq!((r.lines, r.texts), (from_dxf.lines, from_dxf.texts), "{r:?}");
@@ -43,7 +47,7 @@ fn drawings_are_told_apart_by_content() {
     let page = k1_page(&demo);
     let mut prj = Project::default();
     let a = import_drawing(&mut prj, &pages_dwg(&demo, &[page]).unwrap(), "a", 0, DxfOptions::default()).unwrap();
-    let b = import_drawing(&mut prj, openecraft_core::dxf::pages_dxf_with(&demo, &openecraft_core::analysis::Analysis::with_builtin(&demo), &[page]).as_bytes(), "b", 0, DxfOptions::default()).unwrap();
+    let b = import_drawing(&mut prj, openecraft_core::dxf::pages_dxf_with(&demo, &openecraft_analysis::builtin_analysis(&demo), &[page]).as_bytes(), "b", 0, DxfOptions::default()).unwrap();
     assert_eq!(a.lines, b.lines);
     assert_eq!(prj.pages.len(), 3);
 }

@@ -345,16 +345,15 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
     ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table"]),
-    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table"]),
+    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "strips", "symbols", "table"]),
     ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
     ("analysis", &["changes", "ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
-    ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "grid", "harness", "index", "installation", "integration", "issue", "letter_codes", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
-    ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "tables", "text"]),
+    ("checks", &["issue", "model"]),
     ("ext", &["analysis", "engine", "issue", "model", "params", "report_queries", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
-    ("exporters", &["aml", "analysis", "dxf", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
+    ("exporters", &["aml", "analysis", "dxf", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "svg", "table", "translation", "wire_machines", "xlsx"]),
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
@@ -465,14 +464,15 @@ fn core_does_not_depend_on_the_heavy_formats() {
     }
 }
 
-/// `openecraft-analysis` sits directly above core and takes nothing else: its tests and
-/// exports run on core's registries only.
+/// `openecraft-analysis` sits directly above core and takes only what core takes itself
+/// (the texts and the part model): it holds the built-in registries and everything that
+/// needs them.
 #[test]
 fn analysis_depends_only_on_core() {
     let manifest = std::fs::read_to_string(root().join("crates/openecraft-analysis/Cargo.toml")).unwrap();
     let normal = manifest.split("[dev-dependencies]").next().unwrap();
     let deps: Vec<&str> = normal.split("[dependencies]").nth(1).unwrap().lines().filter_map(|l| l.split(" =").next().filter(|_| l.contains('='))).collect();
-    assert_eq!(deps, ["openecraft-core"], "openecraft-analysis may depend on openecraft-core only");
+    assert_eq!(deps, ["openecraft-core", "openecraft-i18n", "openecraft-parts"], "openecraft-analysis may depend on openecraft-core, -i18n and -parts only");
 }
 
 #[test]
@@ -798,20 +798,18 @@ check a
 ", "check"), ["check a"]);
 }
 
-/// The built-in checks and reports are registries that move to their own crate
+/// The built-in checks and reports are registries of `openecraft-analysis`
 /// (`docs/roadmap`, 2.45): the non-test code of core takes the reports and the analysis
-/// it draws from its caller. Only the registry modules and the test kit name them.
+/// it draws from its caller and names none of them.
 #[test]
 fn core_code_does_not_call_the_builtin_checks_and_reports() {
     const NAMES: [&str; 5] = ["with_builtin", "checks::builtin", "reports::builtin", "run_builtin", "Analysis::checked"];
-    const REGISTRIES: [&str; 4] = ["checks.rs", "reports.rs", "checks", "reports"];
     let src = core_src();
     let mut found = Vec::new();
     for file in rust_files(&src) {
         let rel = file.strip_prefix(&src).unwrap();
-        let first = rel.components().next().unwrap().as_os_str().to_string_lossy().to_string();
         let name = file.file_name().unwrap().to_string_lossy().to_string();
-        if name == "tests.rs" || name == "testkit.rs" || rel.components().any(|c| c.as_os_str() == "tests") || REGISTRIES.contains(&first.as_str()) {
+        if name == "tests.rs" || name == "testkit.rs" || rel.components().any(|c| c.as_os_str() == "tests") {
             continue;
         }
         let text = std::fs::read_to_string(&file).unwrap();

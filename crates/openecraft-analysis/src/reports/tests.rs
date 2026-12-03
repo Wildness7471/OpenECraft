@@ -1,5 +1,5 @@
 use super::*;
-use crate::sample::demo_project;
+use openecraft_core::sample::demo_project;
 
 #[test]
 fn the_table_of_contents_shows_the_levels_of_the_page_tree() {
@@ -18,7 +18,7 @@ fn the_table_of_contents_shows_the_levels_of_the_page_tree() {
 
 #[test]
 fn the_device_list_shows_own_types_and_further_designations() {
-    use crate::structure::{FURTHER_DESIGNATIONS, TYPE_DESIGNATION};
+    use openecraft_core::structure::{FURTHER_DESIGNATIONS, TYPE_DESIGNATION};
     let mut prj = demo_project();
     let plain = table(&prj, &Analysis::build(&prj), ReportKind::DeviceList);
     assert!(!plain.header_texts().contains(&"Type designation (%)"));
@@ -34,7 +34,7 @@ fn the_device_list_shows_own_types_and_further_designations() {
 
 #[test]
 fn metered_cable_unknown_lengths_keep_partial_material_totals_uncertain() {
-    use crate::parts::Part;
+    use openecraft_core::parts::Part;
     let mut prj=Project::default();
     prj.marking.cable_material.clear();
     prj.parts.push(Part {number:"BULK".into(),quantity_unit:"m".into(),price:2.,..Default::default()});
@@ -61,7 +61,7 @@ fn metered_cable_unknown_lengths_keep_partial_material_totals_uncertain() {
 
 #[test]
 fn bill_of_materials_sums_each_currency_apart() {
-    use crate::parts::Part;
+    use openecraft_core::parts::Part;
     let mut prj=Project::default();
     prj.marking.cable_material.clear();
     prj.parts.push(Part {number:"EUR-A".into(),price:8.7,..Default::default()});
@@ -100,7 +100,7 @@ fn material_quantity(prj:&Project,number:&str)->f32 {
 
 #[test]
 fn cabinet_only_device_material_is_independent_of_additional_articles() {
-    use crate::parts::{Part,PartRef};use crate::panel::{Enclosure,PanelItem,ItemKind};
+    use openecraft_core::parts::{Part,PartRef};use openecraft_core::panel::{Enclosure,PanelItem,ItemKind};
     let mut prj=Project::default();prj.layout.hardware=false;
     prj.parts.push(Part {number:"GLAND".into(),..Default::default()});
     prj.devices.entry("-S1".into()).or_default().parts.push(PartRef {number:"GLAND".into(),count:1,total:false});
@@ -117,8 +117,8 @@ fn cabinet_only_device_material_is_independent_of_additional_articles() {
 #[test]
 fn cabinet_terminals_and_new_schematic_terminals_share_one_primary_quantity() {
     let mut prj=demo_project();prj.layout.hardware=false;
-    let number=crate::strips::terminal_part(&prj,"-X1",false).unwrap().number.clone();
-    let terminal=crate::strips::terminals(&prj,"-X1").into_iter().find(|t|t.label=="1").unwrap();
+    let number=openecraft_core::strips::terminal_part(&prj,"-X1",false).unwrap().number.clone();
+    let terminal=openecraft_core::strips::terminals(&prj,"-X1").into_iter().find(|t|t.label=="1").unwrap();
     let mut symbol=prj.pages[terminal.page].symbols[terminal.sym].clone();
     let before=material_quantity(&prj,&number);
     let mut item=prj.layout.find_device("-X1").unwrap().1.clone();item.single_part=true;item.terminal="1".into();
@@ -133,7 +133,7 @@ fn cabinet_terminals_and_new_schematic_terminals_share_one_primary_quantity() {
 
 #[test]
 fn excluded_physical_duplicates_keep_geometry_and_material_owner_counts() {
-    use crate::parts::{Part,PartRef};use crate::panel::{Enclosure,PanelItem,ItemKind};
+    use openecraft_core::parts::{Part,PartRef};use openecraft_core::panel::{Enclosure,PanelItem,ItemKind};
     let mut prj=Project::default();prj.layout.hardware=false;
     prj.parts.push(Part {number:"END".into(),..Default::default()});
     prj.devices.entry("-X1".into()).or_default().parts.push(PartRef {number:"END".into(),count:2,total:true});
@@ -159,11 +159,11 @@ fn excluded_physical_duplicates_keep_geometry_and_material_owner_counts() {
 #[test]
 fn literal_terminal_extras_do_not_multiply_with_the_strip_and_new_terminals_still_count() {
     let mut prj=demo_project();prj.layout.hardware=false;
-    let number=crate::strips::terminal_part(&prj,"-X1",false).unwrap().number.clone();
+    let number=openecraft_core::strips::terminal_part(&prj,"-X1",false).unwrap().number.clone();
     let before=material_quantity(&prj,&number);
-    prj.devices.get_mut("-X1").unwrap().parts.push(crate::parts::PartRef {number:number.clone(),count:2,total:true});
+    prj.devices.get_mut("-X1").unwrap().parts.push(openecraft_core::parts::PartRef {number:number.clone(),count:2,total:true});
     assert_eq!(material_quantity(&prj,&number),before+2.);
-    let terminal=crate::strips::terminals(&prj,"-X1").into_iter().find(|t|t.label=="1").unwrap();
+    let terminal=openecraft_core::strips::terminals(&prj,"-X1").into_iter().find(|t|t.label=="1").unwrap();
     let mut symbol=prj.pages[terminal.page].symbols[terminal.sym].clone();symbol.id=prj.new_id();symbol.label="99".into();
     prj.pages[terminal.page].symbols.push(symbol);
     assert_eq!(material_quantity(&prj,&number),before+3.);
@@ -174,7 +174,7 @@ fn literal_terminal_extras_do_not_multiply_with_the_strip_and_new_terminals_stil
 
 #[test]
 fn physical_primary_articles_count_once_and_literal_only_devices_and_zero_quantities_are_retained() {
-    use crate::parts::{Part,PartRef};use crate::panel::{Enclosure,EnclosureKind,PanelItem,ItemKind};
+    use openecraft_core::parts::{Part,PartRef};use openecraft_core::panel::{Enclosure,EnclosureKind,PanelItem,ItemKind};
     let mut prj=Project::default();prj.layout.hardware=false;
     prj.parts.extend([Part {number:"BODY".into(),..Default::default()},Part {number:"PLATE".into(),..Default::default()},Part {number:"EXTRA".into(),..Default::default()},Part {number:"ZERO".into(),..Default::default()}]);
     for (tag,part) in [("-U1","BODY"),("-U2","PLATE")] {
@@ -197,7 +197,7 @@ fn row<'a>(t: &'a Table, first: &str) -> Vec<&'a Vec<String>> {
 #[test]
 fn cable_reports_of_the_demo() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let overview = &an.report(&prj, ReportKind::CableOverview).unwrap();
     let w1 = row(overview, "-W1");
     assert_eq!(w1.len(), 1);
@@ -223,7 +223,7 @@ fn cable_reports_of_the_demo() {
 }
 
 fn messages(prj: &Project) -> Vec<String> {
-    Analysis::checked(prj).issues.into_iter().map(|i| i.message()).collect()
+    crate::checked_analysis(prj).issues.into_iter().map(|i| i.message()).collect()
 }
 
 fn find<'a>(msgs: &'a [String], part: &str) -> Option<&'a String> {
@@ -252,19 +252,19 @@ fn wire_numbers_and_tags_are_checked() {
     let mut prj = demo_project();
     let open = Netlist::build(&prj, false);
     let bridged = Netlist::build(&prj, true);
-    let numbered: Vec<&crate::netlist::Net> = open.nets.iter().filter(|n| n.wires.len() > 1 && !n.pins.is_empty()).collect();
+    let numbered: Vec<&openecraft_core::netlist::Net> = open.nets.iter().filter(|n| n.wires.len() > 1 && !n.pins.is_empty()).collect();
     // Two numbers in one connection
     let (pi, id) = numbered[0].wires[0];
     prj.pages[pi].wires.iter_mut().find(|w| w.id == id).unwrap().number = "X99".into();
     assert!(find(&messages(&prj), "Different wire numbers in one connection").is_some());
     // The same number on two potentials
-    let pot = |n: &crate::netlist::Net| {
+    let pot = |n: &openecraft_core::netlist::Net| {
         let p = n.pins[0];
         bridged.pin_net[&(prj.pages[p.page].symbols[p.sym].id, p.pin)]
     };
     let other = open.nets.iter().find(|n| !n.wires.is_empty() && !n.pins.is_empty() && pot(n) != pot(numbered[1])).unwrap().clone();
-    let number = crate::wirenum::number_of(&prj, numbered[1]);
-    crate::wirenum::set(&mut prj, &other, &number, true);
+    let number = openecraft_core::wirenum::number_of(&prj, numbered[1]);
+    openecraft_core::wirenum::set(&mut prj, &other, &number, true);
     assert!(find(&messages(&prj), &format!("Wire number {number} is used for 2 different potentials")).is_some());
     // A tag without device name
     prj.pages[2].symbols[0].tag = "=A1".into();
@@ -286,10 +286,10 @@ fn mounting_pages_without_enclosure_are_reported() {
 fn assemblies_list_their_components_in_the_bom() {
     let mut prj = demo_project();
     let number = prj.devices.values().find_map(|d| d.parts.first().map(|r| r.number.clone())).unwrap();
-    let comp = |n: &str, q: f32| crate::parts::Component { number: n.into(), quantity: q };
+    let comp = |n: &str, q: f32| openecraft_core::parts::Component { number: n.into(), quantity: q };
     let part = prj.parts.iter_mut().find(|p| p.number == number).unwrap();
     part.components = vec![comp("GEN.SCREW-M4", 4.0)];
-    let an = crate::analysis::Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let bom = an.report(&prj, ReportKind::BillOfMaterials).unwrap();
     let main = bom.rows.iter().position(|r| r[3] == number).unwrap();
     let sub = &bom.rows[main + 1];
@@ -302,7 +302,7 @@ fn assemblies_list_their_components_in_the_bom() {
 
 #[test]
 fn the_inspection_reports_are_found_by_their_standards() {
-    let found = |q: &str| -> Vec<String> { builtin().into_iter().filter(|r| r.matches(crate::params::text(&r.title), q)).map(|r| r.name).collect() };
+    let found = |q: &str| -> Vec<String> { builtin().into_iter().filter(|r| r.matches(openecraft_core::params::text(&r.title), q)).map(|r| r.name).collect() };
     let inspection = ["inspection", "inspection_summary", "inspection_sources"];
     for q in ["VDE 0100 600", "DIN VDE 0100-600", "vde 0100-600", "IEC 60364-6", "60364-6", "Prüfprotokoll", "BS 7671"] {
         assert_eq!(found(q), inspection, "{q:?}");
@@ -318,32 +318,32 @@ fn the_drilling_pattern_lists_every_hole_and_cutout_from_the_bottom_left() {
     let e = prj.layout.enclosures[0].clone();
     let at = {
         let n = prj.pages.len();
-        crate::ops::add_page(&mut prj, PageKind::Drilling(e.id), n)
+        openecraft_core::ops::add_page(&mut prj, PageKind::Drilling(e.id), n)
     };
-    let an = Analysis::with_builtin(&prj);
+    let an = crate::builtin_analysis(&prj);
     let t = table(&prj, &an, ReportKind::DrillingPattern);
-    let faces = crate::production::drilling(&e, &prj.parts);
+    let faces = openecraft_core::production::drilling(&e, &prj.parts);
     let features: usize = faces.iter().map(|f| f.features.len()).sum();
     let kinds: usize = faces.iter().map(|f| f.kinds.len()).sum();
     assert_eq!(t.rows.len(), features + kinds, "a row per hole and cutout, one per kind with its count");
     // The rows jump to the drilling pattern page.
     assert!(t.targets.iter().flatten().all(|(pg, _)| *pg == at) && t.targets.iter().flatten().count() == features);
     // The dimensions as the NC data: from the bottom left corner, y up.
-    let csv = crate::production::nc_csv(&prj, 0, crate::panel::Face::Plate);
+    let csv = openecraft_core::production::nc_csv(&prj, 0, openecraft_core::panel::Face::Plate);
     let plate = &faces[0];
-    assert_eq!(plate.face, crate::panel::Face::Plate);
+    assert_eq!(plate.face, openecraft_core::panel::Face::Plate);
     let first = &plate.features[0];
-    let row = t.rows.iter().find(|r| r[3] == crate::production::dim(first.x) && r[4] == crate::production::dim(first.y)).expect("the first hole");
+    let row = t.rows.iter().find(|r| r[3] == openecraft_core::production::dim(first.x) && r[4] == openecraft_core::production::dim(first.y)).expect("the first hole");
     assert_eq!(row[2], "A");
     assert!(csv.contains(&format!(";{:.1};{:.1};", first.x, first.y)), "{csv}");
     // The rails screwed into M5 tapped holes.
-    assert!(t.rows.iter().any(|r| r[5] == "Ø4.2" && r[6] == "M5" && r[7] == crate::panel::Fastening::Tapped.title()));
+    assert!(t.rows.iter().any(|r| r[5] == "Ø4.2" && r[6] == "M5" && r[7] == openecraft_core::panel::Fastening::Tapped.title()));
     assert!(crate::reports::builtin().iter().any(|r| r.name == "drilling_pattern"));
 }
 
 #[test]
 fn the_device_list_shows_a_defined_quantity_in_the_unit_asked() {
-    use crate::properties::{self, DataType, Group, Object, ObjectClass, PropDef};
+    use openecraft_core::properties::{self, DataType, Group, Object, ObjectClass, PropDef};
     let mut prj = demo_project();
     let def = PropDef { key: "user.drive_power".into(), name: "Drive power".into(), class: ObjectClass::Device, group: Group::Drive, ty: DataType::Quantity, unit_group: "power".into(), unit: "kW".into(), ..Default::default() };
     properties::define(&mut prj, def).unwrap();
@@ -354,7 +354,7 @@ fn the_device_list_shows_a_defined_quantity_in_the_unit_asked() {
     let (c, r) = at(&t);
     assert_eq!(t.rows[r][c], "5.5 kW");
     assert!(t.rows.iter().all(|row| row.len() == t.headers.len()));
-    let w: crate::tables::ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
+    let w: openecraft_core::tables::ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
     let t = device_list_in(&prj, &an, &w);
     let (c, r) = at(&t);
     assert_eq!(t.rows[r][c], "5500 W");

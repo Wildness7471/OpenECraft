@@ -46,7 +46,7 @@ fn schleuniger_matches_the_reference_and_escapes() {
 #[test]
 fn the_formats_have_one_entry_per_wire_of_the_project() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = Analysis::build(&prj);
     let n = processing_rows(&prj, &an, None).unwrap().len();
     assert!(n > 0);
     assert_eq!(komax(&prj, &an, None).unwrap().lines().count(), n + 1);

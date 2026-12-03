@@ -31,7 +31,7 @@ fn a_new_cable_out_of_an_enclosure_gets_a_gland_of_its_size() {
     let other = e.items.iter().find(|i| i.face == Face::Bottom && i.id != g.id).unwrap();
     assert!(g.x >= other.x + other.w || g.x + g.w <= other.x || g.y >= other.y + other.h || g.y + g.h <= other.y);
     // Both cables are routed, each through a gland.
-    let an = Analysis::checked(&prj);
+    let an = Analysis::build(&prj);
     assert!(["-W1", "-W2"].iter().all(|k| an.routing.item(k).unwrap().routed()), "{:?}", an.routing.problems);
     // Nothing more without a change; a gland removed by hand stays removed while only
     // the layout changes, and comes back with the next change of the cables.
