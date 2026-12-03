@@ -43,6 +43,11 @@
    "at": 1796254306.8739457,
    "lane": "A",
    "sha": "d44fe69a7fb3b28b7b93862aa776e4493b6f4cd4"
+  },
+  "feat/typed-wiring": {
+   "at": 1796256318.3962705,
+   "lane": "A",
+   "sha": "f02f7cefc86f19c0c26b33de400459dc41d82a21"
   }
  },
  "passed": {
@@ -57,16 +62,12 @@
   },
   "a6736f23b01e7835b553e5e4c1ccc2eac0feb537": {
    "at": 1796254306.873948
+  },
+  "b39f9284ff3cfcc5855c03b791f0ea4273f7d28e": {
+   "at": 1796256318.3962717
   }
  },
- "ready": {
-  "feat/typed-wiring": {
-   "at": 1796255348.7088234,
-   "lane": "A",
-   "on": {},
-   "sha": "f02f7cefc86f19c0c26b33de400459dc41d82a21"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
