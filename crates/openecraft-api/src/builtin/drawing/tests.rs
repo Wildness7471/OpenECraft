@@ -1,5 +1,5 @@
 use super::*;
-use crate::builtin::step_testing::{setup, step};
+use crate::builtin::step_testing::{changes, setup, step};
 use crate::builtin::TYPED;
 
 #[test]
@@ -20,7 +20,7 @@ fn drawing_commands_make_only_typed_ops() {
     let page = prj.pages[0].id;
     let pg = prj.pages[0].name.clone();
     let go = |prj: &mut Project, name: &str, args: Value| {
-        *prj = step(&p, prj, name, args, TYPED.contains(&name), &[page]);
+        *prj = step(&p, prj, name, args, true, &[page]);
     };
     go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 300, "y": 200, "tag": "-K9"}));
     let sym = prj.pages[0].symbols.last().unwrap().id;
@@ -1189,7 +1189,7 @@ fn the_other_drawing_commands_make_only_typed_ops() {
     let page = prj.pages[0].id;
     let pg = prj.pages[0].name.clone();
     let go = |prj: &mut Project, name: &str, args: Value| {
-        *prj = step(&p, prj, name, args, TYPED.contains(&name), &[page]);
+        *prj = step(&p, prj, name, args, true, &[page]);
     };
     let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().id;
     go(&mut prj, "place_part", json!({"page": pg, "part": "GEN.LMP-GN-24", "x": 100, "y": 20}));
@@ -1230,6 +1230,15 @@ fn the_symbol_table_and_cable_commands_make_only_typed_ops() {
     let pg = prj.pages[0].name.clone();
     prj.symbols.push(UserSymbol { key: "user:paths".into(), func: Func::Junction, pins: vec![UserPin::default(); 3], ..Default::default() });
     prj.symbols.push(UserSymbol { key: "user:port".into(), pins: vec![UserPin::default()], ..Default::default() });
+    for (name, area) in [("merge_symbol_definitions", "symbols"), ("set_pin_connection_directions", "symbols"), ("set_symbol_junction_paths", "symbols"), ("wire_settings", "wire_settings")] {
+        let args = match name {
+            "merge_symbol_definitions" => json!({"definitions": {"items": [{"key": "user:new", "name": "New", "pins": [{"label": "1"}]}]}}),
+            "set_pin_connection_directions" => json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}),
+            "set_symbol_junction_paths" => json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}),
+            _ => json!({"jump": "bridge", "tee": "large_dot"}),
+        };
+        assert!(changes(&p, &prj, name, args).contains(openecraft_core::changes::Input::Area(area)), "{name}: no key {area}");
+    }
     let def = json!({"key": "user:new", "name": "New", "pins": [{"label": "1"}]});
     let prj = step(&p, &prj, "merge_symbol_definitions", json!({"definitions": {"items": [def]}}), true, &[]);
     let prj = step(&p, &prj, "set_pin_connection_directions", json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}), true, &[]);
