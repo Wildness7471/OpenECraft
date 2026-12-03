@@ -406,8 +406,8 @@ pub(crate) fn carry<'a>(from: &Structures, to: &Structures, pages: impl IntoIter
 }
 
 /// [`carry`] for the parked pages of the model options of `prj`.
-pub(crate) fn carry_parked(from: &Structures, to: &Structures, prj: &mut Project) {
-    let parked = prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
+pub(crate) fn carry_parked(from: &Structures, to: &Structures, held: &mut crate::model::options::ModelOptions) {
+    let parked = held.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
         crate::model::options::Item::Page(pg) => Some(&mut **pg),
         _ => None,
     });

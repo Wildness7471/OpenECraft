@@ -585,7 +585,7 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
         let own = prj.complete();
         structure_refs::carry(&own.structures, &from.structures, pages.iter_mut().filter(|pg| ours.contains(&pg.id)));
         if !index {
-            structure_refs::carry_parked(&own.structures, &from.structures, &mut out);
+            structure_refs::carry_parked(&own.structures, &from.structures, &mut out.model_options);
         }
     }
     out.pages = pages;
