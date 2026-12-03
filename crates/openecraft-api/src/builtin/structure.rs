@@ -7,6 +7,7 @@ use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
 use openecraft_core::geom::{p, P};
+use openecraft_core::engine::TypedOp;
 use openecraft_core::model::Project;
 use openecraft_core::page_tree::{self, Level};
 use openecraft_core::structure::{self, Aspect, BoxCorner, BoxLine, Dt, PageNumbers, StructureBox, WorkArea};
@@ -358,8 +359,8 @@ fn remove_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn rename_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.edit(|prj| {
-        if let Level::Page(kind) = level(a)? {
+    match level(a)? {
+        Level::Page(kind) => ctx.edit(|prj| {
             let (old, new) = (structure::check_code(kind, a.req("id"))?, structure::check_code(kind, a.req("new_id"))?);
             let known = structure::code_overview(prj);
             let exists = |id: &str| known.iter().any(|u| u.kind == kind && u.id == id);
@@ -370,21 +371,52 @@ fn rename_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 return Err(tr_fmt!("{} exists already: pass merge to make both one identifier", kind.format(&new)));
             }
             let n = structure::rename_code(prj, kind, &old, &new)?;
-            return Ok(json!({ "renamed": n, "identifier": kind.format(&new) }));
+            Ok(json!({ "renamed": n, "identifier": kind.format(&new) }))
+        }),
+        Level::Aspect(aspect) => {
+            let (old, new) = (structure::check_identifier(aspect, a.req("id"))?, structure::check_identifier(aspect, a.req("new_id"))?);
+            let known = structure::overview(ctx.project());
+            let exists = |id: &str| known.iter().any(|u| u.aspect == aspect && u.id == id);
+            if !old.is_empty() && !exists(&old) {
+                return Err(tr_fmt!("No identifier {} in the project", aspect.format(&old)));
+            }
+            if new != old && exists(&new) && !a.flag("merge") {
+                return Err(tr_fmt!("{} exists already: pass merge to make both one identifier", aspect.format(&new)));
+            }
+            let n = rename_levels(ctx, aspect, &old, &new)?;
+            Ok(json!({ "renamed": n, "identifier": aspect.format(&new) }))
         }
-        let aspect = aspect(a)?;
-        let (old, new) = (structure::check_identifier(aspect, a.req("id"))?, structure::check_identifier(aspect, a.req("new_id"))?);
-        let known = structure::overview(prj);
-        let exists = |id: &str| known.iter().any(|u| u.aspect == aspect && u.id == id);
-        if !old.is_empty() && !exists(&old) {
-            return Err(tr_fmt!("No identifier {} in the project", aspect.format(&old)));
+    }
+}
+
+/// [`structure::rename`] as typed ops: the structure part (the rows and the texts of every holder
+/// of the level and the levels below it) is one [`TypedOp::RenameSegment`], the devices are the ops of
+/// their own changes. A rename that joins an identifier that exists (`merge`) is no such op: it stays
+/// the ordinary ops of what it changed, which undo exactly too.
+fn rename_levels(ctx: &mut Ctx, aspect: Aspect, old: &str, new: &str) -> Result<usize, String> {
+    let (old, new) = (structure::clean_aspect(old), structure::clean_aspect(new));
+    if old == new && !old.is_empty() {
+        return Ok(0);
+    }
+    let plan = structure::plan_rename(ctx.project(), aspect, &old, &new)?;
+    // The rows of the levels exist before they are renamed, so that they keep their ids.
+    if !ctx.project().structure_ids_current() {
+        ctx.edit(|prj| {
+            prj.sync_structure_ids();
+            Ok(())
+        })?;
+    }
+    let row = ctx.project().structures.segments.iter().find(|s| s.aspect == aspect && s.identifier == old).map(|s| s.id);
+    if let Some(id) = row {
+        if ctx.apply(TypedOp::RenameSegment { id, before: old.clone(), after: new.clone() }).is_ok() {
+            ctx.edit(|prj| {
+                prj.rename_level_devices(aspect, &old, &new, &plan);
+                Ok(())
+            })?;
+            return Ok(plan.count());
         }
-        if new != old && exists(&new) && !a.flag("merge") {
-            return Err(tr_fmt!("{} exists already: pass merge to make both one identifier", aspect.format(&new)));
-        }
-        let n = structure::rename(prj, aspect, &old, &new)?;
-        Ok(json!({ "renamed": n, "identifier": aspect.format(&new) }))
-    })
+    }
+    ctx.edit(|prj| structure::rename(prj, aspect, &old, &new))
 }
 
 fn tidy_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

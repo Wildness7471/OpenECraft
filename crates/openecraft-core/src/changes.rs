@@ -8,7 +8,10 @@ use std::collections::{BTreeSet, HashMap};
 use openecraft_query::Key;
 
 use crate::engine::{Change, FieldValue, Object, Op, Patch, TypedOp, PROJECT};
-use crate::model::{Layout, Page};
+use crate::model::options::Item;
+use crate::model::structure::{Aspect, Dt};
+use crate::model::structure_levels::at_or_below;
+use crate::model::{Layout, Page, Project};
 
 /// One input that can change.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -78,6 +81,42 @@ impl ChangeSet {
         set
     }
 
+    /// [`ChangeSet::of_ops`] for ops that were applied: `prj` is the project after them, which names the
+    /// pages a [`TypedOp::RenameSegment`] changed (the op alone cannot).
+    pub fn of_ops_in(ops: &[Op], prj: &Project) -> ChangeSet {
+        let mut set = ChangeSet::default();
+        for op in ops {
+            match op {
+                Op::Typed(TypedOp::RenameSegment { id, after, .. }) => set.of_rename(prj, *id, after),
+                op => set.extend(&ChangeSet::of_ops(std::slice::from_ref(op))),
+            }
+        }
+        set
+    }
+
+    /// The level `after` of the row `id` came from a rename: the pages and the fields that hold it or a
+    /// level below it. Everything the op can reach when the row is not there.
+    fn of_rename(&mut self, prj: &Project, id: u64, after: &str) {
+        let Some(aspect) = prj.structures.segments.iter().find(|s| s.id == id).map(|s| s.aspect) else {
+            return self.of_typed(&TypedOp::RenameSegment { id, before: String::new(), after: after.into() });
+        };
+        let holds = |text: &str| at_or_below(aspect, text, after);
+        let page_holds = |pg: &Page| holds(Dt::of_page(pg).get(aspect)) || pg.structure_boxes.iter().any(|b| holds(b.structure.get(aspect)));
+        self.0.extend(prj.pages.iter().filter(|pg| page_holds(pg)).map(|pg| Input::Page(pg.id)));
+        self.0.insert(Input::Area("structures"));
+        let level = |a: Aspect, text: &str| a == aspect && holds(text);
+        if prj.report_blocks.iter().any(|b| level(Aspect::Function, &b.function) || level(Aspect::Location, &b.location)) {
+            self.0.insert(Input::Area("report_blocks"));
+        }
+        if prj.preplanning.segments.iter().any(|s| level(Aspect::Function, &s.function) || level(Aspect::Location, &s.location)) {
+            self.0.insert(Input::Area("preplanning"));
+        }
+        let parked = prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| if let Item::Page(pg) = &p.item { Some(pg) } else { None });
+        if parked.into_iter().any(|pg| page_holds(pg)) {
+            self.0.insert(Input::Area("model_options"));
+        }
+    }
+
     /// A page object that is created, deleted or moved changes its page; a page changes the
     /// list of pages too; a property changes the page it is on.
     fn of_typed(&mut self, op: &TypedOp) {
@@ -108,6 +147,10 @@ impl ChangeSet {
                 &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
                 parent => page(self, *parent),
             },
+            // The op alone does not name the pages: all may differ ([`ChangeSet::of_ops_in`] names them).
+            TypedOp::RenameSegment { .. } => {
+                self.0.extend([Input::Pages, Input::Area("structures"), Input::Area("report_blocks"), Input::Area("preplanning"), Input::Area("model_options")]);
+            }
             TypedOp::SetField { before, after } => self.extend(&ChangeSet::of_patch(&Patch { changes: vec![Change { before: before.clone(), after: after.clone() }] })),
         }
     }

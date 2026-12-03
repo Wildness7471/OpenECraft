@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::geom::P;
+use crate::model::structure_levels::RenameError;
 use crate::model::*;
 
 use super::op::{EngineError, FieldValue};
@@ -424,6 +425,13 @@ pub enum TypedOp {
     /// settings): `before` is what it must be now, both name the same field. The values are
     /// shared, so the op, its inverse and the log hold each once.
     SetField { before: std::sync::Arc<FieldValue>, after: std::sync::Arc<FieldValue> },
+    /// Renames the level `before` of the row `id` of `Structures::segments` to `after`, and the
+    /// levels below it: the row, the rows below it (each keeps its id) and the texts of every
+    /// holder of an identifier or a pattern of the aspect (`Project::rename_level`). Stale when
+    /// the row is not `before`, Missing when no row has the id, Invalid when it would join the
+    /// level with one that exists (a merge is not this op). The inverse has `before` and `after`
+    /// exchanged and restores the project exactly.
+    RenameSegment { id: u64, before: String, after: String },
 }
 
 impl TypedOp {
@@ -465,6 +473,7 @@ impl TypedOp {
             TypedOp::Device { tag, before, after } => TypedOp::Device { tag: tag.clone(), before: after.clone(), after: before.clone() },
             TypedOp::PartRow { at, before, after } => TypedOp::PartRow { at: *at, before: after.clone(), after: before.clone() },
             TypedOp::SetField { before, after } => TypedOp::SetField { before: after.clone(), after: before.clone() },
+            TypedOp::RenameSegment { id, before, after } => TypedOp::RenameSegment { id: *id, before: after.clone(), after: before.clone() },
         }
     }
 
@@ -524,6 +533,11 @@ impl TypedOp {
                 after.put(p);
                 Ok(())
             }
+            TypedOp::RenameSegment { id, before, after } => p.rename_level(*id, before, after).map_err(|e| match e {
+                RenameError::Missing => EngineError::Missing(*id),
+                RenameError::Stale => EngineError::Stale(format!("segment {id}")),
+                RenameError::Invalid => EngineError::Invalid(format!("segment {id} cannot be renamed to {after}: the name is in use or the rows are not in order")),
+            }),
         }
     }
 
@@ -535,7 +549,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
-            TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } => Vec::new(),
+            TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } | TypedOp::RenameSegment { .. } => Vec::new(),
         }
     }
 }
