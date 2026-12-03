@@ -854,18 +854,70 @@ pub(super) fn visible_objects(scene: &Scene3d, camera: &Camera, rect: Rect) -> V
     seen
 }
 
+/// The rectangle on the screen around a box; `None` when a corner is behind the eye.
+pub(super) fn screen_rect(camera: &Camera, rect: Rect, lo: V3, hi: V3) -> Option<Rect> {
+    let corners = (0..8).map(|c| camera.project(rect.center(), [0, 1, 2].map(|k| if c >> k & 1 == 0 { lo[k] } else { hi[k] })));
+    corners.map(|p| p.map(|x| x.0)).collect::<Option<Vec<Pos2>>>().map(|pts| Rect::from_points(&pts))
+}
+
+/// The pairs `(i, j)`, `i < j`, of rectangles that overlap (a sweep along x); a `None`
+/// (a corner behind the eye) overlaps every other. Boxes whose rectangles are apart cannot
+/// hide each other, so only these pairs need ordering.
+// shortcut: a box with a corner behind the eye is paired with all others (close cameras
+// approach n^2 pairs); clip such a box at the near plane if that gets slow.
+pub(super) fn overlapping_pairs(rects: &[Option<Rect>]) -> Vec<(usize, usize)> {
+    let mut pairs = Vec::new();
+    let mut by_x: Vec<usize> = Vec::new();
+    for (i, r) in rects.iter().enumerate() {
+        match r {
+            None => {
+                pairs.extend((0..i).filter(|&j| rects[j].is_some()).map(|j| (j, i)));
+                pairs.extend((i + 1..rects.len()).map(|j| (i, j)));
+            }
+            Some(_) => by_x.push(i),
+        }
+    }
+    by_x.sort_by(|&a, &b| rects[a].unwrap().min.x.total_cmp(&rects[b].unwrap().min.x));
+    let mut active: Vec<usize> = Vec::new();
+    for &i in &by_x {
+        let r = rects[i].unwrap();
+        active.retain(|&j| rects[j].unwrap().max.x >= r.min.x);
+        for &j in &active {
+            let o = rects[j].unwrap();
+            if o.min.y <= r.max.y && r.min.y <= o.max.y {
+                pairs.push((i.min(j), i.max(j)));
+            }
+        }
+        active.push(i);
+    }
+    pairs
+}
+
 /// The scene projected for the camera, in painting order: layer by layer, far to near,
 /// the equipment object by object in the order of their boxes (walls and plate are
 /// always behind the equipment when looking through the open door).
 pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32, hide_front: bool) -> Vec<Prim> {
     let eye = camera.eye;
     let project_view = |q: V3| camera.project(rect.center(), q);
-    // Equipment outside the view is neither ordered nor projected (the order of all pairs
-    // of boxes costs O(n^2)); the order of those in view is the same relative order.
+    // Equipment outside the view is neither ordered nor projected; the order of those in
+    // view is the same relative order.
     let in_view = visible_objects(scene, camera, rect);
     let shown: Vec<usize> = (0..scene.objects.len()).filter(|&i| in_view[i]).collect();
     let boxes: Vec<(V3, V3)> = shown.iter().map(|&i| scene.objects[i]).collect();
-    let order: Vec<usize> = vec3::paint_order(&boxes, eye).into_iter().map(|k| shown[k]).collect();
+    // Screen rectangles of the objects; `None` when a corner is behind the eye.
+    let rects: Vec<Option<Rect>> = scene
+        .objects
+        .iter()
+        .zip(&in_view)
+        .map(|(&(lo, hi), &seen)| {
+            if !seen {
+                return Some(Rect::NOTHING); // touches no cell, hides nothing
+            }
+            screen_rect(camera, rect, lo, hi)
+        })
+        .collect();
+    let shown_rects: Vec<Option<Rect>> = shown.iter().map(|&i| rects[i]).collect();
+    let order: Vec<usize> = vec3::paint_order_of(&boxes, eye, overlapping_pairs(&shown_rects)).into_iter().map(|k| shown[k]).collect();
     let mut rank = vec![0usize; scene.objects.len()];
     for (r, &i) in order.iter().enumerate() {
         rank[i] = r;
@@ -920,21 +972,7 @@ pub(super) fn project(scene: &Scene3d, camera: &Camera, rect: Rect, opacity: f32
         }
     }
     // Wires over the ducts that cover them on the screen (the one they run in and its
-    // neighbours), under the devices. Screen rectangles of the objects; `None` when a
-    // corner is behind the eye.
-    let rects: Vec<Option<Rect>> = scene
-        .objects
-        .iter()
-        .zip(&in_view)
-        .map(|(&(lo, hi), &seen)| {
-            if !seen {
-                return Some(Rect::NOTHING); // touches no cell, hides nothing
-            }
-            let (lo, hi) = (&lo, &hi);
-            let corners = (0..8).map(|c| project_view([if c & 1 == 0 { lo[0] } else { hi[0] }, if c & 2 == 0 { lo[1] } else { hi[1] }, if c & 4 == 0 { lo[2] } else { hi[2] }]));
-            corners.map(|p| p.map(|x| x.0)).collect::<Option<Vec<Pos2>>>().map(|pts| Rect::from_points(&pts))
-        })
-        .collect();
+    // neighbours), under the devices.
     let grid = ScreenGrid::new(rect, &rects);
     let mut seen = vec![0u32; scene.objects.len()];
     let mut near = Vec::new();
