@@ -152,6 +152,30 @@ impl Kept {
     }
 }
 
+/// Whether the page files of a store may name other rows than `base` has: their format is older
+/// (the identifiers are texts), or the rows in `structures` (the file of the store, if any) are not
+/// the rows of `base` (loading joined a row away, gave ids). The first commit against such a base
+/// writes the pages that hold identifiers again ([`split_since_as`] with `upgrade`). A store whose
+/// files cannot be read counts as stale.
+pub fn pages_stale(index: Option<&[u8]>, structures: Option<&[u8]>, base: &Project) -> bool {
+    #[derive(Default, Deserialize)]
+    #[serde(default)]
+    struct Head {
+        project: HeadProject,
+    }
+    #[derive(Default, Deserialize)]
+    #[serde(default)]
+    struct HeadProject {
+        format: u32,
+    }
+    let Some(head) = index.and_then(|bytes| serde_json::from_slice::<Head>(bytes).ok()) else { return true };
+    if head.project.format < crate::model::FORMAT {
+        return true;
+    }
+    let stored = structures.and_then(|bytes| serde_json::from_slice::<crate::model::structure::Structures>(bytes).ok()).map(|s| s.segments);
+    stored.unwrap_or_default() != base.complete().structures.segments
+}
+
 /// The files of the project.
 pub fn split(prj: &Project) -> Result<Files, String> {
     split_since(prj, None).map(|(files, _)| files)
@@ -171,12 +195,17 @@ pub fn split_since(prj: &Project, last: Option<&Project>) -> Result<(Files, Kept
 }
 
 /// [`split_since`]; with `upgrade` the pages that hold structure identifiers are written even
-/// when they equal those of `last`: `last` was read from files of an older format, whose pages
-/// name the identifiers by text.
+/// when they equal those of `last`, and so are the structure rows: the files `last` was read
+/// from name the identifiers by text (an older format) or by rows that loading joined away
+/// ([`pages_stale`]).
 pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> Result<(Files, Kept), String> {
     let completed = prj.complete();
     let prj = &*completed;
     let mut kept = Kept { embedded: last.is_some(), fields: last.map(|last| same_fields(prj, last)).unwrap_or_default(), ..Default::default() };
+    if upgrade {
+        // The rows of the files are not those of `last`: written again, joined rows included.
+        kept.fields.retain(|field| *field != "structures");
+    }
     let embedded = Rc::new(RefCell::new(Files::new()));
     let sink = embedded.clone();
     let mut files = Files::new();
@@ -525,15 +554,38 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
     let foreign = |id: u64| names.contains(&format!("{PAGES}/{id}.json"));
     let of = |side: &Project, id: u64| side.pages.iter().find(|pg| pg.id == id).cloned();
     let mut pages: Vec<Page> = Vec::new();
+    // The pages of our side name their identifiers by the rows of `prj`: a rename made elsewhere
+    // is in the rows of `from` only, the pages follow it ([`structure_refs::carry`]).
+    let mut ours: BTreeSet<u64> = BTreeSet::new();
     for pg in if index { &from.pages } else { &prj.pages } {
-        let found = if foreign(pg.id) { of(from, pg.id) } else { of(prj, pg.id).or_else(|| of(from, pg.id)) };
+        let found = if foreign(pg.id) {
+            of(from, pg.id)
+        } else {
+            match of(prj, pg.id) {
+                Some(own) => {
+                    ours.insert(own.id);
+                    Some(own)
+                }
+                None => of(from, pg.id),
+            }
+        };
         pages.extend(found);
     }
     for (side, theirs) in [(prj, false), (from, true)] {
         for pg in &side.pages {
             if foreign(pg.id) == theirs && !pages.iter().any(|p| p.id == pg.id) {
+                if !theirs {
+                    ours.insert(pg.id);
+                }
                 pages.push(pg.clone());
             }
+        }
+    }
+    if theirs("structures") {
+        let own = prj.complete();
+        structure_refs::carry(&own.structures, &from.structures, pages.iter_mut().filter(|pg| ours.contains(&pg.id)));
+        if !index {
+            structure_refs::carry_parked(&own.structures, &from.structures, &mut out);
         }
     }
     out.pages = pages;

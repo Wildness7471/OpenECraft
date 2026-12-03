@@ -268,14 +268,18 @@ fn number(row: &Node, name: &str) -> u64 {
     }
 }
 
-fn defined(row: &Node) -> bool {
-    matches!(row, Node::Map(fields) if fields.iter().any(|(k, v)| k == "defined" && *v == Node::Value(Value::Bool(true))))
+/// The row without its definition: what a row a side removed deliberately comes back as.
+fn undefined(row: &Node) -> Node {
+    match row {
+        Node::Map(fields) => Node::Map(fields.iter().filter(|(k, _)| k != "defined" && k != "description").cloned().collect()),
+        other => other.clone(),
+    }
 }
 
-/// The merged structure file with every row back that a side still had and that no side
-/// defined (the next save drops it when no page names it, losing it would lose the structure of
-/// a page that does), and the rows above a row that is there (a level without the level above
-/// would read as a top level).
+/// The merged structure file with every row back that a side still had (a defined one without
+/// its definition: the removal stands, the next save drops the row when no page names it,
+/// losing it would lose the structure of a page that does), and the rows above a row that is
+/// there (a level without the level above would read as a top level).
 fn keep_rows(merged: Node, sides: &[&Node], base: Option<&Node>) -> Node {
     let Node::Map(mut fields) = merged else { return merged };
     let Some(at) = fields.iter().position(|(k, _)| k == "segments") else {
@@ -292,8 +296,8 @@ fn keep_rows(merged: Node, sides: &[&Node], base: Option<&Node>) -> Node {
     let from = |id: u64| sides.iter().copied().chain(base).flat_map(segments).find(|r| number(r, "id") == id).cloned();
     for row in sides.iter().flat_map(|side| segments(side)) {
         let id = number(row, "id");
-        if id != 0 && !defined(row) && present.insert(id) {
-            rows.push(row.clone());
+        if id != 0 && present.insert(id) {
+            rows.push(undefined(row));
         }
     }
     let mut i = 0;
@@ -302,7 +306,7 @@ fn keep_rows(merged: Node, sides: &[&Node], base: Option<&Node>) -> Node {
         if parent != 0 && !present.contains(&parent) {
             if let Some(row) = from(parent) {
                 present.insert(parent);
-                rows.push(row);
+                rows.push(undefined(&row));
             }
         }
         i += 1;

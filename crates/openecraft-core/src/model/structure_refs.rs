@@ -373,6 +373,47 @@ impl Project {
     }
 }
 
+/// Names the identifiers of the pages by the rows of `to` where they named those of `from`: a text
+/// that has a row in `from` becomes the text the row has in `to`; one without a row there, or whose
+/// row `to` lacks, stays. For pages kept next to structure rows another program changed
+/// ([`crate::storage::take_over`]): their texts follow a rename made there.
+pub(crate) fn carry<'a>(from: &Structures, to: &Structures, pages: impl IntoIterator<Item = &'a mut Page>) {
+    let rows = Rows::of(from);
+    let mut by_id: [HashMap<u64, &str>; 6] = Default::default();
+    for s in to.segments.iter().filter(|s| s.id != 0) {
+        by_id[s.aspect as usize].entry(s.id).or_insert(&s.identifier);
+    }
+    let fix = |aspect: Aspect, text: &mut String| {
+        if text.is_empty() {
+            return;
+        }
+        if let Some(now) = rows.id(aspect, text).and_then(|id| by_id[aspect as usize].get(&id)) {
+            if *now != text.as_str() {
+                *text = now.to_string();
+            }
+        }
+    };
+    for pg in pages {
+        for a in Aspect::ALL {
+            fix(a, page_field(pg, a));
+        }
+        for b in &mut pg.structure_boxes {
+            for a in Aspect::ALL {
+                fix(a, b.structure.get_mut(a));
+            }
+        }
+    }
+}
+
+/// [`carry`] for the parked pages of the model options of `prj`.
+pub(crate) fn carry_parked(from: &Structures, to: &Structures, prj: &mut Project) {
+    let parked = prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
+        crate::model::options::Item::Page(pg) => Some(&mut **pg),
+        _ => None,
+    });
+    carry(from, to, parked);
+}
+
 fn page_field(pg: &mut Page, aspect: Aspect) -> &mut String {
     match aspect {
         Aspect::Assignment => &mut pg.assignment,

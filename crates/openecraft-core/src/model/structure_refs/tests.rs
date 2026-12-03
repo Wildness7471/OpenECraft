@@ -633,14 +633,18 @@ fn the_structure_file_merge_restores_rows_and_the_rows_above_them_whichever_side
         assert!(rows.contains(&n) && rows.contains(&site), "restored");
         assert_eq!(rows, all, "in the order of the writer");
     }
-    // A defined row that one side removed comes back with the undefined rows below it that the other side has.
+    // A defined row that one side removed comes back (undefined) with the undefined rows below it that the other side has.
     let mut v: Value = serde_json::from_slice(&base).unwrap();
     let defined = v["segments"].as_array().unwrap().iter().find(|r| r["defined"] == true && r["text"] == "CAB1").unwrap().clone();
     v["segments"].as_array_mut().unwrap().retain(|r| r["id"] != defined["id"] && r["parent"] != defined["id"]);
     let merged = merge_file("data/structures.json", &base, format!("{v}
 ").as_bytes(), &base).unwrap();
-    assert_eq!(rows_of(&merged.content), all);
-    assert!(rows_of(&merged.content).contains(&defined));
+    // The removal of its definition stands: the row is back without it.
+    let mut undefined = defined.clone();
+    undefined.as_object_mut().unwrap().remove("defined");
+    undefined.as_object_mut().unwrap().remove("description");
+    let expected: Vec<Value> = all.iter().map(|r| if r["id"] == defined["id"] { undefined.clone() } else { r.clone() }).collect();
+    assert_eq!(rows_of(&merged.content), expected);
     // A merge that changes no row gives the same file.
     let same = merge_file("data/structures.json", &base, &base, &base).unwrap();
     assert_eq!(same.content, base);
@@ -752,4 +756,157 @@ fn writing_into_a_project_file_of_the_store_form_keeps_the_structure_of_its_page
     assert_eq!(back.pages[0].function, "A1.P2");
     assert_eq!(back.pages[2].structure_boxes[0].structure.location, "CAB1.L");
     assert!(back.pages.iter().all(|p| !p.function.starts_with('?')));
+}
+
+#[test]
+fn rows_that_loading_joined_away_are_not_named_by_unchanged_pages() {
+    use crate::store::{Changeset, FolderStore, ProjectStore};
+    let prj = structured();
+    let base = crate::storage::split(&prj).unwrap();
+    // Two branches give different pages the same new identifier: two rows, two ids.
+    let (mut a, mut b) = (prj.clone(), prj.clone());
+    a.id_floor.0 = 5000;
+    a.pages[0].function = "NEW".into();
+    a.normalize();
+    b.id_floor.0 = 9000;
+    b.pages[3].function = "NEW".into();
+    b.normalize();
+    let files = merge_files(&base, &crate::storage::split(&a).unwrap(), &crate::storage::split(&b).unwrap());
+    for via_save in [false, true] {
+        let dir = std::env::temp_dir().join(format!("oec-dup-rows-{}-{via_save}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let index = dir.join(crate::storage::INDEX);
+        for (n, c) in &files {
+            let p = dir.join(n);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, c).unwrap();
+        }
+        let mut store = FolderStore::open(&index).unwrap();
+        let loaded = store.load().unwrap().project;
+        assert_eq!((loaded.pages[0].function.as_str(), loaded.pages[3].function.as_str()), ("NEW", "NEW"));
+        let mut edited = loaded.clone();
+        edited.pages[1].function = "OTHER".into();
+        edited.normalize();
+        if via_save {
+            store.save(&edited).unwrap();
+        } else {
+            let stale = store.pages_stale(&loaded).unwrap();
+            assert!(stale, "the files hold two rows the project has one of");
+            store.commit(&Changeset::between_as(Some(&loaded), &edited, stale).unwrap()).unwrap();
+        }
+        let back = FolderStore::open(&index).unwrap().load().unwrap().project;
+        assert_eq!((back.pages[0].function.as_str(), back.pages[3].function.as_str()), ("NEW", "NEW"), "via_save {via_save}");
+        assert_eq!(back.pages[1].function, "OTHER");
+        // The files are right now: the next commit has nothing to put right.
+        assert!(!FolderStore::open(&index).unwrap().pages_stale(&back).unwrap());
+    }
+}
+
+#[test]
+fn a_defined_row_one_branch_removed_comes_back_undefined_when_the_other_names_it() {
+    let mut prj = structured();
+    prj.structures.define(Aspect::Function, "SPARE", "Spare");
+    prj.normalize();
+    let mut ours = prj.clone();
+    ours.structures.segments.retain(|s| s.identifier != "SPARE");
+    ours.normalize();
+    let mut theirs = prj.clone();
+    theirs.id_floor.0 = 9000;
+    theirs.pages[0].function = "SPARE".into();
+    theirs.pages[0].location = "BRANDNEW".into();
+    theirs.normalize();
+    let split = |p: &Project| crate::storage::split(p).unwrap();
+    let files = merge_files(&split(&prj), &split(&ours), &split(&theirs));
+    let (back, _) = crate::storage::join(&files).unwrap();
+    assert_eq!((back.pages[0].function.as_str(), back.pages[0].location.as_str()), ("SPARE", "BRANDNEW"));
+    // The removal of the definition stands.
+    assert!(!back.structures.segment(Aspect::Function, "SPARE").unwrap().defined);
+    // A row nothing names is dropped by the next sync.
+    let mut unused_theirs = prj.clone();
+    unused_theirs.pages[0].location = "BRANDNEW".into();
+    unused_theirs.normalize();
+    let files = merge_files(&split(&prj), &split(&ours), &split(&unused_theirs));
+    let (mut back, _) = crate::storage::join(&files).unwrap();
+    back.normalize();
+    assert!(back.structures.segment(Aspect::Function, "SPARE").is_none());
+}
+
+#[test]
+fn a_rename_by_another_program_is_not_undone_when_it_is_taken_over() {
+    let prj = structured();
+    let mut other = prj.clone();
+    rename(&mut other, Aspect::Location, "FIELD", "YARD").unwrap();
+    other.normalize();
+    let (old, new) = (crate::storage::split(&prj).unwrap(), crate::storage::split(&other).unwrap());
+    let names: std::collections::BTreeSet<String> = new.iter().filter(|(n, c)| old.get(*n) != Some(c)).map(|(n, _)| n.clone()).collect();
+    assert!(names.contains("data/structures.json") && !names.iter().any(|n| n.starts_with("pages/")), "only the rows changed: {names:?}");
+    let mut merged = crate::storage::take_over(&prj, &other, &names);
+    merged.normalize();
+    assert_eq!(merged.pages[1].location, "YARD");
+    assert_eq!(merged.structures.segments, other.structures.segments, "no second row for the old text");
+    // Parked pages and boxes follow too.
+    let mut with_parked = prj.clone();
+    crate::options::define(&mut with_parked, "Opt", "", "").unwrap();
+    with_parked.model_options.options[0].members.insert(with_parked.pages[2].id);
+    crate::options::set_active(&mut with_parked, "Opt", false).unwrap();
+    with_parked.normalize();
+    let mut other = with_parked.clone();
+    rename(&mut other, Aspect::Location, "CAB1", "CAB9").unwrap();
+    other.normalize();
+    let merged = crate::storage::take_over(&with_parked, &other, &std::iter::once("data/structures.json".to_string()).collect());
+    assert_eq!(merged.pages[0].location, "CAB9");
+    let parked = merged.model_options.options[0].parked.iter().find_map(|p| match &p.item {
+        crate::options::Item::Page(pg) => Some(pg),
+        _ => None,
+    });
+    assert_eq!(parked.unwrap().structure_boxes[0].structure.location, "CAB9.L");
+}
+
+#[test]
+fn a_format_5_folder_gets_its_pages_in_the_new_form_by_the_first_operation_commit() {
+    use crate::store::{Changeset, FolderStore, ProjectStore};
+    let prj = structured();
+    let dir = std::env::temp_dir().join(format!("oec-f5-commit-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let index = dir.join(crate::storage::INDEX);
+    drop(FolderStore::create(&index, &prj).unwrap());
+    // The folder as format 5 wrote it: texts in the page files.
+    for pg in &prj.pages {
+        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), crate::storage::line(pg).unwrap()).unwrap();
+    }
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["project"]["format"] = json!(5);
+    std::fs::write(&index, crate::storage::line(&v).unwrap()).unwrap();
+    let mut store = FolderStore::open(&index).unwrap();
+    let base = store.load().unwrap().project;
+    assert!(store.pages_stale(&base).unwrap());
+    let mut edited = base.clone();
+    edited.pages[1].description = "x".into();
+    store.commit(&Changeset::between_as(Some(&base), &edited, true).unwrap()).unwrap();
+    for pg in &prj.pages {
+        let text = String::from_utf8(store.read_file(&format!("pages/{}.json", pg.id)).unwrap().unwrap()).unwrap();
+        assert!(!text.contains("\"A1.P2\"") && !text.contains("\"CAB1\"") && !text.contains("\"FIELD\""), "page {}: {text}", pg.id);
+    }
+    assert!(!store.pages_stale(&edited).unwrap(), "format 6 now, rows as the files have them");
+    assert_eq!(store.load().unwrap().project.pages[0].function, "A1.P2");
+}
+
+#[test]
+fn verify_reports_a_lost_row_of_a_parked_page() {
+    let mut prj = structured();
+    crate::options::define(&mut prj, "Opt", "", "").unwrap();
+    prj.model_options.options[0].members.insert(prj.pages[2].id);
+    crate::options::set_active(&mut prj, "Opt", false).unwrap();
+    prj.normalize();
+    let mut text: Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let rows = text["structures"]["segments"].as_array_mut().unwrap();
+    let at = rows.iter().position(|r| r["aspect"] == 4 && r["text"] == "L").unwrap();
+    let gone = rows.remove(at)["id"].as_u64().unwrap();
+    let back = Project::read_json(&text.to_string()).unwrap();
+    let an = crate::analysis::Analysis::build(&back);
+    let found = crate::verify::verify_with(&back, &an).findings.iter().filter(|f| f.message.contains(&format!("names row {gone}"))).count();
+    // Only the parked page names the level L of CAB1.L.
+    assert_eq!(found, 1);
 }

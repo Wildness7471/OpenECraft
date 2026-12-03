@@ -125,6 +125,15 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
             push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page or of a structure box names row {}, which the file lacks: set it again", pg.name, id), Some((pi, 0)), false);
         }
     }
+    // Parked pages of model options are written like the pages: they can name a lost row too.
+    for pg in prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| match &p.item {
+        crate::model::options::Item::Page(pg) => Some(pg),
+        _ => None,
+    }) {
+        for id in crate::model::structure_refs::missing_rows(pg) {
+            push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page or of a structure box names row {}, which the file lacks: set it again", pg.name, id), None, false);
+        }
+    }
 
     // Device data.
     let tags = used_tags(prj);

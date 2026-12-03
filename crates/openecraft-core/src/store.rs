@@ -122,7 +122,16 @@ pub trait ProjectStore {
     /// Makes the store hold `prj`: one commit of what differs from the stored project.
     fn save(&mut self, prj: &Project) -> Result<Revision, String> {
         let Loaded { project: old, conversion } = self.load()?;
-        self.commit(&Changeset::between_as(Some(&old), prj, conversion.converted())?)
+        let stale = conversion.converted() || self.pages_stale(&old)?;
+        self.commit(&Changeset::between_as(Some(&old), prj, stale)?)
+    }
+
+    /// Whether the page files of the store may name other rows than `base` has (`storage::pages_stale`):
+    /// the base a commit compares with is not what the files hold. Ask once after the project was read
+    /// and pass the answer to [`Changeset::between_as`].
+    fn pages_stale(&self, base: &Project) -> Result<bool, String> {
+        let (index, structures) = (self.read_file(storage::INDEX)?, self.read_file("data/structures.json")?);
+        Ok(storage::pages_stale(index.as_deref(), structures.as_deref(), base))
     }
 
     /// [`ProjectStore::commit`] with the counts. Files another program changed are counted
