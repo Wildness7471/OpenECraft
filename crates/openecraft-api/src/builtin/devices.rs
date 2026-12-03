@@ -197,7 +197,7 @@ pub(crate) fn page_list(prj: &Project, list: Option<&str>) -> Result<Vec<usize>,
 }
 
 fn renumber_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
     let defaults = DeviceNumbering::default();
     if let Some(f) = a.str("format") {
         check_placeholders(f, &["letter", "n", "page", "column", "row"])?;
@@ -266,7 +266,7 @@ fn list_devices(prj: &mut Project, _: &Args) -> Result<Value, String> {
 }
 
 fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
     let (old, new) = (a.req("tag").trim(), a.req("new_tag").trim());
     if !prj.all_tags().iter().any(|t| t == old) && !prj.unplaced_tags().any(|t|t==old) {
         return Err(tr_fmt!("No device {}", old));
@@ -280,7 +280,7 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn delete_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
     let tag = a.req("tag").trim();
     if tag.is_empty() || (!prj.all_tags().iter().any(|t| t == tag) && !prj.unplaced_tags().any(|t| t == tag) && !prj.devices.contains_key(tag)) {
         return Err(tr_fmt!("No device {}", tag));
@@ -291,7 +291,7 @@ fn delete_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn rename_symbol_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
-    ctx.legacy_edit(|prj| {
+    ctx.edit(|prj| {
     let id=a.int("id").unwrap_or_default() as u64;let new=a.req("new_tag").trim();
     let changed=ops::rename_symbol_device(prj,id,new)?;
     Ok(json!({"id":id,"new_tag":new,"changed":changed}))

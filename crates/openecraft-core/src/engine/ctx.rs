@@ -104,11 +104,14 @@ impl<'a> Ctx<'a> {
 /// device ids, the user symbols, the wire settings, the property values and definitions, the panel
 /// layout and the terminal strips (the drawing commands), the wire numbering, the labeling settings,
 /// the wiring and mounting marks (the wiring commands), the potentials with the wire defaults and colours, the project languages,
-/// the template definition, the check settings, the integration profiles, the pre-planning and the report blocks.
+/// the template definition, the check settings, the integration profiles, the pre-planning and the report blocks, the electrical,
+/// field and grid data, the inspection, the harnesses and the PLC cards (renames of devices), the configurator, and the model
+/// options, the macro property setting and the subprojects (the management commands).
 pub const FIELD_OPS: &[&str] = &[
     "sections", "xref", "structures", "next_id", "cables", "device_ids", "symbols", "wire_settings", "property_rows", "property_db", "layout", "strips",
     "wire_numbering", "marking", "wiring_marks", "mounting_marks", "potentials", "wire_defaults", "wire_colors", "languages", "template", "check_settings", "integration",
-    "preplanning", "report_blocks",
+    "preplanning", "report_blocks", "electrical", "field", "grid", "inspection", "harnesses", "plc_cards", "configuration", "model_options",
+    "accept_properties_from_macros", "subprojects",
 ];
 
 /// What turns `before` into `after`: typed ops for the pages, device rows and parts where

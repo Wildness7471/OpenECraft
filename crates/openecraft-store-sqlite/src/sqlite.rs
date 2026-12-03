@@ -9,7 +9,7 @@
 use openecraft_i18n::tr_fmt;
 use openecraft_core::model::{Page, Project};
 use openecraft_core::storage::{self, Files};
-use openecraft_core::store::{Changeset, Loaded, Meta, ProjectStore, Revision};
+use openecraft_core::store::{Changeset, Loaded, Meta, ProjectStore, Revision, Saved};
 use rusqlite::{params, Connection};
 use std::path::Path;
 use std::sync::mpsc::{channel, Sender};
@@ -36,6 +36,7 @@ enum Msg {
 pub struct SqliteStore {
     files: Files,
     revision: Revision,
+    last: Saved,
     send: Option<Sender<Msg>>,
     writer: Option<JoinHandle<()>>,
     failed: Arc<Mutex<Option<String>>>,
@@ -148,7 +149,7 @@ impl SqliteStore {
                 }
             }
         });
-        Ok(SqliteStore { files, revision: 0, send: Some(send), writer: Some(writer), failed })
+        Ok(SqliteStore { files, revision: 0, last: Saved::default(), send: Some(send), writer: Some(writer), failed })
     }
 
     /// Writes the project into the database and opens it.
@@ -194,6 +195,7 @@ impl SqliteStore {
             self.files.extend(part.iter().map(|(p, c)| (p.clone(), c.clone())));
         }
         self.revision += 1;
+        self.last = Saved { changed: set.removed.len() + set.pages.len() + set.records.len() + set.files.len(), foreign: 0 };
         self.send.as_ref().expect("open").send(Msg::Commit(set.clone())).map_err(err)?;
         Ok(self.revision)
     }
@@ -240,6 +242,9 @@ impl ProjectStore for SqliteStore {
     }
     fn meta(&self) -> Meta {
         Meta { revision: self.revision, layout: storage::LAYOUT, files: self.files.len() }
+    }
+    fn saved(&self) -> Saved {
+        self.last
     }
 }
 

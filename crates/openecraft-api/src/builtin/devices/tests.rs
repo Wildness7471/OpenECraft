@@ -141,9 +141,8 @@ mod typed {
         for n in ["add_device_part", "set_device_part_quantity", "add_accessory"] {
             assert!(TYPED.contains(&n) && p.command(n).unwrap().ctx.is_some(), "{n}");
         }
-        // These reach into the layout, the cables and the device ids: not typed yet.
         for n in ["rename_device", "delete_device", "rename_symbol_device", "renumber_devices"] {
-            assert!(!TYPED.contains(&n) && p.command(n).unwrap().ctx.is_some(), "{n}");
+            assert!(TYPED.contains(&n) && p.command(n).unwrap().ctx.is_some(), "{n}");
         }
     }
 
@@ -171,4 +170,16 @@ mod typed {
         let after = step(&prj, "add_accessory", json!({ "tag": "-K1", "part": "GEN.AUX-1NO1NC" }), "devices");
         assert!(after.devices["-K1"].parts.iter().any(|r| r.number == "GEN.AUX-1NO1NC"));
     }
+}
+
+#[test]
+fn the_device_commands_that_reach_the_whole_project_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let tag = prj.layout.enclosures.iter().flat_map(|e| &e.items).find(|it| !it.tag.is_empty() && it.terminal.is_empty() && prj.pages.iter().any(|pg| pg.symbols.iter().any(|x| x.tag == it.tag))).unwrap().tag.clone();
+    let renamed = step(&p, &prj, "rename_device", json!({ "tag": tag, "new_tag": "-Z9" }), true, &[]);
+    let id = renamed.pages.iter().flat_map(|pg| &pg.symbols).find(|x| x.tag == "-Z9").unwrap().id;
+    step(&p, &renamed, "rename_symbol_device", json!({ "id": id, "new_tag": "-Z8" }), true, &[]);
+    step(&p, &prj, "delete_device", json!({ "tag": tag }), true, &[]);
+    step(&p, &prj, "renumber_devices", json!({ "format": "{letter}{page}{column}" }), true, &[]);
 }
