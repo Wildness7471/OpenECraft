@@ -82,7 +82,7 @@ the last pull request of 2.3.
 
 1. Formats (#90) store their bindings with the `u32` `PropId`. The upgrade of property IDs to ObjectIds (plan 2-6, *Later*)
    has to rewrite these bindings too.
-2. Ask questions 7 to 12 one at a time. Question 7 was shown when the app restarted; no answer arrived.
+2. Ask questions 8 to 12 one at a time.
 3. A pull request for the answers to questions 4 and 5: blanks pass through calculations, `#ERROR` instead of `#ERR`,
    deleting a property in use is refused, formats are checked when saved, the step budget is a project setting. Then
    the format suite on `wasm32-unknown-unknown` (1) and the conversion of template formulas (6). `fancy-regex` (2)
@@ -92,7 +92,7 @@ the last pull request of 2.3.
 
 ## Questions for the maintainer
 
-**Open:** numbers 7 to 12; 1 to 6 are answered. The maintainer answers them one by one; an earlier note that all were
+**Open:** numbers 8 to 12; 1 to 7 are answered. The maintainer answers them one by one; an earlier note that all were
 answered was wrong. Work already running uses the first option and is changed where an answer differs.
 
 From the [2.7 plan](../plans/2-7-format-language.md#open-questions-for-the-maintainer); lane B builds with the
@@ -122,6 +122,7 @@ first option until answered.
 From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with the first option until answered.
 
 7. "No tag stored as text": the saved forms only, with the text derived in memory, or no text field in memory either?
+   **Answered 2026-12-03:** IDs in the files, text in memory (the first option).
 8. Older versions: no text copy (they open the file read-only, without structure), or a copy that breaks the done-when?
 9. Page codes such as `&EFS`: stay text until 4.6, or become segments now?
 10. 2.2b: a step of its own right after 2.3, or part of 2.19?
