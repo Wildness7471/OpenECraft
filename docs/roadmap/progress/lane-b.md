@@ -27,7 +27,8 @@ the last pull request of 2.3.
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
 | 2.7 PR 2 | #90 | `feat/block-formats` | Merged (arch/next `c87a0165`) |
 | 2.2a PR 1 | #92 | `feat/tag-fields` | Merged (arch/next `bf27b378`) |
-| 2.2a PR 2 | #111 | `feat/structure-segments` | Claimed (draft) 2026-12-03, building; stacked on #92 |
+| 2.2a PR 2 | #111 | `feat/structure-segments` | Reviewed, fixed, queued at `dd07942d` (4,649 tests pass on `6e434c8e`); file format 5 |
+| 2.2a PR 3 | #114 | `feat/structure-refs` | Claimed (draft) 2026-12-03, building; on top of #111 |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
@@ -62,6 +63,13 @@ the last pull request of 2.3.
   the tag text and placed objects carry `tag: String`. The done-when of 2.2 (no tag stored as text) is still open
   in full, and its reach makes it larger than the M in the roadmap: it gets a plan first, built on
   [standards.md](../../architecture/standards.md) and #352's aspects and levels.
+
+- 2.2a PR 3 (#114) is smaller than its plan text: in memory the identifiers stay texts, only the store form holds row IDs
+  (`Page.function` and the other aspects, structure boxes), translated when a project is written and read. Each
+  identifier has exactly one row per aspect (#111), so both ways are exact, and text and ID cannot drift apart: no
+  `StructureRef` in memory, no `names::refresh`, no ratchet, no hook in `engine/`. It depends on question 7 (first
+  option). Left for PR 4 or later: a merge that follows a rename of the other side by ID, and a persisted operation
+  log (3.26), whose ops would still hold texts.
 
 ### To do beside the items (noted at the pause of 2026-12-03)
 
