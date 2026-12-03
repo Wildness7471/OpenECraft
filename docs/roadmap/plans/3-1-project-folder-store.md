@@ -6,6 +6,12 @@ Design: [ADR 0003](../../adr/0003-project-folder-and-store.md), [storage.md](../
 [versions.md](../../architecture/versions.md). Decisions used: 0.3, 0.6 (format 3, forward only), 0.8 (browser = OPFS,
 later). Base: branch `feat/object-ids-format-3` (item 2.1), assumed merged first.
 
+**Proposed 2026-12-02 by decision [0.18](../decisions.md#d-0-18) ([ADR 0015](../../adr/0015-json-project-store.md)),
+not decided; until then the [storage pause](../progress/README.md#storage-pause-2026-12-03-decision-018-proposed) holds:**
+the JSON files would be the one store. PR 1 to 9 stand; PR 10 (the folder on `project.oecdb`) is undone by PR 11, and the
+SQLite parts of the target below (`project.oecdb`, `backup.oecdb`, WAL) are replaced by the split files, the operation
+journal (3.26) and a daily `.oecz` backup.
+
 ## Goal and done-when
 
 - 3.1: a project saves on every operation, survives a kill during a save, and round-trips through an `.oecz` archive in tests.
@@ -123,6 +129,19 @@ operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, 
   over the split files is needed here. The journal for JSON projects is item 3.24 (decision 0.17).
 - Tests: create, edit, reopen equal; a split-file folder converts; kill test through the folder; `.oecz` round trip.
 
+**PR 11. The project folder back on its JSON files** (3.24; added 2026-12-02; waits for decision 0.18)
+- `ProjectFolder` stores the project as the split files again (`Name.oecproj`, `pages/`, `data/`) through the save
+  journal of `storage/folder.rs`; new projects write no database.
+- A folder with `project.oecdb` (made by a build of PR 10) converts to files on open, after a backup of the folder
+  (0.6); the converted folder raises `FOLDER_LAYOUT`, so a PR 10 build refuses it instead of reading a stale database.
+- `openecraft-store-sqlite` keeps only the reading half for this conversion; the desktop editor and the command line
+  register it, nothing writes through it. It is removed one release later.
+- The 3.1 done-when "survives a kill during a save" becomes the kill test of the folder's save journal, unchanged and
+  changed project (the open note of lane C on PR 6).
+- `.oecz` version 3 holds the folder's files; no SQLite copy is needed.
+- Tests: create, edit, reopen equal; an `.oecdb` folder converts unchanged; kill test through the folder; `.oecz` round
+  trip; the conformance suite (3.2) over memory, folder and archive.
+
 ## Order and parallelism
 
 - PR 1 first. Then PR 2 and PR 3 in parallel (different crates). PR 4 needs 1 and 3. PR 5 needs 2 and 4. PR 6 needs 3.
@@ -164,6 +183,7 @@ glyph and catalog tests.
 1. May PR 1-3 start before 2.1 merges and rebase later, or should they wait?
 2. Is a first schema of raw JSON rows mirroring the split format (proposed) acceptable, with typed columns coming in 2.x and 3.4?
 3. Should the split folder (`.oecp`) stay a supported project format, or become import and export only once PR 5 lands?
-   Decided by [0.17](../decisions.md#d-0-17): it stays a writable store with fewer capabilities (item 3.24).
+   Decided by [0.17](../decisions.md#d-0-17): it stays a writable store with fewer capabilities (item 3.24). Changed by
+   [0.18](../decisions.md#d-0-18): the split files are the only store (PR 11).
 4. Should the project server keep `<name>.state.json` and its folder storage for now, or move onto `ProjectStore` in PR 2?
 5. Until 3.14, should the browser keep the IndexedDB autosave of the whole project (proposed)?

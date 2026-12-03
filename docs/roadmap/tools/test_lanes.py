@@ -79,6 +79,7 @@ class Lanes(unittest.TestCase):
         if lanes.sha(base):
             lanes.git("checkout", "-q", "--detach", base)
         for f, text in files.items():
+            Path(f).parent.mkdir(parents=True, exist_ok=True)
             Path(f).write_text(text, newline="\n")
         lanes.git("add", "-A")
         lanes.git("commit", "-qm", branch)
@@ -280,6 +281,35 @@ class Lanes(unittest.TestCase):
         lanes.cmd_ready("feat/2")
         lanes.run_once("B", FakeGates)
         self.assertTrue(self.landed("a.rs") and self.landed("b.rs"))
+
+    def test_the_storage_pause_keeps_sqlite_work_out(self):
+        self.both_alive()
+        pause = "# Progress\n\n## Storage pause (2026-12-03)\n\nNo SQLite work.\n"
+        self.commit("docs/architecture-first", {"docs/roadmap/progress/README.md": pause})
+        self.commit("feat/sql", {"crates/openecraft-store-sqlite/src/ops.rs": "fn ops() {}\n"})
+        self.commit("feat/caller", {"cli.rs": "use openecraft_store_sqlite::SqliteStore;\n"})
+        self.commit("feat/schema", {"store.rs": 'const S: &str = "CREATE TABLE ops (id INTEGER)";\n'})
+        self.commit("feat/plain", {"plain.rs": "ok"})
+        for branch, why in (("feat/sql", "new file"), ("feat/caller", "new use"), ("feat/schema", "SQL in store.rs")):
+            with self.assertRaisesRegex(lanes.Stop, why):
+                lanes.cmd_ready(branch)
+        lanes.cmd_ready("feat/plain")
+        lanes.git("checkout", "-q", "--detach", "origin/feat/caller")
+        lanes.git("commit", "-q", "--allow-empty", "-m", "Fix the build\n\nStorage-pause: keeps the store compiling")
+        lanes.git("push", "-q", "origin", "HEAD:refs/heads/feat/caller")
+        lanes.fetch()
+        lanes.cmd_ready("feat/caller")
+        lanes.run_once("B", FakeGates)
+        self.assertTrue(self.landed("plain.rs") and self.landed("cli.rs"))
+        # A branch queued before the pause goes back at the train.
+        self.commit("docs/architecture-first", {"docs/roadmap/progress/README.md": "# Progress\n"},
+                    base="origin/docs/architecture-first")
+        lanes.cmd_ready("feat/schema")
+        self.commit("docs/architecture-first", {"docs/roadmap/progress/README.md": pause},
+                    base="origin/docs/architecture-first")
+        lanes.run_once("B", FakeGates)
+        self.assertFalse(self.landed("store.rs"))
+        self.assertIn("storage pause", self.state()["returned"]["feat/schema"]["why"])
 
     def test_a_branch_goes_back_with_the_one_it_is_built_on(self):
         self.both_alive()

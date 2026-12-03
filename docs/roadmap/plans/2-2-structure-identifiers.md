@@ -205,7 +205,7 @@ stations, marks, terminations, routes, `function.cable`, `device.material_owner`
 entry of the list of 2.2a PR 1 is an ID, a pattern or a named exception.
 
 **PR 5 (M). Switch the store form.** Next `FORMAT`; record keys change from tag to ID, so also the next `storage::LAYOUT`
-and a migration of the SQLite `records` (with C). `TypedOp::Device` is keyed by ID and `rename_structure` becomes
+and, while `openecraft-store-sqlite` still converts old folders (3.24), the same step in that conversion (with C). `TypedOp::Device` is keyed by ID and `rename_structure` becomes
 `TYPED` (with A). Tests: both done-when tests, upgrades from every format, a kill during an upgrade. Docs:
 `docs/architecture.md`, `docs/plugins.md` in four languages, changelog fragment. Done when: 2.2 is done.
 
@@ -217,8 +217,7 @@ and a migration of the SQLite `records` (with C). `TypedOp::Device` is keyed by 
   stay equal only when every write is an op. 2.2b PR 5 also needs 3.2 (one suite over every store).
 - **Lane A, inside 2.3:** id-keyed device ops (`RenameDevice { id, before, after }`) over today's `device_ids`. They do not
   need 2.2, 2.3 waits for them, and 2.2b builds on them. Neither item may wait for the other here.
-- **Before a persisted operation log** (3.15): a log with tag texts would break the done-when. SQLite has a table `ops`,
-  but a search found no code that writes it.
+- **Before a persisted operation log** (3.26 journal, 3.15 history): a log with tag texts would break the done-when.
 - **Before 2.19**, which needs the device ID on a function: 2.2b PR 3 is its first step. 2.2b is no item "from 2.19 on", so
   the spine rule does not block it; it runs beside 2.4 C2 and C3 only if lane A agrees.
 

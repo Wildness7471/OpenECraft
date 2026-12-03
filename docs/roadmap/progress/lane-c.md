@@ -27,7 +27,7 @@ State on 2026-12-01.
 
 ## Next (README, "What each lane takes next")
 
-After 3.1 PR 9 and the 1.21 follow-ups: 3.1 PR 10 (the folder on `project.oecdb`), 3.2 (one suite over every store), 3.24 (store capabilities, journal of JSON saves), 3.18, 3.17, 3.4, 3.13, 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Lane C no longer runs trains of its own: a reviewed pull request is queued with `git lanes ready <branch>`; this computer runs `git lanes watch` (2026-12-02: strongest, so it runs the trains of all lanes, at Idle priority) and builds without a shared `target-dir`.
+Storage pause of 2026-12-03 (README, decision 0.18 proposed): finish 3.2 (#89, one suite over every store), then store-neutral items (3.18, 3.4, 3.13, 3.6, 3.7). No new SQLite work; the JSON store items 3.1 PR 11 and 3.24 to 3.27 wait for the sign-off, 3.18, 3.17, 3.4, 3.13, 3.6, 3.7, 3.10, 3.3 and 3.14, 1.7 and 1.4; phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Lane C no longer runs trains of its own: a reviewed pull request is queued with `git lanes ready <branch>`; this computer runs `git lanes watch` (2026-12-02: strongest, so it runs the trains of all lanes, at Idle priority) and builds without a shared `target-dir`.
 
 Builds run one at a time with 2 jobs at idle priority (2026-12-02, the maintainer uses the computer).
 

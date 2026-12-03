@@ -13,7 +13,7 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 | <a id="0-5"></a>0.5 | ADR: schema registry with custom properties | – | S | ADR merged in docs/adr/ and signed off by the maintainer. |
 | <a id="0-6"></a>0.6 | Decide: file format 3 for ObjectIds | 0.1 | S | Decision recorded in decisions.md and signed off by the maintainer. |
 | <a id="0-7"></a>0.7 | Decide: how long a release is supported | – | S | Decision recorded in decisions.md and signed off by the maintainer. |
-| <a id="0-8"></a>0.8 | Decide: browser storage, SQLite over OPFS or IndexedDB | 0.3 | S | Decision recorded in decisions.md and signed off by the maintainer. |
+| <a id="0-8"></a>0.8 | Decide: browser storage, OPFS or IndexedDB | 0.3 | S | Decision recorded in decisions.md and signed off by the maintainer. |
 | <a id="0-9"></a>0.9 | Decide: server-ordered co-authoring for teams, local files as the default | – | S | Decision recorded in decisions.md and signed off by the maintainer. |
 | <a id="0-10"></a>0.10 | Decide: how content contributions are governed | – | S | Decision recorded in decisions.md and signed off by the maintainer. |
 | <a id="0-11"></a>0.11 | Obtain EPLAN sample project exports (IEC and NFPA, with terminals, cables, PLC, macros) | – | S | The exports are in the test fixtures with their licence noted, and the maintainer has confirmed they may be used. |
@@ -23,5 +23,7 @@ Back to the [roadmap](README.md). Item numbers are stable: rows of the reference
 | <a id="0-15"></a>0.15 | ADR: collaboration on network shares, with one app hosting the session and the others as guests | 0.9 | S | ADR merged in docs/adr/ and signed off by the maintainer. |
 | <a id="0-16"></a>0.16 | Publish the target architecture for public comment and settle its open questions | – | S | Every question of open-questions.md is answered in decisions.md or moved to a dated follow-up, and the maintainer has signed off. |
 | <a id="0-17"></a>0.17 | Decide: whether JSON projects stay a writable store beside `.oecdb`, and with which features | 0.3, 0.16 | S | Decision recorded in decisions.md after the contributors on nilres/OpenECraft#362 have answered, and signed off by the maintainer. |
+| <a id="0-18"></a>0.18 | ADR: JSON files as the one project store, with the database features built on files | 0.17 | S | ADR merged in docs/adr/ and signed off by the maintainer. |
+| <a id="0-19"></a>0.19 | ADR: object locks held by the one writer in shared sessions | 0.15, 0.18 | S | ADR merged in docs/adr/ and signed off by the maintainer. |
 
 **Done when** the maintainer has signed off the ADRs and decisions.

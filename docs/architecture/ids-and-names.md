@@ -15,10 +15,10 @@ ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47
 ```
 
 - **Local install:** the project has one client, number 0, so its IDs are simply 1, 2, 3 … Nothing needs
-  coordinating, and the IDs are as small on disk as they can be, because SQLite stores small integers in fewer bytes.
+  coordinating, and the IDs are as short in the files as they can be.
 - **Why the client number comes first:** client 0 gets the smallest possible IDs, and the IDs of each client form one
-  continuous range, so new rows are always appended at the end of their range, which keeps SQLite's tables compact.
-  Other clients' IDs take 8 bytes, which costs nothing measurable.
+  continuous range, so new objects always come at the end of their range and the order of the files stays stable.
+  Other clients' IDs are longer numbers, which costs nothing measurable.
 - **Server:** each user, device, agent or branch that joins a project gets the next client number from the project's
   client table and keeps it. It can then create objects offline without ever colliding with another client.
 - **The client table** records who each client is, so every ID shows who created the object. The rename and audit

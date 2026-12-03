@@ -46,6 +46,14 @@ KNOWN = re.compile(r"loop variable `\w+` is (only )?used to index[^\n]*\n\s+--> 
 MACHINE = re.compile(
     r"os error 1455|os error 112\b|paging file|memory allocation of|out of memory|No space left|not enough space"
     r"|0xc000012d|0xc000001d|0xc0000005|STATUS_|invalid metadata files|cannot be mapped|SIGKILL", re.I)
+# The storage pause of the progress README (decision 0.18): while its heading is there, nothing is
+# queued or merged that builds on SQLite.
+PAUSE = ("docs/roadmap/progress/README.md", "\n## Storage pause")
+SQLITE = "crates/openecraft-store-sqlite/"
+SQL = re.compile(r"\b(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|\bINSERT\s+(?:OR\s+\w+\s+)?INTO\b"
+                 r"|\bPRAGMA\s+user_version", re.I)
+STORE = re.compile(r"\brusqlite\b|\bSqliteStore\b|\bopenecraft[_-]store[_-]sqlite\b")
+WAIVER = re.compile(r"^Storage-pause:[ \t]*(\S.*)$", re.M)
 FAILED = re.compile(r"^\s+(?:FAIL|TIMEOUT|SIG\w+|ABORT)\s+\[[^\]]*\]\s+(?:\(\s*\d+/\d+\)\s+)?(\S+)\s+(\S+)\s*$", re.M)
 
 
@@ -196,6 +204,38 @@ def conflicts(base, tip):
     return r.stdout.split("\n")[1:] if r.returncode else []
 
 
+def storage_pause(base, tip):
+    """What `tip` adds that builds on SQLite while the storage pause holds: SQL statements, new
+    files of the SQLite store and new uses of it outside the store and the parts server. A
+    commit line `Storage-pause: <why>` lets it through (a fix that keeps the store compiling)."""
+    readme = git("show", f"{DOCS}:{PAUSE[0]}", ok=True)
+    if readme.returncode or PAUSE[1] not in readme.stdout:
+        return []
+    found, counts, path = [], {}, None
+    for line in git("diff", "--name-only", "--diff-filter=A", f"{base}...{tip}").splitlines():
+        if line.startswith(SQLITE) and not line.endswith("/tests.rs"):
+            found.append(f"new file {line}")
+    for line in git("diff", "-U0", "--no-renames", "--no-color", f"{base}...{tip}").splitlines():
+        if line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else None
+        elif path and line[:1] in "+-" and not line.startswith("--- "):
+            sign = 1 if line[0] == "+" else -1
+            c = counts.setdefault(path, [0, 0])
+            c[0] += sign * len(SQL.findall(line))
+            c[1] += sign * len(STORE.findall(line))
+    for path, (sql, store) in sorted(counts.items()):
+        if sql > 0 and not path.startswith("parts-server/"):
+            found.append(f"SQL in {path}")
+        if store > 0 and not path.startswith((SQLITE, "parts-server/")):
+            found.append(f"a new use of the SQLite store in {path}")
+    if found:
+        waiver = WAIVER.search(git("log", "--format=%B", f"{base}..{tip}"))
+        if waiver:
+            print(f"Storage pause waived for {tip[:8]}: {waiver.group(1)}", flush=True)
+            return []
+    return found
+
+
 def worktree():
     root = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).parent
     path = root / ".claude" / "worktrees" / "lanes-train"
@@ -221,6 +261,10 @@ def build(wt, queue, tidy):
         missing = [b for b, c in entry.get("on", {}).items() if b not in merged and not is_ancestor(c, steps[0][1])]
         if missing:
             bad[branch] = ["builds on " + ", ".join(missing) + ", which is not merged"]
+            continue
+        paused = storage_pause(steps[0][1], entry["sha"])
+        if paused:
+            bad[branch] = ["storage pause (decision 0.18): " + "; ".join(paused)]
             continue
         r = git(*merge_config(), "merge", "-q", "--no-ff", "-m", f"Merge {branch} into {TARGET}", entry["sha"],
                 cwd=wt, ok=True)
@@ -467,7 +511,7 @@ def train(me, gates):
             return
         steps, bad = build(wt, queue, gates.tidy)
         for branch, files in bad.items():
-            if files[0].startswith("builds on "):
+            if files[0].startswith(("builds on ", "storage pause")):
                 send_back(branch, files[0])
             else:
                 send_back(branch, "conflicts with arch/next or a branch queued before it", files)
@@ -604,6 +648,11 @@ def cmd_ready(branch):
     files = conflicts(f"origin/{TARGET}", tip)
     if files:
         raise Stop(f"{branch} conflicts with {TARGET}; merge it first: " + ", ".join(f for f in files if f))
+    paused = storage_pause(f"origin/{TARGET}", tip)
+    if paused:
+        raise Stop(f"{branch} builds on SQLite during the storage pause (decision 0.18, progress README): "
+                   + "; ".join(paused) + ". A fix that only keeps the store compiling names its reason in a "
+                   "commit line 'Storage-pause: <why>'")
 
     def change(s):
         s["returned"].pop(branch, None)

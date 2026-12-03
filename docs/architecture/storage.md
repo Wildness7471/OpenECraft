@@ -1,16 +1,22 @@
 # Storage
 
-The project folder, its SQLite database, library items as JSON files, hashes and master libraries, tables, backends, backups and the speed of the storage layer.
+The project folder, its JSON files, library items, hashes and master libraries, tables, backends, backups and the speed of the storage layer.
 
-**In short:** a project is a folder. It holds a small project file that people open, a SQLite database with the
-project data, and the project's library items and documents as ordinary files. Copying the folder copies the whole
-project.
+**In short:** a project is a folder of readable JSON files ([ADR 0015](../adr/0015-json-project-store.md)). It holds a
+small project file that people open, the project data split into one file per page and one per record, and the
+project's library items and documents as ordinary files. Copying the folder copies the whole project, and git can
+diff, merge and review it.
 
 ```text
 Plant A/
   Plant A.oecproj            the file people open: name, format version, state, the project's ID and the master
                              libraries it uses, in order
-  project.oecdb              objects, recent operations and revision snapshots (SQLite)
+  pages/                     one JSON file per page: its symbols, wires, texts and shapes, one object per line
+  data/                      one JSON file per record (device, part, cable, …), named by ObjectId, in 16 folders,
+                             and one file per area of the project-wide data
+  journal/                   the operation journal: operations not yet folded into the files (not in git)
+  revisions/                 revision snapshots: the list of file hashes at each revision and the files that
+                             changed, once each by hash
   library/                   the library items the project uses, one folder per standard, one JSON file per item
     general/                   function definitions and items that are the same in every standard
       function-definitions/    one folder per trade
@@ -43,8 +49,8 @@ Plant A/
   models/                    3D models of the parts, one folder per manufacturer
   output/                    exports made from the project: PDF, DXF, reports; can be deleted
   history/                   older operations in compressed segments: the full history of the project
-  backup.oecdb               one daily backup of the database (section [Backups and integrity](#backups-and-integrity))
-  .cache/                    results cache and search indexes; can always be deleted and rebuilt
+  backup.oecz                one daily backup of the project (section [Backups and integrity](#backups-and-integrity))
+  .cache/                    open cache, results cache and search indexes; can always be deleted and rebuilt
   .session                   the host of a shared session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share))
   .lock                      who has the project open, while it is open
 ```
@@ -58,7 +64,7 @@ is packed into one archive file (`.oecz`) and unpacked again.
 
 - It is the one item people double-click, with a file type and icon of its own, so a project looks like one file in
   the file manager and in file dialogs.
-- It marks the folder as a project, so tools and searches find projects without opening databases.
+- It marks the folder as a project, so tools and searches find projects without reading their data.
 - It holds what can be shown without opening the project: name, format version, state (open, read-only, archived).
 
 It sits inside the folder, so copying the folder can never separate the project file from its data.
@@ -109,7 +115,7 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
 - Library JSON files are always written to a temporary file first and then renamed over the old one, so a file is
   never left half written.
 
-**Documents and models** are ordinary files with readable names. The database refers to each by its hidden ID.
+**Documents and models** are ordinary files with readable names. The project's records refer to each by its hidden ID.
 
 **In the browser** the project folder lives in the browser's private file system (OPFS). It is opened from and saved
 to a `.oecz` archive, or, in browsers that allow it, a folder on the computer.
@@ -135,48 +141,51 @@ which copy is newer, so an older version is never taken over a newer one.
   thousands of items takes milliseconds.
 - A cached result is valid only while the hashes of its inputs match.
 
-**Tables.** Each object kind has a table of its own: devices, functions, pages, definition points, cables and so on. Connections have no table: they are generated, and their user data sits on `definition_point` rows ([domain-model.md](domain-model.md#connections-and-definition-points)).
+**Files.** The project data is split so that a change touches few files and shows as a small diff, and the files
+of a project depend only on its content: saving an unchanged project changes nothing. Connections have no file: they
+are generated, and their user data sits on definition points of the page ([domain-model.md](domain-model.md#connections-and-definition-points)).
 
 | Part | Design |
 | --- | --- |
-| Shipped properties | One typed column per single-value property that OpenECraft ships for that kind. Empty means not set, so inherited values still apply. A kind is kept below about 1,000 columns; rarely used shipped properties go to the JSON column instead |
-| Custom and indexed properties | One binary JSON column per table (JSONB in SQLite and in Postgres), keyed by property ID: custom properties, and shipped properties with indexed values (`[1]` to `[n]`) |
-| Multilingual values | A small JSON value per column, one entry per language |
-| Large or rarely read values | A side table keyed by object ID: long texts, notes, translations beyond the displayed languages |
-| Geometry and connectivity | Typed tables of their own |
-| Relations | One links table |
+| Pages | One file per page, `pages/<id>.json`: the page's own properties, then its symbols, wires, definition points, texts and shapes, one object per line |
+| Records | One file per device, part, cable, terminal strip and so on, `data/<kind>/<x>/<id>.json`, spread over 16 folders so that none grows too large |
+| Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
+| Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
+| Multilingual values | A small JSON object per value, one entry per language |
+| Large values | Long texts and notes as values of their own lines; embedded files in `documents/` by hash |
+| Order | Lists keep their order in an `order.json` beside the records, so adding a record does not rewrite the others |
 
-**One JSONB column per table, not several.** SQLite reads and rewrites a whole row at a time, so splitting the
-custom properties over several JSONB columns makes nothing faster: an edit still rewrites the row, and the engine
-reads every row once when the project opens. What does help is keeping rows small, which is why large or rarely read
-values go to a side table instead of another column.
+**One object per line, not one file per object.** Each symbol, wire or record property group is one line in a fixed
+key order, so moving a symbol is a one-line diff and the merge driver (`merge_project_file`) merges two branches by
+line and record. Splitting further, a file per symbol, would give the same diffs with hundreds of thousands of files
+in a large project, and opening would read them all. Files are written to a temporary file and renamed, through the
+save journal, so a save is all or nothing.
 
-**Every row is keyed by a hidden ID.** No user-facing value is ever a key or a reference.
+**Every object is keyed by a hidden ID.** No user-facing value is ever a key or a reference.
 
-- Every row in every table has a hidden ID as its primary key: objects, geometry, connectivity, links, operations,
-  snapshots, library items, documents and models.
-- Rows refer to each other only by these IDs. A function points to its device by the device's ID; a definition point
-  points to its line, or for an unplaced connection to its two connection points, by their IDs.
+- Every object has a hidden ID: objects, geometry, connectivity, links, operations, snapshots, library items,
+  documents and models. A record's file is named by its ID.
+- Objects refer to each other only by these IDs. A function points to its device by the device's ID; a definition
+  point points to its line, or for an unplaced connection to its two connection points, by their IDs.
 - Device tags, page numbers, terminal numbers and other names are stored as properties. Renaming one changes a
-  value, never a key, so no other row changes.
+  value, never a key or a file name, so no other object changes.
 - Exports and interchange files keep the IDs, so an export can be imported again without breaking references.
 
 **Backends**
 
-- A small `ProjectStore` interface: SQLite first, Postgres later, with the same tables and columns.
-- The document process assigns sequence numbers. Features that need a database (history, revisions and
-  comparisons, branches, queries on large projects) are written in SQL that SQLite and Postgres both run, behind
-  `ProjectStore`; the rest of the engine knows no backend.
-- One test suite runs on both backends. Projects convert both ways and keep their IDs.
+- A small `ProjectStore` interface over the files: the project folder, the single `.oec` file, the `.oecz` archive
+  and memory (tests, the website). They hold the same project and convert both ways, keeping their IDs.
+- Features that look like a database's (history, revisions and comparisons, branches, queries on large projects)
+  are built on the files, the operation journal and in-memory indexes; the rest of the engine knows no backend.
+- One test suite runs on every backend. A database backend can be added behind the same interface if a measured need
+  appears; none is planned. SQLite may serve only as a rebuildable index in `.cache/`.
 
 ## Interchange
 
-- `.oec` and the split JSON format stay as project stores beside the database, with fewer capabilities
-  ([ADR 0014](../adr/0014-store-capabilities.md)): they keep git workflows, save on request through a journal, and
-  lack the features built in SQL. Projects convert both ways.
-- A project folder can live on a network share. Only one app ever writes its database there, the host of the
-  session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because SQLite's locking
-  is unreliable when several computers write to a share.
+- `.oec` (one file) and `.oecz` (an archive) hold the same project as the folder and convert both ways.
+- A project folder can live on a network share. Only one app ever writes its files there, the host of the session
+  (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share)), because file
+  locks are unreliable when several computers write to a share.
 
 Resolves [AG-22](coverage.md#ag-22-exchange-foreign-ids-import-mapping-external-editing-export-profiles).
 
@@ -252,7 +261,7 @@ maintenance entry).
 | Compress project | Batch of operations | Removes what a scheme names: unplaced functions and connections, unused data, completed-planning data, optionally limited by a filter of the structure ([E-01-110](../eplan-reference/01-project.md), [E-01-111](../eplan-reference/01-project.md)); previewed as a list |
 | Remove unused library items | Batch | Removes items nothing refers to, found through the links table |
 | Remove resolved state | Batch | Drops finding states and counters whose findings or scopes no longer exist ([queries.md](queries.md#checks)) |
-| Vacuum and reorganise | Job | Rewrites the database without free pages and rebuilds the results cache; the database check runs after ([E-01-112](../eplan-reference/01-project.md)) |
+| Reorganise | Job | Folds the operation journal into the files, rewrites every file in the current layout, removes files nothing refers to and rebuilds the caches; the integrity check runs after ([E-01-112](../eplan-reference/01-project.md)) |
 | Synchronise from a master or another project | Batch | Offers layers, property definitions, arrangements, check schemes, report templates and settings from a source with the diff of the hash and date rules above; the same mechanism as updating a library ([E-01-120](../eplan-reference/01-project.md), [E-01-121](../eplan-reference/01-project.md)) |
 | Collect referenced files | Batch | Copies documents and pictures referenced by path into `documents/`, so a backup or archive holds them ([E-01-132](../eplan-reference/01-project.md)) |
 
@@ -260,44 +269,49 @@ Compress never touches what the checks or a released revision need; it refuses a
 
 ## Backups and integrity
 
-**Can a project be damaged?** A half-finished write cannot damage it. Every operation is one SQLite transaction, and
-SQLite either finishes a transaction completely or, after a crash or power cut, rolls it back from its journal.
-Library files are written to a temporary file and renamed, which is also all or nothing. What can still damage a
-project is outside the software: a failing disk, a disk or network share that reports a write as done before it is,
-or a project copied while it is open. Against these:
+**Can a project be damaged?** A half-finished write cannot damage it. Every operation is appended to the operation
+journal at once; the files are written through the save journal (changed files beside the old ones, a journal that
+names them, then the renames), so after a crash or power cut the project is as it was before the save or after it,
+and the operation journal replays what was not folded yet. Library files are written to a temporary file and
+renamed. What can still damage a project is outside the software: a failing disk, a share that reports a write as
+done before it is, a bad text merge, or a project copied while it is open. Against these:
 
-- **Integrity check on open:** a quick check of the database (`PRAGMA quick_check`) and of the hashes of the library
-  files; a full check can be run by hand.
-- **One daily backup:** once a day while the project is edited, `backup.oecdb` is replaced by a fresh copy of the
-  database, made with SQLite's online backup while people keep working. Only this one backup is kept in the project
-  folder; keeping older copies is left to the storage the project sits on (file history, snapshots of the share,
-  the server's backups).
+- **Integrity check on open:** the hashes of the files against the index, a parse of every file read, and the
+  checks of `check_project_data` (IDs used twice, references to missing objects); a full check can be run by hand.
+- **After a git merge** a file that git merged as text, with both versions in it, is named on open, and
+  `check_project_data --repair` renumbers IDs used twice.
+- **One daily backup:** once a day while the project is edited, `backup.oecz` is replaced by a fresh archive of the
+  project, written from memory while people keep working. Only this one backup is kept in the project folder;
+  keeping older copies is left to git or to the storage the project sits on.
 - **Before an upgrade** the backup is refreshed, and it is then not replaced for seven days, so the state before the
   upgrade stays at hand.
-- **Repair:** if the database is damaged, the backup is restored and the operations made since are replayed from the
-  open history segment, so at most the last moment of work is lost.
-- **Copying safely:** copying or archiving a project from the app first finishes all writes; the `.lock` file warns
+- **Repair:** a damaged file is restored from the backup and the operations made since are replayed from the
+  operation journal and `history/`, so at most the last moment of work is lost.
+- **Copying safely:** copying or archiving a project from the app first folds the journal; the `.lock` file warns
   when a project is copied while it is open.
 
 ## Speed of the storage layer
 
+Measured 2026-12-02 on 500 pages, 20,000 devices and 2,000 parts (`storage/folder/tests.rs`, release, 4 cores): one
+changed page saves in 99 ms and one changed device in 191 ms, writing only that file; the full netlist builds in
+10 ms; the split project opens in 1.3 s from 22,561 files, the single file in 0.45 s.
+
 | Decision | Why |
 | --- | --- |
-| Small integer IDs (section [IDs](ids-and-names.md#ids)) | They are SQLite's own row key, the fastest lookup it has; small numbers take fewer bytes on disk |
-| WAL journal, normal sync | A commit takes well under a millisecond. A crash of the app loses nothing; a power cut can lose the last moment of work but never damages the file |
-| One writer thread | An operation is applied in memory first, so the screen shows it at once; the writer commits it in order within milliseconds. The UI never waits for the disk |
-| Bulk operations in one transaction | Inserting a macro or renaming a thousand devices is one commit, not a thousand |
-| Few indexes | Only parent, kind and both ends of a link, plus an index on a JSON value for a property that is filtered often. Every index costs time on every write |
-| Small rows | An edit rewrites its row, so large and rarely read values live in side tables |
-| Bulk load on open | Tables are read in ID order into memory, using memory-mapped reads; pages that are not shown are loaded on demand |
+| Operation journal | An operation is applied in memory first, so the screen shows it at once; a writer thread appends it to the journal within milliseconds. The UI never waits for the disk |
+| Fold after idle time | The changed files are written a few seconds after the last edit, on Save and on close, all in one save; a burst of edits writes each file once |
+| Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else |
+| Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
+| Open cache | `.cache/open.bin` holds a binary image of the model, used when the hashes of the files match; otherwise the files are read in parallel and the cache is rebuilt |
+| Pages on demand | Pages that are not shown are read when needed, so opening reads the index, the records and the visible page |
 | Compact memory model | Objects sit in arrays indexed through their ID; property IDs are small integers; numbers are stored in SI units; repeated texts are stored once |
 | Navigation indexes in memory | Device to functions, connection point to target, page to objects, cable to cores. Each operation updates them, so a path step is a lookup, not a search |
-| Browser | SQLite compiled to WASM, on the browser's private file system (OPFS), in a worker |
+| Browser | The same files in the browser's private file system (OPFS), written by a worker |
 
 **Objects with hundreds of properties.** A placed function may have 600 to 1,000 properties. It stays fast because:
 
-- An empty column costs one byte in the row.
+- A property that is not set is not written.
 - Inherited values (from device, containing region, part, symbol, page or default) are resolved when read.
 - Computed values live in the results cache.
-- Rows are decoded once into the in-memory model, so an edit is one update in memory and one small row write.
-- Children are rows, not arrays; geometry is separate; CI warns when a value exceeds its size budget.
+- Files are decoded once into the in-memory model, so an edit is one update in memory and one journal line.
+- Children are objects of their own, not arrays inside a line; geometry is separate; CI warns when a value exceeds its size budget.

@@ -41,7 +41,7 @@ interface.
                                 (IDs, snapshots)  (recompute changes)    (threads or server)
                   │
                   ▼
- Storage      ProjectStore: project folder with .oecdb (SQLite) · Postgres (optional) · results cache · files
+ Storage      ProjectStore: project folder of JSON files · operation journal · results cache · .oecz
 ```
 
 ## Map of the files
@@ -54,7 +54,7 @@ interface.
 | [standards.md](standards.md) | Standards lists, structure identifiers |
 | [properties.md](properties.md) | Property definitions, block properties, arrangements |
 | [operations.md](operations.md) | Operations, undo, history |
-| [storage.md](storage.md) | Project folder, database, library items, backups |
+| [storage.md](storage.md) | Project folder, JSON files, library items, backups |
 | [drawing-output.md](drawing-output.md) | Revision marking, layers, plot styles |
 | [layout-3d.md](layout-3d.md) | 3D layout space: placements, mounting features, constraints, patterns, derived drilling and NC data |
 | [configuration.md](configuration.md) | Rule-based configuration: component classes, instances, generation with provenance |
