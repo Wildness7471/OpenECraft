@@ -54,6 +54,11 @@
    "lane": "A",
    "sha": "13b530e95f365ea75142a06f4aa6d98e1c0287ff"
   },
+  "refactor/core-analysis-tests": {
+   "at": 1796262540.9871838,
+   "lane": "A",
+   "sha": "8ee8ef439b1160b00841c39e07c9c45d62dc5485"
+  },
   "test/typed-drawing-steps": {
    "at": 1796260368.2352977,
    "lane": "A",
@@ -70,6 +75,9 @@
   "6a8b134329a75951ae7b012e276bdf684dbe42ec": {
    "at": 1796246803.7025135
   },
+  "89414ba7877db8a85e68c0bf7b2e36e7f00eca14": {
+   "at": 1796262540.9871855
+  },
   "9ca5751ee17edcd1c832d3c7b5960a2c56a3c9b7": {
    "at": 1796260368.235299
   },
@@ -83,14 +91,7 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {
-  "refactor/core-analysis-tests": {
-   "at": 1796261701.4523344,
-   "lane": "A",
-   "on": {},
-   "sha": "8ee8ef439b1160b00841c39e07c9c45d62dc5485"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
