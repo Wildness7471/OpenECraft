@@ -377,7 +377,21 @@ impl Macro {
             })
             .map(|k| crate::properties::split_key(k).0)
             .collect();
-        self.properties = prj.property_db.properties.iter().filter(|d| used.contains(d.key.as_str())).cloned().collect();
+        let mut taken: Vec<&crate::properties::PropDef> = prj.property_db.properties.iter().filter(|d| used.contains(d.key.as_str())).collect();
+        // The properties the formats of those read come along, and those the formats of
+        // these read: the macro must compute the same values in the project it is put into.
+        let mut at = 0;
+        while at < taken.len() {
+            for b in &taken[at].format.bindings {
+                if let Some(d) = prj.property_db.properties.iter().find(|d| d.id == b.id && !b.id.is_none()) {
+                    if !taken.iter().any(|t| t.id == d.id) {
+                        taken.push(d);
+                    }
+                }
+            }
+            at += 1;
+        }
+        self.properties = taken.into_iter().cloned().collect();
     }
 }
 
@@ -390,6 +404,9 @@ pub fn missing_properties(prj: &Project, m: &Macro) -> Vec<crate::properties::Pr
 /// taken over.
 pub fn accept_properties(prj: &mut Project, m: &Macro) -> usize {
     let mut properties = missing_properties(prj, m);
+    // What the formats of the macro's definitions read, by key, before the ids change: ids
+    // mean something only in the project the macro was made in.
+    let bound = crate::properties::Library { properties: m.properties.clone(), ..Default::default() }.bound_formats();
     // Custom ids are per client: an id another definition of this project has must
     // not match it in the merge, so a fresh one is assigned instead.
     for d in &mut properties {
@@ -398,7 +415,7 @@ pub fn accept_properties(prj: &mut Project, m: &Macro) -> usize {
         }
     }
     let lib = crate::properties::Library { properties, ..Default::default() };
-    crate::properties::merge_library(prj, lib)
+    crate::properties::merge_library_bound(prj, lib, bound)
 }
 
 /// Applies the project setting before a macro is inserted. With `interactive` and the

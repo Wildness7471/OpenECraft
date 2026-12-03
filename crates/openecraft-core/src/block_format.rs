@@ -1,0 +1,515 @@
+//! Block properties (roadmap 2.7): the value of a property whose definition has a format
+//! ([`FormatDef`]) is computed by the format language of `format_lang`, reading other
+//! properties through the same paths `schema::path` gives the API. This module binds the
+//! names of a format to property ids when the definition is saved, evaluates it with a
+//! bounded budget, finds cycles and keeps the text right when a property is renamed.
+//!
+//! A bound name is read by its id, whatever the text says now; a name without a binding is
+//! looked up by name. One evaluation, however many block properties read each other, shares
+//! one step budget ([`format_lang::DEFAULT_BUDGET`]), nests at most [`MAX_NESTING`] deep and
+//! at most [`MAX_TOTAL_DEPTH`] levels of syntax tree in all, which keeps the stack small
+//! whatever a project file holds; a cycle gives every property in it an error value. The
+//! state of a running evaluation is thread local, so a read through `properties::get` from
+//! inside a format sees the same budget and stack.
+
+use crate::format_lang::{self, Dialect, Expr, FormatError, Options, Resolve, ResolveError, Seg, Step, Value};
+use crate::model::properties::{Binding, FormatDef, ObjectClass, PropDef, PropId};
+use crate::model::Project;
+use crate::properties::{self, Object, PropValue};
+use crate::schema::path::{self, Located, Path};
+use crate::schema::{self, Schema};
+use openecraft_i18n::tr_fmt;
+use std::cell::RefCell;
+
+/// How deep block properties may read each other.
+pub const MAX_NESTING: usize = 16;
+
+/// The levels of syntax tree all the evaluations that run inside each other may have
+/// together (the first one up to `format_lang::MAX_DEPTH`; every one inside it also pays
+/// [`LINK_COST`] for the calls between them). One evaluation of a deep tree nearly fills a
+/// small stack in a debug build, so the sum is bounded, not each one.
+pub const MAX_TOTAL_DEPTH: usize = format_lang::MAX_DEPTH;
+
+/// The levels an evaluation inside another one pays on top of its tree.
+const LINK_COST: usize = 2;
+
+/// What a block property shows instead of a value that could not be computed; the message
+/// is [`error`].
+pub const ERROR_TEXT: &str = "#ERR";
+
+/// A property read while a format was evaluated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Read {
+    /// The object as `schema::path::reference` writes it.
+    pub object: String,
+    /// The key with its index.
+    pub key: String,
+}
+
+/// The result of evaluating a format.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Computed {
+    /// The value, or `Value::Error` with a translated message.
+    pub value: Value,
+    /// The steps taken, those of the block properties it read included.
+    pub steps: u64,
+    /// What was read, each once, in the order of the reads.
+    pub reads: Vec<Read>,
+}
+
+// -------------------------------------------------------------------------- binding
+
+/// A syntax error as a message with its place.
+pub fn describe(text: &str, e: &FormatError) -> String {
+    let at = text.get(..e.span.start).map_or(0, |t| t.chars().count()) + 1;
+    tr_fmt!("{} (at character {})", e.message, at)
+}
+
+/// Parses the text of a format; an empty text is no format.
+pub fn parse(text: &str) -> Result<Expr, FormatError> {
+    format_lang::parse_dialect(text, Dialect::Format)
+}
+
+/// The classes of the objects a definition's value is computed for, with the classes such
+/// an object has (a terminal also has the properties of functions and parts).
+pub(crate) fn classes_of(d: &PropDef) -> Vec<ObjectClass> {
+    use ObjectClass::*;
+    let own = if d.kinds.is_empty() { vec![d.class] } else { d.kinds.clone() };
+    let mut out: Vec<ObjectClass> = Vec::new();
+    for c in own {
+        let seen: &[ObjectClass] = match c {
+            Device => &[Device, Part],
+            Function => &[Function, Terminal, PlcPoint, Part],
+            Terminal => &[Function, Terminal, Part],
+            PlcPoint => &[Function, PlcPoint, Part],
+            Part => &[Part],
+            Project => &[Project],
+            Page => &[Page],
+            Cable => &[Cable],
+        };
+        for s in seen {
+            if !out.contains(s) {
+                out.push(*s);
+            }
+        }
+    }
+    out
+}
+
+/// The format of a definition for a text: the text checked and its names bound to the ids of
+/// the properties they stand for. `keep` are the bindings the definition had: those that
+/// still stand for a name of the text are kept as they are, only the other names are bound.
+/// A name no property has stays unbound: it is looked up by name when the format is
+/// evaluated, and gives an error there. Built-in properties are not bound, their ids and
+/// names never change.
+pub fn bind(prj: &Project, d: &PropDef, text: &str, keep: &[Binding]) -> Result<FormatDef, String> {
+    if text.trim().is_empty() {
+        return Ok(FormatDef::default());
+    }
+    let expr = parse(text).map_err(|e| describe(text, &e))?;
+    let classes = classes_of(d);
+    let mut bindings: Vec<Binding> = Vec::new();
+    let mut add = |b: Binding| {
+        if !bindings.contains(&b) {
+            bindings.push(b);
+        }
+    };
+    for segs in format_lang::paths(&expr) {
+        let last_end = segs[segs.len() - 1].span.end;
+        if let Some(b) = keep.iter().find(|b| b.end == last_end && segs.iter().any(|s| s.span.start == b.start)) {
+            add(*b);
+            continue;
+        }
+        let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
+        let Ok(Some((skipped, target))) = path::naming(prj, &classes, &names) else { continue };
+        if target.id.is_none() || target.id.is_builtin() {
+            continue;
+        }
+        let (first, last): (&Seg, &Seg) = (&segs[skipped], &segs[segs.len() - 1]);
+        add(Binding { start: first.span.start, end: last.span.end, id: target.id });
+    }
+    bindings.sort_by_key(|b| (b.start, b.end));
+    Ok(FormatDef { version: format_lang::LANGUAGE_VERSION, text: text.to_string(), bindings })
+}
+
+/// Binds the names of every format that no binding covers yet (a property defined after a
+/// format that reads it, a merge that dropped a binding).
+/// Returns the formats that change, with the index of their definition; the caller stores them.
+pub fn rebound(prj: &Project) -> Vec<(usize, FormatDef)> {
+    prj.property_db
+        .properties
+        .iter()
+        .enumerate()
+        .filter(|(_, d)| !d.format.is_empty())
+        .filter_map(|(i, d)| bind(prj, d, &d.format.text, &d.format.bindings).ok().filter(|f| *f != d.format).map(|f| (i, f)))
+        .collect()
+}
+
+/// Makes the text of every format name the properties its bindings stand for, as they are
+/// called now (after a merge gave a property another key): the places whose text no longer
+/// names the property get its full key, if the text can say so.
+/// Returns the formats that change (also those [`rebound`] gives), with the index of their
+/// definition; the caller stores them.
+pub fn refreshed(prj: &Project) -> Vec<(usize, FormatDef)> {
+    let schema = Schema::of(prj);
+    let mut rebinds = rebound(prj);
+    let mut out = Vec::new();
+    for (i, d) in prj.property_db.properties.iter().enumerate().filter(|(_, d)| !d.format.is_empty()) {
+        let bound = rebinds.iter().position(|(j, _)| *j == i).map(|at| rebinds.swap_remove(at).1);
+        let mut f = bound.clone().unwrap_or_else(|| d.format.clone());
+        let mut ids: Vec<PropId> = f.bindings.iter().map(|b| b.id).collect();
+        ids.sort_by_key(|i| i.0);
+        ids.dedup();
+        let mut changed = bound.is_some();
+        for id in ids {
+            let Some(key) = schema.by_id(id).map(|x| x.key.clone()) else { continue };
+            let (g, n) = rewrite(&f, |b, old| (b.id == id && !names_key(old, &key)).then(|| key.clone()));
+            if n > 0 && fits(prj, d, &g, id) {
+                f = g;
+                changed = true;
+            }
+        }
+        if changed {
+            out.push((i, f));
+        }
+    }
+    out
+}
+
+/// Whether the text a binding covers still names the property with this key.
+fn names_key(text: &str, key: &str) -> bool {
+    let text: String = text.split_whitespace().collect();
+    let short = schema::short_name(key);
+    text == key || text == short || text.ends_with(&format!(".{short}"))
+}
+
+/// Whether every place of `f` bound to `id` is a name of the text that means that property
+/// where the format reads it: the text parses, the place is a whole path (or the tail of one
+/// after its hops), and the names, looked up the way a read finds them, give the id.
+fn fits(prj: &Project, d: &PropDef, f: &FormatDef, id: PropId) -> bool {
+    let Ok(expr) = parse(&f.text) else { return false };
+    let classes = classes_of(d);
+    let paths = format_lang::paths(&expr);
+    f.bindings.iter().filter(|b| b.id == id).all(|b| {
+        paths.iter().any(|segs| {
+            let Some(k) = segs.iter().position(|s| s.span.start == b.start) else { return false };
+            if segs[segs.len() - 1].span.end != b.end {
+                return false;
+            }
+            let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
+            matches!(path::naming(prj, &classes, &names), Ok(Some((skipped, def))) if skipped == k && def.id == id)
+        })
+    })
+}
+
+// -------------------------------------------------------------------------- rename
+
+/// The format with the text of the bound places replaced as `edit` says (`None` keeps a
+/// place), the other bindings moved with the text; and the number of places replaced.
+fn rewrite(f: &FormatDef, mut edit: impl FnMut(&Binding, &str) -> Option<String>) -> (FormatDef, usize) {
+    let mut out = String::with_capacity(f.text.len() + 16);
+    let mut bindings = Vec::with_capacity(f.bindings.len());
+    let mut at = 0;
+    let mut changed = 0;
+    let mut spans = f.bindings.clone();
+    spans.sort_by_key(|b| (b.start, b.end));
+    for b in spans {
+        let Some(old) = f.text.get(b.start..b.end).filter(|_| b.start >= at) else { continue };
+        let new = match edit(&b, old) {
+            Some(new) if new != old => {
+                changed += 1;
+                new
+            }
+            _ => old.to_string(),
+        };
+        out.push_str(&f.text[at..b.start]);
+        let start = out.len();
+        out.push_str(&new);
+        bindings.push(Binding { start, end: out.len(), id: b.id });
+        at = b.end;
+    }
+    out.push_str(&f.text[at..]);
+    (FormatDef { version: f.version, text: out, bindings }, changed)
+}
+
+/// Rewrites the places of a renamed property in the text of a format: only the spans bound
+/// to `id` are replaced (in the form the text used: the full key, the short name or a class
+/// prefix and the short name, when `short` allows it; else the full key), so comments and
+/// layout stay and the other bindings move with the text. Returns the format and the number
+/// of places changed.
+pub fn rename_in(f: &FormatDef, id: PropId, old_key: &str, new_key: &str, short: bool) -> (FormatDef, usize) {
+    let (old_short, new_short) = (schema::short_name(old_key), schema::short_name(new_key));
+    rewrite(f, |b, old| {
+        if b.id != id {
+            return None;
+        }
+        let old: String = old.split_whitespace().collect();
+        Some(if old == old_key {
+            new_key.to_string()
+        } else if short && old == old_short {
+            new_short.to_string()
+        } else if let Some(prefix) = old.strip_suffix(old_short).filter(|p| p.ends_with('.') && short) {
+            format!("{prefix}{new_short}")
+        } else {
+            new_key.to_string()
+        })
+    })
+}
+
+/// The format of the definition `d` after the property `id` was renamed (the schema of `prj`
+/// already has the new key): the short form where the text used it and it still means the
+/// property, else the full key; an error when neither can be written in the text (a key
+/// with a `-`, or a word of the language as a part).
+pub(crate) fn renamed(prj: &Project, d: &PropDef, id: PropId, old_key: &str, new_key: &str) -> Result<FormatDef, String> {
+    for short in [true, false] {
+        let (f, _) = rename_in(&d.format, id, old_key, new_key, short);
+        if fits(prj, d, &f, id) {
+            return Ok(f);
+        }
+    }
+    Err(tr_fmt!("The format of {} reads {}, which cannot be written there as {}", d.key, old_key, new_key))
+}
+
+// -------------------------------------------------------------------------- evaluation
+
+/// One evaluation that is running.
+struct Frame {
+    /// The block property it computes (`None` for an ad hoc text).
+    key: Option<(Object, String)>,
+    /// The levels it and the call into it use of [`MAX_TOTAL_DEPTH`].
+    depth: usize,
+    /// The steps it had taken when it last called for a property (its nested ones come after).
+    published: u64,
+}
+
+struct Ctx {
+    /// The evaluations running, outermost first.
+    stack: Vec<Frame>,
+}
+
+thread_local! {
+    static CTX: RefCell<Ctx> = const { RefCell::new(Ctx { stack: Vec::new() }) };
+}
+
+/// Leaves the evaluation entered by [`enter`], also when the evaluation panics.
+struct Guard;
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        CTX.with(|c| {
+            if let Ok(mut c) = c.try_borrow_mut() {
+                c.stack.pop();
+            }
+        });
+    }
+}
+
+/// Enters an evaluation of the property `frame` of an object (`None` for a text without a
+/// property) of a tree `levels` deep; returns the steps it may take (what the evaluations
+/// running already took, beyond the one budget, is gone), or why it must not run.
+fn enter(frame: Option<(&Object, &str)>, levels: usize) -> Result<(Guard, u64), String> {
+    CTX.with(|c| {
+        let mut c = c.borrow_mut();
+        if let Some((obj, key)) = frame {
+            if let Some(at) = c.stack.iter().position(|f| f.key.as_ref().is_some_and(|(o, k)| o == obj && k == key)) {
+                let chain: Vec<&str> = c.stack[at..].iter().filter_map(|f| f.key.as_ref().map(|(_, k)| k.as_str())).chain(std::iter::once(key)).collect();
+                return Err(tr_fmt!("Block properties read each other in a cycle: {}", chain.join(" > ")));
+            }
+        }
+        if c.stack.len() >= MAX_NESTING {
+            return Err(tr_fmt!("Block properties are nested more than {} deep", MAX_NESTING));
+        }
+        let nested = !c.stack.is_empty();
+        let depth = levels + if nested { LINK_COST } else { 0 };
+        if nested && c.stack.iter().map(|f| f.depth).sum::<usize>() + depth > MAX_TOTAL_DEPTH {
+            return Err(tr_fmt!("Block properties and their formats are nested more than {} levels deep", MAX_TOTAL_DEPTH));
+        }
+        let taken: u64 = c.stack.iter().map(|f| f.published).sum();
+        c.stack.push(Frame { key: frame.map(|(o, k)| (o.clone(), k.to_string())), depth, published: 0 });
+        Ok((Guard, format_lang::DEFAULT_BUDGET.saturating_sub(taken)))
+    })
+}
+
+fn failed(message: String) -> Computed {
+    Computed { value: Value::Error(message), steps: 0, reads: Vec::new() }
+}
+
+/// Evaluates the format of a definition for an object: `key` is the value key of the
+/// property at `obj` (the one the format belongs to).
+pub fn compute(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Computed {
+    let expr = match parse(&d.format.text) {
+        Ok(e) => e,
+        Err(e) => return failed(describe(&d.format.text, &e)),
+    };
+    run(prj, obj, Some(key), &expr, &d.format.bindings)
+}
+
+/// Evaluates a text as a format in the context of an object without a property of its own.
+pub fn evaluate_text(prj: &Project, obj: &Object, text: &str) -> Result<Computed, FormatError> {
+    let expr = parse(text)?;
+    Ok(run(prj, obj, None, &expr, &[]))
+}
+
+fn run(prj: &Project, obj: &Object, key: Option<&str>, expr: &Expr, bindings: &[Binding]) -> Computed {
+    let (_guard, budget) = match enter(key.map(|k| (obj, k)), format_lang::depth(expr)) {
+        Ok(g) => g,
+        Err(message) => return failed(message),
+    };
+    let mut reader = Reader { prj, obj, bindings, reads: Vec::new(), pending: 0 };
+    let options = Options { budget, ..Options::default() };
+    let outcome = format_lang::evaluate(expr, &mut reader, &options);
+    let mut value = outcome.value;
+    // A nested evaluation runs out of what is left of the whole budget: say so in its terms.
+    if matches!(&value, Value::Error(m) if *m == tr_fmt!("The format needs more than {} steps", budget)) {
+        value = Value::Error(tr_fmt!("The format needs more than {} steps", format_lang::DEFAULT_BUDGET));
+    }
+    Computed { value, steps: outcome.steps, reads: reader.reads }
+}
+
+/// The text a computed value is stored as in a definition of this type (a quantity in SI at
+/// full precision), or why it is no value of that type.
+pub fn text_of(d: &PropDef, v: &Value) -> Result<String, String> {
+    use crate::model::properties::DataType;
+    let si = |x: f64| if x.is_finite() { Ok(format!("{x}")) } else { Err(tr_fmt!("{}: invalid value \"{}\" ({})", d.title(), x, d.ty.title())) };
+    match v {
+        Value::Error(m) => Err(m.clone()),
+        Value::Empty => Ok(String::new()),
+        Value::Quantity { si: x, group, .. } if d.ty == DataType::Quantity && d.unit_group() == Some(*group) => si(*x),
+        Value::Num(x) => match d.unit_group().filter(|_| d.ty == DataType::Quantity) {
+            Some(g) => si(g.unit(&d.unit).unwrap_or(g.base()).to_si(*x)),
+            None if x.is_finite() => d.check(&format!("{x}")),
+            None => Err(tr_fmt!("{}: invalid value \"{}\" ({})", d.title(), x, d.ty.title())),
+        },
+        v => d.check(&v.text()),
+    }
+}
+
+/// The text form of a computed value as the property stores it: a quantity in SI, a
+/// failure ([`text_of`]) as [`ERROR_TEXT`].
+pub fn stored_text(d: &PropDef, v: &Value) -> String {
+    text_of(d, v).unwrap_or_else(|_| ERROR_TEXT.to_string())
+}
+
+/// Why a block property of an object has no value, if its format fails there.
+pub fn error(prj: &Project, obj: &Object, key: &str) -> Option<String> {
+    let d = properties::def(prj, key).filter(|d| !d.format.is_empty())?;
+    if properties::block_own(prj, obj, d, key).is_some() {
+        return None;
+    }
+    text_of(d, &compute(prj, obj, d, key).value).err()
+}
+
+// -------------------------------------------------------------------------- reading
+
+struct Reader<'a> {
+    prj: &'a Project,
+    obj: &'a Object,
+    /// The names of the format that are bound to a property.
+    bindings: &'a [Binding],
+    reads: Vec<Read>,
+    /// The steps the block properties read since the evaluator last asked.
+    pending: u64,
+}
+
+impl<'a> Reader<'a> {
+    fn note(&mut self, read: Read) {
+        if !self.reads.contains(&read) {
+            self.reads.push(read);
+        }
+    }
+
+    /// The property a bound name of the steps stands for: `None` when no name of the steps
+    /// is bound (it is looked up by name).
+    fn bound(&self, steps: &[Step], names: &[String], index: Option<u16>) -> Option<Result<Option<Located<'a>>, ResolveError>> {
+        let (k, b) = steps.iter().enumerate().find_map(|(k, s)| self.bindings.iter().find(|b| b.start == s.start).map(|b| (k, b)))?;
+        let Some(def) = Schema::of(self.prj).by_id(b.id) else {
+            return Some(Err(ResolveError::Message(tr_fmt!("The property {} that the format reads was removed", names[k..].join(".")))));
+        };
+        Some(path::locate_def(self.prj, self.obj, &names[..k], def, index).map_err(ResolveError::Message))
+    }
+
+    /// The value a located property has, computed when it is a block property.
+    fn value_of(&mut self, at: &Located) -> Value {
+        let prj = self.prj;
+        let def = at.def;
+        if !def.format.is_empty() && properties::block_own(prj, &at.object, def, &at.key).is_none() {
+            let c = compute(prj, &at.object, def, &at.key);
+            self.pending = self.pending.saturating_add(c.steps);
+            for r in c.reads {
+                self.note(r);
+            }
+            return match text_of(def, &c.value) {
+                Ok(text) => to_value(def.parse_value(&text), at),
+                Err(m) => Value::Error(m),
+            };
+        }
+        to_value(properties::get_value(prj, &at.object, &at.key), at)
+    }
+}
+
+impl Resolve for Reader<'_> {
+    fn progress(&mut self, steps: u64) {
+        CTX.with(|c| {
+            if let Ok(mut c) = c.try_borrow_mut() {
+                if let Some(f) = c.stack.last_mut() {
+                    f.published = steps;
+                }
+            }
+        });
+    }
+
+    fn spent(&mut self) -> u64 {
+        std::mem::take(&mut self.pending)
+    }
+
+    fn path(&mut self, steps: &[Step]) -> Result<Value, ResolveError> {
+        let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
+        let dotted = names.join(".");
+        if steps[..steps.len() - 1].iter().any(|s| s.index.is_some()) {
+            return Err(ResolveError::Message(tr_fmt!("Only the last name of {} may have an index", dotted)));
+        }
+        let index = match steps.last().and_then(|s| s.index.as_ref()) {
+            None => None,
+            Some(Value::Num(n)) if n.fract() == 0.0 && (0.0..=f64::from(u16::MAX)).contains(n) => Some(*n as u16),
+            Some(other) => return Err(ResolveError::Message(tr_fmt!("{} is not an index of {}", other.text(), dotted))),
+        };
+        let prj = self.prj;
+        let found = match self.bound(steps, &names, index) {
+            Some(found) => found,
+            None => {
+                let path = Path::from_names(names, index).map_err(ResolveError::Message)?;
+                path::locate(prj, self.obj, &path).map_err(ResolveError::Message)
+            }
+        };
+        match found? {
+            None => Err(ResolveError::Unknown),
+            Some(at) => {
+                self.note(Read { object: path::reference(prj, &at.object), key: at.key.clone() });
+                Ok(self.value_of(&at))
+            }
+        }
+    }
+}
+
+/// A property value as a value of the language: a number with a unit is a quantity (in SI,
+/// shown in the unit of the definition).
+fn to_value(v: PropValue, at: &Located) -> Value {
+    let with_unit = |x: f64| match at.unit {
+        Some((_, unit)) => Value::quantity(x, unit),
+        None => Value::Num(x),
+    };
+    match v {
+        PropValue::None => Value::Empty,
+        PropValue::Text(t) | PropValue::Date(t) | PropValue::DateTime(t) => Value::Text(t),
+        PropValue::Int(n) => with_unit(n as f64),
+        PropValue::Real(x) => with_unit(x),
+        PropValue::Bool(b) => Value::Bool(b),
+        PropValue::Quantity { si, group } => {
+            let unit = at.def.view_unit("").filter(|u| u.group == group).unwrap_or(group.base());
+            Value::Quantity { si, group, unit }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -14,7 +14,7 @@ use crate::model::*;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
-pub use crate::model::properties::{AcceptProperties, Bounds, DataType, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
+pub use crate::model::properties::{AcceptProperties, Binding, Bounds, DataType, FormatDef, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
 
 mod builtin;
 pub use crate::model::prop_rows as rows;
@@ -284,7 +284,7 @@ impl PropDef {
 
     /// The value can be changed (stored or written to its model field).
     pub fn editable(&self) -> bool {
-        !self.read_only
+        !self.read_only && (self.format.is_empty() || self.allows(OverrideLevel::Object))
     }
 
     /// Checks and normalises a value for this property ("" = no value).
@@ -429,6 +429,47 @@ impl Library {
 
     /// [`Library::merge`] with new ids from `floor` on ([`Library::assign_ids_above`]).
     pub fn merge_above(&mut self, other: Library, client: u16, floor: u32) -> usize {
+        let own = self.bound_formats();
+        let bound = other.bound_formats();
+        let n = self.merge_entries(other, client, floor);
+        self.rebind_formats(own, true);
+        self.rebind_formats(bound, false);
+        n
+    }
+
+    /// The formats of the properties of this library with the keys of the properties their
+    /// names are bound to: ids mean something only inside one library.
+    pub(crate) fn bound_formats(&self) -> Vec<BoundFormat> {
+        let key_of = |id: PropId| self.properties.iter().find(|d| d.id == id && !id.is_none()).map(|d| d.key.clone());
+        self.properties
+            .iter()
+            .filter(|d| !d.format.bindings.is_empty())
+            .map(|d| BoundFormat { owner: d.id, key: d.key.clone(), text: d.format.text.clone(), places: d.format.bindings.iter().map(|b| (*b, key_of(b.id))).collect() })
+            .collect()
+    }
+
+    /// Binds the formats that were captured ([`Library::bound_formats`]) before an operation
+    /// that may have given properties other ids to the ids their properties have now, by
+    /// key. A place whose property has no key here keeps its id when `own` (the format was
+    /// this library's and the property is still in it, maybe under another key) and else is
+    /// dropped: an id of a foreign library means another property here, and the name is
+    /// looked up in the text instead.
+    pub(crate) fn rebind_formats(&mut self, bound: Vec<BoundFormat>, own: bool) {
+        for f in bound {
+            let ids: Vec<Option<PropId>> = f
+                .places
+                .iter()
+                .map(|(b, key)| {
+                    let by_key = key.as_ref().and_then(|k| self.properties.iter().find(|d| d.key == *k)).map(|d| d.id);
+                    by_key.or_else(|| own.then(|| self.properties.iter().find(|d| d.id == b.id && !b.id.is_none()).map(|d| d.id)).flatten())
+                })
+                .collect();
+            let Some(d) = self.properties.iter_mut().find(|d| (d.key == f.key || (own && !f.owner.is_none() && d.id == f.owner)) && d.format.text == f.text) else { continue };
+            d.format.bindings = f.places.iter().zip(ids).filter_map(|((b, _), id)| id.map(|id| Binding { id, ..*b })).collect();
+        }
+    }
+
+    fn merge_entries(&mut self, other: Library, client: u16, floor: u32) -> usize {
         let mut n = 0;
         for d in other.properties {
             if builtin_def(&d.key).is_some() || check_user_key(&d.key).is_err() {
@@ -577,6 +618,22 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         return Err(tr_fmt!("Unknown unit group: {}", d.unit_group));
     }
     let mut d = PropDef { builtin: false, read_only: false, field: false, fallback: String::new(), ..d };
+    // A format has one text for the whole definition; its names are bound below, once the
+    // property has its id (it may read itself, which evaluation reports as a cycle).
+    let format_text = d.format.text.clone();
+    let d_key = d.key.clone();
+    if !d.format.is_empty() {
+        if d.indices > 0 {
+            return Err(tr_fmt!("{} has several values: a format computes one", d.key));
+        }
+        crate::block_format::parse(&format_text).map_err(|e| crate::block_format::describe(&format_text, &e))?;
+    }
+    // The same text keeps the bindings it had; only the names without one are bound.
+    // A text that differs (a draft opened before a rename) brings its own bindings: only those
+    // that still fall on a name of the text are used.
+    let stored = prj.property_db.properties.iter().find(|x| x.key == d.key).filter(|x| x.format.text == format_text).map(|x| x.format.bindings.clone());
+    let kept: Vec<Binding> = stored.unwrap_or_else(|| d.format.bindings.clone());
+    d.format = FormatDef::default();
     if !d.override_levels.is_empty() {
         d.override_levels = OverrideLevel::parse_list(&d.override_levels.join(","))?;
     }
@@ -599,6 +656,16 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     }
     let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
     prj.property_db.assign_ids_above(prj.client, floor);
+    if !format_text.trim().is_empty() {
+        let bound = def(prj, &d_key).map(|x| crate::block_format::bind(prj, x, &format_text, &kept)).transpose()?;
+        if let (Some(f), Some(x)) = (bound, prj.property_db.properties.iter_mut().find(|x| x.key == d_key)) {
+            x.format = f;
+        }
+        // The text names the properties as they are called now.
+        for (i, f) in crate::block_format::refreshed(prj) {
+            prj.property_db.properties[i].format = f;
+        }
+    }
     Ok(())
 }
 
@@ -632,7 +699,14 @@ impl Bounds {
 /// [`define`] would: a new id never is one whose rows are left, and a definition with
 /// values keeps its quantity unit group (its entry is skipped, as the values are SI of
 /// that group). Returns the number of entries taken over.
-pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
+pub fn merge_library(prj: &mut Project, lib: Library) -> usize {
+    let bound = lib.bound_formats();
+    merge_library_bound(prj, lib, bound)
+}
+
+/// [`merge_library`] with the formats of the library as they were captured
+/// ([`Library::bound_formats`]) before the caller changed the ids of its properties.
+pub(crate) fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<BoundFormat>) -> usize {
     lib.properties.retain(|d| {
         let old = prj.property_db.properties.iter().find(|x| x.key == d.key || (!d.id.is_none() && x.id == d.id));
         old.is_none_or(|o| quantity_group(o) == quantity_group(d) || !has_values(prj, o))
@@ -654,7 +728,23 @@ pub fn merge_library(prj: &mut Project, mut lib: Library) -> usize {
     }
     let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
     let client = prj.client;
-    prj.property_db.merge_above(lib, client, floor)
+    let n = prj.property_db.merge_above(lib, client, floor);
+    prj.property_db.rebind_formats(bound, false);
+    for (i, f) in crate::block_format::refreshed(prj) {
+        prj.property_db.properties[i].format = f;
+    }
+    n
+}
+
+/// The format of a property of a library with the keys of the properties it reads, to be
+/// bound again after the library was merged ([`Library::merge_above`]).
+pub(crate) struct BoundFormat {
+    /// The id of the property the format belongs to.
+    owner: PropId,
+    key: String,
+    text: String,
+    /// The places of its bindings and the key of the property each stood for.
+    places: Vec<(Binding, Option<String>)>,
 }
 
 fn quantity_group(p: &PropDef) -> Option<String> {
@@ -1055,6 +1145,38 @@ fn provide(level: Level, prj: &Project, obj: &Object, d: &PropDef, key: &str) ->
     }
 }
 
+/// The value a block property has instead of its format: the object's own value where the
+/// definition allows one at the object, the project's where it allows that (a value set at a
+/// level its definition allows is not lost). The levels between are not asked.
+fn block_override(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Option<(String, Level)> {
+    if d.allows(OverrideLevel::Object) {
+        if let Some(v) = provide(Level::Own, prj, obj, d, key) {
+            return Some((v, Level::Own));
+        }
+    }
+    if d.allows(OverrideLevel::Project) {
+        if let Some(v) = provide(Level::Project, prj, obj, d, key) {
+            return Some((v, Level::Project));
+        }
+    }
+    None
+}
+
+/// The own value of a block property that wins over its format.
+pub(crate) fn block_own(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Option<String> {
+    block_override(prj, obj, d, key).map(|(v, _)| v)
+}
+
+/// A block property: a value that wins over the format, else the format's value (decision 13
+/// of `docs/roadmap/plans/2-7-format-language.md`); a format that fails shows `#ERR`.
+fn resolve_block(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> (String, Level) {
+    if let Some(found) = block_override(prj, obj, d, key) {
+        return found;
+    }
+    let computed = crate::block_format::compute(prj, obj, d, key);
+    (crate::block_format::stored_text(d, &computed.value), Level::Model)
+}
+
 /// A value and its level; "" = none. Never stored.
 fn resolve(prj: &Project, obj: &Object, key: &str) -> (String, Level) {
     let Some(d) = def(prj, key) else { return (String::new(), Level::Model) };
@@ -1071,6 +1193,9 @@ fn resolve(prj: &Project, obj: &Object, key: &str) -> (String, Level) {
     }
     if d.read_only || d.field {
         return (computed(prj, obj, key).unwrap_or_default(), Level::Model);
+    }
+    if !d.format.is_empty() {
+        return resolve_block(prj, obj, d, key);
     }
     for level in CHAIN {
         if let Some(v) = provide(level, prj, obj, d, key) {
@@ -1155,6 +1280,9 @@ pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<()
         return set_part(prj, obj, &d, value);
     }
     if !value.trim().is_empty() && !d.allows(OverrideLevel::Object) {
+        if !d.format.is_empty() {
+            return Err(tr_fmt!("{} is computed by its format and cannot be changed for a single object", d.title()));
+        }
         return Err(tr_fmt!("{} cannot be changed for a single object", d.title()));
     }
     let v = d.check(value)?;
@@ -1221,6 +1349,10 @@ pub fn inherited(prj: &Project, obj: &Object, key: &str) -> Option<String> {
     let d = def(prj, key)?;
     if d.read_only || d.field || d.class == ObjectClass::Part {
         return None;
+    }
+    if !d.format.is_empty() {
+        let project = d.allows(OverrideLevel::Project).then(|| provide(Level::Project, prj, obj, d, key)).flatten();
+        return project.or_else(|| Some(crate::block_format::stored_text(d, &crate::block_format::compute(prj, obj, d, key).value)));
     }
     CHAIN[1..].iter().find_map(|l| provide(*l, prj, obj, d, key))
 }
