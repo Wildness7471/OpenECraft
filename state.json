@@ -83,7 +83,14 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {},
+ "ready": {
+  "refactor/core-analysis-tests": {
+   "at": 1796261701.4523344,
+   "lane": "A",
+   "on": {},
+   "sha": "8ee8ef439b1160b00841c39e07c9c45d62dc5485"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
