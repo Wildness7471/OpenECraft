@@ -1,11 +1,11 @@
 //! The cost estimate of a compiled format: the steps of its longest way through the program
 //! (a branch costs what its dearer side costs), with every path read weighted by how many
-//! elements the sets it goes through may have. It is an upper bound known without
+//! elements the sets it goes through may have. It is an estimate known without
 //! evaluating: what a read of another block property spends is not in it, and a text or
 //! list that is only known at run time adds to the steps when it is long.
 
 use super::compile::{Op, Program};
-use super::eval::weight_of;
+use super::eval::{weight_of, WEIGHT_PER_STEP};
 
 /// The estimated steps of a program. `set_size` gives, for the name of a step of a path,
 /// the most elements the set of that name may have in the project (1 for what is no set):
@@ -19,7 +19,7 @@ pub fn estimate(program: &Program, set_size: &dyn Fn(&str) -> u64) -> u64 {
         let after = |skip: usize| from[(at + 1 + skip).min(ops.len())];
         let own = match &ops[at] {
             Op::Tick => 1,
-            Op::Const(v) => 1 + (weight_of(v) / 100) as u64,
+            Op::Const(v) => 1 + (weight_of(v) / WEIGHT_PER_STEP) as u64,
             Op::Load(_) => 1,
             Op::Path(steps) => steps.iter().fold(1u64, |n, s| n.saturating_mul(set_size(&s.name).max(1))) - 1,
             _ => 0,

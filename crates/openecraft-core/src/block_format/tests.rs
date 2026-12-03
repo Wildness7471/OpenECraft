@@ -699,6 +699,8 @@ fn a_format_text_is_checked_for_syntax_names_and_cost() {
     let unknown = check(&prj, ObjectClass::Device, "user.code & user.nothing & other.thing");
     assert_eq!(unknown.errors.len(), 2, "{:?}", unknown.errors);
     assert!(unknown.errors[0].contains("user.nothing"), "{:?}", unknown.errors);
+    let repeated = check(&prj, ObjectClass::Device, "user.nothing & user.code & user.nothing");
+    assert_eq!(repeated.errors.len(), 1, "{:?}", repeated.errors);
     let syntax = check(&prj, ObjectClass::Device, "(1 +");
     assert_eq!((syntax.errors.len(), syntax.cost), (1, 0));
     assert!(syntax.errors[0].contains("at character"), "{:?}", syntax.errors);

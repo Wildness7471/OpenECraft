@@ -347,12 +347,8 @@ fn the_suite_gives_the_same_on_the_tree_and_on_the_compiled_program() {
         // Without folding the program is the tree, step for step, also where it fails.
         assert_eq!(unfolded, tree, "{}: unfolded", case.title);
         check(&case, &unfolded, "compiled");
-        // A case that pins a small budget is about the steps of the tree: folded, constant work
-        // may fit where the tree did not.
-        if case.budget.is_none() {
-            check(&case, &folded, "compiled, folded");
-            assert_eq!((&folded.value, folded.value.kind()), (&tree.value, tree.value.kind()), "{}: folded", case.title);
-        }
+        check(&case, &folded, "compiled, folded");
+        assert_eq!((&folded.value, folded.value.kind()), (&tree.value, tree.value.kind()), "{}: folded", case.title);
         assert!(folded.steps <= tree.steps, "{}: folded {} steps, tree {}", case.title, folded.steps, tree.steps);
         assert!(tree.steps <= folded.steps * FOLD_RATIO + 8, "{}: folded {} steps, tree {}", case.title, folded.steps, tree.steps);
         tree_total += tree.steps;

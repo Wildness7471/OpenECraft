@@ -70,7 +70,7 @@ pub fn builtin() -> Vec<Check> {
         entry("harnesses", tr_const!("Harnesses"), check_harnesses),
         entry("open_wire_ends", tr_const!("Open wire ends"), |prj, _| check_open_wire_ends(prj)),
         entry("moved_lines", tr_const!("Lines left by a move"), |prj, _| check_moved_lines(prj)),
-        entry("expensive_formats", tr_const!("Expensive formats"), |prj, _| check_expensive_formats(prj)),
+        Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), |db| check_expensive_formats(db)),
         Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.scheme_usage()), |(db, used)| db.unused_schemes(used).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name)).collect()),
     ]
 }
@@ -339,9 +339,10 @@ fn check_open_wire_ends(prj: &Project) -> Vec<Issue> {
 
 /// The block properties whose format is estimated to take more steps than
 /// [`openecraft_core::block_format::EXPENSIVE_STEPS`] (the budget of a format is five times that).
-fn check_expensive_formats(prj: &Project) -> Vec<Issue> {
+/// Reads the definitions only; PR 5 adds the set counts of the project to the declared reads.
+fn check_expensive_formats(db: &openecraft_core::properties::Library) -> Vec<Issue> {
     let limit = openecraft_core::block_format::EXPENSIVE_STEPS;
-    openecraft_core::block_format::expensive(prj)
+    openecraft_core::block_format::expensive_in(db)
         .into_iter()
         .map(|(key, steps)| openecraft_core::issue!(Severity::Warning, None, "The format of {} takes about {} steps, more than {}", key, steps, limit))
         .collect()

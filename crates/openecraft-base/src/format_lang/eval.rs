@@ -18,7 +18,7 @@ pub const MAX_SIZE: usize = 100_000;
 /// How much weight (see [`MAX_SIZE`]) a step pays for: copying, comparing or making a value
 /// of this weight costs a step more, so that memory and time stay in proportion to the
 /// budget whatever the values are. A number, a boolean or a short text costs nothing extra.
-const WEIGHT_PER_STEP: usize = 100;
+pub(super) const WEIGHT_PER_STEP: usize = 100;
 
 /// One step of a path with its evaluated index: `connection_points[2]` is
 /// `Step { name: "connection_points", index: Some(Num(2)) }`.

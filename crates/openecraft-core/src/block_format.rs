@@ -143,29 +143,44 @@ pub const EXPENSIVE_STEPS: u64 = format_lang::DEFAULT_BUDGET / 5;
 /// that is no set. Every hop and property of today (`part`, `device`, the properties) leads
 /// to one value; a set-valued hop (the functions of a device, the connection points of a
 /// function) gives its largest count in the project here, so the estimate grows with it.
-fn set_size(_prj: &Project, _name: &str) -> u64 {
+fn set_size(_name: &str) -> u64 {
     1
 }
 
 /// The estimated steps of a compiled format in this project (its longest way through, each
 /// set read weighted by the largest the set may be). What the block properties it reads
 /// spend is not in it.
-pub fn estimate(prj: &Project, program: &Program) -> u64 {
-    format_lang::estimate(program, &|name| set_size(prj, name))
+pub fn estimate(_prj: &Project, program: &Program) -> u64 {
+    estimate_sets(program)
+}
+
+/// [`estimate`] from what the declared reads of a check hold: the set sizes need no project
+/// today (PR 5 adds the set counts to the reads).
+fn estimate_sets(program: &Program) -> u64 {
+    format_lang::estimate(program, &set_size)
 }
 
 /// The estimate for the format of a definition; `None` for a definition without a format or
 /// whose text does not parse.
-pub fn cost(prj: &Project, d: &PropDef) -> Option<u64> {
+pub fn cost(_prj: &Project, d: &PropDef) -> Option<u64> {
+    cost_of(d)
+}
+
+fn cost_of(d: &PropDef) -> Option<u64> {
     if d.format.is_empty() {
         return None;
     }
-    program(&d.format.text, &d.format.bindings).ok().map(|p| estimate(prj, &p))
+    program(&d.format.text, &d.format.bindings).ok().map(|p| estimate_sets(&p))
 }
 
 /// The definitions whose format is estimated above [`EXPENSIVE_STEPS`]: key and estimate.
 pub fn expensive(prj: &Project) -> Vec<(String, u64)> {
-    prj.property_db.properties.iter().filter_map(|d| cost(prj, d).filter(|c| *c > EXPENSIVE_STEPS).map(|c| (d.key.clone(), c))).collect()
+    expensive_in(&prj.property_db)
+}
+
+/// [`expensive`] from the definitions alone, the reads of the declared check.
+pub fn expensive_in(db: &crate::properties::Library) -> Vec<(String, u64)> {
+    db.properties.iter().filter_map(|d| cost_of(d).filter(|c| *c > EXPENSIVE_STEPS).map(|c| (d.key.clone(), c))).collect()
 }
 
 /// What checking the text of a format found.
@@ -198,11 +213,19 @@ pub fn check(prj: &Project, class: ObjectClass, text: &str) -> Checked {
                 }
             }
             Ok(None) if matches!(names.as_slice(), [n] if n == "pi" || n == "e") => {}
-            Ok(None) => errors.push(tr_fmt!("Unknown property {} in the format", names.join("."))),
-            Err(m) => errors.push(m),
+            Ok(None) => {
+                let m = tr_fmt!("Unknown property {} in the format", names.join("."));
+                if !errors.contains(&m) {
+                    errors.push(m);
+                }
+            }
+            Err(m) => {
+                if !errors.contains(&m) {
+                    errors.push(m);
+                }
+            }
         }
     }
-    errors.dedup();
     let cost = estimate(prj, &format_lang::compile(&expr, &Options::default()));
     Checked { errors, cost, reads }
 }

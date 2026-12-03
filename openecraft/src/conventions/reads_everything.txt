@@ -16,7 +16,6 @@ check connectors
 check devices
 check duct_fill
 check emc
-check expensive_formats
 check ferrule_sizes
 check field_wiring
 check fluid_and_process

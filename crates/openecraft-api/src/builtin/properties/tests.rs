@@ -434,3 +434,28 @@ fn block_properties_are_defined_evaluated_renamed_and_bounded_through_the_regist
     assert_eq!(e["text"], "#ERR");
     assert!(e["errors"][0].as_str().unwrap().contains("10000"), "{e}");
 }
+
+#[test]
+fn the_expensive_formats_check_runs_through_the_plugins() {
+    use openecraft_core::block_format::EXPENSIVE_STEPS;
+    use openecraft_core::properties::{define, FormatDef, Group, ObjectClass, PropDef};
+    let block = |key: &str, items: usize| PropDef {
+        key: key.into(),
+        name: key.into(),
+        class: ObjectClass::Device,
+        group: Group::User,
+        override_levels: vec!["library".into()],
+        format: FormatDef { text: format!("join(\",\", {})", vec!["1"; items].join(", ")), ..Default::default() },
+        ..Default::default()
+    };
+    let found = |s: &Session| {
+        let prj = s.project().unwrap();
+        let an = openecraft_core::analysis::Analysis::build(prj);
+        s.plugins.check(prj, &an).into_iter().filter(|i| i.check == "expensive_formats").count()
+    };
+    let mut s = new_session();
+    define(s.project_mut().unwrap(), block("user.cheap", 100)).unwrap();
+    assert_eq!(found(&s), 0);
+    define(s.project_mut().unwrap(), block("user.dear", EXPENSIVE_STEPS as usize)).unwrap();
+    assert_eq!(found(&s), 1);
+}
