@@ -17,10 +17,11 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 
 - **Connections are derived, never stored.** A wire is drawn geometry on its page; `Analysis` builds the netlist,
   connections, wiring and reports in memory. Storage has no effect on their speed.
-- **Measured** on the 500-page, 20,000-device project of `storage/folder/tests.rs` (release build, 4 cores): the full
-  netlist builds in 10 ms and a full analysis in about 350 ms; a split project saves one changed page in 99 ms and
-  one changed device in 191 ms, writing only that file; it opens in 1.3 s (22,561 files) against 0.45 s for the single
-  `.oec` file.
+- **Measured** on the 500-page, 20,000-device project of `storage/folder/tests.rs` (release build, 4 cores, 2 to 3
+  runs, [storage.md](../architecture/storage.md#speed-of-the-storage-layer)): the full netlist builds in 10 to 11 ms
+  and a full analysis in 0.35 to 0.6 s; a split project saves one changed page in 99 to 141 ms and one changed
+  device in 191 to 295 ms, writing only that file; it opens in 1.3 to 1.9 s (22,561 files) against 0.45 to 0.66 s
+  for the single `.oec` file.
 - **Nothing a database offers is impossible with files.** Every database feature on the roadmap has a file-based
   equivalent (table below). The cost is building some of it ourselves, mainly the operation journal and an open
   cache.

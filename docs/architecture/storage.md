@@ -298,17 +298,25 @@ done before it is, a bad text merge, or a project copied while it is open. Again
 
 ## Speed of the storage layer
 
-Measured on the synthetic project of `storage/folder/tests.rs` (release, 4 cores), with today's split format (one
-file per record, single-line files):
+Measured on the synthetic project of `storage/folder/tests.rs` (`large_project_timings`, release, 4 cores, Linux
+container on ext4), with today's split format (one file per record, single-line files). Ranges are the lowest and
+highest of 2 to 3 runs on 2026-12-02 and 2026-12-03; the container's disk is noisy, so take them as orders of
+magnitude, not budgets:
 
-| Project | Files | First save | Save, one device changed | Save, nothing changed | Open |
-| --- | --- | --- | --- | --- | --- |
-| 500 pages, 20,000 devices (2026-12-02) | 22,561 | – | 191 ms | – | 1.3 s (single file: 0.45 s) |
-| 2,000 pages, 80,000 devices (2026-12-03) | 84,065 | 15 s | 1,113 ms | 538 ms | – |
+| Project | Files | First save | Save, one page changed | Save, one device changed | Save, nothing changed | Open split / single `.oec` | Netlist | Full analysis |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 500 pages, 20,000 devices | 22,561 | 0.7–2.5 s | 99–141 ms | 191–295 ms | 104–114 ms | 1.3–1.9 s / 0.45–0.66 s | 10–11 ms | 0.35–0.6 s |
+| 2,000 pages, 80,000 devices | 84,065 | 7–28 s | 471–546 ms | 871–1,113 ms | 415–538 ms | 2.3–6.5 s / 0.64–0.72 s | 45–74 ms | 6.1–6.3 s |
 
-A changed page saves in 99 ms at 500 pages and the full netlist builds in 10 ms. A save still compares the whole
-project to find what changed, so it grows with the project; the operation journal (3.26) and grouped files (3.25)
-make it depend only on what changed, and plan 3.25 PR 6 repeats these measurements at 500, 2,000 and 5,000 pages.
+- A save still compares the whole project to find what changed, so even a save with nothing changed grows with the
+  project; the operation journal (3.26) and grouped files (3.25) make it depend only on what changed.
+- Opening reads every file: the split files cost about 20 to 70 µs each over the single file at 2,000 pages.
+- Full analysis is the steepest curve (4 times the pages, about 10 times the time, and the cache of a one-page change
+  barely helps): incremental analysis (2.4) matters more for speed than anything in storage.
+- Every file takes at least one 4 KB block: 80,000 device files of 95 bytes each used 315 MB on disk for 7.4 MB of
+  data; the same records in 79 group files used 7.7 MB (measured 2026-12-03).
+- The synthetic pages are light (57 MB of JSON at 2,000 pages against 49 MB at 500), so real projects will be slower
+  to analyse and save. Plan 3.25 PR 6 repeats the measurements at 500, 2,000 and 5,000 pages.
 
 | Decision | Why |
 | --- | --- |

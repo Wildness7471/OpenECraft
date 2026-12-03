@@ -39,8 +39,9 @@ stays fast at any project size.
   `dimensions`, `images`, `document`) in one struct and one file.
 - **Folder:** `store/layout.rs` (`ProjectFolder`, `FOLDER_LAYOUT`) writes the split files beside `library/`,
   `documents/`, `models/`; the merge driver is `merge_project_file` (record by record over the split files).
-- **Measured** (synthetic project of `storage/folder/tests.rs`, 2,000 pages, 80,000 devices): 84,065 files, 15 s for
-  the first save, 1,113 ms to save one changed device, 538 ms for a save with nothing changed.
+- **Measured** (synthetic project of `storage/folder/tests.rs`, 2,000 pages, 80,000 devices): 84,065 files, 7 to 28 s for
+  the first save, 871 to 1,113 ms to save one changed device, 415 to 538 ms for a save with nothing changed, 2.3 to
+  6.5 s to open (ranges of 3 runs, [storage.md](../../architecture/storage.md#speed-of-the-storage-layer)).
 
 ## Target
 
@@ -78,7 +79,7 @@ Plant A/
 - **Group size 1,024** for every kind. A device record is about 80 bytes on one line today (`{"parts":[…],
   "description":""}`), about 200 to 300 bytes in the canonical form and up to 1 to 2 KB once it carries properties,
   so a group file is roughly 0.2 to 2 MB. A fold rewrites the whole group, so the write cost grows with the group
-  size (a few ms at 1,024); the file count barely matters for records (80,000 devices are 79 files at 1,024 against
+  size (a few ms at 1,024, an estimate PR 6 measures); the file count barely matters for records (80,000 devices are 79 files at 1,024 against
   2,000 to 4,000 page files) and the open cache hides it. 4,096 would save about 60 files but make every fold write
   up to 8 MB and the files slow to read in an editor; 256 would add files and gain nothing. PR 6 measures 256, 1,024
   and 4,096 and confirms the default; a kind whose records grow large (cables with many cores) may get a smaller
@@ -145,8 +146,8 @@ would hold devices of `+CAB2`. Finding stays easy without either:
   [ADR 0001](../../adr/0001-object-ids.md) (`client × 2⁴⁷ + counter`); the strings exist only in the files and are
   read once on open (not at all from the open cache). Reasons: readable (whose object it is), safe in JavaScript,
   which loses precision above 2⁵³, easy to search (`grep '"3.17"'`). Measured: reading a million records with two IDs
-  each took 111 ms with numbers and 111 ms with strings (serde_json, release build), and the files were 11 % smaller
-  with strings. Readers of layout 1 numbers keep working through the conversion.
+  each took the same time within the noise, a median of 120 to 124 ms over 15 runs with numbers and 124 ms with
+  strings (serde_json, release build), and the files were 10 % smaller with strings. Readers of layout 1 numbers keep working through the conversion.
 - Objects that people rename (devices, functions, pages, cables, structure identifiers) are referenced by ObjectId
   (plan 2.2's store form). Parts by part number and library items by key, both stable by design; properties by name.
 - A record's name or tag is its second line, so `grep '"tag": "-K1"' data/devices` finds it.
