@@ -250,6 +250,10 @@ impl Plugins {
                     let _ = ctx.edit(|p| {
                         let kept = openecraft_core::structure_boxes::follow(p, before);
                         let glands = openecraft_core::routing3d::glands::follow(p, before);
+                        // An identifier the renamed devices no longer use is dropped in this step.
+                        if sync_ids {
+                            p.sync_device_ids();
+                        }
                         done = Some((kept, glands));
                         Ok(())
                     });
@@ -271,7 +275,11 @@ impl Plugins {
         }
         let (kept, glands) = fixups.unwrap_or_else(|| {
             let kept = openecraft_core::structure_boxes::follow(prj, history.committed());
-            (kept, openecraft_core::routing3d::glands::follow(prj, history.committed()))
+            let glands = openecraft_core::routing3d::glands::follow(prj, history.committed());
+            if sync_ids {
+                prj.sync_device_ids();
+            }
+            (kept, glands)
         });
         if let Some(map) = value.as_object_mut() {
             if !kept.is_empty() {
