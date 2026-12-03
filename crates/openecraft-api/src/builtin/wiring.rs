@@ -231,7 +231,7 @@ fn set_wire_numbering(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn harness_nailboard(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = a.req("harness");
-    let an = Analysis::checked(prj);
+    let an = openecraft_analysis::checked_analysis(prj);
     let nb = openecraft_core::nailboard::layout(prj, &an, tag).ok_or_else(|| tr_fmt!("Harness {} has no wires", tag))?;
     let branches: Vec<Value> = nb
         .branches

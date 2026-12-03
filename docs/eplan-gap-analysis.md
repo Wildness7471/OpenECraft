@@ -750,13 +750,13 @@ outside the project.
 | 6 | EPLAN project import | open | Needs export files from an EPLAN installation to build and test against (see below) |
 
 **Incremental analysis.** The netlist is built from a scan per page (its connection
-points joined by wires and symbol bridges), kept in `analysis::Cache` with a fingerprint
-of the page's wires and symbols; only changed pages are scanned again, the assembly of
+points joined by wires and symbol bridges), kept as `page_scan` queries of `analysis::QueryDb`
+(`openecraft-query`); only changed pages are scanned again, the assembly of
 the nets over the pages stays global. The 3D routing is kept there too and reused while
 its routes, the wiring, the language and the project apart from its pages stay the same
 (an edit of the schematic: 25 ms instead of 3.8 s for the building services example).
 After an edit that changes routes the editor builds the analysis without searching
-them (`Analysis::build_kept`: the earlier cables and tubes stand in, `routes_pending`)
+them (`QueryDb::analyse_kept`: the earlier cables and tubes stand in, `routes_pending`)
 and searches them on another thread; the result goes into the cache and the analysis
 is built again with it (a layout edit there: 30 ms, the routes follow about 4 s later).
 The point-to-point connections are computed once

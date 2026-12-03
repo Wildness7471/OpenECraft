@@ -17,9 +17,9 @@ rstar = "0.12"
 miniz_oxide = "0.8"
 sha2 = "0.10"
 
+[features]
+# The test kit (`testkit`) for the tests of crates above core that build projects the way core tests do.
+testkit = []
+
 [dev-dependencies]
 png = "0.18"
-
-[[bench]]
-name = "speed"
-harness = false

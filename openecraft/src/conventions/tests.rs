@@ -346,27 +346,26 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
     ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table"]),
-    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table", "testkit"]),
-    ("testkit", &["analysis", "ext", "geom", "model", "parts", "reports", "symbols"]),
+    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "strips", "symbols", "table"]),
+    ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
     ("analysis", &["changes", "ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
-    ("checks", &["analysis", "cabledef", "climate", "conndef", "device_boxes", "electrofluid", "emc", "ext", "fluid", "frame", "grid", "harness", "index", "installation", "integration", "issue", "letter_codes", "loads", "model", "mounting", "netlist", "panel", "parts", "pinout", "plc", "plc_hw", "plugs", "potentials", "preplanning", "process", "production", "reports", "routing3d", "rules", "safety", "shortcircuit", "singleline", "sizing", "strips", "structure", "structure_boxes", "symbols", "translation", "wirenum", "wiring"]),
-    ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "tables", "text"]),
+    ("checks", &["issue", "model"]),
     ("ext", &["analysis", "engine", "issue", "model", "params", "report_queries", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
-    ("exporters", &["aml", "analysis", "dxf", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
+    ("exporters", &["aml", "analysis", "dxf", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "svg", "table", "translation", "wire_machines", "xlsx"]),
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
-    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "testkit", "text"]),
+    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "text"]),
     ("pdf_comments", &["geom", "model", "review"]),
     ("page_select", &["model", "structure"]),
     ("settings_scheme", &["model"]),
     ("macro_boxes", &["geom", "macros", "model", "ops"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
     ("preplanning", &["index", "issue", "macros", "model", "structure"]),
-    ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "testkit", "text"]),
+    ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
     ("dxf_import", &["frame", "geom", "model", "ops", "symbols"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("importers", &["epr", "ext", "params"]),
@@ -381,14 +380,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["analysis", "document", "ext", "model", "pdf", "storage", "testkit", "zip"]),
+    ("archive", &["analysis", "document", "ext", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "storage", "testkit", "zip"]),
+    ("store", &["archive", "model", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
-    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols", "testkit"]),
+    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
     ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
@@ -464,6 +463,17 @@ fn core_does_not_depend_on_the_heavy_formats() {
     for heavy in ["acadrust", "png", "epaint_default_fonts", "openecraft-fonts", "openecraft-jt", "openecraft-xt", "openecraft-formats"] {
         assert!(!normal.lines().any(|l| l.trim_start().starts_with(&format!("{heavy} "))), "openecraft-core depends on {heavy}");
     }
+}
+
+/// `openecraft-analysis` sits directly above core and takes only what core takes itself
+/// (the texts and the part model): it holds the built-in registries and everything that
+/// needs them.
+#[test]
+fn analysis_depends_only_on_core() {
+    let manifest = std::fs::read_to_string(root().join("crates/openecraft-analysis/Cargo.toml")).unwrap();
+    let normal = manifest.split("[dev-dependencies]").next().unwrap();
+    let deps: Vec<&str> = normal.split("[dependencies]").nth(1).unwrap().lines().filter_map(|l| l.split(" =").next().filter(|_| l.contains('='))).collect();
+    assert_eq!(deps, ["openecraft-core", "openecraft-i18n", "openecraft-parts"], "openecraft-analysis may depend on openecraft-core, -i18n and -parts only");
 }
 
 #[test]
@@ -789,20 +799,18 @@ check a
 ", "check"), ["check a"]);
 }
 
-/// The built-in checks and reports are registries that move to their own crate
+/// The built-in checks and reports are registries of `openecraft-analysis`
 /// (`docs/roadmap`, 2.45): the non-test code of core takes the reports and the analysis
-/// it draws from its caller. Only the registry modules and the test kit name them.
+/// it draws from its caller and names none of them.
 #[test]
 fn core_code_does_not_call_the_builtin_checks_and_reports() {
     const NAMES: [&str; 5] = ["with_builtin", "checks::builtin", "reports::builtin", "run_builtin", "Analysis::checked"];
-    const REGISTRIES: [&str; 4] = ["checks.rs", "reports.rs", "checks", "reports"];
     let src = core_src();
     let mut found = Vec::new();
     for file in rust_files(&src) {
         let rel = file.strip_prefix(&src).unwrap();
-        let first = rel.components().next().unwrap().as_os_str().to_string_lossy().to_string();
         let name = file.file_name().unwrap().to_string_lossy().to_string();
-        if name == "tests.rs" || name == "testkit.rs" || rel.components().any(|c| c.as_os_str() == "tests") || REGISTRIES.contains(&first.as_str()) {
+        if name == "tests.rs" || name == "testkit.rs" || rel.components().any(|c| c.as_os_str() == "tests") {
             continue;
         }
         let text = std::fs::read_to_string(&file).unwrap();
@@ -815,4 +823,68 @@ fn core_code_does_not_call_the_builtin_checks_and_reports() {
     assert!(found.is_empty(), "core code must take the checks and reports from its caller:
 {}", found.join("
 "));
+}
+
+/// The ratchet of panes on `App` (`panes_on_app.txt`, roadmap 2.46): a pane takes the session and its own
+/// state, not `&mut App`. A pane function on `App` that is not on the list fails the test, so does a count
+/// that rose or fell (lower the number).
+const PANES_ON_APP: &str = include_str!("panes_on_app.txt");
+
+/// Pane functions of a source text that are methods of the app: `fn <name>_pane(&mut self, ui: &mut egui::Ui`.
+/// Pane functions on `App`: `fn <name>_pane`, plus the two `pane_content` arms with other names
+/// (`navigator`, `start_page`), whatever the line breaks and the spelling of `egui::Ui`.
+fn app_panes(text: &str) -> usize {
+    let code: String = text.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join(" ");
+    let code = code.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(");
+    code.split("fn ")
+        .skip(1)
+        .filter(|rest| {
+            let name = rest.split('(').next().unwrap_or("");
+            (name.ends_with("_pane") || name == "navigator" || name == "start_page")
+                && (rest[name.len()..].starts_with("(&mut self, ui: &mut egui::Ui") || rest[name.len()..].starts_with("(&mut self, ui: &mut Ui"))
+        })
+        .count()
+}
+
+fn pane_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (path, &n) in found {
+        match listed.get(path) {
+            None => problems.push(format!("{path}: {n} pane function(s) taking `&mut App`, not on the list: take the `Session` and the pane's own state instead")),
+            Some(&l) if n > l => problems.push(format!("{path}: {n} pane functions on App, {l} listed: do not add panes that take `&mut App`")),
+            Some(&l) if n < l => problems.push(format!("{path}: only {n} pane functions on App, {l} listed: lower the count in panes_on_app.txt to {n}")),
+            _ => {}
+        }
+    }
+    problems.extend(listed.iter().filter(|(p, _)| !found.contains_key(*p)).map(|(p, l)| format!("{p}: no pane function on App left, {l} listed: remove the line from panes_on_app.txt")));
+    problems
+}
+
+#[test]
+fn panes_taking_the_app_are_on_the_list() {
+    let found: BTreeMap<String, usize> = all_rust_files()
+        .into_iter()
+        .filter(|p| !is_test_file(p) && display(p).starts_with("openecraft/src/app"))
+        .map(|p| (display(&p), app_panes(&std::fs::read_to_string(&p).unwrap())))
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    let problems = pane_problems(&found, &listed_writes(PANES_ON_APP));
+    assert!(problems.is_empty(), "panes on App (openecraft/src/conventions/panes_on_app.txt):\n{}", problems.join("\n"));
+}
+
+#[test]
+fn the_pane_ratchet_fails_a_new_pane_and_a_stale_count() {
+    let text = "impl App {\n    pub(super) fn a_pane(&mut self, ui: &mut egui::Ui) {}\n    // fn b_pane(&mut self, ui: &mut egui::Ui)\n}\npub(super) fn c_pane(session: &mut Session, ui: &mut egui::Ui) {}
+fn navigator(
+    &mut self,
+    ui: &mut Ui,
+    idx: &Index) {}
+fn start_page(&mut self, ui: &mut egui::Ui) {}
+fn navigator_header(&mut self, ui: &mut egui::Ui) {}";
+    assert_eq!(app_panes(text), 3);
+    let listed = listed_writes("a.rs 2\nb.rs 1\n");
+    let found = BTreeMap::from([("a.rs".to_string(), 3), ("new.rs".to_string(), 1)]);
+    assert_eq!(pane_problems(&found, &listed).len(), 3);
+    assert!(pane_problems(&BTreeMap::from([("a.rs".to_string(), 1), ("b.rs".to_string(), 1)]), &listed)[0].contains("lower the count"));
+    assert!(pane_problems(&listed, &listed).is_empty());
 }

@@ -167,11 +167,6 @@ pub fn drawing_svg(w: f32, h: f32, f: impl FnOnce(&mut SvgDraw)) -> String {
     d.out
 }
 
-#[cfg(test)]
-pub fn page_svg(prj: &Project, page_i: usize) -> String {
-    page_svg_with(prj, &crate::testkit::builtin_analysis(prj), page_i)
-}
-
 /// One page as SVG, drawn with the host's analysis (its reports, its index).
 pub fn page_svg_with(prj: &Project, an: &Analysis, page_i: usize) -> String {
     page_svg_mode(prj, an, page_i, OutputMode::Colour)
@@ -194,13 +189,6 @@ pub fn page_svg_mode(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMo
     }
     d.out.push_str("</svg>\n");
     d.out
-}
-
-/// All pages in one HTML file, one page per printed sheet (A3 landscape).
-/// Open in a browser and print to PDF.
-#[cfg(test)]
-pub fn print_document(prj: &Project) -> String {
-    print_document_with(prj, &crate::testkit::builtin_analysis(prj))
 }
 
 /// All pages as HTML, drawn with the host's analysis.

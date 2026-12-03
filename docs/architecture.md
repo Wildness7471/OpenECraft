@@ -13,6 +13,7 @@ openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
                   ├─► openecraft-base (foundations of the model; i18n, parts)
                   └─► openecraft-core (re-exports openecraft-base) ─► openecraft-formats (PDF, DWG, 3D exports; + fonts, jt, xt)
+                           │                                  └─► openecraft-analysis (built-in check and report registries, the analysis with them and the exports that need it)
                            │                                  └─► openecraft-api ─► editor, cli
                            └─► project-server, view, session, ... (no acadrust, no fonts)
                            │                 ▲
@@ -74,6 +75,23 @@ openecraft-api ─► openecraft-assistant (AI providers, agent loop, tools for 
   lookup) live in `openecraft_client::vault`. The editor (`openecraft/src/vault.rs`) runs
   the jobs in the background, the command line (`cli/src/vault.rs`) blocking; item
   links reach the project through the PLM connector of `openecraft_core::integration`.
+
+## Analysis outside `openecraft-core`
+
+`openecraft-analysis` depends on core (and the i18n and parts crates core takes too). It
+holds the built-in check registry (`checks::builtin`, the implementations only it uses and
+`run_builtin`), the built-in report registry (`reports::builtin` with the report tables),
+the analysis built with them (`builtin_analysis`, `checked_analysis`) and the exports that
+need an analysis (`page_svg`, `pages_dxf`, `archive`, `verify`). Core code takes the
+analysis and the reports from its callers and never names the built-in registries (a
+convention test enforces it); the tests of core that need them live in the unit tests
+of the moved modules or in `crates/openecraft-analysis/tests/it`, which may use core's
+`testkit` through its feature of the same name. Core keeps what the registries share
+with the rest of the project: the check settings (`checks`: levels, switched off checks,
+accepted messages, scheme files), the registry types (`ext`), `Analysis` with its
+query databases (`CheckQueries` in `QueryDb`, `ReportDb` in `Analysis`: the analysis owns
+the caches of the reports and checks a host registers, so they cannot leave core) and the
+production wire list, which a core exporter writes.
 
 ## Formats outside `openecraft-core`
 
@@ -137,7 +155,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts), `engine` (owns a project, changes it by
    transactions of typed operations with a log and per-client undo; the interim
-   `Legacy` patch op, the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Update, Move, Reorder over hidden object ids, Device and PartRow over the device and part tables and SetField over a project field, `PropRef`, `page_ops`); `engine::Ctx` (`engine/ctx.rs`) is what a built-in command works on: `ctx.project()` reads, `ctx.set` / `create` / `delete` make typed ops, `ctx.edit(|p| ..)` runs a core function that takes a `&mut Project` and turns what it did to the pages, the device rows (`TypedOp::Device`, by tag) and the project parts (`TypedOp::PartRow`, by index) into typed ops (an error for anything else), `ctx.legacy_edit` records the rest as one `Legacy` op (counted by the write guard). A command registered with `Registry::command_ctx` / a `CtxSpec` table (`builtin::add_ctx_commands`) is run by `Plugins::run_txn` through a `Ctx`, and its ops are the step; one listed in `builtin::TYPED` (one line per area) must not need `legacy_edit`: `Engine::apply_over` panics in debug and test builds when its step holds a `Legacy` op. An area PR moves its commands from the `Spec` table to a `CtxSpec` table, lists them in `TYPED` and lowers its line of `legacy_writes.txt`; what typed ops cannot express yet (project side tables, other kinds of objects) waits for ops of its own; `TypedOp::SetField` sets one top-level project field as a whole (old value checked, keyed as `Input::Area`) and `ctx.edit` uses it for the fields of `engine::FIELD_OPS` (the section table, the cross reference settings, the structure management, the id counter, the cable table, the device ids, the user symbols, the wire settings, the property values and definitions, the panel layout and the terminal strips, the wire numbering, the labeling settings, the wiring and mounting marks), and `MacroBox` is an object kind, so the section commands, `renumber_pages` with sections, `set_cross_references` and the structure commands that only change those are typed; still on `legacy_edit`, so out of `TYPED`: `set_page` with a structure change and `rename_structure` (renaming devices and cables reaches beyond the pages), `add_structure_box` and `update_structure_box` (the devices follow the box), and of the devices area `rename_device`, `delete_device`, `rename_symbol_device` and `renumber_devices` (they also change the layout, the cables and the device ids), while `add_device_part`, `set_device_part_quantity` and `add_accessory` are typed; of the wiring area `renumber_wires`, `set_wire_numbering`, `mark_wire`, `set_marking_scheme`, `mark_mounted` and `remove_old_wiring_marks` are typed, while `set_termination` and `set_ferrules` stay on `legacy_edit` until the panel layout has ops of its own (the others of its file only read); the drawing commands are all typed (`drawing.rs`), with every command run through `ctx.edit`, the ones that change only what the field ops and page objects express; a drawing command that touches another project field (harnesses, potentials, wire numbering) fails in `ctx.edit` and would have to use `legacy_edit` and leave `TYPED` (none does yet); `ops::emit` turns the edits of `ops` into them, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
+   `Legacy` patch op, the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Update, Move, Reorder over hidden object ids, Device and PartRow over the device and part tables and SetField over a project field, `PropRef`, `page_ops`); `engine::Ctx` (`engine/ctx.rs`) is what a built-in command works on: `ctx.project()` reads, `ctx.set` / `create` / `delete` make typed ops, `ctx.edit(|p| ..)` runs a core function that takes a `&mut Project` and turns what it did to the pages, the device rows (`TypedOp::Device`, by tag) and the project parts (`TypedOp::PartRow`, by index) into typed ops (an error for anything else), `ctx.legacy_edit` records the rest as one `Legacy` op (counted by the write guard). A command registered with `Registry::command_ctx` / a `CtxSpec` table (`builtin::add_ctx_commands`) is run by `Plugins::run_txn` through a `Ctx`, and its ops are the step; one listed in `builtin::TYPED` (one line per area) must not need `legacy_edit`: `Engine::apply_over` panics in debug and test builds when its step holds a `Legacy` op. An area PR moves its commands from the `Spec` table to a `CtxSpec` table, lists them in `TYPED` and lowers its line of `legacy_writes.txt`; what typed ops cannot express yet (project side tables, other kinds of objects) waits for ops of its own; `TypedOp::SetField` sets one top-level project field as a whole (old value checked, keyed as `Input::Area`) and `ctx.edit` uses it for the fields of `engine::FIELD_OPS` (the section table, the cross reference settings, the structure management, the id counter, the cable table, the device ids, the user symbols, the wire settings, the property values and definitions, the panel layout and the terminal strips, the wire numbering, the labeling settings, the wiring and mounting marks, the potentials with the wire defaults and colours, the project languages, the template definition, the check settings, the integration profiles, the pre-planning and the report blocks), and `MacroBox` is an object kind, so the section commands, `renumber_pages` with sections, `set_cross_references` and the structure commands that only change those are typed; still on `legacy_edit`, so out of `TYPED`: `set_page` with a structure change and `rename_structure` (renaming devices and cables reaches beyond the pages), `add_structure_box` and `update_structure_box` (the devices follow the box), and of the devices area `rename_device`, `delete_device`, `rename_symbol_device` and `renumber_devices` (they also change the layout, the cables and the device ids), while `add_device_part`, `set_device_part_quantity` and `add_accessory` are typed; of the wiring area `renumber_wires`, `set_wire_numbering`, `mark_wire`, `set_marking_scheme`, `mark_mounted` and `remove_old_wiring_marks` are typed, while `set_termination` and `set_ferrules` stay on `legacy_edit` until the panel layout has ops of its own (the others of its file only read); the commands of the small areas (plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle) that change the project are typed too, except `import_kicad_board` and `import_kicad_symbols`, which the command line still calls with a `&mut Project`; the drawing commands are all typed (`drawing.rs`), with every command run through `ctx.edit`, the ones that change only what the field ops and page objects express; a drawing command that touches another project field (harnesses, potentials, wire numbering) fails in `ctx.edit` and would have to use `legacy_edit` and leave `TYPED` (none does yet); `ops::emit` turns the edits of `ops` into them, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
 5. Feature logic and page editing: `ops`, `letter_codes` (the letters of device tags after IEC 81346-2: object classes of devices from their own class, symbol or part, schemes with classes of their own, the letters of new devices, conversion), `routing` (schematic wires: routes, wires that follow a move), `arrange` (align, distribute, multiple copy), `device_boxes` (freely drawn device boxes and their device connection points; `ops` uses it for new points), `grips` (the grips of a selected shape, image, dimension, structure or device box: what dragging one changes; turning shapes, images and texts; `grips::symbol`: the same for the elements of a symbol in the symbol editor), `panel`, `electrical`, `installation` (outlets, switches and lights in the rooms and the final circuits feeding them: cable lengths, voltage drops, spare protective devices), `fluid`, `plc`,
    `plc_hw`, `field`, `routing3d`, `strips`, `plugs`, `pinout` (connector faces, flat cables), `harness`, `marking`, `forms`,
    `inspection` (the inspection and test report: its data, visual inspection and
@@ -191,9 +209,13 @@ refer to each other (the registry kinds take an `&Analysis`).
   history, the analysis (rebuilt after committed changes and language changes, with the
   reports and checks of the registry), the device index, the saved revision and the
   file name. It has no UI code and is unit tested; `App` adds the windows. The
-  analysis is incremental: `analysis::Cache` keeps the netlist scan of every page
-  (`netlist::Scans`, keyed by page id and a fingerprint of its wires and symbols), so
-  a change scans only the changed pages again; the checks run on several threads where
+  analysis is incremental: it owns a `analysis::QueryDb`, the query databases of the
+  index, the netlists, the panel wiring, the routing, the reports and the checks
+  (`openecraft-query`; there is no other path: a one-off `Analysis::build` runs the
+  same queries on a fresh `QueryDb`), so a change recomputes only the queries that
+  read it, and a page is scanned again only when its own page scan query is out of
+  date; the property test `crates/openecraft-analysis/tests/it/incremental.rs` compares
+  the kept results after random edits with a fresh recompute; the checks run on several threads where
   the platform has them (`analysis::par_map`, sequential in the browser).
 - `openecraft/src/autosave.rs` keeps the autosaved project and parts database in the
   app's `openecraft_ui::io::Store` (a file per key on the desktop, IndexedDB in the
@@ -203,7 +225,7 @@ refer to each other (the registry kinds take an `&Analysis`).
   (exports with an analysis of their own from `Session::snapshot`, reading model and
   parts files); `App` applies the results when they are there. After an edit that
   changes routes the session searches the 3D routing on another thread as well
-  (`Analysis::build_kept`, `routes_pending`). Without threads (the browser) the work
+  (`QueryDb::analyse_kept`, `routes_pending`). Without threads (the browser) the work
   is done at once.
 - `openecraft/src/updater.rs` updates the installed editor from the GitHub releases on a
   thread of its own (`openecraft_client::update`: the latest release, versions, the file
@@ -254,8 +276,8 @@ refer to each other (the registry kinds take an `&Analysis`).
 2. Logic: a module in the feature layer with its tests in `<module>/tests.rs`.
 3. Checks, reports, exports, commands: registry entries (`openecraft_api::Registry`,
    see `docs/plugins.md`), so that the editor, the command line and the MCP server
-   offer them at once. A built-in check goes into `openecraft_core::checks::builtin`,
-   a built-in report into `reports::builtin` (one `ReportKind` with a name and title
+   offer them at once. A built-in check goes into `openecraft_analysis::checks::builtin`,
+   a built-in report into `openecraft_analysis::reports::builtin` (one `ReportKind` with a name and title
    key), a built-in export into `exporters::builtin`; the built-in plugins of
    `openecraft-api` publish these lists. A command on the project is an entry of the
    `COMMANDS` table of its area in `crates/openecraft-api/src/builtin/<area>.rs`
@@ -312,11 +334,11 @@ every fourth with a terminal and a cable with its core) or, every 50th page, a r
 tags are unique and the seed only varies the number of branches, so a project is the same
 on every machine.
 
-    cargo bench -p openecraft-core --bench speed             # 1,000 pages
-    cargo bench -p openecraft-core --bench speed -- all      # 1,000 and 5,000 pages
-    cargo bench -p openecraft-core --bench speed -- 5000     # one size
+    cargo bench -p openecraft-analysis --bench speed             # 1,000 pages
+    cargo bench -p openecraft-analysis --bench speed -- all      # 1,000 and 5,000 pages
+    cargo bench -p openecraft-analysis --bench speed -- 5000     # one size
 
-`crates/openecraft-core/benches/speed.rs` (no benchmark crate: the median of a few runs of a
+`crates/openecraft-analysis/benches/speed.rs` (no benchmark crate: the median of a few runs of a
 closure) measures opening (read the JSON, build the analysis), an edit of a symbol with the
 analysis refreshed from the cache, a page drawn to the `Draw` trait (counting back end) and
 all built-in checks. Each result has a *target*, the budget above, which is only reported,

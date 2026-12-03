@@ -498,7 +498,7 @@ fn cable_cores_are_drawn_with_their_cable() {
     // The link cable between two batteries in the rack is drawn by the 3D routing; its
     // cores are not drawn again as wires over the rear of the rack.
     let prj = openecraft_core::sample::example("building_services").unwrap();
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let rack = prj.layout.enclosures.iter().position(|e| e.name == "+RACK").unwrap();
     assert!(an.wiring.iter().any(|w| w.cable == "=ESS-W97" && w.in_enclosure(rack)));
     assert!(an.routing.item("=ESS-W97").is_some_and(|c| c.routed()));
@@ -632,7 +632,7 @@ fn routed_pipes_are_round_tubes_bent_round_their_corners() {
 #[test]
 fn cables_are_picked_on_the_plate_like_wires() {
     let prj = openecraft_core::sample::demo_project();
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let pos = panel::positions(&prj.layout);
     // The middle of a segment of a cable's route over the plate of a cabinet.
     let (ei, index, q) = an
@@ -1146,7 +1146,7 @@ fn a_selected_cable_shows_its_properties() {
     // As a selected wire: the panel shows the cable with its route and the devices at
     // its ends, not the properties of the enclosure.
     let mut prj = openecraft_core::sample::demo_project();
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let cable = an.routing.items.iter().find(|i| i.kind == routing3d::RouteKind::Cable && i.routed()).expect("a routed cable");
     let device = cable.ends.iter().filter_map(|e| prj.layout.enclosures.get(e.enclosure?)?.item(e.item?)).find(|i| !i.tag.is_empty()).expect("a device at an end").tag.clone();
     // Its cores with the connection points they join.
@@ -2674,12 +2674,12 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
 #[test]
 fn a_dropped_control_point_shows_it_is_routed_until_the_routing_has_it() {
     let mut prj = openecraft_core::sample::demo_project();
-    let mut cache = openecraft_core::analysis::Cache::default();
-    let an = Analysis::build_with(&prj, &mut cache);
+    let mut cache = openecraft_core::analysis::QueryDb::default();
+    let an = cache.analyse(&prj);
     let mut ui = PanelUi::default();
     ui.select_route(&an, "-W1");
     routing3d::add_control(&mut prj, &an.routing, "-W1", an.routing.item("-W1").unwrap().points[2]).unwrap();
-    let an = Analysis::build_with(&prj, &mut cache);
+    let an = cache.analyse(&prj);
     let at = routing3d::control_points(&prj, "-W1")[0];
     let to = [at[0] + 50.0, at[1] - 60.0, at[2]];
     ui.control_drag = Some(routing_ui::ControlDrag { key: "-W1".into(), index: 0, at: to, from: at, view: None });
@@ -2690,7 +2690,7 @@ fn a_dropped_control_point_shows_it_is_routed_until_the_routing_has_it() {
     ui.control_feedback(&an);
     assert!(ui.status.contains("routing again"));
     // The routing that stands in for the whole one has it: the result in the status line.
-    let quick = Analysis::build_kept(&prj, &mut cache, &an.routing);
+    let quick = cache.analyse_kept(&prj, &an.routing);
     assert!(quick.routes_pending);
     assert!(ui.control_handles(&prj, &quick).iter().all(|h| !h.pending));
     ui.control_feedback(&quick);
@@ -2820,7 +2820,7 @@ fn each_leaf_of_a_double_door_turns_about_its_own_hinge() {
         e.items.push(PanelItem { id, kind: ItemKind::Device, face: Face::Door, x, y: 400.0, w: 60.0, h: 60.0, d: 40.0, ..Default::default() });
     }
     prj.layout.enclosures.push(e);
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let mut ui = PanelUi::default();
     let shown = ui.shown_3d(&prj, 0);
     let centre_x = |ui: &mut PanelUi, id: u64| {
@@ -2890,7 +2890,7 @@ fn a_makers_door_in_one_piece_opens_as_two_leaves() {
     assert!(panel::maker_model(&prj, &e).is_some());
     panel::doors::split(&mut e, Some(300.0));
     prj.layout.enclosures.push(e);
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let mut ui = PanelUi::default();
     let shown = ui.shown_3d(&prj, 0);
     let pose = shown[0].1;
@@ -2912,7 +2912,7 @@ fn a_duct_over_the_joint_of_a_double_door_opens_cut_with_both_leaves() {
     panel::doors::split(&mut e, Some(300.0));
     e.items.push(PanelItem { id: 1, kind: ItemKind::Duct, face: Face::Door, x: 60.0, y: 200.0, w: 420.0, h: 25.0, d: 25.0, ..Default::default() });
     prj.layout.enclosures.push(e);
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let mut ui = PanelUi::default();
     let shown = ui.shown_3d(&prj, 0);
     let pose = shown[0].1;

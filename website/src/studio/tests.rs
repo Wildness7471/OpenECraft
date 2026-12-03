@@ -1,5 +1,5 @@
 use super::*;
-use openecraft_core::analysis::Cache;
+use openecraft_core::analysis::QueryDb;
 
 #[test]
 fn the_page_calls_functions_the_module_has() {
@@ -206,7 +206,7 @@ fn the_worker_of_the_page_searches_the_routing() {
     assert_eq!(job["example"], EXAMPLE, "the page has the routing of an unchanged example from its build");
     let routing = search_routing(job["project"].as_str().unwrap(), job["lang"].as_str().unwrap(), "").unwrap();
     // A routing from the build of the page is taken if it is of the project.
-    let prebuilt = Cache::routing_for_any_language(&routing).unwrap();
+    let prebuilt = QueryDb::routing_for_any_language(&routing).unwrap();
     assert_eq!(search_routing(job["project"].as_str().unwrap(), job["lang"].as_str().unwrap(), &prebuilt).unwrap(), routing);
     let other = search_routing(&serde_json::to_string(&(sample::EXAMPLES.iter().find(|e| e.key == "conveyor").unwrap().build)()).unwrap(), "en", "").unwrap();
     assert_eq!(search_routing(job["project"].as_str().unwrap(), job["lang"].as_str().unwrap(), &other).unwrap(), routing);
@@ -378,4 +378,20 @@ fn the_console_runs_the_meter_cabinet_wizard() {
     assert!(!s.session.prj.layout.enclosures.is_empty());
     let rules = ok(&mut s, "run", "grid_requirements");
     assert!(rules.as_str().unwrap().contains("Stromnetz Berlin"));
+}
+
+#[test]
+fn the_state_after_an_edit_equals_a_fresh_analysis() {
+    let mut s = studio();
+    let tag = s.session.index.sorted_tags().into_iter().find(|t| t.contains("-K")).cloned().expect("a contactor");
+    s.run(&format!("rename_device --old {tag} --new=-K77")).unwrap();
+    s.settle();
+    let fresh = openecraft_core::analysis::Analysis::build(&s.session.prj);
+    let state = ok(&mut s, "state", "");
+    assert_eq!(state["connections"], fresh.connections.len());
+    assert_eq!(state["wires"], fresh.wiring.len());
+    let shown = s.session.analysis.issues.iter().filter(|i| !i.accepted).count();
+    let mut checked = s.plugins.check(&s.session.prj, &fresh);
+    checked.retain(|i| !i.accepted);
+    assert_eq!(shown, checked.len());
 }

@@ -22,6 +22,6 @@ fn has_the_pages_and_a_mix_of_objects() {
 #[test]
 fn checks_find_no_errors_or_warnings() {
     let prj = bench_project(120, 1);
-    let problems: Vec<String> = Analysis::checked(&prj).issues.iter().filter(|i| i.severity <= Severity::Warning).map(|i| i.message()).collect();
+    let problems: Vec<String> = Analysis::build(&prj).issues.iter().filter(|i| i.severity <= Severity::Warning).map(|i| i.message()).collect();
     assert!(problems.is_empty(), "{problems:#?}");
 }

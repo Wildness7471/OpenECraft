@@ -1,5 +1,5 @@
 use super::*;
-use crate::builtin::step_testing::{setup, step};
+use crate::builtin::step_testing::{changes, setup, step};
 use crate::builtin::TYPED;
 
 #[test]
@@ -20,7 +20,7 @@ fn drawing_commands_make_only_typed_ops() {
     let page = prj.pages[0].id;
     let pg = prj.pages[0].name.clone();
     let go = |prj: &mut Project, name: &str, args: Value| {
-        *prj = step(&p, prj, name, args, TYPED.contains(&name), &[page]);
+        *prj = step(&p, prj, name, args, true, &[page]);
     };
     go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 300, "y": 200, "tag": "-K9"}));
     let sym = prj.pages[0].symbols.last().unwrap().id;
@@ -76,7 +76,7 @@ fn drawing_commands_with_side_tables_are_typed() {
 }
 
 fn page_svg(prj: &Project, page: usize) -> String {
-    openecraft_core::svg::page_svg_with(prj, &openecraft_core::analysis::Analysis::with_builtin(prj), page)
+    openecraft_core::svg::page_svg_with(prj, &openecraft_analysis::builtin_analysis(prj), page)
 }
 
 #[test]
@@ -1181,4 +1181,87 @@ fn macros_are_made_and_inserted_with_variants_pages_and_macro_boxes() {
     assert_eq!(prj.pages.len(), pages + 1);
     let new = prj.pages.iter().find(|p| json!(p.name) == inserted["page"]).unwrap();
     assert_eq!((&new.description, new.symbols.len()), (&page.description, page.symbols.len()));
+}
+
+/// The remaining writing drawing commands, each one step on the empty project: only typed
+/// ops, undo and redo exact with the ids kept, the key of the page in the change set. A
+/// write to a project field outside `engine::FIELD_OPS` would fail `Ctx::edit` here.
+#[test]
+fn the_other_drawing_commands_make_only_typed_ops() {
+    let p = crate::Plugins::new(Vec::<String>::new());
+    let mut prj = Project::new_default();
+    let page = prj.pages[0].id;
+    let pg = prj.pages[0].name.clone();
+    let go = |prj: &mut Project, name: &str, args: Value| {
+        *prj = step(&p, prj, name, args, true, &[page]);
+    };
+    let last = |prj: &Project| prj.pages[0].symbols.last().unwrap().id;
+    go(&mut prj, "place_part", json!({"page": pg, "part": "GEN.LMP-GN-24", "x": 100, "y": 20}));
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 40, "y": 80, "tag": "-K1"}));
+    let k1 = last(&prj);
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 120, "y": 80, "tag": "-K2"}));
+    go(&mut prj, "place_pin_label", json!({"page": pg, "id": k1, "pin": "A2", "side": "below", "dx": 1, "dy": 2}));
+    go(&mut prj, "connect", json!({"page": pg, "from": "-K1:A2", "to": "-K2:A1"}));
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 40, "y": 160, "tag": "-K3"}));
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 120, "y": 160, "tag": "-K4"}));
+    go(&mut prj, "route", json!({"page": pg, "from": "-K3:A2", "to": "-K4:A2"}));
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "no", "x": 200, "y": 40}));
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": 200, "y": 80, "tag": "-K5"}));
+    go(&mut prj, "autoconnect", json!({"page": pg}));
+    let ids: Vec<u64> = [(250, 200), (300, 220), (380, 210)]
+        .iter()
+        .map(|(x, y)| {
+            go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "coil", "x": x, "y": y}));
+            last(&prj)
+        })
+        .collect();
+    go(&mut prj, "distribute_items", json!({"page": pg, "ids": ids}));
+    go(&mut prj, "place_symbol", json!({"page": pg, "symbol": "intr", "x": 380, "y": 80, "rotation": 270, "label": "L1_OUT"}));
+    let a = last(&prj);
+    go(&mut prj, "place_interruption_texts", json!({"page": pg, "ids": [a], "side": "above"}));
+    go(&mut prj, "add_corner", json!({"page": pg, "x": 400, "y": 120, "arms": "up right"}));
+    let corner = prj.pages[0].junctions.last().unwrap().id;
+    go(&mut prj, "update_connection_symbol", json!({"page": pg, "id": corner, "arms": "down left"}));
+}
+
+/// The commands on the symbol table and the wire settings, and the cable definition lines.
+#[test]
+fn the_symbol_table_and_cable_commands_make_only_typed_ops() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let p = crate::Plugins::new(Vec::<String>::new());
+    let mut prj = Project::new_default();
+    let page = prj.pages[0].id;
+    let pg = prj.pages[0].name.clone();
+    prj.symbols.push(UserSymbol { key: "user:paths".into(), func: Func::Junction, pins: vec![UserPin::default(); 3], ..Default::default() });
+    prj.symbols.push(UserSymbol { key: "user:port".into(), pins: vec![UserPin::default()], ..Default::default() });
+    for (name, area) in [("merge_symbol_definitions", "symbols"), ("set_pin_connection_directions", "symbols"), ("set_symbol_junction_paths", "symbols"), ("wire_settings", "wire_settings")] {
+        let args = match name {
+            "merge_symbol_definitions" => json!({"definitions": {"items": [{"key": "user:new", "name": "New", "pins": [{"label": "1"}]}]}}),
+            "set_pin_connection_directions" => json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}),
+            "set_symbol_junction_paths" => json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}),
+            _ => json!({"jump": "bridge", "tee": "large_dot"}),
+        };
+        assert!(changes(&p, &prj, name, args).contains(openecraft_core::changes::Input::Area(area)), "{name}: no key {area}");
+    }
+    let def = json!({"key": "user:new", "name": "New", "pins": [{"label": "1"}]});
+    let prj = step(&p, &prj, "merge_symbol_definitions", json!({"definitions": {"items": [def]}}), true, &[]);
+    let prj = step(&p, &prj, "set_pin_connection_directions", json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}), true, &[]);
+    let prj = step(&p, &prj, "set_symbol_junction_paths", json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}), true, &[]);
+    let prj = step(&p, &prj, "wire_settings", json!({"jump": "bridge", "tee": "large_dot"}), true, &[]);
+    let contact = r#"<O17 A1="17/1" A1261="0" A1262="13" A1263="0" A185="1"><P150 P20013="Q"/><P11 P20406="X1"/><S40x1201 A762="0/0"/><S61x183 A1061="0" A1063="0"><S16x1062 A161="1" A163=""/></S61x183></O17>"#;
+    let xml = format!(r#"<EplanPxfRoot Name="drive" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/>{contact}</MacroVariant></EplanPxfRoot>"#);
+    let _ = step(&p, &prj, "import_ema", json!({"xml": xml}), true, &[]);
+
+    // Five wires under a cable definition line: the cores are applied and their labels aligned.
+    let mut prj = Project::new_default();
+    for i in 0..5 {
+        prj.pages[0].wires.push(Wire { id: 100 + i, a: openecraft_core::geom::p(80. + i as f32 * 12., 60.), b: openecraft_core::geom::p(80. + i as f32 * 12., 140.), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let mut prj = step(&p, &prj, "add_cable_definition", json!({"page": pg, "points": [[70, 100], [140, 100]]}), true, &[page]);
+    let id = prj.pages[0].cable_defs.last().unwrap().id;
+    prj.cables[0].cores = "BN BK GY BU GNYE".into();
+    prj.pages[0].wires.iter_mut().for_each(|w| (w.cable, w.core) = Default::default());
+    let prj = step(&p, &prj, "apply_cable_definition", json!({"page": pg, "id": id}), true, &[page]);
+    let _ = step(&p, &prj, "align_core_labels", json!({"page": pg, "id": id, "gap": 2.0}), true, &[page]);
 }

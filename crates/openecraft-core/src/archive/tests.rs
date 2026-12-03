@@ -39,7 +39,7 @@ fn archive_contains_project_files_and_manifest() {
     prj.pages.push(doc);
     prj.baselines.push(Default::default());
     let opts = ArchiveOptions { comment: "Handover".into(), date: "2026-10-24".into(), pdf: Some(|_, _| "%PDF-1.4 test".into()), compact: true };
-    let bytes = archive(&prj, &opts);
+    let bytes = archive_with(&prj, &opts, Vec::new());
     let m = manifest(&bytes).unwrap();
     assert_eq!((m.name.as_str(), m.archived.as_str(), m.comment.as_str(), m.format), ("Demo conveyor", "2026-10-24", "Handover", FORMAT));
     assert_eq!(m.version, SPLIT_VERSION);
@@ -62,7 +62,7 @@ fn archive_contains_project_files_and_manifest() {
     let (again, _) = read_project(&bytes).unwrap();
     assert_eq!(again.pages.len(), prj.pages.len());
     // Without the compact option the archive holds the whole project.
-    let (whole, _, _) = restore(&archive(&prj, &ArchiveOptions::default())).unwrap();
+    let (whole, _, _) = restore(&archive_with(&prj, &ArchiveOptions::default(), Vec::new())).unwrap();
     assert!(whole == prj);
 }
 
@@ -89,21 +89,6 @@ fn archives_of_version_1_are_still_read() {
 }
 
 #[test]
-fn the_same_embedded_file_is_archived_once() {
-    let mut prj = demo_project();
-    for _ in 0..3 {
-        let id = prj.new_id();
-        let mut doc = Page::new(id, "8", "Data sheet", PageKind::Document);
-        doc.document = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
-        prj.pages.push(doc);
-    }
-    let bytes = archive(&prj, &ArchiveOptions::default());
-    let m = manifest(&bytes).unwrap();
-    assert_eq!(m.files.iter().filter(|f| f.starts_with("files/")).count(), 1);
-    assert!(restore(&bytes).unwrap().0 == prj);
-}
-
-#[test]
 fn old_files_are_converted() {
     let old = r#"{ "info": { "name": "Old" },
         "devices": { "-K1": { "part": "CT-9A-24DC" } },
@@ -126,38 +111,6 @@ fn old_files_are_converted() {
     assert!(conv.newer());
     assert!(conv.message().is_some());
     assert!(convert("{ nope").is_err());
-}
-
-#[test]
-fn page_aspects_are_written_only_when_used() {
-    let mut prj = demo_project();
-    let plain = prj.to_json();
-    assert!(plain.contains(&format!("\"format\": {FORMAT},")));
-    for key in ["designation", "page_aspects", "page_tree", "page_numbers"] {
-        assert!(!plain.contains(&format!("\"{key}\"")), "{key} in a file without page aspects");
-    }
-    prj.pages[1].designation.insert("document".into(), "EFS".into());
-    prj.structures.page_tree = vec!["document".into()];
-    prj.structures.page_numbers = crate::structure::PageNumbers::PerDesignation;
-    let text = prj.to_json();
-    assert!(text.starts_with(&format!("{{\n  \"format\": {FORMAT},")), "{}", &text[..40]);
-    let (back, conv) = convert(&text).unwrap();
-    assert!(!conv.converted() && !conv.newer() && conv.message().is_none());
-    assert_eq!((back.format, back.pages[1].designation["document"].as_str()), (FORMAT, "EFS"));
-    assert_eq!(back.structures, prj.structures);
-    // As the split files and in archives.
-    let files = storage::split(&prj).unwrap();
-    let texts: Vec<String> = files.values().map(|f| String::from_utf8_lossy(f).replace(' ', "")).collect();
-    assert!(texts.iter().any(|t| t.contains(&format!("\"format\":{FORMAT}"))));
-    let bytes = archive(&prj, &ArchiveOptions::default());
-    let (restored, _, conv) = restore(&bytes).unwrap();
-    assert_eq!((conv.from, restored.pages[1].designation.len()), (FORMAT, 1));
-    // Values of newer versions do not make the file unreadable.
-    let future = text.replace("\"per_designation\"", "\"per_volume\"").replace("\"document\": \"EFS\"", "\"document\": \"EFS\", \"volume\": \"2\"");
-    let (later, _) = convert(&future).unwrap();
-    assert_eq!(later.structures.page_numbers, crate::structure::PageNumbers::PerSection);
-    assert_eq!(later.pages[1].designation["volume"], "2", "unknown page aspects are kept");
-    assert_eq!(crate::structure::page_full_name(&later.pages[1]), format!("&EFS/{}", later.pages[1].name));
 }
 
 #[test]
@@ -278,18 +231,6 @@ fn with_unknown_fields() -> (Project, serde_json::Value) {
 
 fn json_of(prj: &Project) -> serde_json::Value {
     serde_json::from_str(&prj.to_json()).unwrap()
-}
-
-#[test]
-fn unknown_fields_survive_open_and_save() {
-    let (prj, original) = with_unknown_fields();
-    assert!(!prj.extra.is_empty() && !prj.cables[0].extra.is_empty() && !prj.property_db.properties[0].extra.is_empty());
-    assert_eq!(json_of(&prj), original, "single file");
-    assert_eq!(json_of(&read_project(prj.to_json().as_bytes()).unwrap().0), original, "single file, twice");
-    let (back, _, conv) = restore(&archive(&prj, &ArchiveOptions::default())).unwrap();
-    assert!(conv.steps.is_empty());
-    assert_eq!(json_of(&back), original, "archive");
-    assert_eq!(json_of(&unpack(&pack(&prj)).unwrap()), original, "packed");
 }
 
 #[test]

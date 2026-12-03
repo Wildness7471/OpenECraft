@@ -84,7 +84,7 @@ fn ids_survive_saving_and_loading() {
     assert!(back == prj);
     assert_eq!(back.device_ids, prj.device_ids);
     assert_eq!(back.object_ids(), prj.object_ids());
-    let (restored, _, _) = archive::restore(&archive::archive(&prj, &Default::default())).unwrap();
+    let (restored, _, _) = archive::restore(&archive::archive_with(&prj, &Default::default(), Vec::new())).unwrap();
     assert_eq!(restored.device_ids, prj.device_ids);
     assert_eq!(restored.clients, prj.clients);
     let files = crate::storage::split(&prj).unwrap();

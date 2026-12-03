@@ -96,7 +96,6 @@ pub mod render;
 pub mod schema;
 pub mod report_blocks;
 pub mod report_queries;
-pub mod reports;
 pub mod review;
 pub mod revision;
 pub mod routing;
@@ -125,8 +124,8 @@ pub mod symlib;
 pub mod text;
 pub mod tables;
 pub mod verify;
-#[cfg(test)]
-mod testkit;
+#[cfg(any(test, feature = "testkit"))]
+pub mod testkit;
 pub mod translation;
 pub mod unplaced;
 pub mod wire_machines;

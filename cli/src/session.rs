@@ -6,6 +6,7 @@ use crate::parts_server::{Http, Server};
 use crate::vault::Vault;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
+use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolder, ProjectFolderStore, ProjectStore};
@@ -22,6 +23,8 @@ pub struct Session {
     /// Project as last opened / saved; `None` if it was never saved.
     saved: Option<Project>,
     history: Option<History>,
+    /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
+    queries: QueryDb,
     /// The format of the newer version that wrote the file the project was read from:
     /// the project is never written (this version would stamp it with its own format).
     newer: Option<u32>,
@@ -53,6 +56,7 @@ impl Session {
             tracked: None,
             saved: None,
             history: None,
+            queries: QueryDb::default(),
             newer: None,
             server,
             vault,
@@ -66,6 +70,20 @@ impl Session {
 
     pub fn project(&self) -> Result<&Project, String> {
         self.project.as_ref().ok_or_else(no_project)
+    }
+
+    /// The analysis of the open project with the reports of the plugins, built on the
+    /// query databases of the session like the editor's (no checks: [`Session::checked`]).
+    pub fn analysis(&mut self) -> Result<Analysis, String> {
+        let prj = self.project.as_ref().ok_or_else(no_project)?;
+        Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, self.plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {}))
+    }
+
+    /// Like [`Session::analysis`], with the issues of the checks of the plugins.
+    pub fn checked(&mut self) -> Result<Analysis, String> {
+        let prj = self.project.as_ref().ok_or_else(no_project)?;
+        let plugins = &self.plugins;
+        Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}))
     }
 
     /// Writes to the project without naming the change; `commit` finds it by comparison.

@@ -19,7 +19,7 @@ not (
   | test(=tools::project::tests::examples_are_listed_and_opened)
   | test(=routing3d::tests::fittings_in_a_pipe_are_turned_to_the_pipes_they_join)
   | test(=routing3d::tests::wires_and_cables_without_cable_ducts_are_tied_into_bundles_along_the_back)
-  | test(=sample::tests::building_services_route_from_room_to_room)
+  | test(=building_services::building_services_route_from_room_to_room)
   | test(=sample::tests::examples_are_consistent)
   | test(=storage::tests::libraries_are_stored_by_name)
 )

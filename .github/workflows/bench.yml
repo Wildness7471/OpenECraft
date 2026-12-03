@@ -17,4 +17,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.97.0
-      - run: cargo bench -p openecraft-core --bench speed --locked -- all
+      - run: cargo bench -p openecraft-analysis --bench speed --locked -- all

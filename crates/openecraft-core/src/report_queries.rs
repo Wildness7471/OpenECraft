@@ -85,7 +85,7 @@ struct Inner {
 }
 
 /// The report queries of a project, shared by the analyses built one after the other
-/// with the same [`crate::analysis::Cache`]. A clone starts cold.
+/// with the same [`crate::analysis::QueryDb`]. A clone starts cold.
 #[derive(Default)]
 pub struct ReportDb(Arc<Mutex<Inner>>);
 
@@ -150,6 +150,3 @@ impl ReportDb {
         self.0.lock().map_or(0, |s| s.db.recomputed("report"))
     }
 }
-
-#[cfg(test)]
-mod tests;

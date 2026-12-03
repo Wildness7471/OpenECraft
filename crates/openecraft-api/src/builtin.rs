@@ -116,7 +116,7 @@ pub fn plugins() -> Vec<Box<dyn Plugin>> {
     vec![Box::new(ProjectChecks), Box::new(ProjectReports), Box::new(ProjectExports), Box::new(ProjectImports), Box::new(Statistics), Box::new(PanelChecks), Box::new(PanelManufacturing), Box::new(PartLifecycle), Box::new(buildings::Buildings), Box::new(check_settings::CheckSettings), Box::new(config::Configurator), Box::new(device_boxes::DeviceBoxes), Box::new(devices::Devices), Box::new(drawing::Drawing), Box::new(electrical::Electrical), Box::new(engineering::Engineering), Box::new(field::FieldWiring), Box::new(grid::GridOperator), Box::new(harnesses::Harnesses), Box::new(installation::Installation), Box::new(integration::Integration), Box::new(languages::Languages), Box::new(management::Management), Box::new(pages::Pages), Box::new(panel::Panel), Box::new(plc::Plc), Box::new(plugs::Plugs), Box::new(potentials::Potentials), Box::new(preplanning::Preplanning), Box::new(process::Process), Box::new(properties::Properties), Box::new(prompts::Prompts), Box::new(racks::Racks), Box::new(reports::ReportBlocks), Box::new(rooms::Rooms), Box::new(routing::Routing), Box::new(sheets::Sheets), Box::new(singleline::SingleLine), Box::new(structure::Structure), Box::new(tables::Tables), Box::new(templates::Templates), Box::new(terminals::Terminals), Box::new(wiring::Wiring)]
 }
 
-/// The built-in reports of `openecraft_core::reports` as a plugin, so that the Reports
+/// The built-in reports of `openecraft_analysis::reports` as a plugin, so that the Reports
 /// menu, report pages and the `report` tool list them next to the reports of plugins.
 pub struct ProjectReports;
 
@@ -131,7 +131,7 @@ impl Plugin for ProjectReports {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        reg.reports.extend(openecraft_core::reports::builtin());
+        reg.reports.extend(openecraft_analysis::reports::builtin());
         Ok(())
     }
 }
@@ -191,7 +191,7 @@ impl Plugin for ProjectChecks {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        reg.checks.extend(openecraft_core::checks::builtin());
+        reg.checks.extend(openecraft_analysis::checks::builtin());
         Ok(())
     }
 }
@@ -211,7 +211,7 @@ impl Plugin for Statistics {
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         reg.command("project_statistics", tr_const!("Key figures of the project: pages, symbols, wires, devices, parts, cables and check results"), vec![], |prj, _| {
-            Ok(figures(prj, &Analysis::checked(prj)).into_iter().map(|(key, _, n)| (key.to_string(), Value::from(n))).collect::<serde_json::Map<_, _>>().into())
+            Ok(figures(prj, &openecraft_analysis::checked_analysis(prj)).into_iter().map(|(key, _, n)| (key.to_string(), Value::from(n))).collect::<serde_json::Map<_, _>>().into())
         })
         .report("project_statistics", tr_const!("Project statistics"), |prj, an| {
             let mut table = Table::new([tr_const!("Figure"), tr_const!("Count")]);
@@ -295,6 +295,21 @@ pub const TYPED: &[&str] = &[
     "add_text", "update_text", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
+    // plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle
+    "connect_flat_cable",
+    "set_potential", "delete_potential", "set_wire_defaults", "set_wire_colors", "load_potential_preset",
+    "single_line_to_schematic", "schematic_to_single_line", "sync_single_line",
+    "set_project_languages", "set_translation", "collect_texts",
+    "set_template", "set_template_parameter", "set_template_formula", "remove_template_parameter",
+    "set_check", "set_message_level", "accept_message",
+    "set_integration_profile",
+    "add_rack", "mount_in_rack",
+    "add_segment", "set_segment", "remove_segment", "plan_device", "remove_planned_device", "save_segment_template", "apply_segment_template",
+    "enclosure_climate", "size_wires",
+    "remove_report_block",
+    "use_successor_parts",
+    // terminals
+    "set_terminal", "set_jumper_kind", "set_strip", "renumber_strip",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.

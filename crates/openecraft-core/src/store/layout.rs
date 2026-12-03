@@ -463,13 +463,8 @@ impl ProjectFolder {
     /// `project.json`, `pages/`, `data/`, `documents/`) and the `models/` and `library/`
     /// files of the disk, never locks, temporary files, journals, `.cache/`, `output/` or
     /// `history/`. The `manifest.json` and the optional PDF are those of other archives.
-    #[cfg(test)]
-    pub fn archive(&self, prj: &Project, opts: &ArchiveOptions) -> Result<Vec<u8>, String> {
-        self.archive_with(prj, opts, crate::testkit::builtin_reports())
-    }
-
-    /// `archive` with the PDF drawn with the reports of a registry (built-in and of
-    /// plugins), as `archive::archive_with`.
+    /// The PDF is drawn with the reports of a registry (built-in and of plugins), as
+    /// `archive::archive_with`.
     pub fn archive_with(&self, prj: &Project, opts: &ArchiveOptions, reports: archive::Reports) -> Result<Vec<u8>, String> {
         let mut prj = prj.clone();
         prj.sync_device_ids();

@@ -25,3 +25,11 @@ fn racks_with_parts_on_their_units() {
     let rooms = run(&mut s, "list_rooms", json!({ "room": "+ROOM1" })).unwrap();
     assert_eq!(rooms[0]["cabinets"][0]["enclosure"], "+RACK3");
 }
+
+#[test]
+fn the_rack_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let prj = step(&p, &prj, "add_rack", json!({ "name": "+RACK1" }), true, &[]);
+    step(&p, &prj, "mount_in_rack", json!({ "rack": "+RACK1", "device": "GEN.RK-PATCH-24P" }), true, &[]);
+}
