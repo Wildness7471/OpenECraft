@@ -308,6 +308,16 @@ pub const TYPED: &[&str] = &[
     "enclosure_climate", "size_wires",
     "remove_report_block",
     "use_successor_parts",
+    // buildings, panel layout, routing
+    "add_building", "set_building", "add_level", "set_level", "set_floor_plan", "calibrate_floor_plan", "detect_floor_plan", "trace_floor_plan", "place_on_level",
+    "add_shaft", "set_shaft", "add_stair", "set_stair", "add_roof", "set_roof", "add_roof_window", "set_roof_window", "add_pv_array", "set_pv_array",
+    "add_pv_string", "set_pv_string", "pv_strings", "add_site_link", "set_site_link", "set_plot", "set_reference_point", "add_earth_electrode",
+    "set_earth_electrode", "set_lightning_protection", "add_air_rod", "set_air_rod",
+    "place_panel_device", "place_cabinet_device", "set_auto_glands", "add_cable_glands", "add_enclosure", "set_enclosure", "bay_enclosure", "move_enclosure",
+    "attach_enclosure", "set_covers", "add_cable_passage", "place_accessory", "place_mounting_plate", "set_panel_item", "arrange_panel_items",
+    "copy_panel_items", "group_panel_items", "save_panel_macro", "insert_panel_macro",
+    "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "add_routing_reservation", "remove_routing_object",
+    "freeze_routes", "add_control_point", "move_control_point", "remove_control_point", "set_cable_shield", "add_cable", "set_cable",
     // process, rooms, harnesses, sheets, plc
     "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",
     "set_pct_loop", "delete_pct_loop",
