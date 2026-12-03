@@ -224,7 +224,7 @@ fn ferrule_colour_code_is_set() {
 }
 
 /// The wiring commands that change the project through typed ops.
-const TYPED_HERE: [&str; 6] = ["renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "mark_mounted", "remove_old_wiring_marks"];
+const TYPED_HERE: [&str; 8] = ["renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "mark_mounted", "remove_old_wiring_marks", "set_termination", "set_ferrules"];
 
 #[test]
 fn the_typed_wiring_commands_are_listed_and_have_a_context_body() {
@@ -250,6 +250,8 @@ fn the_typed_wiring_commands_make_typed_steps_that_undo() {
         ("mark_wire", json!({ "from": from, "to": to, "state": "problem", "note": "short" }), "wiring_marks"),
         ("set_marking_scheme", json!({ "name": "Mine", "columns": "Text,Count", "select": true }), "marking"),
         ("mark_mounted", json!({ "item": item, "state": "mounted" }), "mounting_marks"),
+        ("set_termination", json!({ "at": from, "to": to, "kind": "ring" }), "any"),
+        ("set_ferrules", json!({ "twin_ferrules": true }), "any"),
     ];
     // The demo is numbered already: a new prefix gives the wires new numbers.
     let mut prefixed = prj.clone();
@@ -260,6 +262,8 @@ fn the_typed_wiring_commands_make_typed_steps_that_undo() {
         let set = changes(&p, base, name, args);
         if area == "pages" {
             assert!(set.iter().any(|i| matches!(i, Input::Page(_))), "{name}");
+        } else if area == "any" {
+            assert!(set.iter().next().is_some(), "{name}");
         } else {
             assert!(set.contains(Input::Area(area)), "{name}");
         }
