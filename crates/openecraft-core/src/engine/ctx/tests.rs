@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::{ClientId, Engine, Origin, Txn};
+use crate::engine::{diff, ClientId, Engine, Origin, Txn};
 use crate::model::{Page, PageKind};
 use crate::testkit::Kit;
 
@@ -51,18 +51,53 @@ fn a_new_page_and_a_reorder_become_creates_and_reorders() {
 }
 
 #[test]
-fn a_change_besides_the_pages_is_not_expressed() {
+fn a_change_besides_the_pages_is_not_expressed_by_project_ops() {
     let before = project();
     let mut after = before.clone();
     after.next_id += 1;
     assert!(project_ops(&before, &after).is_none());
-    after.next_id -= 1;
-    after.pages[0].kind = PageKind::Cover;
-    assert!(project_ops(&before, &after).is_none(), "the kind of a page has no property yet");
 }
 
 #[test]
-fn edit_records_typed_ops_and_refuses_what_they_do_not_express() {
+fn a_page_field_without_a_property_updates_the_page_after_its_objects() {
+    let before = project();
+    let mut after = before.clone();
+    after.pages[0].kind = PageKind::Cover;
+    after.pages[0].name = "Cover".into();
+    after.pages[0].symbols.swap(0, 1);
+    after.pages[0].symbols[0].label = "moved".into();
+    let ops = project_ops(&before, &after).unwrap();
+    assert!(ops.iter().any(|o| matches!(o, TypedOp::Reorder { .. })), "{ops:?}");
+    assert!(matches!(ops.last(), Some(TypedOp::Update { after: Object::Page(_), .. })), "{ops:?}");
+    assert!(!ops.iter().any(|o| matches!(o, TypedOp::SetProp { prop: PropRef::PageName, .. })), "the page is set whole");
+    assert_eq!(apply_all(&before, &ops), after);
+    let back: Vec<TypedOp> = ops.iter().rev().map(TypedOp::inverse).collect();
+    assert_eq!(apply_all(&after, &back), before);
+}
+
+#[test]
+fn diff_sets_every_other_field_and_the_objects_whole_only_where_ids_repeat() {
+    let before = project();
+    let mut after = before.clone();
+    after.format += 1;
+    after.wire_colors = !after.wire_colors;
+    after.pages[1].description = "d".into();
+    let ops = diff(&before, &after);
+    assert!(ops.iter().all(|o| !o.is_whole_objects()), "{ops:?}");
+    assert_eq!(ops.iter().filter(|o| matches!(o, TypedOp::SetField { .. })).count(), 2);
+    assert_eq!(apply_all(&before, &ops), after);
+    assert!(diff(&before, &before).is_empty());
+    // Two symbols with one id cannot be told apart: the pages are set whole.
+    let mut twins = before.clone();
+    let copy = twins.pages[0].symbols[0].clone();
+    twins.pages[0].symbols.push(copy);
+    let ops = diff(&before, &twins);
+    assert!(ops.len() == 1 && ops[0].is_whole_objects(), "{ops:?}");
+    assert_eq!(apply_all(&before, &ops), twins);
+}
+
+#[test]
+fn edit_records_typed_ops_for_every_change() {
     let mut prj = project();
     let before = prj.clone();
     let mut ctx = Ctx::new(&mut prj);
@@ -71,57 +106,53 @@ fn edit_records_typed_ops_and_refuses_what_they_do_not_express() {
         Ok(())
     })
     .unwrap();
-    assert!(ctx
-        .edit(|p| {
-            p.format += 1;
-            Ok(())
-        })
-        .is_err());
-    assert!(ctx.edit(|p| -> Result<(), String> { p.pages.clear(); Err("no".into()) }).is_err());
-    let ops = ctx.into_ops();
-    assert_eq!(ops.len(), 1);
-    assert!(matches!(&ops[0], Op::Typed(TypedOp::SetProp { prop: PropRef::PageDescription, .. })));
-    assert_eq!(prj.pages[1].description, "d");
-    assert_eq!(prj.format, before.format, "a refused change leaves the project as it was");
-}
-
-#[test]
-fn legacy_edit_keeps_the_rest_as_one_legacy_op() {
-    let mut prj = project();
-    let before = prj.clone();
-    let mut ctx = Ctx::new(&mut prj);
-    ctx.legacy_edit(|p| {
-        p.pages[0].name = "A".into();
+    ctx.edit(|p| {
         p.format += 1;
         Ok(())
     })
     .unwrap();
+    assert!(ctx.edit(|p| -> Result<(), String> { p.pages.clear(); Err("no".into()) }).is_err());
+    // Two symbols with one id: refused, nothing changes.
+    assert!(ctx
+        .edit(|p| {
+            let twin = p.pages[0].symbols[0].clone();
+            p.pages[0].symbols.push(twin);
+            Ok(())
+        })
+        .is_err());
     let ops = ctx.into_ops();
-    assert_eq!(ops.iter().filter(|o| matches!(o, Op::Legacy(_))).count(), 1);
-    assert_eq!(ops.iter().filter(|o| matches!(o, Op::Typed(_))).count(), 1);
+    assert_eq!(ops.len(), 2);
+    assert!(matches!(&ops[0], Op::Typed(TypedOp::SetProp { prop: PropRef::PageDescription, .. })));
+    assert!(matches!(&ops[1], Op::Typed(TypedOp::SetField { .. })));
+    assert_eq!(prj.pages[1].description, "d");
+    assert_eq!(prj.pages.len(), before.pages.len(), "a failing edit leaves the project as it was");
     // The engine applies them to the old project and gets the new one, and undoes them.
     let mut e = Engine::new(before.clone());
-    let txn = Txn::new(ClientId::default(), Origin::Cli, "x", 0, ops);
-    e.apply(txn).unwrap();
+    e.apply(Txn::new(ClientId::default(), Origin::Cli, "x", 0, ops)).unwrap();
     assert_eq!(*e.project(), prj);
     e.undo(ClientId::default(), 1).unwrap();
     assert_eq!(*e.project(), before);
 }
 
 #[test]
-#[should_panic(expected = "is typed but produced a Legacy op")]
-fn a_typed_command_that_needs_legacy_edit_panics_in_debug_builds() {
+fn apply_over_adds_the_fixups_as_typed_ops() {
     let mut prj = project();
     let before = prj.clone();
     let mut ctx = Ctx::new(&mut prj);
-    ctx.legacy_edit(|p| {
-        p.format += 1;
+    ctx.edit(|p| {
+        p.pages[0].name = "A".into();
         Ok(())
     })
     .unwrap();
     let txn = Txn::new(ClientId::default(), Origin::Cli, "typed_one", 0, ctx.into_ops());
-    let mut e = Engine::new(before).with_typed(&["typed_one"]);
-    let _ = e.apply_over(txn, &prj);
+    // A fixup after the command, as `structure_boxes::follow` makes.
+    prj.next_id += 3;
+    let mut e = Engine::new(before.clone()).with_typed(&["typed_one"]);
+    e.apply_over(txn, &prj).unwrap();
+    assert_eq!(*e.project(), prj);
+    assert!(e.log().entries().iter().flat_map(|en| &en.txn.ops).all(|o| matches!(o, Op::Typed(_))));
+    e.undo(ClientId::default(), 1).unwrap();
+    assert_eq!(*e.project(), before);
 }
 
 #[test]
@@ -161,7 +192,7 @@ fn a_field_op_sets_the_field_checks_the_old_value_and_inverts() {
 }
 
 #[test]
-fn edit_turns_the_listed_fields_into_field_ops_and_refuses_the_others() {
+fn edit_turns_the_fields_into_field_ops() {
     let mut prj = project();
     let mut ctx = Ctx::new(&mut prj);
     ctx.edit(|p| {
@@ -172,10 +203,5 @@ fn edit_turns_the_listed_fields_into_field_ops_and_refuses_the_others() {
     .unwrap();
     assert!(ctx.ops().iter().all(|o| matches!(o, Op::Typed(_))));
     assert!(ctx.ops().iter().any(|o| matches!(o, Op::Typed(TypedOp::SetField { .. }))));
-    assert!(ctx.edit(|p| {
-        p.format += 1;
-        Ok(())
-    })
-    .is_err());
     assert_eq!(ctx.project().xref.prefix, "#");
 }

@@ -189,7 +189,7 @@ fn ops_refuse_what_does_not_fit_and_change_nothing() {
 }
 
 #[test]
-fn page_ops_turn_a_page_into_another_and_keep_the_order() {
+fn page_ops_turn_a_page_into_another_and_reorder() {
     let prj = project(9);
     let mut after = prj.pages[0].clone();
     let gone = after.symbols.remove(1).id;
@@ -204,10 +204,18 @@ fn page_ops_turn_a_page_into_another_and_keep_the_order() {
     let mut done = prj.clone();
     ops.iter().for_each(|o| o.apply(&mut done).unwrap());
     assert_eq!(done.pages[0], after);
-    // Another order of the same objects cannot be said in these ops.
+    // Another order of the same objects is a reorder.
     let mut swapped = prj.pages[0].clone();
     swapped.symbols.swap(0, 1);
-    assert!(page_ops(&prj.pages[0], &swapped).is_none());
+    let ops = page_ops(&prj.pages[0], &swapped).unwrap();
+    assert!(matches!(ops[..], [TypedOp::Reorder { .. }]), "{ops:?}");
+    let mut done = prj.clone();
+    ops.iter().for_each(|o| o.apply(&mut done).unwrap());
+    assert_eq!(done.pages[0], swapped);
+    // Ids that repeat cannot be told apart.
+    let mut twins = prj.pages[0].clone();
+    twins.symbols.push(twins.symbols[0].clone());
+    assert!(page_ops(&prj.pages[0], &twins).is_none());
 }
 
 #[test]

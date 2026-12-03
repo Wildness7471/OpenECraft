@@ -307,7 +307,7 @@ impl Registry {
 
     /// Like [`Registry::command`] for a body that takes a [`Ctx`]: every change it makes is a
     /// typed op, so the step it makes in a history keeps the ids of what it creates, deletes
-    /// and moves, and holds no `Op::Legacy`.
+    /// and moves.
     pub fn command_ctx(&mut self, name: impl Into<String>, help: impl Into<Text>, params: Vec<Param>, run: fn(&mut Ctx, &Args) -> Result<Value, String>) -> &mut Self {
         self.commands.push(Command {
             name: name.into(),

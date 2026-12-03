@@ -8,7 +8,7 @@ fn set_id(client: ClientId, from: u64, to: u64) -> Txn {
     let (mut a, mut b) = (Project::default(), Project::default());
     a.next_id = from;
     b.next_id = to;
-    Txn::new(client, Origin::Editor, "set_id", 10, vec![Op::Legacy(Box::new(Patch::between(&a, &b).unwrap()))])
+    Txn::new(client, Origin::Editor, "set_id", 10, diff(&a, &b).into_iter().map(Op::Typed).collect())
 }
 
 fn engine() -> Engine {
@@ -98,10 +98,11 @@ fn failed_second_op_puts_back_the_first() {
     let mut a = before.clone();
     a.wire_colors = true;
     a.info.name = "x".into();
-    let mut stale = Patch::between(&before, &a).unwrap();
-    // Second change of the same op does not match: the first one must be rolled back.
-    stale.changes[1].before = std::sync::Arc::new(FieldValue::wire_colors(true));
-    let t = Txn::new(A, Origin::Editor, "x", 1, vec![Op::Legacy(Box::new(stale))]);
+    let mut ops = diff(&before, &a);
+    // The second op does not match: the first one must be rolled back.
+    let TypedOp::SetField { before: b, .. } = &mut ops[1] else { panic!("{ops:?}") };
+    *b = std::sync::Arc::new(FieldValue::wire_colors(true));
+    let t = Txn::new(A, Origin::Editor, "x", 1, ops.into_iter().map(Op::Typed).collect());
     assert_eq!(e.apply(t), Err(EngineError::Stale("wire_colors".into())));
     assert_eq!(*e.project(), before);
 }
@@ -119,14 +120,26 @@ fn bad_op_leaves_state_unchanged() {
 }
 
 #[test]
-#[should_panic(expected = "typed but produced a Legacy op")]
-fn a_typed_command_may_not_produce_a_legacy_op() {
-    let mut e = engine().with_typed(&["set_id"]);
-    let _ = e.apply(set_id(A, 1, 2));
+#[should_panic(expected = "typed but set the pages, devices or parts whole")]
+fn a_typed_command_may_not_set_the_pages_whole() {
+    let mut e = engine().with_typed(&["pages"]);
+    let _ = e.apply(set_pages(A));
 }
 
 #[test]
-fn a_command_not_marked_typed_may_produce_a_legacy_op() {
+fn a_command_not_marked_typed_may_set_the_pages_whole() {
     let mut e = engine().with_typed(&["other"]);
+    assert!(e.apply(set_pages(A)).is_ok());
     assert!(e.apply(set_id(A, 1, 2)).is_ok());
+    let mut f = engine().with_typed(&["set_id"]);
+    assert!(f.apply(set_id(A, 1, 2)).is_ok(), "a field besides the objects is typed");
+}
+
+/// A transaction named `pages` that sets the pages whole (as `diff` does where ids repeat).
+fn set_pages(client: ClientId) -> Txn {
+    let before = engine().project().clone();
+    let mut after = before.clone();
+    after.pages.push(after.pages[0].clone());
+    let op = TypedOp::SetField { before: std::sync::Arc::new(FieldValue::pages(before.pages)), after: std::sync::Arc::new(FieldValue::pages(after.pages)) };
+    Txn::new(client, Origin::Editor, "pages", 10, vec![Op::Typed(op)])
 }

@@ -12,7 +12,7 @@ fn with_structure() -> Project {
     prj
 }
 
-/// The commands of this file that make no `Op::Legacy`.
+/// The commands of this file that never set the pages, device rows or parts whole.
 const TYPED_HERE: [&str; 7] = ["define_structure", "remove_structure", "tidy_structure", "set_structure_aspects", "set_page_tree", "set_work_area", "delete_work_area"];
 
 #[test]
