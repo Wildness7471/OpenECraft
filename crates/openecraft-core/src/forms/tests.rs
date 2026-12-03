@@ -64,7 +64,7 @@ fn title_block_choice() {
 #[test]
 fn title_blocks_are_drawn_with_page_values() {
     let mut prj = demo_project();
-    let svg = crate::svg::page_svg(&prj, 1);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 1);
     assert!(svg.contains("Demo conveyor"));
     assert!(svg.contains(&format!("2 / {}", prj.pages.len())));
     // A custom title block with a project property.
@@ -72,7 +72,7 @@ fn title_blocks_are_drawn_with_page_values() {
     let item = FormItem::text(p(10.0, 10.0), "Order {prop:Order}", 3.0, Anchor::Left);
     prj.forms.title_blocks.push(Form { name: "Mine".into(), items: vec![item] });
     prj.pages[1].title_block = "Mine".into();
-    let svg = crate::svg::page_svg(&prj, 1);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 1);
     assert!(svg.contains("Order 4711-XY"));
     assert!(!svg.contains("Demo conveyor"), "standard title block is not drawn");
 }
@@ -115,7 +115,7 @@ fn report_pages_use_their_form() {
     let page = prj.pages.len() - 1;
     let form = ReportForm { title: "Our device list".into(), columns: vec!["Part number".into(), "Device tag".into()], rows: 10, ..Default::default() };
     prj.forms.reports.insert(ReportKind::DeviceList.into(), form);
-    let svg = crate::svg::page_svg(&prj, page);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page);
     assert!(svg.contains("Our device list"));
     let (part, tag) = (svg.find(">Part number<").unwrap(), svg.find(">Device tag<").unwrap());
     assert!(part < tag, "columns in the order of the form");
@@ -294,12 +294,12 @@ fn title_block_logos_are_exported_and_loaded_as_textures() {
     prj.info.logo = Some(logo.clone());
     // The project logo once, although two elements show it.
     assert_eq!(page_pictures(&prj, 1), vec![company.clone(), logo.clone()]);
-    let svg = crate::svg::page_svg(&prj, 1);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 1);
     assert_eq!(svg.matches("data:image/png;base64,").count(), 3);
     assert!(svg.contains(&*company.file.data));
     // The cover page shows the project logo too.
     assert_eq!(prj.pages[0].kind, PageKind::Cover);
-    let logos = |page| crate::svg::page_svg(&prj, page).matches(&*logo.file.data).count();
+    let logos = |page| crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page).matches(&*logo.file.data).count();
     assert_eq!(logos(0), logos(1) + 1);
 
     // Saved and loaded with the project.
@@ -519,7 +519,7 @@ fn the_stamp_follows_the_revision_workflow() {
     assert_eq!(stamp_text(&prj), None, "released without a text");
     prj.forms.stamp.released = "AS BUILT".into();
     // On every page, also in the exports; saved with the project.
-    assert!(crate::svg::page_svg(&prj, 3).contains("AS BUILT"));
+    assert!(crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 3).contains("AS BUILT"));
     let back: Project = serde_json::from_str(&serde_json::to_string(&prj).unwrap()).unwrap();
     assert_eq!(back.forms.stamp, prj.forms.stamp);
 }

@@ -181,12 +181,6 @@ pub(crate) fn pdf_with(pdf: PdfWriter, prj: &Project, reports: Reports) -> Strin
     pdf(prj, &an)
 }
 
-/// Writes the project into an archive; its PDF has the built-in reports.
-#[cfg(test)]
-pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
-    archive_with(prj, opts, crate::testkit::builtin_reports())
-}
-
 /// Writes the project into an archive; its PDF has the reports of a registry
 /// (built-in and of plugins), as the host shows the report pages.
 pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ext::Report>) -> Vec<u8> {

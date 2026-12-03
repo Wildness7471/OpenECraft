@@ -1,5 +1,8 @@
-use super::*;
-use crate::sample::demo_project;
+use openecraft_analysis::verify;
+use openecraft_core::issue::Severity;
+use openecraft_core::model::*;
+use openecraft_core::sample::demo_project;
+use openecraft_core::verify::*;
 
 #[test]
 fn demo_project_passes() {
@@ -16,9 +19,9 @@ fn broken_data_is_found_and_repaired() {
     prj.pages[2].texts.push(TextItem { id: dup, text: "dup".into(), ..Default::default() });
     prj.devices.insert("-Q99".into(), DeviceData { description: "gone".into(), ..Default::default() });
     prj.strips.insert("-X99".into(), Default::default());
-    crate::options::define(&mut prj, "Opt", "", "").unwrap();
+    openecraft_core::options::define(&mut prj, "Opt", "", "").unwrap();
     let wire = prj.pages[1].wires[0].id;
-    crate::options::assign(&mut prj, "Opt", &[wire]).unwrap();
+    openecraft_core::options::assign(&mut prj, "Opt", &[wire]).unwrap();
     prj.pages[1].wires.retain(|w| w.id != wire);
     let name = prj.pages[1].name.clone();
     prj.pages[2].name = name;

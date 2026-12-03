@@ -345,8 +345,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
     ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table"]),
-    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table", "testkit"]),
-    ("testkit", &["analysis", "ext", "geom", "model", "parts", "reports", "symbols"]),
+    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table"]),
+    ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
     ("analysis", &["changes", "ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
@@ -358,14 +358,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
-    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "testkit", "text"]),
+    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "text"]),
     ("pdf_comments", &["geom", "model", "review"]),
     ("page_select", &["model", "structure"]),
     ("settings_scheme", &["model"]),
     ("macro_boxes", &["geom", "macros", "model", "ops"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
     ("preplanning", &["index", "issue", "macros", "model", "structure"]),
-    ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "testkit", "text"]),
+    ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
     ("dxf_import", &["frame", "geom", "model", "ops", "symbols"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("importers", &["epr", "ext", "params"]),
@@ -380,14 +380,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["analysis", "document", "ext", "model", "pdf", "storage", "testkit", "zip"]),
+    ("archive", &["analysis", "document", "ext", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "storage", "testkit", "zip"]),
+    ("store", &["archive", "model", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
-    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols", "testkit"]),
+    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
     ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
@@ -463,6 +463,16 @@ fn core_does_not_depend_on_the_heavy_formats() {
     for heavy in ["acadrust", "png", "epaint_default_fonts", "openecraft-fonts", "openecraft-jt", "openecraft-xt", "openecraft-formats"] {
         assert!(!normal.lines().any(|l| l.trim_start().starts_with(&format!("{heavy} "))), "openecraft-core depends on {heavy}");
     }
+}
+
+/// `openecraft-analysis` sits directly above core and takes nothing else: its tests and
+/// exports run on core's registries only.
+#[test]
+fn analysis_depends_only_on_core() {
+    let manifest = std::fs::read_to_string(root().join("crates/openecraft-analysis/Cargo.toml")).unwrap();
+    let normal = manifest.split("[dev-dependencies]").next().unwrap();
+    let deps: Vec<&str> = normal.split("[dependencies]").nth(1).unwrap().lines().filter_map(|l| l.split(" =").next().filter(|_| l.contains('='))).collect();
+    assert_eq!(deps, ["openecraft-core"], "openecraft-analysis may depend on openecraft-core only");
 }
 
 #[test]

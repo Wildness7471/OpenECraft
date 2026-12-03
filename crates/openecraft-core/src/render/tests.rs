@@ -927,7 +927,7 @@ fn the_arrangement_entries_reach_svg_and_dxf_like_the_screen() {
         prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "no".into(), tag: "-K1".into(), pos: p(100.0, 60.0), pins: vec!["13".into(), "14".into()], ..Default::default() });
         prj
     };
-    let lines = |prj: &Project, text: &str| crate::svg::page_svg(prj, 0).lines().filter(|l| l.starts_with("<text") && l.ends_with(&format!(">{text}</text>"))).map(String::from).collect::<Vec<_>>();
+    let lines = |prj: &Project, text: &str| crate::svg::page_svg_with(prj, &crate::reports::Analysis::with_builtin(prj), 0).lines().filter(|l| l.starts_with("<text") && l.ends_with(&format!(">{text}</text>"))).map(String::from).collect::<Vec<_>>();
     let entry = ArrangedText { text: PropText { bold: true, width_factor: 0.8, font: PropFont::Mono, ..Default::default() }, ..Default::default() };
     let plain = project(None);
     let arranged = project(Some(entry));
@@ -938,7 +938,7 @@ fn the_arrangement_entries_reach_svg_and_dxf_like_the_screen() {
         let drawn = after.iter().find(|l| l.contains("font-weight=\"bold\"")).unwrap_or_else(|| panic!("{text}: {after:?}"));
         assert!(drawn.contains("scale(0.800 1)"), "{drawn}");
     }
-    let (before, after) = (crate::dxf::pages_dxf(&plain, &[0]), crate::dxf::pages_dxf(&arranged, &[0]));
+    let (before, after) = (crate::dxf::pages_dxf_with(&plain, &crate::reports::Analysis::with_builtin(&plain), &[0]), crate::dxf::pages_dxf_with(&arranged, &crate::reports::Analysis::with_builtin(&arranged), &[0]));
     assert!(!before.contains("7\nMONO\n") && after.contains("7\nMONO\n"));
     assert!(after.contains("41\n0.800\n"));
 }

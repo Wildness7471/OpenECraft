@@ -102,7 +102,7 @@ fn old_files_become_a_folder_with_a_backup() {
     assert!(folder.load().unwrap().project == prj);
     // .oecz of this version and of version 1 (one project file, format 2).
     let oecz = dir.join("new.oecz");
-    std::fs::write(&oecz, archive::archive(&prj, &Default::default())).unwrap();
+    std::fs::write(&oecz, archive::archive_with(&prj, &Default::default(), crate::reports::builtin())).unwrap();
     let (folder, conv, _) = ProjectFolder::import(&oecz, &dir.join("from-oecz")).unwrap();
     assert!(!conv.converted() && folder.load().unwrap().project.pages.len() == prj.pages.len());
     let mut zip = ZipWriter::new("2026-01-01");
@@ -227,7 +227,7 @@ fn a_folder_round_trips_through_an_archive() {
         std::fs::write(dir.join(name), "x").unwrap();
     }
     let opts = ArchiveOptions { comment: "Handover".into(), date: "2026-12-01".into(), pdf: Some(|_, _| "%PDF-1.4 test".into()), compact: false };
-    let bytes = folder.archive(&prj, &opts).unwrap();
+    let bytes = folder.archive_with(&prj, &opts, crate::reports::builtin()).unwrap();
     let info = archive::manifest(&bytes).unwrap();
     assert_eq!((info.version, info.name.as_str(), info.pages), (archive::ARCHIVE_VERSION, prj.info.name.as_str(), prj.pages.len()));
     for gone in [".lock", ".tmp", "journal", ".cache", "output/", "history/"] {
@@ -263,7 +263,7 @@ fn unpacking_needs_an_empty_folder_and_safe_names() {
     let base = temp_dir("oecz-refuse");
     let prj = with_document();
     let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
-    let bytes = folder.archive(&prj, &ArchiveOptions::default()).unwrap();
+    let bytes = folder.archive_with(&prj, &ArchiveOptions::default(), crate::reports::builtin()).unwrap();
     let busy = base.join("busy");
     std::fs::create_dir_all(&busy).unwrap();
     std::fs::write(busy.join("mine.txt"), "keep").unwrap();
@@ -284,7 +284,7 @@ fn unpacking_skips_directory_entries_and_refuses_a_newer_archive() {
     let base = temp_dir("oecz-dirs");
     let prj = with_document();
     let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
-    let bytes = folder.archive(&prj, &ArchiveOptions::default()).unwrap();
+    let bytes = folder.archive_with(&prj, &ArchiveOptions::default(), crate::reports::builtin()).unwrap();
     let entries = crate::zip::read_zip(&bytes).unwrap();
     let mut all: Vec<(&str, &[u8])> = vec![("pages/", b""), ("models/", b"")];
     all.extend(entries.iter().map(|(n, b)| (n.as_str(), b.as_slice())));
@@ -300,7 +300,7 @@ fn unpacking_skips_directory_entries_and_refuses_a_newer_archive() {
 #[test]
 fn older_archives_are_still_read() {
     let prj = demo_project();
-    let bytes = archive::archive(&prj, &ArchiveOptions::default());
+    let bytes = archive::archive_with(&prj, &ArchiveOptions::default(), crate::reports::builtin());
     assert_eq!(archive::manifest(&bytes).unwrap().version, 2);
     assert!(archive::restore(&bytes).unwrap().0 == prj);
     let v1 = zip_of(&[("project.oec", prj.to_json().as_bytes())]);
@@ -497,7 +497,7 @@ fn library_items_round_trip_through_an_archive() {
     let mut edited = prj.clone();
     edited.parts[0].description.push_str(" (unsaved)");
     // The archive holds the items of the project it is made of, not those on disk.
-    let bytes = folder.archive(&edited, &ArchiveOptions::default()).unwrap();
+    let bytes = folder.archive_with(&edited, &ArchiveOptions::default(), crate::reports::builtin()).unwrap();
     let names: Vec<String> = zip::read_zip(&bytes).unwrap().into_iter().map(|(n, _)| n).collect();
     assert!(names.iter().any(|n| n.starts_with("library/general/part/")) && !names.iter().any(|n| n.starts_with("data/parts/")));
     let copy = base.join("copy");

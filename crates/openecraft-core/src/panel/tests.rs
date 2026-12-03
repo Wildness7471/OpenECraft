@@ -295,7 +295,7 @@ fn rotate_keeps_centre() {
 fn mounting_page_renders() {
     let prj = demo_project();
     let page = prj.pages.iter().position(|pg| matches!(pg.kind, crate::model::PageKind::Mounting(_))).unwrap();
-    let svg = crate::svg::page_svg(&prj, page);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page);
     assert!(svg.contains("+CAB1"));
     assert!(svg.contains("Scale 1:"));
     assert!(svg.contains("-K1"));
@@ -313,7 +313,7 @@ fn ducts_show_section_and_cut_length_on_the_mounting_page() {
 
     let prj = demo_project();
     let page = prj.pages.iter().position(|pg| matches!(pg.kind, crate::model::PageKind::Mounting(_))).unwrap();
-    let svg = crate::svg::page_svg(&prj, page);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page);
     let ducts: Vec<&PanelItem> = prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Plate).collect();
     assert!(ducts.iter().any(|d| !d.horizontal()) && ducts.iter().any(|d| d.horizontal()));
     for d in ducts {
@@ -358,7 +358,7 @@ fn a_full_rail_shows_its_length_beside_its_end() {
     e.items.push(PanelItem { id: 991, kind: ItemKind::Device, x: rail.x, y: rail.y - 20.0, w: rail.w, h: 75.0, ..Default::default() });
     assert_eq!(free_stretch(e, &rail).1 - free_stretch(e, &rail).0, 0.0);
     let page = prj.pages.iter().position(|pg| matches!(pg.kind, crate::model::PageKind::Mounting(_))).unwrap();
-    let svg = crate::svg::page_svg(&prj, page);
+    let svg = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page);
     assert!(svg.contains("Scale 1:10"));
     let x_of = |label: &str| {
         let at = svg.find(&format!(">{label}<")).unwrap_or_else(|| panic!("{label} missing"));
@@ -377,7 +377,7 @@ fn busbars_show_their_cut_length() {
     let e = &mut prj.layout.enclosures[0];
     e.items.push(PanelItem { id: 990, kind: ItemKind::Busbar, part: BUSBAR_PART.into(), x: 60.0, y: 640.0, w: 450.0, h: 60.0, d: 30.0, ..Default::default() });
     let page = prj.pages.iter().position(|pg| matches!(pg.kind, crate::model::PageKind::Mounting(_))).unwrap();
-    assert!(crate::svg::page_svg(&prj, page).contains("60 × 30 mm, L = 450 mm"));
+    assert!(crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page).contains("60 × 30 mm, L = 450 mm"));
 }
 
 #[test]
@@ -492,11 +492,11 @@ fn model_size_is_used_without_mounting_data() {
 fn mounting_page_draws_part_models() {
     let mut prj = demo_project();
     let page = prj.pages.iter().position(|pg| matches!(pg.kind, crate::model::PageKind::Mounting(_))).unwrap();
-    let with = crate::svg::page_svg(&prj, page);
+    let with = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page);
     for p in &mut prj.parts {
         p.model_2d = None;
     }
-    let without = crate::svg::page_svg(&prj, page);
+    let without = crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page);
     // Terminal screws of the generated front views are circles.
     assert!(with.matches("<circle").count() > without.matches("<circle").count() + 10);
 }
@@ -590,7 +590,7 @@ fn door_wires_run_over_the_hinge() {
     assert!(jumper.length < w.length);
     // The mounting layout page shows the door next to the plate.
     let page = prj.pages.iter().position(|p| matches!(p.kind, crate::model::PageKind::Mounting(_))).unwrap();
-    assert!(crate::svg::page_svg(&prj, page).contains("Door (front view)"));
+    assert!(crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), page).contains("Door (front view)"));
 }
 
 #[test]

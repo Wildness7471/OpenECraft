@@ -144,7 +144,7 @@ fn boxes_and_points_survive_saving_and_export() {
     let back = crate::archive::unpack(&crate::archive::pack(&prj)).unwrap();
     assert_eq!(back.pages[0].symbols, prj.pages[0].symbols);
     assert_eq!(sym(&back, b).size, Some(p(40.0, 24.0)));
-    let svg = crate::svg::page_svg(&back, 0);
+    let svg = crate::svg::page_svg_with(&back, &crate::reports::Analysis::with_builtin(&back), 0);
     assert!(svg.contains(">L</text>") && svg.contains(">Power supply</text>"), "designations and function text are drawn");
     assert_eq!(svg.matches(">-A1</text>").count(), 1, "the tag is written once, at the box");
     let def = back.symbol(DEVICE_POINT).unwrap();

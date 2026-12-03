@@ -44,9 +44,9 @@ fn shared_graphics_render_each_cable_context_and_update_after_inventory_edits() 
         prj.pages[0].symbols.push(SymbolInst {id:id+1,sym:"user:cable_context".into(),pos:p(id as f32,20.),tag:"Caption".into(),
             values:std::collections::BTreeMap::from([("function.cable".into(),tag.into())]),..Default::default()});
     }
-    let before=crate::svg::page_svg(&prj,0);assert!(before.contains("First cable") && before.contains("Second cable"));
+    let before=crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 0);assert!(before.contains("First cable") && before.contains("Second cable"));
     prj.cables[0].cable_type="Edited cable".into();
-    let saved=Project::from_json(&prj.to_json()).unwrap();let after=crate::svg::page_svg(&saved,0);
+    let saved=Project::from_json(&prj.to_json()).unwrap();let after=crate::svg::page_svg_with(&saved, &crate::reports::Analysis::with_builtin(&saved), 0);
     assert!(after.contains("Edited cable") && after.contains("Second cable"));assert!(!after.contains("First cable"));
 }
 

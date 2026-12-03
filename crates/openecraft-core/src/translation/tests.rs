@@ -56,16 +56,16 @@ fn output_is_generated_in_the_target_language() {
     set(&mut prj, "Power supply conveyor motor", "de", "Einspeisung Förderbandmotor");
     set(&mut prj, "Power supply conveyor motor", "el", "Τροφοδοσία κινητήρα μεταφορέα");
     let page = prj.pages.iter().position(|p| p.description == "Power supply conveyor motor").unwrap();
-    let de = with_language(&prj, "de", |p| crate::svg::page_svg(p, page));
+    let de = with_language(&prj, "de", |p| crate::svg::page_svg_with(p, &crate::reports::Analysis::with_builtin(p), page));
     assert!(de.contains("Einspeisung Förderbandmotor"));
     // Generated texts follow the language; the project itself is unchanged.
     let report = page_of(&prj, ReportKind::DeviceList);
     let title = openecraft_i18n::translate("Device list", Lang::De);
     assert_ne!(title, "Device list");
-    assert!(with_language(&prj, "de", |p| crate::svg::page_svg(p, report)).contains(title));
-    assert!(with_language(&prj, "el", |p| crate::svg::page_svg(p, report)).contains("Device list"));
+    assert!(with_language(&prj, "de", |p| crate::svg::page_svg_with(p, &crate::reports::Analysis::with_builtin(p), report)).contains(title));
+    assert!(with_language(&prj, "el", |p| crate::svg::page_svg_with(p, &crate::reports::Analysis::with_builtin(p), report)).contains("Device list"));
     assert_eq!(prj.pages[page].description, "Power supply conveyor motor");
-    assert!(with_language(&prj, "en", |p| crate::svg::page_svg(p, page)).contains("Power supply conveyor motor"));
+    assert!(with_language(&prj, "en", |p| crate::svg::page_svg_with(p, &crate::reports::Analysis::with_builtin(p), page)).contains("Power supply conveyor motor"));
 }
 
 #[test]

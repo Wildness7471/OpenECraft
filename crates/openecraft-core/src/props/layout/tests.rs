@@ -18,7 +18,7 @@ fn placed(f: impl FnOnce(&mut PlacedProp)) -> PlacedProp {
 
 /// The `<text>` elements of the page that show something with `needle`.
 fn texts(prj: &Project, needle: &str) -> Vec<String> {
-    crate::svg::page_svg(prj, 0).lines().filter(|l| l.starts_with("<text") && l.contains(needle)).map(String::from).collect()
+    crate::svg::page_svg_with(prj, &crate::reports::Analysis::with_builtin(prj), 0).lines().filter(|l| l.starts_with("<text") && l.contains(needle)).map(String::from).collect()
 }
 
 fn one(f: impl FnOnce(&mut PlacedProp)) -> Vec<String> {
@@ -212,7 +212,7 @@ fn languages_are_shown_stacked_side_by_side_one_or_neutral() {
 // ------------------------------------------------------------------ text box
 
 fn polygons(prj: &Project) -> Vec<String> {
-    crate::svg::page_svg(prj, 0).lines().filter(|l| l.starts_with("<polygon")).map(String::from).collect()
+    crate::svg::page_svg_with(prj, &crate::reports::Analysis::with_builtin(prj), 0).lines().filter(|l| l.starts_with("<polygon")).map(String::from).collect()
 }
 
 #[test]
@@ -246,7 +246,7 @@ fn the_leader_line_joins_the_box_and_the_symbol() {
             pp.offset = p(60.0, 80.0);
             pp.text_box.leader = leader;
         })]);
-        crate::svg::page_svg(&prj, 0).lines().filter(|l| l.starts_with("<line")).count()
+        crate::svg::page_svg_with(&prj, &crate::reports::Analysis::with_builtin(&prj), 0).lines().filter(|l| l.starts_with("<line")).count()
     };
     assert_eq!(lines(true), lines(false) + 1);
 }
@@ -562,7 +562,7 @@ fn a_scheme_keeps_docked_texts_with_the_text_they_are_docked_to() {
 
 #[test]
 fn the_width_factor_reaches_the_dxf_export() {
-    let dxf = |factor: f32| crate::dxf::pages_dxf(&project(vec![placed(|pp| pp.text.width_factor = factor)]), &[0]);
+    let dxf = |factor: f32| crate::dxf::pages_dxf_with(&project(vec![placed(|pp| pp.text.width_factor = factor)]), &crate::reports::Analysis::with_builtin(&project(vec![placed(|pp| pp.text.width_factor = factor)])), &[0]);
     assert!(dxf(0.8).contains("41
 0.800
 "));
@@ -573,7 +573,7 @@ fn the_width_factor_reaches_the_dxf_export() {
 
 #[test]
 fn the_mono_font_reaches_the_dxf_export() {
-    let dxf = |font| crate::dxf::pages_dxf(&project(vec![placed(|pp| pp.text.font = font)]), &[0]);
+    let dxf = |font| crate::dxf::pages_dxf_with(&project(vec![placed(|pp| pp.text.font = font)]), &crate::reports::Analysis::with_builtin(&project(vec![placed(|pp| pp.text.font = font)])), &[0]);
     assert!(dxf(PropFont::Mono).contains("7\nMONO\n"));
     assert!(!dxf(PropFont::Default).contains("7\nMONO\n"));
 }

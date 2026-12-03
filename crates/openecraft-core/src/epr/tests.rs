@@ -335,7 +335,7 @@ fn example_projects() {
                 }
             }
             for i in 0..prj.pages.len() {
-                std::fs::write(Path::new(out).join(format!("{stem}_{i}.svg")), crate::svg::page_svg(prj, i)).unwrap();
+                std::fs::write(Path::new(out).join(format!("{stem}_{i}.svg")), crate::svg::page_svg_with(prj, &crate::reports::Analysis::with_builtin(prj), i)).unwrap();
             }
         }
     }
