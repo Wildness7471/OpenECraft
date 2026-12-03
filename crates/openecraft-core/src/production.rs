@@ -1447,8 +1447,5 @@ pub fn terminal_material(prj: &Project, ends: &Ends, wiring: &[crate::panel::Rou
     parts
 }
 
-mod wire_list;
-pub use wire_list::production_wire_list;
-
 #[cfg(test)]
 mod tests;
