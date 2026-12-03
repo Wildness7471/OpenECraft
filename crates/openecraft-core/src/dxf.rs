@@ -259,8 +259,9 @@ EOF
 }
 
 /// Pages as one DXF drawing, side by side with 20 mm gap.
+#[cfg(test)]
 pub fn pages_dxf(prj: &Project, pages: &[usize]) -> String {
-    pages_dxf_with(prj, &Analysis::with_builtin(prj), pages)
+    pages_dxf_with(prj, &crate::testkit::builtin_analysis(prj), pages)
 }
 
 /// Pages as one DXF drawing, drawn with the host's analysis.

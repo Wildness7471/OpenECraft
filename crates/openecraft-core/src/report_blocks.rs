@@ -312,8 +312,9 @@ pub fn rename_block(prj: &mut Project, old: &str, new: &str) -> bool {
 }
 
 /// Generates all report blocks with the built-in reports. Returns the number of pages.
+#[cfg(test)]
 pub fn generate_all(prj: &mut Project) -> Result<usize, String> {
-    generate_all_with(prj, crate::reports::builtin())
+    generate_all_with(prj, crate::testkit::builtin_reports())
 }
 
 /// Generates all report blocks with the reports of a registry (built-in and of plugins).

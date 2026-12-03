@@ -153,13 +153,13 @@ fn project_files(folder: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(out)
 }
 
-fn scan(folder: &str, verify: bool) -> Result<Vec<Entry>, String> {
+fn scan(folder: &str, verify: Option<openecraft_core::verify::Analyse>) -> Result<Vec<Entry>, String> {
     Ok(project_files(Path::new(folder))?.iter().map(|p| Entry::load(&p.display().to_string(), verify)).collect())
 }
 
 fn index_projects(_: &mut Session, a: &Args) -> Result<Value, String> {
     let folder = a.req("folder");
-    let found = scan(folder, a.flag("verify"))?;
+    let found = scan(folder, a.flag("verify").then_some(openecraft_core::analysis::Analysis::checked as openecraft_core::verify::Analyse))?;
     let mut db = match a.str("database") {
         Some(path) if Path::new(path).exists() => Database::from_json(&String::from_utf8_lossy(&read(Path::new(path))?))?,
         _ => Database::default(),
@@ -176,7 +176,7 @@ fn search_projects(_: &mut Session, a: &Args) -> Result<Value, String> {
         (Some(path), _) => Database::from_json(&String::from_utf8_lossy(&read(Path::new(path))?))?,
         (None, folder) => {
             let folder = folder.unwrap_or(".");
-            Database { folders: vec![folder.into()], entries: scan(folder, false)? }
+            Database { folders: vec![folder.into()], entries: scan(folder, None)? }
         }
     };
     Ok(json!(db.search(a.str("query").unwrap_or_default())))
@@ -215,10 +215,10 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
     let mut out = Vec::new();
     for path in files {
         let name = path.display().to_string();
-        if !query.is_empty() && !Entry::load(&name, false).matches(query) {
+        if !query.is_empty() && !Entry::load(&name, None).matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry, Some(openecraft_formats::pdf::document_with)) {
+        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_formats::pdf::document_with, openecraft_core::reports::builtin()))) {
             Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
             Err(e) => out.push(json!({ "file": name, "error": e })),
         }
@@ -292,7 +292,7 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
         }
         ARCHIVE_EXT => {
             let opts = ArchiveOptions { date: today(), ..Default::default() };
-            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive(&prj, &opts)? } else { archive::archive(&prj, &opts) };
+            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_core::reports::builtin())? } else { archive::archive_with(&prj, &opts, openecraft_core::reports::builtin()) };
             write(&output, &bytes)?
         }
         _ => write(&output, prj.to_json().as_bytes())?,

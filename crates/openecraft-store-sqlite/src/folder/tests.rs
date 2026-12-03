@@ -117,7 +117,7 @@ fn an_archive_of_a_database_folder_round_trips() {
     let base = temp_dir("archive");
     let prj = demo_project();
     let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
-    let bytes = folder.archive(&prj, &ArchiveOptions::default()).unwrap();
+    let bytes = folder.archive_with(&prj, &ArchiveOptions::default(), Vec::new()).unwrap();
     FOLDER_DB.close(&base.join("plant").join("project.oecdb"));
     let (unpacked, conv) = ProjectFolder::unpack(&bytes, &base.join("copy")).unwrap();
     assert!(!conv.converted() && base.join("copy").join("project.oecdb").is_file() && !base.join("copy").join("project.json").exists());
@@ -137,7 +137,7 @@ fn old_project_files_and_archives_still_open() {
     let (folder, _, _) = ProjectFolder::import(&oec, &base.join("from-oec")).unwrap();
     assert!(folder.load().unwrap().project == prj);
     let oecz = base.join("plant.oecz");
-    std::fs::write(&oecz, archive::archive(&prj, &ArchiveOptions::default())).unwrap();
+    std::fs::write(&oecz, archive::archive_with(&prj, &ArchiveOptions::default(), Vec::new())).unwrap();
     let (folder, _, _) = ProjectFolder::import(&oecz, &base.join("from-oecz")).unwrap();
     assert!(folder.load().unwrap().project == prj);
     for name in ["from-oec", "from-oecz"] {
