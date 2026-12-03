@@ -73,7 +73,7 @@ fn edit_records_typed_ops_and_refuses_what_they_do_not_express() {
     .unwrap();
     assert!(ctx
         .edit(|p| {
-            p.wire_colors = !p.wire_colors;
+            p.format += 1;
             Ok(())
         })
         .is_err());
@@ -82,7 +82,7 @@ fn edit_records_typed_ops_and_refuses_what_they_do_not_express() {
     assert_eq!(ops.len(), 1);
     assert!(matches!(&ops[0], Op::Typed(TypedOp::SetProp { prop: PropRef::PageDescription, .. })));
     assert_eq!(prj.pages[1].description, "d");
-    assert_eq!(prj.wire_colors, before.wire_colors, "a refused change leaves the project as it was");
+    assert_eq!(prj.format, before.format, "a refused change leaves the project as it was");
 }
 
 #[test]
@@ -92,7 +92,7 @@ fn legacy_edit_keeps_the_rest_as_one_legacy_op() {
     let mut ctx = Ctx::new(&mut prj);
     ctx.legacy_edit(|p| {
         p.pages[0].name = "A".into();
-        p.wire_colors = !p.wire_colors;
+        p.format += 1;
         Ok(())
     })
     .unwrap();
@@ -115,7 +115,7 @@ fn a_typed_command_that_needs_legacy_edit_panics_in_debug_builds() {
     let before = prj.clone();
     let mut ctx = Ctx::new(&mut prj);
     ctx.legacy_edit(|p| {
-        p.wire_colors = !p.wire_colors;
+        p.format += 1;
         Ok(())
     })
     .unwrap();
@@ -173,7 +173,7 @@ fn edit_turns_the_listed_fields_into_field_ops_and_refuses_the_others() {
     assert!(ctx.ops().iter().all(|o| matches!(o, Op::Typed(_))));
     assert!(ctx.ops().iter().any(|o| matches!(o, Op::Typed(TypedOp::SetField { .. }))));
     assert!(ctx.edit(|p| {
-        p.wire_colors = !p.wire_colors;
+        p.format += 1;
         Ok(())
     })
     .is_err());

@@ -422,6 +422,7 @@ impl App {
         }
     }
 
+    #[allow(clippy::too_many_lines)]
     fn tool_pane(&mut self, ui: &mut egui::Ui, t: ToolPane) {
         use ToolPane as T;
         match t {
@@ -461,7 +462,17 @@ impl App {
                     self.show_pane(pane);
                 }
             }
-            T::Cables => self.cables_pane(ui),
+            T::Cables => {
+                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
+                let ctx = ui.ctx().clone();
+                for e in out.errors {
+                    self.notify_error(&ctx, e);
+                }
+                if out.overview {
+                    self.report_kind = ReportKind::CableOverview.into();
+                    self.show_reports = true;
+                }
+            }
             T::Potentials => {
                 if super::potentials_ui::potentials_pane(&mut self.session, ui) {
                     self.report_kind = ReportKind::PotentialList.into();
@@ -485,7 +496,23 @@ impl App {
             T::Harnesses => self.harness_pane(ui),
             T::FieldWiring => self.field_pane(ui),
             T::Buildings => self.buildings_pane(ui),
-            T::Revisions => self.revisions_pane(ui),
+            T::Revisions => {
+                let user = self.user_name();
+                let out = super::revisions_ui::revisions_pane(&mut self.session, &mut self.revisions_ui, &user, &mut self.editor.show_revision_marks, ui);
+                let ctx = ui.ctx().clone();
+                match out.notice {
+                    Some(Ok(msg)) => self.notify(&ctx, msg),
+                    Some(Err(e)) => self.notify_error(&ctx, e),
+                    None => {}
+                }
+                if let Some((pg, id)) = out.jump {
+                    self.goto(pg, id);
+                }
+                if out.overview {
+                    self.report_kind = ReportKind::RevisionOverview.into();
+                    self.show_reports = true;
+                }
+            }
             T::Compare => {
                 let user = self.user_name();
                 let out = super::compare_ui::compare_pane(&mut self.session, &mut self.compare_ui, &user, ui);
@@ -500,7 +527,24 @@ impl App {
                     self.goto(pi, 0);
                 }
             }
-            T::ChangeRequests => self.requests_pane(ui),
+            T::ChangeRequests => {
+                let user = self.user_name();
+                let out = super::requests_ui::requests_pane(&mut self.session, &mut self.requests_ui, &user, ui);
+                let ctx = ui.ctx().clone();
+                if out.import {
+                    self.io.open(&ctx, Purpose::ChangeRequests);
+                }
+                if let Some((name, filter, content)) = out.export {
+                    self.export(&ctx, name, filter, content);
+                }
+                if let Some(pi) = out.jump {
+                    self.goto(pi, 0);
+                }
+                if let Some(hit) = out.review {
+                    self.review_ui.selected = Some(hit);
+                    self.show_tab(LeftTab::Review);
+                }
+            }
             T::Preplanning => self.preplanning_pane(ui),
             T::SingleLine => {
                 if let Some((page, id)) = super::singleline_ui::singleline_pane(&mut self.session, &mut self.singleline_ui, ui) {
@@ -547,7 +591,22 @@ impl App {
             T::PropertyDatabase => self.property_db_pane(ui),
             T::SymbolEditor => self.symbol_editor_pane(ui),
             T::Forms => self.forms_pane(ui),
-            T::ReportBlocks => self.report_blocks_pane(ui),
+            T::ReportBlocks => {
+                let reports = self.report_list("");
+                let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, ui);
+                let ctx = ui.ctx().clone();
+                match out.notice {
+                    Some(Ok(msg)) => self.notify(&ctx, msg),
+                    Some(Err(e)) => self.notify_error(&ctx, e),
+                    None => {}
+                }
+                if out.generate_all {
+                    self.generate_report_blocks(&ctx);
+                }
+                if out.output_target {
+                    self.io.open(&ctx, Purpose::OutputTarget);
+                }
+            }
             T::Parts => self.parts_pane(ui),
             T::DataPortal => self.portal_pane(ui),
             T::ProjectServer => self.remote_pane(ui),

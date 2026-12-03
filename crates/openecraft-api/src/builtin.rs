@@ -295,6 +295,19 @@ pub const TYPED: &[&str] = &[
     "add_text", "update_text", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
+    // plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle
+    "connect_flat_cable",
+    "set_potential", "delete_potential", "set_wire_defaults", "set_wire_colors", "load_potential_preset",
+    "single_line_to_schematic", "schematic_to_single_line", "sync_single_line",
+    "set_project_languages", "set_translation", "collect_texts",
+    "set_template", "set_template_parameter", "set_template_formula", "remove_template_parameter",
+    "set_check", "set_message_level", "accept_message",
+    "set_integration_profile",
+    "add_rack", "mount_in_rack",
+    "add_segment", "set_segment", "remove_segment", "plan_device", "remove_planned_device", "save_segment_template", "apply_segment_template",
+    "enclosure_climate", "size_wires",
+    "remove_report_block",
+    "use_successor_parts",
     // terminals
     "set_terminal", "set_jumper_kind", "set_strip", "renumber_strip",
     // config, device boxes, devices
