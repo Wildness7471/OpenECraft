@@ -99,7 +99,14 @@
    "at": 1796256318.3962717
   }
  },
- "ready": {},
+ "ready": {
+  "refactor/query-facade-clients": {
+   "at": 1796271261.6800802,
+   "lane": "A",
+   "on": {},
+   "sha": "4acebe363065f75140c3a44108b66eddbb4c52ff"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
