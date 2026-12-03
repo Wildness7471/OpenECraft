@@ -1034,3 +1034,39 @@ mod queries {
         assert_eq!(snapshot.queries().recomputed("page_index"), before, "nothing is computed again");
     }
 }
+
+/// Roadmap 1.2: a frame without a write compares nothing, and the index reads again only
+/// the pages an edit changed.
+#[test]
+fn an_idle_frame_compares_nothing_and_the_index_reads_only_changed_pages() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(openecraft_core::sample::bench_project(20, 1), None);
+    s.refresh(&plugins, false);
+    let (rev, writes) = (s.history.rev, s.prj.writes());
+    // Idle frames: no commit, no index build.
+    assert!(!s.commit(true));
+    s.refresh(&plugins, true);
+    assert_eq!((s.history.rev, s.prj.writes(), s.index_db.compared()), (rev, writes, s.index_db.compared()));
+    let compared = s.index_db.compared();
+    s.refresh(&plugins, false);
+    assert_eq!(s.index_db.compared(), compared, "nothing built again");
+    // A committed edit of one page: one page compared.
+    let (pi, si) = s.prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|x| !x.tag.is_empty() && s.index.devices.keys().any(|k| k.ends_with(&x.tag))).map(|si| (pi, si))).unwrap();
+    s.prj.legacy_mut().pages[pi].symbols[si].tag = "-K99".into();
+    assert!(s.commit(true));
+    s.refresh(&plugins, false);
+    assert_eq!(s.index_db.compared(), 1);
+    assert_eq!(s.index, Index::build(&s.prj));
+    assert!(s.index.devices.keys().any(|k| k.contains("K99")), "{:?}", s.index.devices.keys().take(5).collect::<Vec<_>>());
+    // Undo is applied by the history: no write to compare, the index follows the revision.
+    s.undo();
+    assert!(!s.commit(true));
+    s.refresh(&plugins, false);
+    assert!(!s.index.devices.keys().any(|k| k.contains("K99")));
+    assert_eq!(s.index, Index::build(&s.prj));
+    // A drag (writes not committed yet): the index follows every write.
+    s.prj.legacy_mut().pages[pi].symbols[si].tag = "-K98".into();
+    assert!(!s.commit(false));
+    s.refresh(&plugins, true);
+    assert!(s.index.devices.keys().any(|k| k.contains("K98")));
+}
