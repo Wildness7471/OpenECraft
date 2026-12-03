@@ -52,6 +52,8 @@ pub struct Session {
 impl Session {
     pub fn new(server: Server) -> Session {
         let vault = Vault::new(Box::new(Http));
+        let mut plugins = Plugins::new(crate::tools::names());
+        plugins.today = Some(crate::tools::today);
         Session {
             project: None,
             path: None,
@@ -64,7 +66,7 @@ impl Session {
             newer: None,
             server,
             vault,
-            plugins: Plugins::new(crate::tools::names()),
+            plugins,
             mcp_tools: Vec::new(),
             mcp_root: None,
             templates: None,

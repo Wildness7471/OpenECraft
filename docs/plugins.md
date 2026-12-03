@@ -237,6 +237,12 @@ user before a call; a plugin in Rust says it with `.effect(Effect::Read)` after
 only what it is near, and `Check::declared(name, title, read, run)` makes a check that
 runs again only when its slice of the project (what `read` returns) changes. The title of a tool is its name as words (`set_spares`: *Set spares*).
 
+Every built-in command with the effect `change` takes the parameter `start_revision` (`openecraft_api::START_REVISION`, in the
+description of the command): when the change would edit released pages, the host starts the next revision for exactly
+those pages and runs the command again, in the same undo step; without it the command fails with an error that names the
+pages and the parameter. A command refuses released pages with `openecraft_core::model::released::Refusal` (its `refuse()`
+is the error text); a plugin in Rust or an external plugin gets the parameter only when it declares it itself.
+
 `describe` is asked once when the plugin is loaded; checks run after every change of
 the project in the editor, so they should answer quickly. The project's check settings
 apply to the issues of plugins as well: a check can be switched off by its name, and

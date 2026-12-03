@@ -41,6 +41,7 @@ pub mod subproject;
 pub mod review;
 pub mod inspection;
 pub mod revision;
+pub mod released;
 pub mod compare;
 pub mod properties;
 pub mod prop_value;

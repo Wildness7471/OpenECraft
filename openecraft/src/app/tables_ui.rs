@@ -192,7 +192,7 @@ pub(super) fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egu
             Action::Replace(fill) => {
                 let visible: Vec<tables::Row> = rows.iter().map(|r| (*r).clone()).filter(|r| !r.locked).collect();
                 let find = if fill { String::new() } else { st.find.clone() };
-                let (n, p) = session.edit(Origin::Editor, "table_replace", |prj| tables::replace(prj, &open, kind, &visible, st.column, &find, &st.replace, &st.units));
+                let (n, p, _) = session.edit(Origin::Editor, "table_replace", |prj| tables::replace(prj, &open, kind, &visible, st.column, &find, &st.replace, &st.units));
                 problems.extend(p);
                 out.notices.push(tr_fmt!("{} cells changed", n));
             }

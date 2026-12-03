@@ -449,7 +449,6 @@ Page properties	Sidegenskaper
 Page templates	Sidmallar
 Page type	Sidtyp
 Page {}	Sida {}
-Page {} is locked	Sida {} är låst
 Page {} of {}	Sida {} av {}
 Page {}: {}	Sida {}: {}
 Pages	Sidor
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Det markmonterade 
 The identifier must not be empty	Beteckningen får inte vara tom
 The long side of the modules along the rows	Modulernas långsida längs raderna
 The macro needs a name	Makrot behöver ett namn
-The page is released	Sidan är frisläppt
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
 The template has no parameter {}	Mallen har ingen parameter {}
 There is a connection symbol at this point already	Det finns redan en förbindelsesymbol i den här punkten

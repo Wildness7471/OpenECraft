@@ -60,7 +60,7 @@ fn released_pages_are_not_deleted() {
     run(&mut s, "add_page", json!({ "kind": "schematic" })).unwrap();
     s.legacy_mut().unwrap().pages[1].locked = true;
     assert_eq!(run(&mut s, "delete_page", json!({ "page": "2" })).unwrap_err(), "Released pages cannot be deleted");
-    assert!(run(&mut s, "set_page", json!({ "page": "2", "name": "9" })).unwrap_err().contains("locked"));
+    assert!(run(&mut s, "set_page", json!({ "page": "2", "name": "9" })).unwrap_err().contains("released pages 2"));
 }
 
 #[test]

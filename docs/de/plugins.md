@@ -246,6 +246,12 @@ read, run)` macht eine Prüfung, die nur neu läuft, wenn sich ihr Ausschnitt de
 (was `read` liefert) ändert. Der Titel eines Werkzeugs ist sein Name
 in Wörtern (`set_spares`: *Set spares*).
 
+Jeder eingebaute Befehl mit der Wirkung `change` hat den Parameter `start_revision` (`openecraft_api::START_REVISION`, in der
+Beschreibung des Befehls): Würde die Änderung freigegebene Seiten bearbeiten, startet der Host die nächste Revision genau
+für diese Seiten und führt den Befehl noch einmal aus, im selben Undo-Schritt; ohne ihn schlägt der Befehl mit einem Fehler
+fehl, der die Seiten und den Parameter nennt. Ein Befehl weist freigegebene Seiten mit `openecraft_core::model::released::Refusal`
+ab (`refuse()` ist der Fehlertext); ein Plugin in Rust oder ein externes Plugin hat den Parameter nur, wenn es ihn selbst deklariert.
+
 `describe` wird einmal gefragt, wenn das Plugin geladen wird; Prüfungen laufen im Editor
 nach jeder Änderung des Projekts, sollten also schnell antworten. Die
 Prüfeinstellungen des Projekts gelten auch für die Meldungen von Plugins: Eine Prüfung

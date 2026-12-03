@@ -449,7 +449,6 @@ Page properties	Властивості сторінки
 Page templates	Шаблони сторінок
 Page type	Тип сторінки
 Page {}	Сторінка {}
-Page {} is locked	Сторінку {} заблоковано
 Page {} of {}	Сторінка {} з {}
 Page {}: {}	Сторінка {}: {}
 Pages	Сторінки
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Наземне ф�
 The identifier must not be empty	Позначення не може бути порожнім
 The long side of the modules along the rows	Довга сторона модулів уздовж рядів
 The macro needs a name	Макросу потрібна назва
-The page is released	Сторінку затверджено
 The project has no circuits fed from the mains	У проєкті немає кіл, що живляться від мережі
 The template has no parameter {}	Шаблон не має параметра {}
 There is a connection symbol at this point already	У цій точці вже є символ з'єднання

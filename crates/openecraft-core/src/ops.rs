@@ -3,6 +3,7 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{on_segment_interior, P, R, GRID};
 use crate::model::*;
+use crate::model::released::Refusal;
 use crate::sections;
 use crate::symlib::Symbols;
 use crate::symbols::{ContactKind, Func, PinKind, SymbolDef};
@@ -1345,18 +1346,65 @@ fn check_renamed_tag(old:&str,new:&str)->Result<(),String> {
 /// Why device `old` cannot be renamed to `new` (None: it can): an invalid or used tag,
 /// or a function on a released page, which must stay as it is.
 pub fn rename_problem(prj: &Project, old: &str, new: &str) -> Option<String> {
-    if let Some(id)=sole_cable_id(prj,old) {return cable_rename_problem(prj,id,new);}
+    match rename_checked(prj, old, new) {
+        Err(Problem::Text(text)) => Some(text),
+        Err(Problem::Released(released)) => Some(released.message()),
+        Ok(()) => None,
+    }
+}
+
+/// Why a rename cannot be done: a text, or locked pages it would change.
+enum Problem {
+    Text(String),
+    Released(Refusal),
+}
+
+fn rename_checked(prj: &Project, old: &str, new: &str) -> Result<(), Problem> {
+    if let Some(id) = sole_cable_id(prj, old) {
+        return cable_checked(prj, id, new);
+    }
     if new == old {
-        return None;
+        return Ok(());
     }
-    if let Err(e) = check_renamed_tag(old,new) {
-        return Some(e);
+    check_renamed_tag(old, new).map_err(Problem::Text)?;
+    if prj.all_tags().iter().any(|t| t == new) || prj.unplaced_tags().any(|t| t == new) {
+        return Err(Problem::Text(tr_fmt!("Device {} already exists", new)));
     }
-    if prj.all_tags().iter().any(|t| t == new) || prj.unplaced_tags().any(|t|t==new) {
-        return Some(tr_fmt!("Device {} already exists", new));
+    let released = rename_released(prj, old);
+    if released.is_empty() { Ok(()) } else { Err(Problem::Released(released)) }
+}
+
+/// The locked pages renaming device `old` would change.
+pub fn rename_released(prj: &Project, old: &str) -> Refusal {
+    Refusal::of(prj, prj.pages.iter().filter(|pg| pg.symbols.iter().any(|s| s.tag == old && !s.values.get("function.cable").is_some_and(|value| value == old))).map(|pg| pg.id))
+}
+
+/// [`rename_problem`] with the locked pages apart: the problem that stays whatever the revision (a text), or the
+/// locked pages the rename would change (empty: none), which the next revision can unlock.
+pub fn rename_problem_split(prj: &Project, old: &str, new: &str) -> (Option<String>, Refusal) {
+    match rename_checked(prj, old, new) {
+        Err(Problem::Text(text)) => (Some(text), Refusal::default()),
+        Err(Problem::Released(released)) => (None, released),
+        Ok(()) => (None, Refusal::default()),
     }
-    let released = prj.pages.iter().find(|pg| pg.locked && pg.symbols.iter().any(|s| s.tag == old && !s.values.get("function.cable").is_some_and(|value|value==old)));
-    released.map(|pg| tr_fmt!("{} is on page {}, which is released: renaming it would change the page", old, pg.name))
+}
+
+/// [`rename_problem_split`] of the cable `id`.
+pub fn cable_rename_problem_split(prj: &Project, id: u64, new: &str) -> (Option<String>, Refusal) {
+    match cable_checked(prj, id, new) {
+        Err(Problem::Text(text)) => (Some(text), Refusal::default()),
+        Err(Problem::Released(released)) => (None, released),
+        Ok(()) => (None, Refusal::default()),
+    }
+}
+
+/// [`rename_problem`] for a command: locked pages keep their list for the next revision ([`crate::model::released::take`]).
+pub fn rename_problem_typed(prj: &Project, old: &str, new: &str) -> Option<String> {
+    match rename_checked(prj, old, new) {
+        Err(Problem::Text(text)) => Some(text),
+        Err(Problem::Released(released)) => Some(released.refuse()),
+        Ok(()) => None,
+    }
 }
 
 pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
@@ -1434,25 +1482,41 @@ pub fn rename_project_cable(prj:&mut Project,id:u64,new:&str)->Result<bool,Strin
     let index=prj.cables.iter().position(|cable|cable.id==id).ok_or_else(||tr_fmt!("No cable {}",id))?;
     let old=prj.cables[index].tag.clone();let new=new.trim();
     if old==new {return Ok(false)}
-    if let Some(problem)=cable_rename_problem(prj,id,new) {return Err(problem);}
+    match cable_checked(prj,id,new) {
+        Err(Problem::Text(text))=>return Err(text),
+        Err(Problem::Released(released))=>return Err(released.refuse()),
+        Ok(())=>{}
+    }
     prj.cables[index].tag=new.into();rename_cable(prj,&old,new);
     Ok(true)
 }
 
 /// Why a complete cable rename cannot be committed.
 pub fn cable_rename_problem(prj:&Project,id:u64,new:&str)->Option<String> {
-    let Some(cable)=prj.cables.iter().find(|cable|cable.id==id) else {return Some(tr_fmt!("No cable {}",id))};
+    match cable_checked(prj,id,new) {
+        Err(Problem::Text(text))=>Some(text),
+        Err(Problem::Released(released))=>Some(released.message()),
+        Ok(())=>None,
+    }
+}
+
+fn cable_checked(prj:&Project,id:u64,new:&str)->Result<(),Problem> {
+    let Some(cable)=prj.cables.iter().find(|cable|cable.id==id) else {return Err(Problem::Text(tr_fmt!("No cable {}",id)))};
     let old=&cable.tag;let new=new.trim();
-    if old==new {return None}
-    if let Err(problem)=check_renamed_tag(old,new) {return Some(problem)}
-    if prj.cable(new).is_some() {return Some(tr_fmt!("Cable {} already exists",new))}
-    if let Some(page)=prj.pages.iter().find(|page|page.locked && (
+    if old==new {return Ok(())}
+    check_renamed_tag(old,new).map_err(Problem::Text)?;
+    if prj.cable(new).is_some() {return Err(Problem::Text(tr_fmt!("Cable {} already exists",new)))}
+    let released=cable_released(prj,id);
+    if released.is_empty() {Ok(())} else {Err(Problem::Released(released))}
+}
+
+/// The locked pages renaming the cable `id` would change.
+pub fn cable_released(prj:&Project,id:u64)->Refusal {
+    let Some(old)=prj.cables.iter().find(|cable|cable.id==id).map(|cable|&cable.tag) else {return Refusal::default()};
+    Refusal::of(prj,prj.pages.iter().filter(|page|
         page.wires.iter().any(|wire|&wire.cable==old) || page.conn_defs.iter().any(|point|&point.cable==old) ||
         page.cable_defs.iter().any(|line|&line.cable==old) ||
-        page.symbols.iter().any(|symbol|symbol.values.get("function.cable")==Some(old)))) {
-        return Some(tr_fmt!("{} is on page {}, which is released: renaming it would change the page",old,page.name))
-    }
-    None
+        page.symbols.iter().any(|symbol|symbol.values.get("function.cable")==Some(old))).map(|page|page.id))
 }
 
 fn ordinary_device_identity(prj:&Project,tag:&str)->bool {

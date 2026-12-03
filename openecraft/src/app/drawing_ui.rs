@@ -1283,10 +1283,17 @@ impl App {
         let (window, esc) = self.dialogs.window(ctx, tr("Rename device"), "rename_device", None);
         let mut open = !esc;
         let mut done = false;
+        let mut asked = None;
+        let may_start = self.remote.shared.is_none();
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             ui.label(tr_fmt!("New tag for {}", old));
             let r = ui.text_edit_singleline(&mut new);
-            let problem = rename_problem(&self.session.prj, &old, new.trim());
+            let (problem, released) = ops::rename_problem_split(&self.session.prj, &old, new.trim());
+            let offered = released.can_start_revision() && may_start;
+            let problem = problem.or_else(|| (!released.is_empty() && !offered).then(|| released.message()));
+            if offered {
+                ui.weak(tr_fmt!("The pages {} are released: renaming asks to start the next revision.", released.names.join(", ")));
+            }
             if let Some(p) = &problem {
                 ui.colored_label(crate::style::error(), p);
             }
@@ -1294,7 +1301,11 @@ impl App {
             let ok = problem.is_none();
             ui.horizontal(|ui| {
                 if (ui.add_enabled(ok, egui::Button::new(tr("Rename"))).clicked() || (enter && ok)) && new.trim() != old {
-                    ops::rename_device(self.session.prj.legacy_mut(), &old, new.trim());
+                    if released.is_empty() {
+                        ops::rename_device(self.session.prj.legacy_mut(), &old, new.trim());
+                    } else {
+                        asked = Some((old.clone(), new.trim().to_string(), released.clone()));
+                    }
                     done = true;
                 }
                 if ui.button(tr("Cancel")).clicked() {
@@ -1302,17 +1313,17 @@ impl App {
                 }
             });
         });
+        if let Some((old, new, released)) = asked {
+            self.ask_next_revision("rename_device", released, move |prj| {
+                ops::rename_device(prj, &old, &new);
+                Ok(())
+            });
+        }
         if open && !done {
             self.rename_device = Some((old, new));
         }
     }
 }
-
-/// Why a device cannot be renamed to `new` (None: it can).
-pub(super) fn rename_problem(prj: &openecraft_core::model::Project, old: &str, new: &str) -> Option<String> {
-    ops::rename_problem(prj, old, new)
-}
-
 /// What the context menu of a device in the navigator asks for.
 #[derive(Clone, Copy)]
 pub(super) enum DeviceAction {

@@ -12,6 +12,7 @@ mod devices;
 mod integration;
 mod languages;
 mod management;
+pub(crate) use management::today;
 mod output;
 mod pages;
 mod panel;

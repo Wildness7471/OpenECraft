@@ -118,6 +118,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   languages are separated by commas or blanks. Values outside their range are refused
   with the allowed range, not clamped, and a command that fails leaves the project
   unchanged. Numbers in answers are rounded to the precision they are stored with.
+- A command that changes the project takes the parameter `start_revision` (`--start_revision true`):
+  when the change would edit released pages, the next revision is started in the same step (it
+  keeps what the released pages look like, as a draft; only the pages the refusal names are
+  unlocked) and the command runs again, one undo step. Without it the command is refused with
+  the names of the pages and the parameter. Pages a subproject holds are never unlocked.
 - Parameters renamed since earlier versions are still taken under their old names:
   `rename_device` `old` / `new` (now `tag` / `new_tag`), `rename` of `set_potential`,
   `set_fluid_group` and `set_pct_loop` (now `new_name`), `replace_text` `text` / `with`
