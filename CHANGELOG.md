@@ -5,6 +5,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Units module:** `openecraft_core::units` knows the units of 15 groups (length, power,
+  temperature, pressure, flow, ...), converts between them, reads typed values such as
+  `1,5 kW` or `20 °C` (decimal point or comma, grouped thousands) and shows a value in a
+  unit. It has no user interface yet; later features use it for properties.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of
