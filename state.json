@@ -156,12 +156,6 @@
   }
  },
  "ready": {
-  "feat/typed-large-areas": {
-   "at": 1796289447.2516592,
-   "lane": "A",
-   "on": {},
-   "sha": "095079c51467e8c9a7133fad05c84a02efded5ec"
-  },
   "feat/typed-last-areas": {
    "at": 1796292226.5356646,
    "lane": "A",
@@ -181,7 +175,18 @@
    "sha": "1aab616be0cba66643008e7a0478999df0070900"
   }
  },
- "returned": {},
+ "returned": {
+  "feat/typed-large-areas": {
+   "at": 1796292674.877599,
+   "files": [
+    "crates/openecraft-core/src/engine/ctx.rs",
+    "openecraft/src/conventions/legacy_writes.txt"
+   ],
+   "lane": "A",
+   "sha": "095079c51467e8c9a7133fad05c84a02efded5ec",
+   "why": "conflicts with arch/next or a branch queued before it"
+  }
+ },
  "sick": {},
  "train": {
   "lane": "A",
