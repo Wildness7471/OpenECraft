@@ -4,6 +4,8 @@
 
 use openecraft_analysis::{checks, reports};
 use openecraft_core::analysis::{Analysis, QueryDb};
+use openecraft_core::changes::ChangeSet;
+use openecraft_core::engine::Patch;
 use openecraft_core::geom::p;
 use openecraft_core::model::{PageKind, Project, ReportId};
 
@@ -27,7 +29,7 @@ fn schematics(prj: &Project) -> Vec<usize> {
 fn edit(prj: &mut Project, rng: &mut Rng) -> String {
     let pages = schematics(prj);
     let page = pages[rng.below(pages.len())];
-    match rng.below(8) {
+    match rng.below(10) {
         0 | 1 if !prj.pages[page].symbols.is_empty() => {
             let i = rng.below(prj.pages[page].symbols.len());
             let d = p(10.0 * (rng.below(5) as f32 - 2.0), 10.0 * (rng.below(5) as f32 - 2.0));
@@ -65,6 +67,28 @@ fn edit(prj: &mut Project, rng: &mut Rng) -> String {
             prj.pages[page].values.insert("page.explicit_wire_junctions".into(), (!explicit).to_string());
             format!("toggle explicit junctions of page {page}")
         }
+        7 if prj.pages[page].wires.len() > 1 => {
+            // a wire between two existing pin ends
+            let (i, j) = (rng.below(prj.pages[page].wires.len()), rng.below(prj.pages[page].wires.len()));
+            let mut w = prj.pages[page].wires[i].clone();
+            w.b = prj.pages[page].wires[j].b;
+            w.bend = None;
+            w.id = prj.new_id();
+            prj.pages[page].wires.push(w);
+            format!("add wire {i}-{j} on page {page}")
+        }
+        8 => {
+            // the symbol library changes: a new definition, or a renamed one
+            if prj.symbols.is_empty() || rng.below(2) == 0 {
+                let mut d = openecraft_core::model::symlib::UserSymbol::default();
+                d.key = format!("user.{}", prj.symbols.len());
+                prj.symbols.push(d);
+            } else {
+                let i = rng.below(prj.symbols.len());
+                prj.symbols[i].name.push('x');
+            }
+            "change the symbol library".into()
+        }
         _ => {
             let with_items: Vec<usize> = (0..prj.layout.enclosures.len()).filter(|&e| !prj.layout.enclosures[e].items.is_empty()).collect();
             if with_items.is_empty() {
@@ -100,8 +124,13 @@ fn assert_same(prj: &Project, a: &mut Analysis, b: &mut Analysis, what: &str) {
     }
 }
 
-fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize) {
+/// `change_set`: tell the database what changed, as the session does, instead of letting it
+/// compare everything. `old_file`: pages without hidden ids (id 0), as in files of old versions.
+fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize, change_set: bool, old_file: bool) {
     let (mut prj, mut rng, mut db) = (build(), Rng(seed), QueryDb::default());
+    if old_file {
+        prj.pages.iter_mut().for_each(|p| p.id = 0);
+    }
     let all = checks::builtin();
     let mut log = vec!["the start".to_string()];
     for _ in 0..=steps {
@@ -114,15 +143,23 @@ fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize) {
             let incremental = db.checks_mut().issues(c, &prj).unwrap_or_else(|| (c.run)(&prj, &kept).unwrap_or_default());
             assert!(own == incremental, "check {} after {what}", c.name);
         }
+        let before = prj.clone();
         log.push(edit(&mut prj, &mut rng));
+        if change_set {
+            let set = Patch::between(&before, &prj).map(|p| ChangeSet::of_patch(&p)).unwrap_or_default();
+            db.set_changes(set);
+        }
         log.drain(..log.len().saturating_sub(4));
     }
 }
 
 #[test]
 fn random_edits_keep_every_query_equal_to_a_fresh_recompute() {
-    run("demo", openecraft_core::sample::demo_project, 0x5eed_0001, 12);
-    for (n, e) in openecraft_core::sample::EXAMPLES.iter().take(4).enumerate() {
-        run(e.key, e.build, 0x5eed_0100 + n as u64, 6);
+    for (change_set, old_file) in [(false, false), (true, false), (true, true)] {
+        let seed = 0x5eed_0001 + 0x100 * (change_set as u64 + 2 * old_file as u64);
+        run("demo", openecraft_core::sample::demo_project, seed, 12, change_set, old_file);
+        for (n, e) in openecraft_core::sample::EXAMPLES.iter().take(4).enumerate() {
+            run(e.key, e.build, seed + 1 + n as u64, 10, change_set, old_file);
+        }
     }
 }
