@@ -341,6 +341,40 @@ fn external_plugins_get_the_structures_in_text_form_and_the_ids_stay_with_the_ho
 }
 
 #[test]
+fn external_plugins_get_the_texts_of_the_pages_not_the_ids_of_rows_and_may_set_them_by_text() {
+    use openecraft_core::model::structure::{Dt, StructureBox};
+    let mut prj = structured();
+    prj.pages[0].structure_boxes.push(StructureBox { id: 77, structure: Dt { function: "A1.P2".into(), ..Default::default() }, ..Default::default() });
+    prj.sync_device_ids();
+    let sent = Arc::new(Mutex::new(Value::Null));
+    let log = sent.clone();
+    let info = Info { id: "keep".into(), name: Text::Owned("Keep".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    let plugin = External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({ "commands": [{ "name": "keep", "params": [], "effect": "add" }] }),
+                _ => {
+                    *log.lock().unwrap() = req["project"].clone();
+                    let mut p = req["project"].clone();
+                    p["pages"][0]["location"] = json!("NEWPLACE");
+                    json!({ "result": null, "project": p })
+                }
+            })
+        }),
+    );
+    let mut p = Plugins::default();
+    p.add(&plugin, Origin::External("keep".into())).unwrap();
+    p.run(p.command("keep").unwrap(), &mut prj, &Map::new()).unwrap();
+    let sent = sent.lock().unwrap().clone();
+    assert_eq!(sent["pages"][0]["function"], "A1.P2");
+    assert_eq!(sent["pages"][0]["structure_boxes"][0]["structure"]["function"], "A1.P2");
+    assert!(sent["pages"][0]["location"].is_string());
+    assert_eq!(prj.pages[0].location, "NEWPLACE");
+    assert!(prj.structures.segment(openecraft_core::model::structure::Aspect::Location, "NEWPLACE").is_some());
+}
+
+#[test]
 fn a_plugin_that_removes_an_entry_removes_the_definition_and_the_row_of_a_used_identifier_keeps_its_id() {
     use openecraft_core::model::structure::Aspect::Function;
     let mut prj = structured();
