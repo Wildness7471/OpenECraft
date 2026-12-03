@@ -308,6 +308,17 @@ pub const TYPED: &[&str] = &[
     "enclosure_climate", "size_wires",
     "remove_report_block",
     "use_successor_parts",
+    // process, rooms, harnesses, sheets, plc
+    "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",
+    "set_pct_loop", "delete_pct_loop",
+    "add_room", "set_room", "set_room_outline", "set_room_wall", "add_inner_wall", "set_inner_wall", "place_in_room", "add_wall_profile", "add_wall_opening",
+    "set_wall_opening", "mount_on_wall", "add_pipe_run",
+    "store_harness_topology", "clear_harness_topology", "set_harness_node", "set_harness_segment", "set_harness_protection", "set_harness_fixing",
+    "set_harness_end", "set_harness_part",
+    "set_frame", "delete_frame", "set_default_frame", "set_title_block", "delete_title_block", "set_default_title_block", "set_cover_logo", "set_stamp",
+    "save_page_template", "delete_page_template",
+    "set_plc_channel", "configure_plc_hardware", "set_station", "remove_station", "set_plc_card", "set_bus_system", "connect_ports", "create_bus_cables",
+    "disconnect_port",
     // terminals
     "set_terminal", "set_jumper_kind", "set_strip", "renumber_strip",
     // config, device boxes, devices
