@@ -94,12 +94,12 @@ fn set_report_block(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn generate_report_blocks(s: &mut Session, a: &Args) -> Result<Value, String> {
     let reports: Vec<openecraft_api::Report> = s.plugins.reports().cloned().collect();
-    let an = if a.str("name").is_some() { Some(s.analysis()?) } else { None };
+    let an = a.str("name").map(|_| s.analysis()).transpose()?;
     let prj = s.legacy_mut()?;
     let pages = match a.str("name") {
         Some(name) => {
             let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| tr_fmt!("No report block named {}", name))?;
-            report_blocks::generate(prj, an.as_ref().ok_or_else(String::new)?, i)?
+            report_blocks::generate(prj, an.as_ref().expect("name given"), i)?
         }
         None => report_blocks::generate_all_with(prj, reports)?,
     };

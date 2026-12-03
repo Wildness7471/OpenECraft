@@ -2,8 +2,8 @@
 //! supply budgets, safety functions and the rule set verification.
 
 use super::Table;
-use crate::model::*;
-use crate::netlist::{Connection, Netlist};
+use openecraft_core::model::*;
+use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
 fn num(v: f32, digits: usize) -> String {
@@ -32,7 +32,7 @@ pub(super) fn short_circuit(prj: &Project, nl: &Netlist, conns: &[Connection]) -
         (tr_const!("Permitted (s)"), 0.7),
         (tr_const!("Result"), 0.6),
     ]);
-    for f in crate::shortcircuit::faults(prj, nl, conns) {
+    for f in openecraft_core::shortcircuit::faults(prj, nl, conns) {
         let p = &f.protection;
         let disconnection = if f.residual.is_some() { tr_fmt!("RCD {} mA", f.residual.unwrap_or(0.0)) } else { num(f.time, 2) };
         let breaking = match (&f.backup, p.breaking) {
@@ -70,7 +70,7 @@ pub(super) fn selectivity(prj: &Project, nl: &Netlist, conns: &[Connection]) -> 
         (tr_const!("Selectivity"), 0.8),
         (tr_const!("Basis"), 1.0),
     ]);
-    for s in crate::shortcircuit::selectivity(prj, nl, conns) {
+    for s in openecraft_core::shortcircuit::selectivity(prj, nl, conns) {
         let grade = if s.is_total() { tr("Total") } else { tr("Partial") };
         t.push(vec![s.upstream.clone(), s.downstream.clone(), num(s.limit, 0), num(s.ik, 0), grade.into(), s.basis.title().into()], Some(s.target));
     }
@@ -87,7 +87,7 @@ pub(super) fn load_calculation(prj: &Project, nl: &Netlist) -> Table {
         (tr_const!("Apparent power (kVA)"), 0.8),
         (tr_const!("Current (A)"), 0.6),
     ]);
-    let c = crate::loads::calculate(prj, nl);
+    let c = openecraft_core::loads::calculate(prj, nl);
     for l in &c.loads {
         let phases = l.phases.iter().cloned().collect::<Vec<_>>().join(" ");
         t.push(vec![l.device.clone(), l.kind.title().into(), l.feeder.clone(), phases, num(l.power, 2), num(l.apparent, 2), num(l.current, 2)], Some(l.target));
@@ -109,7 +109,7 @@ pub(super) fn load_calculation(prj: &Project, nl: &Netlist) -> Table {
 
 pub(super) fn power_supply_budget(prj: &Project, nl: &Netlist) -> Table {
     let mut t = Table::with_widths(&[(tr_const!("Power supply"), 0.8), (tr_const!("Device"), 0.8), (tr_const!("Current (A)"), 0.6), (tr_const!("Rated current (A)"), 0.7), (tr_const!("Utilisation (%)"), 0.7)]);
-    for b in crate::loads::calculate(prj, nl).budgets {
+    for b in openecraft_core::loads::calculate(prj, nl).budgets {
         for (tag, i) in &b.loads {
             t.push(vec![b.device.clone(), tag.clone(), num(*i, 3), String::new(), String::new()], Some(b.target));
         }
@@ -135,7 +135,7 @@ pub(super) fn safety_functions(prj: &Project) -> Table {
     ]);
     let pfh = |p: Option<f32>| p.map(|p| format!("{p:.2e}")).unwrap_or_else(|| "–".into());
     for f in &prj.electrical.safety {
-        let e = crate::safety::evaluate(prj, f);
+        let e = openecraft_core::safety::evaluate(prj, f);
         for (s, r) in f.subsystems.iter().zip(&e.subsystems) {
             t.push(
                 vec![
@@ -145,7 +145,7 @@ pub(super) fn safety_functions(prj: &Project) -> Table {
                     num(r.dc, 0),
                     r.mttfd.map(|m| num(m, 1)).unwrap_or_else(|| "–".into()),
                     pfh(r.pfh),
-                    crate::safety::pl_text(r.pl),
+                    openecraft_core::safety::pl_text(r.pl),
                     String::new(),
                     String::new(),
                 ],
@@ -153,7 +153,7 @@ pub(super) fn safety_functions(prj: &Project) -> Table {
             );
         }
         t.push(
-            vec![f.name.clone(), tr("Safety function").into(), String::new(), String::new(), String::new(), pfh(e.pfh), crate::safety::pl_text(e.achieved), crate::safety::pl_text(Some(f.required)), ok(e.is_met())],
+            vec![f.name.clone(), tr("Safety function").into(), String::new(), String::new(), String::new(), pfh(e.pfh), openecraft_core::safety::pl_text(e.achieved), openecraft_core::safety::pl_text(Some(f.required)), ok(e.is_met())],
             None,
         );
     }
@@ -162,7 +162,7 @@ pub(super) fn safety_functions(prj: &Project) -> Table {
 
 pub(super) fn verification(prj: &Project, conns: &[Connection]) -> Table {
     let mut t = Table::with_widths(&[(tr_const!("Rule set"), 0.8), (tr_const!("Rule"), 2.0), (tr_const!("Checked"), 0.5), (tr_const!("Violations"), 0.5), (tr_const!("Items"), 1.6)]);
-    for r in crate::rules::verify(prj, conns) {
+    for r in openecraft_core::rules::verify(prj, conns) {
         let mut items: Vec<String> = r.failed.iter().take(8).map(|i| i.label.clone()).collect();
         if r.failed.len() > 8 {
             items.push("…".into());

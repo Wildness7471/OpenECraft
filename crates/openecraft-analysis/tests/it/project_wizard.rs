@@ -1,5 +1,7 @@
-use super::*;
-use crate::model::Project;
+use openecraft_core::model::electrical::Earthing;
+use openecraft_parts::cabinet::{self, MeterMounting, PanelRole};
+use openecraft_core::project_wizard::*;
+use openecraft_core::model::Project;
 
 #[test]
 fn a_two_family_house_gets_meters_cabinet_and_parts() {
@@ -14,30 +16,30 @@ fn a_two_family_house_gets_meters_cabinet_and_parts() {
 
 fn issues(w: &Wizard) -> (Project, Vec<String>, Vec<String>) {
     let prj = build(w, &catalog()).unwrap();
-    let an = crate::analysis::Analysis::checked(&prj);
+    let an = openecraft_core::analysis::Analysis::build(&prj);
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     // The climate calculation takes every device at its rated loss (no diversity
     // factor), which a distribution with many circuits never reaches.
-    for c in crate::checks::builtin().iter().filter(|c| c.name != "climate") {
+    for c in openecraft_analysis::checks::builtin().iter().filter(|c| c.name != "climate") {
         for i in (c.run)(&prj, &an).unwrap_or_default() {
             let text = format!("{}: {}", c.name, i.message());
             match i.severity {
-                crate::issue::Severity::Error => errors.push(text),
-                crate::issue::Severity::Warning => warnings.push(text),
-                crate::issue::Severity::Info => {}
+                openecraft_core::issue::Severity::Error => errors.push(text),
+                openecraft_core::issue::Severity::Warning => warnings.push(text),
+                openecraft_core::issue::Severity::Info => {}
             }
         }
     }
     // The panel layout checks a plugin registers; the temperatures at the devices
     // come from the same rated losses as the climate.
     for e in &prj.layout.enclosures {
-        for f in crate::panel::validate(&prj, e).into_iter().filter(|f| f.kind != crate::panel::CheckKind::Thermal) {
+        for f in openecraft_core::panel::validate(&prj, e).into_iter().filter(|f| f.kind != openecraft_core::panel::CheckKind::Thermal) {
             let text = format!("panel_layout: {}", f.message);
             match f.severity {
-                crate::issue::Severity::Error => errors.push(text),
-                crate::issue::Severity::Warning => warnings.push(text),
-                crate::issue::Severity::Info => {}
+                openecraft_core::issue::Severity::Error => errors.push(text),
+                openecraft_core::issue::Severity::Warning => warnings.push(text),
+                openecraft_core::issue::Severity::Info => {}
             }
         }
     }
@@ -59,7 +61,7 @@ fn the_generated_project_passes_the_checks() {
     let (prj, errors, warnings) = issues(&w);
     assert!(errors.is_empty(), "{errors:#?}");
     assert!(warnings.is_empty(), "{warnings:#?}");
-    assert!(crate::grid::problems(&prj).is_empty());
+    assert!(openecraft_core::grid::problems(&prj).is_empty());
 }
 
 #[test]
@@ -92,15 +94,15 @@ fn three_point_meters_get_their_main_switches() {
     let (prj, errors, warnings) = issues(&w);
     assert!(errors.is_empty(), "{errors:#?}");
     assert!(warnings.is_empty(), "{warnings:#?}");
-    assert!(crate::grid::problems(&prj).is_empty());
+    assert!(openecraft_core::grid::problems(&prj).is_empty());
     // Each main switch sits on the rail at the top of its meter panel, in the
     // connection room after the meter.
     let e = &prj.layout.enclosures[0];
     for m in &p.meters {
-        let q2 = e.items.iter().find(|i| i.tag == build::tag(&m.function, "Q2")).expect("main switch placed");
-        let rail = e.items.iter().find(|r| r.kind == crate::model::panel::ItemKind::Rail && r.rect().contains(q2.center())).expect("on a rail");
+        let q2 = e.items.iter().find(|i| i.tag == tag(&m.function, "Q2")).expect("main switch placed");
+        let rail = e.items.iter().find(|r| r.kind == openecraft_core::model::panel::ItemKind::Rail && r.rect().contains(q2.center())).expect("on a rail");
         let panel = e.item(rail.mounted_on).unwrap();
-        assert!(crate::panel::part_by_number(&prj, &panel.part).and_then(cabinet::panel).is_some_and(|d| d.role == PanelRole::Meter), "{}", panel.part);
+        assert!(openecraft_core::panel::part_by_number(&prj, &panel.part).and_then(cabinet::panel).is_some_and(|d| d.role == PanelRole::Meter), "{}", panel.part);
         assert!(q2.center().y < panel.y + 300.0);
     }
 }
@@ -132,7 +134,7 @@ fn a_large_commercial_unit_gets_transformer_rated_metering() {
     assert!(p.meters[0].transformer);
     let (prj, errors, _) = issues(&w);
     assert!(errors.is_empty(), "{errors:#?}");
-    assert!(crate::grid::problems(&prj).iter().all(|i| i.severity != crate::issue::Severity::Error));
+    assert!(openecraft_core::grid::problems(&prj).iter().all(|i| i.severity != openecraft_core::issue::Severity::Error));
 }
 
 #[test]
@@ -142,12 +144,12 @@ fn the_grid_check_finds_what_the_operator_forbids() {
     // The same cabinet at an operator that takes eHZ only, without main breakers.
     prj.grid.operator = "de-bayernwerk".into();
     prj.devices.retain(|t, _| !t.ends_with("-Q1"));
-    let texts: Vec<String> = crate::grid::problems(&prj).iter().map(|i| i.message()).collect();
+    let texts: Vec<String> = openecraft_core::grid::problems(&prj).iter().map(|i| i.message()).collect();
     assert!(texts.iter().any(|t| t.contains("3-point mounting")), "{texts:#?}");
     assert!(texts.iter().any(|t| t.contains("selective main circuit breakers")), "{texts:#?}");
     prj.electrical.supply.earthing = Earthing::Tt;
     prj.grid.operator = "de-netze-bw".into();
-    let texts: Vec<String> = crate::grid::problems(&prj).iter().map(|i| i.message()).collect();
+    let texts: Vec<String> = openecraft_core::grid::problems(&prj).iter().map(|i| i.message()).collect();
     assert!(texts.iter().any(|t| t.contains("TN system")), "{texts:#?}");
 }
 
@@ -172,6 +174,6 @@ fn hager_cabinets_take_hager_panels() {
         let (prj, errors, warnings) = issues(&w);
         assert!(errors.is_empty(), "{rows} rows: {errors:#?}");
         assert!(warnings.is_empty(), "{rows} rows: {warnings:#?}");
-        assert!(crate::grid::problems(&prj).is_empty(), "{:?}", crate::grid::problems(&prj));
+        assert!(openecraft_core::grid::problems(&prj).is_empty(), "{:?}", openecraft_core::grid::problems(&prj));
     }
 }

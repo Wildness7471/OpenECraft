@@ -9,7 +9,7 @@ use openecraft_core::electrical::{Coordination, Earthing, Insulation, Material, 
 use openecraft_core::shortcircuit::Source;
 use crate::io::Purpose;
 use openecraft_core::model::{ReportId, ReportKind};
-use openecraft_core::reports::Table;
+use openecraft_core::table::Table;
 use openecraft_core::rules::{self, Check, Condition, Level, LimitOverrides, Op, RuleSet, Scope};
 use openecraft_core::safety::{self, Category, Pl, SafetyFunction, Subsystem};
 use egui::{Color32, RichText};

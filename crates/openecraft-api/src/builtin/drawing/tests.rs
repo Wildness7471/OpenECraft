@@ -76,7 +76,7 @@ fn drawing_commands_with_side_tables_are_typed() {
 }
 
 fn page_svg(prj: &Project, page: usize) -> String {
-    openecraft_core::svg::page_svg_with(prj, &openecraft_core::analysis::Analysis::with_builtin(prj), page)
+    openecraft_core::svg::page_svg_with(prj, &openecraft_analysis::builtin_analysis(prj), page)
 }
 
 #[test]

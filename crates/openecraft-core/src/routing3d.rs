@@ -656,7 +656,7 @@ pub fn entries(prj: &Project, ei: usize) -> Vec<&PanelItem> {
 /// go through them; the places the cables and tubes took in the wall penetrations they
 /// pass (by item id: how far beside and below the middle of the opening, and how thick).
 #[derive(Default)]
-struct Glands {
+pub struct Glands {
     taken: HashMap<u64, usize>,
     through: HashMap<u64, Vec<V3>>,
     passed: HashMap<u64, Vec<([f32; 2], f32)>>,

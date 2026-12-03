@@ -2,12 +2,12 @@
 //! and strip overview, and the legend of the panel layout.
 
 use super::{cable_connections, loc_str, sorted_cables, Table};
-use crate::index::Index;
-use crate::model::*;
-use crate::netlist::{pin_designation, Connection, Netlist, PinRef};
-use crate::panel::ItemKind;
-use crate::strips::ElementKind;
-use crate::symbols::{Func, PinKind};
+use openecraft_core::index::Index;
+use openecraft_core::model::*;
+use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
+use openecraft_core::panel::ItemKind;
+use openecraft_core::strips::ElementKind;
+use openecraft_core::symbols::{Func, PinKind};
 use openecraft_i18n::{tr, tr_const};
 use std::collections::BTreeMap;
 
@@ -79,8 +79,8 @@ fn push_point(t: &mut Table, prj: &Project, conns: &[Connection], lead: Vec<Stri
 /// side.
 pub(super) fn terminal_connections(prj: &Project, conns: &[Connection]) -> Table {
     let mut t = columns(&[(tr_const!("Strip"), 0.7), (tr_const!("Terminal"), 0.6), (tr_const!("Side"), 0.7)]);
-    for strip in crate::strips::strip_tags(prj) {
-        for term in crate::strips::terminals(prj, &strip) {
+    for strip in openecraft_core::strips::strip_tags(prj) {
+        for term in openecraft_core::strips::terminals(prj, &strip) {
             let pin = |pin| PinRef { page: term.page, sym: term.sym, pin };
             let sides = [(pin(0), tr("External")), (pin(1), tr("Internal"))];
             push_point(&mut t, prj, conns, vec![strip.clone(), term.key.clone()], &sides);
@@ -92,9 +92,9 @@ pub(super) fn terminal_connections(prj: &Project, conns: &[Connection]) -> Table
 /// Every pin of every plug with what is connected on its socket and pin side.
 pub(super) fn pin_connections(prj: &Project, conns: &[Connection]) -> Table {
     let mut t = columns(&[(tr_const!("Plug"), 0.7), (tr_const!("Pin"), 0.5), (tr_const!("Side"), 0.8)]);
-    for plug in crate::plugs::plug_tags(prj) {
-        let pins = crate::plugs::pins(prj, &plug);
-        for label in crate::plugs::designations(prj, &plug) {
+    for plug in openecraft_core::plugs::plug_tags(prj) {
+        let pins = openecraft_core::plugs::pins(prj, &plug);
+        for label in openecraft_core::plugs::designations(prj, &plug) {
             let mut sides = Vec::new();
             for p in pins.iter().filter(|p| p.label == label) {
                 let pin = |pin| PinRef { page: p.page, sym: p.sym, pin };
@@ -185,11 +185,11 @@ pub(super) fn terminal_lineup(prj: &Project) -> Table {
         (tr_const!("Width (mm)"), 0.7),
         (tr_const!("Position (mm)"), 1.0),
     ]);
-    for strip in crate::strips::strip_tags(prj) {
+    for strip in openecraft_core::strips::strip_tags(prj) {
         let data = prj.strips.get(&strip).cloned().unwrap_or_default();
-        let terms = crate::strips::terminals(prj, &strip);
+        let terms = openecraft_core::strips::terminals(prj, &strip);
         let mut x = 0.0;
-        for (i, e) in crate::strips::strip_layout(prj, &strip).into_iter().enumerate() {
+        for (i, e) in openecraft_core::strips::strip_layout(prj, &strip).into_iter().enumerate() {
             let (title, label, target) = match &e.kind {
                 ElementKind::Terminal(l) => {
                     let target = terms.iter().find(|t| &t.label == l).map(|t| (t.page, t.id));
@@ -232,10 +232,10 @@ pub(super) fn strip_overview(prj: &Project, nl: &Netlist, open: &Netlist) -> Tab
         (tr_const!("Parts"), 1.6),
         (tr_const!("Pages"), 1.0),
     ]);
-    for strip in crate::strips::strip_tags(prj) {
-        let terms = crate::strips::terminals(prj, &strip);
-        let rows = crate::strips::rows(prj, &strip, nl, open);
-        let layout = crate::strips::strip_layout(prj, &strip);
+    for strip in openecraft_core::strips::strip_tags(prj) {
+        let terms = openecraft_core::strips::terminals(prj, &strip);
+        let rows = openecraft_core::strips::rows(prj, &strip, nl, open);
+        let layout = openecraft_core::strips::strip_layout(prj, &strip);
         let spares = prj.strips.get(&strip).map(|d| d.spares).unwrap_or(0);
         let connected = rows.iter().filter(|r| r.terminal.is_some() && !(r.external.is_empty() && r.internal.is_empty())).count();
         let mut parts: BTreeMap<&str, usize> = BTreeMap::new();
@@ -255,7 +255,7 @@ pub(super) fn strip_overview(prj: &Project, nl: &Netlist, open: &Netlist) -> Tab
                 terms.len().to_string(),
                 spares.to_string(),
                 connected.to_string(),
-                crate::strips::strip_jumpers(prj, &strip).len().to_string(),
+                openecraft_core::strips::strip_jumpers(prj, &strip).len().to_string(),
                 format!("{length:.1}"),
                 parts.join(", "),
                 pages.join(", "),
@@ -280,7 +280,7 @@ pub(super) fn panel_legend(prj: &Project, idx: &Index) -> Table {
         (tr_const!("Size (mm)"), 0.9),
         (tr_const!("Length (mm)"), 0.7),
     ]);
-    let order = |a: &&crate::panel::PanelItem, b: &&crate::panel::PanelItem| a.face.order().cmp(&b.face.order()).then(a.y.round().total_cmp(&b.y.round())).then(a.x.total_cmp(&b.x));
+    let order = |a: &&openecraft_core::panel::PanelItem, b: &&openecraft_core::panel::PanelItem| a.face.order().cmp(&b.face.order()).then(a.y.round().total_cmp(&b.y.round())).then(a.x.total_cmp(&b.x));
     for e in &prj.layout.enclosures {
         // The devices, then the rails, ducts and busbars to cut to length with their
         // cross-section (width × height) and cut length.
@@ -289,7 +289,7 @@ pub(super) fn panel_legend(prj: &Project, idx: &Index) -> Table {
         let mut profiles: Vec<_> = e.items.iter().filter(|i| i.kind.is_profile()).collect();
         profiles.sort_by(|a, b| a.kind.layer().cmp(&b.kind.layer()).then(order(a, b)));
         for (n, it) in devices.into_iter().chain(profiles).enumerate() {
-            let part = prj.parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part);
+            let part = prj.parts.iter().chain(openecraft_core::parts::catalog()).find(|p| p.number == it.part);
             let part_text = || part.map(|p| p.description.clone()).filter(|d| !d.is_empty());
             let (description, target, size, length) = if it.kind == ItemKind::Device {
                 let data = prj.devices.get(&it.tag);
@@ -297,7 +297,7 @@ pub(super) fn panel_legend(prj: &Project, idx: &Index) -> Table {
                 let target = idx.devices.get(&it.tag).and_then(|d| d.mains.first().or(d.others.first())).map(|l| (l.page, l.sym_id));
                 (description, target, format!("{:.0} × {:.0}", it.w, it.h), String::new())
             } else {
-                (part_text().unwrap_or_else(|| it.kind.title().into()), None, it.profile_section(), crate::panel::mm_text(it.length()))
+                (part_text().unwrap_or_else(|| it.kind.title().into()), None, it.profile_section(), openecraft_core::panel::mm_text(it.length()))
             };
             t.push(
                 vec![

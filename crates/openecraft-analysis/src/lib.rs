@@ -1,7 +1,10 @@
 //! The analysis of a project with the built-in checks and reports, and the exports
-//! and checks of core that need it. Core takes the analysis and the reports from its
-//! callers; this crate is where the built-in ones are put together. The built-in
-//! registries themselves are still in `openecraft-core`.
+//! that need it. Core takes the analysis and the reports from its callers; this crate
+//! holds the built-in registries ([`checks::builtin`], [`reports::builtin`]) and puts
+//! the analysis together with them.
+
+pub mod checks;
+pub mod reports;
 
 use openecraft_core::analysis::Analysis;
 use openecraft_core::archive::ArchiveOptions;
@@ -10,17 +13,21 @@ use openecraft_core::verify::Verification;
 
 /// The analysis with the built-in reports.
 pub fn builtin_analysis(prj: &Project) -> Analysis {
-    Analysis::with_builtin(prj)
+    let mut an = Analysis::build(prj);
+    an.set_reports(reports::builtin());
+    an
 }
 
 /// The analysis with the built-in reports and the issues of the built-in checks.
 pub fn checked_analysis(prj: &Project) -> Analysis {
-    Analysis::checked(prj)
+    let mut an = builtin_analysis(prj);
+    an.issues = checks::run_builtin(prj, &an);
+    an
 }
 
 /// The built-in reports.
 pub fn builtin_reports() -> Vec<openecraft_core::ext::Report> {
-    openecraft_core::reports::builtin()
+    reports::builtin()
 }
 
 /// One page as SVG, drawn with the built-in analysis.

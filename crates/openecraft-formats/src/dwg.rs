@@ -41,12 +41,8 @@ pub fn to_dxf(dwg: &[u8]) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&dxf).replace("\r\n", "\n"))
 }
 
-/// Pages as one DWG drawing, side by side like [`openecraft_core::dxf::pages_dxf`].
-pub fn pages_dwg(prj: &Project, pages: &[usize]) -> Result<Vec<u8>, String> {
-    pages_dwg_with(prj, &openecraft_core::analysis::Analysis::with_builtin(prj), pages)
-}
-
-/// Pages as one DWG drawing, drawn with the host's analysis.
+/// Pages as one DWG drawing, side by side like [`openecraft_core::dxf::pages_dxf_with`],
+/// drawn with the host's analysis.
 pub fn pages_dwg_with(prj: &Project, an: &openecraft_core::analysis::Analysis, pages: &[usize]) -> Result<Vec<u8>, String> {
     from_dxf(&openecraft_core::dxf::pages_dxf_with(prj, an, pages))
 }

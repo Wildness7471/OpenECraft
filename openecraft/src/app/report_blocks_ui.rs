@@ -176,7 +176,7 @@ impl App {
     }
 
     pub(super) fn generate_report_blocks(&mut self, ctx: &egui::Context) {
-        match report_blocks::generate_all_with(self.session.prj.legacy_mut(), openecraft_core::reports::builtin()) {
+        match report_blocks::generate_all_with(self.session.prj.legacy_mut(), openecraft_analysis::reports::builtin()) {
             Ok(n) => self.notify(ctx, tr_fmt!("Report blocks updated: {} pages", n)),
             Err(e) => self.notify_error(ctx, e),
         }

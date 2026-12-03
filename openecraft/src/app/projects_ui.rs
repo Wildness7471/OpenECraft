@@ -85,7 +85,7 @@ enum Action {
 }
 
 fn scan(folder: &str, verify: bool) -> Vec<Entry> {
-    fs::files_in(folder, projects::is_project_file).into_iter().map(|p| Entry::load(&p, verify.then_some(openecraft_core::analysis::Analysis::checked as verify::Analyse))).collect()
+    fs::files_in(folder, projects::is_project_file).into_iter().map(|p| Entry::load(&p, verify.then_some(openecraft_analysis::checked_analysis as verify::Analyse))).collect()
 }
 
 fn severity_icon(ui: &egui::Ui, s: Severity) -> RichText {
@@ -262,7 +262,7 @@ impl App {
             if ui.add_enabled(!selected.is_empty(), egui::Button::new(tr("Verify selected"))).clicked() {
                 for p in &selected {
                     if let Ok(bytes) = fs::read_file(p) {
-                        st.db.upsert(Entry::read(p, &bytes, Some(openecraft_core::analysis::Analysis::checked)));
+                        st.db.upsert(Entry::read(p, &bytes, Some(openecraft_analysis::checked_analysis)));
                     }
                 }
             }
@@ -341,7 +341,7 @@ impl App {
                 }
                 continue;
             }
-            match b.apply_on_disk(&path, &date, true, Some((openecraft_formats::pdf::document_with, openecraft_core::reports::builtin()))) {
+            match b.apply_on_disk(&path, &date, true, Some((openecraft_formats::pdf::document_with, openecraft_analysis::reports::builtin()))) {
                 Ok((c, Some(entry))) => {
                     log.push(tr_fmt!("{}: {} changes saved", name, c.len()));
                     self.projects_ui.db.upsert(entry);
@@ -604,13 +604,13 @@ impl App {
         ui.label(tr("Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks."));
         ui.horizontal(|ui| {
             if ui.button(tr("Verify project")).clicked() {
-                self.projects_ui.result = Some(verify::verify_with(&self.session.prj, &openecraft_core::analysis::Analysis::checked(&self.session.prj)));
+                self.projects_ui.result = Some(verify::verify_with(&self.session.prj, &openecraft_analysis::checked_analysis(&self.session.prj)));
                 self.projects_ui.repaired.clear();
             }
             let repairable = self.projects_ui.result.as_ref().map_or(0, |v| v.repairable());
             if ui.add_enabled(repairable > 0, egui::Button::new(tr_fmt!("Repair {} findings", repairable))).clicked() {
                 self.projects_ui.repaired = verify::repair(self.session.prj.legacy_mut());
-                self.projects_ui.result = Some(verify::verify_with(&self.session.prj, &openecraft_core::analysis::Analysis::checked(&self.session.prj)));
+                self.projects_ui.result = Some(verify::verify_with(&self.session.prj, &openecraft_analysis::checked_analysis(&self.session.prj)));
             }
         });
         let st = &self.projects_ui;

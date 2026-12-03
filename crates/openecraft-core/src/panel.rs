@@ -26,7 +26,7 @@ mod clipboard;
 mod checks;
 mod drives;
 mod fastening;
-mod fill;
+pub mod fill;
 mod lineup;
 mod macros;
 mod manufacturing;

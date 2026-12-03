@@ -2,9 +2,9 @@
 //! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
 //! `sample::bench_project` and fails when one is over its budget.
 //!
-//!     cargo bench -p openecraft-core --bench speed               # 1,000 pages
-//!     cargo bench -p openecraft-core --bench speed -- all        # 1,000 and 5,000 pages
-//!     cargo bench -p openecraft-core --bench speed -- 5000       # one size
+//!     cargo bench -p openecraft-analysis --bench speed               # 1,000 pages
+//!     cargo bench -p openecraft-analysis --bench speed -- all        # 1,000 and 5,000 pages
+//!     cargo bench -p openecraft-analysis --bench speed -- 5000       # one size
 //!
 //! No benchmark crate: each measurement is the median of a few runs of a closure (one run
 //! at 5,000 pages).
@@ -130,7 +130,7 @@ fn main() {
         other.property_rows.set(ids[ids.len() / 2], prop, 0, Some(PropValue::Text("y".into())));
         ok &= report(pages, size, &COLLAB, median_ms(runs(5), || assert_eq!(openecraft_core::collab::changes(&prj, &other).len(), 1)));
 
-        ok &= report(pages, size, &CHECKS, median_ms(runs(3), || drop(openecraft_core::checks::run_builtin(&prj, &an))));
+        ok &= report(pages, size, &CHECKS, median_ms(runs(3), || drop(openecraft_analysis::checks::run_builtin(&prj, &an))));
     }
     if !ok {
         eprintln!("speed budget exceeded");

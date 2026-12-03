@@ -14,7 +14,7 @@ fn app() -> (App, egui::Context) {
 /// The analysis of the project as it is (the session builds the first one in the
 /// background).
 fn analyse(app: &mut App) {
-    app.session.analysis = openecraft_core::analysis::Analysis::checked(&app.session.prj);
+    app.session.analysis = openecraft_analysis::checked_analysis(&app.session.prj);
     app.session.index = openecraft_core::index::Index::build(&app.session.prj);
 }
 
