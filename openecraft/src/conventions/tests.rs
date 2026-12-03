@@ -830,8 +830,19 @@ fn core_code_does_not_call_the_builtin_checks_and_reports() {
 const PANES_ON_APP: &str = include_str!("panes_on_app.txt");
 
 /// Pane functions of a source text that are methods of the app: `fn <name>_pane(&mut self, ui: &mut egui::Ui`.
+/// Pane functions on `App`: `fn <name>_pane`, plus the two `pane_content` arms with other names
+/// (`navigator`, `start_page`), whatever the line breaks and the spelling of `egui::Ui`.
 fn app_panes(text: &str) -> usize {
-    text.lines().filter(|l| !l.trim_start().starts_with("//")).filter(|l| l.contains("fn ") && l.contains("_pane(&mut self, ui: &mut egui::Ui")).count()
+    let code: String = text.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join(" ");
+    let code = code.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(");
+    code.split("fn ")
+        .skip(1)
+        .filter(|rest| {
+            let name = rest.split('(').next().unwrap_or("");
+            (name.ends_with("_pane") || name == "navigator" || name == "start_page")
+                && (rest[name.len()..].starts_with("(&mut self, ui: &mut egui::Ui") || rest[name.len()..].starts_with("(&mut self, ui: &mut Ui"))
+        })
+        .count()
 }
 
 fn pane_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
@@ -862,8 +873,14 @@ fn panes_taking_the_app_are_on_the_list() {
 
 #[test]
 fn the_pane_ratchet_fails_a_new_pane_and_a_stale_count() {
-    let text = "impl App {\n    pub(super) fn a_pane(&mut self, ui: &mut egui::Ui) {}\n    // fn b_pane(&mut self, ui: &mut egui::Ui)\n}\npub(super) fn c_pane(session: &mut Session, ui: &mut egui::Ui) {}";
-    assert_eq!(app_panes(text), 1);
+    let text = "impl App {\n    pub(super) fn a_pane(&mut self, ui: &mut egui::Ui) {}\n    // fn b_pane(&mut self, ui: &mut egui::Ui)\n}\npub(super) fn c_pane(session: &mut Session, ui: &mut egui::Ui) {}
+fn navigator(
+    &mut self,
+    ui: &mut Ui,
+    idx: &Index) {}
+fn start_page(&mut self, ui: &mut egui::Ui) {}
+fn navigator_header(&mut self, ui: &mut egui::Ui) {}";
+    assert_eq!(app_panes(text), 3);
     let listed = listed_writes("a.rs 2\nb.rs 1\n");
     let found = BTreeMap::from([("a.rs".to_string(), 3), ("new.rs".to_string(), 1)]);
     assert_eq!(pane_problems(&found, &listed).len(), 3);
