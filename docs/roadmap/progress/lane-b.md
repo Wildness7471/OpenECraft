@@ -5,7 +5,7 @@ chain, property paths, editor and reports on the registry, library files). When 
 properties and units that no open pull request claims. Pull requests go into `arch/next` on the fork, titled
 `[B] <item>: <title>`.
 
-State on 2026-12-03: unpaused. Order: recheck and queue #90 and #92, 2.2a PR 2 to 4, 2.7 PR 3 to 8, then 2.2b after
+State on 2026-12-03: unpaused. #90 and #92 are queued; then 2.2a PR 2 to 4, 2.7 PR 3 to 8, then 2.2b after
 the last pull request of 2.3.
 
 ## Items
@@ -25,8 +25,8 @@ the last pull request of 2.3.
 | 2.8 PR 1 | #78 | `feat/prop-arrangements` | Merged (arch/next `0620c016`); every placement setting of an arrangement, drawn through `Draw` |
 | 2.8 PR 2 | #83 | `feat/prop-arrangement-library` | Merged (arch/next `2fb973b5`), 2.8 is complete; the 16 further languages lack its new texts |
 | 2.7 PR 1 | #84 | `feat/format-core` | Merged (arch/next `6029688d`): language core in `openecraft-base`, suite, step budget ([plan](../plans/2-7-format-language.md), 8 PRs) |
-| 2.7 PR 2 | #90 | `feat/block-formats` | Reviewed and fixed; merged with `arch/next` `0f05c9ad`, the gates are running on #90 and #92 together. Next: `git lanes ready` |
-| 2.2a PR 1 | #92 | `feat/tag-fields` | Reviewed and fixed; merged with `arch/next` `0f05c9ad`, gates with #90. Next: `git lanes ready` |
+| 2.7 PR 2 | #90 | `feat/block-formats` | Queued 2026-12-03 at `1fded662` (quick gates with #92: 4604 passed) |
+| 2.2a PR 1 | #92 | `feat/tag-fields` | Queued 2026-12-03 at `356cabbc` (quick gates with #90) |
 | 2.2a PR 2 | #111 | `feat/structure-segments` | Claimed (draft) 2026-12-03, building; stacked on #92 |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
