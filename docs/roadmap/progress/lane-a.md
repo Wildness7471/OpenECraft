@@ -5,7 +5,7 @@ Lane A owns roadmap [2.3](../plans/2-3-operations.md) (operations) from PR 4 to 
 queries, the navigator and commands that no open pull request claims. Pull requests go into `arch/next`, titled
 `[A] <item>: <title>`.
 
-State on 2026-12-03, 14:30 (order changed 2026-12-03: finish 2.3 first, then 1.2, 2.5 and 1.3).
+State on 2026-12-03, 17:00 (order changed 2026-12-03: finish 2.3 first, then 1.2, 2.5 and 1.3).
 
 ## Items
 
@@ -24,10 +24,11 @@ State on 2026-12-03, 14:30 (order changed 2026-12-03: finish 2.3 first, then 1.2
 | 2.3 PR 11 | #101 | `feat/typed-terminals` | Merged |
 | 2.3 PR 12 | #103 | `feat/typed-small-areas` | Merged: 13 small areas |
 | 2.3 PR 13 | #104 | `feat/typed-medium-areas` | Merged (arch/next `42d98d16`): 14 medium areas; `place_installation`, `generate_meter_cabinet` stay legacy |
-| 2.3 PR 14 | #106 | `feat/typed-large-areas` | Remerged with arch/next (FIELD_OPS union, lower counts), quick tests and clippy green; queued at `4fbc2b8c` |
-| 2.3 PR 15 | #107 | `feat/typed-last-areas` | Remerged with arch/next and #106 (TYPED lists of both kept); queued after #106; adds the fix-ups (glands, structure boxes) inside `ctx.edit` in host.rs `run_txn` |
+| 2.3 PR 14 | #106 | `feat/typed-large-areas` | Remerged twice (over lane B's #90 / #92: `legacy_writes.txt`); quick tests and clippy green; queued at `1c0d50b1` |
+| 2.3 PR 15 | #107 | `feat/typed-last-areas` | Remerged with arch/next and #106 (TYPED lists of both kept); queue after #106 lands; adds the fix-ups (glands, structure boxes) inside `ctx.edit` in host.rs `run_txn` |
+| 2.3 PR 16 | #112 | `feat/no-legacy-op` | Draft, stacked on #106 / #107; Opus review done, findings fixed: `Op::Legacy`, `legacy_edit`, `FIELD_OPS` removed; `engine::diff` makes every step typed (objects by id with reorders, page update, `SetField` per field; whole objects only where ids repeat); commit cost unchanged (~9 ms on `bench_project(120)`) |
 | 2.3 PR 11 to N | | | After PR 6: one PR per `builtin/<area>.rs` in parallel (devices, structure, properties, drawing, wiring, terminals, then the rest), editor panes, canvas place / move / rotate and the drag txn |
-| 2.3 last | | | Remove the `Op::Legacy` fallback |
+| 2.3 last | | | `Op::Legacy` goes with PR 16; what stays of the last PR: the writes of `legacy_writes.txt` (`legacy_mut()` and `&mut Project` outside a step) become explicit edits, then `History::track`, `legacy_mut` and the allowlist go: done together with 1.2 (removing `track_as`) |
 | 2.4 A2 | #43 | `feat/change-sets` | Merged, train 8; the train added: a replaced project is a change of everything |
 | 2.4 A3 | #44 | `feat/query-bench` | Merged, train 8 (was already met by A1 and 1.1; pins the generator) |
 | 2.4 B1 | #47 | `feat/query-index` | Merged, train 9 |
@@ -110,6 +111,13 @@ State on 2026-12-03, 14:30 (order changed 2026-12-03: finish 2.3 first, then 1.2
   the wrong code ([README](README.md#read-first-changes-of-2026-12-02)), so it is removed. `rust-lld` stays.
 
 ## Questions for the owner
+
+2. Plan 2.3's last PR says the bypass test fails any `&mut Project` outside `engine/`. About 535 of the 1,276
+   counted sites are core helpers (`ops`, `sections`, `numbering`, ...) that run inside a step (`Ctx::edit`,
+   `Session::edit`), whose changes `engine::diff` records as typed ops. Lane A proposes: the end state counts
+   `legacy_mut()` and `&mut Project` in the front ends (`openecraft`, `cli`, `openecraft-canvas`,
+   `openecraft-session`, `website`, `openecraft-assistant`) and makes a `&mut Project` unobtainable outside a
+   step (no `legacy_mut`, `Session.prj` read only), instead of rewriting every core helper as ops.
 
 1. Upstream keeps a plain project readable by older versions (`BASE_FORMAT`, newer-data rule); arch/next writes one
    format (`FORMAT = 4`), so the sync dropped that rule and changed two upstream tests to `FORMAT`. Keep one format,
