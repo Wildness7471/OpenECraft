@@ -74,6 +74,12 @@ Plant A/
 - **Order** of a list whose order means something (cables in the cable list) stays in `data/<kind>/order.json`;
   maps sorted by key need none.
 - Group size 1,024 is the default; PR 6 measures 1,024 and 4,096 and keeps the better.
+- **Fixed ranges, not dynamic groups.** Groups that split or merge by size (as a B-tree does) would move records
+  between files when a neighbour grows, and two branches could split the same group differently, so git would show
+  moves and conflicts that are not edits. Fixed ranges keep a record's path a function of its ID alone. What may
+  adapt: the group size per kind is stored in `project.json` (a kind with few, large records can use 256, one with
+  many small ones 4,096), and changing it is one explicit relayout command, committed on its own; the 64 KB rule
+  takes single records out of a group.
 
 ### 2. Engineering and graphics apart
 
@@ -182,7 +188,10 @@ benchmark at three sizes. PR 7: `show_file` names every ID of a page and a group
 
 1. **Written form of IDs:** ADR 0001 makes an ID `client × 2⁴⁷ + counter`. Write it as the number (`422212465065985`
    for client 3) or as `"3.17"`? The text is readable and safe in JavaScript, which loses precision above 2⁵³; the
-   number is what the code holds. Proposed: `"client.counter"` in the files, the number in memory.
+   number is what the code holds. Proposed: `"client.counter"` in the files, the number in memory. Speed is no
+   argument either way: reading a million records with two IDs each took 111 ms with numbers and 111 ms with
+   `"c.n"` strings (serde_json, release build, 2026-12-03), and the files were 11 % smaller with strings; the
+   strings exist only in the files and are turned into numbers once on open (not at all from the open cache).
 2. **Group size** 1,024 or 4,096 (PR 6 measures both).
 3. **Folder names:** keep `data/<kind>/` or move the kinds to the top of the project folder (`devices/`, `cables/`)?
    Proposed: keep `data/`, so the top shows the project file, pages, data, library, documents and models.
