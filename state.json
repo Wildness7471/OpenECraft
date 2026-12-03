@@ -64,6 +64,11 @@
    "lane": "A",
    "sha": "8ee8ef439b1160b00841c39e07c9c45d62dc5485"
   },
+  "refactor/query-facade-clients": {
+   "at": 1796271959.924306,
+   "lane": "A",
+   "sha": "4acebe363065f75140c3a44108b66eddbb4c52ff"
+  },
   "test/typed-drawing-steps": {
    "at": 1796260368.2352977,
    "lane": "A",
@@ -97,16 +102,12 @@
   },
   "b39f9284ff3cfcc5855c03b791f0ea4273f7d28e": {
    "at": 1796256318.3962717
+  },
+  "d168fd9aa9dcf66b0990cc9893452a28fc2c7ca8": {
+   "at": 1796271959.924307
   }
  },
- "ready": {
-  "refactor/query-facade-clients": {
-   "at": 1796271261.6800802,
-   "lane": "A",
-   "on": {},
-   "sha": "4acebe363065f75140c3a44108b66eddbb4c52ff"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
