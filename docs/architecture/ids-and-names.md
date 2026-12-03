@@ -14,11 +14,15 @@ Objects inside a project and items that travel between projects get different ki
 ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47-bit counter)
 ```
 
-- **Local install:** the project has one client, number 0, so its IDs are simply 1, 2, 3 … Nothing needs
-  coordinating, and the IDs are as short in the files as they can be.
-- **Why the client number comes first:** client 0 gets the smallest possible IDs, and the IDs of each client form one
-  continuous range, so new objects always come at the end of their range and the order of the files stays stable.
-  Other clients' IDs are longer numbers, which costs nothing measurable.
+- **Written form:** in the project's files an ID is the string `"client.counter"`, always with both parts: `"0.17"`
+  is object 17 of client 0, `"3.17"` object 17 of client 3. In memory it is the 64-bit number. The string is readable,
+  safe in JavaScript (which loses precision above 2⁵³) and as fast to read as a number (measured,
+  [plan 3.25](../roadmap/plans/3-25-readable-files.md#4-references-and-names)).
+- **Local install:** the project has one client, number 0, so its IDs are `"0.1"`, `"0.2"`, `"0.3"` … Nothing needs
+  coordinating.
+- **Why the client number comes first:** the IDs of each client form one continuous range, so new objects always
+  come at the end of their range, records of one client are grouped in their own files and the order of the files
+  stays stable.
 - **Server:** each user, device, agent or branch that joins a project gets the next client number from the project's
   client table and keeps it. It can then create objects offline without ever colliding with another client.
 - **The client table** records who each client is, so every ID shows who created the object. The rename and audit
