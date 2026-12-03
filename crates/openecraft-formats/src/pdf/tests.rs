@@ -449,7 +449,7 @@ fn the_pdf_follows_the_language() {
 // Moved from `openecraft_core::archive` with the PDF writer (core draws no PDF).
 #[test]
 fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
-    use openecraft_core::archive::{archive, archive_with, ArchiveOptions};
+    use openecraft_core::archive::{archive_with, ArchiveOptions};
     use openecraft_core::model::Page;
     use openecraft_core::zip::read_zip;
     const PDF_FILE: &str = "project.pdf";
@@ -467,7 +467,7 @@ fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
     let with = pdf(archive_with(&prj, &opts, openecraft_core::reports::builtin().into_iter().chain(reg.reports).collect()));
     assert!(with.contains("(Pump station) Tj") && with.contains("/Subtype /Link"));
     // Without the plugin the page says that its report is missing.
-    assert!(pdf(archive(&prj, &opts)).contains("is not available"));
+    assert!(pdf(archive_with(&prj, &opts, openecraft_core::reports::builtin())).contains("is not available"));
 }
 
 #[test]

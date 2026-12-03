@@ -346,8 +346,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("grips", &["device_boxes", "geom", "graphics", "model", "symbols"]),
     ("document", &["frame", "geom", "model", "ops", "render", "symbols"]),
     ("forms", &["frame", "geom", "graphics", "model", "params", "properties", "qr", "render", "revision", "schema", "structure", "symbols", "table"]),
-    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table"]),
-    ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
+    ("report_blocks", &["analysis", "ext", "forms", "model", "ops", "reports", "strips", "symbols", "table", "testkit"]),
+    ("testkit", &["analysis", "ext", "geom", "model", "parts", "reports", "symbols"]),
     // 6 derived data, checks, reports, registry
     ("analysis", &["changes", "ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
@@ -359,14 +359,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
-    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "text"]),
+    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "testkit", "text"]),
     ("pdf_comments", &["geom", "model", "review"]),
     ("page_select", &["model", "structure"]),
     ("settings_scheme", &["model"]),
     ("macro_boxes", &["geom", "macros", "model", "ops"]),
     ("device_boxes", &["geom", "model", "ops", "structure", "symbols"]),
     ("preplanning", &["index", "issue", "macros", "model", "structure"]),
-    ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
+    ("dxf", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "testkit", "text"]),
     ("dxf_import", &["frame", "geom", "model", "ops", "symbols"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("importers", &["epr", "ext", "params"]),
@@ -381,14 +381,14 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["analysis", "document", "ext", "model", "pdf", "reports", "storage", "zip"]),
+    ("archive", &["analysis", "document", "ext", "model", "pdf", "storage", "testkit", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "storage", "zip"]),
+    ("store", &["archive", "model", "storage", "testkit", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
-    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
+    ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols", "testkit"]),
     ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
@@ -787,4 +787,32 @@ fn the_reads_guard_fails_an_unlisted_wrapper_and_a_stale_line() {
 report r
 check a
 ", "check"), ["check a"]);
+}
+
+/// The built-in checks and reports are registries that move to their own crate
+/// (`docs/roadmap`, 2.45): the non-test code of core takes the reports and the analysis
+/// it draws from its caller. Only the registry modules and the test kit name them.
+#[test]
+fn core_code_does_not_call_the_builtin_checks_and_reports() {
+    const NAMES: [&str; 5] = ["with_builtin", "checks::builtin", "reports::builtin", "run_builtin", "Analysis::checked"];
+    const REGISTRIES: [&str; 4] = ["checks.rs", "reports.rs", "checks", "reports"];
+    let src = core_src();
+    let mut found = Vec::new();
+    for file in rust_files(&src) {
+        let rel = file.strip_prefix(&src).unwrap();
+        let first = rel.components().next().unwrap().as_os_str().to_string_lossy().to_string();
+        let name = file.file_name().unwrap().to_string_lossy().to_string();
+        if name == "tests.rs" || name == "testkit.rs" || rel.components().any(|c| c.as_os_str() == "tests") || REGISTRIES.contains(&first.as_str()) {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).unwrap();
+        for (n, line) in text.lines().enumerate().filter(|(_, l)| !l.trim_start().starts_with("//")) {
+            if let Some(name) = NAMES.iter().find(|name| line.contains(**name)) {
+                found.push(format!("{}:{}: {name}", rel.display(), n + 1));
+            }
+        }
+    }
+    assert!(found.is_empty(), "core code must take the checks and reports from its caller:
+{}", found.join("
+"));
 }

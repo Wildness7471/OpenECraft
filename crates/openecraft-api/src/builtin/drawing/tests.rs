@@ -75,6 +75,10 @@ fn drawing_commands_with_side_tables_are_typed() {
     step(&p, &bare, "insert_macro", json!({"page": pg, "macro": m.to_string(), "x": 40, "y": 40}), true, &[bare_page]);
 }
 
+fn page_svg(prj: &Project, page: usize) -> String {
+    openecraft_core::svg::page_svg_with(prj, &openecraft_core::analysis::Analysis::with_builtin(prj), page)
+}
+
 #[test]
 fn core_label_preview_and_alignment_are_registered_and_guarded() {
     let mut session = new_session();
@@ -304,10 +308,10 @@ fn attribute_block_defaults_are_exposed_placed_and_editable_after_reopen() {
     assert_eq!(defs[0]["default_values"]["function.supplementary[2]"], "Library detail");
     assert_eq!(defs[0]["property_blocks"].as_array().unwrap().len(), 1);
     let placed = run(&mut s, "place_symbol", json!({"page":"1","symbol":"user:block_defaults","x":40,"y":40})).unwrap();
-    assert!(openecraft_core::svg::page_svg(s.project().unwrap(), 0).contains("Library detail"));
+    assert!(page_svg(s.project().unwrap(), 0).contains("Library detail"));
     run(&mut s, "set_properties", json!({"object":format!("function:{}", placed["id"]),"values":{"function.supplementary[2]":"Edited detail"}})).unwrap();
     let prj = Project::from_json(&s.project().unwrap().to_json()).unwrap();
-    let svg = openecraft_core::svg::page_svg(&prj, 0);
+    let svg = page_svg(&prj, 0);
     assert!(svg.contains("Edited detail") && !svg.contains("Library detail"));
     let copy = openecraft_core::symlib::from_def(&prj.symbol("user:block_defaults").unwrap(), &prj.symbols);
     assert_eq!(copy.default_values, prj.symbols[0].default_values);
@@ -329,10 +333,10 @@ fn user_symbol_function_text_defaults_are_live_after_shared_placement_and_reopen
     let placed = run(&mut s, "place_symbol", json!({"page":"1","symbol":"user:function_default","x":40,"y":40})).unwrap();
     let prj = s.project().unwrap();
     assert_eq!(prj.pages[0].symbols[0].function_text, "Library default");
-    assert!(openecraft_core::svg::page_svg(prj, 0).contains("Library default"));
+    assert!(page_svg(prj, 0).contains("Library default"));
     run(&mut s, "update_symbol", json!({"page":"1","id":placed["id"],"function_text":"Edited in project"})).unwrap();
     let reopened = Project::from_json(&s.project().unwrap().to_json()).unwrap();
-    let svg = openecraft_core::svg::page_svg(&reopened, 0);
+    let svg = page_svg(&reopened, 0);
     assert!(svg.contains("Edited in project") && !svg.contains("Library default"));
     assert_eq!(reopened.symbols[0].default_function_text, "Library default");
     let copied = openecraft_core::symlib::from_def(&reopened.symbol("user:function_default").unwrap(), &reopened.symbols);
@@ -435,7 +439,7 @@ fn imported_contact_can_be_placed_and_wired() {
     let symbols = &project.pages[0].symbols;
     assert_eq!(net.pin_net[&(symbols[0].id, 0)], net.pin_net[&(symbols[1].id, 0)]);
     assert_eq!(symbols[0].pins, ["1"]);
-    assert!(openecraft_core::svg::page_svg(&project, 0).contains("<circle"));
+    assert!(page_svg(&project, 0).contains("<circle"));
 }
 
 /// Messages of the project checks (like the `check` tool of the command line).
@@ -970,7 +974,7 @@ fn imported_symbols_are_scaled_with_their_wires_and_keep_their_texts() {
     let net = openecraft_core::netlist::Netlist::build(&project, false);
     let symbols = &project.pages[0].symbols;
     assert_eq!(net.pin_net[&(symbols[0].id, 0)], net.pin_net[&(symbols[1].id, 0)], "the wire still ends at the connection point");
-    assert!(openecraft_core::svg::page_svg(&project, 0).contains("BIG"));
+    assert!(page_svg(&project, 0).contains("BIG"));
     assert!(run(&mut s, "update_symbol", json!({"page":"1","id":placed["id"],"scale":50})).is_err(), "out of range");
 }
 

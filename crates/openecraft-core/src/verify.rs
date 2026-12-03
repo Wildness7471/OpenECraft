@@ -81,7 +81,16 @@ fn unused<'a, V>(map: &'a BTreeMap<String, V>, tags: &BTreeSet<String>, field: &
     map.keys().filter(|t| !tags.contains(*t) && !field.contains(&format!("\"{t}\""))).collect()
 }
 
+/// The analysis with the reports and checks of the host, the check results of a verification come from.
+pub type Analyse = fn(&Project) -> Analysis;
+
+#[cfg(test)]
 pub fn verify(prj: &Project) -> Verification {
+    verify_with(prj, &crate::testkit::checked_analysis(prj))
+}
+
+/// The verification with the issues of the analysis `an` (its checks have run).
+pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     let mut v = Vec::new();
     let mut push = |severity, message: String, target, repairable| v.push(Finding { severity, message, target, repairable });
 
@@ -175,7 +184,6 @@ pub fn verify(prj: &Project) -> Verification {
         push(Severity::Info, tr_fmt!("This is subproject {} of {}", p.name, p.project), None, false);
     }
 
-    let an = Analysis::checked(prj);
     let count = |sev| an.issues.iter().filter(|i| i.severity == sev).count();
     Verification { findings: v, check_errors: count(Severity::Error), check_warnings: count(Severity::Warning) }
 }

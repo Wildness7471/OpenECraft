@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use openecraft_query::Key;
 
-use crate::engine::{FieldValue, Object, Op, Patch, TypedOp, PROJECT};
+use crate::engine::{Change, FieldValue, Object, Op, Patch, TypedOp, PROJECT};
 use crate::model::{Layout, Page};
 
 /// One input that can change.
@@ -108,9 +108,7 @@ impl ChangeSet {
                 &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
                 parent => page(self, *parent),
             },
-            TypedOp::SetField { after, .. } => {
-                self.0.insert(Input::Area(after.name()));
-            }
+            TypedOp::SetField { before, after } => self.extend(&ChangeSet::of_patch(&Patch { changes: vec![Change { before: before.clone(), after: after.clone() }] })),
         }
     }
 

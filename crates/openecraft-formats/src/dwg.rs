@@ -43,7 +43,7 @@ pub fn to_dxf(dwg: &[u8]) -> Result<String, String> {
 
 /// Pages as one DWG drawing, side by side like [`openecraft_core::dxf::pages_dxf`].
 pub fn pages_dwg(prj: &Project, pages: &[usize]) -> Result<Vec<u8>, String> {
-    from_dxf(&openecraft_core::dxf::pages_dxf(prj, pages))
+    pages_dwg_with(prj, &openecraft_core::analysis::Analysis::with_builtin(prj), pages)
 }
 
 /// Pages as one DWG drawing, drawn with the host's analysis.

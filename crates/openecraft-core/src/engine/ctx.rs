@@ -102,8 +102,12 @@ impl<'a> Ctx<'a> {
 /// stands for in a command's `edit`: the section table, the settings of cross references,
 /// the structure management, the counter of new ids (sections take theirs from it), the cable table, the
 /// device ids, the user symbols, the wire settings, the property values and definitions, the panel
-/// layout and the terminal strips (the drawing commands).
-pub const FIELD_OPS: &[&str] = &["sections", "xref", "structures", "next_id", "cables", "device_ids", "symbols", "wire_settings", "property_rows", "property_db", "layout", "strips"];
+/// layout and the terminal strips (the drawing commands), the wire numbering, the labeling settings,
+/// the wiring and mounting marks (the wiring commands).
+pub const FIELD_OPS: &[&str] = &[
+    "sections", "xref", "structures", "next_id", "cables", "device_ids", "symbols", "wire_settings", "property_rows", "property_db", "layout", "strips",
+    "wire_numbering", "marking", "wiring_marks", "mounting_marks",
+];
 
 /// What turns `before` into `after`: typed ops for the pages, device rows and parts where
 /// they express it and for the fields of [`FIELD_OPS`], and a patch of the rest (all of it

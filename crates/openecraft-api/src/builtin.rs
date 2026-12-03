@@ -287,6 +287,8 @@ pub const TYPED: &[&str] = &[
     "add_device_part", "set_device_part_quantity", "add_accessory",
     // structure
     "define_structure", "remove_structure", "tidy_structure", "set_structure_aspects", "set_page_tree", "set_work_area", "delete_work_area",
+    // wiring
+    "renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "mark_mounted", "remove_old_wiring_marks",
     // drawing
     "merge_symbol_definitions", "set_pin_connection_directions", "import_ema", "set_symbol_junction_paths", "wire_settings",
     "insert_macro", "make_macro", "list_symbols", "place_symbol", "place_part", "update_symbol", "place_pin_label", "add_wire", "connect", "update_wire",
