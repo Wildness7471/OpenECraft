@@ -26,7 +26,6 @@ struct TopologyAction {
     store: bool,
     clear: bool,
 }
-#[allow(clippy::too_many_lines)]
 /// What the pane asks of the app after drawing.
 #[derive(Default)]
 pub(super) struct HarnessOut {
