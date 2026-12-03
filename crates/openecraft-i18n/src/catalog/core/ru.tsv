@@ -397,7 +397,7 @@ Device group {}: {} is not in the schematic	Группа устройств {}: 
 Device list	Список устройств
 Device marker	Табличка устройства
 Device tag {} must not contain blanks or the separators ; | ,	Обозначение {} не должно содержать пробелы и разделители ; | ,
-Device tag {} must start with -, = or +	Обозначение {} должно начинаться с -, = или +
+Device tag {} must start with -, =, + or #	Обозначение {} должно начинаться с -, =, + или #
 Device {} already exists	Устройство {} уже существует
 Device {} does not exist	Устройство {} не существует
 Devices and connection points	Устройства и точки подключения
