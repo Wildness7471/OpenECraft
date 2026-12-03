@@ -53,6 +53,7 @@ impl App {
             Cmd::View3dInWindow => self.own_windows,
             Cmd::PageInWindow => self.own_windows && self.shell.windows.find(Pane::Page).is_none(),
             Cmd::PageToMainWindow => self.shell.windows.find(Pane::Page).is_some(),
+            Cmd::OpenInNewWindow | Cmd::NewInNewWindow => self.own_windows && !self.closed,
             Cmd::GatherWindows => self.own_windows && !self.shell.windows.is_empty(),
             Cmd::CheckForUpdates => crate::updater::supported() && !self.updater.busy(),
             Cmd::InstallUpdate => matches!(self.updater.state(), crate::updater::State::Ready { .. }),
@@ -260,7 +261,9 @@ impl App {
                 // Without a chosen example: File › Start lists them.
                 None => self.backstage = Some(crate::ribbon::Page::Start),
             },
-            Cmd::Open => self.io.open(ctx, Purpose::Project),
+            Cmd::Open => {
+                self.io.open(ctx, Purpose::Project);
+            }
             Cmd::ImportProject => self.io.open(ctx, Purpose::ImportProject),
             Cmd::Save => self.save(ctx, false),
             Cmd::SaveAs => self.save(ctx, true),
@@ -503,6 +506,8 @@ impl App {
                 self.open_in_window(Pane::LayoutView);
             }
             Cmd::PageInWindow => self.open_in_window(Pane::Page),
+            Cmd::OpenInNewWindow => self.project_in_new_window(ctx, true),
+            Cmd::NewInNewWindow => self.project_in_new_window(ctx, false),
             Cmd::PageToMainWindow => {
                 self.shell.windows.back(&mut self.dock, Pane::Page);
                 self.show_pane(Pane::Page);

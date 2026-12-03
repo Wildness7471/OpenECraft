@@ -74,6 +74,15 @@ impl PaneWindow {
     pub fn panes(&self) -> Vec<Pane> {
         dock::panes(&self.tree)
     }
+
+    /// The project the window is the window of, `None` for a window of panes that show
+    /// the project in front (`crate::projects`).
+    pub fn project(&self) -> Option<u32> {
+        self.panes().into_iter().find_map(|p| match p {
+            Pane::Project(n) => Some(n),
+            _ => None,
+        })
+    }
 }
 
 /// The windows of a workspace.
@@ -174,7 +183,7 @@ impl PaneWindows {
 
     /// Moves a pane into the window `id`, as a tab where panes of its kind are.
     pub fn move_to(&mut self, main: &mut Tree<Pane>, pane: Pane, id: u32) -> bool {
-        if self.get(id).is_none() || self.find(pane) == Some(id) || !Self::can_move(main, pane) {
+        if self.get(id).is_none() || self.find(pane) == Some(id) || matches!(pane, Pane::Project(_)) || !Self::can_move(main, pane) {
             return false;
         }
         self.detach(main, pane);
@@ -189,20 +198,40 @@ impl PaneWindows {
 
     /// Puts a pane of a window back into the main window.
     pub fn back(&mut self, main: &mut Tree<Pane>, pane: Pane) {
-        if self.find(pane).is_some() {
+        if self.find(pane).is_some() && !matches!(pane, Pane::Project(_)) {
             self.detach(main, pane);
             dock::show(main, pane);
             self.drop_start(main);
         }
     }
 
+    /// The window of the project `n`.
+    pub fn of_project(&self, n: u32) -> Option<u32> {
+        self.find(Pane::Project(n))
+    }
+
+    /// Takes the windows of projects out (they stay when the workspace changes).
+    pub fn take_projects(&mut self) -> Vec<PaneWindow> {
+        let (projects, rest) = std::mem::take(&mut self.list).into_iter().partition(|w| w.project().is_some());
+        self.list = rest;
+        projects
+    }
+
+    /// Adds windows taken out of another workspace, with ids of their own here.
+    pub fn adopt(&mut self, windows: Vec<PaneWindow>) {
+        for mut w in windows {
+            w.id = self.list.iter().map(|w| w.id).max().unwrap_or(1) + 1;
+            self.list.push(w);
+        }
+    }
+
     /// Closes the window `id`: its panes go back into the main window, so that none is
-    /// lost.
+    /// lost; the project of a window of a project is closed instead (the caller closes it).
     pub fn close(&mut self, main: &mut Tree<Pane>, id: u32) {
         let Some(i) = self.list.iter().position(|w| w.id == id) else { return };
         let w = self.list.remove(i);
         let shown = dock::visible(&w.tree);
-        for p in w.panes() {
+        for p in w.panes().into_iter().filter(|p| !matches!(p, Pane::Project(_))) {
             dock::show(main, p);
         }
         self.drop_start(main);
@@ -215,7 +244,9 @@ impl PaneWindows {
     /// Closes every window (Reset pane layout, Gather windows of a missing monitor).
     pub fn close_all(&mut self, main: &mut Tree<Pane>) {
         for id in self.ids() {
-            self.close(main, id);
+            if self.get(id).is_some_and(|w| w.project().is_none()) {
+                self.close(main, id);
+            }
         }
     }
 
@@ -258,6 +289,8 @@ impl PaneWindows {
     /// Saved windows, tidied against the main tree; none if they cannot be read.
     pub fn from_json(text: &str, main: &Tree<Pane>) -> PaneWindows {
         let mut w: PaneWindows = serde_json::from_str(text).unwrap_or_default();
+        // The projects of a window are not open when the app starts again.
+        w.take_projects();
         w.tidy(main);
         w
     }

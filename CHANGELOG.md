@@ -5,6 +5,14 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **Several projects open at once:** *File › Open › Open project in new window…* and
+  *View › New project in new window* open a project in a window of its own beside the
+  open ones; each window names its project (and marks unsaved changes with a star), the
+  page of the first project stays in the main window. The panes without a project of
+  their own (navigator, properties, tools) show the project of the window in front, a
+  pane moved into a project's window belongs to it. Closing a window closes its project;
+  with unsaved changes the window stays and says so. Desktop only: the browser has one
+  window and keeps one project.
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

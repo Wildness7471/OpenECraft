@@ -297,7 +297,8 @@ impl App {
     /// Requests the locks for new changes; changes of what others have locked are
     /// taken back. Call after the history has committed the frame's changes.
     pub(super) fn check_locks(&mut self, ctx: &egui::Context) {
-        if self.remote.checked_rev == self.session.history.rev {
+        // The server belongs to the main project, not to one in a window of its own.
+        if self.current != crate::projects::MAIN || self.remote.checked_rev == self.session.history.rev {
             return;
         }
         self.remote.checked_rev = self.session.history.rev;
@@ -337,7 +338,7 @@ impl App {
     /// are due (`committed`: no drag or text input is under way). Call after the
     /// frame's edits were committed and their locks checked.
     pub(super) fn autosave_remote(&mut self, ctx: &egui::Context, committed: bool) {
-        if self.remote.shared.is_none() {
+        if self.current != crate::projects::MAIN || self.remote.shared.is_none() {
             self.server_auto = crate::server_save::Auto::default();
             return;
         }

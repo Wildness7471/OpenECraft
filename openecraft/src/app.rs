@@ -45,6 +45,7 @@ mod cross_select_ui;
 mod dialog;
 mod dock_ui;
 mod pane_windows_ui;
+mod project_windows_ui;
 mod files;
 mod find_ui;
 mod help_pane;
@@ -326,6 +327,14 @@ struct ImportForm {
 pub struct App {
     /// The open project with its history, analysis and saved state.
     session: Session,
+    /// The open projects and the one in front; the state of the others is `parked`
+    /// (`project_windows_ui`).
+    projects: crate::projects::Projects,
+    /// The projects whose state is not in `session` and `editor`, with their numbers.
+    parked: Vec<project_windows_ui::Parked>,
+    /// The number of the project whose state is in `session` and `editor`.
+    current: u32,
+    /// The project that is being opened comes into a window of its own.
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
     opened: Option<openecraft_core::storage::folder::Tracked>,
@@ -677,6 +686,9 @@ impl App {
         let whats_new = whats_new::at_start(first_start, &shell.seen_version);
         let mut app = App {
             session: Session::new(prj, file_name),
+            projects: Default::default(),
+            parked: Vec::new(),
+            current: crate::projects::MAIN,
             opened: None,
             editor: {
                 let mut editor = Editor::default();
@@ -1000,7 +1012,8 @@ impl App {
     /// Every action that replaces the project (or closes the window) comes here: with
     /// unsaved changes the discard dialog asks first.
     fn request_replace(&mut self, ctx: &egui::Context, r: Replace) {
-        if let Some(r) = self.discard.request(self.session.dirty(), r) {
+        let dirty = self.session.dirty() || (matches!(r, Replace::Close { .. }) && self.parked.iter().any(|p| p.session.dirty()));
+        if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
         }
     }
@@ -1018,6 +1031,7 @@ impl App {
             Replace::Copy => self.remote.copy(),
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
+                self.activate(crate::projects::MAIN);
                 self.updater.restart = restart;
                 if self.shutdown.is_none() {
                     self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &self.parts_db, &self.macro_lib, ctx));
@@ -1051,10 +1065,13 @@ impl App {
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
         self.rename_cable = None;
-        self.remote.close();
         self.recovery = None;
-        // Another project must not be checked in as a version of the vault's file.
-        self.vault.origin = None;
+        // The server and the vault belong to the main project.
+        if self.current == crate::projects::MAIN {
+            self.remote.close();
+            // Another project must not be checked in as a version of the vault's file.
+            self.vault.origin = None;
+        }
         if let Some(path) = &file_name {
             self.remember_recent(path);
         }
@@ -1247,8 +1264,11 @@ impl App {
         self.docks.insert(self.workspace, old);
         // Floating panes, windows and where panes open belong to the workspace.
         let mut side = self.take_side();
+        // The windows of the projects stay open in every workspace.
+        let projects = side.windows.take_projects();
         self.shell.sides.switch(self.workspace, w, &mut side);
         self.put_side(side);
+        self.shell.windows.adopt(projects);
         self.workspace = w;
         self.ribbon.follow_workspace(w);
         self.active_doc = crate::dock::panes(&self.dock).into_iter().find(|p| p.is_document()).unwrap_or(Pane::Page);
@@ -1258,8 +1278,11 @@ impl App {
     /// its floating panes.
     pub(super) fn reset_layout(&mut self) {
         let mut side = self.take_side();
+        // The windows of the projects stay open: closing one closes its project.
+        let projects = side.windows.take_projects();
         crate::dock::reset(self.workspace, &mut self.dock, &mut side);
         self.put_side(side);
+        self.shell.windows.adopt(projects);
         self.active_doc = crate::dock::panes(&self.dock).into_iter().find(|p| p.is_document()).unwrap_or(Pane::Page);
     }
 
@@ -1472,6 +1495,7 @@ impl eframe::App for App {
             self.closing_window(ui);
             return;
         }
+        self.follow_front_window(&ctx);
         self.poll_loaded(&ctx);
         self.poll_jobs(&ctx);
         self.poll_remote(&ctx);
@@ -1484,7 +1508,7 @@ impl eframe::App for App {
 
         // The device index follows every committed change; while an edit may be in
         // progress (mouse down, text field focused, drag) it is rebuilt every frame.
-        let editing = ctx.input(|i| i.pointer.any_down()) || ctx.memory(|m| m.focused().is_some()) || self.editor.busy() || self.panel_ui.busy() || self.symed.busy() || self.forms_ui.busy();
+        let editing = self.input_busy(&ctx);
         self.route_elsewhere();
         self.session.refresh(&self.plugins, editing);
         // The routes searched in the background show as soon as they are ready.
@@ -1550,7 +1574,7 @@ impl eframe::App for App {
         self.windows(&ctx);
 
         // Commit finished edits as one undo step.
-        let can_commit = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused().is_none()) && !self.editor.busy() && !self.panel_ui.busy() && !self.symed.busy() && !self.forms_ui.busy();
+        let can_commit = !self.input_busy(&ctx);
         if self.session.commit(can_commit) {
             // Undo, the title and the status bar show the change at once.
             ctx.request_repaint();
@@ -1558,7 +1582,8 @@ impl eframe::App for App {
         for kept in std::mem::take(&mut self.session.structure_kept) {
             self.notify_warning(&ctx, kept);
         }
-        if let Some(r) = self.discard.after_save(self.session.dirty(), self.remote.busy() || self.vault.busy()) {
+        let close = matches!(self.discard.pending(), Some(Replace::Close { .. }));
+        if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.remote.busy() || self.vault.busy()) {
             self.perform(&ctx, r);
         }
         self.check_locks(&ctx);
@@ -1567,7 +1592,7 @@ impl eframe::App for App {
         let mut title = if self.closed {
             "OpenECraft".to_string()
         } else {
-            format!("OpenECraft – {}{}", self.session.prj.info.name, if self.session.dirty() { " *" } else { "" })
+            format!("OpenECraft – {}", self.project_label(crate::projects::MAIN))
         };
         if let Some(stats) = self.frame_stats.text().filter(|_| self.shell.frame_stats) {
             title = format!("{title}   ({stats})");
@@ -1586,6 +1611,8 @@ impl eframe::App for App {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        // The project of the main window is the one that is kept for the next start.
+        self.activate(crate::projects::MAIN);
         self.main_window.keep(storage);
         // Large values go to the app's store, with eframe storage as a fallback.
         // During closing the worker prepares them and this callback only copies them.
