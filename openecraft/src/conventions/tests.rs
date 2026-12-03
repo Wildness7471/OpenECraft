@@ -33,15 +33,23 @@ fn the_storage_folder_module_is_named_only_inside_store() {
 
 /// Files that still call the folder functions through the `store::split_folder` facade:
 /// `is_index` and `place` (paths) and `Tracked` / `save_tracked` / `open_tracked` (a save that
-/// compares with the files read is not a commit of `ProjectStore` yet). A project folder (`.oecproj`) is saved per operation through `ProjectFolder::commit`
-/// (plan 3-1 PR 5); the split format keeps these callers until it is retired. This list may only shrink.
+/// compares with the files read). A project folder (`.oecproj`) goes through `ProjectFolderStore`;
+/// only the split `.oecp` format keeps these callers until it is retired (roadmap 3.2 PR 5), because
+/// `FolderStore` counts no foreign changes yet. This list may only shrink.
 const SPLIT_FOLDER_CALLERS: &[&str] = &[
+    // split `.oecp` save and open with `Tracked` foreign tracking; also `place` for a new manifest
     "cli/src/session.rs",
+    // split `.oecp` save and open with `Tracked` foreign tracking (the editor-neutral session)
     "crates/openecraft-session/src/session.rs",
+    // tests of the split `.oecp` foreign tracking of the session
     "crates/openecraft-session/src/session/tests.rs",
+    // split `.oecp` open through `open_tracked` (foreign tracking)
     "openecraft/src/app.rs",
+    // opens a split `.oecp` through `open_tracked`; `place` for the manifest of a new project folder
     "openecraft/src/app/files.rs",
+    // split `.oecp` save through `save_tracked`
     "openecraft/src/io.rs",
+    // the project server stores shared projects in the split format
     "project-server/src/store.rs",
 ];
 

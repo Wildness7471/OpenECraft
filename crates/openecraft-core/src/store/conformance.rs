@@ -134,7 +134,8 @@ fn save_whole<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, re
     // The same project again writes less than the first save.
     store.save(&new).unwrap();
     assert!(store.load().unwrap().project == new);
-    assert!(store.saved().changed < saved.changed, "an unchanged project writes less: {:?}", store.saved());
+    // At most the one row of the revision / manifest changes.
+    assert!(store.saved().changed <= 1, "an unchanged project writes nothing but the revision: {:?}", store.saved());
 }
 
 /// Files the store does not know are neither dropped nor changed.

@@ -8,7 +8,7 @@ use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
-use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolderStore, ProjectStore, Saved};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 
@@ -174,9 +174,15 @@ impl Session {
         };
         let path = path.map(PathBuf::from).or_else(|| self.path.clone()).ok_or_else(no_file)?;
         if layout::is_manifest(&path) {
-            // A new manifest makes a project folder of its own.
-            let saved = ProjectFolderStore::save_to(&if path.is_file() { path.clone() } else { layout::place(&path) }, prj)?;
-            let path = if path.is_file() { path } else { layout::place(&path) };
+            // A new manifest makes a folder of its own: `create` refuses one with other files in it.
+            let (path, saved) = if path.is_file() {
+                let saved = ProjectFolderStore::save_to(&path, prj)?;
+                (path, saved)
+            } else {
+                let path = layout::place(&path);
+                ProjectFolderStore::create(&path, prj)?;
+                (path, Saved::default())
+            };
             if saved.foreign > 0 {
                 // Another program changed files of the folder meanwhile: they were
                 // kept, the project is read again with them.
