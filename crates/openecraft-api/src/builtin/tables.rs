@@ -2,8 +2,8 @@
 //! and the CSV round trip.
 
 use crate::params::{optional, param, Args, Kind, Param};
-use crate::{Info, Plugin, Registry};
-use super::{add_commands, info, Spec};
+use crate::{Ctx, Info, Plugin, Registry};
+use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
 use openecraft_core::model::Project;
 use openecraft_core::netlist::Netlist;
 use openecraft_core::search::{self, Query};
@@ -19,7 +19,8 @@ impl Plugin for Tables {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)
+        add_commands(reg, COMMANDS)?;
+        add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
 
@@ -55,7 +56,11 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: find,
     },
-    Spec {
+];
+
+/// The commands that change the project, through a [`Ctx`].
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
         name: "replace_text",
         help: tr_const!("Replaces text in free texts, function texts, page, device and cable descriptions of the whole project; released pages stay"),
         params: &[
@@ -67,13 +72,13 @@ pub static COMMANDS: &[Spec] = &[
         ],
         run: replace_text,
     },
-    Spec {
+    CtxSpec {
         name: "table_set",
         help: tr_const!("Changes a cell of a table: device tag, function text, description, part; wire number, colour, cross-section, cable, core; strip, terminal"),
         params: &[KIND, param("key", Kind::Str, tr_const!("Row key (from table_get)")), param("column", Kind::Str, tr_const!("Column name, e.g. Description")), param("value", Kind::Str, tr_const!("New value"))],
         run: table_set,
     },
-    Spec {
+    CtxSpec {
         name: "table_replace",
         help: tr_const!("Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement"),
         params: &[
@@ -142,22 +147,26 @@ fn column(prj: &Project, kind: TableKind, name: &str) -> Result<usize, String> {
     tables::column_index(prj, kind, name).ok_or_else(|| tr_fmt!("Unknown column: {}", name))
 }
 
-fn table_set(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let kind = kind(a)?;
-    let col = column(prj, kind, a.req("column"))?;
-    let open = Netlist::build(prj, false);
-    let changed = tables::set_cell(prj, &open, kind, a.req("key"), col, a.req("value"), &Default::default())?;
-    Ok(json!({ "changed": changed }))
+fn table_set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let kind = kind(a)?;
+        let col = column(prj, kind, a.req("column"))?;
+        let open = Netlist::build(prj, false);
+        let changed = tables::set_cell(prj, &open, kind, a.req("key"), col, a.req("value"), &Default::default())?;
+        Ok(json!({ "changed": changed }))
+    })
 }
 
-fn table_replace(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let kind = kind(a)?;
-    let col = column(prj, kind, a.req("column"))?;
-    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let all = tables::rows_in(prj, &nl, &open, kind, &Default::default());
-    let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
-    let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
-    Ok(json!({ "changed": n, "problems": problems }))
+fn table_replace(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let kind = kind(a)?;
+        let col = column(prj, kind, a.req("column"))?;
+        let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+        let all = tables::rows_in(prj, &nl, &open, kind, &Default::default());
+        let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
+        let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
+        Ok(json!({ "changed": n, "problems": problems }))
+    })
 }
 
 fn query(a: &Args) -> Result<Query, String> {
@@ -188,9 +197,13 @@ fn find(prj: &mut Project, a: &Args) -> Result<Value, String> {
     ))
 }
 
-fn replace_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let q = query(a)?;
-    let n = search::replace(prj, &q, a.req("replace"));
-    Ok(json!({ "changed": n }))
+fn replace_text(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let q = query(a)?;
+        let n = search::replace(prj, &q, a.req("replace"));
+        Ok(json!({ "changed": n }))
+    })
 }
 
+#[cfg(test)]
+mod tests;

@@ -13,8 +13,7 @@ fn the_typed_table_names_commands_with_a_context_body() {
         assert!(p.command(name).unwrap().ctx.is_some(), "{name}");
     }
     assert!(["delete_page", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_cross_references"].iter().all(|n| TYPED.contains(n)));
-    // `set_page` renames the devices of the page along with a changed structure: `legacy_edit` for that.
-    assert!(!TYPED.contains(&"set_page") && p.command("set_page").unwrap().ctx.is_some());
+    assert!(TYPED.contains(&"set_page"));
 }
 
 #[test]
@@ -57,8 +56,8 @@ fn set_page_reports_a_failure_and_changes_nothing() {
 fn moving_the_devices_along_with_a_structure_change_is_undone_too() {
     let (p, prj) = setup();
     let name = prj.pages[0].name.clone();
-    // Renaming the devices reaches beyond the pages: this step is not typed yet.
-    step(&p, &prj, "set_page", json!({ "page": name, "function": "ZZ" }), false, &[prj.pages[0].id]);
+    // Renaming the devices reaches beyond the pages.
+    step(&p, &prj, "set_page", json!({ "page": name, "function": "ZZ" }), true, &[prj.pages[0].id]);
 }
 
 #[test]
