@@ -115,7 +115,14 @@
    "at": 1796271959.924307
   }
  },
- "ready": {},
+ "ready": {
+  "refactor/query-delete-legacy": {
+   "at": 1796275757.0170221,
+   "lane": "A",
+   "on": {},
+   "sha": "3a71bfe70361e4e9237d934db5cd302d781f16a6"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
