@@ -231,7 +231,6 @@ openecraft/src/app/numbering_ui.rs 2
 openecraft/src/app/pages_ui.rs 6
 openecraft/src/app/part_drop.rs 3
 openecraft/src/app/plc_ui.rs 18
-openecraft/src/app/plugs_ui.rs 2
 openecraft/src/app/potentials_ui.rs 3
 openecraft/src/app/preplanning_ui.rs 8
 openecraft/src/app/process_ui.rs 14
@@ -244,7 +243,6 @@ openecraft/src/app/requests_ui.rs 4
 openecraft/src/app/review_ui.rs 4
 openecraft/src/app/revisions_ui.rs 9
 openecraft/src/app/sections_ui.rs 3
-openecraft/src/app/singleline_ui.rs 3
 openecraft/src/app/structure_ui.rs 6
 openecraft/src/app/symbol_editor.rs 3
 openecraft/src/app/tables_ui.rs 3

@@ -435,7 +435,16 @@ impl App {
             T::Cables => self.cables_pane(ui),
             T::Potentials => self.potentials_pane(ui),
             T::TerminalStrips => self.strips_pane(ui),
-            T::Plugs => self.plugs_pane(ui),
+            T::Plugs => {
+                let out = super::plugs_ui::plugs_pane(&mut self.session, &mut self.plugs_ui, ui);
+                if out.diagram {
+                    self.report_kind = ReportKind::PlugDiagram.into();
+                    self.show_reports = true;
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::PlcOverview => self.plc_overview_pane(ui),
             T::PlcHardware => self.plc_hw_pane(ui),
             T::Macros => self.macros_pane(ui),
@@ -446,7 +455,11 @@ impl App {
             T::Compare => self.compare_pane(ui),
             T::ChangeRequests => self.requests_pane(ui),
             T::Preplanning => self.preplanning_pane(ui),
-            T::SingleLine => self.singleline_pane(ui),
+            T::SingleLine => {
+                if let Some((page, id)) = super::singleline_ui::singleline_pane(&mut self.session, &mut self.singleline_ui, ui) {
+                    self.goto(page, id);
+                }
+            }
             T::Process => self.process_pane(ui),
             T::Electrical => self.electrical_pane(ui),
             T::Inspection => self.inspection_pane(ui),
