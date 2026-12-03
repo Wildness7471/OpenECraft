@@ -6,7 +6,7 @@ use crate::parts_server::{Http, Server};
 use crate::vault::Vault;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_api::Plugins;
-use openecraft_core::analysis::{Analysis, Cache};
+use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::store::{layout, split_folder as folder, Changeset, FolderStore, Loaded, ProjectFolder, ProjectFolderStore, ProjectStore};
@@ -24,7 +24,7 @@ pub struct Session {
     saved: Option<Project>,
     history: Option<History>,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
-    queries: Cache,
+    queries: QueryDb,
     /// The format of the newer version that wrote the file the project was read from:
     /// the project is never written (this version would stamp it with its own format).
     newer: Option<u32>,
@@ -56,7 +56,7 @@ impl Session {
             tracked: None,
             saved: None,
             history: None,
-            queries: Cache::default(),
+            queries: QueryDb::default(),
             newer: None,
             server,
             vault,

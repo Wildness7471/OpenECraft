@@ -5,7 +5,7 @@
 use openecraft_core::store::split_folder::Tracked;
 use openecraft_core::store::{layout, Changeset, ProjectFolder};
 use openecraft_api::{Check, Plugins, Report};
-use openecraft_core::analysis::{self, Analysis, Cache, Issue, Progress, Step};
+use openecraft_core::analysis::{self, Analysis, QueryDb, Issue, Progress, Step};
 use openecraft_core::engine::{EngineError, Op, TypedOp};
 use openecraft_core::history::History;
 use openecraft_core::index::Index;
@@ -54,7 +54,7 @@ pub struct Session {
     open: Vec<Op>,
     pub analysis: Analysis,
     /// Page scans of the last analysis: only changed pages are scanned again.
-    cache: Cache,
+    cache: QueryDb,
     /// The history revision whose change sets the analysis has taken
     /// ([`Session::analysis_outdated`]).
     analysis_rev: u64,
@@ -136,14 +136,14 @@ struct Opening {
 
 /// The cache of a 3D routing searched in the background, once it is done (an error if
 /// the search failed).
-type Routed = Arc<Mutex<Option<Result<Cache, ()>>>>;
+type Routed = Arc<Mutex<Option<Result<QueryDb, ()>>>>;
 
 /// Where a build in the background starts.
 const STARTED: Progress = Progress { step: Step::Netlists, done: 0, total: 0 };
 
 struct Built {
     progress: Progress,
-    result: Option<Result<(Analysis, Cache), ()>>,
+    result: Option<Result<(Analysis, QueryDb), ()>>,
 }
 
 /// For a split project: its files as they are now. Its new objects get ids apart
@@ -178,7 +178,7 @@ impl Session {
             history,
             open: Vec::new(),
             analysis: Analysis::default(),
-            cache: Cache::default(),
+            cache: QueryDb::default(),
             analysis_rev: 0,
             cache_rev: None,
             stale: false,
@@ -256,7 +256,7 @@ impl Session {
     }
 
     /// The search of [`Session::await_routing`] ended: with the routing it found
-    /// ([`Cache::routing_searched`]), which the analysis takes, or with none, and the
+    /// ([`QueryDb::routing_searched`]), which the analysis takes, or with none, and the
     /// analysis searches it here.
     /// A search asked for after an edit ([`Session::routing_asked`]) is taken only if
     /// the project and the language are still as they were: the next analysis builds
@@ -604,7 +604,7 @@ impl Session {
     }
 
     /// The query databases of the analysis, for counters.
-    pub fn queries(&self) -> &Cache {
+    pub fn queries(&self) -> &QueryDb {
         &self.cache
     }
 
@@ -703,7 +703,7 @@ impl Session {
         let out = shared.clone();
         std::thread::spawn(move || {
             let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                openecraft_i18n::with_lang(lang, || Analysis::build_with(&prj, &mut cache));
+                openecraft_i18n::with_lang(lang, || cache.analyse(&prj));
                 cache
             }));
             if let Ok(mut o) = out.lock() {
@@ -784,7 +784,7 @@ impl Session {
 /// ([`Session::snapshot`]).
 pub struct Snapshot {
     pub prj: Project,
-    cache: Cache,
+    cache: QueryDb,
     checks: Vec<Check>,
     pub reports: Vec<Report>,
     lang: openecraft_i18n::Lang,
@@ -792,7 +792,7 @@ pub struct Snapshot {
 
 impl Snapshot {
     /// The query databases the analysis of the snapshot runs on.
-    pub fn queries(&self) -> &Cache {
+    pub fn queries(&self) -> &QueryDb {
         &self.cache
     }
 
@@ -812,22 +812,22 @@ impl Snapshot {
 pub fn search_routing(project: &str, lang: &str, prebuilt: &str) -> Result<String, String> {
     let prj = Project::read_json(project)?;
     let lang = openecraft_i18n::Lang::from_code(lang).ok_or_else(|| openecraft_i18n::tr_fmt!("Unknown language: {}", lang))?;
-    let mut cache = Cache::default();
+    let mut cache = QueryDb::default();
     if !prebuilt.is_empty() {
         // One that cannot be read is searched.
         let _ = cache.adopt_routing(prebuilt);
     }
-    openecraft_i18n::with_lang(lang, || Analysis::build_with(&prj, &mut cache));
+    openecraft_i18n::with_lang(lang, || cache.analyse(&prj));
     cache.routing_searched().ok_or_else(|| openecraft_i18n::tr("Loading…").to_string())
 }
 
 /// The analysis of `prj` with the reports and the issues `check` finds, telling
 /// `progress` each step; with `before`, the 3D routing is not searched
-/// ([`Analysis::build_kept`]).
-pub fn analyse(prj: &Project, cache: &mut Cache, before: Option<&openecraft_core::routing3d::Routing>, reports: impl IntoIterator<Item = Report>, check: impl Fn(&Project, &Analysis, &mut openecraft_core::ext::CheckQueries) -> Vec<Issue>, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
+/// ([`QueryDb::analyse_kept`]).
+pub fn analyse(prj: &Project, cache: &mut QueryDb, before: Option<&openecraft_core::routing3d::Routing>, reports: impl IntoIterator<Item = Report>, check: impl Fn(&Project, &Analysis, &mut openecraft_core::ext::CheckQueries) -> Vec<Issue>, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
     let mut an = match before {
-        Some(before) => Analysis::build_kept(prj, cache, before),
-        None => Analysis::build_progress(prj, cache, progress),
+        Some(before) => cache.analyse_kept(prj, before),
+        None => cache.analyse_progress(prj, progress),
     };
     an.set_reports(reports);
     progress(Progress { step: Step::Checks, done: 0, total: 0 });

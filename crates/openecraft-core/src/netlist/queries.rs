@@ -14,8 +14,8 @@
 //!   change it.
 //! - `connections`: [`connections`] over both netlists, those pages and the rest of the project.
 //!
-//! The legacy path ([`Netlist::build_with`] with [`Scans`]) stays beside it as the
-//! oracle of the equality tests.
+//! [`Netlist::build`] (every page scanned, nothing kept) stays beside it as the oracle of
+//! the equality tests and the answer when a query is cancelled.
 
 use super::*;
 use crate::changes::ChangeSet;

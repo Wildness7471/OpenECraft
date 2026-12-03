@@ -9,7 +9,7 @@
 //! No benchmark crate: each measurement is the median of a few runs of a closure (one run
 //! at 5,000 pages).
 
-use openecraft_core::analysis::{Analysis, Cache};
+use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::geom::P;
 use openecraft_core::model::prop_value::PropValue;
 use openecraft_core::model::Project;
@@ -92,14 +92,14 @@ fn main() {
         let json = prj.to_json();
         ok &= report(pages, size, &OPEN, median_ms(runs(3), || drop(Analysis::build(&Project::from_json(&json).expect("project")))));
 
-        let mut cache = Cache::default();
-        let mut an = Analysis::build_with(&prj, &mut cache);
+        let mut cache = QueryDb::default();
+        let mut an = cache.analyse(&prj);
         let (page, mut moved) = (pages / 2, 0.0);
         ok &= report(pages, size, &EDIT, median_ms(runs(5), || {
             moved += 2.0;
             prj.pages[page].symbols[3].pos.x += moved;
             // The way the session refreshes after an edit: the routing of the state before stands in.
-            an = Analysis::build_kept(&prj, &mut cache, &an.routing);
+            an = cache.analyse_kept(&prj, &an.routing);
         }));
 
         let opts = Opts::default();
