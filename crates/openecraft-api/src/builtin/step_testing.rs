@@ -12,7 +12,7 @@ pub fn ids(prj: &Project) -> Vec<u64> {
     prj.pages.iter().flat_map(|pg| std::iter::once(pg.id).chain(pg.symbols.iter().map(|s| s.id)).chain(pg.wires.iter().map(|w| w.id)).chain(pg.texts.iter().map(|t| t.id))).collect()
 }
 
-/// Runs `name` on `prj` as a transaction and checks the step: no `Op::Legacy` (when `typed`),
+/// Runs `name` on `prj` as a transaction and checks the step: the pages, device rows and parts not set whole (when `typed`),
 /// undo restores the project and its ids exactly, redo makes the change again, and the
 /// change set holds the keys of `touched` pages. Returns the project after the command.
 pub fn step(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value, typed: bool, touched: &[u64]) -> Project {
@@ -24,7 +24,7 @@ pub fn step(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Valu
     let entry = h.log().entries().last().unwrap();
     assert_eq!(entry.txn.command, name);
     if typed {
-        assert!(entry.txn.ops.iter().all(|o| matches!(o, Op::Typed(_))), "{name} produced a Legacy op: {:?}", entry.txn.ops);
+        assert!(entry.txn.ops.iter().all(|o| matches!(o, Op::Typed(t) if !t.is_whole_objects())), "{name} set the objects whole: {:?}", entry.txn.ops);
     }
     let set = ChangeSet::of_ops(&entry.txn.ops);
     for &id in touched {

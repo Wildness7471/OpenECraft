@@ -1,8 +1,8 @@
 //! The engine owns a project and changes it only by applying transactions
-//! of typed operations (`docs/roadmap/plans/2-3-operations.md`). `Op::Legacy` is a
-//! before / after patch of top-level project fields, what comparison finds; `Op::Typed`
-//! (`object.rs`) creates, deletes, sets, moves and reorders the pages and what they hold,
-//! addressed by hidden id. `Ctx` is what a command works on: its methods make typed ops.
+//! of typed operations (`docs/roadmap/plans/2-3-operations.md`). `Op::Typed` (`object.rs`)
+//! creates, deletes, sets, moves and reorders the pages and what they hold, addressed by
+//! hidden id, and sets the other fields of the project; [`diff`] finds the ops between two
+//! states. `Ctx` is what a command works on: its methods make typed ops.
 
 mod ctx;
 mod log;
@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
-pub use ctx::{project_ops, Ctx, FIELD_OPS};
+pub use ctx::{diff, project_ops, Ctx};
 pub use tables::table_ops;
 pub use object::{copy_objects, find, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
@@ -30,7 +30,7 @@ pub struct Engine {
     redo: BTreeMap<ClientId, Vec<Txn>>,
     /// Most steps kept in an undo stack, and twice that in the log.
     limit: usize,
-    /// Commands that must not produce `Op::Legacy` (debug and test builds).
+    /// Commands that must not set the pages, device rows or parts whole (debug and test builds).
     typed: &'static [&'static str],
 }
 
@@ -47,7 +47,7 @@ impl Engine {
     }
 
     /// Replaces the list of typed commands: in debug and test builds a transaction of one
-    /// of them that holds an `Op::Legacy` of the command itself panics (the commands of
+    /// of them that sets the pages, device rows or parts whole panics (the commands of
     /// `openecraft_api::builtin::TYPED`).
     pub fn with_typed(mut self, typed: &'static [&'static str]) -> Engine {
         self.typed = typed;
@@ -72,32 +72,33 @@ impl Engine {
         if txn.ops.is_empty() {
             return Ok(None);
         }
-        debug_assert!(
-            !(self.typed.contains(&txn.command.as_str()) && txn.ops.iter().any(|o| matches!(o, Op::Legacy(_)))),
-            "command {} is typed but produced a Legacy op",
-            txn.command
-        );
+        self.check_typed(&txn);
         self.run(&txn)?;
         Ok(Some(self.record(txn)))
     }
 
     /// Like [`Engine::apply`] for ops that were applied to a working copy of the project,
     /// `working`, as well: what the working copy holds beyond the ops (the fixups that
-    /// follow a change, such as the ids of new devices) joins the transaction as one
-    /// `Op::Legacy`, so that the step undoes it too. `None` when nothing changed.
+    /// follow a change, such as the ids of new devices) joins the transaction as typed ops
+    /// ([`diff`]), so that the step undoes it too. `None` when nothing changed.
     pub fn apply_over(&mut self, mut txn: Txn, working: &Project) -> Result<Option<u64>, EngineError> {
-        debug_assert!(
-            !(self.typed.contains(&txn.command.as_str()) && txn.ops.iter().any(|o| matches!(o, Op::Legacy(_)))),
-            "command {} is typed but produced a Legacy op",
-            txn.command
-        );
+        self.check_typed(&txn);
         self.run(&txn)?;
-        if let Some(rest) = Patch::between(&self.prj, working) {
-            // Taken from the engine's own project, so it fits.
-            rest.changes.iter().for_each(|c| c.after.put(&mut self.prj));
-            txn.ops.push(Op::Legacy(Box::new(rest)));
+        for op in diff(&self.prj, working) {
+            // `diff` checked its ops against the engine's own project, so they fit.
+            op.apply(&mut self.prj).expect("the ops of diff fit the project they were found on");
+            txn.ops.push(Op::Typed(op));
         }
         Ok((!txn.ops.is_empty()).then(|| self.record(txn)))
+    }
+
+    /// Debug and test builds: a typed command must not set the pages, device rows or parts whole.
+    fn check_typed(&self, txn: &Txn) {
+        debug_assert!(
+            !(self.typed.contains(&txn.command.as_str()) && txn.ops.iter().any(|o| matches!(o, Op::Typed(t) if t.is_whole_objects()))),
+            "command {} is typed but set the pages, devices or parts whole",
+            txn.command
+        );
     }
 
     /// Logs an applied transaction and makes it the newest undo step of its client.
@@ -187,7 +188,7 @@ impl Engine {
             for (i, t) in txns.iter_mut().enumerate() {
                 // `states` run away from the current project: step i of n lies between entries n-i-1 and n-i.
                 let (from, to) = if newest_first { (&states[n - i], &states[n - i - 1]) } else { (&states[n - i - 1], &states[n - i]) };
-                t.ops = vec![Op::Legacy(Box::new(Patch::between(from, to).unwrap_or_default()))];
+                t.ops = diff(from, to).into_iter().map(Op::Typed).collect();
             }
         };
         steps(self.undo.get_mut(&client), &backwards, true);

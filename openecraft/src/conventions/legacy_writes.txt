@@ -80,7 +80,7 @@ crates/openecraft-core/src/document.rs 1
 crates/openecraft-core/src/dxf_import.rs 1
 crates/openecraft-core/src/dxf_import/symbols.rs 1
 crates/openecraft-core/src/electrofluid.rs 2
-crates/openecraft-core/src/engine/ctx.rs 4
+crates/openecraft-core/src/engine/ctx.rs 3
 crates/openecraft-core/src/engine/object.rs 6
 crates/openecraft-core/src/engine/op.rs 3
 crates/openecraft-core/src/engine/tables.rs 2

@@ -7,8 +7,8 @@ fn txn() -> Txn {
     let mut c = b.clone();
     c.wire_colors = true;
     let ops = vec![
-        Op::Legacy(Box::new(Patch::between(&Project::default(), &b).unwrap())),
-        Op::Legacy(Box::new(Patch::between(&b, &c).unwrap())),
+        Op::Rebase(Box::new(Patch::between(&Project::default(), &b).unwrap())),
+        Op::Rebase(Box::new(Patch::between(&b, &c).unwrap())),
     ];
     Txn::new(ClientId(3), Origin::Mcp, "set_things", 1234, ops)
 }
