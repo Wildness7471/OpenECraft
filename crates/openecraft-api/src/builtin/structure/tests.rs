@@ -22,9 +22,8 @@ fn the_typed_structure_commands_are_listed_and_have_a_context_body() {
         assert!(TYPED.contains(&name), "{name}");
         assert!(p.command(name).unwrap().ctx.is_some(), "{name}");
     }
-    // Renaming an identifier and following the boxes rename the devices and cables of the project: not typed yet.
-    for name in ["rename_structure", "add_structure_box", "update_structure_box"] {
-        assert!(!TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
+    for name in ["rename_structure", "add_structure_box", "update_structure_box", "set_letter_code"] {
+        assert!(TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
     }
 }
 
@@ -63,7 +62,7 @@ fn renaming_an_identifier_is_one_undoable_step() {
     let mut prj = demo_project();
     prj.pages[0].function = "QQ".into();
     let id = prj.pages[0].id;
-    let after = step(&p, &prj, "rename_structure", json!({ "aspect": "function", "id": "QQ", "new_id": "YY" }), false, &[id]);
+    let after = step(&p, &prj, "rename_structure", json!({ "aspect": "function", "id": "QQ", "new_id": "YY" }), true, &[id]);
     assert_eq!(after.pages[0].function, "YY");
 }
 
@@ -73,5 +72,16 @@ fn structure_boxes_are_undone_with_the_devices_that_follow() {
     let prj = demo_project();
     let page = prj.pages.iter().find(|pg| pg.is_editable()).unwrap();
     let args = json!({ "page": page.name, "x1": 10, "y1": 10, "x2": 80, "y2": 60, "function": "ZZ" });
-    step(&p, &prj, "add_structure_box", args, false, &[page.id]);
+    step(&p, &prj, "add_structure_box", args, true, &[page.id]);
+}
+
+#[test]
+fn letter_codes_and_structure_box_edits_are_typed_steps_that_undo() {
+    let (p, prj) = setup();
+    step(&p, &prj, "set_letter_code", json!({ "class": "relay", "code": "KF" }), true, &[]);
+    let page = prj.pages.iter().find(|pg| pg.is_editable()).unwrap();
+    let args = json!({ "page": page.name, "x1": 10, "y1": 10, "x2": 80, "y2": 60, "function": "ZZ" });
+    let boxed = step(&p, &prj, "add_structure_box", args, true, &[page.id]);
+    let id = boxed.pages.iter().find(|pg| pg.id == page.id).unwrap().structure_boxes.last().unwrap().id;
+    step(&p, &boxed, "update_structure_box", json!({ "page": page.name, "id": id, "x2": 120, "function": "YY" }), true, &[page.id]);
 }

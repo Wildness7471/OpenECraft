@@ -4,8 +4,8 @@
 pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
-use openecraft_core::store::layout::{self, ProjectFolder};
-use openecraft_core::store::{ProjectFolderStore, ProjectStore as _};
+use openecraft_core::store::layout::{self, ProjectFolderStore};
+use openecraft_core::store::ProjectStore as _;
 use openecraft_core::store::split_folder::{self as folder, Tracked};
 use openecraft_i18n::tr;
 use std::path::Path;
@@ -179,7 +179,7 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
     if layout::is_manifest(Path::new(path)) {
         let file = Path::new(path);
         // A manifest that is not there yet makes a project folder.
-        let saved = if file.is_file() { ProjectFolder::open(file)?.save(prj)? } else { ProjectFolder::create_at(file, prj).map(|_| Default::default())? };
+        let saved = ProjectFolderStore::save_to(file, prj)?;
         Ok(saved.foreign)
     } else if is_split(path) {
         folder::save_tracked(Path::new(path), prj, tracked).map(|saved| saved.foreign)

@@ -9,6 +9,7 @@ pub fn suite<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -> S, reop
     round_trip(demo, &make);
     commit_then_reload(demo, &make, &reopen);
     removals(demo, &make, &reopen);
+    save_whole(demo, &make, &reopen);
     unknown_files_are_kept(demo, &make, &reopen);
     files_by_hash(demo, &make, &reopen);
     empty_project(&make, &reopen);
@@ -33,6 +34,7 @@ pub fn foreign_change<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -
     let set = Changeset::between(Some(demo), &mine).unwrap();
     assert!(store.commit(&set).is_err(), "a commit over a foreign change is not reported as stored");
     assert_eq!(store.meta().revision, 0);
+    assert!(store.saved().foreign > 0, "the foreign change is counted, for the warning of the front ends");
     assert_eq!(store.read_file(&page).unwrap().as_deref(), Some(&theirs[..]), "the foreign change is kept");
     let second = store.read_file(&format!("pages/{}.json", demo.pages[1].id)).unwrap().unwrap();
     assert!(String::from_utf8_lossy(&second).contains("(mine)"), "the other changes are stored");
@@ -116,6 +118,24 @@ fn removals<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reop
     let store = reopen(store);
     assert!(store.read_page(gone).unwrap().is_none());
     assert!(store.load().unwrap().project == new);
+}
+
+/// A full save stores the project as it is (pages added, changed and dropped) and counts what it wrote.
+fn save_whole<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
+    let mut store = make(demo);
+    let new = edited(demo);
+    let saved = store.save_counted(&new).unwrap();
+    assert!(saved.changed > 0 && saved.foreign == 0, "a save counts the files it wrote: {saved:?}");
+    assert_eq!(store.saved(), saved);
+    assert!(store.meta().revision >= 1);
+    assert!(store.load().unwrap().project == new, "the save stores the project");
+    let mut store = reopen(store);
+    assert!(store.load().unwrap().project == new, "the save survives a reopen");
+    // The same project again writes less than the first save.
+    store.save(&new).unwrap();
+    assert!(store.load().unwrap().project == new);
+    // At most the one row of the revision / manifest changes.
+    assert!(store.saved().changed <= 1, "an unchanged project writes nothing but the revision: {:?}", store.saved());
 }
 
 /// Files the store does not know are neither dropped nor changed.

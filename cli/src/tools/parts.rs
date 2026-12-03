@@ -438,7 +438,7 @@ fn grid_profiles(s: &mut Session, a: &Args) -> Result<Value, String> {
     let json = s.server.library(grid::LIBRARY)?.ok_or_else(|| tr("The parts server has no grid operator profiles yet").to_string())?;
     let profiles = grid::import(&json)?;
     let ids: Vec<String> = profiles.iter().map(|p| p.id.clone()).collect();
-    s.edit("import_grid_profiles", |prj| grid::add_profiles(prj, profiles))?;
+    s.edit("import_grid_operators", |prj| grid::add_profiles(prj, profiles))?;
     Ok(json!({ "imported": ids }))
 }
 

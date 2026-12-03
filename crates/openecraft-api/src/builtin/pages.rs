@@ -57,8 +57,7 @@ pub static COMMANDS: &[Spec] = &[
 ];
 
 /// The commands that work through a [`Ctx`]: what they change in the pages and in the section table is typed ops.
-/// All but `set_page` are listed in `builtin::TYPED`: a structure change of a page renames its devices in the
-/// whole project, which `set_page` records with `legacy_edit`.
+/// All are listed in `builtin::TYPED`.
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "set_cross_references",
@@ -485,7 +484,7 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             }
         }
         // The devices on the page move along: renaming them reaches the whole project.
-        ctx.legacy_edit(|p| {
+        ctx.edit(|p| {
             ops::set_page_structure(p, i, &dt, true);
             Ok(())
         })?;

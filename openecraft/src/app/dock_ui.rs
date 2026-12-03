@@ -493,7 +493,26 @@ impl App {
             T::PlcOverview => self.plc_overview_pane(ui),
             T::PlcHardware => self.plc_hw_pane(ui),
             T::Macros => self.macros_pane(ui),
-            T::Harnesses => self.harness_pane(ui),
+            T::Harnesses => {
+                let out = super::harness_ui::harness_pane(&mut self.session, &mut self.harness_ui, ui);
+                let ctx = ui.ctx().clone();
+                if out.report {
+                    self.report_kind = openecraft_core::model::ReportKind::HarnessData.into();
+                    self.show_reports = true;
+                }
+                if let Some((name, svg)) = out.nailboard {
+                    self.export(&ctx, name, ("SVG", "svg"), svg);
+                }
+                if let Some((name, tag)) = out.export {
+                    if let Some(e) = self.plugins.exporter(name).cloned() {
+                        let mut args = serde_json::Map::new();
+                        if let Some(tag) = tag {
+                            args.insert("harness".into(), tag.into());
+                        }
+                        self.run_exporter_with(&ctx, &e, None, args);
+                    }
+                }
+            }
             T::FieldWiring => self.field_pane(ui),
             T::Buildings => self.buildings_pane(ui),
             T::Revisions => {
@@ -545,13 +564,31 @@ impl App {
                     self.show_tab(LeftTab::Review);
                 }
             }
-            T::Preplanning => self.preplanning_pane(ui),
+            T::Preplanning => {
+                let out = super::preplanning_ui::preplanning_pane(&mut self.session, &mut self.preplanning_ui, &self.macro_lib, ui);
+                let ctx = ui.ctx().clone();
+                if out.import {
+                    self.io.open(&ctx, Purpose::Preplanning);
+                }
+                if let Some((name, filter, bytes)) = out.export {
+                    self.export_bytes(&ctx, name, filter, &bytes);
+                }
+            }
             T::SingleLine => {
                 if let Some((page, id)) = super::singleline_ui::singleline_pane(&mut self.session, &mut self.singleline_ui, ui) {
                     self.goto(page, id);
                 }
             }
-            T::Process => self.process_pane(ui),
+            T::Process => {
+                let out = super::process_ui::process_pane(&mut self.session, &mut self.process_ui, ui);
+                if let Some(k) = out.report {
+                    self.report_kind = k;
+                    self.show_reports = true;
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::Electrical => self.electrical_pane(ui),
             T::Inspection => {
                 let user = self.user_name();
@@ -585,7 +622,11 @@ impl App {
                 }
             }
             T::Configurator => self.config_pane(ui),
-            T::ProjectTemplate => self.template_pane(ui),
+            T::ProjectTemplate => {
+                if super::templates_ui::template_pane(&mut self.session, ui) {
+                    self.save_as_template();
+                }
+            }
             T::Projects => self.projects_pane(ui),
             T::Structure => self.structure_pane(ui),
             T::PropertyDatabase => self.property_db_pane(ui),

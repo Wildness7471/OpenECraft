@@ -321,6 +321,20 @@ pub const TYPED: &[&str] = &[
     "disconnect_port",
     // terminals
     "set_terminal", "set_jumper_kind", "set_strip", "renumber_strip",
+    // config, device boxes, devices
+    "set_option", "delete_option", "add_rule", "delete_rule", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
+    "rename_device", "delete_device", "rename_symbol_device", "renumber_devices",
+    // electrical, field, grid, installation
+    "electrical_settings", "inspection_report", "safety_functions", "rule_sets", "field_add_node", "field_add_segment", "field_place", "field_add_outline", "field_route",
+    "field_add_bond", "field_add_accessory", "field_remove", "field_rules", "field_plan", "grid_settings", "import_grid_profiles",
+    "add_installation_plan_pages", "place_circuit_device", "write_circuit_cables", "set_plan_symbol",
+    // management, manufacturing, pages, panel checks
+    "check_project_data", "discard_subproject", "define_model_option", "remove_model_option", "assign_model_option", "unassign_model_option", "set_model_option",
+    "set_accept_properties_from_macros", "apply_model_options", "set_cnc_machine", "machining_strategy", "add_copper_bar", "remove_copper_bar", "copper_bar_rules",
+    "import_enclosure_configuration", "configure_enclosure", "manufacturing_handoff", "production_feedback", "calibrate_machines", "set_page",
+    "panel_rules", "set_collision_rule", "set_item_class", "set_enclosure_elevation", "set_enclosure_site",
+    // structure, tables, wiring
+    "rename_structure", "set_letter_code", "add_structure_box", "update_structure_box", "replace_text", "table_set", "table_replace", "set_termination", "set_ferrules",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.

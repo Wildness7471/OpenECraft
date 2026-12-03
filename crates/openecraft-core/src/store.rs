@@ -17,6 +17,7 @@ pub mod database;
 pub mod layout;
 
 pub use database::{database, set_database, RowDb};
+pub use crate::storage::folder::Saved;
 pub use layout::{ProjectFolder, ProjectFolderStore};
 
 /// The split project folder with the tracking of foreign changes (`Tracked`). The one
@@ -107,6 +108,38 @@ pub trait ProjectStore {
     /// The content of a stored file by its path in the split format.
     fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String>;
     fn meta(&self) -> Meta;
+    /// What the last [`ProjectStore::commit`] or [`ProjectStore::save`] did: the files written or removed
+    /// and the files another program had changed, which were kept (a store that cannot see
+    /// that counts none). Zero after a failed call that wrote nothing.
+    fn saved(&self) -> Saved;
+
+    /// Makes the store hold `prj`: one commit of what differs from the stored project.
+    fn save(&mut self, prj: &Project) -> Result<Revision, String> {
+        let old = self.load()?.project;
+        self.commit(&Changeset::between(Some(&old), prj)?)
+    }
+
+    /// [`ProjectStore::commit`] with the counts. Files another program changed are counted
+    /// in `foreign`, not an error: the rest of the changes is stored, the caller reads the
+    /// project again.
+    fn commit_counted(&mut self, changes: &Changeset) -> Result<Saved, String> {
+        let result = self.commit(changes);
+        counted(result, self.saved())
+    }
+
+    /// [`ProjectStore::save`] with the counts, as [`ProjectStore::commit_counted`].
+    fn save_counted(&mut self, prj: &Project) -> Result<Saved, String> {
+        let result = self.save(prj);
+        counted(result, self.saved())
+    }
+}
+
+fn counted(result: Result<Revision, String>, saved: Saved) -> Result<Saved, String> {
+    match result {
+        Ok(_) => Ok(saved),
+        Err(_) if saved.foreign > 0 => Ok(saved),
+        Err(e) => Err(e),
+    }
 }
 
 /// The files of a store and the commits made.
@@ -114,11 +147,12 @@ pub trait ProjectStore {
 struct Core {
     files: Files,
     revision: Revision,
+    last: Saved,
 }
 
 impl Core {
     fn from_project(prj: &Project) -> Result<Core, String> {
-        Ok(Core { files: storage::split(prj)?, revision: 0 })
+        Ok(Core { files: storage::split(prj)?, ..Default::default() })
     }
 
     fn apply(&mut self, changes: &Changeset) -> Revision {
@@ -129,6 +163,7 @@ impl Core {
             self.files.extend(set.iter().map(|(path, content)| (path.clone(), content.clone())));
         }
         self.revision += 1;
+        self.last = Saved { changed: changes.removed.len() + changes.pages.len() + changes.records.len() + changes.files.len(), foreign: 0 };
         self.revision
     }
 
@@ -185,7 +220,7 @@ pub struct FolderStore {
 impl FolderStore {
     /// Opens the project of an index file.
     pub fn open(index: &Path) -> Result<FolderStore, String> {
-        Ok(FolderStore { index: index.to_path_buf(), core: Core { files: folder::read(index)?, revision: 0 } })
+        Ok(FolderStore { index: index.to_path_buf(), core: Core { files: folder::read(index)?, ..Default::default() } })
     }
 
     /// Writes the project into the folder of the index file and opens it.
@@ -222,6 +257,9 @@ impl ProjectStore for MemoryStore {
     fn meta(&self) -> Meta {
         self.0.meta()
     }
+    fn saved(&self) -> Saved {
+        self.0.last
+    }
 }
 
 impl ProjectStore for FolderStore {
@@ -230,8 +268,9 @@ impl ProjectStore for FolderStore {
     }
     fn commit(&mut self, changes: &Changeset) -> Result<Revision, String> {
         // Write first: a failed write leaves the store as it was.
-        let mut next = Core { files: self.core.files.clone(), revision: self.core.revision };
+        let mut next = Core { files: self.core.files.clone(), revision: self.core.revision, last: Saved::default() };
         let revision = next.apply(changes);
+        self.core.last = Saved::default();
         folder::write(&self.index, &next.files).map_err(|e| tr_fmt!("The commit failed: {}", e))?;
         self.core = next;
         Ok(revision)
@@ -254,6 +293,9 @@ impl ProjectStore for FolderStore {
     }
     fn meta(&self) -> Meta {
         self.core.meta()
+    }
+    fn saved(&self) -> Saved {
+        self.core.last
     }
 }
 
