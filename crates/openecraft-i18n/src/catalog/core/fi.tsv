@@ -1187,6 +1187,7 @@ PLC symbol table (CSV)	PLC-symbolitaulukko (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	PLC-symbolitaulukko Siemens STEP 7 classicille (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	PLC-tagitaulukko Siemens TIA Portalille (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	PLC-tagit Rockwell Studio 5000:lle (CSV)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	PLC-muuttujat Schneider Control Expertille (XSY)
 PLC variables for Schneider Control Expert (XSY)	PLC-muuttujat Schneider Control Expertille (XSY)
 PLM	PLM
 PLM engineering BOM (JSON)	PLM-suunnitteluosaluettelo (JSON)

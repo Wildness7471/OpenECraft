@@ -302,6 +302,7 @@ fn analog_addresses_follow_the_scheme_of_the_station() {
     crate::plc_hw::auto_configure(&mut prj, false);
     let module = crate::plc_hw::modules(&prj, "PLC1").into_iter().find(|m| m.card == card).unwrap();
     assert_eq!((module.inputs_used, module.input_bytes), (2, 4));
+    assert!(plcnext_xml(&prj, &nl(&prj)).contains("<globalVars name=\"PLC1\">"));
     prj.plc.stations[0].scheme = crate::plc_hw::Scheme::Iec;
     crate::plc_hw::convert_addresses(&mut prj);
     assert_eq!(labels(&prj, &card), ["%IW0", "%IW2"]);
@@ -344,10 +345,45 @@ fn analog_points_in_the_exports() {
     assert!(gvl.contains("    Pressure AT %IW64 : Int;"), "{gvl}");
     let tia = tia_tags(&prj, &nl(&prj));
     assert_eq!(tia[1][2..4], ["Int", "%IW64"]);
+    let nx = plcnext_xml(&prj, &nl(&prj));
+    assert!(nx.contains("<variable name=\"Pressure\" address=\"%IW64\">") && nx.contains("<INT/>"), "{nx}");
     // Other forms keep their address but get no direct address.
     prj.pages[0].symbols[0].label = "AIW0".into();
     assert!(symbol_table(&prj, &nl(&prj)).contains("Pressure;Int;AIW0;"));
     assert!(global_variables(&prj, &nl(&prj)).contains("    Pressure : Int;"));
     assert_eq!(tia_tags(&prj, &nl(&prj)).len(), 1);
     assert!(!card.is_empty());
+}
+
+/// Element names must nest; no XML parser is a dependency of the crate.
+fn well_formed(xml: &str) -> bool {
+    let mut stack = Vec::new();
+    let mut rest = xml;
+    while let Some(i) = rest.find('<') {
+        rest = &rest[i + 1..];
+        let Some(j) = rest.find('>') else { return false };
+        let tag = &rest[..j];
+        rest = &rest[j + 1..];
+        if tag.starts_with('?') || tag.starts_with('!') || tag.ends_with('/') { continue; }
+        if let Some(name) = tag.strip_prefix('/') {
+            if stack.pop() != Some(name.to_string()) { return false; }
+        } else {
+            let Some(n) = tag.split_whitespace().next() else { return false };
+            stack.push(n.to_string());
+        }
+    }
+    stack.is_empty() && !rest.contains('>')
+}
+
+#[test]
+fn plcnext_export_matches_the_expected_file() {
+    let prj = demo_project();
+    let xml = plcnext_xml(&prj, &nl(&prj));
+    assert!(well_formed(&xml), "{xml}");
+    assert_eq!(xml, include_str!("testdata/plcnext_demo.xml").replace("\r\n", "\n"));
+}
+
+#[test]
+fn plcnext_registered_as_exporter() {
+    assert!(crate::exporters::builtin().iter().any(|e| e.name == "plc_plcnext"));
 }

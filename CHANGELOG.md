@@ -5,6 +5,9 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.5] - unreleased
 
+- **PLCnext export:** *File › Export* writes the PLC points as global variables of a
+  PLCopen XML file (IEC 61131-10) with their `%IX` / `%QX` addresses, which Phoenix
+  Contact PLCnext Engineer imports (exporter `plc_plcnext`).
 - **Faster start of the parts server**: on start the server deletes files no part
   refers to. On SQLite it now finds the files still in use in one pass over the parts
   and their history instead of one pass per file, so a server with thousands of

@@ -1187,6 +1187,7 @@ PLC symbol table (CSV)	Tabela de símbolos do CLP (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	Tabela de símbolos do CLP para Siemens STEP 7 clássico (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	Tabela de tags do CLP para Siemens TIA Portal (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	Tags do CLP para Rockwell Studio 5000 (CSV)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	Variáveis do CLP para Phoenix Contact PLCnext Engineer (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	Variáveis do CLP para Schneider Control Expert (XSY)
 PLM	PLM
 PLM engineering BOM (JSON)	BOM de engenharia do PLM (JSON)
