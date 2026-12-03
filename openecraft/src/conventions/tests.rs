@@ -823,3 +823,50 @@ fn core_code_does_not_call_the_builtin_checks_and_reports() {
 {}", found.join("
 "));
 }
+
+/// The ratchet of panes on `App` (`panes_on_app.txt`, roadmap 2.46): a pane takes the session and its own
+/// state, not `&mut App`. A pane function on `App` that is not on the list fails the test, so does a count
+/// that rose or fell (lower the number).
+const PANES_ON_APP: &str = include_str!("panes_on_app.txt");
+
+/// Pane functions of a source text that are methods of the app: `fn <name>_pane(&mut self, ui: &mut egui::Ui`.
+fn app_panes(text: &str) -> usize {
+    text.lines().filter(|l| !l.trim_start().starts_with("//")).filter(|l| l.contains("fn ") && l.contains("_pane(&mut self, ui: &mut egui::Ui")).count()
+}
+
+fn pane_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
+    let mut problems = Vec::new();
+    for (path, &n) in found {
+        match listed.get(path) {
+            None => problems.push(format!("{path}: {n} pane function(s) taking `&mut App`, not on the list: take the `Session` and the pane's own state instead")),
+            Some(&l) if n > l => problems.push(format!("{path}: {n} pane functions on App, {l} listed: do not add panes that take `&mut App`")),
+            Some(&l) if n < l => problems.push(format!("{path}: only {n} pane functions on App, {l} listed: lower the count in panes_on_app.txt to {n}")),
+            _ => {}
+        }
+    }
+    problems.extend(listed.iter().filter(|(p, _)| !found.contains_key(*p)).map(|(p, l)| format!("{p}: no pane function on App left, {l} listed: remove the line from panes_on_app.txt")));
+    problems
+}
+
+#[test]
+fn panes_taking_the_app_are_on_the_list() {
+    let found: BTreeMap<String, usize> = all_rust_files()
+        .into_iter()
+        .filter(|p| !is_test_file(p) && display(p).starts_with("openecraft/src/app"))
+        .map(|p| (display(&p), app_panes(&std::fs::read_to_string(&p).unwrap())))
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    let problems = pane_problems(&found, &listed_writes(PANES_ON_APP));
+    assert!(problems.is_empty(), "panes on App (openecraft/src/conventions/panes_on_app.txt):\n{}", problems.join("\n"));
+}
+
+#[test]
+fn the_pane_ratchet_fails_a_new_pane_and_a_stale_count() {
+    let text = "impl App {\n    pub(super) fn a_pane(&mut self, ui: &mut egui::Ui) {}\n    // fn b_pane(&mut self, ui: &mut egui::Ui)\n}\npub(super) fn c_pane(session: &mut Session, ui: &mut egui::Ui) {}";
+    assert_eq!(app_panes(text), 1);
+    let listed = listed_writes("a.rs 2\nb.rs 1\n");
+    let found = BTreeMap::from([("a.rs".to_string(), 3), ("new.rs".to_string(), 1)]);
+    assert_eq!(pane_problems(&found, &listed).len(), 3);
+    assert!(pane_problems(&BTreeMap::from([("a.rs".to_string(), 1), ("b.rs".to_string(), 1)]), &listed)[0].contains("lower the count"));
+    assert!(pane_problems(&listed, &listed).is_empty());
+}
