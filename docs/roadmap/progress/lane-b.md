@@ -5,8 +5,8 @@ chain, property paths, editor and reports on the registry, library files). When 
 properties and units that no open pull request claims. Pull requests go into `arch/next` on the fork, titled
 `[B] <item>: <title>`.
 
-State on 2026-12-03: unpaused. #90, #92 and #111 are merged; now 2.2a PR 3 and 4, 2.7 PR 3 to 8, then 2.2b after
-the last pull request of 2.3.
+State on 2026-12-03: unpaused. #90, #92 and #111 are merged; now 2.2a PR 3 and 4, changing released
+pages through a new revision (question 12), 2.7 PR 3 to 8, then 2.2b after the last pull request of 2.3.
 
 ## Items
 
@@ -141,7 +141,7 @@ From the [2.2 plan](../plans/2-2-structure-identifiers.md); lane B builds with t
     **Answered 2026-12-03:** allowed, the pages are listed, and the next revision is started. The maintainer wants this
     for every edit of a released page, also of a single device: do not just refuse. Say that the page is released and
     let the user start a revision that keeps what the released page looks like, make the change and possibly release
-    again. Lane B's proposal, not built and not yet placed in the order (near [F19.5](../phase-4-parity/19-revisions.md#f19-5)):
+    again. Lane B's proposal, not built, next after #115 and before 2.7 PR 3 (maintainer, 2026-12-03; near [F19.5](../phase-4-parity/19-revisions.md#f19-5)):
     - One prompt names the released pages an edit would change and offers the next revision. Yes keeps the released
       state (a page locked without a revision gets a snapshot first), starts the next revision as a draft, unlocks
       only the pages named and makes the edit, all as one undo step. Releasing again is the existing step.
