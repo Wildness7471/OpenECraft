@@ -1,1 +1,0 @@
-- **Terminal strip changes undo exactly:** changing a terminal level or jumper, a jumper kind, the spares and order of a strip or renumbering a strip is recorded as typed steps, so undo and redo restore the strip, its jumpers and the panel layout exactly.
