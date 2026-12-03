@@ -121,7 +121,7 @@ fn share_link(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn check_project_data(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let repaired = if a.flag("repair") { verify::repair(prj) } else { Vec::new() };
-    let v = verify::verify_with(prj, &openecraft_core::analysis::Analysis::checked(prj));
+    let v = verify::verify_with(prj, &openecraft_analysis::checked_analysis(prj));
     let findings: Vec<Value> = v
         .findings
         .iter()

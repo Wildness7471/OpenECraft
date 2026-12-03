@@ -6,7 +6,7 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::forms::{self, ReportForm};
 use crate::model::*;
-use crate::reports::Table;
+use crate::table::Table;
 use crate::analysis::Analysis;
 use std::collections::VecDeque;
 pub use crate::model::report_blocks::{LineupBox, PageTable, ReportBlock, ReportPart};
@@ -30,7 +30,7 @@ impl Default for ReportBlock {
     }
 }
 
-fn column(table: &Table, name: &str) -> Option<usize> {
+pub fn column(table: &Table, name: &str) -> Option<usize> {
     table.column(name)
 }
 

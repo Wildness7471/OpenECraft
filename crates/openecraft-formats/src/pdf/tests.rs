@@ -4,6 +4,10 @@ use openecraft_core::model::{PageKind, Wire};
 use openecraft_core::plotstyle::OutputMode;
 use openecraft_core::sample::demo_project;
 
+fn document(prj: &Project) -> String {
+    document_with(prj, &openecraft_analysis::builtin_analysis(prj))
+}
+
 #[test]
 fn document_structure_is_valid() {
     let prj = demo_project();
@@ -179,7 +183,7 @@ fn texts_beyond_winansi_use_the_embedded_font() {
 #[test]
 fn selected_pages_only_with_links_among_them() {
     let prj = openecraft_core::sample::demo_project();
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let all = document_with(&prj, &an);
     let two = document_pages(&prj, &an, &[1, 2]);
     assert!(two.contains("/Count 2"));
@@ -200,7 +204,7 @@ fn characters_the_bundled_font_lacks_use_the_fallback_font() {
     let mut prj = demo_project();
     let id = prj.new_id();
     prj.pages[1].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::p(50.0, 50.0), text: format!("A{c}b"), size: 3.0, ..Default::default() });
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let pdf = document_with(&prj, &an);
     assert!(pdf.contains("/F6 "), "fallback font used");
     assert!(pdf.contains("OECFBK+Fallback"));
@@ -211,7 +215,7 @@ fn chinese_japanese_and_korean_texts_use_the_bundled_fonts() {
     let mut prj = demo_project();
     let id = prj.new_id();
     prj.pages[1].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::p(50.0, 50.0), text: "日本語 한국어".into(), size: 3.0, ..Default::default() });
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let pdf = openecraft_i18n::with_lang(openecraft_i18n::Lang::Ja, || document_with(&prj, &an));
     assert!(pdf.contains("OECCJK+NotoSansJP"), "the font of the language comes first");
     assert!(pdf.contains("OECCJK+NotoSansKR"));
@@ -219,7 +223,7 @@ fn chinese_japanese_and_korean_texts_use_the_bundled_fonts() {
 }
 
 fn export(prj: &Project, options: Options) -> String {
-    let an = Analysis::with_builtin(prj);
+    let an = openecraft_analysis::builtin_analysis(prj);
     document_pages_with(prj, &an, &(0..prj.pages.len()).collect::<Vec<_>>(), options)
 }
 
@@ -355,7 +359,7 @@ fn document_pages_are_attached_to_their_pages() {
 #[test]
 fn the_pdf_export_reads_back_without_comments() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = openecraft_analysis::checked_analysis(&prj);
     let pdf = document_with(&prj, &an);
     let a = openecraft_core::pdf_comments::read(pdf.as_bytes()).unwrap();
     assert!(a.is_empty(), "cross reference links are no comments: {a:?}");
@@ -407,11 +411,11 @@ fn the_pdf_applies_the_plot_style_table_and_the_mode() {
     prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
     prj.fix_next_id();
     prj.plot_table = Some(openecraft_core::plotstyle::parse(&plot_table()).unwrap());
-    let an = Analysis::with_builtin(&prj);
+    let an = openecraft_analysis::builtin_analysis(&prj);
     let pdf = document_pages_with(&prj, &an, &[0], Default::default());
     assert!(pdf.contains("1.000 0.000 0.000 RG"));
     let plain = Project::default();
-    let an = Analysis::with_builtin(&plain);
+    let an = openecraft_analysis::builtin_analysis(&plain);
     let normal = document_pages_with(&plain, &an, &[0], Default::default());
     assert!(normal.contains("0.330 0.330 0.330 RG"), "the frame is grey");
     let bw = document_pages_with(&plain, &an, &[0], Options { output: OutputMode::BlackWhite, ..Default::default() });
@@ -423,7 +427,7 @@ fn pdf_layers_survive_the_output_mode() {
     let mut prj = Project::default();
     prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
     prj.fix_next_id();
-    let an = Analysis::with_builtin(&prj);
+    let an = openecraft_analysis::builtin_analysis(&prj);
     let options = Options { layers: true, output: OutputMode::BlackWhite, ..Default::default() };
     let pdf = document_pages_with(&prj, &an, &[0], options);
     for name in ["Wires", "Frame"] {
@@ -464,10 +468,10 @@ fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
     });
     let opts = ArchiveOptions { pdf: Some(document_with), ..Default::default() };
     let pdf = |bytes: Vec<u8>| String::from_utf8(read_zip(&bytes).unwrap().into_iter().find(|f| f.0 == PDF_FILE).unwrap().1).unwrap();
-    let with = pdf(archive_with(&prj, &opts, openecraft_core::reports::builtin().into_iter().chain(reg.reports).collect()));
+    let with = pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin().into_iter().chain(reg.reports).collect()));
     assert!(with.contains("(Pump station) Tj") && with.contains("/Subtype /Link"));
     // Without the plugin the page says that its report is missing.
-    assert!(pdf(archive_with(&prj, &opts, openecraft_core::reports::builtin())).contains("is not available"));
+    assert!(pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin())).contains("is not available"));
 }
 
 #[test]

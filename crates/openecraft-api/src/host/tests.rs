@@ -328,7 +328,7 @@ mod engine_path {
 /// order of the checks, and a second run with the kept results gives the same again.
 #[test]
 fn declared_and_wrapped_checks_run_like_the_plain_functions() {
-    let checks = openecraft_core::checks::builtin();
+    let checks = openecraft_analysis::checks::builtin();
     let mut queries = CheckQueries::default();
     for e in openecraft_core::sample::EXAMPLES.iter() {
         let prj = (e.build)();

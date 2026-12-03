@@ -326,7 +326,7 @@ fn arrangements_are_edited_together_defaulted_and_checked_for_use() {
     let placed = prj.pages[0].symbols.iter().find(|x| x.id == m3).unwrap();
     assert_eq!((placed.scheme.as_str(), placed.props.len()), ("Plate", 2));
     assert!(placed.pin_text.is_some() && placed.contact_text.is_some());
-    let an = openecraft_core::analysis::Analysis::with_builtin(prj);
+    let an = openecraft_analysis::builtin_analysis(prj);
     let issues = s.plugins.check(s.project().unwrap(), &an);
     let unused: Vec<String> = issues.iter().map(|i| i.message()).filter(|m| m.contains("arrangement")).collect();
     assert_eq!(unused.len(), 1, "{unused:?}");

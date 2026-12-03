@@ -1,7 +1,6 @@
 use super::*;
-use crate::geom::p;
-use crate::analysis::Analysis;
-use crate::sample::demo_project;
+use openecraft_core::geom::p;
+use openecraft_core::sample::demo_project;
 
 fn rows<'a>(t: &'a Table, first: &str) -> Vec<&'a Vec<String>> {
     t.rows.iter().filter(|r| r[0] == first).collect()
@@ -10,7 +9,7 @@ fn rows<'a>(t: &'a Table, first: &str) -> Vec<&'a Vec<String>> {
 #[test]
 fn terminal_connections_list_both_sides() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::TerminalConnections).unwrap();
     let x1 = rows(t, "-X1");
     // Terminal 1: -K1 inside the cabinet, the motor through cable -W1 outside.
@@ -24,7 +23,7 @@ fn terminal_connections_list_both_sides() {
 #[test]
 fn cable_connections_show_every_core() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::CableConnections).unwrap();
     let w1 = rows(t, "-W1");
     let cores: Vec<(&str, &str, &str)> = w1.iter().map(|r| (r[3].as_str(), r[4].as_str(), r[5].as_str())).collect();
@@ -35,7 +34,7 @@ fn cable_connections_show_every_core() {
 #[test]
 fn device_connections_list_every_connection_point() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::DeviceConnections).unwrap();
     let k1 = rows(t, "-K1");
     for point in ["A1", "A2", "13", "14", "53", "54", "83", "84"] {
@@ -64,7 +63,7 @@ fn pin_connections_follow_the_plug_sides() {
         let id = prj.new_id();
         prj.pages[0].wires.push(Wire { id, a: p(100.0, y1), b: p(100.0, y2), ..Default::default() });
     }
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::PinConnections).unwrap();
     let x10 = rows(t, "-X10");
     assert_eq!(x10.len(), 1, "{x10:?}");
@@ -75,7 +74,7 @@ fn pin_connections_follow_the_plug_sides() {
 #[test]
 fn terminal_lineup_and_strip_overview() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let lineup_table = an.report(&prj, ReportKind::TerminalLineup).unwrap();
     let lineup = rows(&lineup_table, "-X1");
     let labels: Vec<&str> = lineup.iter().filter(|r| r[2] == "Terminal").map(|r| r[3].as_str()).collect();
@@ -94,7 +93,7 @@ fn terminal_lineup_and_strip_overview() {
 #[test]
 fn panel_legend_numbers_the_devices() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::PanelLegend).unwrap();
     let cab = rows(t, "+CAB1");
     let items = &prj.layout.enclosures[0].items;
@@ -110,15 +109,15 @@ fn panel_legend_numbers_the_devices() {
 #[test]
 fn panel_legend_lists_profiles_with_section_and_cut_length() {
     let prj = demo_project();
-    let an = Analysis::checked(&prj);
+    let an = crate::checked_analysis(&prj);
     let t = &an.report(&prj, ReportKind::PanelLegend).unwrap();
     let cab = rows(t, "+CAB1");
     // After the devices: rails, then ducts, each with its part, cross-section and length.
     let first = cab.iter().position(|r| r[2].is_empty()).expect("profiles");
     assert!(cab[first..].iter().all(|r| r[2].is_empty() && !r[8].is_empty()));
     let duct = prj.layout.enclosures[0].items.iter().find(|i| i.kind == ItemKind::Duct).unwrap();
-    let row = cab.iter().find(|r| r[4] == duct.part && r[8] == crate::panel::mm_text(duct.length())).expect("duct row");
-    assert_eq!(row[7], format!("{} × {}", crate::panel::mm_text(duct.w.min(duct.h)), crate::panel::mm_text(duct.d)));
+    let row = cab.iter().find(|r| r[4] == duct.part && r[8] == openecraft_core::panel::mm_text(duct.length())).expect("duct row");
+    assert_eq!(row[7], format!("{} × {}", openecraft_core::panel::mm_text(duct.w.min(duct.h)), openecraft_core::panel::mm_text(duct.d)));
     let kinds: Vec<ItemKind> = cab[first..].iter().map(|r| prj.layout.enclosures[0].items.iter().find(|i| i.kind.is_profile() && i.part == r[4]).unwrap().kind).collect();
     assert!(kinds.windows(2).all(|w| w[0].layer() <= w[1].layer()), "{kinds:?}");
 }

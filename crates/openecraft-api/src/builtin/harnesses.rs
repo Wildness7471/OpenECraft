@@ -6,7 +6,6 @@ use crate::builtin::common::{int_in, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
-use openecraft_core::analysis::Analysis;
 use openecraft_core::harness::topology::{self, Problem};
 use openecraft_core::harness::{self, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Protection, ProtectionKind};
 use openecraft_core::model::harness::{Node, Segment};
@@ -139,7 +138,7 @@ fn round(v: f32) -> f64 {
 }
 
 fn list_harnesses(prj: &mut Project, _: &Args) -> Result<Value, String> {
-    let an = Analysis::checked(prj);
+    let an = openecraft_analysis::checked_analysis(prj);
     let list: Vec<Value> = prj
         .harnesses
         .iter()
@@ -159,7 +158,7 @@ fn list_harnesses(prj: &mut Project, _: &Args) -> Result<Value, String> {
 }
 
 fn harness_data(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let an = Analysis::checked(prj);
+    let an = openecraft_analysis::checked_analysis(prj);
     openecraft_core::harness_export::document(prj, &an, a.str("harness"))
 }
 
@@ -177,7 +176,7 @@ fn problem_json(p: &Problem) -> Value {
 
 fn harness_topology(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = a.req("harness").trim().to_string();
-    let an = Analysis::checked(prj);
+    let an = openecraft_analysis::checked_analysis(prj);
     let h = prj.harnesses.iter().find(|h| h.tag == tag).ok_or_else(|| tr_fmt!("No harness {}", tag))?;
     let ws = harness::wires(prj, &an, &tag);
     let t = topology::build(prj, &an, h, &ws);
@@ -211,7 +210,7 @@ fn harness_topology(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn store_topology(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let tag = a.req("harness").trim().to_string();
-    let an = Analysis::checked(prj);
+    let an = openecraft_analysis::checked_analysis(prj);
     let (nodes, segments) = topology::store(prj, &an, &tag).ok_or_else(|| tr_fmt!("No harness {}", tag))?;
     Ok(json!({ "harness": tag, "nodes": nodes, "segments": segments }))
 }
@@ -225,7 +224,7 @@ fn clear_topology(prj: &mut Project, a: &Args) -> Result<Value, String> {
 /// The harness with a stored topology (the derived one stored first).
 fn stored<'a>(prj: &'a mut Project, tag: &str) -> Result<&'a mut Harness, String> {
     if harness_mut(prj, tag)?.nodes.is_empty() {
-        let an = Analysis::checked(prj);
+        let an = openecraft_analysis::checked_analysis(prj);
         topology::store(prj, &an, tag.trim());
     }
     harness_mut(prj, tag)

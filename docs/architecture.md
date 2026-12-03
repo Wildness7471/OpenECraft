@@ -13,7 +13,7 @@ openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
                   ├─► openecraft-base (foundations of the model; i18n, parts)
                   └─► openecraft-core (re-exports openecraft-base) ─► openecraft-formats (PDF, DWG, 3D exports; + fonts, jt, xt)
-                           │                                  └─► openecraft-analysis (built-in checks and reports with the exports that need them; core only)
+                           │                                  └─► openecraft-analysis (built-in check and report registries, the analysis with them and the exports that need it)
                            │                                  └─► openecraft-api ─► editor, cli
                            └─► project-server, view, session, ... (no acadrust, no fonts)
                            │                 ▲
@@ -78,13 +78,20 @@ openecraft-api ─► openecraft-assistant (AI providers, agent loop, tools for 
 
 ## Analysis outside `openecraft-core`
 
-`openecraft-analysis` depends on core and puts the built-in checks and reports together
-with the exports that need an analysis (`page_svg`, `pages_dxf`, `archive`,
-`verify`). Core code takes the analysis and the reports from its callers and never names
-the built-in registries (a convention test enforces it, and core's `testkit` no longer has
-a `CORE_RULES` edge to them); the tests of core that need the built-in registries
-and are not about one module's internals live in `crates/openecraft-analysis/tests/it`.
-The registries themselves move there with `CheckQueries` and `ReportDb` (roadmap 2.45 PR 3).
+`openecraft-analysis` depends on core (and the i18n and parts crates core takes too). It
+holds the built-in check registry (`checks::builtin`, the implementations only it uses and
+`run_builtin`), the built-in report registry (`reports::builtin` with the report tables),
+the analysis built with them (`builtin_analysis`, `checked_analysis`) and the exports that
+need an analysis (`page_svg`, `pages_dxf`, `archive`, `verify`). Core code takes the
+analysis and the reports from its callers and never names the built-in registries (a
+convention test enforces it); the tests of core that need them live in the unit tests
+of the moved modules or in `crates/openecraft-analysis/tests/it`, which may use core's
+`testkit` through its feature of the same name. Core keeps what the registries share
+with the rest of the project: the check settings (`checks`: levels, switched off checks,
+accepted messages, scheme files), the registry types (`ext`), `Analysis` with its
+query databases (`CheckQueries` in `Cache`, `ReportDb` in `Analysis`: the analysis owns
+the caches of the reports and checks a host registers, so they cannot leave core) and the
+production wire list, which a core exporter writes.
 
 ## Formats outside `openecraft-core`
 
@@ -265,8 +272,8 @@ refer to each other (the registry kinds take an `&Analysis`).
 2. Logic: a module in the feature layer with its tests in `<module>/tests.rs`.
 3. Checks, reports, exports, commands: registry entries (`openecraft_api::Registry`,
    see `docs/plugins.md`), so that the editor, the command line and the MCP server
-   offer them at once. A built-in check goes into `openecraft_core::checks::builtin`,
-   a built-in report into `reports::builtin` (one `ReportKind` with a name and title
+   offer them at once. A built-in check goes into `openecraft_analysis::checks::builtin`,
+   a built-in report into `openecraft_analysis::reports::builtin` (one `ReportKind` with a name and title
    key), a built-in export into `exporters::builtin`; the built-in plugins of
    `openecraft-api` publish these lists. A command on the project is an entry of the
    `COMMANDS` table of its area in `crates/openecraft-api/src/builtin/<area>.rs`
@@ -323,11 +330,11 @@ every fourth with a terminal and a cable with its core) or, every 50th page, a r
 tags are unique and the seed only varies the number of branches, so a project is the same
 on every machine.
 
-    cargo bench -p openecraft-core --bench speed             # 1,000 pages
-    cargo bench -p openecraft-core --bench speed -- all      # 1,000 and 5,000 pages
-    cargo bench -p openecraft-core --bench speed -- 5000     # one size
+    cargo bench -p openecraft-analysis --bench speed             # 1,000 pages
+    cargo bench -p openecraft-analysis --bench speed -- all      # 1,000 and 5,000 pages
+    cargo bench -p openecraft-analysis --bench speed -- 5000     # one size
 
-`crates/openecraft-core/benches/speed.rs` (no benchmark crate: the median of a few runs of a
+`crates/openecraft-analysis/benches/speed.rs` (no benchmark crate: the median of a few runs of a
 closure) measures opening (read the JSON, build the analysis), an edit of a symbol with the
 analysis refreshed from the cache, a page drawn to the `Draw` trait (counting back end) and
 all built-in checks. Each result has a *target*, the budget above, which is only reported,

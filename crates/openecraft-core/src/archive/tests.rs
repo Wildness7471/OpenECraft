@@ -39,7 +39,7 @@ fn archive_contains_project_files_and_manifest() {
     prj.pages.push(doc);
     prj.baselines.push(Default::default());
     let opts = ArchiveOptions { comment: "Handover".into(), date: "2026-10-24".into(), pdf: Some(|_, _| "%PDF-1.4 test".into()), compact: true };
-    let bytes = archive_with(&prj, &opts, crate::reports::builtin());
+    let bytes = archive_with(&prj, &opts, Vec::new());
     let m = manifest(&bytes).unwrap();
     assert_eq!((m.name.as_str(), m.archived.as_str(), m.comment.as_str(), m.format), ("Demo conveyor", "2026-10-24", "Handover", FORMAT));
     assert_eq!(m.version, SPLIT_VERSION);
@@ -62,7 +62,7 @@ fn archive_contains_project_files_and_manifest() {
     let (again, _) = read_project(&bytes).unwrap();
     assert_eq!(again.pages.len(), prj.pages.len());
     // Without the compact option the archive holds the whole project.
-    let (whole, _, _) = restore(&archive_with(&prj, &ArchiveOptions::default(), crate::reports::builtin())).unwrap();
+    let (whole, _, _) = restore(&archive_with(&prj, &ArchiveOptions::default(), Vec::new())).unwrap();
     assert!(whole == prj);
 }
 

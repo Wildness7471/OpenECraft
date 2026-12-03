@@ -2,11 +2,11 @@
 //! device groups and the electro-fluid cross reference.
 
 use super::Table;
-use crate::electrofluid;
-use crate::fluid::{self, length_text};
-use crate::index::Index;
-use crate::model::*;
-use crate::netlist::Netlist;
+use openecraft_core::electrofluid;
+use openecraft_core::fluid::{self, length_text};
+use openecraft_core::index::Index;
+use openecraft_core::model::*;
+use openecraft_core::netlist::Netlist;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
 fn pressure_text(bar: f32) -> String {
@@ -111,7 +111,7 @@ pub(super) fn groups(prj: &Project, idx: &Index) -> Table {
             let main = electrofluid::main_of(prj, idx, m);
             let function = main
                 .as_ref()
-                .map(|(d, s, l)| match crate::text::function_text(prj, l.page, s) {
+                .map(|(d, s, l)| match openecraft_core::text::function_text(prj, l.page, s) {
                     "" => tr(d.name).to_string(),
                     ft => ft.to_string(),
                 })

@@ -205,7 +205,7 @@ fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dy
         let scheme = prj.forms.schemes.iter().find(|s| s.kind == id && s.name == name).ok_or_else(|| tr_fmt!("Unknown report scheme: {}", name))?;
         let t = openecraft_core::report_blocks::scheme_table(&table, Some(&scheme.form));
         let cols = openecraft_core::forms::report_columns(Some(&scheme.form), &t.headers);
-        table = openecraft_core::reports::Table {
+        table = openecraft_core::table::Table {
             headers: cols.iter().map(|&c| t.headers[c].clone()).collect(),
             widths: cols.iter().map(|&c| t.widths[c]).collect(),
             rows: t.rows.iter().map(|r| cols.iter().map(|&c| r.get(c).cloned().unwrap_or_default()).collect()).collect(),

@@ -150,6 +150,3 @@ impl ReportDb {
         self.0.lock().map_or(0, |s| s.db.recomputed("report"))
     }
 }
-
-#[cfg(test)]
-mod tests;

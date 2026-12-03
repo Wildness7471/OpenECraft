@@ -93,14 +93,3 @@ fn moved_19_inch_parts_snap_onto_units_and_others_are_reported() {
     let findings = validate(&prj, &prj.layout.enclosures[r]);
     assert!(findings.iter().any(|f| f.items == vec![qa] && f.kind == CheckKind::Mounting && f.severity == Severity::Info), "{findings:?}");
 }
-
-#[test]
-fn the_rack_elevation_lists_the_units_from_the_top() {
-    let (mut prj, r) = rack();
-    mount_in_rack(&mut prj, r, "GEN.RK-SERVER-2U", Some(10)).unwrap();
-    mount_in_rack(&mut prj, r, "-KF1", None).unwrap();
-    let an = crate::analysis::Analysis::with_builtin(&prj);
-    let t = crate::reports::table(&prj, &an, crate::model::ReportKind::RackElevation);
-    let rows: Vec<(&str, &str, &str)> = t.rows.iter().map(|r| (r[1].as_str(), r[2].as_str(), r[3].as_str())).collect();
-    assert_eq!(rows, [("42", "-KF1", "TEST.KF1-0"), ("11 – 10", "", "GEN.RK-SERVER-2U"), ("39 / 42 U", "", "")]);
-}

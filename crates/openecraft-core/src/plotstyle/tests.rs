@@ -130,11 +130,11 @@ fn page_exports_apply_the_table_and_the_mode() {
     prj.pages[0].wires.push(Wire { id: 20, a: p(80., 60.), b: p(80., 140.), ..Default::default() });
     prj.fix_next_id();
     prj.plot_table = Some(parse(&ctb()).unwrap());
-    let an = Analysis::with_builtin(&prj);
+    let an = Analysis::build(&prj);
     let s = crate::svg::page_svg_mode(&prj, &an, 0, OutputMode::Colour);
     assert!(s.contains("stroke=\"#ff0000\" stroke-width=\"0.70\""));
     let plain = Project::default();
-    let an = Analysis::with_builtin(&plain);
+    let an = Analysis::build(&plain);
     assert!(!crate::svg::page_svg_mode(&plain, &an, 0, OutputMode::Colour).contains("#ff0000"));
 }
 
@@ -172,7 +172,7 @@ fn colour_table_leaves_light_fills_to_the_mode() {
 #[test]
 fn print_document_takes_the_mode() {
     let prj = Project::default();
-    let an = Analysis::with_builtin(&prj);
+    let an = Analysis::build(&prj);
     let colour = crate::svg::print_document_pages(&prj, &an, &[0], OutputMode::Colour);
     let bw = crate::svg::print_document_pages(&prj, &an, &[0], OutputMode::BlackWhite);
     assert!(colour.contains("#555") && !bw.contains("#555"));
