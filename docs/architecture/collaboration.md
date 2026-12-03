@@ -49,7 +49,8 @@ session, as the team server would; the others join it.
 5. **Handing over.** When the host closes the project, it hands the role to a connected guest, which already holds
    the current state and takes over writing.
 6. **Host crash.** When the heartbeat stops, a guest takes over after a few seconds: it finishes or rolls back the
-   old host's save journal, replays its operation journal, and guests resend the edits the old host had not
+   old host's save journal, replays its operation journal (each edit reached the share before the old host confirmed
+   it; the new host keeps whichever is further, that journal or the edits it received), and guests resend the edits the old host had not
    confirmed. The old host's locks end with it.
    - The host keeps the session file (`.session`) current, so whoever takes over knows where it stands: host
      computer, user and client number, session number, start time and last heartbeat, the number of the last
