@@ -295,6 +295,8 @@ pub const TYPED: &[&str] = &[
     "add_text", "update_text", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
+    // terminals
+    "set_terminal", "set_jumper_kind", "set_strip", "renumber_strip",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.

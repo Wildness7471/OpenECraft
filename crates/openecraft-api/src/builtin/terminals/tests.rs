@@ -322,3 +322,19 @@ fn only_terminals_answer_a_level() {
     prj.pages[pi].symbols[si].level = Some(2);
     assert_eq!(crate::builtin::common::symbol_json(&symbols, &prj.pages[pi].symbols[si])["level"], json!(null));
 }
+
+#[test]
+fn the_terminal_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    for name in ["set_terminal", "set_jumper_kind", "set_strip", "renumber_strip"] {
+        assert!(crate::builtin::TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
+    }
+    let jumpered = step(&p, &prj, "set_terminal", json!({ "strip": "-X1", "terminal": "1", "jumper": 5 }), true, &[]);
+    step(&p, &prj, "set_terminal", json!({ "strip": "-X1", "terminal": "2", "level": 2 }), true, &[]);
+    step(&p, &jumpered, "set_jumper_kind", json!({ "strip": "-X1", "jumper": 5, "kind": "wire" }), true, &[]);
+    step(&p, &prj, "set_strip", json!({ "strip": "-X1", "spares": 2, "order": "3,1,2,PE", "automatic_accessories": false }), true, &[]);
+    let mut shuffled = prj.clone();
+    shuffled.strips.entry("-X1".into()).or_default().order = vec!["3".into(), "1".into(), "2".into(), "PE".into()];
+    step(&p, &shuffled, "renumber_strip", json!({ "strip": "-X1" }), true, &[]);
+}
