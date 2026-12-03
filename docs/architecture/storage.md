@@ -52,7 +52,8 @@ Plant A/
   documents/                 embedded documents: datasheets, PDFs, pictures, DWG pages
   models/                    3D models of the parts, one folder per manufacturer
   output/                    exports made from the project: PDF, DXF, reports; can be deleted
-  history/                   older operations in compressed segments: the full history of the project
+  history/                   the full history: folded operations as JSON lines, one segment per client and editing
+                             session; committed to git, like the rest of the project
   backup.oecz                one daily backup of the project (section [Backups and integrity](#backups-and-integrity))
   .cache/                    open cache, results cache and search indexes; can always be deleted and rebuilt
   .session                   the host of a shared session (section [Collaboration on a network share](collaboration.md#collaboration-on-a-network-share))
@@ -99,12 +100,12 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
 | `parts/` | Part, with its technical, commercial and mounting data |
 
 - Every file has the same envelope: hidden ID, key (the item number, or the name of a macro), kind, standard,
-  format version, displayed name, revision, hash, previous hash, changed date and content. Keys are written in a fixed order with one value per line, so a change
+  format version, displayed name and content. Keys are written in a fixed order with one value per line, so a change
   shows as a small diff in git.
-- Proposed 2026-12-03 (open): keep the hash and the changed date out of the item files where they can be derived
-  (the hash from the content, the date from git or the history), because two branches that edit an item in
-  parallel always conflict on those lines, and GitHub's merge button does not run the merge driver. Open: where the
-  previous hash and the revision history then live.
+- No hash, revision or changed date in the item file (decided 2026-12-03): two branches that edit an item in
+  parallel would always conflict on those lines, and GitHub's merge button does not run the merge driver. The hash
+  is computed from the content (and kept in the open cache); the revisions, with their previous hash, date and
+  author, are entries of the history of the folder that holds the item (`history/`).
 - Pictures and 3D models an item needs are files beside it, referred to by name and hash.
 - Users can look into the folder, copy items from other projects into it, or replace items in bulk, for example
   every plot frame at once.
@@ -132,9 +133,9 @@ to a `.oecz` archive, or, in browsers that allow it, a folder on the computer.
 which copy is newer, so an older version is never taken over a newer one.
 
 - Every library item, document, model and cached result records the hash of its content.
-- Every library item also records its revision number, the hash of the revision it was made from (previous hash) and
-  the date it was changed. The engine writes the date into the file; the file system's date is not used, because
-  copying can keep it, change it or set it back.
+- Every change of a library item is a history entry with the new hash, the hash of the revision it was made from
+  (previous hash), the date and the author. The date comes from that entry; the file system's date is not used,
+  because copying can keep it, change it or set it back.
 - Comparing the project's copy with a library copy:
 
 | Case | Result |
@@ -143,7 +144,7 @@ which copy is newer, so an older version is never taken over a newer one.
 | The project's hash is in the library copy's history | The library copy is newer; the update is offered with a diff |
 | The library copy's hash is in the project's history | The project's copy is newer; nothing is taken, and the project's copy can be sent back to the library |
 | Neither hash is in the other's history | Both were changed. The diff is shown with both dates, the newer date is proposed, and the user decides |
-| No history, for example an item from outside | The newer changed date is proposed, with a warning, and the user decides |
+| No history, for example an item from outside | The date of the last git commit of the file, or else of the file, is proposed, with a warning, and the user decides |
 
 - Hashing is fast enough to check every file on open: BLAKE3 reads several gigabytes per second, so a library of
   thousands of items takes milliseconds.

@@ -65,7 +65,7 @@ Plant A/
 
 | Records | Group by | File | Why |
 | --- | --- | --- | --- |
-| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | 16 records of the kind per file, by a key that follows from the ID ([grouping key](#grouping-key-open)) | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
+| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | 16 records of the kind per file: a block of IDs reserved for the kind ([kind blocks](#grouping-key-open)) | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
 | Keyed by part number | One file per part (decided 2026-12-03), in a folder per manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>/<rest of the number>.json`, the same file as in the parts library (3.10), so comparing a project's part with the library is one hash (3.13); a project uses hundreds of parts, not tens of thousands | Part numbers never change; readable; matches the manufacturer folders of the library |
 | Project-wide areas | – | `data/<area>.json` | Unchanged |
 
@@ -95,21 +95,16 @@ Plant A/
   `git add`, 6 times the clone), in zips (47 % larger), on Windows, shares and sync tools (not measured here), and
   gains per-file history (`git log` of one device) and merges of different devices that never touch one file; it
   stays a setting for teams that want that. 256 is for very large projects on slow shares.
-- <a id="grouping-key-open"></a>**Grouping key (open, decided by the benchmark of PR 6).** Every kind of object takes
-  its ID from one counter (`Project::new_id`, 311 calls in `openecraft-core` on `arch/next` `0f05c9ad`): pages,
-  symbols, wires, functions and devices alike, and `scatter_ids` jumps the counter on every open of a folder. A
-  range of 16 IDs therefore holds about one device, and plain ID ranges would give nearly one file per device. Two
-  keys keep a group dense, and both keep the path a function of the ID:
-  - **Kind blocks (proposed):** a grouped kind (devices, strips, plugs, PLC cards, cables, harnesses) takes its IDs
-    from a block of 16 aligned IDs reserved for that kind from the client's counter; when the block is full the next
-    free aligned block is reserved. A group file is one block (`devices/0.4096-4111.json`), records made together sit
-    together, and the size never needs to change as the project grows. Costs: an ID allocator per grouped kind; gaps
-    where a block is left half full (after a branch switch or a reclone a new block is started).
-  - **Counter modulo N:** the record's file is `counter % N` with a fixed number N of files per kind, stored in
-    `project.json` (`devices/07.json`). Simple, dense and independent of how IDs are spent, but N has to grow with
-    the project (an explicit relayout), and records made together are spread over all files, so a macro of 50
-    devices touches up to 50 files.
-  The size of 16 records per file holds for either key.
+- <a id="grouping-key-open"></a>**Grouping key: kind blocks (decided 2026-12-03).** Every kind of object takes its
+  ID from one counter (`Project::new_id`, 311 calls in `openecraft-core` on `arch/next` `0f05c9ad`), so a plain range
+  of 16 IDs would hold about one device. IDs stay unique across all objects ([ADR 0001](../../adr/0001-object-ids.md)),
+  and a grouped kind (devices, strips, plugs, PLC cards, cables, harnesses) takes its IDs from a block of aligned IDs
+  reserved for that kind from the client's counter, as large as the kind's group size; when the block is full the
+  next free aligned block is reserved. A group file is one block (`devices/0.112-127.json`), records made together
+  sit together, and nothing changes as the project grows. A block left half full (after a branch switch or a
+  reclone) stays so; the next record starts a new block. Rejected: bits of the ID for the kind (IDs no longer unique
+  without the kind, a kind fixed into the ID, a change of ADR 0001) and counter modulo N (records made together
+  spread over all files, N grows with the project).
 - **Changing the size** is a relayout command, committed on its own: every record of the kind moves to its new file,
   so open branches should be merged first and the command says so. The editor suggests a change (smaller groups when
   a group file passes about 1 MB, groups when a size-1 project passes about 20,000 files) and never changes it alone.
@@ -226,8 +221,16 @@ Windows, on a local disk and a network share (first save, cold and cached open, 
 save); results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 4.
 
-**PR 7 (S). `show_file` and `find_device`.** The resolved view of a file and the lookup of a full tag to its file
-and line, on the command line and MCP (tools of `cli/src/tools/`, they read files), with help texts in the catalog.
+**PR 7 (M). File tools.** On the command line and MCP (tools of `cli/src/tools/`, they read files), with help texts
+in the catalog (decided 2026-12-03):
+- `fmt` rewrites files into the canonical form without changing their meaning (key order, one property per line,
+  defaults left out, IDs as strings), for files edited by hand or by an agent.
+- `check` reports, with file and line: files that do not parse or do not match their schema (3.21), IDs that are
+  malformed or used twice, references to missing objects, client numbers without a client file, a record in the
+  wrong file.
+- `show_file` prints a file with every ID followed by its name; `find_device` finds a full tag's file and line.
+- A pre-commit hook (`openecraft-cli check --staged`, optionally `fmt`) that the editor installs when git is set up
+  for a project ([3.29](../phase-3-project-file.md#3-29)) refuses a commit with broken files.
 
 **Conversion.** Every PR that raises `LAYOUT` reads the layout before it and writes the new one with the next save;
 the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder instead of reading it half. `.oec` and
@@ -236,7 +239,7 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
 ## Order and parallelism
 
 - After 3.24 (3.1 PR 11). The benchmark of PR 6 runs first, on today's format and on prototypes of the line format and
-  both grouping keys at 500, 2,000 and 5,000 pages; then the client numbers of [section 5](#5-client-numbers-of-working-copies-decided-2026-12-03)
+  of kind blocks at 500, 2,000 and 5,000 pages; then the client numbers of [section 5](#5-client-numbers-of-working-copies-decided-2026-12-03)
   (item [3.28](../phase-3-project-file.md#3-28)); then PR 1 (every later PR writes through it). PR 2, 3 and 4 in parallel. PR 5 after
   plan 2.2 PR 5. PR 6 after PR 3 (again after PR 5). PR 7 any time after PR 1.
 - **With other items:** 3.26 (operation journal) and 3.27 (open cache) build on the file layout of PR 2 and PR 3; 3.3
@@ -260,14 +263,13 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
 PR 1: byte-stable second save, default objects, examples round trip, one-line diffs. PR 2: graphics-only edits,
 no empty graphics file, equal analysis without graphics, the field list test. PR 3 and 4: path from key, stable file,
 large records, merges by record. PR 5: done-when 1 and 3 on the examples and the benchmark project. PR 6: the
-benchmark at four sizes on both systems. PR 7: `show_file` names every ID of a page and a group file, `find_device` finds a full tag. Every PR: `cargo test
+benchmark at four sizes on both systems. PR 7: `fmt` makes a hand-edited file canonical and is idempotent, `check` finds each kind of error in a fixture, `show_file` names every ID of a page and a group file, `find_device` finds a full tag, the hook refuses a broken commit. Every PR: `cargo test
 --workspace`, both clippy lines, glyph and catalog tests, layout upgrade from the version before.
 
 ## Open questions for the maintainer
 
 1. ~~Written form of IDs~~: decided 2026-12-03, `"client.counter"` strings ([section 4](#4-references-and-names)).
-4. **Grouping key:** kind blocks (proposed) or counter modulo N ([section 1](#grouping-key-open)); the benchmark of
-   PR 6 runs first and decides.
+4. ~~Grouping key~~: decided 2026-12-03, kind blocks ([section 1](#grouping-key-open)).
 2. ~~Group size~~: decided 2026-12-03, 16 by default and a project setting per kind ([section 1](#1-grouped-records));
    PR 6 confirms it on Windows and a network share.
 3. ~~Folder names~~: decided 2026-12-03, records stay in `data/<kind>/`, so the top of the folder shows the project

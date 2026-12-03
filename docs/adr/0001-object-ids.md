@@ -39,6 +39,9 @@ never collide.
   starts at a random position once per working copy and continues from a record kept outside git; IDs are never
   reused, also after a branch switch. This replaces the random jump of the counter on every open (item
   [3.28](../roadmap/phase-3-project-file.md#3-28)).
+- **Kind blocks** (added 2026-12-03): IDs stay unique across all objects. A kind whose records are grouped in files
+  (devices, cables, …) takes its IDs from a block of aligned IDs reserved for it from the client's counter, so a
+  group file holds the records of one block ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)).
 
 ## Consequences
 

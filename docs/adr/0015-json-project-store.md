@@ -36,8 +36,8 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   wires included, points inline (`[120, 80]`) and a list of points one point per line, a fixed key order and
   defaults left out; length never changes the layout. A change is a one-line diff and the merge driver merges by
   line and record. Dense numeric data such as meshes stays in native files.
-- **Few files.** Records are grouped 16 of a kind to a file by default, by a key that follows from the ID (kind
-  blocks or counter modulo N, decided by benchmark) (`data/devices/0.0-15.json`, one group per
+- **Few files.** Records are grouped 16 of a kind to a file by default, by kind blocks: a block of IDs reserved for the kind
+  from the client's counter (`data/devices/0.0-15.json`, one group per
   client number; a project setting per kind of 1, 16, 64 or 256), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
   wires, definition points, everything a check, report or connection reads) and, only when it has any, its drawn
   content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 7,000 files instead of
@@ -49,11 +49,13 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   on Save and on close, all together through the existing multi-file save journal, which also records the number of
   the last folded operation and the hashes of the files. A crash loses nothing: the next open replays the operations
   after that number if the files still match those hashes, and otherwise merges or asks. Operations hold final
-  values, so a replay is idempotent; a torn last line is ignored; folded operations move to `history/`, compressed,
-  so the journal stays small.
+  values, so a replay is idempotent; a torn last line is ignored; folded operations move to `history/`, so the
+  journal stays small.
 - **Git sees only the project.** The folder's `.gitignore` lists `journal/`, `.cache/`, `.session`, `.lock`,
-  `output/` and `backup.oecz`, and `history/` by default (it holds deleted content and author names; a project can
-  choose to share it).
+  `output/` and `backup.oecz`. The history is part of the project (decided 2026-12-03): `history/` is committed, in
+  plain JSON lines that git compresses, one segment per client and editing session, so two branches never append
+  to the same file. It holds deleted content and author names: exports without history and a clean-up command
+  (3.15) remove them where a project is handed on.
 - **One writer.** In every mode exactly one engine writes the files: the app alone, the host of a shared session
   ([ADR 0008](0008-network-share-collaboration.md)) or the server. Co-authoring and object locks
   ([ADR 0016](0016-object-locks.md)) live in that engine, not in the files.
@@ -62,7 +64,7 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 | Feature | How |
 | --- | --- |
 | Crash safety | Operation journal plus the save journal over the files of one save |
-| Full history, audit, undo across sessions | Closed journal segments move to `history/`, compressed and hash-chained, as designed |
+| Full history, audit, undo across sessions | Folded operations move to `history/` (committed to git), one segment per client and session, each naming the hash of the segment it follows |
 | Revisions and comparisons | A snapshot is the list of file hashes at the revision; unchanged files are shared, changed ones kept once by hash |
 | Fast open | `.cache/open.bin`, a binary image of the model checked against the size and change time of each file (from the folder listing) and the hash of any file whose size or time changed, plus pages loaded on demand |
 | Queries and search | In-memory indexes; search across projects through a rebuildable index in `.cache/` |

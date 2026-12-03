@@ -29,10 +29,13 @@ state.
 - Each operation records its author (the client), its time, the front end it came from (editor, command line, MCP
   agent, plugin) and the command that produced it.
 - Every operation is appended, as it is made, to the operation journal (`journal/`), which also serves undo and
-  sync; once its operations are folded into the project's files, a journal segment moves to `history/`, where it is
-  closed and compressed with zstd after a month or 50 MB. Each segment records the hash of the one before it, so a
-  missing or changed segment is noticed.
-- Because the history is kept apart from the project's files, a damaged file can be rebuilt from the daily backup
+  sync; once its operations are folded into the project's files, they move to `history/`, which is part of the
+  project and committed to git: plain JSON lines (git compresses them), one segment per client and editing session
+  (`history/<client>/<date>-<session>.jsonl`), so two branches never append to the same file. Each segment records
+  the hash of the segment it follows, so a missing or changed segment is noticed.
+- Revisions of library items are history entries too: the operation that changes an item records its new hash and
+  the hash it was made from. A library folder shared by several projects keeps a `history/` of its own.
+- Because the history is kept beside the project's data files, a damaged file can be rebuilt from the daily backup
   and the history (section [Backups and integrity](storage.md#backups-and-integrity)).
 - The command line and MCP read it: operations by object, author, front end or time, and the project as it was at
   any moment.
