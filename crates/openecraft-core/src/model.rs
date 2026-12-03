@@ -35,6 +35,7 @@ pub mod harness;
 pub mod config;
 pub mod project_template;
 pub mod structure;
+pub mod structure_levels;
 pub mod structure_refs;
 pub mod subproject;
 pub mod review;
@@ -72,9 +73,10 @@ pub mod extra;
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
 /// structure identifier ([`crate::structure::segments`]), 6 the identifiers of pages and
-/// structure boxes by the id of their row ([`structure_refs`]). Files of the formats 0 to 5
-/// are converted when opened ([`crate::archive::convert`]).
-pub const FORMAT: u32 = 6;
+/// structure boxes by the id of their row ([`structure_refs`]), 7 those of report blocks and
+/// pre-planning segments too. Files of the formats 0 to 6 are converted when opened
+/// ([`crate::archive::convert`]).
+pub const FORMAT: u32 = 7;
 /// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
 pub const ID_SLOT: u64 = 1024;
 /// Number of those places.
@@ -159,7 +161,7 @@ pub struct Project {
     /// Title blocks and report forms.
     pub forms: forms::Forms,
     /// Report blocks: report pages generated and updated together.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(skip_serializing_if = "Vec::is_empty", with = "structure_refs::pages")]
     pub report_blocks: Vec<report_blocks::ReportBlock>,
     /// Options and generation rules of the configurator.
     #[serde(skip_serializing_if = "config::Configuration::is_empty")]
@@ -186,7 +188,7 @@ pub struct Project {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub mounting_marks: Vec<mounting::MountingMark>,
     /// Pre-planning: segments with planned devices, segment templates.
-    #[serde(skip_serializing_if = "preplanning::Preplanning::is_empty")]
+    #[serde(skip_serializing_if = "preplanning::Preplanning::is_empty", with = "structure_refs::pages")]
     pub preplanning: preplanning::Preplanning,
     /// Structure management: defined identifiers, aspects of the pages, work areas.
     #[serde(skip_serializing_if = "structure::Structures::is_default")]

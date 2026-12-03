@@ -203,8 +203,16 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
     let prj = &*completed;
     let mut kept = Kept { embedded: last.is_some(), fields: last.map(|last| same_fields(prj, last)).unwrap_or_default(), ..Default::default() };
     if upgrade {
-        // The rows of the files are not those of `last`: written again, joined rows included.
-        kept.fields.retain(|field| *field != "structures");
+        // The rows of the files are not those of `last`: written again, joined rows included, and
+        // so are the files of the report blocks and pre-planning, which name them too.
+        kept.fields.retain(|field| !matches!(*field, "structures" | "report_blocks" | "preplanning"));
+    }
+    // The pages name their structure identifiers by the id of their row (`structure_refs`): the same
+    // texts with other rows are another file, for the report blocks and pre-planning as for a page.
+    let rows = Rows::of(&prj.structures);
+    let last_rows = last.filter(|last| last.structures.segments != prj.structures.segments).map(|last| Rows::of(&last.structures));
+    if last_rows.as_ref().is_some_and(|last| !rows.agree_blocks(last, prj)) {
+        kept.fields.retain(|field| !matches!(*field, "report_blocks" | "preplanning"));
     }
     let embedded = Rc::new(RefCell::new(Files::new()));
     let sink = embedded.clone();
@@ -214,10 +222,6 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
     let unique = |pages: &[Page]| pages.iter().map(|pg| pg.id).collect::<BTreeSet<_>>().len() == pages.len();
     let own_pages = unique(&prj.pages);
     let before: BTreeMap<u64, &Page> = last.filter(|last| unique(&last.pages)).map(|last| last.pages.iter().map(|pg| (pg.id, pg)).collect()).unwrap_or_default();
-    // The pages name their structure identifiers by the id of their row (`structure_refs`): the same
-    // texts with other rows are another page file.
-    let rows = Rows::of(&prj.structures);
-    let last_rows = last.filter(|last| last.structures.segments != prj.structures.segments).map(|last| Rows::of(&last.structures));
     let unchanged = |pg: &Page, was: &Page| pg == was && !(upgrade && structure_refs::held_on(pg) > 0) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg));
     let mut project = structure_refs::store_form(&rows, || {
         with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
@@ -586,6 +590,13 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
         structure_refs::carry(&own.structures, &from.structures, pages.iter_mut().filter(|pg| ours.contains(&pg.id)));
         if !index {
             structure_refs::carry_parked(&own.structures, &from.structures, &mut out.model_options);
+        }
+        // The report blocks and pre-planning segments of our side follow the rename too.
+        if !theirs("report_blocks") {
+            structure_refs::carry_blocks(&own.structures, &from.structures, &mut out.report_blocks);
+        }
+        if !theirs("preplanning") {
+            structure_refs::carry_segments(&own.structures, &from.structures, &mut out.preplanning.segments);
         }
     }
     out.pages = pages;

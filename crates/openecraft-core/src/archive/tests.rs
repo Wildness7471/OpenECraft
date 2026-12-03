@@ -159,13 +159,14 @@ fn user_properties_of_older_files_get_ids_when_converted() {
 }
 
 /// One fixture per format version `convert` still reads (see `fixtures/`).
-const FIXTURES: [(u32, &str); 6] = [
+const FIXTURES: [(u32, &str); 7] = [
     (0, include_str!("fixtures/format0.oec")),
     (1, include_str!("fixtures/format1.oec")),
     (2, include_str!("fixtures/format2.oec")),
     (3, include_str!("fixtures/format3.oec")),
     (4, include_str!("fixtures/format4.oec")),
     (5, include_str!("fixtures/format5.oec")),
+    (6, include_str!("fixtures/format6.oec")),
 ];
 
 /// The project file in an archive of version 1.
@@ -205,6 +206,7 @@ fn the_steps_of_each_fixture_are_reported() {
     assert_eq!(steps(3), vec!["2 custom property values moved to property rows".to_string()]);
     assert_eq!(steps(4), vec!["hidden ids added to 13 structure identifiers".to_string(), "7 structure identifiers of pages and structure boxes saved as row ids".to_string()]);
     assert_eq!(steps(5), vec!["23 structure identifiers of pages and structure boxes saved as row ids".to_string()]);
+    assert_eq!(steps(6), vec!["13 structure identifiers of report blocks and pre-planning saved as row ids".to_string()]);
     let (prj, _) = convert(FIXTURES[3].1).unwrap();
     assert_eq!(prj.devices["-M1"].values.keys().map(String::as_str).collect::<Vec<_>>(), ["device.technical"]);
 }

@@ -137,7 +137,7 @@ impl History {
     fn record(&mut self) {
         let last = self.engine.log().entries().last();
         let set = match last {
-            Some(e) if e.seq != self.seen => ChangeSet::of_ops(&e.txn.ops),
+            Some(e) if e.seq != self.seen => ChangeSet::of_ops_in(&e.txn.ops, self.engine.project()),
             _ => ChangeSet::default(),
         };
         self.seen = last.map_or(0, |e| e.seq);

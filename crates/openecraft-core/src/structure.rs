@@ -241,17 +241,7 @@ pub fn check_identifier(aspect: Aspect, s: &str) -> Result<String, String> {
     Ok(id.to_string())
 }
 
-/// The field of a page that holds `aspect`.
-pub fn page_aspect_mut(page: &mut Page, aspect: Aspect) -> &mut String {
-    match aspect {
-        Aspect::Assignment => &mut page.assignment,
-        Aspect::Function => &mut page.function,
-        Aspect::Installation => &mut page.installation,
-        Aspect::Location => &mut page.location,
-        Aspect::Other => &mut page.other,
-        Aspect::Product => &mut page.product,
-    }
-}
+pub use crate::model::structure_levels::page_aspect_mut;
 
 /// Structure of a page, e.g. `=A1+CAB1` (what the devices on it inherit).
 pub fn page_structure(page: &Page) -> String {
@@ -915,6 +905,7 @@ pub struct Template {
 }
 
 use Aspect::{Assignment as FA, Function as F, Installation as I, Location as L, Other as O, Product as P};
+use crate::model::structure_levels::renamed;
 pub use crate::model::structure::{Aspect, BoxCorner, BoxLine, Code, Dt, PageAspect, PageNumbers, StructureBox, StructureSegment, Structures, WorkArea};
 
 pub static TEMPLATES: &[Template] = &[
@@ -1200,24 +1191,31 @@ pub fn remove_unused(prj: &mut Project) -> usize {
     unused.len() + codes.len()
 }
 
-/// Renames an identifier and the levels below it (`A1` → `B1` also makes `A1.P2`
-/// `B1.P2`) in the whole project: pages, structure boxes, device tags (with all their
-/// data, see [`crate::ops::rename_device`]), cables, harnesses, definitions, work
-/// areas, report blocks and pre-planning. Returns the number of renamed pages and devices; fails without changes
-/// when a renamed device tag exists already.
-pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result<usize, String> {
-    let (old, new) = (clean_aspect(old), clean_aspect(new));
+/// What [`rename`] does to the devices: the tags of devices that carry the level, with the
+/// number of pages and devices it renames.
+pub struct DeviceRenames {
+    renames: Vec<(String, String)>,
+    count: usize,
+}
+
+impl DeviceRenames {
+    /// The number of pages and devices the rename changes.
+    pub fn count(&self) -> usize {
+        self.count
+    }
+}
+
+/// What renaming the level `old` of `aspect` to `new` (both clean, see [`clean_aspect`]) does to
+/// the devices, checked: an error when a renamed device tag exists already, nothing changes.
+pub fn plan_rename(prj: &Project, aspect: Aspect, old: &str, new: &str) -> Result<DeviceRenames, String> {
     if old.is_empty() || new.is_empty() {
         return Err(tr("The identifier must not be empty").into());
-    }
-    if old == new {
-        return Ok(0);
     }
     let existing = device_tags(prj);
     let mut renames = Vec::new();
     for tag in &existing {
         let mut dt = Dt::parse(tag);
-        if let Some(id) = renamed(aspect, dt.get(aspect), &old, &new) {
+        if let Some(id) = renamed(aspect, dt.get(aspect), old, new) {
             *dt.get_mut(aspect) = id;
             let to = dt.tag();
             if existing.contains(&to) {
@@ -1226,85 +1224,68 @@ pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result
             renames.push((tag.clone(), to));
         }
     }
-    let n = renames.len() + prj.pages.iter().filter(|pg| renamed(aspect, Dt::of_page(pg).get(aspect), &old, &new).is_some()).count();
+    let count = renames.len() + prj.pages.iter().filter(|pg| renamed(aspect, Dt::of_page(pg).get(aspect), old, new).is_some()).count();
+    Ok(DeviceRenames { renames, count })
+}
+
+/// Renames an identifier and the levels below it (`A1` → `B1` also makes `A1.P2`
+/// `B1.P2`) in the whole project: pages, structure boxes, device tags (with all their
+/// data, see [`crate::ops::rename_device`]), cables, harnesses, definitions, work
+/// areas, report blocks and pre-planning. Returns the number of renamed pages and devices; fails without changes
+/// when a renamed device tag exists already.
+///
+/// The structure part (the texts of the holders and the rows, [`crate::model::structure_levels`])
+/// is [`Project::rename_level`] when nothing joins with an identifier that exists; the command
+/// `rename_structure` records it as one operation and [`rename_devices`] as the typed ops of the rest.
+pub fn rename(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> Result<usize, String> {
+    let (old, new) = (clean_aspect(old), clean_aspect(new));
+    if old.is_empty() || new.is_empty() {
+        return Err(tr("The identifier must not be empty").into());
+    }
+    if old == new {
+        return Ok(0);
+    }
+    let plan = plan_rename(prj, aspect, &old, &new)?;
     // The rows of the levels exist before they are renamed, so that they keep their ids.
     prj.sync_structure_ids();
-    tag_fields::visit(prj, &mut |kind, s| {
-        if kind == tag_fields::Kind::Level(aspect) || kind == tag_fields::Kind::Pattern(aspect) {
-            if let Some(id) = renamed(aspect, s, &old, &new) {
-                *s = id;
+    prj.rename_level_texts(aspect, &old, &new);
+    prj.rename_level_devices(aspect, &old, &new, &plan);
+    prj.structures.rename_rows(aspect, &old, &new);
+    Ok(plan.count)
+}
+
+impl Project {
+    /// The device part of [`rename`]: the tags (with all their data), cables, harnesses and further
+    /// designations that carry the level.
+    pub fn rename_level_devices(&mut self, aspect: Aspect, old: &str, new: &str, plan: &DeviceRenames) {
+        for (from, to) in &plan.renames {
+            crate::ops::rename_device(self, from, to);
+            if let Some(c) = self.cables.iter_mut().find(|c| c.tag == *from) {
+                c.tag = to.clone();
+                crate::ops::rename_cable(self, from, to);
+            }
+            for h in self.harnesses.iter_mut().filter(|h| h.tag == *from) {
+                h.tag = to.clone();
             }
         }
-    });
-    for (from, to) in &renames {
-        crate::ops::rename_device(prj, from, to);
-        if let Some(c) = prj.cables.iter_mut().find(|c| c.tag == *from) {
-            c.tag = to.clone();
-            crate::ops::rename_cable(prj, from, to);
-        }
-        for h in prj.harnesses.iter_mut().filter(|h| h.tag == *from) {
-            h.tag = to.clone();
-        }
-    }
-    for d in prj.devices.values_mut() {
-        let Some(v) = d.values.get_mut(FURTHER_DESIGNATIONS) else { continue };
-        let lines: Vec<String> = v
-            .lines()
-            .map(|l| {
-                let mut dt = Dt::parse(l.trim());
-                match renamed(aspect, dt.get(aspect), &old, &new) {
-                    Some(id) if is_designation(l.trim()) => {
-                        *dt.get_mut(aspect) = id;
-                        dt.tag()
+        for d in self.devices.values_mut() {
+            let Some(v) = d.values.get_mut(FURTHER_DESIGNATIONS) else { continue };
+            let lines: Vec<String> = v
+                .lines()
+                .map(|l| {
+                    let mut dt = Dt::parse(l.trim());
+                    match renamed(aspect, dt.get(aspect), old, new) {
+                        Some(id) if is_designation(l.trim()) => {
+                            *dt.get_mut(aspect) = id;
+                            dt.tag()
+                        }
+                        _ => l.to_string(),
                     }
-                    _ => l.to_string(),
-                }
-            })
-            .collect();
-        *v = lines.join("\n");
-    }
-    rename_segments(&mut prj.structures, aspect, &old, &new);
-    Ok(n)
-}
-
-/// Renames the rows of the level `old` and those below it, each keeping its id. An
-/// identifier that exists already takes the renamed row's place: it stays (defined,
-/// when either was) and the renamed row goes.
-fn rename_segments(s: &mut Structures, aspect: Aspect, old: &str, new: &str) {
-    let moved: Vec<usize> = (0..s.segments.len()).filter(|&i| s.segments[i].aspect == aspect && renamed(aspect, &s.segments[i].identifier, old, new).is_some()).collect();
-    let mut gone = BTreeSet::new();
-    for &i in &moved {
-        let Some(to) = renamed(aspect, &s.segments[i].identifier, old, new) else { continue };
-        let kept = (0..s.segments.len()).find(|j| !moved.contains(j) && s.segments[*j].aspect == aspect && s.segments[*j].identifier == to);
-        match kept {
-            Some(j) => {
-                let (defined, description) = (s.segments[i].defined, std::mem::take(&mut s.segments[i].description));
-                if defined && !s.segments[j].defined {
-                    s.segments[j].defined = true;
-                    s.segments[j].description = description;
-                }
-                gone.insert(i);
-            }
-            None => s.segments[i].identifier = to,
+                })
+                .collect();
+            *v = lines.join("\n");
         }
     }
-    // The file writes the rows by id, so that a rename changes the rows of the renamed levels only.
-    let mut at = 0;
-    s.segments.retain(|_| {
-        at += 1;
-        !gone.contains(&(at - 1))
-    });
-    s.sort();
-}
-
-/// `id` with its level `old` and the levels below renamed to `new` (`A1.P2` with `A1`
-/// → `B1` is `B1.P2`); None if `id` is not `old` or below it.
-fn renamed(aspect: Aspect, id: &str, old: &str, new: &str) -> Option<String> {
-    if id == old {
-        return Some(new.to_string());
-    }
-    let rest = id.strip_prefix(old)?;
-    (rest.starts_with('.') || (aspect == Aspect::Product && rest.starts_with('-'))).then(|| format!("{new}{rest}"))
 }
 
 /// Identifiers and codes in use that the structure management does not define (only

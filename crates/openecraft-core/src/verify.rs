@@ -134,6 +134,9 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
             push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page or of a structure box names row {}, which the file lacks: set it again", pg.name, id), None, false);
         }
     }
+    for id in crate::model::structure_refs::missing_block_rows(prj) {
+        push(Severity::Warning, tr_fmt!("A structure identifier of a report block or of pre-planning names row {}, which the file lacks: set it again", id), None, false);
+    }
 
     // Device data.
     let tags = used_tags(prj);

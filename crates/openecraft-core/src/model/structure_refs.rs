@@ -11,12 +11,16 @@
 //!
 //! Which form is written is chosen by thread-local switches, like the writers of
 //! `model::document`: the store form is on only inside [`store_form`] (what writes a
-//! project to disk) and only for the holders of the project's own pages
-//! ([`pages`]: the `pages` field and the parked pages of the options). Everything else,
+//! project to disk) and only for the holders of the project's own structure
+//! ([`pages`]: the `pages` field, the parked pages of the options, `report_blocks` and
+//! `preplanning`). Everything else,
 //! also a project nested in a project ([`nested`]), keeps the text. Both forms are read
 //! everywhere; ids are resolved at the end of [`Project::read_json`] ([`reading`]).
 
 use crate::model::structure::{Aspect, Dt, Structures};
+use crate::model::structure_levels::Held;
+use crate::model::preplanning::Segment;
+use crate::model::report_blocks::ReportBlock;
 use crate::model::{Page, Project};
 use serde::de::{Deserializer, MapAccess, Visitor};
 use serde::ser::{SerializeStruct, Serializer};
@@ -52,6 +56,25 @@ impl Rows {
         let same = |a: Aspect, text: &str| text.is_empty() || self.id(a, text) == other.id(a, text);
         Aspect::ALL.into_iter().all(|a| same(a, page_text(page, a))) && page.structure_boxes.iter().all(|b| Aspect::ALL.into_iter().all(|a| same(a, b.structure.get(a))))
     }
+}
+
+impl Rows {
+    /// Whether the report blocks and pre-planning segments are written the same way with both.
+    pub(crate) fn agree_blocks(&self, other: &Rows, prj: &Project) -> bool {
+        self.agree_texts(other, prj.report_blocks.iter().flat_map(block_texts).chain(prj.preplanning.segments.iter().flat_map(segment_texts)))
+    }
+
+    fn agree_texts<'a>(&self, other: &Rows, mut texts: impl Iterator<Item = (Aspect, &'a str)>) -> bool {
+        texts.all(|(a, text)| text.is_empty() || self.id(a, text) == other.id(a, text))
+    }
+}
+
+fn block_texts(b: &ReportBlock) -> [(Aspect, &str); 2] {
+    [(Aspect::Function, &b.function), (Aspect::Location, &b.location)]
+}
+
+fn segment_texts(s: &Segment) -> [(Aspect, &str); 2] {
+    [(Aspect::Function, &s.function), (Aspect::Location, &s.location)]
 }
 
 fn page_text(pg: &Page, aspect: Aspect) -> &str {
@@ -214,6 +237,21 @@ pub fn held(prj: &Project) -> usize {
     prj.pages.iter().map(held_on).sum()
 }
 
+/// The number of structure identifiers the report blocks and pre-planning segments hold.
+pub fn held_by_blocks(prj: &Project) -> usize {
+    let texts = prj.report_blocks.iter().flat_map(block_texts).chain(prj.preplanning.segments.iter().flat_map(segment_texts));
+    texts.filter(|(_, text)| !text.is_empty()).count()
+}
+
+/// The rows the identifiers of the report blocks and pre-planning segments name without the
+/// project having them ([`missing_row_text`]), each once.
+pub fn missing_block_rows(prj: &Project) -> Vec<u64> {
+    let mut ids: Vec<u64> = prj.report_blocks.iter().flat_map(block_texts).chain(prj.preplanning.segments.iter().flat_map(segment_texts)).filter_map(|(_, text)| missing_row(text)).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
 struct Field;
 
 impl<'de> Visitor<'de> for Field {
@@ -347,28 +385,17 @@ impl Project {
             by_id[s.aspect as usize].entry(s.id).or_insert_with(|| clean(&s.identifier));
         }
         let mut replaced = 0;
-        let mut fix = |aspect: Aspect, text: &mut String| {
+        // The levels of `Project::visit_levels` are those written by row; the patterns (the filters of the work
+        // areas) are plain text and never hold a stand-in.
+        self.visit_levels(&mut |held, aspect, text| {
+            if held == Held::Pattern {
+                return;
+            }
             let Some(id) = text.strip_prefix(PENDING_MARK).and_then(|n| n.parse::<u64>().ok()) else { return };
             *text = by_id[aspect as usize].get(&id).cloned().unwrap_or_else(|| missing_row_text(id));
             replaced += 1;
-        };
-        let mut fix_page = |pg: &mut Page| {
-            for a in Aspect::ALL {
-                fix(a, page_field(pg, a));
-            }
-            for b in &mut pg.structure_boxes {
-                for a in Aspect::ALL {
-                    fix(a, b.structure.get_mut(a));
-                }
-            }
-        };
-        self.pages.iter_mut().for_each(&mut fix_page);
-        for p in self.model_options.options.iter_mut().flat_map(|o| &mut o.parked) {
-            if let crate::model::options::Item::Page(pg) = &mut p.item {
-                fix_page(pg);
-            }
-        }
-        // A holder of pages this does not know would leak the mark into a text.
+        });
+        // A holder this does not know would leak the mark into a text.
         debug_assert_eq!(replaced, waiting, "texts that stand for a row were read outside the pages of the project");
     }
 }
@@ -378,30 +405,61 @@ impl Project {
 /// row `to` lacks, stays. For pages kept next to structure rows another program changed
 /// ([`crate::storage::take_over`]): their texts follow a rename made there.
 pub(crate) fn carry<'a>(from: &Structures, to: &Structures, pages: impl IntoIterator<Item = &'a mut Page>) {
-    let rows = Rows::of(from);
-    let mut by_id: [HashMap<u64, &str>; 6] = Default::default();
-    for s in to.segments.iter().filter(|s| s.id != 0) {
-        by_id[s.aspect as usize].entry(s.id).or_insert(&s.identifier);
+    let carrier = Carrier::new(from, to);
+    for pg in pages {
+        for a in Aspect::ALL {
+            carrier.fix(a, page_field(pg, a));
+        }
+        for b in &mut pg.structure_boxes {
+            for a in Aspect::ALL {
+                carrier.fix(a, b.structure.get_mut(a));
+            }
+        }
     }
-    let fix = |aspect: Aspect, text: &mut String| {
+}
+
+/// The rows of `from` by aspect and text, the texts of `to` by aspect and id.
+struct Carrier<'a> {
+    rows: Rows,
+    by_id: [HashMap<u64, &'a str>; 6],
+}
+
+impl<'a> Carrier<'a> {
+    fn new(from: &Structures, to: &'a Structures) -> Carrier<'a> {
+        let mut by_id: [HashMap<u64, &str>; 6] = Default::default();
+        for s in to.segments.iter().filter(|s| s.id != 0) {
+            by_id[s.aspect as usize].entry(s.id).or_insert(&s.identifier);
+        }
+        Carrier { rows: Rows::of(from), by_id }
+    }
+
+    fn fix(&self, aspect: Aspect, text: &mut String) {
         if text.is_empty() {
             return;
         }
-        if let Some(now) = rows.id(aspect, text).and_then(|id| by_id[aspect as usize].get(&id)) {
+        if let Some(now) = self.rows.id(aspect, text).and_then(|id| self.by_id[aspect as usize].get(&id)) {
             if *now != text.as_str() {
                 *text = now.to_string();
             }
         }
-    };
-    for pg in pages {
-        for a in Aspect::ALL {
-            fix(a, page_field(pg, a));
-        }
-        for b in &mut pg.structure_boxes {
-            for a in Aspect::ALL {
-                fix(a, b.structure.get_mut(a));
-            }
-        }
+    }
+}
+
+/// [`carry`] for report blocks.
+pub(crate) fn carry_blocks(from: &Structures, to: &Structures, blocks: &mut [ReportBlock]) {
+    let carrier = Carrier::new(from, to);
+    for b in blocks {
+        carrier.fix(Aspect::Function, &mut b.function);
+        carrier.fix(Aspect::Location, &mut b.location);
+    }
+}
+
+/// [`carry`] for pre-planning segments.
+pub(crate) fn carry_segments(from: &Structures, to: &Structures, segments: &mut [Segment]) {
+    let carrier = Carrier::new(from, to);
+    for s in segments {
+        carrier.fix(Aspect::Function, &mut s.function);
+        carrier.fix(Aspect::Location, &mut s.location);
     }
 }
 

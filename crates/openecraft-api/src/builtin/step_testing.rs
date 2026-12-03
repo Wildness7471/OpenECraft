@@ -26,7 +26,7 @@ pub fn step(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Valu
     if typed {
         assert!(entry.txn.ops.iter().all(|o| matches!(o, Op::Typed(t) if !t.is_whole_objects())), "{name} set the objects whole: {:?}", entry.txn.ops);
     }
-    let set = ChangeSet::of_ops(&entry.txn.ops);
+    let set = ChangeSet::of_ops_in(&entry.txn.ops, &work);
     for &id in touched {
         assert!(set.contains(Input::Page(id)), "{name}: no key for page {id} in {set:?}");
     }
@@ -82,5 +82,5 @@ pub fn changes(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::V
     let mut work = prj.clone();
     let mut h = History::new(&work);
     plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
-    ChangeSet::of_ops(&h.log().entries().last().unwrap().txn.ops)
+    ChangeSet::of_ops_in(&h.log().entries().last().unwrap().txn.ops, &work)
 }

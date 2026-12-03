@@ -124,7 +124,7 @@ impl Project {
 
     /// Whether every identifier the project needs has a row with an id of its own, and
     /// no row is left that nothing needs.
-    pub(crate) fn structure_ids_current(&self) -> bool {
+    pub fn structure_ids_current(&self) -> bool {
         self.structure_rows_match(&self.structure_needed())
     }
 
