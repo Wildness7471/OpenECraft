@@ -51,6 +51,13 @@ session, as the team server would; the others join it.
 6. **Host crash.** When the heartbeat stops, a guest takes over after a few seconds: it finishes or rolls back the
    old host's save journal, replays its operation journal, and guests resend the edits the old host had not
    confirmed. The old host's locks end with it.
+   - The host keeps the session file (`.session`) current, so whoever takes over knows where it stands: host
+     computer, user and client number, session number, start time and last heartbeat, the number of the last
+     folded operation and the current journal segment, whether a save is in progress and which files it names,
+     the address guests connect to, and the app version. A takeover appends who took over from whom, when and why.
+     The host keeps `.session` open with an exclusive lock that the file server enforces, so a takeover waits until
+     the server has dropped a stalled host (tens of seconds, an estimate), and every save also checks the session
+     number.
    - Every takeover raises a session number in the session file. A host that finds a higher number than its own,
      for example after its network came back, stops writing at once and rejoins as a guest, so two hosts never
      write at the same time.

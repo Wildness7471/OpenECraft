@@ -156,7 +156,7 @@ are generated, and their user data sits on definition points of the page ([domai
 | Part | Design |
 | --- | --- |
 | Pages | Engineering file `pages/<id>.json` (`pages/0.17.json`): the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one property per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
-| Records | Grouped 16 of a kind per file by default (a project setting per kind: 1, 16, 64 or 256), by a key that follows from the ID: kind blocks or counter modulo N ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)), decided by benchmark; a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
+| Records | Grouped 16 of a kind per file by default (a project setting per kind: 1, 16, 64 or 256), by a key that follows from the ID: kind blocks or counter modulo N ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)), decided by benchmark; a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts have one file each, `data/parts/<prefix>/<rest of the number>.json`, the same file as in the parts library |
 | Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
 | Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
 | Multilingual values | A small JSON object per value, one entry per language |

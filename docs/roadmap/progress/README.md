@@ -66,10 +66,10 @@ items of phase 3 that need 2.3 wait for the last pull request of 2.3.
 
 | Order | Lane A: operations, queries, commands | Lane B: properties, formats, units | Lane C: files, libraries, speed |
 | --- | --- | --- | --- |
-| 1 | [2.18](../phase-2-object-model.md#2-18) batches | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store (#89); then [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11) and [3.25](../plans/3-25-readable-files.md) PR 1 to 4 ([JSON store only](#json-store-only-decision-018)) |
-| 2 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
-| 3 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
-| 4 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
+| 1 | [1.2](../phase-1-speed.md#1-2) tracked changes (after 2.4 A2) (first: analysis speed, 2026-12-03) | [2.14](../phase-2-object-model.md#2-14) overrides per property | [3.2](../phase-3-project-file.md#3-2) prove the done-when: one test suite over every store (#89); then [3.24](../phase-3-project-file.md#3-24) (3.1 PR 11) and [3.25](../plans/3-25-readable-files.md) PR 1 to 4 ([JSON store only](#json-store-only-decision-018)) |
+| 2 | [1.3](../phase-1-speed.md#1-3) analysis on worker threads | [2.8](../phase-2-object-model.md#2-8) property arrangements | [3.18](../phase-3-project-file.md#3-18) project IDs |
+| 3 | [2.18](../phase-2-object-model.md#2-18) batches | [2.7](../phase-2-object-model.md#2-7) format language (plan first, several pull requests) | [3.17](../phase-3-project-file.md#3-17) backups and integrity |
+| 4 | [2.5](../phase-2-object-model.md#2-5) jobs API | [2.2](../phase-2-object-model.md#2-2) structure identifiers as aspects | [3.4](../phase-3-project-file.md#3-4) one file per library item (after 3.1 PR 8) |
 | 5 | [1.6](../phase-1-speed.md#1-6) WASM threads | [2.15](../phase-2-object-model.md#2-15) manual order | [3.13](../phase-3-project-file.md#3-13) content hashes |
 | 6 | [2.12](../phase-2-object-model.md#2-12) plugin extension points | [2.10](../phase-2-object-model.md#2-10) forward-only versions | [3.6](../phase-3-project-file.md#3-6) standards |
 | 7 | [2.16](../phase-2-object-model.md#2-16), [2.17](../phase-2-object-model.md#2-17) main functions, merged devices | [3.23](../phase-3-project-file.md#3-23) settings levels | [3.7](../phase-3-project-file.md#3-7) structured item numbers |

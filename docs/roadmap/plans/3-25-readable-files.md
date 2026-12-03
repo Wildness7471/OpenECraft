@@ -56,7 +56,7 @@ Plant A/
   data/devices/3.0-15.json     devices 3.0 to 3.15 (client 3)
   data/devices/0.52.json       device 0.52 alone: a record above the size limit
   data/cables/0.0-15.json  data/strips/…  data/plugs/…  data/plc_cards/…  data/harnesses/…
-  data/parts/SIE.json          the parts of one manufacturer prefix (part numbers are keys)
+  data/parts/SIE/3RT2015-1BB41.json   one file per part, as in the parts library (3.10)
   data/structure.json  data/layout.json  …   one file per project-wide area, as today
   library/  documents/  models/  journal/  history/  .cache/
 ```
@@ -66,7 +66,7 @@ Plant A/
 | Records | Group by | File | Why |
 | --- | --- | --- | --- |
 | Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | 16 records of the kind per file, by a key that follows from the ID ([grouping key](#grouping-key-open)) | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
-| Keyed by part number | Manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>.json` | Part numbers never change; readable; matches the manufacturer folders of the library |
+| Keyed by part number | One file per part (decided 2026-12-03), in a folder per manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>/<rest of the number>.json`, the same file as in the parts library (3.10), so comparing a project's part with the library is one hash (3.13); a project uses hundreds of parts, not tens of thousands | Part numbers never change; readable; matches the manufacturer folders of the library |
 | Project-wide areas | – | `data/<area>.json` | Unchanged |
 
 - A group file is a JSON object keyed by ID (or part number), sorted, one record after the other.
@@ -215,7 +215,7 @@ size limit; the merge driver merges a group file record by record. Tests: path f
 file, a large record moves out and back with hysteresis, merges of two branches that change different records of one
 group file.
 
-**PR 4 (S). Parts by manufacturer prefix.** `parts` into `data/parts/<prefix>.json`. Tests as PR 3.
+**PR 4 (S). One file per part.** `parts` into `data/parts/<prefix>/<rest>.json`, the file format of the parts library (3.10). Tests: path from the part number, the file equals the library's file of the same part, merges of two branches that change different parts.
 
 **PR 5 (M). Device maps grouped** (after plan 2.2 PR 5, which keys them by ID). `devices`, `strips`, `plugs`,
 `plc_cards` as `Rule::Group`. Done-when 1 and 3 are met here.
