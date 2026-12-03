@@ -198,6 +198,14 @@
   }
  },
  "ready": {
+  "feat/no-legacy-op": {
+   "at": 1796307512.4058096,
+   "lane": "A",
+   "on": {
+    "feat/typed-last-areas": "ef3f3989a85c5249bcc13a3ac5700dcdabe3a404"
+   },
+   "sha": "ac4c04d9f4d6f53d96669945f2d8671fc656bd07"
+  },
   "feat/typed-last-areas": {
    "at": 1796307007.8792372,
    "lane": "A",
