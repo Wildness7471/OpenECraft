@@ -178,8 +178,8 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
         f(Kind::Level(Aspect::Function), &mut s.function);
         f(Kind::Level(Aspect::Location), &mut s.location);
     }
-    for e in &mut prj.structures.entries {
-        f(Kind::Entry(e.aspect), &mut e.id);
+    for e in &mut prj.structures.segments {
+        f(Kind::Entry(e.aspect), &mut e.identifier);
     }
     for w in &mut prj.structures.work_areas {
         levels(&mut w.filter, Kind::Pattern, f);

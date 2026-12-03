@@ -158,7 +158,7 @@ fn a_project_becomes_pages_devices_and_connections() {
     // The plant is the function of its pages; the fuse overview is a report page.
     assert_eq!(prj.pages.len(), 2);
     assert_eq!((prj.pages[1].description.as_str(), prj.pages[1].kind), ("Sicherungsübersicht", PageKind::Report(crate::model::ReportId::new("fuse_overview"))));
-    assert_eq!(prj.structures.entries[0].description, "Hauptverteilung");
+    assert_eq!(prj.structures.entries().next().unwrap().description, "Hauptverteilung");
     let page = &prj.pages[0];
     assert_eq!((page.name.as_str(), page.description.as_str(), page.function.as_str(), page.location.as_str()), ("1", "Steuerung", "HV1", "EG"));
     assert_eq!(page.kind, PageKind::Schematic);

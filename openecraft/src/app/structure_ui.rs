@@ -243,7 +243,7 @@ impl App {
                                 });
                             }
                         }
-                        match structures.entries.iter_mut().find(|e| e.aspect == aspect && e.id == *id) {
+                        match structures.segments.iter_mut().find(|e| e.defined && e.aspect == aspect && e.identifier == *id) {
                             Some(e) => {
                                 ui.add(egui::TextEdit::singleline(&mut e.description).min_size(egui::vec2(220.0, 0.0)));
                             }
@@ -301,7 +301,7 @@ impl App {
                     st.new_description.clear();
                 }
             });
-            if !structures.entries.is_empty() {
+            if structures.entries().next().is_some() {
                 ui.weak(tr("Identifiers in use that are not defined are reported by the check."));
             }
             ui.separator();

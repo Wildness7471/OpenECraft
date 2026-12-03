@@ -122,7 +122,7 @@ impl Section {
             Section::Fluid => a.fluid == b.fluid,
             Section::Process => a.pct_loops == b.pct_loops,
             Section::Languages => a.languages == b.languages,
-            Section::Structures => a.structures == b.structures,
+            Section::Structures => a.structures.same_content(&b.structures),
             Section::PageTemplates => a.page_templates == b.page_templates,
             Section::Layers => a.layers == b.layers && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
@@ -156,7 +156,16 @@ impl Section {
             Section::Fluid => to.fluid = from.fluid.clone(),
             Section::Process => to.pct_loops = from.pct_loops.clone(),
             Section::Languages => to.languages = from.languages.clone(),
-            Section::Structures => to.structures = from.structures.clone(),
+            Section::Structures => {
+                // The project `from` may be another one: a row whose id another object here has gets a new one.
+                to.structures.segments.clear();
+                let others: std::collections::BTreeSet<u64> = to.object_ids().into_iter().collect();
+                to.structures = from.structures.clone();
+                for s in to.structures.segments.iter_mut().filter(|s| others.contains(&s.id)) {
+                    s.id = 0;
+                }
+                to.sync_structure_ids();
+            }
             Section::PageTemplates => to.page_templates = from.page_templates.clone(),
             Section::Layers => {
                 to.layers = from.layers.clone();
