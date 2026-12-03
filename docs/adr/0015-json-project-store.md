@@ -35,11 +35,11 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   rename changes one value; IDs are written `"client.counter"` (`"3.17"`). Every file is written in one canonical form: one property per line for a record, one
   object per line for the placed objects of a page (a symbol, a wire), a fixed key order and defaults left out, so a
   change is a one-line diff and the merge driver merges by line and record.
-- **Few files.** Records are grouped by ID range into files of 1,024 (`data/devices/0.0-1023.json`, one group per client
-  number), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
+- **Few files.** Records are grouped by ID range into files of 16 by default (`data/devices/0.0-15.json`, one group per
+  client number; a project setting per kind of 1, 16, 64 or 256), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
   wires, definition points, everything a check, report or connection reads) and, only when it has any, its drawn
-  content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 2,100 files instead of
-  84,000. Objects are not split into files of their own: lines already give per-object diffs and merges. Plan
+  content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 7,000 files instead of
+  84,000 (2,000 page files and 5,000 device files). Objects are not split into files of their own: lines already give per-object diffs and merges. Plan
   [3.25](../roadmap/plans/3-25-readable-files.md).
 - **Operations are journalled at once and folded into the files later.** An operation is applied in memory
   ([ADR 0002](0002-operations-write-path.md)) and appended within milliseconds by a writer thread to the operation
@@ -56,7 +56,7 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 | Crash safety | Operation journal plus the save journal over the files of one save |
 | Full history, audit, undo across sessions | Closed journal segments move to `history/`, compressed and hash-chained, as designed |
 | Revisions and comparisons | A snapshot is the list of file hashes at the revision; unchanged files are shared, changed ones kept once by hash |
-| Fast open | `.cache/open.bin`, a binary image of the model checked against the file hashes, plus pages loaded on demand |
+| Fast open | `.cache/open.bin`, a binary image of the model checked against the size and change time of each file (from the folder listing) and the hash of any file whose size or time changed, plus pages loaded on demand |
 | Queries and search | In-memory indexes; search across projects through a rebuildable index in `.cache/` |
 | Integrity | Hashes and a JSON check on open, `check_project_data`, and a daily `.oecz` backup |
 | Branches | Git branches with the merge driver; in-editor branches as an operation journal applied to a copy |
@@ -94,8 +94,9 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 - **Single-line JSON files (today's split format).** Smallest files, but a one-symbol change shows as a changed page
   in GitHub Desktop and pull requests.
 - **One file per record (today's split format).** A record never shares a file, but 80,000 devices are 80,000 files,
-  which make opening, git and virus scanners slow; groups by ID range keep the path stable with 1,024 times fewer
-  files.
+  which make git, sync tools, virus scanners and opening without the cache slow (6 times the `git clone` of groups
+  of 16, measured); groups by ID range keep the path stable with 16 times fewer files. It stays available as group
+  size 1.
 
 ## Links
 

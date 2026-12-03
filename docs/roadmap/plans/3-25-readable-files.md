@@ -18,8 +18,8 @@ stays fast at any project size.
    page; changing a free text or a drawn line changes only the page's graphics file.
 2. **Merges.** Two branches that move different symbols of a page, or change different devices of one group file,
    merge without conflict through the merge driver, and as plain text where the records are apart.
-3. **File count.** A project of 2,000 pages and 80,000 devices has at most about 2,500 files besides its
-   graphics files, documents and models (today 84,065).
+3. **File count.** A project of 2,000 pages and 80,000 devices has at most about 7,500 files besides its
+   graphics files, documents and models (today 84,065; 2,000 page files and 5,000 device files at group size 16).
 4. **Speed.** The benchmark of [storage.md](../../architecture/storage.md#speed-of-the-storage-layer) is not slower than
    its baseline for any step, and saving one changed device does not grow with the project.
 
@@ -51,11 +51,11 @@ Plant A/
   project.json                 index: layout version, page order, small project-wide fields
   pages/0.17.json              the engineering content of page 0.17 (always)
   pages/0.17.graphics.json     its drawn content (only when the page has any)
-  data/devices/0.0-1023.json   devices 0.0 to 0.1023 (client 0)
-  data/devices/0.1024-2047.json
-  data/devices/3.0-1023.json   devices 3.0 to 3.1023 (client 3)
+  data/devices/0.0-15.json     devices 0.0 to 0.15 (client 0)
+  data/devices/0.16-31.json
+  data/devices/3.0-15.json     devices 3.0 to 3.15 (client 3)
   data/devices/0.52.json       device 0.52 alone: a record above the size limit
-  data/cables/0.0-1023.json  data/strips/…  data/plugs/…  data/plc_cards/…  data/harnesses/…
+  data/cables/0.0-15.json  data/strips/…  data/plugs/…  data/plc_cards/…  data/harnesses/…
   data/parts/SIE.json          the parts of one manufacturer prefix (part numbers are keys)
   data/structure.json  data/layout.json  …   one file per project-wide area, as today
   library/  documents/  models/  journal/  history/  .cache/
@@ -65,31 +65,43 @@ Plant A/
 
 | Records | Group by | File | Why |
 | --- | --- | --- | --- |
-| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | ID range: counter / 1,024, per client | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
+| Keyed by ObjectId (devices, strips, plugs, PLC cards, cables, harnesses) | ID range: counter / group size (16), per client | `data/<kind>/<client>.<first>-<last>.json` | The ID never changes, so a record never changes file; the path follows from the ID; new records of a client append to its newest file |
 | Keyed by part number | Manufacturer prefix (the text before the first `.`; `_` without one) | `data/parts/<prefix>.json` | Part numbers never change; readable; matches the manufacturer folders of the library |
 | Project-wide areas | – | `data/<area>.json` | Unchanged |
 
 - A group file is a JSON object keyed by ID (or part number), sorted, one record after the other.
-- **File names tell what a file holds:** a range (`0.0-1023`) is a group, an ID (`0.52`) is one record; an ID never
+- **File names tell what a file holds:** a range (`0.0-15`) is a group, an ID (`0.52`) is one record; an ID never
   contains `-`, so the two never clash, and the range also shows the group size.
 - **Large records** above 64 KB in the canonical form get a file of their own, `data/<kind>/<id>.json`, and leave
   their group; one that shrinks below 48 KB goes back (no flapping at the limit).
 - **Order** of a list whose order means something (cables in the cable list) stays in `data/<kind>/order.json`;
   maps sorted by key need none.
-- **Group size 1,024** for every kind. A device record is about 80 bytes on one line today (`{"parts":[…],
-  "description":""}`), about 200 to 300 bytes in the canonical form and up to 1 to 2 KB once it carries properties,
-  so a group file is roughly 0.2 to 2 MB. A fold rewrites the whole group, so the write cost grows with the group
-  size (a few ms at 1,024, an estimate PR 6 measures); the file count barely matters for records (80,000 devices are 79 files at 1,024 against
-  2,000 to 4,000 page files) and the open cache hides it. 4,096 would save about 60 files but make every fold write
-  up to 8 MB and the files slow to read in an editor; 256 would add files and gain nothing. PR 6 measures 256, 1,024
-  and 4,096 and confirms the default; a kind whose records grow large (cables with many cores) may get a smaller
-  size in `project.json`.
+- **Group size 16** by default, a project setting per kind in `project.json`: 1, 16, 64 or 256 (powers of 4, so a
+  change joins or splits whole files). Size 1 is one file per record, with the same code, names and merge driver.
+  With EPLAN's properties a device record grows from about 80 bytes today to an estimated 2 to 4 KB (50 to 100 set
+  properties) or 10 to 20 KB (heavy devices); only set properties are written. Measured on 80,000 devices of
+  90 properties each (Linux, local SSD, 2026-12-03):
+
+  | Group size | Files | One file | `git status` | `git clone` | Rewrite one file (write, fsync, rename) | Edit 800 scattered devices: files changed, add + commit, repository growth |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | 80,000 | 2 KB | 0.12 s | 8.1 s | – | 800, 0.66 s, – |
+  | **16** | **5,000** | **35 KB** | **0.01 s** | **1.8 s** | **0.8 ms** | **800, 0.51 s, +9 MB** |
+  | 256 | 313 | 565 KB | 0.01 s | 0.75 s | 2.3 ms | 313, 2.11 s, +43 MB |
+
+  16 keeps a file readable whole (35 KB, about 9,000 tokens for an agent; heavy devices about 300 KB), a save cheap
+  on a share and every commit small: git stores a new copy of each changed file, so a commit touching a 565 KB group
+  for one device stores 565 KB. Its 5,000 files cost little: the open cache is checked against the size and time of
+  each file from the folder listing, so a normal open reads none of them. Size 1 costs more in git (4 times the
+  `git add`, 6 times the clone), in zips (47 % larger), on Windows, shares and sync tools (not measured here), and
+  gains per-file history (`git log` of one device) and merges of different devices that never touch one file; it
+  stays a setting for teams that want that. 256 is for very large projects on slow shares.
+- **Changing the size** is a relayout command, committed on its own: every record of the kind moves to its new file,
+  so open branches should be merged first and the command says so. The editor suggests a change (smaller groups when
+  a group file passes about 1 MB, groups when a size-1 project passes about 20,000 files) and never changes it alone.
 - **Fixed ranges, not dynamic groups.** Groups that split or merge by size (as a B-tree does) would move records
   between files when a neighbour grows, and two branches could split the same group differently, so git would show
-  moves and conflicts that are not edits. Fixed ranges keep a record's path a function of its ID alone. What may
-  adapt: the group size per kind is stored in `project.json` (a kind with few, large records can use 256, one with
-  many small ones 4,096), and changing it is one explicit relayout command, committed on its own; the 64 KB rule
-  takes single records out of a group.
+  moves and conflicts that are not edits. Fixed ranges keep a record's path a function of its ID and the size set
+  for its kind; the 64 KB rule takes single large records out of a group.
 
 ### 2. Engineering and graphics apart
 
@@ -177,7 +189,9 @@ group file.
 `plc_cards` as `Rule::Group`. Done-when 1 and 3 are met here.
 
 **PR 6 (S). Benchmarks and baseline.** The test of `storage/folder/tests.rs` takes its size from the environment
-(`OEC_PAGES`, `OEC_DEVICES`) and runs at 500, 2,000 and 5,000 pages with group sizes 256, 1,024 and 4,096; results into
+(`OEC_PAGES`, `OEC_DEVICES`) and runs at 500, 2,000 and 5,000 pages with group sizes 1, 16, 64 and 256 and records filled with properties, on Linux and
+Windows, on a local disk and a network share (first save, cold and cached open, `git clone`, `git status`, a macro
+save); results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 4.
 
 **PR 7 (S). `show_file` and `find_device`.** The resolved view of a file and the lookup of a full tag to its file
@@ -201,7 +215,7 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
   New IDs of different clients go to different files (ADR 0001); within one client they merge by record through the
   driver. Without the driver, git may conflict where two records were appended at the same place: the driver is
   set up once per clone, as today.
-- **Save cost of a group:** rewriting a file of 1,024 records (about 0.2 to 2 MB) per change. With the operation
+- **Save cost of a group:** rewriting a group file (about 35 KB at size 16, measured) per change. With the operation
   journal (3.26) a file is written once per fold, not per edit. PR 6 measures it.
 - **The engineering and graphics rule drifts:** a check added later reads a graphics field and misses edits. A test
   lists the `Page` fields of each side and fails for a new field that is in neither list.
@@ -212,12 +226,13 @@ the folder raises `FOLDER_LAYOUT` with it so an older build refuses the folder i
 PR 1: byte-stable second save, default objects, examples round trip, one-line diffs. PR 2: graphics-only edits,
 no empty graphics file, equal analysis without graphics, the field list test. PR 3 and 4: path from key, stable file,
 large records, merges by record. PR 5: done-when 1 and 3 on the examples and the benchmark project. PR 6: the
-benchmark at three sizes. PR 7: `show_file` names every ID of a page and a group file, `find_device` finds a full tag. Every PR: `cargo test
+benchmark at four sizes on both systems. PR 7: `show_file` names every ID of a page and a group file, `find_device` finds a full tag. Every PR: `cargo test
 --workspace`, both clippy lines, glyph and catalog tests, layout upgrade from the version before.
 
 ## Open questions for the maintainer
 
 1. ~~Written form of IDs~~: decided 2026-12-03, `"client.counter"` strings ([section 4](#4-references-and-names)).
-2. **Group size:** 1,024 recommended ([section 1](#1-grouped-records)); PR 6 confirms it against 256 and 4,096.
+2. ~~Group size~~: decided 2026-12-03, 16 by default and a project setting per kind ([section 1](#1-grouped-records));
+   PR 6 confirms it on Windows and a network share.
 3. ~~Folder names~~: decided 2026-12-03, records stay in `data/<kind>/`, so the top of the folder shows the project
    file, pages, data, library, documents and models.

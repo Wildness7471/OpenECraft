@@ -15,8 +15,8 @@ Plant A/
   pages/                     per page its engineering file (`17.json`: symbols, wires, definition points, one
                              object per line) and, when the page has drawn content, its graphics file
                              (`17.graphics.json`: lines, shapes, free texts, dimensions, pictures)
-  data/                      records (devices, cables, terminal strips, …) grouped by ObjectId range, 1,024 per
-                             file (`devices/0.0-1023.json`); parts by manufacturer; one file per area of the project-wide data
+  data/                      records (devices, cables, terminal strips, …) grouped by ObjectId range, 16 per
+                             file (`devices/0.0-15.json`); parts by manufacturer; one file per area of the project-wide data
   journal/                   the operation journal: operations not yet folded into the files (not in git)
   revisions/                 revision snapshots: the list of file hashes at each revision and the files that
                              changed, once each by hash
@@ -151,7 +151,7 @@ are generated, and their user data sits on definition points of the page ([domai
 | Part | Design |
 | --- | --- |
 | Pages | Engineering file `pages/<id>.json` (`pages/0.17.json`): the page's own properties, then its symbols, wires, definition points, structure and macro boxes, one object per line; everything a check, report or connection reads. Graphics file `pages/<id>.graphics.json`, only when the page has any: lines, shapes, free texts, dimensions, pictures |
-| Records | Grouped by ObjectId range, 1,024 per file and one group per client number: `data/<kind>/<client>.<first>-<last>.json` (`devices/0.0-1023.json`); a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
+| Records | Grouped by ObjectId range, 16 per file by default (a project setting per kind: 1, 16, 64 or 256) and one group per client number: `data/<kind>/<client>.<first>-<last>.json` (`devices/0.0-15.json`); a JSON object keyed by ID, one property per line. A record never changes file; one above 64 KB gets a file of its own. Parts are grouped by manufacturer prefix, `data/parts/<prefix>.json` |
 | Project-wide data | One file per area (`data/<area>.json`): settings, numbering, forms in use |
 | Properties | A JSON object per object, keyed by property ID, in a fixed order; empty means not set, so inherited values still apply |
 | Multilingual values | A small JSON object per value, one entry per language |
@@ -161,9 +161,9 @@ are generated, and their user data sits on definition points of the page ([domai
 **One object per line, not one file per object.** Each symbol or wire of a page and each property of a record is one
 line in a fixed key order, defaults left out, so moving a symbol or renaming a device is a one-line diff and the merge
 driver (`merge_project_file`) merges two branches by line and record. Splitting further, a file per symbol or per
-device, would give the same diffs with hundreds of thousands of files in a large project, and opening would read
-them all: a 2,000-page project with 80,000 devices is 84,000 files with one file per record and about 2,100 with
-groups. Files are written to a temporary file and renamed, through the save journal, so a save is all or nothing.
+device, would give the same diffs with hundreds of thousands of files in a large project, and git, sync tools and an open
+without the cache would handle them all: a 2,000-page project with 80,000 devices is 84,000 files with one file per record and about 7,000 with
+groups of 16. Files are written to a temporary file and renamed, through the save journal, so a save is all or nothing.
 Plan [3.25](../roadmap/plans/3-25-readable-files.md) builds this form.
 
 **Every object is keyed by a hidden ID.** No user-facing value is ever a key or a reference. In the files an ID is
@@ -324,7 +324,7 @@ magnitude, not budgets:
 | Fold after idle time | The changed files are written a few seconds after the last edit, on Save and on close, all in one save; a burst of edits writes each file once |
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
-| Open cache | `.cache/open.bin` holds a binary image of the model, used when the hashes of the files match; otherwise the files are read in parallel and the cache is rebuilt |
+| Open cache | `.cache/open.bin` holds a binary image of the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated |
 | Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported |
 | Compact memory model | Objects sit in arrays indexed through their ID; property IDs are small integers; numbers are stored in SI units; repeated texts are stored once |
 | Navigation indexes in memory | Device to functions, connection point to target, page to objects, cable to cores. Each operation updates them, so a path step is a lookup, not a search |
