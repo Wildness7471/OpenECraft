@@ -161,6 +161,13 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("hidden ids added to {} structure identifiers", levels));
         }
     }
+    if from < 6 {
+        // Format 6 writes the structure identifiers of pages and structure boxes as the ids of their rows.
+        let held = crate::model::structure_refs::held(&prj);
+        if held > 0 {
+            steps.push(tr_fmt!("{} structure identifiers of pages and structure boxes saved as row ids", held));
+        }
+    }
     Ok((prj, Conversion { from, steps }))
 }
 

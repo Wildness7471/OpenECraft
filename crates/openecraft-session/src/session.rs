@@ -82,6 +82,9 @@ pub struct Session {
     /// holds it, which every committed change is written against ([`Session::commit`]).
     /// None: the project has no folder (Save writes it).
     stored: Option<Project>,
+    /// The pages of the folder were compared with `stored` since it was attached: they name the
+    /// rows it has (`ProjectStore::pages_stale`); until then the first write checks.
+    stored_checked: bool,
     /// The history state whose write failed (not tried again until the state changes)
     /// and the error to show once.
     store_failed: Option<u64>,
@@ -191,6 +194,7 @@ impl Session {
             newer: None,
             stored: None,
             store_failed: None,
+            stored_checked: false,
             save_error: None,
             store_foreign: 0,
             replaced: true,
@@ -352,6 +356,7 @@ impl Session {
     pub fn attach_store(&mut self) {
         let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
         self.stored = folder.map(|_| self.prj.clone());
+        self.stored_checked = false;
         self.store_failed = None;
     }
 
@@ -360,6 +365,7 @@ impl Session {
     /// next commit writes the recovered changes.
     pub fn attach_store_to(&mut self, base: Project) {
         self.stored = Some(base);
+        self.stored_checked = false;
         self.store_failed = None;
     }
 
@@ -416,9 +422,16 @@ impl Session {
             return;
         }
         let folder = self.file_name.as_deref().map(std::path::Path::new).ok_or_else(String::new).and_then(ProjectFolderStore::open);
-        match folder.and_then(|mut store| Changeset::between(Some(base), &self.prj).and_then(|set| store.commit_counted(&set))) {
+        let checked = self.stored_checked;
+        // The folder as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
+        let write = |mut store: ProjectFolderStore| {
+            let stale = !checked && store.pages_stale(base)?;
+            store.commit_counted(&Changeset::between_as(Some(base), &self.prj, stale)?)
+        };
+        match folder.and_then(write) {
             Ok(saved) => {
                 self.stored = Some(self.prj.clone());
+                self.stored_checked = true;
                 self.store_failed = None;
                 self.store_foreign += saved.foreign;
                 self.mark_saved();

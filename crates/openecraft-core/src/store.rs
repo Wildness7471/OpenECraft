@@ -67,7 +67,13 @@ impl Changeset {
     /// Only what differs is serialized (`storage::split_since`). Embedded files that
     /// `new` no longer uses stay in the store: they are named by their content.
     pub fn between(old: Option<&Project>, new: &Project) -> Result<Changeset, String> {
-        let (changed, kept) = storage::split_since(new, old)?;
+        Changeset::between_as(old, new, false)
+    }
+
+    /// [`Changeset::between`]; with `upgrade`, `old` was read from files of an older format and the
+    /// pages are written in the form of the new one too where they did not change.
+    pub fn between_as(old: Option<&Project>, new: &Project, upgrade: bool) -> Result<Changeset, String> {
+        let (changed, kept) = storage::split_since_as(new, old, upgrade)?;
         // shortcut: removed found by splitting all of old, O(project); derive from the store's known paths before PR 5
         let removed = match old {
             Some(old) => storage::split(old)?.into_keys().filter(|name| !changed.contains_key(name) && !kept.covers(name)).collect(),
@@ -115,8 +121,17 @@ pub trait ProjectStore {
 
     /// Makes the store hold `prj`: one commit of what differs from the stored project.
     fn save(&mut self, prj: &Project) -> Result<Revision, String> {
-        let old = self.load()?.project;
-        self.commit(&Changeset::between(Some(&old), prj)?)
+        let Loaded { project: old, conversion } = self.load()?;
+        let stale = conversion.converted() || self.pages_stale(&old)?;
+        self.commit(&Changeset::between_as(Some(&old), prj, stale)?)
+    }
+
+    /// Whether the page files of the store may name other rows than `base` has (`storage::pages_stale`):
+    /// the base a commit compares with is not what the files hold. Ask once after the project was read
+    /// and pass the answer to [`Changeset::between_as`].
+    fn pages_stale(&self, base: &Project) -> Result<bool, String> {
+        let (index, structures) = (self.read_file(storage::INDEX)?, self.read_file("data/structures.json")?);
+        Ok(storage::pages_stale(index.as_deref(), structures.as_deref(), base))
     }
 
     /// [`ProjectStore::commit`] with the counts. Files another program changed are counted

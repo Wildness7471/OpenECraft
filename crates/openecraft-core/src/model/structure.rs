@@ -435,6 +435,7 @@ pub struct StructureBox {
     pub a: crate::geom::P,
     pub b: crate::geom::P,
     /// Aspects the box sets (without prefix signs); `name` is not used.
+    #[serde(with = "super::structure_refs::box_structure")]
     pub structure: Dt,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,

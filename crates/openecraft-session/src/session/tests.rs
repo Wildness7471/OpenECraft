@@ -1058,3 +1058,39 @@ mod queries {
         assert_eq!(snapshot.queries().recomputed("page_index"), before, "nothing is computed again");
     }
 }
+
+#[test]
+fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_as_rows() {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-older-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut named = demo_project();
+    for (i, pg) in named.pages.iter_mut().enumerate().take(3) {
+        (pg.function, pg.location) = (format!("A1.P{i}"), "CAB1".to_string());
+    }
+    named.normalize();
+    ProjectFolder::create(&dir.join("plant"), &named).unwrap();
+    let dir = dir.join("plant");
+    let manifest = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let demo = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    let held: Vec<_> = demo.pages.iter().filter(|p| openecraft_core::model::structure_refs::held_on(p) > 0).collect();
+    assert!(held.len() > 1, "the demo names structure identifiers");
+    // The folder as format 5 wrote it: the pages hold their identifiers as texts.
+    for pg in &demo.pages {
+        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), serde_json::to_string(pg).unwrap()).unwrap();
+    }
+    let index = dir.join("project.json");
+    let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["project"]["format"] = serde_json::json!(5);
+    std::fs::write(&index, serde_json::to_string(&v).unwrap()).unwrap();
+    let mut s = open_folder(&manifest);
+    s.prj.legacy_mut().info.name = "Changed".into();
+    s.commit(true);
+    assert!(!s.dirty());
+    for pg in held {
+        let text = std::fs::read_to_string(dir.join(format!("pages/{}.json", pg.id))).unwrap();
+        assert!(!text.contains(&format!("\"{}\"", pg.function)) || pg.function.is_empty(), "page {}: {text}", pg.id);
+    }
+    // The pages read back as they were.
+    let back = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    assert_eq!(back.pages.iter().map(|p| p.function.clone()).collect::<Vec<_>>(), demo.pages.iter().map(|p| p.function.clone()).collect::<Vec<_>>());
+}
