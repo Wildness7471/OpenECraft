@@ -533,13 +533,14 @@ impl Session {
     fn commit_as(&mut self, can_commit: bool, command: &str) -> bool {
         if can_commit {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
-            self.prj.legacy_mut().sync_device_ids();
-            let kept = openecraft_core::structure_boxes::follow(self.prj.legacy_mut(), self.history.committed());
+            let prj = self.prj.legacy_mut();
+            prj.sync_device_ids();
+            let kept = openecraft_core::structure_boxes::follow(prj, self.history.committed());
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.
-            openecraft_core::routing3d::glands::follow(self.prj.legacy_mut(), self.history.committed());
+            openecraft_core::routing3d::glands::follow(prj, self.history.committed());
             // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
-            self.prj.legacy_mut().sync_device_ids();
+            prj.sync_device_ids();
         }
         let changed = if can_commit && !self.open.is_empty() {
             let ops = std::mem::take(&mut self.open);
