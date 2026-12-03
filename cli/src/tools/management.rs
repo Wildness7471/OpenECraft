@@ -6,7 +6,7 @@ use crate::session::Session;
 use openecraft_core::archive::{self, ArchiveOptions, ARCHIVE_EXT};
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::storage::{merge, INDEX_EXT};
-use openecraft_core::store::{layout, is_split_index, FolderStore, ProjectFolder};
+use openecraft_core::store::{layout, is_split_index, FolderStore, ProjectFolder, ProjectFolderStore};
 use openecraft_core::subproject;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -288,7 +288,7 @@ fn convert_project(_: &mut Session, a: &Args) -> Result<Value, String> {
             FolderStore::create(&output, &prj)?;
         }
         layout::EXT => {
-            ProjectFolder::create_at(&output, &prj)?;
+            ProjectFolderStore::create(&output, &prj)?;
         }
         ARCHIVE_EXT => {
             let opts = ArchiveOptions { date: today(), ..Default::default() };
