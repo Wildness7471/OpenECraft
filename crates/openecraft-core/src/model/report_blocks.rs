@@ -97,7 +97,9 @@ pub struct ReportBlock {
     pub per_group: bool,
     /// Groups to generate (`-X*`, several separated by `,`); empty: all.
     pub groups: String,
-    /// Structure of the generated pages.
+    /// Structure of the generated pages: full identifiers, so each has a row (`structure_refs`).
+    #[serde(with = "super::structure_refs::function")]
     pub function: String,
+    #[serde(with = "super::structure_refs::location")]
     pub location: String,
 }

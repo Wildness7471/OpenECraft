@@ -168,6 +168,13 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("{} structure identifiers of pages and structure boxes saved as row ids", held));
         }
     }
+    if from < 7 {
+        // Format 7 writes those of report blocks and pre-planning segments as row ids too.
+        let held = crate::model::structure_refs::held_by_blocks(&prj);
+        if held > 0 {
+            steps.push(tr_fmt!("{} structure identifiers of report blocks and pre-planning saved as row ids", held));
+        }
+    }
     Ok((prj, Conversion { from, steps }))
 }
 

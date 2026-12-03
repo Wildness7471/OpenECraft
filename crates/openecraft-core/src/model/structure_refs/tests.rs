@@ -1,4 +1,6 @@
 use super::*;
+use crate::model::preplanning::Segment;
+use crate::model::report_blocks::ReportBlock;
 use crate::model::structure::{split_level, StructureBox};
 use crate::model::PageKind;
 use crate::sample::{demo_project, EXAMPLES};
@@ -29,6 +31,11 @@ fn structured() -> Project {
     }
     prj.structures.define(Aspect::Function, "A1", "Conveyor");
     prj.structures.define(Aspect::Location, "CAB1", "Main cabinet");
+    // The holders beside the pages: report blocks and pre-planning segments of several levels.
+    let block = |name: &str, function: &str, location: &str| ReportBlock { name: name.into(), function: function.into(), location: location.into(), ..Default::default() };
+    prj.report_blocks = vec![block("Terminals", "A1.P2", "CAB1"), block("Pump", "A1.P3.M", "CAB1.L"), block("Field", "B7.2.1", "FIELD"), block("All", "", "")];
+    let segment = |id: u64, parent: u64, name: &str, function: &str, location: &str| Segment { id, parent, name: name.into(), function: function.into(), location: location.into(), ..Default::default() };
+    prj.preplanning.segments = vec![segment(901, 0, "Plant", "A1", "CAB1"), segment(902, 901, "Area", "A1.P2", ""), segment(903, 902, "Unit", "A1.P3.M", "CAB1.L"), segment(904, 0, "Field", "B7.2", "FIELD")];
     prj.normalize();
     prj
 }
@@ -66,6 +73,20 @@ fn fields(v: &Value) -> Vec<(String, Value)> {
                 if let Some(x) = b["structure"].get(key) {
                     out.push((format!("pages[{i}].structure_boxes[{j}].{key}"), x.clone()));
                 }
+            }
+        }
+    }
+    for (i, b) in v["report_blocks"].as_array().into_iter().flatten().enumerate() {
+        for key in ["function", "location"] {
+            if let Some(x) = b.get(key) {
+                out.push((format!("report_blocks[{i}].{key}"), x.clone()));
+            }
+        }
+    }
+    for (i, sg) in v["preplanning"]["segments"].as_array().into_iter().flatten().enumerate() {
+        for key in ["function", "location"] {
+            if let Some(x) = sg.get(key) {
+                out.push((format!("preplanning.segments[{i}].{key}"), x.clone()));
             }
         }
     }
@@ -906,7 +927,356 @@ fn verify_reports_a_lost_row_of_a_parked_page() {
     let gone = rows.remove(at)["id"].as_u64().unwrap();
     let back = Project::read_json(&text.to_string()).unwrap();
     let an = crate::analysis::Analysis::build(&back);
-    let found = crate::verify::verify_with(&back, &an).findings.iter().filter(|f| f.message.contains(&format!("names row {gone}"))).count();
-    // Only the parked page names the level L of CAB1.L.
+    let found = crate::verify::verify_with(&back, &an).findings.iter().filter(|f| f.message.starts_with("Page") && f.message.contains(&format!("names row {gone}"))).count();
+    // Only the parked page names the level L of CAB1.L among the pages (a block and a segment name it too).
+    assert_eq!(found, 1);
+}
+
+#[test]
+fn report_blocks_and_preplanning_are_written_by_row_and_read_as_texts() {
+    let prj = structured();
+    let v = stored(&prj);
+    let by_id: std::collections::HashMap<u64, String> = rows(&v).iter().map(|r| (r["id"].as_u64().unwrap(), r["text"].as_str().unwrap().to_string())).collect();
+    for (at, level) in [("report_blocks[0].function", "P2"), ("report_blocks[1].location", "L"), ("report_blocks[2].function", "1"), ("preplanning.segments[2].function", "M"), ("preplanning.segments[3].location", "FIELD")] {
+        let (_, x) = fields(&v).into_iter().find(|(name, _)| name == at).unwrap();
+        assert_eq!(by_id[&x["id"].as_u64().unwrap()], level, "{at}");
+    }
+    // A block without an identifier stays empty, a segment without one holds none.
+    assert_eq!(v["report_blocks"][3]["function"], json!(""));
+    assert!(v["preplanning"]["segments"][1].get("location").is_none());
+    let text = prj.to_json();
+    assert!(!text.contains("\"A1.P3.M\"") && !text.contains("\"CAB1.L\""), "no identifier as text");
+    // The exchange form and what the other holders get are the texts.
+    let ex = exchange(&prj);
+    assert_eq!(ex["report_blocks"][1]["function"], json!("A1.P3.M"));
+    assert_eq!(ex["preplanning"]["segments"][3]["function"], json!("B7.2"));
+    let back = Project::from_json(&text).unwrap();
+    assert_eq!((back.report_blocks[1].function.as_str(), back.report_blocks[1].location.as_str()), ("A1.P3.M", "CAB1.L"));
+    assert_eq!(back.preplanning.segments[2].location, "CAB1.L");
+    assert!(back == prj);
+    // The files of a split project: each field its own file, rows in both.
+    let files = crate::storage::split(&prj).unwrap();
+    for name in ["data/report_blocks.json", "data/preplanning.json"] {
+        let file = String::from_utf8(files.get(name).unwrap_or_else(|| panic!("{name}")).clone()).unwrap();
+        assert!(file.contains("\"id\"") && !file.contains("\"A1.P2\"") && !file.contains("\"CAB1\""), "{name}: {file}");
+    }
+    assert!(crate::storage::join(&files).unwrap().0 == prj);
+}
+
+#[test]
+fn a_report_block_or_segment_of_a_baseline_or_read_alone_keeps_its_text() {
+    let prj = structured();
+    // A project nested in a project (a baseline) has rows of its own.
+    let mut with_baseline = prj.clone();
+    crate::revision::create(&mut with_baseline, "A", "2026-01-01", "me", "first", false);
+    rename(&mut with_baseline, Aspect::Function, "A1", "C1").unwrap();
+    with_baseline.normalize();
+    let v = stored(&with_baseline);
+    assert_eq!(v["baselines"][0]["project"]["report_blocks"][0]["function"], json!("A1.P2"));
+    assert_eq!(v["baselines"][0]["project"]["preplanning"]["segments"][0]["function"], json!("A1"));
+    let back = Project::from_json(&with_baseline.to_json()).unwrap();
+    assert_eq!(back.baselines[0].project.0.report_blocks[0].function, "A1.P2");
+    assert_eq!(back.report_blocks[0].function, "C1.P2");
+    assert!(back == with_baseline);
+    // Alone, a block with a row id is a stand-in that names it.
+    let block: ReportBlock = serde_json::from_str(r#"{"name": "x", "function": {"id": 41}}"#).unwrap();
+    assert_eq!(block.function, "?41");
+    let segment: Segment = serde_json::from_str(r#"{"id": 1, "location": {"id": 42}}"#).unwrap();
+    assert_eq!(segment.location, "?42");
+    // The exchange form is read as it is.
+    let ex = serde_json::to_string(&prj).unwrap();
+    assert_eq!(Project::from_json(&ex).unwrap(), prj);
+}
+
+#[test]
+fn a_lost_row_of_a_block_or_segment_becomes_a_text_that_names_it_and_verify_reports_it() {
+    let prj = structured();
+    let mut v = stored(&prj);
+    v["report_blocks"][0]["function"] = json!({"id": 888_881});
+    v["report_blocks"][1]["location"] = json!({"id": 888_882});
+    v["preplanning"]["segments"][0]["function"] = json!({"id": 888_881});
+    v["preplanning"]["segments"][3]["location"] = json!({"id": 888_883});
+    let back = Project::from_json(&v.to_string()).unwrap();
+    assert_eq!(back.report_blocks[0].function, "?888881");
+    assert_eq!(back.report_blocks[1].location, "?888882");
+    assert_eq!(back.preplanning.segments[0].function, "?888881");
+    assert_eq!(back.preplanning.segments[3].location, "?888883");
+    assert_eq!(back.report_blocks[0].location, prj.report_blocks[0].location, "the others stay");
+    assert_eq!(missing_block_rows(&back), vec![888_881, 888_882, 888_883]);
+    assert_eq!(missing_block_rows(&prj), Vec::<u64>::new());
+    // Not lost by saving: the text gets a row and is written again.
+    let again = Project::from_json(&back.to_json()).unwrap();
+    assert_eq!(again.report_blocks[0].function, "?888881");
+    let an = crate::analysis::Analysis::build(&back);
+    let findings = crate::verify::verify_with(&back, &an).findings;
+    for id in [888_881, 888_882, 888_883] {
+        assert_eq!(findings.iter().filter(|f| f.message.contains(&format!("row {id},"))).count(), 1, "{id}: {findings:?}");
+    }
+    // A row of another aspect is no row of this one.
+    let function_row = rows(&v).iter().find(|r| r["aspect"] == 2).unwrap()["id"].clone();
+    v["report_blocks"][2]["location"] = json!({ "id": function_row });
+    let back = Project::from_json(&v.to_string()).unwrap();
+    assert_eq!(back.report_blocks[2].location, format!("?{function_row}"));
+}
+
+#[test]
+fn no_stand_in_survives_in_blocks_and_segments_in_any_reading_path() {
+    let prj = structured();
+    let mark = PENDING_MARK;
+    for text in [format!("{mark}5"), format!("{mark}{mark}12"), mark.to_string(), format!("{mark}x")] {
+        let mut v = stored(&prj);
+        v["report_blocks"][0]["function"] = json!(text);
+        v["preplanning"]["segments"][0]["function"] = json!(text);
+        v["preplanning"]["segments"][1]["location"] = json!({"id": 5});
+        v["baselines"] = json!([{"name": "b", "project": {"report_blocks": [{"name": "x", "function": {"id": 5}}], "preplanning": {"segments": [{"id": 1, "location": {"id": 6}}]}}}]);
+        for back in [
+            Project::from_json(&v.to_string()).unwrap(),
+            Project::read_json(&v.to_string()).unwrap(),
+            serde_json::from_value::<Project>(v.clone()).unwrap(),
+            crate::archive::convert(&v.to_string()).unwrap().0,
+        ] {
+            assert!(!serde_json::to_string(&back).unwrap().contains("\\u0001"), "{text:?}");
+            assert!(!back.report_blocks[0].function.contains(mark) && !back.preplanning.segments[0].function.contains(mark));
+            assert!(back.baselines[0].project.0.report_blocks[0].function.starts_with('?'));
+            assert!(back.baselines[0].project.0.preplanning.segments[0].location.starts_with('?'));
+        }
+    }
+    // A text with the mark that has a row is written by id and read back without it.
+    let mut odd = structured();
+    odd.report_blocks[0].function = format!("{mark}5");
+    odd.preplanning.segments[0].function = format!("{mark}5");
+    odd.normalize();
+    let back = Project::from_json(&odd.to_json()).unwrap();
+    assert_eq!((back.report_blocks[0].function.as_str(), back.preplanning.segments[0].function.as_str()), ("5", "5"));
+}
+
+#[test]
+fn renaming_each_level_changes_one_row_and_no_structure_field_of_any_holder() {
+    // The same test as for the pages, over the structure fields of every holder.
+    let mut with_holders = 0;
+    for (name, prj) in projects() {
+        let before = stored(&prj);
+        let rows_before = rows(&before);
+        for seg in &prj.structures.segments {
+            let new = match split_level(seg.aspect, &seg.identifier) {
+                Some((up, join, _)) => format!("{up}{join}ZQ9"),
+                None => "ZQ9".to_string(),
+            };
+            if prj.structures.segment(seg.aspect, &new).is_some() {
+                continue;
+            }
+            let mut next = prj.clone();
+            if rename(&mut next, seg.aspect, &seg.identifier, &new).is_err() {
+                continue;
+            }
+            next.normalize();
+            let after = stored(&next);
+            assert_eq!(rows_before.iter().zip(&rows(&after)).filter(|(a, b)| a != b).count(), 1, "{name}: {}", seg.identifier);
+            assert_eq!(fields(&before), fields(&after), "{name}: {} -> {new}: a holder changed", seg.identifier);
+            assert!(Project::from_json(&next.to_json()).unwrap() == next);
+            with_holders += usize::from(!prj.report_blocks.is_empty() || !prj.preplanning.segments.is_empty());
+        }
+    }
+    assert!(with_holders > 10, "{with_holders}");
+    // The blocks and segments follow in memory.
+    let mut prj = structured();
+    rename(&mut prj, Aspect::Function, "A1", "C1").unwrap();
+    assert_eq!((prj.report_blocks[1].function.as_str(), prj.preplanning.segments[0].function.as_str(), prj.preplanning.segments[2].function.as_str()), ("C1.P3.M", "C1", "C1.P3.M"));
+    assert_eq!(prj.report_blocks[2].function, "B7.2.1");
+    let back = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!((back.report_blocks[0].function.as_str(), back.preplanning.segments[1].function.as_str()), ("C1.P2", "C1.P2"));
+}
+
+#[test]
+fn saving_since_the_last_project_rewrites_blocks_and_segments_whose_text_has_another_row() {
+    let last = structured();
+    let mut now = last.clone();
+    for s in &mut now.structures.segments {
+        s.id += 5_000;
+    }
+    assert!(now.report_blocks == last.report_blocks && now.preplanning == last.preplanning);
+    let (changed, kept) = crate::storage::split_since(&now, Some(&last)).unwrap();
+    for name in ["data/report_blocks.json", "data/preplanning.json"] {
+        assert!(changed.contains_key(name), "{name} is written again");
+        assert!(!kept.covers(name));
+    }
+    // What is on disk after saving is the project.
+    let (mut files, _) = crate::storage::split_since(&last, None).unwrap();
+    files.extend(changed);
+    assert_eq!(files, crate::storage::split(&now).unwrap());
+    let back = crate::storage::join(&files).unwrap().0;
+    assert!(back.report_blocks == now.report_blocks && back.preplanning == now.preplanning && back.structures == now.structures);
+    // With the same rows nothing is written for them.
+    let (changed, kept) = crate::storage::split_since(&last, Some(&last)).unwrap();
+    assert!(!changed.contains_key("data/report_blocks.json") && !changed.contains_key("data/preplanning.json"));
+    assert!(kept.covers("data/report_blocks.json") && kept.covers("data/preplanning.json"));
+    // Other rows count only for a block or segment that holds an identifier.
+    let mut plain = last.clone();
+    plain.report_blocks = vec![ReportBlock { name: "All".into(), ..Default::default() }];
+    plain.preplanning.segments.clear();
+    let mut moved = plain.clone();
+    moved.structures.segments.iter_mut().for_each(|s| s.id += 7_000);
+    let (changed, _) = crate::storage::split_since(&moved, Some(&plain)).unwrap();
+    assert!(!changed.contains_key("data/report_blocks.json"), "no identifier, no row");
+}
+
+#[test]
+fn dropping_and_recreating_a_row_saves_the_files_of_blocks_and_segments_of_the_new_row() {
+    use crate::store::{FolderStore, ProjectStore};
+    let mut last = structured();
+    let dir = std::env::temp_dir().join(format!("openecraft-structure-refs-blocks-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let index = dir.join(crate::storage::INDEX);
+    let mut store = FolderStore::create(&index, &last).unwrap();
+    let old = last.structures.segment(Aspect::Function, "A1").unwrap().id;
+    last.structures.segments.retain(|s| !(s.aspect == Aspect::Function && s.identifier.starts_with("A1")));
+    let (blocks, planning) = (last.report_blocks.clone(), last.preplanning.clone());
+    last.sync_device_ids();
+    assert_eq!((&last.report_blocks, &last.preplanning), (&blocks, &planning));
+    assert_ne!(last.structures.segment(Aspect::Function, "A1").unwrap().id, old);
+    store.save(&last).unwrap();
+    let opened = FolderStore::open(&index).unwrap().load().unwrap();
+    assert!(!opened.conversion.converted());
+    assert!(opened.project == last);
+    assert_eq!(opened.project.report_blocks[0].function, "A1.P2");
+    assert_eq!(opened.project.preplanning.segments[2].function, "A1.P3.M");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_rename_by_another_program_reaches_blocks_and_segments_kept_from_our_side() {
+    let prj = structured();
+    let mut other = prj.clone();
+    rename(&mut other, Aspect::Location, "FIELD", "YARD").unwrap();
+    other.normalize();
+    let (old, new) = (crate::storage::split(&prj).unwrap(), crate::storage::split(&other).unwrap());
+    let names: std::collections::BTreeSet<String> = new.iter().filter(|(n, c)| old.get(*n) != Some(c)).map(|(n, _)| n.clone()).collect();
+    assert!(names.contains("data/structures.json") && !names.contains("data/report_blocks.json") && !names.contains("data/preplanning.json"), "only the rows changed: {names:?}");
+    let mut merged = crate::storage::take_over(&prj, &other, &names);
+    merged.normalize();
+    assert_eq!(merged.report_blocks[2].location, "YARD");
+    assert_eq!(merged.preplanning.segments[3].location, "YARD");
+    assert_eq!(merged.structures.segments, other.structures.segments, "no second row for the old text");
+    assert!(Project::from_json(&merged.to_json()).unwrap() == merged);
+    // The blocks of the other side stay what that side wrote.
+    let mut theirs = other.clone();
+    theirs.report_blocks[2].name = "Renamed block".into();
+    theirs.normalize();
+    let names: std::collections::BTreeSet<String> = ["data/structures.json", "data/report_blocks.json"].map(String::from).into_iter().collect();
+    let merged = crate::storage::take_over(&prj, &theirs, &names);
+    assert_eq!((merged.report_blocks[2].name.as_str(), merged.report_blocks[2].location.as_str()), ("Renamed block", "YARD"));
+    assert_eq!(merged.preplanning.segments[3].location, "YARD");
+}
+
+#[test]
+fn the_conversion_of_a_format_6_file_reports_the_identifiers_of_blocks_and_segments_it_moved() {
+    let text = include_str!("../../archive/fixtures/format6.oec");
+    let (prj, conv) = crate::archive::convert(text).unwrap();
+    assert_eq!(conv.from, 6);
+    assert_eq!(conv.steps, vec!["13 structure identifiers of report blocks and pre-planning saved as row ids".to_string()]);
+    assert_eq!(prj.format, crate::model::FORMAT);
+    // The pages of format 6 are by row already and read the same; the blocks and segments had texts.
+    let old: Value = serde_json::from_str(text).unwrap();
+    assert_eq!(old["report_blocks"][0]["function"], json!("A1.P2"));
+    let now = exchange(&prj);
+    for (i, b) in old["report_blocks"].as_array().unwrap().iter().enumerate() {
+        for key in ["function", "location"] {
+            assert_eq!(b[key], now["report_blocks"][i][key], "block {i} {key}");
+        }
+    }
+    for (i, s) in old["preplanning"]["segments"].as_array().unwrap().iter().enumerate() {
+        for key in ["function", "location"] {
+            assert_eq!(s.get(key).unwrap_or(&json!("")), now["preplanning"]["segments"][i].get(key).unwrap_or(&json!("")), "segment {i} {key}");
+        }
+    }
+    assert_eq!(prj.pages[0].function, "A1.P2");
+    // Written in the new form: no text left, and read again without a step.
+    let written = prj.to_json();
+    assert!(!written.contains("\"A1.P3.M\"") && !written.contains("\"CAB1.L\"") && !written.contains("\"B7.2\""));
+    let (again, conv) = crate::archive::convert(&written).unwrap();
+    assert!(conv.steps.is_empty() && again == prj);
+}
+
+#[test]
+fn a_format_6_folder_gets_its_blocks_and_segments_in_the_new_form_by_the_first_operation_commit() {
+    use crate::store::{Changeset, FolderStore, ProjectStore};
+    let prj = structured();
+    let dir = std::env::temp_dir().join(format!("oec-f6-commit-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let index = dir.join(crate::storage::INDEX);
+    drop(FolderStore::create(&index, &prj).unwrap());
+    // The folder as format 6 wrote it: texts in the files of the blocks and the pre-planning.
+    for (name, file) in [("report_blocks", serde_json::to_vec_pretty(&prj.report_blocks).unwrap()), ("preplanning", serde_json::to_vec_pretty(&prj.preplanning).unwrap())] {
+        std::fs::write(dir.join(format!("data/{name}.json")), file).unwrap();
+    }
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["project"]["format"] = json!(6);
+    std::fs::write(&index, crate::storage::line(&v).unwrap()).unwrap();
+    let mut store = FolderStore::open(&index).unwrap();
+    let loaded = store.load().unwrap();
+    assert!(loaded.conversion.converted() && loaded.conversion.from == 6);
+    assert_eq!((&loaded.project.report_blocks, &loaded.project.preplanning), (&prj.report_blocks, &prj.preplanning));
+    let base = loaded.project;
+    assert!(store.pages_stale(&base).unwrap());
+    // An edit that touches neither of them still writes them in the new form.
+    let mut edited = base.clone();
+    edited.pages[1].description = "x".into();
+    store.commit(&Changeset::between_as(Some(&base), &edited, true).unwrap()).unwrap();
+    for name in ["report_blocks", "preplanning"] {
+        let text = String::from_utf8(store.read_file(&format!("data/{name}.json")).unwrap().unwrap()).unwrap();
+        assert!(!text.contains("\"A1") && !text.contains("\"CAB1\"") && !text.contains("\"FIELD\""), "{name}: {text}");
+    }
+    assert!(!store.pages_stale(&edited).unwrap(), "format 7 now");
+    let back = FolderStore::open(&index).unwrap().load().unwrap();
+    assert!(!back.conversion.converted());
+    assert_eq!(back.project.report_blocks[1].function, "A1.P3.M");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn every_older_file_keeps_the_texts_of_its_blocks_and_segments_after_the_upgrade() {
+    for (from, text) in [
+        (0, include_str!("../../archive/fixtures/format0.oec")),
+        (1, include_str!("../../archive/fixtures/format1.oec")),
+        (2, include_str!("../../archive/fixtures/format2.oec")),
+        (3, include_str!("../../archive/fixtures/format3.oec")),
+        (4, include_str!("../../archive/fixtures/format4.oec")),
+        (5, include_str!("../../archive/fixtures/format5.oec")),
+        (6, include_str!("../../archive/fixtures/format6.oec")),
+    ] {
+        let old: Value = serde_json::from_str(text).unwrap();
+        let (prj, conv) = crate::archive::convert(text).unwrap();
+        assert_eq!(conv.from, from);
+        let now = exchange(&prj);
+        for (i, b) in old["report_blocks"].as_array().into_iter().flatten().enumerate() {
+            for key in ["function", "location"] {
+                assert_eq!(b.get(key).unwrap_or(&json!("")), now["report_blocks"][i].get(key).unwrap_or(&json!("")), "format {from} block {i} {key}");
+            }
+        }
+        for (i, s) in old["preplanning"]["segments"].as_array().into_iter().flatten().enumerate() {
+            for key in ["function", "location"] {
+                assert_eq!(s.get(key).unwrap_or(&json!("")), now["preplanning"]["segments"][i].get(key).unwrap_or(&json!("")), "format {from} segment {i} {key}");
+            }
+        }
+        let again = Project::from_json(&prj.to_json()).unwrap();
+        assert!(again == prj, "format {from}");
+    }
+}
+
+#[test]
+fn verify_reports_a_lost_row_of_a_report_block_once() {
+    let prj = structured();
+    let mut text: Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let rows = text["structures"]["segments"].as_array_mut().unwrap();
+    let at = rows.iter().position(|r| r["aspect"] == 2 && r["text"] == "M").unwrap();
+    let gone = rows.remove(at)["id"].as_u64().unwrap();
+    let back = Project::read_json(&text.to_string()).unwrap();
+    // The level M of A1.P3.M is named by the page, its box, a block and a segment.
+    let lost = format!("?{gone}");
+    assert_eq!((back.report_blocks[1].function.as_str(), back.preplanning.segments[2].function.as_str()), (lost.as_str(), lost.as_str()));
+    let an = crate::analysis::Analysis::build(&back);
+    let found = crate::verify::verify_with(&back, &an).findings.iter().filter(|f| f.message.contains("report block") && f.message.contains(&format!("row {gone},"))).count();
     assert_eq!(found, 1);
 }
