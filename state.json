@@ -156,6 +156,12 @@
   }
  },
  "ready": {
+  "feat/typed-large-areas": {
+   "at": 1796289447.2516592,
+   "lane": "A",
+   "on": {},
+   "sha": "095079c51467e8c9a7133fad05c84a02efded5ec"
+  },
   "feat/typed-medium-areas": {
    "at": 1796287179.4476514,
    "lane": "A",
