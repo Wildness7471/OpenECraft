@@ -710,6 +710,7 @@ Undo	Zpět
 Unexpected argument: {}	Neočekávaný argument: {}
 Unit	Jednotka
 Unknown column: {}	Neznámý sloupec: {}
+Unknown command: {}	Neznámý příkaz: {}
 Unknown connector: {}	Neznámý konektor: {}
 Unknown enclosure system: {}	Neznámý systém skříní: {}
 Unknown face: {}	Neznámá plocha: {}

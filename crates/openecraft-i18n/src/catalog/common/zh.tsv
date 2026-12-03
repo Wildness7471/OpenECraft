@@ -706,6 +706,7 @@ Undo	撤销
 Unexpected argument: {}	意外的参数：{}
 Unit	单位
 Unknown column: {}	未知列：{}
+Unknown command: {}	未知命令：{}
 Unknown connector: {}	未知接口：{}
 Unknown enclosure system: {}	未知机柜系统：{}
 Unknown face: {}	未知面：{}

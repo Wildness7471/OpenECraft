@@ -743,6 +743,35 @@ fn window_from_the_right_selects_what_it_crosses() {
 }
 
 #[test]
+fn window_and_crossing_selection_edge_cases() {
+    let window = R::from_points(p(10.0, 10.0), p(50.0, 50.0));
+    // A window larger than the item contains it; an item larger than the window is only crossed.
+    let big = R::from_points(p(0.0, 0.0), p(100.0, 100.0));
+    assert!(!box_selects(window, false, big) && box_selects(window, true, big));
+    assert!(box_selects(big, false, window));
+    // An item touching the edge counts as crossed, and an item above the window is not.
+    let touching = R::from_points(p(50.0, 20.0), p(70.0, 30.0));
+    assert!(box_selects(window, true, touching) && !box_selects(window, false, touching));
+    let above = R::from_points(p(20.0, 0.0), p(30.0, 9.0));
+    assert!(!box_selects(window, true, above));
+
+    // Shift adds the window to the selection, otherwise it replaces it.
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(60.0, 60.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 6, a: p(40.0, 160.0), b: p(60.0, 160.0), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    drag(&mut ed, &ctx, &mut prj, 0, p(30.0, 40.0), p(70.0, 80.0));
+    assert_eq!(ed.selection, BTreeSet::from([5]));
+    drag(&mut ed, &ctx, &mut prj, 0, p(30.0, 140.0), p(70.0, 180.0));
+    assert_eq!(ed.selection, BTreeSet::from([6]));
+    drag_with(&mut ed, &ctx, &mut prj, 0, p(30.0, 40.0), p(70.0, 80.0), Modifiers::SHIFT);
+    assert_eq!(ed.selection, BTreeSet::from([5, 6]));
+}
+
+#[test]
 fn hints_name_the_device_and_the_users_keys() {
     let mut ed = Editor::default();
     ed.set_tool(Tool::Place("coil"));

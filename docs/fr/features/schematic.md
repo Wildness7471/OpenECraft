@@ -300,7 +300,7 @@ tels fils ; un symbole en cours de placement ou de déplacement s'accroche à pa
 propres points de connexion (et un fil déplacé à partir de ses extrémités), ils arrivent
 donc sur de telles lignes et la connexion auto les relie ;
 un champ de coordonnées dans la barre d'outils (`x y` absolu ou `@dx dy` relatif au
-dernier point, Entrée agit comme un clic de l'outil courant) ; *Accueil › Aligner* (bords
+dernier point, `@longueur<angle` en degrés, Entrée agit comme un clic de l'outil courant) ; *Accueil › Aligner* (bords
 ou centres), *Répartir* (régulièrement, horizontalement ou verticalement), *Déplacer la
 sélection de…* et *Copie multiple…* (n copies à une distance fixe, nouveaux repères et
 numéros de bornes) ;

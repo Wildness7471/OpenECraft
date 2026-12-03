@@ -710,6 +710,7 @@ Undo	Kumoa
 Unexpected argument: {}	Odottamaton argumentti: {}
 Unit	Yksikkö
 Unknown column: {}	Tuntematon sarake: {}
+Unknown command: {}	Tuntematon komento: {}
 Unknown connector: {}	Tuntematon konnektori: {}
 Unknown enclosure system: {}	Tuntematon kotelojärjestelmä: {}
 Unknown face: {}	Tuntematon pinta: {}

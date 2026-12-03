@@ -301,7 +301,7 @@ Symbol, das platziert oder verschoben wird, fängt von seinen eigenen Anschlussp
 Autoverbinden sie
 verbindet; ein
 Koordinatenfeld in der Werkzeugleiste (`x y` absolut oder `@dx dy` relativ zum letzten
-Punkt, die Eingabetaste wirkt wie ein Klick des aktuellen Werkzeugs); *Start ›
+Punkt, `@Länge<Winkel` in Grad, die Eingabetaste wirkt wie ein Klick des aktuellen Werkzeugs); *Start ›
 Ausrichten* (Kanten oder Mitten), *Verteilen* (gleichmäßig, horizontal oder vertikal),
 *Auswahl verschieben um…* und *Mehrfach kopieren…* (n Kopien in festem Abstand, neue
 Kennzeichen und Klemmennummern);
