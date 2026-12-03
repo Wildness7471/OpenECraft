@@ -116,6 +116,13 @@ to work over either store.
   (3.6, 3.7) and the rest of phases 1 and 2.
 - The save journal over the split files of `storage/folder.rs` and its kill test: the JSON store needs it either way.
 
+**Enforced by `git lanes`** ([../tools/lanes.py](../tools/lanes.py) `storage_pause`, while this section's heading is
+here): `git lanes ready` refuses, and the train sends back, a branch that adds SQL statements, a new file of
+`openecraft-store-sqlite` (its tests excepted) or a new use of `rusqlite`, `SqliteStore` or the crate outside the crate
+and the parts server. A fix that only keeps the store compiling passes with a commit line
+`Storage-pause: <why>`, which the train prints. Lifting the pause is renaming or removing this heading on
+`docs/architecture-first`; `git lanes update` is not needed for it.
+
 **Rules that keep both stores possible** (reviews check them):
 
 1. Nothing above `ProjectStore` names a store: no `rusqlite`, no SQL, no file paths of the split format outside
