@@ -381,3 +381,144 @@ fn find_and_table_filters_compare_defined_properties_in_their_units() {
     assert_eq!(rows(&mut prj, "user.drive_power < 4 kW").unwrap()["changed"], 1);
     assert!(rows(&mut prj, "no_such > 1").is_err());
 }
+
+/// An edit of released pages: refused with the pages, or the next revision started in the same step (`start_revision`).
+mod released_pages {
+    use super::*;
+    use openecraft_core::engine::Origin as EngineOrigin;
+    use openecraft_core::history::History;
+    use openecraft_core::{ops, revision, subproject};
+
+    /// A project of the demo with revision A released and every page locked; the tag of a device and the pages it is on.
+    fn released() -> (Plugins, Project, String, Vec<String>) {
+        let mut prj = demo_project();
+        revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
+        let tag = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| !t.is_empty() && ops::rename_released(&prj, t).names.len() == 1).expect("a device on one page");
+        let on = prj.pages.iter().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).map(|p| p.name.clone()).collect();
+        (Plugins::new(Vec::<String>::new()), prj, tag, on)
+    }
+
+    fn rename(p: &Plugins, h: &mut History, prj: &mut Project, tag: &str, start: bool) -> Result<Value, String> {
+        let mut a = json!({ "tag": tag, "new_tag": format!("{tag}9") });
+        if start {
+            a["start_revision"] = json!(true);
+        }
+        p.run_txn(p.command("rename_device").unwrap(), h, prj, EngineOrigin::Mcp, true, &args(a)).map(|(v, _)| v)
+    }
+
+    #[test]
+    fn the_refusal_lists_exactly_the_released_pages_and_names_the_parameter() {
+        let (p, mut prj, tag, on) = released();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        let e = rename(&p, &mut h, &mut prj, &tag, false).unwrap_err();
+        assert_eq!(e, ops::rename_released(&before, &tag).message());
+        assert!(e.contains("start_revision") && on.iter().all(|n| e.contains(n.as_str())), "{e}");
+        assert_eq!(ops::rename_released(&before, &tag).names, on);
+        assert_eq!(prj, before);
+        assert_eq!(h.undo_steps(), 0);
+    }
+
+    #[test]
+    fn yes_starts_a_draft_unlocks_only_the_named_pages_and_one_undo_restores_everything() {
+        let (p, mut prj, tag, on) = released();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        rename(&p, &mut h, &mut prj, &tag, true).unwrap();
+        assert_eq!(h.undo_steps(), 1);
+        assert!(prj.all_tags().contains(&format!("{tag}9")));
+        for pg in &prj.pages {
+            assert_eq!(pg.locked, !on.contains(&pg.name), "page {}", pg.name);
+        }
+        assert_eq!(prj.revisions.len(), 2);
+        assert_eq!((prj.revisions[1].name.as_str(), prj.revisions[1].state), ("B", revision::State::Draft));
+        assert_eq!(prj.info.revision, "A");
+        // The released revision keeps the page as it was.
+        let kept = &prj.revisions[0].pages.0;
+        assert!(kept.iter().any(|pg| on.contains(&pg.name) && pg.symbols.iter().any(|s| s.tag == tag)));
+        assert_eq!(revision::pending(&prj).iter().map(|c| c.name.clone()).collect::<Vec<_>>(), on);
+        let after = prj.clone();
+        h.undo(&mut prj);
+        assert_eq!(prj, before);
+        assert_eq!(prj.pages.iter().filter(|p| p.locked).count(), before.pages.len());
+        h.redo(&mut prj);
+        assert_eq!(prj, after);
+    }
+
+    #[test]
+    fn a_page_locked_without_a_revision_gets_its_snapshot_first() {
+        let (p, mut prj, tag, on) = released();
+        prj.revisions.clear();
+        prj.baselines.clear();
+        prj.info.revision.clear();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        rename(&p, &mut h, &mut prj, &tag, true).unwrap();
+        assert_eq!(prj.revisions.iter().map(|r| (r.name.as_str(), r.state)).collect::<Vec<_>>(), [("A", revision::State::Released), ("B", revision::State::Draft)]);
+        assert_eq!(prj.baselines.len(), 1);
+        assert!(prj.revisions[0].pages.0.iter().any(|pg| on.contains(&pg.name) && pg.symbols.iter().any(|s| s.tag == tag)));
+        let after = prj.clone();
+        h.undo(&mut prj);
+        assert_eq!(prj, before);
+        h.redo(&mut prj);
+        assert_eq!(prj, after);
+    }
+
+    #[test]
+    fn the_new_revision_is_released_again_by_the_existing_step() {
+        let (p, mut prj, tag, _) = released();
+        let mut h = History::new(&prj);
+        rename(&p, &mut h, &mut prj, &tag, true).unwrap();
+        let open = revision::open_revision(&prj).unwrap();
+        revision::release(&mut prj, open, true).unwrap();
+        assert_eq!((prj.info.revision.as_str(), prj.baselines.len()), ("B", 2));
+        assert!(prj.pages.iter().all(|pg| pg.locked));
+        assert!(revision::pending(&prj).is_empty());
+    }
+
+    #[test]
+    fn a_second_edit_takes_the_open_draft() {
+        let (p, mut prj, tag, _) = released();
+        let first = ops::rename_released(&prj, &tag).pages;
+        let other = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| !t.is_empty() && *t != tag && ops::rename_released(&prj, t).pages.iter().all(|id| !first.contains(id))).expect("a device on other pages");
+        let mut h = History::new(&prj);
+        rename(&p, &mut h, &mut prj, &tag, true).unwrap();
+        rename(&p, &mut h, &mut prj, &other, true).unwrap();
+        assert_eq!(prj.revisions.len(), 2);
+    }
+
+    #[test]
+    fn pages_a_subproject_holds_are_never_unlocked() {
+        let (p, mut prj, tag, _) = released();
+        let ids: Vec<u64> = prj.pages.iter().filter(|pg| pg.symbols.iter().any(|s| s.tag == tag)).map(|pg| pg.id).collect();
+        subproject::extract(&mut prj, "sub", "", &ids, "2026-10-02").unwrap();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        for start in [false, true] {
+            let e = rename(&p, &mut h, &mut prj, &tag, start).unwrap_err();
+            assert!(e.contains("subproject sub"), "{e}");
+            assert_eq!(prj, before);
+        }
+        assert_eq!(h.undo_steps(), 0);
+    }
+
+    #[test]
+    fn other_errors_stay_errors_with_the_parameter() {
+        let (p, mut prj, _, _) = released();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        let a = json!({ "tag": "-NOPE", "new_tag": "-NOPE9", "start_revision": true });
+        let e = p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, true, &args(a)).unwrap_err();
+        assert!(e.contains("No device"), "{e}");
+        assert_eq!(prj, before);
+    }
+
+    #[test]
+    fn every_command_that_changes_the_project_takes_the_parameter() {
+        let (p, _, _, _) = released();
+        for c in p.commands() {
+            let takes = c.params.iter().any(|x| x.name == "start_revision");
+            assert_eq!(takes, c.effect == crate::Effect::Change, "{}", c.name);
+        }
+    }
+}

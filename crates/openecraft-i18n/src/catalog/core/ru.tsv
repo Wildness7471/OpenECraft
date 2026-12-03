@@ -1193,6 +1193,8 @@ Page order	Порядок листов
 Page property of the property database (by key)	Свойство листа из базы данных свойств (по ключу)
 Page structure (=A1+CAB1)	Структура листа (=A1+CAB1)
 Page {} has no single-line symbols	На листе {} нет однолинейных символов
+Page {} is locked	Лист {} заблокирован
+Page {} is out in subproject {}: insert or discard the subproject first	Лист {} вынесен в подпроект {}: сначала вставьте подпроект обратно или отмените его
 Page {} is released: unlock it to rename its devices	Лист {} выпущен: разблокируйте его, чтобы переименовать его устройства
 Page {} shows an enclosure that no longer exists	На листе {} показан корпус, которого больше нет
 Page {}: its enclosure no longer exists	Лист {}: его корпус больше не существует

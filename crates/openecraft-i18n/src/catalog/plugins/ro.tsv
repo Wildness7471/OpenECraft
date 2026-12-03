@@ -691,7 +691,6 @@ Page name (default: next number)	Nume pagină (implicit: următorul număr)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Pagina țintei: full (implicit) sau local (număr în secțiune dacă ambele pagini sunt în aceeași secțiune)
 Page template (list_page_templates) instead of kind	Șablon de pagină (list_page_templates) în locul lui kind
 Page {} is generated and cannot be edited	Pagina {} este generată și nu poate fi editată
-Page {} is out in subproject {}: insert or discard the subproject first	Pagina {} este scoasă în subproiectul {}: mai întâi reinserați subproiectul sau renunțați la el
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Paginile cu sufix (3.a) rămân subpagini ale paginii anterioare (implicit true)
 Panel layout checks	Verificări ale amplasării în tablou
 Panel manufacturing	Fabricarea tablourilor
@@ -1009,6 +1008,7 @@ The message text, kept for the list of accepted messages	Textul mesajului, păst
 The name must not be empty	Numele nu poate fi gol
 The number of copies must be between 1 and 100	Numărul de copii trebuie să fie între 1 și 100
 The number of cores must be from 1 to 60	Numărul de fire trebuie să fie între 1 și 60
+The page is released	Pagina este aprobată
 The plinth height must not be negative	Înălțimea soclului nu trebuie să fie negativă
 The plot frame {} is in use	Chenarul {} este în uz
 The plugin program did not answer within {} s and was stopped	Programul pluginului nu a răspuns în {} s și a fost oprit

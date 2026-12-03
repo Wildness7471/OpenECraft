@@ -1194,6 +1194,8 @@ Page order	Kolejność stron
 Page property of the property database (by key)	Właściwość strony z bazy danych właściwości (według klucza)
 Page structure (=A1+CAB1)	Struktura strony (=A1+CAB1)
 Page {} has no single-line symbols	Strona {} nie zawiera symboli jednokreskowych
+Page {} is locked	Strona {} jest zablokowana
+Page {} is out in subproject {}: insert or discard the subproject first	Strona {} jest wydzielona do podprojektu {}: najpierw wstaw podprojekt z powrotem lub go odrzuć
 Page {} is released: unlock it to rename its devices	Strona {} jest wydana: odblokuj ją, aby zmienić nazwy jej urządzeń
 Page {} shows an enclosure that no longer exists	Strona {} pokazuje obudowę, która już nie istnieje
 Page {}: its enclosure no longer exists	Strona {}: jej obudowa już nie istnieje

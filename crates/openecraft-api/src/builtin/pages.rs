@@ -638,7 +638,7 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let prj = ctx.project();
     let i = page_index(prj, a.req("page"))?;
     if out_in_subproject(prj, i).is_some() {
-        return Err(locked_reason(prj, i));
+        return Err(openecraft_core::model::released::Refusal::of(prj, [prj.pages[i].id]).refuse());
     }
     let pg = ctx.edit(|p| ops::delete_page(p, i).map_err(|e| tr(e).to_string()))?;
     Ok(json!({ "deleted": pg.name }))

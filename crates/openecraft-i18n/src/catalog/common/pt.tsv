@@ -449,7 +449,6 @@ Page properties	Propriedades da página
 Page templates	Modelos de página
 Page type	Tipo de página
 Page {}	Página {}
-Page {} is locked	A página {} está bloqueada
 Page {} of {}	Página {} de {}
 Page {}: {}	Página {}: {}
 Pages	Páginas
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	O arranjo FV no so
 The identifier must not be empty	O identificador não pode ficar vazio
 The long side of the modules along the rows	O lado longo dos módulos ao longo das fileiras
 The macro needs a name	A macro precisa de um nome
-The page is released	A página está liberada
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
 The template has no parameter {}	O modelo não tem o parâmetro {}
 There is a connection symbol at this point already	Já existe um símbolo de conexão neste ponto

@@ -14,6 +14,10 @@ use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 
 /// Environment variable with folders of external plugins (separated like `PATH`).
+/// The parameter every built-in command that changes the project takes: yes to starting the next revision when the
+/// edit would change released pages (see [`Plugins::run_txn`]).
+pub const START_REVISION: &str = "start_revision";
+
 pub const PLUGIN_PATH_VAR: &str = "OPENECRAFT_PLUGINS";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -66,6 +70,9 @@ impl Plugins {
             // The built-in commands are classified in one table.
             for c in &mut registry.commands {
                 c.effect = crate::builtin::effect(&c.name);
+                if c.effect == crate::Effect::Change && !c.params.iter().any(|p| p.name == START_REVISION) {
+                    c.params.push(params::optional(START_REVISION, params::Kind::Bool, openecraft_i18n::tr_const!("Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now")));
+                }
                 if c.ctx.is_none() && crate::builtin::TYPED.contains(&c.name.as_str()) {
                     return Err(tr_fmt!("Plugin {}: command {} is listed in builtin::TYPED but has no context body", info.id, c.name));
                 }
@@ -233,36 +240,16 @@ impl Plugins {
         params::check(&command.params, &args)?;
         let before = prj.clone();
         history.set_typed(crate::builtin::TYPED);
-        // A command with a context body makes its ops itself; the others are found by comparison.
-        let mut fixups = None;
-        let (result, ops) = match &command.ctx {
-            Some(body) => {
-                let mut ctx = Ctx::new(prj);
-                let mut result = body(&mut ctx, &Args(&args));
-                // The ids of new devices are part of the step (`device_ids`), not a leftover of it.
-                if sync_ids {
-                    result = result.and_then(|v| ctx.edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
-                }
-                // The fixups are part of the command's ops too, so they are no breach of TYPED.
-                if result.is_ok() {
-                    let before = history.committed();
-                    let mut done = None;
-                    let _ = ctx.edit(|p| {
-                        let kept = openecraft_core::structure_boxes::follow(p, before);
-                        let glands = openecraft_core::routing3d::glands::follow(p, before);
-                        // An identifier the renamed devices no longer use is dropped in this step.
-                        if sync_ids {
-                            p.sync_device_ids();
-                        }
-                        done = Some((kept, glands));
-                        Ok(())
-                    });
-                    fixups = done;
-                }
-                (result, Some(ctx.into_ops()))
+        openecraft_core::model::released::clear();
+        let mut run = Self::attempt(command, history, prj, sync_ids, &args, None);
+        // An edit of released pages: with `start_revision` the next revision is started in the same step and the command runs again.
+        if let (Err(e), true) = (&run.0, args.get(START_REVISION).and_then(Value::as_bool).unwrap_or(false)) {
+            if let Some(refusal) = openecraft_core::model::released::take(e).filter(|r| r.can_start_revision()) {
+                *prj = before.clone();
+                run = Self::attempt(command, history, prj, sync_ids, &args, Some(&refusal.pages));
             }
-            None => ((command.run)(prj, &Args(&args)), None),
-        };
+        }
+        let (result, ops, fixups) = run;
         let mut value = match result {
             Ok(v) => v,
             Err(e) => {
@@ -308,6 +295,58 @@ impl Plugins {
         };
         history.origin = own;
         Ok((value, kept))
+    }
+
+    /// One run of `command` on `prj`, with the next revision started for the released pages `start` first. Gives its
+    /// result, the ops of a command with a context body and the fixups that followed it.
+    #[allow(clippy::type_complexity)]
+    fn attempt(command: &Command, history: &History, prj: &mut Project, sync_ids: bool, args: &Map<String, Value>, start: Option<&[u64]>) -> (Result<Value, String>, Option<Vec<openecraft_core::engine::Op>>, Option<(Vec<String>, openecraft_core::routing3d::glands::Glands)>) {
+        let mut fixups = None;
+        let (result, ops) = match &command.ctx {
+            Some(body) => {
+                let mut ctx = Ctx::new(prj);
+                let mut result = match start {
+                    Some(pages) => ctx.edit(|p| {
+                        let author = p.info.creator.clone();
+                        openecraft_core::revision::start_next(p, pages, "", &author).map(|_| ())
+                    }),
+                    None => Ok(()),
+                }
+                .and_then(|()| body(&mut ctx, &Args(args)));
+                // The ids of new devices are part of the step (`device_ids`), not a leftover of it.
+                if sync_ids {
+                    result = result.and_then(|v| ctx.edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
+                }
+                // The fixups are part of the command's ops too, so they are no breach of TYPED.
+                if result.is_ok() {
+                    let before = history.committed();
+                    let mut done = None;
+                    let _ = ctx.edit(|p| {
+                        let kept = openecraft_core::structure_boxes::follow(p, before);
+                        let glands = openecraft_core::routing3d::glands::follow(p, before);
+                        // An identifier the renamed devices no longer use is dropped in this step, not in the next one.
+                        if sync_ids {
+                            p.sync_device_ids();
+                        }
+                        done = Some((kept, glands));
+                        Ok(())
+                    });
+                    fixups = done;
+                }
+                (result, Some(ctx.into_ops()))
+            }
+            None => {
+                let started = match start {
+                    Some(pages) => {
+                        let author = prj.info.creator.clone();
+                        openecraft_core::revision::start_next(prj, pages, "", &author).map(|_| ())
+                    }
+                    None => Ok(()),
+                };
+                (started.and_then(|()| (command.run)(prj, &Args(args))), None)
+            }
+        };
+        (result, ops, fixups)
     }
 
     /// Issues of all checks; a failing check is reported as error.

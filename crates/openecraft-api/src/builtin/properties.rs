@@ -658,7 +658,7 @@ fn arrange_symbol_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
         .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
         .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     if !prj.pages[pi].is_editable() {
-        return Err(tr("The page is released").into());
+        return Err(not_editable(prj, pi));
     }
     let sym = &mut prj.pages[pi].symbols[si];
     let slot = if kind == ArrangedKind::PinLabels { &mut sym.pin_text } else { &mut sym.contact_text };
@@ -725,7 +725,7 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
         .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     if !prj.pages[pi].is_editable() {
-        return Err(tr("The page is released").into());
+        return Err(not_editable(prj, pi));
     }
     let sym = &prj.pages[pi].symbols[si];
     // A property placed already keeps its text and gets the settings named.
@@ -759,6 +759,14 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sym = &prj.pages[pi].symbols[si];
     let text = props::text(prj, pi, sym, &sym.props[at]);
     Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
+}
+
+/// Why the symbols of page `pi` cannot change: a released page is refused with the pages the next revision unlocks.
+fn not_editable(prj: &Project, pi: usize) -> String {
+    match prj.pages[pi].locked {
+        true => openecraft_core::model::released::Refusal::of(prj, [prj.pages[pi].id]).refuse(),
+        false => tr("The page is released").into(),
+    }
 }
 
 fn rename_cable(prj: &mut Project, a: &Args) -> Result<Value, String> {

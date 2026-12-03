@@ -446,7 +446,6 @@ Page properties	페이지 속성
 Page templates	페이지 템플릿
 Page type	페이지 유형
 Page {}	페이지 {}
-Page {} is locked	페이지 {}이(가) 잠겨 있습니다
 Page {} of {}	{}/{} 페이지
 Page {}: {}	{} 페이지: {}
 Pages	페이지
@@ -685,7 +684,6 @@ The freestanding PV array {} stands outside the plot boundary	지상형 태양�
 The identifier must not be empty	식별자는 비워 둘 수 없습니다
 The long side of the modules along the rows	모듈의 긴 변을 열 방향으로
 The macro needs a name	매크로에 이름이 필요합니다
-The page is released	페이지가 릴리스되었습니다
 The project has no circuits fed from the mains	프로젝트에 전원에서 공급되는 회로가 없습니다
 The template has no parameter {}	템플릿에 매개 변수 {}이(가) 없습니다
 There is a connection symbol at this point already	이 지점에는 이미 연결 기호가 있습니다

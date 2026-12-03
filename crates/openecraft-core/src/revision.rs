@@ -326,16 +326,63 @@ pub fn next_name(prj: &Project) -> String {
     chars.into_iter().collect()
 }
 
+/// The pages as a revision keeps them.
+fn snapshot(prj: &Project) -> Snapshot {
+    Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()))
+}
+
 /// Creates a revision from the current pages. Without approval workflow it is
 /// released at once (the project revision becomes its name, a baseline is stored;
 /// with `lock` all pages are locked), otherwise it starts as a draft.
 pub fn create(prj: &mut Project, name: &str, date: &str, author: &str, description: &str, lock: bool) {
-    let pages = Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()));
+    let pages = snapshot(prj);
     let state = if prj.workflow.active() { State::Draft } else { State::Released };
     prj.revisions.push(Revision { name: name.into(), date: date.into(), author: author.into(), description: description.into(), pages, state, round: 0 });
     if state == State::Released {
         finish_release(prj, prj.revisions.len() - 1, lock);
     }
+}
+
+/// Starts the next revision as a draft so that the released pages `ids` can change: what they look like
+/// now stays in the last released revision (a page it does not hold yet is added there; without any
+/// released revision the pages are released as a revision of their own first, without the approval
+/// workflow, as the state to come back to), then the pages are unlocked. An open draft takes the
+/// changes. Pages a subproject holds stay locked. Returns the name of the revision that takes the changes.
+pub fn start_next(prj: &mut Project, ids: &[u64], date: &str, author: &str) -> Result<String, String> {
+    if let Some(sub) = ids.iter().find_map(|id| prj.subproject_holding(*id)) {
+        let page = prj.pages.iter().find(|p| prj.subproject_holding(p.id) == Some(sub)).map_or("", |p| p.name.as_str());
+        return Err(tr_fmt!("Page {} is out in subproject {}: insert or discard the subproject first", page, sub));
+    }
+    let open = open_revision(prj);
+    if let Some(i) = open.filter(|i| prj.revisions[*i].state == State::InReview) {
+        return Err(tr_fmt!("Revision {} is in review: withdraw it before changing released pages", prj.revisions[i].name));
+    }
+    let holds = |prj: &Project, id: u64| last_released(prj).is_some_and(|r| r.pages.0.iter().any(|p| p.id == id));
+    if last_released(prj).is_none() {
+        if let Some(i) = open {
+            return Err(tr_fmt!("Release revision {} first: nothing is released yet", prj.revisions[i].name));
+        }
+        let name = next_name(prj);
+        let (description, pages) = (tr("The released state before the changes").to_string(), snapshot(prj));
+        prj.revisions.push(Revision { name, date: date.into(), author: author.into(), description, pages, state: State::Draft, round: 0 });
+        finish_release(prj, prj.revisions.len() - 1, false);
+    } else if let Some(i) = prj.revisions.iter().rposition(|r| r.state == State::Released) {
+        let missing: Vec<Page> = crate::properties::pages_with_rows(prj).iter().filter(|p| ids.contains(&p.id) && !holds(prj, p.id)).cloned().collect();
+        Arc::make_mut(&mut prj.revisions[i].pages.0).extend(missing);
+    }
+    let name = match open_revision(prj) {
+        Some(i) => prj.revisions[i].name.clone(),
+        None => {
+            let name = next_name(prj);
+            let (description, pages) = (tr("Changes of released pages").to_string(), snapshot(prj));
+            prj.revisions.push(Revision { name: name.clone(), date: date.into(), author: author.into(), description, pages, state: State::Draft, round: 0 });
+            name
+        }
+    };
+    for pg in prj.pages.iter_mut().filter(|p| ids.contains(&p.id)) {
+        pg.locked = false;
+    }
+    Ok(name)
 }
 
 fn finish_release(prj: &mut Project, i: usize, lock: bool) {
@@ -344,7 +391,7 @@ fn finish_release(prj: &mut Project, i: usize, lock: bool) {
             pg.locked = true;
         }
     }
-    let pages = Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()));
+    let pages = snapshot(prj);
     let r = &mut prj.revisions[i];
     r.state = State::Released;
     r.pages = pages;
@@ -391,7 +438,7 @@ pub fn submit(prj: &mut Project, i: usize) -> Result<(), String> {
         Some(State::Draft | State::InReview) => {}
         _ => return Err(tr("Only revisions that are not released can be submitted").into()),
     }
-    let pages = Snapshot(Arc::new(crate::properties::pages_with_rows(prj).into_owned()));
+    let pages = snapshot(prj);
     let r = &mut prj.revisions[i];
     r.pages = pages;
     r.round += 1;

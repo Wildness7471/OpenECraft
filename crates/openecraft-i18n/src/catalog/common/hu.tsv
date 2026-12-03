@@ -449,7 +449,6 @@ Page properties	Oldaltulajdonságok
 Page templates	Oldalsablonok
 Page type	Oldaltípus
 Page {}	Oldal {}
-Page {} is locked	A(z) {} oldal zárolva van
 Page {} of {}	{}. oldal (összesen: {})
 Page {}: {}	{} oldal: {}
 Pages	Oldalak
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	A(z) {} szabadföl
 The identifier must not be empty	Az azonosító nem lehet üres
 The long side of the modules along the rows	A modulok hosszabb oldala a sorok mentén
 The macro needs a name	A makrónak névre van szüksége
-The page is released	Az oldal kiadva
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The template has no parameter {}	A sablonnak nincs {} paramétere
 There is a connection symbol at this point already	Ezen a ponton már van kapcsolati szimbólum
