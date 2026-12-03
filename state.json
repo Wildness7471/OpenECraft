@@ -162,6 +162,12 @@
    "on": {},
    "sha": "095079c51467e8c9a7133fad05c84a02efded5ec"
   },
+  "feat/typed-last-areas": {
+   "at": 1796292226.5356646,
+   "lane": "A",
+   "on": {},
+   "sha": "294de0a9dd88ad22344e9ec836a7ba89515f4378"
+  },
   "feat/typed-medium-areas": {
    "at": 1796287179.4476514,
    "lane": "A",
