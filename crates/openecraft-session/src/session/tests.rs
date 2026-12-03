@@ -1094,3 +1094,33 @@ fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_a
     let back = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
     assert_eq!(back.pages.iter().map(|p| p.function.clone()).collect::<Vec<_>>(), demo.pages.iter().map(|p| p.function.clone()).collect::<Vec<_>>());
 }
+
+#[test]
+fn an_edit_in_the_next_revision_is_one_undo_step_and_a_failing_one_changes_nothing() {
+    use openecraft_core::{ops, revision};
+    let mut prj = demo_project();
+    revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
+    let tag = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| !t.is_empty()).unwrap();
+    let refusal = ops::rename_released(&prj, &tag);
+    assert!(refusal.can_start_revision());
+    let mut s = Session::new(prj.clone(), None);
+    let steps = s.history.undo_steps();
+    let failed = s.edit_in_next_revision(openecraft_core::engine::Origin::Editor, "rename_device", &refusal, "2026-11-01", |_| Err::<(), _>("no".into()));
+    assert_eq!(failed, Err("no".to_string()));
+    assert_eq!((s.prj.clone(), s.history.undo_steps()), (prj.clone(), steps));
+    let (name, ()) = s
+        .edit_in_next_revision(openecraft_core::engine::Origin::Editor, "rename_device", &refusal, "2026-11-01", |p| {
+            ops::rename_device(p, &tag, "-Z99");
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(name, "B");
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    assert_eq!(s.prj.revisions[1].date, "2026-11-01");
+    assert!(s.prj.all_tags().iter().any(|t| t == "-Z99") && s.prj.pages.iter().any(|p| !p.locked) && s.prj.pages.iter().any(|p| p.locked));
+    let after = s.prj.clone();
+    s.undo();
+    assert_eq!(s.prj, prj);
+    s.redo();
+    assert_eq!(s.prj, after);
+}

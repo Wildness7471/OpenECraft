@@ -524,7 +524,7 @@ fn locked_pages_are_not_changed() {
     let mut s = new_session();
     s.project_mut().unwrap().pages[0].locked = true;
     let err = run(&mut s, "add_text", json!({ "page": "1", "x": 0, "y": 0, "text": "x" })).unwrap_err();
-    assert_eq!(err, "Page 1 is locked");
+    assert!(err.contains("released pages 1") && err.contains("start_revision"), "{err}");
 }
 
 #[test]

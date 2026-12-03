@@ -1224,7 +1224,13 @@ pub fn plan_rename(prj: &Project, aspect: Aspect, old: &str, new: &str) -> Resul
             renames.push((tag.clone(), to));
         }
     }
-    let count = renames.len() + prj.pages.iter().filter(|pg| renamed(aspect, Dt::of_page(pg).get(aspect), old, new).is_some()).count();
+    let on_page = |pg: &Page| renamed(aspect, Dt::of_page(pg).get(aspect), old, new).is_some();
+    let count = renames.len() + prj.pages.iter().filter(|pg| on_page(pg)).count();
+    // A released page that holds a renamed identifier or a renamed device changes: the next revision takes the rename.
+    let released = crate::model::released::Refusal::of(prj, prj.pages.iter().filter(|pg| on_page(pg) || pg.symbols.iter().any(|s| renames.iter().any(|(from, _)| *from == s.tag))).map(|pg| pg.id));
+    if !released.is_empty() {
+        return Err(released.refuse());
+    }
     Ok(DeviceRenames { renames, count })
 }
 

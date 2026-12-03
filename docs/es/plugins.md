@@ -246,6 +246,12 @@ crea una comprobación que solo se ejecuta de nuevo cuando cambia su parte del p
 (lo que devuelve `read`). El título de una herramienta es su nombre en palabras
 (`set_spares`: *Set spares*).
 
+Cada comando integrado con el efecto `change` toma el parámetro `start_revision` (`openecraft_api::START_REVISION`, en la
+descripción del comando): cuando el cambio editaría páginas liberadas, el host inicia la revisión siguiente justo para
+esas páginas y ejecuta el comando otra vez, en el mismo paso de deshacer; sin él el comando falla con un error que nombra
+las páginas y el parámetro. Un comando rechaza páginas liberadas con `openecraft_core::model::released::Refusal`
+(`refuse()` es el texto del error); un plugin en Rust o externo solo tiene el parámetro si lo declara él mismo.
+
 `describe` se pide una vez cuando se carga el plugin; las comprobaciones se ejecutan tras
 cada cambio del proyecto en el editor, por lo que deben responder con rapidez. Los ajustes
 de comprobación del proyecto se aplican también a las incidencias de los plugins: una

@@ -1193,6 +1193,8 @@ Page order	Ordinea paginilor
 Page property of the property database (by key)	Proprietate de pagină din baza de date de proprietăți (după cheie)
 Page structure (=A1+CAB1)	Structura paginii (=A1+CAB1)
 Page {} has no single-line symbols	Pagina {} nu are simboluri monofilare
+Page {} is locked	Pagina {} este blocată
+Page {} is out in subproject {}: insert or discard the subproject first	Pagina {} este scoasă în subproiectul {}: mai întâi reinserați subproiectul sau renunțați la el
 Page {} is released: unlock it to rename its devices	Pagina {} este aprobată: deblocați-o pentru a-i redenumi dispozitivele
 Page {} shows an enclosure that no longer exists	Pagina {} afișează o carcasă care nu mai există
 Page {}: its enclosure no longer exists	Pagina {}: carcasa sa nu mai există

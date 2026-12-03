@@ -449,7 +449,6 @@ Page properties	Właściwości strony
 Page templates	Szablony stron
 Page type	Typ strony
 Page {}	Strona {}
-Page {} is locked	Strona {} jest zablokowana
 Page {} of {}	Strona {} z {}
 Page {}: {}	Strona {}: {}
 Pages	Strony
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Naziemne pole PV {
 The identifier must not be empty	Identyfikator nie może być pusty
 The long side of the modules along the rows	Dłuższy bok modułów wzdłuż rzędów
 The macro needs a name	Makro wymaga nazwy
-The page is released	Strona jest wydana
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The template has no parameter {}	Szablon nie ma parametru {}
 There is a connection symbol at this point already	W tym punkcie jest już symbol połączenia

@@ -691,7 +691,6 @@ Page name (default: next number)	Nome da página (padrão: próximo número)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Página do destino: full (padrão) ou local (número na seção se ambas as páginas estiverem na mesma seção)
 Page template (list_page_templates) instead of kind	Modelo de página (list_page_templates) em vez de kind
 Page {} is generated and cannot be edited	A página {} é gerada e não pode ser editada
-Page {} is out in subproject {}: insert or discard the subproject first	A página {} está fora no subprojeto {}: insira ou descarte primeiro o subprojeto
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Páginas com sufixo (3.a) continuam subpáginas da página anterior (padrão true)
 Panel layout checks	Verificações do layout do painel
 Panel manufacturing	Fabricação de painéis
@@ -1009,6 +1008,7 @@ The message text, kept for the list of accepted messages	O texto da mensagem, ma
 The name must not be empty	O nome não pode ficar vazio
 The number of copies must be between 1 and 100	O número de cópias deve estar entre 1 e 100
 The number of cores must be from 1 to 60	O número de veias deve estar entre 1 e 60
+The page is released	A página está liberada
 The plinth height must not be negative	A altura da base não pode ser negativa
 The plot frame {} is in use	A moldura de plotagem {} está em uso
 The plugin program did not answer within {} s and was stopped	O programa do plug-in não respondeu em {} s e foi interrompido

@@ -1167,6 +1167,8 @@ Page order	ページ順序
 Page property of the property database (by key)	プロパティデータベースのページプロパティ (キーで指定)
 Page structure (=A1+CAB1)	ページ構造 (=A1+CAB1)
 Page {} has no single-line symbols	ページ {} には単線シンボルがありません
+Page {} is locked	ページ {} はロックされています
+Page {} is out in subproject {}: insert or discard the subproject first	ページ {} はサブプロジェクト {} に取り出されています: 先にサブプロジェクトを戻すか破棄してください
 Page {} is released: unlock it to rename its devices	ページ {} はリリース済みです。デバイスの名前を変更するにはロックを解除してください
 Page {} shows an enclosure that no longer exists	ページ {} に存在しないエンクロージャーが表示されています
 Page {}: its enclosure no longer exists	ページ {}: エンクロージャーが存在しなくなりました

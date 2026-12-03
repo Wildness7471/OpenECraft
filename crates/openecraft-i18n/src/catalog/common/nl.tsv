@@ -449,7 +449,6 @@ Page properties	Pagina-eigenschappen
 Page templates	Paginasjablonen
 Page type	Paginatype
 Page {}	Pagina {}
-Page {} is locked	Pagina {} is vergrendeld
 Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV
 The identifier must not be empty	De aanduiding mag niet leeg zijn
 The long side of the modules along the rows	De lange zijde van de modules langs de rijen
 The macro needs a name	De macro heeft een naam nodig
-The page is released	De pagina is vrijgegeven
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
 The template has no parameter {}	De sjabloon heeft geen parameter {}
 There is a connection symbol at this point already	Op dit punt is al een verbindingssymbool

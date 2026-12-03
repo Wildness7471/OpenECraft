@@ -271,7 +271,7 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if !prj.all_tags().iter().any(|t| t == old) && !prj.unplaced_tags().any(|t|t==old) {
         return Err(tr_fmt!("No device {}", old));
     }
-    if let Some(problem) = ops::rename_problem(prj, old, new) {
+    if let Some(problem) = ops::rename_problem_typed(prj, old, new) {
         return Err(problem);
     }
     ops::rename_device(prj, old, new);

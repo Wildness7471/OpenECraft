@@ -1705,7 +1705,7 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
         Object::Page(id) => {
             let page_i = prj.pages.iter().position(|p| p.id == *id).ok_or_else(missing)?;
             if prj.pages[page_i].locked {
-                return Err(tr("The page is released").into());
+                return Err(crate::model::released::Refusal::of(prj, [*id]).refuse());
             }
             if let Some(kind) = key.strip_prefix("page.").and_then(crate::structure::page_aspect).filter(|k| key == format!("page.{}", k.key)) {
                 let code = crate::structure::check_code(kind, &v)?;
