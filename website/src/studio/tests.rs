@@ -379,3 +379,19 @@ fn the_console_runs_the_meter_cabinet_wizard() {
     let rules = ok(&mut s, "run", "grid_requirements");
     assert!(rules.as_str().unwrap().contains("Stromnetz Berlin"));
 }
+
+#[test]
+fn the_state_after_an_edit_equals_a_fresh_analysis() {
+    let mut s = studio();
+    let tag = s.session.index.sorted_tags().into_iter().find(|t| t.contains("-K")).cloned().expect("a contactor");
+    s.run(&format!("rename_device --old {tag} --new=-K77")).unwrap();
+    s.settle();
+    let fresh = openecraft_core::analysis::Analysis::build(&s.session.prj);
+    let state = ok(&mut s, "state", "");
+    assert_eq!(state["connections"], fresh.connections.len());
+    assert_eq!(state["wires"], fresh.wiring.len());
+    let shown = s.session.analysis.issues.iter().filter(|i| !i.accepted).count();
+    let mut checked = s.plugins.check(&s.session.prj, &fresh);
+    checked.retain(|i| !i.accepted);
+    assert_eq!(shown, checked.len());
+}
