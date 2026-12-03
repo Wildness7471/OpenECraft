@@ -3658,6 +3658,7 @@ dependencies = [
  "openecraft-i18n",
  "openecraft-parts",
  "openecraft-scan",
+ "openecraft-session",
  "openecraft-store-sqlite",
  "serde",
  "serde_json",

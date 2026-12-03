@@ -95,8 +95,8 @@ fn write_or_return(a: &Args, content: String) -> Result<Value, String> {
 }
 
 fn export(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let an = s.analysis()?;
     let prj = s.legacy_mut()?;
-    let an = openecraft_analysis::builtin_analysis(prj);
     if a.req("connector") == "exchange" {
         return write_or_return(a, integration::exchange(prj, &an));
     }
@@ -123,13 +123,13 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
         (None, Some(path)) => integration::decode(c, &std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?)?,
         (None, None) => return Err(tr_fmt!("Missing parameter: {}", "path")),
     };
+    let an = s.analysis()?;
     let prj = s.legacy_mut()?;
     let mut map = match a.str("profile") {
         Some(name) => prj.integration.profile(name).ok_or_else(|| tr_fmt!("No profile named {}", name))?.mapping.clone(),
         None => BTreeMap::new(),
     };
     map.extend(mapping(a));
-    let an = openecraft_analysis::builtin_analysis(prj);
     let preview = integration::import(prj, &an, c, &text, &map)?;
     let applied = if a.flag("apply") { Some(integration::apply(prj, &an, c, &preview.changes, a.flag("overwrite"), a.str("date").unwrap_or_default())) } else { None };
     Ok(json!({
