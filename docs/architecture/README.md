@@ -26,7 +26,7 @@ the same things is collected in [eplan-reference/structure.md](../eplan-referenc
 | Measured | Speed budgets are enforced in CI |
 | Clean room | EPLAN informs concepts only ([CONTRIBUTING.md](../../CONTRIBUTING.md)) |
 
-Not planned: CRDTs (a host or server orders edits), Postgres before an enterprise needs it, and instant
+Not planned: CRDTs (a host or server orders edits), a database as the project store ([ADR 0015](../adr/0015-json-project-store.md)), and instant
 whole-project studies (they run as background jobs).
 
 The target has three layers. Front ends send **operations** to the engine. The engine applies them to the **object

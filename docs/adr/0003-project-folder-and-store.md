@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted 2026-11-30; the database parts paused 2026-12-03 for [0015](0015-json-project-store.md) (proposed) |
+| **Status** | Accepted 2026-11-30; the database parts superseded 2026-12-03 by [0015](0015-json-project-store.md) |
 | **Roadmap item** | [0.3](../roadmap/phase-0-decisions.md#0-3) |
 
 ## Context
@@ -52,11 +52,11 @@ is the working format, and features that need a database are built in SQL behind
 formats also stay a writable store with a smaller, declared feature set is decision
 [0.17](../roadmap/decisions.md#d-0-17), decided by [ADR 0014](0014-store-capabilities.md).
 
-## Paused 2026-12-03
+## Superseded in part 2026-12-03
 
-[ADR 0015](0015-json-project-store.md) (proposed) would replace `project.oecdb` with the project's JSON files; until
-it is decided, nothing new is built on the database. The rest of this ADR carries on either way: the project folder, `Name.oecproj`, library items, documents and models as files, `ProjectStore` and
-`.oecz`.
+[ADR 0015](0015-json-project-store.md) replaces `project.oecdb`, `backup.oecdb` and the SQL features with the
+project's JSON files, an operation journal and features built on files. The rest of this ADR stands: the project
+folder, `Name.oecproj`, library items, documents and models as files, `ProjectStore` and `.oecz`.
 
 ## Links
 

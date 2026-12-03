@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed 2026-12-02; until it is decided, SQLite work is paused ([storage pause](../roadmap/progress/README.md#storage-pause-2026-12-03-decision-018-proposed)) |
+| **Status** | Accepted 2026-12-03 (proposed 2026-12-02); no SQLite project store is built ([JSON store only](../roadmap/progress/README.md#json-store-only-decision-018)) |
 | **Roadmap item** | [0.18](../roadmap/phase-0-decisions.md#0-18) |
 
 ## Context
@@ -17,10 +17,11 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 
 - **Connections are derived, never stored.** A wire is drawn geometry on its page; `Analysis` builds the netlist,
   connections, wiring and reports in memory. Storage has no effect on their speed.
-- **Measured** on the 500-page, 20,000-device project of `storage/folder/tests.rs` (release build, 4 cores): the full
-  netlist builds in 10 ms and a full analysis in about 350 ms; a split project saves one changed page in 99 ms and
-  one changed device in 191 ms, writing only that file; it opens in 1.3 s (22,561 files) against 0.45 s for the single
-  `.oec` file.
+- **Measured** on the 500-page, 20,000-device project of `storage/folder/tests.rs` (release build, 4 cores, 2 to 3
+  runs, [storage.md](../architecture/storage.md#speed-of-the-storage-layer)): the full netlist builds in 10 to 11 ms
+  and a full analysis in 0.35 to 0.6 s; a split project saves one changed page in 99 to 141 ms and one changed
+  device in 191 to 295 ms, writing only that file; it opens in 1.3 to 1.9 s (22,561 files) against 0.45 to 0.66 s
+  for the single `.oec` file.
 - **Nothing a database offers is impossible with files.** Every database feature on the roadmap has a file-based
   equivalent (table below). The cost is building some of it ourselves, mainly the operation journal and an open
   cache.
@@ -31,15 +32,30 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   `pages/`, `data/`, beside `library/`, `documents/` and `models/` as before. `.oec` (one file) and `.oecz` (an
   archive) are the same project in one file. There is no SQLite project store.
 - **Readable diffs.** Records are keyed and named by ObjectId ([ADR 0001](0001-object-ids.md)), not by tag, so a
-  rename changes one value. Every file is written with one object per line (a symbol, a wire, a property), in a
-  fixed key order, so a change is a one-line diff and the merge driver merges by line and record. Files are not split
-  finer than one per page and one per record: more files make opening slower, and lines already give per-object
-  diffs and merges.
+  rename changes one value; IDs are written `"client.counter"` (`"3.17"`). Every file is written in one canonical form: one property per line everywhere, symbols and
+  wires included, points inline (`[120, 80]`) and a list of points one point per line, a fixed key order and
+  defaults left out; length never changes the layout. A change is a one-line diff and the merge driver merges by
+  line and record. Dense numeric data such as meshes stays in native files.
+- **Few files.** Records are grouped 16 of a kind to a file by default, by kind blocks: a block of IDs reserved for the kind
+  from the client's counter (`data/devices/0.0-15.json`, one group per
+  client number; a project setting per kind of 1, 16, 64 or 256), a record above 64 KB alone; a page is two files, its engineering content (`pages/<id>.json`: symbols,
+  wires, definition points, everything a check, report or connection reads) and, only when it has any, its drawn
+  content (`pages/<id>.graphics.json`). A 2,000-page project with 80,000 devices has about 7,000 files instead of
+  84,000 (2,000 page files and 5,000 device files). Objects are not split into files of their own: lines already give per-object diffs and merges. Plan
+  [3.25](../roadmap/plans/3-25-readable-files.md).
 - **Operations are journalled at once and folded into the files later.** An operation is applied in memory
   ([ADR 0002](0002-operations-write-path.md)) and appended within milliseconds by a writer thread to the operation
   journal (`journal/`, JSON lines, flushed per operation). The changed files are written after a short idle time,
-  on Save and on close, all together through the existing multi-file save journal. A crash loses nothing: the next
-  open replays the journal. Git sees only the files; `journal/` is ignored.
+  on Save and on close, all together through the existing multi-file save journal, which also records the number of
+  the last folded operation and the hashes of the files. A crash loses nothing: the next open replays the operations
+  after that number if the files still match those hashes, and otherwise merges or asks. Operations hold final
+  values, so a replay is idempotent; a torn last line is ignored; folded operations move to `history/`, so the
+  journal stays small.
+- **Git sees only the project.** The folder's `.gitignore` lists `journal/`, `.cache/`, `.session`, `.lock`,
+  `output/` and `backup.oecz`. The history is part of the project (decided 2026-12-03): `history/` is committed, in
+  plain JSON lines that git compresses, one segment per client and editing session, so two branches never append
+  to the same file. It holds deleted content and author names: exports without history and a clean-up command
+  (3.15) remove them where a project is handed on.
 - **One writer.** In every mode exactly one engine writes the files: the app alone, the host of a shared session
   ([ADR 0008](0008-network-share-collaboration.md)) or the server. Co-authoring and object locks
   ([ADR 0016](0016-object-locks.md)) live in that engine, not in the files.
@@ -48,9 +64,9 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 | Feature | How |
 | --- | --- |
 | Crash safety | Operation journal plus the save journal over the files of one save |
-| Full history, audit, undo across sessions | Closed journal segments move to `history/`, compressed and hash-chained, as designed |
+| Full history, audit, undo across sessions | Folded operations move to `history/` (committed to git), one segment per client and session, each naming the hash of the segment it follows |
 | Revisions and comparisons | A snapshot is the list of file hashes at the revision; unchanged files are shared, changed ones kept once by hash |
-| Fast open | `.cache/open.bin`, a binary image of the model checked against the file hashes, plus pages loaded on demand |
+| Fast open | `.cache/open.bin`, a binary image of the model checked against the size and change time of each file (from the folder listing) and the hash of any file whose size or time changed, plus pages loaded on demand |
 | Queries and search | In-memory indexes; search across projects through a rebuildable index in `.cache/` |
 | Integrity | Hashes and a JSON check on open, `check_project_data`, and a daily `.oecz` backup |
 | Branches | Git branches with the merge driver; in-editor branches as an operation journal applied to a copy |
@@ -62,9 +78,9 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
 - **`openecraft-store-sqlite`** only converts `project.oecdb` folders made by builds of `arch/next` back to files, and
   is removed one release later.
 
-- **Flexible for both until it is decided.** Everything above `ProjectStore` stays store-neutral: operations on
-  objects keyed by ObjectId, no SQL or file paths outside the stores, no feature for one store only, one conformance
-  suite over every store. Whichever store is chosen, the engine does not change.
+- **Store-neutral engine.** Everything above `ProjectStore` stays independent of the files: operations on objects
+  keyed by ObjectId, no file paths outside the stores, one conformance suite over every store (memory, folder,
+  archive, the browser's).
 
 ## Consequences
 
@@ -87,6 +103,10 @@ What a database would add was checked against the code (upstream `984c1f4`, 2026
   hundreds of thousands of files and open far slower, above all on Windows; one object per line gives the same diffs.
 - **Single-line JSON files (today's split format).** Smallest files, but a one-symbol change shows as a changed page
   in GitHub Desktop and pull requests.
+- **One file per record (today's split format).** A record never shares a file, but 80,000 devices are 80,000 files,
+  which make git, sync tools, virus scanners and opening without the cache slow (6 times the `git clone` of groups
+  of 16, measured); groups by ID range keep the path stable with 16 times fewer files. It stays available as group
+  size 1.
 
 ## Links
 

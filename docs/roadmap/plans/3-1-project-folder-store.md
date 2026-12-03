@@ -6,9 +6,9 @@ Design: [ADR 0003](../../adr/0003-project-folder-and-store.md), [storage.md](../
 [versions.md](../../architecture/versions.md). Decisions used: 0.3, 0.6 (format 3, forward only), 0.8 (browser = OPFS,
 later). Base: branch `feat/object-ids-format-3` (item 2.1), assumed merged first.
 
-**Proposed 2026-12-02 by decision [0.18](../decisions.md#d-0-18) ([ADR 0015](../../adr/0015-json-project-store.md)),
-not decided; until then the [storage pause](../progress/README.md#storage-pause-2026-12-03-decision-018-proposed) holds:**
-the JSON files would be the one store. PR 1 to 9 stand; PR 10 (the folder on `project.oecdb`) is undone by PR 11, and the
+**Changed 2026-12-03 by decision [0.18](../decisions.md#d-0-18) ([ADR 0015](../../adr/0015-json-project-store.md),
+accepted; [JSON store only](../progress/README.md#json-store-only-decision-018)):** the JSON files are the one store.
+PR 1 to 9 stand; PR 10 (the folder on `project.oecdb`) is undone by PR 11, and the
 SQLite parts of the target below (`project.oecdb`, `backup.oecdb`, WAL) are replaced by the split files, the operation
 journal (3.26) and a daily `.oecz` backup.
 
@@ -146,11 +146,11 @@ operation"), `CHANGELOG.md`, translated `docs/{de,fr,es}` for user-facing docs, 
 
 - PR 1 first. Then PR 2 and PR 3 in parallel (different crates). PR 4 needs 1 and 3. PR 5 needs 2 and 4. PR 6 needs 3.
   PR 7 needs 4. PR 8 needs 4 and runs parallel to 5-7. PR 9 trails. PR 10 needs 4 to 8 and
-  comes before 3.2's suite over every store, 3.17 and 3.18, which build on the folder's database.
+  comes before 3.2's suite over every store, 3.17 and 3.18, which were to build on the folder's database (PR 11 undoes PR 10, decision 0.18).
 - **Other items:** 2.1 (row keys become ObjectIds; before it, record keys as in `split`; PR 1-3 can start now but rebase onto
   format 3 before PR 4). 0.8 / 3.14 (browser backend; here only `MemoryStore` and the existing IndexedDB path). 2.3 (swap the
   changeset source from diffing to operations; no store API change expected). 2.10 (raw JSON rows already carry unknown
-  fields). 3.4 / ADR 0006 (standards folders). 3.15, 3.17, 3.18, 3.19 build on `ops`, `snapshots` and `backup.oecdb`.
+  fields). 3.4 / ADR 0006 (standards folders). 3.15, 3.17, 3.18, 3.19 were planned on `ops`, `snapshots` and `backup.oecdb`; since 0.18 they build on the operation journal and the files.
 - Unblocks 3.3, 3.10, 3.12, 3.14-3.19 and 2.11.
 
 ## Risks
@@ -182,6 +182,7 @@ glyph and catalog tests.
 
 1. May PR 1-3 start before 2.1 merges and rebase later, or should they wait?
 2. Is a first schema of raw JSON rows mirroring the split format (proposed) acceptable, with typed columns coming in 2.x and 3.4?
+   Moot since [0.18](../decisions.md#d-0-18): there is no SQLite schema.
 3. Should the split folder (`.oecp`) stay a supported project format, or become import and export only once PR 5 lands?
    Decided by [0.17](../decisions.md#d-0-17): it stays a writable store with fewer capabilities (item 3.24). Changed by
    [0.18](../decisions.md#d-0-18): the split files are the only store (PR 11).

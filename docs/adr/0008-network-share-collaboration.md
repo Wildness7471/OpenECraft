@@ -51,9 +51,17 @@ On a shared folder, **the app of one user hosts the session and the others join 
 
 ## Review 2026-12-02
 
-The decision also stands with [ADR 0015](0015-json-project-store.md) (proposed): the host is still the only writer, of the project's
+The decision also stands with [ADR 0015](0015-json-project-store.md) (accepted 2026-12-03): the host is still the only writer, of the project's
 JSON files and operation journal instead of a database, and an atomic rename replaces SQLite's exclusive mode. A
 takeover replays the old host's journal. [ADR 0016](0016-object-locks.md) adds object locks held by the host.
+
+Decided 2026-12-03: the session number and an atomic rename alone do not stop a host that stalls after its check
+from finishing a write after a takeover. The host therefore keeps `.session` open with an exclusive lock that the
+file server enforces, and a takeover waits until the server has dropped the stalled host (slower takeover, never two
+writers); every save also checks the session number. The host writes its state into `.session` (computer, user,
+client number, session number, heartbeat, last folded operation, journal segment, save in progress, address,
+version) so the next host knows where it stands, and a takeover is recorded there. 5.11 proves it with a failure
+test: a host stalled in the middle of a save cannot change a file after the takeover.
 
 ## Links
 

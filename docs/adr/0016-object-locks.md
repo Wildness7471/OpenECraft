@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed 2026-12-02 |
+| **Status** | Accepted 2026-12-03 (proposed 2026-12-02) |
 | **Roadmap item** | [0.19](../roadmap/phase-0-decisions.md#0-19) |
 
 ## Context
@@ -34,6 +34,16 @@ the engine writes the page file with both changes.
   are refused with the list of holders. Released revisions stay write-protected.
 - **Without a session** (offline edits replayed later, branches, git merges) there is nothing to lock: the rule per
   property of collaboration.md decides, and the user is told.
+
+## Feasibility (checked 2026-12-03, upstream `984c1f4`)
+
+The project server already has what object locks need, keyed by page: `Sessions::lock` in
+`project-server/src/sessions.rs` takes all targets of a request or none, a session keeps its locks alive by heartbeat
+and loses them when it ends, and `collab::Target` names what is locked (`Project`, `Page(id)`). Object locks add a
+target `Object(ObjectId)` and an index from ObjectId to holder (today's `locks()` scans every session, which is fine
+for pages, not for thousands of objects). They need ObjectIds on every object (2.1, 2.2) and operations that name the
+objects they change (2.3), so the writer can check each operation against the table. Item 5.17 builds them; the page
+locks of today's server stay until it ships.
 
 ## Consequences
 

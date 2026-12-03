@@ -284,7 +284,7 @@ class Lanes(unittest.TestCase):
 
     def test_the_storage_pause_keeps_sqlite_work_out(self):
         self.both_alive()
-        pause = "# Progress\n\n## Storage pause (2026-12-03)\n\nNo SQLite work.\n"
+        pause = "# Progress\n\n## JSON store only (decision 0.18)\n\nNo SQLite work.\n"
         self.commit("docs/architecture-first", {"docs/roadmap/progress/README.md": pause})
         self.commit("feat/sql", {"crates/openecraft-store-sqlite/src/ops.rs": "fn ops() {}\n"})
         self.commit("feat/caller", {"cli.rs": "use openecraft_store_sqlite::SqliteStore;\n"})
