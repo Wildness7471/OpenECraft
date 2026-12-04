@@ -314,7 +314,14 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {},
+ "ready": {
+  "sync/upstream-2026-12-04": {
+   "at": 1796402445.9742258,
+   "lane": "B",
+   "on": {},
+   "sha": "fc779b0c7fec5845cb5c38f337b1dd5b576758c2"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
