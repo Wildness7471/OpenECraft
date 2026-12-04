@@ -147,7 +147,7 @@ impl Plugin for ProjectExports {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        reg.exporters.extend(openecraft_core::exporters::builtin());
+        reg.exporters.extend(openecraft_formats::exporters::builtin());
         Ok(())
     }
 }

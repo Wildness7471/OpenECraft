@@ -2,8 +2,8 @@
 //! DXF code: the drawing is converted with `acadrust`, so pages, NC data and imported
 //! drawings look exactly like their DXF counterparts.
 
-use crate::dxf_import::{self, DxfImport, DxfOptions};
-use crate::model::Project;
+use openecraft_core::dxf_import::{self, DxfImport, DxfOptions};
+use openecraft_core::model::Project;
 use acadrust::types::DxfVersion;
 use acadrust::{DwgReadOptions, DwgReader, DwgWriter, DxfReader, DxfWriter};
 use openecraft_i18n::{tr, tr_fmt};
@@ -41,20 +41,20 @@ pub fn to_dxf(dwg: &[u8]) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&dxf).replace("\r\n", "\n"))
 }
 
-/// Pages as one DWG drawing, side by side like [`crate::dxf::pages_dxf`].
+/// Pages as one DWG drawing, side by side like [`openecraft_core::dxf::pages_dxf`].
 pub fn pages_dwg(prj: &Project, pages: &[usize]) -> Result<Vec<u8>, String> {
-    from_dxf(&crate::dxf::pages_dxf(prj, pages))
+    from_dxf(&openecraft_core::dxf::pages_dxf(prj, pages))
 }
 
 /// Pages as one DWG drawing, drawn with the host's analysis.
-pub fn pages_dwg_with(prj: &Project, an: &crate::analysis::Analysis, pages: &[usize]) -> Result<Vec<u8>, String> {
-    from_dxf(&crate::dxf::pages_dxf_with(prj, an, pages))
+pub fn pages_dwg_with(prj: &Project, an: &openecraft_core::analysis::Analysis, pages: &[usize]) -> Result<Vec<u8>, String> {
+    from_dxf(&openecraft_core::dxf::pages_dxf_with(prj, an, pages))
 }
 
 /// NC data of a sheet of an enclosure (face or leaf of the door) as DWG, like
-/// [`crate::production::nc_dxf`].
-pub fn nc_dwg(prj: &Project, enc: usize, sheet: impl Into<crate::panel::Sheet>) -> Result<Vec<u8>, String> {
-    from_dxf(&crate::production::nc_dxf(prj, enc, sheet))
+/// [`openecraft_core::production::nc_dxf`].
+pub fn nc_dwg(prj: &Project, enc: usize, sheet: impl Into<openecraft_core::panel::Sheet>) -> Result<Vec<u8>, String> {
+    from_dxf(&openecraft_core::production::nc_dxf(prj, enc, sheet))
 }
 
 /// Inserts a DWG drawing as a new schematic page after `after` (see

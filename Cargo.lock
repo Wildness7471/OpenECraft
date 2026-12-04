@@ -3540,6 +3540,7 @@ dependencies = [
  "openecraft-client",
  "openecraft-core",
  "openecraft-edz",
+ "openecraft-formats",
  "openecraft-i18n",
  "openecraft-parts",
  "openecraft-scan",
@@ -3560,6 +3561,7 @@ name = "openecraft-api"
 version = "0.1.4"
 dependencies = [
  "openecraft-core",
+ "openecraft-formats",
  "openecraft-i18n",
  "serde",
  "serde_json",
@@ -3622,6 +3624,7 @@ dependencies = [
  "openecraft-client",
  "openecraft-core",
  "openecraft-edz",
+ "openecraft-formats",
  "openecraft-i18n",
  "openecraft-parts",
  "openecraft-scan",
@@ -3650,16 +3653,11 @@ dependencies = [
 name = "openecraft-core"
 version = "0.1.4"
 dependencies = [
- "acadrust",
- "epaint_default_fonts",
  "miniz_oxide 0.8.9",
  "openecraft-base",
- "openecraft-fonts",
  "openecraft-i18n",
- "openecraft-jt",
  "openecraft-parts",
  "openecraft-query",
- "openecraft-xt",
  "png 0.18.1",
  "rstar",
  "serde",
@@ -3684,6 +3682,22 @@ dependencies = [
 [[package]]
 name = "openecraft-fonts"
 version = "0.1.4"
+
+[[package]]
+name = "openecraft-formats"
+version = "0.1.4"
+dependencies = [
+ "acadrust",
+ "epaint_default_fonts",
+ "miniz_oxide 0.8.9",
+ "openecraft-core",
+ "openecraft-fonts",
+ "openecraft-i18n",
+ "openecraft-jt",
+ "openecraft-xt",
+ "png 0.18.1",
+ "serde_json",
+]
 
 [[package]]
 name = "openecraft-i18n"
@@ -3832,6 +3846,7 @@ dependencies = [
  "monstertruck-modeling",
  "monstertruck-topology",
  "openecraft-core",
+ "openecraft-formats",
  "openecraft-parts",
  "openecraft-xt",
  "parasolid-core",
@@ -3904,6 +3919,7 @@ dependencies = [
  "openecraft-canvas",
  "openecraft-core",
  "openecraft-edz",
+ "openecraft-formats",
  "openecraft-i18n",
  "openecraft-parts",
  "openecraft-session",

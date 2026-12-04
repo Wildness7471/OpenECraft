@@ -715,8 +715,8 @@ impl App {
     pub(super) fn import_drawing(&mut self, ctx: &egui::Context, loaded: &Loaded) {
         let name = io::short_name(&loaded.name);
         let description = name.rsplit_once('.').map(|x| x.0).unwrap_or(name).to_string();
-        let is_dwg = openecraft_core::dwg::is_dwg(&loaded.bytes);
-        match openecraft_core::dwg::import_drawing(self.session.prj.legacy_mut(), &loaded.bytes, &description, self.session.page, Default::default()) {
+        let is_dwg = openecraft_formats::dwg::is_dwg(&loaded.bytes);
+        match openecraft_formats::dwg::import_drawing(self.session.prj.legacy_mut(), &loaded.bytes, &description, self.session.page, Default::default()) {
             Ok(r) => {
                 self.goto(r.page, 0);
                 let page = self.session.prj.pages[r.page].name.clone();

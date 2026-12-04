@@ -12,7 +12,9 @@ openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
                   ├─► openecraft-base (foundations of the model; i18n, parts)
-                  └─► openecraft-core (re-exports openecraft-base) ─► openecraft-api ─► editor, cli
+                  └─► openecraft-core (re-exports openecraft-base) ─► openecraft-formats (PDF, DWG, 3D exports; + fonts, jt, xt)
+                           │                                  └─► openecraft-api ─► editor, cli
+                           └─► project-server, view, session, ... (no acadrust, no fonts)
                            │                 ▲
 openecraft-client ─► openecraft-ui ──────────┘ (editor, parts-manager)
 openecraft-core ─► openecraft-store-sqlite (ProjectStore in SQLite, native only; also i18n for its error texts)
@@ -66,6 +68,21 @@ openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of t
   lookup) live in `openecraft_client::vault`. The editor (`openecraft/src/vault.rs`) runs
   the jobs in the background, the command line (`cli/src/vault.rs`) blocking; item
   links reach the project through the PLM connector of `openecraft_core::integration`.
+
+## Formats outside `openecraft-core`
+
+`openecraft-formats` holds the output and exchange formats with heavy dependencies:
+`pdf` (with the fonts it embeds and the PNG decoder), `dwg` (`acadrust`), `export3d` (glTF,
+STEP, IGES, IFC, JT, Parasolid XT; the 3D scene they write stays in core as
+`openecraft_core::export3d`) and `exporters` (their registry entries; `exporters::builtin()`
+is the list of core with these inserted at their places in File › Export, and the plugin
+`project_exports` of `openecraft-api` registers it). It reads core (project, analysis,
+drawing code) and core never refers back, so a crate that draws nothing (the servers, the
+view and the session) builds without `acadrust`, the font crates, `openecraft-jt` and
+`openecraft-xt`; `core_does_not_depend_on_the_heavy_formats` pins that. Where core needs
+a PDF it takes the writer from its caller (`ArchiveOptions::pdf`, `Batch::apply_to_file`).
+`FORMATS_RULES` pins what each module takes from core, `BASE_RULES` the rules among the
+modules of `openecraft-base` (both in `openecraft/src/conventions/tests.rs`).
 
 ## Layers inside `openecraft-core`
 
@@ -125,8 +142,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    built-in importers of project files of other programs as `Importer` entries), `ext`
    (the registry kinds), `cross_select` (what a selection on a page is in the panel layout
    and back: cross-select mode, Show in schematic).
-7. Output and exchange formats: `render`, `svg`, `pdf`, `dxf`, `dxf_import`, `dwg`,
-   `export3d`, `aml`, `integration`, `kbl` (harness data as KBL / VDA 4964),
+7. Output and exchange formats: `render`, `svg`, `dxf`, `dxf_import`,
+   `export3d` (the 3D scene of the panel layout; its files are in `openecraft-formats`), `aml`, `integration`, `kbl` (harness data as KBL / VDA 4964),
    `harness_export` (harness interface: JSON, wire processing list, 3D bundle), `wire_machines`
    (the processing list as Komax, Schleuniger and Rittal Wire Terminal files), `kicad`
    (netlists, boards as devices and symbol libraries of KiCad), `freecad` (the panel
@@ -301,7 +318,9 @@ is checked nightly and on request, not on every pull request. Switching to anoth
   That does not justify splitting the crate; the layer table gives the boundaries a
   split would follow if build time ever demands it (`model` + foundations, `analysis`
   with checks and reports, the output formats with `acadrust` and `jt` behind
-  features).
+  features). Roadmap 2.45 did split it: foundations (`openecraft-base`) and the formats
+  with `acadrust`, the PDF fonts, `jt` and `xt` (`openecraft-formats`); clean
+  `cargo check -p openecraft-core` fell from 21.7 s to the time in the pull request.
 - **Report names.** Since file format 2 pages, report blocks and forms name reports
   by their snake_case name (`ReportId`), so reports of plugins can be report pages.
   `ReportKind` stays the enum of the built-in kinds; files of format 1 are converted

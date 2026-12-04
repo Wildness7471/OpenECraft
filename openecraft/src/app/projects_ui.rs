@@ -137,7 +137,7 @@ impl App {
             Some(Action::OpenArchive) => self.io.open(ctx, Purpose::Project),
             Some(Action::Archive) => {
                 let st = &self.projects_ui;
-                let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf, compact: st.compact };
+                let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_formats::pdf::document), compact: st.compact };
                 let folder = self.session.file_name.as_deref().map(std::path::Path::new).filter(|p| openecraft_core::store::layout::is_manifest(p));
                 let packed = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(p).ok()).map(|f| f.archive(&self.session.prj, &opts));
                 let bytes = match packed {
@@ -339,7 +339,7 @@ impl App {
                 }
                 continue;
             }
-            match b.apply_on_disk(&path, &date, true) {
+            match b.apply_on_disk(&path, &date, true, Some(openecraft_formats::pdf::document)) {
                 Ok((c, Some(entry))) => {
                     log.push(tr_fmt!("{}: {} changes saved", name, c.len()));
                     self.projects_ui.db.upsert(entry);

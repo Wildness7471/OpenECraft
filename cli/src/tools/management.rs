@@ -218,7 +218,7 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
         if !query.is_empty() && !Entry::load(&name, false).matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry) {
+        match b.apply_on_disk(&name, &date, !dry, Some(openecraft_formats::pdf::document)) {
             Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
             Err(e) => out.push(json!({ "file": name, "error": e })),
         }
@@ -227,7 +227,7 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
 }
 
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf"), compact: a.flag("compact") };
+    let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_formats::pdf::document), compact: a.flag("compact") };
     let prj = s.project()?;
     // A project folder is archived as the files of the folder.
     let bytes = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {

@@ -5,7 +5,7 @@
 //! the DXF and DWG import with the SVG and PDF exports, the import of parts files.
 //! No UI code; the page shows the JSON answers and nothing is sent anywhere.
 
-use openecraft_core::dwg;
+use openecraft_formats::dwg;
 use openecraft_core::dxf_import::DxfOptions;
 use openecraft_core::electrical::{Conditions, Insulation, Supply, Transformer};
 use openecraft_core::installation;
@@ -13,7 +13,8 @@ use openecraft_core::model::electrical::Material;
 use openecraft_core::model::Project;
 use openecraft_core::panel::duct_lanes;
 use openecraft_core::shortcircuit::Source;
-use openecraft_core::{harness, pdf, sizing, svg};
+use openecraft_core::{harness, sizing, svg};
+use openecraft_formats::pdf;
 use openecraft_i18n::{decimal, tr, tr_fmt};
 use serde_json::{json, Value};
 

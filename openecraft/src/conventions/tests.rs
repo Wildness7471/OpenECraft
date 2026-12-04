@@ -283,12 +283,11 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("reports", &["analysis", "checks", "climate", "electrofluid", "ext", "field", "fluid", "frame", "geom", "harness", "index", "inspection", "installation", "issue", "loads", "marking", "model", "netlist", "page_tree", "panel", "params", "parts", "plc", "plc_hw", "plugs", "process", "production", "report_queries", "revision", "routing3d", "rules", "safety", "shortcircuit", "sizing", "strips", "structure", "symbols", "table", "text"]),
     ("ext", &["analysis", "issue", "model", "params", "report_queries", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
-    ("exporters", &["aml", "analysis", "dwg", "dxf", "export3d", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pdf", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
+    ("exporters", &["aml", "analysis", "dxf", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "reports", "svg", "translation", "wire_machines", "xlsx"]),
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "macro_boxes", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
     ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "text"]),
-    ("pdf", &["analysis", "document", "frame", "geom", "model", "page_tree", "plotstyle", "render", "structure", "symbols", "text", "ttf"]),
     ("pdf_comments", &["geom", "model", "review"]),
     ("page_select", &["model", "structure"]),
     ("settings_scheme", &["model"]),
@@ -299,8 +298,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("dxf_import", &["frame", "geom", "model", "ops", "symbols"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("importers", &["epr", "ext", "params"]),
-    ("dwg", &["analysis", "dxf", "dxf_import", "model", "panel", "production"]),
-    ("export3d", &["document", "model", "panel", "parts"]),
+    ("export3d", &["model", "panel", "parts"]),
     ("modelview", &["export3d", "model"]),
     ("kbl", &["analysis", "harness", "model", "netlist", "parts", "plugs", "production", "routing3d", "xml", "zip"]),
     ("harness_export", &["analysis", "export3d", "harness", "model", "plugs", "production"]),
@@ -311,9 +309,9 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["document", "model", "pdf", "storage", "zip"]),
+    ("archive", &["document", "model", "storage", "zip"]),
     ("storage", &["archive", "document", "model", "parallel"]),
-    ("store", &["archive", "model", "pdf", "storage", "zip"]),
+    ("store", &["archive", "model", "storage", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("share", &["archive", "model", "parts"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
@@ -339,6 +337,60 @@ fn core_modules_respect_the_layer_rules() {
     assert!(violations.is_empty(), "layer rule violations in openecraft-core (see docs/architecture.md):
 {}", violations.join("
 "));
+}
+
+/// The rules among the modules of `openecraft-base`, which the compiler does not enforce
+/// (it only keeps them from referring to core): each refers to the modules listed, nothing
+/// else. Modules without an entry refer to none.
+const BASE_RULES: &[(&str, &[&str])] = &[("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
+
+#[test]
+fn base_modules_respect_their_rules() {
+    let deps = base_module_dependencies();
+    let mut violations = Vec::new();
+    for (module, found) in &deps {
+        let allowed: &[&str] = BASE_RULES.iter().find(|(m, _)| m == module).map_or(&[], |(_, a)| a);
+        violations.extend(found.iter().filter(|d| !allowed.contains(&d.as_str())).map(|d| format!("{module} must not refer to crate::{d}")));
+    }
+    for (module, _) in BASE_RULES {
+        assert!(deps.contains_key(*module), "{module}: no such module in openecraft-base (update BASE_RULES)");
+    }
+    assert!(violations.is_empty(), "layer rule violations in openecraft-base (see docs/architecture.md):\n{}", violations.join("\n"));
+}
+
+/// What the modules of `openecraft-formats` take from `openecraft-core` (by name) and from each
+/// other (`crate::name`). They draw and write what core holds, so they sit above it: core
+/// never refers back.
+const FORMATS_RULES: &[(&str, &[&str])] = &[
+    ("pdf", &["analysis", "document", "frame", "geom", "model", "page_tree", "plotstyle", "render", "structure", "symbols", "text", "ttf"]),
+    ("dwg", &["analysis", "dxf", "dxf_import", "model", "panel", "production"]),
+    ("export3d", &["analysis", "document", "harness_export", "model", "parts"]),
+    ("exporters", &["crate::dwg", "crate::export3d", "crate::pdf", "exporters", "ext", "page_select", "params"]),
+];
+
+#[test]
+fn format_modules_respect_their_rules() {
+    let deps = formats_module_dependencies();
+    let mut violations = Vec::new();
+    for (module, found) in &deps {
+        let allowed: &[&str] = FORMATS_RULES.iter().find(|(m, _)| m == module).map_or(&[], |(_, a)| a);
+        violations.extend(found.iter().filter(|d| !allowed.contains(&d.as_str())).map(|d| format!("{module} must not refer to {d}")));
+    }
+    for (module, _) in FORMATS_RULES {
+        assert!(deps.contains_key(*module), "{module}: no such module in openecraft-formats (update FORMATS_RULES)");
+    }
+    assert!(violations.is_empty(), "layer rule violations in openecraft-formats (see docs/architecture.md):\n{}", violations.join("\n"));
+}
+
+/// A server that draws nothing builds without the drawing and exchange formats: the
+/// manifest of `openecraft-core` names none of the crates that hold them.
+#[test]
+fn core_does_not_depend_on_the_heavy_formats() {
+    let manifest = std::fs::read_to_string(root().join("crates/openecraft-core/Cargo.toml")).unwrap();
+    let normal = manifest.split("[dev-dependencies]").next().unwrap();
+    for heavy in ["acadrust", "png", "epaint_default_fonts", "openecraft-fonts", "openecraft-jt", "openecraft-xt", "openecraft-formats"] {
+        assert!(!normal.lines().any(|l| l.trim_start().starts_with(&format!("{heavy} "))), "openecraft-core depends on {heavy}");
+    }
 }
 
 #[test]

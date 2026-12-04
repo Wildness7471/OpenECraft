@@ -14,13 +14,13 @@
 //! groups a viewer can switch: one per layer of the drawing, otherwise one per kind of
 //! line (wires, texts, frame, cross references …).
 
-use crate::geom::{p, P};
-use crate::model::{PageKind, Project};
-use crate::plotstyle::{OutputMode, PlotDraw};
-use crate::render::{draw_page, Draw, Ink, Opts, TextStyle, VAnchor};
-use crate::analysis::Analysis;
-use crate::symbols::Anchor;
-use crate::ttf::Font;
+use openecraft_core::geom::{p, P};
+use openecraft_core::model::{PageKind, Project};
+use openecraft_core::plotstyle::{OutputMode, PlotDraw};
+use openecraft_core::render::{draw_page, Draw, Ink, Opts, TextStyle, VAnchor};
+use openecraft_core::analysis::Analysis;
+use openecraft_core::symbols::Anchor;
+use openecraft_core::ttf::Font;
 use openecraft_fonts::Fallback;
 use openecraft_i18n::tr;
 use std::collections::BTreeMap;
@@ -205,7 +205,7 @@ fn ink_layer(ink: Ink) -> String {
 fn text_width(text: &str, size: f32) -> f32 {
     text.chars()
         .map(|c| match win_ansi(c) {
-            b @ 32..=126 => crate::text::HELVETICA[(b - 32) as usize] as f32,
+            b @ 32..=126 => openecraft_core::text::HELVETICA[(b - 32) as usize] as f32,
             _ => 556.0,
         })
         .sum::<f32>()
@@ -490,7 +490,7 @@ impl Draw for PdfDraw {
         };
         self.enter(Some(ink));
         // Start of the baseline, turned with the text around its anchor.
-        let start = pos + crate::text::rotate(p(dx, dy), st.angle);
+        let start = pos + openecraft_core::text::rotate(p(dx, dy), st.angle);
         let face = match (st.bold, st.italic) {
             (false, false) => 1,
             (true, false) => 2,
@@ -543,8 +543,8 @@ impl Draw for PdfDraw {
             let _ = writeln!(self.ops, "BT {tz}/F{face} {fs:.2} Tf {c:.4} {s:.4} {:.4} {c:.4} {:.2} {:.2} Tm ({}) Tj ET", -s, x(start.x), self.y(start.y), pdf_string(text));
         }
         if st.underline {
-            let a = start + crate::text::rotate(p(0.0, st.size * 0.15), st.angle);
-            self.line(a, a + crate::text::rotate(p(w, 0.0), st.angle), st.size * 0.06, ink, false);
+            let a = start + openecraft_core::text::rotate(p(0.0, st.size * 0.15), st.angle);
+            self.line(a, a + openecraft_core::text::rotate(p(w, 0.0), st.angle), st.size * 0.06, ink, false);
         }
     }
 
@@ -556,9 +556,9 @@ impl Draw for PdfDraw {
         self.urls.push(([x(min.x), self.y(max.y), x(max.x), self.y(min.y)], url.to_string()));
     }
 
-    fn image_quad(&mut self, img: &crate::model::ImageItem, corners: &[P; 4]) {
+    fn image_quad(&mut self, img: &openecraft_core::model::ImageItem, corners: &[P; 4]) {
         let Some(pi) = img.file.bytes().ok().and_then(|b| pdf_image(&b)) else {
-            crate::render::image_placeholder(self, img);
+            openecraft_core::render::image_placeholder(self, img);
             return;
         };
         self.enter(None);
@@ -570,13 +570,13 @@ impl Draw for PdfDraw {
             u.x * K, -u.y * K, v.x * K, -v.y * K, x(corners[3].x), self.y(corners[3].y));
     }
 
-    fn image(&mut self, img: &crate::model::ImageItem) {
+    fn image(&mut self, img: &openecraft_core::model::ImageItem) {
         let Some(pi) = img.file.bytes().ok().and_then(|b| pdf_image(&b)) else {
-            crate::render::image_placeholder(self, img);
+            openecraft_core::render::image_placeholder(self, img);
             return;
         };
         self.enter(None);
-        let r = crate::geom::R::from_points(img.a, img.b);
+        let r = openecraft_core::geom::R::from_points(img.a, img.b);
         let n = self.images.len();
         self.images.push(pi);
         let _ = writeln!(self.ops, "q {:.2} 0 0 {:.2} {:.2} {:.2} cm /Im{n} Do Q", r.width() * K, r.height() * K, x(r.min.x), self.y(r.max.y));
@@ -708,18 +708,18 @@ enum Outline {
 }
 
 /// The bookmarks of the pages `sel`: one per page, grouped by the page tree when the
-/// project chooses its levels (`crate::page_tree`).
+/// project chooses its levels (`openecraft_core::page_tree`).
 fn outline_nodes(prj: &Project, sel: &[usize]) -> Vec<Outline> {
-    if crate::page_tree::levels(&prj.structures).is_empty() {
+    if openecraft_core::page_tree::levels(&prj.structures).is_empty() {
         return (0..sel.len()).map(Outline::Page).collect();
     }
     let place: BTreeMap<usize, usize> = sel.iter().enumerate().map(|(k, &i)| (i, k)).collect();
-    fn group(prj: &Project, g: &crate::page_tree::Group, place: &BTreeMap<usize, usize>) -> Vec<Outline> {
-        g.pages.iter().map(|i| Outline::Page(place[i])).chain(g.children.iter().map(|c| Outline::Group(crate::page_tree::title(prj, c), group(prj, c, place)))).collect()
+    fn group(prj: &Project, g: &openecraft_core::page_tree::Group, place: &BTreeMap<usize, usize>) -> Vec<Outline> {
+        g.pages.iter().map(|i| Outline::Page(place[i])).chain(g.children.iter().map(|c| Outline::Group(openecraft_core::page_tree::title(prj, c), group(prj, c, place)))).collect()
     }
-    crate::page_tree::tree(prj, sel)
+    openecraft_core::page_tree::tree(prj, sel)
         .iter()
-        .flat_map(|g| if g.designation.is_empty() { group(prj, g, &place) } else { vec![Outline::Group(crate::page_tree::title(prj, g), group(prj, g, &place))] })
+        .flat_map(|g| if g.designation.is_empty() { group(prj, g, &place) } else { vec![Outline::Group(openecraft_core::page_tree::title(prj, g), group(prj, g, &place))] })
         .collect()
 }
 
@@ -785,8 +785,8 @@ fn write_layers<'a>(w: &mut Writer, next: &mut usize, pages: &'a [PdfDraw]) -> (
 
 /// Writes a file attached to a document page: file, specification and the annotation
 /// of its icon; returns the annotation, the name and the specification object.
-fn write_attachment(w: &mut Writer, next: &mut usize, (file_name, mime): (&str, &str), bytes: &[u8], frame: &crate::frame::PlotFrame, pdfa: bool) -> (usize, String, usize) {
-    let (min, max) = crate::document::icon_area(frame);
+fn write_attachment(w: &mut Writer, next: &mut usize, (file_name, mime): (&str, &str), bytes: &[u8], frame: &openecraft_core::frame::PlotFrame, pdfa: bool) -> (usize, String, usize) {
+    let (min, max) = openecraft_core::document::icon_area(frame);
     let (file, spec, annot) = (*next, *next + 1, *next + 2);
     *next += 3;
     let hex = hex(bytes);
@@ -877,7 +877,7 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
     let pages: Vec<PdfDraw> = sel
         .iter()
         .map(|&i| {
-            let mut d = PdfDraw { h: crate::frame::of_page(prj, i).height(), pdfa, layers, ..Default::default() };
+            let mut d = PdfDraw { h: openecraft_core::frame::of_page(prj, i).height(), pdfa, layers, ..Default::default() };
             if PlotDraw::needed(prj, output) {
                 draw_page(&mut PlotDraw::new(&mut d, prj, output), prj, idx, an, i, &Opts::default());
             } else {
@@ -920,7 +920,7 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
         standard_fonts = format!(" /F1 3 0 R /F2 {} 0 R /F3 {} 0 R /F4 {} 0 R", fonts[0], fonts[1], fonts[2]);
     }
     let (ocg, layer_names) = write_layers(&mut w, &mut next, &pages);
-    let titles: Vec<String> = sel.iter().map(|&i| format!("{} {}", crate::structure::page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect();
+    let titles: Vec<String> = sel.iter().map(|&i| format!("{} {}", openecraft_core::structure::page_full_name(&prj.pages[i]), prj.pages[i].description).trim().to_string()).collect();
     let nodes = outline_nodes(prj, sel);
     let (first, last, count) = write_outline(&mut w, &mut next, &nodes, 4, &titles, &page_obj);
     if n > 0 {
@@ -935,7 +935,7 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
     let flags = if pdfa { " /F 4" } else { "" };
     for (k, d) in pages.iter().enumerate() {
         let i = sel[k];
-        let frame = crate::frame::of_page(prj, i);
+        let frame = openecraft_core::frame::of_page(prj, i);
         let (width, height) = (frame.width() * K, frame.height() * K);
         let mut annots = Vec::new();
         let pg = &prj.pages[i];
