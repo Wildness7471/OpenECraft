@@ -158,6 +158,17 @@ impl Engine {
         self.log.push(Kind::Do, Txn::new(client, origin, "rebase", time_ms, vec![Op::Rebase(Box::new(patch))]));
     }
 
+    /// Replaces the project. No step can be undone across it: the stacks and the log start
+    /// anew, with this one entry (`Op::ReplaceProject`).
+    pub fn replace(&mut self, client: ClientId, origin: Origin, command: &str, time_ms: u64, prj: Project) {
+        let patch = Patch::between(&self.prj, &prj).unwrap_or_default();
+        self.prj = prj;
+        self.undo.clear();
+        self.redo.clear();
+        self.log.clear();
+        self.log.push(Kind::Do, Txn::new(client, origin, command, time_ms, vec![Op::ReplaceProject(Box::new(patch))]));
+    }
+
     /// Applies the ops in order; when one fails, takes back the earlier ones (an op that
     /// fails has changed nothing).
     fn run(&mut self, txn: &Txn) -> Result<(), EngineError> {

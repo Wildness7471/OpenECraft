@@ -3,6 +3,8 @@
 use crate::params::{self, Args};
 use crate::{Check, Command, Exporter, Importer, Registry, Report};
 use crate::{external, is_snake_case, Info, Plugin};
+use openecraft_core::engine::Origin as EngineOrigin;
+use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::{Issue, Severity};
@@ -178,7 +180,8 @@ impl Plugins {
     }
 
     /// Checks the arguments (renamed parameters are also taken by their old names) and
-    /// runs the command. A command that fails leaves the project as it was.
+    /// runs the command. A command that fails leaves the project as it was. The change
+    /// is not recorded anywhere: front ends with a history use [`Plugins::run_txn`].
     pub fn run(&self, command: &Command, prj: &mut Project, args: &Map<String, Value>) -> Result<Value, String> {
         let args = crate::builtin::current_names(&command.name, args);
         params::check(&command.params, &args)?;
@@ -188,6 +191,30 @@ impl Plugins {
             *prj = before;
         }
         result
+    }
+
+    /// Like [`Plugins::run`], as one transaction of `history` named after the command and
+    /// made by `origin`: a failing command changes neither the project nor the log, a
+    /// successful one is one undo step together with the fixups that follow it
+    /// ([`History::run`]; `sync_ids` as there). The answer names what they did
+    /// (`structure_kept`, `glands_added`, `glands_missing`); the devices that could not
+    /// follow their structure box are also returned.
+    pub fn run_txn(&self, command: &Command, history: &mut History, prj: &mut Project, origin: EngineOrigin, sync_ids: bool, args: &Map<String, Value>) -> Result<(Value, Vec<String>), String> {
+        let args = crate::builtin::current_names(&command.name, args);
+        params::check(&command.params, &args)?;
+        let (mut value, followed) = history.run(prj, origin, &command.name, sync_ids, |p| (command.run)(p, &Args(&args)))?;
+        if let Some(map) = value.as_object_mut() {
+            if !followed.kept.is_empty() {
+                map.insert("structure_kept".into(), Value::from(followed.kept.clone()));
+            }
+            if !followed.glands.added.is_empty() {
+                map.insert("glands_added".into(), Value::from(followed.glands.added));
+            }
+            if !followed.glands.unplaced.is_empty() {
+                map.insert("glands_missing".into(), crate::builtin::panel::unplaced_json(&followed.glands.unplaced));
+            }
+        }
+        Ok((value, followed.kept))
     }
 
     /// Issues of all checks; a failing check is reported as error.

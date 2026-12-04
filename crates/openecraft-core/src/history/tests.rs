@@ -304,3 +304,42 @@ fn a_commit_costs_about_a_clone_and_a_comparison() {
     let snapshot = t.elapsed();
     assert!(engine < snapshot * 8 + std::time::Duration::from_millis(50), "engine {engine:?}, snapshot {snapshot:?}");
 }
+
+#[test]
+fn replacing_the_project_clears_undo_and_logs_one_entry() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    prj.info.name = "A".into();
+    h.track(&prj, true);
+    h.undo(&mut prj);
+    let (rev, state) = (h.rev, h.state());
+    let mut other = Project::default();
+    other.info.name = "Other".into();
+    h.replace(&other, "open");
+    assert!(h.rev > rev && h.state() != state);
+    assert_eq!((h.can_undo(), h.can_redo()), (false, false));
+    assert_eq!(h.committed(), &other);
+    assert_eq!(h.log().len(), 1);
+    let txn = &h.log().entries()[0].txn;
+    assert_eq!(txn.command, "open");
+    assert!(matches!(txn.ops[0], Op::ReplaceProject(_)));
+}
+
+#[test]
+fn a_failing_run_changes_nothing_and_a_good_one_is_a_named_step() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    let failed = h.run(&mut prj, Origin::Cli, "oops", false, |p| {
+        p.info.name = "half".into();
+        Err::<(), _>("no".to_string())
+    });
+    assert_eq!(failed.unwrap_err(), "no");
+    assert_eq!((prj.info.name.as_str(), h.log().len(), h.undo_steps()), ("", 0, 0));
+    h.run(&mut prj, Origin::Cli, "name_it", false, |p| {
+        p.info.name = "done".into();
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(h.undo_steps(), 1);
+    assert_eq!((h.log().entries()[0].txn.command.as_str(), h.log().entries()[0].txn.origin), ("name_it", Origin::Cli));
+}

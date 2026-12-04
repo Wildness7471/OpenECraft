@@ -5,6 +5,16 @@
 
 use crate::engine::{ClientId, Engine, Log, Op, Origin, Patch, Txn};
 use crate::model::Project;
+use crate::routing3d::glands::{self, Glands};
+use crate::structure_boxes;
+
+/// What the fixups after a command did (they are part of its step).
+#[derive(Debug, Default, PartialEq)]
+pub struct Followed {
+    /// Devices that could not follow the structure box they were moved into.
+    pub kept: Vec<String>,
+    pub glands: Glands,
+}
 
 const MAX_STEPS: usize = 200;
 
@@ -67,6 +77,39 @@ impl History {
         self.redo.clear();
         self.rev += 1;
         true
+    }
+
+    /// Runs `f`, a command, as one transaction named `command`: when it fails `prj` is as it
+    /// was and nothing is logged; otherwise the fixups of the structure boxes and cable glands
+    /// (and, with `sync_ids`, the ids of new devices) run too, and all of it is one undo step.
+    pub fn run<R>(&mut self, prj: &mut Project, origin: Origin, command: &str, sync_ids: bool, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<(R, Followed), String> {
+        let before = prj.clone();
+        let result = match f(prj) {
+            Ok(r) => r,
+            Err(e) => {
+                *prj = before;
+                return Err(e);
+            }
+        };
+        if sync_ids {
+            prj.sync_device_ids();
+        }
+        let kept = structure_boxes::follow(prj, self.engine.project());
+        let glands = glands::follow(prj, self.engine.project());
+        let origin = std::mem::replace(&mut self.origin, origin);
+        self.track_as(prj, true, command);
+        self.origin = origin;
+        Ok((result, Followed { kept, glands }))
+    }
+
+    /// Starts over with `prj` (opened or loaded again): undo must not bring back the
+    /// project before. `rev` goes on, so that caches are rebuilt.
+    pub fn replace(&mut self, prj: &Project, command: &str) {
+        self.engine.replace(self.client, self.origin, command, self.time_ms, prj.clone());
+        self.undo.clear();
+        self.redo.clear();
+        self.state = self.new_state();
+        self.rev += 1;
     }
 
     fn new_state(&mut self) -> u64 {

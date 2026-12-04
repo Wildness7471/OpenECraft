@@ -15,6 +15,9 @@ pub enum Op {
     /// A change made to the project and to every step of the history alike (what other
     /// users of a shared project did): the steps are rewritten, none is undone across it.
     Rebase(Box<Patch>),
+    /// The whole project was replaced (opened, loaded again): nothing is undone across it,
+    /// so the log holds it as the first entry.
+    ReplaceProject(Box<Patch>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -183,12 +186,13 @@ impl Op {
         match self {
             Op::Legacy(p) => Op::Legacy(Box::new(p.inverse())),
             Op::Rebase(p) => Op::Rebase(Box::new(p.inverse())),
+            Op::ReplaceProject(p) => Op::ReplaceProject(Box::new(p.inverse())),
         }
     }
 
     pub(super) fn apply(&self, p: &mut Project) -> Result<(), EngineError> {
         match self {
-            Op::Legacy(patch) | Op::Rebase(patch) => patch.apply(p),
+            Op::Legacy(patch) | Op::Rebase(patch) | Op::ReplaceProject(patch) => patch.apply(p),
         }
     }
 }

@@ -226,7 +226,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
     ("mounting", &["model"]),
     ("wirenum", &["frame", "model", "netlist"]),
-    ("history", &["model", "engine"]),
+    ("history", &["engine", "model", "routing3d", "structure_boxes"]),
     ("translation", &["model"]),
     ("options", &["model"]),
     ("objectid", &[]),

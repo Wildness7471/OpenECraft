@@ -21,7 +21,12 @@ line with `import_project --inspect`. The built-in plugin `project_imports` read
 projects of Elektroplanung (`.epr`) and names the sheets that do not fit their page.
 
 Names are snake_case and unique among all plugins; commands must not take the name of
-a built-in tool. Changes a command makes to the project are one undo step.
+a built-in tool. Changes a command makes to the project are one undo step: every
+front end runs a command as a transaction of the project's operation log (with the
+command's name and the front end), a command that fails changes nothing, and the
+fixups that follow it (devices following structure boxes, cable glands) are part of
+the same step. An external plugin's returned project is recorded as the difference to
+the project it was given.
 `openecraft-cli plugins` lists the loaded plugins, *Tools › Manage plugins* in the
 editor enables and disables them (remembered by the editor).
 

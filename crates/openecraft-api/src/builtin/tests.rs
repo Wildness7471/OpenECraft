@@ -457,3 +457,37 @@ fn model_view_pages_take_view_section_explosion_and_dimensions() {
     assert!(run(&mut s, "set_page", serde_json::json!({ "page": "MV1", "dimension": "1,2,3" })).is_err());
     assert!(run(&mut s, "set_page", serde_json::json!({ "page": "1", "view": "top" })).is_err());
 }
+
+/// Every built-in command that changes the project and needs no argument, run as a
+/// transaction: undo gives the project before, redo the one after, a failure changes
+/// nothing, and the log names the command.
+#[test]
+fn built_in_commands_run_as_undoable_transactions() {
+    use openecraft_core::engine::Origin as EngineOrigin;
+    use openecraft_core::history::History;
+    let p = Plugins::new(Vec::<String>::new());
+    let (mut changed, mut failed) = (0, 0);
+    for command in p.commands().filter(|c| c.effect == crate::Effect::Change && c.params.iter().all(|a| !a.required)) {
+        let mut prj = demo_project();
+        let mut h = History::new(&prj);
+        let (before, log) = (prj.clone(), h.log().clone());
+        match p.run_txn(command, &mut h, &mut prj, EngineOrigin::Cli, false, &Map::new()) {
+            Err(_) => {
+                failed += 1;
+                assert_eq!((&prj, h.log()), (&before, &log), "{}: a failure changes nothing", command.name);
+            }
+            Ok(_) if prj == before => assert_eq!(h.undo_steps(), 0, "{}: no change, no step", command.name),
+            Ok(_) => {
+                changed += 1;
+                let after = prj.clone();
+                assert_eq!(h.undo_steps(), 1, "{}", command.name);
+                assert_eq!(h.log().entries().last().unwrap().txn.command, command.name);
+                h.undo(&mut prj);
+                assert_eq!(prj, before, "{}: undo", command.name);
+                h.redo(&mut prj);
+                assert_eq!(prj, after, "{}: redo", command.name);
+            }
+        }
+    }
+    assert!(changed >= 5, "only {changed} commands changed the project ({failed} failed)");
+}
