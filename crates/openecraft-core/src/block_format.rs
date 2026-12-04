@@ -12,14 +12,17 @@
 //! state of a running evaluation is thread local, so a read through `properties::get` from
 //! inside a format sees the same budget and stack.
 
-use crate::format_lang::{self, Dialect, Expr, FormatError, Options, Resolve, ResolveError, Seg, Step, Value};
+use crate::format_lang::{self, Dialect, Expr, FormatError, Options, Program, Resolve, ResolveError, Seg, Step, Value};
 use crate::model::properties::{Binding, FormatDef, ObjectClass, PropDef, PropId};
 use crate::model::Project;
 use crate::properties::{self, Object, PropValue};
 use crate::schema::path::{self, Located, Path};
 use crate::schema::{self, Schema};
 use openecraft_i18n::tr_fmt;
-use std::cell::RefCell;
+use openecraft_query::Fnv;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
 
 /// How deep block properties may read each other.
 pub const MAX_NESTING: usize = 16;
@@ -68,6 +71,163 @@ pub fn describe(text: &str, e: &FormatError) -> String {
 /// Parses the text of a format; an empty text is no format.
 pub fn parse(text: &str) -> Result<Expr, FormatError> {
     format_lang::parse_dialect(text, Dialect::Format)
+}
+
+// -------------------------------------------------------------------------- programs
+
+/// How many compiled programs are kept; the cache starts over when it is full.
+const CACHE_SIZE: usize = 512;
+
+/// A compiled format with what identifies it.
+struct Cached {
+    text: String,
+    bindings: Vec<Binding>,
+    program: Rc<Program>,
+}
+
+thread_local! {
+    static PROGRAMS: RefCell<HashMap<u64, Cached>> = RefCell::new(HashMap::new());
+    static COMPILED: Cell<usize> = const { Cell::new(0) };
+}
+
+/// What of a binding identifies a format in the cache: the one place that knows how a
+/// binding names its property.
+fn feed_binding(h: &mut Fnv, b: &Binding) {
+    for n in [b.start as u64, b.end as u64, u64::from(b.id.0)] {
+        h.bytes(&n.to_le_bytes());
+    }
+}
+
+/// The key of the bound text of a format: the hash of its text and its bindings.
+pub fn cache_key(text: &str, bindings: &[Binding]) -> u64 {
+    let mut h = Fnv::new();
+    h.bytes(text.as_bytes());
+    for b in bindings {
+        feed_binding(&mut h, b);
+    }
+    h.finish()
+}
+
+/// The program of a format text with its bindings: compiled the first time, the same one
+/// after that (the key is [`cache_key`]; a hit also compares the text, so that a hash that
+/// collides cannot give another format's program). A text that does not parse is no program.
+pub fn program(text: &str, bindings: &[Binding]) -> Result<Rc<Program>, FormatError> {
+    let key = cache_key(text, bindings);
+    if let Some(p) = PROGRAMS.with(|c| c.borrow().get(&key).filter(|e| e.text == text && e.bindings == bindings).map(|e| e.program.clone())) {
+        return Ok(p);
+    }
+    let program = Rc::new(format_lang::compile(&parse(text)?, &Options::default()));
+    COMPILED.with(|n| n.set(n.get() + 1));
+    PROGRAMS.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.len() >= CACHE_SIZE {
+            c.clear();
+        }
+        c.insert(key, Cached { text: text.to_string(), bindings: bindings.to_vec(), program: program.clone() });
+    });
+    Ok(program)
+}
+
+/// How many programs this thread has compiled (the cache saves the rest).
+pub fn compiled() -> usize {
+    COMPILED.with(Cell::get)
+}
+
+// -------------------------------------------------------------------------- cost
+
+/// The estimated steps above which a format is flagged as expensive by the check
+/// `expensive_formats` and the property pane: a fifth of the budget a format has.
+pub const EXPENSIVE_STEPS: u64 = format_lang::DEFAULT_BUDGET / 5;
+
+/// The most elements the set a step of a path names may have in the project, 1 for a name
+/// that is no set. Every hop and property of today (`part`, `device`, the properties) leads
+/// to one value; a set-valued hop (the functions of a device, the connection points of a
+/// function) gives its largest count in the project here, so the estimate grows with it.
+fn set_size(_name: &str) -> u64 {
+    1
+}
+
+/// The estimated steps of a compiled format in this project (its longest way through, each
+/// set read weighted by the largest the set may be). What the block properties it reads
+/// spend is not in it.
+pub fn estimate(_prj: &Project, program: &Program) -> u64 {
+    estimate_sets(program)
+}
+
+/// [`estimate`] from what the declared reads of a check hold: the set sizes need no project
+/// today (PR 5 adds the set counts to the reads).
+fn estimate_sets(program: &Program) -> u64 {
+    format_lang::estimate(program, &set_size)
+}
+
+/// The estimate for the format of a definition; `None` for a definition without a format or
+/// whose text does not parse.
+pub fn cost(_prj: &Project, d: &PropDef) -> Option<u64> {
+    cost_of(d)
+}
+
+fn cost_of(d: &PropDef) -> Option<u64> {
+    if d.format.is_empty() {
+        return None;
+    }
+    program(&d.format.text, &d.format.bindings).ok().map(|p| estimate_sets(&p))
+}
+
+/// The definitions whose format is estimated above [`EXPENSIVE_STEPS`]: key and estimate.
+pub fn expensive(prj: &Project) -> Vec<(String, u64)> {
+    expensive_in(&prj.property_db)
+}
+
+/// [`expensive`] from the definitions alone, the reads of the declared check.
+pub fn expensive_in(db: &crate::properties::Library) -> Vec<(String, u64)> {
+    db.properties.iter().filter_map(|d| cost_of(d).filter(|c| *c > EXPENSIVE_STEPS).map(|c| (d.key.clone(), c))).collect()
+}
+
+/// What checking the text of a format found.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Checked {
+    /// Why the format cannot work, translated: a syntax error with its place, a name no
+    /// property has.
+    pub errors: Vec<String>,
+    /// The estimated steps (0 when the text does not parse).
+    pub cost: u64,
+    /// The properties the names of the format stand for, each once.
+    pub reads: Vec<String>,
+}
+
+/// Checks the text of a format for a property of this class without evaluating it: it
+/// parses, each name is a property of the project (or a constant), and the cost.
+pub fn check(prj: &Project, class: ObjectClass, text: &str) -> Checked {
+    let expr = match parse(text) {
+        Ok(e) => e,
+        Err(e) => return Checked { errors: vec![describe(text, &e)], cost: 0, reads: Vec::new() },
+    };
+    let classes = classes_of(&PropDef { class, ..Default::default() });
+    let (mut errors, mut reads) = (Vec::new(), Vec::new());
+    for segs in format_lang::paths(&expr) {
+        let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
+        match path::naming(prj, &classes, &names) {
+            Ok(Some((_, def))) => {
+                if !reads.contains(&def.key) {
+                    reads.push(def.key.clone());
+                }
+            }
+            Ok(None) if matches!(names.as_slice(), [n] if n == "pi" || n == "e") => {}
+            Ok(None) => {
+                let m = tr_fmt!("Unknown property {} in the format", names.join("."));
+                if !errors.contains(&m) {
+                    errors.push(m);
+                }
+            }
+            Err(m) => {
+                if !errors.contains(&m) {
+                    errors.push(m);
+                }
+            }
+        }
+    }
+    let cost = estimate(prj, &format_lang::compile(&expr, &Options::default()));
+    Checked { errors, cost, reads }
 }
 
 /// The classes of the objects a definition's value is computed for, with the classes such
@@ -337,27 +497,25 @@ fn failed(message: String) -> Computed {
 /// Evaluates the format of a definition for an object: `key` is the value key of the
 /// property at `obj` (the one the format belongs to).
 pub fn compute(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Computed {
-    let expr = match parse(&d.format.text) {
-        Ok(e) => e,
-        Err(e) => return failed(describe(&d.format.text, &e)),
-    };
-    run(prj, obj, Some(key), &expr, &d.format.bindings)
+    match program(&d.format.text, &d.format.bindings) {
+        Ok(p) => run(prj, obj, Some(key), &p, &d.format.bindings),
+        Err(e) => failed(describe(&d.format.text, &e)),
+    }
 }
 
 /// Evaluates a text as a format in the context of an object without a property of its own.
 pub fn evaluate_text(prj: &Project, obj: &Object, text: &str) -> Result<Computed, FormatError> {
-    let expr = parse(text)?;
-    Ok(run(prj, obj, None, &expr, &[]))
+    let program = program(text, &[])?;
+    Ok(run(prj, obj, None, &program, &[]))
 }
 
-fn run(prj: &Project, obj: &Object, key: Option<&str>, expr: &Expr, bindings: &[Binding]) -> Computed {
-    let (_guard, budget) = match enter(key.map(|k| (obj, k)), format_lang::depth(expr)) {
+fn run(prj: &Project, obj: &Object, key: Option<&str>, program: &Program, bindings: &[Binding]) -> Computed {
+    let (_guard, budget) = match enter(key.map(|k| (obj, k)), program.depth()) {
         Ok(g) => g,
         Err(message) => return failed(message),
     };
     let mut reader = Reader { prj, obj, bindings, reads: Vec::new(), pending: 0 };
-    let options = Options { budget, ..Options::default() };
-    let outcome = format_lang::evaluate(expr, &mut reader, &options);
+    let outcome = program.run(&mut reader, budget);
     let mut value = outcome.value;
     // A nested evaluation runs out of what is left of the whole budget: say so in its terms.
     if matches!(&value, Value::Error(m) if *m == tr_fmt!("The format needs more than {} steps", budget)) {

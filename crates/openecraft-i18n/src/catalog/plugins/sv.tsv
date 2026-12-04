@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} is the source language	{} är källspråket
 {} must be at least {}	{} måste vara minst {}
 {} must be between {} and {}	{} måste ligga mellan {} och {}
-{} must not be negative	{} får inte vara negativ
 {} of job {} changed since the hand-off	{} i order {} har ändrats sedan överlämningen
 {} segments need {} bends	{} avsnitt kräver {} bockningar
 {} would stand outside the room {}	{} skulle stå utanför rummet {}

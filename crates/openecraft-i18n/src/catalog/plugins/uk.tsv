@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {} is the source language	{} – мова оригіналу
 {} must be at least {}	{} має бути щонайменше {}
 {} must be between {} and {}	{} має бути від {} до {}
-{} must not be negative	{} не може бути від'ємним
 {} of job {} changed since the hand-off	{} завдання {} змінено після передачі
 {} segments need {} bends	Для {} ділянок потрібно {} згинів
 {} would stand outside the room {}	{} опинився б за межами приміщення {}

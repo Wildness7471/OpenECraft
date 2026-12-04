@@ -1213,7 +1213,6 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {} is the source language	{} はソース言語です
 {} must be at least {}	{} は {} 以上である必要があります
 {} must be between {} and {}	{} は {} から {} の範囲である必要があります
-{} must not be negative	{} に負の値は指定できません
 {} of job {} changed since the hand-off	ジョブ {1} の {0} は引き渡し後に変更されました
 {} segments need {} bends	{} 区間には {} 箇所の曲げが必要です
 {} would stand outside the room {}	{} は部屋 {} の外に置かれてしまいます

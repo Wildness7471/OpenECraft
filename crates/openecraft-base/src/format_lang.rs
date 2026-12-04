@@ -23,13 +23,19 @@
 //! The template dialect ([`Dialect::Template`]) has none of this syntax: the formulas of
 //! templates are read as they always were.
 
+mod compile;
+mod cost;
 mod eval;
+mod functions;
 mod lex;
 mod parse;
 mod print;
 mod value;
 
-pub use eval::{evaluate, Builtin, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, FUNCTIONS, LAZY_FUNCTIONS, MAX_SIZE};
+pub use compile::{compile, Program};
+pub use cost::estimate;
+pub use eval::{evaluate, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, LAZY_FUNCTIONS, MAX_SIZE};
+pub use functions::{find as find_function, functions, Builtin, Function};
 pub use lex::{find_unit, Dialect, FormatError, Span, KEYWORDS};
 pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH, TEMPLATE_MAX_DEPTH};
 pub use print::print;

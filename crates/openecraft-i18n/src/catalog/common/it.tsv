@@ -792,6 +792,7 @@ yes	sì
 {} exists already: pass overwrite to replace it	{} esiste già: passare overwrite per sostituirlo
 {} is not a PNG or JPEG image	{} non è un'immagine PNG o JPEG
 {} mm	{} mm
+{} must not be negative	{} non deve essere negativo
 {} parts	{} articoli
 {} symbols	{} simboli
 {} users	{} utenti

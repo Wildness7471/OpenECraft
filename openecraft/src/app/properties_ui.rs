@@ -4,6 +4,7 @@
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
+use openecraft_core::block_format;
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use openecraft_core::letter_codes;
 use crate::io::Purpose;
@@ -384,6 +385,16 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
             ui.label(tr("Format"));
             ui.add(egui::Label::new(RichText::new(d.format.text.as_str()).monospace().weak()).truncate());
             ui.end_row();
+            if let Some(steps) = block_format::cost(prj, d) {
+                ui.label(tr("Estimated steps"));
+                let mut text = RichText::new(steps.to_string());
+                if steps > block_format::EXPENSIVE_STEPS {
+                    text = text.color(ui.visuals().warn_fg_color);
+                }
+                let limits = (block_format::EXPENSIVE_STEPS, openecraft_core::format_lang::DEFAULT_BUDGET);
+                ui.label(text).on_hover_text(tr_fmt!("A format of more than {} steps is slow; one may take at most {}", limits.0, limits.1));
+                ui.end_row();
+            }
         }
     });
 }

@@ -792,6 +792,7 @@ yes	ja
 {} exists already: pass overwrite to replace it	{} finns redan: ange overwrite för att ersätta den
 {} is not a PNG or JPEG image	{} är inte en PNG- eller JPEG-bild
 {} mm	{} mm
+{} must not be negative	{} får inte vara negativ
 {} parts	{} artiklar
 {} symbols	{} symboler
 {} users	{} användare

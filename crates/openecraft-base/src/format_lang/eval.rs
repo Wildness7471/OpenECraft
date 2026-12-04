@@ -2,6 +2,7 @@
 //! counter and `Error` values. Base knows no model: names and paths are asked of a
 //! [`Resolve`]. Mathematics is `libm`, so results have the same bits everywhere.
 
+use super::functions::{find, free, function, Function};
 use super::parse::{Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un};
 use super::value::{number_text, Value};
 use openecraft_i18n::tr_fmt;
@@ -18,7 +19,7 @@ pub const MAX_SIZE: usize = 100_000;
 /// How much weight (see [`MAX_SIZE`]) a step pays for: copying, comparing or making a value
 /// of this weight costs a step more, so that memory and time stay in proportion to the
 /// budget whatever the values are. A number, a boolean or a short text costs nothing extra.
-const WEIGHT_PER_STEP: usize = 100;
+pub(super) const WEIGHT_PER_STEP: usize = 100;
 
 /// One step of a path with its evaluated index: `connection_points[2]` is
 /// `Step { name: "connection_points", index: Some(Num(2)) }`.
@@ -81,18 +82,23 @@ pub struct Outcome {
     pub steps: u64,
 }
 
-/// Evaluates a parsed format.
+/// Evaluates a parsed format by walking its tree. Formats run compiled (`compile`); this
+/// evaluator is the oracle the tests compare the compiled programs with.
 pub fn evaluate(expr: &Expr, resolve: &mut dyn Resolve, options: &Options) -> Outcome {
-    let mut ev = Eval { resolve, options, steps: 0, scope: Vec::new() };
-    let value = match ev.eval(expr) {
-        Ok(v) => v,
-        Err(Fail::Error(m)) => Value::Error(m),
-        Err(Fail::Budget) => Value::Error(tr_fmt!("The format needs more than {} steps", options.budget)),
-    };
+    let mut ev = Eval::new(resolve, options);
+    let value = ev.eval(expr).unwrap_or_else(|f| failure(f, options.budget));
     Outcome { value, steps: ev.steps.min(options.budget) }
 }
 
-enum Fail {
+/// The error value of a failed evaluation (the budget message in the words of the budget).
+pub(super) fn failure(fail: Fail, budget: u64) -> Value {
+    match fail {
+        Fail::Error(m) => Value::Error(m),
+        Fail::Budget => Value::Error(tr_fmt!("The format needs more than {} steps", budget)),
+    }
+}
+
+pub(super) enum Fail {
     Error(String),
     Budget,
 }
@@ -103,42 +109,48 @@ impl From<String> for Fail {
     }
 }
 
-type Res = Result<Value, Fail>;
+pub(super) type Res = Result<Value, Fail>;
 
-struct Eval<'a> {
-    resolve: &'a mut dyn Resolve,
-    options: &'a Options,
-    steps: u64,
+pub(super) struct Eval<'a> {
+    pub(super) resolve: &'a mut dyn Resolve,
+    pub(super) options: &'a Options,
+    pub(super) steps: u64,
     scope: Vec<(String, Value)>,
 }
 
+impl<'a> Eval<'a> {
+    pub(super) fn new(resolve: &'a mut dyn Resolve, options: &'a Options) -> Eval<'a> {
+        Eval { resolve, options, steps: 0, scope: Vec::new() }
+    }
+}
+
 impl Eval<'_> {
-    fn tick(&mut self) -> Result<(), Fail> {
+    pub(super) fn tick(&mut self) -> Result<(), Fail> {
         self.steps += 1;
         if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
     }
 
     /// Pays for steps another evaluation took.
-    fn charge_steps(&mut self, steps: u64) -> Result<(), Fail> {
+    pub(super) fn charge_steps(&mut self, steps: u64) -> Result<(), Fail> {
         self.steps = self.steps.saturating_add(steps);
         if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
     }
 
     /// Pays for handling a value of `weight`.
-    fn charge(&mut self, weight: usize) -> Result<(), Fail> {
+    pub(super) fn charge(&mut self, weight: usize) -> Result<(), Fail> {
         self.steps = self.steps.saturating_add((weight / WEIGHT_PER_STEP) as u64);
         if self.steps > self.options.budget { Err(Fail::Budget) } else { Ok(()) }
     }
 
     /// Pays for looking at (comparing, turning into text) these values.
-    fn work(&mut self, values: &[&Value]) -> Result<(), Fail> {
+    pub(super) fn work(&mut self, values: &[&Value]) -> Result<(), Fail> {
         let weight = values.iter().fold(0usize, |sum, v| sum.saturating_add(weight_of(v)));
         self.charge(weight)
     }
 
     /// A value the evaluator made or got from the model: not longer than [`MAX_SIZE`], and
     /// paid for by its weight.
-    fn take(&mut self, v: Value) -> Res {
+    pub(super) fn take(&mut self, v: Value) -> Res {
         let weight = match weight(&v, MAX_SIZE) {
             Ok(left) => MAX_SIZE - left,
             Err(()) => return Err(too_long()),
@@ -147,7 +159,21 @@ impl Eval<'_> {
         Ok(v)
     }
 
-    fn boolean(&self, b: bool) -> Value {
+    /// Calls a function of the library with its values: pays what the call costs, then runs it.
+    pub(super) fn apply(&mut self, name: &str, values: &[Value]) -> Res {
+        // The template dialect (`numeric_bool`) has the functions it always had.
+        let known = if self.options.numeric_bool { CORE.iter().find(|f| f.name == name) } else { find(name) };
+        let Some(f) = known else {
+            return Err(Fail::Error(tr_fmt!("Unknown function {} in the formula", name)));
+        };
+        if values.len() < f.least || f.most.is_some_and(|m| values.len() > m) {
+            return Err(Fail::Error(tr_fmt!("Wrong number of values for {}", name)));
+        }
+        self.charge_steps((f.cost)(values))?;
+        Ok((f.code)(values)?)
+    }
+
+    pub(super) fn boolean(&self, b: bool) -> Value {
         if self.options.numeric_bool { Value::Num(f64::from(u8::from(b))) } else { Value::Bool(b) }
     }
 
@@ -176,25 +202,17 @@ impl Eval<'_> {
             }
             Kind::Unary(Un::Neg, x) => Ok(negate(self.eval(x)?)?),
             Kind::Unary(Un::Not, x) => {
-                let t = self.eval(x)?.truth();
-                Ok(self.boolean(!t))
+                let v = self.eval(x)?;
+                Ok(self.not(&v))
             }
             Kind::Binary(op, a, b) => self.binary(*op, a, b),
             Kind::Between(v, lo, hi) => {
                 let (v, lo, hi) = (self.eval(v)?, self.eval(lo)?, self.eval(hi)?);
-                self.work(&[&v, &lo, &hi])?;
-                let inside = order(&v, &lo)? != Ordering::Less && order(&v, &hi)? != Ordering::Greater;
-                Ok(self.boolean(inside))
+                self.between(&v, &lo, &hi)
             }
             Kind::In(v, list) => {
                 let (v, list) = (self.eval(v)?, self.eval(list)?);
-                let candidates = if let Value::List(items) = &list { items.len() } else { 1 };
-                self.charge(weight_of(&list).saturating_add(candidates.saturating_mul(weight_of(&v))))?;
-                let found = match &list {
-                    Value::List(items) => items.iter().any(|i| equals(&v, i)),
-                    other => equals(&v, other),
-                };
-                Ok(self.boolean(found))
+                self.contains(&v, &list)
             }
             Kind::Call(name, args) => self.call(name, args),
             Kind::If(c, then, otherwise) => {
@@ -232,6 +250,11 @@ impl Eval<'_> {
             };
             steps.push(Step { name: s.name.clone(), index, start: s.span.start });
         }
+        self.resolve_steps(steps)
+    }
+
+    /// Asks the model for the path of these evaluated steps and pays for what it spent.
+    pub(super) fn resolve_steps(&mut self, steps: Vec<Step>) -> Res {
         self.resolve.progress(self.steps);
         let found = self.resolve.path(&steps);
         let extra = self.resolve.spent();
@@ -250,6 +273,36 @@ impl Eval<'_> {
         }
     }
 
+    pub(super) fn not(&mut self, v: &Value) -> Value {
+        self.boolean(!v.truth())
+    }
+
+    pub(super) fn between(&mut self, v: &Value, lo: &Value, hi: &Value) -> Res {
+        self.work(&[v, lo, hi])?;
+        let inside = order(v, lo)? != Ordering::Less && order(v, hi)? != Ordering::Greater;
+        Ok(self.boolean(inside))
+    }
+
+    pub(super) fn contains(&mut self, v: &Value, list: &Value) -> Res {
+        let candidates = if let Value::List(items) = list { items.len() } else { 1 };
+        self.charge(weight_of(list).saturating_add(candidates.saturating_mul(weight_of(v))))?;
+        let found = match list {
+            Value::List(items) => items.iter().any(|i| equals(v, i)),
+            other => equals(v, other),
+        };
+        Ok(self.boolean(found))
+    }
+
+    pub(super) fn compare_values(&mut self, op: Bin, l: &Value, r: &Value) -> Res {
+        self.work(&[l, r])?;
+        let holds = compare(op, l, r)?;
+        Ok(self.boolean(holds))
+    }
+
+    pub(super) fn join_text(&mut self, l: &Value, r: &Value) -> Res {
+        self.take(Value::Text(l.text() + &r.text()))
+    }
+
     fn binary(&mut self, op: Bin, a: &Expr, b: &Expr) -> Res {
         match op {
             Bin::Or | Bin::And => {
@@ -266,13 +319,11 @@ impl Eval<'_> {
             }
             Bin::Eq | Bin::Ne | Bin::Lt | Bin::Le | Bin::Gt | Bin::Ge => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
-                self.work(&[&l, &r])?;
-                let holds = compare(op, &l, &r)?;
-                Ok(self.boolean(holds))
+                self.compare_values(op, &l, &r)
             }
             Bin::Join => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
-                self.take(Value::Text(l.text() + &r.text()))
+                self.join_text(&l, &r)
             }
             _ => {
                 let (l, r) = (self.eval(a)?, self.eval(b)?);
@@ -318,7 +369,7 @@ impl Eval<'_> {
     fn call(&mut self, name: &str, args: &[Arg]) -> Res {
         let value = self.call_unsized(name, args)?;
         // These hand on a value that was paid for when it was made.
-        if matches!(name, "if" | "coalesce" | "default") { Ok(value) } else { self.take(value) }
+        if matches!(name, "if" | "coalesce" | "default") || (name == "on_error" && !self.options.numeric_bool) { Ok(value) } else { self.take(value) }
     }
 
     fn call_unsized(&mut self, name: &str, args: &[Arg]) -> Res {
@@ -350,6 +401,14 @@ impl Eval<'_> {
                 let v = self.eval(&args[0].value)?;
                 if v.is_empty() { self.eval(&args[1].value) } else { Ok(v) }
             }
+            "on_error" if !self.options.numeric_bool => {
+                arity(name, args.len() == 2)?;
+                // Only a failed calculation is caught: the budget is not.
+                match self.eval(&args[0].value) {
+                    Err(Fail::Error(_)) => self.eval(&args[1].value),
+                    other => other,
+                }
+            }
             "join" => self.join(args),
             "sep" => Err(Fail::Error(tr_fmt!("{} belongs inside join", name))),
             _ => {
@@ -360,7 +419,7 @@ impl Eval<'_> {
                     grow(&mut held, weight_of(&v))?;
                     values.push(v);
                 }
-                Ok(function(name, &values)?)
+                self.apply(name, &values)
             }
         }
     }
@@ -422,12 +481,12 @@ impl Eval<'_> {
     }
 }
 
-enum Item {
+pub(super) enum Item {
     Value(String),
     Separator { text: String, before: usize, after: usize },
 }
 
-fn assemble(default: &str, items: &[Item]) -> String {
+pub(super) fn assemble(default: &str, items: &[Item]) -> String {
     let shown = |i: &Item| matches!(i, Item::Value(t) if !t.is_empty());
     let mut out = String::new();
     let (mut any, mut replaced, mut pending) = (false, false, String::new());
@@ -477,7 +536,7 @@ fn weight(v: &Value, mut left: usize) -> Result<usize, ()> {
 }
 
 /// The whole weight of a value.
-fn weight_of(v: &Value) -> usize {
+pub(super) fn weight_of(v: &Value) -> usize {
     match v {
         Value::Text(t) | Value::Error(t) => t.len(),
         Value::List(_) => weight(v, usize::MAX).map_or(usize::MAX, |left| usize::MAX - left),
@@ -485,30 +544,30 @@ fn weight_of(v: &Value) -> usize {
     }
 }
 
-fn too_long() -> Fail {
+pub(super) fn too_long() -> Fail {
     Fail::Error(tr_fmt!("The value is longer than {} characters", MAX_SIZE))
 }
 
 /// Adds `weight` to what is held at once while a list, the values of a call or a join are
 /// collected, and stops as soon as it is over the limit.
-fn grow(held: &mut usize, weight: usize) -> Result<(), Fail> {
+pub(super) fn grow(held: &mut usize, weight: usize) -> Result<(), Fail> {
     *held = held.saturating_add(weight);
     if *held > MAX_SIZE { Err(too_long()) } else { Ok(()) }
 }
 
-fn arity(name: &str, ok: bool) -> Result<(), Fail> {
+pub(super) fn arity(name: &str, ok: bool) -> Result<(), Fail> {
     if ok { Ok(()) } else { Err(Fail::Error(tr_fmt!("Wrong number of values for {}", name))) }
 }
 
-fn mixed(a: &Value, b: &Value) -> String {
+pub(super) fn mixed(a: &Value, b: &Value) -> String {
     tr_fmt!("Cannot calculate with {} and {}", a.text(), b.text())
 }
 
-fn finite(x: f64) -> Result<f64, String> {
+pub(super) fn finite(x: f64) -> Result<f64, String> {
     if x.is_finite() { Ok(x) } else { Err(tr_fmt!("The calculation has no finite result")) }
 }
 
-fn negate(v: Value) -> Result<Value, String> {
+pub(super) fn negate(v: Value) -> Result<Value, String> {
     match v {
         // A temperature is negated in its own unit: -5 degC is not minus its kelvin.
         Value::Quantity { si, group, unit } if unit.offset != 0.0 => {
@@ -521,14 +580,14 @@ fn negate(v: Value) -> Result<Value, String> {
 
 /// Two quantities are equal when they differ by no more than the rounding of converting
 /// them: `700 mA` is `0.7 A`.
-fn close(x: f64, y: f64) -> bool {
+pub(super) fn close(x: f64, y: f64) -> bool {
     x == y || (x - y).abs() <= 1e-12 * x.abs().max(y.abs())
 }
 
 /// Whether two values are equal: numbers by value, quantities by value (a quantity only to
 /// one of its group, up to rounding), empty to anything with nothing to show, anything
 /// else by its text.
-fn equals(a: &Value, b: &Value) -> bool {
+pub(super) fn equals(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Num(x), Value::Num(y)) => x == y,
         (Value::Bool(x), Value::Bool(y)) => x == y,
@@ -543,7 +602,7 @@ fn equals(a: &Value, b: &Value) -> bool {
 
 /// The order of two values: quantities of one group, dates, numbers (texts that read as
 /// numbers are numbers).
-fn order(a: &Value, b: &Value) -> Result<Ordering, String> {
+pub(super) fn order(a: &Value, b: &Value) -> Result<Ordering, String> {
     let (x, y) = match (a, b) {
         (Value::Quantity { si: x, group: g, .. }, Value::Quantity { si: y, group: h, .. }) if g == h => {
             if close(*x, *y) {
@@ -558,7 +617,7 @@ fn order(a: &Value, b: &Value) -> Result<Ordering, String> {
     Ok(x.partial_cmp(&y).unwrap_or(Ordering::Equal))
 }
 
-fn compare(op: Bin, a: &Value, b: &Value) -> Result<bool, String> {
+pub(super) fn compare(op: Bin, a: &Value, b: &Value) -> Result<bool, String> {
     Ok(match op {
         Bin::Eq => equals(a, b),
         Bin::Ne => !equals(a, b),
@@ -589,7 +648,7 @@ fn calculate(op: Bin, x: f64, y: f64) -> Result<f64, String> {
 /// first operand; the ratio of two quantities of a group is a number. A unit with an offset
 /// (a temperature) calculates with its own number: `20 degC + 5 degC` is `25 degC`, `10 degC * 2`
 /// is `20 degC`; the second value of a sum is a difference.
-fn arithmetic(op: Bin, a: &Value, b: &Value) -> Result<Value, String> {
+pub(super) fn arithmetic(op: Bin, a: &Value, b: &Value) -> Result<Value, String> {
     match (a, b) {
         (Value::Quantity { si: x, group: g, unit }, Value::Quantity { si: y, group: h, unit: other }) if g == h => {
             let offset = unit.offset != 0.0 || other.offset != 0.0;
@@ -627,7 +686,7 @@ fn arithmetic(op: Bin, a: &Value, b: &Value) -> Result<Value, String> {
 }
 
 /// Applies `f` to the number of a value, to the number in its own unit for a quantity.
-fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
+pub(super) fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
     match v {
         Value::Quantity { si, group, unit } => {
             Ok(Value::Quantity { si: finite(unit.to_si(f(unit.from_si(*si))))?, group: *group, unit })
@@ -636,38 +695,25 @@ fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
     }
 }
 
-/// A function that takes all its values evaluated.
-pub type Builtin = fn(&[Value]) -> Result<Value, String>;
-
-/// The functions of the core: name, fewest and most values (`None`: any number), code.
-/// A table, so that functions of plugins can be added to it later (roadmap 2.12) and a
-/// registry can refuse a name that is taken.
-pub const FUNCTIONS: &[(&str, usize, Option<usize>, Builtin)] = &[
-    ("text", 1, Some(1), |a| Ok(Value::Text(a[0].text()))),
-    ("is_empty", 1, Some(1), |a| Ok(Value::Bool(a[0].is_empty()))),
-    ("hide_if", 2, Some(2), |a| Ok(if a[1].truth() { Value::Empty } else { a[0].clone() })),
-    ("abs", 1, Some(1), |a| map_number(&a[0], libm::fabs)),
-    ("ceil", 1, Some(1), |a| map_number(&a[0], libm::ceil)),
-    ("floor", 1, Some(1), |a| map_number(&a[0], libm::floor)),
-    ("sqrt", 1, Some(1), |a| Ok(Value::Num(finite(libm::sqrt(a[0].num()?))?))),
-    ("round", 1, Some(2), round),
-    ("min", 1, None, |a| extreme(a, true)),
-    ("max", 1, None, |a| extreme(a, false)),
-    ("step", 3, None, step),
+/// The functions of the core: name, fewest and most values (`None`: any number), cost and
+/// code. The other functions of the library are in `functions`; a registry can refuse a
+/// name that is taken (roadmap 2.12).
+pub(super) const CORE: &[Function] = &[
+    function("text", 1, Some(1), free, |a| Ok(Value::Text(a[0].text()))),
+    function("is_empty", 1, Some(1), free, |a| Ok(Value::Bool(a[0].is_empty()))),
+    function("hide_if", 2, Some(2), free, |a| Ok(if a[1].truth() { Value::Empty } else { a[0].clone() })),
+    function("abs", 1, Some(1), free, |a| map_number(&a[0], libm::fabs)),
+    function("ceil", 1, Some(1), free, |a| map_number(&a[0], libm::ceil)),
+    function("floor", 1, Some(1), free, |a| map_number(&a[0], libm::floor)),
+    function("sqrt", 1, Some(1), free, |a| Ok(Value::Num(finite(libm::sqrt(a[0].num()?))?))),
+    function("round", 1, Some(2), free, round),
+    function("min", 1, None, free, |a| extreme(a, true)),
+    function("max", 1, None, free, |a| extreme(a, false)),
+    function("step", 3, None, free, step),
 ];
 
 /// The functions that take their values as expressions and evaluate what they need.
-pub const LAZY_FUNCTIONS: &[&str] = &["coalesce", "default", "if", "join", "sep"];
-
-fn function(name: &str, args: &[Value]) -> Result<Value, String> {
-    let Some((_, least, most, code)) = FUNCTIONS.iter().find(|f| f.0 == name) else {
-        return Err(tr_fmt!("Unknown function {} in the formula", name));
-    };
-    if args.len() < *least || most.is_some_and(|m| args.len() > m) {
-        return Err(tr_fmt!("Wrong number of values for {}", name));
-    }
-    code(args)
-}
+pub const LAZY_FUNCTIONS: &[&str] = &["coalesce", "default", "if", "join", "on_error", "sep"];
 
 /// `round(x, digits)`: half away from zero, in the unit of a quantity.
 fn round(args: &[Value]) -> Result<Value, String> {
