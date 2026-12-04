@@ -3565,9 +3565,12 @@ dependencies = [
 name = "openecraft-analysis"
 version = "0.1.4"
 dependencies = [
+ "openecraft-api",
  "openecraft-core",
  "openecraft-i18n",
+ "openecraft-jobs",
  "openecraft-parts",
+ "openecraft-session",
  "serde_json",
 ]
 
@@ -3844,6 +3847,7 @@ dependencies = [
  "openecraft-api",
  "openecraft-core",
  "openecraft-i18n",
+ "openecraft-jobs",
  "serde_json",
 ]
 

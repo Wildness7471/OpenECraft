@@ -9,6 +9,7 @@
 //! No benchmark crate: each measurement is the median of a few runs of a closure (one run
 //! at 5,000 pages).
 
+use openecraft_api::Plugins;
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
 use openecraft_core::geom::P;
@@ -17,6 +18,8 @@ use openecraft_core::model::prop_value::PropValue;
 use openecraft_core::model::Project;
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
 use openecraft_core::symbols::Anchor;
+use openecraft_jobs::Runner;
+use openecraft_session::session::Session;
 use openecraft_core::sample::{bench_project, BENCH_SIZES};
 use std::time::Instant;
 
@@ -34,6 +37,9 @@ struct Budget {
 
 const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
+const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, checks on worker", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
+const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, checks inline", target_ms: None, limit_ms: [60_000.0, 400_000.0] };
+const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [5_000.0, 50_000.0] };
 const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1_000.0, 10_000.0] };
 const COMMIT_WHOLE: Budget = Budget { name: "commit one edit (whole compare)", target_ms: None, limit_ms: [5_000.0, 50_000.0] };
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
@@ -83,6 +89,34 @@ fn report(pages: usize, size: usize, b: &Budget, ms: f64) -> bool {
     ms <= limit
 }
 
+/// Moves one symbol and refreshes the session the way a frame of the editor does after an edit (typed ops, known
+/// change set), then polls frames until the checks are done. Gives the longest time the UI thread spent in
+/// one frame, the check run apart on a worker (`checks_on_worker`) or in the frame of the edit.
+fn longest_frame(s: &mut Session, plugins: &Plugins, edits: usize, checks_on_worker: bool) -> f64 {
+    s.set_runner(checks_on_worker.then(|| Runner::new(|work| drop(std::thread::spawn(work)), || {})));
+    let (page, mut longest, mut waited) = (s.prj.pages.len() / 2, 0.0f64, 0);
+    let sym = s.prj.pages[page].symbols[3].id;
+    for k in 0..edits {
+        let at = Instant::now();
+        let x = 50.0 + 2.0 * (k as f32 + 1.0);
+        let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"));
+        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+        s.refresh(plugins, false);
+        longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
+        // The frames while the checks run: each one only asks whether they are done.
+        while s.checking() {
+            waited += 1;
+            let at = Instant::now();
+            s.refresh(plugins, false);
+            longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+    }
+    assert!(!checks_on_worker || waited > 0, "the checks never ran beside the window");
+    assert!(!s.checking() && s.analysis_current(), "the last frame shows the analysis of the project");
+    longest
+}
+
 fn main() {
     let arg = std::env::args().skip(1).find(|a| !a.starts_with('-')).unwrap_or_default();
     let sizes: Vec<(usize, usize)> = BENCH_SIZES.iter().copied().enumerate().filter(|(_, n)| arg == "all" || arg.is_empty() && *n == BENCH_SIZES[0] || arg == n.to_string()).collect();
@@ -112,6 +146,22 @@ fn main() {
             // The way the session refreshes after an edit: the routing of the state before stands in.
             an = cache.analyse_kept(&prj, &an.routing);
         }));
+
+        // The editor: the checks of an edit run on a worker and the frame of the edit builds only the structure (the
+        // queries take the change set of the edit); the checks run in `refresh` without a runner. The
+        // snapshot the worker takes is cloned in the frame.
+        let plugins = Plugins::new(Vec::<String>::new());
+        let mut session = Session::new(prj.clone(), None);
+        session.refresh(&plugins, false);
+        while session.opening().is_some() {
+            session.opening_shown();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            session.refresh(&plugins, false);
+        }
+        ok &= report(pages, size, &SNAPSHOT, median_ms(runs(5), || drop((session.prj.clone(), session.queries().clone(), session.analysis.routing.clone()))));
+        ok &= report(pages, size, &EDIT_FRAME_WORKER, longest_frame(&mut session, &plugins, runs(5), true));
+        ok &= report(pages, size, &EDIT_FRAME_INLINE, longest_frame(&mut session, &plugins, runs(3), false));
+        drop(session);
 
         // What the history costs to commit one small edit of one symbol, apart from the analysis: the edit names its page
         // (`set_known`), or the whole project is compared as for a write that names nothing.
