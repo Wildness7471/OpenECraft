@@ -134,6 +134,11 @@
    "lane": "A",
    "sha": "f02f7cefc86f19c0c26b33de400459dc41d82a21"
   },
+  "perf/tracked-changes": {
+   "at": 1796377530.637135,
+   "lane": "B",
+   "sha": "a4dc4467be14496176cfe207f4efc546bfff8b91"
+  },
   "refactor/core-analysis": {
    "at": 1796257974.5643668,
    "lane": "A",
@@ -203,6 +208,9 @@
   },
   "1747180e09aaa26695b6db1cae7d35bf74acb485": {
    "at": 1796269847.2689571
+  },
+  "2670d472bf834b8d8761dca2a0a67d52be49b463": {
+   "at": 1796377530.6371362
   },
   "2d3a99041b308591918c3f778fee8c39e2a2eb76": {
    "at": 1796257974.564368
@@ -274,14 +282,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "perf/tracked-changes": {
-   "at": 1796376006.3941576,
-   "lane": "B",
-   "on": {},
-   "sha": "a4dc4467be14496176cfe207f4efc546bfff8b91"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
