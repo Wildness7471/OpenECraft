@@ -93,3 +93,56 @@ fn moved_19_inch_parts_snap_onto_units_and_others_are_reported() {
     let findings = validate(&prj, &prj.layout.enclosures[r]);
     assert!(findings.iter().any(|f| f.items == vec![qa] && f.kind == CheckKind::Mounting && f.severity == Severity::Info), "{findings:?}");
 }
+
+#[test]
+fn parts_are_mounted_from_the_rear_on_the_rear_rails() {
+    let (mut prj, r) = rack();
+    let front = mount_in_rack(&mut prj, r, "-KF1", Some(10)).unwrap();
+    // A blank panel from the rear in the units the switch takes at the front.
+    let rear = mount_in_rack_on(&mut prj, r, "GEN.RK-BLANK-1U", Some(10), Face::Rear).unwrap();
+    let e = &prj.layout.enclosures[r];
+    let (f, b) = (e.item(front).unwrap(), e.item(rear).unwrap());
+    assert_eq!((b.face, slot(e, b)), (Face::Rear, Some((10, 1))));
+    assert_eq!((occupied(e).len(), occupied_on(e, Face::Rear).len()), (1, 1));
+    // Centred like the part at the front and at its height, its panel on the rear of
+    // the rear rails, its body towards the front.
+    let (fb, bb) = (crate::panel::item_box(e, f), crate::panel::item_box(e, b));
+    assert!((fb.0[0] - bb.0[0]).abs() < 0.01 && (fb.0[1] - bb.0[1]).abs() < 0.01, "{fb:?} {bb:?}");
+    let rear_rails = rail_boxes(e).iter().map(|b| b.0[2]).fold(f32::INFINITY, f32::min);
+    assert!((bb.0[2] - rear_rails).abs() < 0.01, "{bb:?} {rear_rails}");
+    assert!(bb.1[2] < fb.0[2]);
+    assert!(validate(&prj, e).is_empty(), "{:?}", validate(&prj, e));
+    // The units of the rear are taken apart from those of the front.
+    assert!(mount_in_rack_on(&mut prj, r, "GEN.RK-BLANK-1U", Some(10), Face::Rear).unwrap_err().contains("taken"));
+    assert!(mount_in_rack_on(&mut prj, r, "GEN.RK-BLANK-1U", Some(10), Face::Left).is_err());
+    let top = mount_in_rack_on(&mut prj, r, "GEN.RK-BLANK-1U", None, Face::Rear).unwrap();
+    let e = &prj.layout.enclosures[r];
+    assert_eq!(slot(e, e.item(top).unwrap()), Some((42, 1)));
+    assert_eq!(free_units_on(e, Face::Rear, 1, 0), Some(41));
+    assert_eq!(free_units(e, 1, 0), Some(42));
+    // Dragged on the rear it snaps onto whole units there.
+    let mut moved = e.item(rear).unwrap().clone();
+    moved.y += RACK_UNIT * 2.3;
+    assert!(snap_into_rack(e, &mut moved));
+    assert_eq!(slot(e, &moved), Some((8, 1)));
+    assert_eq!(moved.x, panel_left_on(e, Face::Rear));
+}
+
+#[test]
+fn parts_from_both_sides_that_meet_in_the_depth_collide() {
+    let (mut prj, r) = rack();
+    // The switch 250 deep at the front, another 600 deep from the rear in its units.
+    let mut k = Kit::new();
+    k.prj = prj;
+    k.sym("cb1", 180.0, 60.0, "-KF2", "");
+    k.part("-KF2", FnKind::Generic, "1 2", |p| (p.width, p.height, p.depth) = (RACK_WIDTH, RACK_UNIT, 600.0));
+    prj = k.prj;
+    let front = mount_in_rack(&mut prj, r, "-KF1", Some(5)).unwrap();
+    let rear = mount_in_rack_on(&mut prj, r, "-KF2", Some(5), Face::Rear).unwrap();
+    let e = &prj.layout.enclosures[r];
+    assert!(crate::panel::collisions(e, &prj.parts).contains(&(front, rear)));
+    let other = mount_in_rack_on(&mut prj, r, "GEN.RK-BLANK-1U", Some(6), Face::Rear).unwrap();
+    let e = &prj.layout.enclosures[r];
+    assert!(!crate::panel::collisions(e, &prj.parts).iter().any(|c| c.0 == other || c.1 == other));
+}
+

@@ -271,6 +271,8 @@ struct Rec {
     now: Option<String>,
     line_layers: Vec<Option<String>>,
     text_inks: Vec<(String, Ink)>,
+    circles: Vec<(P, f32)>,
+    inks: Vec<Ink>,
 }
 
 impl Draw for Rec {
@@ -282,9 +284,12 @@ impl Draw for Rec {
     fn poly(&mut self, pts: &[P], _: bool, _: f32, ink: Ink, fill: bool) {
         self.polys.push((pts.to_vec(), ink, fill));
     }
-    fn circle(&mut self, _: P, _: f32, _: f32, _: Ink, _: bool) {}
-    fn text(&mut self, pos: P, text: &str, size: f32, h: Anchor, _: VAnchor, _: Ink) {
+    fn circle(&mut self, c: P, r: f32, _: f32, _: Ink, _: bool) {
+        self.circles.push((c, r));
+    }
+    fn text(&mut self, pos: P, text: &str, size: f32, h: Anchor, _: VAnchor, ink: Ink) {
         self.texts.push((pos, text.into(), size, h));
+        self.inks.push(ink);
     }
     fn styled_text(&mut self, pos: P, text: &str, style: &TextStyle, ink: Ink) {
         self.styled.push((pos, text.into(), *style));
@@ -872,6 +877,96 @@ fn the_arrangement_entries_reach_svg_and_dxf_like_the_screen() {
     assert!(after.contains("41\n0.800\n"));
 }
 
+/// An overload relay F1 at (100, 100) with an auxiliary contact 95-96 on page 1.
+fn overload_relay() -> Project {
+    let mut prj = Project::default();
+    let sym = |id: u64, key: &str, pos: P, pins: &[&str]| SymbolInst { id, sym: key.into(), pos, tag: "-F1".into(), pins: pins.iter().map(|s| s.to_string()).collect(), ..Default::default() };
+    prj.pages[0].symbols.push(sym(1, "ol3", p(100.0, 100.0), &["1", "2", "3", "4", "5", "6"]));
+    prj.pages[0].symbols.push(sym(2, "nc", p(300.0, 60.0), &["95", "96"]));
+    prj
+}
+
+fn image_of(prj: &Project, id: u64) -> Option<ContactImage> {
+    let an = Analysis::build(prj);
+    let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
+    contact_image(prj, &an.index, 0, &prj.symbol(&s.sym).unwrap(), s)
+}
+
+#[test]
+fn the_contact_image_of_an_overload_relay_stays_clear_of_its_conductors() {
+    let prj = overload_relay();
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!(image.rows.len(), 1);
+    // The third pole runs down at x = 116; the image with its designations lies right of it.
+    assert!(image.bounds().min.x > 117.0, "{:?}", image.bounds());
+    assert!(image.origin.y > 104.0);
+}
+
+#[test]
+fn a_contact_image_placed_by_hand_is_drawn_there() {
+    let mut prj = overload_relay();
+    prj.pages[0].symbols[0].contact_image_offset = Some(p(-30.0, 20.0));
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!(image.origin, p(70.0, 120.0));
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    assert!(d.texts.iter().any(|t| t.1 == "95" && t.0 == p(70.0 - 3.6, 120.0)), "{:?}", d.texts);
+    assert!(image.bounds().contains(p(70.0, 120.0)));
+}
+
+#[test]
+fn contact_images_can_be_drawn_at_the_bottom_of_the_page() {
+    let mut prj = overload_relay();
+    let bottom = crate::frame::of_page(&prj, 0).area().max.y;
+    prj.xref.contact_image_place = ContactImagePlace::PageBottom;
+    let image = image_of(&prj, 1).unwrap();
+    assert!(image.bounds().max.y < bottom && image.bounds().max.y > bottom - 5.0, "{:?} {bottom}", image.bounds());
+    // A symbol keeps its own place.
+    prj.pages[0].symbols[0].contact_image_place = Some(ContactImagePlace::Symbol);
+    assert!(image_of(&prj, 1).unwrap().origin.y < 120.0);
+}
+
+#[test]
+fn other_main_functions_draw_a_contact_image_of_their_contacts_if_the_project_says_so() {
+    let mut prj = overload_relay();
+    prj.pages[0].symbols[0].sym = "mps3".into();
+    assert!(image_of(&prj, 1).is_none());
+    prj.xref.contact_image_devices = true;
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!((image.rows.len(), image.rows[0].left.as_str(), image.rows[0].kind), (1, "95", ContactKind::Nc));
+    prj.xref.hide_contact_image = true;
+    assert!(image_of(&prj, 1).is_none());
+}
+
+#[test]
+fn the_contact_image_of_a_coil_keeps_wide_designations_clear_of_its_outgoing_wire() {
+    // Issue #378: "1 3 5" of a 3-pole main contact ran over the wire leaving A2.
+    let mut prj = Project::default();
+    let sym = |id: u64, key: &str, pos: P, pins: &[&str]| SymbolInst {
+        id,
+        sym: key.into(),
+        pos,
+        tag: "-K1".into(),
+        pins: pins.iter().map(|s| s.to_string()).collect(),
+        ..Default::default()
+    };
+    prj.pages[0].symbols.push(sym(1, "coil", p(152.0, 120.0), &["A1", "A2"]));
+    prj.pages[0].symbols.push(sym(2, "main3", p(40.0, 60.0), &["1", "3", "5", "2", "4", "6"]));
+    prj.pages[0].symbols.push(sym(3, "no", p(80.0, 60.0), &["13", "14"]));
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let b = prj.symbol("coil").unwrap().world_bounds(p(152.0, 120.0), 0, false);
+    let axis = b.center().x;
+    let left: Vec<_> = d.texts.iter().filter(|t| t.0.y > b.max.y && t.3 == Anchor::Right && (t.1 == "1 3 5" || t.1 == "13")).collect();
+    assert_eq!(left.len(), 2, "{:?}", d.texts);
+    for t in left {
+        let start = t.0.x - t.1.chars().count() as f32 * t.2 * 0.6;
+        assert!(start > axis, "{t:?} starts left of the wire at {axis}");
+    }
+}
+
 #[test]
 fn black_wires_are_drawn_black_not_in_the_wire_ink() {
     let mut prj = Project { wire_colors: true, ..Default::default() };
@@ -1085,4 +1180,479 @@ fn report_pages_without_their_report_say_so() {
     prj.pages[at].report = Some(crate::report_blocks::ReportPart { frozen: Some(crate::report_blocks::PageTable { title: "Frozen contents".into(), headers: vec!["Page".into()], ..Default::default() }), ..Default::default() });
     let svg = crate::svg::page_svg_with(&prj, &an, at);
     assert!(svg.contains("Frozen contents") && !svg.contains("is not available"));
+}
+
+/// Three wires leaving (100, 60) left, right and down, with a T-junction whose
+/// source is the stem (down), first target left and second target right.
+fn tee_page(dot: bool) -> Project {
+    let mut prj = Project::default();
+    let page = &mut prj.pages[0];
+    for (id, b) in [(1, p(60., 60.)), (2, p(140., 60.)), (3, p(100., 86.))] {
+        page.wires.push(Wire { id, a: p(100., 60.), b, ..Default::default() });
+    }
+    page.junctions.push(Junction { id: 4, pos: p(100., 60.), dir: TeeDir::Down, variant: 3, dot, ..Default::default() });
+    prj
+}
+
+/// The lines of the first page with their ink, `selected` items selected.
+fn drawn(prj: &Project, selected: &[u64]) -> Vec<(P, P, Ink)> {
+    let an = Analysis::build(prj);
+    let mut draw = Rec::default();
+    let opts = Opts { selected: selected.iter().copied().collect(), ..Default::default() };
+    draw_page(&mut draw, prj, &an.index, &an, 0, &opts);
+    draw.line_positions.into_iter().zip(draw.lines).map(|((a, b), ink)| (a, b, ink)).collect()
+}
+
+/// The inks of the lines from `a` to `b` (either way round).
+fn inks(lines: &[(P, P, Ink)], a: P, b: P) -> Vec<Ink> {
+    lines.iter().filter(|(x, y, _)| (x.same(a) && y.same(b)) || (x.same(b) && y.same(a))).map(|l| l.2).collect()
+}
+
+#[test]
+fn the_wire_to_the_second_target_of_a_t_junction_bends_into_its_diagonal() {
+    let lines = drawn(&tee_page(false), &[]);
+    // The branch leaves the stem at an angle, drawn once: by the wire.
+    assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), vec![Ink::Wire]);
+    assert_eq!(inks(&lines, p(102., 60.), p(140., 60.)), vec![Ink::Wire]);
+    assert!(inks(&lines, p(100., 60.), p(140., 60.)).is_empty());
+    // The first target lies straight on.
+    assert_eq!(inks(&lines, p(100., 60.), p(60., 60.)), vec![Ink::Wire]);
+    assert_eq!(inks(&lines, p(100., 60.), p(100., 86.)), vec![Ink::Wire]);
+}
+
+#[test]
+fn the_diagonal_takes_the_selection_of_its_wire_and_of_its_junction() {
+    // The selected wire draws its diagonal selected, the junction adds none.
+    let lines = drawn(&tee_page(false), &[2]);
+    assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), vec![Ink::Selected]);
+    assert_eq!(inks(&lines, p(102., 60.), p(140., 60.)), vec![Ink::Selected]);
+    // A selected junction draws its diagonal on top of the wire's.
+    let lines = drawn(&tee_page(false), &[4]);
+    assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), vec![Ink::Wire, Ink::Selected]);
+}
+
+#[test]
+fn the_diagonal_takes_the_colour_of_its_wire() {
+    let mut prj = tee_page(false);
+    prj.wire_colors = true;
+    prj.pages[0].wires[1].color = "GNYE".into();
+    let an = Analysis::build(&prj);
+    let colors = crate::potentials::wire_colors(&prj, &an.netlist, &an.open);
+    let parts = crate::potentials::color_parts(&colors[&2]);
+    assert_eq!(parts.len(), 2);
+    // Both colours of the green-yellow wire, the second dashed over the first.
+    let lines = drawn(&prj, &[]);
+    assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), parts.iter().map(|c| Ink::Color(*c)).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_t_junction_drawn_as_a_dot_keeps_its_wires_straight() {
+    let lines = drawn(&tee_page(true), &[]);
+    assert_eq!(inks(&lines, p(100., 60.), p(140., 60.)), vec![Ink::Wire]);
+    assert!(inks(&lines, p(100., 62.), p(102., 60.)).is_empty());
+}
+
+#[test]
+fn a_wire_running_through_a_t_junction_bends_into_its_diagonal_too() {
+    let mut prj = tee_page(false);
+    let page = &mut prj.pages[0];
+    page.wires.retain(|w| w.id == 3);
+    page.wires.push(Wire { id: 5, a: p(60., 60.), b: p(140., 60.), ..Default::default() });
+    let lines = drawn(&prj, &[]);
+    assert_eq!(inks(&lines, p(60., 60.), p(100., 60.)), vec![Ink::Wire]);
+    assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), vec![Ink::Wire]);
+    assert_eq!(inks(&lines, p(102., 60.), p(140., 60.)), vec![Ink::Wire]);
+}
+
+#[test]
+fn a_short_wire_between_two_t_junctions_bends_at_both_ends() {
+    // Two T-junctions on neighbouring grid points whose second targets face each
+    // other across a 4 mm wire, drawn either way round.
+    for (a, b) in [(p(100., 60.), p(104., 60.)), (p(104., 60.), p(100., 60.))] {
+        let mut prj = Project::default();
+        let page = &mut prj.pages[0];
+        for (id, (s, e)) in [(p(60., 60.), p(100., 60.)), (a, b), (p(104., 60.), p(140., 60.)), (p(100., 60.), p(100., 86.)), (p(104., 60.), p(104., 86.))].into_iter().enumerate() {
+            page.wires.push(Wire { id: id as u64 + 1, a: s, b: e, ..Default::default() });
+        }
+        page.junctions.push(Junction { id: 10, pos: p(100., 60.), dir: TeeDir::Down, variant: 3, ..Default::default() });
+        page.junctions.push(Junction { id: 11, pos: p(104., 60.), dir: TeeDir::Down, variant: 4, ..Default::default() });
+        let lines = drawn(&prj, &[]);
+        // Two diagonals that meet in the middle of the wire, each drawn once.
+        assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), vec![Ink::Wire]);
+        assert_eq!(inks(&lines, p(104., 62.), p(102., 60.)), vec![Ink::Wire]);
+        assert!(inks(&lines, p(100., 60.), p(104., 60.)).is_empty());
+    }
+}
+
+#[test]
+fn a_wire_too_short_to_bend_leaves_the_diagonal_to_the_junction_in_its_ink() {
+    let mut prj = tee_page(false);
+    prj.pages[0].wires[1].b = p(101., 60.);
+    let lines = drawn(&prj, &[2]);
+    assert_eq!(inks(&lines, p(100., 60.), p(101., 60.)), vec![Ink::Selected]);
+    assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), vec![Ink::Selected]);
+}
+
+#[test]
+fn crossings_and_bridges_keep_their_wires_straight() {
+    for kind in [JunctionKind::Crossing, JunctionKind::Bridge] {
+        let mut prj = Project::default();
+        let page = &mut prj.pages[0];
+        for (id, b) in [(1, p(60., 60.)), (2, p(140., 60.)), (3, p(100., 20.)), (4, p(100., 100.))] {
+            page.wires.push(Wire { id, a: p(100., 60.), b, ..Default::default() });
+        }
+        page.junctions.push(Junction { id: 5, ..Junction::new(kind, p(100., 60.)) });
+        let lines = drawn(&prj, &[]);
+        for b in [p(60., 60.), p(140., 60.), p(100., 20.), p(100., 100.)] {
+            assert_eq!(inks(&lines, p(100., 60.), b), vec![Ink::Wire], "{kind:?} to {b:?}");
+        }
+    }
+}
+
+#[test]
+fn the_arms_of_a_preview_start_where_the_wires_do() {
+    let j = Junction { pos: p(0., 0.), dir: TeeDir::Down, variant: 3, ..Default::default() };
+    let arms = junction_arms(&j, 8.);
+    assert!(arms.iter().any(|(a, b)| a.same(p(2., 0.)) && b.same(p(8., 0.))));
+    assert!(arms.iter().any(|(a, b)| a.same(p(0., 0.)) && b.same(p(-8., 0.))));
+    assert!(arms.iter().any(|(a, b)| a.same(p(0., 0.)) && b.same(p(0., 8.))));
+    // Corners, crossings and dots keep all arms at the point.
+    for j in [Junction { dot: true, ..j.clone() }, Junction::new(JunctionKind::Crossing, p(0., 0.)), Junction::new(JunctionKind::Corner, p(0., 0.))] {
+        assert!(junction_arms(&j, 8.).iter().all(|(a, _)| a.same(p(0., 0.))));
+    }
+}
+
+/// The demo project with a graphical terminal diagram page (colours on or off) and the
+/// recording of its drawing.
+fn terminal_diagram_drawing(colors: bool, jumpers: &[(&str, u32)], kinds: &[(u32, crate::model::JumperKind)]) -> Rec {
+    use crate::model::ReportKind;
+    let mut prj = crate::sample::demo_project();
+    let data = prj.strips.entry("-X1".into()).or_default();
+    for (t, j) in jumpers {
+        data.jumpers.insert((*t).into(), *j);
+    }
+    for (j, k) in kinds {
+        data.jumper_kinds.insert(*j, *k);
+    }
+    let at = prj.pages.len();
+    crate::ops::add_page(&mut prj, PageKind::Report(ReportKind::TerminalDiagram.into()), at);
+    let view = &mut prj.pages[at].report.get_or_insert_with(Default::default).view;
+    view.graphic = Some(true);
+    view.colors = colors;
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, at, &Opts::default());
+    d
+}
+
+/// The terminal diagram names the conductor of every terminal, so that a black and white
+/// print loses nothing; in colours its wires follow IEC 60445 (PE green and yellow), else
+/// everything is black.
+#[test]
+fn terminal_diagram_shows_conductors_black_or_in_colours() {
+    let black = terminal_diagram_drawing(false, &[], &[]);
+    let texts: Vec<&str> = black.texts.iter().map(|t| t.1.as_str()).collect();
+    assert!(texts.contains(&"PE"), "the conductor written at the terminal: {texts:?}");
+    assert!(!black.lines.iter().any(|i| matches!(i, Ink::Color(_))), "black as printed");
+    let colours = terminal_diagram_drawing(true, &[], &[]);
+    assert!(colours.lines.contains(&Ink::Color([0, 140, 60])) && colours.lines.contains(&Ink::Color([230, 200, 0])), "PE green and yellow");
+}
+
+#[test]
+fn report_cells_wrap_at_words() {
+    assert_eq!(wrap_cell("Socket outlet: -XD1, -XD2", 14, 3), ["Socket outlet:", "-XD1, -XD2"]);
+    assert_eq!(wrap_cell("short", 14, 3), ["short"]);
+    assert_eq!(wrap_cell("", 14, 3), [""]);
+    // A word longer than the line without syllables is cut, the last line ends with an ellipsis.
+    assert_eq!(wrap_cell("0123456789", 4, 2), ["0123", "456…"]);
+    assert_eq!(wrap_cell("a b c d e f", 3, 2), ["a b", "c …"]);
+}
+
+/// Review R13 (N16): a word too long for its cell breaks between syllables with a hyphen,
+/// by the rules of the language the report is written in.
+#[test]
+fn report_cells_break_long_words_between_syllables() {
+    use openecraft_i18n::{with_lang, Lang};
+    let de = with_lang(Lang::De, || wrap_cell("Fehlerstromschutzschalter 2-polig", 12, 4));
+    assert_eq!(de, ["Fehlerstrom-", "schutzschal-", "ter 2-polig"]);
+    let de = with_lang(Lang::De, || wrap_cell("Typ Fehlerstromschutzschalter", 12, 4));
+    assert_eq!(de, ["Typ Fehler-", "stromschutz-", "schalter"]);
+    let es = with_lang(Lang::Es, || wrap_cell("Interruptor diferencial", 10, 4));
+    assert_eq!(es, ["Interrup-", "tor dife-", "rencial"]);
+    // Russian has no rules here: cut as before.
+    let ru = with_lang(Lang::Ru, || wrap_cell("Выключатель", 4, 3));
+    assert_eq!(ru, ["Выкл", "ючат", "ель"]);
+    // A full line before a long word: the word starts on the next line (no room left).
+    let full = with_lang(Lang::De, || wrap_cell("Typ1 Fehlerstromschutzschalter", 4, 9));
+    assert_eq!(full[0], "Typ1");
+    assert!(full.iter().all(|l| l.chars().count() <= 4), "{full:?}");
+}
+
+/// The tree of a report page: a line from every row to its parent, no symbols before the
+/// tags (they start right after the line).
+#[test]
+fn report_trees_are_drawn_with_lines_only() {
+    let mut d = Rec::default();
+    // -Q1 with -F1 and -F2 below, -F2 with -K1 below; -Q2 alone.
+    let depth = [0u8, 1, 1, 2, 0];
+    let tops: Vec<(f32, f32)> = (0..5).map(|i| (10.0 + 5.0 * i as f32, 5.0)).collect();
+    draw_tree(&mut d, &depth, &tops, 0.0, 3.2, 10.0);
+    assert!(d.polys.is_empty() && d.rects.is_empty(), "no folder or sheet symbols");
+    assert!(!d.line_positions.is_empty());
+    // No line reaches below the last row of a branch: nothing below -Q2's row is drawn
+    // at the first level, and -K1's level ends at its row.
+    let level1 = 0.96;
+    assert!(d.line_positions.iter().filter(|(a, b)| (a.x - level1).abs() < 0.01 && (b.x - level1).abs() < 0.01).all(|(a, b)| a.y.max(b.y) <= 30.0 + 2.5 + 0.01), "{:?}", d.line_positions);
+    // The horizontal line of -K1 (depth 2) ends where its text begins.
+    assert!(d.line_positions.iter().any(|(a, b)| (a.y - 27.5).abs() < 0.01 && (b.y - 27.5).abs() < 0.01 && (b.x - 6.7).abs() < 0.01), "{:?}", d.line_positions);
+}
+
+/// Two jumpers of one strip (1 – 3 and 2 – PE) lie on the boxes on tracks of their own,
+/// and the legend names their kind.
+#[test]
+fn jumpers_lie_on_the_terminals_on_tracks_of_their_own() {
+    use crate::model::JumperKind;
+    let d = terminal_diagram_drawing(false, &[("1", 1), ("3", 1), ("2", 2), ("PE", 2)], &[(1, JumperKind::Wire), (2, JumperKind::Busbar)]);
+    // The vertical lines of the jumpers: one x per jumper.
+    let mut xs: Vec<i32> = d.lines.iter().zip(&d.line_positions).filter(|(ink, (a, b))| **ink == Ink::Line && (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() > 3.0).map(|(_, (a, _))| (a.x * 10.0) as i32).collect();
+    xs.sort();
+    xs.dedup();
+    assert!(xs.len() >= 2, "two jumpers on two tracks: {xs:?}");
+    // On the boxes: between the left and right edge of a terminal box.
+    let boxes: Vec<(f32, f32)> = d.rects.iter().map(|(a, b)| (a.x.min(b.x), a.x.max(b.x))).filter(|(l, r)| (r - l - 18.0).abs() < 0.1).collect();
+    assert!(!boxes.is_empty());
+    assert!(xs.iter().all(|x| boxes.iter().any(|(l, r)| (*x as f32 / 10.0) > *l && (*x as f32 / 10.0) < *r)), "{xs:?} {boxes:?}");
+    let texts: Vec<&str> = d.texts.iter().map(|t| t.1.as_str()).collect();
+    assert!(texts.contains(&"Wire jumper") && texts.contains(&"Busbar bridge"), "legend: {texts:?}");
+}
+
+/// A header too long for its column is wrapped instead of running over the next one.
+#[test]
+fn report_headers_wrap_in_narrow_columns() {
+    let t = crate::report_blocks::PageTable { headers: vec!["Conductor kind of the terminal".into(), "B".into()], widths: vec![0.6, 10.0], rows: vec![vec!["N".into(), "x".into()]], per_page: 10, ..Default::default() };
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    let texts: Vec<&str> = d.texts.iter().map(|t| t.1.as_str()).collect();
+    assert!(!texts.contains(&"Conductor kind of the terminal"), "{texts:?}");
+    assert!(texts.iter().any(|t| t.starts_with("Conductor")), "{texts:?}");
+}
+
+/// A terminal on a level of its block shows its designation; the level stands beside it.
+#[test]
+fn terminals_on_levels_show_their_designation() {
+    assert_eq!(report_graphics::designation("3@2"), "3");
+    assert_eq!(report_graphics::designation("PE"), "PE");
+}
+
+/// The levels of one terminal (3, 3@2, 3@3) are drawn as one block: one frame around
+/// them with the designation once; a terminal without levels has a frame of its own.
+#[test]
+fn levels_of_a_terminal_are_one_block() {
+    use crate::model::ReportKind;
+    let row = |label: &str, level: &str, conductor: &str| {
+        let mut r = vec!["-X1".to_string(), label.into(), level.into(), String::new(), "-F1:2".into(), String::new(), String::new(), String::new(), String::new(), String::new(), conductor.into()];
+        r.resize(13, String::new());
+        r
+    };
+    let rows = vec![row("3", "1", "L1"), row("3@2", "2", "N"), row("3@3", "3", "PE"), row("4", "", "L2")];
+    let t = crate::report_blocks::PageTable { targets: vec![Some((0, 1)); 4], rows, per_page: 30, graphic: true, ..Default::default() };
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    let boxes: Vec<&(P, P)> = d.rects.iter().filter(|(a, b)| ((b.x - a.x).abs() - 18.0).abs() < 0.1).collect();
+    assert_eq!(boxes.len(), 2, "one block of three levels and one terminal: {boxes:?}");
+    let texts: Vec<&str> = d.texts.iter().map(|t| t.1.as_str()).collect();
+    assert_eq!(texts.iter().filter(|t| **t == "3").count(), 2, "the designation once, beside the level 3: {texts:?}");
+    assert!(texts.contains(&"PE") && texts.contains(&"N"), "{texts:?}");
+}
+
+/// Rows of a terminal diagram page for the graphic: (designation, jumper, kind, conductor).
+fn terminal_rows(rows: &[(&str, &str, &str, &str)]) -> crate::report_blocks::PageTable {
+    let rows: Vec<Vec<String>> = rows
+        .iter()
+        .map(|(label, jumper, kind, conductor)| {
+            let mut r = vec!["-X1".to_string(), (*label).into(), String::new(), (*jumper).into(), "-F1:2".into(), String::new(), String::new(), String::new(), String::new(), (*kind).into(), (*conductor).into()];
+            r.resize(13, String::new());
+            r
+        })
+        .collect();
+    crate::report_blocks::PageTable { targets: vec![Some((0, 1)); rows.len()], rows, per_page: 30, graphic: true, ..Default::default() }
+}
+
+/// Jumpers one after the other share a track; only overlapping ones lie side by side.
+#[test]
+fn jumpers_one_after_the_other_share_a_track() {
+    let plug = crate::model::JumperKind::PlugIn.title();
+    let t = terminal_rows(&[("1", "1", plug, "N"), ("2", "1", plug, "N"), ("3", "2", plug, "N"), ("4", "2", plug, "N"), ("5", "3", plug, "L1"), ("6", "", "", ""), ("7", "3", plug, "L1")]);
+    let tracks = report_graphics::jumper_tracks(&t);
+    assert_eq!((tracks["-X1/1"], tracks["-X1/2"]), (0, 0), "one after the other: {tracks:?}");
+    let t = terminal_rows(&[("1", "1", plug, "N"), ("2", "2", plug, "N"), ("3", "1", plug, "N"), ("4", "2", plug, "N")]);
+    let tracks = report_graphics::jumper_tracks(&t);
+    assert_ne!(tracks["-X1/1"], tracks["-X1/2"], "overlapping: {tracks:?}");
+}
+
+/// In colours a jumper takes the colour of its conductor (an N jumper blue); black else.
+#[test]
+fn jumpers_take_the_colour_of_their_conductor() {
+    use crate::model::ReportKind;
+    let plug = crate::model::JumperKind::PlugIn.title();
+    let mut t = terminal_rows(&[("1", "1", plug, "N"), ("2", "1", plug, "N")]);
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let vertical_blue = |d: &Rec| d.lines.iter().zip(&d.line_positions).any(|(ink, (a, b))| *ink == Ink::Color([30, 100, 200]) && (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() > 3.0);
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    assert!(!vertical_blue(&d));
+    t.colors = true;
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    assert!(vertical_blue(&d), "the N jumper blue");
+}
+
+#[test]
+fn a_pe_jumper_is_green_yellow_in_colours() {
+    use crate::model::ReportKind;
+    let bus = crate::model::JumperKind::Busbar.title();
+    let mut t = terminal_rows(&[("1", "1", bus, "PE"), ("2", "1", bus, "PE")]);
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let vertical = |d: &Rec, ink: Ink| d.lines.iter().zip(&d.line_positions).any(|(i, (a, b))| *i == ink && (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() > 3.0);
+    let (green, yellow) = (Ink::Color([0, 140, 60]), Ink::Color([230, 200, 0]));
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    assert!(!vertical(&d, yellow), "black and white without yellow");
+    t.colors = true;
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    assert!(vertical(&d, green) && vertical(&d, yellow), "the PE jumper green with yellow dashes");
+}
+
+/// Long designations at the internal side end before the function text (capitals are
+/// wider than the mean character).
+#[test]
+fn internal_targets_end_before_the_function_text() {
+    use crate::model::ReportKind;
+    let mut t = terminal_rows(&[("1", "", "", "N")]);
+    t.rows[0][5] = (1..=12).map(|k| format!("=HV+HWR-X1:{k}@2")).collect::<Vec<_>>().join(", ");
+    t.rows[0][8] = "N-Schiene".into();
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    let int = d.texts.iter().find(|x| x.1.starts_with("=HV+HWR-X1:1@2")).expect("internal targets");
+    let ft = d.texts.iter().find(|x| x.1 == "N-Schiene").expect("function text");
+    // Width of capitals and signs: about 0.75 of the size each.
+    let end = int.0.x + int.1.chars().count() as f32 * int.2 * 0.75;
+    assert!(end < ft.0.x, "internal text up to {end} runs into the function text at {}", ft.0.x);
+}
+
+/// A jumper plugged only into its first and last terminal shows where it is plugged: a
+/// dot wider than the bar there, none at the terminals it passes (user review R12).
+#[test]
+fn a_jumper_shows_the_terminals_it_is_plugged_into() {
+    use crate::model::ReportKind;
+    let bus = crate::model::JumperKind::Busbar.title();
+    // Busbar 2 on N1 and N4, busbar 1 on N2 – N3 between them.
+    let t = terminal_rows(&[("N1", "2", bus, "N"), ("N2", "1", bus, "N"), ("N3", "1", bus, "N"), ("N4", "2", bus, "N")]);
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    let tracks = report_graphics::jumper_tracks(&t);
+    assert_ne!(tracks["-X1/1"], tracks["-X1/2"]);
+    let big: Vec<&(P, f32)> = d.circles.iter().filter(|(_, r)| *r > crate::render::SYMBOL_W * 3.0).collect();
+    let xs: std::collections::BTreeSet<i32> = big.iter().map(|(c, _)| (c.x * 10.0) as i32).collect();
+    assert_eq!(xs.len(), 2, "two tracks: {big:?}");
+    let outer = *xs.iter().find(|&&x| big.iter().filter(|(c, _)| (c.x * 10.0) as i32 == x).count() == 2).expect("busbar 2 plugged twice");
+    assert_eq!(big.iter().filter(|(c, _)| (c.x * 10.0) as i32 == outer).count(), 2, "no dot where busbar 2 passes N2 and N3");
+}
+
+/// The number of a jumper stands inside the box beside its first dot, away from the frame
+/// (review R13), and the page can leave the numbers out; the first jumper keeps room from
+/// the left edge of the boxes.
+#[test]
+fn jumper_numbers_stand_inside_the_box_and_can_be_hidden() {
+    use crate::model::ReportKind;
+    let plug = crate::model::JumperKind::PlugIn.title();
+    let mut t = terminal_rows(&[("1", "7", plug, "N"), ("2", "7", plug, "N")]);
+    t.jumper_numbers = true;
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    let boxes: Vec<(P, P)> = d.rects.iter().filter(|(a, b)| ((b.x - a.x).abs() - 18.0).abs() < 0.1).map(|(a, b)| (p(a.x.min(b.x), a.y.min(b.y)), p(a.x.max(b.x), a.y.max(b.y)))).collect();
+    let first = boxes.iter().min_by(|a, b| a.0.y.total_cmp(&b.0.y)).copied().unwrap();
+    let number = d.texts.iter().find(|t| t.1 == "7").expect("the number");
+    assert!(number.0.y > first.0.y + 1.5 && number.0.y < first.1.y - 0.5, "inside the box, not on its frame: {:?} {first:?}", number.0);
+    let bar = d.lines.iter().zip(&d.line_positions).filter(|(ink, (a, b))| **ink == Ink::Line && (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() > 3.0).map(|(_, (a, _))| a.x).next().unwrap();
+    assert!(bar - first.0.x >= 3.0, "room left of the first jumper: {bar} {first:?}");
+    t.jumper_numbers = false;
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    assert!(!d.texts.iter().any(|t| t.1 == "7"), "numbers hidden");
+}
+
+/// Review R13 (N14): only the device's cell of a row is a link, in the colour of cross references.
+#[test]
+fn only_the_device_cell_of_a_report_row_is_a_link() {
+    let mut t = crate::report_blocks::PageTable { headers: vec!["Device".into(), "Text".into()], widths: vec![20.0, 40.0], rows: vec![vec!["-F1".into(), "Light".into()]], targets: vec![Some((3, 0))], per_page: 10, ..Default::default() };
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let ink = |d: &Rec, s: &str| d.inks[d.texts.iter().position(|t| t.1 == s).unwrap()];
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    let whole = d.page_links[0];
+    assert_eq!((ink(&d, "-F1"), ink(&d, "Light")), (Ink::Text, Ink::Text));
+    t.link_column = Some(0);
+    let mut d = Rec::default();
+    draw_report(&mut d, &t, &frame);
+    let (a, b, page) = d.page_links[0];
+    assert_eq!(page, 3);
+    assert!((b.x - a.x) < (whole.1.x - whole.0.x) / 2.0, "only the cell: {a:?} {b:?} {whole:?}");
+    assert_eq!((ink(&d, "-F1"), ink(&d, "Light")), (Ink::CrossRef, Ink::Text));
+}
+
+/// Review R13 (N15): the devices a terminal is wired to link to their page and stand in blue.
+#[test]
+fn terminal_targets_link_to_their_devices() {
+    use crate::model::ReportKind;
+    let mut t = terminal_rows(&[("1", "", "", "N")]);
+    t.tag_pages.insert("-F1".into(), 4);
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    let mut d = Rec::default();
+    report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame);
+    let i = d.texts.iter().position(|t| t.1 == "-F1:2").expect("the target");
+    assert_eq!(d.inks[i], Ink::CrossRef);
+    let pos = d.texts[i].0;
+    assert!(d.page_links.iter().any(|(a, b, pg)| *pg == 4 && a.x < pos.x && b.x >= pos.x - 0.5 && a.y < pos.y && b.y > pos.y), "{:?} {pos:?}", d.page_links);
+}
+
+/// The graphic reads the jumper kind and the mounting rail from codes, so that a page
+/// output into another project (its rows kept as they were) draws the same in any
+/// language.
+#[test]
+fn jumper_kinds_are_read_from_codes_in_any_language() {
+    use crate::model::{JumperKind, ReportKind};
+    use openecraft_i18n::{with_lang, Lang};
+    let row = |label: &str, jumper: &str, kind: &str, conductor: &str| {
+        let mut r = vec!["-X1".to_string(), label.into(), String::new(), jumper.into(), "-F1:2".into(), String::new(), String::new(), String::new(), String::new(), kind.into(), conductor.into()];
+        r.resize(13, String::new());
+        r
+    };
+    let rows = vec![row("1", "1", "busbar", "N"), row("2", "1", "busbar", "N"), row("PE", "", JumperKind::RAIL, "PE"), row("PE2", "", JumperKind::RAIL, "PE")];
+    let t = crate::report_blocks::PageTable { targets: vec![Some((0, 1)); 4], rows, per_page: 30, graphic: true, ..Default::default() };
+    let prj = crate::sample::demo_project();
+    let frame = crate::frame::of_page(&prj, 0);
+    for lang in [Lang::En, Lang::De] {
+        let mut d = Rec::default();
+        with_lang(lang, || report_graphics::draw(&mut d, ReportKind::TerminalDiagram.into(), &t, &frame));
+        let texts: Vec<&str> = d.texts.iter().map(|t| t.1.as_str()).collect();
+        let (busbar, rail) = with_lang(lang, || (JumperKind::Busbar.title(), openecraft_i18n::tr("mounting rail")));
+        assert!(texts.contains(&busbar) && texts.contains(&rail), "{lang:?}: {texts:?}");
+        assert!(!texts.contains(&JumperKind::PlugIn.title()), "{texts:?}");
+    }
 }

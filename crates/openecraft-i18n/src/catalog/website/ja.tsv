@@ -21,7 +21,6 @@ About 330 IEC 60617 symbols, NFPA, GB, GOST and JIS sets, fluid power, P&ID and 
 All documents in the repository	リポジトリ内のすべてのドキュメント
 Answers about OpenECraft: is it free, where does it run, can it read EPLAN and DWG data, does it work offline, and is it ready for real projects?	OpenECraft についての回答: 無料か、どこで動作するか、EPLAN や DWG のデータを読めるか、オフラインで使えるか、現実のプロジェクトに使えるか。
 Arrangement drawing of equipment	機器配置図
-Aspect	アスペクト
 Aspects and their signs	アスペクトとその記号
 AutoCAD Electrical adds electrical controls design to AutoCAD. OpenECraft is a program of its own for the same work: device-oriented schematics, reports and the panel in 3D, free and on any operating system. It is young, and this page says where.	AutoCAD Electrical は AutoCAD に電気制御設計を追加するものです。OpenECraft は同じ作業のための独立したプログラムです: デバイス指向の回路図、レポート、3D の制御盤を、無料で、どのオペレーティングシステムでも使えます。まだ新しいソフトウェアで、どこが未完成かはこのページで説明します。
 Autodesk, AutoCAD and DWG are trademarks of Autodesk, Inc. OpenECraft is not affiliated with Autodesk.	Autodesk、AutoCAD、DWG は Autodesk, Inc. の商標です。OpenECraft は Autodesk とは関係ありません。
@@ -40,6 +39,7 @@ Choose Insert as report page to put the diagram into the project. The pages upda
 Choose a file first	先にファイルを選択してください
 Circuit diagram	回路図
 Classes of objects and their letter codes	オブジェクトのクラスとその英字コード
+Click a push button or a switch, on the page or in the list. A scenario plays its steps and tells whether the circuit did what it expects.	ページ上またはリストで押しボタンやスイッチをクリックします。シナリオはステップを再生し、回路が期待どおりに動作したかを示します。
 Click to explore the panel	クリックして盤を見る
 Click to work in the editor	クリックしてエディターで作業
 Coil	コイル
@@ -284,6 +284,8 @@ Short guides for common tasks in OpenECraft: terminal diagram, wire list, bill o
 Short guides for the documents a control cabinet needs. Each opens the live demo at the step it describes, so you can try it before you install anything.	制御盤に必要なドキュメントのための短いガイドです。それぞれ、説明している手順の場所でライブデモが開くので、何もインストールせずに試せます。
 Short guides: terminal diagram, wire list, bill of materials, DXF and DWG export.	短いガイド: 端子図、電線リスト、部品表、DXF と DWG のエクスポート。
 Sign	記号
+Simulate	シミュレーション
+Simulate runs the circuit: press its push buttons and watch relays, lamps, the motor and the PLC react.	シミュレーションは回路を動かします。押しボタンを押して、リレー、ランプ、モーター、PLC の反応を確認できます。
 Single functions of OpenECraft for a value or a file of your own. They run in your browser with the code of the editor: nothing is uploaded, and nothing needs an account.	自分の値やファイルに使える OpenECraft の個別機能です。エディターのコードを使ってお使いのブラウザーで動作します: 何もアップロードされず、アカウントも不要です。
 Single-phase or DC	単相または DC
 Size of the drawing	図面のサイズ

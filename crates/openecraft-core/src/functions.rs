@@ -177,7 +177,7 @@ const ROWS: &[Row] = {
         ("fn.junction_box", tr_const!("Junction box"), C::Installation, K::Generic, "X", &["inst_junction"]),
         ("fn.motion_detector", tr_const!("Motion detector"), C::Installation, K::Generic, "B", &["inst_motion"]),
         ("fn.distribution_board", tr_const!("Distribution board"), C::Installation, K::Generic, "A", &["inst_board"]),
-        ("fn.terminal", tr_const!("Terminal"), C::Terminals, K::Terminal, "X", &["term"]),
+        ("fn.terminal", tr_const!("Terminal"), C::Terminals, K::Terminal, "X", &["term", "term_4"]),
         ("fn.terminal_pe", tr_const!("PE terminal"), C::Terminals, K::Terminal, "X", &["term_pe"]),
         ("fn.terminal_n", tr_const!("N terminal"), C::Terminals, K::Terminal, "X", &["term_n"]),
         ("fn.terminal_disconnect", tr_const!("Disconnect terminal"), C::Terminals, K::Terminal, "X", &["term_disc"]),
@@ -264,11 +264,12 @@ pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
             Func::Interruption => "fn.interruption",
             Func::Terminal => "fn.terminal",
             Func::Plug(_) => "fn.plug_pair",
-            Func::Plc if def.plc_channel.as_ref().is_some_and(|c| c.analog.is_some()) => {
-                if def.plc_channel.as_ref()?.input { "fn.plc_ai" } else { "fn.plc_ao" }
-            }
-            Func::Plc if def.digital_input() == Some(false) => "fn.plc_do",
-            Func::Plc => "fn.plc_di",
+            Func::Plc => match (def.analog_input(), def.digital_input()) {
+                (Some(true), _) => "fn.plc_ai",
+                (Some(false), _) => "fn.plc_ao",
+                (None, Some(false)) => "fn.plc_do",
+                (None, _) => "fn.plc_di",
+            },
             _ => match crate::parts::kind_of_symbol(sym) {
                 Some(kind) => return ROWS.iter().position(|r| r.3 == kind),
                 None if def.category == symbols::Category::BlackBox => "fn.black_box",

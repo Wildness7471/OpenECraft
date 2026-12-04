@@ -228,7 +228,7 @@ pub fn size_wires(prj: &mut Project) -> usize {
     changed
 }
 
-pub(crate) fn designation_number(s: &SymbolInst, pin: usize) -> Option<u32> {
+pub fn designation_number(s: &SymbolInst, pin: usize) -> Option<u32> {
     s.pins.get(pin)?.trim().parse().ok()
 }
 

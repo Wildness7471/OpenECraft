@@ -462,6 +462,7 @@ impl App {
                     self.show_pane(pane);
                 }
             }
+            T::PageProperties => self.page_properties_pane(ui),
             T::Cables => {
                 let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
                 let ctx = ui.ctx().clone();
@@ -655,6 +656,9 @@ impl App {
             T::Plugins => self.plugins_pane(ui),
             T::PluginCommands => self.plugin_commands_pane(ui),
             T::Assistant => self.assistant_pane(ui),
+            T::Simulation => self.simulation_pane(ui),
+            T::Timing => self.simulation_timing_pane(ui),
+            T::PlcProgram => self.simulation_plc_pane(ui),
         }
     }
 
@@ -707,6 +711,7 @@ impl App {
         };
         self.editor.review_selected = self.review_ui.selected;
         self.editor.full_crosshair = self.shell.full_crosshair;
+        self.simulation_on_page(page);
         let out = self.editor.ui(ui, self.session.prj.legacy_mut(), page, idx, &self.session.analysis);
         if out.open_properties && matches!(self.editor.tool, Tool::Junction(_)) {
             self.show_symbol_tool_properties();
@@ -737,6 +742,9 @@ impl App {
             self.drop_part(&ctx, page, number, at);
         }
         if let Some(resp) = &out.response {
+            self.simulation_hover(resp, page);
+        }
+        if let Some(resp) = &out.response {
             // A right click while the menu is open closes it; the next frame opens it
             // again at the new spot.
             let menu = egui::Popup::default_response_id(resp);
@@ -753,7 +761,11 @@ impl App {
         if let Some(input) = out.review {
             self.review_input(input);
         } else if let Some(at) = out.clicked {
-            self.review_pick(at);
+            if self.simulation.sim.running() {
+                self.simulation_click(&ctx, page, at);
+            } else {
+                self.review_pick(at);
+            }
         }
     }
 

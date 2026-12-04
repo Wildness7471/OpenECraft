@@ -330,3 +330,33 @@ fn the_identifiers_of_a_format_4_file_get_rows_with_ids_and_keep_their_texts() {
     let (joined, _) = storage::join(&storage::split(&prj).unwrap()).unwrap();
     assert_eq!(joined.structures, prj.structures);
 }
+
+#[test]
+fn a_file_of_a_newer_format_this_version_cannot_read_says_so() {
+    // A face a later version might know, on an item of a cabinet.
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(crate::panel::Enclosure { id: 1, ..Default::default() });
+    prj.layout.enclosures[0].items.push(crate::panel::PanelItem { id: 2, face: crate::panel::Face::Door, ..Default::default() });
+    let text = prj.to_json().replace("\"Door\"", "{ \"Hatch\": [7, 0] }");
+    let newer = text.replacen(&format!("\"format\": {},", prj.file_format()), &format!("\"format\": {},", FORMAT + 1), 1);
+    let err = convert(&newer).unwrap_err();
+    assert!(err.contains("newer version") && err.contains(&format!("format {}", FORMAT + 1)) && err.contains("Hatch"), "{err}");
+    // In a file of a known format it is a broken file.
+    let err = convert(&text).unwrap_err();
+    assert!(!err.contains("newer version") && err.contains("Hatch"), "{err}");
+}
+
+#[test]
+fn a_project_with_mounting_planes_is_written_in_the_newest_format() {
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(crate::panel::Enclosure { id: 1, ..Default::default() });
+    // This version writes only the newest format (upstream writes its base format without mounting planes).
+    assert_eq!(prj.file_format(), FORMAT);
+    crate::panel::add_plane(&mut prj, 0, crate::panel::MountingPlane { w: 200.0, h: 200.0, distance: 50.0, ..Default::default() }).unwrap();
+    assert_eq!(prj.file_format(), FORMAT);
+    assert!(prj.to_json().contains(&format!("\"format\": {FORMAT},")));
+    // This version reads it back without a note.
+    let (back, conv) = convert(&prj.to_json()).unwrap();
+    assert_eq!(back.layout.enclosures[0].planes.len(), 1);
+    assert!(conv.message().is_none());
+}

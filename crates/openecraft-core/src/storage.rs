@@ -51,7 +51,8 @@ pub const LAYOUT: u32 = 1;
 
 const PAGES: &str = "pages";
 const ORDER: &str = "order";
-pub(crate) const EMBEDDED: &str = "files/";
+/// Folder of the embedded files of the split format, named by their hash.
+pub const EMBEDDED: &str = "files/";
 /// Prefix of [`Document::data`] that names a file instead of holding its content
 /// (base64 has no colon).
 pub(crate) const FILE_REF: &str = "file:";

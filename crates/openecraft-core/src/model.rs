@@ -62,6 +62,7 @@ pub mod panel;
 pub mod ops;
 pub mod functions;
 pub mod safety;
+pub mod simulation;
 pub mod rules;
 pub mod electrofluid;
 pub mod frame;
@@ -266,6 +267,9 @@ pub struct Project {
     /// ([`crate::properties::rows`]), also rows this version cannot read.
     #[serde(skip_serializing_if = "crate::model::prop_rows::PropRows::is_empty")]
     pub property_rows: crate::model::prop_rows::PropRows,
+    /// Scenarios of the simulation (`crate::simulation`).
+    #[serde(skip_serializing_if = "simulation::Simulation::is_empty")]
+    pub simulation: simulation::Simulation,
     pub next_id: u64,
     /// Client this working copy creates objects for (not stored; 0: a local install).
     #[serde(skip)]
@@ -286,7 +290,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub(crate) fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, names: _, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, names: _, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -338,6 +342,7 @@ impl Project {
             model_options: model_options.clone(),
             xref: xref.clone(),
             check_settings: check_settings.clone(),
+            simulation: simulation.clone(),
             integration: integration.clone(),
             clients: clients.clone(),
             device_ids: device_ids.clone(),
@@ -410,6 +415,7 @@ impl Default for Project {
             device_ids: BTreeMap::new(),
             names: Default::default(),
             property_rows: Default::default(),
+            simulation: Default::default(),
             next_id: 1,
             client: 0,
             id_floor: IdFloor::default(),
@@ -581,11 +587,21 @@ pub enum ReportKind {
     RackElevation,
     PvStrings,
     InstallationCircuits,
+    /// The identifiers and codes of the structure with their descriptions.
+    StructureOverview,
+    /// Cable lengths summed per cable type.
+    CableTotals,
+    /// Wiring ducts and mounting rails summed per part, with the stock bars needed.
+    DuctsRailsTotals,
+    /// The devices of each distribution board the user operates (protective, residual
+    /// current and surge protective devices, switches) as a tree.
+    BoardOverview,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 48] = [
+    pub const ALL: [ReportKind; 52] = [
         ReportKind::TableOfContents,
+        ReportKind::StructureOverview,
         ReportKind::DeviceList,
         ReportKind::BillOfMaterials,
         ReportKind::TerminalDiagram,
@@ -600,12 +616,14 @@ impl ReportKind {
         ReportKind::PotentialList,
         ReportKind::PanelWiring,
         ReportKind::CableOverview,
+        ReportKind::CableTotals,
         ReportKind::CableDiagram,
         ReportKind::CableConnections,
         ReportKind::CableSizing,
         ReportKind::RevisionOverview,
         ReportKind::HarnessData,
         ReportKind::DuctFill,
+        ReportKind::DuctsRailsTotals,
         ReportKind::PanelLegend,
         ReportKind::DrillingPattern,
         ReportKind::Climate,
@@ -633,6 +651,7 @@ impl ReportKind {
         ReportKind::RackElevation,
         ReportKind::PvStrings,
         ReportKind::InstallationCircuits,
+        ReportKind::BoardOverview,
     ];
 
     /// English catalog key of the title.
@@ -686,6 +705,10 @@ impl ReportKind {
             ReportKind::RackElevation => tr_const!("19-inch rack elevation"),
             ReportKind::PvStrings => tr_const!("PV strings"),
             ReportKind::InstallationCircuits => tr_const!("Installation circuits (cable lengths, voltage drop)"),
+            ReportKind::StructureOverview => tr_const!("Structure overview"),
+            ReportKind::CableTotals => tr_const!("Cable totals per type"),
+            ReportKind::DuctsRailsTotals => tr_const!("Duct and rail totals (stock bars)"),
+            ReportKind::BoardOverview => tr_const!("Distribution board overview"),
         }
     }
 
@@ -745,12 +768,21 @@ impl ReportKind {
             ReportKind::RackElevation => "rack_elevation",
             ReportKind::PvStrings => "pv_strings",
             ReportKind::InstallationCircuits => "installation_circuits",
+            ReportKind::StructureOverview => "structure_overview",
+            ReportKind::CableTotals => "cable_totals",
+            ReportKind::DuctsRailsTotals => "ducts_rails_totals",
+            ReportKind::BoardOverview => "board_overview",
         }
     }
 
     /// The built-in kind of a name ([`ReportKind::name`]) or of the variant name that
-    /// files written before format 2 hold (`DeviceList`).
+    /// files written before format 2 hold (`DeviceList`); `fuse_overview`, the report the
+    /// import of Elektroplanung made its fuse overview sheets before, is the distribution
+    /// board overview.
     pub fn from_name(name: &str) -> Option<ReportKind> {
+        if name == "fuse_overview" {
+            return Some(ReportKind::BoardOverview);
+        }
         ReportKind::ALL.into_iter().find(|k| k.name() == name || format!("{k:?}") == name)
     }
 }
@@ -1321,6 +1353,14 @@ pub struct SymbolInst {
     /// Tag block placed by hand: position of its top-left corner relative to `pos`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_offset: Option<P>,
+    /// Place of the contact image of a coil or another main function; None: the one
+    /// of the project ([`CrossRefs::contact_image_place`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contact_image_place: Option<ContactImagePlace>,
+    /// Contact image placed by hand: middle of the contact of its first row relative
+    /// to `pos`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub contact_image_offset: Option<P>,
     /// Connection point designations placed by hand, one per symbol pin (missing or
     /// default ones are placed automatically).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -1530,6 +1570,8 @@ impl Default for SymbolInst {
             function_text: String::new(),
             pins: Vec::new(),
             tag_offset: None,
+            contact_image_place: None,
+            contact_image_offset: None,
             pin_placements: Vec::new(),
             text_side: TextSide::Auto,
             label_place: None,
@@ -2064,6 +2106,10 @@ pub struct StripData {
     /// Jumper number -> kind of jumper (missing = plug-in jumper).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub jumper_kinds: BTreeMap<u32, JumperKind>,
+    /// The PE terminals of the strip contact the mounting rail: they are connected with
+    /// each other and with the PE terminals of the other such strips of the same board.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pe_rail: bool,
 }
 
 /// How the terminals of a jumper are bridged.
@@ -2076,6 +2122,41 @@ pub enum JumperKind {
     Saddle,
     /// Wire jumper: a wire from terminal to terminal, any level, no jumper part.
     Wire,
+    /// Busbar the terminals sit on (N or PE busbar of a distribution board): one level,
+    /// PE terminals too, no jumper part. An interrupted busbar is two of them.
+    Busbar,
+}
+
+impl JumperKind {
+    pub const ALL: [JumperKind; 4] = [JumperKind::PlugIn, JumperKind::Saddle, JumperKind::Wire, JumperKind::Busbar];
+
+    /// The name of the kind in the current language.
+    pub fn title(self) -> &'static str {
+        match self {
+            JumperKind::PlugIn => tr("Plug-in jumper"),
+            JumperKind::Saddle => tr("Saddle jumper"),
+            JumperKind::Wire => tr("Wire jumper"),
+            JumperKind::Busbar => tr("Busbar bridge"),
+        }
+    }
+
+    /// The jumper kind of a PE terminal on the mounting rail in the terminal diagram: a
+    /// code like [`JumperKind::code`], not translated.
+    pub const RAIL: &'static str = "rail";
+
+    /// Name in commands, files and the hidden columns of reports (not translated).
+    pub fn code(self) -> &'static str {
+        match self {
+            JumperKind::PlugIn => "plug_in",
+            JumperKind::Saddle => "saddle",
+            JumperKind::Wire => "wire",
+            JumperKind::Busbar => "busbar",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<JumperKind> {
+        JumperKind::ALL.into_iter().find(|k| k.code() == code)
+    }
 }
 
 /// PLC card (I/O module) data.
@@ -2161,11 +2242,56 @@ pub struct CrossRefs {
     /// Coils draw no contact image.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hide_contact_image: bool,
+    /// Main functions without a contact image of their own (motor protection switches,
+    /// circuit breakers …) draw one too, listing their auxiliary contacts.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub contact_image_devices: bool,
+    /// Where contact images are drawn unless a symbol has its own place.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub contact_image_place: ContactImagePlace,
 }
 
 impl Default for CrossRefs {
     fn default() -> Self {
-        CrossRefs { prefix: "/".into(), separator: ".".into(), row: false, structure: XrefStructure::Different, page: XrefPage::Full, interruptions: InterruptionMode::All, interruption_text: DEFAULT_INTERRUPTION_TEXT.into(), hide_contact_image: false }
+        CrossRefs {
+            prefix: "/".into(),
+            separator: ".".into(),
+            row: false,
+            structure: XrefStructure::Different,
+            page: XrefPage::Full,
+            interruptions: InterruptionMode::All,
+            interruption_text: DEFAULT_INTERRUPTION_TEXT.into(),
+            hide_contact_image: false,
+            contact_image_devices: false,
+            contact_image_place: ContactImagePlace::Symbol,
+        }
+    }
+}
+
+/// Where the contact image of a coil or another main function is drawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ContactImagePlace {
+    /// Below the symbol, right of its connection points.
+    #[default]
+    Symbol,
+    /// At the bottom of the page, above the title block, in the column of the symbol.
+    PageBottom,
+}
+
+impl ContactImagePlace {
+    pub const ALL: [ContactImagePlace; 2] = [ContactImagePlace::Symbol, ContactImagePlace::PageBottom];
+
+    /// Name in the command line and MCP.
+    pub fn code(self) -> &'static str {
+        match self {
+            ContactImagePlace::Symbol => "symbol",
+            ContactImagePlace::PageBottom => "bottom",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<ContactImagePlace> {
+        Self::ALL.into_iter().find(|p| p.code() == code)
     }
 }
 

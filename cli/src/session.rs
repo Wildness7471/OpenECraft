@@ -47,6 +47,8 @@ pub struct Session {
     pub templates: Option<PathBuf>,
     /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
     pub origin: openecraft_core::engine::Origin,
+    /// The running simulation of the open project (`simulation_step`).
+    pub simulation: Option<openecraft_core::simulation::Run>,
 }
 
 impl Session {
@@ -71,6 +73,7 @@ impl Session {
             mcp_root: None,
             templates: None,
             origin: openecraft_core::engine::Origin::Cli,
+            simulation: None,
         }
     }
 
@@ -145,6 +148,7 @@ impl Session {
         self.path = path;
         self.archive = None;
         self.project = Some(prj);
+        self.simulation = None;
     }
 
     /// Opens a project file or archive (converted to the current file format).
@@ -293,6 +297,20 @@ impl Session {
         let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
         let (value, _) = self.plugins.run_txn(command, h, prj, self.origin, sync_ids, args)?;
         Ok(value)
+    }
+
+    /// Report blocks that follow the project get pages for the rows added or removed, in
+    /// the undo step of the command that moved the rows.
+    pub fn follow_report_blocks(&mut self) -> Result<(), String> {
+        if !self.project()?.report_blocks.iter().any(|b| b.auto) {
+            return Ok(());
+        }
+        let an = self.analysis()?;
+        let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
+        if openecraft_core::report_blocks::follow(prj, &an) > 0 {
+            h.amend(prj);
+        }
+        Ok(())
     }
 
     /// Puts back the project as it was before a failed tool (no undo step).

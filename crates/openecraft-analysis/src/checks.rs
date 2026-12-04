@@ -52,6 +52,7 @@ pub fn builtin() -> Vec<Check> {
         entry("twin_ferrules", tr_const!("Twin ferrules"), |prj, an| check_twin_ferrules(prj, &an.ends)),
         entry("ferrule_sizes", tr_const!("Ferrule sizes"), |prj, an| check_ferrule_sizes(prj, &an.ends, &an.wiring)),
         entry("clamp_wires", tr_const!("Wires at connection points"), |prj, an| check_clamp_wires(prj, &an.connections)),
+        entry("terminal_clamps", tr_const!("Wires at terminal clamps"), |prj, an| check_terminal_clamps(prj, &an.connections, &an.ends)),
         Check::declared("mounting_marks", tr_const!("Mounting marks"), |prj| (prj.layout.enclosures.clone(), prj.mounting_marks.clone()), |(enclosures, marks)| check_mounting_marks(&Project { layout: openecraft_core::model::Layout { enclosures: enclosures.clone(), ..Default::default() }, mounting_marks: marks.clone(), ..Project::default() })),
         entry("preplanning", tr_const!("Pre-planning"), |prj, an| openecraft_core::preplanning::issues(prj, &an.index)),
         Check::declared("integration", tr_const!("Enterprise integration"), |prj| (prj.integration.clone(), prj.devices.iter().map(|(t, d)| (t.clone(), d.parts.iter().map(|r| r.number.clone()).collect::<Vec<_>>())).collect::<Vec<_>>()), |(integration, devices)| openecraft_core::integration::problems(&Project { integration: integration.clone(), devices: devices.iter().map(|(t, nums)| (t.clone(), openecraft_core::model::DeviceData { parts: nums.iter().map(|n| openecraft_core::model::PartRef { number: n.clone(), count: 1, total: false }).collect(), ..Default::default() })).collect(), ..Project::default() })),
@@ -228,10 +229,16 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
     }
     let mut unconnected: Vec<_> = nl.unconnected.clone();
     unconnected.sort();
-    for (pi, sid, pin) in unconnected {
+    for &(pi, sid, pin) in &unconnected {
         if let Some((si, s)) = prj.pages[pi].symbols.iter().enumerate().find(|(_, s)| s.id == sid) {
             if openecraft_core::fluid::vents(prj, PinRef { page: pi, sym: si, pin }) {
                 continue; // reported by the fluid check
+            }
+            // A free clamp beside a wired one on the same side of a terminal is no open end.
+            if let Some(def) = prj.symbol(&s.sym).filter(|d| d.func == Func::Terminal && pin < d.pins.len()) {
+                if def.side_pins(def.pins[pin].pos.y > 0.0).iter().any(|&o| !unconnected.contains(&(pi, sid, o))) {
+                    continue;
+                }
             }
             let d = pin_designation(prj, PinRef { page: pi, sym: si, pin });
             v.push(openecraft_core::issue!(Severity::Warning, Some((pi, sid)), "Open connection point {} ({})", d, loc_str(prj, pi, s.pos)));
@@ -651,6 +658,23 @@ fn check_ferrule_sizes(prj: &Project, ends: &openecraft_core::production::Ends, 
     v
 }
 
+/// The side of connection point `pin` of a terminal: 1 at the top (external), 2 at the
+/// bottom (internal), also for terminals with more than one clamp a side.
+fn terminal_side(def: &openecraft_core::symbols::SymbolDef, pin: usize) -> usize {
+    usize::from(def.pins.get(pin).is_some_and(|p| p.pos.y > 0.0)) + 1
+}
+
+/// The clamp of connection point `pin` of a terminal as messages name it: its side
+/// (`2`), and which clamp of the side where it has more than one (`2.1`).
+fn clamp_name(def: &openecraft_core::symbols::SymbolDef, pin: usize) -> String {
+    let side = terminal_side(def, pin);
+    let pins = def.side_pins(side == 2);
+    match pins.iter().position(|&p| p == pin) {
+        Some(k) if pins.len() > 1 => format!("{side}.{}", k + 1),
+        _ => side.to_string(),
+    }
+}
+
 /// The connection point of a part at end `end` of a connection, if the part tells the
 /// wires its clamp takes: where it is (`-A1:X80.1`, `X1:5 (2)` for the second side of
 /// terminal 5) and the point.
@@ -663,9 +687,9 @@ fn clamp_at(prj: &Project, end: PinRef) -> Option<(String, openecraft_parts::Con
     let (parts, pin, at) = match def.func {
         Func::Potential | Func::Interruption => return None,
         Func::Terminal => {
-            let side = (end.pin + 1).to_string();
+            let side = terminal_side(&def, end.pin).to_string();
             let part = openecraft_core::strips::terminal_part(prj, &s.tag, s.sym == openecraft_core::strips::PE_SYMBOL)?;
-            let at = format!("{}:{} ({side})", s.tag, s.terminal_key());
+            let at = format!("{}:{} ({})", s.tag, s.terminal_key(), clamp_name(&def, end.pin));
             (vec![part], side, at)
         }
         _ => {
@@ -710,6 +734,40 @@ fn check_clamp_wires(prj: &Project, conns: &[openecraft_core::netlist::Connectio
                 v.push(openecraft_core::issue!(Severity::Warning, target, "{}: a wire of {} mm² is thicker than the connection point takes (at most {} mm²)", at, mm2, point.max_cross_section));
             }
         }
+    }
+    v
+}
+
+/// Terminals whose parts tell nothing about their clamps take one wire per connection
+/// point: two wires at one side of such a terminal want a terminal with more connection
+/// points, a jumper or a twin ferrule (hint at the terminal: drawings often show a
+/// T at the terminal where the wires are joined elsewhere). Two wires sharing a twin
+/// ferrule are fine.
+fn check_terminal_clamps(prj: &Project, conns: &[openecraft_core::netlist::Connection], ends: &openecraft_core::production::Ends) -> Vec<Issue> {
+    // The far ends of the wires at each clamp.
+    let mut wires: BTreeMap<(usize, usize, usize), Vec<String>> = BTreeMap::new();
+    for c in conns {
+        for (end, far) in [(c.a, c.b), (c.b, c.a)] {
+            let s = &prj.pages[end.page].symbols[end.sym];
+            if s.tag.is_empty() || prj.symbol(&s.sym).map(|d| d.func) != Some(Func::Terminal) || clamp_at(prj, end).is_some() {
+                continue;
+            }
+            wires.entry((end.page, end.sym, end.pin)).or_default().push(pin_designation(prj, far));
+        }
+    }
+    let mut v = Vec::new();
+    for ((page, sym, pin), fars) in wires {
+        let n = fars.len();
+        if n < 2 {
+            continue;
+        }
+        let here = pin_designation(prj, PinRef { page, sym, pin });
+        if n == 2 && fars.iter().all(|f| ends.kind(prj, &here, f) == openecraft_core::production::Termination::TwinFerrule) {
+            continue;
+        }
+        let s = &prj.pages[page].symbols[sym];
+        let at = prj.symbol(&s.sym).map(|d| format!("{}:{} ({})", s.tag, s.terminal_key(), clamp_name(&d, pin))).unwrap_or_default();
+        v.push(openecraft_core::issue!(Severity::Info, Some((page, s.id)), "{}: {} wires at one clamp of the terminal; use a terminal with more connection points, a jumper or a twin ferrule", at, n));
     }
     v
 }

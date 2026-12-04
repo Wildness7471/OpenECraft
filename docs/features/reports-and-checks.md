@@ -15,6 +15,29 @@ standards it follows, ignoring case, spaces and dashes: `VDE 0100 600`, `0100-60
 functions, `60909` the short circuit report (`list_reports` with `search` on the
 command line).
 
+The device list and the panel legend show the manufacturer, type number and order
+number of the parts assigned to a device (columns *Manufacturer*, *Type number*,
+*Order number*, shown when a listed part has a value). A device with several parts
+has one row per part: its own values in the first row, the device tag in every row,
+so that filters and sorting keep the parts with their device; a report form with
+*Leave repeated values of the first column blank* shows the tag only once.
+
+**Structure overview, cable and duct totals**: *Structure overview* lists every
+identifier of the structure management and every code of the page aspects (`=POWER`,
+`+CAB1`, `&EFS` …) with its description and the number of pages and devices using it,
+the levels of the page tree first: the legend at the front of the documentation.
+*Cable totals per type* sums the cable lengths per part (cables without a part per
+type, cores and cross-section) with a total row; cables without a length add `+ ?`.
+*Duct and rail totals (stock bars)* sums the cut lengths of the wiring ducts and
+mounting rails of all enclosures per part and gives the bars to order: of the length
+in the part's data `Stock length: 2000 mm`, else of the length of a part sold by the
+piece, else of the panel rule *Stock length*; the pieces are cut from the bars longest
+first, a piece longer than a bar takes whole bars. The busbar systems are listed too
+with the panel rule *Busbar systems in the duct and rail totals*
+(`panel_rules --busbars_in_totals true`). Report forms filter them by any
+column, e.g. one aspect (`report --kind structure_overview`, `cable_totals`,
+`ducts_rails_totals` on the command line).
+
 Cable sold by metre needs a positive length for its material quantity. A missing
 length is shown as `?`; if other cables of that article have lengths, the row
 shows the known quantity plus `?`. Prices and the report sum also indicate the
@@ -28,6 +51,48 @@ same catalog operation through the shared command registry.
 The cable picker includes project-local parts as well as the configured catalog;
 local metadata and classifications take precedence for repeated article numbers.
 `list_cable_parts` exposes the project and built-in choices to plugins and CLI/MCP.
+
+**Distribution board overview** (report *Distribution board overview*,
+`board_overview`): board by board – the cabinet a device is placed in, else the
+location of its tag (`+UV1`) – every protective device fed from the mains, every
+residual current and surge protective device and the main switches and switches on
+the mains of the board, as a tree: every device below the one it is fed from in the
+same board (the circuit breakers below their residual current device), in the order of
+the schematic, so that it shows what switching off a residual current device cuts off;
+on a page drawn with lines from branch to branch, the tags right after the lines. A device not placed in a cabinet belongs to the
+board of the devices of the same function and location that are.
+Each row has the kind (circuit breaker, fuse, motor protection switch, RCBO for a
+breaker with a residual current function, arc fault detection device by the tech data
+`Arc fault detection: yes` of its part (e.g. `GEN.AFDD-MCB-1PN-B16`, a circuit breaker
+with arc fault detection; `no` overrides the description) or, for parts without it,
+`AFDD` / `arc fault` in the description or tech data, residual current device, surge protective device, main switch, switch),
+the type (`B 16 A`, `40 A RCD 30 mA`, the *Surge protection type*), the phases, the
+residual current device protecting it, the function text (*Spare* when nothing is
+connected behind it; without one what it feeds: `Socket outlet: -XD1 – -XD5`), the rooms
+of its circuit, the cables leaving the board with their type and where it is drawn (a
+click in the *Reports* pane jumps there). In the device properties (tab *Device*)
+*Distribution board overview* shows any other device the user operates in a board
+(e.g. a staircase timer) with *Show* and leaves one out with *Hide*; with *Automatic*
+the part decides: its tech data `Distribution board overview: Show` or `Hide`, else its
+functions (protective, residual current and surge protective devices, switches on the
+mains of a board).
+
+**Report pages** (*Page properties* of a report page, `set_report_page`): the groups
+shown – boards, strips, cables … of the first column, ticked one by one or as a pattern
+(`+UV1`, `-X*`) –, the columns shown (a tick per column), the aspects of the device
+tags (*Tags shown as*: full tag, location and device …), the tree of a report that has
+one (*As a tree*) and the graphical form or the table; these settings are the page's own, also on the pages
+of a report block. *Form* comes first: with the graphic only the columns it can leave
+out are offered (in the terminal diagram the potential, the function text and the
+location), and hidden ones are left out of the graphic too. Texts too long for their column are wrapped (up to three lines).
+*Continue on following pages* (`continue_report_page`) adds pages after the page for
+the rows that do not fit and removes them again when the rows shrink (the page becomes
+a report block that follows the project); *Every group on pages of its own* gives
+every board or strip its own pages, switched on and off again in the page properties of
+any of its pages (`set_report_page per_group= follow=`). Such a block is updated after
+every change; other report blocks with *Follows the project* too. Its pages stay where
+they are when they are moved (e.g. the page of a board into the section of its floor);
+new pages come after the page before them.
 
 ## Forms
 

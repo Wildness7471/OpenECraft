@@ -500,3 +500,22 @@ fn a_known_commit_that_sets_a_field_naming_devices_compares_the_device_tables() 
     h.redo(&mut prj);
     assert_eq!(prj, after);
 }
+
+#[test]
+fn an_amended_change_is_undone_with_the_step_before() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    let saved = h.state();
+    prj.info.name = "A".into();
+    h.track(&prj, true);
+    let rev = h.rev;
+    prj.info.description = "follows from A".into();
+    h.amend(&prj);
+    assert_eq!(h.undo_steps(), 1, "no step of its own");
+    assert!(h.rev > rev && h.state() != saved);
+    assert!(!h.track(&prj, true), "nothing left to commit");
+    h.undo(&mut prj);
+    assert_eq!(prj.info, Project::default().info, "the change and what followed from it");
+    h.redo(&mut prj);
+    assert_eq!(prj.info.description, "follows from A");
+}

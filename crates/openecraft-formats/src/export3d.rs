@@ -23,8 +23,11 @@ type Tri = [[f32; 3]; 3];
 /// The triangles of a solid in exchange coordinates: view (x right, y up, z to the
 /// door) to z up – (x, -z, y) – plus the enclosure offset.
 fn z_up(es: &EnclosureScene, solid: &Solid) -> Vec<Tri> {
-    let tf = |v: [f32; 3]| [v[0] + es.offset[0], -(v[2] + es.offset[2]), v[1] + es.offset[1]];
-    solid.triangles.iter().map(|t| t.map(tf)).collect()
+    solid.triangles.iter().map(|t| t.map(|v| z_up_point(es, v))).collect()
+}
+
+fn z_up_point(es: &EnclosureScene, v: [f32; 3]) -> [f32; 3] {
+    [v[0] + es.offset[0], -(v[2] + es.offset[2]), v[1] + es.offset[1]]
 }
 
 /// Unit normal of a triangle; `None` if it is degenerate.
@@ -270,6 +273,41 @@ pub fn harness_gltf(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<S
 /// The harnesses in 3D as JT.
 pub fn harness_jt(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<Vec<u8>, String> {
     Ok(jt_of(if prj.info.name.is_empty() { "Harnesses" } else { &prj.info.name }, &harness_scenes(prj, an, tag)?))
+}
+
+/// The harnesses in 3D as a SolidCraft design.
+pub fn harness_solidcraft(prj: &Project, an: &Analysis, tag: Option<&str>) -> Result<Vec<u8>, String> {
+    Ok(solidcraft_of(if prj.info.name.is_empty() { "Harnesses" } else { &prj.info.name }, &harness_scenes(prj, an, tag)?))
+}
+
+/// The scene as a SolidCraft design (`.sc`): a component per enclosure with a mesh
+/// body per solid (per colour of a painted solid), z up.
+pub fn solidcraft(prj: &Project) -> Vec<u8> {
+    solidcraft_of(if prj.info.name.is_empty() { "Panel layout" } else { &prj.info.name }, &scene(prj))
+}
+
+/// Scenes as a SolidCraft design: a component per scene with a mesh body per solid.
+pub fn solidcraft_of(title: &str, scenes: &[EnclosureScene]) -> Vec<u8> {
+    // Per scene: each solid once per colour, with those triangles.
+    type Part<'a> = (&'a Solid, [u8; 3], Vec<Tri>);
+    let parts: Vec<Vec<Part>> = scenes
+        .iter()
+        .map(|es| {
+            es.solids
+                .iter()
+                .flat_map(|s| s.by_color().into_iter().map(move |(color, tris)| (s, color, tris.iter().map(|t| t.map(|v| z_up_point(es, v))).collect())))
+                .collect()
+        })
+        .collect();
+    let groups: Vec<openecraft_core::solidcraft::Group> = scenes
+        .iter()
+        .zip(&parts)
+        .map(|(es, parts)| openecraft_core::solidcraft::Group {
+            name: &es.name,
+            bodies: parts.iter().map(|(s, color, tris)| openecraft_core::solidcraft::MeshBody { name: &s.name, color: *color, transparent: s.transparent, triangles: tris }).collect(),
+        })
+        .collect();
+    openecraft_core::solidcraft::write(title, &groups)
 }
 
 #[cfg(test)]

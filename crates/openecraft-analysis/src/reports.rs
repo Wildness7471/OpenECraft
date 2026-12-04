@@ -16,6 +16,8 @@ use std::sync::Arc;
 mod diagrams;
 mod electrical_reports;
 mod fluid_reports;
+mod structure_overview;
+mod totals;
 
 pub use openecraft_core::analysis::Analysis;
 pub use openecraft_core::issue::{Issue, Severity};
@@ -28,7 +30,7 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         ReportKind::TableOfContents => toc(prj),
         ReportKind::DeviceList => device_list(prj, idx, &openecraft_core::tables::ViewUnits::new()),
         ReportKind::BillOfMaterials => bom(prj, idx, &an.wiring, conns),
-        ReportKind::TerminalDiagram => terminal_diagram(prj, netlist, open),
+        ReportKind::TerminalDiagram => terminal_diagram(prj, netlist, open, conns),
         ReportKind::TerminalLineup => diagrams::terminal_lineup(prj),
         ReportKind::TerminalStripOverview => diagrams::strip_overview(prj, netlist, open),
         ReportKind::TerminalConnections => diagrams::terminal_connections(prj, conns),
@@ -73,6 +75,10 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         ReportKind::RackElevation => rack_elevation(prj),
         ReportKind::PvStrings => pv_strings(prj),
         ReportKind::InstallationCircuits => installation_circuits(prj, an),
+        ReportKind::StructureOverview => structure_overview::structure_overview(prj),
+        ReportKind::CableTotals => totals::cable_totals(prj),
+        ReportKind::DuctsRailsTotals => totals::ducts_rails_totals(prj),
+        ReportKind::BoardOverview => electrical_reports::board_overview(prj, an),
     }
 }
 
@@ -125,6 +131,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
             "Messprotokoll",
         ],
         K::ShortCircuit => &["IEC 60909-0", "DIN EN 60909-0", "VDE 0102", "IEC 60364-4-41", "DIN VDE 0100-410"],
+        K::BoardOverview => &["Fuse overview", "Circuit list", "Breaker schedule", "Panel schedule", "Sicherungsübersicht", "Stromkreisverteiler", "Sicherungsplan"],
         K::Selectivity => &["Discrimination", "IEC 60364-4-43", "DIN VDE 0100-430"],
         K::CableSizing => &["Voltage drop", "IEC 60204-1", "IEC 60364-5-52", "DIN VDE 0100-520", "DIN VDE 0298-4"],
         K::LoadCalculation => &["Diversity factor", "IEC 61439-1", "DIN EN 61439-1"],
@@ -132,6 +139,9 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::Verification => &["IEC 60204-1", "IEC 61439-1", "UL 508A", "NFPA 79", "ISO 13849-1"],
         K::BillOfMaterials => &["BOM", "Parts list"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],
+        K::StructureOverview => &["IEC 81346", "IEC 61355", "Legend", "Strukturkennzeichenübersicht"],
+        K::CableTotals => &["Cable drums", "Kabeltrommel"],
+        K::DuctsRailsTotals => &["Wiring duct", "Mounting rail", "Cut list", "Kabelkanal", "Tragschiene"],
         _ => &[],
     }
 }
@@ -159,7 +169,7 @@ fn drilling_pattern(prj: &Project) -> Table {
             let face = panel::Sheet { face: f.face, leaf: f.leaf }.front_title(e);
             for (k, kind) in f.kinds.iter().enumerate() {
                 for x in f.features.iter().filter(|x| x.kind == k) {
-                    let item = e.item(x.item).map(|i| if i.tag.is_empty() { i.kind.title().to_string() } else { i.tag.clone() }).unwrap_or_default();
+                    let item = e.item(x.item).map(|i| if i.tag.is_empty() { i.kind.title().to_string() } else { i.tag.clone() }).or_else(|| panel::plane(e, x.item).map(|pl| pl.name.clone())).unwrap_or_default();
                     let row = vec![e.name.clone(), face.clone(), kind.label.clone(), openecraft_core::production::dim(x.x), openecraft_core::production::dim(x.y), kind.size(), kind.thread(), kind.operation().to_string(), item];
                     t.push(row, page.map(|pg| (pg, x.item)));
                 }
@@ -277,16 +287,25 @@ fn rack_elevation(prj: &Project) -> Table {
         (tr_const!("Depth (mm)"), 0.6),
     ]);
     for e in prj.layout.enclosures.iter().filter(|e| panel::is_rack(e)) {
-        let taken = panel::rack::occupied(e);
-        for &(first, n, id) in &taken {
-            let Some(it) = e.item(id) else { continue };
-            let units = if n > 1 { format!("{} – {}", first + n - 1, first) } else { first.to_string() };
-            let desc = panel::part_by_number(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
-            t.push(vec![e.name.clone(), units, it.tag.clone(), it.part.clone(), desc, format!("{:.0}", it.d)], None);
+        // The front of the rack, then what is mounted from its rear (if anything).
+        for face in panel::RACK_FACES {
+            let taken = panel::rack::occupied_on(e, face);
+            let rear = face == panel::Face::Rear;
+            if rear && taken.is_empty() {
+                continue;
+            }
+            for &(first, n, id) in &taken {
+                let Some(it) = e.item(id) else { continue };
+                let units = if n > 1 { format!("{} – {}", first + n - 1, first) } else { first.to_string() };
+                let units = if rear { tr_fmt!("{} (rear)", units) } else { units };
+                let desc = panel::part_by_number(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
+                t.push(vec![e.name.clone(), units, it.tag.clone(), it.part.clone(), desc, format!("{:.0}", it.d)], None);
+            }
+            let used: u32 = taken.iter().map(|o| o.1).sum();
+            let total = panel::rack_units(e);
+            let free = if rear { tr("free on the rear") } else { tr("free") };
+            t.push(vec![e.name.clone(), format!("{} / {} U", total.saturating_sub(used), total), String::new(), String::new(), free.to_string(), String::new()], None);
         }
-        let used: u32 = taken.iter().map(|o| o.1).sum();
-        let total = panel::rack_units(e);
-        t.push(vec![e.name.clone(), format!("{} / {} U", total.saturating_sub(used), total), String::new(), String::new(), tr("free").to_string(), String::new()], None);
     }
     t
 }
@@ -489,6 +508,9 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         (tr_const!("Aux. functions"), 1.6),
         (tr_const!("Part number"), 1.6),
     ];
+    let listed = || idx.sorted_tags().into_iter().filter_map(|tag| prj.devices.get(tag)).flat_map(|d| &d.parts).filter_map(|r| openecraft_core::parts::find_part(prj, None, &r.number));
+    let part_cols: Vec<_> = PART_COLUMNS.iter().filter(|c| listed().any(|p| !(c.2)(p).trim().is_empty())).collect();
+    cols.extend(part_cols.iter().map(|c| (c.0, c.1)));
     if typed {
         cols.push((tr_const!("Type designation (%)"), 1.6));
     }
@@ -519,35 +541,46 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
             name
         };
         let data = prj.devices.get(tag).cloned().unwrap_or_default();
-        let desc = if data.description.is_empty() {
-            data.parts
-                .first()
-                .and_then(|r| prj.parts.iter().find(|p| p.number == r.number))
-                .map(|p| p.description.clone())
-                .unwrap_or_default()
-        } else {
-            data.description.clone()
-        };
-        let part_list = data
-            .parts
-            .iter()
-            .map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() })
-            .collect::<Vec<_>>()
-            .join(", ");
-        let mut row = vec![tag.clone(), name, ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), part_list];
-        if typed {
-            row.push(openecraft_core::structure::type_designation(prj, tag).unwrap_or_default());
+        // One row per part: the device's own values in the first, the tag in every row
+        // (forms leave it blank in the further rows with `blank_repeats`).
+        let refs: Vec<Option<&openecraft_core::model::PartRef>> = if data.parts.is_empty() { vec![None] } else { data.parts.iter().map(Some).collect() };
+        for (i, r) in refs.into_iter().enumerate() {
+            let part = r.and_then(|r| openecraft_core::parts::find_part(prj, None, &r.number));
+            let number = r.map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() }).unwrap_or_default();
+            let part_desc = part.map(|p| p.description.clone()).unwrap_or_default();
+            let mut row = if i == 0 {
+                vec![tag.clone(), name.clone(), ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), number]
+            } else {
+                vec![tag.clone(), String::new(), String::new(), String::new(), String::new(), number]
+            };
+            row.extend(part_cols.iter().map(|c| part.map(|p| (c.2)(p).to_string()).unwrap_or_default()));
+            if typed {
+                row.push(if i == 0 { openecraft_core::structure::type_designation(prj, tag).unwrap_or_default() } else { String::new() });
+            }
+            if further {
+                row.push(if i == 0 { openecraft_core::structure::further_designations(prj, tag).join(", ") } else { String::new() });
+            }
+            row.push(if i == 0 && !data.description.is_empty() { data.description.clone() } else { part_desc });
+            if i == 0 {
+                let obj = openecraft_core::tables::object_of(prj, openecraft_core::tables::TableKind::Devices, tag);
+                row.extend(props.iter().map(|c| obj.as_ref().map(|o| openecraft_core::tables::property_cell(prj, o, c)).unwrap_or_default()));
+            } else {
+                row.resize(row.len() + props.len(), String::new());
+            }
+            t.push(row, Some((loc.page, loc.sym_id)));
         }
-        if further {
-            row.push(openecraft_core::structure::further_designations(prj, tag).join(", "));
-        }
-        row.push(desc);
-        let obj = openecraft_core::tables::object_of(prj, openecraft_core::tables::TableKind::Devices, tag);
-        row.extend(props.iter().map(|c| obj.as_ref().map(|o| openecraft_core::tables::property_cell(prj, o, c)).unwrap_or_default()));
-        t.push(row, Some((loc.page, loc.sym_id)));
     }
     t
 }
+
+/// The columns of the device list and the panel legend taken from a device's part:
+/// header, relative width and value. Shown when a listed part has a value.
+type PartColumn = (&'static str, f32, fn(&openecraft_core::parts::Part) -> &str);
+pub(crate) const PART_COLUMNS: [PartColumn; 3] = [
+    (tr_const!("Manufacturer"), 1.2, |p| &p.manufacturer),
+    (tr_const!("Type number"), 1.4, |p| &p.type_number),
+    (tr_const!("Order number"), 1.4, |p| &p.order_number),
+];
 
 fn undrawn_panel_terminals(prj:&Project,tag:&str,number:&str,layout:&[openecraft_core::strips::Element])->usize {
     // A terminal placed by hand is named by its block, also one without a terminal on level 1.
@@ -599,7 +632,15 @@ fn device_material(prj:&Project,idx:&Index)->BTreeMap<String,(f32,Vec<String>)> 
             .filter(|e| matches!(e.kind, openecraft_core::strips::ElementKind::EndBracket | openecraft_core::strips::ElementKind::EndPlate))
             .map(|e| e.part.as_str())
             .collect();
-        accessories.extend(jumpers.iter().filter(|j| !j.part.is_empty()).map(|j| j.part.as_str()));
+        accessories.extend(jumpers.iter().filter(|j| !j.part.is_empty() && j.kind != openecraft_core::model::JumperKind::Busbar).map(|j| j.part.as_str()));
+        // Busbars by their length (metres).
+        for j in jumpers.iter().filter(|j| !j.part.is_empty() && j.kind == openecraft_core::model::JumperKind::Busbar) {
+            let g = groups.entry(j.part.clone()).or_default();
+            g.0 += j.length / 1000.0;
+            if !g.1.contains(tag) {
+                g.1.push(tag.clone());
+            }
+        }
         for part in &accessories {
             let g = groups.entry(part.to_string()).or_default();
             g.0 += 1.0;
@@ -881,7 +922,7 @@ fn panel_wiring(prj: &Project, wiring: &[RoutedWire], open: &[OpenWire]) -> Tabl
     t
 }
 
-fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
+fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connection]) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Strip"), 0.8),
         (tr_const!("Terminal"), 0.7),
@@ -892,13 +933,24 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
         (tr_const!("Potential"), 1.0),
         (tr_const!("Location"), 0.8),
         (tr_const!("Function text"), 1.6),
+        (tr_const!("Jumper kind"), 0.8),
+        (tr_const!("Conductor kind"), 0.5),
+        (tr_const!("External wired"), 2.0),
+        (tr_const!("Internal wired"), 2.0),
     ]);
     use openecraft_core::strips::ElementKind;
+    let mut phases = None;
     for strip in openecraft_core::strips::strip_tags(prj) {
         let mut rows = openecraft_core::strips::rows(prj, &strip, nl, open);
+        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, &strip);
+        let phases = phases.get_or_insert_with(|| diagrams::phases_by_net(prj, nl));
         // In the order of the strip on the rail, with its end brackets and end plates.
         for e in openecraft_core::strips::strip_layout(prj, &strip) {
-            let accessory = |title: &str| vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone(), String::new(), String::new(), String::new(), String::new()];
+            let accessory = |title: &str| {
+                let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
+                v.resize(13, String::new());
+                v
+            };
             match &e.kind {
                 ElementKind::Terminal(_) | ElementKind::Spare(_) => {
                     // Every level of a multi-level block, the bottom level first.
@@ -909,7 +961,8 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
                         let jumper = if r.jumper > 0 { r.jumper.to_string() } else { String::new() };
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
-                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text], target);
+                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
+                        t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target);
                     }
                 }
                 ElementKind::EndBracket => t.push(accessory(tr("End bracket")), None),
@@ -917,9 +970,10 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist) -> Table {
             }
         }
         // Jumpers: part, length and the teeth to break off.
-        for j in openecraft_core::strips::strip_jumpers(prj, &strip) {
+        for j in strip_jumpers {
             let level = if j.level > 1 { j.level.to_string() } else { String::new() };
-            let row = vec![strip.clone(), openecraft_core::strips::jumper_kind_title(j.kind).into(), level, j.number.to_string(), j.part.clone(), j.length_text(), String::new(), j.broken_text(), j.span_text()];
+            let mut row = vec![strip.clone(), openecraft_core::strips::jumper_kind_title(j.kind).into(), level, j.number.to_string(), j.part.clone(), j.length_text(), String::new(), j.broken_text(), j.span_text()];
+            row.resize(13, String::new());
             t.push(row, None);
         }
     }
