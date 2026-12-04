@@ -211,7 +211,7 @@ fn a_rename_of_a_device_leaves_the_cable_symbols_with_the_same_tag_alone() {
     let new = format!("{old}9");
     crate::ops::rename_device(&mut prj, &old, &new);
     assert!(prj.device_refs_agree());
-    let shown = symbols(&prj).filter(|s| s.id == cable_symbol.id).next().unwrap();
+    let shown = symbols(&prj).find(|s| s.id == cable_symbol.id).unwrap();
     assert_eq!((shown.tag.as_str(), shown.values["function.cable"].as_str()), (old.as_str(), old.as_str()));
     assert!(prj.cables.iter().any(|c| c.tag == old));
     assert!(symbols(&prj).filter(|s| s.id != cable_symbol.id && !s.is_cable_symbol()).all(|s| s.tag != old));
