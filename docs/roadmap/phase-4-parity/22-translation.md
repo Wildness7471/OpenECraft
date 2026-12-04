@@ -1,6 +1,6 @@
 # F22 Translation
 
-The translation of project and parts texts: the dictionary and its matching rules, the translation settings (languages, extent, page types), translating a project, a page or a selection, the missing-word list, and the API for translation and multilingual strings. The data model (project language set, dictionary, missing-word query) is built in foundation 2.35; the shared dictionary and the import of EPLAN dictionaries in 3.11. This file holds what is left on top of them. The rows are in [the reference](../../eplan-reference/22-translation.md).
+The translation of project and parts texts: the dictionary and its matching rules, the translation settings (languages, extent, page types), translating a project, a page or a selection, the missing-word list, and the API for translation and multilingual strings. The data model (project language set, dictionary, missing-word query) is built in foundation 2.35; the shared dictionary and the import of EPLAN dictionaries in 3.11. This file holds what is left on top of them. The rows are in [the reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md).
 
 Back to [phase 4](README.md).
 

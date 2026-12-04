@@ -20,7 +20,7 @@ The kinds of object that electrical, fluid, PLC and planning work is made of, bu
 
 Resolves [AG-01](coverage.md#ag-01-representation-types-and-several-placements-of-one-function).
 
-A **function** is a logical row of a device. A **placement** is a row that draws or locates it in one representation. The function keeps the data; placements keep only where and how it appears, so a function placed in a multi-line page, a single-line page, a panel layout and a 3D space is still one function with one set of properties ([representation types in EPLAN](../eplan-reference/structure.md#4-representation-types), [E-07-012](../eplan-reference/07-cross-references.md), [E-07-013](../eplan-reference/07-cross-references.md)).
+A **function** is a logical row of a device. A **placement** is a row that draws or locates it in one representation. The function keeps the data; placements keep only where and how it appears, so a function placed in a multi-line page, a single-line page, a panel layout and a 3D space is still one function with one set of properties ([representation types in EPLAN](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/structure.md#4-representation-types), [E-07-012](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/07-cross-references.md), [E-07-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/07-cross-references.md)).
 
 ```text
 device 1 ── n function 1 ── n placement n ── 1 representation type
@@ -82,7 +82,7 @@ A project setting `active_representation_types` lists the types that are enabled
 **Queries**
 
 - `placements_of(function)`, `functions_on(container)`, `placements_of_type(function, type)`.
-- **Cross references.** For a function, its placements of types with `counts_for_cross_reference`, ordered by `sort_key`. "First reference per type" is the first row of each type; a pair reference ([E-07-015](../eplan-reference/07-cross-references.md)) is a placement of the pair type that shows the placements of the other type. They are queries, so moving a placement updates every display.
+- **Cross references.** For a function, its placements of types with `counts_for_cross_reference`, ordered by `sort_key`. "First reference per type" is the first row of each type; a pair reference ([E-07-015](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/07-cross-references.md)) is a placement of the pair type that shows the placements of the other type. They are queries, so moving a placement updates every display.
 - **Analysis.** Net, connection and device queries read only placements whose type is `analysed` on pages that are analysed ([Page kinds](#page-kinds)).
 - **Content per type.** A symbol or macro that holds a drawing for several types is a library item with one drawing per type key; `place_function` picks the drawing of the type. Parameterised macros depend on [AG-05](coverage.md#ag-05-options-variants-macros-with-value-sets-and-placeholders-adr).
 
@@ -90,7 +90,7 @@ A project setting `active_representation_types` lists the types that are enabled
 
 - *Rejected:* at most one placement per (function, type) unless the type is `repeatable`.
 - *Rejected:* a placement's container kind equals the type's `surface`.
-- *Checked:* every device has exactly one main function and it has a placement of a type with `main_allowed` ([E-04-036](../eplan-reference/04-devices.md)).
+- *Checked:* every device has exactly one main function and it has a placement of a type with `main_allowed` ([E-04-036](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md)).
 - *Checked:* a function with no placement and no template slot (an orphan).
 
 ## Connection points
@@ -107,7 +107,7 @@ A function has **connection points**. A point is a row with a permanent ID, so t
 | --- | --- | --- |
 | `designation` | text | Short designation of the point, such as `13`, `A1`, `PE` |
 | `description` | text, translated | Long text |
-| `type` | enum | `electrical`, `fluid`, `internal`, `direct`. Derived from the symbol and the definition, not set by the user ([E-17-023](../eplan-reference/17-fluid-process.md)); not overridable |
+| `type` | enum | `electrical`, `fluid`, `internal`, `direct`. Derived from the symbol and the definition, not set by the user ([E-17-023](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/17-fluid-process.md)); not overridable |
 | `signal_type` | standards list | Kind of signal ([standards.md](standards.md#standards)) |
 | `potential_type` | standards list | Kind of potential; a level of a multi-level terminal has its own |
 | `direction` | enum | `in`, `out`, `both`, `none` |
@@ -125,7 +125,7 @@ A function has **connection points**. A point is a row with a permanent ID, so t
 
 ## Connections and definition points
 
-Resolves [AG-02](../roadmap/decisions.md#d-ag02): as in EPLAN, a connection is generated from the drawing, and the data a user enters on it is stored on a definition point placed on the line ([E-06-001](../eplan-reference/06-connections.md), [E-06-021](../eplan-reference/06-connections.md)).
+Resolves [AG-02](../roadmap/decisions.md#d-ag02): as in EPLAN, a connection is generated from the drawing, and the data a user enters on it is stored on a definition point placed on the line ([E-06-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md), [E-06-021](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md)).
 
 **There is no `connections` table.** The connection query (nets as incremental queries, [queries.md](queries.md#computation-and-extensibility)) yields connections from lines and connection points. Nothing stores a connection row, so a redraw cannot leave stale rows.
 
@@ -135,15 +135,15 @@ Resolves [AG-02](../roadmap/decisions.md#d-ag02): as in EPLAN, a connection is g
 | --- | --- |
 | `id` | Object ID |
 | `line_id`, `t` | The line it sits on and its position along it (0 to 1). Null `line_id` for an unplaced connection |
-| `from_point`, `to_point` | Only with a null line: the two connection point IDs of an unplaced (pre-planned) connection ([E-06-098](../eplan-reference/06-connections.md)) |
+| `from_point`, `to_point` | Only with a null line: the two connection point IDs of an unplaced (pre-planned) connection ([E-06-098](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md)) |
 | `targets` | `this` (the connection under it, the default) or `bundle` (every connection of the line, for single-line display and bundles) |
 | property values | `number`, `colour`, `cross_section`, `cable`, `core`, `description`, manual designation and so on, as properties with the usual override levels ([properties.md](properties.md#property-definitions)); an empty value means "not set here" |
 
-**Derived key.** A generated connection has no ID of its own. Its key is the pair of connection point IDs it joins, ordered by the source and target rule ([E-06-005](../eplan-reference/06-connections.md)). Reports, routing, numbering and cable cores refer to a connection by this key (`connection_key`), and `core.connection_id` of [Bundles of connections](#bundles-of-connections) holds it. The key changes only when an endpoint point is replaced, and a standard switch keeps point IDs ([ids-and-names.md](ids-and-names.md#ids)). A net with more than two points gives one connection per source and target pair.
+**Derived key.** A generated connection has no ID of its own. Its key is the pair of connection point IDs it joins, ordered by the source and target rule ([E-06-005](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md)). Reports, routing, numbering and cable cores refer to a connection by this key (`connection_key`), and `core.connection_id` of [Bundles of connections](#bundles-of-connections) holds it. The key changes only when an endpoint point is replaced, and a standard switch keeps point IDs ([ids-and-names.md](ids-and-names.md#ids)). A net with more than two points gives one connection per source and target pair.
 
-**Which values a connection has.** From strongest to weakest: the definition point on its line, the cable definition line it crosses, the potential, the project setting ([E-06-021](../eplan-reference/06-connections.md)). Edits in a navigator or a report write to the definition points of that connection; if there is none, one is placed at a unique place ([E-06-015](../eplan-reference/06-connections.md)).
+**Which values a connection has.** From strongest to weakest: the definition point on its line, the cable definition line it crosses, the potential, the project setting ([E-06-021](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md)). Edits in a navigator or a report write to the definition points of that connection; if there is none, one is placed at a unique place ([E-06-015](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md)).
 
-**Split and merge.** When a device or interruption splits a line, the definition point stays with the end whose line carries it; the other end is a new connection with no special properties ([E-06-028](../eplan-reference/06-connections.md)). When a removal joins two lines, both points apply; for a property both set, the point nearer the source end wins and the check `conflicting_definition_points` reports it. A point left with no line (line deleted) is reported by the check `orphan_definition_point`, not silently deleted. Macros store definition points, not connections; on insertion connections are generated again with their values.
+**Split and merge.** When a device or interruption splits a line, the definition point stays with the end whose line carries it; the other end is a new connection with no special properties ([E-06-028](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md)). When a removal joins two lines, both points apply; for a property both set, the point nearer the source end wins and the check `conflicting_definition_points` reports it. A point left with no line (line deleted) is reported by the check `orphan_definition_point`, not silently deleted. Macros store definition points, not connections; on insertion connections are generated again with their values.
 
 **Operations:** `place_definition_point(line, t, values)`, `move_definition_point`, `set_property`, `delete`; numbering runs place points and write `number` on them ([operations.md](operations.md)).
 
@@ -155,7 +155,7 @@ Resolves [AG-02](../roadmap/decisions.md#d-ag02): as in EPLAN, a connection is g
 
 Resolves [AG-03](coverage.md#ag-03-compound-devices-terminal-strips-multi-level-and-distributed-terminals-jumpers-plugs).
 
-A **terminal** is a device made of functions; a **strip** and a **plug** are devices that gather other devices or pins ([E-08-001](../eplan-reference/08-terminals-plugs.md): each exists without the other).
+A **terminal** is a device made of functions; a **strip** and a **plug** are devices that gather other devices or pins ([E-08-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/08-terminals-plugs.md): each exists without the other).
 
 **`devices`** gets a `class`: `terminal`, `strip`, `plug`, `cable` ([Bundles of connections](#bundles-of-connections)), `plc_card` ([PLC structure](#plc-structure)) and so on; the class decides which of the columns below apply.
 
@@ -169,7 +169,7 @@ A **terminal** is a device made of functions; a **strip** and a **plug** are dev
 
 **Multi-level terminals.** One terminal device with one function per level. Each function has `level` (1 to n) and its own connection points with their own `potential_type`. A level is part of the terminal, not a separate device.
 
-**Distributed terminals.** One function with several placements in a `repeatable` type and a `piece` index per placement ([Functions, placements and representations](#functions-placements-and-representations)), for example one piece per page. The pieces share the function's connection points; a check compares the pieces' points with the definition ([E-18-024](../eplan-reference/18-preplanning.md) allows several placements of one function).
+**Distributed terminals.** One function with several placements in a `repeatable` type and a `piece` index per placement ([Functions, placements and representations](#functions-placements-and-representations)), for example one piece per page. The pieces share the function's connection points; a check compares the pieces' points with the definition ([E-18-024](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md) allows several placements of one function).
 
 **Accessory terminals.** A terminal with `role = accessory` and a link `accessory_of` to the terminal it belongs to (end covers, partitions, bridges built in). It is ordered with the strip's terminals by `sort_key`.
 
@@ -182,7 +182,7 @@ A **terminal** is a device made of functions; a **strip** and a **plug** are dev
 
 `a` and `b` are connection point IDs. A jumper over several terminals is a chain of two-point jumpers, so the pieces can be removed one by one; the chain is a query. Both points must accept the kind (`jumper_kinds`, [Connection points](#connection-points)) and lie in one strip.
 
-**Independent areas.** A derived grouping: a strip's terminals in `sort_key` order, cut before each terminal with `area_start = true` ([E-08-031](../eplan-reference/08-terminals-plugs.md)); the terminals before the first start form the first area. Areas have no ID of their own; a query returns `(strip, area index)`.
+**Independent areas.** A derived grouping: a strip's terminals in `sort_key` order, cut before each terminal with `area_start = true` ([E-08-031](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/08-terminals-plugs.md)); the terminals before the first start form the first area. Areas have no ID of their own; a query returns `(strip, area index)`.
 
 **Operations**
 
@@ -209,7 +209,7 @@ A **terminal** is a device made of functions; a **strip** and a **plug** are dev
 
 Resolves [AG-04](coverage.md#ag-04-part-references-function-templates-accessories-assemblies-and-part-variants).
 
-A **part reference** says which part a device (or terminal, cable, plug) is made of. A **function template** is a slot in a part that says which functions the part brings, so that device selection can assign them to the device's functions ([E-04-102](../eplan-reference/04-devices.md): part selection and device selection differ).
+A **part reference** says which part a device (or terminal, cable, plug) is made of. A **function template** is a slot in a part that says which functions the part brings, so that device selection can assign them to the device's functions ([E-04-102](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md): part selection and device selection differ).
 
 **`part_refs`**
 
@@ -231,7 +231,7 @@ A device has any number of part references and at most one with `role = main`. R
 | --- | --- |
 | `templates` | Function templates, ordered by `sort_key` |
 | `accessories` | Rows of `part_key`, `quantity`, `required` (bool), `placement` (`none`, `beside`, `within`) |
-| `assembly` | Rows of `part_key`, `quantity`, and for a module the `position` it fills ([E-13-026](../eplan-reference/13-parts.md)) |
+| `assembly` | Rows of `part_key`, `quantity`, and for a module the `position` it fills ([E-13-026](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/13-parts.md)) |
 | `variants` | `variant_of` (a part key) and the fields that differ; a variant is a part of its own that inherits the rest |
 | `patterns` | Connection point patterns and mounting data ([AG-08](coverage.md#ag-08-3d-layout-space-assemblies-mates-mounting-logic-drilling-and-nc-data-adr)) |
 
@@ -265,7 +265,7 @@ A device has any number of part references and at most one with `role = main`. R
 
 Resolves [AG-11](coverage.md#ag-11-cables-shields-cores-conduits-pipe-and-hose-lines-harness-units).
 
-A **line** is a device of class `line` that bundles connections of one medium. One kind serves cables, conduits, pipe lines, hose lines and phase busbars ([E-09-001](../eplan-reference/09-cables.md), [E-17-034](../eplan-reference/17-fluid-process.md)).
+A **line** is a device of class `line` that bundles connections of one medium. One kind serves cables, conduits, pipe lines, hose lines and phase busbars ([E-09-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/09-cables.md), [E-17-034](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/17-fluid-process.md)).
 
 **`lines`** (a device row with `class = line`): `media` (`cable`, `conduit`, `pipe`, `hose`, `busbar`; a plugin may add a kind), `part_refs` as for any device. Its name is its tag (`-W3`), unique by the same rule as device names.
 
@@ -320,7 +320,7 @@ A shield with `extent = group` covers the cores joined to it by links of `kind =
 
 Resolves [AG-12](coverage.md#ag-12-plc-and-bus-racks-channels-addresses-networks).
 
-A PLC is an ordered structure of racks, cards, channels and points, plus bus ports and networks ([E-10-004](../eplan-reference/10-plc-bus.md), [E-10-029](../eplan-reference/10-plc-bus.md)).
+A PLC is an ordered structure of racks, cards, channels and points, plus bus ports and networks ([E-10-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md), [E-10-029](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md)).
 
 | Table | Columns | Notes |
 | --- | --- | --- |
@@ -365,7 +365,7 @@ A PLC is an ordered structure of racks, cards, channels and points, plus bus por
 
 Resolves [AG-10](coverage.md#ag-10-pre-planning-objects-and-refinement-to-detail).
 
-Pre-planning describes a system before devices exist and then turns it into detail. A **planning object** is a device-like row with a level of detail, so everything that works for devices (names, IDs, properties, placement, part references) works for it ([E-18-004](../eplan-reference/18-preplanning.md), [E-18-011](../eplan-reference/18-preplanning.md)).
+Pre-planning describes a system before devices exist and then turns it into detail. A **planning object** is a device-like row with a level of detail, so everything that works for devices (names, IDs, properties, placement, part references) works for it ([E-18-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md), [E-18-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md)).
 
 **`planning_objects`** (a device row with `class = planning`)
 
@@ -403,7 +403,7 @@ Properties at the planning level (description, power, drive type and so on) are 
 
 Resolves [AG-19](coverage.md#ag-19-regions-that-assign-structure-and-names-by-geometry).
 
-A **region** is an object with a polygon that gives the objects inside it a structure identifier or a tag prefix: structure box, device box, macro box or mounting panel ([E-03-019](../eplan-reference/03-structure.md), [E-04-028](../eplan-reference/04-devices.md)). This section defines only the object. Which objects lie inside a region is the containment query, and how its values reach those objects is the inheritance source; both are in [queries.md](queries.md#regions) and [properties.md](properties.md#property-definitions).
+A **region** is an object with a polygon that gives the objects inside it a structure identifier or a tag prefix: structure box, device box, macro box or mounting panel ([E-03-019](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/03-structure.md), [E-04-028](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md)). This section defines only the object. Which objects lie inside a region is the containment query, and how its values reach those objects is the inheritance source; both are in [queries.md](queries.md#regions) and [properties.md](properties.md#property-definitions).
 
 **`regions`**
 
@@ -438,7 +438,7 @@ Moving an object into or out of a region needs no operation on the region: the o
 
 Resolves [AG-20](coverage.md#ag-20-page-kinds-and-page-level-analysis).
 
-Every page has one **page kind**, a library item that decides how the page is analysed. The kind is a registry entry, not code, so a standard or a plugin can add kinds ([E-02-011](../eplan-reference/02-pages.md)).
+Every page has one **page kind**, a library item that decides how the page is analysed. The kind is a registry entry, not code, so a standard or a plugin can add kinds ([E-02-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/02-pages.md)).
 
 **`page-types`** is a library kind (default item number `pagetype.<n>`)
 

@@ -1,6 +1,6 @@
 # F01 Projects
 
-This area covers starting and exiting the program, the settings dialogs and their export, creating, copying and managing projects, compressing, backing up and restoring, working sections and subprojects, users and rights, and the 2027 news rows the reference collects in this file (parts management, exports, macros, terminals, panel layout, pre-planning). The rows are in [eplan-reference/01-project.md](../../eplan-reference/01-project.md).
+This area covers starting and exiting the program, the settings dialogs and their export, creating, copying and managing projects, compressing, backing up and restoring, working sections and subprojects, users and rights, and the 2027 news rows the reference collects in this file (parts management, exports, macros, terminals, panel layout, pre-planning). The rows are in [eplan-reference/01-project.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md).
 
 Back to [phase 4](README.md).
 

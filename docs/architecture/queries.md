@@ -51,7 +51,7 @@ says what is reported and how it is grouped, summed and laid out.
   combine the rows of a group with the aggregates of the format language.
 - **Columns:** each column is a format, so a column can compute, look up, replace and combine anything a block
   property can.
-- **Layout:** a form (a table or a drawn form) and the pages it fills ([E-14-013](../eplan-reference/14-reports-forms.md)).
+- **Layout:** a form (a table or a drawn form) and the pages it fills ([E-14-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
 - **Code where it is needed:** a definition can call a plugin in Rust or sandboxed WASM for summaries the format
   language cannot express, and plugins can add report definitions of their own.
 - **For every user:** a report designer in the editor shows the definition as a table of columns, groups and
@@ -71,14 +71,14 @@ Navigators, filters, tree views and property overviews are one stored item, the 
 | Field | Meaning |
 | --- | --- |
 | Root kind | The kind of object listed: pages, devices, functions, terminals, connections, parts and so on |
-| Filter | A format expression over the root object, or a reference to a `schemes/filters` item. The editor shows it as lines of criteria (property, operator, value, active, negated, language), joined by AND with an OR line starting an alternative ([E-23-052](../eplan-reference/23-ui.md)); lines and expression are the same parsed tree |
-| Grouping | Ordered levels, each a format that gives the group key and a block format for the group node; a leaf format per object type ([E-23-063](../eplan-reference/23-ui.md)). No levels is a list view |
+| Filter | A format expression over the root object, or a reference to a `schemes/filters` item. The editor shows it as lines of criteria (property, operator, value, active, negated, language), joined by AND with an OR line starting an alternative ([E-23-052](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/23-ui.md)); lines and expression are the same parsed tree |
+| Grouping | Ordered levels, each a format that gives the group key and a block format for the group node; a leaf format per object type ([E-23-063](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/23-ui.md)). No levels is a list view |
 | Sort | Formats with direction, per level |
-| Columns | A format and a width each, in order; the property configuration scheme of the property overview is a view with columns only ([E-23-070](../eplan-reference/23-ui.md)) |
-| Quick inputs | Named parameters of the filter that the pane shows as input boxes; several may be used at once ([E-23-130](../eplan-reference/23-ui.md)) |
+| Columns | A format and a width each, in order; the property configuration scheme of the property overview is a view with columns only ([E-23-070](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/23-ui.md)) |
+| Quick inputs | Named parameters of the filter that the pane shows as input boxes; several may be used at once ([E-23-130](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/23-ui.md)) |
 
 - **Where a view lives.** In a library like every item; a user keeps private ones with the other user settings and a
-  project can save views with itself ([E-23-130](../eplan-reference/23-ui.md)), at the override levels of
+  project can save views with itself ([E-23-130](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/23-ui.md)), at the override levels of
   [properties.md](properties.md#property-definitions). The editor's navigator panes are views bound to a pane;
   nothing special-cases a navigator.
 - **Evaluation.** A view is an incremental query like a report. A tree computes group keys from the indexes and
@@ -100,21 +100,21 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
 - **Unrelated projects.** IDs differ, so pairing needs a **comparison scheme** (library `schemes/comparison`), which
   gives per kind of object a *matching key* as a format, tried in order and stepwise: pages by page name and type,
   then devices by tag within the paired page, terminals by device and designation, and so on
-  ([E-19-044](../eplan-reference/19-revisions.md)). Objects with a foreign key
+  ([E-19-044](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). Objects with a foreign key
   ([storage.md](storage.md#interchange)) in both pair by that first. An unpaired object in a is deleted, in b added.
   Pairs of an ambiguous key are reported as such and not paired.
 - **What is compared.** The same scheme lists per kind the properties compared and whether added and deleted
-  objects of that kind count as changes ([E-19-043](../eplan-reference/19-revisions.md)). It may list project
+  objects of that kind count as changes ([E-19-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). It may list project
   settings too: project settings are properties of the project record ([storage.md](storage.md#settings-and-maintenance)),
-  so settings and data use one mechanism ([E-15-004](../eplan-reference/15-checks.md),
-  [E-15-005](../eplan-reference/15-checks.md)).
+  so settings and data use one mechanism ([E-15-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md),
+  [E-15-005](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)).
 - **Deleted objects.** A deletion is in the operation log and the snapshots, so the comparison and the revision
   overview list deleted pages without a table of their own.
 - **Cost.** Matching is a hash join on the keys, linear in objects; property comparison is per matched pair on the
   scheme's properties only. It runs as a job with partial results (one kind after the other), cancellable.
 
-**Verification of an incoming project** ([E-15-001](../eplan-reference/15-checks.md),
-[E-15-003](../eplan-reference/15-checks.md)) is a named run of three things on the incoming project: the check
+**Verification of an incoming project** ([E-15-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md),
+[E-15-003](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)) is a named run of three things on the incoming project: the check
 scheme ([Checks](#checks)), a comparison with the reference using the scheme's settings and data properties, and
 the planning rules as a rule set. The reference is a revision snapshot or an archive (`.oecz`) opened read-only; no
 object of its own is needed. The result is one report: changes by kind, new findings by check, and rule violations.
@@ -137,13 +137,13 @@ A check is an incremental query that returns **findings**. Built-in checks and t
   by operations, so they travel with the project, can be undone and appear in the history. A state record whose
   finding is gone stays; one whose object is deleted is deleted with it; maintenance removes the rest
   ([storage.md](storage.md#settings-and-maintenance)). Filters such as "only completed" are filters on the key's
-  state ([E-15-019](../eplan-reference/15-checks.md)).
+  state ([E-15-019](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)).
 - **Check schemes** (library `schemes/checks`) list per check: enabled, severity, category and parameters. A
   check that takes parameters, such as the mandatory properties of a segment definition
-  ([E-18-118](../eplan-reference/18-preplanning.md)), is one entry with its parameters in the scheme; the project
-  and the parts library name their scheme in their settings ([E-15-012](../eplan-reference/15-checks.md)).
+  ([E-18-118](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md)), is one entry with its parameters in the scheme; the project
+  and the parts library name their scheme in their settings ([E-15-012](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)).
 - **Scoped runs.** A run takes a scheme and a scope, an object set (a selection, the pages chosen, a function, or
-  the whole project; [E-15-016](../eplan-reference/15-checks.md), [E-15-023](../eplan-reference/15-checks.md)). A
+  the whole project; [E-15-016](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md), [E-15-023](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)). A
   check declares whether it is *local* (its findings depend only on the objects it is asked about and their
   neighbours) or *global* (duplicate names, completeness of a device). Local checks are queries per object, so a
   scoped run computes only those in scope; global ones are computed once and their findings filtered to those whose
@@ -152,7 +152,7 @@ A check is an incremental query that returns **findings**. Built-in checks and t
   [properties.md](properties.md#validation-and-protection) run when an operation is made; they give the same
   finding as the project check.
 - **System messages** (events of the program, not findings of the data) go to the session log with the history, not
-  into the project ([E-15-028](../eplan-reference/15-checks.md)).
+  into the project ([E-15-028](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md)).
 
 ## Routing
 
@@ -163,13 +163,13 @@ derived key ([Connections and definition points](domain-model.md#connections-and
 
 | Record kind | Fields |
 | --- | --- |
-| `route_node` | ID, placement (page or layout space), position, elevation, kind (bend, opening, junction, entry, enclosure opening), optional connection point ([E-09-062](../eplan-reference/09-cables.md)) |
+| `route_node` | ID, placement (page or layout space), position, elevation, kind (bend, opening, junction, entry, enclosure opening), optional connection point ([E-09-062](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/09-cables.md)) |
 | `route_segment` | ID, node A, node B, medium class (wire, cable, tube, pipe), cross-section, length override (empty = geometric), closed flag |
 | `route_pin` | Connection ID (or cable ID for a joint path), ordered segment IDs, kind (manual, joint) |
 
 Nodes and segments are placed objects like others (a topology page or a layout space), so the network moves,
-copies and undoes with the rest of the project ([E-09-058](../eplan-reference/09-cables.md),
-[E-16-146](../eplan-reference/16-panel-layout.md)).
+copies and undoes with the rest of the project ([E-09-058](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/09-cables.md),
+[E-16-146](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md)).
 
 **Derived (results cache, keyed by the hash of their inputs).**
 
@@ -178,12 +178,12 @@ copies and undoes with the rest of the project ([E-09-058](../eplan-reference/09
   the result is the same everywhere. A pin that no longer fits the network (a segment deleted or no longer
   connected) is ignored and reported as a finding of the checks.
 - `joint_path(cable)`: the paths most of its connections use, or the cable's pin; the connections are then routed
-  again with it preferred, and the cable length follows ([E-09-079](../eplan-reference/09-cables.md)).
+  again with it preferred, and the cable length follows ([E-09-079](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/09-cables.md)).
 - `fill(segment)`: the sum of the cross-sections of the routes through it against its capacity; a check reports
   overfilled segments.
-- Free routing of tubes outside a network ([E-17-040](../eplan-reference/17-fluid-process.md)) is a route whose
+- Free routing of tubes outside a network ([E-17-040](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/17-fluid-process.md)) is a route whose
   control points are a stored pin of kind free; without edits it is derived.
-- A route change onto a chosen track is a pin ([E-17-041](../eplan-reference/17-fluid-process.md)).
+- A route change onto a chosen track is a pin ([E-17-041](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/17-fluid-process.md)).
 
 **Dependencies and speed.** A route depends on its end points and on the network component they are in. The
 reverse index maps a segment to the routes through it and a node to its component, so moving a cabinet part
@@ -211,14 +211,14 @@ properties, such as a structure identifier or a device tag, that the objects ins
   the object has none of its own, from the nearest containing region that has one. The place of this source in the
   order of resolution is in [properties.md](properties.md#property-definitions).
 - **Tag adoption.** The name an object adopts from a region or from the object before it in the search direction
-  ([E-04-028](../eplan-reference/04-devices.md), [E-03-047](../eplan-reference/03-structure.md)) is a derived value
+  ([E-04-028](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md), [E-03-047](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/03-structure.md)) is a derived value
   (`adopted_name`) with a stored override: the object's own entry. Nesting and the removal of repeated tag parts
-  ([E-03-048](../eplan-reference/03-structure.md), [E-04-067](../eplan-reference/04-devices.md)) are a format over
+  ([E-03-048](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/03-structure.md), [E-04-067](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md)) are a format over
   the chain `containing(object)`, not code. A new value is computed on every move, so moving an object into a box
   changes what it shows and nothing is stored.
 - **Scale and layers.** A region scales its texts with the page on schematics only when its kind says so
-  ([E-03-021](../eplan-reference/03-structure.md)); the region's outline layer is an ordinary layer property.
-- **Macro boxes** ([E-12-032](../eplan-reference/12-macros.md)) use the same query as a selection: the objects the
+  ([E-03-021](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/03-structure.md)); the region's outline layer is an ordinary layer property.
+- **Macro boxes** ([E-12-032](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/12-macros.md)) use the same query as a selection: the objects the
   box contains are what a macro stores.
 
 ## Report blocks
@@ -233,28 +233,28 @@ the scope (an object set, such as a structure level), options and a state.
 | Definition, form | Library keys, bound to IDs as for formats |
 | Scope | The structure level or page set that the block belongs to and reports on |
 | State | `live` (follows the project) or `frozen` |
-| Options | Generate a page even when the result is empty; combine the results of several groups on one page with a minimum number of rows per group ([E-14-022](../eplan-reference/14-reports-forms.md)) |
+| Options | Generate a page even when the result is empty; combine the results of several groups on one page with a minimum number of rows per group ([E-14-022](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)) |
 | Result hash | The hash of the query result the pages were last made from |
 
 - **Generated pages are project objects,** ordinary pages and placed elements, linked to their block (records of
   `links`); they are not cache. Sorting into the page structure uses the page kind and the sort keys
-  ([E-14-001](../eplan-reference/14-reports-forms.md)).
+  ([E-14-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
 - **Regenerating** is one operation per block: run the report query, lay the result out with the form, compare with
   the existing pages and emit operations only for what changed. Page *i* of the block keeps its ID; pages are added
   or removed at the end. An unchanged page therefore gets no operation, so the changed-pages filter is a filter on
-  the page's last change, taken from the history index ([E-14-035](../eplan-reference/14-reports-forms.md)).
+  the page's last change, taken from the history index ([E-14-035](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
 - **Out of date** is derived: the block's result hash differs from the current query result. The report overview
   lists out-of-date blocks; *Update* regenerates a selected level, always whole blocks
-  ([E-14-033](../eplan-reference/14-reports-forms.md)); a setting regenerates stale blocks at the end of each batch.
+  ([E-14-033](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)); a setting regenerates stale blocks at the end of each batch.
   Regeneration never runs inside the operation that made it stale, so it cannot loop.
 - **Frozen** blocks are not regenerated; their pages remain and can be detached to ordinary pages. Deleting a block
   deletes its pages (one undo step).
 - **Forms** stay library items. A form has areas with placeholders bound to format expressions, a fill rule
   (by row or by column, and the direction), a row count per page, and aggregates over an area (page sum, carry-over,
-  [E-14-048](../eplan-reference/14-reports-forms.md)). The revision overview and the page revision data are reports
+  [E-14-048](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)). The revision overview and the page revision data are reports
   on the revision records ([operations.md](operations.md#revisions)).
 - **Labels and files** are report definitions with a file output and an export profile
-  ([E-14-066](../eplan-reference/14-reports-forms.md)).
+  ([E-14-066](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
 
 ## Future capabilities
 

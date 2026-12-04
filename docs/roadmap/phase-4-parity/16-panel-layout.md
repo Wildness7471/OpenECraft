@@ -1,6 +1,6 @@
 # F16 Panel layout
 
-The 2D panel layout and the 3D mounting layout (layout spaces, enclosures, mounting panels, rails, ducts, mates, drilling and NC data, model views, routing in the layout space, copper, thermal design, weights) and their exchange with CAD and machines. The rows are in [../../eplan-reference/16-panel-layout.md](../../eplan-reference/16-panel-layout.md); the storage is [../../architecture/layout-3d.md](../../architecture/layout-3d.md), built by [2.26](../phase-2-object-model.md#2-26) and [2.27](../phase-2-object-model.md#2-27).
+The 2D panel layout and the 3D mounting layout (layout spaces, enclosures, mounting panels, rails, ducts, mates, drilling and NC data, model views, routing in the layout space, copper, thermal design, weights) and their exchange with CAD and machines. The rows are in [../../eplan-reference/16-panel-layout.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md); the storage is [../../architecture/layout-3d.md](../../architecture/layout-3d.md), built by [2.26](../phase-2-object-model.md#2-26) and [2.27](../phase-2-object-model.md#2-27).
 Mounting points, placement areas and handle logic on parts are [4.5](README.md#4-5); editable 2D panel pages are [4.8](README.md#4-8); several mounting planes are [4.9](README.md#4-9); layout and routing optimisation is [6.12](../phase-6-beyond.md#6-12).
 
 Back to [phase 4](README.md).

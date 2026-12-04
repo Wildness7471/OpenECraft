@@ -1,6 +1,6 @@
 # F19 Revisions and comments
 
-Revision control (revision data per page, completing, write protection, revision markers and styles, numbering of indices, the revision overview), the comparison of two states or projects, and comments and review (comment shapes and states, navigator, unplaced comments). It builds on the operation log, the history and the revision snapshots of [AG-07](../../architecture/coverage.md) and the mark-up of [AG-23](../../architecture/collaboration.md#mark-up-and-review); the rows are in [19 Revisions and comments](../../eplan-reference/19-revisions.md).
+Revision control (revision data per page, completing, write protection, revision markers and styles, numbering of indices, the revision overview), the comparison of two states or projects, and comments and review (comment shapes and states, navigator, unplaced comments). It builds on the operation log, the history and the revision snapshots of [AG-07](../../architecture/coverage.md) and the mark-up of [AG-23](../../architecture/collaboration.md#mark-up-and-review); the rows are in [19 Revisions and comments](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md).
 Back to [phase 4](README.md).
 
 | # | Item | Needs | Size | Rows | Done when |

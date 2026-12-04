@@ -1,6 +1,6 @@
 # F10 PLC and bus systems
 
-PLC stations, racks, cards, I/O points and channels, address formats and allocation, symbolic addresses, assignment lists, bus systems and ports, exchange with PLC configuration programs (AutomationML AR APC), the PLC navigator, schematic generation from a PLC configuration and numbering with PLC data. The rows are in [../../eplan-reference/10-plc-bus.md](../../eplan-reference/10-plc-bus.md); the structure these items build on is [AG-12](../../architecture/coverage.md#ag-12-plc-and-bus-racks-channels-addresses-networks) (roadmap [2.30](../phase-2-object-model.md#2-30)), allocation is [AG-13](../../architecture/coverage.md#ag-13-numbering-and-allocation) (roadmap [2.31](../phase-2-object-model.md#2-31)).
+PLC stations, racks, cards, I/O points and channels, address formats and allocation, symbolic addresses, assignment lists, bus systems and ports, exchange with PLC configuration programs (AutomationML AR APC), the PLC navigator, schematic generation from a PLC configuration and numbering with PLC data. The rows are in [../../eplan-reference/10-plc-bus.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md); the structure these items build on is [AG-12](../../architecture/coverage.md#ag-12-plc-and-bus-racks-channels-addresses-networks) (roadmap [2.30](../phase-2-object-model.md#2-30)), allocation is [AG-13](../../architecture/coverage.md#ag-13-numbering-and-allocation) (roadmap [2.31](../phase-2-object-model.md#2-31)).
 
 Back to [phase 4](README.md).
 

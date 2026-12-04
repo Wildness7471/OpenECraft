@@ -1,6 +1,6 @@
 # F27B Harness proD and Cable proD: drawings, reports, settings and the cable assembly workspace
 
-The detail rows of the nailboard and cable drawing commands, the harness reports, the application, project and document settings and the Cable proD pages. The model, the 3D workspace and routing of harnesses are [roadmap 2.42](../phase-2-object-model.md#2-42); the nailboard and cable drawing are derived pages with a stored layer of hand edits ([harness design](../../architecture/harness.md#nailboard-and-cable-drawing)). The rows are in [../../eplan-reference/27b-harness-cable-prod.md](../../eplan-reference/27b-harness-cable-prod.md).
+The detail rows of the nailboard and cable drawing commands, the harness reports, the application, project and document settings and the Cable proD pages. The model, the 3D workspace and routing of harnesses are [roadmap 2.42](../phase-2-object-model.md#2-42); the nailboard and cable drawing are derived pages with a stored layer of hand edits ([harness design](../../architecture/harness.md#nailboard-and-cable-drawing)). The rows are in [../../eplan-reference/27b-harness-cable-prod.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/27b-harness-cable-prod.md).
 
 Back to [phase 4](README.md).
 

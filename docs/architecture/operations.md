@@ -62,7 +62,7 @@ asked for that). Undo never rewinds the log; it is a new operation by the same c
 3. If so, the host applies the inverse of *g* as a new group, marked `undo of g` in the log and the history, and
    broadcasts it like any operation. Redo works the same way.
 4. If not, the host **refuses the whole group** and tells the author which objects and properties were changed
-   since, and by whom ([E-20-007](../eplan-reference/20-collaboration.md)). The stack is unchanged. The user may
+   since, and by whom ([E-20-007](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/20-collaboration.md)). The stack is unchanged. The user may
    choose *undo the rest*, which applies the inverse of the unchanged part as a new group.
 5. Inverses of structural operations: undoing a creation is refused when other operations have since edited the
    object or attached children to it; undoing a deletion recreates the object under its old ID, which is always free,
@@ -106,8 +106,8 @@ state of its counters is project data.
 
 | Part | Content |
 | --- | --- |
-| Group | One per kind of target (device, terminal, cable, page, connection, PLC address, fluid tag), selected by object kind and function definition patterns with wildcards; groups are ordered and the first that matches wins ([E-25-010](../eplan-reference/25-numbering.md)) |
-| Format | A format expression of the result: the fixed parts, the identifier letters from the standard's table (`schemes/item-numbers`, [E-25-039](../eplan-reference/25-numbering.md)) and `counter` |
+| Group | One per kind of target (device, terminal, cable, page, connection, PLC address, fluid tag), selected by object kind and function definition patterns with wildcards; groups are ordered and the first that matches wins ([E-25-010](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md)) |
+| Format | A format expression of the result: the fixed parts, the identifier letters from the standard's table (`schemes/item-numbers`, [E-25-039](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md)) and `counter` |
 | Scope | A format expression that gives the **scope key** the counter is kept per, such as the structure identifier plus the identifier letters, the page, or empty for the whole project |
 | Counter | Start, step, width, and for addresses a unit (bit, byte) with the address functions of [properties.md](properties.md#address-functions) |
 | Reuse | `never`, or `fill gaps`: a freed value is taken again |
@@ -137,22 +137,22 @@ and undo; typed values that clash are reported for the user to decide.
 **Freeing.** Deleting an object or renaming it away lowers `lowest_free` of its scope when the value fits the
 scheme's format; no pool of values is stored, because the free values are the gaps in the name index.
 
-**Online numbering** ([E-25-031](../eplan-reference/25-numbering.md)) is the placeholder in every insert, paste and
+**Online numbering** ([E-25-031](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md)) is the placeholder in every insert, paste and
 macro insert. **Pasted copies** choose per paste *keep* or *allocate*; allocate runs the group of each copied object.
-**Fluid and PLC** numbering use the same groups ([E-17-015](../eplan-reference/17-fluid-process.md),
-[E-10-086](../eplan-reference/10-plc-bus.md), [E-10-087](../eplan-reference/10-plc-bus.md)); a placed point taking over
+**Fluid and PLC** numbering use the same groups ([E-17-015](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/17-fluid-process.md),
+[E-10-086](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md), [E-10-087](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md)); a placed point taking over
 an unplaced one is an operation that moves the value, not an allocation.
 
 **Numbering run (offline).** Renumbering a selection (an object set, as for scoped checks in
 [queries.md](queries.md#checks)), by a scheme, in an order, from a start with a step, is a batch:
 
 1. *Preview.* The run computes the final assignment of all targets and lists (object, old, new), marking what
-   changes ([E-25-028](../eplan-reference/25-numbering.md)). No operation is made.
+   changes ([E-25-028](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md)). No operation is made.
 2. *Apply.* The assignment is applied as one transaction and one undo step. Uniqueness is checked on the final state,
    so two objects may swap values; a run whose result would clash is refused whole, with the list.
 3. Page renumbering, terminals, cables and devices use the same run with their groups
-   ([E-25-054](../eplan-reference/25-numbering.md), [E-25-066](../eplan-reference/25-numbering.md),
-   [E-08-085](../eplan-reference/08-terminals-plugs.md), [E-09-031](../eplan-reference/09-cables.md)).
+   ([E-25-054](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md), [E-25-066](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md),
+   [E-08-085](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/08-terminals-plugs.md), [E-09-031](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/09-cables.md)).
 
 **Connections.** A numbering run writes the number on the definition point of a connection, placing one where there is none
 ([Connections and definition points](domain-model.md#connections-and-definition-points), [AG-02](../roadmap/decisions.md#d-ag02)).
@@ -169,14 +169,14 @@ A revision is a record, not only a snapshot.
 | `revision` | ID, index (text with a sort key), name, comment, date, author (client), snapshot ID, state (`draft`, `released`), reference flag |
 | `revision_page` | Revision, page ID, index, description, reason, user, date; one record per modified page or layout space |
 
-- **Release** ([E-19-026](../eplan-reference/19-revisions.md)) is one operation: it makes the snapshot, sets the state
+- **Release** ([E-19-026](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)) is one operation: it makes the snapshot, sets the state
   and, with the reference flag, the project's reference copy. Pages changed afterwards are drafts of the next
   revision by comparison with that snapshot.
 - **Records of `revision_page` are filled** from the comparison with the previous snapshot, so a page needs no manual
   marking; the user edits only index, description and reason
-  ([E-19-053](../eplan-reference/19-revisions.md), [E-19-054](../eplan-reference/19-revisions.md)). A project property
-  gives the highest index ([E-19-028](../eplan-reference/19-revisions.md)).
+  ([E-19-053](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md), [E-19-054](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)). A project property
+  gives the highest index ([E-19-028](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)).
 - **Revision overview and page revision data** are reports (report blocks, [queries.md](queries.md#report-blocks))
   over these two kinds, so they update and can be frozen like any report
-  ([E-19-055](../eplan-reference/19-revisions.md)).
+  ([E-19-055](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/19-revisions.md)).
 - Reference projects are read-only archives of a revision, with creator and date in their project record.

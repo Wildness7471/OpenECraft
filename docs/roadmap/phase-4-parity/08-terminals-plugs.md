@@ -1,6 +1,6 @@
 # F08 Terminals and plugs
 
-Terminal strips and terminals (strip definitions, main and auxiliary, multi-level, potential and distributed terminals, jumpers, accessories, the strip editor and navigator, sorting, numbering, terminal reports) and plugs and pins (definitions, mating, navigator and editor), plus the API of these objects. The rows are in [the reference](../../eplan-reference/08-terminals-plugs.md); the model they build on is [compound devices](../../architecture/domain-model.md) (roadmap [2.21](../phase-2-object-model.md#2-21)).
+Terminal strips and terminals (strip definitions, main and auxiliary, multi-level, potential and distributed terminals, jumpers, accessories, the strip editor and navigator, sorting, numbering, terminal reports) and plugs and pins (definitions, mating, navigator and editor), plus the API of these objects. The rows are in [the reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/08-terminals-plugs.md); the model they build on is [compound devices](../../architecture/domain-model.md) (roadmap [2.21](../phase-2-object-model.md#2-21)).
 
 Back to [phase 4](README.md).
 
@@ -25,4 +25,4 @@ Back to [phase 4](README.md).
 | <a id="f08-17"></a>F08.17 | Plug navigator and editor: tree and list views with filters and columns, schemes, a line per side of a pair, per-side parts and block property columns | 2.41, 2.8, 3.4, F08.15 | M | E-08-105, E-08-106 | The plug navigator offers the filters and columns of the reference; the editor shows one line per side with its parts and properties |
 | <a id="f08-18"></a>F08.18 | Object API of terminals and plugs: strip, terminal, plug and connection members through commands and the registry, accessories, bus terminals | 2.44, 2.12, 2.21, 2.30, F08.1 | M | E-08-111, E-08-112, E-08-113, E-08-114, E-08-117 | Every member of the reference pages is read or set by a registered command that the command line, MCP and the editor all offer, with a test per command |
 
-**Done when** every row of the [reference](../../eplan-reference/08-terminals-plugs.md) is built, deliberately different or left out with a reason.
+**Done when** every row of the [reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/08-terminals-plugs.md) is built, deliberately different or left out with a reason.

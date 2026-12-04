@@ -57,8 +57,8 @@ is derived from the operation log, so there is no second source of truth.
   operations unless it asks.
 - **After the commit,** never inside the writer thread or the transaction: an event is delivered when the group is
   stored, coalesced per transaction or batch, so a batch of 10,000 changes is one event with 10,000 IDs
-  ([E-01-182](../eplan-reference/01-project.md), [E-24-038](../eplan-reference/24-automation.md)).
-- **Before removal** ([E-24-038](../eplan-reference/24-automation.md)): a plugin, in-process or external ([2.47](../roadmap/phase-2-object-model.md#2-47)), may register a check that runs
+  ([E-01-182](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md), [E-24-038](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)).
+- **Before removal** ([E-24-038](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)): a plugin, in-process or external ([2.47](../roadmap/phase-2-object-model.md#2-47)), may register a check that runs
   when an operation that deletes objects is applied, and may reject it with a message, in the same place as the
   protection check ([properties.md](properties.md#validation-and-protection)). It sees the group, not a partly applied
   state, and has the same step budget as a format.
@@ -78,14 +78,14 @@ Front ends take them from the registry and never special-case a built-in one.
 
 | Extension point | Exists | What a plugin gives | Protocol |
 | --- | --- | --- | --- |
-| Command | Yes | Name, typed parameters, effect; optional place in the ribbon or a navigator menu; optional `when`, a format expression over the selection and the user's rights that says whether it is enabled and checked ([E-24-156](../eplan-reference/24-automation.md), [E-24-052](../eplan-reference/24-automation.md), [E-23-120](../eplan-reference/23-ui.md)) | `describe`, `run` |
+| Command | Yes | Name, typed parameters, effect; optional place in the ribbon or a navigator menu; optional `when`, a format expression over the selection and the user's rights that says whether it is enabled and checked ([E-24-156](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md), [E-24-052](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md), [E-23-120](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/23-ui.md)) | `describe`, `run` |
 | Check | Yes | Findings with keys and the local or global flag ([queries.md](queries.md#checks)) | `describe`, `check` |
 | Report | Yes | Report definition or a summary a format cannot express | `describe`, `report` |
 | Exporter | Yes | A file from an object set and an export profile | `describe`, `export` |
-| Importer | Yes | Proposed operations from a file with an import scheme ([storage.md](storage.md#interchange)); the converter pair of [E-24-158](../eplan-reference/24-automation.md) is an importer and an exporter | `describe`, `import` |
+| Importer | Yes | Proposed operations from a file with an import scheme ([storage.md](storage.md#interchange)); the converter pair of [E-24-158](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md) is an importer and an exporter | `describe`, `import` |
 | Event subscription | New | Filter and interval | `events` |
 | Function | New | A pure, costed function of the format language ([properties.md](properties.md#block-properties-and-formats)) | `describe`, `call` |
-| Property editor | New | A declarative form (fields, choices, validation) for one property in the editor; a graphical editor is not available to external processes ([E-24-092](../eplan-reference/24b-actions.md)) | `describe` |
+| Property editor | New | A declarative form (fields, choices, validation) for one property in the editor; a graphical editor is not available to external processes ([E-24-092](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24b-actions.md)) | `describe` |
 | View | New | A view definition, ribbon tab or pane contributed as library items ([queries.md](queries.md#views)) | `describe` |
 | Operation kind | New ([2.47](../roadmap/phase-2-object-model.md#2-47)) | Operations of the plugin's own kinds with their inverse for undo and redo, and their merge and conflict rules | `describe`, `apply`, `invert`, `merge` |
 
@@ -104,7 +104,7 @@ is updated with every change, and the new `events`, `call` and `when` items need
 ## Stored scripts
 
 A **script** is a library item (`scripts/`): a sequence of registered commands run as one batch
-([E-24-001](../eplan-reference/24-automation.md), [E-24-004](../eplan-reference/24-automation.md)).
+([E-24-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md), [E-24-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)).
 
 - **Content.** Typed parameters (the kinds of `openecraft_api::params`); steps, each a command name and its
   parameters as literals or format expressions over the script's parameters and earlier results; `if` on a format
@@ -116,5 +116,5 @@ A **script** is a library item (`scripts/`): a sequence of registered commands r
   can call only commands that user may call), and the author field of its operations names the script.
 - **Where it lives:** the user's profile, the project (travels with it) or a master library, at the override levels of
   [properties.md](properties.md#property-definitions); schemes of automated actions of a user are the user-level ones.
-- **Code is not stored in a script.** Programs in a language ([E-24-013](../eplan-reference/24-automation.md)) are
+- **Code is not stored in a script.** Programs in a language ([E-24-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)) are
   external or WASM plugins; a script may call their commands.

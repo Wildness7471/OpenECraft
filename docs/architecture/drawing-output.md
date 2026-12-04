@@ -34,7 +34,7 @@ A layer manager as in AutoCAD decides how objects look, and plot styles decide h
 
 - **Layers** have a colour, line type, line weight, text style, transparency and plot style, and can be visible,
   printed or locked. Every object takes its look from its layer unless it sets its own.
-- **A default layer per kind** ([E-02-099](../eplan-reference/02-pages.md)): symbol graphics, connections, each kind of property text, cross
+- **A default layer per kind** ([E-02-099](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/02-pages.md)): symbol graphics, connections, each kind of property text, cross
   references, plot frames and so on each have one, so all projects of a company look the same. Layers are library
   items of a standard.
 - **Plot style tables** are library items of two kinds: colour-dependent tables (like AutoCAD's CTB), which map

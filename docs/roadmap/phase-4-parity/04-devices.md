@@ -1,6 +1,6 @@
 # F04 Functions and devices
 
-The insert center, devices and device tags, functions and their definitions, device boxes, the device navigator and unplaced functions, device lists and modules, part and device selection, change protection and the device API. This file lists the feature items for the gaps of the [reference for this area](../../eplan-reference/04-devices.md); each builds on the foundation items it names, mainly the functions and placements of [2.19](../phase-2-object-model.md#2-19), the part references and function templates of [2.22](../phase-2-object-model.md#2-22) and the regions of [2.37](../phase-2-object-model.md#2-37).
+The insert center, devices and device tags, functions and their definitions, device boxes, the device navigator and unplaced functions, device lists and modules, part and device selection, change protection and the device API. This file lists the feature items for the gaps of the [reference for this area](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md); each builds on the foundation items it names, mainly the functions and placements of [2.19](../phase-2-object-model.md#2-19), the part references and function templates of [2.22](../phase-2-object-model.md#2-22) and the regions of [2.37](../phase-2-object-model.md#2-37).
 
 Back to [phase 4](README.md).
 

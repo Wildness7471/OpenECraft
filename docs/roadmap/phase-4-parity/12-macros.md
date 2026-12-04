@@ -1,6 +1,6 @@
 # F12 Macros and project options
 
-Macros (window, symbol and page macros, variants, macro boxes, placeholders with value sets, updating) and project options (groups, options, sections), on the placeholder, option and macro-file model of [AG-05](../../architecture/coverage.md#ag-05-options-variants-macros-with-value-sets-and-placeholders-adr). The rows are in [../../eplan-reference/12-macros.md](../../eplan-reference/12-macros.md); macro projects, representation types and updating in every project stay with [4.2](README.md#4-2), [4.3](README.md#4-3) and [3.9](../phase-3-project-file.md#3-9).
+Macros (window, symbol and page macros, variants, macro boxes, placeholders with value sets, updating) and project options (groups, options, sections), on the placeholder, option and macro-file model of [AG-05](../../architecture/coverage.md#ag-05-options-variants-macros-with-value-sets-and-placeholders-adr). The rows are in [../../eplan-reference/12-macros.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/12-macros.md); macro projects, representation types and updating in every project stay with [4.2](README.md#4-2), [4.3](README.md#4-3) and [3.9](../phase-3-project-file.md#3-9).
 Back to [phase 4](README.md).
 
 | # | Item | Needs | Size | Rows | Done when |

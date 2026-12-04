@@ -1,6 +1,6 @@
 # F03 Structure identifiers
 
-The area covers how a plant names the place of a page or device: the project structure and its identifier blocks, structure identifier management, structure boxes, reference identification (EN 81346, EN 61355-1) and the adoption of tags. The reference rows are in [eplan-reference/03-structure.md](../../eplan-reference/03-structure.md); most of the area is built, so the items below close what is left.
+The area covers how a plant names the place of a page or device: the project structure and its identifier blocks, structure identifier management, structure boxes, reference identification (EN 81346, EN 61355-1) and the adoption of tags. The reference rows are in [eplan-reference/03-structure.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/03-structure.md); most of the area is built, so the items below close what is left.
 
 Back to [phase 4](README.md).
 

@@ -1,6 +1,6 @@
 # F07 Cross-references
 
-This area covers how EPLAN links the places where one device appears: device and pair cross-references, additional representation types, interruption points, PLC, device tag list and mounting panel references, manual and external references, the display formats and the contact image. The rows are in [07-cross-references.md](../../eplan-reference/07-cross-references.md). OpenECraft derives every reference from the device index as a query ([roadmap 2.4](../phase-2-object-model.md#2-4)), so each item below adds a rule to that query or a setting to its display, never stored reference text.
+This area covers how EPLAN links the places where one device appears: device and pair cross-references, additional representation types, interruption points, PLC, device tag list and mounting panel references, manual and external references, the display formats and the contact image. The rows are in [07-cross-references.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/07-cross-references.md). OpenECraft derives every reference from the device index as a query ([roadmap 2.4](../phase-2-object-model.md#2-4)), so each item below adds a rule to that query or a setting to its display, never stored reference text.
 
 Back to [phase 4](README.md).
 

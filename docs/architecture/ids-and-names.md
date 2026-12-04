@@ -59,7 +59,7 @@ so they are the same for every standard and live in the General standard ([Stand
 definitions of its own.
 
 **The default scheme for symbols** follows the levels of EPLAN's function definitions (trade, area, category, group
-and definition, [structure.md](../eplan-reference/structure.md#1-function-definition-levels)), with one more level for the number of connection points. The reference lists EPLAN's trades and categories and maps each
+and definition, [structure.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/structure.md#1-function-definition-levels)), with one more level for the number of connection points. The reference lists EPLAN's trades and categories and maps each
 category to an area here. The names and numbers of OpenECraft's tree are its own. Below the definition come the
 symbol and its variant:
 
@@ -72,7 +72,7 @@ symbol and its variant:
 | Points | `2` | The number of connection points; `n` for definitions that take any number |
 | Definition | `0` | The general definition; exact ones follow, such as `10` for a power contact and `20` for an auxiliary contact |
 | Symbol | `1` | The drawing of this definition; further drawings of the same function get further numbers |
-| Variant | `A` | A drawn orientation (A to H, [E-05-017](../eplan-reference/05-symbols.md)); symbols can also be rotated and mirrored freely |
+| Variant | `A` | A drawn orientation (A to H, [E-05-017](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/05-symbols.md)); symbols can also be rotated and mirrored freely |
 
 The general normally open contact with two connection points is then `1.10.20.10.2.0.1.A`, and the power contact
 `1.10.20.10.2.10.1.A`.
@@ -93,7 +93,7 @@ What each level does:
   function definition can be variable.
   - Under a number such as `2`, every definition and symbol has two connection points, so switching standards is
     safe: items with the same number connect the same way.
-  - Under `n` (for black boxes, device boxes, PLC cards, plugs and multi-pole devices; [connection points](../eplan-reference/structure.md#6-connection-points)), one definition
+  - Under `n` (for black boxes, device boxes, PLC cards, plugs and multi-pole devices; [connection points](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/structure.md#6-connection-points)), one definition
     serves symbols with 2, 3 or more connection points, optionally within a minimum and maximum.
   - On a switch of standard, connection points are matched by their designations. A point the new symbol does not
     have is kept with the old symbol and reported.
@@ -108,13 +108,13 @@ What each level does:
 | Kind | Default scheme |
 | --- | --- |
 | Function definitions | Trade, area, category, group, points and definition: `1.10.20.10.2.10` |
-| Parts | The product groups of `openecraft-parts`, which follow EPLAN's product group numbering ([E-13-017](../eplan-reference/13-parts.md)), then the part number |
+| Parts | The product groups of `openecraft-parts`, which follow EPLAN's product group numbering ([E-13-017](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/13-parts.md)), then the part number |
 | Plot frames | Paper size, orientation, frame number: `A3.landscape.1` |
 | Forms | Report kind, form number: `terminal_diagram.2` |
 | Property definitions | Their dotted names: `core.device.rated_voltage` |
 | Report definitions, replacement tables, schemes, rule sets, dictionaries, layers, workspaces | Kind, then a name or number: `scheme.numbering.2` |
 
-Every kind of library item in OpenECraft's library (section [Storage](storage.md#storage); EPLAN's master data: [structure.md](../eplan-reference/structure.md#9-master-data)) has an
+Every kind of library item in OpenECraft's library (section [Storage](storage.md#storage); EPLAN's master data: [structure.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/structure.md#9-master-data)) has an
 item number in this form, so the scheme is general enough for all of them; only the default segments differ. Macros
 are the one exception: they are named, not numbered (below).
 

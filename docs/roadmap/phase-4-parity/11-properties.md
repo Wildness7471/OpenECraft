@@ -1,6 +1,6 @@
 # F11 Properties
 
-The property system itself (definitions, units, the format language, arrangements, the catalog) is built in the foundation items 2.6 to 2.9, 2.14, 2.35 and 2.36, and most rows of [the reference](../../eplan-reference/11-properties.md) are covered there. This file holds what is left on top of them: the life cycle and exchange of definitions, property editors and multi-object editing, the table editor, find and replace, and two further property-carrying objects.
+The property system itself (definitions, units, the format language, arrangements, the catalog) is built in the foundation items 2.6 to 2.9, 2.14, 2.35 and 2.36, and most rows of [the reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md) are covered there. This file holds what is left on top of them: the life cycle and exchange of definitions, property editors and multi-object editing, the table editor, find and replace, and two further property-carrying objects.
 
 Back to [phase 4](README.md).
 

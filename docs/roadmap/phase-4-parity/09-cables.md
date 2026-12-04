@@ -1,6 +1,6 @@
 # F09 Cables, shields, harnesses and topology
 
-Cable definitions and their cores, shields, placing and assigning cables, automatic generation, numbering and selection, source and target rules, cable reports, routing paths (topology) and harness and cable unit data. The rows are in [../../eplan-reference/09-cables.md](../../eplan-reference/09-cables.md); the model they sit on is the line kind of [AG-11](../../architecture/domain-model.md#bundles-of-connections) (2.29) and the harness and cable design of D-AG26 (2.42).
+Cable definitions and their cores, shields, placing and assigning cables, automatic generation, numbering and selection, source and target rules, cable reports, routing paths (topology) and harness and cable unit data. The rows are in [../../eplan-reference/09-cables.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/09-cables.md); the model they sit on is the line kind of [AG-11](../../architecture/domain-model.md#bundles-of-connections) (2.29) and the harness and cable design of D-AG26 (2.42).
 Back to [phase 4](README.md).
 
 | # | Item | Needs | Size | Rows | Done when |

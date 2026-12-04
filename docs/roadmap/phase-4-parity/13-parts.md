@@ -1,6 +1,6 @@
 # F13 Parts and master data
 
-This area covers the parts database and what surrounds it: the synchronisation of master data with projects, part kinds and their records (accessories, assemblies, modules, supplemental parts, patterns), function templates, part data fields, the parts manager, import and export, the bill of materials navigator, ECLASS, the Eplan Data Portal and the parts API. The rows are in [13-parts.md](../../eplan-reference/13-parts.md). The foundations are 2.22 (part references, templates, accessories, assemblies, variants), 3.10 (one JSON file per part with a search index) and 3.4, 3.8 (library files and their synchronisation); these items add the features on top.
+This area covers the parts database and what surrounds it: the synchronisation of master data with projects, part kinds and their records (accessories, assemblies, modules, supplemental parts, patterns), function templates, part data fields, the parts manager, import and export, the bill of materials navigator, ECLASS, the Eplan Data Portal and the parts API. The rows are in [13-parts.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/13-parts.md). The foundations are 2.22 (part references, templates, accessories, assemblies, variants), 3.10 (one JSON file per part with a search index) and 3.4, 3.8 (library files and their synchronisation); these items add the features on top.
 
 Back to [phase 4](README.md).
 

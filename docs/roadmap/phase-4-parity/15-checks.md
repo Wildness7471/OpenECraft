@@ -1,6 +1,6 @@
 # F15 Checks and messages
 
-Verification of an incoming project, check schemes and types of check, scoped check runs, the message pane, system messages, the part data check run and the coverage of the EPLAN message classes. The check engine itself (findings with stable keys, acceptance state, schemes, scoped runs) is built in the foundation items 2.34 and 2.4, and the comparison in 2.25; this file holds what is left on top of them. The rows are in [the reference](../../eplan-reference/15-checks.md).
+Verification of an incoming project, check schemes and types of check, scoped check runs, the message pane, system messages, the part data check run and the coverage of the EPLAN message classes. The check engine itself (findings with stable keys, acceptance state, schemes, scoped runs) is built in the foundation items 2.34 and 2.4, and the comparison in 2.25; this file holds what is left on top of them. The rows are in [the reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/15-checks.md).
 
 Back to [phase 4](README.md).
 

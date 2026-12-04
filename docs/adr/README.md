@@ -16,7 +16,7 @@ One file per decision, `NNNN-short-title.md`, numbered in the order they were wr
 5. **Alternatives considered**.
 6. **Links**: the architecture file and anchor, and the roadmap item.
 
-Keep an ADR under about 120 lines. EPLAN facts are cited by row of [docs/eplan-reference](../eplan-reference/README.md),
+Keep an ADR under about 120 lines. EPLAN facts are cited by row of [the EPLAN reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/README.md),
 never stated from memory.
 
 ## Statuses

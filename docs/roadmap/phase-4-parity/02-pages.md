@@ -1,6 +1,6 @@
 # F02 Pages and graphics
 
-The page as an object (types, names, numbering, copying, navigator and filter), the graphical editor (coordinates, snaps, selection, editing and drawing tools, texts, dimensions, direct editing), operational sequence sheets, layers and the output of pages. The rows are in [eplan-reference/02-pages.md](../../eplan-reference/02-pages.md). Items build on the foundations of phases 1 to 3: page kinds and views (2.38, 2.41), operations (2.3), queries (2.4), properties and formats (2.6, 2.7), overrides (2.14), the layer manager (1.23) and the R-tree (1.5).
+The page as an object (types, names, numbering, copying, navigator and filter), the graphical editor (coordinates, snaps, selection, editing and drawing tools, texts, dimensions, direct editing), operational sequence sheets, layers and the output of pages. The rows are in [eplan-reference/02-pages.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/02-pages.md). Items build on the foundations of phases 1 to 3: page kinds and views (2.38, 2.41), operations (2.3), queries (2.4), properties and formats (2.6, 2.7), overrides (2.14), the layer manager (1.23) and the R-tree (1.5).
 
 Back to [phase 4](README.md).
 

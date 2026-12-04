@@ -1,6 +1,6 @@
 # F24 Automation, scripting and the API
 
-Automated processing with stored schemes, the command line, scripts, Eplan Actions and the API (add-ins, events, remoting, services). Most of it is already carried by the foundation items 2.12, 2.18, 2.44 and 4.14 (stored scripts, batches, extension points, operation events); the items below are what those leave over. Rows: [24-automation.md](../../eplan-reference/24-automation.md).
+Automated processing with stored schemes, the command line, scripts, Eplan Actions and the API (add-ins, events, remoting, services). Most of it is already carried by the foundation items 2.12, 2.18, 2.44 and 4.14 (stored scripts, batches, extension points, operation events); the items below are what those leave over. Rows: [24-automation.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md).
 
 Back to [phase 4](README.md).
 

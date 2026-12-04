@@ -603,4 +603,4 @@ are the change a user sees first. A reasonable split for parallel work after tha
 package 2 (dock, one session), then packages 3, 4 and 5 in three sessions (navigators,
 Insert center, properties: different files), then 6 and 7 together, 8, 9 and 10 last.
 Every package updates this document's section 6 when a function moves, and
-the row of `docs/eplan-reference/` when a gap listed there closes.
+the row of the [EPLAN reference](https://github.com/Wildness7471/OpenECraft/tree/docs/eplan-reference/docs/eplan-reference) (in the fork) when a gap listed there closes.

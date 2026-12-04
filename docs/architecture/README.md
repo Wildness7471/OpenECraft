@@ -7,7 +7,7 @@
 | **Open points** | In [decisions.md](../roadmap/decisions.md) and the [questions waiting for the maintainer](../roadmap/progress/README.md#questions-waiting-for-the-maintainer); [open-questions.md](open-questions.md) keeps the questions already decided |
 
 The storage and software architecture the platform items of the [roadmap](../roadmap/README.md) build, split by topic so that a task reads only the file it needs. How EPLAN structures
-the same things is collected in [eplan-reference/structure.md](../eplan-reference/structure.md); this folder holds only OpenECraft's design.
+the same things is collected in [eplan-reference/structure.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/structure.md); this folder holds only OpenECraft's design.
 
 ## Principles
 

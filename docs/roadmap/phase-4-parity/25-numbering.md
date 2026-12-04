@@ -1,6 +1,6 @@
 # F25 Numbering
 
-Numbering of connections (format groups, counters, definition points, the designate run), of devices online and offline, the connection point designation and identifier sets, and the renumbering of pages and other objects. The rows are in [the reference](../../eplan-reference/25-numbering.md); the model they build on is the allocator of [operations.md#allocation](../../architecture/operations.md#allocation) (item 2.31) and the definition points of [ADR 0009](../../adr/0009-connections-on-definition-points.md) (item 2.20). Terminal, cable and PLC numbering are in [F08.13](08-terminals-plugs.md#f08-13), [F09.8](09-cables.md#f09-8) and [F10.4](10-plc-bus.md#f10-4) to [F10.11](10-plc-bus.md#f10-11).
+Numbering of connections (format groups, counters, definition points, the designate run), of devices online and offline, the connection point designation and identifier sets, and the renumbering of pages and other objects. The rows are in [the reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md); the model they build on is the allocator of [operations.md#allocation](../../architecture/operations.md#allocation) (item 2.31) and the definition points of [ADR 0009](../../adr/0009-connections-on-definition-points.md) (item 2.20). Terminal, cable and PLC numbering are in [F08.13](08-terminals-plugs.md#f08-13), [F09.8](09-cables.md#f09-8) and [F10.4](10-plc-bus.md#f10-4) to [F10.11](10-plc-bus.md#f10-11).
 
 Back to [phase 4](README.md).
 

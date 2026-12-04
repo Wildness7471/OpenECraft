@@ -1,6 +1,6 @@
 # F14 Reports, forms and labeling
 
-Report types and blocks, page sorting and numbering, schemes and templates, source projects and embedded reports, forms and plot frames, and the labeling export. The rows are in [14-reports-forms.md](../../eplan-reference/14-reports-forms.md). Reports become user-written definitions in [3.20](../phase-3-project-file.md#3-20) and report blocks own their pages in [2.33](../phase-2-object-model.md#2-33); the items here add the report kinds, settings and forms EPLAN has on top of them. Drawn forms with several row kinds and symbols stay in [4.10](README.md#4-10) and plot frames as free drawings in [4.7](README.md#4-7).
+Report types and blocks, page sorting and numbering, schemes and templates, source projects and embedded reports, forms and plot frames, and the labeling export. The rows are in [14-reports-forms.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md). Reports become user-written definitions in [3.20](../phase-3-project-file.md#3-20) and report blocks own their pages in [2.33](../phase-2-object-model.md#2-33); the items here add the report kinds, settings and forms EPLAN has on top of them. Drawn forms with several row kinds and symbols stay in [4.10](README.md#4-10) and plot frames as free drawings in [4.7](README.md#4-7).
 
 Back to [phase 4](README.md).
 

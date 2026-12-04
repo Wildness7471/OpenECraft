@@ -1,6 +1,6 @@
 # F06 Connections
 
-Features of the [connections area](../../eplan-reference/06-connections.md): how connections are generated, given source and target, described by definition points and properties, drawn with junction, interruption and busbar symbols, grouped as potentials, signals and nets, and kept in step across representation types. The foundation is [2.20](../phase-2-object-model.md#2-20) (connections generated from the drawing, user data on definition points, no `connections` table) with the connection points of [2.43](../phase-2-object-model.md#2-43); the features below add to it.
+Features of the [connections area](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/06-connections.md): how connections are generated, given source and target, described by definition points and properties, drawn with junction, interruption and busbar symbols, grouped as potentials, signals and nets, and kept in step across representation types. The foundation is [2.20](../phase-2-object-model.md#2-20) (connections generated from the drawing, user data on definition points, no `connections` table) with the connection points of [2.43](../phase-2-object-model.md#2-43); the features below add to it.
 
 Back to [phase 4](README.md).
 

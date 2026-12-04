@@ -10,7 +10,7 @@
 The need: a modular system of component classes with parameters, inheritance, extension points and formula-driven
 enablement that generates schematic, panel, text and PLC documents from one configuration, run as jobs by workers
 (coverage rows E-28-001, E-28-003, E-28-006, E-28-017, E-28-052, E-28-059, E-20-058, E-20-065, see
-[28-engineering-configuration.md](../eplan-reference/28-engineering-configuration.md)). Today
+[28-engineering-configuration.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)). Today
 `crates/openecraft-core/src/config.rs` is a project configurator: options and generation rules that insert page macros;
 generating replaces the pages generated before. That is the "thin" end: there are no component classes, no inheritance and
 no rule for regenerating without losing hand edits. The gap listed three options: no layer, a thin layer with provenance

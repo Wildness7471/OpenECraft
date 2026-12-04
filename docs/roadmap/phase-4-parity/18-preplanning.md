@@ -1,6 +1,6 @@
 # F18 Pre-planning
 
-The area covers EPLAN Preplanning: the pre-planning tree of segments, planning objects, PCT loops and containers, segment definitions and templates, pipe classes and substances, graphical pre-planning, P&I diagrams, connection pre-planning, links, protection, reports and hook-ups, import, and the creation and update of detail planning from pre-planning. The reference rows are in [eplan-reference/18-preplanning.md](../../eplan-reference/18-preplanning.md).
+The area covers EPLAN Preplanning: the pre-planning tree of segments, planning objects, PCT loops and containers, segment definitions and templates, pipe classes and substances, graphical pre-planning, P&I diagrams, connection pre-planning, links, protection, reports and hook-ups, import, and the creation and update of detail planning from pre-planning. The reference rows are in [eplan-reference/18-preplanning.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md).
 
 Back to [phase 4](README.md).
 
@@ -29,4 +29,4 @@ Foundation: a planning object is a device row with a level of detail, a refineme
 | <a id="f18-19"></a>F18.19 | P&I drawing appearance: colour or layer by linked segment, gaps at junctions, interruptions, direction arrows with minimum distance, fill patterns on closed shapes, one settings dialog | 1.23, 2.8, 2.38, 3.4, F18.17, F18.18, 6.19 | M | E-18-123, E-18-124, E-18-126, E-18-134, E-18-138, E-18-139, E-18-164 | A segment with a colour tints its linked components; a layer switched off hides them; a closed shape takes a pattern and prints the same on screen and in PDF |
 | <a id="f18-20"></a>F18.20 | Connection pre-planning: connections between device connection points before any symbol is placed, new functions from a numbering pattern, interconnect devices with new or existing cables, single-line mode, place connected functions | 2.20, 2.43, 2.29, 2.21, 2.28, 2.31, F09.3, 6.19 | L | E-18-144 to E-18-148 | Two unplaced devices are interconnected pin by pin and the list shows the connections; placing one device and its connected functions draws them on the page |
 
-Rows left out on purpose: [E-18-125](../../eplan-reference/18-preplanning.md) (the off mode of the piping-oriented connection logic; the aligned mode is F18.18), by [Forward only](../../architecture/README.md#principles).
+Rows left out on purpose: [E-18-125](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md) (the off mode of the piping-oriented connection logic; the aligned mode is F18.18), by [Forward only](../../architecture/README.md#principles).

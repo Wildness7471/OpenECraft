@@ -19,7 +19,7 @@ Both, in stages, with one storage model.
 
 1. **First: pairs of handles and mounting points with snapping.** A part has mounting points (handles) and the enclosure,
    rail or plate has matching mounting features; the user snaps a part's handle onto a mounting point
-   ([E-16-084](../eplan-reference/16-panel-layout.md)). The result is a placement with a transform and a parent.
+   ([E-16-084](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md)). The result is a placement with a transform and a parent.
 2. **Later: parametric constraints** kept by a constraint solver (roadmap item 6.17). Constraints are stored in the same
    model from the start (as records that relate two placements and mounting features, with a kind and parameters), so the
    solver adds no storage change. Until the solver exists the constraint records are kept and evaluated as snap pairs.

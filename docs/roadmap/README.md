@@ -2,7 +2,7 @@
 
 The plan for building OpenECraft to EPLAN parity and beyond, without building anything twice: decisions first, then
 the foundations (object model, operations, storage, queries, speed), then the features of every area on those
-foundations. Every gap of the [EPLAN reference](../eplan-reference/README.md) is a roadmap item here or is left out
+foundations. Every gap of the [EPLAN reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/README.md) is a roadmap item here or is left out
 on purpose (`✗` with a reason).
 
 Basis: `master` at bc21060d (27 November 2026); what the code could already do then is in [baseline.md](baseline.md).
@@ -30,7 +30,7 @@ emphasis; items within a phase can be built in parallel.
 
 - `<phase>.<n>` (for example `2.7`, `C.4`): platform items of a phase.
 - `F<area>.<n>` (for example `F08.3`): feature items of phase 4, one file per area of the reference
-  (`08` = [terminals and plugs](../eplan-reference/08-terminals-plugs.md)).
+  (`08` = [terminals and plugs](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/08-terminals-plugs.md)).
 - `ADR-…`, `D-…`: decisions, in [decisions.md](decisions.md).
 
 Numbers never change once given; a dropped item keeps its number with the note "dropped". Link to an item as

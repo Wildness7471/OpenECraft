@@ -1,6 +1,6 @@
 # F28B Engineering configuration, part 2
 
-The reference leaf pages of the engineering configuration: the Form-UI elements, the scripting and command lists, the job definition files, the model variables and the preferences ([28b](../../eplan-reference/28b-engineering-configuration.md)). Most of it is already carried by the items of [F28](28-engineering-configuration.md) (classes, generation, text, data sources, jobs, library, pane); the items here add what those leave open. The design is [configuration](../../architecture/configuration.md): a class carries a form drawn from its parameters, not a second XML language.
+The reference leaf pages of the engineering configuration: the Form-UI elements, the scripting and command lists, the job definition files, the model variables and the preferences ([28b](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28b-engineering-configuration.md)). Most of it is already carried by the items of [F28](28-engineering-configuration.md) (classes, generation, text, data sources, jobs, library, pane); the items here add what those leave open. The design is [configuration](../../architecture/configuration.md): a class carries a form drawn from its parameters, not a second XML language.
 
 Back to [phase 4](README.md).
 

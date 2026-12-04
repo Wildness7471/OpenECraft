@@ -3,8 +3,8 @@
 This area covers 3D wire harness and cable design: the harness unit, the part families of the library, placing and
 routing in 3D, nailboards and cable drawings, reports and exchange. The design is [architecture/harness.md](../../architecture/harness.md)
 (decision D-AG26: fully integrated in the editor, on the 3D layout and the routing query); the rows are in
-[eplan-reference/27-harness-cable-prod.md](../../eplan-reference/27-harness-cable-prod.md). Rows from E-27-412 on are in
-[27b](../../eplan-reference/27b-harness-cable-prod.md). The base is item [2.42](../phase-2-object-model.md#2-42); a row of this file that
+[eplan-reference/27-harness-cable-prod.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/27-harness-cable-prod.md). Rows from E-27-412 on are in
+[27b](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/27b-harness-cable-prod.md). The base is item [2.42](../phase-2-object-model.md#2-42); a row of this file that
 belongs to an area built elsewhere (parts library, checks, pages, revisions) names that item in the reference instead of a new one here.
 
 Back to [phase 4](README.md).

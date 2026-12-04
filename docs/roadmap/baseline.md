@@ -2,7 +2,7 @@
 
 What the code could already do when the roadmap started, so that no item builds again what exists. It replaces the
 OpenECraft side of `docs/eplan-gap-analysis.md` (October 2026, merged here and removed on 2026-12-03); what EPLAN does
-is in the [EPLAN reference](../eplan-reference/README.md), with a cited row for every function, and the state of each
+is in the [EPLAN reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/README.md), with a cited row for every function, and the state of each
 function in OpenECraft is in the **Where** column of its row.
 
 Back to the [roadmap](README.md).

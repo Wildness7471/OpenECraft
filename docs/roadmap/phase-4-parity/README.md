@@ -1,6 +1,6 @@
 # Phase 4: EPLAN parity on the new model
 
-Features grouped by area of the [EPLAN reference](../../eplan-reference/README.md), built on the foundations of phases 2 and 3. Cross-area items are listed here; each area has a file of its own.
+Features grouped by area of the [EPLAN reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/README.md), built on the foundations of phases 2 and 3. Cross-area items are listed here; each area has a file of its own.
 
 ## Areas
 
@@ -69,4 +69,4 @@ phase: [F01.10](01-project.md#f01-10), [F04.15](04-devices.md#f04-15), [F19.5](1
 [F26.8](26-manufacturing.md#f26-8), [F26.11](26-manufacturing.md#f26-11), [F26.12](26-manufacturing.md#f26-12) and
 [F28.11](28-engineering-configuration.md#f28-11).
 
-**Done when** the EPLAN sample projects of 0.11 import and pass the checks, and no row of the [EPLAN reference](../../eplan-reference/README.md) is ☐ without a built item or a ✗ with a reason; the items listed under *After phase 5* are done with the phase they need.
+**Done when** the EPLAN sample projects of 0.11 import and pass the checks, and no row of the [EPLAN reference](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/README.md) is ☐ without a built item or a ✗ with a reason; the items listed under *After phase 5* are done with the phase they need.

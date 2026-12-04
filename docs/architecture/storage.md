@@ -72,7 +72,7 @@ The same folder serves local projects, server projects, client copies and archiv
 is packed into one archive file (`.oecz`) and unpacked again; the archive holds `history/` unless it is exported
 without history (3.15).
 
-**The project file** ([EPLAN's link file](../eplan-reference/01-project.md), [E-01-041](../eplan-reference/01-project.md), [E-01-042](../eplan-reference/01-project.md)). Its benefits are kept here:
+**The project file** ([EPLAN's link file](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md), [E-01-041](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md), [E-01-042](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)). Its benefits are kept here:
 
 - It is the one item people double-click, with a file type and icon of its own, so a project looks like one file in
   the file manager and in file dialogs.
@@ -237,36 +237,36 @@ and an object can have one per system.
    scheme** for its kind (a format expression such as the device tag, as for unrelated projects in
    [queries.md](queries.md#comparison)), else it is new. Ambiguous matches are listed, not guessed.
 2. *Map.* The scheme's **field assignment** maps columns or elements of the file to property IDs, with a conversion
-   expression and a status per field (found, missing, ignored) ([E-16-176](../eplan-reference/16-panel-layout.md),
-   [E-18-111](../eplan-reference/18-preplanning.md)). The **import rules** of the scheme say what to do with an empty
+   expression and a status per field (found, missing, ignored) ([E-16-176](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md),
+   [E-18-111](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md)). The **import rules** of the scheme say what to do with an empty
    value (keep the filled one), an object in the project and not in the file (leave, mark, delete) and which
-   property is the key ([E-10-068](../eplan-reference/10-plc-bus.md), [E-16-177](../eplan-reference/16-panel-layout.md),
-   [E-13-068](../eplan-reference/13-parts.md), [E-13-088](../eplan-reference/13-parts.md)).
+   property is the key ([E-10-068](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md), [E-16-177](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md),
+   [E-13-068](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/13-parts.md), [E-13-088](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/13-parts.md)).
 3. *Preview.* The result is a diff of operations (added, changed, deleted, with old and new values) shown for
    acceptance; accepting applies it as one batch and one undo step, with validation in `report` mode
    ([properties.md](properties.md#validation-and-protection)). A rejected row changes nothing.
 4. *Record.* New objects get their foreign key for the system.
 
-**External editing** ([E-21-001](../eplan-reference/21-import-export.md), [E-21-011](../eplan-reference/21-import-export.md))
+**External editing** ([E-21-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/21-import-export.md), [E-21-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/21-import-export.md))
 is an export with the object IDs as foreign keys of the system `openecraft`, followed by an import by that key: no
 scheme key is needed, and a row whose object was deleted meanwhile is reported.
 
 **Export profile.** One scheme per target (`schemes/export`): the exporter, the object set, columns or fields as
 formats, the languages ([properties.md](properties.md#translation)), the characters the target accepts and which
 foreign-key system to write. Profiles cover labels and signs, manufacturing and production files and the exchange
-formats ([E-21-068](../eplan-reference/21-import-export.md), [E-26-057](../eplan-reference/26-manufacturing.md),
-[E-26-062](../eplan-reference/26-manufacturing.md)); the exporter only takes the profile as parameters. Shipped
+formats ([E-21-068](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/21-import-export.md), [E-26-057](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/26-manufacturing.md),
+[E-26-062](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/26-manufacturing.md)); the exporter only takes the profile as parameters. Shipped
 profiles are library items that can be copied and changed.
 
 **Open question 7** (which exports keep the IDs) is decided as follows. OpenECraft's own formats keep the IDs. An
-interchange format that has a place for a globally unique identifier ([E-10-062](../eplan-reference/10-plc-bus.md))
+interchange format that has a place for a globally unique identifier ([E-10-062](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/10-plc-bus.md))
 gets one **derived from the project ID and the object ID** (a name-based UUID), so nothing is stored and the same
 object always gets the same GUID; the import maps it back by the system `openecraft`. Formats without such a place
 get no ID and are matched by scheme key. `open-questions.md` item 7 can be closed with this.
 
 Pictures, documents and master data of a format that are not project data (an archive of the data portal, a
 catalog file) are read by importers into library items or parts, not into the project's objects
-([E-21-080](../eplan-reference/21-import-export.md), [E-13-088](../eplan-reference/13-parts.md)).
+([E-21-080](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/21-import-export.md), [E-13-088](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/13-parts.md)).
 
 ## Settings and maintenance
 
@@ -277,14 +277,14 @@ Resolves [AG-24](coverage.md#ag-24-settings-levels-and-project-maintenance).
 `schemes/settings` item), workstation, user and project. The **project's settings are properties of the project
 record**, stored with the project and shared in a session; the other levels are files outside the project (the user's
 and the workstation's profile, the master library), never part of it. A setting shows the level it comes from and
-can be reset to the level above ([E-01-010](../eplan-reference/01-project.md)).
+can be reset to the level above ([E-01-010](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)).
 
 - **Schemes.** A settings scheme is a `schemes/settings` item holding values for a set of settings; applying one is a
   batch that sets those properties. Comparison schemes for settings ([queries.md](queries.md#comparison)) read the
   same properties.
 - **Export and import of settings** write and read a scheme item for the chosen levels and areas, including the
   user-level areas that are not properties (property configuration, dialog memory, layouts of panes) as items of
-  their own kinds ([E-01-016](../eplan-reference/01-project.md), [E-01-192](../eplan-reference/01-project.md)).
+  their own kinds ([E-01-016](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md), [E-01-192](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)).
 
 **Maintenance commands.** Each is a command of a built-in plugin, shown in the editor, the command line and MCP, and
 is either an operation (undoable) or a job (not undoable, with a backup first, and recorded in the history as a
@@ -292,12 +292,12 @@ maintenance entry).
 
 | Command | Kind | What it does |
 | --- | --- | --- |
-| Compress project | Batch of operations | Removes what a scheme names: unplaced functions and connections, unused data, completed-planning data, optionally limited by a filter of the structure ([E-01-110](../eplan-reference/01-project.md), [E-01-111](../eplan-reference/01-project.md)); previewed as a list |
+| Compress project | Batch of operations | Removes what a scheme names: unplaced functions and connections, unused data, completed-planning data, optionally limited by a filter of the structure ([E-01-110](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md), [E-01-111](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)); previewed as a list |
 | Remove unused library items | Batch | Removes items nothing refers to, found through the index of links |
 | Remove resolved state | Batch | Drops finding states and counters whose findings or scopes no longer exist ([queries.md](queries.md#checks)) |
-| Reorganise | Job | Folds the operation journal into the files, rewrites every file in the current layout, removes files nothing refers to and rebuilds the caches; the integrity check runs after ([E-01-112](../eplan-reference/01-project.md)) |
-| Synchronise from a master or another project | Batch | Offers layers, property definitions, arrangements, check schemes, report templates and settings from a source with the diff of the hash and date rules above; the same mechanism as updating a library ([E-01-120](../eplan-reference/01-project.md), [E-01-121](../eplan-reference/01-project.md)) |
-| Collect referenced files | Batch | Copies documents and pictures referenced by path into `documents/`, so a backup or archive holds them ([E-01-132](../eplan-reference/01-project.md)) |
+| Reorganise | Job | Folds the operation journal into the files, rewrites every file in the current layout, removes files nothing refers to and rebuilds the caches; the integrity check runs after ([E-01-112](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)) |
+| Synchronise from a master or another project | Batch | Offers layers, property definitions, arrangements, check schemes, report templates and settings from a source with the diff of the hash and date rules above; the same mechanism as updating a library ([E-01-120](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md), [E-01-121](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)) |
+| Collect referenced files | Batch | Copies documents and pictures referenced by path into `documents/`, so a backup or archive holds them ([E-01-132](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)) |
 
 Compress never touches what the checks or a released revision need; it refuses and lists the objects instead.
 

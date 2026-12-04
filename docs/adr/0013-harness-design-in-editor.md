@@ -10,7 +10,7 @@
 The gap lists the harness and cable design capabilities: connector, wire and clip libraries, 3D harness design, auto
 routing, nailboard drawings, harness variants and revisions, and exchange with the schematic (coverage rows E-27-001,
 E-27-010, E-27-040, E-27-050, E-27-060, E-27-070, E-27-091; see
-[27-harness-cable-prod.md](../eplan-reference/27-harness-cable-prod.md)). Today
+[27-harness-cable-prod.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/27-harness-cable-prod.md)). Today
 `crates/openecraft-core/src/harness.rs` groups connections into harnesses with lengths, end treatment and connectors,
 `nailboard.rs` and `routing3d.rs` exist, and exports go to KBL and a harness interface
 ([harness-interface.md](../harness-interface.md)). There is no design model. The options were exchange only, another

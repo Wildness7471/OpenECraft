@@ -1,6 +1,6 @@
 # F05 Symbols
 
-Symbols and symbol libraries: variants, placing, exchanging, the Insert center, the symbol editor, library handling, the change of standard and the single-line representation with bundles. The rows are in [../../eplan-reference/05-symbols.md](../../eplan-reference/05-symbols.md); the model is in [object-model](../../architecture/object-model.md), [standards](../../architecture/standards.md) and [properties](../../architecture/properties.md). Rows of that file already covered by a foundation item (phases 2 and 3) or by content items (C.1 to C.3) are not repeated here.
+Symbols and symbol libraries: variants, placing, exchanging, the Insert center, the symbol editor, library handling, the change of standard and the single-line representation with bundles. The rows are in [../../eplan-reference/05-symbols.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/05-symbols.md); the model is in [object-model](../../architecture/object-model.md), [standards](../../architecture/standards.md) and [properties](../../architecture/properties.md). Rows of that file already covered by a foundation item (phases 2 and 3) or by content items (C.1 to C.3) are not repeated here.
 
 Back to [phase 4](README.md).
 

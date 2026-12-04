@@ -14,8 +14,8 @@ page sections. There is no scope that selects objects other than pages (devices,
 
 ## Decision
 
-As in EPLAN, a working section is a **saved filter** ([E-01-140](../eplan-reference/01-project.md)); a subproject is a branch
-limited to a section that merges back ([E-01-131](../eplan-reference/01-project.md)).
+As in EPLAN, a working section is a **saved filter** ([E-01-140](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)); a subproject is a branch
+limited to a section that merges back ([E-01-131](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)).
 
 - **Section.** A view definition with a root kind and a filter, stored in the project. It holds no list of members: the
   filter is evaluated on the objects. Any structure identifier or property can be a criterion; an empty filter is allowed.
@@ -28,7 +28,7 @@ limited to a section that merges back ([E-01-131](../eplan-reference/01-project.
 - **Subproject.** A branch of the objects the filter selects at the time of branching, handed to one person; objects
   outside are read-only context. It merges back like any branch and the merge refuses and reports an operation outside the
   section. While out, the section is held by it and the host rejects edits to its objects from the main project unless the
-  administrator releases it ([E-01-143](../eplan-reference/01-project.md)).
+  administrator releases it ([E-01-143](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md)).
 - The section table shows overlaps (a query over two filters), editors and who holds each.
 
 ## Consequences

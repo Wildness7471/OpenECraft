@@ -127,7 +127,7 @@ as `connection_points[kind = "PE"]`, and aggregates.
   shows a separator only when, for example, one of the two values before it and the value after it are shown.
 - **Comments:** `--` to the end of the line.
 
-**Text functions.** These cover everything a format element can do in EPLAN's list-based format ([E-11-041](../eplan-reference/11-properties.md) to [E-11-050](../eplan-reference/11-properties.md)), and more:
+**Text functions.** These cover everything a format element can do in EPLAN's list-based format ([E-11-041](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md) to [E-11-050](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md)), and more:
 
 | Function | What it does |
 | --- | --- |
@@ -197,7 +197,7 @@ format.
   computed first (section [Evaluating block properties](queries.md#evaluating-block-properties)).
 - A cycle between block properties is reported as an error, not looped.
 - Block properties are read-only where they are shown, unless the property allows an override at that object.
-- Block properties also work on parts and part references, and a result can be multilingual (EPLAN's limits: [E-11-029](../eplan-reference/11-properties.md), [E-11-030](../eplan-reference/11-properties.md)).
+- Block properties also work on parts and part references, and a result can be multilingual (EPLAN's limits: [E-11-029](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md), [E-11-030](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md)).
 
 The same formats drive symbol labels, report columns, filters, checks, numbering, labels for marking and exports.
 
@@ -211,7 +211,7 @@ beyond properties is added as function groups through the registry, with the sam
 ### Address functions
 
 PLC addresses are text of byte and bit (`2.3`) and the function group `address` works on them. The rows name the
-operations needed ([E-28-362](../eplan-reference/28b-engineering-configuration.md)); the group is:
+operations needed ([E-28-362](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28b-engineering-configuration.md)); the group is:
 
 | Function | Result |
 | --- | --- |
@@ -229,10 +229,10 @@ steps them with these functions.
 
 - `error(text)` ends the evaluation of that format with an error value that carries the text; the property shows it
   and the checks report it as a finding on the property. `on_error(value, fallback)` catches it, as for other
-  failures ([E-28-366](../eplan-reference/28b-engineering-configuration.md)).
+  failures ([E-28-366](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28b-engineering-configuration.md)).
 - **Freeze to literal** is the command `freeze(object, property)`: it writes the computed value as the object's own
   value, an override at the most specific level, and leaves the format where it was defined. References are link
-  values (IDs), so nothing else is needed to keep them ([E-28-424](../eplan-reference/28b-engineering-configuration.md));
+  values (IDs), so nothing else is needed to keep them ([E-28-424](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28b-engineering-configuration.md));
   *reset* removes the override and the format applies again. It is one operation and so one undo step.
 - Text helpers for generation are the text functions above. Picture helpers return a link to a library picture by key
   and hash, never a path.
@@ -245,9 +245,9 @@ Resolves [AG-18](coverage.md#ag-18-property-definitions-validation-bounds-protec
 
 **Validation.** `validate(definition, value)` is one function: it checks the type, bounds (compared in SI units),
 maximum index and pattern, and returns the value in its display form or an error text
-([E-11-007](../eplan-reference/11-properties.md)). Tag syntax per component ([E-04-063](../eplan-reference/04-devices.md))
+([E-11-007](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md)). Tag syntax per component ([E-04-063](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md))
 is a pattern per tag component, kept as project settings, and the name properties take theirs from there; the whole
-full tag is checked, not only the changed part ([E-04-062](../eplan-reference/04-devices.md)).
+full tag is checked, not only the changed part ([E-04-062](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md)).
 
 - **On input.** The operation applier validates every property it writes. An operation carries a mode, `enforce` or
   `report`. The editor uses `enforce`: an invalid input is rejected and the user told, as for a rejected edit. Imports
@@ -260,13 +260,13 @@ full tag is checked, not only the changed part ([E-04-062](../eplan-reference/04
 **Protection.** Two kinds, both stored as flags and changed only by an operation.
 
 - **Property protection** is the field in the definition: `ui` stops dialogs, not operations from import, API or
-  scripts ([E-11-019](../eplan-reference/11-properties.md)); `locked` stops every operation without the right to
+  scripts ([E-11-019](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md)); `locked` stops every operation without the right to
   override.
 - **Object protection** is a flag on an object (a page, a function, a segment, a structure identifier):
   a protected object cannot be edited or deleted. **Device protection** is a second flag that stops changes to the
   parts and functions the device predefines and stops those functions from being deleted
-  ([E-04-054](../eplan-reference/04-devices.md), [E-04-058](../eplan-reference/04-devices.md),
-  [E-18-053](../eplan-reference/18-preplanning.md)). A protection has a source, `manual` or `automatic`, so a
+  ([E-04-054](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md), [E-04-058](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md),
+  [E-18-053](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/18-preplanning.md)). A protection has a source, `manual` or `automatic`, so a
   state change can set and clear its own and never the user's.
 - **Checked where operations are applied**, with the other rejections, by an array lookup of the flag on each object
   the operation touches. An operation on a protected object is rejected with the reason and the owner of the flag;
@@ -280,22 +280,22 @@ Resolves [AG-17](coverage.md#ag-17-translation-dictionary-language-set-missing-w
 
 **The language set** is project properties: the source language, the translation languages (the languages stored in
 the project), and the ordered display languages, each of which can be a fixed language or a variable one (dialog
-language, display language *n*) ([E-22-014](../eplan-reference/22-translation.md)). The languages of
+language, display language *n*) ([E-22-014](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)). The languages of
 project-independent texts, such as parts, are a user setting. Output languages of PDF and reports are fields of the
 export profile and the report definition, chosen from the translation languages
-([E-21-050](../eplan-reference/21-import-export.md)).
+([E-21-050](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/21-import-export.md)).
 
 **The dictionary** (library `dictionaries/`) holds entries, one text per language, with placeholders `%0` to `%99`
-and number rules ([E-22-001](../eplan-reference/22-translation.md), [E-22-003](../eplan-reference/22-translation.md),
-[E-22-005](../eplan-reference/22-translation.md)), and a do-not-translate list ([E-22-011](../eplan-reference/22-translation.md)).
+and number rules ([E-22-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md), [E-22-003](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md),
+[E-22-005](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)), and a do-not-translate list ([E-22-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)).
 The matching rules are fields of the item, so a dictionary behaves the same wherever it is used
-([E-22-018](../eplan-reference/22-translation.md)): match case, overwrite existing translations, what to do with an
+([E-22-018](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)): match case, overwrite existing translations, what to do with an
 ambiguous term (`first`, `existing`, `ask` in the editor only), end mark removed, numbers as text, and decimal
 numbers as one placeholder. Lookup is by the hash of the normalised source text (case, end mark and digits
 normalised as the fields say), so a lookup is one hash probe.
 
 **Missing words** are a query: over every value of a property with the *Translate* flag, and the free, path
-function and hyperlink texts the project's extent setting includes ([E-22-022](../eplan-reference/22-translation.md)),
+function and hyperlink texts the project's extent setting includes ([E-22-022](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)),
 in a scope (the project, pages, a selection), for each target language, the segments (a sentence or the whole
 entry) that have no entry in that language and no match in the dictionary. The result is the distinct segments with
 their occurrences. It is an incremental query: editing one text re-examines that value only, through the reverse index
@@ -304,14 +304,14 @@ from value to result.
 **Applying a dictionary** is a batch with a dry-run preview: for the scope and languages it writes the matches into
 the multilingual values, honouring *overwrite*, as one undo step. **Translate on input** is a project setting the
 operation applier reads: a Translate value being set gets the entries the dictionary has for the whole keyword and
-stays language-neutral otherwise ([E-22-026](../eplan-reference/22-translation.md)); suggestions while typing are
+stays language-neutral otherwise ([E-22-026](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)); suggestions while typing are
 the editor's, not the engine's. The **missing-word list** is the query's result written by an export profile (tab
-separated text or XML; [E-22-030](../eplan-reference/22-translation.md)), and the translated file is imported
+separated text or XML; [E-22-030](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/22-translation.md)), and the translated file is imported
 as an operation that adds entries to the dictionary ([storage.md](storage.md#interchange)).
 
 ## Property arrangements
 
-A property arrangement ([E-04-040](../eplan-reference/04-devices.md)) says which properties a placed object shows and how each one is drawn. Every placed property
+A property arrangement ([E-04-040](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/04-devices.md)) says which properties a placed object shows and how each one is drawn. Every placed property
 text has these settings:
 
 | Group | Settings |
@@ -341,5 +341,5 @@ Arrangements themselves:
 Every property, built-in and custom, is listed in the registry and published as a reference page with its ID, name,
 displayed name, description, object kinds, value type, unit group, index count, category, read-only flag and, for
 block properties, its format. The built-in properties are written from the standards and our own model, never
-copied from a vendor's property list. A separate table maps them to EPLAN property numbers where import needs it ([property catalog](../eplan-reference/11-properties.md)),
+copied from a vendor's property list. A separate table maps them to EPLAN property numbers where import needs it ([property catalog](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/11-properties.md)),
 built only from public sources.

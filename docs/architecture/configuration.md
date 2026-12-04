@@ -16,19 +16,19 @@ came from, so a regeneration replaces exactly those objects and leaves hand edit
 
 | Need | Rows |
 | --- | --- |
-| Configure machines from reusable functional units; all order documents derive from one configuration | [E-28-001](../eplan-reference/28-engineering-configuration.md), [E-28-052](../eplan-reference/28-engineering-configuration.md) |
-| Classes, instances, inheritance; parameters and methods as the rules of a component | [E-28-006](../eplan-reference/28-engineering-configuration.md), [E-28-007](../eplan-reference/28-engineering-configuration.md) |
-| Interfaces and extension points | [E-28-008](../eplan-reference/28-engineering-configuration.md) |
-| A Boolean enabler (disabler) decides whether a component is used; unused components are switched off, not deleted | [E-28-009](../eplan-reference/28-engineering-configuration.md), [E-28-059](../eplan-reference/28-engineering-configuration.md) |
-| A built-in formula language | [E-28-010](../eplan-reference/28-engineering-configuration.md) |
-| Four ways to configure: drag and drop, Form-UI, diagram, partial automation | [E-28-004](../eplan-reference/28-engineering-configuration.md) |
-| Four libraries: architecture, mechatronic, discipline (ECAD, ECAD3D, TEXT) | [E-28-003](../eplan-reference/28-engineering-configuration.md) |
-| Schematic, 3D layout, text and PLC outputs | [E-28-029](../eplan-reference/28-engineering-configuration.md), [E-28-030](../eplan-reference/28-engineering-configuration.md), [E-28-031](../eplan-reference/28-engineering-configuration.md), [E-28-034](../eplan-reference/28-engineering-configuration.md), [E-28-037](../eplan-reference/28-engineering-configuration.md), [E-28-038](../eplan-reference/28-engineering-configuration.md), [E-28-011](../eplan-reference/28-engineering-configuration.md) |
-| Plug and socket matching | [E-28-012](../eplan-reference/28-engineering-configuration.md) |
-| Data sources and project creation from imported data | [E-28-020](../eplan-reference/28-engineering-configuration.md), [E-28-041](../eplan-reference/28-engineering-configuration.md), [E-28-043](../eplan-reference/28-engineering-configuration.md) |
-| Long runs by a job server and workers | [E-28-017](../eplan-reference/28-engineering-configuration.md), [E-28-018](../eplan-reference/28-engineering-configuration.md) |
-| Scripts as methods; form-based input | [E-28-040](../eplan-reference/28-engineering-configuration.md), [E-28-375](../eplan-reference/28-engineering-configuration.md) |
-| Models merged between teams | [E-28-013](../eplan-reference/28-engineering-configuration.md) |
+| Configure machines from reusable functional units; all order documents derive from one configuration | [E-28-001](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-052](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Classes, instances, inheritance; parameters and methods as the rules of a component | [E-28-006](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-007](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Interfaces and extension points | [E-28-008](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| A Boolean enabler (disabler) decides whether a component is used; unused components are switched off, not deleted | [E-28-009](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-059](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| A built-in formula language | [E-28-010](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Four ways to configure: drag and drop, Form-UI, diagram, partial automation | [E-28-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Four libraries: architecture, mechatronic, discipline (ECAD, ECAD3D, TEXT) | [E-28-003](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Schematic, 3D layout, text and PLC outputs | [E-28-029](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-030](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-031](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-034](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-037](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-038](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Plug and socket matching | [E-28-012](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Data sources and project creation from imported data | [E-28-020](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-041](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Long runs by a job server and workers | [E-28-017](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-018](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Scripts as methods; form-based input | [E-28-040](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-375](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| Models merged between teams | [E-28-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
 
 Where OpenECraft differs: EPLAN's model lives in a separate Eclipse workbench with its own file formats and its own
 languages (a formula language, BeanShell scripts, a text generator language, Form-UI XML). OpenECraft keeps the model as
@@ -56,8 +56,8 @@ A class is one JSON library item ([storage.md](storage.md#storage)), like a macr
 | --- | --- |
 | `class` | ID, name, `extends` (zero or one superclass ID), `abstract` flag, description (multilingual) |
 | `parameters` | ID, name, type, default, allowed values or range, unit, `visible` and `editable` rules, `interface` memberships. Types: text, number with unit, Boolean, choice list, list of values, reference to a part, reference to a class |
-| `interfaces` | Name and the parameters a class must provide; a class may implement several; filtering by interface selects every class that provides them ([E-28-008](../eplan-reference/28-engineering-configuration.md)) |
-| `enable` | One Boolean expression: is this component used in the configuration ([E-28-059](../eplan-reference/28-engineering-configuration.md)) |
+| `interfaces` | Name and the parameters a class must provide; a class may implement several; filtering by interface selects every class that provides them ([E-28-008](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)) |
+| `enable` | One Boolean expression: is this component used in the configuration ([E-28-059](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)) |
 | `children` | Components of the class: a class reference, a count expression, parameter bindings (child parameter = expression over parent parameters), an `enable` expression, a sort key |
 | `slots` | Extension points: named places where other classes implementing an interface may be added by a configuration |
 | `outputs` | What generation makes (next section) |
@@ -81,7 +81,7 @@ library copy is offered with a diff (compared by hash and history).
 
 The tree of components the rules resolve is a derived query over the class, the values and the pins, never stored; a
 switched-off component is in it with `enabled = false` and is skipped by generation and by formulas
-([E-28-009](../eplan-reference/28-engineering-configuration.md)). Only the pins a person sets are stored (`config_pin`).
+([E-28-009](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)). Only the pins a person sets are stored (`config_pin`).
 A regeneration tells what changed from the provenance of the objects the last generation made, not from a stored
 tree.
 
@@ -96,11 +96,11 @@ language for block properties, checks, reports and configuration. A rule is an e
 - **Reused as is:** `if`, `match`, `let`, text and number functions, `sum`, `join`, `coalesce`, unit arithmetic, path
   reads such as `self.part.rated_current`, plugin functions, and the address functions of
   [properties.md](properties.md#address-functions) (which cover the PLC address methods of
-  [E-28-362](../eplan-reference/28-engineering-configuration.md)).
+  [E-28-362](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)).
 - **Added for configuration (a new scope, not a new language):**
   - `param(name)` and `parent.param(name)`: a parameter of this instance or of the instance above it.
   - `children(class_or_interface)`, `siblings()`, `root()`: navigation of the component tree (the role of the two
-    navigation method families of EPLAN, [E-28-010](../eplan-reference/28-engineering-configuration.md) points to them).
+    navigation method families of EPLAN, [E-28-010](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) points to them).
   - `count(children(...))`, `index()`: loops by expression, so a rule can number repeated components.
   - `data(source, key)`: a read from a data source (below).
   - `project.option(name)`: a project option, so a configuration can follow an option and the other way round.
@@ -122,12 +122,12 @@ An output is a recipe on a class: it names an operation or a template and the ex
 
 | Output | Result in the project | EPLAN rows |
 | --- | --- | --- |
-| `schematic` | A page or fragment from a page macro, or a window macro placed with a value set, under the instance's structure identifiers; connections by plug and socket matching | [E-28-031](../eplan-reference/28-engineering-configuration.md), [E-28-033](../eplan-reference/28-engineering-configuration.md), [E-28-034](../eplan-reference/28-engineering-configuration.md), [E-28-012](../eplan-reference/28-engineering-configuration.md) |
-| `layout` | Parts placed in a 3D layout space by mounting surface, handle and mate or by coordinate ([layout-3d.md](layout-3d.md)) | [E-28-037](../eplan-reference/28-engineering-configuration.md), [E-28-038](../eplan-reference/28-engineering-configuration.md) |
-| `devices` | Devices, parts and function templates, with names from the numbering schemes | [E-28-011](../eplan-reference/28-engineering-configuration.md) |
-| `plc` | PLC structure and addresses ([domain-model.md](domain-model.md#plc-structure)); the address functions calculate them | [E-28-011](../eplan-reference/28-engineering-configuration.md) |
-| `text` | A text, HTML or XML file from a template with control structures, formulas and replace parameters | [E-28-029](../eplan-reference/28-engineering-configuration.md), [E-28-030](../eplan-reference/28-engineering-configuration.md) |
-| `report` | A [report block](queries.md#report-blocks) or a table | [E-28-052](../eplan-reference/28-engineering-configuration.md) |
+| `schematic` | A page or fragment from a page macro, or a window macro placed with a value set, under the instance's structure identifiers; connections by plug and socket matching | [E-28-031](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-033](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-034](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-012](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| `layout` | Parts placed in a 3D layout space by mounting surface, handle and mate or by coordinate ([layout-3d.md](layout-3d.md)) | [E-28-037](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-038](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| `devices` | Devices, parts and function templates, with names from the numbering schemes | [E-28-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| `plc` | PLC structure and addresses ([domain-model.md](domain-model.md#plc-structure)); the address functions calculate them | [E-28-011](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| `text` | A text, HTML or XML file from a template with control structures, formulas and replace parameters | [E-28-029](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md), [E-28-030](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
+| `report` | A [report block](queries.md#report-blocks) or a table | [E-28-052](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md) |
 | `harness` | Harness units and their wires from the line kinds ([harness.md](harness.md)) | |
 
 Every output is an ordinary operation of the project, not a private writer. The configuration layer adds no way to
@@ -188,14 +188,14 @@ generated pages of [domain-model.md](domain-model.md#page-kinds) use; those two 
 
 - **Data sources** are library items: a CSV file, an Excel file through a schema, a project exchange file, or a
   connection a plugin provides. A rule reads them with `data(source, key)`. Source and mapping are data, not code
-  ([E-28-020](../eplan-reference/28-engineering-configuration.md),
-  [E-28-043](../eplan-reference/28-engineering-configuration.md)). Reads are cached by the source's hash.
+  ([E-28-020](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md),
+  [E-28-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)). Reads are cached by the source's hash.
 - **Create a project from data** is a command that reads a table, creates one instance per row of a class and
-  generates them in one batch ([E-28-041](../eplan-reference/28-engineering-configuration.md)). The foreign-ID mapping
+  generates them in one batch ([E-28-041](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)). The foreign-ID mapping
   of [AG-22](coverage.md#ag-22-exchange-foreign-ids-import-mapping-external-editing-export-profiles) applies.
 - **Form input.** A class may carry a form: a layout of its parameters in groups, with `visible` rules, validation and
   help text, drawn by the editor from the class (no second XML language to learn,
-  [E-28-375](../eplan-reference/28-engineering-configuration.md)). The same form is available to a web client and to an
+  [E-28-375](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)). The same form is available to a web client and to an
   agent as a JSON schema of the parameters.
 
 ## Where it runs
@@ -203,9 +203,9 @@ generated pages of [domain-model.md](domain-model.md#page-kinds) use; those two 
 - **Foreground.** A small configuration resolves and generates in the editor as a batch, with a progress bar and
   cancel. The UI thread only draws ([queries.md](queries.md#computation-and-extensibility)).
 - **Jobs.** A large one runs as a job on a worker thread, or on a server worker in enterprise mode
-  ([E-28-017](../eplan-reference/28-engineering-configuration.md)). A job definition is a stored command with arguments,
+  ([E-28-017](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)). A job definition is a stored command with arguments,
   run by the command line, the MCP server or a schedule; the project server keeps the results, with a retention
-  setting ([E-28-018](../eplan-reference/28-engineering-configuration.md)).
+  setting ([E-28-018](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)).
 - **Several people.** Two people generating the same instance is a conflict of the batch rules of
   [collaboration.md](collaboration.md); a generation takes the object locks of the instance and of every object it
   will change at once, as a bulk operation, or is refused ([ADR 0016](../adr/0016-object-locks.md)).
@@ -224,8 +224,8 @@ A pane `Configuration` ([windows.md](windows.md)), a command of the shell like a
 A second editor, the **class editor**, opens a class from the library: parameters, interfaces, children, rules with the
 same expression editor and live evaluation as the format dialog, and a **test configuration** that resolves the class
 with chosen values and shows the plan without a project. This covers the role of the EPLAN workbench views and test
-configuring ([E-28-015](../eplan-reference/28-engineering-configuration.md),
-[E-28-016](../eplan-reference/28-engineering-configuration.md)) without a separate application.
+configuring ([E-28-015](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md),
+[E-28-016](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)) without a separate application.
 
 ## Operations and commands
 
@@ -259,5 +259,5 @@ a plugin adds an output kind (for a PLC vendor, say) the way it adds a report.
 3. How much of the EPLAN formula reference the format language needs added; check against
    [properties.md](properties.md#formula-additions).
 4. [D-AG05](../roadmap/decisions.md#d-ag05) is open; this file does not depend on its answer.
-5. Merging of two copies of one class edited by two teams ([E-28-013](../eplan-reference/28-engineering-configuration.md)
+5. Merging of two copies of one class edited by two teams ([E-28-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)
    gives no merge rules): treat as a normal library item merge until a case shows otherwise.
