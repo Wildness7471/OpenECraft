@@ -385,7 +385,19 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
             ui.label(tr("Format"));
             ui.add(egui::Label::new(RichText::new(d.format.text.as_str()).monospace().weak()).truncate());
             ui.end_row();
-            if let Some(steps) = block_format::cost(prj, d) {
+            // The sizes of the sets scan the whole project: kept for a second, not per frame.
+            let sizes = {
+                let (now, id) = (ui.input(|i| i.time), egui::Id::unique("block_format_set_sizes"));
+                match ui.data(|m| m.get_temp::<(f64, block_format::SetSizes)>(id)).filter(|(at, _)| now - at < 1.0) {
+                    Some((_, sizes)) => sizes,
+                    None => {
+                        let sizes = block_format::SetSizes::of(prj);
+                        ui.data_mut(|m| m.insert_temp(id, (now, sizes)));
+                        sizes
+                    }
+                }
+            };
+            if let Some(steps) = block_format::cost_with(d, &sizes) {
                 ui.label(tr("Estimated steps"));
                 let mut text = RichText::new(steps.to_string());
                 if steps > block_format::EXPENSIVE_STEPS {

@@ -72,7 +72,7 @@ pub(super) fn product(values: &[Value]) -> u64 {
 
 /// All functions of the library, the functions of the core first.
 pub fn functions() -> impl Iterator<Item = &'static Function> {
-    super::eval::CORE.iter().chain(text::FUNCTIONS).chain(math::FUNCTIONS).chain(dates::FUNCTIONS).chain(units::FUNCTIONS)
+    super::eval::CORE.iter().chain(text::FUNCTIONS).chain(math::FUNCTIONS).chain(dates::FUNCTIONS).chain(units::FUNCTIONS).chain(super::sets::FUNCTIONS)
 }
 
 /// The function of this name.
