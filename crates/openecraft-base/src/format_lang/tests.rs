@@ -14,6 +14,8 @@ struct Names {
     elems: Vec<BTreeMap<String, Value>>,
     sets: BTreeMap<String, Vec<u32>>,
     visited: u64,
+    /// The replacement tables of the model (`table:` lines): name, then key and text.
+    tables: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 /// What following the steps of a path found.
@@ -88,6 +90,10 @@ impl Resolve for Names {
         std::mem::take(&mut self.visited)
     }
 
+    fn replacement(&mut self, table: &str, key: &str) -> Result<Option<String>, ResolveError> {
+        self.tables.get(table).map(|t| t.get(key).cloned()).ok_or(ResolveError::Unknown)
+    }
+
     fn members(&mut self, from: Option<Elem>, steps: &[Step]) -> Result<Option<Vec<Elem>>, ResolveError> {
         let paid = self.visited;
         match self.walk(from.map(|e| e.0), steps)? {
@@ -115,6 +121,8 @@ struct Case {
     inputs: Vec<(String, String)>,
     /// `elem: set field = value ; field = value`: an element of a set.
     elems: Vec<(String, String)>,
+    /// `table: name = key -> text ; key -> text`: a replacement table of the model.
+    tables: Vec<(String, String)>,
     budget: Option<u64>,
     kind: Option<String>,
     format: String,
@@ -131,6 +139,7 @@ fn cases() -> Vec<Case> {
                 title: title.to_string(),
                 inputs: Vec::new(),
                 elems: Vec::new(),
+                tables: Vec::new(),
                 budget: None,
                 kind: None,
                 format: String::new(),
@@ -148,6 +157,9 @@ fn cases() -> Vec<Case> {
         } else if let Some(rest) = line.strip_prefix("elem: ") {
             let (set, fields) = rest.split_once(" ").expect("elem: set field = value");
             case.elems.push((set.to_string(), fields.to_string()));
+        } else if let Some(rest) = line.strip_prefix("table: ") {
+            let (name, entries) = rest.split_once(" = ").expect("table: name = key -> text");
+            case.tables.push((name.to_string(), entries.to_string()));
         } else if let Some(rest) = line.strip_prefix("budget: ") {
             case.budget = Some(rest.parse().unwrap());
         } else if let Some(rest) = line.strip_prefix("type: ") {
@@ -293,8 +305,7 @@ fn golden_bits_of_sine_exponential_and_logarithm() {
 }
 
 /// The functions of the list of block properties (properties.md) that this item builds:
-/// without the regular expressions, the replacement tables and the
-/// functions that read the model or belong to 2.32. `function_text(page_column)` reads the model
+/// without the functions that read the model or belong to 2.32. `function_text(page_column)` reads the model
 /// and has no PR of plan 2-7 yet: it is left out here and named in the PR body.
 const LISTED: &[&str] = &[
     "join", "lang", "pad", "round", "digits", "text", "hide_if", "upper", "lower", "title", "part", "left", "right", "trim", "pad_left", "pad_right", "repeat",
@@ -302,7 +313,8 @@ const LISTED: &[&str] = &[
     "abs", "sqrt", "exp", "ln", "log", "min", "max", "gcd", "lcm", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "deg", "rad", "nand", "nor", "xnor",
     "implies", "near", "near_percent", "like", "ilike", "is_empty", "coalesce", "default", "if", "on_error", "lookup", "step", "convert", "unit_of", "value_of",
     "date", "year", "month", "day", "weekday", "day_of_year", "days_between", "add_days", "add_months", "add_years", "sep", "filter", "map", "sort", "distinct",
-    "first", "last", "nth", "any", "all", "none", "count", "sum", "avg", "median", "mode", "stddev", "distinct_count",
+    "first", "last", "nth", "any", "all", "none", "count", "sum", "avg", "median", "mode", "stddev", "distinct_count", "regex_match", "regex_find",
+    "regex_find_all", "regex_replace", "regex_split", "regex_captures", "replace",
 ];
 
 #[test]
@@ -473,6 +485,13 @@ fn names_for(case: &Case) -> Names {
     for (name, expr) in &case.inputs {
         let v = evaluate(&parse(expr).unwrap(), &mut Names::default(), &Options::default()).value;
         names.values.insert(name.clone(), v);
+    }
+    for (name, entries) in &case.tables {
+        let table = names.tables.entry(name.clone()).or_default();
+        for entry in entries.split(" ; ").filter(|e| !e.is_empty()) {
+            let (key, text) = entry.split_once(" -> ").expect("key -> text");
+            table.insert(key.to_string(), text.to_string());
+        }
     }
     for (set, fields) in &case.elems {
         let mut elem = BTreeMap::new();

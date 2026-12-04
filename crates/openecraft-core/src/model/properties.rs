@@ -59,6 +59,37 @@ pub struct Library {
     /// between the part and the definition's own default (`Origin::Project`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub project_defaults: Values,
+    /// The global replacement tables of the formats (`replace(value, "name")`): the library's,
+    /// so they travel with the property library file (export and import).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub replacements: Vec<ReplacementTable>,
+    /// The replacement tables of this project alone, asked before the global ones; like
+    /// `project_defaults` they stay out of the library file.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub project_replacements: Vec<ReplacementTable>,
+}
+
+/// A table that maps values to other texts, such as `PE` to `green-yellow`, for the
+/// function `replace` of the format language (`block_format::tables`).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct ReplacementTable {
+    pub name: String,
+    pub entries: Vec<Replacement>,
+    /// A value the table does not list is asked of the global table of the same name
+    /// (the next level) instead of staying as it is. Only a project table has a next level.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub fallback: bool,
+}
+
+/// One entry of a replacement table.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Replacement {
+    /// The value that is replaced.
+    pub value: String,
+    /// The text that replaces it.
+    pub text: String,
 }
 
 /// Definition of a property.

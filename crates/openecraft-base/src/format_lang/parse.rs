@@ -182,7 +182,12 @@ pub fn parse_dialect(source: &str, dialect: Dialect) -> Result<Expr, FormatError
     }
     match too_deep(&e, max_depth) {
         Some(span) => Err(FormatError::new(span, tr_fmt!("The formula is nested too deeply"))),
-        None => Ok(e),
+        None => {
+            if words {
+                super::regex::check_literals(&e)?;
+            }
+            Ok(e)
+        }
     }
 }
 
@@ -204,7 +209,7 @@ fn too_deep(root: &Expr, max: usize) -> Option<Span> {
 }
 
 /// The expressions directly below `e`.
-fn children<'a>(e: &'a Expr, out: &mut Vec<&'a Expr>) {
+pub(super) fn children<'a>(e: &'a Expr, out: &mut Vec<&'a Expr>) {
     match &e.kind {
         Kind::Num(_) | Kind::Quantity(..) | Kind::Text(_) | Kind::Bool(_) | Kind::Empty => {}
         Kind::Path(segs) => out.extend(segs.iter().filter_map(|s| s.index.as_deref())),
