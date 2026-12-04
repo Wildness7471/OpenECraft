@@ -40,6 +40,7 @@ const CONNECTIONS: Query<(), Vec<Connection>> = Query { name: "connections", run
 /// The pages in project order: (key, schematic).
 type Pages = Vec<(u64, bool)>;
 type Jumpers = Vec<(String, Vec<String>)>;
+type Rails = Vec<Vec<(String, String)>>;
 
 fn host(db: &Db, (): ()) -> Result<Host, Error> {
     let symbols = db.input::<(), crate::model::symlib::SymbolList>("symbols", &())?;
@@ -68,7 +69,8 @@ fn netlist(db: &Db, bridge: u64) -> Result<Netlist, Error> {
         }
     }
     let jumpers = if bridge == 1 { (*db.input::<(), Jumpers>("jumpers", &())?).clone() } else { Vec::new() };
-    Ok(Netlist::assemble(bridge == 1, &scans, &|pi| &***held[pi].as_ref().expect("page of a scan"), &jumpers))
+    let rails = if bridge == 1 { (*db.input::<(), Rails>("rails", &())?).clone() } else { Vec::new() };
+    Ok(Netlist::assemble(bridge == 1, &scans, &|pi| &***held[pi].as_ref().expect("page of a scan"), &jumpers, &rails))
 }
 
 /// Symbols whose pins touch nothing and are alone on their nets in both netlists.
@@ -157,6 +159,8 @@ impl NetQueries {
             self.db.set_input("rest", &(), prj.without_pages(), Durability::High);
             self.db.set_input("jumpers", &(), crate::strips::jumper_groups(prj), Durability::High);
         }
+        // The terminals of a PE rail are on the pages: looked at after every change (equal: no new revision).
+        self.db.set_input("rails", &(), crate::strips::rail_groups(prj), Durability::High);
         let mut list: Pages = Vec::with_capacity(prj.pages.len());
         let mut seen = HashSet::new();
         for p in &prj.pages {

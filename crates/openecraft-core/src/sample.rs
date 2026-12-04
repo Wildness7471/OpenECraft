@@ -14,6 +14,7 @@ mod lamp;
 mod metering;
 mod house;
 mod nshv;
+mod planes;
 mod plans;
 mod plant;
 mod press;
@@ -39,7 +40,7 @@ pub struct Example {
 }
 
 /// The example projects, simple ones first.
-pub const EXAMPLES: [Example; 17] = [
+pub const EXAMPLES: [Example; 18] = [
     Example {
         key: "lamp_circuit",
         level: 1,
@@ -158,6 +159,13 @@ pub const EXAMPLES: [Example; 17] = [
         title: tr_const!("17 · Installation plans of the office building"),
         description: tr_const!("The office building of level 16 on installation plan pages: one page per level with the walls, doors and windows, the rooms with their identifier and description, the devices with their plan symbols from the symbol library turned towards their walls; the ground level fitted onto the page, the attic at 1:50 with larger room names, smaller symbols and the legend at the bottom."),
         build: || synced(plans::project()),
+    },
+    Example {
+        key: "mounting_planes",
+        level: 18,
+        title: tr_const!("18 · Cabinet with a plate on stand-offs"),
+        description: tr_const!("The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate."),
+        build: planes::project,
     },
 ];
 
@@ -398,8 +406,66 @@ pub fn demo_project() -> Project {
     add_motor_cable(&mut prj, &db);
     number_wires(&mut prj);
     add_door_harness(&mut prj);
+    add_simulation(&mut prj);
     prj.sync_device_ids();
     prj
+}
+
+/// The program of the PLC of the demo: a part at the proximity switch is ejected
+/// while the conveyor runs, and one that stays there is a fault until it is reset.
+pub const DEMO_PROGRAM: &str = "VAR
+    Eject : TP;
+    Stuck : TON;
+END_VAR
+Eject(IN := Part_present AND Motor_running, PT := T#300ms);
+Valve := Eject.Q;
+Stuck(IN := Part_present, PT := T#2s);
+IF Stuck.Q THEN
+    Fault := TRUE;
+ELSIF Reset THEN
+    Fault := FALSE;
+END_IF;";
+
+/// The scenarios of the demo: name, description and steps.
+const DEMO_SCENARIOS: [(&str, &str, &str); 4] = [
+    (
+        "Start and stop",
+        "The start button holds the contactor, the stop button lets it go",
+        "press -S3; wait 0.2; release -S3; wait 0.3\nexpect -K1 on; expect -M1 forward; expect -P1 works\npress -S2; wait 0.2; release -S2; wait 0.3\nexpect -K1 off; expect -M1 idle; expect -P1 idle",
+    ),
+    (
+        "Emergency stop",
+        "The emergency stop ends the run, and the start button does nothing until it is released",
+        "press -S3; wait 0.2; release -S3; wait 0.3\nexpect -M1 forward\nset -S1 on; wait 0.3\nexpect -K1 off; expect -M1 idle\npress -S3; wait 0.2; release -S3; wait 0.3\nexpect -K1 off\nset -S1 off; wait 0.3\nexpect -K1 off",
+    ),
+    (
+        "Part ejected",
+        "The part reaches the proximity switch, the valve ejects it and the conveyor runs on",
+        "press -S3; wait 0.2; release -S3\nwait 2.5; expect -B1 off; expect Part > 40\nwait 0.6; expect -B1 on; expect -Y1 works\nwait 0.5; expect -Y1 idle\nwait 1.5; expect -B1 off; expect -P2 idle; expect Part on",
+    ),
+    (
+        "Part stuck",
+        "A part that stays at the proximity switch lights the fault lamp until it is gone and the fault is reset",
+        "press -S3; wait 0.2; release -S3; wait 3.3\npress -S2; wait 0.2; release -S2\nexpect -B1 on; expect -P2 idle\nwait 2.5; expect -P2 works\npress -S3; wait 0.2; release -S3; wait 1.5\nexpect -B1 off; expect -P2 works\npress -S4; wait 0.2; release -S4; wait 0.1\nexpect -P2 idle",
+    ),
+];
+
+/// What the simulation of the demo has beside its circuit: the program of the PLC,
+/// the part that travels on the conveyor and the scenarios the project check plays.
+fn add_simulation(prj: &mut Project) {
+    use crate::model::simulation::{Cam, Motion, Scenario};
+    prj.simulation.program = DEMO_PROGRAM.into();
+    prj.simulation.motions.push(Motion {
+        name: "Part".into(),
+        forward: vec!["-M1".into()],
+        time: 5.0,
+        switches: vec![Cam { device: "-B1".into(), from: 60.0, to: 80.0 }],
+        ..Default::default()
+    });
+    for (name, description, steps) in DEMO_SCENARIOS {
+        let steps = crate::simulation::scenario::parse(steps).unwrap_or_default();
+        prj.simulation.scenarios.push(Scenario { name: name.into(), description: description.into(), steps });
+    }
 }
 
 /// Command and signal devices on the door of +CAB1 are wired with harness -WH1.

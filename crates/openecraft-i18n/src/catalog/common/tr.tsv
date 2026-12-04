@@ -7,13 +7,16 @@
 3D model	3D model
 3D routing	3D yönlendirme
 3D view	3B görünüm
+A motion named {} already exists	{} adlı bir hareket zaten var
 A routing path needs {} points at least	Bir yönlendirme yolu en az {} nokta gerektirir
+A scenario named {} already exists	{} adlı bir senaryo zaten var
 A section cannot be moved into itself	Bir bölüm kendi içine taşınamaz
 Above	Üstte
 Above {} V: no SELV or PELV	{} V üzerinde: SELV veya PELV değil
 Access token	Erişim belirteci
 Accessories	Aksesuarlar
 Accessory	Aksesuar
+Actuated	Tahrik edilmiş
 Add	Ekle
 Add a PDF of all pages	Tüm sayfaların PDF'ini ekle
 Add an item	Madde ekle
@@ -28,6 +31,8 @@ Apply	Uygula
 Approve	Onayla
 Approvers	Onaylayıcılar
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Her web sitesinde olduğu gibi, bu sayfayı sunan sunucu yanıt verebilmek için cihazınızın IP adresini alır.
+Aspect	Yön
+At rest	Durağan durumda
 Automatic	Otomatik
 Automation	Otomasyon
 Aux	Yrd.
@@ -80,6 +85,7 @@ Clearance top	Üst mesafe
 Clearances	Mesafeler
 Client	Müşteri
 Close	Kapat
+Cloudflare Access asks for a sign-in: use Sign in with Cloudflare Access	Cloudflare Access oturum açmayı istiyor: Cloudflare Access ile oturum aç düğmesini kullanın
 Code	Kod
 Coding: {}	Kodlama: {}
 Coil voltage	Bobin gerilimi
@@ -87,6 +93,7 @@ Collision class	Çakışma sınıfı
 Colour	Renk
 Comment	Açıklama
 Commercial data	Ticari veriler
+Compacting the database…	Veritabanı sıkıştırılıyor…
 Company	Şirket
 Component	Tekil parça
 Components (assembly)	Bileşenler (montaj grubu)
@@ -102,6 +109,7 @@ Connections	Bağlantılar
 Connector	Konnektör
 Contact voltage UB (V)	Dokunma gerilimi UB (V)
 Contactor	Kontaktör
+Contacts bounce when they close	Kontaklar kapanırken sıçrar
 Content	İçerik
 Control	Kumanda
 Control voltage	Kumanda gerilimi
@@ -387,6 +395,8 @@ No plug {}	{} fişi yok
 No project is open: use open_project or new_project first	Açık proje yok: önce open_project veya new_project kullanın
 No protective measure of its own	Kendi koruma önlemi yok
 No report block named {}	{} adlı rapor bloğu yok
+No report block {}	{} rapor bloğu yok
+No scenario named {}	{} adlı senaryo yok
 No segment {}	{} segmenti yok
 No station {}	{} istasyonu yok
 No such PV array	Böyle bir PV dizisi yok
@@ -417,6 +427,9 @@ Number of down conductors (0: as many as the class needs for the walls)	İniş i
 Number the sections 1, 2, 3 … on every level first	Önce bölümleri her düzeyde 1, 2, 3 … olarak numaralandır
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Cihaz etiketlerini yapı ve tanıtıcı harf başına şema sırasına göre (sayfa, sütun, yukarıdan aşağıya) numaralandırır
 OK	Tamam
+Off	Kapalı
+On	Açık
+Only rows containing this text	Yalnızca bu metni içeren satırlar
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft garantisiz sunulur. Hesapları ve kontrolleri planlamayı destekler; sonuçları geçerli standartlara ve yönetmeliklere göre yetkin bir kişinin doğrulaması gerekir.
 Operating pressure	Çalışma basıncı
@@ -452,6 +465,7 @@ Page {}	Sayfa {}
 Page {} of {}	Sayfa {} / {}
 Page {}: {}	Sayfa {}: {}
 Pages	Sayfalar
+Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Sayfalar: adlar ve aralıklar, ör. 1-3, 5 (varsayılan: tüm sayfalar)
 Panel layout	Pano yerleşimi
 Parameter {} has the wrong type	{} parametresinin tipi yanlış
 Part	Parça
@@ -461,6 +475,7 @@ Part number	Parça numarası
 Part number already exists	Parça numarası zaten var
 Part picture	Parça resmi
 Part {}	Parça {}
+Partition	Ayırma plakası
 Parts	Parçalar
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Parçalar (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
 Passed	Geçti
@@ -476,6 +491,8 @@ Pin layout: {}	Pin düzeni: {}
 Pin side	Pin tarafı
 Place	Yer
 Placement scheme	Yerleştirme şeması
+Plate on stand-offs	Mesafe parçalı plaka
+Plate standoff	Plaka mesafe parçası
 Plinth	Kaide
 Plot	Arsa
 Plot frame	Çizim çerçevesi
@@ -488,6 +505,7 @@ Poles	Kutuplar
 Ports	Portlar
 Position	Konum
 Position switch, proximity sensor	Konum şalteri, yaklaşım sensörü
+Position switches	Konum şalterleri
 Potential	Potansiyel
 Potential name	Potansiyel adı
 Potential overview	Potansiyel genel bakışı
@@ -561,6 +579,7 @@ Remove the boundary	Sınırı kaldır
 Remove the level	Seviyeyi kaldır
 Remove the lightning protection system	Yıldırımdan korunma sistemini kaldır
 Remove the reference point	Referans noktasını kaldır
+Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geçmiş kaydı ve {} dosya kaldırıldı; veritabanı {} MB yerine {} MB
 Rename the devices whose letters do not fit the scheme	Harfleri düzene uymayan cihazları yeniden adlandır
 Repair	Onarım
 Report	Rapor
@@ -600,6 +619,7 @@ Saved catalog {}	{} kataloğu kaydedildi
 Saved user {}	{} kullanıcısı kaydedildi
 Saved {}	{} kaydedildi
 Scale	Ölçek
+Scenarios	Senaryolar
 Schematic	Şema
 Screw	Vida
 Search	Ara
@@ -624,15 +644,20 @@ Show the logos of the catalogs	Katalogların logolarını göster
 Show the row after the column	Satırı sütundan sonra göster
 Side	Taraf
 Sign in	Oturum aç
+Sign in with Cloudflare Access	Cloudflare Access ile oturum aç
+Sign in with Cloudflare Access in the web browser…	Web tarayıcısında Cloudflare Access ile oturum açılıyor…
 Sign out	Oturumu kapat
 Sign the report	Raporu imzala
 Signal lamp	Sinyal lambası
+Signal type	Sinyal türü
 Signed	İmzalandı
 Signed by {} on {}	{} tarafından {} tarihinde imzalandı
 Signed in as {}	{} olarak oturum açıldı
 Signed in as {} ({})	{} ({}) olarak oturum açıldı
+Signed in with Cloudflare Access	Cloudflare Access ile oturum açıldı
 Signed out	Oturum kapatıldı
 Signing in…	Oturum açılıyor…
+Simulation	Simülasyon
 Single-line / multi-line	Tek hatlı / çok hatlı
 Single-line diagram	Tek hat şeması
 Site	Arsa
@@ -642,6 +667,7 @@ Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
+Stand-offs	Mesafe parçaları
 Standard	Standart
 Start	Başlat
 Start page	Başlangıç sayfası
@@ -650,7 +676,7 @@ State	Durum
 Status	Durum
 Stop	Dur
 String	Dizi
-Strip	Soyma
+Strip	Klemens dizisi
 Structure	Yapı
 Subproject name	Alt proje adı
 Subsystem	Alt sistem
@@ -659,6 +685,7 @@ Summary	Özet
 Supplier	Tedarikçi
 Supply	Besleme
 Supply system	Besleme şebekesi
+Swing frame	Döner çerçeve
 Symbol	Sembol
 Symbol key	Sembol anahtarı
 Symbolic address	Sembolik adres
@@ -668,7 +695,6 @@ T-junction	T parçası
 Table of contents	İçindekiler
 Tables	Tablolar
 Tag	Etiket
-Technical characteristics	Teknik özellikler
 Technical data	Teknik veriler
 Terminal	Klemens
 Terminal diagram	Klemens şeması
@@ -688,7 +714,9 @@ The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizi
 The identifier must not be empty	Tanımlayıcı boş olamaz
 The long side of the modules along the rows	Modüllerin uzun kenarı sıralar boyunca
 The macro needs a name	Makronun bir ada ihtiyacı var
+The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
+The sign-in was cancelled	Oturum açma iptal edildi
 The template has no parameter {}	Şablonda {} parametresi yok
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
 Thermal	Termik
@@ -713,6 +741,7 @@ Unit	Birim
 Unknown column: {}	Bilinmeyen sütun: {}
 Unknown command: {}	Bilinmeyen komut: {}
 Unknown connector: {}	Bilinmeyen bağlayıcı: {}
+Unknown device: {}	Bilinmeyen cihaz: {}
 Unknown enclosure system: {}	Bilinmeyen pano sistemi: {}
 Unknown face: {}	Bilinmeyen yüzey: {}
 Unknown field: {}	Bilinmeyen alan: {}
@@ -786,6 +815,8 @@ the file exists already	dosya zaten var
 this is a folder	bu bir klasör
 yes	evet
 {} ({})	{} ({})
+{} already has a mounting plane {}	{} içinde zaten bir {} montaj düzlemi var
+{} cannot be operated by hand	{} elle kumanda edilemez
 {} circuits	{} devre
 {} does not stand on the floor: choose a part marked for floor mounting	{} zemine konmaz: zemine montaj için işaretlenmiş bir parça seçin
 {} exists already	{} zaten var

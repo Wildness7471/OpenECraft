@@ -148,6 +148,16 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     for t in prj.fluid.links.values_mut().flatten() {
         f(Kind::Device, t);
     }
+    for m in &mut prj.simulation.motions {
+        m.forward.iter_mut().chain(&mut m.back).for_each(|t| f(Kind::Device, t));
+        m.switches.iter_mut().for_each(|c| f(Kind::Device, &mut c.device));
+    }
+    for step in prj.simulation.scenarios.iter_mut().flat_map(|s| &mut s.steps) {
+        use crate::model::simulation::Step;
+        if let Step::Set { device, .. } | Step::Expect { device, .. } | Step::Fault { device, .. } = step {
+            f(Kind::Device, device);
+        }
+    }
     for p in &mut prj.field.places {
         f(Kind::Place, &mut p.tag);
     }

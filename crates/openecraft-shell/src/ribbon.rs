@@ -27,6 +27,8 @@ pub enum TabId {
     LayoutSpace,
     /// Context tab of the wiring and mounting assistants.
     Wiring,
+    /// Context tab of the simulation.
+    Simulation,
 }
 
 /// An entry of a group.
@@ -235,6 +237,7 @@ pub static TABS: &[Tab] = &[
         context: false,
         groups: &[
             g("calculations", tr_const!("Calculations"), &[L(C::Electrical), L(C::Inspection)]),
+            g("simulation", tr_const!("Simulation"), &[L(C::WorkspaceSimulation)]),
             g("fluid", tr_const!("Fluid and process"), &[L(C::Process)]),
             g("integration", tr_const!("Integration"), &[L(C::Integration)]),
             g("collaboration", tr_const!("Collaboration"), &[L(C::ProjectServer), S(C::Vault), S(C::CheckInVault)]),
@@ -283,14 +286,14 @@ pub static TABS: &[Tab] = &[
             g(
                 "draw",
                 tr_const!("Draw"),
-                &[S(C::LayoutRail), S(C::LayoutDuct), S(C::LayoutBusbar), S(C::LayoutCutout), S(C::LayoutRoutingPath), S(C::LayoutReservation), S(C::LayoutDrawWalls), S(C::LayoutInnerWalls), S(C::LayoutRoomDoor), S(C::LayoutRoomWindow), S(C::LayoutRoomPenetration), S(C::LayoutRoomEntry), S(C::LayoutPipeRun)],
+                &[S(C::LayoutRail), S(C::LayoutDuct), S(C::LayoutBusbar), S(C::LayoutCutout), S(C::LayoutPlatePlane), S(C::LayoutPartition), S(C::LayoutSwingFrame), S(C::LayoutRoutingPath), S(C::LayoutReservation), S(C::LayoutDrawWalls), S(C::LayoutInnerWalls), S(C::LayoutRoomDoor), S(C::LayoutRoomWindow), S(C::LayoutRoomPenetration), S(C::LayoutRoomEntry), S(C::LayoutPipeRun)],
             ),
             g(
                 "view",
                 tr_const!("View"),
-                &[L(C::Layout3d), S(C::LayoutFloorPlan), S(C::LayoutFront), S(C::LayoutDoor), S(C::LayoutDoorInside), S(C::LayoutWalls), S(C::LayoutFit), S(C::ShowInSchematic)],
+                &[L(C::Layout3d), S(C::LayoutFloorPlan), S(C::LayoutFront), S(C::LayoutDoor), S(C::LayoutDoorInside), S(C::LayoutWalls), S(C::LayoutPlanes), S(C::LayoutFit), S(C::ShowInSchematic)],
             ),
-            g("show", tr_const!("Show"), &[S(C::LayoutWires), S(C::LayoutDuctFill), S(C::LayoutHeat), S(C::LayoutLineup), S(C::LayoutDoorOpen), S(C::LayoutSite), S(C::LayoutBuilding), S(C::LayoutHideFrontWalls), S(C::LayoutHideCeiling), S(C::LayoutHidePvModules), S(C::LayoutSeeThroughPv), S(C::LayoutOpenDucts), S(C::LayoutCoversOff), S(C::LayoutZones), S(C::LayoutPaperPlan), S(C::LayoutOpenWalls)])
+            g("show", tr_const!("Show"), &[S(C::LayoutWires), S(C::LayoutDuctFill), S(C::LayoutHeat), S(C::LayoutLineup), S(C::LayoutDoorOpen), S(C::LayoutFramesOpen), S(C::LayoutSite), S(C::LayoutBuilding), S(C::LayoutHideFrontWalls), S(C::LayoutHideCeiling), S(C::LayoutHidePvModules), S(C::LayoutSeeThroughPv), S(C::LayoutOpenDucts), S(C::LayoutCoversOff), S(C::LayoutZones), S(C::LayoutPaperPlan), S(C::LayoutOpenWalls)])
                 .icon(openecraft_ui::icons::Icon::Eye),
             g("site", tr_const!("Site"), &[S(C::LayoutPlotBoundary), S(C::LayoutReferencePoint), S(C::LayoutMeasure), S(C::LayoutMoveBuildings), S(C::LayoutEarthing)]),
             g("production", tr_const!("Production"), &[L(C::LayoutNcData), S(C::LayoutReports), S(C::LayoutMountingPage), S(C::LayoutDrillingPage), S(C::LayoutModelViewPage), S(C::ModelViewSection), S(C::ModelViewExplode)]),
@@ -306,6 +309,18 @@ pub static TABS: &[Tab] = &[
             g("mode", tr_const!("Mode"), &[L(C::WiringMode), L(C::MountingMode)]),
             g("panes", tr_const!("Panes"), &[S(C::WiringChecklist), S(C::WiringWorkbench)]),
             g("output", tr_const!("Export"), &[L(C::WiringExport), S(C::TabletMode)]),
+        ],
+    },
+    Tab {
+        id: TabId::Simulation,
+        key: "simulation",
+        title: tr_const!("Simulation"),
+        key_tip: 'S',
+        context: true,
+        groups: &[
+            g("run", tr_const!("Run"), &[L(C::SimulationRun), S(C::SimulationPause), S(C::SimulationStep), S(C::SimulationReset), S(C::SimulationSpeed)]),
+            g("panes", tr_const!("Panes"), &[S(C::SimulationPane), S(C::SimulationTiming), S(C::SimulationPlc)]),
+            g("output", tr_const!("Export"), &[L(C::SimulationExport)]),
         ],
     },
 ];

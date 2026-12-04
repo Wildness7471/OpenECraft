@@ -561,4 +561,7 @@ pub(super) const ROWS: &[Row] = &[
     r("device.designations", tr_const!("Further reference designations"), Device, Structure, MultiLine, ""),
     r("device.letter_class", tr_const!("Letter-code class"), Device, Structure, Text, ""),
     r("function.cross_reference_text", tr_const!("Cross reference text"), Function, General, Text, ""),
+    r("device.board_overview", tr_const!("Distribution board overview"), Device, General, Choice, "").of(&["Show", "Hide"]),
+    r("device.bounce_time", tr_const!("Bounce time"), Device, Contacts, Real, "ms"),
+    r("device.runup_time", tr_const!("Run-up time"), Device, Motor, Real, "s"),
 ];

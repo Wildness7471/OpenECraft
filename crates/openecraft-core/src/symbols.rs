@@ -15,6 +15,13 @@ mod national;
 pub use iec::kind as iec_kind;
 pub use national::iec_equivalent;
 
+/// A hand-operated switch that stays in its position until it is operated again
+/// (detent, turning or a key to reset it); a push button returns when it is let go.
+pub fn latching(key: &str) -> bool {
+    let key = iec_equivalent(key).unwrap_or(key);
+    matches!(key, "estop" | "sel" | "sel_nc" | "key_no" | "disc3" | "co_man" | "co_inter") || iec::latching(key)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ContactKind {
     No,
@@ -410,6 +417,37 @@ impl PlcChannel {
     }
 }
 
+/// Direction and signal of a single PLC connection point (`Func::Plc` without channels).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PlcPoint {
+    DigitalInput,
+    DigitalOutput,
+    AnalogInput,
+    AnalogOutput,
+}
+
+impl PlcPoint {
+    pub const ALL: [PlcPoint; 4] = [PlcPoint::DigitalInput, PlcPoint::DigitalOutput, PlcPoint::AnalogInput, PlcPoint::AnalogOutput];
+
+    pub fn input(self) -> bool {
+        matches!(self, PlcPoint::DigitalInput | PlcPoint::AnalogInput)
+    }
+
+    pub fn analog(self) -> bool {
+        matches!(self, PlcPoint::AnalogInput | PlcPoint::AnalogOutput)
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            PlcPoint::DigitalInput => tr("PLC digital input"),
+            PlcPoint::DigitalOutput => tr("PLC digital output"),
+            PlcPoint::AnalogInput => tr("PLC analog input"),
+            PlcPoint::AnalogOutput => tr("PLC analog output"),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct AnalogSignal {
     /// Authored physical signal terminal, independent of the order of the pins.
@@ -441,6 +479,7 @@ pub struct SymbolDef {
     /// Default identifying letter (IEC 81346 style).
     pub letter: &'static str,
     pub func: Func,
+    pub plc_point: Option<PlcPoint>,
     pub plc_channel: Option<PlcChannel>,
     pub plc_channels: Vec<PlcChannelDef>,
     pub prims: Vec<Prim>,
@@ -461,6 +500,13 @@ pub struct SymbolDef {
 }
 
 impl SymbolDef {
+    /// The connection points of a terminal on its external (top, `false`) or internal
+    /// (bottom, `true`) side, by their place in the symbol: a terminal can have more
+    /// than one on a side.
+    pub fn side_pins(&self, bottom: bool) -> Vec<usize> {
+        (0..self.pins.len()).filter(|&i| (self.pins[i].pos.y > 0.0) == bottom).collect()
+    }
+
     pub fn has_plc_channels(&self)->bool {
         !self.plc_channels.is_empty() && !matches!(self.func,Func::Overview|Func::Graphic)
     }
@@ -474,19 +520,17 @@ impl SymbolDef {
     }
 
     pub fn digital_input(&self) -> Option<bool> {
-        match self.key {
-            "plc_in" => Some(true),
-            "plc_out" => Some(false),
-            _ => self.plc_channel.as_ref().filter(|c| c.analog.is_none()).map(|c| c.input),
+        match self.plc_point {
+            Some(point) => (!point.analog()).then_some(point.input()),
+            None => self.plc_channel.as_ref().filter(|c| c.analog.is_none()).map(|c| c.input),
         }
     }
 
     /// Direction of a single analog PLC point (word address such as `IW64`).
     pub fn analog_input(&self) -> Option<bool> {
-        match self.key {
-            "plc_ai" => Some(true),
-            "plc_ao" => Some(false),
-            _ => self.plc_channel.as_ref().filter(|c| c.analog.is_some()).map(|c| c.input),
+        match self.plc_point {
+            Some(point) => point.analog().then_some(point.input()),
+            None => self.plc_channel.as_ref().filter(|c| c.analog.is_some()).map(|c| c.input),
         }
     }
 
@@ -668,6 +712,7 @@ struct Def {
     category: Category,
     letter: &'static str,
     func: Func,
+    plc_point: Option<PlcPoint>,
     label: &'static str,
     auto_number: bool,
     show_tag: bool,
@@ -682,6 +727,7 @@ fn def(key: &'static str, name: &'static str, category: Category, letter: &'stat
         category,
         letter,
         func,
+        plc_point: None,
         label: "",
         auto_number: false,
         show_tag: func.has_tag(),
@@ -699,6 +745,10 @@ impl Def {
         self.auto_number = true;
         self
     }
+    fn plc(mut self, point: PlcPoint) -> Self {
+        self.plc_point = Some(point);
+        self
+    }
     fn build(self, b: &mut B) -> SymbolDef {
         let bounds = bounds_of(&b.prims, b.pins.iter().map(|x| x.pos));
         SymbolDef {
@@ -708,6 +758,7 @@ impl Def {
             library: "",
             letter: self.letter,
             func: self.func,
+            plc_point: self.plc_point,
             plc_channel: None,
             plc_channels: Vec::new(),
             prims: std::mem::take(&mut b.prims),
@@ -1265,6 +1316,16 @@ fn build_library() -> Vec<SymbolDef> {
     t.bridges = vec![(0, 1)];
     v.push(t.build(&mut b));
 
+    // Terminal with two connection points on each side (four conductors): one wire per clamp.
+    b.l(-4.0, -4.0, -4.0, -2.0).l(4.0, -4.0, 4.0, -2.0).l(-4.0, -2.0, 4.0, -2.0).l(0.0, -2.0, 0.0, -1.0);
+    b.circle(0.0, 0.0, 1.0, false).l(0.0, 1.0, 0.0, 2.0).l(-4.0, 2.0, 4.0, 2.0).l(-4.0, 2.0, -4.0, 4.0).l(4.0, 2.0, 4.0, 4.0);
+    b.field(FieldKind::Tag, -1.6, 0.0, 2.0, Right).field(FieldKind::Label, 1.6, 0.0, 2.2, Left);
+    b.pin(-4.0, -4.0, "").pin(4.0, -4.0, "").pin(-4.0, 4.0, "").pin(4.0, 4.0, "");
+    let mut t = def("term_4", "Terminal with four connection points", C::Terminals, "X", Func::Terminal).label("1");
+    t.show_tag = false;
+    t.bridges = vec![(0, 1), (2, 3), (0, 2)];
+    v.push(t.build(&mut b));
+
     // Disconnect terminal: knife between the two terminal points.
     b.l(0.0, -4.0, 0.0, -2.6).circle(0.0, -2.0, 0.6, false).l(0.3, -1.5, 1.4, 1.6).circle(0.0, 2.0, 0.6, false).l(0.0, 2.6, 0.0, 4.0);
     b.field(FieldKind::Tag, -1.6, 0.0, 2.0, Right).field(FieldKind::Label, 2.0, 0.0, 2.2, Left);
@@ -1312,7 +1373,7 @@ fn build_library() -> Vec<SymbolDef> {
     b.field(FieldKind::Label, 0.0, 3.2, 2.0, Center);
     b.field(FieldKind::Tag, 5.6, 4.5, 1.8, Left);
     b.pin(0.0, -4.0, "");
-    let mut t = def("plc_in", "PLC digital input", C::Plc, "A", Func::Plc).label("I0.0");
+    let mut t = def("plc_in", "PLC digital input", C::Plc, "A", Func::Plc).plc(PlcPoint::DigitalInput).label("I0.0");
     t.show_tag = false;
     v.push(t.build(&mut b));
 
@@ -1320,7 +1381,7 @@ fn build_library() -> Vec<SymbolDef> {
     b.field(FieldKind::Label, 0.0, -2.8, 2.0, Center);
     b.field(FieldKind::Tag, 5.6, -4.5, 1.8, Left);
     b.pin(0.0, 4.0, "");
-    let mut t = def("plc_out", "PLC digital output", C::Plc, "A", Func::Plc).label("Q0.0");
+    let mut t = def("plc_out", "PLC digital output", C::Plc, "A", Func::Plc).plc(PlcPoint::DigitalOutput).label("Q0.0");
     t.show_tag = false;
     v.push(t.build(&mut b));
 
@@ -1333,7 +1394,7 @@ fn build_library() -> Vec<SymbolDef> {
     b.field(FieldKind::Label, 0.0, 3.2, 2.0, Center);
     b.field(FieldKind::Tag, 5.6, 4.5, 1.8, Left);
     b.pin(0.0, -4.0, "");
-    let mut t = def("plc_ai", "PLC analog input", C::Plc, "A", Func::Plc).label("IW64");
+    let mut t = def("plc_ai", "PLC analog input", C::Plc, "A", Func::Plc).plc(PlcPoint::AnalogInput).label("IW64");
     t.show_tag = false;
     v.push(t.build(&mut b));
 
@@ -1342,7 +1403,7 @@ fn build_library() -> Vec<SymbolDef> {
     b.field(FieldKind::Label, 0.0, -2.8, 2.0, Center);
     b.field(FieldKind::Tag, 5.6, -4.5, 1.8, Left);
     b.pin(0.0, 4.0, "");
-    let mut t = def("plc_ao", "PLC analog output", C::Plc, "A", Func::Plc).label("QW64");
+    let mut t = def("plc_ao", "PLC analog output", C::Plc, "A", Func::Plc).plc(PlcPoint::AnalogOutput).label("QW64");
     t.show_tag = false;
     v.push(t.build(&mut b));
 
@@ -2101,17 +2162,19 @@ fn build_library() -> Vec<SymbolDef> {
     b.pin(0.0, -8.0, "1").pin(0.0, 8.0, "2");
     v.push(def("fl_throttle", "One-way flow control valve", C::Fluid, "RN", MAIN).build(&mut b));
 
-    // 5/2 directional valve, solenoid operated, spring return.
+    // 5/2 directional valve, solenoid operated, spring return; right box = rest
+    // position: 1 to 2 and 4 to 5, actuated 1 to 4 and 2 to 3.
     b.rect(-12.0, -4.0, 0.0, 4.0, false).rect(0.0, -4.0, 12.0, 4.0, false);
-    b.l(4.0, 4.0, 4.0, -3.0);
-    head(&mut b, 4.0, -4.0, 0.0, -1.0);
-    b.l(8.0, -4.0, 8.0, 3.0);
-    head(&mut b, 8.0, 4.0, 0.0, 1.0);
-    b.l(-8.0, 4.0, -4.6, -3.2);
-    head(&mut b, -4.0, -4.0, 0.5, -1.0);
-    b.l(-4.0, 4.0, -7.4, -3.2);
-    head(&mut b, -8.0, -4.0, -0.5, -1.0);
-    b.l(-2.0, 4.0, -2.0, 2.6).l(-3.0, 2.6, -1.0, 2.6).l(10.0, 4.0, 10.0, 2.6).l(9.0, 2.6, 11.0, 2.6);
+    b.l(4.0, 4.0, 7.4, -3.2);
+    head(&mut b, 8.0, -4.0, 0.5, -1.0);
+    b.l(4.0, -4.0, 0.6, 3.2);
+    head(&mut b, 0.2, 4.0, -0.5, 1.0);
+    b.l(8.0, 4.0, 8.0, 2.6).l(7.0, 2.6, 9.0, 2.6);
+    b.l(-8.0, 4.0, -8.0, -3.0);
+    head(&mut b, -8.0, -4.0, 0.0, -1.0);
+    b.l(-4.0, -4.0, -4.0, 3.0);
+    head(&mut b, -4.0, 4.0, 0.0, 1.0);
+    b.l(-11.0, 4.0, -11.0, 2.6).l(-11.8, 2.6, -10.2, 2.6);
     b.rect(-16.0, -2.0, -12.0, 2.0, false).l(-16.0, 2.0, -12.0, -2.0);
     b.poly(&[(12.0, 0.0), (12.8, -1.5), (13.6, 1.5), (14.4, -1.5), (15.2, 1.5), (16.0, 0.0)], false, false);
     b.l(4.0, -8.0, 4.0, -4.0).l(8.0, -8.0, 8.0, -4.0).l(0.0, 4.0, 0.0, 8.0).l(4.0, 4.0, 4.0, 8.0).l(8.0, 4.0, 8.0, 8.0);

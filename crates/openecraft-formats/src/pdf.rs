@@ -869,6 +869,16 @@ pub fn document_pages(prj: &Project, an: &Analysis, sel: &[usize]) -> String {
 
 /// The PDF of the pages `sel` with the `options` (PDF/A, layers).
 pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options: Options) -> String {
+    document_pages_in(prj, an, sel, options, &|_| Opts::default(), &|_, _| {})
+}
+
+/// The PDF of the pages `sel`, each drawn with its `opts` and with what `over` draws
+/// on top of it.
+pub fn document_pages_drawn(prj: &Project, an: &Analysis, sel: &[usize], opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> String {
+    document_pages_in(prj, an, sel, Options::default(), opts, over)
+}
+
+fn document_pages_in(prj: &Project, an: &Analysis, sel: &[usize], options: Options, opts: &dyn Fn(usize) -> Opts, over: &dyn Fn(&mut dyn Draw, usize)) -> String {
     let Options { pdfa, layers, output } = options;
     let idx = &an.index;
     let pages: Vec<PdfDraw> = sel
@@ -876,9 +886,12 @@ pub fn document_pages_with(prj: &Project, an: &Analysis, sel: &[usize], options:
         .map(|&i| {
             let mut d = PdfDraw { h: openecraft_core::frame::of_page(prj, i).height(), pdfa, layers, ..Default::default() };
             if PlotDraw::needed(prj, output) {
-                draw_page(&mut PlotDraw::new(&mut d, prj, output), prj, idx, an, i, &Opts::default());
+                let mut plot = PlotDraw::new(&mut d, prj, output);
+                draw_page(&mut plot, prj, idx, an, i, &opts(i));
+                over(&mut plot, i);
             } else {
-                draw_page(&mut d, prj, idx, an, i, &Opts::default());
+                draw_page(&mut d, prj, idx, an, i, &opts(i));
+                over(&mut d, i);
             }
             d.leave();
             d

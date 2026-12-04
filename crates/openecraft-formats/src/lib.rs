@@ -8,3 +8,4 @@ pub mod dwg;
 pub mod export3d;
 pub mod exporters;
 pub mod pdf;
+pub mod simulation;

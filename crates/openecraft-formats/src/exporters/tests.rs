@@ -83,6 +83,7 @@ fn the_whole_list_keeps_the_order_of_file_export() {
     assert_eq!(names.len(), openecraft_core::exporters::builtin().len() + PLACES.len());
     assert_eq!(&names[..5], ["svg", "html", "pdf", "dxf", "dwg"]);
     assert_eq!(at("harness_jt"), at("harness_gltf") + 1);
+    assert_eq!(at("harness_solidcraft"), at("harness_jt") + 1);
     assert_eq!(&names[at("marking_xlsx") + 1..at("marking_xlsx") + 7], ["gltf", "step", "iges", "ifc", "jt", "parasolid"]);
-    assert_eq!(names[at("parasolid") + 1], "kicad_netlist");
+    assert_eq!(&names[at("parasolid") + 1..at("parasolid") + 3], ["solidcraft", "kicad_netlist"]);
 }

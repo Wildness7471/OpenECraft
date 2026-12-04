@@ -331,6 +331,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("safety", &["issue", "model", "sizing"]),
     ("rules", &["electrical", "issue", "model", "netlist", "potentials", "production", "routing3d", "sizing", "symbols"]),
     ("singleline", &["fluid", "geom", "index", "issue", "model", "netlist", "ops", "structure", "symbols"]),
+    ("simulation", &["analysis", "electrical", "functions", "geom", "issue", "loads", "model", "netlist", "params", "parts", "plc", "production", "properties", "protection", "render", "sizing", "svg", "symbols", "table", "electrofluid", "fluid", "wirenum"]),
     ("snap_lines", &["geom", "model", "symbols"]),
     ("spatial", &["geom", "graphics", "model", "render"]),
     ("cabledef", &["geom", "issue", "model", "ops", "structure"]),
@@ -357,7 +358,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("analysis", &["changes", "ext", "field", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
     ("checks", &["issue", "model"]),
-    ("ext", &["analysis", "engine", "issue", "model", "params", "report_queries", "table"]),
+    ("ext", &["analysis", "engine", "issue", "model", "params", "report_queries", "simulation", "table"]),
     ("report_queries", &["analysis", "ext", "model", "parts", "table"]),
     ("exporters", &["aml", "analysis", "dxf", "ext", "freecad", "harness", "harness_export", "kbl", "kicad", "marking", "model", "nailboard", "netlist", "page_select", "params", "pinout", "plc", "plotstyle", "plugs", "production", "svg", "table", "translation", "wire_machines", "xlsx"]),
     // 7 output and exchange formats
@@ -374,7 +375,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("dxf_import", &["frame", "geom", "model", "ops", "symbols"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("importers", &["epr", "ext", "params"]),
-    ("export3d", &["model", "panel", "parts"]),
+    ("export3d", &["document", "model", "panel", "parts", "solidcraft"]),
     ("modelview", &["export3d", "model"]),
     ("kbl", &["analysis", "harness", "model", "netlist", "parts", "plugs", "production", "routing3d", "xml", "zip"]),
     ("harness_export", &["analysis", "export3d", "harness", "model", "plugs", "production"]),
@@ -382,6 +383,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("aml", &["devdesc", "model", "netlist", "parts", "plc", "plc_hw", "xml"]),
     ("kicad", &["analysis", "device_boxes", "frame", "geom", "model", "netlist", "ops", "parts", "sexpr", "symbols", "symlib"]),
     ("freecad", &["export3d", "model", "panel", "xml", "zip"]),
+    ("solidcraft", &["zip"]),
     ("integration", &["analysis", "freecad", "issue", "kicad", "model", "netlist", "panel", "parts", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
@@ -393,7 +395,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
     ("project_templates", &["config", "formula", "model", "parts", "potentials", "sample", "structure"]),
     ("verify", &["analysis", "issue", "model", "objectid", "options", "properties", "structure", "symbols"]),
-    ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "sizing", "structure", "symbols", "wirenum"]),
+    ("sample", &["electrofluid", "geom", "harness", "model", "netlist", "ops", "panel", "parts", "pinout", "potentials", "properties", "review", "revision", "sections", "simulation", "sizing", "structure", "symbols", "wirenum"]),
 ];
 
 #[test]
@@ -441,8 +443,9 @@ fn base_modules_respect_their_rules() {
 const FORMATS_RULES: &[(&str, &[&str])] = &[
     ("pdf", &["analysis", "document", "frame", "geom", "model", "page_tree", "plotstyle", "render", "structure", "symbols", "text", "ttf"]),
     ("dwg", &["analysis", "dxf", "dxf_import", "model", "panel", "production"]),
-    ("export3d", &["analysis", "document", "export3d", "harness_export", "model", "parts"]),
+    ("export3d", &["analysis", "document", "export3d", "harness_export", "model", "parts", "solidcraft"]),
     ("exporters", &["crate::dwg", "crate::export3d", "crate::pdf", "exporters", "ext", "page_select", "params"]),
+    ("simulation", &["analysis", "crate::pdf", "model", "simulation"]),
 ];
 
 #[test]
@@ -892,4 +895,26 @@ fn navigator_header(&mut self, ui: &mut egui::Ui) {}";
     assert_eq!(pane_problems(&found, &listed).len(), 3);
     assert!(pane_problems(&BTreeMap::from([("a.rs".to_string(), 1), ("b.rs".to_string(), 1)]), &listed)[0].contains("lower the count"));
     assert!(pane_problems(&listed, &listed).is_empty());
+}
+
+/// The servers a web editor starts with are set like the legal notice: in config.js
+/// beside the page, by the Docker images and in the documentation.
+#[test]
+fn the_servers_of_a_web_editor_are_set_the_same_way_everywhere() {
+    let read = |path: &str| std::fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}")).replace("\r\n", "\n");
+    let writer = read("installer/docker/website-config.sh");
+    let dockerfile = read("installer/docker/Dockerfile");
+    let editor_image = dockerfile.split("AS editor-web").nth(1).and_then(|rest| rest.split("\nFROM ").next()).expect("the image of the web editor");
+    let compose = read("installer/docker/compose.yaml");
+    let docs = read("docs/installation.md");
+    for (name, variable) in [("partsServer", "OPENECRAFT_PARTS_SERVER_URL"), ("projectServer", "OPENECRAFT_PROJECT_SERVER_URL")] {
+        for config in ["openecraft/config.js", "website/config.js"] {
+            let text = read(config);
+            assert!(text.contains(&format!("\n    {name}: \"")) && text.contains(variable), "{config}: {name}");
+        }
+        assert!(writer.contains(&format!("setting(\"    \", \"{name}\", \"{variable}\")")), "website-config.sh: {name}");
+        assert!(editor_image.contains(&format!("{variable}=")), "Dockerfile, editor-web: {variable}");
+        assert!(compose.contains(&format!("{variable}: ${{{variable}:-}}")), "compose.yaml: {variable}");
+        assert!(docs.contains(name) && docs.contains(variable), "docs/installation.md: {name}");
+    }
 }

@@ -315,3 +315,19 @@ fn add_beside_puts_a_closed_pane_into_the_tabs_of_another() {
     close(&mut closed, Pane::Properties);
     assert!(!add_beside(&mut closed, Pane::Properties, tool));
 }
+
+/// Review R14 (N13): the page properties open docked, a tab beside the properties at the right.
+#[test]
+fn page_properties_open_as_a_tab_at_the_right() {
+    let pp = Pane::Tool(ToolPane::PageProperties);
+    assert_eq!(pp.area(), Area::Right);
+    assert!(!pp.is_document() && !pp.floats());
+    assert_eq!(crate::commands::def(crate::commands::Cmd::PageProperties).pane, Some(pp));
+    let mut tree = default_tree_for(Workspace::Schematic);
+    show(&mut tree, pp);
+    let id = find(&tree, pp).unwrap();
+    let parent = tree.tiles.parent_of(id).unwrap();
+    assert_eq!(tree.tiles.parent_of(find(&tree, Pane::Properties).unwrap()), Some(parent));
+    let shown = visible(&tree);
+    assert!(shown.contains(&pp) && shown.contains(&Pane::Navigator(LeftTab::Pages)), "{shown:?}");
+}
