@@ -248,3 +248,14 @@ pub fn int_in(a: &Args, name: &str, min: i64, max: i64) -> Result<Option<i64>, S
 pub fn enclosure_index(prj: &Project, name: &str) -> Result<usize, String> {
     prj.layout.enclosures.iter().position(|e| e.name == name).ok_or_else(|| tr_fmt!("No enclosure named {}", name))
 }
+
+/// Commands of a `CtxSpec` table whose body is a function of a `&mut Project` that the `Ctx` runs
+/// through `Ctx::edit`: `via_edit!(name => name_in)` makes `name(ctx, args)` from `name_in(project, args)`.
+macro_rules! via_edit {
+    ($($name:ident => $inner:ident),* $(,)?) => {
+        $(fn $name(ctx: &mut crate::Ctx, a: &Args) -> Result<Value, String> {
+            ctx.edit(|p| $inner(p, a))
+        })*
+    };
+}
+pub(crate) use via_edit;

@@ -50,9 +50,9 @@ fn the_typed_table_names_commands_with_a_context_body() {
     for name in TYPED {
         assert!(p.command(name).unwrap().ctx.is_some(), "{name}");
     }
-    assert!(["delete_page", "sort_pages"].iter().all(|n| TYPED.contains(n)));
-    // These use `legacy_edit` for a part of what they do (devices, the section table).
-    assert!(["set_page", "renumber_pages"].iter().all(|n| !TYPED.contains(n) && p.command(n).unwrap().ctx.is_some()));
+    assert!(["delete_page", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_cross_references"].iter().all(|n| TYPED.contains(n)));
+    // Renaming the devices of a page reaches the whole project: not typed yet.
+    assert!(!TYPED.contains(&"set_page") && p.command("set_page").unwrap().ctx.is_some());
 }
 
 #[test]
@@ -114,10 +114,47 @@ fn delete_page_is_a_typed_delete_that_undo_brings_back_with_its_ids() {
 }
 
 #[test]
-fn renumbering_the_sections_too_keeps_the_section_table_as_legacy() {
+fn renumbering_the_sections_too_is_typed_with_the_section_table() {
     let (p, mut prj) = setup();
     sections::add(&mut prj, 0, "Power");
-    step(&p, &prj, "renumber_pages", json!({ "sections": true, "start": 7 }), false, &[]);
+    sections::add(&mut prj, 0, "Control");
+    prj.sections[0].number = "5".into();
+    step(&p, &prj, "renumber_pages", json!({ "sections": true, "start": 7 }), true, &[]);
+}
+
+/// The change set of `name` run on `prj` holds the area `field`.
+fn area_of(p: &Plugins, prj: &Project, name: &str, args: serde_json::Value, field: &'static str) {
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    p.run_txn(p.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
+    assert!(ChangeSet::of_ops(&h.log().entries().last().unwrap().txn.ops).contains(Input::Area(field)), "{name}");
+}
+
+#[test]
+fn the_section_commands_are_typed_and_keep_ids() {
+    let (p, prj) = setup();
+    let added = step(&p, &prj, "add_section", json!({ "description": "Power" }), true, &[]);
+    assert_eq!(added.sections.len(), prj.sections.len() + 1);
+    area_of(&p, &prj, "add_section", json!({ "description": "Power" }), "sections");
+    let mut two = added.clone();
+    sections::add(&mut two, 0, "Control");
+    let first = sections::full_number(&two, two.sections[0].id);
+    let mut with_page = two.clone();
+    with_page.pages[0].section = two.sections[0].id;
+    let pid = with_page.pages[0].id;
+    step(&p, &with_page, "set_section", json!({ "section": first, "description": "Changed", "number": "9" }), true, &[]);
+    step(&p, &with_page, "set_section", json!({ "section": first, "move": "down" }), true, &[]);
+    // The pages of a deleted section go to the one above: their keys are in the change set.
+    let deleted = step(&p, &with_page, "delete_section", json!({ "section": first }), true, &[pid]);
+    assert_eq!(deleted.sections.len(), with_page.sections.len() - 1);
+}
+
+#[test]
+fn set_cross_references_is_a_typed_table_op() {
+    let (p, prj) = setup();
+    let after = step(&p, &prj, "set_cross_references", json!({ "prefix": "@", "row": true }), true, &[]);
+    assert_eq!(after.xref.prefix, "@");
+    area_of(&p, &prj, "set_cross_references", json!({ "prefix": "@" }), "xref");
 }
 
 #[test]

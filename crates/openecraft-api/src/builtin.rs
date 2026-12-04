@@ -278,7 +278,9 @@ pub fn add_ctx_commands(reg: &mut Registry, specs: &[CtxSpec]) -> Result<(), Str
 /// and adds the names that need no `legacy_edit` here (docs/architecture.md).
 pub const TYPED: &[&str] = &[
     // pages
-    "delete_page", "sort_pages",
+    "delete_page", "sort_pages", "renumber_pages", "set_cross_references", "add_section", "set_section", "delete_section",
+    // structure
+    "define_structure", "remove_structure", "tidy_structure", "set_structure_aspects", "set_page_tree", "set_work_area", "delete_work_area",
 ];
 
 /// Info of a built-in plugin, with the version of this crate.

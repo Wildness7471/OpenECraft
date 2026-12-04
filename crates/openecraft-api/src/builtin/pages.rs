@@ -40,19 +40,6 @@ pub static COMMANDS: &[Spec] = &[
         run: get_page,
     },
     Spec {
-        name: "set_cross_references",
-        help: tr_const!("Sets how cross references are shown (only the given settings) and shows the settings"),
-        params: &[
-            optional("prefix", Kind::Str, tr_const!("In front of the page name (default /)")),
-            optional("separator", Kind::Str, tr_const!("Between page and column (default .)")),
-            optional("row", Kind::Bool, tr_const!("Show the row after the column")),
-            optional("structure", Kind::Str, tr_const!("Structure of the target page: different (default), always or never")),
-            optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star or pairs")),
-            optional("contact_image", Kind::Bool, tr_const!("Draw the contact image below coils (default true)")),
-        ],
-        run: set_cross_references,
-    },
-    Spec {
         name: "list_cross_references",
         help: tr_const!("Cross references"),
         params: &[
@@ -66,35 +53,6 @@ pub static COMMANDS: &[Spec] = &[
         help: tr_const!("Lists the page sections in tree order; the page names start with the section number"),
         params: &[],
         run: list_sections,
-    },
-    Spec {
-        name: "add_section",
-        help: tr_const!("Adds a page section with the next free number"),
-        params: &[
-            optional("parent", Kind::Str, tr_const!("Section to add a subsection to (default: top level)")),
-            optional("number", Kind::Str, tr_const!("Number within the parent (default: the next free one)")),
-            optional("description", Kind::Str, tr_const!("Description")),
-        ],
-        run: add_section,
-    },
-    Spec {
-        name: "set_section",
-        help: tr_const!("Changes number, description or parent of a page section; the names of its pages follow"),
-        params: &[
-            SECTION,
-            optional("number", Kind::Str, tr_const!("New number within the parent")),
-            optional("description", Kind::Str, tr_const!("Description")),
-            optional("parent", Kind::Str, tr_const!("Moves the section into this one (empty = top level)")),
-            optional("move", Kind::Str, tr_const!("up or down: swaps place and number with the neighbouring section")),
-            optional("before", Kind::Str, tr_const!("Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order")),
-        ],
-        run: set_section,
-    },
-    Spec {
-        name: "delete_section",
-        help: tr_const!("Deletes a page section; its pages and subsections go to the section above"),
-        params: &[SECTION],
-        run: delete_section,
     },
 ];
 
@@ -165,12 +123,56 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: renumber_pages,
     },
     CtxSpec {
+        name: "set_cross_references",
+        help: tr_const!("Sets how cross references are shown (only the given settings) and shows the settings"),
+        params: &[
+            optional("prefix", Kind::Str, tr_const!("In front of the page name (default /)")),
+            optional("separator", Kind::Str, tr_const!("Between page and column (default .)")),
+            optional("row", Kind::Bool, tr_const!("Show the row after the column")),
+            optional("structure", Kind::Str, tr_const!("Structure of the target page: different (default), always or never")),
+            optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star or pairs")),
+            optional("contact_image", Kind::Bool, tr_const!("Draw the contact image below coils (default true)")),
+        ],
+        run: set_cross_references,
+    },
+    CtxSpec {
+        name: "add_section",
+        help: tr_const!("Adds a page section with the next free number"),
+        params: &[
+            optional("parent", Kind::Str, tr_const!("Section to add a subsection to (default: top level)")),
+            optional("number", Kind::Str, tr_const!("Number within the parent (default: the next free one)")),
+            optional("description", Kind::Str, tr_const!("Description")),
+        ],
+        run: add_section,
+    },
+    CtxSpec {
+        name: "set_section",
+        help: tr_const!("Changes number, description or parent of a page section; the names of its pages follow"),
+        params: &[
+            SECTION,
+            optional("number", Kind::Str, tr_const!("New number within the parent")),
+            optional("description", Kind::Str, tr_const!("Description")),
+            optional("parent", Kind::Str, tr_const!("Moves the section into this one (empty = top level)")),
+            optional("move", Kind::Str, tr_const!("up or down: swaps place and number with the neighbouring section")),
+            optional("before", Kind::Str, tr_const!("Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order")),
+        ],
+        run: set_section,
+    },
+    CtxSpec {
+        name: "delete_section",
+        help: tr_const!("Deletes a page section; its pages and subsections go to the section above"),
+        params: &[SECTION],
+        run: delete_section,
+    },
+    CtxSpec {
         name: "sort_pages",
         help: tr_const!("Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number"),
         params: &[],
         run: sort_pages,
     },
 ];
+
+via_edit!(set_cross_references => set_cross_references_in, add_section => add_section_in, set_section => set_section_in, delete_section => delete_section_in);
 
 /// The page aspect `document` (see `structure::PAGE_ASPECTS`).
 pub const DOCUMENT: crate::params::Param = optional("document", Kind::Str, tr_const!("Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none"));
@@ -195,7 +197,7 @@ fn list_sections(prj: &mut Project, _: &Args) -> Result<Value, String> {
     Ok(sections::tree(prj).into_iter().map(|(id, _)| section_json(prj, id)).collect())
 }
 
-fn add_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn add_section_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let parent = section_id(prj, a.str("parent").unwrap_or_default())?;
     let id = sections::add(prj, parent, a.str("description").unwrap_or_default());
     if let Some(n) = a.str("number") {
@@ -207,7 +209,7 @@ fn add_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(section_json(prj, id))
 }
 
-fn set_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn set_section_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = section_id(prj, a.req("section"))?;
     if id == 0 {
         return Err(tr("Give a section").into());
@@ -252,7 +254,7 @@ fn set_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(section_json(prj, id))
 }
 
-fn delete_section(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn delete_section_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = section_id(prj, a.req("section"))?;
     if id == 0 {
         return Err(tr("Give a section").into());
@@ -518,7 +520,7 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     Ok(v)
 }
 
-fn set_cross_references(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn set_cross_references_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let x = &mut prj.xref;
     if let Some(v) = a.str("prefix") {
         x.prefix = v.to_string();
@@ -596,8 +598,7 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         sections: a.flag("sections"),
         pages: crate::builtin::devices::page_list(ctx.project(), a.str("pages"))?,
     };
-    // Numbering the sections too changes the section table, which has no ops yet.
-    let n = ctx.legacy_edit(|p| Ok(numbering::renumber_pages(p, &opts)))?;
+    let n = ctx.edit(|p| Ok(numbering::renumber_pages(p, &opts)))?;
     let prj = ctx.project();
     let mut out = json!({ "renamed": n, "pages": prj.pages.iter().map(|pg| pg.name.clone()).collect::<Vec<_>>() });
     // Released pages keep their names: the numbers of the others count their places.

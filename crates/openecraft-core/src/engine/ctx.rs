@@ -10,6 +10,7 @@ use crate::model::Project;
 
 use super::object::{page_ops, page_props, Object, Place, TypedOp, PROJECT};
 use super::op::{EngineError, Op, Patch};
+use super::table::table_ops;
 use super::PropRef;
 use super::Value;
 
@@ -69,15 +70,15 @@ impl<'a> Ctx<'a> {
     /// (`ops`, `sections`, `numbering`, ...): `f` runs on a copy, and what it did to the
     /// pages and what they hold becomes typed ops ([`project_ops`]) that are recorded and
     /// applied. A failing `f` changes nothing; so does a change that typed ops do not
-    /// express (the fields of the project besides its pages): that is an error, never a
+    /// express (the fields of the project besides its pages and the side tables of `engine::Table`): that is an error, never a
     /// silent `Legacy` op, so a command that needs it uses [`Ctx::legacy_edit`] until ops
     /// of its own exist.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
         let mut after = self.prj.clone();
         let result = f(&mut after)?;
-        let (typed, rest) = split(self.prj, &after);
-        if rest.is_some() {
-            return Err(openecraft_i18n::tr("The change is not expressed by typed operations yet").into());
+        let (mut typed, rest) = split(self.prj, &after);
+        if let Some(rest) = rest {
+            typed.extend(table_ops(&rest).ok_or_else(|| openecraft_i18n::tr("The change is not expressed by typed operations yet").to_string())?);
         }
         *self.prj = after;
         self.ops.extend(typed.into_iter().map(Op::Typed));

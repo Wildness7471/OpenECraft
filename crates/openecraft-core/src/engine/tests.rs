@@ -130,3 +130,19 @@ fn a_command_not_marked_typed_may_produce_a_legacy_op() {
     let mut e = engine().with_typed(&["other"]);
     assert!(e.apply(set_id(A, 1, 2)).is_ok());
 }
+
+#[test]
+fn a_table_op_replaces_a_table_and_is_refused_when_it_changed_meanwhile() {
+    let mut e = engine();
+    let mut x = e.project().xref.clone();
+    x.prefix = "@".into();
+    let op = TypedOp::SetTable { before: Table::CrossRefs(e.project().xref.clone()), after: Table::CrossRefs(x) };
+    let txn = Txn::new(A, Origin::Cli, "set_cross_references", 10, vec![Op::Typed(op)]);
+    let before = e.project().clone();
+    e.apply(txn.clone()).unwrap();
+    assert_eq!(e.project().xref.prefix, "@");
+    // Applied again, the table is not what the op expects any more.
+    assert_eq!(e.apply(txn), Err(EngineError::Stale("xref".into())));
+    e.undo(A, 11).unwrap();
+    assert_eq!(*e.project(), before);
+}

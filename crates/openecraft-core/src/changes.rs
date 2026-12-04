@@ -102,6 +102,9 @@ impl ChangeSet {
                 &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
                 parent => page(self, *parent),
             },
+            TypedOp::SetTable { before, .. } => {
+                self.0.insert(Input::Area(before.name()));
+            }
         }
     }
 

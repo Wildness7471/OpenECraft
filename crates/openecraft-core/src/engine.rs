@@ -8,6 +8,7 @@ mod ctx;
 mod log;
 mod object;
 mod op;
+mod table;
 mod txn;
 
 use std::collections::BTreeMap;
@@ -16,6 +17,7 @@ use crate::model::Project;
 
 pub use ctx::{project_ops, Ctx};
 pub use object::{copy_objects, find, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
+pub use table::{table_ops, Table};
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};

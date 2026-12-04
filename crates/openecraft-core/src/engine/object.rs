@@ -401,6 +401,8 @@ pub enum TypedOp {
     Move { object: u64, from: Place, to: Place },
     /// Moves an object within its parent.
     Reorder { object: u64, parent: u64, from: usize, to: usize },
+    /// Replaces a side table of the project (sections, cross reference settings, structure definitions); `before` is what it must be now.
+    SetTable { before: super::table::Table, after: super::table::Table },
 }
 
 impl TypedOp {
@@ -433,6 +435,7 @@ impl TypedOp {
             TypedOp::Update { object, page, before, after } => TypedOp::Update { object: *object, page: *page, before: after.clone(), after: before.clone() },
             TypedOp::Move { object, from, to } => TypedOp::Move { object: *object, from: *to, to: *from },
             TypedOp::Reorder { object, parent, from, to } => TypedOp::Reorder { object: *object, parent: *parent, from: *to, to: *from },
+            TypedOp::SetTable { before, after } => TypedOp::SetTable { before: after.clone(), after: before.clone() },
         }
     }
 
@@ -470,6 +473,7 @@ impl TypedOp {
                 // The target index counts after the object left its place.
                 relocate(p, *object, at, Place { parent: *parent, index: *to })
             }
+            TypedOp::SetTable { before, after } => super::table::apply(p, before, after),
         }
     }
 
@@ -481,6 +485,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
+            TypedOp::SetTable { .. } => Vec::new(),
         }
     }
 }

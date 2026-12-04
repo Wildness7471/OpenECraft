@@ -4,7 +4,8 @@
 use crate::builtin::common::{editable, page_index, xy, PAGE};
 use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Info, Plugin, Registry};
-use super::{add_commands, info, Spec};
+use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
+use crate::builtin::common::via_edit;
 use openecraft_core::geom::{p, P};
 use openecraft_core::model::Project;
 use openecraft_core::page_tree::{self, Level};
@@ -21,7 +22,8 @@ impl Plugin for Structure {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)
+        add_commands(reg, COMMANDS)?;
+        add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
 
@@ -33,24 +35,6 @@ pub static COMMANDS: &[Spec] = &[
         run: list_structure,
     },
     Spec {
-        name: "define_structure",
-        help: tr_const!("Defines a structure identifier or a code of a page aspect (document kind) or changes its description"),
-        params: &[
-            ASPECT,
-            param("id", Kind::Str, tr_const!("Identifier, e.g. A1 or CAB1")),
-            optional("description", Kind::Str, tr_const!("Description")),
-            optional("before", Kind::Str, tr_const!("Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end")),
-            optional("scheme", Kind::Str, tr_const!("Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)")),
-        ],
-        run: define_structure,
-    },
-    Spec {
-        name: "remove_structure",
-        help: tr_const!("Removes the definition of a structure identifier (pages and devices keep it)"),
-        params: &[ASPECT, param("id", Kind::Str, tr_const!("Identifier"))],
-        run: remove_structure,
-    },
-    Spec {
         name: "rename_structure",
         help: tr_const!("Renames a structure identifier in the whole project: pages, devices, cables, definition and work areas"),
         params: &[
@@ -60,48 +44,6 @@ pub static COMMANDS: &[Spec] = &[
             optional("merge", Kind::Bool, tr_const!("Allow renaming onto an identifier in use: both become one")),
         ],
         run: rename_structure,
-    },
-    Spec {
-        name: "tidy_structure",
-        help: tr_const!("Defines all identifiers in use and / or removes the definitions nobody uses"),
-        params: &[
-            optional("define_used", Kind::Bool, tr_const!("Define the identifiers in use (default: true)")),
-            optional("remove_unused", Kind::Bool, tr_const!("Remove unused definitions (default: false)")),
-        ],
-        run: tidy_structure,
-    },
-    Spec {
-        name: "set_structure_aspects",
-        help: tr_const!("Sets the aspects the pages use"),
-        params: &[param("aspects", Kind::Str, tr_const!("Aspects separated by commas, e.g. function,location,document (document: the document kind & of the page designation; leaving it out removes its codes)"))],
-        run: set_aspects,
-    },
-    Spec {
-        name: "set_page_tree",
-        help: tr_const!("Sets the levels of the page tree (navigator, PDF bookmarks, table of contents, sorting) and what page numbers count in"),
-        params: &[
-            optional("levels", Kind::Str, tr_const!("Aspects separated by commas, e.g. function,location,document; empty: one level per page designation")),
-            optional("numbers", Kind::Str, tr_const!("per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)")),
-        ],
-        run: set_page_tree,
-    },
-    Spec {
-        name: "set_work_area",
-        help: tr_const!("Creates or changes a work area: only the pages and devices of its structure are shown"),
-        params: &[
-            param("name", Kind::Str, tr_const!("Name of the work area")),
-            optional("function", Kind::Str, tr_const!("Function filter (= A1, A*; empty = any)")),
-            optional("installation", Kind::Str, tr_const!("Installation site filter (++)")),
-            optional("location", Kind::Str, tr_const!("Location filter (+)")),
-            optional("product", Kind::Str, tr_const!("Product filter (-)")),
-        ],
-        run: set_work_area,
-    },
-    Spec {
-        name: "delete_work_area",
-        help: tr_const!("Deletes a work area"),
-        params: &[param("name", Kind::Str, tr_const!("Name of the work area"))],
-        run: delete_work_area,
     },
     Spec {
         name: "list_structure_boxes",
@@ -149,6 +91,74 @@ pub static COMMANDS: &[Spec] = &[
         run: update_structure_box,
     },
 ];
+
+/// The commands that change the structure definitions: what they do to the project is typed ops (`Ctx::edit`; the
+/// definitions are the `structures` table). `rename_structure` and the structure boxes let devices follow (renaming them
+/// reaches the whole project) and are not typed yet.
+pub static CTX_COMMANDS: &[CtxSpec] = &[
+    CtxSpec {
+        name: "define_structure",
+        help: tr_const!("Defines a structure identifier or a code of a page aspect (document kind) or changes its description"),
+        params: &[
+            ASPECT,
+            param("id", Kind::Str, tr_const!("Identifier, e.g. A1 or CAB1")),
+            optional("description", Kind::Str, tr_const!("Description")),
+            optional("before", Kind::Str, tr_const!("Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end")),
+            optional("scheme", Kind::Str, tr_const!("Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)")),
+        ],
+        run: define_structure,
+    },
+    CtxSpec {
+        name: "remove_structure",
+        help: tr_const!("Removes the definition of a structure identifier (pages and devices keep it)"),
+        params: &[ASPECT, param("id", Kind::Str, tr_const!("Identifier"))],
+        run: remove_structure,
+    },
+    CtxSpec {
+        name: "tidy_structure",
+        help: tr_const!("Defines all identifiers in use and / or removes the definitions nobody uses"),
+        params: &[
+            optional("define_used", Kind::Bool, tr_const!("Define the identifiers in use (default: true)")),
+            optional("remove_unused", Kind::Bool, tr_const!("Remove unused definitions (default: false)")),
+        ],
+        run: tidy_structure,
+    },
+    CtxSpec {
+        name: "set_structure_aspects",
+        help: tr_const!("Sets the aspects the pages use"),
+        params: &[param("aspects", Kind::Str, tr_const!("Aspects separated by commas, e.g. function,location,document (document: the document kind & of the page designation; leaving it out removes its codes)"))],
+        run: set_aspects,
+    },
+    CtxSpec {
+        name: "set_page_tree",
+        help: tr_const!("Sets the levels of the page tree (navigator, PDF bookmarks, table of contents, sorting) and what page numbers count in"),
+        params: &[
+            optional("levels", Kind::Str, tr_const!("Aspects separated by commas, e.g. function,location,document; empty: one level per page designation")),
+            optional("numbers", Kind::Str, tr_const!("per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)")),
+        ],
+        run: set_page_tree,
+    },
+    CtxSpec {
+        name: "set_work_area",
+        help: tr_const!("Creates or changes a work area: only the pages and devices of its structure are shown"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the work area")),
+            optional("function", Kind::Str, tr_const!("Function filter (= A1, A*; empty = any)")),
+            optional("installation", Kind::Str, tr_const!("Installation site filter (++)")),
+            optional("location", Kind::Str, tr_const!("Location filter (+)")),
+            optional("product", Kind::Str, tr_const!("Product filter (-)")),
+        ],
+        run: set_work_area,
+    },
+    CtxSpec {
+        name: "delete_work_area",
+        help: tr_const!("Deletes a work area"),
+        params: &[param("name", Kind::Str, tr_const!("Name of the work area"))],
+        run: delete_work_area,
+    },
+];
+
+via_edit!(define_structure => define_structure_in, remove_structure => remove_structure_in, tidy_structure => tidy_structure_in, set_aspects => set_aspects_in, set_page_tree => set_page_tree_in, set_work_area => set_work_area_in, delete_work_area => delete_work_area_in);
 
 const BOX_FUNCTION: Param = optional("function", Kind::Str, tr_const!("Function (=) the box sets; empty = inherited"));
 const BOX_INSTALLATION: Param = optional("installation", Kind::Str, tr_const!("Installation site (++) the box sets; empty = inherited"));
@@ -215,7 +225,7 @@ fn list_structure(prj: &mut Project, _: &Args) -> Result<Value, String> {
     Ok(v)
 }
 
-fn define_structure(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn define_structure_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Level::Page(kind) = level(a)? {
         let id = structure::check_code(kind, a.req("id"))?;
         if id.is_empty() {
@@ -246,7 +256,7 @@ fn define_structure(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "identifier": aspect.format(&id), "description": description }))
 }
 
-fn remove_structure(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn remove_structure_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Level::Page(kind) = level(a)? {
         let id = structure::check_code(kind, a.req("id"))?;
         if !prj.structures.remove_code(kind.key, &id) {
@@ -290,13 +300,13 @@ fn rename_structure(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "renamed": n, "identifier": aspect.format(&new) }))
 }
 
-fn tidy_structure(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn tidy_structure_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let defined = if a.value("define_used").and_then(Value::as_bool).unwrap_or(true) { structure::define_used(prj) } else { 0 };
     let removed = if a.flag("remove_unused") { structure::remove_unused(prj) } else { 0 };
     Ok(json!({ "defined": defined, "removed": removed }))
 }
 
-fn set_aspects(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn set_aspects_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let mut aspects = Vec::new();
     let mut kinds = Vec::new();
     for key in crate::builtin::common::words(a.req("aspects")) {
@@ -314,7 +324,7 @@ fn set_aspects(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "aspects": prj.structures.aspect_keys() }))
 }
 
-fn set_page_tree(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn set_page_tree_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(levels) = a.str("levels") {
         let mut keys: Vec<String> = Vec::new();
         for key in crate::builtin::common::words(levels) {
@@ -335,7 +345,7 @@ fn set_page_tree(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(page_tree_json(prj))
 }
 
-fn set_work_area(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn set_work_area_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let name = a.req("name").trim();
     if name.is_empty() {
         return Err(tr("The name must not be empty").into());
@@ -470,7 +480,7 @@ fn update_structure_box(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(after_box_change(prj, &before, i, id))
 }
 
-fn delete_work_area(prj: &mut Project, a: &Args) -> Result<Value, String> {
+fn delete_work_area_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let name = a.req("name");
     let areas = &mut prj.structures.work_areas;
     let n = areas.len();
@@ -480,3 +490,6 @@ fn delete_work_area(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     Ok(json!({ "deleted": name }))
 }
+
+#[cfg(test)]
+mod tests;
