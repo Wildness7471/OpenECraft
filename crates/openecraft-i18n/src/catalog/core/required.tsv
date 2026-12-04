@@ -2535,6 +2535,7 @@ yellow	gelb	jaune	amarillo
 {} custom property values moved to property rows	{} Werte benutzerdefinierter Eigenschaften wurden in Eigenschaftszeilen verschoben	{} valeurs de propriétés personnalisées déplacées vers des lignes de propriétés	{} valores de propiedades personalizadas movidos a filas de propiedades
 {} differences taken over	{} Unterschiede übernommen	{} différences reprises	{} diferencias adoptadas
 {} does not fit {}: choose a part of its kind	{} passt nicht zu {}: einen Artikel seiner Art wählen	{} ne convient pas à {} : choisir un article de son type	{} no corresponde a {}: elija un artículo de su tipo
+{} does not lead to a set of objects	{} führt nicht zu einer Menge von Objekten	{} ne mène pas à un ensemble d'objets	{} no lleva a un conjunto de objetos
 {} duplicate ids renumbered	{} doppelte IDs neu nummeriert	{} ID en double renumérotés	{} ID duplicados renumerados
 {} files were changed by another program and kept as they are	{} Dateien wurden von einem anderen Programm geändert und bleiben unverändert	{} fichiers ont été modifiés par un autre programme et restent tels quels	{} archivos fueron modificados por otro programa y se conservan como están
 {} fits none of the parts of {}	{} passt zu keinem Artikel von {}	{} ne convient à aucun article de {}	{} no es compatible con ningún artículo de {}
@@ -2573,6 +2574,8 @@ yellow	gelb	jaune	amarillo
 {} is not a date	{} ist kein Datum	{} n'est pas une date	{} no es una fecha
 {} is not a number	{} ist keine Zahl	{} n'est pas un nombre	{} no es un número
 {} is not a picture or PDF file: {}	{} ist keine Bild- oder PDF-Datei: {}	{} n'est pas un fichier image ou PDF : {}	{} no es un archivo de imagen ni PDF: {}
+{} is not a position	{} ist keine Position	{} n'est pas une position	{} no es una posición
+{} is not a position in {}	{} ist keine Position in {}	{} n'est pas une position dans {}	{} no es una posición en {}
 {} is not a property of {}	{} ist keine Eigenschaft von {}	{} n'est pas une propriété de {}	{} no es una propiedad de {}
 {} is not a unit of {}	{} ist keine Einheit von {}	{} n'est pas une unité de {}	{} no es una unidad de {}
 {} is not a whole number	{} ist keine ganze Zahl	{} n'est pas un nombre entier	{} no es un número entero
@@ -2599,6 +2602,8 @@ yellow	gelb	jaune	amarillo
 {} more circuits do not fit	{} weitere Stromkreise passen nicht hin	{} autres circuits ne tiennent pas	{} circuitos más no caben
 {} mounting marks belong to items that no longer exist	{} Montagemarkierungen gehören zu Teilen, die es nicht mehr gibt	{} marques de montage appartiennent à des éléments qui n'existent plus	{} marcas de montaje pertenecen a elementos que ya no existen
 {} must be at least 1	{} muss mindestens 1 sein	{} doit être au moins 1	{} debe ser al menos 1
+{} needs a set of objects	{} braucht eine Menge von Objekten	{} requiert un ensemble d'objets	{} necesita un conjunto de objetos
+{} needs a set or a list	{} braucht eine Menge oder eine Liste	{} requiert un ensemble ou une liste	{} necesita un conjunto o una lista
 {} objects of a kind that is not known	{} Objekte einer unbekannten Art	{} objets d'un type inconnu	{} objetos de un tipo desconocido
 {} of {} passed	{} von {} bestanden	{} sur {} conformes	{} de {} aprobados
 {} of {} sheets do not fit the drawing area of their page	{} von {} Blättern passen nicht in die Zeichenfläche ihrer Seite	{} feuilles sur {} ne tiennent pas dans la zone de dessin de leur page	{} de {} hojas no caben en el área de dibujo de su página
