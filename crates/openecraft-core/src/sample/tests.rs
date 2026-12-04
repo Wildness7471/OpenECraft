@@ -282,3 +282,22 @@ fn star_delta_motor_has_a_custom_quantity_property() {
     assert_eq!(row(&Default::default()), "1.5 kW");
     assert_eq!(row(&[("user.drive_power".to_string(), "W".to_string())].into()), "1500 W");
 }
+
+#[test]
+fn star_delta_motor_has_a_block_property_with_a_format() {
+    use crate::block_format;
+    use crate::properties::{self, Object};
+    let (mut prj, _) = checked("star_delta_starter");
+    let motor = Object::Device("-M1".into());
+    let def = properties::def(&prj, "user.drive_label").expect("the block property");
+    assert!(!def.format.is_empty() && !def.format.bindings.is_empty(), "the name is bound to the drive power");
+    assert_eq!(properties::get(&prj, &motor, "user.drive_label"), "Drive 1.5 kW");
+    assert_eq!(properties::get(&prj, &Object::Device("-Q0".into()), "user.drive_label"), "no drive");
+    assert_eq!(block_format::error(&prj, &motor, "user.drive_label"), None);
+    // It is cheap, and a rename of the power keeps the label.
+    assert!(block_format::cost(&prj, def).unwrap() < block_format::EXPENSIVE_STEPS / 10);
+    let id = def.format.bindings[0].id;
+    crate::schema::rename(&mut prj, id, "user.rated_drive").unwrap();
+    assert_eq!(properties::get(&prj, &motor, "user.drive_label"), "Drive 1.5 kW");
+    assert!(properties::def(&prj, "user.drive_label").unwrap().format.text.contains("rated_drive"));
+}
