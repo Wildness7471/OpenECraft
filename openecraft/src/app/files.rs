@@ -254,12 +254,17 @@ impl App {
         let mut snapshot = self.session.snapshot(&self.plugins);
         let (e, lang) = (e.clone(), lang.map(String::from));
         let label = tr_fmt!("Exporting {}", name);
-        let (analysing, writing) = (tr("Analysing the project"), tr("Writing the file"));
+        let (analysing, writing) = (tr("Analysing the project"), tr("Making the file"));
         self.jobs.push(Job::start_with(label, ctx, move |job| {
             // Cancelling takes effect at the steps; one step itself is not interrupted.
             job.progress(0.0, analysing);
             let out = match lang.as_deref() {
-                Some(l) => export_in(&snapshot.prj, snapshot.reports.clone(), &e, l, &args),
+                Some(l) => {
+                    if job.cancelled() {
+                        return Done::Export { name, title, extension, out: Err(String::new()) };
+                    }
+                    export_in(&snapshot.prj, snapshot.reports.clone(), &e, l, &args)
+                }
                 None => {
                     let an = snapshot.analyse();
                     if job.cancelled() {

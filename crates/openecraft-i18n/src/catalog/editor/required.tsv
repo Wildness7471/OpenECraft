@@ -390,6 +390,7 @@ Cables…	Kabel…	Câbles…	Cables…
 Calculations	Berechnungen	Calculs	Cálculos
 Calling {}…	Ruft {} auf…	Appel de {}…	Llamando a {}…
 Cancel / select tool / clear selection	Abbrechen / Werkzeug wählen / Auswahl aufheben	Annuler / choisir l'outil / effacer la sélection	Cancelar / seleccionar herramienta / borrar selección
+Cancelling	Wird abgebrochen	Annulation en cours	Cancelando
 Card	Karte	Carte	Tarjeta
 Cards without station: {}	Karten ohne Station: {}	Cartes sans station : {}	Tarjetas sin estación: {}
 Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
@@ -1538,6 +1539,7 @@ Make the selected elements of this project equal to the compared ones	Die ausgew
 Maker	Hersteller	Fabricant	Fabricante
 Makes rooms on the level of the rooms found, with their doors and windows	Legt die erkannten Räume mit ihren Türen und Fenstern auf der Ebene an	Crée sur le niveau les pièces détectées, avec leurs portes et fenêtres	Crea en el nivel las salas detectadas, con sus puertas y ventanas
 Makes the current page content of the option	Macht die aktuelle Seite zum Inhalt der Option	Fait de la page actuelle un contenu de l'option	Convierte la página actual en contenido de la opción
+Making the file	Die Datei wird erstellt	Création du fichier	Creando el archivo
 Manage plugins	Plugins verwalten	Gérer les plugins	Gestionar plugins
 Management	Verwaltung	Gestion	Gestión
 Manufacturer's coordination tables	Koordinationstabellen der Hersteller	Tableaux de coordination des fabricants	Tablas de coordinación de los fabricantes
@@ -3219,7 +3221,6 @@ Wrap width (mm)	Umbruchbreite (mm)	Largeur de retour à la ligne (mm)	Ancho de a
 Write cable lengths	Kabellängen schreiben	Écrire les longueurs de câble	Escribir longitudes de cable
 Write the file for the other system; later imports detect conflicts against this export	Datei für das andere System schreiben; spätere Importe erkennen Konflikte gegenüber diesem Export	Écrire le fichier pour l'autre système ; les importations ultérieures détectent les conflits par rapport à cet export	Escribir el archivo para el otro sistema; las importaciones posteriores detectan conflictos respecto a esta exportación
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Schreibt die Längen der Kabel der Stromkreise (ihrer 3D-Wege, geschätzt, wo noch nicht verlegt) in die Kabelliste	Écrit les longueurs des câbles des circuits (de leurs tracés 3D, estimées là où ils ne sont pas encore tracés) dans la liste des câbles	Escribe las longitudes de los cables de los circuitos (de sus recorridos 3D, estimadas donde aún no están trazados) en la lista de cables
-Writing the file	Die Datei wird geschrieben	Écriture du fichier	Escribiendo el archivo
 Writing…	Schreibt…	Rédaction…	Escribiendo…
 Written by a newer version (format {}): open read-only	Von einer neueren Version geschrieben (Format {}): nur lesend geöffnet	Écrit par une version plus récente (format {}) : ouvert en lecture seule	Escrito por una versión más reciente (formato {}): abierto en solo lectura
 X from the column of the page path	X aus der Spalte des Seitenpfads	X depuis la colonne du chemin de page	X de la columna de la ruta de página

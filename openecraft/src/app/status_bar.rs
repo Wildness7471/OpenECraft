@@ -154,7 +154,9 @@ impl App {
                     } else {
                         ui.add(egui::Spinner::new().size(12.0));
                     }
-                    if ui.add(egui::Button::new(RichText::new(tr("Cancel")).small()).frame(false)).on_hover_text(tr("Stop this job at its next step")).clicked() {
+                    if job.is_cancelled() {
+                        ui.label(RichText::new(tr("Cancelling")).small().weak());
+                    } else if job.cancellable && ui.add(egui::Button::new(RichText::new(tr("Cancel")).small()).frame(false)).on_hover_text(tr("Stop this job at its next step")).clicked() {
                         job.cancel();
                     }
                     ui.separator();

@@ -1,1 +1,1 @@
-- **Exports can be cancelled:** an export that runs beside the window now shows how far it is in the status bar, with a Cancel button that stops it at its next step. The layout of the 3D view and the other long jobs of the editor run on the same cancellable jobs.
+- **Exports can be cancelled:** an export that runs beside the window now shows how far it is in the status bar, with a Cancel button that stops it at its next step. The layout of the 3D view runs on the same cancellable jobs; imports of large files still run to the end, without a Cancel button.

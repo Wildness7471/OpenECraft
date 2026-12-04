@@ -54,13 +54,10 @@ impl Runner {
         let handle = Handle { label: label.into(), shared, outcome };
         (self.spawn)(Box::new(move || {
             let done = catch_unwind(AssertUnwindSafe(|| work(&ctx)));
-            let result = if end.cancel.load(Ordering::Acquire) {
-                Outcome::Cancelled
-            } else {
-                match done {
-                    Ok(v) => Outcome::Done(v),
-                    Err(e) => Outcome::Failed(panic_text(e.as_ref())),
-                }
+            let result = match done {
+                Err(e) => Outcome::Failed(panic_text(e.as_ref())),
+                Ok(_) if end.cancel.load(Ordering::Acquire) => Outcome::Cancelled,
+                Ok(v) => Outcome::Done(v),
             };
             if let Ok(mut o) = out.lock() {
                 *o = Some(result);

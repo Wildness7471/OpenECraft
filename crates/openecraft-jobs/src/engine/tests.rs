@@ -102,6 +102,19 @@ fn a_panic_is_an_outcome() {
 }
 
 #[test]
+fn a_panic_after_a_cancel_is_still_a_failure() {
+    let (runner, wake) = runner_with_wake();
+    let (go, wait) = channel::<()>();
+    let h = runner.start("failing", move |_: &Ctx| -> u32 {
+        wait.recv().unwrap();
+        panic!("broken after cancel")
+    });
+    h.cancel();
+    go.send(()).unwrap();
+    assert_eq!(wait_for(&h, &wake), Outcome::Failed("broken after cancel".into()));
+}
+
+#[test]
 fn the_outcome_is_taken_once() {
     let runner = Runner::inline();
     let h = runner.start("adding", |_: &Ctx| 2 + 3);

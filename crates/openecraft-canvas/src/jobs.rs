@@ -2,7 +2,7 @@
 //! layout of the 3D view) runs beside it as a job of `openecraft-jobs`: [`Job::start`]
 //! starts it on another thread (the browser has none and runs the work at once), the
 //! window repaints when it reports or ends, and [`Job::take`] gives the result. A job
-//! started with [`Job::start_with`] reports progress and partial results and stops at its
+//! started with [`Job::start_with`] checks for a cancel, reports progress and partial results and stops at its
 //! next check once cancelled (`Job::cancel`). No UI code beyond the repaint; `App` keeps
 //! the jobs and applies the results.
 
@@ -19,6 +19,8 @@ pub fn runner(ctx: &egui::Context) -> Runner {
 /// A result being worked out beside the window.
 pub struct Job<T, P = ()> {
     handle: Handle<T, P>,
+    /// Whether the work checks for a cancel; the window offers Cancel only then.
+    pub cancellable: bool,
 }
 
 impl<T, P> std::ops::Deref for Job<T, P> {
@@ -31,14 +33,16 @@ impl<T, P> std::ops::Deref for Job<T, P> {
 impl<T: Send + 'static> Job<T> {
     /// Starts `work`; `ctx` repaints when it is done.
     pub fn start(label: String, ctx: &egui::Context, work: impl FnOnce() -> T + Send + 'static) -> Job<T> {
-        Job::start_with(label, ctx, move |_: &Ctx| work())
+        let mut job = Job::start_with(label, ctx, move |_: &Ctx| work());
+        job.cancellable = false;
+        job
     }
 }
 
 impl<T: Send + 'static, P: Send + 'static> Job<T, P> {
     /// Starts `work`, which reports to its [`Ctx`]; `ctx` repaints for every report.
     pub fn start_with(label: String, ctx: &egui::Context, work: impl FnOnce(&Ctx<P>) -> T + Send + 'static) -> Job<T, P> {
-        Job { handle: runner(ctx).start(label, work) }
+        Job { handle: runner(ctx).start(label, work), cancellable: true }
     }
 }
 
