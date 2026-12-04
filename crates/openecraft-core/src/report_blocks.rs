@@ -448,9 +448,14 @@ fn lineup_boxes(table: &Table, rows: &[usize]) -> Vec<LineupBox> {
 
 /// The pages of a block: (group, first row) per page.
 pub fn block_pages(prj: &Project, an: &Analysis, block: &ReportBlock) -> Vec<(Option<String>, usize)> {
+    block_pages_of(prj, an.report(prj, block.kind).as_deref(), block)
+}
+
+/// [`block_pages`] for a report table already made (none: the report is not there).
+pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock) -> Vec<(Option<String>, usize)> {
     let form = forms::report_form(prj, block.kind, &block.scheme);
-    let Some(table) = an.report(prj, block.kind) else { return vec![(None, 0)] };
-    let table = scheme_table(&table, form);
+    let Some(table) = table else { return vec![(None, 0)] };
+    let table = scheme_table(table, form);
     let per_page = page_rows(block.kind, form, form.is_none_or(|f| f.layout.is_none()) && view_graphic(block.kind, form, &block.view));
     let chunks = |n: usize| (0..n.div_ceil(per_page).max(1)).map(move |k| k * per_page);
     let gc = group_column(&table, form);

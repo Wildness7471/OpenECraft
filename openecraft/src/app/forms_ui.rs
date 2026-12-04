@@ -342,7 +342,7 @@ impl App {
             fu.scheme.clear();
             return action;
         }
-        let Some(table) = self.session.analysis.report(&self.session.prj, kind) else { return action };
+        let Some(table) = self.session.report(kind) else { return action };
         let headers: Vec<&str> = table.header_keys();
         let titles: Vec<&str> = table.header_texts();
         let stored = if fu.scheme.is_empty() {

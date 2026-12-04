@@ -435,11 +435,13 @@ impl App {
                 self.notify(ctx, tr_fmt!("{} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables", r.stations, r.networks, r.assigned, r.addresses, r.connections, r.cables));
             }
             Action::ExportAml => {
+                self.session.analysis_now(&self.plugins);
                 let text = aml::export(&self.session.prj, &self.session.analysis.netlist);
                 self.export(ctx, format!("{}.aml", self.session.prj.info.name), ("AutomationML", "aml"), text);
             }
             Action::ImportAml => self.io.open(ctx, Purpose::Aml),
             Action::ExportIec => {
+                self.session.analysis_now(&self.plugins);
                 let text = plc::global_variables(&self.session.prj, &self.session.analysis.netlist);
                 self.export(ctx, "plc_variables.st".into(), ("IEC 61131-3", "st"), text);
             }

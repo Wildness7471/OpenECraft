@@ -9,7 +9,7 @@ is in [architecture-analysis.md](architecture-analysis.md). The architecture the
 
 ```
 openecraft-query (generic engine, no dependencies) ─► openecraft-core (`changes`: input keys of a change)
-openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-canvas (`jobs`), openecraft-session (checks beside the window)
+openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-canvas (`jobs`), openecraft-session (analysis and checks beside the window)
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
@@ -270,13 +270,21 @@ refer to each other (the registry kinds take an `&Analysis`).
   notify (repaint); `Runner::inline()` runs the work at once, the path without threads, with the same results.
   `Slots` keeps one job per key, so a newer job of the key (a revision) cancels the older one. Analysis on
   workers (1.3) and the checks as a background job (1.6) are built on it; jobs on a server are 5.7.
-- Checks beside the window (roadmap 1.3, first slice): a `Session` with a runner (`Session::set_runner`, given by
-  the editor where there are threads) builds the structure of the analysis (netlists, index, wiring) in the frame
-  of an edit, as before, and runs the checks, which read everything, as a job under one `Slots` key on a copy of
-  the project and queries (`run_checks_until` asks for a cancel before each check). The issues of the analysis
-  before stay until the job of its revision and language is done (`Session::checking`); an edit starts the next job
-  and cancels the older. Without a runner (command line, MCP, the website, tests) the checks run in `refresh`.
-  Not yet beside the window: the structure of the analysis, which the views read at once, and the lazy reports.
+- Analysis beside the window (roadmap 1.3): a `Session` with a runner (`Session::set_runner`, given by the editor
+  where there are threads) builds the structure of the analysis (netlists, index, wiring, panels) as a job under
+  one `Slots` key on a copy of the project and of the queries (with the change set since their last build). The
+  job reports each step and stops at the next one once a newer revision cancelled it (`Step` progress, an unwind
+  the job catches). It also makes the tables of the reports the views asked for (`Session::report`; a report not
+  made yet is a job of its own and gives `None`, or the table before, until it is ready). Its result is adopted
+  when it is of the revision and language of the frame; the checks, which read everything, then run as a second
+  job (`run_checks_until` asks for a cancel before each check). The analysis shown is the last finished one
+  (`Session::checking` is true meanwhile), and only while the places it names (pages, symbols and pins by index)
+  still hold the same objects: `shape::of` hashes the ids and counts the analysis addresses by position, a
+  move, a text or a property edit keeps it, adding, deleting or reordering pages, devices, wires, junctions or
+  enclosures changes it and the session shows an empty analysis until the new one is adopted, so that no reader
+  looks up a place that is gone. A command that writes to the project from the analysis or exports from it
+  calls `Session::analysis_now`, which builds it at once. Without a runner (command line, MCP, the website,
+  tests) everything runs in `refresh`.
 - `crates/openecraft-canvas/src/jobs.rs` puts the thread of the editor and the repaint under it and runs work
   that would hold up the window on another thread
   (exports with an analysis of their own from `Session::snapshot`, with progress and a Cancel button in the

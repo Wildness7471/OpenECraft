@@ -214,6 +214,7 @@ pub(super) fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egu
 impl App {
     /// Applies a CSV file to the table it was exported from.
     pub(super) fn import_table(&mut self, ctx: &egui::Context, kind: TableKind, text: &str) {
+        self.session.analysis_now(&self.plugins);
         match tables::apply_csv(self.session.prj.legacy_mut(), &self.session.analysis.netlist, &self.session.analysis.open, kind, text) {
             Ok((n, problems)) if problems.is_empty() => self.notify(ctx, tr_fmt!("{} cells changed", n)),
             Ok((n, problems)) => self.notify(ctx, tr_fmt!("{} cells changed, {} problems: {}", n, problems.len(), problems.join("; "))),

@@ -39,6 +39,8 @@ pub(super) struct ReportBlocksOut {
     pub notice: Option<Result<String, String>>,
     /// Generate the pages of all blocks again.
     pub generate_all: bool,
+    /// Generate the pages of this block.
+    pub generate: Option<usize>,
     /// Ask for the project file to output the report pages to.
     pub output_target: bool,
 }
@@ -137,8 +139,13 @@ pub(super) fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi,
                 if rename && ru.name != blocks[i].name {
                     new_name = Some((blocks[i].name.clone(), ru.name.clone()));
                 }
-                let n = report_blocks::block_pages(prj, &session.analysis, &blocks[i]).len();
-                ui.weak(tr_fmt!("Generates {} pages", n));
+                // The table comes from the worker where there is one (nothing is shown until it is ready).
+                if let Some(table) = session.report(blocks[i].kind) {
+                    let n = report_blocks::block_pages_of(prj, Some(&table), &blocks[i]).len();
+                    ui.weak(tr_fmt!("Generates {} pages", n));
+                } else if session.report_pending(blocks[i].kind) {
+                    ui.spinner();
+                }
                 ui.horizontal(|ui| {
                     if icons::text_button(ui, Icon::Rotate, tr("Generate")).on_hover_text(tr("Replaces the pages of this block")).clicked() {
                         action = Some(Action::Generate(i));
@@ -173,14 +180,8 @@ pub(super) fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi,
             }
         }
         match action {
-            Some(Action::Generate(i)) => {
-                let name = session.prj.report_blocks[i].name.clone();
-                // The analysis is only read; it is moved out while the session commits.
-                let analysis = std::mem::take(&mut session.analysis);
-                let result = session.edit(Origin::Editor, "generate_report_block", |prj| report_blocks::generate(prj, &analysis, i));
-                session.analysis = analysis;
-                out.notice = Some(result.map(|n| tr_fmt!("Report block {}: {} pages generated", name, n)));
-            }
+            // The app generates them from the analysis of the project as it is now ([`App::generate_report_block`]).
+            Some(Action::Generate(i)) => out.generate = Some(i),
             Some(Action::GenerateAll) => out.generate_all = true,
             Some(Action::Delete(i)) => {
                 session.edit(Origin::Editor, "delete_report_block", |prj| _ = prj.report_blocks.remove(i));
@@ -204,6 +205,17 @@ pub(super) fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi,
 }
 
 impl App {
+    /// Generates the pages of block `i` from the analysis of the project as it is now.
+    pub(super) fn generate_report_block(&mut self, i: usize) -> Result<String, String> {
+        let Some(name) = self.session.prj.report_blocks.get(i).map(|b| b.name.clone()) else { return Err(tr_fmt!("No report block {}", i + 1)) };
+        self.session.analysis_now(&self.plugins);
+        // The analysis is only read; it is moved out while the session commits.
+        let analysis = std::mem::take(&mut self.session.analysis);
+        let result = self.session.edit(Origin::Editor, "generate_report_block", |prj| report_blocks::generate(prj, &analysis, i));
+        self.session.analysis = analysis;
+        result.map(|n| tr_fmt!("Report block {}: {} pages generated", name, n))
+    }
+
     pub(super) fn generate_report_blocks(&mut self, ctx: &egui::Context) {
         match report_blocks::generate_all_with(self.session.prj.legacy_mut(), openecraft_analysis::reports::builtin()) {
             Ok(n) => self.notify(ctx, tr_fmt!("Report blocks updated: {} pages", n)),
@@ -215,6 +227,7 @@ impl App {
     /// Writes the chosen report pages into the loaded project file.
     pub(super) fn output_reports(&mut self, ctx: &egui::Context, loaded: &io::Loaded) {
         let pages = self.report_blocks_ui.pending_output.take().unwrap_or_else(|| report_blocks::report_pages(&self.session.prj, None));
+        self.session.analysis_now(&self.plugins);
         let result = report_blocks::output_to_file(&self.session.prj, &self.session.analysis, &pages, &loaded.text())
             .and_then(|(json, n)| self.io.save_to(&loaded.name, &json).map(|_| n));
         match result {

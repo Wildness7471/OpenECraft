@@ -860,6 +860,7 @@ impl App {
             self.notify(ctx, tr_fmt!("{}: {} addresses changed", card, n));
         }
         if export {
+            self.session.analysis_now(&self.plugins);
             let csv = plc::symbol_table(&self.session.prj, &self.session.analysis.netlist);
             self.export(ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
         }

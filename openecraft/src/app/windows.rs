@@ -360,14 +360,22 @@ impl App {
                 }
             });
             ui.separator();
-            let Some(table) = self.session.analysis.report(&self.session.prj, kind) else { return };
+            let Some(table) = self.session.report(kind) else {
+                if self.session.report_pending(kind) {
+                    ui.spinner();
+                } else {
+                    ui.weak(tr("(no entries)"));
+                }
+                return;
+            };
             egui::ScrollArea::both().id_salt("report_table").auto_shrink([false, false]).show(ui, |ui| {
                 egui::Grid::new("report").striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
                     for h in table.header_texts() {
                         ui.label(RichText::new(h).strong());
                     }
                     ui.end_row();
-                    let is_bom = kind == ReportKind::BillOfMaterials.into();
+                    // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
+                    let is_bom = kind == ReportKind::BillOfMaterials.into() && self.session.report_current(kind);
                     let bom = if is_bom { openecraft_core::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
                     let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &bom, &[]);
                     // `integration::bom` leaves out the rows without a part: count the lines it keeps.
@@ -407,6 +415,7 @@ impl App {
             self.probe_bom_line(index);
         }
         if let Some(kind) = export_xlsx {
+            self.session.analysis_now(&self.plugins);
             if let Some(t) = self.session.analysis.report(&self.session.prj, kind) {
                 let title = self.report_title(kind);
                 let bytes = openecraft_core::xlsx::write(&[(title.clone(), t.sheet_rows())]);
@@ -415,6 +424,7 @@ impl App {
             }
         }
         if let Some(kind) = export {
+            self.session.analysis_now(&self.plugins);
             if let Some(t) = self.session.analysis.report(&self.session.prj, kind) {
                 let csv = t.to_csv_bom();
                 let name = format!("{}.csv", self.report_title(kind).replace(' ', "_").to_lowercase());

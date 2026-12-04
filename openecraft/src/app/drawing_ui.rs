@@ -677,6 +677,7 @@ impl App {
             *c = cd;
         }
         if changed || reapply {
+            self.session.analysis_now(&self.plugins);
             conndef::apply(self.session.prj.legacy_mut(), &self.session.analysis.open, pi, id);
         }
     }
@@ -1178,6 +1179,7 @@ impl App {
             self.editor.selection = wires.iter().filter(|w| w.0 == self.session.page).map(|w| w.1).collect();
         }
         if let Some((pg, wid)) = define {
+            self.session.analysis_now(&self.plugins);
             if let Some(w) = self.session.prj.pages[pg].wires.iter().find(|w| w.id == wid) {
                 let mid = openecraft_core::geom::p((w.a.x + w.b.x) / 2.0, (w.a.y + w.b.y) / 2.0);
                 let mut cd = conndef::adopt(&self.session.prj, &self.session.analysis.open, pg, mid);
