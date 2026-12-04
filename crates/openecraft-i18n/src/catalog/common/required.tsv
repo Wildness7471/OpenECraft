@@ -853,6 +853,7 @@ yes	ja	oui	sí
 {} is not a PNG or JPEG image	{} ist kein PNG- oder JPEG-Bild	{} n'est pas une image PNG ou JPEG	{} no es una imagen PNG o JPEG
 {} is not a room	{} ist kein Raum	{} n'est pas une salle	{} no es una sala
 {} mm	{} mm	{} mm	{} mm
+{} must not be negative	{} darf nicht negativ sein	{} ne doit pas être négatif	{} no debe ser negativo
 {} parts	{} Artikel	{} articles	{} artículos
 {} symbols	{} Symbole	{} symboles	{} símbolos
 {} users	{} Benutzer	{} utilisateurs	{} usuarios

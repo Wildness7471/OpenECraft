@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} is the source language	{} is de brontaal
 {} must be at least {}	{} moet minstens {} zijn
 {} must be between {} and {}	{} moet tussen {} en {} liggen
-{} must not be negative	{} mag niet negatief zijn
 {} of job {} changed since the hand-off	{} van opdracht {} is gewijzigd sinds de overdracht
 {} segments need {} bends	{} segmenten hebben {} buigingen nodig
 {} would stand outside the room {}	{} zou buiten ruimte {} staan

@@ -1845,7 +1845,6 @@ z of the foot of the rod in the floor plan of the building, mm	z des Fußes der 
 {} must be between 0 and 1	{} muss zwischen 0 und 1 liegen	{} doit être compris entre 0 et 1	{} debe estar entre 0 y 1
 {} must be between {} and {}	{} muss zwischen {} und {} liegen	{} doit être compris entre {} et {}	{} debe estar entre {} y {}
 {} must lie between {} and {}	{} muss zwischen {} und {} liegen	{} doit être compris entre {} et {}	{} debe estar entre {} y {}
-{} must not be negative	{} darf nicht negativ sein	{} ne doit pas être négatif	{} no debe ser negativo
 {} of job {} changed since the hand-off	{} von Auftrag {} hat sich seit der Übergabe geändert	{} de l'ordre {} a changé depuis le transfert	{} de la orden {} ha cambiado desde la entrega
 {} segments need {} bends	{} Abschnitte brauchen {} Biegungen	{} segments nécessitent {} pliages	{} tramos necesitan {} dobleces
 {} would stand outside the room {}	{} würde außerhalb des Raums {} stehen	{} se trouverait hors de la salle {}	{} quedaría fuera de la sala {}

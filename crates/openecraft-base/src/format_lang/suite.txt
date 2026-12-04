@@ -558,8 +558,8 @@ step(40, 10, 1.5, 16, 2.5)
 => error: Syntax error in the formula at "
 
 ## an unknown function
-cos(1)
-=> error: Unknown function cos in the formula
+cosine(1)
+=> error: Unknown function cosine in the formula
 
 ## the wrong number of values
 sqrt(1, 2)
@@ -627,3 +627,517 @@ match 0 degC { -5 degC .. 40 degC => "in", _ => "out" }
 ## a number too large for a number is a syntax error
 1e999
 => error: at 1e999
+
+# ----------------------------------------------------------------- the function library
+
+# Text
+
+## upper case
+upper("abc äö")
+=> ABC ÄÖ
+
+## lower case
+lower("ABC Ä")
+=> abc ä
+
+## title case
+title("hello wORLD-foo 2nd")
+=> Hello World-Foo 2nd
+
+## trim takes the white space at both ends
+"[" & trim("  a b  ") & "]"
+=> [a b]
+
+## length counts characters
+length("häuser")
+=> 6
+
+## the length of a number is the length of its text
+length(1.50)
+=> 3
+
+## part from a start with a length
+part("abcdef", 2, 3)
+=> bcd
+
+## part without a length goes to the end
+part("abcdef", 4)
+=> def
+
+## part beyond the end is empty
+part("abc", 5, 2) & "|"
+=> |
+
+## part starts at 1
+part("abc", 0)
+=> error: must be at least 1
+
+## left and right
+left("abcdef", 2) & right("abcdef", 2) & left("ab", 9) & right("ab", 9)
+=> abefabab
+
+## a count must not be negative
+left("abc", -1)
+=> error: must not be negative
+
+## a count must be a whole number
+left("abc", 1.5)
+=> error: not a whole number
+
+## pad fills a number with zeros
+pad(7, 3)
+=> 007
+
+## pad puts the zeros after the minus sign of a number
+pad(-5, 3) & "," & pad(5, 3) & "," & pad(-12345, 3)
+=> -005,005,-12345
+
+## pad takes another fill character
+pad("ab", 5, "*")
+=> ***ab
+
+## a text that is long enough is not padded
+pad("abcd", 2)
+=> abcd
+
+## pad_left and pad_right
+"|" & pad_left("ab", 4) & "|" & pad_right("ab", 4, ".") & "|"
+=> |  ab|ab..|
+
+## the fill is one character
+pad("a", 3, "xy")
+=> error: must be one character
+
+## a padded text is not longer than a value may be
+pad("x", 200000)
+=> error: longer than
+
+## repeat
+repeat("ab", 3) & "|" & repeat("ab", 0) & "|"
+=> ababab||
+
+## repeat does not make a text longer than a value may be
+repeat("ab", 100000)
+=> error: longer than
+
+## searching in a text
+starts_with("abc", "ab") & ends_with("abc", "bc") & contains("abc", "d") & contains("abc", "")
+=> truetruefalsetrue
+
+## the position of a text in another
+index_of("hello", "l") & "," & index_of("hello", "l", 4) & "," & index_of("hello", "z") & "," & index_of("hällo", "l") & "," & index_of("abc", "")
+=> 3,4,0,3,0
+
+## how often a text stands in another
+count_of("banana", "an") & "," & count_of("aaa", "aa") & "," & count_of("abc", "")
+=> 2,1,0
+
+## split gives a list
+split("a,b,c", ",")
+type: list
+=> a, b, c
+
+## split gives the nth part
+split("a,b,c", ",", 2) & split("a,b", ",", 5) & "|" & split("a,b", ",", 0) & "|"
+=> b||
+
+## split with an empty separator gives the characters
+split("abc", "", 3)
+=> c
+
+## a wildcard match
+like("OEC-123", "OEC-*") & like("abc", "a?c") & like("abc", "a?d") & like("abc", "*b*") & like("ab", "a") & like("", "*")
+=> truetruefalsetruefalsetrue
+
+## a wildcard match goes back to the last star
+like("aXbXXc", "a*X*c") & like("mississippi", "*iss*pi") & like("ab", "*a")
+=> truetruefalse
+
+## a wildcard match ignoring case
+ilike("ABC", "a*c") & like("ABC", "a*c")
+=> truefalse
+
+## numbers by a pattern
+format(1234.5, "#,##0.00") & "|" & format(0.5, "0.00") & "|" & format(0.5, "#.##") & "|" & format(7, "0000") & "|" & format(2.5, "0")
+=> 1,234.50|0.50|.5|0007|3
+
+## negative numbers and text around the places
+format(-1234.567, "#,##0.0") & "|" & format(12.3, "No. 000") & "|" & format(0.256, "0.0%") & "|" & format(-0.04, "0.0")
+=> -1,234.6|No. 012|25.6%|0.0
+
+## a number pattern with optional decimals
+format(1.5, "0.0#") & "|" & format(1.25, "0.0#") & "|" & format(1234567, "#,###")
+=> 1.5|1.25|1,234,567
+
+## a pattern without places is no pattern
+format(1, "abc")
+=> error: is not valid
+
+## a text is no number
+format("x", "0")
+=> error: is not a number
+
+## nothing to format is nothing
+format(empty, "0.00") & "|"
+=> |
+
+## a quantity by a pattern in another unit
+format(10 A, "0.00 mA") & "|" & format(1500 mA, "0.0 A") & "|" & format(1500 mA, "0.0")
+=> 10000.00 mA|1.5 A|1500.0 mA
+
+## a quantity in the unit it was written in, and a unit that is not its own
+format(10 A, "0.0 V")
+=> error: is not a unit of
+
+## a misspelled unit is an error, not a wrong label
+format(10 A, "0.0 Ma")
+=> error: is not a unit of
+
+## a date property comes as text
+in: r = "2026-12-01"
+in: t = "2026-12-01T10:30"
+format(r, "dd.MM.yyyy") & "," & format(t, "yyyy-MM-dd") & "," & format("2026-12-01", "d/M/yy")
+=> 01.12.2026,2026-12-01,1/12/26
+
+## digits of a quantity keep its unit
+digits(2.5 mA, 1) & "|" & digits(2.54 mA, 1)
+=> 2.5 mA|2.5 mA
+
+## digits
+digits(3.14159, 2) & "|" & digits(2, 3) & "|" & digits(2.5, 0) & "|" & digits(0.04, 1)
+=> 3.14|2|3|0
+
+## a multilingual text in one language
+lang("de_DE@Eingang;en_US@Input;", "en") & "," & lang("de_DE@Eingang;en_US@Input;", "de") & "," & lang("de_DE@Eingang;en_US@Input;", "en-GB") & "," & lang("de_DE@Eingang;en_US@Input;", "fr") & "|"
+=> Input,Eingang,Input,|
+
+## the text of a language of a country wins
+lang("en_GB@Lift;en_US@Elevator;", "en_US") & "," & lang("en_GB@Lift;en_US@Elevator;", "en")
+=> Elevator,Lift
+
+## the language neutral text and all languages
+lang("??_??@Q1;de_DE@Eingang;", "neutral") & "," & lang("de_DE@Eingang;en_US@Input;", "all")
+=> Q1,Eingang, Input
+
+## an EPLAN value with a double slash and braces
+lang("??_??@{{LOGO!}};//??_??@LOGO!;", "neutral") & "," & lang("{{x}}", "de")
+=> LOGO!,{{x}}
+
+## a text that is not multilingual is the same in every language
+lang("plain; text", "de")
+=> plain; text
+
+## a semicolon inside a text of a language
+lang("en_US@a;b;de_DE@c;", "en")
+=> a;b
+
+# Mathematics
+
+## the constants
+format(pi, "0.00000") & "|" & format(e, "0.00000")
+=> 3.14159|2.71828
+
+## exp and ln
+exp(0) & "," & exp(1) & "," & ln(1) & "," & ln(e)
+=> 1,2.718282,0,1
+
+## ln of zero is an error
+ln(0)
+=> error: no finite result
+
+## ln of a negative number is an error
+ln(-1)
+=> error: no finite result
+
+## log to the base 10, 2 and another
+log(1000) & "," & log(8, 2) & "," & log(81, 3) & "," & log(1)
+=> 3,3,4,0
+
+## log to the base 1 is an error
+log(10, 1)
+=> error: no finite result
+
+## trigonometry takes radians
+sin(0) & "," & format(sin(pi / 2), "0.0") & "," & format(cos(pi), "0.0") & "," & format(tan(pi / 4), "0.0")
+=> 0,1.0,-1.0,1.0
+
+## trigonometry takes angles
+format(sin(90 deg), "0.000") & "," & format(cos(60 deg), "0.000") & "," & format(sin(1.5707963267948966 rad), "0.000")
+=> 1.000,0.500,1.000
+
+## the inverse functions
+format(asin(1), "0.0000") & "," & format(acos(0.5), "0.0000") & "," & format(atan(1), "0.0000") & "," & format(atan2(1, 1), "0.0000") & "," & format(atan2(1, -1), "0.0000")
+=> 1.5708,1.0472,0.7854,0.7854,2.3562
+
+## asin outside its range is an error
+asin(2)
+=> error: no finite result
+
+## a current is no angle
+sin(5 A)
+=> error: is not an angle
+
+## degrees and radians
+deg(pi) & "," & format(rad(180), "0.00000") & "," & format(rad(90 deg), "0.00000") & "," & deg(rad(45)) & "," & deg(90 deg)
+=> 180,3.14159,1.57080,45,90
+
+## trunc goes toward zero
+trunc(-2.7) & "," & trunc(2.9) & "," & trunc(2.9 mm)
+=> -2,2,2 mm
+
+## rounding half to even
+round_even(2.5) & "," & round_even(3.5) & "," & round_even(-2.5) & "," & round_even(1.25, 1) & "," & round_even(2.675, 2)
+=> 2,4,-2,1.2,2.68
+
+## rounding half up
+round(2.5) & "," & round(-2.5) & "," & round(1.25, 1)
+=> 3,-3,1.3
+
+## rounding to a step
+round_to(7.3, 0.5) & "," & round_to(7.2, 0.5) & "," & round_to(23 mm, 5 mm) & "," & round_to(17, 5) & "," & round_to(-7.3, 0.5)
+=> 7.5,7,25 mm,15,-7.5
+
+## rounding to a step of zero is an error
+round_to(1, 0)
+=> error: Division by zero
+
+## rounding to a step of another kind is an error
+round_to(1 A, 1 V)
+=> error: Cannot calculate
+
+## clamp
+clamp(15, 0, 10) & "," & clamp(-1, 0, 10) & "," & clamp(5, 0, 10) & "," & clamp(12 A, 0 A, 10 A)
+=> 10,0,5,10 A
+
+## clamp with the limits the wrong way round
+clamp(1, 5, 0)
+=> error: is above the upper limit
+
+## the greatest common divisor
+gcd(12, 18) & "," & gcd(12, 18, 8) & "," & gcd(0, 0) & "," & gcd(-4, 6)
+=> 6,2,0,2
+
+## gcd takes at least two values
+gcd(7)
+=> error: Wrong number of values for gcd
+
+## gcd takes whole numbers
+gcd(1.5, 2)
+=> error: not a whole number
+
+## the least common multiple
+lcm(4, 6) & "," & lcm(4, 6, 10) & "," & lcm(0, 5)
+=> 12,60,0
+
+## a least common multiple that is too large is an error
+lcm(99999999999, 99999999998)
+=> error: no finite result
+
+## equal within a tolerance
+near(1.0, 1.04, 0.05) & near(1, 1.1, 0.05) & near(230 V, 232 V, 5 V) & near(230 V, 240 V, 5 V) & near(700 mA, 0.7 A, 0 A)
+=> truefalsetruefalsetrue
+
+## a tolerance is not negative
+near(1, 2, -1)
+=> error: must not be negative
+
+## a quantity is not near a number
+near(1 A, 1, 1)
+=> error: Cannot calculate
+
+## equal within a percentage
+near_percent(100, 104, 5) & near_percent(100, 110, 5) & near_percent(10 A, 10.4 A, 5)
+=> truefalsetrue
+
+## logic with every function
+nand(true, true) & nand(true, false) & nand(1, 1, 0) & nor(false, false) & nor(true, false) & xnor(true, true) & xnor(true, false) & implies(true, false) & implies(false, false) & implies(true, true)
+=> falsetruetruetruefalsetruefalsefalsetruetrue
+
+## logic on empty values and numbers
+nor(empty, 0) & xnor(0, "") & implies("", 1)
+=> truetruetrue
+
+## a table of pairs
+lookup([["PE", "green-yellow"], ["N", "blue"]], "N") & "," & lookup([[1, "a"], [2, "b"]], 2) & "," & lookup([[1, "a"]], 3, "other")
+=> blue,b,other
+
+## a lookup of a key that is not in the table is an error
+lookup([[1, "a"]], 3)
+=> error: is not in the table
+
+## a table is a list of pairs
+lookup("x", 1)
+=> error: list of pairs
+
+## a table of something else than pairs
+lookup([1, 2], 1)
+=> error: list of pairs
+
+## the first key that matches wins
+lookup([[1, "a"], [1, "b"]], 1)
+=> a
+
+# Errors
+
+## on_error gives the fallback of a failed calculation
+on_error(1 / 0, 5)
+=> 5
+
+## on_error gives the value of a calculation that works
+on_error(1 + 1, 5)
+=> 2
+
+## on_error catches an unknown name and a wrong call
+on_error(nothing, "none") & on_error(upper(), "x")
+=> nonex
+
+## on_error inside on_error
+on_error(on_error(1 / 0, 1 / 0), 7)
+=> 7
+
+## on_error does not evaluate the fallback of a value that works
+on_error(1, 1 / 0)
+=> 1
+
+## the fallback of on_error may fail too
+on_error(1 / 0, 1 / 0)
+=> error: Division by zero
+
+## on_error leaves the other values of a join alone
+join(",", "a", on_error(1 / 0, "b"), "c")
+=> a,b,c
+
+## on_error drops what a join had collected when its value fails
+"x" & on_error(join(",", "a", 1 / 0), "z") & "y"
+=> xzy
+
+## on_error reads a let variable in its fallback
+let a = 2
+on_error(a / 0, a)
+=> 2
+
+## on_error does not catch the step budget
+budget: 6
+on_error([1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 0)
+=> error: more than 6 steps
+
+## on_error takes two values
+on_error(1)
+=> error: Wrong number of values for on_error
+
+# Units
+
+## convert to another unit of the group
+convert(10 A, "mA")
+type: quantity
+=> 10000 mA
+
+## convert back
+convert(1500 mA, "A") & "," & convert(1 m, "mm") & "," & convert(20 degC, "K")
+=> 1.5 A,1000 mm,293.15 K
+
+## a quantity of another group has no such unit
+convert(10 A, "V")
+=> error: is not a unit of
+
+## a number has no unit to convert
+convert(5, "A")
+=> error: has no unit
+
+## the unit of a quantity
+unit_of(10 mA) & "," & unit_of(2.5 mm²) & "," & unit_of(5) & "|"
+=> mA,mm2,|
+
+## the number of a quantity in its unit
+value_of(10 mA) & "," & value_of(2.5 mm²) & "," & value_of(7) & "," & value_of(convert(1 A, "mA"))
+=> 10,2.5,7,1000
+
+## calculating with a converted quantity
+convert(1 A, "mA") + 500 mA
+=> 1500 mA
+
+# Dates
+
+## a date from numbers
+date(2026, 12, 2)
+type: date
+=> 2026-12-02
+
+## a date from a text
+date("2026-12-02") = date(2026, 12, 2) and date("2026-12-02T10:30") = date(2026, 12, 2)
+=> true
+
+## a date that does not exist is an error
+date("2026-02-30")
+=> error: is not a date
+
+## a month that does not exist
+date(2026, 13, 1)
+=> error: is not a date
+
+## a leap day only exists in a leap year
+date(2024, 2, 29) & "," & date(1900, 2, 28) & "," & on_error(date(1900, 2, 29), "no")
+=> 2024-02-29,1900-02-28,no
+
+## the parts of a date
+year(date(2026, 12, 2)) & "," & month(date(2026, 12, 2)) & "," & day(date(2026, 12, 2))
+=> 2026,12,2
+
+## the weekday of a date, Monday is 1
+weekday(date(2026, 12, 2)) & "," & weekday(date(2026, 12, 6)) & "," & weekday(date(1970, 1, 1)) & "," & weekday(date(1969, 12, 31))
+=> 3,7,4,3
+
+## the day of the year
+day_of_year(date(2026, 12, 2)) & "," & day_of_year(date(2024, 12, 31)) & "," & day_of_year(date(2026, 1, 1))
+=> 336,366,1
+
+## the days between two dates
+days_between(date(2026, 1, 1), date(2026, 12, 2)) & "," & days_between(date(2026, 12, 2), date(2026, 1, 1)) & "," & days_between("2026-01-01", "2026-01-31")
+=> 335,-335,30
+
+## the difference of a text is no date
+days_between("soon", date(2026, 1, 1))
+=> error: is not a date
+
+## adding days
+add_days(date(2026, 12, 30), 3) & "," & add_days(date(2026, 3, 1), -1) & "," & add_days(date(2024, 2, 28), 1)
+=> 2027-01-02,2026-02-28,2024-02-29
+
+## adding months keeps the last day of a short month
+add_months(date(2026, 1, 31), 1) & "," & add_months(date(2024, 1, 31), 1) & "," & add_months(date(2026, 11, 15), 3) & "," & add_months(date(2026, 3, 31), -1) & "," & add_months(date(2026, 1, 15), -13)
+=> 2026-02-28,2024-02-29,2027-02-15,2026-02-28,2024-12-15
+
+## adding years
+add_years(date(2024, 2, 29), 1) & "," & add_years(date(2024, 2, 29), 4) & "," & add_years(date(2026, 6, 1), -1)
+=> 2025-02-28,2028-02-29,2025-06-01
+
+## a date outside the years of the calendar
+add_years(date(9999, 1, 1), 1)
+=> error: outside the years
+
+## dates compare
+in: a = date(2026, 1, 1)
+in: b = date(2026, 2, 1)
+a < b and min(b, a) = a and max(b, a) = b
+=> true
+
+## a date from the model
+in: d = date(2026, 12, 2)
+format(d, "dd.MM.yyyy") & "," & format(d, "d/M/yy") & "," & format(d, "yyyy-MM-dd 'week' E") & "," & format(d, "DDD") & "," & format(add_days(d, 40), "yyyy-MM-dd")
+=> 02.12.2026,2/12/26,2026-12-02 week 3,336,2027-01-11
+
+## a date pattern with a letter that has no meaning
+format(date(2026, 1, 1), "yyyy-MMM")
+=> error: is not part of a date pattern
+
+## a date pattern with an open quote
+format(date(2026, 1, 1), "yyyy 'x")
+=> error: is not closed
+
+## a date pattern with a quoted apostrophe
+format(date(2026, 1, 1), "yyyy ''yy")
+=> 2026 '26
+
+## functions know their number of values
+upper("a", "b")
+=> error: Wrong number of values for upper

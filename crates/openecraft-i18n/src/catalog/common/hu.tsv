@@ -792,6 +792,7 @@ yes	igen
 {} exists already: pass overwrite to replace it	{} már létezik: a cseréhez adja meg az overwrite paramétert
 {} is not a PNG or JPEG image	{} nem PNG- vagy JPEG-kép
 {} mm	{} mm
+{} must not be negative	A(z) {} nem lehet negatív
 {} parts	{} alkatrész
 {} symbols	Szimbólumok: {}
 {} users	{} felhasználó

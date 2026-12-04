@@ -792,6 +792,7 @@ yes	da
 {} exists already: pass overwrite to replace it	{} există deja: indicați overwrite pentru a-l înlocui
 {} is not a PNG or JPEG image	{} nu este o imagine PNG sau JPEG
 {} mm	{} mm
+{} must not be negative	{} nu trebuie să fie negativ
 {} parts	{} articole
 {} symbols	Simboluri: {}
 {} users	{} utilizatori

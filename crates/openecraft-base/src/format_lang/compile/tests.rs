@@ -141,3 +141,35 @@ fn a_template_dialect_program_computes_all_values_of_an_if() {
     let out = compile(&parse("1 < 2").unwrap(), &options).run(&mut Reads::default(), DEFAULT_BUDGET);
     assert_eq!(out.value, Value::Num(1.0));
 }
+
+#[test]
+fn a_call_of_a_library_function_with_constant_values_is_folded() {
+    for (source, want) in [
+        ("exp(0)", Value::Num(1.0)),
+        ("gcd(12, 18)", Value::Num(6.0)),
+        ("sin(90 deg)", Value::Num(1.0)),
+        ("year(date(2026, 12, 2))", Value::Num(2026.0)),
+        ("nand(1, 1)", Value::Bool(false)),
+        ("add_days(date(2026, 12, 2), 1)", Value::Date(20_790)),
+    ] {
+        assert_eq!(program(source).ops, [Op::Const(want)], "{source}");
+    }
+}
+
+#[test]
+fn a_call_that_fails_stays_code_and_a_call_with_a_name_is_not_folded() {
+    assert!(program("ln(0)").len() > 1);
+    assert!(program("exp(a)").len() > 1);
+    assert!(program("on_error(1 / 0, 5)").len() > 1);
+    // A value that cannot fail leaves the value.
+    assert_eq!(program("on_error(2, 1 / 0)").ops, [Op::Const(Value::Num(2.0))]);
+}
+
+#[test]
+fn on_error_runs_the_fallback_only_when_the_value_fails() {
+    let p = program("on_error(b / a, b)");
+    let mut reads = Reads::with(&[("a", Value::Num(0.0)), ("b", Value::Num(4.0))]);
+    assert_eq!(run(&p, &mut reads).value, Value::Num(4.0));
+    let mut reads = Reads::with(&[("a", Value::Num(2.0)), ("b", Value::Num(4.0))]);
+    assert_eq!(run(&p, &mut reads).value, Value::Num(2.0));
+}

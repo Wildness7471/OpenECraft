@@ -792,6 +792,7 @@ yes	да
 {} exists already: pass overwrite to replace it	{} уже существует: укажите overwrite, чтобы заменить
 {} is not a PNG or JPEG image	{} не является изображением PNG или JPEG
 {} mm	{} мм
+{} must not be negative	{} не может быть отрицательным
 {} parts	Изделий: {}
 {} symbols	Символов: {}
 {} users	Пользователей: {}

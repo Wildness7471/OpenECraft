@@ -172,6 +172,74 @@ fn golden_bits_of_power_and_square_root() {
 }
 
 #[test]
+fn golden_bits_of_sine_exponential_and_logarithm() {
+    let bits = |source: &str| match evaluate(&parse(source).unwrap(), &mut Names::default(), &Options::default()).value {
+        Value::Num(x) => x.to_bits(),
+        other => panic!("{source}: {other:?}"),
+    };
+    // The bits of libm, the same natively and on wasm. (The C library of a platform differs
+    // in the last bit for some of them: `exp(1)` is ...5769 there and ...576A here.)
+    for (source, want) in [
+        ("sin(1)", 0x3FEA_ED54_8F09_0CEE),
+        ("sin(0.5)", 0x3FDE_AEE8_744B_05F0),
+        ("sin(100)", 0xBFE0_3425_B78C_4DB8),
+        ("cos(1)", 0x3FE1_4A28_0FB5_068C),
+        ("tan(1)", 0x3FF8_EB24_5CBE_E3A6),
+        ("exp(1)", 0x4005_BF0A_8B14_576A),
+        ("exp(0.5)", 0x3FFA_6129_8E1E_069C),
+        ("exp(-10)", 0x3F07_CD79_B564_7C9A),
+        ("exp(20.5)", 0x41C7_D6C4_F0BC_DD5C),
+        ("ln(2)", 0x3FE6_2E42_FEFA_39EF),
+        ("ln(10)", 0x4002_6BB1_BBB5_5516),
+        ("ln(0.001)", 0xC01B_A18A_998F_FFA0),
+        ("log(7)", 0x3FEB_0B0B_0B78_CC3F),
+        ("log(5, 3)", 0x3FF7_7088_130F_D4E5),
+        ("atan(2)", 0x3FF1_B6E1_92EB_BE44),
+        ("asin(0.3)", 0x3FD3_8015_9E14_F6FF),
+        ("atan2(1, 3)", 0x3FD4_978F_A326_9EE1),
+    ] {
+        assert_eq!(bits(source), want, "{source}");
+        // The compiled program gives the same bits.
+        let options = Options::default();
+        let out = compile(&parse(source).unwrap(), &options).run(&mut Names::default(), options.budget);
+        assert_eq!(out.value, Value::Num(f64::from_bits(want)), "{source} compiled");
+    }
+}
+
+/// The functions of the list of block properties (properties.md) that this item builds:
+/// without the regular expressions, the replacement tables, the sets and aggregates and the
+/// functions that read the model or belong to 2.32. `function_text(page_column)` reads the model
+/// and has no PR of plan 2-7 yet: it is left out here and named in the PR body.
+const LISTED: &[&str] = &[
+    "join", "lang", "pad", "round", "digits", "text", "hide_if", "upper", "lower", "title", "part", "left", "right", "trim", "pad_left", "pad_right", "repeat",
+    "length", "starts_with", "ends_with", "contains", "index_of", "split", "count_of", "format", "round_even", "round_to", "floor", "ceil", "trunc", "clamp",
+    "abs", "sqrt", "exp", "ln", "log", "min", "max", "gcd", "lcm", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "deg", "rad", "nand", "nor", "xnor",
+    "implies", "near", "near_percent", "like", "ilike", "is_empty", "coalesce", "default", "if", "on_error", "lookup", "step", "convert", "unit_of", "value_of",
+    "date", "year", "month", "day", "weekday", "day_of_year", "days_between", "add_days", "add_months", "add_years", "sep",
+];
+
+#[test]
+fn every_function_of_the_list_has_a_case_in_the_suite() {
+    let known: Vec<&str> = functions().map(|f| f.name).chain(LAZY_FUNCTIONS.iter().copied()).collect();
+    for name in LISTED {
+        assert!(known.contains(name), "{name} is listed but not a function");
+    }
+    // Every function there is, listed or not, is in the suite.
+    for name in &known {
+        assert!(SUITE.contains(&format!("{name}(")), "the suite has no case for {name}");
+    }
+    // The operators and constants of the list.
+    for word in ["mod", "rem", "div", " in [", "between", " xor ", "not "] {
+        assert!(cases().iter().any(|c| c.format.contains(word)), "the suite has no case for {word}");
+    }
+    // `pi` and `e` are names: they count as a whole word only.
+    for word in ["pi", "e"] {
+        let used = |c: &Case| c.format.split(|ch: char| !(ch.is_alphanumeric() || ch == '_')).any(|w| w == word);
+        assert!(cases().iter().any(used), "the suite has no case for {word}");
+    }
+}
+
+#[test]
 fn the_names_a_format_reads() {
     let tree = parse("let a = x + 1\nmatch y.z[w] { < a => q, _ => 0 } & a").unwrap();
     assert_eq!(names(&tree), ["x", "y", "w", "q"]);

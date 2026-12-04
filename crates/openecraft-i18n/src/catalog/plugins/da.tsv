@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} is the source language	{} er kildesproget
 {} must be at least {}	{} skal være mindst {}
 {} must be between {} and {}	{} skal ligge mellem {} og {}
-{} must not be negative	{} må ikke være negativ
 {} of job {} changed since the hand-off	{} i ordre {} er ændret siden overdragelsen
 {} segments need {} bends	{} afsnit kræver {} bukninger
 {} would stand outside the room {}	{} ville stå uden for rummet {}
