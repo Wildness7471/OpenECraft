@@ -100,8 +100,8 @@ name or one keyword, ignoring case, spaces and punctuation (`Report::matches`), 
 The tables of the reports are queries (`openecraft_core::report_queries`): kept while the
 project and the language are as they were. A report added with `reg.report(…)` reads
 everything, so its table is computed again for every analysis, as before. A report can
-declare what it reads: `reg.report(…).reads(&[Area::Pages, Area::Rest, Area::Netlist], stamp,
-|rd| …)` (or `Report::reads` and `Report::areas` of a built-in one) gives a function of a
+declare what it reads: `reg.report(…).reads(&[Area::Pages, Area::Rest, Area::Netlist], stamp, |rd| …)`
+(or `Report::reads` and `Report::areas` of a built-in one) gives a function of a
 `Reader`, whose `view(&[Area::Pages, Area::Rest])` is the project with only those areas
 (the rest is empty), and `netlist()`, `open()`, `connections()` and `index()` are what the
 analysis derived; its table is then kept while those areas, the language and the optional
