@@ -33,7 +33,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | Released pages through a revision (question 12) | #116 | `feat/released-revision` | Merged (arch/next `fce733ab`); first slice, no format change |
 | 2.7 PR 3 | #117 | `feat/format-compile` | Merged (arch/next `107370b8`); the check `expensive_formats` declares its reads |
 | 2.7 PR 4 | #119 | `feat/format-functions` | Merged (arch/next `3c158074`); `function_text` left out, needs a home |
-| 2.7 PR 5 | #120 | `feat/format-sets` | Queued at `f7ec34c2`; the set hop of a device's functions is `device_functions` (`functions` stays the built-in count); further hops listed in the PR |
+| 2.7 PR 5 | #120 | `feat/format-sets` | Merged (arch/next `3ab826e9`); the set hop of a device's functions is `device_functions` (`functions` stays the built-in count); further hops listed in the PR |
 | 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Merged (arch/next `4e819e69`); cable renames move the id too; unblocks 2.2b |
 | 1.2 (lane A's) | #113 | `perf/tracked-changes` | Building from lane A's `4d0bf0e9` |
 | 2.2b PR 1 | #122 | `feat/device-names` | Claimed (draft), building |
