@@ -4,7 +4,7 @@
 //! makes (`Plugins::run_txn`), so undo and redo keep the ids of what it created, deleted
 //! and moved. The project is changed as the ops are made, so reads see the effect so far.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use crate::model::{Page, Project};
 
@@ -281,18 +281,42 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
 /// and test builds it fails an assertion. Where the named pages cannot be compared alone (one is
 /// gone or new, ids repeat) the project is compared whole.
 pub fn diff_pages(before: &Project, after: &Project, pages: &[u64]) -> Vec<TypedOp> {
+    diff_pages_with(before, after, pages, Some(BTreeSet::new()))
+}
+
+/// The fields beside the objects that name devices: a change of one can give or take the id of a device that is on no page.
+const DEVICE_FIELDS: [&str; 5] = ["strips", "plugs", "plc_cards", "layout", "model_options"];
+
+/// [`diff_pages`] where the device rows and ids that may differ are those of the tags `tags` and of the
+/// tags on the named pages of `before` and `after`: only their rows are compared, not the device tables.
+/// `None`, or a change of a field that names devices ([`DEVICE_FIELDS`]), compares the tables whole.
+pub(super) fn diff_pages_with(before: &Project, after: &Project, pages: &[u64], tags: Option<BTreeSet<String>>) -> Vec<TypedOp> {
     let Some(mut ops) = page_set_ops(before, after, pages) else { return diff(before, after) };
+    let beside = changed_beside_objects(before, after);
     // The device rows, ids and parts are compared (they are no pages: a fixup gives new devices their ids).
-    ops.extend(super::tables::table_ops(before, after));
+    match tags.filter(|_| beside.iter().all(|c| !DEVICE_FIELDS.contains(&c.field()))) {
+        Some(mut tags) => {
+            tags.extend(page_tags(before, pages));
+            tags.extend(page_tags(after, pages));
+            ops.extend(super::tables::table_ops_of(before, after, &tags));
+        }
+        None => ops.extend(super::tables::table_ops(before, after)),
+    }
     debug_assert!(
         {
             let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), device_ids: before.device_ids.clone(), parts: before.parts.clone(), ..Project::default() };
             ops.iter().all(|o| o.apply(&mut check).is_ok()) && check.pages == after.pages && check.devices == after.devices && check.device_ids == after.device_ids && check.parts == after.parts
         },
-        "a step changed pages it did not name: {pages:?}"
+        "a step changed pages or devices it did not name: {pages:?}"
     );
-    ops.extend(changed_beside_objects(before, after).into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after }));
+    ops.extend(beside.into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after }));
     ops
+}
+
+/// The device tags of the symbols on the pages `pages` of `prj`.
+pub(super) fn page_tags(prj: &Project, pages: &[u64]) -> BTreeSet<String> {
+    let scope: HashSet<u64> = pages.iter().copied().collect();
+    prj.pages.iter().filter(|pg| scope.contains(&pg.id)).flat_map(|pg| &pg.symbols).filter(|s| !s.tag.is_empty()).map(|s| s.tag.clone()).collect()
 }
 
 /// The typed ops that turn `before` into `after`: deletes, then the new order of the pages

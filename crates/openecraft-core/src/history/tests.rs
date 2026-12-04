@@ -406,3 +406,97 @@ fn a_step_known_to_hold_its_ops_only_compares_the_pages_they_name() {
     }
     assert_eq!(prj.pages[at].symbols[0].pos, crate::geom::p(55.0, 7.0));
 }
+
+/// Commits `ops`, applied to `prj` already, as known after the fixup of the session (the ids of new devices), and
+/// gives what the step cost.
+fn known_step(h: &mut History, prj: &mut Project, ops: Vec<Op>) -> crate::engine::stats::Counts {
+    prj.sync_device_ids();
+    h.set_known(true);
+    crate::engine::stats::reset();
+    assert!(h.track_ops(prj, ops, "edit"));
+    let counts = crate::engine::stats::counts();
+    assert_eq!(h.committed(), &*prj);
+    counts
+}
+
+/// A large project with the ids of its devices, and the index of a page in the middle with tagged symbols.
+fn large_with_ids() -> (Project, usize) {
+    let mut prj = crate::sample::bench_project(120, 1);
+    prj.sync_device_ids();
+    let at = (prj.pages.len() / 2..).find(|&i| prj.pages[i].symbols.iter().filter(|s| !s.tag.is_empty()).count() > 1).unwrap();
+    (prj, at)
+}
+
+#[test]
+fn a_known_commit_of_one_symbol_compares_no_device_table_or_other_page() {
+    use crate::engine::{PropRef, TypedOp, Value};
+    let (mut prj, at) = large_with_ids();
+    let sym = prj.pages[at].symbols[0].id;
+    let tags = prj.pages[at].symbols.len();
+    assert!(prj.devices.len() + prj.device_ids.len() > 20 * tags, "the project has too few devices to tell");
+    let mut h = History::new(&prj);
+    let op = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(41.0, 7.0))).unwrap());
+    op.apply(&mut prj).unwrap();
+    let counts = known_step(&mut h, &mut prj, vec![op]);
+    assert_eq!((counts.pages_compared, counts.projects_cloned, counts.fields_cloned), (1, 0, 0), "{counts:?}");
+    assert!(counts.pages_cloned <= 1, "{counts:?}");
+    // The rows of the devices on the page alone: the device rows and the ids.
+    assert!(counts.rows_compared <= 2 * tags, "{counts:?}");
+}
+
+#[test]
+fn a_known_commit_keeps_the_ids_of_devices_its_ops_retag_or_add() {
+    use crate::engine::{Object, PropRef, TypedOp, Value};
+    let (mut prj, at) = large_with_ids();
+    // A retagged symbol whose tag no other symbol or device row has: the old tag loses its id, the new one gets one.
+    let s = prj.pages[at].symbols.iter().find(|s| !s.tag.is_empty() && prj.pages.iter().flat_map(|p| &p.symbols).filter(|x| x.tag == s.tag).count() == 1).unwrap().clone();
+    prj.devices.remove(&s.tag);
+    let before = prj.clone();
+    let mut h = History::new(&prj);
+    let op = Op::Typed(TypedOp::set(&prj, s.id, PropRef::SymbolTag, Value::Text("-K9001".into())).unwrap());
+    op.apply(&mut prj).unwrap();
+    known_step(&mut h, &mut prj, vec![op]);
+    assert!(!prj.device_ids.contains_key(&s.tag) && prj.device_ids.contains_key("-K9001"));
+    let retagged = prj.clone();
+    // A new symbol with a tag of its own.
+    let mut new = s.clone();
+    new.id = prj.new_id();
+    new.tag = "-K9002".into();
+    let page = prj.pages[at].id;
+    let op = Op::Typed(TypedOp::create(&prj, page, Object::Symbol(Box::new(new))));
+    op.apply(&mut prj).unwrap();
+    known_step(&mut h, &mut prj, vec![op]);
+    assert!(prj.device_ids.contains_key("-K9002"));
+    let added = prj.clone();
+    h.undo(&mut prj);
+    assert_eq!(prj, retagged);
+    h.undo(&mut prj);
+    assert_eq!(prj, before);
+    h.redo(&mut prj);
+    h.redo(&mut prj);
+    assert_eq!(prj, added);
+}
+
+#[test]
+fn a_known_commit_that_sets_a_field_naming_devices_compares_the_device_tables() {
+    use crate::engine::{FieldValue, PropRef, TypedOp, Value};
+    use std::sync::Arc;
+    let (mut prj, at) = large_with_ids();
+    let before = prj.clone();
+    let mut h = History::new(&prj);
+    // A strip on no page gets its id from the fixup: no named page holds its tag.
+    let mut strips = prj.strips.clone();
+    strips.insert("-X9001".into(), Default::default());
+    let field = Op::Typed(TypedOp::SetField { before: Arc::new(FieldValue::strips(prj.strips.clone())), after: Arc::new(FieldValue::strips(strips)) });
+    let sym = prj.pages[at].symbols[0].id;
+    let moved = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(43.0, 7.0))).unwrap());
+    field.apply(&mut prj).unwrap();
+    moved.apply(&mut prj).unwrap();
+    known_step(&mut h, &mut prj, vec![field, moved]);
+    assert!(prj.device_ids.contains_key("-X9001"));
+    let after = prj.clone();
+    h.undo(&mut prj);
+    assert_eq!(prj, before);
+    h.redo(&mut prj);
+    assert_eq!(prj, after);
+}

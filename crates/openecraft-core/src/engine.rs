@@ -92,9 +92,12 @@ impl Engine {
     /// compares the whole project.
     pub fn apply_over_in(&mut self, mut txn: Txn, working: &Project, pages: Option<&[u64]>) -> Result<Option<u64>, EngineError> {
         self.check_typed(&txn);
+        // Ops on what pages hold change the devices of those pages only: their tags before the ops (a tag an op took away
+        // may lose its id in `working`) and after them are the rows compared. Other ops compare the device tables whole.
+        let tags = pages.filter(|_| txn.ops.iter().all(on_page)).map(|pages| ctx::page_tags(&self.prj, pages));
         self.run(&txn)?;
         let beyond = match pages {
-            Some(pages) => diff_pages(&self.prj, working, pages),
+            Some(pages) => ctx::diff_pages_with(&self.prj, working, pages, tags),
             None => diff(&self.prj, working),
         };
         for op in beyond {
@@ -234,6 +237,17 @@ impl Engine {
             }
         }
         Ok(())
+    }
+}
+
+/// Whether `op` changes what pages hold, or their properties, and nothing beside them (no page added, removed or moved).
+fn on_page(op: &Op) -> bool {
+    match op {
+        Op::Typed(TypedOp::Create { at, .. } | TypedOp::Delete { at, .. }) => at.parent != PROJECT,
+        Op::Typed(TypedOp::SetProp { .. } | TypedOp::Update { .. }) => true,
+        Op::Typed(TypedOp::Move { from, to, .. }) => from.parent != PROJECT && to.parent != PROJECT,
+        Op::Typed(TypedOp::Reorder { parent, .. }) => *parent != PROJECT,
+        _ => false,
     }
 }
 

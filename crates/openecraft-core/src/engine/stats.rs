@@ -1,10 +1,10 @@
-//! Counters of what a step costs the engine: pages compared and projects cloned. The
+//! Counters of what a step costs the engine: pages and device rows compared, projects cloned. The
 //! tests count them (not time them) to show that a step costs in proportion to its change.
 
 use std::cell::Cell;
 
 thread_local! {
-    static COUNTS: Cell<Counts> = const { Cell::new(Counts { pages_compared: 0, projects_cloned: 0, pages_cloned: 0, fields_cloned: 0 }) };
+    static COUNTS: Cell<Counts> = const { Cell::new(Counts { pages_compared: 0, projects_cloned: 0, pages_cloned: 0, fields_cloned: 0, rows_compared: 0 }) };
 }
 
 /// What was done since [`reset`] on this thread.
@@ -18,6 +18,8 @@ pub struct Counts {
     pub pages_cloned: usize,
     /// The fields beside the pages, device rows and parts cloned to find what a step did to them.
     pub fields_cloned: usize,
+    /// Rows of the device table and of the device ids looked at to find a change.
+    pub rows_compared: usize,
 }
 
 fn update(f: impl FnOnce(&mut Counts)) {
@@ -51,4 +53,8 @@ pub fn cloned_fields() {
 
 pub fn cloned_pages(pages: usize) {
     update(|c| c.pages_cloned += pages);
+}
+
+pub fn rows_compared(rows: usize) {
+    update(|c| c.rows_compared += rows);
 }
