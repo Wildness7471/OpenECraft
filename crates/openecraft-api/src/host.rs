@@ -241,12 +241,17 @@ impl Plugins {
     pub fn run_txn(&self, command: &Command, history: &mut History, prj: &mut Project, origin: EngineOrigin, sync_ids: bool, args: &Map<String, Value>) -> Result<(Value, Vec<String>), String> {
         let args = crate::builtin::current_names(&command.name, args);
         params::check(&command.params, &args)?;
-        let before = prj.clone();
+        // A command with a context takes its ops back when it fails: its project is copied only for the run that may start the next revision.
+        let again = args.get(START_REVISION).and_then(Value::as_bool).unwrap_or(false);
+        let before = (command.ctx.is_none() || again).then(|| {
+            openecraft_core::engine::stats::cloned_project();
+            prj.clone()
+        });
         history.set_typed(crate::builtin::TYPED);
         openecraft_core::model::released::clear();
         let mut run = Self::attempt(command, history, prj, sync_ids, &args, None);
         // An edit of released pages: with `start_revision` the next revision is started in the same step and the command runs again.
-        if let (Err(e), true) = (&run.0, args.get(START_REVISION).and_then(Value::as_bool).unwrap_or(false)) {
+        if let (Err(e), true, Some(before)) = (&run.0, again, &before) {
             if let Some(refusal) = openecraft_core::model::released::take(e).filter(|r| r.can_start_revision()) {
                 *prj = before.clone();
                 let date = self.today.map(|f| f()).unwrap_or_default();
@@ -257,7 +262,9 @@ impl Plugins {
         let mut value = match result {
             Ok(v) => v,
             Err(e) => {
-                *prj = before;
+                if let Some(before) = before {
+                    *prj = before;
+                }
                 // An edit of released pages that was not started: the error names the parameter.
                 return Err(openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()));
             }
@@ -267,7 +274,7 @@ impl Plugins {
         }
         let (kept, glands) = fixups.unwrap_or_else(|| {
             let kept = openecraft_core::structure_boxes::follow(prj, history.committed());
-            let glands = openecraft_core::routing3d::glands::follow(prj, history.committed());
+            let glands = openecraft_core::routing3d::glands::follow(prj, history.committed(), None);
             if sync_ids {
                 prj.sync_device_ids();
             }
@@ -318,17 +325,23 @@ impl Plugins {
                     None => Ok(()),
                 }
                 .and_then(|()| body(&mut ctx, &Args(args)));
-                // The ids of new devices are part of the step (`device_ids`), not a leftover of it.
+                // The ids of new devices are part of the step (`device_ids`), not a leftover of it; they change the fields beside the pages only.
                 if sync_ids {
-                    result = result.and_then(|v| ctx.edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
+                    result = result.and_then(|v| ctx.beside_pages().edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
                 }
                 // The fixups are part of the command's ops too, so they are no breach of TYPED.
                 if result.is_ok() {
                     let before = history.committed();
                     let mut done = None;
+                    // Without structure boxes the devices do not follow them, and the glands look at the pages the ops name only: no copy of the project.
+                    let boxes = |p: &Project| p.pages.iter().any(|pg| !pg.structure_boxes.is_empty());
+                    let named = (!boxes(ctx.project()) && !boxes(before)).then(|| openecraft_core::changes::ChangeSet::of_ops_in(ctx.ops(), ctx.project()).only_pages()).flatten();
+                    if named.is_some() {
+                        ctx.beside_pages();
+                    }
                     let _ = ctx.edit(|p| {
-                        let kept = openecraft_core::structure_boxes::follow(p, before);
-                        let glands = openecraft_core::routing3d::glands::follow(p, before);
+                        let kept = if named.is_some() { Vec::new() } else { openecraft_core::structure_boxes::follow(p, before) };
+                        let glands = openecraft_core::routing3d::glands::follow(p, before, named.as_deref());
                         // An identifier the renamed devices no longer use is dropped in this step, not in the next one.
                         if sync_ids {
                             p.sync_device_ids();
@@ -337,6 +350,10 @@ impl Plugins {
                         Ok(())
                     });
                     fixups = done;
+                }
+                // A command that failed takes its ops back, so that the project is as it was.
+                if result.is_err() {
+                    ctx.rollback();
                 }
                 (result, Some(ctx.into_ops()))
             }

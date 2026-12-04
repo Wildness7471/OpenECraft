@@ -34,6 +34,9 @@ pub struct History {
     /// Changes are grouped ([`History::begin_group`]): `Some(true)` once the group
     /// has its undo step.
     group: Option<bool>,
+    /// The working project holds nothing but the next ops beyond the committed one, apart from
+    /// the fields beside its objects ([`History::set_known`]).
+    known: bool,
 }
 
 impl History {
@@ -51,6 +54,7 @@ impl History {
             origin: Origin::default(),
             time_ms: 0,
             group: None,
+            known: false,
         }
     }
 
@@ -83,10 +87,23 @@ impl History {
     /// Makes `ops`, which were applied to `prj` already, one undo step named `command`
     /// (what `prj` holds beyond them is part of it, see [`Engine::apply_over`]). Returns
     /// whether a change was committed; a failing op changes nothing.
+    ///
+    /// After [`History::set_known`] the project is not compared whole: only the pages the ops
+    /// name (and the fields beside the objects) are, so the cost is in proportion to the step.
     pub fn track_ops(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> bool {
+        let known = std::mem::take(&mut self.known);
+        let pages = known.then(|| ChangeSet::of_ops_in(&ops, prj).only_pages()).flatten();
         let txn = Txn::new(self.client, self.origin, command, self.time_ms, ops);
-        let done = matches!(self.engine.apply_over(txn, prj), Ok(Some(_)));
+        let done = matches!(self.engine.apply_over_in(txn, prj, pages.as_deref()), Ok(Some(_)));
         self.stepped(done)
+    }
+
+    /// Tells that the project handed to the next [`History::track_ops`] was not written to since the
+    /// last step except by the ops of that call (and by fixups that change the fields beside
+    /// its pages, device rows and parts). Used up by that call, so a stale claim is no danger. The front
+    /// end that knows its writes (`Session`) sets it; without it the whole project is compared.
+    pub fn set_known(&mut self, known: bool) {
+        self.known = known;
     }
 
     /// Moves the states on after a step was applied (or not).

@@ -10,7 +10,9 @@
 //! at 5,000 pages).
 
 use openecraft_core::analysis::{Analysis, QueryDb};
+use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
 use openecraft_core::geom::P;
+use openecraft_core::history::History;
 use openecraft_core::model::prop_value::PropValue;
 use openecraft_core::model::Project;
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
@@ -32,6 +34,8 @@ struct Budget {
 
 const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
+const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1_000.0, 10_000.0] };
+const COMMIT_WHOLE: Budget = Budget { name: "commit one edit (whole compare)", target_ms: None, limit_ms: [5_000.0, 50_000.0] };
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
 const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
 const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0] };
@@ -108,6 +112,20 @@ fn main() {
             // The way the session refreshes after an edit: the routing of the state before stands in.
             an = cache.analyse_kept(&prj, &an.routing);
         }));
+
+        // What the history costs to commit one small edit of one symbol, apart from the analysis: the edit names its page
+        // (`set_known`), or the whole project is compared as for a write that names nothing.
+        let sym = prj.pages[page].symbols[3].id;
+        let mut h = History::new(&prj);
+        let mut commit = |known: bool| {
+            moved += 2.0;
+            let op = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(P { x: moved, y: 7.0 })).expect("symbol"));
+            op.apply(&mut prj).expect("op");
+            h.set_known(known);
+            assert!(h.track_ops(&prj, vec![op], "move"));
+        };
+        ok &= report(pages, size, &COMMIT, median_ms(runs(9), || commit(true)));
+        ok &= report(pages, size, &COMMIT_WHOLE, median_ms(runs(5), || commit(false)));
 
         let opts = Opts::default();
         let mut n = 0;
