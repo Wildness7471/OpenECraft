@@ -1160,3 +1160,112 @@ fn an_edit_in_the_next_revision_is_one_undo_step_and_a_failing_one_changes_nothi
     s.redo();
     assert_eq!(s.prj, after);
 }
+
+mod tracked_changes {
+    use super::*;
+    use openecraft_core::changes::Input;
+    use openecraft_core::engine::{stats, Op, Origin, PropRef, TypedOp, Value};
+    use openecraft_core::geom::p;
+    use openecraft_core::model::Project;
+
+    /// A session on a large project, its analysis built, and the symbol of a page in the middle.
+    fn large() -> (Session, Plugins, u64, u64) {
+        let plugins = Plugins::new(Vec::<String>::new());
+        let mut s = Session::new(openecraft_core::sample::bench_project(120, 1), None);
+        s.refresh(&plugins, false);
+        let pg = (s.prj.pages.len() / 2..).map(|i| &s.prj.pages[i]).find(|pg| !pg.symbols.is_empty()).unwrap();
+        let (page, sym) = (pg.id, pg.symbols[0].id);
+        (s, plugins, page, sym)
+    }
+
+    fn set_pos(s: &Session, id: u64, x: f32) -> Op {
+        Op::Typed(TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(p(x, 7.0))).unwrap())
+    }
+
+    #[test]
+    fn a_typed_edit_compares_and_copies_the_page_it_changed_only() {
+        let (mut s, plugins, page, sym) = large();
+        let before: Project = (*s.prj).clone();
+        let rev = s.history.rev;
+        let op = set_pos(&s, sym, 33.0);
+        stats::reset();
+        s.edit_ops(Origin::Editor, "move", vec![op]).unwrap();
+        let counts = stats::counts();
+        assert_eq!(counts.projects_cloned, 0, "{counts:?}");
+        assert!(counts.pages_compared <= 2 && counts.pages_cloned <= 2, "{counts:?}");
+        // The change set names the page and nothing else among the pages.
+        let changes = s.history.changes_since(rev);
+        assert!(changes.contains(Input::Page(page)) && !changes.contains(Input::Pages) && !changes.contains(Input::All), "{changes:?}");
+        s.refresh(&plugins, false);
+        assert_eq!(s.index, Index::build(&s.prj));
+        // Undo and redo are exact.
+        let after: Project = (*s.prj).clone();
+        s.undo();
+        assert!(s.prj == before);
+        s.redo();
+        assert!(s.prj == after);
+    }
+
+    #[test]
+    fn a_drag_is_one_step_and_compares_one_page_at_its_end() {
+        let (mut s, _, _, sym) = large();
+        let before: Project = (*s.prj).clone();
+        let steps = s.history.undo_steps();
+        stats::reset();
+        for x in 1..=20 {
+            let op = set_pos(&s, sym, x as f32);
+            s.apply_ops(vec![op]).unwrap();
+            assert!(!s.commit(false));
+        }
+        assert_eq!(stats::counts().pages_compared, 0, "no comparison while dragging");
+        assert!(s.commit(true));
+        assert_eq!(s.history.undo_steps(), steps + 1);
+        assert_eq!(s.history.log().entries().last().unwrap().txn.ops.len(), 1);
+        let counts = stats::counts();
+        assert_eq!(counts.projects_cloned, 0, "{counts:?}");
+        assert!(counts.pages_compared <= 2, "{counts:?}");
+        s.undo();
+        assert!(s.prj == before);
+    }
+
+    #[test]
+    fn a_command_of_one_page_compares_and_copies_that_page_only() {
+        let (mut s, plugins, page, sym) = large();
+        let name = s.prj.pages.iter().find(|pg| pg.id == page).unwrap().name.clone();
+        let before: Project = (*s.prj).clone();
+        let command = plugins.command("move_items").expect("built in").clone();
+        let args = serde_json::json!({ "page": name, "ids": [sym], "dx": 5.0, "dy": 0.0 });
+        let rev = s.history.rev;
+        stats::reset();
+        s.run_command(&plugins, &command, Origin::Editor, args.as_object().unwrap()).unwrap();
+        let counts = stats::counts();
+        assert_eq!(counts.projects_cloned, 0, "{counts:?}");
+        assert!(counts.pages_compared <= 3, "{counts:?}");
+        assert!(s.history.rev > rev && s.prj.pages.iter().find(|pg| pg.id == page).unwrap().symbols[0].pos != before.pages.iter().find(|pg| pg.id == page).unwrap().symbols[0].pos);
+        let changes = s.history.changes_since(rev);
+        assert!(changes.contains(Input::Page(page)) && !changes.contains(Input::All), "{changes:?}");
+        let after: Project = (*s.prj).clone();
+        s.undo();
+        assert!(s.prj == before);
+        s.redo();
+        assert!(s.prj == after);
+        // A failing command changes nothing and copies no project either.
+        let bad = serde_json::json!({ "page": name, "ids": [sym], "dx": 1.0e6, "dy": 0.0 });
+        stats::reset();
+        assert!(s.run_command(&plugins, &command, Origin::Editor, bad.as_object().unwrap()).is_err());
+        assert!(s.prj == after);
+        assert_eq!(stats::counts().projects_cloned, 0);
+    }
+
+    #[test]
+    fn an_idle_frame_copies_and_compares_nothing() {
+        let (mut s, plugins, _, _) = large();
+        stats::reset();
+        for _ in 0..5 {
+            assert!(!s.commit(true));
+            s.refresh(&plugins, true);
+        }
+        let counts = stats::counts();
+        assert_eq!((counts.pages_compared, counts.projects_cloned, counts.pages_cloned, counts.fields_cloned), (0, 0, 0, 0));
+    }
+}

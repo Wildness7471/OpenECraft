@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex};
 /// or [`Session::edit`]. A field of its own, so that a borrow of it leaves the rest of the
 /// session (page, analysis, probe) free. It counts the writes, so that a frame without
 /// one compares nothing (roadmap 1.2).
-pub struct Prj(Project, u64);
+pub struct Prj(Project, u64, u64);
 
 impl std::ops::Deref for Prj {
     type Target = Project;
@@ -42,7 +42,14 @@ impl Prj {
     /// next [`Session::commit`]. The conventions test counts the calls (`legacy_writes.txt`).
     pub fn legacy_mut(&mut self) -> &mut Project {
         self.1 += 1;
+        self.2 += 1;
         &mut self.0
+    }
+
+    /// How many times the project was handed out for writing without saying what changes
+    /// ([`Prj::legacy_mut`]): the writes the history finds by comparing.
+    pub fn legacy_writes(&self) -> u64 {
+        self.2
     }
 
     /// How many times the project was handed out for writing ([`Prj::legacy_mut`], typed ops).
@@ -80,6 +87,8 @@ pub struct Session {
     index_writes: Option<u64>,
     /// The count of writes at the last commit: a commit without a write since compares nothing.
     committed_writes: u64,
+    /// The count of writes that name nothing ([`Prj::legacy_writes`]) at the last commit.
+    committed_legacy: u64,
     /// History state of the last save; none: the project differs from every file.
     saved: Option<u64>,
     /// File the project was opened from or saved to.
@@ -189,7 +198,7 @@ impl Session {
         let saved = Some(history.state());
         let page = first_schematic(&prj);
         Session {
-            prj: Prj(prj, 0),
+            prj: Prj(prj, 0, 0),
             page,
             history,
             open: Vec::new(),
@@ -204,6 +213,7 @@ impl Session {
             index_rev: 0,
             index_writes: None,
             committed_writes: 0,
+            committed_legacy: 0,
             saved,
             file_name,
             tracked,
@@ -235,7 +245,7 @@ impl Session {
     /// `tracked`: the files of a split project as it was read (none: they are looked
     /// at now).
     pub fn replace(&mut self, prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
-        self.prj = Prj(prj, self.prj.1 + 1);
+        self.prj = Prj(prj, self.prj.1 + 1, self.prj.2 + 1);
         self.prj.legacy_mut().normalize();
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = match read {
@@ -252,6 +262,7 @@ impl Session {
         // A new revision, so that the analysis and the index are built again.
         self.history.replace(&self.prj, "replace_project");
         self.committed_writes = self.prj.writes();
+        self.committed_legacy = self.prj.legacy_writes();
         self.mark_saved();
         self.replaced = true;
         self.cache_rev = None;
@@ -562,7 +573,11 @@ impl Session {
     /// the project is as it was; the fixups of structure boxes and cable glands are part of
     /// its undo step. Gives its answer with what the fixups did added.
     pub fn run_command(&mut self, plugins: &Plugins, command: &openecraft_api::Command, origin: openecraft_core::engine::Origin, args: &serde_json::Map<String, serde_json::Value>) -> Result<serde_json::Value, String> {
-        let (value, kept) = plugins.run_txn(command, &mut self.history, &mut self.prj.0, origin, true, args)?;
+        // Nothing written beyond the last commit: the step compares the pages its ops name, not the project.
+        self.history.set_known(self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy);
+        let ran = plugins.run_txn(command, &mut self.history, &mut self.prj.0, origin, true, args);
+        self.history.set_known(false);
+        let (value, kept) = ran?;
         self.structure_kept.extend(kept);
         self.flush_store();
         Ok(value)
@@ -586,25 +601,38 @@ impl Session {
             self.flush_store();
             return false;
         }
+        // Typed ops alone since the last commit: they name the pages they changed, so the commit
+        // compares those and the fields beside the pages, not the project (roadmap 1.2). Structure boxes
+        // rename devices on other pages: with them the whole project is compared.
+        let boxes = |p: &Project| p.pages.iter().any(|pg| !pg.structure_boxes.is_empty());
+        let named = (!self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy && !boxes(&self.prj) && !boxes(self.history.committed()))
+            .then(|| openecraft_core::changes::ChangeSet::of_ops_in(&self.open, &self.prj).only_pages())
+            .flatten();
         {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
-            let prj = self.prj.legacy_mut();
+            let committed = self.history.committed();
+            // The fixups change the fields beside the pages when the ops name their pages: that is no write that names nothing.
+            self.prj.1 += 1;
+            self.prj.2 += u64::from(named.is_none());
+            let (prj, pages) = (&mut self.prj.0, named.as_deref());
             prj.sync_device_ids();
-            let kept = openecraft_core::structure_boxes::follow(prj, self.history.committed());
+            let kept = openecraft_core::structure_boxes::follow(prj, committed);
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.
-            openecraft_core::routing3d::glands::follow(prj, self.history.committed());
+            openecraft_core::routing3d::glands::follow(prj, committed, pages);
             // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
             prj.sync_device_ids();
         }
         let changed = if !self.open.is_empty() {
             let ops = std::mem::take(&mut self.open);
             // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
+            self.history.set_known(named.is_some());
             self.history.track_ops(&self.prj, ops, command) || self.history.track_as(&self.prj, true, command)
         } else {
             self.history.track_as(&self.prj, true, command)
         };
         self.committed_writes = self.prj.writes();
+        self.committed_legacy = self.prj.legacy_writes();
         self.flush_store();
         changed
     }

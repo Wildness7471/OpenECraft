@@ -181,6 +181,21 @@ impl ChangeSet {
         self.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages))
     }
 
+    /// The pages changed when that is all that changed among the objects: no page added, removed
+    /// or moved, no device row or part, nothing unknown. Panel layout and the other fields beside
+    /// the objects may be in the set. `None` otherwise.
+    pub fn only_pages(&self) -> Option<Vec<u64>> {
+        let mut pages = Vec::new();
+        for input in self.iter() {
+            match input {
+                Input::Page(id) => pages.push(id),
+                Input::Pages | Input::All | Input::Area("devices" | "parts" | "pages") => return None,
+                Input::Enclosure(_) | Input::Layout | Input::Area(_) => {}
+            }
+        }
+        Some(pages)
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = Input> + '_ {
         self.0.iter().copied()
     }

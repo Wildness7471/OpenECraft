@@ -368,3 +368,41 @@ fn undo_inside_a_group_starts_a_new_step() {
     h.undo(&mut prj);
     assert_eq!(prj.info.name, initial);
 }
+
+#[test]
+fn a_step_known_to_hold_its_ops_only_compares_the_pages_they_name() {
+    use crate::engine::{stats, PropRef, TypedOp, Value};
+    let mut prj = crate::sample::bench_project(80, 1);
+    let at = (prj.pages.len() / 2..).find(|&i| !prj.pages[i].symbols.is_empty()).unwrap();
+    let (page, sym) = (prj.pages[at].id, prj.pages[at].symbols[0].id);
+    let mut h = History::new(&prj);
+    let before = prj.clone();
+    let rev = h.rev;
+    let step = |h: &mut History, prj: &mut Project, x: f32, known: bool| {
+        let op = TypedOp::set(prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(x, 7.0))).unwrap();
+        let op = Op::Typed(op);
+        op.apply(prj).unwrap();
+        h.set_known(known);
+        stats::reset();
+        assert!(h.track_ops(prj, vec![op], "move"));
+        stats::counts()
+    };
+    // Without the claim the whole project is compared, with it the named page only.
+    let whole = step(&mut h, &mut prj, 33.0, false);
+    assert!(whole.pages_compared >= prj.pages.len(), "{whole:?}");
+    let known = step(&mut h, &mut prj, 44.0, true);
+    assert_eq!((known.pages_compared, known.projects_cloned), (1, 0), "{known:?}");
+    // The claim is used up by the call, and the step is the same as the compared one.
+    let again = step(&mut h, &mut prj, 55.0, false);
+    assert!(again.pages_compared >= prj.pages.len());
+    assert_eq!(h.committed(), &prj);
+    assert!(h.changes_since(rev).contains(crate::changes::Input::Page(page)));
+    for _ in 0..3 {
+        h.undo(&mut prj);
+    }
+    assert_eq!(prj, before);
+    for _ in 0..3 {
+        h.redo(&mut prj);
+    }
+    assert_eq!(prj.pages[at].symbols[0].pos, crate::geom::p(55.0, 7.0));
+}

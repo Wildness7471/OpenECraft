@@ -4,10 +4,11 @@
 //! makes (`Plugins::run_txn`), so undo and redo keep the ids of what it created, deleted
 //! and moved. The project is changed as the ops are made, so reads see the effect so far.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
-use crate::model::Project;
+use crate::model::{Page, Project};
 
+use super::stats;
 use super::object::{copy_objects, page_ops, page_props, Object, Place, TypedOp, PROJECT};
 use super::op::{changed_beside_objects, EngineError, FieldValue, Op};
 use super::PropRef;
@@ -16,11 +17,34 @@ use super::Value;
 pub struct Ctx<'a> {
     prj: &'a mut Project,
     ops: Vec<Op>,
+    /// What the next [`Ctx::edit`] may change.
+    scope: Scope,
+}
+
+#[derive(Default)]
+enum Scope {
+    #[default]
+    All,
+    Pages(Vec<u64>),
+    Beside,
+}
+
+/// What an edit in place keeps to find, and to undo, what it did.
+enum Saved {
+    Fields(Box<Project>),
+    Pages {
+        ids: Vec<u64>,
+        saved: Vec<Page>,
+        next_id: u64,
+        count: usize,
+        #[cfg(debug_assertions)]
+        full: Box<Project>,
+    },
 }
 
 impl<'a> Ctx<'a> {
     pub fn new(prj: &'a mut Project) -> Ctx<'a> {
-        Ctx { prj, ops: Vec::new() }
+        Ctx { prj, ops: Vec::new(), scope: Scope::All }
     }
 
     /// The project as the ops so far left it.
@@ -65,11 +89,43 @@ impl<'a> Ctx<'a> {
         self.apply(op)
     }
 
+    /// The next [`Ctx::edit`] changes the pages `pages` and takes new ids only: it runs on the project
+    /// itself, and only those pages are copied and compared, so the cost is in proportion to
+    /// them, not to the project. A failing function puts the pages back and the counter of ids. A
+    /// change outside the named pages, in the list of pages or in another field is not seen (in
+    /// debug and test builds it fails an assertion); one that cannot be told apart is an error and
+    /// leaves the named pages as they were. A page that does not exist: the whole project is copied.
+    pub fn on_pages(&mut self, pages: &[u64]) -> &mut Self {
+        self.scope = Scope::Pages(pages.to_vec());
+        self
+    }
+
+    /// The next [`Ctx::edit`] changes the fields beside the pages, device rows and parts only (the
+    /// ids of new devices, the cable glands): it runs on the project itself, and only the fields
+    /// are copied to find what it did, not the pages. A failing function changes nothing. A change
+    /// of the pages, device rows or parts is not seen; in debug and test builds it fails an assertion.
+    pub fn beside_objects(&mut self) -> &mut Self {
+        self.scope = Scope::Beside;
+        self
+    }
+
     /// The compatible form for the functions of the core that change a `&mut Project`
     /// (`ops`, `sections`, `numbering`, ...): `f` runs on a copy, and what it did becomes
     /// typed ops ([`diff`]) that are recorded and applied. A failing `f` changes nothing; so
     /// does a change that would set the pages, device rows or parts whole (ids that repeat): an error.
+    /// After [`Ctx::on_pages`] or [`Ctx::beside_objects`] it copies and compares less.
     pub fn edit<R>(&mut self, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
+        let scope = std::mem::take(&mut self.scope);
+        let saved = match &scope {
+            Scope::Pages(pages) => self.save_pages(pages),
+            Scope::Beside => Some(Saved::Fields(Box::new(self.fields()))),
+            Scope::All => None,
+        };
+        if let Some(saved) = saved {
+            let result = f(self.prj);
+            return self.finish(saved, result);
+        }
+        stats::cloned_project();
         let mut after = self.prj.clone();
         let result = f(&mut after)?;
         let typed = diff(self.prj, &after);
@@ -80,6 +136,102 @@ impl<'a> Ctx<'a> {
         self.ops.extend(typed.into_iter().map(Op::Typed));
         Ok(result)
     }
+
+    /// What [`Ctx::finish`] needs of the pages named, or `None` when one is missing.
+    fn save_pages(&self, pages: &[u64]) -> Option<Saved> {
+        let scope: HashSet<u64> = pages.iter().copied().collect();
+        let saved: Vec<Page> = self.prj.pages.iter().filter(|pg| scope.contains(&pg.id)).cloned().collect();
+        if saved.len() != scope.len() {
+            return None;
+        }
+        stats::cloned_pages(saved.len());
+        Some(Saved::Pages {
+            ids: pages.to_vec(),
+            saved,
+            next_id: self.prj.next_id,
+            count: self.prj.pages.len(),
+            #[cfg(debug_assertions)]
+            full: Box::new(self.prj.clone()),
+        })
+    }
+
+    /// Records what `result`'s function did to the project (changed in place), or takes it back when it failed.
+    fn finish<R>(&mut self, saved: Saved, result: Result<R, String>) -> Result<R, String> {
+        match saved {
+            Saved::Fields(rest) => {
+                let result = match result {
+                    Ok(r) => r,
+                    Err(e) => {
+                        self.put_fields(*rest);
+                        return Err(e);
+                    }
+                };
+                let typed = changed_beside_objects(&rest, self.prj).into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after });
+                self.ops.extend(typed.map(Op::Typed));
+                Ok(result)
+            }
+            Saved::Pages { ids, saved, next_id, count, #[cfg(debug_assertions)] full } => {
+                let restore = |ctx: &mut Self| {
+                    for pg in &saved {
+                        if let Some(slot) = ctx.prj.pages.iter_mut().find(|x| x.id == pg.id) {
+                            *slot = pg.clone();
+                        }
+                    }
+                    ctx.prj.next_id = next_id;
+                };
+                let result = match result {
+                    Ok(r) => r,
+                    Err(e) => {
+                        restore(self);
+                        return Err(e);
+                    }
+                };
+                let scope: HashSet<u64> = ids.iter().copied().collect();
+                let was: HashMap<u64, &Page> = saved.iter().map(|pg| (pg.id, pg)).collect();
+                let ops = if self.prj.pages.len() == count { page_set_ops_of(&was, &named(self.prj, &scope), &ids) } else { None };
+                let Some(mut ops) = ops else {
+                    restore(self);
+                    return Err(openecraft_i18n::tr("The change gives objects ids that repeat").into());
+                };
+                #[cfg(debug_assertions)]
+                debug_assert!(
+                    self.prj.pages.len() == full.pages.len()
+                        && self.prj.pages.iter().zip(&full.pages).all(|(a, b)| scope.contains(&a.id) || a == b)
+                        && self.prj.devices == full.devices
+                        && self.prj.parts == full.parts
+                        && changed_beside_objects(&full, self.prj).iter().all(|c| c.field() == "next_id"),
+                    "a step changed more than the pages {ids:?} and the counter of ids"
+                );
+                if self.prj.next_id != next_id {
+                    ops.push(TypedOp::SetField { before: std::sync::Arc::new(FieldValue::next_id(next_id)), after: std::sync::Arc::new(FieldValue::next_id(self.prj.next_id)) });
+                }
+                self.ops.extend(ops.into_iter().map(Op::Typed));
+                Ok(result)
+            }
+        }
+    }
+
+    /// A copy of the project without its pages, device rows and parts.
+    fn fields(&mut self) -> Project {
+        stats::cloned_fields();
+        let (pages, devices, parts) = (std::mem::take(&mut self.prj.pages), std::mem::take(&mut self.prj.devices), std::mem::take(&mut self.prj.parts));
+        let rest = self.prj.clone();
+        (self.prj.pages, self.prj.devices, self.prj.parts) = (pages, devices, parts);
+        rest
+    }
+
+    /// Puts the fields of `rest` back, keeping the pages, device rows and parts of the project.
+    fn put_fields(&mut self, rest: Project) {
+        let (pages, devices, parts) = (std::mem::take(&mut self.prj.pages), std::mem::take(&mut self.prj.devices), std::mem::take(&mut self.prj.parts));
+        *self.prj = Project { pages, devices, parts, ..rest };
+    }
+
+    /// Takes back the ops made so far, newest first (a command that failed).
+    pub fn rollback(&mut self) {
+        for op in std::mem::take(&mut self.ops).iter().rev() {
+            _ = op.inverse().apply(self.prj);
+        }
+    }
 }
 
 /// The typed ops that turn `before` into `after`: [`project_ops`] for the pages, device rows
@@ -89,6 +241,7 @@ impl<'a> Ctx<'a> {
 pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
     let set = |c: super::op::Change| TypedOp::SetField { before: c.before, after: c.after };
     let mut ops = Vec::new();
+    stats::compared(before.pages.len().min(after.pages.len()));
     if before.pages != after.pages || before.devices != after.devices || before.parts != after.parts {
         ops = object_ops(before, after).unwrap_or_else(|| {
             let mut whole = Vec::new();
@@ -106,6 +259,24 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
         });
     }
     ops.extend(changed_beside_objects(before, after).into_iter().map(set));
+    ops
+}
+
+/// [`diff`] for a step that is known to have changed the pages `pages`, and beside the pages,
+/// device rows and parts only: the cost is in proportion to the pages named (and what lies
+/// beside the objects), not to the project. A change outside the named pages is not seen; in debug
+/// and test builds it fails an assertion. Where the named pages cannot be compared alone (one is
+/// gone or new, ids repeat) the project is compared whole.
+pub fn diff_pages(before: &Project, after: &Project, pages: &[u64]) -> Vec<TypedOp> {
+    let Some(mut ops) = page_set_ops(before, after, pages) else { return diff(before, after) };
+    debug_assert!(
+        {
+            let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), parts: before.parts.clone(), ..Project::default() };
+            ops.iter().all(|o| o.apply(&mut check).is_ok()) && check.pages == after.pages && check.devices == after.devices && check.parts == after.parts
+        },
+        "a step changed pages, device rows or parts it did not name: {pages:?}"
+    );
+    ops.extend(changed_beside_objects(before, after).into_iter().map(|c| TypedOp::SetField { before: c.before, after: c.after }));
     ops
 }
 
@@ -133,25 +304,12 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
     for (index, pg) in before.pages.iter().enumerate().rev().filter(|(_, pg)| !in_b.contains(&pg.id)) {
         deletes.push(TypedOp::Delete { at: Place { parent: PROJECT, index }, object: Object::Page(Box::new(pg.clone())) });
     }
+    let now_of: HashMap<u64, &Page> = after.pages.iter().map(|pg| (pg.id, pg)).collect();
     for pg in &before.pages {
-        let Some(now) = after.pages.iter().find(|x| x.id == pg.id).filter(|now| *now != pg) else { continue };
-        for op in page_ops(pg, now)? {
-            match op {
-                TypedOp::Delete { .. } => deletes.push(op),
-                TypedOp::Create { .. } => creates.push(op),
-                TypedOp::Reorder { .. } => moves.push(op),
-                _ => changes.push(op),
-            }
-        }
-        // The fields of the page itself: by property where all that differ have one, else the page whole (its objects as they are by then).
-        let mut mid = pg.clone();
-        copy_objects(now, &mut mid);
-        let mut check = mid.clone();
-        PropRef::PAGE.iter().for_each(|prop| _ = prop.set_page(&mut check, &prop.of_page(now)));
-        if check == *now {
-            changes.extend(page_props(pg, now));
-        } else {
-            changes.push(TypedOp::Update { object: pg.id, page: PROJECT, before: Object::Page(Box::new(mid)), after: Object::Page(Box::new(now.clone())) });
+        let Some(now) = now_of.get(&pg.id).copied() else { continue };
+        stats::compared(1);
+        if now != pg {
+            page_change(pg, now, [&mut deletes, &mut creates, &mut moves, &mut changes])?;
         }
     }
     // The pages that stay, brought into their new order one by one.
@@ -175,11 +333,79 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
         .collect();
     let ops: Vec<TypedOp> = [deletes, reorders, moves, pages, creates, changes, super::tables::table_ops(before, after)].concat();
     // The ops touch only the objects: they are checked on a project of those alone.
+    stats::cloned_project();
     let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), parts: before.parts.clone(), ..Project::default() };
     for op in &ops {
         op.apply(&mut check).ok()?;
     }
     (check.pages == after.pages && check.devices == after.devices && check.parts == after.parts).then_some(ops)
+}
+
+/// The ops of one page that differs: what its objects did (deletes, creates, moves, changes)
+/// and its own fields, by property where all that differ have one, else the page whole.
+fn page_change(pg: &Page, now: &Page, [deletes, creates, moves, changes]: [&mut Vec<TypedOp>; 4]) -> Option<()> {
+    for op in page_ops(pg, now)? {
+        match op {
+            TypedOp::Delete { .. } => deletes.push(op),
+            TypedOp::Create { .. } => creates.push(op),
+            TypedOp::Reorder { .. } => moves.push(op),
+            _ => changes.push(op),
+        }
+    }
+    // The fields of the page itself: by property where all that differ have one, else the page whole (its objects as they are by then).
+    let mut mid = pg.clone();
+    copy_objects(now, &mut mid);
+    let mut check = mid.clone();
+    PropRef::PAGE.iter().for_each(|prop| _ = prop.set_page(&mut check, &prop.of_page(now)));
+    if check == *now {
+        changes.extend(page_props(pg, now));
+    } else {
+        changes.push(TypedOp::Update { object: pg.id, page: PROJECT, before: Object::Page(Box::new(mid)), after: Object::Page(Box::new(now.clone())) });
+    }
+    Some(())
+}
+
+/// The typed ops that turn the pages `ids` of `before` into those of `after`, looking at
+/// these pages only (a change that [`diff`] finds, at a cost in proportion to them): the
+/// order of the pages, the other pages, the device rows and the parts are taken as equal.
+/// `None` when a page is not in both projects, ids repeat or the ops do not give `after`'s
+/// pages: the caller then compares the project whole.
+pub fn page_set_ops(before: &Project, after: &Project, ids: &[u64]) -> Option<Vec<TypedOp>> {
+    let scope: HashSet<u64> = ids.iter().copied().collect();
+    page_set_ops_of(&named(before, &scope), &named(after, &scope), ids)
+}
+
+/// The pages of `prj` in `scope`, by id.
+fn named<'a>(prj: &'a Project, scope: &HashSet<u64>) -> HashMap<u64, &'a Page> {
+    prj.pages.iter().filter(|pg| scope.contains(&pg.id)).map(|pg| (pg.id, pg)).collect()
+}
+
+/// [`page_set_ops`] for the pages `ids` as they were and as they are.
+fn page_set_ops_of(was: &HashMap<u64, &Page>, now: &HashMap<u64, &Page>, ids: &[u64]) -> Option<Vec<TypedOp>> {
+    let mut distinct: Vec<u64> = ids.to_vec();
+    distinct.sort_unstable();
+    distinct.dedup();
+    if was.len() != distinct.len() || now.len() != distinct.len() {
+        return None;
+    }
+    let (mut deletes, mut moves, mut creates, mut changes) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut touched = Vec::new();
+    for id in &distinct {
+        let (Some(pg), Some(now)) = (was.get(id).copied(), now.get(id).copied()) else { return None };
+        stats::compared(1);
+        if pg != now {
+            page_change(pg, now, [&mut deletes, &mut creates, &mut moves, &mut changes])?;
+            touched.push((pg, now));
+        }
+    }
+    let ops: Vec<TypedOp> = [deletes, moves, creates, changes].concat();
+    // The ops are checked on the pages they touch alone.
+    stats::cloned_pages(touched.len());
+    let mut check = Project { pages: touched.iter().map(|(pg, _)| (*pg).clone()).collect(), ..Project::default() };
+    for op in &ops {
+        op.apply(&mut check).ok()?;
+    }
+    check.pages.iter().zip(&touched).all(|(c, (_, now))| c == *now).then_some(ops)
 }
 
 #[cfg(test)]
