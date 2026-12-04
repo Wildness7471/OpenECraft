@@ -298,7 +298,14 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {},
+ "ready": {
+  "perf/analysis-workers": {
+   "at": 1796389654.8419652,
+   "lane": "B",
+   "on": {},
+   "sha": "68668c8f7beab62460937b261b2b7dcabcb19422"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
