@@ -141,6 +141,7 @@ impl App {
         let before = self.current;
         self.activate(want);
         let busy = self.input_busy(&ctx);
+        self.checks_beside(&ctx);
         self.session.refresh(&self.plugins, busy);
         if let Some(progress) = self.session.opening() {
             ui.spinner();

@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::ext::CheckQueries;
 use openecraft_core::model::Page;
 use openecraft_core::sample::demo_project;
 use openecraft_core::store::{layout, ProjectFolder};
@@ -1288,4 +1289,246 @@ fn an_editor_rename_of_a_device_is_one_id_keyed_op_and_undo_and_redo_keep_the_id
     assert!(s.prj == prj && s.prj.names.get(&tag) == Some(&id));
     s.redo();
     assert!(s.prj == after && s.prj.names.get("-Z9") == Some(&id));
+}
+
+type Queue = Arc<Mutex<Vec<openecraft_jobs::Work>>>;
+type Calls = Arc<Mutex<Vec<(std::thread::ThreadId, String)>>>;
+
+/// A runner that keeps the work until the test runs it.
+fn queued() -> (Runner, Queue) {
+    let queue = Queue::default();
+    let q = queue.clone();
+    (Runner::new(move |work| q.lock().unwrap().push(work), || {}), queue)
+}
+
+/// Runs the queued work, each on a thread of its own, in the order it was started.
+fn drain(queue: &Queue) {
+    let work: Vec<_> = std::mem::take(&mut *queue.lock().unwrap());
+    for w in work {
+        std::thread::spawn(w).join().unwrap();
+    }
+}
+
+/// A check that tells on which thread it ran and for which project name.
+struct Counting(Calls);
+
+impl openecraft_api::Plugin for Counting {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "counting".into(), name: openecraft_api::Text::Borrowed("Counting"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        let calls = self.0.clone();
+        reg.check("counting_check", "Counting", move |prj, _| {
+            calls.lock().unwrap().push((std::thread::current().id(), prj.info.name.clone()));
+            Ok(vec![Issue::plain(openecraft_core::issue::Severity::Info, prj.info.name.clone(), None)])
+        });
+        Ok(())
+    }
+}
+
+fn counting_plugins() -> (Plugins, Calls) {
+    let calls = Calls::default();
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Counting(calls.clone()), openecraft_api::Origin::BuiltIn).unwrap();
+    (plugins, calls)
+}
+
+fn rename(s: &mut Session, name: &str) {
+    s.edit(openecraft_core::engine::Origin::default(), "rename_project", |p| p.info.name = name.into());
+}
+
+fn named(s: &Session) -> Vec<String> {
+    s.analysis.issues.iter().filter(|i| i.check == "counting_check").map(|i| i.message()).collect()
+}
+
+#[test]
+fn the_checks_of_an_edit_run_beside_the_window() {
+    let (plugins, calls) = counting_plugins();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    calls.lock().unwrap().clear();
+    let (issues, here) = (s.analysis.issues.len(), std::thread::current().id());
+    rename(&mut s, "Edited");
+    s.refresh(&plugins, false);
+    assert!(s.checking() && queue.lock().unwrap().len() == 1, "the checks wait for a thread");
+    assert!(calls.lock().unwrap().is_empty(), "no check ran in the frame of the edit");
+    assert_eq!(s.analysis.issues.len(), issues, "the issues before stay until the new ones are there");
+    drain(&queue);
+    assert!(s.checking(), "the result is taken by the next frame");
+    s.refresh(&plugins, false);
+    assert!(!s.checking());
+    let calls = calls.lock().unwrap();
+    assert_eq!(calls.len(), 1);
+    assert!(calls.iter().all(|(t, name)| *t != here && name == "Edited"));
+    assert_eq!(named(&s), vec!["Edited".to_string()]);
+}
+
+#[test]
+fn an_edit_during_the_checks_cancels_them_and_the_next_result_is_the_newest() {
+    let (plugins, calls) = counting_plugins();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    calls.lock().unwrap().clear();
+    rename(&mut s, "First");
+    s.refresh(&plugins, false);
+    assert!(s.checking());
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    assert_eq!(queue.lock().unwrap().len(), 2, "one job for each revision");
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(!s.checking());
+    assert_eq!(calls.lock().unwrap().iter().map(|(_, n)| n.clone()).collect::<Vec<_>>(), vec!["Second".to_string()], "the first run stopped before its checks");
+    assert_eq!(named(&s), vec!["Second".to_string()]);
+}
+
+/// A check that, for the project named "First", tells it started and waits until it is released.
+struct Gate {
+    entered: Mutex<std::sync::mpsc::Sender<()>>,
+    release: Arc<Mutex<std::sync::mpsc::Receiver<()>>>,
+    calls: Calls,
+}
+
+impl openecraft_api::Plugin for Gate {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "gate".into(), name: openecraft_api::Text::Borrowed("Gate"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        let (entered, release, calls) = (self.entered.lock().unwrap().clone(), self.release.clone(), self.calls.clone());
+        reg.check("counting_check", "Gate", move |prj, _| {
+            calls.lock().unwrap().push((std::thread::current().id(), prj.info.name.clone()));
+            if prj.info.name == "First" {
+                entered.send(()).unwrap();
+                release.lock().unwrap().recv().unwrap();
+            }
+            Ok(vec![Issue::plain(openecraft_core::issue::Severity::Info, prj.info.name.clone(), None)])
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn an_edit_while_the_checks_run_cancels_the_running_job() {
+    let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+    let (release_tx, release_rx) = std::sync::mpsc::channel();
+    let calls = Calls::default();
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    let gate = Gate { entered: Mutex::new(entered_tx), release: Arc::new(Mutex::new(release_rx)), calls: calls.clone() };
+    plugins.add(&gate, openecraft_api::Origin::BuiltIn).unwrap();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    calls.lock().unwrap().clear();
+    rename(&mut s, "First");
+    s.refresh(&plugins, false);
+    let first = std::mem::take(&mut *queue.lock().unwrap()).pop().expect("the job of the first revision");
+    let running = std::thread::spawn(first);
+    entered_rx.recv().unwrap();
+    // The first job is inside its check now: an edit and a frame cancel it.
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    release_tx.send(()).unwrap();
+    running.join().unwrap();
+    s.refresh(&plugins, false);
+    assert!(s.checking(), "the job of the newest revision is still to run");
+    assert!(named(&s).iter().all(|n| n != "First"), "the cancelled run is not adopted");
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(!s.checking());
+    assert_eq!(named(&s), vec!["Second".to_string()]);
+    assert_eq!(calls.lock().unwrap().iter().filter(|(_, n)| n == "First").count(), 1);
+}
+
+#[test]
+fn a_run_of_the_checks_stops_at_its_next_check_once_cancelled() {
+    let (plugins, _) = counting_plugins();
+    let prj = demo_project();
+    let mut cache = QueryDb::default();
+    let an = cache.analyse(&prj);
+    let checks: Vec<Check> = plugins.checks().cloned().collect();
+    assert!(checks.len() > 3);
+    let asked = std::sync::atomic::AtomicUsize::new(0);
+    let cancelled = || asked.fetch_add(1, std::sync::atomic::Ordering::SeqCst) >= 2;
+    assert!(openecraft_api::run_checks_until(cache.checks_mut(), &checks, &prj, &an, &cancelled).is_none());
+    assert!(asked.load(std::sync::atomic::Ordering::SeqCst) < checks.len(), "no check started after the cancel");
+    assert!(openecraft_api::run_checks_until(&mut CheckQueries::default(), &checks, &prj, &an, &|| false).is_some());
+}
+
+fn same_issues_on_a_worker_inline_and_synchronously(e: &openecraft_core::sample::Example) {
+    let plugins = Plugins::new(Vec::<String>::new());
+    {
+        let mut s = Session::new((e.build)(), None);
+        s.refresh(&plugins, false);
+        opened(&mut s, &plugins);
+        s.threaded = false;
+        let found = |s: &Session| s.analysis.issues.iter().map(|i| (i.check.clone(), i.message(), i.severity, i.target)).collect::<Vec<_>>();
+        // The same edit three times (undone between): the checks run in `refresh`, on a thread of their own, at once.
+        rename(&mut s, "Edited");
+        s.refresh(&plugins, false);
+        let sync = found(&s);
+        s.undo();
+        s.refresh(&plugins, false);
+        let (runner, queue) = queued();
+        s.set_runner(Some(runner));
+        rename(&mut s, "Edited");
+        s.refresh(&plugins, false);
+        assert!(s.checking(), "{}: waits for its thread", e.key);
+        drain(&queue);
+        s.refresh(&plugins, false);
+        assert!(!s.checking(), "{}", e.key);
+        assert_eq!(found(&s), sync, "{}: on a worker", e.key);
+        s.undo();
+        s.refresh(&plugins, false);
+        drain(&queue);
+        s.set_runner(Some(Runner::inline()));
+        rename(&mut s, "Edited");
+        s.refresh(&plugins, false);
+        assert!(!s.checking(), "{}", e.key);
+        assert_eq!(found(&s), sync, "{}: without threads", e.key);
+    }
+}
+
+#[test]
+fn the_issues_of_the_worker_the_inline_runner_and_the_synchronous_path_are_the_same_on_the_first_example() {
+    same_issues_on_a_worker_inline_and_synchronously(&openecraft_core::sample::EXAMPLES[0]);
+}
+
+#[test]
+fn the_issues_of_the_worker_the_inline_runner_and_the_synchronous_path_are_the_same_on_every_example() {
+    for e in openecraft_core::sample::EXAMPLES.iter() {
+        same_issues_on_a_worker_inline_and_synchronously(e);
+    }
+}
+
+#[test]
+fn a_new_project_drops_the_checks_of_the_old_one() {
+    let (plugins, calls) = counting_plugins();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    rename(&mut s, "Old");
+    s.refresh(&plugins, false);
+    assert!(s.checking());
+    calls.lock().unwrap().clear();
+    s.replace(demo_project(), None, None);
+    assert!(!s.checking());
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(calls.lock().unwrap().iter().all(|(_, name)| name != "Old"), "the checks of the old project never ran");
 }

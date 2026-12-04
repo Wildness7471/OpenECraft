@@ -9,7 +9,9 @@ use openecraft_core::analysis::{self, Analysis, QueryDb, Issue, Progress, Step};
 use openecraft_core::engine::{EngineError, Op, TypedOp};
 use openecraft_core::history::History;
 use openecraft_core::index::Index;
+use openecraft_core::ext::CheckQueries;
 use openecraft_core::model::{PageKind, Project};
+use openecraft_jobs::{Ctx, Outcome, Runner, Slots};
 use std::sync::{Arc, Mutex};
 
 /// The open project: readable through `Deref`, writable only through [`Prj::legacy_mut`]
@@ -130,6 +132,13 @@ pub struct Session {
     shown: bool,
     /// The analysis of an opened project may be built on another thread.
     threaded: bool,
+    /// Where the checks of an analysis run (the editor gives the runner of its threads,
+    /// [`Session::set_runner`]); none: here, at once, as the command line and the tests
+    /// have them.
+    runner: Option<Runner>,
+    /// The checks of the analysis shown, running beside the window under the one key `()`:
+    /// the checks of a newer analysis cancel them.
+    checking: Slots<(), Checked>,
     /// The 3D routing is searched elsewhere ([`Session::await_routing`]).
     awaiting: bool,
     /// The search elsewhere for the project opened ended: its analysis is built here.
@@ -161,6 +170,15 @@ struct Opening {
     lang: openecraft_i18n::Lang,
     /// Where the build is and, once it is done, its result.
     shared: Arc<Mutex<Built>>,
+}
+
+/// What the checks of an analysis found on another thread, for the history revision `rev`
+/// in the language `lang`, with the results of the checks that declare what they read.
+struct Checked {
+    issues: Vec<Issue>,
+    queries: CheckQueries,
+    rev: u64,
+    lang: openecraft_i18n::Lang,
 }
 
 /// The cache of a 3D routing searched in the background, once it is done (an error if
@@ -232,6 +250,8 @@ impl Session {
             waiting: None,
             shown: false,
             threaded: analysis::threads() >= 2,
+            runner: None,
+            checking: Slots::default(),
             awaiting: false,
             searched: false,
             routing: None,
@@ -271,6 +291,7 @@ impl Session {
         self.replaced = true;
         self.cache_rev = None;
         self.opening = None;
+        self.checking.cancel(&());
         self.open.clear();
         self.waiting = None;
         self.awaiting = false;
@@ -670,6 +691,7 @@ impl Session {
     pub fn refresh_analysis(&mut self, plugins: &Plugins) {
         self.take_opened();
         self.take_routed();
+        self.take_checked(plugins);
         let lang = openecraft_i18n::lang();
         if self.opening.is_none() && !self.awaiting && self.analysis_outdated(lang) {
             if self.replaced {
@@ -680,7 +702,22 @@ impl Session {
                     self.cache.set_changes(self.history.changes_since(rev));
                 }
                 let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| std::mem::take(&mut self.analysis.routing));
-                self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {});
+                match self.runner.clone() {
+                    None => self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}),
+                    Some(runner) => {
+                        // The structure is built here, as after every edit: the views read its netlists. The checks, which
+                        // read everything, find their issues on a copy beside the window; until then the issues stay.
+                        let issues = std::mem::take(&mut self.analysis.issues);
+                        self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {});
+                        self.analysis.issues = issues;
+                        // The copy is taken after the build: the project has not changed since, so the build of the job
+                        // takes everything from the queries (no change to compute) and is quick.
+                        let mut queries = self.cache.clone();
+                        queries.set_changes(openecraft_core::changes::ChangeSet::default());
+                        let snapshot = (self.prj.clone(), queries, Some(self.analysis.routing.clone()));
+                        self.check_beside(&runner, plugins, snapshot, lang);
+                    }
+                }
                 self.analysis_rev = self.history.rev;
                 self.cache_rev = Some(self.history.rev);
                 self.stale = false;
@@ -688,6 +725,78 @@ impl Session {
                 if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
                     self.route_in_background();
                 }
+                // A runner that runs at once (no threads) has the issues ready now.
+                self.take_checked(plugins);
+            }
+        }
+    }
+
+    /// The checks run beside the window ([`Session::set_runner`]): the front end tells it
+    /// by `runner`; without one they run in `refresh`.
+    pub fn set_runner(&mut self, runner: Option<Runner>) {
+        self.runner = runner;
+    }
+
+    /// There is a runner for the checks ([`Session::set_runner`]).
+    pub fn has_runner(&self) -> bool {
+        self.runner.is_some()
+    }
+
+    /// The checks of the analysis shown are running beside the window: its issues are
+    /// those of an earlier state until they end.
+    pub fn checking(&self) -> bool {
+        !self.checking.is_empty()
+    }
+
+    /// Starts the checks of the analysis just built on `snapshot` (the project, the queries and the routing
+    /// of the state before as the analysis took them), for the revision and language of now. They
+    /// cancel the checks of the analysis before and stop at their own next check once cancelled
+    /// (a newer revision).
+    fn check_beside(&mut self, runner: &Runner, plugins: &Plugins, snapshot: (Project, QueryDb, Option<openecraft_core::routing3d::Routing>), lang: openecraft_i18n::Lang) {
+        let (prj, mut cache, before) = snapshot;
+        let (checks, reports, rev) = (plugins.checks().cloned().collect::<Vec<Check>>(), plugins.reports().cloned().collect::<Vec<Report>>(), self.history.rev);
+        let job = move |ctx: &Ctx| {
+            let mut checked = Checked { issues: Vec::new(), queries: CheckQueries::default(), rev, lang };
+            openecraft_i18n::with_lang(lang, || {
+                if ctx.cancelled() {
+                    return;
+                }
+                let an = analyse(&prj, &mut cache, before.as_ref(), reports, |_, _, _| Vec::new(), &|_| {});
+                if ctx.cancelled() {
+                    return;
+                }
+                let cancelled = || ctx.cancelled();
+                let Some(mut issues) = openecraft_api::run_checks_until(cache.checks_mut(), &checks, &prj, &an, &cancelled) else { return };
+                issues.sort_by_key(|i| i.severity);
+                checked.issues = issues;
+                checked.queries = std::mem::take(cache.checks_mut());
+            });
+            checked
+        };
+        self.checking.start(runner, (), openecraft_i18n::tr("Checking the project"), job);
+    }
+
+    /// Takes the issues the checks found beside the window once they are ready: they replace
+    /// those of the analysis shown when they are of its revision and language (otherwise
+    /// the analysis after is being checked). A check that failed beside the window runs here.
+    fn take_checked(&mut self, plugins: &Plugins) {
+        for (_, outcome) in self.checking.finished() {
+            match outcome {
+                Outcome::Done(c) => {
+                    *self.cache.checks_mut() = c.queries;
+                    if c.rev == self.analysis_rev && c.lang == self.analysis_lang {
+                        self.analysis.issues = c.issues;
+                    }
+                }
+                Outcome::Cancelled => {}
+                // Run here, where a failure shows.
+                // Only for the state shown; otherwise the next job does it.
+                Outcome::Failed(_) if self.analysis_rev == self.history.rev && self.analysis_lang == openecraft_i18n::lang() => {
+                    let mut issues = plugins.check_in(self.cache.checks_mut(), &self.prj, &self.analysis);
+                    issues.sort_by_key(|i| i.severity);
+                    self.analysis.issues = issues;
+                }
+                Outcome::Failed(_) => {}
             }
         }
     }
@@ -697,6 +806,11 @@ impl Session {
     /// compute again (an edit that is undone before the frame computes nothing).
     fn analysis_outdated(&self, lang: openecraft_i18n::Lang) -> bool {
         self.stale || self.analysis_lang != lang || self.analysis_rev != self.history.rev
+    }
+
+    /// The analysis is of the project and the language as they are now.
+    pub fn analysis_current(&self) -> bool {
+        !self.analysis_outdated(openecraft_i18n::lang())
     }
 
     /// The query databases of the analysis, for counters.
@@ -730,6 +844,7 @@ impl Session {
         let prj = self.prj.clone();
         let mut cache = std::mem::take(&mut self.cache);
         self.cache_rev = None;
+        self.checking.cancel(&());
         let job = {
             let shared = shared.clone();
             move || {

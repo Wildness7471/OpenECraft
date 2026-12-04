@@ -1120,6 +1120,14 @@ impl App {
         self.backstage = None;
     }
 
+    /// The checks of the project run on a thread beside the window (where there are threads),
+    /// the window repainting when they end: an edit never waits for them.
+    pub(super) fn checks_beside(&mut self, ctx: &egui::Context) {
+        if !self.session.has_runner() && openecraft_core::analysis::threads() >= 2 {
+            self.session.set_runner(Some(crate::jobs::runner(ctx)));
+        }
+    }
+
     /// In the browser the 3D routing of a project being opened, edited or shown in
     /// another language is searched by the worker of the page, so that the page goes
     /// on while it is searched; without a worker (or once it failed) the analysis
@@ -1539,6 +1547,7 @@ impl eframe::App for App {
         // progress (mouse down, text field focused, drag) it is rebuilt every frame.
         let editing = self.input_busy(&ctx);
         self.route_elsewhere();
+        self.checks_beside(&ctx);
         self.session.refresh(&self.plugins, editing);
         // The routes searched in the background show as soon as they are ready.
         if self.session.routing() {
