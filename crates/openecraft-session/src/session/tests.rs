@@ -1277,18 +1277,18 @@ fn an_editor_rename_of_a_device_is_one_id_keyed_op_and_undo_and_redo_keep_the_id
     use openecraft_core::engine::{Op, Origin, TypedOp};
     let mut prj = demo_project();
     prj.normalize();
-    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|x| !x.tag.is_empty() && prj.device_ids.contains_key(&x.tag)).unwrap().tag.clone();
-    let id = prj.device_ids[&tag];
+    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|x| !x.tag.is_empty() && prj.names.contains_key(&x.tag)).unwrap().tag.clone();
+    let id = prj.names[&tag];
     let mut s = Session::new(prj.clone(), None);
     s.edit(Origin::Editor, "rename_device", |p| openecraft_core::ops::rename_device(p, &tag, "-Z9"));
     let renames: Vec<_> = s.history.log().entries().last().unwrap().txn.ops.iter().filter(|o| matches!(o, Op::Typed(TypedOp::RenameDevice { .. }))).collect();
     assert_eq!(renames, [&Op::Typed(TypedOp::RenameDevice { id, before: tag.clone(), after: "-Z9".into() })]);
-    assert_eq!(s.prj.device_ids.get("-Z9"), Some(&id));
+    assert_eq!(s.prj.names.get("-Z9"), Some(&id));
     let after = s.prj.clone();
     s.undo();
-    assert!(s.prj == prj && s.prj.device_ids.get(&tag) == Some(&id));
+    assert!(s.prj == prj && s.prj.names.get(&tag) == Some(&id));
     s.redo();
-    assert!(s.prj == after && s.prj.device_ids.get("-Z9") == Some(&id));
+    assert!(s.prj == after && s.prj.names.get("-Z9") == Some(&id));
 }
 
 type Queue = Arc<Mutex<Vec<openecraft_jobs::Work>>>;

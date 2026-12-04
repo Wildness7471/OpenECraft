@@ -202,7 +202,7 @@ impl<'a> Ctx<'a> {
                     self.prj.pages.len() == full.pages.len()
                         && self.prj.pages.iter().zip(&full.pages).all(|(a, b)| scope.contains(&a.id) || a == b)
                         && self.prj.devices == full.devices
-                        && self.prj.device_ids == full.device_ids
+                        && self.prj.names == full.names
                         && self.prj.parts == full.parts
                         && changed_beside_objects(&full, self.prj).iter().all(|c| c.field() == "next_id"),
                     "a step changed more than the pages {ids:?} and the counter of ids"
@@ -252,7 +252,7 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
     let set = |c: super::op::Change| TypedOp::SetField { before: c.before, after: c.after };
     let mut ops = Vec::new();
     stats::compared(before.pages.len().min(after.pages.len()));
-    if before.pages != after.pages || before.devices != after.devices || before.device_ids != after.device_ids || before.parts != after.parts {
+    if before.pages != after.pages || before.devices != after.devices || before.names != after.names || before.parts != after.parts {
         ops = object_ops(before, after).unwrap_or_else(|| {
             let mut whole = Vec::new();
             let field = |b: FieldValue, a: FieldValue| TypedOp::SetField { before: std::sync::Arc::new(b), after: std::sync::Arc::new(a) };
@@ -262,8 +262,8 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
             if before.devices != after.devices {
                 whole.push(field(FieldValue::devices(before.devices.clone()), FieldValue::devices(after.devices.clone())));
             }
-            if before.device_ids != after.device_ids {
-                whole.push(field(FieldValue::device_ids(before.device_ids.clone()), FieldValue::device_ids(after.device_ids.clone())));
+            if before.names != after.names {
+                whole.push(field(FieldValue::names(before.names.clone()), FieldValue::names(after.names.clone())));
             }
             if before.parts != after.parts {
                 whole.push(field(FieldValue::parts(before.parts.clone()), FieldValue::parts(after.parts.clone())));
@@ -304,8 +304,8 @@ pub(super) fn diff_pages_with(before: &Project, after: &Project, pages: &[u64], 
     }
     debug_assert!(
         {
-            let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), device_ids: before.device_ids.clone(), parts: before.parts.clone(), ..Project::default() };
-            ops.iter().all(|o| o.apply(&mut check).is_ok()) && check.pages == after.pages && check.devices == after.devices && check.device_ids == after.device_ids && check.parts == after.parts
+            let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), names: before.names.clone(), parts: before.parts.clone(), ..Project::default() };
+            ops.iter().all(|o| o.apply(&mut check).is_ok()) && check.pages == after.pages && check.devices == after.devices && check.names == after.names && check.parts == after.parts
         },
         "a step changed pages or devices it did not name: {pages:?}"
     );
@@ -373,11 +373,11 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
     let ops: Vec<TypedOp> = [deletes, reorders, moves, pages, creates, changes, super::tables::table_ops(before, after)].concat();
     // The ops touch only the objects: they are checked on a project of those alone.
     stats::cloned_project();
-    let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), device_ids: before.device_ids.clone(), parts: before.parts.clone(), ..Project::default() };
+    let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), names: before.names.clone(), parts: before.parts.clone(), ..Project::default() };
     for op in &ops {
         op.apply(&mut check).ok()?;
     }
-    (check.pages == after.pages && check.devices == after.devices && check.device_ids == after.device_ids && check.parts == after.parts).then_some(ops)
+    (check.pages == after.pages && check.devices == after.devices && check.names == after.names && check.parts == after.parts).then_some(ops)
 }
 
 /// The ops of one page that differs: what its objects did (deletes, creates, moves, changes)

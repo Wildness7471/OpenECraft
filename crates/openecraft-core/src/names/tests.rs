@@ -14,7 +14,7 @@ const FIXTURES: [&str; 8] = [
 
 /// Every tag of devices, cables and harnesses with its id, as the texts hold them.
 fn texts(prj: &Project) -> Vec<(Kind, u64, String)> {
-    let mut v: Vec<(Kind, u64, String)> = prj.device_ids.iter().map(|(t, id)| (Kind::Device, *id, t.clone())).collect();
+    let mut v: Vec<(Kind, u64, String)> = prj.names.iter().map(|(t, id)| (Kind::Device, *id, t.clone())).collect();
     v.extend(prj.cables.iter().filter(|c| !c.tag.is_empty()).map(|c| (Kind::Cable, c.id, c.tag.clone())));
     v.extend(prj.harnesses.iter().filter(|h| !h.tag.is_empty()).map(|h| (Kind::Harness, h.id, h.tag.clone())));
     v.sort_by_key(|(k, id, _)| (*id, *k));
@@ -51,7 +51,7 @@ fn the_tag_written_from_each_row_equals_the_text_for_every_file_format() {
         assert_eq!(written(&prj), texts(&prj), "format {from}");
         // Written and read again: the devices keep their tags and ids.
         let back = Project::from_json(&prj.to_json()).unwrap();
-        assert_eq!(back.device_ids, prj.device_ids, "format {from}");
+        assert_eq!(back.names, prj.names, "format {from}");
     }
 }
 
@@ -65,11 +65,11 @@ fn the_names_are_the_store_form_the_exchange_form_keeps_the_ids_by_tag() {
     assert!(rows.iter().any(|r| r["name"].as_str().is_some_and(|n| n.starts_with('-'))));
     let exchange: serde_json::Value = serde_json::to_value(&prj).unwrap();
     assert!(exchange.get("names").is_none());
-    assert_eq!(exchange["device_ids"].as_object().unwrap().len(), prj.device_ids.len());
+    assert_eq!(exchange["device_ids"].as_object().unwrap().len(), prj.names.len());
     // Both forms are read.
     let back: Project = serde_json::from_value(exchange).unwrap();
-    assert_eq!(back.device_ids, prj.device_ids);
-    assert_eq!(Project::from_json(&prj.to_json()).unwrap().device_ids, prj.device_ids);
+    assert_eq!(back.names, prj.names);
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().names, prj.names);
 }
 
 #[test]
@@ -118,14 +118,14 @@ fn random_tags(n: usize) -> Vec<String> {
 fn the_tag_written_from_each_row_equals_the_text_for_random_tags() {
     let mut prj = Project::default();
     for (i, tag) in random_tags(3000).into_iter().filter(|t| !t.is_empty()).enumerate() {
-        prj.device_ids.insert(tag.clone(), 1000 + i as u64);
+        prj.names.insert(tag.clone(), 1000 + i as u64);
         prj.devices.insert(tag, Default::default());
     }
     prj.sync_device_ids();
     assert!(prj.names().iter().any(ObjectName::is_irregular) && prj.names().iter().any(|n| !n.is_irregular()));
     assert_eq!(written(&prj), texts(&prj));
     let back = Project::from_json(&prj.to_json()).unwrap();
-    assert_eq!(back.device_ids.keys().collect::<Vec<_>>(), prj.device_ids.keys().collect::<Vec<_>>());
+    assert_eq!(back.names.keys().collect::<Vec<_>>(), prj.names.keys().collect::<Vec<_>>());
     // What is regular is rebuilt from rows and the own part; the rest is kept verbatim.
     for n in prj.names() {
         let tag = n.tag(&Texts::of(&prj.structures));
@@ -137,7 +137,7 @@ fn the_tag_written_from_each_row_equals_the_text_for_random_tags() {
 fn irregular_tags_are_kept_as_written_and_listed() {
     let mut prj = complete(sample::demo_project());
     for (i, tag) in ["=A1=B2-K1", "+L=F-K2", "=A1-K3 "].into_iter().enumerate() {
-        prj.device_ids.insert(tag.into(), 5000 + i as u64);
+        prj.names.insert(tag.into(), 5000 + i as u64);
         prj.devices.insert(tag.into(), Default::default());
     }
     prj.sync_device_ids();
@@ -145,7 +145,7 @@ fn irregular_tags_are_kept_as_written_and_listed() {
     assert_eq!(listed, ["+L=F-K2", "=A1-K3 ", "=A1=B2-K1"]);
     assert_eq!(written(&prj), texts(&prj));
     let back = Project::from_json(&prj.to_json()).unwrap();
-    assert!(["=A1=B2-K1", "+L=F-K2", "=A1-K3 "].iter().all(|t| back.device_ids.contains_key(*t)));
+    assert!(["=A1=B2-K1", "+L=F-K2", "=A1-K3 "].iter().all(|t| back.names.contains_key(*t)));
     assert_eq!(problems(&prj).len(), 3);
 }
 
@@ -153,7 +153,7 @@ fn irregular_tags_are_kept_as_written_and_listed() {
 fn two_sides_that_rename_or_add_devices_merge_into_one_name_table() {
     use crate::collab::{merge, Owned};
     let base = complete(sample::demo_project());
-    let tag = base.device_ids.keys().next().cloned().unwrap();
+    let tag = base.names.keys().next().cloned().unwrap();
     let mut theirs = base.clone();
     theirs.devices.insert("-T1".into(), Default::default());
     let mut mine = base.clone();
@@ -162,7 +162,7 @@ fn two_sides_that_rename_or_add_devices_merge_into_one_name_table() {
     let out = merge(&theirs, &mine, &Owned { project: true, pages: Default::default() });
     let out = complete(out);
     assert_eq!(written(&out), texts(&out));
-    assert!(out.device_ids.contains_key("-M99") && out.device_ids.contains_key("-M2"));
+    assert!(out.names.contains_key("-M99") && out.names.contains_key("-M2"));
     let mut ids: Vec<u64> = out.names().iter().map(|n| n.id).collect();
     let n = ids.len();
     ids.sort_unstable();
@@ -189,7 +189,7 @@ fn files_without_rows(lose: &[&str]) -> (Project, std::collections::BTreeMap<Str
     let mut v: serde_json::Value = serde_json::from_slice(&files["data/structures.json"]).unwrap();
     v["segments"].as_array_mut().unwrap().retain(|r| !lose.contains(&r["text"].as_str().unwrap_or("")));
     files.insert("data/structures.json".into(), format!("{v}\n").into_bytes());
-    let id = prj.device_ids["=B1-K1"];
+    let id = prj.names["=B1-K1"];
     (prj, files, id)
 }
 
@@ -199,8 +199,8 @@ fn a_device_name_of_a_merge_that_lost_its_row_keeps_its_id_and_values() {
     let (back, _) = crate::storage::join(&files).unwrap();
     let old = prj.structures.segments.iter().find(|s| s.identifier == "B1").unwrap().id;
     assert!(back.structures.segments.iter().all(|s| s.id != old), "the row is lost");
-    assert_eq!(back.device_ids.get("=B1-K1"), Some(&id), "the one device of that name takes the id");
-    assert_eq!(back.device_ids["=B2-K1"], prj.device_ids["=B2-K1"]);
+    assert_eq!(back.names.get("=B1-K1"), Some(&id), "the one device of that name takes the id");
+    assert_eq!(back.names["=B2-K1"], prj.names["=B2-K1"]);
     assert_eq!(back.property_rows.len(), prj.property_rows.len(), "the values stay with the id");
 }
 
@@ -208,17 +208,29 @@ fn a_device_name_of_a_merge_that_lost_its_row_keeps_its_id_and_values() {
 fn a_lost_row_with_several_devices_of_the_name_keeps_the_ids_and_verify_lists_it() {
     let (prj, files, id) = files_without_rows(&["B1", "B2"]);
     let (back, _) = crate::storage::join(&files).unwrap();
-    assert!(back.device_ids.values().any(|i| *i == id), "the id is not dropped");
+    assert!(back.names.values().any(|i| *i == id), "the id is not dropped");
     assert_eq!(back.property_rows.len(), prj.property_rows.len(), "the values stay");
     let an = crate::analysis::Analysis::build(&back);
     let findings = crate::verify::verify_with(&back, &an).findings;
     assert!(findings.iter().any(|f| f.message.contains("A device name names row")), "{findings:?}");
     let again = Project::from_json(&back.to_json()).unwrap();
-    assert!(again.device_ids.values().any(|i| *i == id));
+    assert!(again.names.values().any(|i| *i == id));
 }
 
 #[test]
 fn the_rows_a_tag_names_that_the_file_lacks() {
     assert_eq!(lost_rows("=?12+?7-K1"), vec![7, 12]);
     assert!(lost_rows("=A1-K1").is_empty() && lost_rows("-K?").is_empty());
+}
+
+#[test]
+fn equal_names_with_two_ids_are_joined_to_the_lower_id() {
+    let mut prj = Project::default();
+    let row = |id| ObjectName { id, name: "-K1".into(), ..Default::default() };
+    prj.stored_names = Stored(vec![row(9), row(5)]);
+    prj.resolve_names();
+    assert_eq!(prj.names.len(), 1);
+    assert_eq!(prj.names["-K1"], 5);
+    assert_eq!(prj.names.tag_of(5), Some("-K1"));
+    assert_eq!(prj.names.tag_of(9), None, "no row is left for the id that went");
 }

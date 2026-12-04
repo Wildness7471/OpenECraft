@@ -9,12 +9,12 @@
 //! (`+L=F-K1`), a level without a row, blanks around it. A rename of a level of a
 //! structure identifier changes one row, never a name.
 //!
-//! In memory the tag text stays the only copy (`Project::device_ids`, `Cable::tag`,
-//! `Harness::tag`: the references of the project still hold text, plan 2.2 decision 6), so
-//! the rows are the *store form*: [`Project::names`] makes them from the texts when a
+//! In memory the tag text of a device is the row of `Project::names` ([`crate::model::name_table`]; `Cable::tag`,
+//! `Harness::tag` hold their own text: the references of the project still hold text, plan 2.2
+//! decision 6), so the rows with their structure levels are the *store form*: [`Project::names`] makes them from the texts when a
 //! project is written (the project file, the files of a folder, an archive) and
 //! [`Project::resolve_names`] reads them back. The exchange form (clips, snapshots,
-//! baselines, what external plugins get) keeps `device_ids` as it was. The tag written from
+//! baselines, what external plugins get) keeps the map `device_ids` as it was. The tag written from
 //! a row is always the text it was made from; [`problems`] lists the irregular tags.
 
 use crate::issue::{Issue, Severity};
@@ -68,7 +68,7 @@ impl Project {
     /// them (devices without an id and objects without a tag are left out).
     pub fn names(&self) -> Vec<ObjectName> {
         let mut namer = Namer::new(&self.structures);
-        let mut names: Vec<ObjectName> = self.device_ids.iter().map(|(tag, id)| namer.name(*id, Kind::Device, tag)).collect();
+        let mut names: Vec<ObjectName> = self.names.iter().map(|(tag, id)| namer.name(*id, Kind::Device, tag)).collect();
         names.extend(self.cables.iter().filter(|c| c.id != 0 && !c.tag.is_empty()).map(|c| namer.name(c.id, Kind::Cable, &c.tag)));
         names.extend(self.harnesses.iter().filter(|h| h.id != 0 && !h.tag.is_empty()).map(|h| namer.name(h.id, Kind::Harness, &h.tag)));
         names.sort_by_key(|n| (n.id, n.kind));

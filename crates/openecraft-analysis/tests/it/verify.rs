@@ -63,7 +63,24 @@ fn another_client_number_and_device_ids_are_checked_right() {
     assert!(verify(&prj).findings.iter().all(|f| f.severity != Severity::Error), "{:?}", verify(&prj).findings);
     // A device id equal to an object id is reported.
     let dup = prj.pages[0].id;
-    let tag = prj.device_ids.keys().next().cloned().unwrap();
-    prj.device_ids.insert(tag, dup);
+    let tag = prj.names.keys().next().cloned().unwrap();
+    prj.names.insert(tag, dup);
     assert!(verify(&prj).findings.iter().any(|f| f.message.contains("more than once")));
+}
+
+#[test]
+fn a_device_row_under_another_id_than_its_name_is_found_and_repaired() {
+    let mut prj = demo_project();
+    let tag = prj.devices.keys().next().cloned().unwrap();
+    let id = prj.names[tag.as_str()];
+    assert!(prj.device_tables_agree() && verify(&prj).findings.iter().all(|f| !f.message.contains("device tables")));
+    // A row put in again by its tag alone has an id of its own until something adopts it.
+    let row = prj.devices.remove(&tag).unwrap();
+    prj.devices.insert(tag.clone(), row);
+    assert_ne!(prj.devices.id_of(&tag), Some(id));
+    assert!(!prj.device_tables_agree());
+    assert!(verify(&prj).findings.iter().any(|f| f.message.contains("device tables") && f.repairable));
+    assert!(repair(&mut prj).iter().any(|m| m.contains("device tables")));
+    assert!(prj.device_tables_agree());
+    assert_eq!(prj.devices.id_of(&tag), Some(id));
 }

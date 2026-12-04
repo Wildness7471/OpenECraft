@@ -5,7 +5,7 @@
 //! section.
 
 use crate::model::structure::StructureSegment;
-use crate::model::{natural_cmp, Page, Project};
+use crate::model::{natural_cmp, ByDevice, Page, Project};
 use crate::revision::{ChangeKind, Snapshot};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
@@ -255,7 +255,7 @@ fn keyed<T: PartialEq>(
     }
 }
 
-fn mapped<T: PartialEq>(current: &BTreeMap<String, T>, other: &BTreeMap<String, T>, item: impl Fn(String) -> Item, out: &mut Vec<Difference>) {
+fn mapped<T: PartialEq>(current: &ByDevice<T>, other: &ByDevice<T>, item: impl Fn(String) -> Item, out: &mut Vec<Difference>) {
     let keys: BTreeSet<&String> = current.keys().chain(other.keys()).collect();
     for k in keys {
         let kind = match (current.get(k), other.get(k)) {
@@ -393,7 +393,7 @@ fn take_keyed<T: Clone>(to: &mut Vec<T>, from: &[T], key: impl Fn(&T) -> bool) {
     }
 }
 
-fn take_mapped<T: Clone>(to: &mut BTreeMap<String, T>, from: &BTreeMap<String, T>, key: &str) {
+fn take_mapped<T: Clone>(to: &mut ByDevice<T>, from: &ByDevice<T>, key: &str) {
     match from.get(key) {
         Some(v) => {
             to.insert(key.to_string(), v.clone());
