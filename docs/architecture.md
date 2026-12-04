@@ -126,7 +126,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    subsetter for PDF fonts), `params` (typed parameters and
    `Text`), `table` (report tables), `parallel` (work spread over the threads), `format_lang`
    (the format language of block properties: lexer, parser, printer, values with units,
-   tree evaluator with a step budget, `libm` mathematics; knows no model, see "Format
+   tree evaluator (the test oracle), compiler to a flat program (`compile`) with constant folding and a cost estimate (`cost`), step budget, `libm` mathematics; knows no model, see "Format
    language on the web target") and `formula`
    (the formulas of project templates, a dialect of `format_lang`: numbers, texts, names,
    operators, functions such as `step`), `issue` (`Issue`, `Severity`; a built-in check's
@@ -297,7 +297,7 @@ refer to each other (the registry kinds take an `&Analysis`).
 ## Format language on the web target
 
 `openecraft_base::format_lang` (roadmap 2.7, ADR 0007) is the expression language of block
-properties: lexer, parser, printer, values with units, a tree evaluator with a step budget,
+properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project),
 mathematics on `libm`. It knows no model (names and paths come from a `Resolve`), and
 `formula` (the formulas of project templates) is its template dialect (`Dialect::Template`:
 no comments, no escapes in texts, no keywords, units, paths or blocks, no constants `pi` and

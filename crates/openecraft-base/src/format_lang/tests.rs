@@ -199,6 +199,9 @@ fn the_deepest_format_fits_a_small_stack() {
                 assert_eq!(parse(&printed).unwrap(), tree);
                 let out = evaluate(&tree, &mut Names::default(), &Options::default());
                 assert!(!matches!(out.value, Value::Error(_)), "{:?}", out.value);
+                let options = Options::default();
+                let compiled = compile(&tree, &options).run(&mut Names::default(), options.budget);
+                assert_eq!(compiled.value, out.value);
             }
         })
         .unwrap();
@@ -305,4 +308,80 @@ fn old_template_formulas_of_any_usual_length_still_work() {
     assert_eq!(template(&ifs, &[]).unwrap(), "0");
     let joined = vec!["\"a\""; 70].join(" & ");
     assert_eq!(template(&joined, &[]).unwrap().len(), 70);
+}
+
+// ------------------------------------------------------------------- the compiled form
+
+/// What a case reads, as the case's resolver.
+fn names_for(case: &Case) -> Names {
+    let mut names = Names::default();
+    for (name, expr) in &case.inputs {
+        let v = evaluate(&parse(expr).unwrap(), &mut Names::default(), &Options::default()).value;
+        names.values.insert(name.clone(), v);
+    }
+    names
+}
+
+/// Runs a case on the compiled program, with or without folding.
+fn run_compiled(case: &Case, source: &str, fold: bool) -> Outcome {
+    let expr = parse(source).unwrap_or_else(|e| panic!("{}: {e}", case.title));
+    let options = Options { budget: case.budget.unwrap_or(DEFAULT_BUDGET), ..Options::default() };
+    compile::compile_with(&expr, &options, fold).run(&mut names_for(case), options.budget)
+}
+
+/// The most the steps of the tree may be above those of the folded program on the suite
+/// (the tree walks every constant node, the program holds the folded value), as
+/// `tree <= folded * FOLD_RATIO + 8`. Pinned: a compiler that folds less shows here.
+const FOLD_RATIO: u64 = 4;
+
+#[test]
+fn the_suite_gives_the_same_on_the_tree_and_on_the_compiled_program() {
+    let (mut tree_total, mut folded_total) = (0u64, 0u64);
+    for case in cases() {
+        if parse_error(&case).is_some() {
+            continue;
+        }
+        let tree = run(&case, &case.format);
+        let unfolded = run_compiled(&case, &case.format, false);
+        let folded = run_compiled(&case, &case.format, true);
+        // Without folding the program is the tree, step for step, also where it fails.
+        assert_eq!(unfolded, tree, "{}: unfolded", case.title);
+        check(&case, &unfolded, "compiled");
+        check(&case, &folded, "compiled, folded");
+        assert_eq!((&folded.value, folded.value.kind()), (&tree.value, tree.value.kind()), "{}: folded", case.title);
+        assert!(folded.steps <= tree.steps, "{}: folded {} steps, tree {}", case.title, folded.steps, tree.steps);
+        assert!(tree.steps <= folded.steps * FOLD_RATIO + 8, "{}: folded {} steps, tree {}", case.title, folded.steps, tree.steps);
+        tree_total += tree.steps;
+        folded_total += folded.steps;
+    }
+    assert!(folded_total < tree_total, "folding takes work away: {folded_total} against {tree_total}");
+}
+
+#[test]
+fn the_printed_suite_runs_compiled_the_same() {
+    for case in cases() {
+        let Ok(tree) = parse(&case.format) else { continue };
+        let printed = print(&tree);
+        assert_eq!(run_compiled(&case, &case.format, true).value, run_compiled(&case, &printed, true).value, "{}", case.title);
+    }
+}
+
+#[test]
+fn the_budget_stops_a_compiled_program_as_it_stops_the_tree() {
+    let items = format!("[{}]", vec!["1"; 20_000].join(", "));
+    let expr = parse(&items).unwrap();
+    let options = Options::default();
+    let tree = evaluate(&expr, &mut Names::default(), &options);
+    let program = compile(&expr, &options).run(&mut Names::default(), DEFAULT_BUDGET);
+    assert_eq!(program, tree);
+    let Value::Error(message) = &program.value else { panic!("{:?}", program.value) };
+    assert!(message.contains("10000 steps"), "{message}");
+    assert_eq!(program.steps, DEFAULT_BUDGET);
+}
+
+#[test]
+fn the_templates_run_compiled_with_the_results_they_had() {
+    assert_eq!(template("1 + 2 * x", &[("x", "3")]).unwrap(), "7");
+    assert!(template("if(x, 1, 1 / 0)", &[("x", "0")]).unwrap_err().contains("Division by zero"));
+    assert!(template("if(x, 1, 1 / 0)", &[("x", "1")]).unwrap_err().contains("Division by zero"), "an `if` of a template computes all its values");
 }

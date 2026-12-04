@@ -582,18 +582,21 @@ if
 => error: ends too early
 
 ## over the budget
+in: a = 1
 budget: 4
-1 + 2 + 3 + 4 + 5
+a + 2 + 3 + 4 + 5
 => error: more than 4 steps
 
 ## within the budget
-budget: 9
-1 + 2 + 3 + 4 + 5
+in: a = 1
+budget: 12
+a + 2 + 3 + 4 + 5
 => 15
 
 ## the budget stops a let that is not read
+in: b = 1
 budget: 3
-let a = 1 + 2 + 3
+let a = b + 2 + 3
 7
 => error: more than 3 steps
 

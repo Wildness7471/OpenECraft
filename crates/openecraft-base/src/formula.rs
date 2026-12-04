@@ -10,8 +10,10 @@
 //! as numbers are numbers), comparisons that give 1 and 0, no constants (`pi` and `e` are
 //! names like any other) and an `if` that evaluates all its values.
 
-use crate::format_lang::{self, Dialect, Options, Resolve, ResolveError, Step};
-use std::collections::BTreeMap;
+use crate::format_lang::{self, Dialect, Options, Program, Resolve, ResolveError, Step};
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap};
+use std::rc::Rc;
 
 /// Result of a formula: a number or a text.
 #[derive(Clone, Debug, PartialEq)]
@@ -52,12 +54,36 @@ impl Resolve for Params<'_> {
     }
 }
 
+/// The formulas of templates compiled, by their text: a template evaluates the same few
+/// formulas for every device it places.
+const CACHED: usize = 128;
+
+thread_local! {
+    static PROGRAMS: RefCell<HashMap<String, Rc<Program>>> = RefCell::new(HashMap::new());
+}
+
+fn program(formula: &str) -> Result<Rc<Program>, String> {
+    if let Some(p) = PROGRAMS.with(|c| c.borrow().get(formula).cloned()) {
+        return Ok(p);
+    }
+    let expr = format_lang::parse_dialect(formula, Dialect::Template).map_err(|e| e.message)?;
+    let options = Options { numeric_bool: true, constants: false, lazy_if: false, ..Options::default() };
+    let program = Rc::new(format_lang::compile(&expr, &options));
+    PROGRAMS.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.len() >= CACHED {
+            c.clear();
+        }
+        c.insert(formula.to_string(), program.clone());
+    });
+    Ok(program)
+}
+
 /// Evaluates `formula` with the values of the names it uses (texts that read as
 /// numbers are numbers).
 pub fn eval(formula: &str, values: &BTreeMap<String, String>) -> Result<Value, String> {
-    let expr = format_lang::parse_dialect(formula, Dialect::Template).map_err(|e| e.message)?;
-    let options = Options { numeric_bool: true, constants: false, lazy_if: false, ..Options::default() };
-    match format_lang::evaluate(&expr, &mut Params(values), &options).value {
+    let program = program(formula)?;
+    match program.run(&mut Params(values), format_lang::DEFAULT_BUDGET).value {
         format_lang::Value::Error(e) => Err(e),
         format_lang::Value::Num(x) => Ok(Value::Num(x)),
         format_lang::Value::Bool(b) => Ok(Value::Num(f64::from(u8::from(b)))),

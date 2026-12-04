@@ -86,6 +86,15 @@ pub static COMMANDS: &[Spec] = &[
         run: eval_format,
     },
     Spec {
+        name: "check_format",
+        help: tr_const!("Checks the text of a format without evaluating it: its syntax, the properties its names stand for and the steps it is estimated to take"),
+        params: &[
+            param("text", Kind::Str, tr_const!("The format, e.g. join(\" / \", name, device.rated_voltage)")),
+            optional("class", Kind::Str, tr_const!("Object class of the property the format is for, which decides what its names can mean (default: device)")),
+        ],
+        run: check_format,
+    },
+    Spec {
         name: "rename_property",
         help: tr_const!("Gives a user property a new key; its id, values and placements stay"),
         params: &[
@@ -352,6 +361,22 @@ fn eval_format(prj: &mut Project, a: &Args) -> Result<Value, String> {
             Ok(json!({ "object": obj.title(prj), "text": shown, "type": c.value.kind(), "steps": c.steps, "reads": reads, "errors": errors }))
         }
     }
+}
+
+fn check_format(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let class = match a.str("class").map(str::trim).filter(|c| !c.is_empty()) {
+        Some(c) => class_of(c)?,
+        None => ObjectClass::Device,
+    };
+    let c = block_format::check(prj, class, a.req("text"));
+    Ok(json!({
+        "ok": c.errors.is_empty(),
+        "errors": c.errors,
+        "cost": c.cost,
+        "expensive": c.cost > block_format::EXPENSIVE_STEPS,
+        "limit": block_format::EXPENSIVE_STEPS,
+        "reads": c.reads,
+    }))
 }
 
 fn rename_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
