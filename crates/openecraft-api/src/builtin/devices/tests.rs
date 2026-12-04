@@ -183,3 +183,46 @@ fn the_device_commands_that_reach_the_whole_project_make_typed_steps_that_undo()
     step(&p, &prj, "delete_device", json!({ "tag": tag }), true, &[]);
     step(&p, &prj, "renumber_devices", json!({ "format": "{letter}{page}{column}" }), true, &[]);
 }
+
+#[test]
+fn renaming_a_device_is_one_op_keyed_by_its_id_and_undo_restores_that_id() {
+    use crate::builtin::step_testing::{assert_renames_by_id, setup, typed_ops};
+    use openecraft_core::engine::TypedOp;
+    let (p, mut prj) = setup();
+    prj.normalize();
+    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| !s.tag.is_empty() && prj.device_ids.contains_key(&s.tag)).unwrap().tag.clone();
+    let id = prj.device_ids[&tag];
+    let (ops, after) = typed_ops(&p, &prj, "rename_device", json!({ "tag": tag, "new_tag": "-Z9" }));
+    assert_eq!(after.device_ids.get("-Z9"), Some(&id));
+    assert!(!after.device_ids.contains_key(&tag));
+    let renames: Vec<_> = ops.iter().filter(|o| matches!(o, TypedOp::RenameDevice { .. })).collect();
+    assert_eq!(renames, [&TypedOp::RenameDevice { id, before: tag.clone(), after: "-Z9".into() }]);
+    assert!(!ops.iter().any(|o| matches!(o, TypedOp::DeviceId { .. })), "{ops:?}");
+    assert_eq!(assert_renames_by_id(&p, &prj, "rename_device", json!({ "tag": tag, "new_tag": "-Z9" })), 1);
+    let sym = after.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.tag == "-Z9").unwrap().id;
+    assert_eq!(assert_renames_by_id(&p, &after, "rename_symbol_device", json!({ "id": sym, "new_tag": "-Z8" })), 1);
+}
+
+#[test]
+fn renaming_a_device_to_a_tag_that_exists_joins_them_as_before() {
+    use crate::builtin::step_testing::{setup, typed_ops};
+    use openecraft_core::engine::{Origin, TypedOp};
+    let (p, mut prj) = setup();
+    prj.normalize();
+    let tags: Vec<String> = prj.device_ids.keys().filter(|t| prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| &s.tag == *t)).take(2).cloned().collect();
+    let (from, to) = (tags[0].clone(), tags[1].clone());
+    let (kept, lost) = (prj.device_ids[&to], prj.device_ids[&from]);
+    let mut work = prj.clone();
+    let mut h = openecraft_core::history::History::new(&work);
+    let args = json!({ "tag": from, "new_tag": to });
+    let result = p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap());
+    // The command decides whether it joins; a join keeps the id of the tag that existed and is no rename op.
+    if result.is_ok() {
+        assert_eq!(work.device_ids.get(&to), Some(&kept));
+        assert!(!work.device_ids.values().any(|i| *i == lost));
+        let (ops, _) = typed_ops(&p, &prj, "rename_device", args);
+        assert!(!ops.iter().any(|o| matches!(o, TypedOp::RenameDevice { .. })), "{ops:?}");
+        h.undo(&mut work);
+    }
+    assert!(work == prj);
+}

@@ -77,6 +77,44 @@ impl Chain {
     }
 }
 
+/// The typed ops of the step of one command, and the project after it.
+pub fn typed_ops(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value) -> (Vec<openecraft_core::engine::TypedOp>, Project) {
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap_or_else(|e| panic!("{name}: {e}"));
+    let ops = h.log().entries().last().unwrap().txn.ops.iter().filter_map(|o| if let Op::Typed(t) = o { Some(t.clone()) } else { None }).collect();
+    (ops, work)
+}
+
+/// Checks that the devices whose tag differs after the step of `name` were renamed by one id-keyed op each (the
+/// id stays in `device_ids`, no delete and create of their ids), and that undo and redo restore the same ids.
+/// Returns how many devices were renamed.
+pub fn assert_renames_by_id(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value) -> usize {
+    use openecraft_core::engine::TypedOp;
+    let (ops, after) = typed_ops(plugins, prj, name, args.clone());
+    let moved: Vec<(u64, &String, &String)> = prj
+        .device_ids
+        .iter()
+        .filter_map(|(tag, id)| after.device_ids.iter().find(|(_, x)| *x == id).filter(|(t, _)| *t != tag).map(|(t, _)| (*id, tag, t)))
+        .collect();
+    for (id, before, now) in &moved {
+        let n = ops.iter().filter(|o| matches!(o, TypedOp::RenameDevice { id: i, before: b, after: a } if i == id && b == *before && a == *now)).count();
+        assert_eq!(n, 1, "{name}: device {before} -> {now} is {n} rename ops in {ops:?}");
+        assert!(!ops.iter().any(|o| matches!(o, TypedOp::DeviceId { tag, .. } if tag == *before || tag == *now)), "{name}: the id of {before} was set apart from its rename");
+    }
+    let renames = ops.iter().filter(|o| matches!(o, TypedOp::RenameDevice { .. })).count();
+    assert_eq!(renames, moved.len(), "{name}: renames without a moved id");
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
+    assert_eq!(work, after);
+    h.undo(&mut work);
+    assert!(&work == prj && work.device_ids == prj.device_ids, "{name}: undo restores the ids");
+    h.redo(&mut work);
+    assert!(work == after && work.device_ids == after.device_ids, "{name}: redo restores the ids");
+    renames
+}
+
 /// The inputs a command's step changes.
 pub fn changes(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value) -> ChangeSet {
     let mut work = prj.clone();

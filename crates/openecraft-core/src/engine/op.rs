@@ -112,11 +112,11 @@ macro_rules! project_fields {
             out
         }
 
-        /// [`changed`] without the pages, device rows and parts (which [`TypedOp`] has ops of its own for):
+        /// [`changed`] without the pages, device rows, device ids and parts (which [`TypedOp`] has ops of its own for):
         /// their values are not cloned.
         pub(super) fn changed_beside_objects(a: &Project, b: &Project) -> Vec<Change> {
             let mut out = Vec::new();
-            $(if !matches!(stringify!($f), "pages" | "devices" | "parts") && a.$f != b.$f {
+            $(if !matches!(stringify!($f), "pages" | "devices" | "device_ids" | "parts") && a.$f != b.$f {
                 out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
             })*
             out
