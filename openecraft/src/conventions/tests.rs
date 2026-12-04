@@ -728,18 +728,28 @@ fn the_write_guard_fails_a_new_site_and_a_stale_count() {
 /// The ratchet of the tag texts (`structure_text.txt`, plan 2.2 decision 6): the text of a
 /// device tag is derived from its name row, set through the setters of the holder
 /// (`SymbolInst::set_tag`); `.tag = …` assignments are counted per file (of every holder of a
-/// field `tag`; the holders of later pull requests are on the list until they have setters).
+/// field `tag`, `&mut x.tag` and `x.tag.clear()` count too; the holders of later pull requests are on the list until they have setters).
 const TAG_TEXT_WRITES: &str = include_str!("structure_text.txt");
 
-/// Assignments `x.tag = …` of a source text, not counting comments.
+/// Writes to `x.tag` of a source text, not counting comments: assignments, `&mut x.tag`
+/// (a reference that is written through) and `x.tag.clear()` / `push_str(…)` / `push(…)`.
 fn tag_text_writes(text: &str) -> usize {
     let mut n = 0;
     for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
-        let mut rest = line;
-        while let Some(i) = rest.find(".tag") {
-            rest = &rest[i + 4..];
-            let after = rest.trim_start_matches(' ');
-            n += usize::from(after.starts_with('=') && !after.starts_with("=="));
+        let mut at = 0;
+        while let Some(i) = line[at..].find(".tag") {
+            let i = at + i;
+            at = i + 4;
+            let after = &line[at..];
+            if after.starts_with(|c: char| c.is_alphanumeric() || c == '_') {
+                continue;
+            }
+            let after = after.trim_start_matches(' ');
+            let holder = line[..i].trim_end_matches(|c: char| c.is_alphanumeric() || "_.[]".contains(c));
+            let assigned = after.starts_with('=') && !after.starts_with("==");
+            let borrowed = holder.ends_with("&mut ");
+            let edited = [".clear(", ".push_str(", ".push(", ".insert("].iter().any(|m| after.starts_with(m));
+            n += usize::from(assigned || borrowed || edited);
         }
     }
     n

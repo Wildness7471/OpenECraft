@@ -549,8 +549,14 @@ impl TypedOp {
                 }
                 after.put(p);
                 // A whole table comes back with the ids it was captured under, which a row added by its tag alone does not have yet.
-                if matches!(after.name(), "pages" | "names") {
-                    p.bind_devices();
+                // The texts of the pages are not touched by a names op (the ops of a step are checked one
+                // after the other against the texts they captured): a symbol set by text binds to its row,
+                // one bound to a row that changed keeps its id, and [`Project::settle_device_refs`] at the
+                // end of the step makes the row decide the text.
+                match after.name() {
+                    "pages" => p.bind_devices(),
+                    "names" => p.bind_unbound_devices(),
+                    _ => {}
                 }
                 if matches!(after.name(), "devices" | "strips" | "plugs" | "plc_cards" | "names") {
                     p.adopt_device_ids();

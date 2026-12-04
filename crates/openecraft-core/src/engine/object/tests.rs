@@ -476,3 +476,39 @@ fn whole_field_ops_leave_no_old_device_text_behind() {
         assert!(shows(&prj, &tag) && !shows(&prj, &format!("{tag}9")));
     }
 }
+
+#[test]
+fn a_names_only_patch_or_field_op_decides_the_text_forward_and_back_and_loses_no_binding() {
+    use crate::engine::{Op, Patch};
+    let before = crate::sample::demo_project();
+    let tag = before.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| before.names.contains_key(t.as_str())).unwrap();
+    let new = format!("{tag}9");
+    let id = before.names[tag.as_str()];
+    // Only the row is renamed: no page holds the new text.
+    let mut after = before.clone();
+    after.names.rename(&tag, &new);
+    let bound = |prj: &Project, tag: &str| prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag && s.device.id() == Some(id)).count();
+    let n = bound(&before, &tag);
+    assert!(n > 0);
+    let check = |prj: &Project, shows: &str, gone: &str, what: &str| {
+        assert!(prj.device_refs_agree(), "{what}");
+        assert_eq!((bound(prj, shows), bound(prj, gone)), (n, 0), "{what}: the row decides the text and the binding stays");
+    };
+    // A patch of the names alone, forward and back.
+    let patch = Patch::between(&before, &after).unwrap();
+    let mut prj = before.clone();
+    Op::Rebase(Box::new(patch.clone())).apply(&mut prj).unwrap();
+    check(&prj, &new, &tag, "patch forward");
+    Op::Rebase(Box::new(patch.inverse())).apply(&mut prj).unwrap();
+    check(&prj, &tag, &new, "patch back");
+    // A field op of the names alone, settled at the end of the step like the engine does.
+    let op = TypedOp::SetField { before: std::sync::Arc::new(FieldValue::names(before.names.clone())), after: std::sync::Arc::new(FieldValue::names(after.names.clone())) };
+    let mut prj = before.clone();
+    op.apply(&mut prj).unwrap();
+    assert_eq!(bound(&prj, &tag), n, "the op alone keeps the binding");
+    prj.settle_device_refs();
+    check(&prj, &new, &tag, "op forward");
+    op.inverse().apply(&mut prj).unwrap();
+    prj.settle_device_refs();
+    check(&prj, &tag, &new, "op back");
+}

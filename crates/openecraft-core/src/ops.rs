@@ -1417,11 +1417,11 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
     if let Some(id) = moved {
         prj.names.entry(new.to_string()).or_insert(id);
     }
-    // Every symbol of the device shows the text of its renamed row, with no text edit.
-    prj.refresh_device_tags();
     if let Some(id)=sole_cable_id(prj,old) {
         prj.cables.iter_mut().find(|cable|cable.id==id).unwrap().tag=new.into();
-        rename_cable(prj,old,new);return;
+        rename_cable(prj,old,new);
+        prj.bind_devices();
+        return;
     }
     // Every field that names a device (`structure::tag_fields`); a request record that
     // named it gets a new revision, so that shared projects take it over.
@@ -1433,10 +1433,10 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
     for c in prj.harnesses.iter_mut().flat_map(|h| h.connections.iter_mut()) {
         *c = crate::harness::key(&c[0], &c[1]);
     }
-    // A tag renamed to one that exists joins that device (a merge): the symbols are bound to it.
-    if moved.is_some_and(|id| prj.names.get(new) != Some(&id)) {
-        prj.bind_devices();
-    }
+    // Every symbol of the device shows the text of its renamed row, with no text edit; a tag
+    // renamed to one that exists joins that device (a merge), and a symbol set by text is bound.
+    prj.refresh_device_tags();
+    prj.bind_devices();
 }
 
 /// Deletes a page; released pages and the last page stay.

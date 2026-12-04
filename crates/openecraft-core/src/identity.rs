@@ -116,7 +116,7 @@ impl Project {
     /// without the setter) is looked up again. Tags without a row stay unbound.
     pub fn bind_devices(&mut self) {
         self.each_symbol_mut(|names, s| {
-            if s.tag.is_empty() {
+            if s.tag.is_empty() || s.is_cable_symbol() {
                 s.device = Default::default();
             } else if names.tag_of(s.device.0) != Some(s.tag.as_str()) {
                 s.device = crate::model::device_ref::DeviceRef(names.get(s.tag.as_str()).copied().unwrap_or(0));
@@ -124,11 +124,29 @@ impl Project {
         });
     }
 
+    /// Binds the symbols that are not bound to the device of their tag, if it has a row; the
+    /// bound ones keep their id even when their text is behind the row
+    /// ([`Project::settle_device_refs`] brings it up).
+    pub fn bind_unbound_devices(&mut self) {
+        self.each_symbol_mut(|names, s| {
+            if s.device.id().is_none() && !s.tag.is_empty() && !s.is_cable_symbol() {
+                s.device = crate::model::device_ref::DeviceRef(names.get(s.tag.as_str()).copied().unwrap_or(0));
+            }
+        });
+    }
+
+    /// After a set of ops, patches or fields came back (undo, redo, a change set): the row of a
+    /// device decides the text of the symbols bound to it, then every symbol is bound by its text.
+    pub fn settle_device_refs(&mut self) {
+        self.refresh_device_tags();
+        self.bind_devices();
+    }
+
     /// Makes the text of every bound symbol the tag of its device: after the row of a device
     /// got another name, every symbol shows it without a text edit.
     pub fn refresh_device_tags(&mut self) {
         self.each_symbol_mut(|names, s| {
-            if let Some(tag) = s.device.id().and_then(|id| names.tag_of(id)) {
+            if let Some(tag) = s.device.id().and_then(|id| names.tag_of(id)).filter(|_| !s.is_cable_symbol()) {
                 if s.tag != tag {
                     s.tag = tag.to_string();
                 }
@@ -141,6 +159,7 @@ impl Project {
     pub fn device_refs_agree(&self) -> bool {
         use crate::model::options::Item;
         let ok = |s: &crate::model::SymbolInst| match s.device.id() {
+            None if s.is_cable_symbol() => true,
             Some(id) => self.names.tag_of(id) == Some(s.tag.as_str()),
             None => s.tag.is_empty() || !self.names.contains_key(s.tag.as_str()),
         };

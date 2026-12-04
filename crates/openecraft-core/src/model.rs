@@ -1464,6 +1464,12 @@ impl SymbolInst {
         self.device = Default::default();
     }
 
+    /// Whether the symbol shows the tag of a cable (its `function.cable` value is its tag):
+    /// a cable symbol belongs to the cable, not to a device.
+    pub fn is_cable_symbol(&self) -> bool {
+        self.values.get("function.cable").is_some_and(|v| *v == self.tag)
+    }
+
     /// The key of the symbol this one places, without its scale factor
     /// ([`crate::symlib::scaled_key`]).
     pub fn library_key(&self) -> &str {

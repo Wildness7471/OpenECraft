@@ -236,6 +236,10 @@ impl Engine {
                 return Err(e);
             }
         }
+        // Whole fields that came back one by one agree on the texts of the devices only now.
+        if !txn.ops.iter().all(on_page) {
+            self.prj.settle_device_refs();
+        }
         Ok(())
     }
 }

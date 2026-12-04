@@ -580,16 +580,20 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                 crate::strips::check_strip_change(prj, pi, si, value)?;
             }
             let s = &mut prj.pages[pi].symbols[si];
-            let field = match column {
-                0 => &mut s.tag,
-                1 => &mut s.label,
-                _ => &mut s.function_text,
-            };
             let text = if column == 2 { value.replace("\\n", "\n") } else { value.to_string() };
-            if *field == text {
+            let current = match column {
+                0 => &s.tag,
+                1 => &s.label,
+                _ => &s.function_text,
+            };
+            if *current == text {
                 return Ok(false);
             }
-            *field = text;
+            match column {
+                0 => s.set_tag(text),
+                1 => s.label = text,
+                _ => s.function_text = text,
+            }
         }
         TableKind::Cables => {
             let id: u64 = key.parse().map_err(|_| tr_fmt!("No cable {}", key))?;

@@ -304,7 +304,7 @@ impl History {
     fn restore(&mut self, prj: &mut Project) {
         self.revert(prj);
         // Ops put texts back; a symbol whose device row came back later is bound again.
-        prj.bind_devices();
+        prj.settle_device_refs();
         self.rev += 1;
         self.record();
     }

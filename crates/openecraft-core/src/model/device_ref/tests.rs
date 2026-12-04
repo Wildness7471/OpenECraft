@@ -176,8 +176,8 @@ fn id_and_text_agree_after_every_step_of_a_random_run() {
                 let old = tags[next() % tags.len()].clone();
                 let new = if next() % 3 == 0 { tags[next() % tags.len()].clone() } else { format!("{old}x") };
                 if crate::ops::rename_problem(&prj, &old, &new).is_none() {
+                    // No sync after it: the operation itself keeps text and id in agreement.
                     crate::ops::rename_device(&mut prj, &old, &new);
-                    prj.sync_device_ids();
                 }
             }
             5 => {
@@ -194,4 +194,105 @@ fn id_and_text_agree_after_every_step_of_a_random_run() {
         assert!(prj.device_refs_agree(), "after step {step}");
         history.track(&prj, true);
     }
+}
+
+#[test]
+fn a_rename_of_a_device_leaves_the_cable_symbols_with_the_same_tag_alone() {
+    let mut prj = sample::demo_project();
+    let old = shared_tag(&prj).unwrap();
+    let id = prj.new_id();
+    prj.cables.push(crate::model::Cable { id, tag: old.clone(), ..Default::default() });
+    let mut cable_symbol = symbols(&prj).find(|s| s.tag == old).unwrap().clone();
+    cable_symbol.id = prj.new_id();
+    cable_symbol.values.insert("function.cable".into(), old.clone());
+    prj.pages.iter_mut().find(|p| p.symbols.iter().any(|s| s.tag == old)).unwrap().symbols.push(cable_symbol.clone());
+    prj.sync_device_ids();
+    assert!(prj.device_refs_agree());
+    let new = format!("{old}9");
+    crate::ops::rename_device(&mut prj, &old, &new);
+    assert!(prj.device_refs_agree());
+    let shown = symbols(&prj).filter(|s| s.id == cable_symbol.id).next().unwrap();
+    assert_eq!((shown.tag.as_str(), shown.values["function.cable"].as_str()), (old.as_str(), old.as_str()));
+    assert!(prj.cables.iter().any(|c| c.tag == old));
+    assert!(symbols(&prj).filter(|s| s.id != cable_symbol.id && !s.is_cable_symbol()).all(|s| s.tag != old));
+    assert!(symbols(&prj).any(|s| s.tag == new && s.device.id().is_some()));
+}
+
+#[test]
+fn a_rename_of_a_device_binds_a_symbol_set_by_text_in_the_same_step() {
+    let mut prj = sample::demo_project();
+    let tags: Vec<String> = prj.names.keys().take(2).cloned().collect();
+    let (pg, i) = prj.pages.iter().enumerate().find_map(|(pg, p)| p.symbols.iter().position(|s| s.tag == tags[1]).map(|i| (pg, i))).unwrap();
+    // Set through the setter and renamed with no commit between: unbound while the row exists.
+    prj.pages[pg].symbols[i].set_tag(tags[0].clone());
+    crate::ops::rename_device(&mut prj, &tags[0], "-QZ9");
+    assert!(prj.device_refs_agree());
+    assert_eq!(prj.pages[pg].symbols[i].device.id(), prj.names.get("-QZ9").copied());
+}
+
+fn clip_of_other_project() -> (crate::ops::Clip, Project) {
+    let other = sample::example("self_holding_relay").unwrap();
+    let page = other.pages.iter().find(|p| p.symbols.iter().any(|s| !s.tag.is_empty())).unwrap();
+    let all: std::collections::BTreeSet<u64> = crate::ops::all_ids(page).into_iter().collect();
+    (crate::ops::copy(page, &all), other)
+}
+
+#[test]
+fn a_paste_from_another_project_binds_to_the_devices_of_this_one() {
+    let mut prj = sample::demo_project();
+    let (clip, _) = clip_of_other_project();
+    let before = prj.names.clone();
+    let pasted = crate::ops::paste(&mut prj, 0, &clip, crate::geom::p(30.0, 30.0));
+    prj.sync_device_ids();
+    assert!(prj.device_refs_agree());
+    let mine: Vec<_> = prj.pages[0].symbols.iter().filter(|s| pasted.contains(&s.id) && !s.tag.is_empty()).collect();
+    assert!(!mine.is_empty());
+    for s in mine {
+        assert_eq!(s.device.id(), prj.names.get(s.tag.as_str()).copied(), "{}", s.tag);
+        assert!(s.device.id().is_some());
+    }
+    // The devices this project had keep their ids.
+    assert!(before.iter().all(|(t, id)| prj.names.get(t.as_str()) == Some(id)));
+}
+
+#[test]
+fn a_macro_inserted_from_another_project_binds_to_the_devices_of_this_one() {
+    let mut prj = sample::demo_project();
+    let (_, other) = clip_of_other_project();
+    let page = other.pages.iter().find(|p| p.symbols.iter().any(|s| !s.tag.is_empty())).unwrap();
+    let m = crate::macros::from_page(page, "m");
+    let at = crate::macros::insert_page(&mut prj, 0, &m, &Default::default());
+    prj.sync_device_ids();
+    assert!(prj.device_refs_agree());
+    let bound = prj.pages[at].symbols.iter().filter(|s| !s.tag.is_empty()).all(|s| s.device.id() == prj.names.get(s.tag.as_str()).copied() && s.device.id().is_some());
+    assert!(bound);
+}
+
+#[test]
+fn the_netlist_after_a_rename_equals_one_of_a_project_built_again() {
+    for (key, mut prj) in examples() {
+        let Some(old) = shared_tag(&prj) else { continue };
+        crate::ops::rename_device(&mut prj, &old, &format!("{old}9"));
+        let again = Project::from_json(&prj.to_json()).unwrap();
+        let (a, b) = (crate::netlist::Netlist::build(&prj, true), crate::netlist::Netlist::build(&again, true));
+        assert_eq!(format!("{:?}", a.nets), format!("{:?}", b.nets), "{key}");
+        assert!(again.device_refs_agree(), "{key}");
+    }
+}
+
+#[test]
+fn a_snapshot_keeps_its_texts_when_the_project_renames_a_device() {
+    let mut prj = sample::demo_project();
+    let old = shared_tag(&prj).unwrap();
+    let mut history = History::new(&prj);
+    let snapshot = prj.clone();
+    crate::ops::rename_device(&mut prj, &old, &format!("{old}9"));
+    assert!(symbols(&snapshot).any(|s| s.tag == old) && symbols(&snapshot).all(|s| s.tag != format!("{old}9")));
+    assert!(snapshot.device_refs_agree());
+    history.track(&prj, true);
+    assert!(history.committed().device_refs_agree());
+    assert!(symbols(history.committed()).all(|s| s.tag != old));
+    history.undo(&mut prj);
+    assert!(prj.device_refs_agree());
+    assert!(symbols(&prj).any(|s| s.tag == old));
 }
