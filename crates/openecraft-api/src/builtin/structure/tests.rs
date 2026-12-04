@@ -126,6 +126,30 @@ fn deleting_a_structure_box_drops_the_rows_only_its_devices_needed_in_the_same_s
     assert!(after.structures.segment(Aspect::Function, "ZZ").is_none());
 }
 
+#[test]
+fn the_devices_that_follow_a_structure_change_are_renamed_by_id() {
+    use crate::builtin::step_testing::assert_renames_by_id;
+    use crate::builtin::step_testing::typed_ops;
+    let (p, mut prj) = setup();
+    prj.normalize();
+    let page = prj.pages.iter().find(|pg| pg.is_editable() && pg.symbols.iter().any(|s| prj.device_ids.contains_key(&s.tag))).unwrap();
+    let name = page.name.clone();
+    let args = json!({ "page": name, "function": "QQ", "location": "NEWPLACE" });
+    let moved = assert_renames_by_id(&p, &prj, "set_page", args.clone());
+    assert!(moved > 0, "the devices of the page take the new identifiers");
+    // The devices now carry the identifier, so renaming it renames them again.
+    let (_, named) = typed_ops(&p, &prj, "set_page", args);
+    let renamed = assert_renames_by_id(&p, &named, "rename_structure", json!({ "aspect": "function", "id": "QQ", "new_id": "YY" }));
+    assert!(renamed > 0, "the devices of the identifier follow its rename");
+    // A box around a device gives the device its identifier.
+    let symbols = prj.symbol_table();
+    let is_main = |sym: &str| matches!(symbols.get(sym).map(|d| d.func), Some(openecraft_core::symbols::Func::Main { .. }));
+    let page = prj.pages.iter().find(|pg| pg.is_editable() && pg.symbols.iter().any(|s| is_main(&s.sym) && !s.tag.is_empty())).unwrap();
+    let pos = page.symbols.iter().find(|s| is_main(&s.sym) && !s.tag.is_empty()).unwrap().pos;
+    let boxed = json!({ "page": page.name, "x1": pos.x - 10.0, "y1": pos.y - 10.0, "x2": pos.x + 10.0, "y2": pos.y + 10.0, "function": "ZZ" });
+    assert!(assert_renames_by_id(&p, &prj, "add_structure_box", boxed) > 0, "the devices in the box follow it");
+}
+
 /// What a `rename_structure` step did: the project after, and the ops of the step.
 struct Renamed {
     after: Project,

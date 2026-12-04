@@ -417,8 +417,17 @@ pub enum TypedOp {
     Reorder { object: u64, parent: u64, from: usize, to: usize },
     /// Sets the row of a device in the device table of the project (keyed by tag): created
     /// (`before` is `None`), deleted (`after` is `None`) or changed. Ids of devices live in
-    /// `Project::device_ids` and are not touched.
+    /// `Project::device_ids` and are set by [`TypedOp::DeviceId`] and [`TypedOp::RenameDevice`].
     Device { tag: String, before: Option<Box<DeviceData>>, after: Option<Box<DeviceData>> },
+    /// Gives the device `tag` its hidden id (`before` is `None`), takes it away (`after` is `None`)
+    /// or sets another one: the entry of `Project::device_ids`. A created or deleted device carries its
+    /// id this way, so that undo and redo restore the same one.
+    DeviceId { tag: String, before: Option<u64>, after: Option<u64> },
+    /// Renames the device `id` from the tag `before` to `after`: the entry of `Project::device_ids` and
+    /// the device row of the tag (if there is one) move, the id stays. Stale when the id is not at `before`,
+    /// Invalid when `after` is in use (a join is not this op). The inverse has `before` and `after`
+    /// exchanged and restores the tables exactly. The texts that name the device change by their own ops.
+    RenameDevice { id: u64, before: String, after: String },
     /// Inserts, removes or replaces the project part at index `at`.
     PartRow { at: usize, before: Option<Box<Part>>, after: Option<Box<Part>> },
     /// Sets a top-level field of the project that is no object (the section table, the
@@ -438,7 +447,7 @@ impl TypedOp {
     /// Whether the op sets the pages, the device rows or the parts whole (what [`super::diff`]
     /// falls back to where ids repeat): a typed command never needs it.
     pub fn is_whole_objects(&self) -> bool {
-        matches!(self, TypedOp::SetField { after, .. } if matches!(after.name(), "pages" | "devices" | "parts"))
+        matches!(self, TypedOp::SetField { after, .. } if matches!(after.name(), "pages" | "devices" | "device_ids" | "parts"))
     }
 
     /// The op that creates `object` as the last of its kind in `parent`.
@@ -471,6 +480,8 @@ impl TypedOp {
             TypedOp::Move { object, from, to } => TypedOp::Move { object: *object, from: *to, to: *from },
             TypedOp::Reorder { object, parent, from, to } => TypedOp::Reorder { object: *object, parent: *parent, from: *to, to: *from },
             TypedOp::Device { tag, before, after } => TypedOp::Device { tag: tag.clone(), before: after.clone(), after: before.clone() },
+            TypedOp::DeviceId { tag, before, after } => TypedOp::DeviceId { tag: tag.clone(), before: *after, after: *before },
+            TypedOp::RenameDevice { id, before, after } => TypedOp::RenameDevice { id: *id, before: after.clone(), after: before.clone() },
             TypedOp::PartRow { at, before, after } => TypedOp::PartRow { at: *at, before: after.clone(), after: before.clone() },
             TypedOp::SetField { before, after } => TypedOp::SetField { before: after.clone(), after: before.clone() },
             TypedOp::RenameSegment { id, before, after } => TypedOp::RenameSegment { id: *id, before: after.clone(), after: before.clone() },
@@ -522,6 +533,8 @@ impl TypedOp {
                 relocate(p, *object, at, Place { parent: *parent, index: *to })
             }
             TypedOp::Device { tag, before, after } => super::tables::set_device(p, tag, before, after),
+            TypedOp::DeviceId { tag, before, after } => super::tables::set_device_id(&mut p.device_ids, tag, *before, *after),
+            TypedOp::RenameDevice { id, before, after } => super::tables::rename_device(&mut p.devices, &mut p.device_ids, *id, before, after),
             TypedOp::PartRow { at, before, after } => super::tables::set_part(p, *at, before, after),
             TypedOp::SetField { before, after } => {
                 if before.name() != after.name() {
@@ -549,7 +562,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
-            TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } | TypedOp::RenameSegment { .. } => Vec::new(),
+            TypedOp::Device { .. } | TypedOp::DeviceId { .. } | TypedOp::RenameDevice { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } | TypedOp::RenameSegment { .. } => Vec::new(),
         }
     }
 }
