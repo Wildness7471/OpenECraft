@@ -274,7 +274,14 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {},
+ "ready": {
+  "perf/tracked-changes": {
+   "at": 1796376006.3941576,
+   "lane": "B",
+   "on": {},
+   "sha": "a4dc4467be14496176cfe207f4efc546bfff8b91"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
