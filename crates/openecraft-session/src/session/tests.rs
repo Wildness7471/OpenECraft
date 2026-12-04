@@ -1411,7 +1411,7 @@ fn same_issues_on_a_worker_inline_and_synchronously(e: &openecraft_core::sample:
         s.refresh(&plugins, false);
         opened(&mut s, &plugins);
         s.threaded = false;
-        let found = |s: &Session| s.analysis.issues.iter().map(|i| (i.check.clone(), i.message(), i.severity, i.target.clone())).collect::<Vec<_>>();
+        let found = |s: &Session| s.analysis.issues.iter().map(|i| (i.check.clone(), i.message(), i.severity, i.target)).collect::<Vec<_>>();
         // The same edit three times (undone between): the checks run in `refresh`, on a thread of their own, at once.
         rename(&mut s, "Edited");
         s.refresh(&plugins, false);
