@@ -24,10 +24,20 @@
    "lane": "C",
    "sha": "f7177f642ac0b1d2c32d748429f745ac63196200"
   },
+  "feat/format-compile": {
+   "at": 1796360253.7485445,
+   "lane": "B",
+   "sha": "541a5edcd9145417db6450fa72cdf9ee94434528"
+  },
   "feat/format-core": {
    "at": 1796249232.7237933,
    "lane": "B",
    "sha": "18e9fc4bd2d89cd4e2fb616d3cd31055831d8677"
+  },
+  "feat/format-functions": {
+   "at": 1796360253.748548,
+   "lane": "B",
+   "sha": "399c712780c0509646b45ba0ef77668435739310"
   },
   "feat/no-legacy-op": {
    "at": 1796308745.5846744,
@@ -243,24 +253,12 @@
   },
   "ea0707b37bff3eeb02a11427811dd8b1a7f59e54": {
    "at": 1796307243.7776277
-  }
- },
- "ready": {
-  "feat/format-compile": {
-   "at": 1796352356.8782237,
-   "lane": "B",
-   "on": {},
-   "sha": "541a5edcd9145417db6450fa72cdf9ee94434528"
   },
-  "feat/format-functions": {
-   "at": 1796358669.5541658,
-   "lane": "B",
-   "on": {
-    "feat/format-compile": "541a5edcd9145417db6450fa72cdf9ee94434528"
-   },
-   "sha": "399c712780c0509646b45ba0ef77668435739310"
+  "fb56a72142085b94d68a9bd709f448ca2a4991da": {
+   "at": 1796360253.7485492
   }
  },
+ "ready": {},
  "returned": {},
  "sick": {},
  "train": {
