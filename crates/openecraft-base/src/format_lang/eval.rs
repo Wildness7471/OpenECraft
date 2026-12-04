@@ -2,6 +2,7 @@
 //! counter and `Error` values. Base knows no model: names and paths are asked of a
 //! [`Resolve`]. Mathematics is `libm`, so results have the same bits everywhere.
 
+use super::functions::{find, free, function, Function};
 use super::parse::{Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un};
 use super::value::{number_text, Value};
 use openecraft_i18n::tr_fmt;
@@ -156,6 +157,20 @@ impl Eval<'_> {
         };
         self.charge(weight)?;
         Ok(v)
+    }
+
+    /// Calls a function of the library with its values: pays what the call costs, then runs it.
+    pub(super) fn apply(&mut self, name: &str, values: &[Value]) -> Res {
+        // The template dialect (`numeric_bool`) has the functions it always had.
+        let known = if self.options.numeric_bool { CORE.iter().find(|f| f.name == name) } else { find(name) };
+        let Some(f) = known else {
+            return Err(Fail::Error(tr_fmt!("Unknown function {} in the formula", name)));
+        };
+        if values.len() < f.least || f.most.is_some_and(|m| values.len() > m) {
+            return Err(Fail::Error(tr_fmt!("Wrong number of values for {}", name)));
+        }
+        self.charge_steps((f.cost)(values))?;
+        Ok((f.code)(values)?)
     }
 
     pub(super) fn boolean(&self, b: bool) -> Value {
@@ -354,7 +369,7 @@ impl Eval<'_> {
     fn call(&mut self, name: &str, args: &[Arg]) -> Res {
         let value = self.call_unsized(name, args)?;
         // These hand on a value that was paid for when it was made.
-        if matches!(name, "if" | "coalesce" | "default") { Ok(value) } else { self.take(value) }
+        if matches!(name, "if" | "coalesce" | "default") || (name == "on_error" && !self.options.numeric_bool) { Ok(value) } else { self.take(value) }
     }
 
     fn call_unsized(&mut self, name: &str, args: &[Arg]) -> Res {
@@ -386,6 +401,14 @@ impl Eval<'_> {
                 let v = self.eval(&args[0].value)?;
                 if v.is_empty() { self.eval(&args[1].value) } else { Ok(v) }
             }
+            "on_error" if !self.options.numeric_bool => {
+                arity(name, args.len() == 2)?;
+                // Only a failed calculation is caught: the budget is not.
+                match self.eval(&args[0].value) {
+                    Err(Fail::Error(_)) => self.eval(&args[1].value),
+                    other => other,
+                }
+            }
             "join" => self.join(args),
             "sep" => Err(Fail::Error(tr_fmt!("{} belongs inside join", name))),
             _ => {
@@ -396,7 +419,7 @@ impl Eval<'_> {
                     grow(&mut held, weight_of(&v))?;
                     values.push(v);
                 }
-                Ok(function(name, &values)?)
+                self.apply(name, &values)
             }
         }
     }
@@ -536,11 +559,11 @@ pub(super) fn arity(name: &str, ok: bool) -> Result<(), Fail> {
     if ok { Ok(()) } else { Err(Fail::Error(tr_fmt!("Wrong number of values for {}", name))) }
 }
 
-fn mixed(a: &Value, b: &Value) -> String {
+pub(super) fn mixed(a: &Value, b: &Value) -> String {
     tr_fmt!("Cannot calculate with {} and {}", a.text(), b.text())
 }
 
-fn finite(x: f64) -> Result<f64, String> {
+pub(super) fn finite(x: f64) -> Result<f64, String> {
     if x.is_finite() { Ok(x) } else { Err(tr_fmt!("The calculation has no finite result")) }
 }
 
@@ -557,7 +580,7 @@ pub(super) fn negate(v: Value) -> Result<Value, String> {
 
 /// Two quantities are equal when they differ by no more than the rounding of converting
 /// them: `700 mA` is `0.7 A`.
-fn close(x: f64, y: f64) -> bool {
+pub(super) fn close(x: f64, y: f64) -> bool {
     x == y || (x - y).abs() <= 1e-12 * x.abs().max(y.abs())
 }
 
@@ -663,7 +686,7 @@ pub(super) fn arithmetic(op: Bin, a: &Value, b: &Value) -> Result<Value, String>
 }
 
 /// Applies `f` to the number of a value, to the number in its own unit for a quantity.
-fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
+pub(super) fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
     match v {
         Value::Quantity { si, group, unit } => {
             Ok(Value::Quantity { si: finite(unit.to_si(f(unit.from_si(*si))))?, group: *group, unit })
@@ -672,38 +695,25 @@ fn map_number(v: &Value, f: impl Fn(f64) -> f64) -> Result<Value, String> {
     }
 }
 
-/// A function that takes all its values evaluated.
-pub type Builtin = fn(&[Value]) -> Result<Value, String>;
-
-/// The functions of the core: name, fewest and most values (`None`: any number), code.
-/// A table, so that functions of plugins can be added to it later (roadmap 2.12) and a
-/// registry can refuse a name that is taken.
-pub const FUNCTIONS: &[(&str, usize, Option<usize>, Builtin)] = &[
-    ("text", 1, Some(1), |a| Ok(Value::Text(a[0].text()))),
-    ("is_empty", 1, Some(1), |a| Ok(Value::Bool(a[0].is_empty()))),
-    ("hide_if", 2, Some(2), |a| Ok(if a[1].truth() { Value::Empty } else { a[0].clone() })),
-    ("abs", 1, Some(1), |a| map_number(&a[0], libm::fabs)),
-    ("ceil", 1, Some(1), |a| map_number(&a[0], libm::ceil)),
-    ("floor", 1, Some(1), |a| map_number(&a[0], libm::floor)),
-    ("sqrt", 1, Some(1), |a| Ok(Value::Num(finite(libm::sqrt(a[0].num()?))?))),
-    ("round", 1, Some(2), round),
-    ("min", 1, None, |a| extreme(a, true)),
-    ("max", 1, None, |a| extreme(a, false)),
-    ("step", 3, None, step),
+/// The functions of the core: name, fewest and most values (`None`: any number), cost and
+/// code. The other functions of the library are in `functions`; a registry can refuse a
+/// name that is taken (roadmap 2.12).
+pub(super) const CORE: &[Function] = &[
+    function("text", 1, Some(1), free, |a| Ok(Value::Text(a[0].text()))),
+    function("is_empty", 1, Some(1), free, |a| Ok(Value::Bool(a[0].is_empty()))),
+    function("hide_if", 2, Some(2), free, |a| Ok(if a[1].truth() { Value::Empty } else { a[0].clone() })),
+    function("abs", 1, Some(1), free, |a| map_number(&a[0], libm::fabs)),
+    function("ceil", 1, Some(1), free, |a| map_number(&a[0], libm::ceil)),
+    function("floor", 1, Some(1), free, |a| map_number(&a[0], libm::floor)),
+    function("sqrt", 1, Some(1), free, |a| Ok(Value::Num(finite(libm::sqrt(a[0].num()?))?))),
+    function("round", 1, Some(2), free, round),
+    function("min", 1, None, free, |a| extreme(a, true)),
+    function("max", 1, None, free, |a| extreme(a, false)),
+    function("step", 3, None, free, step),
 ];
 
 /// The functions that take their values as expressions and evaluate what they need.
-pub const LAZY_FUNCTIONS: &[&str] = &["coalesce", "default", "if", "join", "sep"];
-
-pub(super) fn function(name: &str, args: &[Value]) -> Result<Value, String> {
-    let Some((_, least, most, code)) = FUNCTIONS.iter().find(|f| f.0 == name) else {
-        return Err(tr_fmt!("Unknown function {} in the formula", name));
-    };
-    if args.len() < *least || most.is_some_and(|m| args.len() > m) {
-        return Err(tr_fmt!("Wrong number of values for {}", name));
-    }
-    code(args)
-}
+pub const LAZY_FUNCTIONS: &[&str] = &["coalesce", "default", "if", "join", "on_error", "sep"];
 
 /// `round(x, digits)`: half away from zero, in the unit of a quantity.
 fn round(args: &[Value]) -> Result<Value, String> {

@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} is the source language	{} kaynak dildir
 {} must be at least {}	{} en az {} olmalıdır
 {} must be between {} and {}	{}, {} ile {} arasında olmalıdır
-{} must not be negative	{} negatif olamaz
 {} of job {} changed since the hand-off	{1} iş emrinin {0} öğesi teslimden bu yana değişti
 {} segments need {} bends	{} segment için {} büküm gerekli
 {} would stand outside the room {}	{}, {} odasının dışında kalır

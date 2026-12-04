@@ -11,9 +11,10 @@
 //! (`cost`) is the longest way through it.
 
 use super::eval::{
-    arithmetic, assemble, compare, equals, failure, function, grow, negate, order, weight_of, Eval, Fail, Item, Options, Outcome, Resolve, ResolveError, Step,
-    DEFAULT_BUDGET, FUNCTIONS,
+    arithmetic, assemble, compare, equals, failure, grow, negate, order, weight_of, Eval, Fail, Item, Options, Outcome, Resolve, ResolveError, Step,
+    DEFAULT_BUDGET,
 };
+use super::functions::find;
 use super::parse::{Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un};
 use super::value::Value;
 use openecraft_i18n::tr_fmt;
@@ -79,6 +80,9 @@ pub(super) enum Op {
     /// `coalesce` / `default`: a value that is not empty is the result and the rest is skipped.
     Keep(usize),
     PushEmpty,
+    /// `on_error(value, fallback)`: the instructions of the value (this many), then of the
+    /// fallback (this many); a failure of the value (not the budget) runs the fallback.
+    OnError(usize, usize),
     Select,
     Raise(Raise),
     /// `match`: the pattern value / range / comparison against the scrutinee in a slot.
@@ -387,6 +391,22 @@ impl Compiler<'_> {
                 code.push(Op::Keep(otherwise.len()));
                 code.extend(otherwise);
             }
+            // Not in the template dialect, which has no such function.
+            "on_error" if !self.options.numeric_bool => {
+                if args.len() != 2 {
+                    wrong(&mut code);
+                    return code;
+                }
+                let (value, fallback) = (self.expr(&args[0].value), self.expr(&args[1].value));
+                // A value known beforehand cannot fail.
+                if constant(&value).is_some() && self.fold {
+                    return value;
+                }
+                code.push(Op::Tick);
+                code.push(Op::OnError(value.len(), fallback.len()));
+                code.extend(value);
+                code.extend(fallback);
+            }
             "join" => {
                 if args.is_empty() {
                     wrong(&mut code);
@@ -435,7 +455,7 @@ impl Compiler<'_> {
                 code.push(Op::Call(name.into(), args.len()));
                 code.push(Op::Take);
                 // Only a call of a function of the table that takes plain values can be folded.
-                if FUNCTIONS.iter().any(|f| f.0 == name) && name != "text" {
+                if find(name).is_some() && name != "text" {
                     return self.folded(code);
                 }
             }
@@ -590,7 +610,7 @@ impl<'a> Vm<'a> {
                 Op::Call(name, n) => {
                     let values = self.stack.split_off(self.stack.len() - n);
                     self.held.pop();
-                    let v = function(name, &values)?;
+                    let v = self.ev.apply(name, &values)?;
                     self.stack.push(v);
                 }
                 Op::Take => {
@@ -669,6 +689,7 @@ impl<'a> Vm<'a> {
                     }
                 }
                 Op::PushEmpty => self.stack.push(Value::Empty),
+                Op::OnError(n, m) => ip += self.on_error(&ops[ip..ip + n], *m)?,
                 Op::Select => {
                     let otherwise = self.pop();
                     let (condition, then) = self.pop_two();
@@ -702,6 +723,24 @@ impl<'a> Vm<'a> {
             }
         }
         Ok(())
+    }
+
+    /// Runs the instructions of the value of an `on_error`; when they fail (not by the budget)
+    /// the state is as it was before them and the fallback, of `fallback` instructions, runs
+    /// next. Gives how many instructions to go on: past the value and the fallback when it
+    /// worked, past the value when it did not.
+    fn on_error(&mut self, value: &[Op], fallback: usize) -> Result<usize, Fail> {
+        let (stack, held, joins) = (self.stack.len(), self.held.len(), self.joins.len());
+        match self.exec(value) {
+            Ok(()) => Ok(value.len() + fallback),
+            Err(Fail::Error(_)) => {
+                self.stack.truncate(stack);
+                self.held.truncate(held);
+                self.joins.truncate(joins);
+                Ok(value.len())
+            }
+            Err(budget) => Err(budget),
+        }
     }
 
     /// The instructions of `join(…)`: its separator, the values and the `sep(…)` among them.

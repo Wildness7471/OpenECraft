@@ -298,7 +298,16 @@ refer to each other (the registry kinds take an `&Analysis`).
 
 `openecraft_base::format_lang` (roadmap 2.7, ADR 0007) is the expression language of block
 properties: lexer, parser, printer, values with units, a tree evaluator with a step budget (the oracle of the tests), a compiler to a flat instruction list (`compile.rs`: constants folded, `let` values computed once; every format runs compiled, programs of block properties are cached by the hash of their bound text in `block_format`), a cost estimate (`cost.rs`: the steps of the longest way through a program, set reads weighted by the largest size of the set in the project),
-mathematics on `libm`. It knows no model (names and paths come from a `Resolve`), and
+mathematics on `libm`. The functions that take evaluated values are tables by area in
+`format_lang/functions/{text,math,dates,units}.rs` (the core ones in `eval.rs`): name, number of
+values, a cost in steps (a fixed share and a share by the size of the texts it looks at, charged the
+same by the tree and by a program and counted in the estimate of `cost.rs`) and pure code, so a call of
+constant numbers, dates or quantities is folded by the compiler; the template dialect only has the
+functions of the core. The functions that evaluate what they need (`if`, `coalesce`, `default`, `join`,
+`sep`, `on_error`) are the evaluators' own (`on_error` has an instruction that catches a failed value but
+not the step budget). Dates are whole days of the proleptic Gregorian calendar and no function reads a
+clock. A new function is a row of a table, a case in `suite.txt` (a test fails for a function without
+one) and, for its messages, entries in the catalog. It knows no model (names and paths come from a `Resolve`), and
 `formula` (the formulas of project templates) is its template dialect (`Dialect::Template`:
 no comments, no escapes in texts, no keywords, units, paths or blocks, no constants `pi` and
 `e`, an `if` that evaluates all its values, no trailing comma, so that stored formulas read as

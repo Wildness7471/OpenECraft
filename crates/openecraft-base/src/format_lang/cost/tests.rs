@@ -50,3 +50,13 @@ fn the_estimate_grows_with_the_size_of_the_sets_a_path_goes_through() {
     assert_eq!(cost("a.b.c", &[("a", 3), ("b", 5)]), cost("a.b.c", &[]) - 1 + 15);
     assert_eq!(cost("name", &[("points", 400)]), cost("name", &[]));
 }
+
+#[test]
+fn a_library_function_adds_its_cost_to_the_estimate() {
+    for text in ["exp(a)", "upper(a)", "gcd(a, b)", "abs(a)", "format(a, \"0.00\")"] {
+        assert_eq!(cost(text, &[]), steps(text), "{text}");
+    }
+    // An `on_error` is estimated with its fallback, which a run takes only when the value fails.
+    assert!(cost("on_error(ln(a), 0)", &[]) >= steps("on_error(ln(a), 0)"));
+    assert!(cost("exp(a)", &[]) > cost("abs(a)", &[]));
+}

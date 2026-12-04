@@ -1223,7 +1223,6 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {} is the source language	{} jest językiem źródłowym
 {} must be at least {}	{} musi wynosić co najmniej {}
 {} must be between {} and {}	{} musi mieścić się w zakresie od {} do {}
-{} must not be negative	{} nie może być ujemne
 {} of job {} changed since the hand-off	{} zlecenia {} zmienił się od przekazania
 {} segments need {} bends	{} odcinków wymaga {} gięć
 {} would stand outside the room {}	{} stałaby poza pomieszczeniem {}

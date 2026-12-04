@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {} is the source language	{} je zdrojový jazyk
 {} must be at least {}	{} musí být alespoň {}
 {} must be between {} and {}	{} musí být mezi {} a {}
-{} must not be negative	{} nesmí být záporné
 {} of job {} changed since the hand-off	{} zakázky {} se od předání změnilo
 {} segments need {} bends	{} úseků vyžaduje {} ohybů
 {} would stand outside the room {}	{} by stála mimo místnost {}

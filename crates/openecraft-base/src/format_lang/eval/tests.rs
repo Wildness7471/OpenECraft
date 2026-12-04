@@ -164,8 +164,8 @@ fn the_functions_of_the_core() {
 
 #[test]
 fn the_function_names_are_unique_snake_case() {
-    let mut names: Vec<&str> = FUNCTIONS.iter().map(|f| f.0).chain(LAZY_FUNCTIONS.iter().copied()).collect();
-    assert!(names.iter().all(|n| n.chars().all(|c| c.is_ascii_lowercase() || c == '_')));
+    let mut names: Vec<&str> = crate::format_lang::functions().map(|f| f.name).chain(LAZY_FUNCTIONS.iter().copied()).collect();
+    assert!(names.iter().all(|n| n.starts_with(|c: char| c.is_ascii_lowercase()) && n.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')));
     let count = names.len();
     names.sort_unstable();
     names.dedup();

@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {} is the source language	{} é o idioma de origem
 {} must be at least {}	{} deve ser pelo menos {}
 {} must be between {} and {}	{} deve estar entre {} e {}
-{} must not be negative	{} não pode ser negativo
 {} of job {} changed since the hand-off	{} da ordem {} foi alterado desde a entrega
 {} segments need {} bends	{} trechos precisam de {} dobras
 {} would stand outside the room {}	{} ficaria fora da sala {}
