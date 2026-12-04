@@ -116,12 +116,13 @@ pub fn rows_in(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind, uni
     out
 }
 
-/// Whether the object of a row lies on a released page.
-fn locked(prj: &Project, obj: &Object) -> bool {
+/// The released pages the object of a row lies on (empty: none).
+fn locked(prj: &Project, obj: &Object) -> crate::model::released::Refusal {
+    use crate::model::released::Refusal;
     match obj {
-        Object::Page(id) => prj.pages.iter().any(|p| p.id == *id && p.locked),
-        Object::Device(tag) => prj.pages.iter().any(|p| p.locked && p.symbols.iter().any(|s| &s.tag == tag)),
-        _ => false,
+        Object::Page(id) => Refusal::of(prj, [*id]),
+        Object::Device(tag) => Refusal::of(prj, prj.pages.iter().filter(|p| p.symbols.iter().any(|s| &s.tag == tag)).map(|p| p.id)),
+        _ => Refusal::default(),
     }
 }
 
@@ -137,8 +138,9 @@ pub(super) fn set_property_cell(prj: &mut Project, kind: TableKind, key: &str, i
     if d.check(&value).is_ok_and(|v| v == before) {
         return Ok(false);
     }
-    if locked(prj, &obj) {
-        return Err(locked_error());
+    let released = locked(prj, &obj);
+    if !released.is_empty() {
+        return Err(released.refuse());
     }
     if d.read_only || d.protection != properties::Protection::None {
         return Err(tr_fmt!("Column {} cannot be changed", col.name));

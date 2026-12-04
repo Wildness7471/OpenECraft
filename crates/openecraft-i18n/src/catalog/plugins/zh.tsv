@@ -684,7 +684,6 @@ Page name (default: all pages)	页面名称（默认：所有页面）
 Page name (default: next number)	页名（默认：下一个编号）
 Page template (list_page_templates) instead of kind	页模板 (list_page_templates)，代替 kind
 Page {} is generated and cannot be edited	页 {} 是生成的页，无法编辑
-Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	带后缀的页 (3.a) 保持为前一页的子页（默认 true）
 Panel layout checks	安装板布局检查
 Panel manufacturing	机柜制造
@@ -1002,6 +1001,7 @@ The message text, kept for the list of accepted messages	消息文本，保留�
 The name must not be empty	名称不能为空
 The number of copies must be between 1 and 100	副本数必须介于 1 和 100 之间
 The number of cores must be from 1 to 60	芯数必须在 1 到 60 之间
+The page is released	该页已发布
 The plinth height must not be negative	底座高度不能为负数
 The plot frame {} is in use	图框 {} 正在使用中
 The plugin program did not answer within {} s and was stopped	插件程序在 {} 秒内没有响应，已被停止
@@ -1213,7 +1213,6 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {} is the source language	{} 是源语言
 {} must be at least {}	{} 必须至少为 {}
 {} must be between {} and {}	{} 必须介于 {} 和 {} 之间
-{} must not be negative	{} 不能为负数
 {} of job {} changed since the hand-off	自移交以来，作业 {1} 的 {0} 已更改
 {} segments need {} bends	{} 个段需要 {} 个折弯
 {} would stand outside the room {}	{} 将位于房间 {} 之外

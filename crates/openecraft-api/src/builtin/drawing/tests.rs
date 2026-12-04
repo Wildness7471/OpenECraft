@@ -524,7 +524,7 @@ fn locked_pages_are_not_changed() {
     let mut s = new_session();
     s.project_mut().unwrap().pages[0].locked = true;
     let err = run(&mut s, "add_text", json!({ "page": "1", "x": 0, "y": 0, "text": "x" })).unwrap_err();
-    assert_eq!(err, "Page 1 is locked");
+    assert!(err.contains("released pages 1") && err.contains("start_revision"), "{err}");
 }
 
 #[test]
@@ -1184,8 +1184,8 @@ fn macros_are_made_and_inserted_with_variants_pages_and_macro_boxes() {
 }
 
 /// The remaining writing drawing commands, each one step on the empty project: only typed
-/// ops, undo and redo exact with the ids kept, the key of the page in the change set. A
-/// write to a project field outside `engine::FIELD_OPS` would fail `Ctx::edit` here.
+/// ops that never set the pages whole, undo and redo exact with the ids kept, the key of the
+/// page in the change set.
 #[test]
 fn the_other_drawing_commands_make_only_typed_ops() {
     let p = crate::Plugins::new(Vec::<String>::new());

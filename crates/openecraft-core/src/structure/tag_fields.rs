@@ -12,10 +12,10 @@
 //! source records of importers, and names of enclosures and buildings (often a location,
 //! but free text).
 
-use super::{page_aspect_mut, Aspect, FURTHER_DESIGNATIONS};
+use super::{Aspect, FURTHER_DESIGNATIONS};
 use crate::model::options::Item;
 use crate::model::panel::PvArray;
-use crate::model::structure::Dt;
+use crate::model::structure_levels::Held;
 use crate::model::{Page, Project, SymbolInst};
 use std::collections::BTreeMap;
 
@@ -51,6 +51,9 @@ pub enum Kind {
 /// point or a route, and with every key of a map by tag (the map is built again with
 /// the changed keys; an entry that already exists under the new key stays).
 pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
+    // The identifiers and patterns of the pages, boxes, report blocks, pre-planning and work
+    // areas: the list of `Project::visit_levels`.
+    prj.visit_levels(&mut |held, aspect, s| f(if held == Held::Level { Kind::Level(aspect) } else { Kind::Pattern(aspect) }, s));
     prj.pages.iter_mut().for_each(|pg| page(pg, f));
     for p in prj.model_options.options.iter_mut().flat_map(|o| o.parked.iter_mut()) {
         match &mut p.item {
@@ -171,38 +174,17 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     }
     for b in &mut prj.report_blocks {
         f(Kind::Tags, &mut b.groups);
-        f(Kind::Level(Aspect::Function), &mut b.function);
-        f(Kind::Level(Aspect::Location), &mut b.location);
     }
-    for s in &mut prj.preplanning.segments {
-        f(Kind::Level(Aspect::Function), &mut s.function);
-        f(Kind::Level(Aspect::Location), &mut s.location);
-    }
-    for e in &mut prj.structures.entries {
-        f(Kind::Entry(e.aspect), &mut e.id);
-    }
-    for w in &mut prj.structures.work_areas {
-        levels(&mut w.filter, Kind::Pattern, f);
+    for e in &mut prj.structures.segments {
+        f(Kind::Entry(e.aspect), &mut e.identifier);
     }
 }
 
 fn page(pg: &mut Page, f: &mut dyn FnMut(Kind, &mut String)) {
-    for a in Aspect::ALL {
-        f(Kind::Level(a), page_aspect_mut(pg, a));
-    }
-    for b in &mut pg.structure_boxes {
-        levels(&mut b.structure, Kind::Level, f);
-    }
     pg.symbols.iter_mut().for_each(|s| symbol(s, f));
     pg.wires.iter_mut().for_each(|w| f(Kind::Cable, &mut w.cable));
     pg.conn_defs.iter_mut().for_each(|c| f(Kind::Cable, &mut c.cable));
     pg.cable_defs.iter_mut().for_each(|c| f(Kind::Cable, &mut c.cable));
-}
-
-fn levels(dt: &mut Dt, kind: fn(Aspect) -> Kind, f: &mut dyn FnMut(Kind, &mut String)) {
-    for a in Aspect::ALL {
-        f(kind(a), dt.get_mut(a));
-    }
 }
 
 fn symbol(s: &mut SymbolInst, f: &mut dyn FnMut(Kind, &mut String)) {

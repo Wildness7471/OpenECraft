@@ -62,24 +62,15 @@ pub fn section_id(prj: &Project, number: &str) -> Result<u64, String> {
 
 /// The subproject page `i` is taken out in (it is locked here meanwhile).
 pub fn out_in_subproject(prj: &Project, i: usize) -> Option<&str> {
-    let id = prj.pages[i].id;
-    prj.subprojects.children.iter().find(|c| c.out && c.pages.contains(&id)).map(|c| c.name.as_str())
+    prj.subproject_holding(prj.pages[i].id)
 }
 
-/// Why page `i` is locked: taken out in a subproject or released.
-pub fn locked_reason(prj: &Project, i: usize) -> String {
-    let name = &prj.pages[i].name;
-    match out_in_subproject(prj, i) {
-        Some(sub) => tr_fmt!("Page {} is out in subproject {}: insert or discard the subproject first", name, sub),
-        None => tr_fmt!("Page {} is locked", name),
-    }
-}
-
-/// Page whose properties may be changed (not released).
+/// Page whose properties may be changed (not released). A released page is refused with the list of
+/// pages the next revision would unlock (`openecraft_core::model::released`).
 pub fn unlocked(prj: &Project, name: &str) -> Result<usize, String> {
     let i = page_index(prj, name)?;
     if prj.pages[i].locked {
-        return Err(locked_reason(prj, i));
+        return Err(openecraft_core::model::released::Refusal::of(prj, [prj.pages[i].id]).refuse());
     }
     Ok(i)
 }

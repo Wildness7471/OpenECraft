@@ -600,6 +600,30 @@ fn a_device_moved_into_a_structure_box_takes_its_structure_in_the_same_undo_step
 }
 
 #[test]
+fn a_structure_box_change_leaves_no_phantom_undo_step_behind() {
+    use openecraft_core::geom::p;
+    use openecraft_core::structure::Dt;
+    let mut prj = Project::default();
+    let b = openecraft_core::structure_boxes::new_box(&mut prj, p(100.0, 100.0), p(200.0, 200.0), Dt::parse_structure("+FIELD"), "");
+    prj.pages[0].structure_boxes.push(b);
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id, sym: "coil".into(), pos: p(150.0, 150.0), tag: "+FIELD-K2".into(), ..Default::default() });
+    let mut s = Session::new(prj, None);
+    let rows = |s: &Session| s.prj.structures.segments.iter().map(|r| r.identifier.clone()).collect::<Vec<_>>();
+    assert!(rows(&s).contains(&"FIELD".to_string()));
+    s.prj.legacy_mut().pages[0].structure_boxes[0].structure = Dt::parse_structure("+YARD");
+    assert!(s.commit(true));
+    assert_eq!(s.prj.pages[0].symbols[0].tag, "+YARD-K2");
+    assert!(!rows(&s).contains(&"FIELD".to_string()));
+    // The next frames change nothing: one undo step, and redo stays possible after an undo.
+    assert!(!s.commit(true));
+    s.undo();
+    assert!(!s.commit(true));
+    assert!(s.history.can_redo());
+    assert_eq!(s.prj.pages[0].symbols[0].tag, "+FIELD-K2");
+}
+
+#[test]
 fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
     use openecraft_core::store::split_folder as folder;
     let dir = std::env::temp_dir().join(format!("openecraft-session-foreign-{}", std::process::id()));
@@ -1069,4 +1093,70 @@ fn an_idle_frame_compares_nothing_and_the_index_reads_only_changed_pages() {
     assert!(!s.commit(false));
     s.refresh(&plugins, true);
     assert!(s.index.devices.keys().any(|k| k.contains("K98")));
+}
+
+#[test]
+fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_as_rows() {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-older-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut named = demo_project();
+    for (i, pg) in named.pages.iter_mut().enumerate().take(3) {
+        (pg.function, pg.location) = (format!("A1.P{i}"), "CAB1".to_string());
+    }
+    named.normalize();
+    ProjectFolder::create(&dir.join("plant"), &named).unwrap();
+    let dir = dir.join("plant");
+    let manifest = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let demo = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    let held: Vec<_> = demo.pages.iter().filter(|p| openecraft_core::model::structure_refs::held_on(p) > 0).collect();
+    assert!(held.len() > 1, "the demo names structure identifiers");
+    // The folder as format 5 wrote it: the pages hold their identifiers as texts.
+    for pg in &demo.pages {
+        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), serde_json::to_string(pg).unwrap()).unwrap();
+    }
+    let index = dir.join("project.json");
+    let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    v["project"]["format"] = serde_json::json!(5);
+    std::fs::write(&index, serde_json::to_string(&v).unwrap()).unwrap();
+    let mut s = open_folder(&manifest);
+    s.prj.legacy_mut().info.name = "Changed".into();
+    s.commit(true);
+    assert!(!s.dirty());
+    for pg in held {
+        let text = std::fs::read_to_string(dir.join(format!("pages/{}.json", pg.id))).unwrap();
+        assert!(!text.contains(&format!("\"{}\"", pg.function)) || pg.function.is_empty(), "page {}: {text}", pg.id);
+    }
+    // The pages read back as they were.
+    let back = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    assert_eq!(back.pages.iter().map(|p| p.function.clone()).collect::<Vec<_>>(), demo.pages.iter().map(|p| p.function.clone()).collect::<Vec<_>>());
+}
+
+#[test]
+fn an_edit_in_the_next_revision_is_one_undo_step_and_a_failing_one_changes_nothing() {
+    use openecraft_core::{ops, revision};
+    let mut prj = demo_project();
+    revision::create(&mut prj, "A", "2026-10-01", "T. Tester", "First release", true);
+    let tag = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| !t.is_empty()).unwrap();
+    let refusal = ops::rename_released(&prj, &tag);
+    assert!(refusal.can_start_revision());
+    let mut s = Session::new(prj.clone(), None);
+    let steps = s.history.undo_steps();
+    let failed = s.edit_in_next_revision(openecraft_core::engine::Origin::Editor, "rename_device", &refusal, "2026-11-01", |_| Err::<(), _>("no".into()));
+    assert_eq!(failed, Err("no".to_string()));
+    assert_eq!((s.prj.clone(), s.history.undo_steps()), (prj.clone(), steps));
+    let (name, ()) = s
+        .edit_in_next_revision(openecraft_core::engine::Origin::Editor, "rename_device", &refusal, "2026-11-01", |p| {
+            ops::rename_device(p, &tag, "-Z99");
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(name, "B");
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    assert_eq!(s.prj.revisions[1].date, "2026-11-01");
+    assert!(s.prj.all_tags().iter().any(|t| t == "-Z99") && s.prj.pages.iter().any(|p| !p.locked) && s.prj.pages.iter().any(|p| p.locked));
+    let after = s.prj.clone();
+    s.undo();
+    assert_eq!(s.prj, prj);
+    s.redo();
+    assert_eq!(s.prj, after);
 }

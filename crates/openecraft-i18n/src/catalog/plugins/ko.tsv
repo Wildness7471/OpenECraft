@@ -684,7 +684,6 @@ Page name (default: all pages)	페이지 이름 (기본: 모든 페이지)
 Page name (default: next number)	페이지 이름(기본값: 다음 번호)
 Page template (list_page_templates) instead of kind	kind 대신 페이지 템플릿(list_page_templates)
 Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
-Page {} is out in subproject {}: insert or discard the subproject first	페이지 {}이(가) 하위 프로젝트 {}(으)로 분리되어 있습니다: 먼저 하위 프로젝트를 다시 삽입하거나 취소하십시오
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	접미사(3.a)가 있는 페이지는 이전 페이지의 하위 페이지로 유지(기본값 true)
 Panel layout checks	패널 레이아웃 검사
 Panel manufacturing	패널 제조
@@ -1002,6 +1001,7 @@ The message text, kept for the list of accepted messages	승인된 메시지 목
 The name must not be empty	이름은 비워 둘 수 없습니다
 The number of copies must be between 1 and 100	복사본 수는 1에서 100 사이여야 합니다
 The number of cores must be from 1 to 60	심선 수는 1에서 60 사이여야 합니다
+The page is released	페이지가 릴리스되었습니다
 The plinth height must not be negative	받침대 높이는 음수일 수 없습니다
 The plot frame {} is in use	플롯 프레임 {}이(가) 사용 중입니다
 The plugin program did not answer within {} s and was stopped	플러그인 프로그램이 {}초 안에 응답하지 않아 중지되었습니다
@@ -1213,7 +1213,6 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {} is the source language	{}은(는) 원본 언어입니다
 {} must be at least {}	{}은(는) {} 이상이어야 합니다
 {} must be between {} and {}	{}은(는) {}에서 {} 사이여야 합니다
-{} must not be negative	{}은(는) 음수일 수 없습니다
 {} of job {} changed since the hand-off	작업 {1}의 {0}이(가) 인계 이후 변경되었습니다
 {} segments need {} bends	구간 {}개에는 굽힘 {}개가 필요합니다
 {} would stand outside the room {}	{}이(가) 방 {} 밖에 놓이게 됩니다

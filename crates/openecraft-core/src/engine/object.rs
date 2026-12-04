@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::geom::P;
+use crate::model::structure_levels::RenameError;
 use crate::model::*;
 
 use super::op::{EngineError, FieldValue};
@@ -140,8 +141,8 @@ macro_rules! page_objects {
         }
 
         /// The ops that turn the objects of page `before` into those of `after` (the fields of
-        /// the page itself are not looked at): deletes, then creates, then the changes of what
-        /// stays. `None` when objects of a kind changed their order (not expressed here).
+        /// the page itself are not looked at): deletes, then the new order of what stays, then
+        /// creates, then the changes of what stays. `None` when ids repeat.
         pub fn page_ops(before: &Page, after: &Page) -> Option<Vec<TypedOp>> {
             let parent = before.id;
             let mut out = Vec::new();
@@ -155,8 +156,8 @@ macro_rules! page_objects {
     };
 }
 
-/// Deletes (last first), then creates (first first) for one list of a page; the pairs that
-/// stay but differ go to `changed`. `None` when the objects that stay changed their order.
+/// Deletes (last first), reorders, then creates (first first) for one list of a page; the
+/// pairs that stay but differ go to `changed`. `None` when ids repeat.
 fn diff_list<T: PartialEq>(
     parent: u64,
     a: &[T],
@@ -172,12 +173,18 @@ fn diff_list<T: PartialEq>(
     if before.len() != a.len() || after.len() != b.len() {
         return None;
     }
-    let kept_a = a.iter().filter(|x| after.contains_key(&id(x))).map(&id);
-    if kept_a.ne(b.iter().filter(|x| before.contains_key(&id(x))).map(&id)) {
-        return None;
-    }
     for (index, x) in a.iter().enumerate().rev().filter(|(_, x)| !after.contains_key(&id(x))) {
         out.push(TypedOp::Delete { at: Place { parent, index }, object: obj(x) });
+    }
+    // The objects that stay, brought into their new order one by one.
+    let mut order: Vec<u64> = a.iter().map(&id).filter(|i| after.contains_key(i)).collect();
+    for (to, i) in b.iter().map(&id).filter(|i| before.contains_key(i)).enumerate() {
+        let from = order.iter().position(|&x| x == i)?;
+        if from != to {
+            out.push(TypedOp::Reorder { object: i, parent, from, to });
+            order.remove(from);
+            order.insert(to, i);
+        }
     }
     for (index, x) in b.iter().enumerate().filter(|(_, x)| !before.contains_key(&id(x))) {
         out.push(TypedOp::Create { at: Place { parent, index }, object: obj(x) });
@@ -298,7 +305,7 @@ impl PropRef {
     }
 
     /// The value of a page field.
-    fn of_page(self, pg: &Page) -> Value {
+    pub(super) fn of_page(self, pg: &Page) -> Value {
         match self {
             PropRef::PageName => Value::Text(pg.name.clone()),
             PropRef::PageDescription => Value::Text(pg.description.clone()),
@@ -335,30 +342,36 @@ impl PropRef {
         })
     }
 
+    /// Sets a page field; the kind of `v` must be the property's.
+    pub(super) fn set_page(self, pg: &mut Page, v: &Value) -> Result<(), EngineError> {
+        let wrong = || EngineError::Invalid(format!("{self:?} cannot hold {v:?}"));
+        match (self, v) {
+            (PropRef::PageName, Value::Text(t)) => pg.name = t.clone(),
+            (PropRef::PageDescription, Value::Text(t)) => pg.description = t.clone(),
+            (PropRef::PageSection, Value::Id(x)) => pg.section = *x,
+            (PropRef::PageFunction, Value::Text(t)) => pg.function = t.clone(),
+            (PropRef::PageInstallation, Value::Text(t)) => pg.installation = t.clone(),
+            (PropRef::PageLocation, Value::Text(t)) => pg.location = t.clone(),
+            (PropRef::PageProduct, Value::Text(t)) => pg.product = t.clone(),
+            (PropRef::PageDesignation, Value::Map(m)) => pg.designation = m.clone(),
+            (PropRef::PageLocked, Value::Flag(x)) => pg.locked = *x,
+            (PropRef::PageCondition, Value::Text(t)) => pg.condition = t.clone(),
+            (PropRef::PageTitleBlock, Value::Text(t)) => pg.title_block = t.clone(),
+            (PropRef::PageFrame, Value::Text(t)) => pg.frame = t.clone(),
+            (PropRef::PageScale, Value::Num(x)) => pg.scale = *x,
+            (PropRef::PagePlan, Value::Plan(x)) => pg.plan = (**x).clone(),
+            (PropRef::PageModel, Value::Model(x)) => pg.model = (**x).clone(),
+            _ => return Err(wrong()),
+        }
+        Ok(())
+    }
+
     /// Sets the value; the kind of `v` must be the property's.
     pub(super) fn set(self, p: &mut Project, id: u64, v: &Value) -> Result<(), EngineError> {
         let wrong = || EngineError::Invalid(format!("{self:?} cannot hold {v:?}"));
         if self.kind() == ObjectKind::Page {
             let pg = p.pages.iter_mut().find(|x| x.id == id).ok_or(EngineError::Missing(id))?;
-            match (self, v) {
-                (PropRef::PageName, Value::Text(t)) => pg.name = t.clone(),
-                (PropRef::PageDescription, Value::Text(t)) => pg.description = t.clone(),
-                (PropRef::PageSection, Value::Id(x)) => pg.section = *x,
-                (PropRef::PageFunction, Value::Text(t)) => pg.function = t.clone(),
-                (PropRef::PageInstallation, Value::Text(t)) => pg.installation = t.clone(),
-                (PropRef::PageLocation, Value::Text(t)) => pg.location = t.clone(),
-                (PropRef::PageProduct, Value::Text(t)) => pg.product = t.clone(),
-                (PropRef::PageDesignation, Value::Map(m)) => pg.designation = m.clone(),
-                (PropRef::PageLocked, Value::Flag(x)) => pg.locked = *x,
-                (PropRef::PageCondition, Value::Text(t)) => pg.condition = t.clone(),
-                (PropRef::PageTitleBlock, Value::Text(t)) => pg.title_block = t.clone(),
-                (PropRef::PageFrame, Value::Text(t)) => pg.frame = t.clone(),
-                (PropRef::PageScale, Value::Num(x)) => pg.scale = *x,
-                (PropRef::PagePlan, Value::Plan(x)) => pg.plan = (**x).clone(),
-                (PropRef::PageModel, Value::Model(x)) => pg.model = (**x).clone(),
-                _ => return Err(wrong()),
-            }
-            return Ok(());
+            return self.set_page(pg, v);
         }
         let s = p.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
         match (self, v) {
@@ -412,9 +425,22 @@ pub enum TypedOp {
     /// settings): `before` is what it must be now, both name the same field. The values are
     /// shared, so the op, its inverse and the log hold each once.
     SetField { before: std::sync::Arc<FieldValue>, after: std::sync::Arc<FieldValue> },
+    /// Renames the level `before` of the row `id` of `Structures::segments` to `after`, and the
+    /// levels below it: the row, the rows below it (each keeps its id) and the texts of every
+    /// holder of an identifier or a pattern of the aspect (`Project::rename_level`). Stale when
+    /// the row is not `before`, Missing when no row has the id, Invalid when it would join the
+    /// level with one that exists (a merge is not this op). The inverse has `before` and `after`
+    /// exchanged and restores the project exactly.
+    RenameSegment { id: u64, before: String, after: String },
 }
 
 impl TypedOp {
+    /// Whether the op sets the pages, the device rows or the parts whole (what [`super::diff`]
+    /// falls back to where ids repeat): a typed command never needs it.
+    pub fn is_whole_objects(&self) -> bool {
+        matches!(self, TypedOp::SetField { after, .. } if matches!(after.name(), "pages" | "devices" | "parts"))
+    }
+
     /// The op that creates `object` as the last of its kind in `parent`.
     pub fn create(p: &Project, parent: u64, object: Object) -> TypedOp {
         let index = match &object {
@@ -447,6 +473,7 @@ impl TypedOp {
             TypedOp::Device { tag, before, after } => TypedOp::Device { tag: tag.clone(), before: after.clone(), after: before.clone() },
             TypedOp::PartRow { at, before, after } => TypedOp::PartRow { at: *at, before: after.clone(), after: before.clone() },
             TypedOp::SetField { before, after } => TypedOp::SetField { before: after.clone(), after: before.clone() },
+            TypedOp::RenameSegment { id, before, after } => TypedOp::RenameSegment { id: *id, before: after.clone(), after: before.clone() },
         }
     }
 
@@ -465,6 +492,16 @@ impl TypedOp {
             TypedOp::Update { object, before, after, .. } => {
                 if before.id() != *object || after.id() != *object || before.kind() != after.kind() {
                     return Err(EngineError::Invalid(format!("update of object {object} must keep its id and kind")));
+                }
+                if let (Object::Page(b), Object::Page(a)) = (before, after) {
+                    // The fields of a page (`engine::diff` keeps its objects as they are): swapped in place,
+                    // without checking the ids of every object it holds against the project.
+                    let pg = p.pages.iter_mut().find(|pg| pg.id == *object).ok_or(EngineError::Missing(*object))?;
+                    if *pg != **b {
+                        return Err(EngineError::Stale(format!("page {object}")));
+                    }
+                    *pg = (**a).clone();
+                    return Ok(());
                 }
                 let (at, _) = find(p, *object).ok_or(EngineError::Missing(*object))?;
                 remove(p, at, before)?;
@@ -496,6 +533,11 @@ impl TypedOp {
                 after.put(p);
                 Ok(())
             }
+            TypedOp::RenameSegment { id, before, after } => p.rename_level(*id, before, after).map_err(|e| match e {
+                RenameError::Missing => EngineError::Missing(*id),
+                RenameError::Stale => EngineError::Stale(format!("segment {id}")),
+                RenameError::Invalid => EngineError::Invalid(format!("segment {id} cannot be renamed to {after}: the name is in use or the rows are not in order")),
+            }),
         }
     }
 
@@ -507,7 +549,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
-            TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } => Vec::new(),
+            TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } | TypedOp::RenameSegment { .. } => Vec::new(),
         }
     }
 }

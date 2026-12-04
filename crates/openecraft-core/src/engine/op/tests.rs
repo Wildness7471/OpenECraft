@@ -45,10 +45,10 @@ fn every_field_is_covered() {
 }
 
 #[test]
-fn legacy_op_applies_and_inverts() {
+fn patch_op_applies_and_inverts() {
     let a = Project::default();
     let b = edited();
-    let op = Op::Legacy(Box::new(Patch::between(&a, &b).unwrap()));
+    let op = Op::Rebase(Box::new(Patch::between(&a, &b).unwrap()));
     let mut p = a.clone();
     op.apply(&mut p).unwrap();
     assert_eq!(p, b);
@@ -59,7 +59,7 @@ fn legacy_op_applies_and_inverts() {
 #[test]
 fn stale_op_is_refused() {
     let a = Project::default();
-    let op = Op::Legacy(Box::new(Patch::between(&a, &edited()).unwrap()));
+    let op = Op::Rebase(Box::new(Patch::between(&a, &edited()).unwrap()));
     let mut other = a.clone();
     other.next_id = 99;
     assert_eq!(op.apply(&mut other), Err(EngineError::Stale("next_id".into())));
@@ -69,14 +69,14 @@ fn stale_op_is_refused() {
 fn runtime_only_data_survives_apply_and_inverse() {
     let a = Project::default();
     let b = with_targets();
-    let op = Op::Legacy(Box::new(Patch::between(&a, &b).unwrap()));
+    let op = Op::Rebase(Box::new(Patch::between(&a, &b).unwrap()));
     let mut p = a.clone();
     op.apply(&mut p).unwrap();
     assert_eq!(p.pages[0].report.as_ref().unwrap().frozen.as_ref().unwrap().targets, [Some((1, 2))]);
     op.inverse().apply(&mut p).unwrap();
     assert_eq!(p, a);
     // And the other way round: the targets are put back by the undo.
-    let op = Op::Legacy(Box::new(Patch::between(&b, &a).unwrap()));
+    let op = Op::Rebase(Box::new(Patch::between(&b, &a).unwrap()));
     let mut p = b.clone();
     op.apply(&mut p).unwrap();
     op.inverse().apply(&mut p).unwrap();
@@ -85,7 +85,7 @@ fn runtime_only_data_survives_apply_and_inverse() {
 
 #[test]
 fn op_serde_round_trip() {
-    let op = Op::Legacy(Box::new(Patch::between(&Project::default(), &edited()).unwrap()));
+    let op = Op::Rebase(Box::new(Patch::between(&Project::default(), &edited()).unwrap()));
     let json = serde_json::to_string(&op).unwrap();
     assert_eq!(serde_json::from_str::<Op>(&json).unwrap(), op);
 }

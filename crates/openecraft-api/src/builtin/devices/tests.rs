@@ -124,7 +124,7 @@ mod typed {
         plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap()).unwrap();
         assert_ne!(&work, prj, "{name} changed nothing");
         let ops = &h.log().entries().last().unwrap().txn.ops;
-        assert!(ops.iter().all(|o| matches!(o, Op::Typed(_))), "{name} produced a Legacy op: {ops:?}");
+        assert!(ops.iter().all(|o| matches!(o, Op::Typed(t) if !t.is_whole_objects())), "{name} set the objects whole: {ops:?}");
         assert!(ChangeSet::of_ops(ops).contains(Input::Area(area)), "{name}: no key for {area}");
         let after = work.clone();
         h.undo(&mut work);

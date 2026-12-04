@@ -121,7 +121,7 @@ pub static TOOLS: &[Tool] = &[
 /// Ways to store a project (`convert_project`).
 const FORMATS: [&str; 4] = ["oec", INDEX_EXT, ARCHIVE_EXT, layout::EXT];
 
-fn today() -> String {
+pub(crate) fn today() -> String {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     openecraft_parts::date_from_unix(secs)
 }

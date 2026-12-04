@@ -446,7 +446,6 @@ Page properties	页属性
 Page templates	页模板
 Page type	页类型
 Page {}	页 {}
-Page {} is locked	页 {} 已锁定
 Page {} of {}	第 {} 页，共 {} 页
 Page {}: {}	页 {}：{}
 Pages	页
@@ -685,7 +684,6 @@ The freestanding PV array {} stands outside the plot boundary	地面光伏阵列
 The identifier must not be empty	标识符不能为空
 The long side of the modules along the rows	组件长边沿行方向
 The macro needs a name	宏需要名称
-The page is released	该页已发布
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The template has no parameter {}	模板没有参数 {}
 There is a connection symbol at this point already	此处已有连接符号
@@ -789,6 +787,7 @@ yes	是
 {} exists already: pass overwrite to replace it	{} 已存在：传入 overwrite 以替换
 {} is not a PNG or JPEG image	{} 不是 PNG 或 JPEG 图像
 {} mm	{} mm
+{} must not be negative	{} 不能为负数
 {} parts	{} 个部件
 {} symbols	{} 个符号
 {} users	{} 个用户

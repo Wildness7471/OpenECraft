@@ -167,11 +167,11 @@ fn fill_and_find_replace_on_filtered_rows() {
     let rows: Vec<Row> = table(&prj, TableKind::Devices).into_iter().filter(|r| matches(r, "-S")).collect();
     assert!(rows.len() >= 2 && rows.iter().all(|r| r.key.contains("-S") || r.cells.iter().any(|c| c.to_lowercase().contains("-s"))));
     let (_, open) = nets(&prj);
-    let (n, problems) = replace(&mut prj, &open, TableKind::Devices, &rows, 2, "", "Door", &ViewUnits::new());
+    let (n, problems, _) = replace(&mut prj, &open, TableKind::Devices, &rows, 2, "", "Door", &ViewUnits::new());
     assert_eq!((n, problems.len()), (rows.len(), 0));
     let rows = table(&prj, TableKind::Devices);
     let doors: Vec<&Row> = rows.iter().filter(|r| r.cells[2] == "Door").collect();
-    let (n, _) = replace(&mut prj, &open, TableKind::Devices, &doors.into_iter().cloned().collect::<Vec<_>>(), 2, "Door", "Door device", &ViewUnits::new());
+    let (n, _, _) = replace(&mut prj, &open, TableKind::Devices, &doors.into_iter().cloned().collect::<Vec<_>>(), 2, "Door", "Door device", &ViewUnits::new());
     assert!(n >= 2);
     assert!(prj.devices.values().any(|d| d.description == "Door device"));
 }
@@ -367,7 +367,7 @@ fn older_ways_of_renumbering_in_the_table_still_work() {
     let mut prj = demo_project();
     let (nl, open) = nets(&prj);
     let rows = rows(&prj, &nl, &open, TableKind::Terminals);
-    let (n, problems) = replace(&mut prj, &open, TableKind::Terminals, &rows, 1, "3", "2", &ViewUnits::new());
+    let (n, problems, _) = replace(&mut prj, &open, TableKind::Terminals, &rows, 1, "3", "2", &ViewUnits::new());
     assert_eq!((n, problems.len()), (1, 0), "{problems:?}");
     // An older project renamed from 20 to 12, which another terminal has.
     let mut prj = demo_project();
@@ -422,7 +422,7 @@ fn replacing_the_level_in_the_terminal_column() {
     crate::strips::set_key(&mut prj, "-X1", t.id, "3@2").unwrap();
     let (nl, open) = nets(&prj);
     let rows = rows(&prj, &nl, &open, TableKind::Terminals);
-    let (n, problems) = replace(&mut prj, &open, TableKind::Terminals, &rows, 1, "@2", "", &ViewUnits::new());
+    let (n, problems, _) = replace(&mut prj, &open, TableKind::Terminals, &rows, 1, "@2", "", &ViewUnits::new());
     assert_eq!((n, problems.len()), (1, 0), "{problems:?}");
     assert_eq!(prj.pages[t.page].symbols[t.sym].terminal_key(), "3");
 }
@@ -630,7 +630,9 @@ fn property_column_is_edited_filled_and_round_tripped_as_csv() {
     // Find and replace fills the column of the filtered rows.
     let rows = rows_in(&prj, &nl, &open, TableKind::Devices, &ViewUnits::new());
     let one: Vec<Row> = rows.iter().filter(|r| r.key == "-M1").cloned().collect();
-    assert_eq!(replace(&mut prj, &open, TableKind::Devices, &one, n, "", "750 W", &ViewUnits::new()), (1, vec![]));
+    let (changed, problems, refused) = replace(&mut prj, &open, TableKind::Devices, &one, n, "", "750 W", &ViewUnits::new());
+    assert_eq!((changed, problems), (1, vec![]));
+    assert!(refused.is_empty());
     // CSV: header, cell in the unit of the view; a changed cell is applied, an equal one is not.
     let w: ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
     let csv = to_csv(&prj, TableKind::Devices, &rows_in(&prj, &nl, &open, TableKind::Devices, &w));
@@ -670,7 +672,8 @@ fn bare_number_in_a_property_cell_is_read_in_the_unit_of_the_column() {
     assert!(set_cell(&mut prj, &open, TableKind::Devices, "-Q1", n, "2 kW", &w).unwrap());
     // Fill reads the bare number in the column unit as well.
     let rows: Vec<Row> = rows_in(&prj, &nl, &open, TableKind::Devices, &w).into_iter().filter(|r| r.key == "-Q1").collect();
-    assert_eq!(replace(&mut prj, &open, TableKind::Devices, &rows, n, "", "750", &w), (1, vec![]));
+    let done = replace(&mut prj, &open, TableKind::Devices, &rows, n, "", "750", &w);
+    assert_eq!((done.0, done.1), (1, vec![]));
     assert_eq!(crate::properties::get(&prj, &obj, "user.drive_power"), "750");
 }
 

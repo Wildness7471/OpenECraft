@@ -35,10 +35,13 @@ pub mod harness;
 pub mod config;
 pub mod project_template;
 pub mod structure;
+pub mod structure_levels;
+pub mod structure_refs;
 pub mod subproject;
 pub mod review;
 pub mod inspection;
 pub mod revision;
+pub mod released;
 pub mod compare;
 pub mod properties;
 pub mod prop_value;
@@ -69,9 +72,12 @@ pub use arrangement::*;
 pub mod extra;
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
-/// ([`crate::properties::rows`]). Files of the formats 1 to 3 are converted when
-/// opened ([`crate::archive::convert`]).
-pub const FORMAT: u32 = 4;
+/// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
+/// structure identifier ([`crate::structure::segments`]), 6 the identifiers of pages and
+/// structure boxes by the id of their row ([`structure_refs`]), 7 those of report blocks and
+/// pre-planning segments too. Files of the formats 0 to 6 are converted when opened
+/// ([`crate::archive::convert`]).
+pub const FORMAT: u32 = 7;
 /// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
 pub const ID_SLOT: u64 = 1024;
 /// Number of those places.
@@ -105,6 +111,7 @@ pub struct Project {
     #[serde(default = "legacy_format")]
     pub format: u32,
     pub info: ProjectInfo,
+    #[serde(with = "structure_refs::pages")]
     pub pages: Vec<Page>,
     /// Page sections (a tree, siblings in this order); see [`crate::sections`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -155,7 +162,7 @@ pub struct Project {
     /// Title blocks and report forms.
     pub forms: forms::Forms,
     /// Report blocks: report pages generated and updated together.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(skip_serializing_if = "Vec::is_empty", with = "structure_refs::pages")]
     pub report_blocks: Vec<report_blocks::ReportBlock>,
     /// Options and generation rules of the configurator.
     #[serde(skip_serializing_if = "config::Configuration::is_empty")]
@@ -182,7 +189,7 @@ pub struct Project {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub mounting_marks: Vec<mounting::MountingMark>,
     /// Pre-planning: segments with planned devices, segment templates.
-    #[serde(skip_serializing_if = "preplanning::Preplanning::is_empty")]
+    #[serde(skip_serializing_if = "preplanning::Preplanning::is_empty", with = "structure_refs::pages")]
     pub preplanning: preplanning::Preplanning,
     /// Structure management: defined identifiers, aspects of the pages, work areas.
     #[serde(skip_serializing_if = "structure::Structures::is_default")]
@@ -827,15 +834,17 @@ pub struct Page {
     /// Structure of the page (IEC 81346) without prefix signs: functional assignment
     /// (`==`), function (`=`), installation site (`++`), location (`+`), other aspect
     /// (`#`) and higher-level product (`-`). Devices placed on the page inherit it.
-    #[serde(skip_serializing_if = "String::is_empty")]
+    #[serde(skip_serializing_if = "String::is_empty", with = "structure_refs::assignment")]
     pub assignment: String,
+    #[serde(with = "structure_refs::function")]
     pub function: String,
-    #[serde(skip_serializing_if = "String::is_empty")]
+    #[serde(skip_serializing_if = "String::is_empty", with = "structure_refs::installation")]
     pub installation: String,
+    #[serde(with = "structure_refs::location")]
     pub location: String,
-    #[serde(skip_serializing_if = "String::is_empty")]
+    #[serde(skip_serializing_if = "String::is_empty", with = "structure_refs::other")]
     pub other: String,
-    #[serde(skip_serializing_if = "String::is_empty")]
+    #[serde(skip_serializing_if = "String::is_empty", with = "structure_refs::product")]
     pub product: String,
     /// Page aspects of the page designation (key → code, e.g. `document` → `EFS`),
     /// see `crate::structure::PAGE_ASPECTS`; devices do not inherit them. Keys this
@@ -2915,20 +2924,27 @@ impl Project {
     /// An error names the place in the file (`pages[2].kind: …`): read a second time
     /// with the path tracked, so that reading a valid file costs nothing more.
     pub fn read_json(text: &str) -> Result<Project, String> {
-        serde_json::from_str(text).map_err(|e| {
-            let mut de = serde_json::Deserializer::from_str(text);
-            let error = match serde_path_to_error::deserialize::<_, Project>(&mut de) {
-                Err(at) if at.path().iter().next().is_some() => format!("{}: {}", at.path(), e),
-                _ => e.to_string(),
-            };
-            tr_fmt!("Not a valid project file: {}", error)
-        })
+        // The pages of a file name their structure identifiers by row: resolved when the whole project is read.
+        structure_refs::reading(
+            || {
+                serde_json::from_str(text).map_err(|e| {
+                    let mut de = serde_json::Deserializer::from_str(text);
+                    let error = match serde_path_to_error::deserialize::<_, Project>(&mut de) {
+                        Err(at) if at.path().iter().next().is_some() => format!("{}: {}", at.path(), e),
+                        _ => e.to_string(),
+                    };
+                    tr_fmt!("Not a valid project file: {}", error)
+                })
+            },
+            Project::resolve_structure_refs,
+        )
     }
 
-    /// Content of a project file.
+    /// Content of a project file: the store form, the pages name their structure identifiers by row
+    /// ([`structure_refs`]).
     pub fn to_json(&self) -> String {
         let prj = self.complete();
-        let text = serde_json::to_string_pretty(&*prj).unwrap_or_default();
+        let text = structure_refs::store_form(&structure_refs::Rows::of(&prj.structures), || serde_json::to_string_pretty(&*prj).unwrap_or_default());
         let (stored, written) = (format!("\"format\": {},", prj.format), format!("\"format\": {},", prj.file_format()));
         if stored == written { text } else { text.replacen(&stored, &written, 1) }
     }

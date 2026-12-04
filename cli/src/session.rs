@@ -22,6 +22,9 @@ pub struct Session {
     tracked: Option<folder::Tracked>,
     /// Project as last opened / saved; `None` if it was never saved.
     saved: Option<Project>,
+    /// The pages of the project folder were compared with `saved` since it was read: they name
+    /// the rows it has (`ProjectStore::pages_stale`).
+    rows_checked: bool,
     history: Option<History>,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
@@ -49,18 +52,21 @@ pub struct Session {
 impl Session {
     pub fn new(server: Server) -> Session {
         let vault = Vault::new(Box::new(Http));
+        let mut plugins = Plugins::new(crate::tools::names());
+        plugins.today = Some(crate::tools::today);
         Session {
             project: None,
             path: None,
             archive: None,
             tracked: None,
             saved: None,
+            rows_checked: false,
             history: None,
             queries: QueryDb::default(),
             newer: None,
             server,
             vault,
-            plugins: Plugins::new(crate::tools::names()),
+            plugins,
             mcp_tools: Vec::new(),
             mcp_root: None,
             templates: None,
@@ -122,6 +128,7 @@ impl Session {
     /// Like [`Session::replace`], with the files of a split project as they were read.
     fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<folder::Tracked>) {
         prj.normalize();
+        self.rows_checked = false;
         self.newer = None;
         if path.as_deref().is_some_and(|p| folder::is_index(p) || layout::is_manifest(p)) {
             prj.scatter_ids();
@@ -248,10 +255,16 @@ impl Session {
         if prj == saved {
             return;
         }
-        let done = Changeset::between(Some(saved), prj).and_then(|set| ProjectFolderStore::open(path)?.commit(&set));
+        // The files as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
+        let checked = self.rows_checked;
+        let done = ProjectFolderStore::open(path).and_then(|mut store| {
+            let stale = !checked && store.pages_stale(saved)?;
+            store.commit(&Changeset::between_as(Some(saved), prj, stale)?)
+        });
         // An error also covers files another program changed (kept as they are): a full save by `write_back` reads them in.
         if done.is_ok() {
             self.saved = self.project.clone();
+            self.rows_checked = true;
         }
     }
 

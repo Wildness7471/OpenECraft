@@ -449,7 +449,6 @@ Page properties	Sideegenskaber
 Page templates	Sideskabeloner
 Page type	Sidetype
 Page {}	Side {}
-Page {} is locked	Side {} er låst
 Page {} of {}	Side {} af {}
 Page {}: {}	Side {}: {}
 Pages	Sider
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Det jordmonterede 
 The identifier must not be empty	Betegnelsen må ikke være tom
 The long side of the modules along the rows	Modulernes lange side langs rækkerne
 The macro needs a name	Makroen skal have et navn
-The page is released	Siden er frigivet
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The template has no parameter {}	Skabelonen har ingen parameter {}
 There is a connection symbol at this point already	Der er allerede et forbindelsessymbol i dette punkt
@@ -793,6 +791,7 @@ yes	ja
 {} exists already: pass overwrite to replace it	{} findes allerede: angiv overwrite for at erstatte den
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
 {} mm	{} mm
+{} must not be negative	{} må ikke være negativ
 {} parts	{} artikler
 {} symbols	{} symboler
 {} users	{} brugere

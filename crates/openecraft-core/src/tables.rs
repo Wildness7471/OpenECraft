@@ -467,8 +467,9 @@ fn symbol_at(prj: &Project, id: u64) -> Option<(usize, usize)> {
     prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|s| s.id == id).map(|si| (pi, si)))
 }
 
-fn locked_error() -> String {
-    tr("The row lies on a released page").to_string()
+/// The refusal of a row on released pages: their list stays for the next revision (`crate::model::released`).
+fn locked_error(prj: &Project, pages: impl IntoIterator<Item = u64>) -> String {
+    crate::model::released::Refusal::of(prj, pages).refuse()
 }
 
 /// Changes one cell. Returns whether something changed.
@@ -483,8 +484,10 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
         TableKind::Devices => {
             let idx = Index::build(prj);
             let Some(dev) = idx.devices.get(key) else { return Err(tr_fmt!("No device {}", key)) };
-            if dev.mains.iter().chain(&dev.auxs).chain(&dev.others).chain(&dev.overviews).any(|l| prj.pages[l.page].locked) {
-                return Err(locked_error());
+            let pages = dev.mains.iter().chain(&dev.auxs).chain(&dev.others).chain(&dev.overviews).map(|l| prj.pages[l.page].id);
+            let released = crate::model::released::Refusal::of(prj, pages);
+            if !released.is_empty() {
+                return Err(released.refuse());
             }
             match column {
                 0 => {
@@ -531,7 +534,7 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             let Some(net) = crate::wirenum::unit_of_wire(prj, open, id) else { return Err(tr_fmt!("No connection {}", key)) };
             let net = &net;
             if net.wires.iter().any(|w| prj.pages[w.0].locked) {
-                return Err(locked_error());
+                return Err(locked_error(prj, net.wires.iter().map(|w| prj.pages[w.0].id)));
             }
             if column == 3 {
                 if crate::wirenum::number_of(prj, net) == value {
@@ -620,7 +623,7 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             let id: u64 = key.parse().map_err(|_| tr_fmt!("No connection point {}", key))?;
             let Some((pi, si)) = symbol_at(prj, id) else { return Err(tr_fmt!("No connection point {}", key)) };
             if prj.pages[pi].locked {
-                return Err(locked_error());
+                return Err(locked_error(prj, [prj.pages[pi].id]));
             }
             let s = &mut prj.pages[pi].symbols[si];
             return Ok(if kind==TableKind::Plc && column==8 {set_text(s.values.entry("plc.symbolic".into()).or_default(),value)} else if column == 1 { set_text(&mut s.label, value) } else { set_text(&mut s.function_text, &value.replace("\\n", "\n")) });
@@ -629,7 +632,8 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             let id: u64 = key.parse().map_err(|_| tr_fmt!("No page {}", key))?;
             let Some(pg) = prj.pages.iter_mut().find(|p| p.id == id) else { return Err(tr_fmt!("No page {}", key)) };
             if pg.locked {
-                return Err(locked_error());
+                let id = pg.id;
+                return Err(locked_error(prj, [id]));
             }
             return Ok(if column == 0 { set_text(&mut pg.name, value) } else { set_text(&mut pg.description, value) });
         }
@@ -714,10 +718,11 @@ pub fn set_property(prj: &mut Project, obj: &crate::properties::Object, key: &st
     crate::properties::set(prj, obj, key, value)
 }
 
-/// The locked check of terminals needs the page; done here so `set` stays one match.
-fn terminal_locked(prj: &Project, key: &str) -> bool {
-    let Ok(id) = key.parse::<u64>() else { return false };
-    prj.pages.iter().any(|pg| pg.locked && pg.symbols.iter().any(|s| s.id == id))
+/// The locked pages a terminal is on (the check needs the page; done here so `set` stays one match).
+fn terminal_locked(prj: &Project, key: &str) -> Option<String> {
+    let id = key.parse::<u64>().ok()?;
+    let released = crate::model::released::Refusal::of(prj, prj.pages.iter().filter(|pg| pg.symbols.iter().any(|s| s.id == id)).map(|pg| pg.id));
+    (!released.is_empty()).then(|| released.refuse())
 }
 
 /// Changes one cell (refusing rows on released pages). Returns whether something
@@ -726,8 +731,10 @@ pub fn set_cell(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, c
     if let Some(index) = column.checked_sub(kind.columns().len()) {
         return registry::set_property_cell(prj, kind, key, index, value, units);
     }
-    if kind == TableKind::Terminals && terminal_locked(prj, key) {
-        return Err(locked_error());
+    if kind == TableKind::Terminals {
+        if let Some(problem) = terminal_locked(prj, key) {
+            return Err(problem);
+        }
     }
     set(prj, open, kind, key, column, value)
 }
@@ -811,21 +818,27 @@ pub fn matches(row: &Row, filter: &str) -> bool {
 }
 
 /// Replaces `find` by `replace` in column `column` of the given rows. Returns the
-/// number of changed cells and the problems.
+/// number of changed cells, the problems and the released pages of the rows it refused
+/// (all of them, so that one revision can take every row).
 /// An empty `find` sets the whole cell (fill).
 #[allow(clippy::too_many_arguments)]
-pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits) -> (usize, Vec<String>) {
-    let (mut changed, mut problems) = (0, Vec::new());
+pub fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, replace: &str, units: &ViewUnits) -> (usize, Vec<String>, crate::model::released::Refusal) {
+    let (mut changed, mut problems, mut refused) = (0, Vec::new(), crate::model::released::Refusal::default());
     for r in rows {
         let Some(cell) = r.cells.get(column) else { continue };
         let new = if find.is_empty() { replace.to_string() } else if cell.contains(find) { cell.replace(find, replace) } else { continue };
         match set_cell(prj, open, kind, &r.key, column, &new, units) {
             Ok(true) => changed += 1,
             Ok(false) => {}
-            Err(e) => problems.push(format!("{}: {e}", r.cells.first().cloned().unwrap_or_default())),
+            Err(e) => {
+                if let Some(refusal) = crate::model::released::take(&e) {
+                    refused.merge(refusal);
+                }
+                problems.push(format!("{}: {e}", r.cells.first().cloned().unwrap_or_default()));
+            }
         }
     }
-    (changed, problems)
+    (changed, problems, refused)
 }
 
 #[cfg(test)]

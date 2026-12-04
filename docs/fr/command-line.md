@@ -128,6 +128,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   espaces. Les valeurs hors de leur plage sont refusées avec l'indication de la plage
   admise, non ramenées à la limite, et une commande qui échoue laisse le projet inchangé.
   Les nombres des réponses sont arrondis à la précision avec laquelle ils sont stockés.
+- Une commande qui modifie le projet accepte le paramètre `start_revision` (`--start_revision true`) :
+  quand la modification changerait des pages libérées, la révision suivante est démarrée dans la
+  même étape (comme brouillon, elle garde l'état des pages libérées ; seules les pages que le refus
+  nomme sont déverrouillées) et la commande s'exécute de nouveau, en une étape d'annulation. Sans
+  lui, la commande est refusée avec les noms des pages et le paramètre. Les pages qu'un sous-projet
+  détient ne sont jamais déverrouillées.
 - Les paramètres renommés depuis des versions antérieures sont encore acceptés sous leurs
   anciens noms : `rename_device` `old` / `new` (désormais `tag` / `new_tag`), `rename` de
   `set_potential`, `set_fluid_group` et `set_pct_loop` (désormais `new_name`),

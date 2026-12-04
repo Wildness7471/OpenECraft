@@ -17,8 +17,9 @@ fn run(prj: &mut Project, ops: &[Op]) {
     ops.iter().for_each(|o| o.apply(prj).unwrap());
 }
 
+/// The ops on objects (not a field of the project set whole).
 fn typed(ops: &[Op]) -> usize {
-    ops.iter().filter(|o| matches!(o, Op::Typed(_))).count()
+    ops.iter().filter(|o| !matches!(o, Op::Typed(TypedOp::SetField { .. }))).count()
 }
 
 #[test]
@@ -67,7 +68,7 @@ fn placing_creates_the_symbol_and_counts_the_id_apart() {
     run(&mut done, &ops);
     let s = done.pages[0].symbols.last().unwrap();
     assert_eq!((s.id, s.rot), (id, 1));
-    // The counter the id came from is the one legacy op.
+    // The counter the id came from is the one field op.
     assert_eq!(done.next_id, prj.next_id + 1);
     assert_eq!(ops.len() - typed(&ops), 1);
 }

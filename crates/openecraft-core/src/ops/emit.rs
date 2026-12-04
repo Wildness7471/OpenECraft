@@ -3,20 +3,19 @@
 //! applies as one undo step that keeps the ids of what it creates, deletes and restores.
 
 use super::*;
-use crate::engine::{copy_objects, page_ops, Op, Patch};
+use crate::engine::{copy_objects, diff, page_ops, Op};
 
 /// Runs `f` on a copy of the project and returns its result with the ops that turn the
-/// project into what `f` made of it: one `Op::Legacy` first for everything `f` changed
-/// beyond the objects of page `page` (counters, library, parts), then typed ops for those
-/// objects. `None` when the objects of the page changed their order, which typed ops do not
-/// express here.
+/// project into what `f` made of it: the ops of everything `f` changed beyond the objects
+/// of page `page` first (counters, library, parts: [`diff`]), then the ops of those objects.
+/// `None` when ids of the page repeat.
 pub fn emit<R>(prj: &Project, page: usize, f: impl FnOnce(&mut Project) -> R) -> Option<(R, Vec<Op>)> {
     let mut after = prj.clone();
     let result = f(&mut after);
     let typed = page_ops(prj.pages.get(page)?, after.pages.get(page)?)?;
     // Only the objects go through typed ops; the rest of the page stays with the other fields.
     copy_objects(&prj.pages[page], &mut after.pages[page]);
-    let mut ops: Vec<Op> = Patch::between(prj, &after).into_iter().map(|p| Op::Legacy(Box::new(p))).collect();
+    let mut ops: Vec<Op> = diff(prj, &after).into_iter().map(Op::Typed).collect();
     ops.extend(typed.into_iter().map(Op::Typed));
     Some((result, ops))
 }

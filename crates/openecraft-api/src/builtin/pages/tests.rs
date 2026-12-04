@@ -16,6 +16,20 @@ fn the_typed_table_names_commands_with_a_context_body() {
     assert!(TYPED.contains(&"set_page"));
 }
 
+/// The functional assignment (`==`) and the other aspect (`#`) have no property of their own
+/// (`PropRef::PAGE`): the page is updated whole (`TypedOp::Update`), which is typed, and its undo
+/// and redo are exact.
+#[test]
+fn set_page_gives_the_functional_assignment_and_the_other_aspect_in_a_typed_undoable_step() {
+    let (p, prj) = setup();
+    let page = prj.pages[0].id;
+    let name = prj.pages[0].name.clone();
+    let after = step(&p, &prj, "set_page", json!({ "page": name, "assignment": "PRD.L1" }), true, &[page]);
+    assert_eq!(after.pages[0].assignment, "PRD.L1");
+    let after = step(&p, &after, "set_page", json!({ "page": name, "other": "S1.2" }), true, &[page]);
+    assert_eq!((after.pages[0].assignment.as_str(), after.pages[0].other.as_str()), ("PRD.L1", "S1.2"));
+}
+
 #[test]
 fn set_page_changes_its_fields_as_property_ops() {
     let (p, prj) = setup();

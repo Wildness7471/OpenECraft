@@ -95,6 +95,9 @@ pub struct Session {
     /// holds it, which every committed change is written against ([`Session::commit`]).
     /// None: the project has no folder (Save writes it).
     stored: Option<Project>,
+    /// The pages of the folder were compared with `stored` since it was attached: they name the
+    /// rows it has (`ProjectStore::pages_stale`); until then the first write checks.
+    stored_checked: bool,
     /// The history state whose write failed (not tried again until the state changes)
     /// and the error to show once.
     store_failed: Option<u64>,
@@ -207,6 +210,7 @@ impl Session {
             newer: None,
             stored: None,
             store_failed: None,
+            stored_checked: false,
             save_error: None,
             store_foreign: 0,
             replaced: true,
@@ -369,6 +373,7 @@ impl Session {
     pub fn attach_store(&mut self) {
         let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
         self.stored = folder.map(|_| self.prj.clone());
+        self.stored_checked = false;
         self.store_failed = None;
     }
 
@@ -377,6 +382,7 @@ impl Session {
     /// next commit writes the recovered changes.
     pub fn attach_store_to(&mut self, base: Project) {
         self.stored = Some(base);
+        self.stored_checked = false;
         self.store_failed = None;
     }
 
@@ -433,9 +439,16 @@ impl Session {
             return;
         }
         let folder = self.file_name.as_deref().map(std::path::Path::new).ok_or_else(String::new).and_then(ProjectFolderStore::open);
-        match folder.and_then(|mut store| Changeset::between(Some(base), &self.prj).and_then(|set| store.commit_counted(&set))) {
+        let checked = self.stored_checked;
+        // The folder as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
+        let write = |mut store: ProjectFolderStore| {
+            let stale = !checked && store.pages_stale(base)?;
+            store.commit_counted(&Changeset::between_as(Some(base), &self.prj, stale)?)
+        };
+        match folder.and_then(write) {
             Ok(saved) => {
                 self.stored = Some(self.prj.clone());
+                self.stored_checked = true;
                 self.store_failed = None;
                 self.store_foreign += saved.foreign;
                 self.mark_saved();
@@ -480,6 +493,21 @@ impl Session {
         self.commit_as(true, command);
         self.history.origin = before;
         r
+    }
+
+    /// Like [`Session::edit`] for an edit that `refusal` named the released pages of: in the same undo step the next
+    /// revision is started for them (`openecraft_core::revision::start_next`) and `f` runs on the unlocked pages.
+    /// When `f` fails nothing changed. Gives the name of the revision with `f`'s answer.
+    pub fn edit_in_next_revision<R>(&mut self, origin: openecraft_core::engine::Origin, command: &str, refusal: &openecraft_core::model::released::Refusal, date: &str, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<(String, R), String> {
+        self.edit(origin, command, |prj| {
+            let before = prj.clone();
+            let author = prj.info.creator.clone();
+            let result = openecraft_core::revision::start_next(prj, &refusal.pages, date, &author).and_then(|name| f(prj).map(|r| (name, r)));
+            if result.is_err() {
+                *prj = before;
+            }
+            result
+        })
     }
 
     /// Applies typed ops to the project and keeps them open: they become one undo step at
@@ -560,11 +588,14 @@ impl Session {
         }
         {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
-            self.prj.legacy_mut().sync_device_ids();
-            let kept = openecraft_core::structure_boxes::follow(self.prj.legacy_mut(), self.history.committed());
+            let prj = self.prj.legacy_mut();
+            prj.sync_device_ids();
+            let kept = openecraft_core::structure_boxes::follow(prj, self.history.committed());
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.
-            openecraft_core::routing3d::glands::follow(self.prj.legacy_mut(), self.history.committed());
+            openecraft_core::routing3d::glands::follow(prj, self.history.committed());
+            // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
+            prj.sync_device_ids();
         }
         let changed = if !self.open.is_empty() {
             let ops = std::mem::take(&mut self.open);

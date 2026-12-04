@@ -691,7 +691,6 @@ Page name (default: next number)	Sayfa adı (varsayılan: sonraki numara)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Hedefin sayfası: full (varsayılan) veya local (iki sayfa aynı bölümdeyse bölüm içindeki numara)
 Page template (list_page_templates) instead of kind	kind yerine sayfa şablonu (list_page_templates)
 Page {} is generated and cannot be edited	Sayfa {} otomatik oluşturulur ve düzenlenemez
-Page {} is out in subproject {}: insert or discard the subproject first	Sayfa {}, {} alt projesine çıkarıldı: önce alt projeyi geri ekleyin veya vazgeçin
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Ekli sayfalar (3.a) önceki sayfanın alt sayfaları olarak kalır (varsayılan true)
 Panel layout checks	Pano yerleşimi kontrolleri
 Panel manufacturing	Pano üretimi
@@ -1009,6 +1008,7 @@ The message text, kept for the list of accepted messages	Kabul edilen mesajlar l
 The name must not be empty	Ad boş olamaz
 The number of copies must be between 1 and 100	Kopya sayısı 1 ile 100 arasında olmalıdır
 The number of cores must be from 1 to 60	Damar sayısı 1 ile 60 arasında olmalıdır
+The page is released	Sayfa yayımlanmış
 The plinth height must not be negative	Kaide yüksekliği negatif olamaz
 The plot frame {} is in use	Çizim çerçevesi {} kullanımda
 The plugin program did not answer within {} s and was stopped	Eklenti programı {} sn içinde yanıt vermedi ve durduruldu
@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} is the source language	{} kaynak dildir
 {} must be at least {}	{} en az {} olmalıdır
 {} must be between {} and {}	{}, {} ile {} arasında olmalıdır
-{} must not be negative	{} negatif olamaz
 {} of job {} changed since the hand-off	{1} iş emrinin {0} öğesi teslimden bu yana değişti
 {} segments need {} bends	{} segment için {} büküm gerekli
 {} would stand outside the room {}	{}, {} odasının dışında kalır

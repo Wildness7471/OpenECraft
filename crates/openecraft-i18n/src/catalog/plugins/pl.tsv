@@ -692,7 +692,6 @@ Page name (default: next number)	Nazwa strony (domyślnie: następny numer)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Strona celu: full (domyślnie) lub local (numer w sekcji, jeśli obie strony są w tej samej sekcji)
 Page template (list_page_templates) instead of kind	Szablon strony (list_page_templates) zamiast kind
 Page {} is generated and cannot be edited	Strona {} jest generowana i nie można jej edytować
-Page {} is out in subproject {}: insert or discard the subproject first	Strona {} jest wydzielona do podprojektu {}: najpierw wstaw podprojekt z powrotem lub go odrzuć
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Strony z przyrostkiem (3.a) pozostają podstronami poprzedniej strony (domyślnie true)
 Panel layout checks	Kontrole zabudowy szafy
 Panel manufacturing	Produkcja szaf sterowniczych
@@ -1010,6 +1009,7 @@ The message text, kept for the list of accepted messages	Tekst komunikatu, zacho
 The name must not be empty	Nazwa nie może być pusta
 The number of copies must be between 1 and 100	Liczba kopii musi wynosić od 1 do 100
 The number of cores must be from 1 to 60	Liczba żył musi wynosić od 1 do 60
+The page is released	Strona jest wydana
 The plinth height must not be negative	Wysokość cokołu nie może być ujemna
 The plot frame {} is in use	Ramka rysunku {} jest używana
 The plugin program did not answer within {} s and was stopped	Program wtyczki nie odpowiedział w ciągu {} s i został zatrzymany
@@ -1223,7 +1223,6 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {} is the source language	{} jest językiem źródłowym
 {} must be at least {}	{} musi wynosić co najmniej {}
 {} must be between {} and {}	{} musi mieścić się w zakresie od {} do {}
-{} must not be negative	{} nie może być ujemne
 {} of job {} changed since the hand-off	{} zlecenia {} zmienił się od przekazania
 {} segments need {} bends	{} odcinków wymaga {} gięć
 {} would stand outside the room {}	{} stałaby poza pomieszczeniem {}

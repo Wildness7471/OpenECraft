@@ -691,7 +691,6 @@ Page name (default: next number)	Paginanaam (standaard: volgend nummer)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Pagina van het doel: full (standaard) of local (nummer binnen de sectie als beide pagina's in dezelfde sectie liggen)
 Page template (list_page_templates) instead of kind	Paginasjabloon (list_page_templates) in plaats van kind
 Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
-Page {} is out in subproject {}: insert or discard the subproject first	Pagina {} is uitbesteed in deelproject {}: voeg het deelproject eerst weer in of verwerp het
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Pagina's met een achtervoegsel (3.a) blijven subpagina's van de vorige pagina (standaard true)
 Panel layout checks	Controles van de kastlay-out
 Panel manufacturing	Kastbouw
@@ -1009,6 +1008,7 @@ The message text, kept for the list of accepted messages	De meldingstekst, bewaa
 The name must not be empty	De naam mag niet leeg zijn
 The number of copies must be between 1 and 100	Het aantal kopieën moet tussen 1 en 100 liggen
 The number of cores must be from 1 to 60	Het aantal aders moet tussen 1 en 60 liggen
+The page is released	De pagina is vrijgegeven
 The plinth height must not be negative	De sokkelhoogte mag niet negatief zijn
 The plot frame {} is in use	Het plotkader {} is in gebruik
 The plugin program did not answer within {} s and was stopped	Het pluginprogramma heeft niet binnen {} s geantwoord en is gestopt
@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} is the source language	{} is de brontaal
 {} must be at least {}	{} moet minstens {} zijn
 {} must be between {} and {}	{} moet tussen {} en {} liggen
-{} must not be negative	{} mag niet negatief zijn
 {} of job {} changed since the hand-off	{} van opdracht {} is gewijzigd sinds de overdracht
 {} segments need {} bends	{} segmenten hebben {} buigingen nodig
 {} would stand outside the room {}	{} zou buiten ruimte {} staan

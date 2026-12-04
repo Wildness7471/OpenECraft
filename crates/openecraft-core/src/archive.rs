@@ -154,6 +154,27 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("{} custom property values moved to property rows", moved));
         }
     }
+    if from < 5 {
+        // Format 5 gives every level of a structure identifier a hidden id and writes one row per level.
+        let levels = prj.structures.segments.len();
+        if levels > 0 {
+            steps.push(tr_fmt!("hidden ids added to {} structure identifiers", levels));
+        }
+    }
+    if from < 6 {
+        // Format 6 writes the structure identifiers of pages and structure boxes as the ids of their rows.
+        let held = crate::model::structure_refs::held(&prj);
+        if held > 0 {
+            steps.push(tr_fmt!("{} structure identifiers of pages and structure boxes saved as row ids", held));
+        }
+    }
+    if from < 7 {
+        // Format 7 writes those of report blocks and pre-planning segments as row ids too.
+        let held = crate::model::structure_refs::held_by_blocks(&prj);
+        if held > 0 {
+            steps.push(tr_fmt!("{} structure identifiers of report blocks and pre-planning saved as row ids", held));
+        }
+    }
     Ok((prj, Conversion { from, steps }))
 }
 

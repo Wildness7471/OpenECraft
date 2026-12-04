@@ -133,6 +133,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   außerhalb ihres Bereichs werden mit dem zulässigen Bereich abgelehnt, nicht begrenzt,
   und ein Befehl, der fehlschlägt, lässt das Projekt unverändert. Zahlen in Antworten
   werden auf die Genauigkeit gerundet, mit der sie gespeichert sind.
+- Ein Befehl, der das Projekt ändert, nimmt den Parameter `start_revision` (`--start_revision true`):
+  Würde die Änderung freigegebene Seiten ändern, wird im selben Schritt die nächste Revision
+  gestartet (als Entwurf, sie behält den Stand der freigegebenen Seiten; nur die Seiten, die die
+  Ablehnung nennt, werden entsperrt) und der Befehl läuft erneut, ein Rückgängig-Schritt. Ohne ihn
+  wird der Befehl mit den Namen der Seiten und dem Parameter abgelehnt. Seiten, die ein Teilprojekt
+  hält, werden nie entsperrt.
 - Seit früheren Versionen umbenannte Parameter werden weiterhin unter ihren alten Namen
   angenommen: `rename_device` `old` / `new` (jetzt `tag` / `new_tag`), `rename` von
   `set_potential`, `set_fluid_group` und `set_pct_loop` (jetzt `new_name`),

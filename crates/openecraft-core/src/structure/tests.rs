@@ -106,7 +106,7 @@ fn overview_counts_defined_and_used_identifiers() {
     assert!(problems(&prj).is_empty());
     assert_eq!(remove_unused(&mut prj), 1);
     assert!(prj.structures.entry(Aspect::Location, "FIELD").is_none());
-    prj.structures.entries.clear();
+    prj.structures.segments.clear();
     assert!(problems(&prj).is_empty());
 }
 

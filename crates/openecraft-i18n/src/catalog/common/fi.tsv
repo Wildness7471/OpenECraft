@@ -449,7 +449,6 @@ Page properties	Sivun ominaisuudet
 Page templates	Sivumallit
 Page type	Sivutyyppi
 Page {}	Sivu {}
-Page {} is locked	Sivu {} on lukittu
 Page {} of {}	Sivu {} / {}
 Page {}: {}	Sivu {}: {}
 Pages	Sivut
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Maa-asennettu auri
 The identifier must not be empty	Tunnus ei saa olla tyhjä
 The long side of the modules along the rows	Moduulien pitkä sivu rivien suuntaisesti
 The macro needs a name	Makro tarvitsee nimen
-The page is released	Sivu on vapautettu
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The template has no parameter {}	Mallissa ei ole parametria {}
 There is a connection symbol at this point already	Tässä pisteessä on jo liitossymboli
@@ -794,6 +792,7 @@ yes	kyllä
 {} exists already: pass overwrite to replace it	{} on jo olemassa: korvaa antamalla overwrite
 {} is not a PNG or JPEG image	{} ei ole PNG- tai JPEG-kuva
 {} mm	{} mm
+{} must not be negative	{} ei saa olla negatiivinen
 {} parts	{} osaa
 {} symbols	Symboleja: {}
 {} users	{} käyttäjää

@@ -1165,6 +1165,8 @@ Page order	页顺序
 Page property of the property database (by key)	属性数据库中的页属性（按键）
 Page structure (=A1+CAB1)	页结构 (=A1+CAB1)
 Page {} has no single-line symbols	页 {} 没有单线符号
+Page {} is locked	页 {} 已锁定
+Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Page {} is released: unlock it to rename its devices	页 {} 已发布：请先解锁再重命名其设备
 Page {} shows an enclosure that no longer exists	页 {} 显示的机柜已不存在
 Page {}: its enclosure no longer exists	页 {}：其机柜已不存在

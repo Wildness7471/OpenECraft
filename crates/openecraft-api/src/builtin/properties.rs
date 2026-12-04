@@ -86,6 +86,15 @@ pub static COMMANDS: &[Spec] = &[
         run: eval_format,
     },
     Spec {
+        name: "check_format",
+        help: tr_const!("Checks the text of a format without evaluating it: its syntax, the properties its names stand for and the steps it is estimated to take"),
+        params: &[
+            param("text", Kind::Str, tr_const!("The format, e.g. join(\" / \", name, device.rated_voltage)")),
+            optional("class", Kind::Str, tr_const!("Object class of the property the format is for, which decides what its names can mean (default: device)")),
+        ],
+        run: check_format,
+    },
+    Spec {
         name: "rename_property",
         help: tr_const!("Gives a user property a new key; its id, values and placements stay"),
         params: &[
@@ -352,6 +361,22 @@ fn eval_format(prj: &mut Project, a: &Args) -> Result<Value, String> {
             Ok(json!({ "object": obj.title(prj), "text": shown, "type": c.value.kind(), "steps": c.steps, "reads": reads, "errors": errors }))
         }
     }
+}
+
+fn check_format(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let class = match a.str("class").map(str::trim).filter(|c| !c.is_empty()) {
+        Some(c) => class_of(c)?,
+        None => ObjectClass::Device,
+    };
+    let c = block_format::check(prj, class, a.req("text"));
+    Ok(json!({
+        "ok": c.errors.is_empty(),
+        "errors": c.errors,
+        "cost": c.cost,
+        "expensive": c.cost > block_format::EXPENSIVE_STEPS,
+        "limit": block_format::EXPENSIVE_STEPS,
+        "reads": c.reads,
+    }))
 }
 
 fn rename_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -658,7 +683,7 @@ fn arrange_symbol_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
         .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
         .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     if !prj.pages[pi].is_editable() {
-        return Err(tr("The page is released").into());
+        return Err(not_editable(prj, pi));
     }
     let sym = &mut prj.pages[pi].symbols[si];
     let slot = if kind == ArrangedKind::PinLabels { &mut sym.pin_text } else { &mut sym.contact_text };
@@ -725,7 +750,7 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
         .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
         .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     if !prj.pages[pi].is_editable() {
-        return Err(tr("The page is released").into());
+        return Err(not_editable(prj, pi));
     }
     let sym = &prj.pages[pi].symbols[si];
     // A property placed already keeps its text and gets the settings named.
@@ -759,6 +784,14 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sym = &prj.pages[pi].symbols[si];
     let text = props::text(prj, pi, sym, &sym.props[at]);
     Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
+}
+
+/// Why the symbols of page `pi` cannot change: a released page is refused with the pages the next revision unlocks.
+fn not_editable(prj: &Project, pi: usize) -> String {
+    match prj.pages[pi].locked {
+        true => openecraft_core::model::released::Refusal::of(prj, [prj.pages[pi].id]).refuse(),
+        false => tr("The page is released").into(),
+    }
 }
 
 fn rename_cable(prj: &mut Project, a: &Args) -> Result<Value, String> {

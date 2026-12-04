@@ -189,7 +189,7 @@ fn ops_refuse_what_does_not_fit_and_change_nothing() {
 }
 
 #[test]
-fn page_ops_turn_a_page_into_another_and_keep_the_order() {
+fn page_ops_turn_a_page_into_another_and_reorder() {
     let prj = project(9);
     let mut after = prj.pages[0].clone();
     let gone = after.symbols.remove(1).id;
@@ -204,10 +204,18 @@ fn page_ops_turn_a_page_into_another_and_keep_the_order() {
     let mut done = prj.clone();
     ops.iter().for_each(|o| o.apply(&mut done).unwrap());
     assert_eq!(done.pages[0], after);
-    // Another order of the same objects cannot be said in these ops.
+    // Another order of the same objects is a reorder.
     let mut swapped = prj.pages[0].clone();
     swapped.symbols.swap(0, 1);
-    assert!(page_ops(&prj.pages[0], &swapped).is_none());
+    let ops = page_ops(&prj.pages[0], &swapped).unwrap();
+    assert!(matches!(ops[..], [TypedOp::Reorder { .. }]), "{ops:?}");
+    let mut done = prj.clone();
+    ops.iter().for_each(|o| o.apply(&mut done).unwrap());
+    assert_eq!(done.pages[0], swapped);
+    // Ids that repeat cannot be told apart.
+    let mut twins = prj.pages[0].clone();
+    twins.symbols.push(twins.symbols[0].clone());
+    assert!(page_ops(&prj.pages[0], &twins).is_none());
 }
 
 #[test]
@@ -223,9 +231,10 @@ fn ops_serialise_by_name_and_read_back() {
         TypedOp::Device { tag: "-K1".into(), before: None, after: Some(Box::default()) },
         TypedOp::PartRow { at: 0, before: None, after: Some(Box::default()) },
         TypedOp::SetField { before: std::sync::Arc::new(FieldValue::wire_colors(false)), after: std::sync::Arc::new(FieldValue::wire_colors(true)) },
+        TypedOp::RenameSegment { id: 17, before: "A1".into(), after: "B1".into() },
     ];
     let names: Vec<String> = ops.iter().map(|o| serde_json::to_value(o).unwrap().as_object().unwrap().keys().next().unwrap().clone()).collect();
-    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "part_row", "set_field"]);
+    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "part_row", "set_field", "rename_segment"]);
     let json = serde_json::to_value(&ops[2]).unwrap();
     assert_eq!(json["set_prop"]["prop"], "symbol_pos");
     assert!(json["set_prop"]["before"].get("pos").is_some());
@@ -246,4 +255,177 @@ fn a_page_with_ids_of_another_page_is_refused() {
     let create = TypedOp::Create { at: Place { parent: PROJECT, index: 0 }, object: Object::Page(Box::new(page)) };
     assert!(matches!(create.apply(&mut prj), Err(EngineError::Invalid(_))));
     assert_eq!(prj, before);
+}
+
+/// The projects the rename tests run over: the demo and every example, with their rows.
+fn rename_projects() -> Vec<(String, Project)> {
+    let mut all = vec![("demo".to_string(), crate::sample::demo_project())];
+    all.extend(crate::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), (e.build)())));
+    all.into_iter()
+        .map(|(name, mut prj)| {
+            prj.normalize();
+            (name, prj)
+        })
+        .collect()
+}
+
+/// A free name for the level `id` of `aspect`: the same level above, another last level.
+fn free_name(prj: &Project, aspect: crate::model::structure::Aspect, id: &str) -> Option<String> {
+    let new = match crate::model::structure::split_level(aspect, id) {
+        Some((up, join, _)) => format!("{up}{join}ZQ9"),
+        None => "ZQ9".to_string(),
+    };
+    prj.structures.segment(aspect, &new).is_none().then_some(new)
+}
+
+#[test]
+fn the_inverse_of_a_segment_rename_restores_every_level_of_every_example_exactly() {
+    let mut renamed = 0;
+    let mut aspects = std::collections::BTreeSet::new();
+    for (name, prj) in rename_projects() {
+        for seg in &prj.structures.segments {
+            let Some(new) = free_name(&prj, seg.aspect, &seg.identifier) else { continue };
+            let op = TypedOp::RenameSegment { id: seg.id, before: seg.identifier.clone(), after: new.clone() };
+            let mut work = prj.clone();
+            op.apply(&mut work).unwrap_or_else(|e| panic!("{name}: {} -> {new}: {e}", seg.identifier));
+            assert_ne!(work, prj, "{name}: {} -> {new} changed nothing", seg.identifier);
+            // The row keeps its id and holds the new text; nothing else of the rows moved.
+            assert_eq!(work.structures.segments.len(), prj.structures.segments.len());
+            assert_eq!(work.structures.segments.iter().find(|s| s.id == seg.id).map(|s| s.identifier.as_str()), Some(new.as_str()));
+            let after = work.clone();
+            op.inverse().apply(&mut work).unwrap_or_else(|e| panic!("{name}: inverse of {} -> {new}: {e}", seg.identifier));
+            assert!(work == prj, "{name}: inverse of {} -> {new}", seg.identifier);
+            op.apply(&mut work).unwrap();
+            assert!(work == after, "{name}: redo of {} -> {new}", seg.identifier);
+            aspects.insert(seg.aspect);
+            renamed += 1;
+        }
+    }
+    assert!(renamed > 100 && aspects.len() >= 2, "{renamed} levels of {aspects:?}");
+}
+
+#[test]
+fn a_segment_rename_with_the_devices_is_what_structure_rename_does() {
+    use crate::structure::{plan_rename, rename};
+    for (name, prj) in rename_projects() {
+        for seg in &prj.structures.segments {
+            let Some(new) = free_name(&prj, seg.aspect, &seg.identifier) else { continue };
+            let mut whole = prj.clone();
+            if rename(&mut whole, seg.aspect, &seg.identifier, &new).is_err() {
+                continue;
+            }
+            // One op for the structure, the rest for the devices: the same project.
+            let plan = plan_rename(&prj, seg.aspect, &seg.identifier, &new).unwrap();
+            let mut parts = prj.clone();
+            TypedOp::RenameSegment { id: seg.id, before: seg.identifier.clone(), after: new.clone() }.apply(&mut parts).unwrap();
+            parts.rename_level_devices(seg.aspect, &seg.identifier, &new, &plan);
+            assert!(parts == whole, "{name}: {} -> {new}", seg.identifier);
+        }
+    }
+}
+
+#[test]
+fn a_segment_rename_refuses_what_it_cannot_undo_and_changes_nothing() {
+    use crate::model::structure::{Aspect, Dt, WorkArea};
+    let mut prj = crate::sample::demo_project();
+    prj.pages[0].function = "A1.P2".into();
+    prj.pages[1].function = "B7".into();
+    prj.normalize();
+    let row = |prj: &Project, id: &str| prj.structures.segment(Aspect::Function, id).map(|s| s.id).unwrap();
+    let (a1, p2, b7) = (row(&prj, "A1"), row(&prj, "A1.P2"), row(&prj, "B7"));
+    let op = |id: u64, before: &str, after: &str| TypedOp::RenameSegment { id, before: before.into(), after: after.into() };
+    let refused = |prj: &Project, op: &TypedOp| {
+        let mut work = prj.clone();
+        let e = op.apply(&mut work).unwrap_err();
+        assert_eq!(&work, prj, "{op:?} changed the project that it refused");
+        e
+    };
+    // The row is not what the op expects, or there is none.
+    assert!(matches!(refused(&prj, &op(a1, "B1", "C1")), EngineError::Stale(_)));
+    assert_eq!(refused(&prj, &op(987_654, "A1", "C1")), EngineError::Missing(987_654));
+    // A row of the new name exists, or one below it: that joins two levels (a merge).
+    assert!(matches!(refused(&prj, &op(a1, "A1", "B7")), EngineError::Invalid(_)));
+    assert!(matches!(refused(&prj, &op(p2, "A1.P2", "A1")), EngineError::Invalid(_)));
+    assert!(matches!(refused(&prj, &op(a1, "A1", "A1")), EngineError::Invalid(_)));
+    let mut below = prj.clone();
+    below.pages[2].function = "NEW.X".into();
+    below.normalize();
+    assert!(matches!(refused(&below, &op(a1, "A1", "NEW")), EngineError::Invalid(_)));
+    // A text without a row (a pattern of a work area) that is the new name.
+    let mut pattern = prj.clone();
+    pattern.structures.work_areas.push(WorkArea { name: "W".into(), filter: Dt { function: "ZQ".into(), ..Default::default() } });
+    assert!(matches!(refused(&pattern, &op(a1, "A1", "ZQ")), EngineError::Invalid(_)));
+    pattern.structures.work_areas[0].filter.function = "ZQ.5".into();
+    assert!(matches!(refused(&pattern, &op(a1, "A1", "ZQ")), EngineError::Invalid(_)));
+    pattern.structures.work_areas[0].filter.function = "ZQ*".into();
+    let mut done = pattern.clone();
+    op(a1, "A1", "ZQ").apply(&mut done).unwrap();
+    op(a1, "A1", "ZQ").inverse().apply(&mut done).unwrap();
+    assert!(done == pattern, "a pattern that is not under the new name stays");
+    // Rows out of order cannot be put back exactly.
+    let mut unsorted = prj.clone();
+    unsorted.structures.segments.reverse();
+    assert!(matches!(refused(&unsorted, &op(b7, "B7", "ZQ")), EngineError::Invalid(_)));
+}
+
+#[test]
+fn a_level_can_move_below_itself_and_the_inverse_still_restores() {
+    use crate::model::structure::{Aspect, Dt, WorkArea};
+    let mut prj = crate::sample::demo_project();
+    prj.pages[0].function = "A1".into();
+    prj.pages[1].function = "A1.P2".into();
+    prj.pages[2].function = "A1.P2.M".into();
+    prj.structures.work_areas.push(WorkArea { name: "W".into(), filter: Dt { function: "A1".into(), location: "A1".into(), ..Default::default() } });
+    prj.normalize();
+    let id = prj.structures.segment(Aspect::Function, "A1").unwrap().id;
+    for new in ["A1.Z", "A1.P2.Z", "A1.A1", "ZZ"] {
+        let op = TypedOp::RenameSegment { id, before: "A1".into(), after: new.into() };
+        let mut work = prj.clone();
+        op.apply(&mut work).unwrap_or_else(|e| panic!("{new}: {e}"));
+        assert_eq!(work.pages[0].function, new);
+        assert_eq!(work.pages[1].function, format!("{new}.P2"));
+        assert_eq!(work.structures.work_areas[0].filter.function, new);
+        assert_eq!(work.structures.work_areas[0].filter.location, "A1", "an aspect of its own");
+        op.inverse().apply(&mut work).unwrap_or_else(|e| panic!("inverse of {new}: {e}"));
+        assert!(work == prj, "inverse of {new}");
+    }
+}
+
+#[test]
+fn the_inverse_restores_every_level_of_every_aspect_with_every_kind_of_holder() {
+    use crate::model::preplanning::Segment;
+    use crate::model::report_blocks::ReportBlock;
+    use crate::model::structure::{Aspect, Dt, StructureBox, WorkArea};
+    let mut prj = crate::sample::demo_project();
+    let data = [("PRD", "A1.P2", "SITE", "CAB1", "S1", "U1-A3"), ("PRD.L2", "A1.P3.M", "SITE.N", "CAB1.L", "S1.2", "U1"), ("PRD", "B7.2.1", "", "FIELD", "", "")];
+    for (pg, (ass, func, inst, loc, other, prod)) in prj.pages.iter_mut().zip(data) {
+        (pg.assignment, pg.function, pg.installation, pg.location, pg.other, pg.product) = (ass.into(), func.into(), inst.into(), loc.into(), other.into(), prod.into());
+        let structure = Dt { assignment: ass.into(), function: func.into(), installation: inst.into(), location: loc.into(), other: other.into(), product: prod.into(), ..Default::default() };
+        pg.structure_boxes.push(StructureBox { id: 0, structure, ..Default::default() });
+    }
+    let ids: Vec<u64> = (0..3).map(|_| prj.new_id()).collect();
+    prj.pages.iter_mut().zip(ids).for_each(|(pg, id)| pg.structure_boxes[0].id = id);
+    prj.report_blocks.push(ReportBlock { name: "b".into(), function: "A1.P3.M".into(), location: "CAB1.L".into(), ..Default::default() });
+    prj.preplanning.segments.push(Segment { id: 7, name: "s".into(), function: "A1".into(), location: "CAB1".into(), ..Default::default() });
+    let pattern = Dt { assignment: "PRD".into(), function: "A1".into(), installation: "SITE".into(), location: "CAB1".into(), other: "S1".into(), product: "U1".into(), ..Default::default() };
+    prj.structures.work_areas.push(WorkArea { name: "W".into(), filter: pattern });
+    prj.normalize();
+    let mut by_aspect = std::collections::BTreeSet::new();
+    for seg in prj.structures.segments.clone() {
+        let Some(new) = free_name(&prj, seg.aspect, &seg.identifier) else { continue };
+        let op = TypedOp::RenameSegment { id: seg.id, before: seg.identifier.clone(), after: new.clone() };
+        let mut work = prj.clone();
+        op.apply(&mut work).unwrap_or_else(|e| panic!("{} -> {new}: {e}", seg.identifier));
+        assert_ne!(work, prj);
+        op.inverse().apply(&mut work).unwrap();
+        assert!(work == prj, "{:?} {} -> {new}", seg.aspect, seg.identifier);
+        by_aspect.insert(seg.aspect);
+    }
+    assert_eq!(by_aspect.len(), Aspect::ALL.len(), "every aspect: {by_aspect:?}");
+    // The holders beside the pages follow.
+    let id = prj.structures.segment(Aspect::Function, "A1").unwrap().id;
+    let mut work = prj.clone();
+    TypedOp::RenameSegment { id, before: "A1".into(), after: "C1".into() }.apply(&mut work).unwrap();
+    assert_eq!((work.report_blocks[0].function.as_str(), work.preplanning.segments[0].function.as_str()), ("C1.P3.M", "C1"));
+    assert_eq!((work.structures.work_areas[0].filter.function.as_str(), work.pages[0].structure_boxes[0].structure.function.as_str()), ("C1", "C1.P2"));
 }

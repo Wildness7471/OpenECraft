@@ -691,7 +691,6 @@ Page name (default: next number)	Sivun nimi (oletus: seuraava numero)
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Kohteen sivu: full (oletus) tai local (numero osion sisällä, jos molemmat sivut ovat samassa osiossa)
 Page template (list_page_templates) instead of kind	Sivumalli (list_page_templates) kind-arvon sijaan
 Page {} is generated and cannot be edited	Sivu {} on luotu automaattisesti, eikä sitä voi muokata
-Page {} is out in subproject {}: insert or discard the subproject first	Sivu {} on irrotettu aliprojektiin {}: lisää aliprojekti ensin takaisin tai hylkää se
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Sivut, joilla on pääte (3.a), pysyvät edellisen sivun alasivuina (oletus true)
 Panel layout checks	Kaappiasennuksen tarkistukset
 Panel manufacturing	Kaappivalmistus
@@ -1009,6 +1008,7 @@ The message text, kept for the list of accepted messages	Ilmoituksen teksti, sä
 The name must not be empty	Nimi ei saa olla tyhjä
 The number of copies must be between 1 and 100	Kopioiden määrän on oltava välillä 1 ja 100
 The number of cores must be from 1 to 60	Johdinten määrän on oltava 1–60
+The page is released	Sivu on vapautettu
 The plinth height must not be negative	Sokkelin korkeus ei saa olla negatiivinen
 The plot frame {} is in use	Piirustuskehys {} on käytössä
 The plugin program did not answer within {} s and was stopped	Laajennusohjelma ei vastannut {} sekunnissa, ja se pysäytettiin
@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {} is the source language	{} on lähdekieli
 {} must be at least {}	{} on oltava vähintään {}
 {} must be between {} and {}	{} on oltava välillä {} ja {}
-{} must not be negative	{} ei saa olla negatiivinen
 {} of job {} changed since the hand-off	Työn {1} {0} on muuttunut luovutuksen jälkeen
 {} segments need {} bends	{} osuutta tarvitsee {} taivutusta
 {} would stand outside the room {}	{} jäisi tilan {} ulkopuolelle

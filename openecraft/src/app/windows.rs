@@ -485,6 +485,7 @@ impl App {
         self.parts_ui.selector(ctx, &self.parts_db, self.session.prj.legacy_mut());
         self.rename_device_window(ctx);
         self.rename_cable_window(ctx);
+        self.released_window(ctx);
         self.parts_import_window(ctx);
         self.bug_report_window(ctx);
         self.numbering_windows(ctx);
@@ -529,7 +530,7 @@ impl App {
             let tb_names = openecraft_core::forms::names(&self.session.prj);
             let frame_names = openecraft_core::frame::names(&self.session.prj);
             let page_aspects = self.session.prj.structures.page_aspects();
-            let structure_entries = self.session.prj.structures.entries.clone();
+            let structure_entries = self.session.prj.structures.entries().cloned().collect::<Vec<_>>();
             let structures = self.session.prj.structures.clone();
             let reports = self.report_list("");
             let levels: Vec<(u64, String)> = self.session.prj.layout.buildings.iter().flat_map(|b| b.levels.iter().map(move |l| (l.id, format!("{} {}", b.name, l.name)))).collect();
@@ -698,7 +699,7 @@ impl App {
 
 /// The structure section of the page properties: the identifiers per aspect, checked
 /// before they can be applied. Returns the structure to apply.
-fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: &[Aspect], structure_entries: &[openecraft_core::model::structure::Entry]) -> Option<(Dt, bool)> {
+fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: &[Aspect], structure_entries: &[openecraft_core::model::structure::StructureSegment]) -> Option<(Dt, bool)> {
     let mut apply = None;
     ui.label(RichText::new(tr("Structure (IEC 81346)")).strong());
     let key = ui.scope_id().with(("page_structure", pi));
@@ -721,8 +722,8 @@ fn page_structure_ui(ui: &mut egui::Ui, pg: &Page, pi: usize, page_aspects: &[As
                 let r = icons::button(ui, Icon::ChevronDown, tr("Identifiers of the structure management"));
                 egui::Popup::menu(&r).show(|ui| {
                     for e in defined {
-                        if ui.button(format!("{}  {}", a.format(&e.id), e.description)).clicked() {
-                            *dt.get_mut(a) = e.id.clone();
+                        if ui.button(format!("{}  {}", a.format(&e.identifier), e.description)).clicked() {
+                            *dt.get_mut(a) = e.identifier.clone();
                             ui.close();
                         }
                     }

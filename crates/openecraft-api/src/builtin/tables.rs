@@ -164,7 +164,11 @@ fn table_replace(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
         let all = tables::rows_in(prj, &nl, &open, kind, &Default::default());
         let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
-        let (n, problems) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
+        let (n, problems, refused) = tables::replace(prj, &open, kind, &rows, col, a.str("find").unwrap_or(""), a.req("replace"), &Default::default());
+        // Rows on released pages: one refusal for all of them, so that nothing changes and one revision takes every row.
+        if !refused.is_empty() {
+            return Err(refused.refuse());
+        }
         Ok(json!({ "changed": n, "problems": problems }))
     })
 }

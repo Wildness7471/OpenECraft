@@ -691,7 +691,6 @@ Page name (default: next number)	Имя листа (по умолчанию: с�
 Page of the target: full (default) or local (number within the section if both pages are in the same section)	Страница цели: full (по умолчанию) или local (номер в разделе, если обе страницы в одном разделе)
 Page template (list_page_templates) instead of kind	Шаблон листа (list_page_templates) вместо kind
 Page {} is generated and cannot be edited	Лист {} создаётся автоматически и не может быть изменён
-Page {} is out in subproject {}: insert or discard the subproject first	Лист {} вынесен в подпроект {}: сначала вставьте подпроект обратно или отмените его
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Листы с суффиксом (3.a) остаются подлистами предыдущего листа (по умолчанию true)
 Panel layout checks	Проверки компоновки шкафа
 Panel manufacturing	Изготовление шкафов
@@ -1009,6 +1008,7 @@ The message text, kept for the list of accepted messages	Текст сообще
 The name must not be empty	Имя не может быть пустым
 The number of copies must be between 1 and 100	Число копий должно быть от 1 до 100
 The number of cores must be from 1 to 60	Число жил должно быть от 1 до 60
+The page is released	Лист выпущен
 The plinth height must not be negative	Высота цоколя не может быть отрицательной
 The plot frame {} is in use	Рамка листа {} используется
 The plugin program did not answer within {} s and was stopped	Программа плагина не ответила за {} с и была остановлена
@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} is the source language	{} – исходный язык
 {} must be at least {}	{} должно быть не меньше {}
 {} must be between {} and {}	{} должно быть от {} до {}
-{} must not be negative	{} не может быть отрицательным
 {} of job {} changed since the hand-off	{} задания {} изменилось после передачи
 {} segments need {} bends	Для участков ({}) требуется гибов: {}
 {} would stand outside the room {}	{} оказался бы за пределами помещения {}

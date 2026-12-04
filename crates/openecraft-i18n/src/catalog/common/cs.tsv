@@ -449,7 +449,6 @@ Page properties	Vlastnosti stránky
 Page templates	Šablony stránek
 Page type	Typ stránky
 Page {}	Stránka {}
-Page {} is locked	Stránka {} je uzamčena
 Page {} of {}	Stránka {} z {}
 Page {}: {}	Stránka {}: {}
 Pages	Stránky
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Pozemní FV pole {
 The identifier must not be empty	Identifikátor nesmí být prázdný
 The long side of the modules along the rows	Delší strana modulů podél řad
 The macro needs a name	Makro potřebuje název
-The page is released	Stránka je uvolněna
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
 The template has no parameter {}	Šablona nemá parametr {}
 There is a connection symbol at this point already	V tomto bodě už symbol spojení je
@@ -794,6 +792,7 @@ yes	ano
 {} exists already: pass overwrite to replace it	{} již existuje: pro nahrazení zadejte overwrite
 {} is not a PNG or JPEG image	{} není obrázek PNG ani JPEG
 {} mm	{} mm
+{} must not be negative	{} nesmí být záporné
 {} parts	Artikly: {}
 {} symbols	Symboly: {}
 {} users	Uživatelé: {}

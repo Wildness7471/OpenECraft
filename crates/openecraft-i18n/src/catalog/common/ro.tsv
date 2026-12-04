@@ -449,7 +449,6 @@ Page properties	Proprietăți pagină
 Page templates	Șabloane de pagină
 Page type	Tip pagină
 Page {}	Pagina {}
-Page {} is locked	Pagina {} este blocată
 Page {} of {}	Pagina {} din {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagini
@@ -689,7 +688,6 @@ The freestanding PV array {} stands outside the plot boundary	Câmpul PV la sol 
 The identifier must not be empty	Identificatorul nu poate fi gol
 The long side of the modules along the rows	Latura lungă a modulelor de-a lungul rândurilor
 The macro needs a name	Macro-ul are nevoie de un nume
-The page is released	Pagina este aprobată
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The template has no parameter {}	Șablonul nu are parametrul {}
 There is a connection symbol at this point already	Există deja un simbol de conexiune în acest punct
@@ -794,6 +792,7 @@ yes	da
 {} exists already: pass overwrite to replace it	{} există deja: indicați overwrite pentru a-l înlocui
 {} is not a PNG or JPEG image	{} nu este o imagine PNG sau JPEG
 {} mm	{} mm
+{} must not be negative	{} nu trebuie să fie negativ
 {} parts	{} articole
 {} symbols	Simboluri: {}
 {} users	{} utilizatori

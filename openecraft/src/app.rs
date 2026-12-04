@@ -38,6 +38,7 @@ mod assistant_ui;
 mod backstage;
 mod cables_ui;
 mod cable_rename;
+mod released_ui;
 mod bug_report_ui;
 mod parts_import_ui;
 mod check_ui;
@@ -385,6 +386,8 @@ pub struct App {
     /// Rename device dialog: old tag and the tag entered.
     rename_device: Option<(String, String)>,
     rename_cable: Option<cable_rename::Draft>,
+    /// An edit of released pages waits for the answer whether to start the next revision.
+    released: Option<released_ui::Prompt>,
     /// Report a bug: the form and its screenshot.
     bug_report: openecraft_ui::bug_report::Report,
     /// Report a bug was chosen: the form opens when the frame's windows are drawn.
@@ -682,6 +685,7 @@ impl App {
             shell.docks.iter().filter_map(|(k, json)| Some((Workspace::from_key(k)?, crate::dock::from_json(json)?))).filter(|(w, _)| *w != workspace).collect();
         // The tools of the AI assistant beside the commands keep their names.
         let mut plugins = openecraft_api::Plugins::new(openecraft_api::output::TOOLS.iter().map(|t| t.name));
+        plugins.today = Some(openecraft_ui::io::today);
         plugins.load_env();
         for folder in &plugin_folders {
             plugins.load_dir(std::path::Path::new(folder));
@@ -727,6 +731,7 @@ impl App {
             report_filter: String::new(),
             rename_device: None,
             rename_cable: None,
+            released: None,
             bug_report: Default::default(),
             bug_report_wanted: false,
             bug_report_about: None,
