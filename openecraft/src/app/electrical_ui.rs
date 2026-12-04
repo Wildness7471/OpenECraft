@@ -270,7 +270,7 @@ impl App {
                     *report = Some(k.into());
                 }
             });
-            if let Some(t) = self.session.analysis.report(&self.session.prj, k) {
+            if let Some(t) = self.session.report(k) {
                 table_grid(ui, id, &t, jump);
             }
             ui.add_space(6.0);
@@ -318,7 +318,7 @@ impl App {
                     *report = Some(k.into());
                 }
             });
-            if let Some(t) = self.session.analysis.report(&self.session.prj, k) {
+            if let Some(t) = self.session.report(k) {
                 table_grid(ui, id, &t, jump);
             }
             ui.add_space(6.0);
@@ -461,7 +461,7 @@ impl App {
                 *report = Some(ReportKind::Verification.into());
             }
         });
-        if let Some(t) = self.session.analysis.report(&self.session.prj, ReportKind::Verification) {
+        if let Some(t) = self.session.report(ReportKind::Verification) {
             table_grid(ui, "el_verify", &t, jump);
         }
     }

@@ -619,6 +619,7 @@ impl App {
             f.routes.retain(|r| !r.is_empty());
         }
         if apply {
+            self.session.analysis_now(&self.plugins);
             let n = field::apply_lengths(self.session.prj.legacy_mut(), &self.session.analysis.field);
             self.notify(ctx, tr_fmt!("{} cable lengths taken over", n));
         }

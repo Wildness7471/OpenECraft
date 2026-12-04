@@ -162,7 +162,7 @@ impl App {
                     ui.separator();
                 }
                 if self.session.checking() {
-                    ui.label(RichText::new(tr("Checking the project")).small()).on_hover_text(tr("The project check runs in the background; the results shown are those of an earlier state until it ends."));
+                    ui.label(RichText::new(tr("Checking the project")).small()).on_hover_text(tr("The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done."));
                     ui.add(egui::Spinner::new().size(12.0));
                     ui.separator();
                 }

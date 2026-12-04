@@ -220,6 +220,7 @@ impl App {
             });
         });
         if number {
+            self.session.analysis_now(&self.plugins);
             let n = wirenum::renumber(self.session.prj.legacy_mut(), &self.session.analysis.open, &self.session.analysis.netlist, self.numbering_overwrite);
             let text = match self.session.prj.wire_numbering.per {
                 NumberPer::Connection => tr_fmt!("{} connections numbered", n),
