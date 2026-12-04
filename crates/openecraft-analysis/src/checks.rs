@@ -68,11 +68,11 @@ pub fn builtin() -> Vec<Check> {
         Check::declared(
             "irregular_tags",
             tr_const!("Irregular tags of devices, cables and harnesses"),
-            |prj| (prj.device_ids.clone(), prj.cables.iter().map(|c| (c.id, c.tag.clone())).collect::<Vec<_>>(), prj.harnesses.iter().map(|h| (h.id, h.tag.clone())).collect::<Vec<_>>(), prj.structures.segments.clone()),
+            |prj| (prj.names.clone(), prj.cables.iter().map(|c| (c.id, c.tag.clone())).collect::<Vec<_>>(), prj.harnesses.iter().map(|h| (h.id, h.tag.clone())).collect::<Vec<_>>(), prj.structures.segments.clone()),
             |(ids, cables, harnesses, segments)| {
                 let cables = cables.iter().map(|(id, tag)| openecraft_core::model::Cable { id: *id, tag: tag.clone(), ..Default::default() }).collect();
                 let harnesses = harnesses.iter().map(|(id, tag)| openecraft_core::model::harness::Harness { id: *id, tag: tag.clone(), ..Default::default() }).collect();
-                openecraft_core::names::problems(&Project { device_ids: ids.clone(), cables, harnesses, structures: openecraft_core::model::structure::Structures { segments: segments.clone(), ..Default::default() }, ..Project::default() })
+                openecraft_core::names::problems(&Project { names: ids.clone(), cables, harnesses, structures: openecraft_core::model::structure::Structures { segments: segments.clone(), ..Default::default() }, ..Project::default() })
             },
         ),
         entry("letter_codes", tr_const!("Letter codes of the device tags"), |prj, _| openecraft_core::letter_codes::problems(prj)),

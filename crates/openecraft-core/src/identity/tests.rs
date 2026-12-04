@@ -83,14 +83,14 @@ fn ids_survive_saving_and_loading() {
     let prj = demo();
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert!(back == prj);
-    assert_eq!(back.device_ids, prj.device_ids);
+    assert_eq!(back.names, prj.names);
     assert_eq!(back.object_ids(), prj.object_ids());
     let (restored, _, _) = archive::restore(&archive::archive_with(&prj, &Default::default(), Vec::new())).unwrap();
-    assert_eq!(restored.device_ids, prj.device_ids);
+    assert_eq!(restored.names, prj.names);
     assert_eq!(restored.clients, prj.clients);
     let files = crate::storage::split(&prj).unwrap();
     let (joined, conv) = crate::storage::join(&files).unwrap();
-    assert!(joined.device_ids == prj.device_ids && !conv.converted());
+    assert!(joined.names == prj.names && !conv.converted());
 }
 
 #[test]
@@ -120,11 +120,11 @@ fn pasted_objects_and_devices_get_new_ids() {
     let sel: BTreeSet<u64> = prj.pages[1].symbols.iter().map(|s| s.id).collect();
     let clip = crate::ops::copy(&prj.pages[1], &sel);
     let before: BTreeSet<u64> = prj.object_ids().into_iter().collect();
-    let tags: BTreeSet<String> = prj.device_ids.keys().cloned().collect();
+    let tags: BTreeSet<String> = prj.names.keys().cloned().collect();
     let new = crate::ops::paste(&mut prj, 1, &clip, p(40., 40.));
     assert!(!new.is_empty() && new.iter().all(|id| !before.contains(id)));
     assert!(unique(&prj));
-    let added: Vec<u64> = prj.device_ids.iter().filter(|(t, _)| !tags.contains(*t)).map(|(_, id)| *id).collect();
+    let added: Vec<u64> = prj.names.iter().filter(|(t, _)| !tags.contains(*t)).map(|(_, id)| *id).collect();
     assert!(!added.is_empty() && added.iter().all(|id| !before.contains(id)));
 }
 
@@ -138,7 +138,7 @@ fn files_of_the_formats_one_and_two_convert_on_open() {
         assert_eq!(opened.format, FORMAT);
         assert!(conv.message().unwrap().contains("hidden ids"), "{:?}", conv.message());
         // Every object keeps the id it had and every device got one.
-        assert_eq!(opened.device_ids.len(), prj.device_ids.len());
+        assert_eq!(opened.names.len(), prj.names.len());
         assert!(opened.pages.iter().map(|pg| pg.id).eq(prj.pages.iter().map(|pg| pg.id)));
         assert_eq!(opened.clients, Clients::default());
         assert!(unique(&opened));

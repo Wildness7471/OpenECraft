@@ -206,6 +206,32 @@ fn edit_turns_the_fields_into_field_ops() {
     assert_eq!(ctx.project().xref.prefix, "#");
 }
 
+#[test]
+fn redo_of_a_whole_table_keeps_the_rows_under_the_ids_of_their_devices() {
+    let mut before = project();
+    before.sync_device_ids();
+    assert!(before.strips.is_empty() && before.names.contains_key("-F1"));
+    let mut prj = before.clone();
+    let mut ctx = Ctx::new(&mut prj);
+    ctx.edit(|p| {
+        // A row for a device that already has an id: nothing but the row changes, so no op sets an id.
+        p.strips.entry("-F1".into()).or_default();
+        Ok(())
+    })
+    .unwrap();
+    let ops = ctx.into_ops();
+    assert!(ops.iter().all(|o| !matches!(o, Op::Typed(TypedOp::DeviceId { .. }))), "{ops:?}");
+    let mut e = Engine::new(before.clone());
+    e.apply(Txn::new(ClientId::default(), Origin::Cli, "x", 0, ops)).unwrap();
+    assert!(e.project().device_tables_agree());
+    e.undo(ClientId::default(), 1).unwrap();
+    assert_eq!(*e.project(), before);
+    e.redo(ClientId::default(), 2).unwrap();
+    assert_eq!(*e.project(), prj);
+    assert!(e.project().device_tables_agree(), "the redone row sits under the id of its device");
+    assert_eq!(e.project().strips.id_of("-F1"), e.project().names.get("-F1").copied());
+}
+
 /// A project of many pages with symbols, and the index of a page in the middle with a symbol on it.
 fn large() -> (Project, usize) {
     let prj = crate::sample::bench_project(80, 1);

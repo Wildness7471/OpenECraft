@@ -77,7 +77,7 @@ fn used_tags(prj: &Project) -> BTreeSet<String> {
     tags
 }
 
-fn unused<'a, V>(map: &'a BTreeMap<String, V>, tags: &BTreeSet<String>, field: &str) -> Vec<&'a String> {
+fn unused<'a, V>(map: &'a ByDevice<V>, tags: &BTreeSet<String>, field: &str) -> Vec<&'a String> {
     map.keys().filter(|t| !tags.contains(*t) && !field.contains(&format!("\"{t}\""))).collect()
 }
 
@@ -138,8 +138,12 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         push(Severity::Warning, tr_fmt!("A structure identifier of a report block or of pre-planning names row {}, which the file lacks: set it again", id), None, false);
     }
 
-    for id in prj.device_ids.keys().flat_map(|t| crate::model::names::lost_rows(t)).collect::<std::collections::BTreeSet<u64>>() {
+    for id in prj.names.keys().flat_map(|t| crate::model::names::lost_rows(t)).collect::<std::collections::BTreeSet<u64>>() {
         push(Severity::Warning, tr_fmt!("A device name names row {}, which the file lacks", id), None, false);
+    }
+
+    if !prj.device_tables_agree() {
+        push(Severity::Warning, tr("Rows of the device tables are not kept under the ids of their device names").to_string(), None, true);
     }
 
     // Device data.
@@ -234,6 +238,11 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     }
     if renumbered > 0 {
         done.push(tr_fmt!("{} duplicate ids renumbered", renumbered));
+    }
+
+    if !prj.device_tables_agree() {
+        prj.adopt_device_ids();
+        done.push(tr("Rows of the device tables moved under the ids of their device names").to_string());
     }
 
     let tags = used_tags(prj);

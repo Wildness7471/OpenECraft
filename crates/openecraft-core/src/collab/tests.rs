@@ -541,3 +541,31 @@ fn rows_of_many_pages_are_compared_by_page() {
     assert_eq!(properties::get(&merged, &Object::Function(1001 + 3 * 123), "user.note"), "y");
     assert_eq!(properties::get(&merged, &Object::Function(1001 + 3 * 7), "user.note"), "x");
 }
+
+/// Roadmap 2.2b decision 10: two sides gave the same device tag two ids; the merge joins them
+/// into the one of the server (theirs win), and the rows of the tag sit under it.
+#[test]
+fn equal_names_with_two_ids_are_joined_into_the_id_of_theirs() {
+    let base = project();
+    let place = |prj: &mut Project, page: usize, id: u64| {
+        let sym = crate::model::SymbolInst { id, sym: "coil".into(), tag: "-K90".into(), ..Default::default() };
+        prj.pages[page].symbols.push(sym);
+        prj.devices.entry("-K90".into()).or_default().description = format!("page {page}");
+        prj.strips.entry("-K90".into()).or_default().spares = page as u32 + 1;
+        prj.sync_device_ids();
+    };
+    let mut theirs = base.clone();
+    place(&mut theirs, 0, 500);
+    let mut mine = base.clone();
+    mine.next_id = theirs.next_id + 100;
+    place(&mut mine, 1, 501);
+    let (theirs_id, mine_id) = (theirs.device_id("-K90").unwrap(), mine.device_id("-K90").unwrap());
+    assert_ne!(theirs_id, mine_id, "the two sides gave two ids");
+    let owned = Owned { project: false, pages: [mine.pages[1].id].into() };
+    let out = merge(&theirs, &mine, &owned);
+    assert_eq!(out.device_id("-K90"), Some(theirs_id));
+    assert!(!out.object_ids().contains(&mine_id), "the id of mine is gone");
+    assert_eq!((out.devices.id_of("-K90"), out.strips.id_of("-K90")), (Some(theirs_id), Some(theirs_id)));
+    assert!(out.device_tables_agree());
+    assert_eq!(out.devices.len(), 1);
+}

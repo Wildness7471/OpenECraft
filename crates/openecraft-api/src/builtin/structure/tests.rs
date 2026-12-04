@@ -132,7 +132,7 @@ fn the_devices_that_follow_a_structure_change_are_renamed_by_id() {
     use crate::builtin::step_testing::typed_ops;
     let (p, mut prj) = setup();
     prj.normalize();
-    let page = prj.pages.iter().find(|pg| pg.is_editable() && pg.symbols.iter().any(|s| prj.device_ids.contains_key(&s.tag))).unwrap();
+    let page = prj.pages.iter().find(|pg| pg.is_editable() && pg.symbols.iter().any(|s| prj.names.contains_key(&s.tag))).unwrap();
     let name = page.name.clone();
     let args = json!({ "page": name, "function": "QQ", "location": "NEWPLACE" });
     let moved = assert_renames_by_id(&p, &prj, "set_page", args.clone());
@@ -321,7 +321,7 @@ fn the_change_set_of_a_rename_names_the_pages_it_changed_as_it_did_before() {
             // What the same rename gave before: the ops of the difference of the two projects.
             let before = ChangeSet::of_ops(&openecraft_core::engine::diff(&prj, &done.after).into_iter().map(openecraft_core::engine::Op::Typed).collect::<Vec<_>>());
             let now = ChangeSet::of_ops_in(&done.ops, &done.after);
-            for input in before.iter().filter(|i| !matches!(i, Input::Area("device_ids" | "structures"))) {
+            for input in before.iter().filter(|i| !matches!(i, Input::Area("names" | "structures"))) {
                 assert!(now.contains(input), "{name}: {} -> {new}: {input:?} is missing in {now:?}", seg.identifier);
             }
             // Not more than the pages with a holder of the level, the areas it touches and what the devices touch.

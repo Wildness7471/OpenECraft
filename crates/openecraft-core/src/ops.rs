@@ -888,8 +888,8 @@ fn paste_devices(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target
             *owner=if clip.devices.contains_key(owner.as_str()) || clip.symbols.iter().any(|s|s.tag==*owner) {mapped(owner)} else {String::new()};
         }
         match prj.devices.entry(mapped(tag)) {
-            std::collections::btree_map::Entry::Vacant(entry)=>{entry.insert(device);}
-            std::collections::btree_map::Entry::Occupied(mut entry)=>{
+            crate::model::by_device::Entry::Vacant(entry)=>{entry.insert(device);}
+            crate::model::by_device::Entry::Occupied(mut entry)=>{
                 let incoming=entry.get_mut();
                 if incoming.description.is_empty() {incoming.description=device.description;}
                 // The articles of an existing device stay; only a missing count mode of
@@ -1412,8 +1412,8 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
         return;
     }
     // The hidden id stays with the device.
-    if let Some(id) = prj.device_ids.remove(old) {
-        prj.device_ids.entry(new.to_string()).or_insert(id);
+    if let Some(id) = prj.names.remove(old) {
+        prj.names.entry(new.to_string()).or_insert(id);
     }
     if let Some(id)=sole_cable_id(prj,old) {
         prj.cables.iter_mut().find(|cable|cable.id==id).unwrap().tag=new.into();
@@ -1489,7 +1489,7 @@ pub fn rename_project_cable(prj:&mut Project,id:u64,new:&str)->Result<bool,Strin
     }
     prj.cables[index].tag=new.into();
     // A cable tag is a device tag: its hidden id moves with it, as in `rename_device`.
-    if let Some(i)=prj.device_ids.remove(&old) {prj.device_ids.entry(new.to_string()).or_insert(i);}
+    if let Some(i)=prj.names.remove(&old) {prj.names.entry(new.to_string()).or_insert(i);}
     rename_cable(prj,&old,new);
     Ok(true)
 }

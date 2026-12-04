@@ -2,6 +2,7 @@
 
 mod archive;
 mod building_services;
+mod by_device;
 mod check_queries;
 mod climate;
 mod cross_select_probe;
