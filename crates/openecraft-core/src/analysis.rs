@@ -208,7 +208,12 @@ impl QueryDb {
     /// [`Analysis::routes_pending`] is set. Fast enough after every edit; the routing is
     /// searched by an analysis elsewhere and handed over with [`QueryDb::keep_routing`].
     pub fn analyse_kept(&mut self, prj: &Project, before: &crate::routing3d::Routing) -> Analysis {
-        Analysis::build_inner(prj, self, &|_| {}, Some(before))
+        self.analyse_kept_progress(prj, before, &|_| {})
+    }
+
+    /// Like [`QueryDb::analyse_kept`], telling `progress` each step it begins.
+    pub fn analyse_kept_progress(&mut self, prj: &Project, before: &crate::routing3d::Routing, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
+        Analysis::build_inner(prj, self, progress, Some(before))
     }
 }
 
