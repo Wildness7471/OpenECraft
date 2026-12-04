@@ -361,3 +361,17 @@ fn the_simulation_reports_follow_the_device_models_of_the_plugins() {
     let third = analysed(&s, &mut cache);
     assert_eq!(*tables(&s, &third)[0], *before[0]);
 }
+
+#[test]
+fn the_stamp_of_the_models_is_their_generation_and_does_not_depend_on_addresses() {
+    let models = Models::default();
+    let (a, b) = (models_stamp(&models), models_stamp(&models));
+    assert_eq!(a, b, "the built-in fallback is a constant");
+    models.write().unwrap().set(models::builtin());
+    let set = models_stamp(&models);
+    assert_ne!(a, set);
+    assert_eq!(set, models_stamp(&models));
+    // The same models set again are another generation: a freed address cannot make them look like the old ones.
+    models.write().unwrap().set(models::builtin());
+    assert_ne!(set, models_stamp(&models));
+}

@@ -200,3 +200,53 @@ fn a_change_of_the_connections_recomputes_the_reports_that_read_them() {
     assert_ne!(before.rows, after.rows);
     assert_eq!(*after, (reports.iter().find(|r| r.name == ReportKind::DeviceConnections.name()).unwrap().run)(&prj, &an).unwrap());
 }
+
+/// A report that counts the connections, declaring `areas`.
+fn counting(name: &str, areas: Vec<openecraft_core::report_queries::Area>) -> Report {
+    use openecraft_core::table::Table;
+    Report {
+        name: name.into(),
+        title: openecraft_core::params::Text::Borrowed("Counting"),
+        keywords: Vec::new(),
+        run: Arc::new(|_, an| Ok(Table { rows: vec![vec![an.connections.len().to_string()]], ..Default::default() })),
+        reads: Some(Arc::new(|rd| Ok(Table { rows: vec![vec![rd.connections().len().to_string()]], ..Default::default() }))),
+        areas,
+        stamp: None,
+    }
+}
+
+#[test]
+fn a_report_that_reads_an_area_it_did_not_declare_is_never_stale_even_when_another_report_synced_it() {
+    use openecraft_core::report_queries::Area;
+    let mut reports = builtin();
+    reports.push(counting("wrong", vec![Area::Layout]));
+    let (_, mut prj) = with_strips();
+    let mut cache = QueryDb::default();
+    let first = analysis(&prj, &mut cache, &reports);
+    // Another report syncs the connections first, so the read of "wrong" finds the input.
+    first.report(&prj, ReportKind::DeviceConnections).unwrap();
+    let before = first.report(&prj, ReportId::new("wrong")).unwrap();
+    assert!(first.reports_undeclared().iter().any(|(n, a)| n == "wrong" && *a == Area::Connections));
+    let page = prj.pages.iter().position(|p| p.wires.len() > 1).expect("a page with wires");
+    prj.pages[page].wires.pop();
+    let an = analysis(&prj, &mut cache, &reports);
+    // Asked for alone after the edit: the table follows.
+    let after = an.report(&prj, ReportId::new("wrong")).unwrap();
+    assert_ne!(before.rows, after.rows);
+    assert_eq!(*after, (reports.last().unwrap().run)(&prj, &an).unwrap());
+    assert!(!an.reports_undeclared().is_empty());
+}
+
+#[test]
+fn a_report_that_declares_reads_without_areas_is_computed_again_with_every_analysis() {
+    let mut reports = builtin();
+    reports.push(counting("no_areas", Vec::new()));
+    let (_, mut prj) = with_strips();
+    let mut cache = QueryDb::default();
+    let before = analysis(&prj, &mut cache, &reports).report(&prj, ReportId::new("no_areas")).unwrap();
+    let page = prj.pages.iter().position(|p| p.wires.len() > 1).expect("a page with wires");
+    prj.pages[page].wires.pop();
+    let an = analysis(&prj, &mut cache, &reports);
+    let after = an.report(&prj, ReportId::new("no_areas")).unwrap();
+    assert_ne!(before.rows, after.rows);
+}
