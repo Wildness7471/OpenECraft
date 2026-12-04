@@ -24,12 +24,14 @@ const NOT_VISITED: &[(&str, &str)] = &[
     ("Clip.devices", "the clipboard, not the project"),
     ("UserSymbol.letter", "letters of new tags, not a tag"),
     ("Feedback.item", "record of the workshop as it came in"),
+    ("PageTable.tag_pages", "pages of the devices a report graphic names, made again with the report and never stored"),
     ("PlannedDevice.tag", "tag within the structure of a planned segment, not a device of the project (roadmap 2.2a PR 4)"),
 ];
 
 /// The fields [`visit`] reaches that the guard test looks for by name.
 const VISITED: &[&str] = &[
     "Project.devices",
+    "Cam.device",
     "Project.strips",
     "Project.plugs",
     "Project.plc_cards",
@@ -84,6 +86,11 @@ fn project() -> Project {
     prj.layout.frozen.push(FrozenRoute { key: "-K1:13|-X1:1".into(), ..Default::default() });
     prj.layout.controls.push(RouteControl { key: "hose:-X1:2|-K1:14".into(), ..Default::default() });
     prj.layout.laying.insert("-X1:5|-K1:A1".into(), Laying::Wall);
+    {
+        use crate::model::simulation::{Cam, Motion, Scenario, Step};
+        prj.simulation.motions.push(Motion { name: "Slide".into(), forward: vec!["-K1".into()], switches: vec![Cam { device: "-K1".into(), from: 0.0, to: 10.0 }], ..Default::default() });
+        prj.simulation.scenarios.push(Scenario { name: "Start".into(), steps: vec![Step::Set { device: "-K1".into(), on: true }], ..Default::default() });
+    }
     prj.wiring_marks.push(WiringMark { from: "-K1:13".into(), to: "-X1:1".into(), ..Default::default() });
     prj.inspection.results.push(TestResult { circuit: "-K1".into(), ..Default::default() });
     prj.inspection.sources.push(SourceResult { device: "-K1".into(), ..Default::default() });

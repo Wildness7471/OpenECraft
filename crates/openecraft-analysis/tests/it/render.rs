@@ -121,3 +121,58 @@ impl Draw for Rec {
         self.images.push((img.file.name.clone(), *corners));
     }
 }
+
+/// The demo project with a graphical terminal diagram page (colours on or off) and the
+/// recording of its drawing.
+fn terminal_diagram_drawing(colors: bool, jumpers: &[(&str, u32)], kinds: &[(u32, openecraft_core::model::JumperKind)]) -> Rec {
+    use openecraft_core::model::ReportKind;
+    let mut prj = openecraft_core::sample::demo_project();
+    let data = prj.strips.entry("-X1".into()).or_default();
+    for (t, j) in jumpers {
+        data.jumpers.insert((*t).into(), *j);
+    }
+    for (j, k) in kinds {
+        data.jumper_kinds.insert(*j, *k);
+    }
+    let at = prj.pages.len();
+    openecraft_core::ops::add_page(&mut prj, PageKind::Report(ReportKind::TerminalDiagram.into()), at);
+    let view = &mut prj.pages[at].report.get_or_insert_with(Default::default).view;
+    view.graphic = Some(true);
+    view.colors = colors;
+    let an = openecraft_analysis::builtin_analysis(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, at, &Opts::default());
+    d
+}
+
+/// The terminal diagram names the conductor of every terminal, so that a black and white
+/// print loses nothing; in colours its wires follow IEC 60445 (PE green and yellow), else
+/// everything is black.
+#[test]
+fn terminal_diagram_shows_conductors_black_or_in_colours() {
+    let black = terminal_diagram_drawing(false, &[], &[]);
+    let texts: Vec<&str> = black.texts.iter().map(|t| t.1.as_str()).collect();
+    assert!(texts.contains(&"PE"), "the conductor written at the terminal: {texts:?}");
+    assert!(!black.lines.iter().any(|i| matches!(i, Ink::Color(_))), "black as printed");
+    let colours = terminal_diagram_drawing(true, &[], &[]);
+    assert!(colours.lines.contains(&Ink::Color([0, 140, 60])) && colours.lines.contains(&Ink::Color([230, 200, 0])), "PE green and yellow");
+}
+
+/// Two jumpers of one strip (1 – 3 and 2 – PE) lie on the boxes on tracks of their own,
+/// and the legend names their kind.
+#[test]
+fn jumpers_lie_on_the_terminals_on_tracks_of_their_own() {
+    use openecraft_core::model::JumperKind;
+    let d = terminal_diagram_drawing(false, &[("1", 1), ("3", 1), ("2", 2), ("PE", 2)], &[(1, JumperKind::Wire), (2, JumperKind::Busbar)]);
+    // The vertical lines of the jumpers: one x per jumper.
+    let mut xs: Vec<i32> = d.lines.iter().zip(&d.line_positions).filter(|(ink, (a, b))| **ink == Ink::Line && (a.x - b.x).abs() < 0.01 && (a.y - b.y).abs() > 3.0).map(|(_, (a, _))| (a.x * 10.0) as i32).collect();
+    xs.sort();
+    xs.dedup();
+    assert!(xs.len() >= 2, "two jumpers on two tracks: {xs:?}");
+    // On the boxes: between the left and right edge of a terminal box.
+    let boxes: Vec<(f32, f32)> = d.rects.iter().map(|(a, b)| (a.x.min(b.x), a.x.max(b.x))).filter(|(l, r)| (r - l - 18.0).abs() < 0.1).collect();
+    assert!(!boxes.is_empty());
+    assert!(xs.iter().all(|x| boxes.iter().any(|(l, r)| (*x as f32 / 10.0) > *l && (*x as f32 / 10.0) < *r)), "{xs:?} {boxes:?}");
+    let texts: Vec<&str> = d.texts.iter().map(|t| t.1.as_str()).collect();
+    assert!(texts.contains(&"Wire jumper") && texts.contains(&"Busbar bridge"), "legend: {texts:?}");
+}

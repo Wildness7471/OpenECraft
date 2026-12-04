@@ -178,7 +178,7 @@ fn a_folder_opened_in_the_browser_is_saved_back_file_by_file() {
     assert_eq!(changed, std::slice::from_ref(&page));
     assert!(folder_changed("plant/", &changed).contains(page.trim_start_matches("plant/")));
     assert!(!folder_changed("plant/", &changed).contains("plant/pages"), "names below the project folder");
-    assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), openecraft_core::storage::folder::save_stopped());
+    assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), folder::save_stopped());
     // A project file is written whole, an archive as an archive.
     let file = WebTarget::File { handle, archive: false };
     assert!(matches!(file.write(&edited, Vec::new).unwrap(), (Write::File(bytes), None) if bytes == edited.to_json().into_bytes()));

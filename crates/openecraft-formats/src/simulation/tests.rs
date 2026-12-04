@@ -3,7 +3,7 @@ use openecraft_core::simulation::Circuit;
 
 fn relay() -> (Project, Analysis) {
     let prj = openecraft_core::sample::example("self_holding_relay").unwrap();
-    let an = Analysis::build(&prj);
+    let an = openecraft_analysis::builtin_analysis(&prj);
     (prj, an)
 }
 

@@ -394,12 +394,14 @@ fn the_device_list_shows_a_defined_quantity_in_the_unit_asked() {
     let (c, r) = at(&t);
     assert_eq!(t.rows[r][c], "5.5 kW");
     assert!(t.rows.iter().all(|row| row.len() == t.headers.len()));
+    let with_property = t.headers.len();
     let w: openecraft_core::tables::ViewUnits = [("user.drive_power".to_string(), "W".to_string())].into();
     let t = device_list_in(&prj, &an, &w);
     let (c, r) = at(&t);
     assert_eq!(t.rows[r][c], "5500 W");
     let plain = Analysis::build(&demo_project());
-    assert_eq!(table(&demo_project(), &plain, ReportKind::DeviceList).headers.len(), 7);
+    // Without the property one column less (the columns of the parts' order data stay).
+    assert_eq!(table(&demo_project(), &plain, ReportKind::DeviceList).headers.len(), with_property - 1);
 }
 
 /// Board +UV1: main switch -Q0, surge protective device -F9 (type 2), residual

@@ -473,3 +473,6 @@
 473	device.designations
 474	device.letter_class
 475	function.cross_reference_text
+476	device.board_overview
+477	device.bounce_time
+478	device.runup_time

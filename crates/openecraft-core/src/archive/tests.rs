@@ -360,3 +360,52 @@ fn a_project_with_mounting_planes_is_written_in_the_newest_format() {
     assert_eq!(back.layout.enclosures[0].planes.len(), 1);
     assert!(conv.message().is_none());
 }
+
+/// A file written by the upstream line (its format 3; it writes its base format 2 without
+/// the newer data) with what came in with it: mounting planes, a simulation, the place of
+/// contact images, a PE rail and busbar jumpers. It loads as a project file and from a
+/// split folder (as the web editor opens one).
+#[test]
+fn an_upstream_format_file_with_its_new_data_loads() {
+    use crate::model::{ContactImagePlace, JumperKind};
+    let upstream = r#"{ "format": 3, "info": { "name": "Upstream" },
+        "pages": [ { "id": 1, "name": "1", "symbols": [
+            { "id": 10, "sym": "coil", "tag": "-K1", "pos": { "x": 200.0, "y": 100.0 }, "pins": ["A1", "A2"],
+              "contact_image_place": "symbol", "contact_image_offset": { "x": 20.0, "y": 30.0 } } ] } ],
+        "xref": { "contact_image_place": "page_bottom" },
+        "strips": { "-X1": { "jumpers": { "1": 1, "2": 1 }, "jumper_kinds": { "1": "Busbar" }, "pe_rail": true } },
+        "layout": { "enclosures": [ { "id": 5, "name": "+A1", "width": 600.0, "height": 800.0, "depth": 250.0,
+            "planes": [ { "id": 6, "name": "Plate 2", "x": 50.0, "y": 100.0, "w": 300.0, "h": 400.0, "distance": 60.0, "thickness": 2.0 },
+                        { "id": 7, "name": "Frame", "kind": "swing_frame", "w": 200.0, "h": 300.0 } ] } ] },
+        "simulation": { "program": "Valve := Part_present;", "cycle_ms": 20,
+            "scenarios": [ { "name": "Start", "steps": [ { "Set": { "device": "-S1", "on": true } } ] } ] },
+        "next_id": 11 }"#;
+    let check = |prj: &Project| {
+        let planes = &prj.layout.enclosures[0].planes;
+        assert_eq!(planes.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Plate 2", "Frame"]);
+        assert_eq!((planes[0].distance, planes[1].kind), (60.0, crate::model::panel::PlaneKind::SwingFrame));
+        assert_eq!((prj.simulation.program.as_str(), prj.simulation.cycle_ms, prj.simulation.scenarios.len()), ("Valve := Part_present;", 20, 1));
+        assert_eq!(prj.xref.contact_image_place, ContactImagePlace::PageBottom);
+        let coil = &prj.pages[0].symbols[0];
+        assert_eq!((coil.contact_image_place, coil.contact_image_offset), (Some(ContactImagePlace::Symbol), Some(crate::geom::p(20.0, 30.0))));
+        let strip = &prj.strips["-X1"];
+        assert!(strip.pe_rail && strip.jumper_kinds[&1] == JumperKind::Busbar && strip.jumpers.len() == 2);
+    };
+    let (prj, conv) = convert(upstream).unwrap();
+    assert_eq!(conv.from, 3);
+    check(&prj);
+    // Written again in this version's format, it reads back the same.
+    let (again, conv) = convert(&prj.to_json()).unwrap();
+    assert!(conv.steps.is_empty());
+    check(&again);
+    // A split folder of the upstream line: the project data of its index names the format.
+    let mut files = crate::storage::split(&prj).unwrap();
+    let index = files.get_mut(crate::storage::INDEX).unwrap();
+    let mut v: serde_json::Value = serde_json::from_slice(index).unwrap();
+    assert_eq!(v["project"]["format"], crate::model::FORMAT);
+    v["project"]["format"] = 3.into();
+    *index = serde_json::to_vec(&v).unwrap();
+    let (joined, conv) = crate::storage::join(&files).unwrap();
+    assert_eq!(conv.from, 3);
+    check(&joined);
+}
