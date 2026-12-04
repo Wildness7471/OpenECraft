@@ -33,6 +33,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | Released pages through a revision (question 12) | #116 | `feat/released-revision` | Merged (arch/next `fce733ab`); first slice, no format change |
 | 2.7 PR 3 | #117 | `feat/format-compile` | Queued at `541a5edc`; the check `expensive_formats` declares its reads |
 | 2.7 PR 4 | #119 | `feat/format-functions` | Queued at `399c7127` (on top of #117); `function_text` left out, needs a home |
+| 2.7 PR 5 | #120 | `feat/format-sets` | Claimed (draft), building; on top of #119 |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
