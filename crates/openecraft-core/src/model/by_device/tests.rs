@@ -72,7 +72,6 @@ fn it_is_written_as_a_map_by_tag() {
     let json = serde_json::to_string(&t).unwrap();
     assert_eq!(json, r#"{"-K1":1,"-K2":2,"=A1-Q1":3}"#);
     assert_eq!(serde_json::from_str::<ByDevice<u32>>(&json).unwrap(), t);
-    assert_eq!(serde_json::to_string(&t.to_map()).unwrap(), json);
 }
 
 #[test]
@@ -81,5 +80,5 @@ fn retain_and_extend() {
     t.retain(|tag, _| tag.starts_with('-'));
     t.extend([("-K0".to_string(), 0)]);
     assert_eq!(t.values().copied().collect::<Vec<_>>(), [0, 1, 2]);
-    assert_eq!(t.clone().into_map().len(), 3);
+    assert_eq!(t.clone().into_iter().count(), 3);
 }

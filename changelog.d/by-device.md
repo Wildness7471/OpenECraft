@@ -1,1 +1,0 @@
-- **Device data kept by device:** the device, terminal strip, plug and PLC card data of a project is now kept under the hidden id of each device, so a rename moves the tag and nothing else; reports, exports and files are unchanged.

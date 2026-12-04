@@ -126,16 +126,16 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
             }
             12 => {
                 let tag = format!("-D{}", rng.below(30));
-                match (prj.device_ids.get(&tag).copied(), rng.below(2)) {
+                match (prj.names.get(&tag).copied(), rng.below(2)) {
                     (None, _) => Some(TypedOp::DeviceId { tag, before: None, after: Some(prj.new_id()) }),
                     (Some(id), 0) => Some(TypedOp::DeviceId { tag, before: Some(id), after: None }),
                     (Some(id), _) => Some(TypedOp::DeviceId { tag, before: Some(id), after: Some(prj.new_id()) }),
                 }
             }
             13 => {
-                let ids: Vec<(String, u64)> = prj.device_ids.iter().map(|(t, i)| (t.clone(), *i)).collect();
+                let ids: Vec<(String, u64)> = prj.names.iter().map(|(t, i)| (t.clone(), *i)).collect();
                 let new = format!("-D{}", rng.below(60));
-                let free = !prj.device_ids.contains_key(&new) && !prj.devices.contains_key(&new);
+                let free = !prj.names.contains_key(&new) && !prj.devices.contains_key(&new);
                 (!ids.is_empty() && free).then(|| {
                     let (tag, id) = ids[rng.below(ids.len())].clone();
                     TypedOp::RenameDevice { id, before: tag, after: new }

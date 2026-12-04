@@ -39,6 +39,7 @@ pub mod structure_levels;
 pub mod structure_refs;
 pub mod names;
 pub mod by_device;
+pub mod name_table;
 pub use by_device::ByDevice;
 pub mod subproject;
 pub mod review;
@@ -256,14 +257,15 @@ pub struct Project {
     /// The clients that created objects ([`crate::objectid`]): who each client number
     /// of an object id stands for.
     pub clients: crate::objectid::Clients,
-    /// Hidden ids of the devices by tag, which follow a rename. The store form writes
-    /// them as `names` instead.
-    #[serde(skip_serializing_if = "names::skip_ids")]
-    pub device_ids: BTreeMap<String, u64>,
+    /// The names of the devices by hidden id (roadmap 2.2b PR 2, [`name_table::NameTable`]):
+    /// the id follows a rename. Written as the map `device_ids` by tag; the store form writes
+    /// the rows of `stored_names` instead.
+    #[serde(rename = "device_ids", skip_serializing_if = "name_table::NameTable::skip")]
+    pub names: name_table::NameTable,
     /// The names of devices, cables and harnesses as rows: the store form only
     /// ([`crate::names`]); never filled in memory.
-    #[serde(skip_serializing_if = "names::Stored::skip")]
-    pub names: names::Stored,
+    #[serde(rename = "names", skip_serializing_if = "names::Stored::skip")]
+    pub stored_names: names::Stored,
     /// Values of custom and unit properties by object and property id
     /// ([`crate::properties::rows`]), also rows this version cannot read.
     #[serde(skip_serializing_if = "crate::model::prop_rows::PropRows::is_empty")]
@@ -288,7 +290,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub(crate) fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, names: _, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, names, stored_names: _, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -342,8 +344,8 @@ impl Project {
             check_settings: check_settings.clone(),
             integration: integration.clone(),
             clients: clients.clone(),
-            device_ids: device_ids.clone(),
-            names: Default::default(),
+            names: names.clone(),
+            stored_names: Default::default(),
             property_rows: property_rows.clone(),
             next_id: *next_id,
             client: *client,
@@ -409,8 +411,8 @@ impl Default for Project {
             accept_properties_from_macros: Default::default(),
             integration: Default::default(),
             clients: Default::default(),
-            device_ids: BTreeMap::new(),
-            names: Default::default(),
+            names: name_table::NameTable::new(),
+            stored_names: Default::default(),
             property_rows: Default::default(),
             next_id: 1,
             client: 0,

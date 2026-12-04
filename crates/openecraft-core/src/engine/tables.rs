@@ -2,8 +2,9 @@
 //! device table (`Project::devices`, by tag) and the project's parts (`Project::parts`,
 //! by index). A row carries what it replaces, so the inverse is the same op swapped.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
+use crate::model::name_table::NameTable;
 use crate::model::{ByDevice, DeviceData, Project};
 use openecraft_parts::Part;
 
@@ -29,7 +30,7 @@ pub(super) fn set_device(p: &mut Project, tag: &str, before: &Option<Box<DeviceD
 }
 
 /// Sets the id of the device `tag`; it must be `before` now (`None`: no entry).
-pub(super) fn set_device_id(ids: &mut BTreeMap<String, u64>, tag: &str, before: Option<u64>, after: Option<u64>) -> Result<(), EngineError> {
+pub(super) fn set_device_id(ids: &mut NameTable, tag: &str, before: Option<u64>, after: Option<u64>) -> Result<(), EngineError> {
     if ids.get(tag).copied() != before || before == after {
         return Err(EngineError::Stale(format!("id of device {tag}")));
     }
@@ -41,15 +42,14 @@ pub(super) fn set_device_id(ids: &mut BTreeMap<String, u64>, tag: &str, before: 
 }
 
 /// Moves the id `id` and the row of the tag `before` to the tag `after` (see [`TypedOp::RenameDevice`]).
-pub(super) fn rename_device(devices: &mut ByDevice<DeviceData>, ids: &mut BTreeMap<String, u64>, id: u64, before: &str, after: &str) -> Result<(), EngineError> {
+pub(super) fn rename_device(devices: &mut ByDevice<DeviceData>, ids: &mut NameTable, id: u64, before: &str, after: &str) -> Result<(), EngineError> {
     if ids.get(before) != Some(&id) {
         return Err(if ids.values().any(|x| *x == id) { EngineError::Stale(format!("device {before}")) } else { EngineError::Missing(id) });
     }
     if before == after || ids.contains_key(after) || devices.contains_key(after) {
         return Err(EngineError::Invalid(format!("device {before} cannot be renamed to {after}: the tag is in use")));
     }
-    ids.remove(before);
-    ids.insert(after.to_string(), id);
+    ids.rename(before, after);
     if devices.rename(before, after) {
         devices.set_id(after, id);
     }
@@ -75,7 +75,7 @@ pub(super) fn set_part(p: &mut Project, at: usize, before: &Option<Box<Part>>, a
 /// device whose id is at another tag in `after` is a [`TypedOp::RenameDevice`] (where the rows allow it),
 /// not a delete and a create; the rest are row and id ops.
 pub fn table_ops(before: &Project, after: &Project) -> Vec<TypedOp> {
-    let mut ops = device_ops(&before.devices, &before.device_ids, &after.devices, &after.device_ids);
+    let mut ops = device_ops(&before.devices, &before.names, &after.devices, &after.names);
     ops.extend(part_ops(before, after));
     ops
 }
@@ -83,13 +83,13 @@ pub fn table_ops(before: &Project, after: &Project) -> Vec<TypedOp> {
 /// [`table_ops`] for a step known to have changed the device rows and ids of the tags `tags` at most:
 /// only their rows are compared (a cost in proportion to them, not to the tables). The parts are compared whole.
 pub(super) fn table_ops_of(before: &Project, after: &Project, tags: &BTreeSet<String>) -> Vec<TypedOp> {
-    fn rows<T: Clone>(table: &BTreeMap<String, T>, tags: &BTreeSet<String>) -> BTreeMap<String, T> {
-        tags.iter().filter_map(|t| table.get_key_value(t)).map(|(t, v)| (t.clone(), v.clone())).collect()
+    fn rows(table: &NameTable, tags: &BTreeSet<String>) -> NameTable {
+        tags.iter().filter_map(|t| table.get_key_value(t)).map(|(t, v)| (t.clone(), *v)).collect()
     }
     fn device_rows(table: &ByDevice<DeviceData>, tags: &BTreeSet<String>) -> ByDevice<DeviceData> {
         tags.iter().filter_map(|t| table.get_key_value(t)).map(|(t, v)| (t.clone(), v.clone())).collect()
     }
-    let mut ops = device_ops(&device_rows(&before.devices, tags), &rows(&before.device_ids, tags), &device_rows(&after.devices, tags), &rows(&after.device_ids, tags));
+    let mut ops = device_ops(&device_rows(&before.devices, tags), &rows(&before.names, tags), &device_rows(&after.devices, tags), &rows(&after.names, tags));
     ops.extend(part_ops(before, after));
     ops
 }
@@ -125,9 +125,9 @@ fn changed_rows<'a, T: PartialEq + 'a>(a: impl ExactSizeIterator<Item = (&'a Str
 }
 
 /// The renames, row ops and id ops that turn the device rows `devices` and ids `ids` into `to_devices` and `to_ids`.
-fn device_ops(devices: &ByDevice<DeviceData>, ids: &BTreeMap<String, u64>, to_devices: &ByDevice<DeviceData>, to_ids: &BTreeMap<String, u64>) -> Vec<TypedOp> {
+fn device_ops(devices: &ByDevice<DeviceData>, ids: &NameTable, to_devices: &ByDevice<DeviceData>, to_ids: &NameTable) -> Vec<TypedOp> {
     let mut ops = Vec::new();
-    let mut work: Option<(ByDevice<DeviceData>, BTreeMap<String, u64>)> = None;
+    let mut work: Option<(ByDevice<DeviceData>, NameTable)> = None;
     if ids != to_ids {
         let now: std::collections::HashMap<u64, &String> = to_ids.iter().map(|(t, id)| (*id, t)).collect();
         // A chain (K1 to K2 while K2 goes to K3) needs several passes; a cycle is left to the row and id ops.

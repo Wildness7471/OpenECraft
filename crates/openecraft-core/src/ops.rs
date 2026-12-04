@@ -1412,8 +1412,8 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
         return;
     }
     // The hidden id stays with the device.
-    if let Some(id) = prj.device_ids.remove(old) {
-        prj.device_ids.entry(new.to_string()).or_insert(id);
+    if let Some(id) = prj.names.remove(old) {
+        prj.names.entry(new.to_string()).or_insert(id);
     }
     if let Some(id)=sole_cable_id(prj,old) {
         prj.cables.iter_mut().find(|cable|cable.id==id).unwrap().tag=new.into();
@@ -1489,7 +1489,7 @@ pub fn rename_project_cable(prj:&mut Project,id:u64,new:&str)->Result<bool,Strin
     }
     prj.cables[index].tag=new.into();
     // A cable tag is a device tag: its hidden id moves with it, as in `rename_device`.
-    if let Some(i)=prj.device_ids.remove(&old) {prj.device_ids.entry(new.to_string()).or_insert(i);}
+    if let Some(i)=prj.names.remove(&old) {prj.names.entry(new.to_string()).or_insert(i);}
     rename_cable(prj,&old,new);
     Ok(true)
 }

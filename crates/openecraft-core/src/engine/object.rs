@@ -417,13 +417,13 @@ pub enum TypedOp {
     Reorder { object: u64, parent: u64, from: usize, to: usize },
     /// Sets the row of a device in the device table of the project (keyed by tag): created
     /// (`before` is `None`), deleted (`after` is `None`) or changed. Ids of devices live in
-    /// `Project::device_ids` and are set by [`TypedOp::DeviceId`] and [`TypedOp::RenameDevice`].
+    /// `Project::names` and are set by [`TypedOp::DeviceId`] and [`TypedOp::RenameDevice`].
     Device { tag: String, before: Option<Box<DeviceData>>, after: Option<Box<DeviceData>> },
     /// Gives the device `tag` its hidden id (`before` is `None`), takes it away (`after` is `None`)
-    /// or sets another one: the entry of `Project::device_ids`. A created or deleted device carries its
+    /// or sets another one: the entry of `Project::names`. A created or deleted device carries its
     /// id this way, so that undo and redo restore the same one.
     DeviceId { tag: String, before: Option<u64>, after: Option<u64> },
-    /// Renames the device `id` from the tag `before` to `after`: the entry of `Project::device_ids` and
+    /// Renames the device `id` from the tag `before` to `after`: the entry of `Project::names` and
     /// the device row of the tag (if there is one) move, the id stays. Stale when the id is not at `before`,
     /// Invalid when `after` is in use (a join is not this op). The inverse has `before` and `after`
     /// exchanged and restores the tables exactly. The texts that name the device change by their own ops.
@@ -447,7 +447,7 @@ impl TypedOp {
     /// Whether the op sets the pages, the device rows or the parts whole (what [`super::diff`]
     /// falls back to where ids repeat): a typed command never needs it.
     pub fn is_whole_objects(&self) -> bool {
-        matches!(self, TypedOp::SetField { after, .. } if matches!(after.name(), "pages" | "devices" | "device_ids" | "parts"))
+        matches!(self, TypedOp::SetField { after, .. } if matches!(after.name(), "pages" | "devices" | "names" | "parts"))
     }
 
     /// The op that creates `object` as the last of its kind in `parent`.
@@ -533,8 +533,8 @@ impl TypedOp {
                 relocate(p, *object, at, Place { parent: *parent, index: *to })
             }
             TypedOp::Device { tag, before, after } => super::tables::set_device(p, tag, before, after),
-            TypedOp::DeviceId { tag, before, after } => super::tables::set_device_id(&mut p.device_ids, tag, *before, *after).map(|()| p.adopt_device_id(tag)),
-            TypedOp::RenameDevice { id, before, after } => super::tables::rename_device(&mut p.devices, &mut p.device_ids, *id, before, after).map(|()| p.adopt_device_id(after)),
+            TypedOp::DeviceId { tag, before, after } => super::tables::set_device_id(&mut p.names, tag, *before, *after).map(|()| p.adopt_device_id(tag)),
+            TypedOp::RenameDevice { id, before, after } => super::tables::rename_device(&mut p.devices, &mut p.names, *id, before, after).map(|()| p.adopt_device_id(after)),
             TypedOp::PartRow { at, before, after } => super::tables::set_part(p, *at, before, after),
             TypedOp::SetField { before, after } => {
                 if before.name() != after.name() {
@@ -544,6 +544,10 @@ impl TypedOp {
                     return Err(EngineError::Stale(before.name().into()));
                 }
                 after.put(p);
+                // A whole table comes back with the ids it was captured under, which a row added by its tag alone does not have yet.
+                if matches!(after.name(), "devices" | "strips" | "plugs" | "plc_cards" | "names") {
+                    p.adopt_device_ids();
+                }
                 Ok(())
             }
             TypedOp::RenameSegment { id, before, after } => p.rename_level(*id, before, after).map_err(|e| match e {

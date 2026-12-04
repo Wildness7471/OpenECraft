@@ -789,7 +789,7 @@ impl Project {
             pg.symbols.iter().for_each(|s| collect(s.id, &s.values));
         }
         for (tag, d) in &self.devices {
-            if let Some(id) = self.device_ids.get(tag) {
+            if let Some(id) = self.names.get(tag) {
                 collect(*id, &d.values);
             }
         }
@@ -1368,7 +1368,7 @@ fn row_object(prj: &mut Project, obj: &Object) -> Option<rows::ObjectId> {
             }
             prj.devices.entry(tag.clone()).or_default();
             let id = prj.new_id();
-            prj.device_ids.insert(tag.clone(), id);
+            prj.names.insert(tag.clone(), id);
             Some(id)
         }
         _ => object_id(prj, obj).filter(|_| obj.exists(prj)),

@@ -112,15 +112,6 @@ impl<T> ByDevice<T> {
         self.tags.get(tag).copied()
     }
 
-    /// The row of the device `id`.
-    pub fn by_id(&self, id: u64) -> Option<&T> {
-        self.rows.get(&id)
-    }
-
-    pub fn by_id_mut(&mut self, id: u64) -> Option<&mut T> {
-        self.rows.get_mut(&id)
-    }
-
     /// The tag of the row kept under `id`.
     pub fn tag_of(&self, id: u64) -> Option<&String> {
         self.tags.iter().find(|(_, i)| **i == id).map(|(t, _)| t)
@@ -137,7 +128,8 @@ impl<T> ByDevice<T> {
         None
     }
 
-    /// Puts a row under `tag` and `id` (a row the tag had before goes).
+    /// Puts a row under `tag` and `id`. A row the tag had before goes, and so does the row of
+    /// another tag that holds `id`: an id names one device.
     pub fn insert_with_id(&mut self, tag: String, id: u64, row: T) -> Option<T> {
         let old = self.remove(&tag);
         if self.rows.contains_key(&id) {
@@ -162,14 +154,6 @@ impl<T> ByDevice<T> {
     pub fn remove_with_id(&mut self, tag: &str) -> Option<(u64, T)> {
         let id = self.tags.remove(tag)?;
         Some((id, self.rows.remove(&id)?))
-    }
-
-    pub fn remove_entry<Q: ?Sized + Ord>(&mut self, tag: &Q) -> Option<(String, T)>
-    where
-        String: Borrow<Q>,
-    {
-        let (tag, id) = self.tags.remove_entry(tag)?;
-        Some((tag, self.rows.remove(&id)?))
     }
 
     /// Moves the row of the tag `from` to the tag `to`, keeping its id. Refused (`false`) when
@@ -255,18 +239,6 @@ impl<T> ByDevice<T> {
             None => Entry::Vacant(VacantEntry { tag, table: self }),
         }
     }
-
-    /// The rows by tag, in the order of the tags.
-    pub fn into_map(self) -> BTreeMap<String, T> {
-        self.into_iter().collect()
-    }
-}
-
-impl<T: Clone> ByDevice<T> {
-    /// The rows by tag as a map, copied.
-    pub fn to_map(&self) -> BTreeMap<String, T> {
-        self.iter().map(|(tag, row)| (tag.clone(), row.clone())).collect()
-    }
 }
 
 /// The rows in the order of their tags.
@@ -339,12 +311,6 @@ impl<T> Extend<(String, T)> for ByDevice<T> {
         for (tag, row) in rows {
             self.insert(tag, row);
         }
-    }
-}
-
-impl<T> From<BTreeMap<String, T>> for ByDevice<T> {
-    fn from(rows: BTreeMap<String, T>) -> Self {
-        rows.into_iter().collect()
     }
 }
 

@@ -47,21 +47,19 @@ fn reports_and_exports_keep_their_order_whatever_the_rows_were_put_in() {
     keep_their_order(0..6);
 }
 
-/// The slow rest of the examples (a debug build needs minutes for them).
+/// The slow rest of the examples, reports and exports (a debug build needs minutes for them).
 #[test]
-fn reports_keep_their_order_in_the_other_examples_too() {
+fn reports_and_exports_keep_their_order_in_the_other_examples_too() {
     keep_their_order(6..EXAMPLES.len());
 }
 
 fn keep_their_order(examples: std::ops::Range<usize>) {
-    for (n, ex) in EXAMPLES.iter().enumerate().skip(examples.start).take(examples.len()) {
+    for ex in EXAMPLES.iter().skip(examples.start).take(examples.len()) {
         let prj = example(ex.key).unwrap();
         let other = shuffled(&prj);
         assert!(prj == other, "{}: the tables are the same by tag", ex.key);
-        // The exports of the two simplest examples only.
-        let exports = n < 2;
-        let (a, b) = (outputs(&prj, exports), outputs(&other, exports));
-        let again = if a == b { Vec::new() } else { outputs(&prj, exports) };
+        let (a, b) = (outputs(&prj, true), outputs(&other, true));
+        let again = if a == b { Vec::new() } else { outputs(&prj, true) };
         for (i, (x, y)) in a.iter().zip(&b).enumerate() {
             let z = again.get(i).unwrap_or(x);
             // An output that differs between two runs of the same project (a date in it) is left out.

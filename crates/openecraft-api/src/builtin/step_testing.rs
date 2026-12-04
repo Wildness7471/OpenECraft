@@ -87,15 +87,15 @@ pub fn typed_ops(plugins: &Plugins, prj: &Project, name: &str, args: serde_json:
 }
 
 /// Checks that the devices whose tag differs after the step of `name` were renamed by one id-keyed op each (the
-/// id stays in `device_ids`, no delete and create of their ids), and that undo and redo restore the same ids.
+/// id stays in `names`, no delete and create of their ids), and that undo and redo restore the same ids.
 /// Returns how many devices were renamed.
 pub fn assert_renames_by_id(plugins: &Plugins, prj: &Project, name: &str, args: serde_json::Value) -> usize {
     use openecraft_core::engine::TypedOp;
     let (ops, after) = typed_ops(plugins, prj, name, args.clone());
     let moved: Vec<(u64, &String, &String)> = prj
-        .device_ids
+        .names
         .iter()
-        .filter_map(|(tag, id)| after.device_ids.iter().find(|(_, x)| *x == id).filter(|(t, _)| *t != tag).map(|(t, _)| (*id, tag, t)))
+        .filter_map(|(tag, id)| after.names.iter().find(|(_, x)| *x == id).filter(|(t, _)| *t != tag).map(|(t, _)| (*id, tag, t)))
         .collect();
     for (id, before, now) in &moved {
         let n = ops.iter().filter(|o| matches!(o, TypedOp::RenameDevice { id: i, before: b, after: a } if i == id && b == *before && a == *now)).count();
@@ -109,9 +109,9 @@ pub fn assert_renames_by_id(plugins: &Plugins, prj: &Project, name: &str, args: 
     plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
     assert_eq!(work, after);
     h.undo(&mut work);
-    assert!(&work == prj && work.device_ids == prj.device_ids && work.device_tables_agree(), "{name}: undo restores the ids");
+    assert!(&work == prj && work.names == prj.names && work.device_tables_agree(), "{name}: undo restores the ids");
     h.redo(&mut work);
-    assert!(work == after && work.device_ids == after.device_ids && work.device_tables_agree(), "{name}: redo restores the ids");
+    assert!(work == after && work.names == after.names && work.device_tables_agree(), "{name}: redo restores the ids");
     renames
 }
 

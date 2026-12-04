@@ -104,7 +104,7 @@ macro_rules! project_fields {
 
         /// The changed fields of `b` against `a`, in the order of the list.
         fn changed(a: &Project, b: &Project) -> Vec<Change> {
-            let Project { $($f: _,)* id_floor: _, symbol_cache: _, names: _ } = a;
+            let Project { $($f: _,)* id_floor: _, symbol_cache: _, stored_names: _ } = a;
             let mut out = Vec::new();
             $(if a.$f != b.$f {
                 out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
@@ -116,7 +116,7 @@ macro_rules! project_fields {
         /// their values are not cloned.
         pub(super) fn changed_beside_objects(a: &Project, b: &Project) -> Vec<Change> {
             let mut out = Vec::new();
-            $(if !matches!(stringify!($f), "pages" | "devices" | "device_ids" | "parts") && a.$f != b.$f {
+            $(if !matches!(stringify!($f), "pages" | "devices" | "names" | "parts") && a.$f != b.$f {
                 out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
             })*
             out
@@ -177,7 +177,7 @@ project_fields!(
     check_settings: checks::CheckSettings,
     integration: integration::Integration,
     clients: crate::objectid::Clients,
-    device_ids: BTreeMap<String, u64>,
+    names: crate::model::name_table::NameTable,
     property_rows: crate::model::prop_rows::PropRows,
     extra: crate::model::extra::Extra,
     next_id: u64,
