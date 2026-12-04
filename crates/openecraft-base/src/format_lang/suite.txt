@@ -1829,3 +1829,273 @@ elem: t2 name = "X2" ; cs = 1.5 mm²
 elem: t3 name = "X3" ; cs = 2.5 mm²
 count(points.to.cs)
 => error: The format needs more than 7 steps
+
+# ---------------------------------------------------------- regular expressions
+
+## regex_match is true when the pattern is found anywhere
+regex_match("K12-A", "\d+")
+=> true
+
+## regex_match with anchors tests the whole text
+regex_match("K12-A", "^K\d+$")
+=> false
+
+## a pattern with an escaped backslash reads the backslash literally
+regex_match("a\b", "a\\\\b")
+=> true
+
+## a word boundary is Unicode too
+regex_find_all("Größe größer Grö", "\bGr\w+\b")
+type: list
+=> Größe, Grö
+
+## Unicode classes match letters of every script
+regex_find_all("Größe 12 Ärger", "\p{Lu}\p{Ll}+")
+type: list
+=> Größe, Ärger
+
+## the word class is Unicode
+regex_find_all("größe 12 ärger", "\w+")
+type: list
+=> größe, 12, ärger
+
+## the digit class is Unicode too
+regex_find("x٣٤y", "\d+")
+=> ٣٤
+
+## a case insensitive flag
+regex_match("Terminal X1", "terminal", "i")
+=> true
+
+## without the flag the case matters
+regex_match("Terminal X1", "terminal")
+=> false
+
+## the multi line flag moves the anchors to every line
+regex_find_all("a1\nb2\nc3", "^\w", "m")
+type: list
+=> a, b, c
+
+## the dot matches a line break with the s flag only
+regex_match("a\nb", "a.b") & regex_match("a\nb", "a.b", "s")
+=> falsetrue
+
+## the extended flag ignores blanks and comments of the pattern
+regex_find("K 12", "K \s* \d+ # a comment", "x")
+=> K 12
+
+## flags may be combined
+regex_find_all("A\nb", "^[a-z]", "im")
+type: list
+=> A, b
+
+## an unknown flag is an error value
+regex_match("a", "a", "q")
+=> error: Unknown flag q
+
+## an inline flag of the pattern
+regex_match("ABC", "(?i)abc")
+=> true
+
+## regex_find gives the first match
+regex_find("Q1 Q22 Q333", "Q\d{2,}")
+=> Q22
+
+## regex_find without a match is blank
+type: empty
+regex_find("abc", "\d")
+=> 
+
+## regex_find_all gives every match
+regex_find_all("Q1 Q22 Q333", "Q\d+")
+type: list
+=> Q1, Q22, Q333
+
+## regex_find_all without a match is an empty list
+type: list
+regex_find_all("abc", "\d")
+=> 
+
+## a named group is replaced with its name
+regex_replace("2026-12-04", "(?P<y>\d+)-(?P<m>\d+)-(?P<d>\d+)", "${d}.${m}.${y}")
+=> 04.12.2026
+
+## regex_replace uses the groups with $1
+regex_replace("K12", "^(\D+)(\d+)$", "$1-$2")
+=> K-12
+
+## regex_replace replaces every match
+regex_replace("a1b22c", "\d+", "#")
+=> a#b#c
+
+## $$ is a dollar sign in a replacement
+regex_replace("5", "\d", "$$$0")
+=> $5
+
+## a replacement can be empty
+regex_replace("a-b-c", "-", "")
+=> abc
+
+## regex_replace takes flags last
+regex_replace("Abc aBC", "b", "_", "i")
+=> A_c a_C
+
+## regex_split cuts at every match
+regex_split("a, b;c", "\s*[,;]\s*")
+type: list
+=> a, b, c
+
+## regex_split without a match gives the text
+regex_split("abc", "\d")
+type: list
+=> abc
+
+## regex_captures lists the whole match and the groups
+regex_captures("K12", "^(\D+)(\d+)$")
+type: list
+=> K12, K, 12
+
+## a group that did not take part is blank
+regex_captures("b", "(a)?(b)")
+type: list
+=> b, , b
+
+## regex_captures without a match is blank
+type: empty
+regex_captures("x", "(\d)")
+=> 
+
+## a backreference finds a doubled letter
+regex_find("hello", "(\w)\1")
+=> ll
+
+## a backreference by name
+regex_match("abab", "^(?P<p>ab)\k<p>$")
+=> true
+
+## a look-ahead
+regex_find_all("10 EUR, 20 USD, 30 EUR", "\d+(?= EUR)")
+type: list
+=> 10, 30
+
+## a negative look-ahead
+regex_find_all("a1 a2 b3", "(?!b)\w\d")
+type: list
+=> a1, a2
+
+## a look-behind
+regex_find("price: 20 USD", "(?<=: )\d+")
+=> 20
+
+## a blank text gives a blank
+type: empty
+regex_match(empty, "a")
+=> 
+
+## a blank pattern gives a blank
+type: empty
+regex_find("abc", empty)
+=> 
+
+## a number is read as its text
+regex_match(120, "^\d{3}$")
+=> true
+
+## a bad computed pattern is an error value
+regex_match("a", "(" & "b")
+=> error: Invalid regular expression
+
+## a pattern that is longer than allowed is an error value
+regex_match("a", repeat("a", 1001))
+=> error: longer than 1000
+
+## a bad literal pattern does not parse
+regex_match("a", "(b")
+=> error: Invalid regular expression
+
+## a bad literal pattern of regex_replace does not parse
+regex_replace("a", "[z-a]", "")
+=> error: Invalid regular expression
+
+## a bad flag literal does not parse
+regex_find("a", "a", "z")
+=> error: Unknown flag
+
+## the budget stops a pattern that backtracks without end
+in: s = repeat("a", 40) & "c"
+regex_match(s, "^(a|aa)+\1$")
+=> error: needs more than 10000 steps
+
+## a pattern that backtracks and fits the budget works
+regex_match("aaaab", "^(a+)\1b")
+=> true
+
+## on_error does not catch the budget
+on_error(regex_match(repeat("a", 40) & "c", "^(a|aa)+\1$"), "caught")
+=> error: needs more than 10000 steps
+
+## a call pays for the size of its text
+budget: 20
+regex_find(repeat("ab", 1000), "b$")
+=> error: needs more than 20 steps
+
+## every match costs a step
+budget: 12
+regex_find_all("a a a a a a a a a a a a a a a a", "a")
+=> error: needs more than 12 steps
+
+# ---------------------------------------------------------- replacement tables
+
+## a table written in the format replaces a value
+replace("PE", [["PE", "green-yellow"], ["N", "blue"]])
+=> green-yellow
+
+## a value the table lacks stays as it is
+replace("L1", [["PE", "green-yellow"]])
+=> L1
+
+## a number key is matched by its text
+replace(3, [[1, "one"], [3, "three"]])
+=> three
+
+## a blank value stays blank
+type: empty
+replace(empty, [["PE", "green-yellow"]])
+=> 
+
+## a table of the model is asked by name
+table: colours = PE -> green-yellow ; N -> blue
+replace("N", "colours")
+=> blue
+
+## a value a table of the model lacks stays as it is
+table: colours = PE -> green-yellow
+replace("L1", "colours")
+=> L1
+
+## a table that does not exist is an error value
+replace("N", "nothing")
+=> error: No replacement table nothing
+
+## a local table falls back to the table of the model named third
+table: colours = PE -> green-yellow ; N -> blue
+replace("N", [["PE", "gn-ye"]], "colours")
+=> blue
+
+## the local table wins over the one it falls back to
+table: colours = PE -> green-yellow ; N -> blue
+replace("PE", [["PE", "gn-ye"]], "colours")
+=> gn-ye
+
+## a table that is neither a name nor a list is an error value
+replace("N", 5)
+=> error: must be the name of a table or a list of pairs
+
+## a list that is no list of pairs is an error value
+replace("N", [1, 2])
+=> error: list of pairs
+
+## replace gives a text
+type: text
+replace(1, [[1, 2]])
+=> 2

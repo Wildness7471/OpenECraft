@@ -30,6 +30,8 @@ mod functions;
 mod lex;
 mod parse;
 mod print;
+mod regex;
+mod replace;
 mod sets;
 mod value;
 
@@ -41,6 +43,8 @@ pub use functions::{find as find_function, functions, Builtin, Function};
 pub use lex::{find_unit, Dialect, FormatError, Span, KEYWORDS};
 pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH, TEMPLATE_MAX_DEPTH};
 pub use print::print;
+pub use regex::MAX_PATTERN;
+pub use replace::replacement_tables;
 pub use value::{civil_from_days, date_text, days_from_civil, number_text, Value};
 
 /// The version of the language; stored formats say which one they were written for, so
