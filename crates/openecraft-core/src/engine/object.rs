@@ -533,7 +533,7 @@ impl TypedOp {
                 relocate(p, *object, at, Place { parent: *parent, index: *to })
             }
             TypedOp::Device { tag, before, after } => super::tables::set_device(p, tag, before, after),
-            TypedOp::DeviceId { tag, before, after } => super::tables::set_device_id(p, tag, *before, *after),
+            TypedOp::DeviceId { tag, before, after } => super::tables::set_device_id(&mut p.device_ids, tag, *before, *after),
             TypedOp::RenameDevice { id, before, after } => super::tables::rename_device(&mut p.devices, &mut p.device_ids, *id, before, after),
             TypedOp::PartRow { at, before, after } => super::tables::set_part(p, *at, before, after),
             TypedOp::SetField { before, after } => {

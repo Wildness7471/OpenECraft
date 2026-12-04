@@ -23,13 +23,13 @@ pub(super) fn set_device(p: &mut Project, tag: &str, before: &Option<Box<DeviceD
 }
 
 /// Sets the id of the device `tag`; it must be `before` now (`None`: no entry).
-pub(super) fn set_device_id(p: &mut Project, tag: &str, before: Option<u64>, after: Option<u64>) -> Result<(), EngineError> {
-    if p.device_ids.get(tag).copied() != before || before == after {
+pub(super) fn set_device_id(ids: &mut BTreeMap<String, u64>, tag: &str, before: Option<u64>, after: Option<u64>) -> Result<(), EngineError> {
+    if ids.get(tag).copied() != before || before == after {
         return Err(EngineError::Stale(format!("id of device {tag}")));
     }
     match after {
-        Some(id) => p.device_ids.insert(tag.to_string(), id),
-        None => p.device_ids.remove(tag),
+        Some(id) => ids.insert(tag.to_string(), id),
+        None => ids.remove(tag),
     };
     Ok(())
 }
