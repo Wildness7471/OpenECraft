@@ -147,6 +147,8 @@ pub struct Session {
     rebuilding: Slots<(), Option<Rebuilt>>,
     /// The revision and language `rebuilding` builds the analysis of.
     rebuilding_for: Option<(u64, openecraft_i18n::Lang)>,
+    /// The routing of the analysis emptied because the shape of the project changed: the interim routing of the next build.
+    kept_routing: Option<openecraft_core::routing3d::Routing>,
     /// The shape of the project the analysis shown was built for ([`shape::of`]); none: it is
     /// empty or not known, so that it is replaced by an empty one when the project changes.
     shown_shape: Option<u64>,
@@ -224,6 +226,8 @@ struct Reports {
     /// The analysis (its `id`) each job runs for.
     running: HashMap<ReportId, u64>,
     failed: HashSet<(ReportId, u64)>,
+    /// The reports a job found nothing to make for (the registry does not have them): not asked again for that analysis.
+    absent: HashSet<(ReportId, u64)>,
 }
 
 /// Stops the build of the analysis at its next step (a panic that is not one: it carries no message).
@@ -302,6 +306,7 @@ impl Session {
             checking: Slots::default(),
             rebuilding: Slots::default(),
             rebuilding_for: None,
+            kept_routing: None,
             shown_shape: None,
             build_here: false,
             reports: Mutex::default(),
@@ -795,6 +800,9 @@ impl Session {
         if !self.rebuilding.is_empty() || !self.analysis_current() || an == 0 {
             return earlier.map(|(_, t)| t);
         }
+        if st.absent.contains(&(id, an)) {
+            return None;
+        }
         if st.failed.contains(&(id, an)) {
             return self.analysis.report(&self.prj, id);
         }
@@ -819,6 +827,22 @@ impl Session {
         earlier.map(|(_, t)| t)
     }
 
+    /// [`Session::report`] gave `None` because the table is still being made (not because there is none).
+    pub fn report_pending(&self, id: impl Into<ReportId>) -> bool {
+        let id = id.into();
+        self.runner.is_some() && self.reports.lock().is_ok_and(|st| !st.absent.contains(&(id, self.analysis.id)))
+    }
+
+    /// The table [`Session::report`] gives for `id` is of the analysis shown, which is of the project as it is now:
+    /// what a click on a row may look up in the analysis.
+    pub fn report_current(&self, id: impl Into<ReportId>) -> bool {
+        let id = id.into();
+        if self.runner.is_none() {
+            return true;
+        }
+        self.analysis_current() && self.rebuilding.is_empty() && self.reports.lock().is_ok_and(|st| st.tables.get(&id).is_some_and(|(an, _)| *an == self.analysis.id))
+    }
+
     /// Takes the report tables made beside the window; one that cannot be made there is made here the next time it is asked for.
     fn take_reports(&mut self) {
         let an = self.analysis.id;
@@ -828,6 +852,9 @@ impl Session {
             match outcome {
                 Outcome::Done(Some(table)) if made_for == an => {
                     st.tables.insert(id, (made_for, table));
+                }
+                Outcome::Done(None) => {
+                    st.absent.insert((id, made_for));
                 }
                 Outcome::Done(_) | Outcome::Cancelled => {}
                 Outcome::Failed(_) => {
@@ -848,6 +875,7 @@ impl Session {
             st.running.remove(&id);
         }
         st.failed.clear();
+        st.absent.clear();
         for (id, table) in tables {
             st.tables.insert(id, (an, table));
         }
@@ -863,7 +891,7 @@ impl Session {
         if let Some(rev) = self.cache_rev {
             self.cache.set_changes(self.history.changes_since(rev));
         }
-        let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| std::mem::take(&mut self.analysis.routing));
+        let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| self.earlier_routing(false));
         match runner {
             None => self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}),
             Some(runner) => {
@@ -903,7 +931,10 @@ impl Session {
         if self.rebuilding_for == Some((rev, lang)) && !self.stale {
             return;
         }
+        // Taken before the shown analysis is emptied below: the interim routing of the build.
+        let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| self.earlier_routing(true));
         if self.analysis.id != 0 && self.shown_shape != Some(shape::of(&self.prj)) {
+            self.kept_routing = Some(self.analysis.routing.clone());
             let mut empty = Analysis::default();
             empty.set_reports(plugins.reports().cloned());
             let old = std::mem::replace(&mut self.analysis, empty);
@@ -917,7 +948,6 @@ impl Session {
         if let Some(from) = self.cache_rev {
             queries.set_changes(self.history.changes_since(from));
         }
-        let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| self.analysis.routing.clone());
         let (prj, reports) = (self.prj.clone(), plugins.reports().cloned().collect::<Vec<Report>>());
         let wanted: Vec<ReportId> = self.reports.lock().map(|r| r.wanted.iter().copied().collect()).unwrap_or_default();
         let job = move |ctx: &Ctx| -> Option<Rebuilt> {
@@ -994,6 +1024,7 @@ impl Session {
                         self.analysis_rev = r.rev;
                         self.analysis_lang = r.lang;
                         self.shown_shape = Some(r.shape);
+                        self.kept_routing = None;
                         if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
                             self.route_in_background();
                         }
@@ -1088,7 +1119,22 @@ impl Session {
     /// changed. The queries of the cache then take from the build what they have to
     /// compute again (an edit that is undone before the frame computes nothing).
     fn analysis_outdated(&self, lang: openecraft_i18n::Lang) -> bool {
-        self.stale || self.analysis_lang != lang || self.analysis_rev != self.history.rev
+        // A build beside the window that started for a stale analysis (plugins, routing) is not adopted yet.
+        self.stale || self.analysis_lang != lang || self.analysis_rev != self.history.rev || self.rebuilding_for.is_some()
+    }
+
+    /// The routing the next build starts from: that of the analysis shown, or of the one that was emptied
+    /// for a changed shape of the project (`keep`: a copy, the build beside the window is not adopted yet).
+    fn earlier_routing(&mut self, keep: bool) -> openecraft_core::routing3d::Routing {
+        if self.analysis.id == 0 {
+            let kept = if keep { self.kept_routing.clone() } else { self.kept_routing.take() };
+            return kept.unwrap_or_default();
+        }
+        if keep {
+            self.analysis.routing.clone()
+        } else {
+            std::mem::take(&mut self.analysis.routing)
+        }
     }
 
     /// The analysis is of the project and the language as they are now.

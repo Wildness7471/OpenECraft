@@ -398,6 +398,7 @@ impl App {
             What::Connector(i) => {
                 let c = CONNECTORS.get(*i).ok_or_else(|| tr_fmt!("Unknown connector: {}", i))?;
                 let today = self.today();
+                self.session.analysis_now(&self.plugins);
                 Ok(integration::export(self.session.prj.legacy_mut(), &self.session.analysis, c, &today).into_bytes())
             }
         }

@@ -292,6 +292,7 @@ impl App {
             Cmd::ImportPageTemplates => self.io.open(ctx, Purpose::PageTemplates),
             Cmd::PrintAll | Cmd::PrintPage => {
                 let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
+                self.session.analysis_now(&self.plugins);
                 let html = openecraft_core::svg::print_document_pages(&self.session.prj, &self.session.analysis, &sel, Default::default());
                 if let Err(e) = openecraft_ui::io::print_html(&html) {
                     self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));

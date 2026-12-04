@@ -100,6 +100,7 @@ impl App {
     }
 
     fn show_plugin_report(&mut self, name: String, title: String) {
+        self.session.analysis_now(&self.plugins);
         let table = match self.plugins.report(&name) {
             Some(r) => (r.run)(&self.session.prj, &self.session.analysis),
             None => return,

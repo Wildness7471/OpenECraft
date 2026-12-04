@@ -331,7 +331,11 @@ impl App {
             });
             ui.separator();
             let Some(table) = self.session.report(kind) else {
-                ui.spinner();
+                if self.session.report_pending(kind) {
+                    ui.spinner();
+                } else {
+                    ui.weak(tr("(no entries)"));
+                }
                 return;
             };
             egui::ScrollArea::both().id_salt("report_table").auto_shrink([false, false]).show(ui, |ui| {
@@ -340,7 +344,8 @@ impl App {
                         ui.label(RichText::new(h).strong());
                     }
                     ui.end_row();
-                    let is_bom = kind == ReportKind::BillOfMaterials.into();
+                    // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
+                    let is_bom = kind == ReportKind::BillOfMaterials.into() && self.session.report_current(kind);
                     let bom = if is_bom { openecraft_core::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
                     let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &bom, &[]);
                     // `integration::bom` leaves out the rows without a part: count the lines it keeps.

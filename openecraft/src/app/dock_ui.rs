@@ -494,15 +494,13 @@ impl App {
             T::PlcHardware => self.plc_hw_pane(ui),
             T::Macros => self.macros_pane(ui),
             T::Harnesses => {
-                let out = super::harness_ui::harness_pane(&mut self.session, &mut self.harness_ui, ui);
+                let mut out = super::harness_ui::harness_pane(&mut self.session, &mut self.harness_ui, ui);
                 let ctx = ui.ctx().clone();
                 if out.report {
                     self.report_kind = openecraft_core::model::ReportKind::HarnessData.into();
                     self.show_reports = true;
                 }
-                if let Some((name, svg)) = out.nailboard {
-                    self.export(&ctx, name, ("SVG", "svg"), svg);
-                }
+                self.harness_outputs(&ctx, &mut out);
                 if let Some((name, tag)) = out.export {
                     if let Some(e) = self.plugins.exporter(name).cloned() {
                         let mut args = serde_json::Map::new();
@@ -636,7 +634,8 @@ impl App {
                 let reports = self.report_list("");
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, ui);
                 let ctx = ui.ctx().clone();
-                match out.notice {
+                let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i)));
+                match notice {
                     Some(Ok(msg)) => self.notify(&ctx, msg),
                     Some(Err(e)) => self.notify_error(&ctx, e),
                     None => {}

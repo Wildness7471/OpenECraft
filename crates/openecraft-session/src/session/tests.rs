@@ -1784,3 +1784,62 @@ fn without_a_runner_a_report_is_made_at_once() {
     let table = s.report(openecraft_core::model::ReportId::new("tally_report")).expect("made at once");
     assert!(table.to_csv_bom().contains(&s.prj.info.name));
 }
+
+#[test]
+fn a_report_the_registry_does_not_have_is_not_started_again_every_frame() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    let id = openecraft_core::model::ReportId::new("removed_plugin_report");
+    assert!(s.report(id).is_none() && s.report_pending(id) && queue.lock().unwrap().len() == 1);
+    drain(&queue);
+    s.refresh(&plugins, false);
+    for _ in 0..3 {
+        assert!(s.report(id).is_none());
+        assert!(!s.report_pending(id), "no spinner for a report that is not there");
+        assert!(queue.lock().unwrap().is_empty(), "no job is started again");
+    }
+}
+
+#[test]
+fn a_build_started_for_stale_plugins_is_not_the_analysis_a_command_may_use() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    s.invalidate();
+    s.refresh(&plugins, false);
+    assert!(!queue.lock().unwrap().is_empty(), "the build runs beside the window");
+    assert!(!s.analysis_current(), "the analysis of the old plugins is not current while the build runs");
+    let id = s.analysis.id;
+    s.analysis_now(&plugins);
+    assert!(s.analysis_current() && s.analysis.id != id, "built here at once");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.analysis_current());
+}
+
+#[test]
+fn the_routes_before_a_change_of_shape_stay_the_interim_routing_of_the_build() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = true;
+    let routes = s.analysis.routing.clone();
+    assert!(!routes.items.is_empty());
+    let page = s.prj.pages.iter().position(|p| p.symbols.len() > 1).unwrap();
+    s.edit(openecraft_core::engine::Origin::default(), "delete", |p| drop(p.pages[page].symbols.remove(0)));
+    s.refresh(&plugins, false);
+    assert_eq!(s.analysis.id, 0, "the analysis shown is the empty one");
+    assert_eq!(s.earlier_routing(true), routes, "the build and the next one start from the routes of before");
+    drop(queue);
+}
