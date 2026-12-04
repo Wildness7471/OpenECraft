@@ -98,12 +98,14 @@ mod preplanning_ui;
 mod workspaces_ui;
 mod window_frame_ui;
 mod process_ui;
+mod simulation_ui;
 mod singleline_ui;
 mod remote_ui;
 mod requests_ui;
 mod review_ui;
 mod revisions_ui;
 mod report_blocks_ui;
+mod report_page_ui;
 mod symbol_editor;
 mod update_ui;
 mod vault_ui;
@@ -411,6 +413,8 @@ pub struct App {
     panel_ui: PanelUi,
     wiring_ui: WiringUi,
     mounting_ui: MountingUi,
+    /// The running simulation and the form of its pane.
+    simulation: simulation_ui::SimulationUi,
     show_help: bool,
     show_shortcuts: bool,
     /// Saved workspaces (View › Workspaces) and the name typed for a new one.
@@ -427,6 +431,13 @@ pub struct App {
     shutdown: Option<crate::shutdown::Shutdown>,
     /// Page (id) whose deletion waits for the confirmation.
     confirm_delete_page: Option<u64>,
+    /// The index of a split project picked in the browser: its folder is asked for.
+    pick_folder: Option<(String, Option<openecraft_ui::io::Handle>)>,
+    /// The file or folder the browser opened the project from: Save writes there.
+    web_target: Option<io::WebTarget>,
+    /// A save to `web_target` in progress: the state of the project it saves and the
+    /// files of a folder after it.
+    web_saving: Option<(u64, Option<openecraft_core::storage::Files>)>,
     /// Saved workspace whose deletion waits for the confirmation.
     confirm_remove_layout: Option<String>,
     /// Example project chosen in a list, opened by `Cmd::OpenExample`.
@@ -585,10 +596,14 @@ impl App {
         let mut prj: Option<Project> = None;
         let mut file_name = None;
         let mut parts_db: Option<PartsDb> = None;
-        let mut server_url: Option<String> = None;
+        // A web editor starts with the servers its operator set (config.js).
+        let mut server_url: Option<String> = openecraft_ui::io::site_server("partsServer");
         let mut eplan_url: Option<String> = None;
         let mut server_kind: Option<PortalKind> = None;
         let mut remote = crate::remote::Remote::default();
+        if let Some(url) = openecraft_ui::io::site_server("projectServer") {
+            remote.url = url;
+        }
         let mut vault = crate::vault::Vault::default();
         let mut macro_lib = None;
         let mut stored_templates: Vec<Project> = Vec::new();
@@ -617,7 +632,8 @@ impl App {
             file_name = stored::get(storage, "file_name").flatten();
             tracked = stored::get(storage, TRACKED_KEY).flatten();
             parts_db = stored::get_as(storage, "parts_db", PartsDb::from_json);
-            server_url = stored::get(storage, "parts_server_url");
+            let default_parts = openecraft_client::Endpoint::default().url;
+            server_url = openecraft_ui::io::site_or_stored(server_url, stored::get(storage, "parts_server_url"), &default_parts);
             eplan_url = stored::get(storage, "eplan_portal_url");
             server_kind = stored::get(storage, "parts_server_kind");
             macro_lib = stored::get_as(storage, "macros", |text| openecraft_core::macros::MacroLibrary::from_json(text).ok());
@@ -643,7 +659,9 @@ impl App {
             insert_center = stored::get(storage, crate::insert_center::STORAGE_KEY).unwrap_or_default();
             plugin_cmds = stored::get(storage, crate::plugin_commands::STORAGE_KEY).unwrap_or_default();
             assistant = stored::get(storage, crate::assistant::STORAGE_KEY).unwrap_or_default();
-            if let Some(url) = stored::get(storage, "project_server_url") {
+            let default_projects = openecraft_client::ProjectEndpoint::default().url;
+            let preset = openecraft_ui::io::site_server("projectServer");
+            if let Some(url) = openecraft_ui::io::site_or_stored(preset, stored::get(storage, "project_server_url"), &default_projects) {
                 remote.url = url;
             }
             if let Some(user) = stored::get::<String>(storage, "project_server_user").filter(|u| !u.is_empty()) {
@@ -749,6 +767,7 @@ impl App {
             workspace,
             panel_ui: PanelUi::default(),
             wiring_ui: WiringUi::default(),
+            simulation: Default::default(),
             mounting_ui: MountingUi::default(),
             show_help: false,
             show_shortcuts: false,
@@ -759,6 +778,9 @@ impl App {
             closed,
             shutdown: None,
             confirm_delete_page: None,
+            pick_folder: None,
+            web_target: None,
+            web_saving: None,
             confirm_remove_layout: None,
             pending_example: None,
             example: None,
@@ -1102,6 +1124,8 @@ impl App {
         }
         // The files of a split project as they were just read, if this is that project.
         let tracked = self.opened.take();
+        self.web_target = None;
+        self.web_saving = None;
         self.session.replace(prj, file_name, tracked);
         if let Some(format) = self.opened_newer.take() {
             self.session.mark_newer(format);
@@ -1118,6 +1142,7 @@ impl App {
         self.editor.fit_pending = true;
         self.page_tabs.clear();
         self.backstage = None;
+        self.simulation_follows_project();
     }
 
     /// The checks of the project run on a thread beside the window (where there are threads),
@@ -1287,7 +1312,9 @@ impl App {
             _ => {}
         }
         if w != self.workspace {
+            let from = self.workspace;
             self.swap_workspace(w);
+            self.simulation_follows_workspace(from, w);
         }
         // The workspace is chosen for its main document (the panel layout, the
         // workbench, …), even where another tab was left in front of it.
@@ -1534,6 +1561,7 @@ impl eframe::App for App {
         }
         self.follow_front_window(&ctx);
         self.poll_loaded(&ctx);
+        self.poll_written(&ctx);
         self.poll_jobs(&ctx);
         self.poll_remote(&ctx);
         self.poll_vault(&ctx);
@@ -1549,6 +1577,7 @@ impl eframe::App for App {
         self.route_elsewhere();
         self.checks_beside(&ctx);
         self.session.refresh(&self.plugins, editing);
+        self.simulation_frame(&ctx);
         // The routes searched in the background show as soon as they are ready.
         if self.session.routing() {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));

@@ -55,6 +55,8 @@ struct Description {
     /// Data only: the codes of the object classes, no requests.
     letter_schemes: Vec<LetterScheme>,
     prompts: Vec<PromptDesc>,
+    /// Data only: what symbols are in the simulation, no requests.
+    device_models: Vec<crate::DeclaredDeviceModel>,
 }
 
 #[derive(Deserialize)]
@@ -237,6 +239,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "explicit_panel_mounts",
     "individual_panel_terminals",
     "explicit_panel_geometry",
+    "mounting_planes",
     "cached_impossible_routes",
     "literal_part_quantities",
     "material_ownership",
@@ -257,6 +260,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "plot_frame_artwork",
     "title_block_images",
     "form_customization",
+    "simulation_scenarios",
 ];
 
 /// Sends a request; `{"error": …}` becomes an error. Every request names the
@@ -421,6 +425,9 @@ impl Plugin for External {
         }
         for s in desc.letter_schemes {
             reg.letter_scheme(s);
+        }
+        for m in desc.device_models {
+            reg.device_model(m.model()?);
         }
         for p in desc.prompts {
             let (t, name) = (self.transport.clone(), p.name.clone());

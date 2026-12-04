@@ -43,13 +43,13 @@ fn junction_preview(ui: &mut egui::Ui, j: &Junction, selected: bool) -> egui::Re
     let color = stroke.color;
     let mut d = Painter(&painter, &at, color);
     let reach = render::JUNCTION_R * 4.0;
-    for a in j.arms() {
-        d.line(P::default(), a.vector() * reach, render::WIRE_W, Ink::Wire, false);
+    let flat = Junction { pos: p(0.0, 0.0), dot: false, ..j.clone() };
+    for (a, b) in render::junction_arms(&flat, reach) {
+        d.line(a, b, render::WIRE_W, Ink::Wire, false);
     }
     if j.is_corner() {
         return resp;
     }
-    let flat = Junction { pos: p(0.0, 0.0), dot: false, ..j.clone() };
     render::junction_symbol(&mut d, &flat, Ink::Wire, true, false);
     // The targets numbered: of a T-junction and a bridge from their source; a crossing
     // has none, every end is a source.
@@ -844,9 +844,9 @@ impl App {
         let layer_names: Vec<String> = self.session.prj.layers.iter().map(|l| l.name.clone()).collect();
         let language_codes = self.session.prj.languages.all();
         let base_pins = symbols.get(&s.sym).map_or(0, |d| d.pins.len());
-        let has_contact_image = symbols.get(&s.sym).is_some_and(|d| matches!(d.func, openecraft_core::symbols::Func::Main { mirror: true }));
+        let contact_image = symbols.get(&s.sym).is_some_and(|d| render::shows_contact_image(&self.session.prj, &d, s));
         let unused: Vec<String> = props::unused_schemes(&self.session.prj).into_iter().map(|x| x.name.clone()).collect();
-        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty();
+        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some();
         egui::CollapsingHeader::new(tr("Property placement")).id_salt("placement").default_open(open).show(ui, |ui| {
             let added = super::properties_ui::key_picker(ui, &self.session.prj, &classes, false, tr("➕ Place property"));
             let mut save_scheme = None;
@@ -862,6 +862,9 @@ impl App {
                     ui.weak(tr("Drag the tag of the selected symbol to place it."));
                 }
             });
+            if contact_image {
+                contact_image_placement(ui, s);
+            }
             // A single connection point is placed freely (device connection points).
             if pins > 1 {
                 pin_label_placement(ui, s, pins);
@@ -903,7 +906,7 @@ impl App {
             if pins > 0 {
                 super::arrangement_ui::arranged(ui, "pin_labels", tr("Connection point designations"), &mut s.pin_text, true, &layer_names);
             }
-            if has_contact_image {
+            if contact_image {
                 super::arrangement_ui::arranged(ui, "contact_image", tr("Contact image"), &mut s.contact_text, false, &layer_names);
             }
             if let Some(k) = added {
@@ -1388,6 +1391,36 @@ fn side_title(side: Option<LabelSide>) -> &'static str {
 
 /// Side of each connection point designation of a symbol (as seen on the page) and
 /// the reset to automatic placement.
+/// Place of the contact image of a coil or another main function.
+fn contact_image_placement(ui: &mut egui::Ui, s: &mut SymbolInst) {
+    use super::xref_ui::contact_image_place_title;
+    ui.horizontal(|ui| {
+        ui.label(tr("Contact image"));
+        let title = s.contact_image_place.map_or(tr("As set for the project"), contact_image_place_title);
+        egui::ComboBox::from_id_salt("contact_image_place").selected_text(title).show_ui(ui, |ui| {
+            let mut place = s.contact_image_place;
+            ui.selectable_value(&mut place, None, tr("As set for the project"));
+            for p in ContactImagePlace::ALL {
+                ui.selectable_value(&mut place, Some(p), contact_image_place_title(p));
+            }
+            if place != s.contact_image_place {
+                s.contact_image_place = place;
+                s.contact_image_offset = None;
+            }
+        });
+    });
+    ui.horizontal(|ui| {
+        if s.contact_image_offset.is_some() {
+            ui.weak(tr("Contact image placed by hand"));
+            if ui.small_button(tr("Reset")).on_hover_text(tr("Back to its automatic place")).clicked() {
+                s.contact_image_offset = None;
+            }
+        } else {
+            ui.weak(tr("Drag the contact image of the selected symbol to place it."));
+        }
+    });
+}
+
 fn pin_label_placement(ui: &mut egui::Ui, s: &mut SymbolInst, pins: usize) {
     ui.label(tr("Connection point designations"));
     ui.weak(tr("Drag a connection point designation of the selected symbol to place it."));

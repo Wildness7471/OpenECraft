@@ -149,6 +149,30 @@ Klasse (Eigenschaft `device.letter_class`), ein Benutzersymbol oder die Produktg
 ihres Artikels; die Prüfung meldet ein Betriebsmittel einer Klasse, die das Projekt
 nicht kennt.
 
+Ein **Gerätemodell** sagt der Simulation, was ein platziertes Symbol in der Schaltung
+ist: die Pfade zwischen seinen Anschlüssen (Kontakte, Verbraucher, Quellen) und was sein
+Betriebsmittel bewegt. Es ist eine Funktion vom platzierten Symbol zu seiner `Shape`,
+`None` für ein Symbol, das es nicht kennt:
+
+```rust
+use openecraft_api::DeviceModel;
+use openecraft_core::parts::FnKind;
+use openecraft_core::simulation::{Drive, Path, Shape};
+
+reg.device_model(DeviceModel::new("beacons", "Beacons of company X", |_, symbol, _| {
+    let lamp = Shape::new(FnKind::Signal, vec![Path::Load { a: 0, b: 1 }], Drive::None);
+    (symbol.sym == "x_beacon").then(|| Shape { power: Some(12.0), voltage: Some(24.0), ..lamp })
+}));
+```
+
+Die Simulation fragt das zuletzt registrierte Modell zuerst, sodass ein Plugin ersetzen
+kann, was ein eingebautes Modell aus einem Symbol macht (Plugin `simulation`: `contacts`,
+`switches`, `protective_devices`, `loads`, `sources`, `passing_devices`). `power` (W) und
+`voltage` (V) gelten, wo das Projekt keine Daten des Betriebsmittels hat. Das Kommando
+`simulate`, die Prüfung *Simulationsszenarien*, die Berichte der Simulation und das
+Werkzeug `simulation_step` bauen die Schaltung mit den Modellen aller aktivierten
+Plugins.
+
 ## Externe Plugins
 
 Ein externes Plugin ist ein Programm in beliebiger Sprache in einem eigenen Ordner:
@@ -191,13 +215,14 @@ Anfragen enthalten außerdem `project_features`, ein Array, das die Modellunters
 des laufenden Hosts bekannt gibt (`PROJECT_FEATURES` in `openecraft-api`); jedes Merkmal
 ist mit den Daten beschrieben, die es betrifft, zum Beispiel `directional_pin_contacts`,
 `explicit_wire_junctions`, `directed_junction_paths`, `fluid_port_roles`,
-`wire_hide_labels` und `scoped_connections`. Importer können Merkmale verlangen, bevor
+`wire_hide_labels` und `scoped_connections`; mit `simulation_scenarios` hält das Projekt die Szenarien der
+Simulation (`simulation.scenarios`). Importer können Merkmale verlangen, bevor
 sie ein geändertes Projekt zurückgeben; die Verwendung einer getrennten aktualisierten
 CLI gibt einem älteren Editor diese Merkmale nicht.
 
 | Anfrage | Antwort |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` nur, wenn der Befehl es geändert hat |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, eines je Zeile (`null`: keines): wohin die Zeile führt, ein Link auf der Auswertungsseite und im PDF; `item` optional, eine Seite, die das Projekt nicht hat, führt nirgendwohin |
@@ -208,6 +233,20 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 Parameterarten: `str`, `int`, `num`, `bool`, `ids` (Liste von Element-IDs), `points`
 (Liste von `[x, y]` in mm), `object` (JSON-Objekt). `required` ist standardmäßig `true`.
+
+Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
+die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
+dem `drive` (`none`, `hand`, `sensor`, `overload`, `protection` oder `coil`: seine
+Verbraucher sind die Spule, die das Betriebsmittel bewegt), `latching` für ein von Hand
+betätigtes Betriebsmittel, das bleibt, wohin es gestellt wurde, und den `paths` zwischen
+Anschlüssen, jeweils über Index oder Bezeichnung angegeben:
+`{"type": "pole", "a": "13", "b": "14", "closes": true}` (ein Kontakt, geschlossen,
+solange das Betriebsmittel ein ist, mit `"closes": false`, solange es aus ist),
+`{"type": "link", "a", "b"}` (immer leitend), `{"type": "load", "a", "b"}`,
+`{"type": "source", "plus", "minus"}` und `{"type": "diode", "anode", "cathode"}` (nur
+von der Anode zur Kathode leitend). `power` (W) und `voltage` (V) gelten, wo das
+Projekt keine Daten des Betriebsmittels hat. Ein Symbol, dessen Anschlüsse das Modell
+nicht findet, bleibt den anderen Modellen überlassen; es folgt keine Anfrage.
 
 Ein Befehl, der mit einem Fehler antwortet, lässt das Projekt unverändert, auch im
 Editor und im MCP-Server.
@@ -436,7 +475,7 @@ Ein ungültiger oder nicht verbundener Endpunkt hat keinen verfolgten Weg.
 
 ### Vollständige SPS-Modulkanäle
 
-Das Projektmerkmal `multi_channel_plc` gibt `UserSymbol.plc_channels` bekannt, das auch `list_symbols` ausgibt. Jede Kanaldefinition enthält einen stabilen `key`, einen nullbasierten richtungsbezogenen `index`, eine optionale Richtung `input`, `analog`, `data_type`, `designation`, nullbasierte physische `pins` und einen optionalen `signal_pin`. Bestehende einkanalige Metadaten `plc_channel` werden weiter unterstützt.
+Das Projektmerkmal `multi_channel_plc` gibt `UserSymbol.plc_channels` bekannt, das auch `list_symbols` ausgibt. Jede Kanaldefinition enthält einen stabilen `key`, einen nullbasierten richtungsbezogenen `index`, eine optionale Richtung `input`, `analog`, `data_type`, `designation`, nullbasierte physische `pins` und einen optionalen `signal_pin`. Bestehende einkanalige Metadaten `plc_channel` werden weiter unterstützt. Ein einzelner SPS-Anschlusspunkt ohne Kanäle (`plc_in`, `plc_out`, `plc_ai`, `plc_ao` und ihre Kopien) gibt Richtung und Signal in `UserSymbol.plc_point` an: `digital_input`, `digital_output`, `analog_input` oder `analog_output`, das auch `list_symbols` ausgibt.
 
 Instanzwerte von Kanälen verwenden die einsbasierten Eigenschaftsschlüssel `function.plc_address[1]`, `function.plc_symbol[1]`, `function.plc_comment[1]` und `function.plc_data_type[1]`. Bibliotheksdefinitionen sollten konfigurierte Adressen und Signalnamen leer lassen. Eigenschaftsblöcke können auf diese Schlüssel verweisen, um die aktuelle Konfiguration zu zeigen. `get_plc_points` liefert eine Zeile je Kanal mit seinen physischen Anschlussindizes; `set_plc_channel` bearbeitet einen Kanal über eine Symbol-ID und einen nullbasierten Kanalindex. Zeilenschlüssel der SPS-Tabelle verwenden `symbol_id:channel_index` für vollständige Module und behalten numerische Symbol-IDs für einzelne Punkte alter Art. Leere und richtungslose Kanäle sind von SPS-Variablenexporten ausgenommen.
 
@@ -461,6 +500,8 @@ Verwenden Sie `add_enclosure` / `set_enclosure` mit `assembly:true`, `place_moun
 Das Merkmal `individual_panel_terminals` fügt `PanelItem.terminal` hinzu: Eine nicht leere Bezeichnung bindet eine Grundfläche und ihren eigenen Artikel an eine Klemme einer Leiste. Leer behält das Layout der ganzen Leiste. Physische Punkte, 3D-Netze, virtuelle Verdrahtung und 3D-Kabelendpunkte lösen jede Klemme getrennt auf; mehrdeutige wiederholte Platzierungen wählen kein beliebiges Element. Funktionsspezifisch gewählte Artikel bestimmen auch das Layout der Klemmenleiste. `place_panel_device` erstellt ein explizit bemaßtes Betriebsmittel oder eine Klemme; `set_panel_item` kann seine Klemmenbezeichnung bearbeiten. `get_panel_points` gibt erzeugte oder exakte physische Punkte über die gemeinsame API aus.
 
 Das Merkmal `explicit_panel_geometry` behält `PanelItem.single_part`: Die Grundfläche stellt nur ihren eigenen Katalogartikel dar, auch ohne Klemmenbezeichnung. Fehlende Katalogabmessungen können mit der Grundfläche der Instanz nicht exakte Anschlusspunkte erzeugen, ohne den Katalog umzuschreiben. Mehrere physische Ansichten werden nur dann über den gewählten Artikel aufgelöst, wenn er eindeutig ist. `Enclosure.no_implicit_plate` unterdrückt die Standardplatte, während `mounting_origin: [x,y,z]` einen expliziten Bezugspunkt der Montagefläche in Gehäusekoordinaten angibt. Offene Baugruppen haben standardmäßig den Bezugspunkt null und die volle Ausdehnung der Fläche; ihre Verlegeräume haben keine Schaltschrankwände. Die Befehle zum Hinzufügen/Setzen von Gehäusen stellen `implicit_plate`, `mounting_origin` (Objekt mit x/y/z; leer setzt zurück), `mounting_size` (Objekt mit width/height für eine Platte, die nicht zentriert ist; leer setzt zurück) und `door_hinge` (`left` oder `right`, die Kante, an der die Tür von vorn gesehen angeschlagen ist) bereit, und die Befehle zum Platzieren/Bearbeiten von Betriebsmitteln stellen `single_part` bereit. Explizite Platten tragen ihren eigenen Artikel zur Materialliste bei.
+
+Das Merkmal `mounting_planes` behält `Enclosure.planes`, die Montageebenen eines Schaltschranks (`id`, `name`, `kind` `plate`, `partition` oder `swing_frame`, die Fläche `base`, zu der sie parallel liegen, `x`, `y`, `w`, `h`, `distance`, `thickness`, `part`, `standoff` (leer: der Katalog-Abstandsbolzen in der Länge von `distance`), `hinge`), und den Flächenwert `{"Plane":[id, side]}` der Elemente auf Seite 0 oder 1 einer solchen Ebene; ihre Koordinaten werden auf dem Blech gemessen, wie diese Seite gesehen wird. Verwenden Sie `add_mounting_plane`, `set_mounting_plane`, `remove_mounting_plane` und `list_mounting_planes` sowie die Flächenschlüssel `plane1a`, `plane1b`, … überall, wo ein Befehl eine `face` annimmt; `mount_in_rack` nimmt `side` `rear` für die hinteren Schienen eines 19-Zoll-Racks an. Ein Host ohne das Merkmal kann ein Projekt mit Montageebenen nicht lesen.
 
 
 Das Merkmal `cached_impossible_routes` fügt `layout.routing.reuse_failed_searches` hinzu (Standard false), das auch der Befehl `routing_rules` bereitstellt. Ein Projekt kann unmögliche Ergebnisse der Vorabsuche nach Änderungen der Kanalfüllung ausdrücklich behalten, statt erschöpfende Suchen zu wiederholen. Gewöhnliche Projekte behalten das bisherige Wiederholungsverhalten. Erfolgreiche zwischengespeicherte Wege erfordern weiterhin Kapazitäts- und Abstandsprüfungen.

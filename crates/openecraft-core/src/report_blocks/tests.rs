@@ -35,6 +35,7 @@ fn totals_sum_numbers_with_their_unit() {
         widths: vec![1.0; 3],
         rows: vec![vec!["-W1".into(), "1.5 m".into(), "x".into()], vec!["-W2".into(), "2,25 m".into(), "".into()], vec!["-W3".into(), "".into(), "".into()]],
         targets: vec![None; 3],
+        ..Default::default()
     };
     let totals = total_row(&table, &[0, 1, 2], &[0, 1, 2], &["Length".into()]);
     assert_eq!(totals, vec!["Total", "3.75 m", ""]);

@@ -130,6 +130,20 @@ fn edits_make_the_session_dirty_until_saved_or_undone() {
 }
 
 #[test]
+fn a_save_that_finishes_later_keeps_the_changes_since_it_began() {
+    let mut s = Session::new(demo_project(), None);
+    s.prj.legacy_mut().info.name = "Saving".into();
+    s.commit(true);
+    let began = s.history.state();
+    s.prj.legacy_mut().info.name = "Edited meanwhile".into();
+    s.commit(true);
+    s.mark_saved_at(began);
+    assert!(s.dirty(), "the edit made while saving is not saved");
+    s.undo();
+    assert!(!s.dirty());
+}
+
+#[test]
 fn a_commit_is_reported_so_the_shell_repaints() {
     let mut s = Session::new(demo_project(), None);
     assert!(!s.commit(true), "nothing changed");
@@ -1842,4 +1856,39 @@ fn the_routes_before_a_change_of_shape_stay_the_interim_routing_of_the_build() {
     assert_eq!(s.analysis.id, 0, "the analysis shown is the empty one");
     assert_eq!(s.earlier_routing(true), routes, "the build and the next one start from the routes of before");
     drop(queue);
+}
+
+#[test]
+fn pages_a_report_block_follows_with_belong_to_the_undo_step_of_the_change() {
+    use openecraft_core::model::ReportKind;
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let at = s.prj.pages.len();
+    openecraft_core::ops::add_page(s.prj.legacy_mut(), PageKind::Report(ReportKind::DeviceList.into()), at);
+    openecraft_core::report_blocks::continue_page(s.prj.legacy_mut(), &s.analysis, at, true).unwrap();
+    s.commit(true);
+    s.refresh(&plugins, false);
+    let mine = |s: &Session| s.prj.pages.iter().filter(|p| p.report.as_ref().is_some_and(|r| !r.block.is_empty())).count();
+    let pages = mine(&s);
+    assert!(pages > 1, "a page per group");
+    // A page of the block removed by hand: the block puts it back in the same undo step.
+    let last = s.prj.pages.iter().rposition(|p| p.report.as_ref().is_some_and(|r| !r.block.is_empty())).unwrap();
+    s.prj.legacy_mut().pages.remove(last);
+    s.commit(true);
+    let steps = s.history.undo_steps();
+    s.refresh(&plugins, false);
+    assert_eq!((mine(&s), s.history.undo_steps()), (pages, steps), "the page is back without an undo step of its own");
+    assert!(!s.commit(true), "nothing left to commit");
+    // Undo goes back past the change; nothing comes back and redo stays.
+    s.undo();
+    s.refresh(&plugins, false);
+    s.commit(true);
+    assert_eq!((mine(&s), s.history.undo_steps()), (pages, steps - 1));
+    assert!(s.history.can_redo());
+    s.undo();
+    s.refresh(&plugins, false);
+    s.commit(true);
+    assert_eq!(mine(&s), 0, "back before the block");
 }

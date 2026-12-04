@@ -146,6 +146,29 @@ devices get them as they get the built-in ones, from the class set for them (pro
 `device.letter_class`), from a user symbol or from the product group of their part; the
 check reports a device of a class the project does not know.
 
+A **device model** tells the simulation what a placed symbol is in the circuit: the
+paths between its connection points (contacts, loads, sources) and what moves its
+device. It is a function from the placed symbol to its `Shape`, `None` for a symbol it
+does not know:
+
+```rust
+use openecraft_api::DeviceModel;
+use openecraft_core::parts::FnKind;
+use openecraft_core::simulation::{Drive, Path, Shape};
+
+reg.device_model(DeviceModel::new("beacons", "Beacons of company X", |_, symbol, _| {
+    let lamp = Shape::new(FnKind::Signal, vec![Path::Load { a: 0, b: 1 }], Drive::None);
+    (symbol.sym == "x_beacon").then(|| Shape { power: Some(12.0), voltage: Some(24.0), ..lamp })
+}));
+```
+
+The simulation asks the model registered last first, so a plugin can replace what a
+built-in model makes of a symbol (plugin `simulation`: `contacts`, `switches`,
+`protective_devices`, `loads`, `sources`, `passing_devices`). `power` (W) and `voltage`
+(V) stand in where the project has no data of the device. The command `simulate`, the
+check *Simulation scenarios*, the reports of the simulation and the tool
+`simulation_step` build the circuit with the models of all enabled plugins.
+
 ## External plugins
 
 An external plugin is a program in any language in a folder of its own:
@@ -187,12 +210,13 @@ Requests also include `project_features`, an array advertising model support in 
 running host (`PROJECT_FEATURES` in `openecraft-api`); each is described with the data
 it concerns, for example `directional_pin_contacts`, `explicit_wire_junctions`,
 `directed_junction_paths`, `fluid_port_roles`, `wire_hide_labels` and
-`scoped_connections`. Importers can require features before returning a changed
+`scoped_connections`; with `simulation_scenarios` the project keeps the scenarios of the
+simulation (`simulation.scenarios`). Importers can require features before returning a changed
 project; using a separate updated CLI does not give an older editor these features.
 
 | Request | Answer |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, one per row (`null`: none): where the row leads, a link on the report page and in the PDF; `item` optional, a page the project does not have leads nowhere |
@@ -203,6 +227,19 @@ project; using a separate updated CLI does not give an older editor these featur
 
 Parameter kinds: `str`, `int`, `num`, `bool`, `ids` (list of item ids), `points`
 (list of `[x, y]` in mm), `object` (JSON object). `required` defaults to `true`.
+
+A device model of `device_models` is data: the `symbols` (keys) it stands for, the
+`kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
+`hand`, `sensor`, `overload`, `protection` or `coil`: its loads are the coil that moves
+the device), `latching` for a device operated by hand that stays where it was put, and
+the `paths` between connection points, each given by its index or its designation:
+`{"type": "pole", "a": "13", "b": "14", "closes": true}` (a contact, closed while the
+device is on, with `"closes": false` while it is off), `{"type": "link", "a", "b"}`
+(always conducting), `{"type": "load", "a", "b"}`, `{"type": "source", "plus",
+"minus"}` and `{"type": "diode", "anode", "cathode"}` (conducting from the anode to
+the cathode only). `power` (W) and `voltage` (V) are taken where the project has no
+data of the device. A symbol whose connection points the model does not find is left to the other
+models; no request follows.
 
 A command that answers with an error leaves the project unchanged, also in the editor
 and the MCP server.
@@ -405,7 +442,7 @@ valid path through a named net. An invalid or disconnected endpoint has no trace
 
 ### Complete PLC module channels
 
-The `multi_channel_plc` project feature advertises `UserSymbol.plc_channels`, also exposed by `list_symbols`. Each channel definition contains a stable `key`, zero-based directional `index`, optional `input` direction, `analog`, `data_type`, `designation`, zero-based physical `pins`, and an optional `signal_pin`. Existing single-channel `plc_channel` metadata remains supported.
+The `multi_channel_plc` project feature advertises `UserSymbol.plc_channels`, also exposed by `list_symbols`. Each channel definition contains a stable `key`, zero-based directional `index`, optional `input` direction, `analog`, `data_type`, `designation`, zero-based physical `pins`, and an optional `signal_pin`. Existing single-channel `plc_channel` metadata remains supported. A single PLC connection point without channels (`plc_in`, `plc_out`, `plc_ai`, `plc_ao` and their copies) states its direction and signal in `UserSymbol.plc_point`: `digital_input`, `digital_output`, `analog_input` or `analog_output`, also exposed by `list_symbols`.
 
 Channel instance values use one-based property keys `function.plc_address[1]`, `function.plc_symbol[1]`, `function.plc_comment[1]`, and `function.plc_data_type[1]`. Library definitions should leave configured addresses and signal names empty. Property blocks can reference these keys to display current configuration. `get_plc_points` returns a row per channel with its physical pin indices; `set_plc_channel` edits one channel using a symbol ID and a zero-based channel index. PLC table row keys use `symbol_id:channel_index` for complete modules and retain numeric symbol IDs for legacy single points. Blank and directionless channels are excluded from PLC tag exports.
 
@@ -430,6 +467,8 @@ Use `add_enclosure` / `set_enclosure` with `assembly:true`, `place_mounting_plat
 The `individual_panel_terminals` feature adds `PanelItem.terminal`: a nonempty designation binds a footprint and its own part to one terminal of a strip. Empty retains whole-strip layout. Physical points, meshes, virtual wiring and 3D cable endpoints resolve each terminal separately; ambiguous repeated placements do not select an arbitrary item. Function-specific selected parts also drive terminal strip layout. `place_panel_device` creates an explicitly dimensioned device or terminal; `set_panel_item` can edit its terminal designation. `get_panel_points` exposes generated or exact physical points through the shared API.
 
 The `explicit_panel_geometry` feature retains `PanelItem.single_part`: the footprint represents only its own catalog part even with no terminal designation. Missing catalog dimensions can generate non-exact connection points using the instance footprint, without rewriting the catalog. Multiple physical views resolve by selected article only when unique. `Enclosure.no_implicit_plate` suppresses the default plate, while `mounting_origin: [x,y,z]` gives an explicit mounting-face datum in enclosure coordinates. Open assemblies default to the zero datum and full canvas extent; their routing spaces have no cabinet walls. The add/set enclosure commands expose `implicit_plate`, `mounting_origin` (object with x/y/z; empty resets) `mounting_size` (object with width/height for a plate that is not centred; empty resets) and `door_hinge` (`left` or `right`, the edge the door is hinged at seen from the front), and device placement/edit commands expose `single_part`. Explicit plates contribute their own part to the material list.
+
+The `mounting_planes` feature preserves `Enclosure.planes`, the mounting planes of a cabinet (`id`, `name`, `kind` `plate`, `partition` or `swing_frame`, the face `base` they are parallel to, `x`, `y`, `w`, `h`, `distance`, `thickness`, `part`, `standoff` (empty: the catalog stand-off as long as `distance`), `hinge`), and the face value `{"Plane":[id, side]}` of the items on side 0 or 1 of such a plane; their coordinates are measured on the sheet as that side is seen. Use `add_mounting_plane`, `set_mounting_plane`, `remove_mounting_plane` and `list_mounting_planes`, and the face keys `plane1a`, `plane1b`, … wherever a command takes a `face`; `mount_in_rack` takes `side` `rear` for the rear rails of a 19-inch rack. A host without the feature cannot read a project that uses mounting planes.
 
 
 The `cached_impossible_routes` feature adds `layout.routing.reuse_failed_searches` (default false), also exposed by the `routing_rules` command. A project can explicitly retain impossible ahead-search results after channel fill changes instead of repeating exhaustive searches. Ordinary projects keep the existing retry behavior. Successful cached routes still require capacity and clearance checks.

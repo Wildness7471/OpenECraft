@@ -186,6 +186,37 @@ fn jt_holds_every_solid() {
 }
 
 #[test]
+fn solidcraft_has_a_component_per_enclosure_and_a_body_per_solid() {
+    let prj = demo_project();
+    let scenes = scene(&prj);
+    let design = openecraft_core::solidcraft::read(&solidcraft(&prj)).unwrap();
+    let solids: Vec<&Solid> = scenes.iter().flat_map(|e| &e.solids).filter(|s| !s.triangles.is_empty()).collect();
+    assert!(design.bodies.len() >= solids.len(), "{} bodies for {} solids", design.bodies.len(), solids.len());
+    let triangles = |b: &openecraft_core::solidcraft::Body| match &b.shape {
+        openecraft_core::solidcraft::Shape::Mesh { triangles, .. } => triangles.len(),
+        openecraft_core::solidcraft::Shape::Brep(_) => 0,
+    };
+    assert_eq!(design.bodies.iter().map(triangles).sum::<usize>(), solids.iter().map(|s| s.triangles.len()).sum::<usize>());
+    // z up, as JT: the extent in z is the enclosure height with the gland standing out
+    // of its bottom.
+    let z: Vec<f64> = design.bodies.iter().flat_map(|b| match &b.shape {
+        openecraft_core::solidcraft::Shape::Mesh { positions, .. } => positions.iter().map(|p| p[2]).collect::<Vec<_>>(),
+        openecraft_core::solidcraft::Shape::Brep(_) => Vec::new(),
+    }).collect();
+    let extent = z.iter().copied().fold(f64::MIN, f64::max) - z.iter().copied().fold(f64::MAX, f64::min);
+    let height = prj.layout.enclosures.iter().map(|e| e.height + standing_out(e)).fold(0.0, f32::max);
+    assert!((extent - f64::from(height)).abs() < 0.01, "{extent} instead of {height}");
+    let files: std::collections::HashMap<String, Vec<u8>> = openecraft_core::zip::read_zip(&solidcraft(&prj)).unwrap().into_iter().collect();
+    let doc: serde_json::Value = serde_json::from_slice(&files["document.json"]).unwrap();
+    assert_eq!(doc["name"], prj.info.name.as_str());
+    assert_eq!(doc["components"].as_array().unwrap().len(), scenes.len());
+    assert_eq!(doc["components"][0]["name"], scenes[0].name.as_str());
+    // The door is see-through.
+    let door = scenes[0].solids.iter().find(|s| s.transparent).unwrap();
+    assert_eq!(doc["appearances"]["bodies"][&door.name]["opacity"], 0.4);
+}
+
+#[test]
 fn parasolid_has_a_body_per_closed_part() {
     let prj = demo_project();
     let text = parasolid(&prj);
@@ -210,6 +241,7 @@ fn empty_layouts_export_empty_files() {
     assert!(!ifc(&prj, "x.ifc").contains("IFCRELCONTAINEDINSPATIALSTRUCTURE"));
     assert_eq!(iges_sections(&iges(&prj, "x.igs")).0.len(), 0);
     assert!(openecraft_jt::parse_jt(&jt(&prj)).is_err());
+    assert!(openecraft_core::solidcraft::read(&solidcraft(&prj)).unwrap_err().contains("no bodies"));
     assert!(parasolid(&prj).trim_end().ends_with("1 0"));
 }
 
@@ -277,4 +309,5 @@ fn the_harness_bundle_is_exported_in_3d() {
     assert!(g.contains("\"version\":\"2.0\"") && g.contains("\"-WH1\""));
     assert!(serde_json::from_str::<serde_json::Value>(&g).is_ok());
     assert!(!harness_jt(&prj, &an, Some("-WH1")).unwrap().is_empty());
+    assert!(!openecraft_core::solidcraft::read(&harness_solidcraft(&prj, &an, Some("-WH1")).unwrap()).unwrap().bodies.is_empty());
 }

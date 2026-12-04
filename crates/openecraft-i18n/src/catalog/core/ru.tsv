@@ -8,6 +8,8 @@
 14 · Main low-voltage distribution of an industrial plant	14 · Главный распределительный щит НН промышленного предприятия
 15 · Plant with buildings, levels and a shaft	15 · Установка со зданиями, уровнями и шахтой
 16 · Office building with roof, stair and installation	16 · Офисное здание с крышей, лестницей и инсталляцией
+18 · Cabinet with a plate on stand-offs	18 · Шкаф с панелью на стойках
+19-inch parts are mounted from the front or the rear of a rack, not on the {}	19-дюймовые детали монтируются спереди или сзади стойки, а не на: {}
 2 · Relay with self-holding contact	2 · Реле с самоподхватом
 3 · Star-delta motor starter	3 · Пуск звезда-треугольник
 3/2 directional valve	Распределитель 3/2
@@ -21,16 +23,22 @@
 9 · Electrical room	9 · Электрощитовая
 A device tag must not be empty	Обозначение устройства не может быть пустым
 A letter code has the letters A to Z only: {}	Буквенный код содержит только буквы от A до Z: {}
+A name expected at the end of the program	В конце программы ожидается имя
+A name expected instead of {}	Вместо {} ожидается имя
 A pipe run turns at right angles	Трасса трубопровода поворачивает под прямым углом
 A plot boundary has at least three corners	Граница участка имеет не менее трёх углов
 A port cannot be connected to itself	Порт нельзя соединить с самим собой
 A room goes before or after another room	Помещение перемещается только до или после другого помещения
 A room needs at least four walls	Помещению нужны минимум четыре стены
+A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Сохранение этого проекта было прервано до завершения. Откройте проект один раз в настольной программе, которая завершит сохранение, а затем снова откройте его здесь.
 A section number consists of letters and digits and does not start with 0	Номер раздела состоит из букв и цифр и не начинается с 0
 A section number must not be empty or contain a dot	Номер раздела не может быть пустым или содержать точку
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Трёхфазный двигатель с вращением в обе стороны и взаимно заблокированными контакторами: силовая цепь и цепь управления, рассчитанные по мощности двигателя, по выбору листы отчётов
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Трёхфазный двигатель с пуском в звезде и работой в треугольнике: силовая цепь и цепь управления, рассчитанные по мощности двигателя, по выбору листы отчётов
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Трёхфазный двигатель с прямым включением: силовая цепь и цепь управления, рассчитанные по мощности двигателя, по выбору схема клемм, список соединений, список устройств и спецификация
+A value expected at the end of the program	В конце программы ожидается значение
+A value expected instead of {}	Вместо {} ожидается значение
+A whole number expected instead of {}	Вместо {} ожидается целое число
 A0 landscape	A0 альбомная
 A1 landscape	A1 альбомная
 A2 landscape	A2 альбомная
@@ -68,6 +76,7 @@ All symbols of the library instead of those the project uses	Все символ
 Ammeter	Амперметр
 Ammeter, reactive current	Амперметр реактивного тока
 Ampere-hour meter	Счётчик ампер-часов
+An address expected instead of {}	Вместо {} ожидается адрес
 An option cannot hide all pages	Опция не может скрыть все листы
 Analog input module	Модуль аналоговых входов
 Analog output module	Модуль аналоговых выходов
@@ -82,6 +91,7 @@ Approvals	Сертификаты соответствия
 Approved by	Утвердил
 Arms {} and {}	Плечи {} и {}
 Asset number	Инвентарный номер
+Assumed	Принято
 Author of the last revision	Автор последней ревизии
 Autotransformer 1-phase	Автотрансформатор однофазный
 Autotransformer 1-phase, adjustable	Автотрансформатор однофазный, регулируемый
@@ -100,6 +110,7 @@ Auxiliary relay coil R (JIS)	Катушка вспомогательного р�
 B10d	B10d
 Ball valve	Шаровой кран
 Bare conductor	Зачищенная жила
+Bars needed	Требуется хлыстов
 Basis	Основание
 Battery	Батарея
 Battery capacity	Ёмкость батареи
@@ -120,6 +131,7 @@ Bonding conductor {} refers to the unknown bonding point {}	Проводник �
 Bonding conductor {} – {} has no cross-section	У проводника уравнивания потенциалов {} – {} не задано сечение
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Проводник уравнивания потенциалов {} – {} имеет сечение {} мм², требуется не менее {} мм²
 Both ends	Оба конца
+Bounce time	Время дребезга
 Brake (electromagnetic)	Тормоз (электромагнитный)
 Brake torque	Тормозной момент
 Brake voltage	Напряжение тормоза
@@ -169,6 +181,7 @@ Cable route	Кабельная трасса
 Cable sizing	Выбор сечения кабелей
 Cable sizing (voltage drop)	Расчёт сечения кабелей (падение напряжения)
 Cable ties	Кабельные стяжки
+Cable totals per type	Итоги по кабелям по типам
 Cable tray	Кабельный лоток
 Cable trench	Кабельная траншея
 Cable type	Тип кабеля
@@ -190,6 +203,8 @@ Cam switch NC	Кулачковый выключатель, размыкающи�
 Cam switch NO	Кулачковый выключатель, замыкающий контакт
 Cannot delete {}: {}	Не удалось удалить {}: {}
 Cannot read the DWG file: {}	Не удаётся прочитать файл DWG: {}
+Cannot read the position switch: {}	Не удаётся прочитать позиционный выключатель: {}
+Cannot read the simulation step: {}	Не удаётся прочитать шаг симуляции: {}
 Capacitive sensor, 2-wire	Ёмкостный датчик, 2-проводный
 Capacitive sensor, 3-wire	Ёмкостный датчик, 3-проводный
 Capacitor	Конденсатор
@@ -232,6 +247,7 @@ Circuit breaker 3-pole QF (GB)	Автоматический выключател
 Circuit breaker 3-pole QF (GOST)	Автоматический выключатель 3-полюсный QF (ГОСТ)
 Circuit breaker 3-pole, thermal-magnetic	Автоматический выключатель 3-полюсный, термомагнитный
 Circuit breaker 4-pole	Силовой выключатель 4-полюсный
+Circuit breakers, fuses, disconnectors and overload relays	Автоматические выключатели, предохранители, разъединители и реле перегрузки
 Circuit diagrams	Принципиальные схемы
 Circuits, protective devices, switches and terminals labelled	Цепи, защитные устройства, выключатели и клеммы промаркированы
 Circular milling	Круговое фрезерование
@@ -244,6 +260,7 @@ Clutch (electromagnetic)	Муфта (электромагнитная)
 Coil and timing	Катушка и временные характеристики
 Coil voltage type	Род тока катушки
 Coils / Relays	Катушки / реле
+Coils, valves, lamps, heaters and motors	Катушки, клапаны, лампы, нагреватели и двигатели
 Collision	Коллизия
 Column Segment is missing	Отсутствует столбец Segment
 Column {} cannot be changed	Столбец {} нельзя изменить
@@ -285,6 +302,7 @@ Contactor main contacts KM (GB)	Главные контакты контакто
 Contactor main contacts KM (GOST)	Главные контакты контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Главные контакты контактора MC (JIS)
 Contacts	Контакты
+Contacts of relays, contactors and timers	Контакты реле, контакторов и реле времени
 Contents	Содержимое
 Continued on the next page	Продолжение на следующем листе
 Contour milling	Контурное фрезерование
@@ -319,6 +337,7 @@ Copper bar {}: {} mm are too thick for {}	Медная шина {}: толщин
 Copper bar {}: {} segments need {} bends	Медная шина {}: для участков ({}) требуется гибов: {}
 Copper-bonded steel	Омеднённая сталь
 Cores used	Занято жил
+Cores × cross-section	Жилы × сечение
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Угол на странице {} не соответствует своим проводам: нужен один провод в каждом из его двух направлений и никакой точки подключения там
 Counter contact NC	Контакт счётчика, размыкающий
 Counter contact NC, cam operated	Контакт счётчика, размыкающий, с кулачковым приводом
@@ -396,6 +415,7 @@ Device group {}: {} is not a valve	Группа устройств {}: {} не �
 Device group {}: {} is not in the schematic	Группа устройств {}: {} нет на схеме
 Device list	Список устройств
 Device marker	Табличка устройства
+Device model {}: the symbols or the paths are missing	Модель устройства {}: отсутствуют символы или пути
 Device tag {} must not contain blanks or the separators ; | ,	Обозначение {} не должно содержать пробелы и разделители ; | ,
 Device tag {} must start with -, =, + or #	Обозначение {} должно начинаться с -, =, + или #
 Device {} already exists	Устройство {} уже существует
@@ -412,6 +432,7 @@ Digital input / output module	Модуль дискретных входов / �
 Digital input module	Модуль дискретных входов
 Digital output module	Модуль дискретных выходов
 Dimmer (installation)	Светорегулятор (электроустановочный)
+Diodes and LEDs	Диоды и светодиоды
 Directional valve	Распределитель
 Disconnect switch 3-pole (NFPA)	Разъединитель 3-полюсный (NFPA)
 Disconnect terminal	Клемма с размыкателем
@@ -458,6 +479,7 @@ Driven by	Приводится от
 Driven machine	Приводимый механизм
 Drives	Приводы
 Drop-out time	Время отпускания
+Duct and rail totals (stock bars)	Итоги по каналам и рейкам (хлысты)
 Duct fill levels	Степень заполнения кабельных каналов
 Duct frame with rails	Рама каналов с рейками
 Duty type	Режим работы
@@ -683,6 +705,7 @@ Hand	Ручное
 Hardware version	Версия аппаратного обеспечения
 Harness nailboard drawing to scale (SVG)	Чертёж плаза жгута в масштабе (SVG)
 Harness {}: connection {} – {} does not exist in the schematic	Жгут {}: соединение {} – {} отсутствует на схеме
+Harnesses in 3D (SolidCraft)	Жгуты в 3D (SolidCraft)
 Hazardous area zone	Взрывоопасная зона
 Heat exchanger	Теплообменник
 Heater	Нагреватель
@@ -935,6 +958,7 @@ Medium voltage switchgear	Распределительное устройств�
 Message levels	Уровни сообщений
 Metal cable carrier	Металлическая кабельная конструкция
 Meter	Счётчик
+Meters, current transformers and drives in the main circuit	Измерительные приборы, трансформаторы тока и приводы в силовой цепи
 Minimum ambient temperature	Минимальная температура окружающей среды
 Minimum bending radius	Минимальный радиус изгиба
 Minimum clearance	Минимальное расстояние
@@ -947,6 +971,8 @@ Moisture	Влажность
 Moment of inertia	Момент инерции
 Monitoring and protection	Контроль и защита
 Motion detector	Датчик движения
+Motion {} of the simulation: no device {} in the circuit	Движение {} симуляции: в схеме нет устройства {}
+Motion {} of the simulation: nothing moves it	Движение {} симуляции: его ничто не приводит в движение
 Motor (NFPA)	Двигатель (NFPA)
 Motor (single-line)	Двигатель (однолинейное изображение)
 Motor 1-phase	Двигатель однофазный
@@ -983,6 +1009,7 @@ Mounting diameter	Монтажный диаметр
 Mounting layout	Монтажный план
 Mounting layout pages	Листы монтажного плана
 Mounting marks	Отметки монтажа
+Mounting plane	Монтажная плоскость
 Mounting position	Монтажное положение
 Mounting rails go on the walls and the ceiling	Монтажные рейки крепятся на стены и потолок
 Mounting site	Место монтажа
@@ -1051,6 +1078,7 @@ Not a KiCad board file (.kicad_pcb)	Не файл платы KiCad (.kicad_pcb)
 Not a KiCad netlist (in KiCad: File › Export › Netlist, format KiCad)	Не список цепей KiCad (в KiCad: File › Export › Netlist, формат KiCad)
 Not a KiCad symbol library (.kicad_sym)	Не библиотека символов KiCad (.kicad_sym)
 Not a PDF file	Не файл PDF
+Not a SolidCraft design (.sc)	Не проект SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Не файл запросов на изменение: отсутствует столбец \"Number\"
 Not a change request file: {}	Не файл запросов на изменение: {}
 Not a check scheme: {}	Не схема проверки: {}
@@ -1065,6 +1093,7 @@ Not a valid JSON file: {}	Недопустимый файл JSON: {}
 Not a valid KiCad file (line {})	Недопустимый файл KiCad (строка {})
 Not a valid project file: {}	Недопустимый файл проекта: {}
 Not a valid property library: {}	Недопустимая библиотека свойств: {}
+Not actuated	Не задействовано
 Not an Excel workbook (.xlsx)	Не книга Excel (.xlsx)
 Not connected	Не подключён
 Not in the single-line diagram	Нет на однолинейной схеме
@@ -1172,6 +1201,7 @@ PLC global variable list for Beckhoff TwinCAT 3 (TcGVL)	Список глоба�
 PLC global variables (IEC 61131-3)	Глобальные переменные ПЛК (IEC 61131-3)
 PLC hardware	Аппаратура ПЛК
 PLC hardware (AutomationML)	Аппаратная конфигурация ПЛК (AutomationML)
+PLC program, line {}: {}	Программа ПЛК, строка {}: {}
 PLC symbol table (CSV)	Таблица символов ПЛК (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	Таблица символов ПЛК для Siemens STEP 7 classic (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	Таблица тегов ПЛК для Siemens TIA Portal (Excel)
@@ -1200,7 +1230,6 @@ Page {}: its enclosure no longer exists	Лист {}: его корпус бол�
 Page {}: mounting layout pages stay in the main project	Лист {}: листы монтажного плана остаются в основном проекте
 Page {}: unknown symbol {}	Страница {}: неизвестный символ {}
 Pages of subproject {} cannot be taken out again	Листы подпроекта {} нельзя вынести повторно
-Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Листы: имена и диапазоны, например 1-3, 5 (по умолчанию: все листы)
 Panel 1	Шкаф 1
 Panel 2	Шкаф 2
 Panel layout in 3D (IFC)	Компоновка шкафа в 3D (IFC)
@@ -1208,6 +1237,7 @@ Panel layout in 3D (IGES)	Компоновка шкафа в 3D (IGES)
 Panel layout in 3D (JT)	Компоновка шкафа в 3D (JT)
 Panel layout in 3D (Parasolid XT)	Компоновка шкафа в 3D (Parasolid XT)
 Panel layout in 3D (STEP)	Компоновка шкафа в 3D (STEP)
+Panel layout in 3D (SolidCraft)	Компоновка шкафа в 3D (SolidCraft)
 Panel layout in 3D (glTF)	Компоновка шкафа в 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Компоновка шкафа в 3D для FreeCAD (макрос)
 Panel layout settings	Настройки компоновки шкафа
@@ -1220,6 +1250,7 @@ Part note	Примечание к изделию
 Part numbers	Номера изделий
 Part {} is {} in the PLM system (used by {})	Изделие {} в системе PLM имеет состояние {} (используется: {})
 Partial	Частично
+Partition {}	Перегородка {}
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Изделиям нужны данные о потерях мощности для проверки превышения температуры (IEC 61439-1, 10.10)
 Passing NO contact, both directions	Кратковременно замыкающий контакт, в обоих направлениях
 Passing NO contact, on actuation	Кратковременно замыкающий контакт, при срабатывании
@@ -1255,6 +1286,7 @@ Plant number	Номер установки
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	Структура установки по IEC 81346 (функции и места установки), разделы страниц, однолинейная схема, насос с прямым пуском и насос с преобразователем частоты, модули ПЛК с дискретными и аналоговыми каналами, разъём датчика и распределение ПЛК.
 Plastic	Пластик
 Plastic enclosure	Пластиковый корпус
+Plate {}	Панель {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Разъёмы с их изделиями: датчик на M12 и клапан на M8, вентилятор и его термостат на авиационных разъёмах GX16 и GX12, зуммер на D-sub 9 и пульт оператора на плоском шлейфе между двумя разъёмами IDC; окно разъёмов показывает распиновку каждого разъёма на его сторонах сочленения с цветами проводов и жил.
 Plug data of {} without pins	Данные штекера {} без контактов
 Plug female socket	Гнездо штекера
@@ -1305,6 +1337,7 @@ Power factor meter	Измеритель коэффициента мощност�
 Power loss (W)	Потери мощности (W)
 Power module	Модуль питания
 Power supplies, transformers	Блоки питания, трансформаторы
+Power supplies, transformers and batteries	Блоки питания, трансформаторы и батареи
 Power supply	Электропитание
 Power supply AC/DC	Блок питания AC/DC
 Power supply and transformers	Электропитание и трансформаторы
@@ -1388,6 +1421,7 @@ Push button NO SB (GOST)	Кнопка, замыкающий контакт SB (�
 Push button NO, latching	Кнопка, замыкающий контакт, с фиксацией
 Push button with key NC, latching	Кнопка с ключом, размыкающий контакт, с фиксацией
 Push button with key NO, latching	Кнопка с ключом, замыкающий контакт, с фиксацией
+Push buttons, switches and sensors	Кнопки, выключатели и датчики
 Pushbutton NC	Кнопка, размыкающая
 Pushbutton NO	Кнопка, замыкающая
 Pyramid roof	Шатровая крыша
@@ -1485,6 +1519,7 @@ Rule {}: no macro {}	Правило {}: нет макроса {}
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: у {} нет варианта {}
 Rule {}: {} is no page macro	Правило {}: {} не является макросом листа
+Run-up time	Время разгона
 SELV, PELV, Electrical separation or none	БСНН, ЗСНН, Электрическое разделение или нет
 SVG image (one page)	Изображение SVG (один лист)
 Saddle jumper	Седловая перемычка
@@ -1509,6 +1544,8 @@ Scale of the floor plans, 1 : n (default: what a text of the sheet says, such as
 Scale sheets whose drawing is larger than the drawing area of the page down to fit	Уменьшать листы, чертёж которых больше области чертежа листа, чтобы они поместились
 Scaling maximum	Максимум масштабирования
 Scaling minimum	Минимум масштабирования
+Scenario	Сценарий
+Scenario step	Шаг сценария
 Schematic (multi-line)	Схема (многолинейное изображение)
 Schematic A4 portrait	Схема A4 книжная
 Second end only	Только второй конец
@@ -1578,10 +1615,26 @@ Signal and operating devices	Сигнальные устройства и орг
 Signal devices	Сигнальные устройства
 Signal name	Имя сигнала
 Signal range	Диапазон сигнала
-Signal type	Тип сигнала
 Signed by	Подписал
 Signed on	Дата подписи
 Silencer	Глушитель
+Simulation {}, step {}: the current of {} is {} A, expected less than {} A	Симуляция {}, шаг {}: ток {} равен {} A, ожидалось меньше {} A
+Simulation {}, step {}: the current of {} is {} A, expected more than {} A	Симуляция {}, шаг {}: ток {} равен {} A, ожидалось больше {} A
+Simulation {}, step {}: the power of {} is {} W, expected less than {} W	Симуляция {}, шаг {}: мощность {} равна {} W, ожидалось меньше {} W
+Simulation {}, step {}: the power of {} is {} W, expected more than {} W	Симуляция {}, шаг {}: мощность {} равна {} W, ожидалось больше {} W
+Simulation {}, step {}: the voltage of {} is {} V, expected less than {} V	Симуляция {}, шаг {}: напряжение {} равно {} V, ожидалось меньше {} V
+Simulation {}, step {}: the voltage of {} is {} V, expected more than {} V	Симуляция {}, шаг {}: напряжение {} равно {} V, ожидалось больше {} V
+Simulation {}, step {}: {} cannot be operated by hand	Симуляция {}, шаг {}: {} нельзя привести в действие вручную
+Simulation {}, step {}: {} does not turn forward	Симуляция {}, шаг {}: {} не вращается в прямом направлении
+Simulation {}, step {}: {} does not turn in reverse	Симуляция {}, шаг {}: {} не вращается в обратном направлении
+Simulation {}, step {}: {} does not work, expected to work	Симуляция {}, шаг {}: {} не работает, а должно работать
+Simulation {}, step {}: {} is not a device of the circuit	Симуляция {}, шаг {}: {} не является устройством схемы
+Simulation {}, step {}: {} is off, expected on	Симуляция {}, шаг {}: {} выключено, а должно быть включено
+Simulation {}, step {}: {} is on, expected off	Симуляция {}, шаг {}: {} включено, а должно быть выключено
+Simulation {}, step {}: {} is {}, expected less than {}	Симуляция {}, шаг {}: {} имеет значение {}, ожидалось меньше {}
+Simulation {}, step {}: {} is {}, expected more than {}	Симуляция {}, шаг {}: {} имеет значение {}, ожидалось больше {}
+Simulation {}, step {}: {} is {}, expected {}	Симуляция {}, шаг {}: {} имеет значение {}, ожидалось {}
+Simulation {}, step {}: {} works, expected not to work	Симуляция {}, шаг {}: {} работает, а не должно работать
 Single, free-standing	Отдельный, отдельностоящий
 Single, wall mounted	Отдельный, настенный
 Single-line / overview	Однолинейное изображение / обзор
@@ -1637,6 +1690,7 @@ Station {}: bus system {} does not exist	Станция {}: шинная сис�
 Steam	Пар
 Steel, hot-dip galvanised	Сталь горячеоцинкованная
 Stock	Складской запас
+Stock length (mm)	Складская длина (мм)
 Stop category	Категория останова
 Storage temperature range	Диапазон температуры хранения
 Straight	Прямая
@@ -1653,6 +1707,7 @@ Structure identifier {} contains the sign {} of a page aspect: page designations
 Structure identifier {} is not defined in the structure management	Идентификатор структуры {} не определён в управлении структурой
 Structure identifier {} must not contain blanks or the signs = + - & # / :	Идентификатор структуры {} не должен содержать пробелов и знаков = + - & # / :
 Structure identifiers	Идентификаторы структуры
+Structure overview	Обзор структуры
 Subclasses of the edition of 2009: -KF1 relay, -QA1 contactor, -SF1 push button	Подклассы редакции 2009 года: -KF1 реле, -QA1 контактор, -SF1 кнопка
 Subnet mask	Маска подсети
 Subproject {} is already out	Подпроект {} уже вынесен
@@ -1679,6 +1734,7 @@ Surge protection type	Тип защиты от перенапряжений
 Surge protection where required	Защита от перенапряжений, где требуется
 Surge protective device	Устройство защиты от импульсных перенапряжений
 Surge suppressor	Ограничитель перенапряжений
+Swing frame {}	Поворотная рама {}
 Switch, 1-pole (installation)	Выключатель однополюсный (электроустановочный)
 Switch-disconnector (single-line)	Выключатель-разъединитель (однолинейный)
 Switch-disconnector 1-pole	Выключатель-разъединитель 1-полюсный
@@ -1701,6 +1757,7 @@ Tap	Метчик
 Tapped hole	Резьбовое отверстие
 Tapping	Нарезание резьбы
 Target	Цель
+Technical characteristics	Технические характеристики
 Temperature	Температура
 Temperature controller	Регулятор температуры
 Temperature range	Диапазон температур
@@ -1731,6 +1788,10 @@ The DXF file contains nothing that can be imported	Файл DXF не содер�
 The FreeCAD document has no devices of OpenECraft (objects with the property OEC_Tag)	В документе FreeCAD нет устройств OpenECraft (объектов со свойством OEC_Tag)
 The KiCad symbol library has no symbols	В библиотеке символов KiCad нет символов
 The PDF has no pages that can be read	В PDF нет листов, которые можно прочитать
+The PLC has no input or output {}	У ПЛК нет входа или выхода {}
+The SolidCraft design has no bodies	В проекте SolidCraft нет тел
+The SolidCraft design is damaged	Проект SolidCraft повреждён
+The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Проект SolidCraft сохранён без модели: сохраните его в SolidCraft с кэшем модели
 The answer is OK, Not OK or Not applicable, not {}	Ответ: OK, Не OK или Не применимо, а не {}
 The archive contains no project	Архив не содержит проекта
 The archive has no manifest	В архиве нет манифеста
@@ -1742,6 +1803,7 @@ The board has no outline on the layer Edge.Cuts	У платы нет конту�
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Ряд шкафов в своём помещении: Г-образный план, внутренняя стена, дверь и окно, ряд шкафов на своём месте, рейка с розеткой на стене, настенный аварийный светильник и кабельный лоток под потолком.
 The cable of {} needs at least {} cores	Кабелю {} нужно не менее {} жил
 The codes set class by class for this project; a project template passes them on	Коды, заданные по классам для этого проекта; шаблон проекта передаёт их дальше
+The comment does not end	Комментарий не закрыт
 The configuration is not a JSON object	Конфигурация не является объектом JSON
 The conveyor after its first release: a released and locked revision, changes marked since, review comments with redlining, a change request, revision B in the approval workflow and a baseline to compare with.	Конвейер после первого выпуска: выпущенная и заблокированная ревизия, отмеченные с тех пор изменения, комментарии проверки с красными пометками, запрос на изменение, ревизия B в процессе согласования и базовая версия для сравнения.
 The coordinates of the reference point must be numbers	Координаты опорной точки должны быть числами
@@ -1752,8 +1814,11 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The embedded document {} is damaged	Встроенный документ {} повреждён
 The file is damaged or not a project of Elektroplanung	Файл повреждён или не является проектом Elektroplanung
 The file is empty	Файл пуст
+The file was written by a newer version (format {}): data this version does not know is lost when saving	Файл записан более новой версией (формат {}): данные, неизвестные этой версии, будут потеряны при сохранении
 The file was written by a newer version (format {}): data this version does not know may be lost when saving	Файл записан более новой версией (формат {}): данные, неизвестные этой версии, будут потеряны при сохранении
+The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	Файл записан более новой версией OpenECraft (формат {}), которую эта версия не может прочитать. Обновите OpenECraft, чтобы открыть его. ({})
 The first column must be Key	Первый столбец должен быть Key
+The first value of a variable has to be a constant	Начальное значение переменной должно быть константой
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже содержит проект {}: разделённому проекту нужна собственная папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} содержит файлы, не относящиеся ни к одному проекту ({}): разделённому проекту нужна собственная папка
 The formula ends too early	Формула заканчивается слишком рано
@@ -1765,6 +1830,7 @@ The last page cannot be deleted	Последний лист нельзя уда�
 The letter code scheme needs a name	Системе буквенных кодов нужно имя
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Уровни многоуровневых клемм: клеммы с одинаковым номером размещены по уровням в их порядке
 The library holds {} macros; name one	Макросов в библиотеке: {}; укажите один из них
+The loop does not end within a cycle	Оператор цикла не завершается за один цикл ПЛК
 The macro box has no items left	В рамке макроса не осталось элементов
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
@@ -1783,6 +1849,7 @@ The project was written by a newer version (file layout {})	Проект зап�
 The property needs a name	Для свойства требуется имя
 The protective measure is SELV, PELV, electrical separation or none, not {}	Мера защиты: БСНН, ЗСНН, электрическое разделение или нет, а не {}
 The pump station built into two bayed floor-standing enclosures: busbar system, rails and ducts, door devices and handles, filter fan, light, PE bar, cable glands, a cable passage, climate calculation, duct fill and 3D routing.	Насосная станция в двух соединённых напольных шкафах: система сборных шин, рейки и кабель-каналы, устройства на двери и ручки, вентилятор с фильтром, светильник, шина PE, кабельные вводы, кабельный проход, расчёт климата, заполнение кабель-каналов и 3D-трассировка.
+The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Релейная схема уровня 2, встроенная в шкаф на двух монтажных уровнях: автоматический выключатель и клеммная колодка на монтажной панели, реле на панели на стойках перед ней с собственной монтажной рейкой и кабельным каналом, кнопки и лампы в двери; провода между двумя уровнями прокладываются в 3D вокруг панели и дают свои длины, у панели свой чертёж сверления, а её стойки сверлятся в монтажной панели.
 The revision is already released	Ревизия уже выпущена
 The revision is not approved	Ревизия не утверждена
 The revision is not in review	Ревизия не находится на рецензировании
@@ -1839,6 +1906,7 @@ Timer relay coil, on-delay	Катушка реле времени, с задер
 Title blocks and report forms	Основные надписи и формы отчётов
 To order	Заказать
 Total length (m)	Общая длина (м)
+Total length (mm)	Общая длина (мм)
 Total price	Общая стоимость
 Total weight	Общая масса
 Touch sensor, 2-wire	Датчик касания, 2-проводный
@@ -1894,10 +1962,11 @@ UL listed	Сертифицировано UL
 UV resistant	Стойкий к УФ
 Unbalance {} %	Несимметрия {} %
 Undervoltage relay	Реле минимального напряжения
+Unexpected {}	Не ожидалось: {}
 Unit of measurement	Единица измерения
 Unit price	Цена за единицу
 Unknown cable {}	Неизвестный кабель {}
-Unknown device: {}	Неизвестное устройство: {}
+Unknown function {}	Неизвестная функция {}
 Unknown function {} in the formula	Неизвестная функция {} в формуле
 Unknown job {}	Неизвестное задание {}
 Unknown letter-code class: {}	Неизвестный класс буквенного кода: {}
@@ -1908,6 +1977,8 @@ Unknown object: {}	Неизвестный объект: {}
 Unknown revision	Неизвестная ревизия
 Unknown symbol '{}'	Неизвестный символ '{}'
 Unknown tool {}	Неизвестный инструмент {}
+Unknown type {}	Неизвестный тип {}
+Unknown variable {}	Неизвестная переменная {}
 Unused connection points	Неиспользуемые точки подключения
 Upper limit of the setting range	Верхняя граница диапазона уставок
 Upstream	Вышестоящий
@@ -2024,6 +2095,7 @@ equals	равно
 exhaust	выпуск
 file format version added	добавлена версия формата файла
 filter fan {} m³/h	фильтрующий вентилятор {} m³/h
+free on the rear	свободно сзади
 frozen	зафиксировано
 gold	золотой
 green	зелёный
@@ -2097,6 +2169,7 @@ white	белый
 working	рабочий
 yellow	жёлтый
 {} (multi-line)	{} (многолинейная)
+{} (rear)	{} (сзади)
 {} (routed)	{} (проложено)
 {} (set on another wire of this connection)	{} (задано на другом проводе этого соединения)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не подключён к системе уравнивания потенциалов
@@ -2105,11 +2178,24 @@ yellow	жёлтый
 {} cannot be removed	{} нельзя удалить
 {} cannot be renamed	{} нельзя переименовать
 {} differences taken over	Перенесено различий: {}
+{} does not take these values	{} не принимает такие значения
+{} does not take {} and {}	{} не принимает {} и {}
 {} duplicate ids renumbered	Перенумеровано повторяющихся идентификаторов: {}
+{} expected at the end of the program	В конце программы ожидается {}
+{} expected instead of {}	Ожидается {}, а не {}
 {} fits none of the parts of {}	{} не подходит ни к одному изделию {}
+{} found where {} is expected	Найдено {}, а ожидается {}
+{} from above	{} – вид сверху
+{} from behind	{} – вид сзади
+{} from below	{} – вид снизу
+{} from the front	{} – вид спереди
+{} from the left	{} – вид слева
+{} from the right	{} – вид справа
 {} frozen routes changed their length	Зафиксированных трасс, изменивших длину: {}
 {} has no MTTFd, B10d, PL or PFHd	У {} нет MTTFd, B10d, PL или PFHd
 {} has no door or window {}	У {} нет двери или окна {}
+{} has no input or output {}	У {} нет входа или выхода {}
+{} has no input {}	У {} нет входа {}
 {} has nothing to manufacture	{}: нечего изготавливать
 {} has three phases: it needs a three-phase protective device	{} имеет три фазы: ему нужно трёхполюсное защитное устройство
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} содержит неразрешённый конфликт слияния git: файл был объединён как текст. Возьмите одну версию файла (git checkout --ours или --theirs), затем настройте драйвер слияния для разделённых проектов (merge_project_file) перед повторным слиянием
@@ -2118,12 +2204,16 @@ yellow	жёлтый
 {} is a built-in scheme	{} – встроенная схема
 {} is a busbar machine and makes no sheets	{} является станком для обработки шин и не обрабатывает листы
 {} is above the last step	{} выше последней ступени
+{} is declared twice	{} объявлено дважды
 {} is defined twice	Имя {} определено дважды
 {} is neither the protective device nor a device of the circuit of {}	{} не является ни защитным устройством, ни устройством цепи {}
+{} is no cabinet: only cabinets have mounting planes	{} не является шкафом: монтажные плоскости есть только у шкафов
 {} is no valid name: letters, digits and _, not starting with a digit	{} – недопустимое имя: буквы, цифры и _, не начиная с цифры
 {} is not a busbar machine	{} не является станком для обработки шин
 {} is not a number	{} не является числом
 {} is not a property of {}	{} не является свойством {}
+{} is not a time	{} не является значением времени
+{} is not a variable for whole numbers	{} не является целочисленной переменной
 {} is not an approver of this project	{} не является утверждающим в этом проекте
 {} is not connected to the mains: place it without a protective device	{} не подключается к сети: разместите его без защитного устройства
 {} is not placed in the plant layout	{} не размещён на плане установки
@@ -2153,6 +2243,7 @@ yellow	жёлтый
 {} single part assignments converted to part lists	Отдельных назначений изделий преобразовано в списки изделий: {}
 {} stands outside the plot boundary	{} находится за границей участка
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
+{} takes {} values	{} принимает значений: {}
 {} texts are not translated into {}	Текстов, не переведённых на {1}: {0}
 {} unused device data records removed	Удалено неиспользуемых записей данных устройств: {}
 {} wiring marks belong to wires that no longer exist	Отметки монтажа ({}) относятся к проводам, которых больше нет
@@ -2162,6 +2253,7 @@ yellow	жёлтый
 {} {} cannot be routed: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. Move its ends or make room for it.	{} {} невозможно проложить: нет пути, который держит половину толщины от всего и изгибается с радиусом {} мм. Переместите концы или освободите место.
 {} {} enters through the bottom: no cable gland in the enclosure	{} {} вводится через дно: в шкафу нет кабельного ввода
 {} {} enters through the roof: no cable gland on the roof, sides or rear	{} {} вводится через крышу: нет кабельного ввода на крыше, боковых или задней стенке
+{} {} finds no way over the hinge of swing frame {}: it is laid the shortest way and may be torn when the frame swings out. Leave room beside the hinge.	{} {} не находит пути через петлю поворотной рамы {}: прокладывается кратчайшим путём и может оборваться при повороте рамы. Оставьте место рядом с петлёй.
 {} {} is routed to the cable entries of its enclosures: they stand in no common room, the way between them is not part of the layout	{} {} проложен до кабельных вводов своих шкафов: они не стоят в общем помещении, путь между ними не входит в компоновку
 {} {} runs into itself through its control points. It is laid without its control points; move them.	{} {} пересекает сам себя через свои опорные точки. Прокладывается без опорных точек; переместите их.
 {} {} runs to the door: it cannot be led through its control points. Remove them.	{} {} идёт к двери: его нельзя провести через его опорные точки. Удалите их.
@@ -2234,6 +2326,9 @@ yellow	жёлтый
 {}: main function placed {} times	{}: главная функция размещена {} раз
 {}: making capacity {} kA below the peak short-circuit current {} kA	{}: включающая способность {} kA ниже ударного тока короткого замыкания {} kA
 {}: member of several device groups ({})	{}: входит в несколько групп устройств ({})
+{}: mounting plane {} blocks the service space in front of {}	{}: монтажная плоскость {} перекрывает сервисное пространство перед {}
+{}: mounting plane {} reaches outside the enclosure	{}: монтажная плоскость {} выходит за пределы корпуса
+{}: mounting planes {} and {} run into each other	{}: монтажные плоскости {} и {} пересекаются
 {}: mounting problem {}: {}	{}: проблема монтажа {}: {}
 {}: no consumption data for {}	{}: нет данных о потреблении для {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: нет изделия перемычки для перемычки {} (технические данные Jumper изделия клеммы)
@@ -2269,6 +2364,8 @@ yellow	жёлтый
 {}: string {} of PV array {} reaches {} V at {} °C, more than the {} V {} takes	{}: цепочка {} фотоэлектрического поля {} достигает {} В при {} °C, больше {} В, допустимых для {}
 {}: string {} of PV array {}: {} has only {} MPP trackers	{}: цепочка {} фотоэлектрического поля {}: у {} только {} MPP-трекера
 {}: string {} of PV array {}: {} is no device with PV input data	{}: цепочка {} фотоэлектрического поля {}: {} не является устройством с данными входа ФЭ
+{}: swing frame {} cannot swing out: its free edge would hit the side of the cabinet	{}: поворотная рама {} не может повернуться наружу: её свободный край ударился бы о бок шкафа
+{}: swing frame {} cannot swing out: {} on its back would hit the side of the cabinet	{}: поворотная рама {} не может повернуться наружу: {} на её задней стороне ударился бы о бок шкафа
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: клемма {} уже есть; второй символ на этом ярусе был бы той же клеммой
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: у клеммы {} в файле проекта ярус не от 1 до 9; он считается отсутствующим
 {}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: ярус клеммы {} задан колодкой; измените его там (set_terminal без id) или сначала поставьте 1
@@ -2312,6 +2409,7 @@ yellow	жёлтый
 {}: {} inputs used, the module has {}	{}: используется входов – {}, у модуля – {}
 {}: {} is a fluid device, not an electrical one	{}: {} – устройство гидропневматики, а не электрическое
 {}: {} is closer than {} mm to a cable duct	{}: {} ближе {} мм к кабельному каналу
+{}: {} is closer than {} mm to the edge of mounting plane {}	{}: {} ближе {} мм к краю монтажной плоскости {}
 {}: {} is closer than {} mm to the edge of the mounting plate	{}: {} ближе {} мм к краю монтажной панели
 {}: {} is closer to {} than its mounting clearance of {} mm	{}: {} расположен ближе к {}, чем его монтажный зазор {} мм
 {}: {} is higher than the ceiling	{}: {} выше потолка
@@ -2334,6 +2432,7 @@ yellow	жёлтый
 {}: {} overhangs the end of its mounting rail	{}: {} выступает за конец своей монтажной рейки
 {}: {} pins used, the plug parts have {}	{}: занято контактов – {}, у изделий штекера – {}
 {}: {} reaches about {} °C at its place, allowed {} °C	{}: {} нагревается на своем месте примерно до {} °C, допустимо {} °C
+{}: {} reaches into mounting plane {}	{}: {} входит в монтажную плоскость {}
 {}: {} reaches over the joint between the door leaves	{}: {} выходит за стык между створками двери
 {}: {} reaches {} of the {} bars of its busbar system	{}: {} достает до {} из {} шин своей системы сборных шин
 {}: {} rooms, {} doors, {} devices	{}: помещений: {}, дверей: {}, устройств: {}

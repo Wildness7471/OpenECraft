@@ -1,5 +1,5 @@
 //! The built-in exports that need this crate (PDF, DWG and the exchange files of the panel layout
-//! and the harnesses in 3D) as registry entries ([`Exporter`]). [`builtin`] is the whole list of
+//! and the harnesses in 3D, SolidCraft among them) as registry entries ([`Exporter`]). [`builtin`] is the whole list of
 //! `openecraft_core::exporters::builtin` with them at their places in File › Export.
 
 use openecraft_core::exporters::{output, pages, text, with_harnesses, with_layout, HARNESSES, OUTPUT, PAGES, PAGE_OPT};
@@ -21,12 +21,14 @@ const PLACES: &[(&str, &str)] = &[
     ("dwg", "dxf"),
     ("harness_gltf", "wire_rittal"),
     ("harness_jt", "harness_gltf"),
+    ("harness_solidcraft", "harness_jt"),
     ("gltf", "marking_xlsx"),
     ("step", "gltf"),
     ("iges", "step"),
     ("ifc", "iges"),
     ("jt", "ifc"),
     ("parasolid", "jt"),
+    ("solidcraft", "parasolid"),
 ];
 
 fn entries() -> Vec<Exporter> {
@@ -43,6 +45,10 @@ fn entries() -> Vec<Exporter> {
     .exporter_with("harness_jt", tr_const!("Harnesses in 3D (JT)"), "jt", true, vec![HARNESSES], |prj, an, a| {
         with_harnesses(prj)?;
         crate::export3d::harness_jt(prj, an, a.str("harness")).map(Export::Binary)
+    })
+    .exporter_with("harness_solidcraft", tr_const!("Harnesses in 3D (SolidCraft)"), "sc", true, vec![HARNESSES], |prj, an, a| {
+        with_harnesses(prj)?;
+        crate::export3d::harness_solidcraft(prj, an, a.str("harness")).map(Export::Binary)
     })
     .exporter_with("gltf", tr_const!("Panel layout in 3D (glTF)"), "gltf", false, vec![], text(|prj, _, _| {
         with_layout(prj)?;
@@ -67,7 +73,11 @@ fn entries() -> Vec<Exporter> {
     .exporter_with("parasolid", tr_const!("Panel layout in 3D (Parasolid XT)"), "x_t", false, vec![], text(|prj, _, _| {
         with_layout(prj)?;
         Ok(crate::export3d::parasolid(prj))
-    }));
+    }))
+    .exporter_with("solidcraft", tr_const!("Panel layout in 3D (SolidCraft)"), "sc", true, vec![], |prj, _, _| {
+        with_layout(prj)?;
+        Ok(Export::Binary(crate::export3d::solidcraft(prj)))
+    });
     reg.exporters
 }
 

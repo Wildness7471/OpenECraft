@@ -15,6 +15,33 @@ normes qu'il suit, sans tenir compte de la casse, des espaces et des tirets :
 `ISO 13849` les fonctions de sécurité, `60909` le rapport de court-circuit
 (`list_reports` avec `search` sur la ligne de commande).
 
+La liste des appareils et la légende de l'armoire montrent le fabricant, le numéro de
+type et la référence de commande des articles d'un appareil (colonnes *Fabricant*,
+*Numéro de type*, *Référence de commande*, affichées quand un article listé a une
+valeur). Un appareil à plusieurs articles a une ligne par article : ses propres valeurs
+dans la première ligne, le repère de l'appareil dans chaque ligne, afin que filtres et
+tri gardent les articles avec leur appareil ; un formulaire de rapport avec
+*Laisser vides les valeurs répétées de la première colonne* ne montre le repère qu'une fois.
+
+**Identifiants de structure, totaux des câbles et des goulottes** : la *Vue d'ensemble
+des identifiants de structure* liste chaque identifiant de la gestion des identificateurs
+de structure et chaque code des aspects de page (`=POWER`, `+CAB1`, `&EFS` …) avec sa
+description et le nombre de pages et d'appareils qui le portent, les niveaux de
+l'arborescence des pages d'abord : la légende en tête de la documentation. *Totaux des
+câbles par type* additionne les longueurs de câble par article (les câbles sans article
+par type, âmes et section) avec une ligne de total ; les câbles sans longueur ajoutent
+`+ ?`. *Totaux des goulottes et rails (barres)* additionne les longueurs de coupe des
+goulottes et des rails de montage de toutes les enveloppes par article et donne les
+barres à commander : de la longueur dans les données de l'article
+`Stock length: 2000 mm`, sinon de la longueur d'un article vendu à la pièce, sinon de la
+règle d'implantation *Longueur de stock* ; les morceaux sont coupés dans les barres les
+plus longs d'abord, un morceau plus long qu'une barre prend des barres entières. Avec la
+règle d'implantation *Systèmes de barres dans les totaux des goulottes et rails*
+(`panel_rules --busbars_in_totals true`), les systèmes de barres y figurent aussi. Les
+formulaires de rapport les filtrent selon n'importe quelle colonne, p. ex. un aspect
+(`report --kind structure_overview`, `cable_totals`, `ducts_rails_totals` sur la ligne
+de commande).
+
 Un câble vendu au mètre a besoin d'une longueur positive pour sa quantité de matériel.
 Une longueur manquante est montrée par `?` ; si d'autres câbles de cet article ont des
 longueurs, la ligne montre la quantité connue plus `?`. Les prix et la somme du rapport
@@ -33,6 +60,51 @@ configuré ; les métadonnées et les classifications locales priment pour les n
 d'article répétés.
 `list_cable_parts` expose les choix du projet et les choix intégrés aux plugins et à la
 CLI/MCP.
+
+**Vue d'ensemble des tableaux de distribution** (rapport *Vue d'ensemble des tableaux
+de distribution*, `board_overview`) : tableau par tableau – l'armoire où un appareil
+est placé, sinon l'emplacement de son repère (`+UV1`) – chaque appareil de protection
+alimenté par le réseau, chaque dispositif différentiel et parafoudre, les interrupteurs
+principaux et interrupteurs sur le réseau du tableau, en arbre : chaque appareil sous
+celui qui l'alimente dans le même tableau (les disjoncteurs sous leur interrupteur
+différentiel), dans l'ordre du schéma, pour voir ce que coupe l'ouverture d'un
+dispositif différentiel ; sur la page, dessiné avec des lignes de branche en branche,
+les repères juste après les lignes. Un appareil placé dans aucune armoire appartient au tableau des appareils de
+même fonction et de même emplacement qui y sont. Chaque ligne donne le type d'appareil (disjoncteur, fusible,
+disjoncteur-moteur, disjoncteur différentiel pour un disjoncteur avec fonction
+différentielle, détecteur d'arc électrique (DDA) par les données techniques
+`Arc fault detection: yes` de son article (p. ex. `GEN.AFDD-MCB-1PN-B16`, un disjoncteur
+avec détection d'arc ; `no` l'emporte sur la description) ou, pour les articles sans
+elles, `AFDD` / `arc fault` dans la description ou les données techniques, interrupteur différentiel, parafoudre, interrupteur
+principal, interrupteur), le type (`B 16 A`, `40 A RCD 30 mA`, le *Type de
+parafoudre*), les phases, le dispositif différentiel qui le protège, le texte de
+fonction (*Réserve* lorsque rien n'est raccordé en aval ; sans texte, ce qu'il
+alimente : `Prise de courant: -XD1 – -XD5`), les salles de son circuit, les câbles qui
+quittent le tableau avec leur type et l'endroit où il est dessiné (un clic dans le
+volet *Rapports* y mène). Dans les propriétés de l'appareil (onglet *Appareil*), *Vue
+d'ensemble des tableaux de distribution* ajoute avec *Afficher* tout autre appareil
+manœuvré dans un tableau (p. ex. une minuterie d'escalier) et en retire un avec
+*Masquer* ; avec *Automatique*, l'article décide : ses données techniques
+`Distribution board overview: Show` ou `Hide`, sinon ses fonctions (appareils de
+protection, différentiels et parafoudres, interrupteurs sur l'arrivée d'un tableau).
+
+**Pages de rapport** (*Propriétés de la page* d'une page de rapport,
+`set_report_page`) : les groupes affichés – tableaux, borniers, câbles … de la première
+colonne, cochés un à un ou par un motif (`+UV1`, `-X*`) –, les colonnes affichées (une
+case par colonne), les aspects des repères (*Repères affichés* : repère complet,
+emplacement et appareil …), l'arbre d'un rapport qui en a un (*En arbre*) et la forme graphique ou le tableau ; ces réglages sont propres à la page, aussi sur les
+pages d'un bloc de rapports. *Forme* vient en premier : avec le graphique, seules les
+colonnes qu'il peut omettre sont proposées (dans le plan de bornes, le potentiel, le
+texte de fonction et l'emplacement), et celles masquées manquent
+aussi dans le graphique. Les textes trop longs pour leur colonne passent à la ligne
+(jusqu'à trois lignes). *Continuer sur les pages suivantes*
+(`continue_report_page`) ajoute après la page des pages pour les lignes qui ne tiennent
+pas et les retire quand les lignes diminuent (la page devient un bloc de rapports qui
+suit le projet) ; *Chaque groupe sur ses propres pages* donne à chaque tableau ou
+bornier ses propres pages, à activer et désactiver dans les propriétés de n'importe
+laquelle de ses pages (`set_report_page per_group= follow=`). Un tel bloc est mis à jour
+après chaque modification, les autres blocs de rapports avec *Suit le projet* aussi. Ses
+pages restent là où on les a déplacées (p. ex. la page d'un tableau dans la section de son étage) ; les nouvelles pages suivent la page qui les précède.
 
 ## Formulaires
 

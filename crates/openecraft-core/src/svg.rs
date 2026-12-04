@@ -174,6 +174,15 @@ pub fn page_svg_with(prj: &Project, an: &Analysis, page_i: usize) -> String {
 
 /// One page as SVG in the output mode, through the plot style table of the project.
 pub fn page_svg_mode(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode) -> String {
+    page_svg_in(prj, an, page_i, mode, &Opts::default(), &|_| {})
+}
+
+/// One page as SVG, drawn with `opts` and with what `over` draws on top of it.
+pub fn page_svg_drawn(prj: &Project, an: &Analysis, page_i: usize, opts: &Opts, over: &dyn Fn(&mut dyn Draw)) -> String {
+    page_svg_in(prj, an, page_i, OutputMode::Colour, opts, over)
+}
+
+fn page_svg_in(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode, opts: &Opts, over: &dyn Fn(&mut dyn Draw)) -> String {
     let idx = &an.index;
     let mut d = SvgDraw { out: String::new() };
     let (w, h) = crate::frame::of_page(prj, page_i).size();
@@ -183,9 +192,12 @@ pub fn page_svg_mode(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMo
     );
     let _ = writeln!(d.out, "<rect x=\"0\" y=\"0\" width=\"{w}\" height=\"{h}\" fill=\"#fff\"/>");
     if PlotDraw::needed(prj, mode) {
-        draw_page(&mut PlotDraw::new(&mut d, prj, mode), prj, idx, an, page_i, &Opts::default());
+        let mut plot = PlotDraw::new(&mut d, prj, mode);
+        draw_page(&mut plot, prj, idx, an, page_i, opts);
+        over(&mut plot);
     } else {
-        draw_page(&mut d, prj, idx, an, page_i, &Opts::default());
+        draw_page(&mut d, prj, idx, an, page_i, opts);
+        over(&mut d);
     }
     d.out.push_str("</svg>\n");
     d.out
