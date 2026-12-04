@@ -39,6 +39,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.2b PR 1 | #122 | `feat/device-names` | Queued at `f642be87`: names in the store form only (like #114), the table in memory moves to PR 2; a name row whose structure row is missing keeps its id and `verify` warns; open +3.5 % on one run (noise, budget 3 %) |
 | 2.2b PR 2 | #124 | `feat/by-device` | Claimed (draft), building on #122; takes the name table in memory deferred by PR 1 |
 | 2.5 (lane A's) | #123 | `feat/jobs-api` | Queued at `a5bd92a2`: crate `openecraft-jobs` (cancel token, progress, partial results, newest job per key); exports cancellable from the status bar, imports still run to the end |
+| 1.3 (lane A's) | #125 | `perf/analysis-workers` | Claimed (draft), building on #123 |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
