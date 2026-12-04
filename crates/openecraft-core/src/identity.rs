@@ -18,6 +18,7 @@ impl Project {
             ids.push(e.id);
             ids.extend(e.items.iter().map(|i| i.id));
             ids.extend(e.inner_walls.iter().map(|w| w.id).chain(e.paths.iter().map(|p| p.id)));
+            ids.extend(e.planes.iter().map(|p| p.id));
         }
         for b in &self.layout.buildings {
             ids.push(b.id);

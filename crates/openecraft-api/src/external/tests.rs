@@ -401,3 +401,18 @@ fn a_plugin_that_answers_with_rows_of_levels_still_works() {
     let ids = prj.object_ids();
     assert_eq!(ids.iter().collect::<std::collections::BTreeSet<_>>().len(), ids.len());
 }
+
+#[test]
+fn external_plugins_declare_device_models() {
+    let plugin = |paths: Value| {
+        let info = Info { id: "lamps".into(), name: Text::Owned("Lamps".into()), version: "1".into(), description: Text::Owned(String::new()) };
+        External::new(info, Arc::new(move |_: &Value| Ok(json!({ "device_models": [{ "name": "beacon", "title": "Beacon", "symbols": ["lamp"], "kind": "Signal", "paths": paths, "power": 12 }] }))))
+    };
+    let mut p = Plugins::default();
+    p.add(&plugin(json!([{ "type": "load", "a": "X1", "b": 1 }])), Origin::External("lamps".into())).unwrap();
+    let models: Vec<&str> = p.device_models().map(|m| m.name.as_str()).collect();
+    assert_eq!(models, ["beacon"]);
+    let mut p = Plugins::default();
+    let e = p.add(&plugin(json!([])), Origin::External("lamps".into())).unwrap_err();
+    assert!(e.contains("Device model beacon"), "{e}");
+}

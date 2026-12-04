@@ -119,6 +119,8 @@ enum Handle {
     OnlyPin,
     /// Name and cross reference of an interruption point.
     Intr(render::IntrText),
+    /// The contact image of a coil or another main function.
+    ContactImage,
 }
 
 /// Text that can be dragged on its own: the tag block, a placed property, a
@@ -674,6 +676,13 @@ pub struct Editor {
     pub read_only: bool,
     /// Why the page is read only (shown on the page instead of the hint of generated pages).
     pub read_only_reason: String,
+    /// What the page shows of a running simulation (set by the application before
+    /// every frame): its colours replace the ones of the wires and symbols, the
+    /// conducting paths are drawn and nothing shows as selected.
+    pub live: Option<openecraft_core::simulation::live::Live>,
+    /// Where the beads that mark the currents are on their way (0 to 1, counted up
+    /// with the clock); none: a still picture with arrowheads.
+    pub live_phase: Option<f32>,
     /// Comments and markup are drawn.
     pub review_layer: bool,
     /// Selected comment or markup.
@@ -755,6 +764,8 @@ impl Default for Editor {
             page_links_of: None,
             place_tag: None,
             place_part: None,
+            live: None,
+            live_phase: None,
             read_only: false,
             read_only_reason: String::new(),
             review_layer: true,
@@ -1252,6 +1263,9 @@ impl Editor {
             if let Some((t, _)) = render::interruption_text_bounds(prj, idx, page_i, &def, s).into_iter().find(|(_, r)| r.expand(0.3).contains(q)) {
                 return Some(PropHandle::Symbol(s.id, Handle::Intr(t)));
             }
+            if render::contact_image(prj, idx, page_i, &def, s).is_some_and(|c| c.bounds().expand(0.3).contains(q)) {
+                return Some(PropHandle::Symbol(s.id, Handle::ContactImage));
+            }
         }
         None
     }
@@ -1522,9 +1536,18 @@ impl Editor {
                 opts.highlight_wires = net.wires.iter().map(|w| w.1).collect::<HashSet<u64>>();
             }
         }
+        if let Some(live) = &self.live {
+            opts.selected.clear();
+            opts.highlight_wires.clear();
+            opts.wire_inks = live.wires.clone();
+            opts.symbol_inks = live.symbols.clone();
+        }
         let origin = rect.min + self.offset;
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
         render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, &self.core_labels);
+        if let Some(live) = &self.live {
+            openecraft_core::simulation::live::draw(&mut d, live, self.live_phase);
+        }
         self.page_links = std::mem::take(&mut d.links);
         self.page_links_of = Some(prj.pages[page_i].id);
         self.paint_plan_marks(&painter, rect, &pal);
@@ -1650,6 +1673,7 @@ impl Editor {
                 if let Some(def) = prj.symbol(&s.sym) {
                     boxes.extend(render::tag_block_bounds(prj, idx, page_i, &def, s));
                     boxes.extend(render::pin_label_places(prj, idx, page_i, &def, s).into_iter().map(|l| l.bounds));
+                    boxes.extend(render::contact_image(prj, idx, page_i, &def, s).map(|c| c.bounds()));
                 }
             }
             if let Some(w) = page.wires.iter().find(|w| self.selection.contains(&w.id)) {
@@ -1810,8 +1834,8 @@ impl Editor {
                 let j = self.junction_at(page, sn, kind);
                 // The arms themselves where no wires are there yet.
                 if junctions::arms(page, sn).is_none_or(|a| a.is_empty()) {
-                    for a in j.arms() {
-                        g.line(sn, sn + a.vector() * (render::JUNCTION_R * 2.0), render::WIRE_W, Ink::Ghost, false);
+                    for (a, b) in render::junction_arms(&j, render::JUNCTION_R * 2.0) {
+                        g.line(a, b, render::WIRE_W, Ink::Ghost, false);
                     }
                 }
                 render::junction_symbol(g, &j, Ink::Ghost, !j.is_corner(), true);
@@ -2544,6 +2568,7 @@ impl Editor {
                         (Some(s), Handle::Pin(i)) => pin_place(prj, idx, page_i, s, i).map(|l| l.shift).unwrap_or_default(),
                         (Some(s), Handle::OnlyPin) => pin_place(prj, idx, page_i, s, 0).map(|l| l.pos - s.pos - s.pin_text.as_ref().map_or_else(P::default, |a| a.offset)).unwrap_or_default(),
                         (Some(s), Handle::Intr(t)) => prj.symbol(&s.sym).map(|def| intr_place(&def, s, t).offset).unwrap_or_default(),
+                        (Some(s), Handle::ContactImage) => prj.symbol(&s.sym).and_then(|def| render::contact_image(prj, idx, page_i, &def, s)).map(|c| c.origin - s.pos).unwrap_or_default(),
                         _ => P::default(),
                     },
                     PropHandle::Wire(id, which) => self.core_labels.iter().find(|l| l.wire == id && l.which == which).map(|l| l.offset).unwrap_or_default(),
@@ -2715,6 +2740,7 @@ impl Editor {
                     match part {
                         Handle::Prop(i) => s.props[i].offset = to,
                         Handle::Tag => s.tag_offset = Some(to),
+                        Handle::ContactImage => s.contact_image_offset = Some(to),
                         Handle::Pin(i) => {
                             let offset = orig + delta.untransform(s.rot, s.mirror);
                             s.set_pin_placement(i, PinPlacement { side, offset });

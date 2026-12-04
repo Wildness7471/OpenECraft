@@ -150,7 +150,6 @@ fn texts_for_lists() {
     assert_eq!(cut.length_text(), "cut from 10 to 2 poles");
 }
 
-
 /// The demo strip with terminal 2 on level 2 of terminal 1's block, 3 on level 1 of the
 /// next block, and the terminal part declared as a double-level terminal.
 fn two_levels(levels: u8) -> Project {
@@ -996,4 +995,19 @@ fn a_terminal_with_a_level_of_its_own_moves_to_a_strip_only_where_it_fits() {
     assert!(check_strip_change(&prj, up.page, up.sym, "-X3").is_ok());
     let plain = terminals(&prj, "-X1").into_iter().find(|t| t.key == "2").unwrap();
     assert!(check_strip_change(&prj, plain.page, plain.sym, "-X2").is_ok(), "without a level of its own as before");
+}
+
+/// Jumpers are numbered 1 … n in strip order on request; their kinds go with them.
+#[test]
+fn jumpers_are_renumbered_in_strip_order() {
+    let mut prj = demo_project();
+    jumper(&mut prj, 7, &["2", "3"]);
+    jumper(&mut prj, 4, &["1"]);
+    prj.strips.get_mut("-X1").unwrap().jumpers.insert("PE".into(), 4);
+    prj.strips.get_mut("-X1").unwrap().jumper_kinds.insert(7, JumperKind::Wire);
+    assert_eq!(renumber_jumpers(&mut prj, "-X1"), 2);
+    let d = &prj.strips["-X1"];
+    assert_eq!((d.jumpers["1"], d.jumpers["2"], d.jumpers["3"], d.jumpers["PE"]), (1, 2, 2, 1));
+    assert_eq!(d.jumper_kinds.get(&2), Some(&JumperKind::Wire));
+    assert_eq!(renumber_jumpers(&mut prj, "-X1"), 0, "already in order");
 }

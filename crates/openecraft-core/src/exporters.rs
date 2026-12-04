@@ -2,7 +2,7 @@
 //! (SVG, HTML, DXF), production and PLC lists, exchange files (AutomationML, KBL, the
 //! harness interface), the exchange with KiCad and FreeCAD and the translation
 //! dictionary. PDF, DWG and the panel layout and the harnesses in 3D (glTF, STEP, IGES,
-//! IFC, JT, Parasolid XT) are entries of `openecraft_formats::exporters`, which lists
+//! IFC, JT, Parasolid XT, SolidCraft) are entries of `openecraft_formats::exporters`, which lists
 //! these too at their places; its pieces `pub` here are what they share. The front ends offer them next to the exports of plugins; the language
 //! of the texts is the host's business (`translation::with_language`).
 

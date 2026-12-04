@@ -394,13 +394,14 @@ impl Netlist {
         let pages: Vec<(usize, Arc<PageScan>)> =
             prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic).map(|(pi, p)| (pi, Arc::new(PageScan::new(prj, p, bridge_terminals)))).collect();
         let jumpers = if bridge_terminals { crate::strips::jumper_groups(prj) } else { Vec::new() };
-        Netlist::assemble(bridge_terminals, &pages, &|pi| &prj.pages[pi], &jumpers)
+        let rails = if bridge_terminals { crate::strips::rail_groups(prj) } else { Vec::new() };
+        Netlist::assemble(bridge_terminals, &pages, &|pi| &prj.pages[pi], &jumpers, &rails)
     }
 
     /// Joins the scans of the schematic pages (page index, scan) into the netlist.
     /// `page_at` gives the page of an index, `jumpers` the terminals of each strip that
     /// are bridged (empty when the sides are kept apart).
-    fn assemble<'p>(bridge_terminals: bool, pages: &[(usize, Arc<PageScan>)], page_at: &dyn Fn(usize) -> &'p Page, jumpers: &[(String, Vec<String>)]) -> Netlist {
+    fn assemble<'p>(bridge_terminals: bool, pages: &[(usize, Arc<PageScan>)], page_at: &dyn Fn(usize) -> &'p Page, jumpers: &[(String, Vec<String>)], rails: &[Vec<(String, String)>]) -> Netlist {
         let mut uf = Uf { parent: Vec::new() };
         let mut named: HashMap<String, usize> = HashMap::new();
         // (page index, scan, first node of the page)
@@ -442,6 +443,13 @@ impl Netlist {
             }
             for (strip, labels) in jumpers {
                 let nodes: Vec<usize> = labels.iter().filter_map(|l| terminals.get(&(strip.clone(), l.clone())).copied()).collect();
+                for w in nodes.windows(2) {
+                    uf.union(w[0], w[1]);
+                }
+            }
+            // PE terminals on the mounting rail of a board.
+            for group in rails {
+                let nodes: Vec<usize> = group.iter().filter_map(|k| terminals.get(k).copied()).collect();
                 for w in nodes.windows(2) {
                     uf.union(w[0], w[1]);
                 }

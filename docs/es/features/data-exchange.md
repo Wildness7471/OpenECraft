@@ -27,10 +27,12 @@ datos NC de las placas de montaje, el **diseño del armario en 3D** como **glTF 
 sólidos B-rep con caras planas, cáscaras abiertas para mallas no cerradas, colores y
 nombres), **IFC4** (BIM; un cuadro de distribución por envolvente con sus componentes
 como elementos triangulados), **JT** (visores PLM; mallas de tiras de triángulos por
-elemento, estructura JT 8.1) y **Parasolid XT** (MCAD como SolidWorks, NX, Solid Edge,
+elemento, estructura JT 8.1), **Parasolid XT** (MCAD como SolidWorks, NX, Solid Edge,
 Onshape; texto de transmisión del esquema V13 en metros, cada pieza cerrada un cuerpo
 sólido facetado cuyos triángulos coplanarios se fusionan en caras planas, las mallas
-abiertas un cuerpo de superficie) –
+abiertas un cuerpo de superficie) y **SolidCraft** (`.sc`, los diseños del CAD
+paramétrico SolidCraft; un componente por envolvente con un cuerpo de malla por
+elemento, colores, milímetros, z hacia arriba) –
 paredes, puerta, placa de montaje, carriles, canaletas, barras y dispositivos con los
 modelos 3D de sus artículos.
 **Importación DXF / DWG** (*Archivo › Importación › Importar DXF / DWG como página…*): dibujos antiguos como gráficos
@@ -156,7 +158,7 @@ variante y con las opciones del símbolo colocado.
 | --- | --- |
 | Instalación | función (`=`) de sus páginas; una sola instalación sin designación no la necesita |
 | Hoja de esquema | página de esquema (A4, tantas columnas como caminos de corriente tiene la instalación) con su lugar (`+`) |
-| Portada, índice, referencias cruzadas, plano de bornes, resumen de fusibles, lista de artículos | portada y páginas de informe, rellenadas por OpenECraft: las referencias cruzadas como lista de dispositivos, el resumen de fusibles como informe *Resumen de fusibles* |
+| Portada, índice, referencias cruzadas, plano de bornes, resumen de fusibles, lista de artículos | portada y páginas de informe, rellenadas por OpenECraft: las referencias cruzadas como lista de dispositivos, el resumen de fusibles como informe *Resumen de los cuadros de distribución* |
 | Cajetín | cajetín de las páginas con las mismas líneas, textos y marcadores; creado, modificado, autor, número de plano, propietario y cliente son propiedades del proyecto y de sus páginas |
 | Símbolo colocado | símbolo del proyecto con identificador, texto de función, valor (*Características técnicas*) y artículo |
 | Contacto con el identificador de una bobina o de otro dispositivo | función auxiliar de ese dispositivo, listada en su espejo de contactos |
@@ -213,12 +215,12 @@ de mediante archivos.
   mostrada.
 - **Importación**: un archivo seleccionado se abre como proyecto (`.oec`, `.oecz`), se importa en
   la base de datos de artículos (CSV, JSON, BMEcat, EPLAN XML, EDZ, paquetes de envolventes como ZIP), se asigna como modelo 2D / 3D de un
-  artículo (SVG, STEP, IGES, Parasolid, JT, IFC, STL, OBJ – p. ej. modelos del diseño mecánico guardados
+  artículo (SVG, STEP, IGES, Parasolid, JT, SolidCraft, IFC, STL, OBJ – p. ej. modelos del diseño mecánico guardados
   en el almacén), se inserta como página (DXF, DWG) o como página de documento (PDF, archivos de Office,
   imágenes), se lee con un conector de la capa de integración empresarial o se guarda
   como archivo local. El nombre del archivo sugiere el uso.
 - **Exportación**: el archivo de proyecto, todas las exportaciones de *Archivo › Exportación* (PDF, DXF / DWG, el
-  diseño del armario en 3D como STEP, IGES, Parasolid, JT, glTF o IFC, informes, tablas de PLC, exportaciones de
+  diseño del armario en 3D como STEP, IGES, Parasolid, JT, SolidCraft, glTF o IFC, informes, tablas de PLC, exportaciones de
   plugins) y las exportaciones de los conectores van a la carpeta mostrada. Un archivo
   con el mismo nombre recibe allí una nueva versión (se extrae, se carga por partes y se
   protege con el comentario; la extracción se deshace cuando algo falla); en caso

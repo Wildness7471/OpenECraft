@@ -98,6 +98,9 @@ fn building_services_route_from_room_to_room() {
     // Batteries and network in the 19-inch rack.
     let rack = l.enclosures.iter().position(openecraft_core::panel::is_rack).expect("rack");
     assert_eq!(openecraft_core::panel::rack::occupied(&l.enclosures[rack]).len(), 9);
+    // One more from the rear, on the rear rails.
+    let rear = openecraft_core::panel::rack::occupied_on(&l.enclosures[rack], openecraft_core::panel::Face::Rear);
+    assert_eq!(rear.iter().map(|o| (o.0, o.1)).collect::<Vec<_>>(), vec![(40, 1)]);
     // The BMS cable ends at the CAN port of the battery (a connection point of the
     // part, not the middle of the front); the battery cable carries + and - and parts at
     // both ends: to + and - of the battery, to the fuse F1 and the stud N1 of the

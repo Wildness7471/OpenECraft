@@ -10,6 +10,26 @@ fn checked(key: &str) -> (Project, Analysis) {
 }
 
 #[test]
+fn the_demo_is_simulated_with_a_program_a_part_and_scenarios() {
+    use crate::simulation::{scenario, Circuit, Run};
+    let prj = demo_project();
+    let nl = crate::netlist::Netlist::build(&prj, true);
+    let circuit = Circuit::build(&prj, &nl);
+    assert_eq!(prj.simulation.program, DEMO_PROGRAM);
+    assert!(Run::new(circuit.clone()).plc().error().is_none(), "the program is read");
+    let part = circuit.motion("Part").expect("the part on the conveyor");
+    assert_eq!(circuit.motions[part].cams.len(), 1, "the proximity switch is on its way");
+    let names: Vec<&str> = prj.simulation.scenarios.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(names, ["Start and stop", "Emergency stop", "Part ejected", "Part stuck"]);
+    for s in &prj.simulation.scenarios {
+        assert!(s.steps.len() > 5, "{}: the steps are read", s.name);
+        let outcome = scenario::play(circuit.clone(), &s.steps);
+        let failed: Vec<String> = outcome.steps.iter().zip(&s.steps).filter(|(p, _)| p.failure.is_some()).map(|(p, step)| format!("{} at {} s", scenario::step_text(step), p.time)).collect();
+        assert!(failed.is_empty(), "{}: {failed:?}", s.name);
+    }
+}
+
+#[test]
 fn examples_are_consistent() {
     let mut keys: Vec<&str> = EXAMPLES.iter().map(|e| e.key).collect();
     keys.dedup();
@@ -300,4 +320,43 @@ fn star_delta_motor_has_a_block_property_with_a_format() {
     crate::schema::rename(&mut prj, id, "user.rated_drive").unwrap();
     assert_eq!(properties::get(&prj, &motor, "user.drive_label"), "Drive 1.5 kW");
     assert!(properties::def(&prj, "user.drive_label").unwrap().format.text.contains("rated_drive"));
+}
+
+#[test]
+fn mounting_planes_example_shows_its_wires_and_sheets() {
+    let (prj, an) = checked("mounting_planes");
+    let e = &prj.layout.enclosures[0];
+    let pl = crate::panel::find_plane(e, planes::PLANE).and_then(|id| crate::panel::plane(e, id)).expect("the plate on stand-offs");
+    use crate::panel::Face;
+    let front = Face::Plane(pl.id, 0);
+    // The relay is on the plate; the wires to it are routed in 3D and clear its sheet.
+    let relay = e.items.iter().find(|i| i.tag == "-K1").unwrap();
+    assert_eq!(relay.face, front);
+    let to_relay: Vec<_> = an.wiring.iter().filter(|w| crate::routing3d::on_plane(&prj.layout, w)).collect();
+    assert!(to_relay.len() >= 4, "{}", to_relay.len());
+    for w in &to_relay {
+        assert!(w.length > 100.0 && w.length < 3000.0, "{} {} {}", w.from, w.to, w.length);
+    }
+    // Those from the mounting plate go round the plate: up to its level and none
+    // through its sheet.
+    let sheet = crate::panel::sheet_box(e, pl);
+    let in_3d: Vec<_> = an.routing.items.iter().filter(|i| i.wire.and_then(|wi| an.wiring.get(wi)).is_some_and(|w| crate::routing3d::wire_in_3d(&prj.layout, w))).collect();
+    assert!(in_3d.len() >= 4, "{}", in_3d.len());
+    for it in &in_3d {
+        assert!(it.routed(), "{} {:?}", it.label, it.status);
+        assert!(it.points.iter().any(|q| q[2] > sheet.1[2]), "{}: {:?}", it.label, it.points);
+        let through = it.points.windows(2).any(|s| {
+            (0..=20).any(|k| {
+                let q: Vec<f32> = (0..3).map(|i| s[0][i] + (s[1][i] - s[0][i]) * k as f32 / 20.0).collect();
+                (0..3).all(|i| q[i] > sheet.0[i] + 0.5 && q[i] < sheet.1[i] - 0.5)
+            })
+        });
+        assert!(!through, "{}: {:?}", it.label, it.points);
+    }
+    // The plate is a sheet of its own in the drilling patterns; its stand-offs are in
+    // the mounting plate.
+    let patterns = crate::production::drilling(e, &prj.parts);
+    assert!(patterns.iter().any(|f| f.face == front));
+    assert_eq!(crate::production::holes_on(e, &prj.parts, Face::Plate).iter().filter(|h| h.item == pl.id).count(), 4);
+    assert!(crate::panel::validate(&prj, e).is_empty(), "{:#?}", crate::panel::validate(&prj, e));
 }

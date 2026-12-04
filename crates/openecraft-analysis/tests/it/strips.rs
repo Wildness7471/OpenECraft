@@ -340,3 +340,26 @@ fn terminal_diagram_shows_accessories_and_jumpers() {
     let j = rows.last().unwrap();
     assert_eq!((j[4].as_str(), j[5].as_str(), j[7].as_str(), j[8].as_str()), ("GEN.JMP-2.5-3", "3 poles", "break off at 2", "terminals 1 – 3"));
 }
+
+/// A busbar touches every terminal it lies on: it cannot skip one (review R13); its part
+/// (tech data `Busbar` of the terminal part) is in the bill of materials by its length.
+#[test]
+fn busbars_skip_no_terminal_and_are_counted_by_length() {
+    let mut prj = demo_project();
+    let p = prj.parts.iter_mut().find(|p| p.number == "GEN.TB-2.5").unwrap();
+    p.tech_data.push_str("\nBusbar: GEN.TB-BUSBAR-10X3");
+    jumper(&mut prj, 1, &["1", "3"]);
+    prj.strips.get_mut("-X1").unwrap().jumper_kinds.insert(1, JumperKind::Busbar);
+    let j = &strip_jumpers(&prj, "-X1")[0];
+    assert_eq!(j.problem, Some(JumperProblem::Skips(vec!["2".into()])));
+    let an = openecraft_analysis::checked_analysis(&prj);
+    assert!(an.issues.iter().any(|i| i.message().contains("busbar 1 passes terminals 2")), "reported by the check");
+    jumper(&mut prj, 1, &["1", "2", "3"]);
+    let j = &strip_jumpers(&prj, "-X1")[0];
+    assert_eq!((j.problem.clone(), j.part.as_str()), (None, "GEN.TB-BUSBAR-10X3"));
+    assert!((j.length - 3.0 * 5.2).abs() < 0.01, "three terminals 5.2 mm wide: {}", j.length);
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let bom = an.report(&prj, ReportKind::BillOfMaterials).unwrap();
+    let row = bom.rows.iter().find(|r| r[3] == "GEN.TB-BUSBAR-10X3").expect("busbar in the bill of materials");
+    assert!(row[1] == "0.02" && row[2] == "m", "metres: {row:?}");
+}

@@ -3,6 +3,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: linjens øverste / venstre ende går på tværs til højre / nederste arm · 2: til venstre / øverste arm (standard 2)
 A cable definition needs a start and an end point	En kabeldefinition kræver et start- og et slutpunkt
 A copper bar needs at least one segment	En kobberskinne skal have mindst ét afsnit
+A mounting plane cannot be parallel to {}	Et monteringsplan kan ikke være parallelt med {}
 A new formula {} needs its formula	En ny formel {} skal have sin formel
 A page named {} already exists	Der findes allerede en side med navnet {}
 A page needs a name	En side skal have et navn
@@ -23,6 +24,7 @@ Adds a cable gland of its size for every cable that leaves an enclosure and find
 Adds a cable passage to the right neighbour: round cutouts facing each other in both side walls; wires between the enclosures run through it	Tilføjer en kabelgennemføring til højre nabo: runde udskæringer over for hinanden i begge sidevægge; ledninger mellem kapslingerne føres igennem den
 Adds a configurator rule: insert a page macro when the condition holds	Tilføjer en konfiguratorregel: Indsæt en sidemakro, når betingelsen er opfyldt
 Adds a control point to the route of a wire, cable or tube where it runs nearest to the point given: the route is led through its control points, keeping its bend radius and clear of everything	Tilføjer et støttepunkt til føringen af en ledning, et kabel eller et rør, hvor den går nærmest det angivne punkt: føringen går gennem sine støttepunkter, holder sin bøjningsradius og holdes fri af alt
+Adds a mounting plane to a cabinet: a plate on stand-offs, a partition or a swing frame that carries devices, rails and cable ducts on both sides (faces plane1a, plane1b, ...)	Føjer et monteringsplan til et skab: en plade på afstandsbolte, en skillevæg eller en svingramme, der bærer apparater, skinner og kabelkanaler på begge sider (flader plane1a, plane1b, ...)
 Adds a node of the field route network (junction, penetration, where an enclosure or device is reached)	Tilføjer en knude i føringsnettet (forgrening, gennemføring, hvor en kapsling eller en enhed nås)
 Adds a page	Tilføjer en side
 Adds a planned device to a segment or changes it	Føjer en planlagt enhed til et segment eller ændrer den
@@ -118,6 +120,7 @@ Changes position, face, fastening or anchors of a panel item	Ændrer position, f
 Changes the device, connection and terminal tables	Ændrer tabellerne over enheder, forbindelser og klemmer
 Changes the level of a kind of message (code as shown by check)	Ændrer niveauet for en type meddelelse (kode som vist af check)
 Changes the name and description of the open project as a template (save_project_template saves it)	Ændrer navn og beskrivelse af det åbne projekt som skabelon (save_project_template gemmer den)
+Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Ændrer navn, plads, størrelse, type eller varer for et monteringsplan; det, der er monteret på det, følger med
 Changes the properties of a wire	Ændrer egenskaberne for en ledning
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Ændrer system, størrelse og komponenter for en kapsling (sokkel, sammenbyggede sider, flangeplade); forankrede elementer følger med
 Check {} failed: {}	Kontrol {} mislykkedes: {}
@@ -169,9 +172,11 @@ Creates or changes a bus system (PROFINET, EtherCAT, …)	Opretter eller ændrer
 Creates or changes a configurator option	Opretter eller ændrer en konfiguratorindstilling
 Creates or changes a fluid device group	Opretter eller ændrer en fluidenhedsgruppe
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	Opretter eller ændrer en formel i skabelonen: en værdi, der beregnes ud fra parametrene og formlerne før den og udfylder {NAME}
+Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Opretter eller ændrer en bevægelse i simuleringen: noget, kredsløbet bevæger (en cylinder, en slæde, et emne på et transportbånd, et niveau), de enheder, der bevæger det, og de positionsafbrydere, der er aktiveret på en del af vejen; en bevægelse med en cylinders mærkning erstatter den, der er dannet for cylinderen
 Creates or changes a parameter of the template: a value asked for when a project is started from it, filling {NAME} in the texts of the project	Opretter eller ændrer en parameter i skabelonen: en værdi, der efterspørges, når et projekt startes fra den, og udfylder {NAME} i projektets tekster
 Creates or changes a plot frame of the project (built-in frames are copied under a new name)	Opretter eller ændrer en plotramme i projektet (indbyggede rammer kopieres under et nyt navn)
 Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Opretter eller ændrer en potentialedefinition; dens ledninger overtager farve og tværsnit, medmindre de er angivet på ledningen
+Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Opretter eller ændrer et simuleringsscenarie: trin, der betjener enheder, lader tiden gå og angiver, hvad der forventes; projektkontrollen afspiller scenarierne og melder det, de ikke forventede
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Opretter eller ændrer et tegningshoved i projektet (indbyggede kopieres under et nyt navn)
 Creates or changes a work area: only the pages and devices of its structure are shown	Opretter eller ændrer et arbejdsområde: Kun siderne og enhederne i dets struktur vises
 Cross reference placed by hand: X offset from the insertion point in mm	Krydshenvisning placeret manuelt: X-forskydning fra indsætningspunktet i mm
@@ -192,6 +197,7 @@ Cut lengths of wires rounded up to this step in mm	Afkortningslængder for ledni
 Cut lengths rounded up to this step in metres	Afkortningslængder rundet op til dette trin i meter
 Cut threads on the machine	Skær gevind på maskinen
 Cutting allowance per tube end in mm	Skæretillæg pr. rørende i mm
+Cycle time in ms (default: 10)	Cyklustid i ms (standard: 10)
 Date (YYYY-MM-DD)	Dato (ÅÅÅÅ-MM-DD)
 Date of the acceptance	Dato for accepten
 Default property values	Standardværdier for egenskaber
@@ -207,10 +213,12 @@ Deletes a configurator option	Sletter en konfiguratorindstilling
 Deletes a configurator rule	Sletter en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Sletter en enhed fra hele projektet: dens funktioner på alle sider, dens pladser i skabslayoutet og dens enhedsdata
 Deletes a fluid device group	Sletter en fluidenhedsgruppe
+Deletes a motion of the simulation	Sletter en bevægelse i simuleringen
 Deletes a page	Sletter en side
 Deletes a page template of the project	Sletter en sideskabelon i projektet
 Deletes a plot frame of the project that no page uses	Sletter en plotramme i projektet, som ingen side bruger
 Deletes a potential definition	Sletter en potentialedefinition
+Deletes a simulation scenario	Sletter et simuleringsscenarie
 Deletes a title block of the project; pages using it get the project default	Sletter et tegningshoved i projektet; sider, der bruger det, får projektets standard
 Deletes a work area	Sletter et arbejdsområde
 Deletes symbols, wires, texts and shapes	Sletter symboler, ledninger, tekster og figurer
@@ -243,6 +251,7 @@ Distance between power and signal or fluid in mm	Afstand mellem kraft og signal 
 Distance from devices, rails and busbars in mm	Afstand fra enheder, skinner og samleskinner i mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Afstand fra række til række på et fladt tag eller jordmonteret i mm (0: skyggefri om vinteren)
 Distance from the face in mm (rails: standoff height)	Afstand fra fladen i mm (skinner: afstandshøjde)
+Distance from the face it is parallel to in mm (the length of the stand-offs)	Afstand fra den flade, det er parallelt med, i mm (afstandsboltenes længde)
 Distance in X (mm)	Afstand i X (mm)
 Distance in Y (mm)	Afstand i Y (mm)
 Distance of devices to cable ducts	Enhedernes afstand til kabelkanaler
@@ -254,7 +263,7 @@ Diversity factor of the loads (0: IEC 61439-1, table 101)	Belastningernes samtid
 Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none	Sidens dokumenttype (&), f.eks. EFS (koder: list_structure); tom: ingen
 Doors and windows: left_in (default, hinged left seen from inside, opens into the room), right_in, left_out, right_out, slide_left or slide_right	Døre og vinduer: left_in (standard, hængsler til venstre set indefra, åbner ind i rummet), right_in, left_out, right_out, slide_left eller slide_right
 Draw a circuit	Tegn en kreds
-Draw the contact image below coils (default true)	Tegn kontaktspejlet under spoler (standard true)
+Draw the contact image of coils and overload relays (default true)	Tegn kontaktspejlet for spoler og termorelæer (standard true)
 Draw the junction as a connection dot; its routing stays	Tegn T-stykket som et forbindelsespunkt; dets føring bevares
 Draw wires in their colour	Tegn ledninger i deres farve
 Draw wires to the connection points facing its free arms	Tegn ledere til tilslutningspunkterne over for dets frie arme
@@ -270,6 +279,7 @@ Earth electrode: its name	Jordelektrode: dens navn
 Earth rod: its length, mm (default 3000)	Jordspyd: dets længde, mm (standard 3000)
 Earth rod: x of its place in the floor plan of the building, mm	Jordspyd: x for dets placering i bygningens plan, mm
 Earth rod: z of its place in the floor plan of the building, mm	Jordspyd: z for dets placering i bygningens plan, mm
+Edge a swing frame is hinged at, seen from the front: left or right	Kant, som en svingramme er hængslet i, set forfra: left eller right
 Edge length of the routing grid in mm	Kantlængde for føringsgitteret i mm
 Edge the door is hinged at, seen from the front: left or right	Kanten, døren er hængslet ved, set forfra: left eller right
 Electrical device tags separated by commas or blanks (empty = remove the links)	Elektriske enhedsmærkninger adskilt af kommaer eller mellemrum (tom = fjern tilknytningerne)
@@ -296,8 +306,9 @@ Explain a page	Forklar en side
 Explains the circuits and devices of a page	Forklarer kredsene og enhederne på en side
 Export name as shown by list_exports	Eksportnavn som vist af list_exports
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Eksporterer projektet i et format fra list_exports; binære formater (dwg, jt) kræver en outputfil
+Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Flade, som planet er parallelt med: plate, left, right, rear, roof eller bottom (en svingramme: plate)
 Face: plate, door, left, right, rear, roof or bottom	Flade: plate, door, left, right, rear, roof eller bottom
-Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door	Flade: plate, door, left, right, rear, roof eller bottom; door_left og door_right for fløjene på en dobbeltdør
+Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Flade: plate, door, left, right, rear, roof eller bottom; door_left og door_right for fløjene i en dobbeltdør; plane1, plane2, ... for monteringsplanernes plader
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Feltplan: knuder, afsnit, omrids, føringer, udligning og tilbehør
 Figure	Nøgletal
 File to write (xlsx)	Fil, der skal skrives (xlsx)
@@ -404,6 +415,7 @@ Interruption points refer to: all (default), star, pairs or chain	Afbrydelsespun
 Invalid answer of the plugin: {}	Ugyldigt svar fra plugin: {}
 Invalid segment name: {}	Ugyldigt segmentnavn: {}
 Invalid title block elements: {}	Ugyldige elementer i tegningshovedet: {}
+It goes back by itself while nothing moves it forward	Den går selv tilbage, så længe intet bevæger den fremad
 Item id	Element-id
 Item id of the frame	Element-id for rammen
 Item ids	Element-id'er
@@ -432,6 +444,7 @@ Largest difference between hole and tool, mm	Største forskel mellem hul og vær
 Leaves of a double door: their widths from the left, e.g. 275 + 525 (with left or right after a width for its hinge), or their number for leaves of equal width; empty or 1 for one leaf	Fløje på en dobbeltdør: deres bredder fra venstre, f.eks. 275 + 525 (med left eller right efter en bredde for dens hængsel), eller deres antal for lige brede fløje; tom eller 1 for én fløj
 Left edge from the left end of the wall (seen from inside) in mm	Venstre kant fra væggens venstre ende (set indefra) i mm
 Left edge in mm	Venstre kant i mm
+Left edge in the coordinates of the face it is parallel to, mm	Venstre kant i koordinaterne for den flade, det er parallelt med, mm
 Left edge on the face in mm	Venstre kant på fladen i mm
 Left edge on the mounting plate in mm	Venstre kant på monteringspladen i mm
 Left side bayed (no side panel)	Venstre side sammenbygget (ingen sideplade)
@@ -450,6 +463,7 @@ Line in the source language	Linje på kildesproget
 Line-to-line voltage in V	Spænding mellem faser i V
 Links a fluid device with the electrical devices that actuate or monitor it (replaces the links)	Tilknytter en fluidenhed til de elektriske enheder, der aktiverer eller overvåger den (erstatter tilknytningerne)
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts between linked devices	Tilknytter magnetventiler til spolen med samme nummer (-QM3 › -MB3) og kopierer funktionstekster mellem tilknyttede enheder
+List the busbar systems in the duct and rail totals too	Medtag også samleskinnesystemerne i summerne for kanaler og skinner
 Lists PLC channels and functions of the assigned parts that are not placed yet, with the symbol, tag, label and pins for place_symbol	Viser PLC-kanaler og funktioner for de tildelte artikler, der endnu ikke er placeret, med symbol, betegnelse, etiket og ben til place_symbol
 Lists and renames devices, adds accessories to their parts	Viser og omdøber enheder, tilføjer tilbehør til deres artikler
 Lists the 3D macros: the project's own and the built-in ones	Viser 3D-makroerne: projektets egne og de indbyggede
@@ -462,6 +476,7 @@ Lists the checks of the project check (built-in and of plugins) and whether they
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Viser kobberskinnerne udfoldet: længde, bukninger i rækkefølge, huller, problemer og tilskæringen fra lagerlængder
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Viser enhedsbeskrivelserne for PLC-hardware: importerede, fra projektets artikler og de indbyggede generiske
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	Viser enhederne efter deres type (%, typeaspektet i IEC 81346-1): den type, der er angivet for dem (egenskaben device.type_designation), ellers typenummeret på deres artikel
+Lists the devices of the simulated circuit: what moves them, whether they can be operated by hand, and the values assumed without data	Viser enhederne i det simulerede kredsløb: hvad der bevæger dem, om de kan betjenes manuelt, og de værdier, der er antaget uden data
 Lists the devices of the single-line diagram and the power devices of the schematic with their status: planned, engineered, not in the single-line diagram or not matching	Viser enhederne i enstregsdiagrammet og diagrammets effektenheder med deres status: planlagt, projekteret, ikke i enstregsdiagrammet eller passer ikke
 Lists the devices with cross references and assigned parts	Viser enhederne med krydsreferencer og tildelte artikler
 Lists the devices with their letter-code class (set for the device in device.letter_class, from its symbol or from the product group of its part) and whether their letters fit the project's scheme	Viser enhederne med deres bogstavkodeklasse (angivet for enheden i device.letter_class, fra dens symbol eller fra produktgruppen for dens artikel), og om deres bogstaver passer til projektets skema
@@ -475,6 +490,7 @@ Lists the hoses and pipes (connections between fluid ports) with medium, nominal
 Lists the items of the panel layout in mounting order with place, size, part and mounting state	Viser elementerne i tavlelayoutet i monteringsrækkefølge med plads, størrelse, artikel og monteringsstatus
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Viser mærkningsskemaerne til mærkningsprogrammer (indbyggede og projektets) og det valgte
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Viser bogstavkodeklasserne med deres symbolers bogstaver og deres kode i projektets skema
+Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Viser skabenes monteringsplaner med deres flader, plader og afstandsbolte
 Lists the page templates (built-in and the project's own)	Viser sideskabelonerne (indbyggede og projektets egne)
 Lists the pages of the project	Viser projektets sider
 Lists the placement schemes with their properties and the number of symbols using them	Viser placeringsskemaerne med deres egenskaber og antallet af symboler, der bruger dem
@@ -490,6 +506,7 @@ Lists the report schemes (named report forms) with their settings	Viser rapports
 Lists the reports (built-in and of plugins): name for report and title	Viser rapporterne (indbyggede og fra plugins): navn til report og titel
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Viser de førte ledninger i tavlelayoutet som en tjekliste til ledningsføring med endebehandling, tilstand og fremdrift
 Lists the segments in tree order with structure, planned power and the planned devices with their state in the schematic	Viser segmenterne i trærækkefølge med struktur, planlagt effekt og de planlagte enheder med deres status i diagrammet
+Lists the simulation scenarios of the project with their steps	Viser projektets simuleringsscenarier med deres trin
 Lists the source and target languages of the project texts with the number of untranslated lines	Viser projektteksternes kilde- og målsprog med antallet af ikke-oversatte linjer
 Lists the structure management: aspects of the pages, defined and used identifiers, work areas	Viser strukturstyringen: sidernes aspekter, definerede og brugte betegnelser, arbejdsområder
 Lists the subprojects taken out of the project, or the project it was taken from	Viser de delprojekter, der er udtaget fra projektet, eller det projekt, det er udtaget fra
@@ -499,6 +516,7 @@ Lists the terminations chosen for wire ends and the kinds there are	Viser de val
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Viser tegningshovederne (indbyggede og projektets egne) med deres elementer, projektets standard og pladsholderne
 Lists the translation dictionary of the project texts (source line and translations)	Viser oversættelsesordbogen for projektteksterne (kildelinje og oversættelser)
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Viser de vinduesmakroer, der er placeret på siderne (makrobokse), med makro, variant, pladsholderværdier og antal elementer
+Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Viser, hvad kredsløbet bevæger i simuleringen: projektets bevægelser og dem, der er dannet for fluidskemaets cylindre, med de enheder, der bevæger dem, og deres positionsafbrydere
 Lists where an accessory part fits in an enclosure: the free fields of a meter or distribution cabinet (part data Fields and Rows), the free openings of its side walls for a frame that joins enclosures (part data Opening and Side openings), the faces of the enclosure it is an accessory of, the devices whose part it fits	Viser, hvor en tilbehørsartikel passer i en kapsling: de frie felter i et måler- eller fordelingsskab (artikeldata Fields og Rows), de frie åbninger i dets sidevægge til en ramme, der forbinder kapslinger (artikeldata Opening og Side openings), siderne af kapslingen, den er tilbehør til, enhederne, hvis artikel den passer til
 Load losses of the transformer in W (0: typical)	Transformerens belastningstab i W (0: typisk)
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Forsyningsnettets belastninger, belastningen af hver beskyttelsesenhed, behov med samtidighedsfaktoren, fasebalance og belastningsbudgetter for strømforsyninger
@@ -539,7 +557,9 @@ Middle of the PV array in the floor plan of the building (freestanding: in the p
 Middle of the PV array in the floor plan of the building (freestanding: in the plant), z in mm	Midten af solcellefeltet i bygningens plantegning (jordmonteret: i anlægget), z i mm
 Milling feed, mm/min	Fræsetilspænding, mm/min
 Mirror the symbol	Spejl symbolet
+Motions of the simulation	Simuleringens bevægelser
 Mounting height above the floor in mm (default: that of the part)	Monteringshøjde over gulvet i mm (standard: delens)
+Mounting plane: its name or its number in the cabinet (1 is the first)	Monteringsplan: dets navn eller dets nummer i skabet (1 er det første)
 Mounting plate size as width and height; empty object restores the centred plate	Monteringspladens størrelse som bredde og højde; et tomt objekt gendanner den centrerede plade
 Mounting size must contain a positive width and height	Monteringsstørrelsen skal indeholde en positiv bredde og højde
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Flytter et støttepunkt i føringen af en ledning, et kabel eller et rør; føringen melder en fejl, hvor den ikke kan føres gennem det
@@ -554,6 +574,7 @@ Name (default E1, E2, …)	Navn (standard E1, E2, …)
 Name (default F1, F2, …)	Navn (standard F1, F2, …)
 Name both the building and the roof, or neither for a freestanding PV array	Angiv både bygningen og taget, eller ingen af dem for et jordmonteret solcellefelt
 Name in the list of templates	Navn på listen over skabeloner
+Name of a scenario of the project to play	Navnet på et scenarie i projektet, der skal afspilles
 Name of the assembly	Samlingens navn
 Name of the bar, e.g. L1 -Q1	Skinnens navn, f.eks. L1 -Q1
 Name of the check	Kontrollens navn
@@ -561,10 +582,13 @@ Name of the customer rule set to remove	Navn på det kunderegelsæt, der skal fj
 Name of the frame	Rammens navn
 Name of the machine	Maskinens navn
 Name of the main earthing terminal	Navn på hovedjordskinnen
+Name of the motion	Bevægelsens navn
+Name of the mounting plane	Monteringsplanets navn
 Name of the page	Sidens navn
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Pladsholderens navn, f.eks. POWER_KW for {POWER_KW}: bogstaver, cifre og _
 Name of the prompt	Promptens navn
 Name of the safety function to remove	Navn på den sikkerhedsfunktion, der skal fjernes
+Name of the scenario	Scenariets navn
 Name of the segment	Segmentets navn
 Name of the title block	Tegningshovedets navn
 Name of the title block (with page_type: empty removes the choice)	Tegningshovedets navn (med page_type: tom fjerner valget)
@@ -598,6 +622,7 @@ No freestanding PV array {}	Intet jordmonteret solcellefelt {}
 No hose {}	Ingen slange {}
 No identifier {} in the project	Ingen betegnelse {} i projektet
 No item {}	Intet element {}
+No motion named {}	Ingen bevægelse med navnet {}
 No page template named {}	Ingen sideskabelon med navnet {}
 No panel item with id {}	Intet layoutelement med id {}
 No planned device {}	Ingen planlagt enhed {}
@@ -677,11 +702,13 @@ Other aspect (#) the box sets; empty = inherited	Andet aspekt (#), som boksen an
 Other aspect filter (#)	Filter for andet aspekt (#)
 Other end of the wire, e.g. -X1:3: only this wire	Lederens anden ende, f.eks. -X1:3: kun denne leder
 Other end, e.g. -X1:3	Den anden ende, f.eks. -X1:3
+Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)	Andre hovedfunktioner (motorværn, afbrydere …) tegner også et kontaktspejl af deres hjælpekontakter (standard false)
 Outer diameter in mm, 0 = estimated	Udvendig diameter i mm, 0 = anslået
 Outer lengths of the straight segments, mm, e.g. 200, 150, 300	Udvendige længder af de lige afsnit, mm, f.eks. 200, 150, 300
 Overlap of nibbling hits (0 … 0.9)	Overlapning af niblingsslag (0 … 0.9)
 PCT loop {} already exists	PCT-sløjfen {} findes allerede
 PLC hardware: stations, cards, bus systems and port connections	PLC-hardware: stationer, kort, bussystemer og portforbindelser
+PLC program of the simulation	Simuleringens PLC-program
 PV arrays on roofs are mounted parallel, tilted or east_west	Solcellefelter på tage monteres parallel, tilted eller east_west
 Page (svg: required, dxf, dwg: default all pages)	Side (svg: påkrævet, dxf, dwg: standard alle sider)
 Page macro name	Navn på sidemakro
@@ -706,6 +733,7 @@ Part number of the carrier (per metre)	Kabelbærerens artikelnummer (pr. meter)
 Part number of the conductor (per metre)	Lederens artikelnummer (pr. meter)
 Part number of the downstream device	Artikelnummer for den efterkoblede enhed
 Part number of the hose / tube / pipe	Artikelnummer for slangen / røret / rørledningen
+Part number of the stand-offs of a plate; empty: the stand-off of the catalog as long as the distance	Varenummer for en plades afstandsbolte; tomt: katalogets afstandsbolt i afstandens længde
 Part number of the upstream device	Artikelnummer for den forankoblede enhed
 Part number, e.g. GEN.LMP-GN-24	Artikelnummer, f.eks. GEN.LMP-GN-24
 Part number, e.g. GEN.SOCKET-F-UP, GEN.SW-ONOFF-UP, GEN.LAMP-CEILING-LED, GEN.JBOX-UP, GEN.SOCKET-CEE-16-5P	Varenummer, f.eks. GEN.SOCKET-F-UP, GEN.SW-ONOFF-UP, GEN.LAMP-CEILING-LED, GEN.JBOX-UP, GEN.SOCKET-CEE-16-5P
@@ -719,6 +747,8 @@ Part {} has no function with a symbol	Artiklen {} har ingen funktion med symbol
 Parts phased out or discontinued	Artikler, der udfases eller er udgået
 Pass ids or pages	Angiv id'er eller sider
 Path function text: function text of the functions in its column that have none	Strømvejsfunktionstekst: funktionstekst for de funktioner i dens kolonne, der ikke har nogen
+Placed by hand: X offset of its first contact from the insertion point in mm	Placeret manuelt: X-forskydning af den første kontakt fra indsætningspunktet i mm
+Placed by hand: Y offset of its first contact from the insertion point in mm	Placeret manuelt: Y-forskydning af den første kontakt fra indsætningspunktet i mm
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Pladsholderværdier KEY=værdi; KEY2=værdi (kan bruge {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Placerer et PLC-kort (I/O-modul) i en station: rack, slot, startadresser og enhedsbeskrivelse; genadresserer dets punkter
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Placerer en bro, hvor fire ledere mødes: forbindelsen kommer ind på én side og går til de tre andre, den modsatte først, derefter venstre / øverste, derefter højre / nederste
@@ -731,6 +761,7 @@ Places a symbol on a page. Without a tag the next free one is used; auxiliary co
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Placerer en kapsling (+CAB1), en enhed (-M1) eller en maskinplacering (+M1) ved en knude i føringsnettet
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Placerer kapslingstilbehør (ventilator, filter, kabelforskruning, lys, greb, PE-skinne) på en flade
 Places of the group (0 = not limited)	Gruppens pladser (0 = ubegrænset)
+Places the contact image of a coil, an overload relay or another main function below the symbol, at the bottom of the page or by hand; without place and offsets it goes back to its automatic place	Placerer kontaktspejlet for en spole, et termorelæ eller en anden hovedfunktion under symbolet, nederst på siden eller manuelt; uden placering og forskydning går det tilbage til den automatiske placering
 Places the designation of a connection point of a symbol on a side and shifts it; without side and shift it is placed automatically again	Placerer betegnelsen for et tilslutningspunkt på et symbol til venstre, til højre, over eller under det og forskyder den; uden side og forskydning placeres den automatisk igen
 Places the line-up of an enclosure in the room (3D view of all enclosures); without x and z it is placed from the plant layout or next to the other line-ups	Placerer en kapslings sammenbygning i rummet (3D-visning af alle kapslinger); uden x og z placeres den ud fra anlægslayoutet eller ved siden af de andre sammenbygninger
 Places the name and the cross reference of interruption points on a side of the arrow, or by hand at an offset from the insertion point	Placerer navnet og krydshenvisningen for afbrydelsespunkter på en side af pilen eller manuelt med en forskydning fra indsætningspunktet
@@ -760,6 +791,7 @@ Port {} is not connected	Porten {} er ikke forbundet
 Position down in metres	Position nedad i meter
 Position of the neutral fibre (0 … 1, 0: DIN 6935)	Den neutrale akses placering (0 … 1, 0: DIN 6935)
 Position right in metres	Position mod højre i meter
+Position switches: tag and the part of the way in percent, e.g. -BG1 95-100, -BG2 0-5	Positionsafbrydere: mærkning og den del af vejen i procent, f.eks. -BG1 95-100, -BG2 0-5
 Position {} / {} mm lies outside the page ({} x {} mm)	Positionen {} / {} mm ligger uden for siden ({} x {} mm)
 Potential definitions, wire defaults and wire colours	Potentialdefinitioner, standarder for forbindelser og ledningsfarver
 Potential kinds whose connections get no number, separated by commas (l, n, pe, dc_plus, dc_minus, signal)	Potentialtyper, hvis forbindelser ikke får et nummer, adskilt af kommaer (l, n, pe, dc_plus, dc_minus, signal)
@@ -809,6 +841,7 @@ Remove the scheme from the project	Fjern skemaet fra projektet
 Remove unused definitions (default: false)	Fjern ubrugte definitioner (standard: false)
 Removes a control point of the route of a wire, cable or tube, or all of them	Fjerner et støttepunkt i føringen af en ledning, et kabel eller et rør, eller dem alle
 Removes a copper bar	Fjerner en kobberskinne
+Removes a mounting plane with everything mounted on it	Fjerner et monteringsplan med alt, hvad der er monteret på det
 Removes a node (with its segments and places), segment, place, outline, bonding conductor or accessory	Fjerner en knude (med dens afsnit og placeringer), et afsnit, en placering, et omrids, en udligningsleder eller tilbehør
 Removes a parameter or formula of the template	Fjerner en parameter eller formel i skabelonen
 Removes a planned device from a segment	Fjerner en planlagt enhed fra et segment
@@ -837,6 +870,7 @@ Report scheme: its filter, sort order and columns	Rapportskema: dets filter, sor
 Reserves space over the mounting plate: kept free of routes, or for one class only	Reserverer plads over monteringspladen: holdt fri for føringer eller kun til én klasse
 Rest (mm)	Rest (mm)
 Returns a native macro made of items of a page (window macro) or of the whole page (page macro), with the symbol definitions, devices, cables and parts it uses	Returnerer en nativ makro af elementer på en side (vinduesmakro) eller af hele siden (sidemakro) med de symboldefinitioner, enheder, kabler og artikler, den bruger
+Returns the program the PLC runs in the simulation (Structured Text), its cycle time, the inputs and outputs it can name and what is wrong with it	Returnerer programmet, som PLC'en kører i simuleringen (struktureret tekst), dets cyklustid, de indgange og udgange, det kan navngive, og hvad der er galt med det
 Reuse failed searches during one routing calculation	Genbrug mislykkede søgninger under én ruteberegning
 Review the project	Gennemgå projektet
 Right side bayed (no side panel)	Højre side sammenbygget (ingen sideplade)
@@ -863,6 +897,7 @@ Saves the planned devices of a segment as a template	Gemmer et segments planlagt
 Saves the properties placed at a symbol as a placement scheme	Gemmer de egenskaber, der er placeret ved et symbol, som et placeringsskema
 Saw cut	Savsnit
 Second port as station:port	Anden port som station:port
+Seconds for the whole way (default: 1)	Sekunder for hele vejen (standard: 1)
 Segment path, e.g. Plant/Area 1	Segmentsti, f.eks. Plant/Area 1
 Segment {} already exists	Segment {} findes allerede
 Segments not to use, comma separated	Afsnit, der ikke må bruges, kommasepareret
@@ -883,7 +918,9 @@ Sets the height of the enclosure's bottom above the floor (heights of devices, t
 Sets the level (multi-level terminals) or jumper number of a terminal	Angiver etagen (etageklemmer) eller bronummeret for en klemme
 Sets the levels of the page tree (navigator, PDF bookmarks, table of contents, sorting) and what page numbers count in	Angiver sidetræets niveauer (navigator, PDF-bogmærker, indholdsfortegnelse, sortering) og inden for hvad sidenumre tælles
 Sets the numbering scheme of the wires (only the given settings) and shows it	Angiver nummereringsskemaet for forbindelserne (kun de angivne indstillinger) og viser det
+Sets the options of the simulation: whether the contacts bounce when they close. Returns the options	Indstiller simuleringens muligheder: om kontakterne preller, når de slutter. Returnerer mulighederne
 Sets the plot frame of all pages that do not choose one	Angiver plotrammen for alle sider, der ikke vælger en
+Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Angiver programmet, som PLC'en kører i simuleringen: struktureret tekst (IEC 61131-3) med projektets indgange og udgange ved navn eller adresse, timere, tællere og flanker; et tomt program overlader udgangene til det, der tvinges. Returnerer, hvad der er galt med det
 Sets the shield and the outer diameter of a cable	Angiver skærmen og den udvendige diameter for et kabel
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Angiver projektteksternes kildesprog og målsprogene (ISO 639-1-koder)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Angiver en klemrækkes reserveklemmer, og om dens tilbehør tilføjes automatisk
@@ -922,7 +959,19 @@ Shows the rules of the 3D routing and changes those given: grid, clearance, free
 Shows the rules of the field cable planning and changes those given	Viser reglerne for planlægningen af feltkabler og ændrer de angivne
 Shows the settings of the project check: checks switched off, changed message levels and accepted messages	Viser indstillingerne for projektkontrollen: kontroller, der er slået fra, ændrede meddelelsesniveauer og accepterede meddelelser
 Side of the plug the cable leaves: socket or pin (default: socket)	Stikkets side, hvor kablet går ud: socket eller pin (standard: socket)
+Side of the rack the part is mounted from: front (default) or rear (on the rear rails)	Side af racket, som delen monteres fra: front (standard) eller rear (på de bageste profiler)
 Side the connection comes from: left, right, up or down (default up)	Siden forbindelsen kommer fra: left, right, up eller down (standard up)
+Simulates the circuits of the project: plays a scenario or steps on the circuit at rest and returns what the expectations found and the state after the last step (devices with voltage, current and power, potentials, events)	Simulerer projektets kredsløb: afspiller et scenarie eller trin på kredsløbet i hvile og returnerer, hvad forventningerne gav, og tilstanden efter det sidste trin (enheder med spænding, strøm og effekt, potentialer, hændelser)
+Simulation scenarios	Simuleringsscenarier
+Simulation: assumed values	Simulering: antagne værdier
+Simulation: page in the simulated state (SVG)	Simulering: side i simuleret tilstand (SVG)
+Simulation: pages in the simulated state (PDF)	Simulering: sider i simuleret tilstand (PDF)
+Simulation: pressures and flows	Simulering: tryk og flow
+Simulation: recorded values (CSV)	Simulering: registrerede værdier (CSV)
+Simulation: scenarios	Simulering: scenarier
+Simulation: timing diagram (SVG)	Simulering: tidsdiagram (SVG)
+Simulation: voltage drop of the cables	Simulering: kablernes spændingsfald
+Simulation: voltages and currents	Simulering: spændinger og strømme
 Single-line diagrams	Enstregsdiagrammer
 Single-line pages and their multi-line counterparts	Enstregede sider og deres flerstregede modstykker
 Size of a symbol of the symbol library as a factor (1 = as drawn); its texts keep their size and connected wire ends follow	Størrelse på et symbol i symbolbiblioteket som faktor (1 = som tegnet); dets tekster beholder deres størrelse, og tilsluttede ledningsender følger med
@@ -945,6 +994,7 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	Stationsnavn (tom: utildelt)
 Station name, e.g. PLC1	Stationsnavn, f.eks. PLC1
 Station {} exists already	Stationen {} findes allerede
+Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	Trin adskilt af ; eller linjeskift: press <mærkning>, release <mærkning>, set <mærkning> on|off, wait <sekunder>, expect <mærkning> on|off|works|idle, expect <mærkning> voltage|current|power >|< <værdi>; for en variabel i PLC'en (navn eller adresse) også set <variabel> on|off|<tal>, free <variabel>, expect <variabel> on|off, expect <variabel> =|>|< <tal>; fault <mærkning> short|open|earth, repair <mærkning>, expect <mærkning> forward|reverse; for en bevægelse (dens navn) set <bevægelse> on|off|<procent>, expect <bevægelse> on|off|forward|reverse, expect <bevægelse> =|>|< <procent>
 Stock bar	Lagerstang
 Stock length of rails, ducts and busbars	Lagerlængde for skinner, kanaler og samleskinner
 Stock length of the bars	Skinnernes lagerlængde
@@ -961,11 +1011,14 @@ Switches the project options with a condition by the configurator options	Skifte
 Symbol id	Symbol-id
 Symbol ids	Symbol-id'er
 Symbol key from list_symbols	Symbolnøgle fra list_symbols
+Symbol {} draws no contact image	Symbol {} tegner intet kontaktspejl
 Symbol {} has no connection point {}	Symbolet {} har intet tilslutningspunkt {}
 Symbols, wires, texts, cable and connection definitions on schematic pages	Symboler, forbindelser, tekster, kabel- og forbindelsesdefinitioner på diagramsider
 T-connections: dot, large_dot or none	T-forbindelser: dot, large_dot eller none
 T-junction: direction of the stem; bridge: side the connection comes from (left, right, up or down)	T-stykke: stammens retning; bro: siden forbindelsen kommer fra (left, right, up eller down)
 Tag of the terminal strip, e.g. -X1	Klemrækkens betegnelse, f.eks. -X1
+Tags of the devices that move it back	Mærkninger for de enheder, der bevæger den tilbage
+Tags of the devices that move it forward while they are on or work, separated by spaces; a motor that turns in reverse moves it back	Mærkninger for de enheder, der bevæger den fremad, mens de er til eller i drift, adskilt af mellemrum; en motor, der drejer baglæns, bevæger den tilbage
 Take the cut lengths over as cable lengths	Overtag afkortningslængderne som kabellængder
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Overtager en kapsling, der er konfigureret i kapslingsproducentens konfigurator (JSON): system, størrelse, komponenter, tilbehør og udskæringer
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	Overtager tilbagemelding fra produktionen (CSV eller JSON): ordre, program, operation, element, status, afvigelser, tid, meddelelse
@@ -992,10 +1045,12 @@ The arms of a corner are one vertical and one horizontal direction, e.g. down le
 The cable definition line crosses no wire	Kabeldefinitionslinjen krydser ingen ledning
 The cable definition line has no length	Kabeldefinitionslinjen har ingen længde
 The cable has an overall shield	Kablet har en samlet skærm
+The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Kredsløbene simuleret: trykknapper, relæer, lamper og motorer med deres spændinger og strømme, scenarier med forventninger
 The classes may overlap (no collision)	Klasserne må overlappe (ingen kollision)
 The configuration (JSON)	Konfigurationen (JSON)
 The copies would leave the page	Kopierne ville komme uden for siden
 The counting step must be at least 1	Tællesteget skal være mindst 1
+The cycle time has to be between 1 and 10000 ms	Cyklustiden skal være mellem 1 og 10000 ms
 The devices do not fit onto rail {}	Enhederne passer ikke på skinnen {}
 The end: from or to	Enden: from eller to
 The feedback (CSV with header or JSON)	Tilbagemeldingen (CSV med overskriftsrække eller JSON)
@@ -1013,10 +1068,12 @@ The plinth height must not be negative	Sokkelhøjden må ikke være negativ
 The plot frame {} is in use	Plotrammen {} er i brug
 The plugin program did not answer within {} s and was stopped	Plugin-programmet svarede ikke inden for {} s og blev stoppet
 The plugin program failed: {}	Plugin-programmet mislykkedes: {}
+The program as Structured Text	Programmet som struktureret tekst
 The project has no letter codes: choose a scheme or set the codes of the classes	Projektet har ingen bogstavkoder: vælg et skema, eller angiv klassernes koder
 The rotation must be 0, 90, 180 or 270	Rotationen skal være 0, 90, 180 eller 270
 The straight line of a crossing: vertical or horizontal (default vertical)	En krydsnings lige linje: vertical eller horizontal (standard vertical)
 The text height must be at least 0.5 mm	Teksthøjden skal være mindst 0,5 mm
+The time of a motion has to be between 0.01 and 3600 s	Tiden for en bevægelse skal være mellem 0,01 og 3600 s
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Et hjørnes to arme, lodret og vandret, f.eks. down left (standard: efter lederne der, ellers down right)
 The value must be a number	Værdien skal være et tal
 The width factor must be from 0.1 to 10	Breddefaktoren skal være fra 0,1 til 10
@@ -1034,6 +1091,7 @@ Title block of the pages with this frame that do not choose one; empty: the proj
 Title block to start from when it is new (default: Standard)	Tegningshoved at tage udgangspunkt i, når det er nyt (standard: Standard)
 Tools, e.g. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120	Værktøjer, f.eks. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120
 Top edge in mm	Øverste kant i mm
+Top edge in the coordinates of the face it is parallel to, mm	Øverste kant i koordinaterne for den flade, det er parallelt med, mm
 Top edge on the face in mm	Øverste kant på fladen i mm
 Top edge on the mounting plate in mm	Øverste kant på monteringspladen i mm
 Translated line	Oversat linje
@@ -1070,6 +1128,7 @@ Unknown insulation: {}	Ukendt isolering: {}
 Unknown jump style: {}	Ukendt springstil: {}
 Unknown jumper kind: {}	Ukendt type bro: {}
 Unknown jumping wire: {}	Ukendt springende ledning: {}
+Unknown kind of mounting plane: {}	Ukendt type monteringsplan: {}
 Unknown kind: {}	Ukendt type: {}
 Unknown labels: {}	Ukendte etiketter: {}
 Unknown level: {}	Ukendt niveau: {}
@@ -1097,6 +1156,7 @@ Unknown segment: {}	Ukendt afsnit: {}
 Unknown separator: {}	Ukendt separator: {}
 Unknown setting: {}	Ukendt indstilling: {}
 Unknown shield ends: {}	Ukendte skærmender: {}
+Unknown side of a rack: {} (front or rear)	Ukendt side af et rack: {} (front eller rear)
 Unknown side {} (socket or pin)	Ukendt side {} (socket eller pin)
 Unknown side: {}	Ukendt side: {}
 Unknown state: {}	Ukendt tilstand: {}
@@ -1121,6 +1181,7 @@ Vertical pitch of the pattern in mm	Mønstrets lodrette afstand i mm
 Voltage, e.g. 400 V AC	Spænding, f.eks. 400 V AC
 What it is: motor, valve, sensor, …	Hvad det er: motor, ventil, sensor, …
 What the circuit is to do, e.g. a motor starter with overload relay	Hvad kredsen skal gøre, f.eks. en motorstarter med overbelastningsrelæ
+Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	Hvor kontaktspejle tegnes: symbol (under symbolet, standard) eller bottom (nederst på siden)
 Which line the position is on: top (first), middle or bottom (last)	Hvilken linje positionen er på: top (første), middle eller bottom (sidste)
 Who accepted it	Hvem der har accepteret den
 Whole words only	Kun hele ord
@@ -1151,6 +1212,7 @@ Z of the point in mm from the rear wall of the enclosure	Punktets Z i mm fra kap
 along needs the side auto	along kræver siden auto
 any, wires, cables or tubes	any, wires, cables eller tubes
 assignment (==), function (=), installation (++), location (+), other (#), product (-) or document (&)	assignment (==), function (=), installation (++), location (+), other (#), product (-) eller document (&)
+auto (the place of the project), symbol (below the symbol) or bottom (at the bottom of the page); drops the place by hand	auto (projektets placering), symbol (under symbolet) eller bottom (nederst på siden); fjerner den manuelle placering
 auto, above, below, left or right; drops the texts placed by hand	auto, above, below, left eller right; kasserer manuelt placerede tekster
 auto, tapped, through, rivet_nut, rivet, stud, clip or adhesive (rails: screwed or riveted)	auto, tapped, through, rivet_nut, rivet, stud, clip eller adhesive
 bare, ferrule, twin_ferrule, ring, fork, pin, blade, receptacle, or auto (as the layout sets ferrules)	bare, ferrule, twin_ferrule, ring, fork, pin, blade, receptacle eller auto (efter layoutets indstilling for terminalrør)
@@ -1181,8 +1243,11 @@ node, segment, place, outline, bond or accessory	node, segment, place, outline, 
 numbers or letters	numbers eller letters
 parallel (on roof hooks), tilted or east_west (flat roofs); freestanding: ground (on posts)	parallel (på tagkroge), tilted (skråt) eller east_west (øst-vest, flade tage); jordmonteret: ground (på stolper)
 per_section (default: a number once per section) or per_designation (&EFS/1 and &EMA/1)	per_section (standard: et nummer én gang pr. afsnit) eller per_designation (&EFS/1 og &EMA/1)
+plate (on stand-offs), partition or swing_frame	plate (på afstandsbolte), partition eller swing_frame
 plate, door, left, right, rear, roof or bottom	plate, door, left, right, rear, roof eller bottom
+plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)	plate, door, left, right, rear, roof, bottom eller en side af et monteringsplan (plane1a, plane1b)
 plug_in, saddle or wire	plug_in, saddle eller wire
+plug_in, saddle, wire or busbar	plug_in, saddle, busbar eller wire
 profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp or canopen	profinet, ethercat, ethernet_ip, profibus_dp, modbus_tcp eller canopen
 project, page, device, function, terminal, plc or cable	project, page, device, function, terminal, plc eller cable
 project, page, device, function, terminal, plc, cable or part	project, page, device, function, terminal, plc, cable eller part
@@ -1205,6 +1270,7 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} exists already: pass merge to make both one identifier	{} findes allerede: angiv merge for at samle begge til én betegnelse
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammenbygget på sin højre side
 {} has no enclosure system; give one	{} har intet kapslingssystem; angiv et
+{} has no mounting plane {}	{} har intet monteringsplan {}
 {} is a built-in frame; give the frame a new name	{} er en indbygget ramme; giv rammen et nyt navn
 {} is a built-in title block; give the title block a new name	{} er et indbygget tegningshoved; giv tegningshovedet et nyt navn
 {} is a room already	{} er allerede et rum

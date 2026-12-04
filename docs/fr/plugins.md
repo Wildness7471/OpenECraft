@@ -149,6 +149,30 @@ attribuée (propriété `device.letter_class`), par un symbole utilisateur ou pa
 de produits de leur article ; la vérification signale un appareil d'une classe que le
 projet ne connaît pas.
 
+Un **modèle d'appareil** dit à la simulation ce qu'est un symbole placé dans le circuit :
+les chemins entre ses points de connexion (contacts, charges, sources) et ce qui actionne
+son appareil. C'est une fonction du symbole placé vers sa `Shape`, `None` pour un symbole
+qu'il ne connaît pas :
+
+```rust
+use openecraft_api::DeviceModel;
+use openecraft_core::parts::FnKind;
+use openecraft_core::simulation::{Drive, Path, Shape};
+
+reg.device_model(DeviceModel::new("beacons", "Beacons of company X", |_, symbol, _| {
+    let lamp = Shape::new(FnKind::Signal, vec![Path::Load { a: 0, b: 1 }], Drive::None);
+    (symbol.sym == "x_beacon").then(|| Shape { power: Some(12.0), voltage: Some(24.0), ..lamp })
+}));
+```
+
+La simulation interroge d'abord le modèle enregistré en dernier, de sorte qu'un plugin
+peut remplacer ce qu'un modèle intégré fait d'un symbole (plugin `simulation` :
+`contacts`, `switches`, `protective_devices`, `loads`, `sources`, `passing_devices`).
+`power` (W) et `voltage` (V) valent là où le projet n'a pas de données de l'appareil. La
+commande `simulate`, la vérification *Scénarios de simulation*, les rapports de la
+simulation et l'outil `simulation_step` construisent le circuit avec les modèles de tous
+les plugins activés.
+
 ## Plugins externes
 
 Un plugin externe est un programme dans n'importe quel langage, dans un dossier à lui :
@@ -192,13 +216,14 @@ l'hôte en cours d'exécution prend en charge (`PROJECT_FEATURES` dans `openecra
 chaque entrée y est décrite avec les données qu'elle concerne, par exemple
 `directional_pin_contacts`, `explicit_wire_junctions`,
 `directed_junction_paths`, `fluid_port_roles`, `wire_hide_labels` et
-`scoped_connections`. Les importateurs peuvent exiger des fonctionnalités avant de renvoyer
+`scoped_connections` ; avec `simulation_scenarios`, le projet conserve les scénarios de la
+simulation (`simulation.scenarios`). Les importateurs peuvent exiger des fonctionnalités avant de renvoyer
 un projet modifié ; utiliser une CLI séparée et plus récente ne donne pas ces
 fonctionnalités à un éditeur plus ancien.
 
 | Requête | Réponse |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes` ; les schémas de codes lettres ne sont que des données, aucune requête ne suit) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect"}], "checks": [{"name", "title", "scope"}], "reports": [{"name", "title", "keywords": ["…"]}], "exporters": [{"name", "title", "extension", "params"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes` ; les schémas de codes lettres ne sont que des données, aucune requête ne suit) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` seulement si la commande l'a modifié |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` facultatifs ; `page` seul désigne la page, une page que le projet n'a pas ne désigne rien |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` facultatif, un par ligne (`null` : aucun) : où mène la ligne, un lien sur la page de rapport et dans le PDF ; `item` facultatif, une page que le projet n'a pas ne mène nulle part |
@@ -209,6 +234,21 @@ fonctionnalités à un éditeur plus ancien.
 
 Types de paramètres : `str`, `int`, `num`, `bool`, `ids` (liste d'identifiants d'éléments),
 `points` (liste de `[x, y]` en mm), `object` (objet JSON). `required` vaut `true` par défaut.
+
+Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
+représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),
+le `drive` (`none`, `hand`, `sensor`, `overload`, `protection` ou `coil` : ses charges
+sont la bobine qui actionne l'appareil), `latching` pour un appareil actionné à la main
+qui reste où il a été mis, et les `paths` entre points de connexion, chacun donné par son
+indice ou sa désignation : `{"type": "pole", "a": "13", "b": "14", "closes": true}` (un
+contact, fermé tant que l'appareil est activé, avec `"closes": false` tant qu'il est
+désactivé), `{"type": "link", "a", "b"}` (toujours conducteur),
+`{"type": "load", "a", "b"}`, `{"type": "source", "plus", "minus"}` et
+`{"type": "diode", "anode", "cathode"}` (conducteur de l'anode vers la cathode
+seulement). `power` (W) et `voltage` (V) valent là où le projet n'a pas de données de
+l'appareil. Un symbole dont le
+modèle ne trouve pas les points de connexion est laissé aux autres modèles ; aucune
+requête ne suit.
 
 Une commande qui répond par une erreur laisse le projet inchangé, dans l'éditeur et le
 serveur MCP aussi.
@@ -439,7 +479,7 @@ invalide ou non connectée n'a pas de chemin suivi.
 
 ### Voies complètes de modules d'automate
 
-La fonctionnalité de projet `multi_channel_plc` annonce `UserSymbol.plc_channels`, exposé aussi par `list_symbols`. Chaque définition de voie contient une `key` stable, un `index` directionnel à partir de zéro, une direction `input` facultative, `analog`, `data_type`, `designation`, des `pins` physiques à partir de zéro et une `signal_pin` facultative. Les métadonnées `plc_channel` existantes à une seule voie restent prises en charge.
+La fonctionnalité de projet `multi_channel_plc` annonce `UserSymbol.plc_channels`, exposé aussi par `list_symbols`. Chaque définition de voie contient une `key` stable, un `index` directionnel à partir de zéro, une direction `input` facultative, `analog`, `data_type`, `designation`, des `pins` physiques à partir de zéro et une `signal_pin` facultative. Les métadonnées `plc_channel` existantes à une seule voie restent prises en charge. Un point de connexion API seul sans voies (`plc_in`, `plc_out`, `plc_ai`, `plc_ao` et leurs copies) indique sa direction et son signal dans `UserSymbol.plc_point` : `digital_input`, `digital_output`, `analog_input` ou `analog_output`, exposé aussi par `list_symbols`.
 
 Les valeurs d'instance des voies utilisent les clés de propriété à partir de un `function.plc_address[1]`, `function.plc_symbol[1]`, `function.plc_comment[1]` et `function.plc_data_type[1]`. Les définitions de bibliothèque devraient laisser vides les adresses configurées et les noms de signaux. Les blocs de propriétés peuvent référencer ces clés pour afficher la configuration courante. `get_plc_points` renvoie une ligne par voie avec ses indices de broches physiques ; `set_plc_channel` modifie une voie à l'aide d'un identifiant de symbole et d'un indice de voie à partir de zéro. Les clés de ligne des tableaux d'automate utilisent `symbol_id:channel_index` pour les modules complets et conservent les identifiants de symbole numériques pour les anciens points uniques. Les voies vides et sans direction sont exclues des exports de variables d'automate.
 
@@ -464,6 +504,8 @@ Utilisez `add_enclosure` / `set_enclosure` avec `assembly:true`, `place_mounting
 La fonctionnalité `individual_panel_terminals` ajoute `PanelItem.terminal` : une désignation non vide lie une empreinte et son propre article à une borne d'un bornier. Vide conserve l'implantation du bornier entier. Les points physiques, les maillages, le câblage virtuel et les extrémités de câble 3D résolvent chaque borne séparément ; des placements répétés ambigus ne sélectionnent pas un élément arbitraire. Les articles sélectionnés propres à une fonction pilotent aussi l'implantation des borniers. `place_panel_device` crée un appareil ou une borne aux dimensions explicites ; `set_panel_item` peut modifier sa désignation de borne. `get_panel_points` expose les points physiques générés ou exacts par l'API commune.
 
 La fonctionnalité `explicit_panel_geometry` conserve `PanelItem.single_part` : l'empreinte ne représente que son propre article de catalogue, même sans désignation de borne. Des dimensions de catalogue manquantes peuvent générer des points de raccordement non exacts à l'aide de l'empreinte de l'instance, sans réécrire le catalogue. Plusieurs vues physiques ne se résolvent par l'article sélectionné que s'il est unique. `Enclosure.no_implicit_plate` supprime la plaque par défaut, tandis que `mounting_origin: [x,y,z]` donne une référence explicite de face de montage en coordonnées de l'enveloppe. Les ensembles ouverts prennent par défaut la référence zéro et toute l'étendue du canevas ; leurs espaces de cheminement n'ont pas de parois d'armoire. Les commandes d'ajout/de réglage d'enveloppe exposent `implicit_plate`, `mounting_origin` (objet avec x/y/z ; vide réinitialise) `mounting_size` (objet avec width/height pour une plaque qui n'est pas centrée ; vide réinitialise) et `door_hinge` (`left` ou `right`, le bord où la porte est articulée, vue de face), et les commandes de placement/de modification d'appareil exposent `single_part`. Les plaques explicites apportent leur propre article à la nomenclature.
+
+La fonctionnalité `mounting_planes` conserve `Enclosure.planes`, les plans de montage d'une armoire (`id`, `name`, `kind` `plate`, `partition` ou `swing_frame`, la face `base` à laquelle ils sont parallèles, `x`, `y`, `w`, `h`, `distance`, `thickness`, `part`, `standoff` (vide : l'entretoise du catalogue de la longueur de `distance`), `hinge`), et la valeur de face `{"Plane":[id, side]}` des éléments situés sur le côté 0 ou 1 d'un tel plan ; leurs coordonnées sont mesurées sur la tôle telle que ce côté est vu. Utilisez `add_mounting_plane`, `set_mounting_plane`, `remove_mounting_plane` et `list_mounting_planes`, ainsi que les clés de face `plane1a`, `plane1b`, … partout où une commande prend une `face` ; `mount_in_rack` prend `side` `rear` pour les montants arrière d'une baie 19 pouces. Un hôte sans cette fonctionnalité ne peut pas lire un projet qui utilise des plans de montage.
 
 
 La fonctionnalité `cached_impossible_routes` ajoute `layout.routing.reuse_failed_searches` (false par défaut), exposé aussi par la commande `routing_rules`. Un projet peut explicitement conserver les résultats de recherches anticipées impossibles après des changements de remplissage des goulottes, au lieu de répéter des recherches exhaustives. Les projets ordinaires gardent le comportement de nouvelle tentative existant. Les chemins réussis mis en cache exigent toujours les contrôles de capacité et de distance.

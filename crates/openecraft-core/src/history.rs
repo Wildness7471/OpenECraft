@@ -192,6 +192,28 @@ impl History {
         self.group.is_some()
     }
 
+    /// Makes `prj` part of the committed state without an undo step of its own: changes
+    /// that follow from the last one (pages of report blocks that follow the project),
+    /// so that undo takes both back at once. A new state (it is not the one saved).
+    pub fn amend(&mut self, prj: &Project) {
+        let ops: Vec<Op> = crate::engine::diff(self.engine.project(), prj).into_iter().map(Op::Typed).collect();
+        let joins = self.engine.undo_steps(self.client) > 0;
+        let txn = Txn::new(self.client, self.origin, "amend", self.time_ms, ops);
+        if !matches!(self.engine.apply(txn), Ok(Some(_))) {
+            return;
+        }
+        if !joins {
+            // Nothing to join: the change is the first step.
+            self.stepped(true);
+            return;
+        }
+        self.engine.join_last(self.client);
+        self.state = self.new_state();
+        self.redo.clear();
+        self.rev += 1;
+        self.record();
+    }
+
     fn new_state(&mut self) -> u64 {
         self.next_state += 1;
         self.next_state - 1

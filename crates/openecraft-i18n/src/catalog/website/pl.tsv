@@ -28,7 +28,6 @@ All of it is in the current release and described in the documentation.	Wszystko
 Answers about OpenECraft: is it free, where does it run, can it read EPLAN and DWG data, does it work offline, and is it ready for real projects?	Odpowiedzi o OpenECraft: czy jest bezpłatny, gdzie działa, czy czyta dane EPLAN i DWG, czy działa offline i czy nadaje się do prawdziwych projektów?
 Arrangement drawing of equipment	Rysunek rozmieszczenia urządzeń
 Ask questions, show your projects and talk with other users and the developers on the Discord server of the project.	Zadawaj pytania, pokazuj swoje projekty i rozmawiaj z innymi użytkownikami i twórcami na serwerze Discord projektu.
-Aspect	Aspekt
 Aspects and their signs	Aspekty i ich znaki
 At a glance	W skrócie
 AutoCAD Electrical adds electrical controls design to AutoCAD. OpenECraft is a program of its own for the same work: device-oriented schematics, reports and the panel in 3D, free and on any operating system. It is young, and this page says where.	AutoCAD Electrical dodaje do AutoCAD projektowanie elektryczne. OpenECraft to samodzielny program do tej samej pracy: schematy zorientowane na urządzenia, raporty i szafa w 3D, bezpłatnie i w każdym systemie operacyjnym. Jest młody, a ta strona mówi, w czym.
@@ -53,6 +52,7 @@ Choose a file first	Najpierw wybierz plik
 Circuit diagram	Schemat elektryczny
 Circuits as a single-line diagram	Obwody jako schemat jednokreskowy
 Classes of objects and their letter codes	Klasy obiektów i ich kody literowe
+Click a push button or a switch, on the page or in the list. A scenario plays its steps and tells whether the circuit did what it expects.	Kliknij przycisk lub łącznik, na stronie albo na liście. Scenariusz odtwarza swoje kroki i mówi, czy obwód zrobił to, czego oczekuje.
 Click to explore the panel	Kliknij, aby obejrzeć szafę
 Click to work in the editor	Kliknij, aby pracować w edytorze
 Climate of the enclosure	Klimat szafy
@@ -387,6 +387,8 @@ Short guides for common tasks in OpenECraft: terminal diagram, wire list, bill o
 Short guides for the documents a control cabinet needs. Each opens the live demo at the step it describes, so you can try it before you install anything.	Krótkie poradniki do dokumentów, których potrzebuje szafa sterownicza. Każdy otwiera demo na żywo na opisywanym kroku, więc możesz go wypróbować, zanim cokolwiek zainstalujesz.
 Short guides: terminal diagram, wire list, bill of materials, DXF and DWG export.	Krótkie poradniki: schemat zacisków, lista przewodów, zestawienie materiałów, eksport DXF i DWG.
 Sign	Znak
+Simulate	Symuluj
+Simulate runs the circuit: press its push buttons and watch relays, lamps, the motor and the PLC react.	Symulacja uruchamia obwód: naciskaj przyciski i obserwuj, jak reagują przekaźniki, lampki, silnik i PLC.
 Single functions of OpenECraft for a value or a file of your own. They run in your browser with the code of the editor: nothing is uploaded, and nothing needs an account.	Pojedyncze funkcje OpenECraft dla własnej wartości lub własnego pliku. Działają w Twojej przeglądarce na kodzie edytora: nic nie jest przesyłane i nic nie wymaga konta.
 Single-phase or DC	Jednofazowy lub DC
 Size of the drawing	Rozmiar rysunku
