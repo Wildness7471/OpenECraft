@@ -282,7 +282,14 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {},
+ "ready": {
+  "feat/device-names": {
+   "at": 1796379981.4217138,
+   "lane": "B",
+   "on": {},
+   "sha": "f642be87b00e575ef1a8367ebea31ca9a861a1f9"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
