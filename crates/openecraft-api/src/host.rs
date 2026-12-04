@@ -342,7 +342,7 @@ impl Plugins {
                     None => Ok(()),
                 }
                 .and_then(|()| body(&mut ctx, &Args(args)));
-                // The ids of new devices are part of the step (`device_ids`), not a leftover of it; they change the fields beside the pages only.
+                // The ids of new devices are part of the step (`names`), not a leftover of it; they change the fields beside the pages only.
                 if sync_ids {
                     result = result.and_then(|v| ctx.beside_pages().edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
                 }

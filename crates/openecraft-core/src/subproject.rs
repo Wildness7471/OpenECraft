@@ -274,7 +274,7 @@ fn take_rows(prj: &mut Project, sub: &Project, inserted: &BTreeSet<u64>, moved: 
     let prop = |id: crate::properties::PropId| sub_schema.by_id(id).and_then(|d| schema.by_name(&d.key)).map(|d| d.id);
     // The object of the project each object of the subproject is now.
     let mut object: BTreeMap<u64, u64> = inserted.iter().map(|&id| (id, moved.get(&id).copied().unwrap_or(id))).collect();
-    for (tag, id) in &sub.device_ids {
+    for (tag, id) in &sub.names {
         if let Some(now) = prj.device_id(tag) {
             object.insert(*id, now);
         }

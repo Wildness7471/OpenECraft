@@ -93,22 +93,24 @@ impl<'a> Texts<'a> {
 impl Project {
     /// Gives the devices of the rows read from a file their tags, built from the rows of the
     /// structure identifiers; the rows of cables and harnesses only repeat their tags, which
-    /// the objects keep. An id `device_ids` has already (an old file with both) stays. A row
+    /// the objects keep. An id `names` has already (an old file with both) stays. A row
     /// that names a structure row the file lacks (a merge lost it) gives its id to the one
     /// device tag with that name that has no id yet; with none or several, the id stays with the
     /// stand-in text of the missing row ([`missing_row_text`]) and `verify` lists it.
     pub(crate) fn resolve_names(&mut self) {
-        let rows = std::mem::take(&mut self.names.0);
+        let rows = std::mem::take(&mut self.stored_names.0);
         if rows.is_empty() {
             return;
         }
         let texts = Texts::of(&self.structures);
-        let known: std::collections::HashSet<u64> = self.device_ids.values().copied().collect();
-        let (lost, whole): (Vec<&ObjectName>, Vec<&ObjectName>) = rows.iter().filter(|r| r.kind == Kind::Device && !known.contains(&r.id)).partition(|r| !r.is_irregular() && r.structure.iter().any(|id| !texts.0.contains_key(id)));
+        let known: std::collections::HashSet<u64> = self.names.values().copied().collect();
+        let (lost, mut whole): (Vec<&ObjectName>, Vec<&ObjectName>) = rows.iter().filter(|r| r.kind == Kind::Device && !known.contains(&r.id)).partition(|r| !r.is_irregular() && r.structure.iter().any(|id| !texts.0.contains_key(id)));
+        // Equal names with two ids (merged files, offline edits) are joined to the lower id (plan 2.2 decision 10).
+        whole.sort_by_key(|r| r.id);
         for row in whole {
-            self.device_ids.entry(row.tag(&texts)).or_insert(row.id);
+            self.names.entry(row.tag(&texts)).or_insert(row.id);
         }
-        let mut free: Vec<String> = self.device_tags().into_iter().filter(|t| !self.device_ids.contains_key(*t)).map(String::from).collect();
+        let mut free: Vec<String> = self.device_tags().into_iter().filter(|t| !self.names.contains_key(*t)).map(String::from).collect();
         let mut claimed = std::collections::HashSet::new();
         for row in lost {
             let mut matching = free.iter().filter(|t| t.ends_with(&row.name));
@@ -118,7 +120,7 @@ impl Project {
             };
             if claimed.insert(tag.clone()) {
                 free.retain(|t| *t != tag);
-                self.device_ids.entry(tag).or_insert(row.id);
+                self.names.entry(tag).or_insert(row.id);
             }
         }
     }
@@ -141,11 +143,6 @@ impl Stored {
     pub fn skip(&self) -> bool {
         Rows::stored_names().is_none_or(|rows| rows.is_empty())
     }
-}
-
-/// For `skip_serializing_if` of `Project::device_ids`: the store form writes the names instead.
-pub fn skip_ids<T>(ids: &std::collections::BTreeMap<String, T>) -> bool {
-    ids.is_empty() || Rows::stored_names().is_some()
 }
 
 impl Serialize for Stored {

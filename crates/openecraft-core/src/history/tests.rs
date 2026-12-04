@@ -433,7 +433,7 @@ fn a_known_commit_of_one_symbol_compares_no_device_table_or_other_page() {
     let (mut prj, at) = large_with_ids();
     let sym = prj.pages[at].symbols[0].id;
     let tags = prj.pages[at].symbols.len();
-    assert!(prj.devices.len() + prj.device_ids.len() > 20 * tags, "the project has too few devices to tell");
+    assert!(prj.devices.len() + prj.names.len() > 20 * tags, "the project has too few devices to tell");
     let mut h = History::new(&prj);
     let op = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(41.0, 7.0))).unwrap());
     op.apply(&mut prj).unwrap();
@@ -456,7 +456,7 @@ fn a_known_commit_keeps_the_ids_of_devices_its_ops_retag_or_add() {
     let op = Op::Typed(TypedOp::set(&prj, s.id, PropRef::SymbolTag, Value::Text("-K9001".into())).unwrap());
     op.apply(&mut prj).unwrap();
     known_step(&mut h, &mut prj, vec![op]);
-    assert!(!prj.device_ids.contains_key(&s.tag) && prj.device_ids.contains_key("-K9001"));
+    assert!(!prj.names.contains_key(&s.tag) && prj.names.contains_key("-K9001"));
     let retagged = prj.clone();
     // A new symbol with a tag of its own.
     let mut new = s.clone();
@@ -466,7 +466,7 @@ fn a_known_commit_keeps_the_ids_of_devices_its_ops_retag_or_add() {
     let op = Op::Typed(TypedOp::create(&prj, page, Object::Symbol(Box::new(new))));
     op.apply(&mut prj).unwrap();
     known_step(&mut h, &mut prj, vec![op]);
-    assert!(prj.device_ids.contains_key("-K9002"));
+    assert!(prj.names.contains_key("-K9002"));
     let added = prj.clone();
     h.undo(&mut prj);
     assert_eq!(prj, retagged);
@@ -493,7 +493,7 @@ fn a_known_commit_that_sets_a_field_naming_devices_compares_the_device_tables() 
     field.apply(&mut prj).unwrap();
     moved.apply(&mut prj).unwrap();
     known_step(&mut h, &mut prj, vec![field, moved]);
-    assert!(prj.device_ids.contains_key("-X9001"));
+    assert!(prj.names.contains_key("-X9001"));
     let after = prj.clone();
     h.undo(&mut prj);
     assert_eq!(prj, before);

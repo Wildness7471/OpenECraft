@@ -31,14 +31,14 @@ impl Project {
         ids.extend(f.nodes.iter().map(|x| x.id).chain(f.segments.iter().map(|x| x.id)).chain(f.outlines.iter().map(|x| x.id)));
         ids.extend(f.bonds.iter().map(|x| x.id).chain(f.accessories.iter().map(|x| x.id)));
         ids.extend(self.model_options.ids());
-        ids.extend(self.device_ids.values());
+        ids.extend(self.names.values());
         ids.extend(self.structures.segments.iter().map(|s| s.id).filter(|id| *id != 0));
         ids
     }
 
     /// The hidden id of the device with `tag`.
     pub fn device_id(&self, tag: &str) -> Option<u64> {
-        self.device_ids.get(tag).copied()
+        self.names.get(tag).copied()
     }
 
     /// Tags that name a device: placed, unplaced and of the cabinet layouts.
@@ -51,7 +51,7 @@ impl Project {
     /// over.
     pub(crate) fn device_ids_current(&self) -> bool {
         let tags = self.device_tags();
-        tags.len() == self.device_ids.keys().filter(|t| crate::model::names::lost_rows(t).is_empty()).count() && tags.iter().all(|t| self.device_ids.contains_key(*t)) && !self.has_dead_rows() && self.structure_ids_current()
+        tags.len() == self.names.keys().filter(|t| crate::model::names::lost_rows(t).is_empty()).count() && tags.iter().all(|t| self.names.contains_key(*t)) && !self.has_dead_rows() && self.structure_ids_current()
     }
 
     /// Whether property rows of objects that are gone are left (see [`Project::sync_device_ids`]).
@@ -76,13 +76,14 @@ impl Project {
         self.sync_structure_ids();
         let tags: BTreeSet<String> = self.device_tags().into_iter().map(String::from).collect();
         // The id of a name whose structure row the file lacks stays (`verify` lists it): its values stay with it.
-        self.device_ids.retain(|t, _| tags.contains(t) || !crate::model::names::lost_rows(t).is_empty());
+        self.names.retain(|t, _| tags.contains(t) || !crate::model::names::lost_rows(t).is_empty());
         for tag in tags {
-            if !self.device_ids.contains_key(&tag) {
+            if !self.names.contains_key(&tag) {
                 let id = self.new_id();
-                self.device_ids.insert(tag, id);
+                self.names.insert(tag, id);
             }
         }
+        self.adopt_device_ids();
         // The values of an object that is gone go with it; those of a removed definition
         // or of a property this version does not know stay, hidden.
         if self.has_dead_rows() {
@@ -90,6 +91,33 @@ impl Project {
             let known: BTreeSet<_> = self.property_rows.props().into_iter().filter(|p| crate::schema::Schema::of(self).by_id(*p).is_some()).collect();
             self.property_rows.retain_objects(|id| live.contains(&id), |p| known.contains(&p));
         }
+    }
+
+    /// Keeps the rows of the four device tables under the ids `names` has for their tags.
+    pub(crate) fn adopt_device_ids(&mut self) {
+        let ids = &self.names;
+        let (devices, strips, plugs, cards) = (&mut self.devices, &mut self.strips, &mut self.plugs, &mut self.plc_cards);
+        for (tag, id) in ids {
+            devices.set_id(tag, *id);
+            strips.set_id(tag, *id);
+            plugs.set_id(tag, *id);
+            cards.set_id(tag, *id);
+        }
+    }
+
+    /// Keeps the rows of `tag` in the four device tables under the id `names` has for it.
+    pub(crate) fn adopt_device_id(&mut self, tag: &str) {
+        let Some(id) = self.names.get(tag).copied() else { return };
+        self.devices.set_id(tag, id);
+        self.strips.set_id(tag, id);
+        self.plugs.set_id(tag, id);
+        self.plc_cards.set_id(tag, id);
+    }
+
+    /// Whether every row of the four device tables is kept under the id of its tag.
+    pub fn device_tables_agree(&self) -> bool {
+        let id = |t: &str| self.names.get(t).copied();
+        self.devices.ids_agree(id) && self.strips.ids_agree(id) && self.plugs.ids_agree(id) && self.plc_cards.ids_agree(id)
     }
 
     /// The project as it is written: with the ids of all its devices.

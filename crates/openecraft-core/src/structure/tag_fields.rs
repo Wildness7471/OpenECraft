@@ -85,11 +85,11 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
             f(Kind::Device, &mut e.device);
         }
     }
-    rekey(&mut prj.devices, Kind::Device, f, |_, _| {});
-    rekey(&mut prj.strips, Kind::Device, f, |_, _| {});
-    rekey(&mut prj.plugs, Kind::Device, f, |_, _| {});
-    rekey(&mut prj.plc_cards, Kind::Device, f, |_, _| {});
-    rekey(&mut prj.device_ids, Kind::Device, f, |_, _| {});
+    rekey_rows(&mut prj.devices, Kind::Device, f);
+    rekey_rows(&mut prj.strips, Kind::Device, f);
+    rekey_rows(&mut prj.plugs, Kind::Device, f);
+    rekey_rows(&mut prj.plc_cards, Kind::Device, f);
+    rekey_names(&mut prj.names, f);
     for d in prj.devices.values_mut() {
         for key in ["device.material_owner", "device.driven_by"] {
             if let Some(v) = d.values.get_mut(key) {
@@ -232,6 +232,44 @@ fn rekey<V>(map: &mut BTreeMap<String, V>, kind: Kind, f: &mut dyn FnMut(Kind, &
             None => {
                 map.insert(to, v);
             }
+        }
+    }
+}
+
+/// [`rekey`] for the names of the devices: a moved name keeps its id; one that exists under the new tag stays.
+fn rekey_names(table: &mut crate::model::name_table::NameTable, f: &mut dyn FnMut(Kind, &mut String)) {
+    let mut renamed = Vec::new();
+    let mut to = String::new();
+    for key in table.keys() {
+        to.clone_from(key);
+        f(Kind::Device, &mut to);
+        if to != *key {
+            renamed.push((key.clone(), to.clone()));
+        }
+    }
+    let moved: Vec<(String, u64)> = renamed.into_iter().filter_map(|(key, to)| Some((to, table.remove(&key)?))).collect();
+    for (to, id) in moved {
+        if !table.contains_key(&to) {
+            table.insert(to, id);
+        }
+    }
+}
+
+/// [`rekey`] for the rows of a table by device: a moved row keeps its id.
+fn rekey_rows<V>(table: &mut crate::model::ByDevice<V>, kind: Kind, f: &mut dyn FnMut(Kind, &mut String)) {
+    let mut renamed = Vec::new();
+    let mut to = String::new();
+    for key in table.keys() {
+        to.clone_from(key);
+        f(kind, &mut to);
+        if to != *key {
+            renamed.push((key.clone(), to.clone()));
+        }
+    }
+    let moved: Vec<(String, u64, V)> = renamed.into_iter().filter_map(|(key, to)| table.remove_with_id(&key).map(|(id, v)| (to, id, v))).collect();
+    for (to, id, v) in moved {
+        if !table.contains_key(&to) {
+            table.insert_with_id(to, id, v);
         }
     }
 }

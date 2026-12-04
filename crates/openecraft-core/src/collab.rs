@@ -886,8 +886,8 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     out.next_id = mine.next_id;
     out.client = mine.client;
     // Devices added without the project lock keep their ids; theirs win on a clash.
-    for (tag, id) in &mine.device_ids {
-        out.device_ids.entry(tag.clone()).or_insert(*id);
+    for (tag, id) in &mine.names {
+        out.names.entry(tag.clone()).or_insert(*id);
     }
     // The same for the identifiers of pages added without the lock: one row each, theirs keeps its id.
     out.structures.join(&theirs.structures, &mine.structures);
@@ -960,8 +960,8 @@ fn with_data(out: &mut Project, src: &Project) {
         review: _,
         inspection: _,
         clients,
-        device_ids,
-        names: _,
+        names,
+        stored_names: _,
         property_rows,
         extra,
         next_id: _,
@@ -1013,7 +1013,7 @@ fn with_data(out: &mut Project, src: &Project) {
     out.model_options = model_options.clone();
     out.integration = integration.clone();
     out.clients = clients.clone();
-    out.device_ids = device_ids.clone();
+    out.names = names.clone();
     out.property_rows = property_rows.clone();
     out.extra = extra.clone();
     out.check_settings = check_settings.clone();
@@ -1080,8 +1080,8 @@ fn same_data(a: &Project, b: &Project) -> bool {
         review: _,
         inspection: _,
         clients,
-        device_ids: _,
         names: _,
+        stored_names: _,
         property_rows: _,
         extra,
         next_id: _,
