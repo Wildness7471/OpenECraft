@@ -145,10 +145,11 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     if !prj.device_tables_agree() {
         push(Severity::Warning, tr("Rows of the device tables are not kept under the ids of their device names").to_string(), None, true);
     }
-    if !prj.device_refs_agree() {
+    let (devices_agree, cables_agree) = prj.refs_agree();
+    if !devices_agree {
         push(Severity::Warning, tr("A symbol shows a tag other than the name of its device").to_string(), None, true);
     }
-    if !prj.cable_refs_agree() {
+    if !cables_agree {
         push(Severity::Warning, tr("A wire or cable definition shows a tag other than the name of its cable").to_string(), None, true);
     }
 
@@ -250,7 +251,7 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
         prj.adopt_device_ids();
         done.push(tr("Rows of the device tables moved under the ids of their device names").to_string());
     }
-    let (devices, cables) = (prj.device_refs_agree(), prj.cable_refs_agree());
+    let (devices, cables) = prj.refs_agree();
     if !devices || !cables {
         prj.bind_devices();
     }

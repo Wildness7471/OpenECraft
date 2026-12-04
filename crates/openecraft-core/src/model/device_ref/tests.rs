@@ -674,3 +674,40 @@ fn id_and_text_of_cables_agree_after_every_step_of_a_random_run() {
         assert!(all_agree(history.committed()), "committed after step {step}");
     }
 }
+
+fn cable_symbol_on(prj: &mut Project, tag: &str) {
+    let mut s = symbols(prj).find(|s| !s.tag.is_empty() && !s.is_cable_symbol()).unwrap().clone();
+    s.id = prj.new_id();
+    s.set_tag(tag);
+    s.values.insert("function.cable".into(), tag.into());
+    prj.pages[0].symbols.push(s);
+    prj.sync_device_ids();
+}
+
+#[test]
+fn a_cable_symbol_follows_the_row_of_its_cable_in_tag_and_value() {
+    let mut prj = cabled_project();
+    cable_symbol_on(&mut prj, "-WT1");
+    let id = cable_id(&prj, "-WT1");
+    assert_eq!(symbols(&prj).filter(|s| s.is_cable_symbol() && s.cable_ref.id() == Some(id)).count(), 1);
+    assert!(symbols(&prj).filter(|s| s.is_cable_symbol()).all(|s| s.device.id().is_none()));
+    assert!(all_agree(&prj));
+    prj.cables.iter_mut().find(|c| c.id == id).unwrap().tag = "-WT1X".into();
+    assert!(!prj.cable_refs_agree());
+    prj.settle_device_refs();
+    assert!(all_agree(&prj));
+    let s = symbols(&prj).find(|s| s.cable_ref.id() == Some(id)).unwrap();
+    assert_eq!((s.tag.as_str(), s.values["function.cable"].as_str()), ("-WT1X", "-WT1X"));
+    assert!(s.is_cable_symbol());
+}
+
+#[test]
+fn a_symbol_that_stopped_being_a_cable_symbol_is_unbound_from_the_cable() {
+    let mut prj = cabled_project();
+    cable_symbol_on(&mut prj, "-WT2");
+    let s = prj.pages[0].symbols.last_mut().unwrap();
+    s.values.insert("function.cable".into(), "-WT1".into());
+    prj.settle_device_refs();
+    assert!(symbols(&prj).all(|s| s.is_cable_symbol() || s.cable_ref.id().is_none()));
+    assert!(all_agree(&prj));
+}

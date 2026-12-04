@@ -1353,6 +1353,10 @@ pub struct SymbolInst {
     /// The hidden id of the device of `tag`, in memory only (roadmap 2.2b PR 3).
     #[serde(skip)]
     pub device: device_ref::DeviceRef,
+    /// The hidden id of the cable of a cable symbol ([`SymbolInst::is_cable_symbol`]), in memory
+    /// only; a cable symbol has no device.
+    #[serde(skip)]
+    pub cable_ref: device_ref::CableRef,
     /// Symbol specific designation: terminal number, potential name, PLC address,
     /// interruption point name, ...
     pub label: String,
@@ -1462,6 +1466,7 @@ impl SymbolInst {
     pub fn set_tag(&mut self, tag: impl Into<String>) {
         self.tag = tag.into();
         self.device = Default::default();
+        self.cable_ref = Default::default();
     }
 
     /// Whether the symbol shows the tag of a cable (its `function.cable` value is its tag):
@@ -1589,6 +1594,7 @@ impl Default for SymbolInst {
             mirror: false,
             tag: String::new(),
             device: Default::default(),
+            cable_ref: Default::default(),
             label: String::new(),
             function_text: String::new(),
             pins: Vec::new(),

@@ -209,9 +209,13 @@ fn cable(f: &mut dyn FnMut(Kind, &mut String), text: &mut String, r: &mut crate:
 
 fn symbol(s: &mut SymbolInst, f: &mut dyn FnMut(Kind, &mut String)) {
     let cable = s.values.get("function.cable").is_some_and(|v| *v == s.tag);
+    let before = cable.then(|| s.tag.clone());
     f(if cable { Kind::Cable } else { Kind::Device }, &mut s.tag);
     if let Some(v) = s.values.get_mut("function.cable") {
         f(Kind::Cable, v);
+    }
+    if before.is_some_and(|b| b != s.tag) {
+        s.cable_ref = Default::default();
     }
 }
 
