@@ -972,6 +972,29 @@ mod queries {
     }
 
     #[test]
+    fn revision_changes_match_a_fresh_build_after_a_release_was_taken_back() {
+        use openecraft_core::revision::{self, State};
+        let (mut s, plugins) = simple();
+        let mut settle = |s: &mut Session| {
+            s.commit(true);
+            s.refresh(&plugins, false);
+            assert_eq!(s.analysis.changes, revision::pending(&s.prj));
+        };
+        revision::create(s.prj.legacy_mut(), "A", "2024-01-01", "me", "", false);
+        let i = s.prj.revisions.len() - 1;
+        s.prj.legacy_mut().revisions[i].state = State::Released;
+        settle(&mut s);
+        s.prj.legacy_mut().revisions[i].state = State::Draft;
+        settle(&mut s);
+        let page = s.page;
+        s.prj.legacy_mut().pages[page].symbols.clear();
+        settle(&mut s);
+        s.prj.legacy_mut().revisions[i].state = State::Released;
+        settle(&mut s);
+        same_as_fresh(&s);
+    }
+
+    #[test]
     fn a_replaced_project_is_built_without_a_change_set() {
         let (mut s, plugins) = simple();
         let other = (openecraft_core::sample::EXAMPLES[1].build)();

@@ -586,7 +586,8 @@ impl Session {
                 let before = ((self.threaded || self.elsewhere) && !std::mem::take(&mut self.route_here)).then(|| std::mem::take(&mut self.analysis.routing));
                 self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {});
                 self.analysis_rev = self.history.rev;
-                self.cache_rev = Some(self.history.rev);
+                // A build of uncommitted edits is not named by any later change set.
+                self.cache_rev = (self.open.is_empty() && self.prj == *self.history.committed()).then_some(self.history.rev);
                 self.stale = false;
                 self.analysis_lang = lang;
                 if self.analysis.routes_pending && self.routing.is_none() && self.threaded {
