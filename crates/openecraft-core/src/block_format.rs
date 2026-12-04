@@ -12,11 +12,11 @@
 //! state of a running evaluation is thread local, so a read through `properties::get` from
 //! inside a format sees the same budget and stack.
 
-use crate::format_lang::{self, Dialect, Expr, FormatError, Options, Program, Resolve, ResolveError, Seg, Step, Value};
+use crate::format_lang::{self, Dialect, Elem, Expr, FormatError, Options, Program, Resolve, ResolveError, Seg, Step, Value};
 use crate::model::properties::{Binding, FormatDef, ObjectClass, PropDef, PropId};
 use crate::model::Project;
 use crate::properties::{self, Object, PropValue};
-use crate::schema::path::{self, Located, Path};
+use crate::schema::path::{self, Located, Node};
 use crate::schema::{self, Schema};
 use openecraft_i18n::tr_fmt;
 use openecraft_query::Fnv;
@@ -139,48 +139,98 @@ pub fn compiled() -> usize {
 /// `expensive_formats` and the property pane: a fifth of the budget a format has.
 pub const EXPENSIVE_STEPS: u64 = format_lang::DEFAULT_BUDGET / 5;
 
-/// The most elements the set a step of a path names may have in the project, 1 for a name
-/// that is no set. Every hop and property of today (`part`, `device`, the properties) leads
-/// to one value; a set-valued hop (the functions of a device, the connection points of a
-/// function) gives its largest count in the project here, so the estimate grows with it.
-fn set_size(_name: &str) -> u64 {
-    1
+/// The most elements the sets a step of a path names may have, by name: the set hops of
+/// `schema::path` (the functions of a device, the connection points of a function or a
+/// device, what a connection point is wired to). Every other name leads to one value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SetSizes {
+    pub functions: u64,
+    pub connection_points: u64,
+    pub target: u64,
+}
+
+impl Default for SetSizes {
+    /// What a definition alone is estimated with: a device of some functions with a few
+    /// connection points each, each wired to a few others.
+    fn default() -> SetSizes {
+        SetSizes { functions: 8, connection_points: 16, target: 4 }
+    }
+}
+
+impl SetSizes {
+    /// The largest sets of the project: the functions of a device, the connection points of
+    /// a function or a device, the wires that meet at one point of a page.
+    pub fn of(prj: &Project) -> SetSizes {
+        let mut by_device: HashMap<&str, (u64, u64)> = HashMap::new();
+        let (mut most_pins, mut most_wires) = (1u64, 1u64);
+        for pg in &prj.pages {
+            for s in pg.symbols.iter().filter(|s| !s.tag.is_empty()) {
+                let pins = prj.symbol(&s.sym).map_or(0, |d| d.pins.iter().filter(|p| !p.internal).count() as u64);
+                let e = by_device.entry(&s.tag).or_default();
+                (e.0, e.1) = (e.0 + 1, e.1 + pins);
+                most_pins = most_pins.max(pins);
+            }
+            let mut meeting: HashMap<(i64, i64), u64> = HashMap::new();
+            for w in &pg.wires {
+                for end in [w.a, w.b] {
+                    *meeting.entry(end.key()).or_default() += 1;
+                }
+            }
+            most_wires = most_wires.max(meeting.into_values().max().unwrap_or(1));
+        }
+        let functions = by_device.values().map(|e| e.0).max().unwrap_or(1).max(1);
+        let device_pins = by_device.values().map(|e| e.1).max().unwrap_or(1).max(most_pins);
+        SetSizes { functions, connection_points: device_pins, target: most_wires }
+    }
+
+    /// The most elements the set of a name may have, 1 for a name that is no set.
+    fn of_name(&self, name: &str) -> u64 {
+        match name {
+            "functions" => self.functions,
+            "connection_points" => self.connection_points,
+            "target" => self.target,
+            _ => 1,
+        }
+    }
 }
 
 /// The estimated steps of a compiled format in this project (its longest way through, each
 /// set read weighted by the largest the set may be). What the block properties it reads
 /// spend is not in it.
-pub fn estimate(_prj: &Project, program: &Program) -> u64 {
-    estimate_sets(program)
+pub fn estimate(prj: &Project, program: &Program) -> u64 {
+    estimate_sets(program, &SetSizes::of(prj))
 }
 
-/// [`estimate`] from what the declared reads of a check hold: the set sizes need no project
-/// today (PR 5 adds the set counts to the reads).
-fn estimate_sets(program: &Program) -> u64 {
-    format_lang::estimate(program, &set_size)
+fn estimate_sets(program: &Program, sizes: &SetSizes) -> u64 {
+    format_lang::estimate(program, &|name| sizes.of_name(name))
 }
 
 /// The estimate for the format of a definition; `None` for a definition without a format or
 /// whose text does not parse.
-pub fn cost(_prj: &Project, d: &PropDef) -> Option<u64> {
-    cost_of(d)
+pub fn cost(prj: &Project, d: &PropDef) -> Option<u64> {
+    cost_of(d, &SetSizes::of(prj))
 }
 
-fn cost_of(d: &PropDef) -> Option<u64> {
+fn cost_of(d: &PropDef, sizes: &SetSizes) -> Option<u64> {
     if d.format.is_empty() {
         return None;
     }
-    program(&d.format.text, &d.format.bindings).ok().map(|p| estimate_sets(&p))
+    program(&d.format.text, &d.format.bindings).ok().map(|p| estimate_sets(&p, sizes))
 }
 
 /// The definitions whose format is estimated above [`EXPENSIVE_STEPS`]: key and estimate.
 pub fn expensive(prj: &Project) -> Vec<(String, u64)> {
-    expensive_in(&prj.property_db)
+    expensive_with(&prj.property_db, &SetSizes::of(prj))
 }
 
-/// [`expensive`] from the definitions alone, the reads of the declared check.
+/// [`expensive`] from the definitions alone, the reads of the declared check: the sets are
+/// as large as [`SetSizes::default`] says.
 pub fn expensive_in(db: &crate::properties::Library) -> Vec<(String, u64)> {
-    db.properties.iter().filter_map(|d| cost_of(d).filter(|c| *c > EXPENSIVE_STEPS).map(|c| (d.key.clone(), c))).collect()
+    expensive_with(db, &SetSizes::default())
+}
+
+fn expensive_with(db: &crate::properties::Library, sizes: &SetSizes) -> Vec<(String, u64)> {
+    db.properties.iter().filter_map(|d| cost_of(d, sizes).filter(|c| *c > EXPENSIVE_STEPS).map(|c| (d.key.clone(), c))).collect()
 }
 
 /// What checking the text of a format found.
@@ -213,6 +263,8 @@ pub fn check(prj: &Project, class: ObjectClass, text: &str) -> Checked {
                 }
             }
             Ok(None) if matches!(names.as_slice(), [n] if n == "pi" || n == "e") => {}
+            // A set, a relation or a property of a connection point: no property of the schema.
+            Ok(None) if path::navigates(&names) => {}
             Ok(None) => {
                 let m = tr_fmt!("Unknown property {} in the format", names.join("."));
                 if !errors.contains(&m) {
@@ -514,7 +566,7 @@ fn run(prj: &Project, obj: &Object, key: Option<&str>, program: &Program, bindin
         Ok(g) => g,
         Err(message) => return failed(message),
     };
-    let mut reader = Reader { prj, obj, bindings, reads: Vec::new(), pending: 0 };
+    let mut reader = Reader { prj, obj, bindings, reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() };
     let outcome = program.run(&mut reader, budget);
     let mut value = outcome.value;
     // A nested evaluation runs out of what is left of the whole budget: say so in its terms.
@@ -559,6 +611,14 @@ pub fn error(prj: &Project, obj: &Object, key: &str) -> Option<String> {
 
 // -------------------------------------------------------------------------- reading
 
+/// What following the steps of a path from a place found.
+enum Found {
+    /// A value; a list when a set was on the way.
+    Value(Value),
+    /// The places the steps lead to, the steps ending in relations.
+    Nodes(Vec<Node>),
+}
+
 struct Reader<'a> {
     prj: &'a Project,
     obj: &'a Object,
@@ -567,6 +627,9 @@ struct Reader<'a> {
     reads: Vec<Read>,
     /// The steps the block properties read since the evaluator last asked.
     pending: u64,
+    /// The places of sets the evaluator holds a handle of (its index), and the handle of each by its text.
+    nodes: Vec<Node>,
+    handles: HashMap<String, u32>,
 }
 
 impl<'a> Reader<'a> {
@@ -576,14 +639,151 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// The property a bound name of the steps stands for: `None` when no name of the steps
-    /// is bound (it is looked up by name).
-    fn bound(&self, steps: &[Step], names: &[String], index: Option<u16>) -> Option<Result<Option<Located<'a>>, ResolveError>> {
+    /// The handle of a place.
+    fn elem(&mut self, node: Node) -> Elem {
+        let key = path::node_reference(self.prj, &node);
+        if let Some(i) = self.handles.get(&key) {
+            return Elem(*i);
+        }
+        let i = self.nodes.len() as u32;
+        self.nodes.push(node);
+        self.handles.insert(key, i);
+        Elem(i)
+    }
+
+    /// The name of a place as a value: what a set shows of its elements.
+    fn label(&self, node: &Node) -> Value {
+        match node {
+            Node::Object(o) => Value::Text(o.title(self.prj)),
+            Node::Pin { symbol, pin } => {
+                let tag = properties::find_symbol(self.prj, *symbol).map(|(_, s)| s.tag.clone()).unwrap_or_default();
+                let name = path::pin_value(self.prj, *symbol, *pin, "name").map(|v| v.to_text()).unwrap_or_default();
+                Value::Text(if tag.is_empty() { name } else { format!("{tag}:{name}") })
+            }
+        }
+    }
+
+    /// The property a bound name of the steps stands for: the position of the name and the
+    /// definition, `None` when no name of the steps is bound (it is looked up by name).
+    fn bound(&self, steps: &[Step]) -> Option<Result<(usize, &'a PropDef), ResolveError>> {
         let (k, b) = steps.iter().enumerate().find_map(|(k, s)| self.bindings.iter().find(|b| b.start == s.start).map(|b| (k, b)))?;
-        let Some(def) = Schema::of(self.prj).by_id(b.id) else {
-            return Some(Err(ResolveError::Message(tr_fmt!("The property {} that the format reads was removed", names[k..].join(".")))));
+        Some(match Schema::of(self.prj).by_id(b.id) {
+            Some(def) => Ok((k, def)),
+            None => {
+                let names: Vec<&str> = steps[k..].iter().map(|s| s.name.as_str()).collect();
+                Err(ResolveError::Message(tr_fmt!("The property {} that the format reads was removed", names.join("."))))
+            }
+        })
+    }
+
+    /// The index of the last step as the number of a value (`supplementary[2]`).
+    fn index_of(steps: &[Step]) -> Result<Option<u16>, ResolveError> {
+        match steps.last().and_then(|s| s.index.as_ref()) {
+            None => Ok(None),
+            Some(Value::Num(n)) if n.fract() == 0.0 && (0.0..=f64::from(u16::MAX)).contains(n) => Ok(Some(*n as u16)),
+            Some(other) => {
+                let dotted = steps.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(".");
+                Err(ResolveError::Message(tr_fmt!("{} is not an index of {}", other.text(), dotted)))
+            }
+        }
+    }
+
+    /// Follows the steps from a place. `at` is the position of the first step in the whole
+    /// path, `bound` the bound name of it; `relations` whether steps that end in a relation
+    /// give the places (a set always does, a single relation only then).
+    fn walk(&mut self, node: &Node, steps: &[Step], at: usize, bound: Option<(usize, &'a PropDef)>, relations: bool) -> Result<Found, ResolveError> {
+        let prj = self.prj;
+        let first = &steps[0];
+        if let Some((_, def)) = bound.filter(|(k, _)| *k == at) {
+            let Node::Object(o) = node else { return Err(ResolveError::Unknown) };
+            let index = Self::index_of(steps)?;
+            let located = path::locate_def(prj, o, &[], def, index).map_err(ResolveError::Message)?.ok_or(ResolveError::Unknown)?;
+            self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
+            return Ok(Found::Value(self.value_of(&located)));
+        }
+        // A relation that leads to a set wins over a property of the same name (`functions`
+        // of a device is the set; its text is `device.functions`).
+        let set_first = path::SET_HOPS.contains(&first.name.as_str()) && path::hop(prj, node, &first.name).is_some();
+        if !set_first {
+            match node {
+                Node::Object(o) if steps[..steps.len() - 1].iter().all(|s| s.index.is_none()) => {
+                    let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
+                    let index = Self::index_of(steps)?;
+                    if let Some(located) = path::property_at(prj, o, &names, index).map_err(ResolveError::Message)? {
+                        self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
+                        return Ok(Found::Value(self.value_of(&located)));
+                    }
+                }
+                Node::Pin { symbol, pin } if steps.len() == 1 => {
+                    if let Some(v) = path::pin_value(prj, *symbol, *pin, &first.name) {
+                        self.note(Read { object: path::node_reference(prj, node), key: first.name.clone() });
+                        return Ok(Found::Value(match v {
+                            PropValue::Int(n) => Value::Num(n as f64),
+                            PropValue::Text(t) if t.is_empty() => Value::Empty,
+                            other => Value::Text(other.to_text()),
+                        }));
+                    }
+                }
+                _ => {}
+            }
+        }
+        let Some(hopped) = path::hop(prj, node, &first.name) else {
+            if steps[..steps.len() - 1].iter().any(|s| s.index.is_some()) {
+                let dotted = steps.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(".");
+                return Err(ResolveError::Message(tr_fmt!("Only the last name of {} may have an index", dotted)));
+            }
+            return Err(ResolveError::Unknown);
         };
-        Some(path::locate_def(self.prj, self.obj, &names[..k], def, index).map_err(ResolveError::Message))
+        let mut nodes = hopped.nodes;
+        if hopped.set {
+            // A set is read as one: the set key is the read, each element costs a step.
+            self.note(Read { object: path::node_reference(prj, node), key: first.name.clone() });
+            self.pending = self.pending.saturating_add(nodes.len() as u64);
+            if let Some(i) = &first.index {
+                let n = match i {
+                    Value::Num(n) if n.fract() == 0.0 && *n >= 1.0 => *n as usize,
+                    other => return Err(ResolveError::Message(tr_fmt!("{} is not a position in {}", other.text(), first.name))),
+                };
+                nodes = nodes.into_iter().nth(n - 1).into_iter().collect();
+            }
+        }
+        if steps.len() == 1 {
+            return if hopped.set || relations { Ok(Found::Nodes(nodes)) } else { Err(ResolveError::Unknown) };
+        }
+        let rest = &steps[1..];
+        if !hopped.set {
+            return match nodes.first() {
+                Some(n) => self.walk(n, rest, at + 1, bound, relations),
+                None => Ok(Found::Value(Value::Empty)),
+            };
+        }
+        // Through a set: each element goes on; an element without the name is empty, unless none has it.
+        let (mut values, mut places, mut tails, mut missing) = (Vec::new(), Vec::new(), false, 0usize);
+        for n in &nodes {
+            match self.walk(n, rest, at + 1, bound, relations) {
+                Ok(Found::Value(Value::Error(m))) => return Err(ResolveError::Message(m)),
+                Ok(Found::Value(Value::List(items))) => values.extend(items),
+                Ok(Found::Value(v)) => values.push(v),
+                Ok(Found::Nodes(found)) => {
+                    tails = true;
+                    places.extend(found);
+                }
+                Err(ResolveError::Unknown) => {
+                    missing += 1;
+                    values.push(Value::Empty);
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        if !nodes.is_empty() && missing == nodes.len() {
+            return Err(ResolveError::Unknown);
+        }
+        Ok(if tails { Found::Nodes(places) } else { Found::Value(Value::List(values)) })
+    }
+
+    /// The places as the texts that name them.
+    fn names_of(&self, nodes: &[Node]) -> Value {
+        Value::List(nodes.iter().map(|n| self.label(n)).collect())
     }
 
     /// The value a located property has, computed when it is a block property.
@@ -603,6 +803,23 @@ impl<'a> Reader<'a> {
         }
         to_value(properties::get_value(prj, &at.object, &at.key), at)
     }
+
+    /// Checks the steps for a path: indexes that are numbers, the bound name of them.
+    fn start(&mut self, from: Option<Elem>) -> Option<Node> {
+        match from {
+            Some(e) => self.nodes.get(e.0 as usize).cloned(),
+            None => Some(Node::Object(self.obj.clone())),
+        }
+    }
+
+    fn read(&mut self, from: Option<Elem>, steps: &[Step], relations: bool) -> Result<Found, ResolveError> {
+        let node = self.start(from).ok_or(ResolveError::Unknown)?;
+        let bound = match self.bound(steps) {
+            Some(b) => Some(b?),
+            None => None,
+        };
+        self.walk(&node, steps, 0, bound, relations)
+    }
 }
 
 impl Resolve for Reader<'_> {
@@ -621,30 +838,36 @@ impl Resolve for Reader<'_> {
     }
 
     fn path(&mut self, steps: &[Step]) -> Result<Value, ResolveError> {
-        let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
-        let dotted = names.join(".");
-        if steps[..steps.len() - 1].iter().any(|s| s.index.is_some()) {
-            return Err(ResolveError::Message(tr_fmt!("Only the last name of {} may have an index", dotted)));
+        match self.read(None, steps, false)? {
+            Found::Value(v) => Ok(v),
+            Found::Nodes(nodes) => Ok(self.names_of(&nodes)),
         }
-        let index = match steps.last().and_then(|s| s.index.as_ref()) {
-            None => None,
-            Some(Value::Num(n)) if n.fract() == 0.0 && (0.0..=f64::from(u16::MAX)).contains(n) => Some(*n as u16),
-            Some(other) => return Err(ResolveError::Message(tr_fmt!("{} is not an index of {}", other.text(), dotted))),
-        };
-        let prj = self.prj;
-        let found = match self.bound(steps, &names, index) {
-            Some(found) => found,
-            None => {
-                let path = Path::from_names(names, index).map_err(ResolveError::Message)?;
-                path::locate(prj, self.obj, &path).map_err(ResolveError::Message)
+    }
+
+    fn members(&mut self, from: Option<Elem>, steps: &[Step]) -> Result<Option<Vec<Elem>>, ResolveError> {
+        let paid = self.pending;
+        match self.read(from, steps, true) {
+            Ok(Found::Nodes(nodes)) => Ok(Some(nodes.into_iter().map(|n| self.elem(n)).collect())),
+            // The names end in a property: the evaluator reads it as a value and pays then.
+            Ok(Found::Value(_)) => {
+                self.pending = paid;
+                Ok(None)
             }
-        };
-        match found? {
-            None => Err(ResolveError::Unknown),
-            Some(at) => {
-                self.note(Read { object: path::reference(prj, &at.object), key: at.key.clone() });
-                Ok(self.value_of(&at))
+            Err(e) => {
+                self.pending = paid;
+                Err(e)
             }
+        }
+    }
+
+    fn value_at(&mut self, at: Elem, steps: &[Step]) -> Result<Value, ResolveError> {
+        if steps.is_empty() {
+            let node = self.start(Some(at)).ok_or(ResolveError::Unknown)?;
+            return Ok(self.label(&node));
+        }
+        match self.read(Some(at), steps, false)? {
+            Found::Value(v) => Ok(v),
+            Found::Nodes(nodes) => Ok(self.names_of(&nodes)),
         }
     }
 }
