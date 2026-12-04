@@ -30,11 +30,13 @@ mod functions;
 mod lex;
 mod parse;
 mod print;
+mod sets;
 mod value;
 
 pub use compile::{compile, Program};
 pub use cost::estimate;
-pub use eval::{evaluate, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, LAZY_FUNCTIONS, MAX_SIZE};
+pub use eval::{evaluate, Elem, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, LAZY_FUNCTIONS, MAX_SIZE};
+pub use sets::element_arguments;
 pub use functions::{find as find_function, functions, Builtin, Function};
 pub use lex::{find_unit, Dialect, FormatError, Span, KEYWORDS};
 pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH, TEMPLATE_MAX_DEPTH};
@@ -108,7 +110,8 @@ pub fn paths(expr: &Expr) -> Vec<&[Seg]> {
                     }
                 }
                 for s in segs {
-                    if let Some(i) = &s.index {
+                    // A filter is read at each element, its names are the element's.
+                    if let Some(i) = s.index.as_deref().filter(|i| !sets::is_filter(i)) {
                         walk(i, bound, out);
                     }
                 }
@@ -120,7 +123,14 @@ pub fn paths(expr: &Expr) -> Vec<&[Seg]> {
                 walk(b, bound, out);
             }
             Kind::Between(a, b, c) => [a, b, c].iter().for_each(|x| walk(x, bound, out)),
-            Kind::Call(_, args) => args.iter().for_each(|a| walk(&a.value, bound, out)),
+            Kind::Call(name, args) => {
+                let scoped = if sets::is_set_call(name, args) { sets::element_arguments(name) } else { 0..0 };
+                for (i, a) in args.iter().enumerate() {
+                    if !scoped.contains(&i) {
+                        walk(&a.value, bound, out);
+                    }
+                }
+            }
             Kind::If(c, t, o) => {
                 walk(c, bound, out);
                 walk(t, bound, out);

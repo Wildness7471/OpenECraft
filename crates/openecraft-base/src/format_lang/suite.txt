@@ -5,6 +5,7 @@
 #   in: name = expression    a name the format can read (`a.b[2]` for a path with an index)
 #   budget: n                the step budget (default 10000)
 #   type: kind               the kind of the result (number, text, bool, quantity, empty, list)
+#   elem: set f = v ; g = w  an element of the set `set` with fields (`f = @other` leads to the set `other`)
 # The lines up to `=>` are the format. `=> text` is the text of the result, `=> error: part`
 # an error value whose message contains `part`. `\n` in the expected text is a line break.
 
@@ -1141,3 +1142,690 @@ format(date(2026, 1, 1), "yyyy ''yy")
 ## functions know their number of values
 upper("a", "b")
 => error: Wrong number of values for upper
+
+# ---------------------------------------------------------------------- sets
+# `elem: set field = value ; field = value` is an element of a set the format can read;
+# a field `@name` leads to the set of that name. The names of an element come first inside a filter.
+
+## a set read through is a list
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", points.name)
+=> L1,L2,PE
+
+## a set counts its elements
+type: number
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points)
+=> 3
+
+## a set hop and a property in one path
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sum(points.to.cs)
+=> 5.5 mm2
+
+## the sum of a set of quantities keeps the unit
+type: quantity
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sum(points.size)
+=> 9 mm2
+
+## a filter in a path
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points[kind = "PE"])
+=> 1
+
+## a filter in a path and a property after it
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", points[kind = "L"].name)
+=> L1,L2
+
+## a filter in a path and a hop after it
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sum(points[kind = "L"].to.cs)
+=> 3 mm2
+
+## a filter in the middle of a path
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", points[kind = "PE"].to.name)
+=> X3
+
+## a filter with and
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points[kind = "L" and size > 2 mm²])
+=> 2
+
+## a filter with not
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points[not kind = "L"])
+=> 1
+
+## a filter with in
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", points[kind in ["PE", "N"]].name)
+=> PE
+
+## a filter with between
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points[size between 2 mm² and 3 mm²])
+=> 2
+
+## an index picks one element
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+points[2].name
+=> L2
+
+## an index of a set in the middle
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+points[3].to.name
+=> X3
+
+## filter the function
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(filter(points, kind = "L"))
+=> 2
+
+## filter of a filter
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", map(filter(filter(points, kind = "L"), size > 2 mm²), name))
+=> L1,L2
+
+## map
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", map(points, name))
+=> L1,L2,PE
+
+## map reads the hop of an element
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", map(points, to.name))
+=> X1,X2,X3
+
+## map with a calculation
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", map(points, size * 2))
+=> 5 mm2,5 mm2,8 mm2
+
+## sum of a map of a filter
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sum(map(filter(points, kind = "L"), to.cs))
+=> 3 mm2
+
+## the average of a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+avg(points.size)
+=> 3 mm2
+
+## min and max of a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+min(points.size) & " " & max(points.size)
+=> 2.5 mm2 4 mm2
+
+## min and max of values and sets
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+max(1, [5, 3], 4)
+=> 5
+
+## the median of an odd and an even set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+median(points.size) & "|" & median(map(points[kind = "L"], size)) & "|" & median([1, 2, 3, 4])
+=> 2.5 mm2|2.5 mm2|2.5
+
+## the mode of a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+mode(points.size)
+=> 2.5 mm2
+
+## the mode of texts takes the first of equals
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+mode(["b", "a", "b", "a"])
+=> b
+
+## the standard deviation of a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+round(stddev(points.size), 3)
+=> 0.707 mm2
+
+## the standard deviation of numbers
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+stddev([2, 4, 4, 4, 5, 5, 7, 9])
+=> 2
+
+## distinct count
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+distinct_count(points.kind) & " " & distinct_count(points.size)
+=> 2 2
+
+## distinct
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", distinct(points.kind))
+=> L,PE
+
+## distinct of elements
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(distinct(points[kind = "L"]))
+=> 2
+
+## sort by a key
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", map(sort(points, size), name))
+=> L1,L2,PE
+
+## sort descending
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", map(sort(points, size, "desc"), name))
+=> PE,L1,L2
+
+## sort by the text of the elements
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", sort(points, name, "desc"))
+=> PE,L2,L1
+
+## sort a list
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+join(",", sort(["b", "c", "a"])) & "|" & join(",", sort([3, 1, 2], "desc"))
+=> a,b,c|3,2,1
+
+## first last and nth
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+first(map(points, name)) & last(map(points, name)) & nth(map(points, name), 2)
+=> L1PEL2
+
+## first of a set is its element
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+first(points) & "|" & last(sort(points, size))
+=> L1|PE
+
+## nth past the end is empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+is_empty(nth(points, 4))
+=> true
+
+## nth of a filtered set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+nth(points[kind = "L"].name, 2)
+=> L2
+
+## any all none
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+any(points, kind = "PE") & " " & all(points, kind = "L") & " " & none(points, kind = "N")
+=> true false true
+
+## any all none without a condition
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+any(points[kind = "N"]) & " " & all(points[kind = "N"]) & " " & none(points[kind = "N"])
+=> false true true
+
+## any all none of a list
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+any([0, 1]) & " " & all([1, 1]) & " " & none([0, 0])
+=> true true true
+
+## an empty set counts and sums to zero
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points[kind = "N"]) & " " & sum(points[kind = "N"].size) & " " & distinct_count(points[kind = "N"].size)
+=> 0 0 0
+
+## an empty set has empty aggregates
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+avg(points[kind = "N"].size)
+=> 
+
+## an empty set has no minimum
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+min(points[kind = "N"].size)
+=> 
+
+## an empty set has no maximum
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+max(points[kind = "N"].size)
+=> 
+
+## an empty set has no median
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+median(points[kind = "N"].size)
+=> 
+
+## an empty set has no mode
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+mode(points[kind = "N"].size)
+=> 
+
+## an empty set has no deviation
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+stddev(points[kind = "N"].size)
+=> 
+
+## an empty set has no first
+type: empty
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+first(points[kind = "N"])
+=> 
+
+## a let variable inside a filter
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+let k = "PE"
+count(points[kind = k])
+=> 1
+
+## a name the element lacks is read outside
+in: limit = 3 mm²
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(filter(points, size > limit))
+=> 1
+
+## a set in a match
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+match count(points[kind = "PE"]) { 0 => "no earth", 1 => "earthed", _ => "several" }
+=> earthed
+
+## a set in a condition
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+if any(points, kind = "PE") { "PE: " & sum(points[kind = "PE"].size) } else { "no PE" }
+=> PE: 4 mm2
+
+## on_error around a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+on_error(sum(points.nothing), "none")
+=> none
+
+## a set function takes no named values
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+filter(points, x: 1)
+=> error: takes no named values
+
+## filter wants a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+filter(5, x)
+=> error: filter needs a set of objects
+
+## map wants a set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+map([1, 2], x)
+=> error: map needs a set of objects
+
+## sort wants a set or a list
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sort(5)
+=> error: sort needs a set or a list
+
+## a filter with a name nobody has
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points[nothing = 1])
+=> error: Unknown name nothing
+
+## a filter on something that is no set
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(size[kind = "L"])
+=> error: size does not lead to a set of objects
+
+## a position is a number from one
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+nth(points, 0)
+=> error: 0 is not a position
+
+## the number of values of a set function
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+first()
+=> error: Wrong number of values for first
+
+## the number of values of sort
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sort(points, name, "desc", 1)
+=> error: Wrong number of values for sort
+
+## sorting what cannot be ordered
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+sort(points, if(kind = "PE", "x", size))
+=> error: Cannot calculate
+
+## the elements of a set count in the budget
+budget: 5
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points)
+=> 3
+
+## a set over the budget gives an error value
+budget: 7
+elem: points name = "L1" ; kind = "L" ; size = 2.5 mm² ; to = @t1
+elem: points name = "L2" ; kind = "L" ; size = 2.5 mm² ; to = @t2
+elem: points name = "PE" ; kind = "PE" ; size = 4 mm² ; to = @t3
+elem: t1 name = "X1" ; cs = 1.5 mm²
+elem: t2 name = "X2" ; cs = 1.5 mm²
+elem: t3 name = "X3" ; cs = 2.5 mm²
+count(points.to.cs)
+=> error: The format needs more than 7 steps

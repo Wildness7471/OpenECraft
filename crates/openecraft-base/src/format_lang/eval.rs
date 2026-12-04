@@ -4,6 +4,7 @@
 
 use super::functions::{find, free, function, Function};
 use super::parse::{Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un};
+use super::sets;
 use super::value::{number_text, Value};
 use openecraft_i18n::tr_fmt;
 use std::cmp::Ordering;
@@ -32,6 +33,11 @@ pub struct Step {
     pub start: usize,
 }
 
+/// A place the model navigated to inside a set (a function, a connection point): a handle
+/// only the model that gave it can read, valid for the one evaluation that got it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Elem(pub u32);
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ResolveError {
     /// No such name; the evaluator says so in its own words (and tries the constants).
@@ -53,6 +59,22 @@ pub trait Resolve {
     /// resolver forgets them.
     fn spent(&mut self) -> u64 {
         0
+    }
+
+    /// The elements the names lead to from an element (`None`: from the object the format
+    /// belongs to), when they lead to objects: `connection_points[kind = "PE"]` asks for
+    /// `connection_points`. `Ok(None)` when the names end in a property, not in objects
+    /// (a model without sets always says so). Every element the model visits on the way is
+    /// paid through [`Resolve::spent`], one step each.
+    fn members(&mut self, _from: Option<Elem>, _steps: &[Step]) -> Result<Option<Vec<Elem>>, ResolveError> {
+        Ok(None)
+    }
+
+    /// The value the names lead to from an element, as [`Resolve::path`] gives it from the
+    /// object of the format; a set on the way gives a list. No names: the element itself, as
+    /// the text that names it.
+    fn value_at(&mut self, _at: Elem, _steps: &[Step]) -> Result<Value, ResolveError> {
+        Err(ResolveError::Unknown)
     }
 }
 
@@ -116,11 +138,13 @@ pub(super) struct Eval<'a> {
     pub(super) options: &'a Options,
     pub(super) steps: u64,
     scope: Vec<(String, Value)>,
+    /// The element a filter or `map` runs for: names are read there first.
+    pub(super) elem: Option<Elem>,
 }
 
 impl<'a> Eval<'a> {
     pub(super) fn new(resolve: &'a mut dyn Resolve, options: &'a Options) -> Eval<'a> {
-        Eval { resolve, options, steps: 0, scope: Vec::new() }
+        Eval { resolve, options, steps: 0, scope: Vec::new(), elem: None }
     }
 }
 
@@ -177,7 +201,7 @@ impl Eval<'_> {
         if self.options.numeric_bool { Value::Num(f64::from(u8::from(b))) } else { Value::Bool(b) }
     }
 
-    fn eval(&mut self, e: &Expr) -> Res {
+    pub(super) fn eval(&mut self, e: &Expr) -> Res {
         self.tick()?;
         match &e.kind {
             Kind::Num(x) => Ok(Value::Num(*x)),
@@ -188,6 +212,14 @@ impl Eval<'_> {
             }
             Kind::Bool(b) => Ok(Value::Bool(*b)),
             Kind::Empty => Ok(Value::Empty),
+            Kind::Path(segs) if !self.options.numeric_bool && sets::filters(segs) => {
+                let node = sets::tree_node(e, &|n| self.is_variable(n));
+                sets::value(self, &node)
+            }
+            Kind::Call(name, args) if !self.options.numeric_bool && sets::is_set_call(name, args) => {
+                let node = sets::tree_node(e, &|n| self.is_variable(n));
+                sets::value(self, &node)
+            }
             Kind::Path(segs) => self.path(segs),
             Kind::List(items) => {
                 let mut v = Vec::with_capacity(items.len());
@@ -256,7 +288,14 @@ impl Eval<'_> {
     /// Asks the model for the path of these evaluated steps and pays for what it spent.
     pub(super) fn resolve_steps(&mut self, steps: Vec<Step>) -> Res {
         self.resolve.progress(self.steps);
-        let found = self.resolve.path(&steps);
+        let found = match self.elem {
+            // Inside a filter the names of the element come first; what it has no name for is read as everywhere.
+            Some(at) => match self.resolve.value_at(at, &steps) {
+                Err(ResolveError::Unknown) => self.resolve.path(&steps),
+                other => other,
+            },
+            None => self.resolve.path(&steps),
+        };
         let extra = self.resolve.spent();
         self.charge_steps(extra)?;
         match found {
@@ -271,6 +310,41 @@ impl Eval<'_> {
                 }
             },
         }
+    }
+
+    /// Asks the model for the elements the names lead to (see [`Resolve::members`]) and pays
+    /// for the elements it visited. `None`: no objects there, the names are a property or unknown.
+    pub(super) fn members(&mut self, from: Option<Elem>, steps: &[Step]) -> Result<Option<Vec<Elem>>, Fail> {
+        self.resolve.progress(self.steps);
+        let found = self.resolve.members(from, steps);
+        let extra = self.resolve.spent();
+        self.charge_steps(extra)?;
+        match found {
+            Ok(found) => Ok(found),
+            Err(ResolveError::Unknown) => Ok(None),
+            Err(ResolveError::Message(m)) => Err(Fail::Error(m)),
+        }
+    }
+
+    /// Asks the model for the value the names lead to from an element.
+    pub(super) fn value_at(&mut self, at: Elem, steps: &[Step]) -> Res {
+        self.resolve.progress(self.steps);
+        let found = self.resolve.value_at(at, steps);
+        let extra = self.resolve.spent();
+        self.charge_steps(extra)?;
+        match found {
+            Ok(Value::Error(m)) | Err(ResolveError::Message(m)) => Err(Fail::Error(m)),
+            Ok(v) => self.take(v),
+            Err(ResolveError::Unknown) => {
+                let dotted = steps.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(".");
+                Err(Fail::Error(tr_fmt!("Unknown name {} in the formula", dotted)))
+            }
+        }
+    }
+
+    /// Whether a name is a `let` variable in scope.
+    pub(super) fn is_variable(&self, name: &str) -> bool {
+        self.scope.iter().any(|(n, _)| n == name)
     }
 
     pub(super) fn not(&mut self, v: &Value) -> Value {
@@ -713,7 +787,9 @@ pub(super) const CORE: &[Function] = &[
 ];
 
 /// The functions that take their values as expressions and evaluate what they need.
-pub const LAZY_FUNCTIONS: &[&str] = &["coalesce", "default", "if", "join", "on_error", "sep"];
+pub const LAZY_FUNCTIONS: &[&str] = &[
+    "coalesce", "default", "if", "join", "on_error", "sep", "filter", "map", "sort", "distinct", "first", "last", "nth", "any", "all", "none",
+];
 
 /// `round(x, digits)`: half away from zero, in the unit of a quantity.
 fn round(args: &[Value]) -> Result<Value, String> {
@@ -722,9 +798,13 @@ fn round(args: &[Value]) -> Result<Value, String> {
     map_number(&args[0], |x| libm::round(x * f) / f)
 }
 
+/// `min` and `max`: of the values, or of the items of the lists among them (a set); of
+/// nothing the result is empty.
 fn extreme(args: &[Value], least: bool) -> Result<Value, String> {
-    let mut best = &args[0];
-    for a in &args[1..] {
+    let flat = sets::flatten(args);
+    let Some(first) = flat.first() else { return Ok(Value::Empty) };
+    let mut best = *first;
+    for &a in &flat[1..] {
         let o = order(a, best)?;
         if (least && o == Ordering::Less) || (!least && o == Ordering::Greater) {
             best = a;
