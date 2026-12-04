@@ -22,6 +22,7 @@ use crate::model::structure_levels::Held;
 use crate::model::preplanning::Segment;
 use crate::model::report_blocks::ReportBlock;
 use crate::model::{Page, Project};
+use crate::model::names::ObjectName;
 use serde::de::{Deserializer, MapAccess, Visitor};
 use serde::ser::{SerializeStruct, Serializer};
 use serde::{Deserialize, Serialize};
@@ -35,9 +36,21 @@ const PENDING_MARK: char = '\u{1}';
 
 /// The ids of the rows by aspect and text: what the store form writes.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub(crate) struct Rows([HashMap<String, u64>; 6]);
+pub(crate) struct Rows([HashMap<String, u64>; 6], Rc<Vec<ObjectName>>);
 
 impl Rows {
+    /// The rows of the project and its names (`crate::names`): what the store form writes.
+    pub(crate) fn of_project(prj: &Project) -> Rows {
+        let mut rows = Rows::of(&prj.structures);
+        rows.1 = Rc::new(prj.names());
+        rows
+    }
+
+    /// The names the store form writes, while it is on (empty: not on).
+    pub(crate) fn stored_names() -> Option<Rc<Vec<ObjectName>>> {
+        STORE.with(|s| s.borrow().as_ref().map(|rows| rows.1.clone()))
+    }
+
     pub(crate) fn of(structures: &Structures) -> Rows {
         let mut rows = Rows::default();
         for s in structures.segments.iter().filter(|s| s.id != 0) {

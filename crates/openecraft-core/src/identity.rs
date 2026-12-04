@@ -41,7 +41,7 @@ impl Project {
     }
 
     /// Tags that name a device: placed, unplaced and of the cabinet layouts.
-    fn device_tags(&self) -> BTreeSet<&str> {
+    pub(crate) fn device_tags(&self) -> BTreeSet<&str> {
         let placed = self.pages.iter().flat_map(|pg| pg.symbols.iter()).map(|s| s.tag.as_str());
         placed.chain(self.unplaced_tags()).filter(|t| !t.is_empty()).collect()
     }
@@ -50,7 +50,7 @@ impl Project {
     /// over.
     pub(crate) fn device_ids_current(&self) -> bool {
         let tags = self.device_tags();
-        tags.len() == self.device_ids.len() && tags.iter().all(|t| self.device_ids.contains_key(*t)) && !self.has_dead_rows() && self.structure_ids_current()
+        tags.len() == self.device_ids.keys().filter(|t| crate::model::names::lost_rows(t).is_empty()).count() && tags.iter().all(|t| self.device_ids.contains_key(*t)) && !self.has_dead_rows() && self.structure_ids_current()
     }
 
     /// Whether property rows of objects that are gone are left (see [`Project::sync_device_ids`]).
@@ -74,7 +74,8 @@ impl Project {
     pub fn sync_device_ids(&mut self) {
         self.sync_structure_ids();
         let tags: BTreeSet<String> = self.device_tags().into_iter().map(String::from).collect();
-        self.device_ids.retain(|t, _| tags.contains(t));
+        // The id of a name whose structure row the file lacks stays (`verify` lists it): its values stay with it.
+        self.device_ids.retain(|t, _| tags.contains(t) || !crate::model::names::lost_rows(t).is_empty());
         for tag in tags {
             if !self.device_ids.contains_key(&tag) {
                 let id = self.new_id();

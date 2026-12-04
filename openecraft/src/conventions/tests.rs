@@ -290,6 +290,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("options", &["model"]),
     ("objectid", &[]),
     ("identity", &["model", "objectid", "options", "properties", "schema"]),
+    ("names", &["issue", "model", "structure"]),
     ("potentials", &["model", "netlist", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols"]),
     ("properties", &["block_format", "frame", "functions", "model", "parts", "props", "references", "schema", "sections", "sizing", "structure", "symbols", "units"]),

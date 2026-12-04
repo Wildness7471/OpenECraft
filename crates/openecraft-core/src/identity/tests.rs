@@ -20,6 +20,7 @@ fn old_file(prj: &Project, format: u32) -> String {
     let mut v: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
     v.as_object_mut().unwrap().remove("clients");
     v.as_object_mut().unwrap().remove("device_ids");
+    v.as_object_mut().unwrap().remove("names");
     v["format"] = format.into();
     serde_json::to_string_pretty(&v).unwrap()
 }
