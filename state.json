@@ -346,7 +346,14 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {},
+ "ready": {
+  "perf/declared-reads": {
+   "at": 1796425910.6339893,
+   "lane": "B",
+   "on": {},
+   "sha": "da36bedf3e96d0a0b509099c029be1bf94becfa1"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
