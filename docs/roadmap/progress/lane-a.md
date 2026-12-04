@@ -5,7 +5,7 @@ Lane A owns roadmap [2.3](../plans/2-3-operations.md) (operations) from PR 4 to 
 queries, the navigator and commands that no open pull request claims. Pull requests go into `arch/next`, titled
 `[A] <item>: <title>`.
 
-**2026-12-03, 22:45: lane A is not running; lane B takes its blocking items (maintainer's request): the id-keyed device ops of 2.3 are #121 (merged), 1.2 is #113 (merged), 2.5 is #123 (merged), 1.3 PR 1 is #125 (merged; PR 2 to come). See [lane-b.md](lane-b.md).**
+**2026-12-03, 22:45: lane A is not running; lane B takes its blocking items (maintainer's request): the id-keyed device ops of 2.3 are #121 (merged), 1.2 is #113 (merged), 2.5 is #123 (merged), 1.3 is #125 and #126 (both merged; an empty analysis while a change of shape builds is a follow-up). See [lane-b.md](lane-b.md).**
 
 State on 2026-12-03, 17:00 (order changed 2026-12-03: finish 2.3 first, then 1.2, 2.5 and 1.3).
 
