@@ -40,6 +40,7 @@ pub mod structure_refs;
 pub mod names;
 pub mod by_device;
 pub mod name_table;
+pub mod device_ref;
 pub use by_device::ByDevice;
 pub mod subproject;
 pub mod review;
@@ -1314,8 +1315,12 @@ pub struct SymbolInst {
     /// Quarter turns clockwise.
     pub rot: u8,
     pub mirror: bool,
-    /// Device tag, e.g. `-K1`.
+    /// Device tag, e.g. `-K1`: the text of the name row of [`SymbolInst::device`] (derived;
+    /// set it with [`SymbolInst::set_tag`]).
     pub tag: String,
+    /// The hidden id of the device of `tag`, in memory only (roadmap 2.2b PR 3).
+    #[serde(skip)]
+    pub device: device_ref::DeviceRef,
     /// Symbol specific designation: terminal number, potential name, PLC address,
     /// interruption point name, ...
     pub label: String,
@@ -1412,6 +1417,13 @@ pub struct PinLabel {
 }
 
 impl SymbolInst {
+    /// Sets the device tag. The symbol is unbound until [`Project::bind_devices`] (which
+    /// every commit runs) looks the tag up: a tag that exists joins that device.
+    pub fn set_tag(&mut self, tag: impl Into<String>) {
+        self.tag = tag.into();
+        self.device = Default::default();
+    }
+
     /// The key of the symbol this one places, without its scale factor
     /// ([`crate::symlib::scaled_key`]).
     pub fn library_key(&self) -> &str {
@@ -1530,6 +1542,7 @@ impl Default for SymbolInst {
             rot: 0,
             mirror: false,
             tag: String::new(),
+            device: Default::default(),
             label: String::new(),
             function_text: String::new(),
             pins: Vec::new(),

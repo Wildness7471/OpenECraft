@@ -448,3 +448,31 @@ fn the_inverse_restores_every_level_of_every_aspect_with_every_kind_of_holder() 
     assert_eq!((work.report_blocks[0].function.as_str(), work.preplanning.segments[0].function.as_str()), ("C1.P3.M", "C1"));
     assert_eq!((work.structures.work_areas[0].filter.function.as_str(), work.pages[0].structure_boxes[0].structure.function.as_str()), ("C1", "C1.P2"));
 }
+
+#[test]
+fn whole_field_ops_leave_no_old_device_text_behind() {
+    let before = crate::sample::demo_project();
+    let mut after = before.clone();
+    let tag = after.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| after.names.contains_key(t.as_str())).unwrap();
+    crate::ops::rename_device(&mut after, &tag, &format!("{tag}9"));
+    let set = |pages: bool| {
+        let (b, a) = if pages { (FieldValue::pages(before.pages.clone()), FieldValue::pages(after.pages.clone())) } else { (FieldValue::names(before.names.clone()), FieldValue::names(after.names.clone())) };
+        TypedOp::SetField { before: std::sync::Arc::new(b), after: std::sync::Arc::new(a) }
+    };
+    let shows = |prj: &Project, tag: &str| prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == tag);
+    // The pages first and then the names, and the other way round, forward and back.
+    for order in [[true, false], [false, true]] {
+        let mut prj = before.clone();
+        let ops: Vec<TypedOp> = order.iter().map(|p| set(*p)).collect();
+        for op in &ops {
+            op.apply(&mut prj).unwrap();
+        }
+        assert!(prj.device_refs_agree(), "forward {order:?}");
+        assert!(!shows(&prj, &tag) && shows(&prj, &format!("{tag}9")));
+        for op in ops.iter().rev() {
+            op.inverse().apply(&mut prj).unwrap();
+        }
+        assert!(prj.device_refs_agree(), "back {order:?}");
+        assert!(shows(&prj, &tag) && !shows(&prj, &format!("{tag}9")));
+    }
+}

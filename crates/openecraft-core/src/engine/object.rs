@@ -373,9 +373,13 @@ impl PropRef {
             let pg = p.pages.iter_mut().find(|x| x.id == id).ok_or(EngineError::Missing(id))?;
             return self.set_page(pg, v);
         }
+        let names = &p.names;
         let s = p.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
         match (self, v) {
-            (PropRef::SymbolTag, Value::Text(t)) => s.tag = t.clone(),
+            (PropRef::SymbolTag, Value::Text(t)) => {
+                s.set_tag(t.clone());
+                s.device = crate::model::device_ref::DeviceRef(names.get(t.as_str()).copied().unwrap_or(0));
+            }
             (PropRef::SymbolLabel, Value::Text(t)) => s.label = t.clone(),
             (PropRef::SymbolFunctionText, Value::Text(t)) => s.function_text = t.clone(),
             (PropRef::SymbolPos, Value::Pos(x)) => s.pos = *x,
@@ -545,6 +549,9 @@ impl TypedOp {
                 }
                 after.put(p);
                 // A whole table comes back with the ids it was captured under, which a row added by its tag alone does not have yet.
+                if matches!(after.name(), "pages" | "names") {
+                    p.bind_devices();
+                }
                 if matches!(after.name(), "devices" | "strips" | "plugs" | "plc_cards" | "names") {
                     p.adopt_device_ids();
                 }

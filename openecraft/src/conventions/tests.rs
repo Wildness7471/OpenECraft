@@ -722,6 +722,43 @@ fn the_write_guard_fails_a_new_site_and_a_stale_count() {
     assert!(legacy_write_problems(&BTreeMap::from([("a.rs".to_string(), 2), ("b.rs".to_string(), 1)]), &listed).is_empty());
 }
 
+/// The ratchet of the tag texts (`structure_text.txt`, plan 2.2 decision 6): the text of a
+/// device tag is derived from its name row, set through the setters of the holder
+/// (`SymbolInst::set_tag`); `.tag = …` assignments are counted per file (of every holder of a
+/// field `tag`; the holders of later pull requests are on the list until they have setters).
+const TAG_TEXT_WRITES: &str = include_str!("structure_text.txt");
+
+/// Assignments `x.tag = …` of a source text, not counting comments.
+fn tag_text_writes(text: &str) -> usize {
+    let mut n = 0;
+    for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
+        let mut rest = line;
+        while let Some(i) = rest.find(".tag") {
+            rest = &rest[i + 4..];
+            let after = rest.trim_start_matches(' ');
+            n += usize::from(after.starts_with('=') && !after.starts_with("=="));
+        }
+    }
+    n
+}
+
+#[test]
+fn tag_texts_are_set_through_setters_and_the_rest_is_on_the_list() {
+    let found: BTreeMap<String, usize> = all_rust_files()
+        .into_iter()
+        .filter(|p| !is_test_file(p))
+        .map(|p| (display(&p), tag_text_writes(&std::fs::read_to_string(&p).unwrap())))
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    let problems = legacy_write_problems(&found, &listed_writes(TAG_TEXT_WRITES));
+    assert!(problems.is_empty(), "tag text guard (openecraft/src/conventions/structure_text.txt): set a symbol's tag with `set_tag`, other holders count down as they get setters:\n{}", problems.join("\n"));
+}
+
+#[test]
+fn the_tag_text_guard_counts_assignments_only() {
+    assert_eq!(tag_text_writes("s.tag = x;\nif a.tag == b {}\n// c.tag = 1\nlet d = e.tag.clone();\nf.tag=g;"), 2);
+}
+
 /// The ratchet of the query form of reports (`reads_everything.txt`): a built-in report
 /// without `Report::reads` is wrapped and counts as reading everything. One that is not
 /// on the list fails the test, so does one on the list that declares its reads now.

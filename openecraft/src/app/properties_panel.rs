@@ -728,7 +728,7 @@ impl App {
                     if r.lost_focus() {
                         let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
                         if let TagEdit::Move(tag) = tag_edit(&typed, &edited.tag, &here, esc) {
-                            edited.tag = tag;
+                            edited.set_tag(tag);
                         }
                     }
                     tag_note = if r.has_focus() { tag_note_of(&typed, &edited.tag, &here, idx) } else { None };
@@ -747,7 +747,7 @@ impl App {
                                 _ => true,
                             };
                             if fits && ui.selectable_label(*tag == edited.tag, tag.as_str()).clicked() {
-                                edited.tag = tag.clone();
+                                edited.set_tag(tag.clone());
                             }
                         }
                     })

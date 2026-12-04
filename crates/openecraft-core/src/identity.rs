@@ -83,6 +83,7 @@ impl Project {
             }
         }
         self.adopt_device_ids();
+        self.bind_devices();
         // The values of an object that is gone go with it; those of a removed definition
         // or of a property this version does not know stay, hidden.
         if self.has_dead_rows() {
@@ -90,6 +91,64 @@ impl Project {
             let known: BTreeSet<_> = self.property_rows.props().into_iter().filter(|p| crate::schema::Schema::of(self).by_id(*p).is_some()).collect();
             self.property_rows.retain_objects(|id| live.contains(&id), |p| known.contains(&p));
         }
+    }
+
+    /// Calls `f` with every symbol on a page and parked in an option, and the name table
+    /// (the references that name a device by id, [`crate::model::device_ref`]).
+    fn each_symbol_mut(&mut self, mut f: impl FnMut(&crate::model::name_table::NameTable, &mut crate::model::SymbolInst)) {
+        use crate::model::options::Item;
+        let names = &self.names;
+        for pg in &mut self.pages {
+            pg.symbols.iter_mut().for_each(|s| f(names, s));
+        }
+        for parked in self.model_options.options.iter_mut().flat_map(|o| &mut o.parked) {
+            match &mut parked.item {
+                Item::Symbol(s) => f(names, s),
+                Item::Page(pg) => pg.symbols.iter_mut().for_each(|s| f(names, s)),
+                _ => {}
+            }
+        }
+    }
+
+    /// Binds every symbol to the device of its tag: a tag that has a row joins that device,
+    /// a reference that disagrees with its text (a copy from another project, a text set
+    /// without the setter) is looked up again. Tags without a row stay unbound.
+    pub fn bind_devices(&mut self) {
+        self.each_symbol_mut(|names, s| {
+            if s.tag.is_empty() {
+                s.device = Default::default();
+            } else if names.tag_of(s.device.0) != Some(s.tag.as_str()) {
+                s.device = crate::model::device_ref::DeviceRef(names.get(s.tag.as_str()).copied().unwrap_or(0));
+            }
+        });
+    }
+
+    /// Makes the text of every bound symbol the tag of its device: after the row of a device
+    /// got another name, every symbol shows it without a text edit.
+    pub fn refresh_device_tags(&mut self) {
+        self.each_symbol_mut(|names, s| {
+            if let Some(tag) = s.device.id().and_then(|id| names.tag_of(id)) {
+                if s.tag != tag {
+                    s.tag = tag.to_string();
+                }
+            }
+        });
+    }
+
+    /// Whether the text and the id of every symbol agree: a bound symbol shows the tag of
+    /// its device, and a tag that names a device is bound.
+    pub fn device_refs_agree(&self) -> bool {
+        use crate::model::options::Item;
+        let ok = |s: &crate::model::SymbolInst| match s.device.id() {
+            Some(id) => self.names.tag_of(id) == Some(s.tag.as_str()),
+            None => s.tag.is_empty() || !self.names.contains_key(s.tag.as_str()),
+        };
+        self.pages.iter().flat_map(|pg| &pg.symbols).all(ok)
+            && self.model_options.options.iter().flat_map(|o| &o.parked).all(|p| match &p.item {
+                Item::Symbol(s) => ok(s),
+                Item::Page(pg) => pg.symbols.iter().all(ok),
+                _ => true,
+            })
     }
 
     /// Keeps the rows of the four device tables under the ids `names` has for their tags.
