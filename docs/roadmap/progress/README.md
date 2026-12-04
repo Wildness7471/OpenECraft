@@ -147,6 +147,11 @@ once so that their copy knows the new heading.
 
 ## Upstream sync (2026-12-02, owner: lane A)
 
+**2026-12-04:** lane B merged upstream `02fe5f7e` (17 commits, 71 conflicting files) in #127. Since then upstream also holds
+`docs/roadmap` (#425, a snapshot); this branch stays the roadmap's home, and the lanes storage guard needs a
+`Storage-pause:` line for those docs. Overlaps with the roadmap: #351 (phase 4, 16 panel layout), #394 (phase 6),
+#407 (lane C's 3.24), #382 (page ids, 2.2).
+
 The fork's `master` now equals upstream `nilres/OpenECraft` master (`701aa58c`, fast-forwarded after all three gates
 passed). `arch/next` lacks 19 upstream feature commits since `fe9b5020` (30 November), about 23,500 lines. Lane A
 owns merging them, because most conflicts are in its code.
