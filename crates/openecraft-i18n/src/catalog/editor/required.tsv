@@ -237,6 +237,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An interruption point can have its own in its property Cross reference text	Ein Unterbrechungspunkt kann einen eigenen in seiner Eigenschaft Querverweistext haben	Un point d'interruption peut avoir le sien dans sa propriété Texte du renvoi	Un punto de interrupción puede tener el suyo en su propiedad Texto de la referencia cruzada
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Eine alte Zeichnung als Grafik auf einer neuen Schaltplanseite (Linien, Bögen, Texte, Blöcke)	Un ancien dessin comme graphique sur une nouvelle page de schéma (lignes, arcs, textes, blocs)	Un dibujo antiguo como gráfico en una nueva página de esquema (líneas, arcos, textos, bloques)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Ein offener Elektro-CAE-Editor im Sinne von EPLAN Electric P8.	Un éditeur CAO électrique ouvert dans l'esprit d'EPLAN Electric P8.	Un editor CAE eléctrico abierto al estilo de EPLAN Electric P8.
+Analysing the project	Das Projekt wird analysiert	Analyse du projet	Analizando el proyecto
 Another gesture for the same function	Eine weitere Geste für dieselbe Funktion	Un autre geste pour la même fonction	Otro gesto para la misma función
 Another program changed files of the project meanwhile ({}): they were kept and your changes to them are not written; open the project again to see them	Ein anderes Programm hat inzwischen Dateien des Projekts geändert ({}): sie blieben erhalten, Ihre Änderungen daran werden nicht geschrieben; öffnen Sie das Projekt erneut, um sie zu sehen	Un autre programme a entre-temps modifié des fichiers du projet ({}) : ils ont été conservés et vos modifications à leur sujet ne sont pas écrites ; rouvrez le projet pour les voir	Otro programa cambió entretanto archivos del proyecto ({}): se conservaron y sus cambios en ellos no se escriben; abra el proyecto de nuevo para verlos
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Weitere Variante eines vorhandenen Makros mit diesem Namen (z. B. B), beim Einfügen wählbar	Autre variante d'une macro existante de ce nom (p. ex. B), choisie à l'insertion	Otra variante de una macro existente con este nombre (p. ej. B), elegida al insertar
@@ -2735,6 +2736,7 @@ Still reported	Wird noch gemeldet	Encore signalé	Se sigue notificando
 Stock length	Lagerlänge	Longueur de stock	Longitud de stock
 Stop placing for this device	Platzieren für dieses Gerät beenden	Arrêter le placement pour cet appareil	Dejar de colocar para este equipo
 Stop request	Anfrage abbrechen	Arrêter la requête	Detener la solicitud
+Stop this job at its next step	Diesen Auftrag beim nächsten Schritt anhalten	Arrêter cette tâche à la prochaine étape	Detener esta tarea en su siguiente paso
 Stopped after {} requests to the model. Send a message to go on.	Nach {} Anfragen an das Modell angehalten. Senden Sie eine Nachricht, um fortzufahren.	Arrêté après {} requêtes au modèle. Envoyez un message pour continuer.	Detenido tras {} solicitudes al modelo. Envíe un mensaje para continuar.
 Store for editing	Zum Bearbeiten speichern	Enregistrer pour modifier	Guardar para editar
 Stored and edited in the harness	Im Kabelbaum gespeichert und bearbeitet	Enregistrée et modifiée dans le faisceau	Guardada y editada en el mazo
@@ -3217,6 +3219,7 @@ Wrap width (mm)	Umbruchbreite (mm)	Largeur de retour à la ligne (mm)	Ancho de a
 Write cable lengths	Kabellängen schreiben	Écrire les longueurs de câble	Escribir longitudes de cable
 Write the file for the other system; later imports detect conflicts against this export	Datei für das andere System schreiben; spätere Importe erkennen Konflikte gegenüber diesem Export	Écrire le fichier pour l'autre système ; les importations ultérieures détectent les conflits par rapport à cet export	Escribir el archivo para el otro sistema; las importaciones posteriores detectan conflictos respecto a esta exportación
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Schreibt die Längen der Kabel der Stromkreise (ihrer 3D-Wege, geschätzt, wo noch nicht verlegt) in die Kabelliste	Écrit les longueurs des câbles des circuits (de leurs tracés 3D, estimées là où ils ne sont pas encore tracés) dans la liste des câbles	Escribe las longitudes de los cables de los circuitos (de sus recorridos 3D, estimadas donde aún no están trazados) en la lista de cables
+Writing the file	Die Datei wird geschrieben	Écriture du fichier	Escribiendo el archivo
 Writing…	Schreibt…	Rédaction…	Escribiendo…
 Written by a newer version (format {}): open read-only	Von einer neueren Version geschrieben (Format {}): nur lesend geöffnet	Écrit par une version plus récente (format {}) : ouvert en lecture seule	Escrito por una versión más reciente (formato {}): abierto en solo lectura
 X from the column of the page path	X aus der Spalte des Seitenpfads	X depuis la colonne du chemin de page	X de la columna de la ruta de página
@@ -3401,6 +3404,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} cables	{} Kabel	{} câbles	{} cables
 {} cables written	{} Kabel geschrieben	{} câbles écrits	{} cables escritos
 {} cables, {} %	{} Kabel, {} %	{} câbles, {} %	{} cables, {} %
+{} cancelled	{} abgebrochen	{} annulé	{} cancelado
 {} catalog parts added	{} Katalogartikel hinzugefügt	{} articles du catalogue ajoutés	{} artículos del catálogo añadidos
 {} cells changed	{} Zellen geändert	{} cellules modifiées	{} celdas cambiadas
 {} cells changed, {} problems: {}	{} Zellen geändert, {} Probleme: {}	{} cellules modifiées, {} problèmes : {}	{} celdas cambiadas, {} problemas: {}

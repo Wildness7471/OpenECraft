@@ -2,7 +2,7 @@
 //! user opens (projects, parts, libraries, drawings, tables, …).
 
 use super::*;
-use crate::jobs::Job;
+use crate::jobs::{Job, Outcome};
 use openecraft_ui::part_editor as pe;
 
 /// What an export or import on another thread brings back.
@@ -254,11 +254,18 @@ impl App {
         let mut snapshot = self.session.snapshot(&self.plugins);
         let (e, lang) = (e.clone(), lang.map(String::from));
         let label = tr_fmt!("Exporting {}", name);
-        self.jobs.push(Job::start(label, ctx, move || {
+        let (analysing, writing) = (tr("Analysing the project"), tr("Writing the file"));
+        self.jobs.push(Job::start_with(label, ctx, move |job| {
+            // Cancelling takes effect at the steps; one step itself is not interrupted.
+            job.progress(0.0, analysing);
             let out = match lang.as_deref() {
                 Some(l) => export_in(&snapshot.prj, snapshot.reports.clone(), &e, l, &args),
                 None => {
                     let an = snapshot.analyse();
+                    if job.cancelled() {
+                        return Done::Export { name, title, extension, out: Err(String::new()) };
+                    }
+                    job.progress(0.5, writing);
                     (e.run)(&snapshot.prj, &an, &Args(&args))
                 }
             };
@@ -281,11 +288,19 @@ impl App {
     pub(super) fn poll_jobs(&mut self, ctx: &egui::Context) {
         let mut i = 0;
         while i < self.jobs.len() {
-            let Some(done) = self.jobs[i].take() else {
+            let Some(outcome) = self.jobs[i].take_outcome() else {
                 i += 1;
                 continue;
             };
             let job = self.jobs.remove(i);
+            let done = match outcome {
+                Outcome::Done(done) => Ok(done),
+                Outcome::Cancelled => {
+                    self.notify(ctx, tr_fmt!("{} cancelled", job.label));
+                    continue;
+                }
+                Outcome::Failed(err) => Err(err),
+            };
             match done {
                 Ok(Done::Export { name, title, extension, out: Ok(out) }) => self.export_bytes(ctx, name, (&title, &extension), &out),
                 Ok(Done::Export { out: Err(err), .. }) => self.notify_error(ctx, tr_fmt!("Export failed: {}", err)),
@@ -308,8 +323,8 @@ impl App {
     }
 
     /// What runs on another thread, for the status bar.
-    pub(super) fn jobs_running(&self) -> Vec<&str> {
-        self.jobs.iter().map(|j| j.label.as_str()).collect()
+    pub(super) fn jobs_running(&self) -> &[Job<Done>] {
+        &self.jobs
     }
 
     /// File name and arguments of an export; exporters that take a page get the current
