@@ -320,13 +320,16 @@ impl Project {
     }
 }
 
+/// The cables by tag and by id.
+type Maps<'a> = (std::collections::HashMap<&'a str, u64>, std::collections::HashMap<u64, &'a str>);
+
 /// The cables of a project by tag and by id, looked up while holders are bound or refreshed: one
 /// pass over `Project::cables`, made when the first holder asks (a project whose holders name no
 /// cable never pays it), so that no wire searches the list. Of two cables with one tag the first is
 /// the one [`Project::cable`] finds.
 pub(crate) struct Cables<'a> {
     cables: &'a [crate::model::Cable],
-    maps: std::cell::OnceCell<(std::collections::HashMap<&'a str, u64>, std::collections::HashMap<u64, &'a str>)>,
+    maps: std::cell::OnceCell<Maps<'a>>,
 }
 
 impl<'a> Cables<'a> {
@@ -334,7 +337,7 @@ impl<'a> Cables<'a> {
         Cables { cables, maps: std::cell::OnceCell::new() }
     }
 
-    fn maps(&self) -> &(std::collections::HashMap<&'a str, u64>, std::collections::HashMap<u64, &'a str>) {
+    fn maps(&self) -> &Maps<'a> {
         self.maps.get_or_init(|| {
             let mut by_tag = std::collections::HashMap::with_capacity(self.cables.len());
             let mut by_id = std::collections::HashMap::with_capacity(self.cables.len());
