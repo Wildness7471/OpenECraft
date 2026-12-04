@@ -37,6 +37,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Merged (arch/next `4e819e69`); cable renames move the id too; unblocks 2.2b |
 | 1.2 (lane A's) | #113 | `perf/tracked-changes` | Merged (arch/next `89fcdf11`): idle frames compare nothing; a known commit 0.2 ms against 3.5 ms whole on 1,000 pages; `sync_device_ids` (7 ms) and `Ctx::beside_pages` still scan, `legacy_mut` writes still compare whole (D-R3) |
 | 2.2b PR 1 | #122 | `feat/device-names` | Queued at `f642be87`: names in the store form only (like #114), the table in memory moves to PR 2; a name row whose structure row is missing keeps its id and `verify` warns; open +3.5 % on one run (noise, budget 3 %) |
+| 2.2b PR 2 | #124 | `feat/by-device` | Claimed (draft), building on #122; takes the name table in memory deferred by PR 1 |
 | 2.5 (lane A's) | #123 | `feat/jobs-api` | Claimed (draft), building; 1.3, 1.6 and 2.7 PR 7 wait on it |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
