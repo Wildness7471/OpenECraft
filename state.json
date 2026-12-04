@@ -330,7 +330,14 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {},
+ "ready": {
+  "feat/device-refs": {
+   "at": 1796413223.0763223,
+   "lane": "B",
+   "on": {},
+   "sha": "d886081018ce931aea8763be4a05219bad8fa72f"
+  }
+ },
  "returned": {},
  "sick": {},
  "train": null,
