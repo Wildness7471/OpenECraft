@@ -38,6 +38,8 @@ pub mod structure;
 pub mod structure_levels;
 pub mod structure_refs;
 pub mod names;
+pub mod by_device;
+pub use by_device::ByDevice;
 pub mod subproject;
 pub mod review;
 pub mod inspection;
@@ -122,8 +124,8 @@ pub struct Project {
     /// Source-format records retained by importers for data without a native field.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub import_sources: BTreeMap<String, openecraft_parts::Shared<serde_json::Value>>,
-    /// Device level data (article assignment etc.) keyed by device tag.
-    pub devices: BTreeMap<String, DeviceData>,
+    /// Device level data (article assignment etc.) by device; calls by tag ([`ByDevice`]).
+    pub devices: ByDevice<DeviceData>,
     /// Panel layout (enclosures, mounting plates, rails, ducts, devices).
     pub layout: Layout,
     pub cables: Vec<Cable>,
@@ -141,14 +143,14 @@ pub struct Project {
     #[serde(skip_serializing_if = "WireSettings::is_default")]
     pub wire_settings: WireSettings,
     /// Terminal strip data (order, jumpers, spare terminals) keyed by strip tag.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub strips: BTreeMap<String, StripData>,
+    #[serde(skip_serializing_if = "ByDevice::is_empty")]
+    pub strips: ByDevice<StripData>,
     /// Plug data (pin order) keyed by plug tag.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub plugs: BTreeMap<String, plugs::PlugData>,
+    #[serde(skip_serializing_if = "ByDevice::is_empty")]
+    pub plugs: ByDevice<plugs::PlugData>,
     /// PLC card data (start address, rack / slot) keyed by card tag.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub plc_cards: BTreeMap<String, PlcCard>,
+    #[serde(skip_serializing_if = "ByDevice::is_empty")]
+    pub plc_cards: ByDevice<PlcCard>,
     /// PLC stations, bus systems, bus connections and device descriptions.
     #[serde(skip_serializing_if = "plc_hw::Hardware::is_empty")]
     pub plc: plc_hw::Hardware,
@@ -361,7 +363,7 @@ impl Default for Project {
             sections: Vec::new(),
             parts: Vec::new(),
             import_sources: BTreeMap::new(),
-            devices: BTreeMap::new(),
+            devices: ByDevice::new(),
             layout: Layout::default(),
             cables: Vec::new(),
             wire_numbering: WireNumbering::default(),
@@ -369,9 +371,9 @@ impl Default for Project {
             wire_defaults: Default::default(),
             wire_colors: false,
             wire_settings: Default::default(),
-            strips: BTreeMap::new(),
-            plugs: BTreeMap::new(),
-            plc_cards: BTreeMap::new(),
+            strips: ByDevice::new(),
+            plugs: ByDevice::new(),
+            plc_cards: ByDevice::new(),
             plc: Default::default(),
             revisions: Vec::new(),
             harnesses: Vec::new(),

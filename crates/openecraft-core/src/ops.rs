@@ -888,8 +888,8 @@ fn paste_devices(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target
             *owner=if clip.devices.contains_key(owner.as_str()) || clip.symbols.iter().any(|s|s.tag==*owner) {mapped(owner)} else {String::new()};
         }
         match prj.devices.entry(mapped(tag)) {
-            std::collections::btree_map::Entry::Vacant(entry)=>{entry.insert(device);}
-            std::collections::btree_map::Entry::Occupied(mut entry)=>{
+            crate::model::by_device::Entry::Vacant(entry)=>{entry.insert(device);}
+            crate::model::by_device::Entry::Occupied(mut entry)=>{
                 let incoming=entry.get_mut();
                 if incoming.description.is_empty() {incoming.description=device.description;}
                 // The articles of an existing device stay; only a missing count mode of

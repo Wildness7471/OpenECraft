@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::model::{DeviceData, Project};
+use crate::model::{ByDevice, DeviceData, Project};
 use openecraft_parts::Part;
 
 use super::object::TypedOp;
@@ -17,8 +17,13 @@ pub(super) fn set_device(p: &mut Project, tag: &str, before: &Option<Box<DeviceD
         return Err(EngineError::Stale(format!("device {tag}")));
     }
     match after {
-        Some(d) => p.devices.insert(tag.to_string(), (**d).clone()),
-        None => p.devices.remove(tag),
+        Some(d) => {
+            p.devices.insert(tag.to_string(), (**d).clone());
+            p.adopt_device_id(tag);
+        }
+        None => {
+            p.devices.remove(tag);
+        }
     };
     Ok(())
 }
@@ -36,7 +41,7 @@ pub(super) fn set_device_id(ids: &mut BTreeMap<String, u64>, tag: &str, before: 
 }
 
 /// Moves the id `id` and the row of the tag `before` to the tag `after` (see [`TypedOp::RenameDevice`]).
-pub(super) fn rename_device(devices: &mut BTreeMap<String, DeviceData>, ids: &mut BTreeMap<String, u64>, id: u64, before: &str, after: &str) -> Result<(), EngineError> {
+pub(super) fn rename_device(devices: &mut ByDevice<DeviceData>, ids: &mut BTreeMap<String, u64>, id: u64, before: &str, after: &str) -> Result<(), EngineError> {
     if ids.get(before) != Some(&id) {
         return Err(if ids.values().any(|x| *x == id) { EngineError::Stale(format!("device {before}")) } else { EngineError::Missing(id) });
     }
@@ -45,8 +50,8 @@ pub(super) fn rename_device(devices: &mut BTreeMap<String, DeviceData>, ids: &mu
     }
     ids.remove(before);
     ids.insert(after.to_string(), id);
-    if let Some(row) = devices.remove(before) {
-        devices.insert(after.to_string(), row);
+    if devices.rename(before, after) {
+        devices.set_id(after, id);
     }
     Ok(())
 }
@@ -81,15 +86,18 @@ pub(super) fn table_ops_of(before: &Project, after: &Project, tags: &BTreeSet<St
     fn rows<T: Clone>(table: &BTreeMap<String, T>, tags: &BTreeSet<String>) -> BTreeMap<String, T> {
         tags.iter().filter_map(|t| table.get_key_value(t)).map(|(t, v)| (t.clone(), v.clone())).collect()
     }
-    let mut ops = device_ops(&rows(&before.devices, tags), &rows(&before.device_ids, tags), &rows(&after.devices, tags), &rows(&after.device_ids, tags));
+    fn device_rows(table: &ByDevice<DeviceData>, tags: &BTreeSet<String>) -> ByDevice<DeviceData> {
+        tags.iter().filter_map(|t| table.get_key_value(t)).map(|(t, v)| (t.clone(), v.clone())).collect()
+    }
+    let mut ops = device_ops(&device_rows(&before.devices, tags), &rows(&before.device_ids, tags), &device_rows(&after.devices, tags), &rows(&after.device_ids, tags));
     ops.extend(part_ops(before, after));
     ops
 }
 
 /// Calls `f` for the rows of `a` and `b` that differ, by tag (`None`: no row), walking both tables once in order.
-fn changed_rows<'a, T: PartialEq>(a: &'a BTreeMap<String, T>, b: &'a BTreeMap<String, T>, mut f: impl FnMut(&'a String, Option<&'a T>, Option<&'a T>)) {
+fn changed_rows<'a, T: PartialEq + 'a>(a: impl ExactSizeIterator<Item = (&'a String, &'a T)>, b: impl ExactSizeIterator<Item = (&'a String, &'a T)>, mut f: impl FnMut(&'a String, Option<&'a T>, Option<&'a T>)) {
     stats::rows_compared(a.len().max(b.len()));
-    let (mut x, mut y) = (a.iter().peekable(), b.iter().peekable());
+    let (mut x, mut y) = (a.peekable(), b.peekable());
     loop {
         match (x.peek().copied(), y.peek().copied()) {
             (None, None) => break,
@@ -117,9 +125,9 @@ fn changed_rows<'a, T: PartialEq>(a: &'a BTreeMap<String, T>, b: &'a BTreeMap<St
 }
 
 /// The renames, row ops and id ops that turn the device rows `devices` and ids `ids` into `to_devices` and `to_ids`.
-fn device_ops(devices: &BTreeMap<String, DeviceData>, ids: &BTreeMap<String, u64>, to_devices: &BTreeMap<String, DeviceData>, to_ids: &BTreeMap<String, u64>) -> Vec<TypedOp> {
+fn device_ops(devices: &ByDevice<DeviceData>, ids: &BTreeMap<String, u64>, to_devices: &ByDevice<DeviceData>, to_ids: &BTreeMap<String, u64>) -> Vec<TypedOp> {
     let mut ops = Vec::new();
-    let mut work: Option<(BTreeMap<String, DeviceData>, BTreeMap<String, u64>)> = None;
+    let mut work: Option<(ByDevice<DeviceData>, BTreeMap<String, u64>)> = None;
     if ids != to_ids {
         let now: std::collections::HashMap<u64, &String> = to_ids.iter().map(|(t, id)| (*id, t)).collect();
         // A chain (K1 to K2 while K2 goes to K3) needs several passes; a cycle is left to the row and id ops.
@@ -140,8 +148,8 @@ fn device_ops(devices: &BTreeMap<String, DeviceData>, ids: &BTreeMap<String, u64
         }
     }
     let (devices, ids) = work.as_ref().map_or((devices, ids), |(d, i)| (d, i));
-    changed_rows(devices, to_devices, |tag, a, b| ops.push(TypedOp::Device { tag: tag.clone(), before: a.cloned().map(Box::new), after: b.cloned().map(Box::new) }));
-    changed_rows(ids, to_ids, |tag, a, b| ops.push(TypedOp::DeviceId { tag: tag.clone(), before: a.copied(), after: b.copied() }));
+    changed_rows(devices.iter(), to_devices.iter(), |tag, a, b| ops.push(TypedOp::Device { tag: tag.clone(), before: a.cloned().map(Box::new), after: b.cloned().map(Box::new) }));
+    changed_rows(ids.iter(), to_ids.iter(), |tag, a, b| ops.push(TypedOp::DeviceId { tag: tag.clone(), before: a.copied(), after: b.copied() }));
     ops
 }
 

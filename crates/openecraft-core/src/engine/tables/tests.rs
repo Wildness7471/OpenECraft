@@ -157,15 +157,29 @@ fn ops_keep_names(before: &Project, after: &Project) {
         op.apply(&mut p).unwrap();
     }
     assert_eq!(p.names(), after.names());
+    assert!(p.device_tables_agree() && p.devices == after.devices, "after the ops the rows sit under the ids of the names");
     for op in ops.iter().rev() {
         op.inverse().apply(&mut p).unwrap();
     }
     assert_eq!(p.names(), before.names());
     assert_eq!(p.device_ids, before.device_ids);
+    assert!(p.device_tables_agree() && p.devices == before.devices, "after the undo");
     for op in &ops {
         op.apply(&mut p).unwrap();
     }
     assert_eq!(p.names(), after.names());
+    assert!(p.device_tables_agree() && p.devices == after.devices, "after the redo");
+}
+
+#[test]
+fn a_join_keeps_the_maps_and_names_exact_under_undo_and_redo() {
+    let base = complete(crate::sample::demo_project());
+    let mut tags = base.devices.keys().cloned();
+    let (from, into) = (tags.next().unwrap(), tags.next().unwrap());
+    let mut joined = base.clone();
+    crate::ops::rename_device(&mut joined, &from, &into);
+    assert!(!joined.devices.contains_key(&from) && joined.devices.contains_key(&into));
+    ops_keep_names(&base, &joined);
 }
 
 #[test]

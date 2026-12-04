@@ -853,7 +853,7 @@ pub fn pages_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Page]> {
 }
 
 /// The devices with their rows as text values ([`pages_with_rows`]).
-pub fn devices_with_rows(prj: &Project) -> std::borrow::Cow<'_, BTreeMap<String, DeviceData>> {
+pub fn devices_with_rows(prj: &Project) -> std::borrow::Cow<'_, ByDevice<DeviceData>> {
     let has = |tag: &String| prj.device_id(tag).is_some_and(|id| prj.property_rows.has_object(id));
     if prj.property_rows.is_empty() || !prj.devices.keys().any(has) {
         return std::borrow::Cow::Borrowed(&prj.devices);

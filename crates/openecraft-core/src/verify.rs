@@ -77,7 +77,7 @@ fn used_tags(prj: &Project) -> BTreeSet<String> {
     tags
 }
 
-fn unused<'a, V>(map: &'a BTreeMap<String, V>, tags: &BTreeSet<String>, field: &str) -> Vec<&'a String> {
+fn unused<'a, V>(map: &'a ByDevice<V>, tags: &BTreeSet<String>, field: &str) -> Vec<&'a String> {
     map.keys().filter(|t| !tags.contains(*t) && !field.contains(&format!("\"{t}\""))).collect()
 }
 

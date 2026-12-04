@@ -82,6 +82,7 @@ impl Project {
                 self.device_ids.insert(tag, id);
             }
         }
+        self.adopt_device_ids();
         // The values of an object that is gone go with it; those of a removed definition
         // or of a property this version does not know stay, hidden.
         if self.has_dead_rows() {
@@ -89,6 +90,33 @@ impl Project {
             let known: BTreeSet<_> = self.property_rows.props().into_iter().filter(|p| crate::schema::Schema::of(self).by_id(*p).is_some()).collect();
             self.property_rows.retain_objects(|id| live.contains(&id), |p| known.contains(&p));
         }
+    }
+
+    /// Keeps the rows of the four device tables under the ids `device_ids` has for their tags.
+    pub(crate) fn adopt_device_ids(&mut self) {
+        let ids = &self.device_ids;
+        let (devices, strips, plugs, cards) = (&mut self.devices, &mut self.strips, &mut self.plugs, &mut self.plc_cards);
+        for (tag, id) in ids {
+            devices.set_id(tag, *id);
+            strips.set_id(tag, *id);
+            plugs.set_id(tag, *id);
+            cards.set_id(tag, *id);
+        }
+    }
+
+    /// Keeps the rows of `tag` in the four device tables under the id `device_ids` has for it.
+    pub(crate) fn adopt_device_id(&mut self, tag: &str) {
+        let Some(id) = self.device_ids.get(tag).copied() else { return };
+        self.devices.set_id(tag, id);
+        self.strips.set_id(tag, id);
+        self.plugs.set_id(tag, id);
+        self.plc_cards.set_id(tag, id);
+    }
+
+    /// Whether every row of the four device tables is kept under the id of its tag.
+    pub fn device_tables_agree(&self) -> bool {
+        let id = |t: &str| self.device_ids.get(t).copied();
+        self.devices.ids_agree(id) && self.strips.ids_agree(id) && self.plugs.ids_agree(id) && self.plc_cards.ids_agree(id)
     }
 
     /// The project as it is written: with the ids of all its devices.

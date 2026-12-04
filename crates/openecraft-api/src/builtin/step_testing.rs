@@ -109,9 +109,9 @@ pub fn assert_renames_by_id(plugins: &Plugins, prj: &Project, name: &str, args: 
     plugins.run_txn(plugins.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
     assert_eq!(work, after);
     h.undo(&mut work);
-    assert!(&work == prj && work.device_ids == prj.device_ids, "{name}: undo restores the ids");
+    assert!(&work == prj && work.device_ids == prj.device_ids && work.device_tables_agree(), "{name}: undo restores the ids");
     h.redo(&mut work);
-    assert!(work == after && work.device_ids == after.device_ids, "{name}: redo restores the ids");
+    assert!(work == after && work.device_ids == after.device_ids && work.device_tables_agree(), "{name}: redo restores the ids");
     renames
 }
 
