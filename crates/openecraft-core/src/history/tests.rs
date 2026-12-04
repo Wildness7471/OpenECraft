@@ -368,3 +368,135 @@ fn undo_inside_a_group_starts_a_new_step() {
     h.undo(&mut prj);
     assert_eq!(prj.info.name, initial);
 }
+
+#[test]
+fn a_step_known_to_hold_its_ops_only_compares_the_pages_they_name() {
+    use crate::engine::{stats, PropRef, TypedOp, Value};
+    let mut prj = crate::sample::bench_project(80, 1);
+    let at = (prj.pages.len() / 2..).find(|&i| !prj.pages[i].symbols.is_empty()).unwrap();
+    let (page, sym) = (prj.pages[at].id, prj.pages[at].symbols[0].id);
+    let mut h = History::new(&prj);
+    let before = prj.clone();
+    let rev = h.rev;
+    let step = |h: &mut History, prj: &mut Project, x: f32, known: bool| {
+        let op = TypedOp::set(prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(x, 7.0))).unwrap();
+        let op = Op::Typed(op);
+        op.apply(prj).unwrap();
+        h.set_known(known);
+        stats::reset();
+        assert!(h.track_ops(prj, vec![op], "move"));
+        stats::counts()
+    };
+    // Without the claim the whole project is compared, with it the named page only.
+    let whole = step(&mut h, &mut prj, 33.0, false);
+    assert!(whole.pages_compared >= prj.pages.len(), "{whole:?}");
+    let known = step(&mut h, &mut prj, 44.0, true);
+    assert_eq!((known.pages_compared, known.projects_cloned), (1, 0), "{known:?}");
+    // The claim is used up by the call, and the step is the same as the compared one.
+    let again = step(&mut h, &mut prj, 55.0, false);
+    assert!(again.pages_compared >= prj.pages.len());
+    assert_eq!(h.committed(), &prj);
+    assert!(h.changes_since(rev).contains(crate::changes::Input::Page(page)));
+    for _ in 0..3 {
+        h.undo(&mut prj);
+    }
+    assert_eq!(prj, before);
+    for _ in 0..3 {
+        h.redo(&mut prj);
+    }
+    assert_eq!(prj.pages[at].symbols[0].pos, crate::geom::p(55.0, 7.0));
+}
+
+/// Commits `ops`, applied to `prj` already, as known after the fixup of the session (the ids of new devices), and
+/// gives what the step cost.
+fn known_step(h: &mut History, prj: &mut Project, ops: Vec<Op>) -> crate::engine::stats::Counts {
+    prj.sync_device_ids();
+    h.set_known(true);
+    crate::engine::stats::reset();
+    assert!(h.track_ops(prj, ops, "edit"));
+    let counts = crate::engine::stats::counts();
+    assert_eq!(h.committed(), &*prj);
+    counts
+}
+
+/// A large project with the ids of its devices, and the index of a page in the middle with tagged symbols.
+fn large_with_ids() -> (Project, usize) {
+    let mut prj = crate::sample::bench_project(120, 1);
+    prj.sync_device_ids();
+    let at = (prj.pages.len() / 2..).find(|&i| prj.pages[i].symbols.iter().filter(|s| !s.tag.is_empty()).count() > 1).unwrap();
+    (prj, at)
+}
+
+#[test]
+fn a_known_commit_of_one_symbol_compares_no_device_table_or_other_page() {
+    use crate::engine::{PropRef, TypedOp, Value};
+    let (mut prj, at) = large_with_ids();
+    let sym = prj.pages[at].symbols[0].id;
+    let tags = prj.pages[at].symbols.len();
+    assert!(prj.devices.len() + prj.device_ids.len() > 20 * tags, "the project has too few devices to tell");
+    let mut h = History::new(&prj);
+    let op = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(41.0, 7.0))).unwrap());
+    op.apply(&mut prj).unwrap();
+    let counts = known_step(&mut h, &mut prj, vec![op]);
+    assert_eq!((counts.pages_compared, counts.projects_cloned, counts.fields_cloned), (1, 0, 0), "{counts:?}");
+    assert!(counts.pages_cloned <= 1, "{counts:?}");
+    // The rows of the devices on the page alone: the device rows and the ids.
+    assert!(counts.rows_compared <= 2 * tags, "{counts:?}");
+}
+
+#[test]
+fn a_known_commit_keeps_the_ids_of_devices_its_ops_retag_or_add() {
+    use crate::engine::{Object, PropRef, TypedOp, Value};
+    let (mut prj, at) = large_with_ids();
+    // A retagged symbol whose tag no other symbol or device row has: the old tag loses its id, the new one gets one.
+    let s = prj.pages[at].symbols.iter().find(|s| !s.tag.is_empty() && prj.pages.iter().flat_map(|p| &p.symbols).filter(|x| x.tag == s.tag).count() == 1).unwrap().clone();
+    prj.devices.remove(&s.tag);
+    let before = prj.clone();
+    let mut h = History::new(&prj);
+    let op = Op::Typed(TypedOp::set(&prj, s.id, PropRef::SymbolTag, Value::Text("-K9001".into())).unwrap());
+    op.apply(&mut prj).unwrap();
+    known_step(&mut h, &mut prj, vec![op]);
+    assert!(!prj.device_ids.contains_key(&s.tag) && prj.device_ids.contains_key("-K9001"));
+    let retagged = prj.clone();
+    // A new symbol with a tag of its own.
+    let mut new = s.clone();
+    new.id = prj.new_id();
+    new.tag = "-K9002".into();
+    let page = prj.pages[at].id;
+    let op = Op::Typed(TypedOp::create(&prj, page, Object::Symbol(Box::new(new))));
+    op.apply(&mut prj).unwrap();
+    known_step(&mut h, &mut prj, vec![op]);
+    assert!(prj.device_ids.contains_key("-K9002"));
+    let added = prj.clone();
+    h.undo(&mut prj);
+    assert_eq!(prj, retagged);
+    h.undo(&mut prj);
+    assert_eq!(prj, before);
+    h.redo(&mut prj);
+    h.redo(&mut prj);
+    assert_eq!(prj, added);
+}
+
+#[test]
+fn a_known_commit_that_sets_a_field_naming_devices_compares_the_device_tables() {
+    use crate::engine::{FieldValue, PropRef, TypedOp, Value};
+    use std::sync::Arc;
+    let (mut prj, at) = large_with_ids();
+    let before = prj.clone();
+    let mut h = History::new(&prj);
+    // A strip on no page gets its id from the fixup: no named page holds its tag.
+    let mut strips = prj.strips.clone();
+    strips.insert("-X9001".into(), Default::default());
+    let field = Op::Typed(TypedOp::SetField { before: Arc::new(FieldValue::strips(prj.strips.clone())), after: Arc::new(FieldValue::strips(strips)) });
+    let sym = prj.pages[at].symbols[0].id;
+    let moved = Op::Typed(TypedOp::set(&prj, sym, PropRef::SymbolPos, Value::Pos(crate::geom::p(43.0, 7.0))).unwrap());
+    field.apply(&mut prj).unwrap();
+    moved.apply(&mut prj).unwrap();
+    known_step(&mut h, &mut prj, vec![field, moved]);
+    assert!(prj.device_ids.contains_key("-X9001"));
+    let after = prj.clone();
+    h.undo(&mut prj);
+    assert_eq!(prj, before);
+    h.redo(&mut prj);
+    assert_eq!(prj, after);
+}

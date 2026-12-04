@@ -6,6 +6,7 @@ use crate::builtin::common::*;
 use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
+
 use openecraft_core::fluid::Medium;
 use openecraft_core::geom::{p, P, GRID};
 use openecraft_core::model::*;
@@ -22,6 +23,17 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
+/// Runs the function `$f` of the command, which changes the page named by the argument `page` and nothing else, as an edit
+/// of that page alone (`Ctx::on_pages`: the step costs in proportion to the page, not to the project).
+macro_rules! on_its_page {
+    ($c:ident, $a:ident, $f:ident) => {{
+        if let Ok(i) = page_index($c.project(), $a.req("page")) {
+            let id = $c.project().pages[i].id;
+            $c.on_pages(&[id]);
+        }
+        $c.edit(|p| $f(p, $a))
+    }};
+}
 const JUNCTION_POLICY:Param=optional("junction_policy",Kind::Str,tr_const!("Wire junction policy: inherit, explicit or implicit"));
 
 pub struct Drawing;
@@ -279,7 +291,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("dy", Kind::Num, tr_const!("Distance in Y (mm)")),
             optional("keep_connections", Kind::Bool, tr_const!("Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them")),
         ],
-        run: |c, a| c.edit(|p| move_items(p, a)),
+        run: |c, a| on_its_page!(c, a, move_items),
     },
     CtxSpec {
         name: "move_wire_end",
@@ -291,7 +303,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("x", Kind::Num, tr_const!("X position in mm")),
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
         ],
-        run: |c, a| c.edit(|p| move_wire_end(p, a)),
+        run: |c, a| on_its_page!(c, a, move_wire_end),
     },
     CtxSpec {
         name: "align_items",
@@ -301,13 +313,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("ids", Kind::Ids, tr_const!("Item ids")),
             param("align", Kind::Str, tr_const!("left, center, right, top, middle or bottom")),
         ],
-        run: |c, a| c.edit(|p| align_items(p, a)),
+        run: |c, a| on_its_page!(c, a, align_items),
     },
     CtxSpec {
         name: "distribute_items",
         help: tr_const!("Distributes symbols, texts and graphics evenly between the first and the last one"),
         params: &[PAGE, param("ids", Kind::Ids, tr_const!("Item ids")), optional("vertical", Kind::Bool, tr_const!("Distribute vertically (default horizontally)"))],
-        run: |c, a| c.edit(|p| distribute_items(p, a)),
+        run: |c, a| on_its_page!(c, a, distribute_items),
     },
     CtxSpec {
         name: "place_interruption_texts",

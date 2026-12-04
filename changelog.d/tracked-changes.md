@@ -1,0 +1,1 @@
+- An edit of the editor (a move, a drag, a command on one page) now costs time in proportion to the pages it changed instead of comparing and copying the whole project; a frame without an edit compares nothing.

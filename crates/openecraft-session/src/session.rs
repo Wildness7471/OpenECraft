@@ -14,25 +14,30 @@ use std::sync::{Arc, Mutex};
 
 /// The open project: readable through `Deref`, writable only through [`Prj::legacy_mut`]
 /// or [`Session::edit`]. A field of its own, so that a borrow of it leaves the rest of the
-/// session (page, analysis, probe) free.
-pub struct Prj(Project);
+/// session (page, analysis, probe) free. It counts the writes, so that a frame without
+/// one compares nothing (roadmap 1.2).
+pub struct Prj {
+    project: Project,
+    writes: u64,
+    legacy_writes: u64,
+}
 
 impl std::ops::Deref for Prj {
     type Target = Project;
     fn deref(&self) -> &Project {
-        &self.0
+        &self.project
     }
 }
 
 impl std::fmt::Debug for Prj {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.0.fmt(f)
+        self.project.fmt(f)
     }
 }
 
 impl PartialEq<Project> for Prj {
     fn eq(&self, other: &Project) -> bool {
-        self.0 == *other
+        self.project == *other
     }
 }
 
@@ -40,7 +45,20 @@ impl Prj {
     /// Writes to the project without naming the change: it is found by comparison at the
     /// next [`Session::commit`]. The conventions test counts the calls (`legacy_writes.txt`).
     pub fn legacy_mut(&mut self) -> &mut Project {
-        &mut self.0
+        self.writes += 1;
+        self.legacy_writes += 1;
+        &mut self.project
+    }
+
+    /// How many times the project was handed out for writing without saying what changes
+    /// ([`Prj::legacy_mut`]): the writes the history finds by comparing.
+    pub fn legacy_writes(&self) -> u64 {
+        self.legacy_writes
+    }
+
+    /// How many times the project was handed out for writing ([`Prj::legacy_mut`], typed ops).
+    pub fn writes(&self) -> u64 {
+        self.writes
     }
 }
 
@@ -66,7 +84,15 @@ pub struct Session {
     analysis_lang: openecraft_i18n::Lang,
     /// Device index; while an edit is in progress it follows every frame.
     pub index: Index,
+    /// The query database the index is built by: only pages that changed are read again.
+    index_db: openecraft_core::index::IndexDb,
+    /// The revision and the count of writes the index was built at.
     index_rev: u64,
+    index_writes: Option<u64>,
+    /// The count of writes at the last commit: a commit without a write since compares nothing.
+    committed_writes: u64,
+    /// The count of writes that name nothing ([`Prj::legacy_writes`]) at the last commit.
+    committed_legacy: u64,
     /// History state of the last save; none: the project differs from every file.
     saved: Option<u64>,
     /// File the project was opened from or saved to.
@@ -176,7 +202,7 @@ impl Session {
         let saved = Some(history.state());
         let page = first_schematic(&prj);
         Session {
-            prj: Prj(prj),
+            prj: Prj { project: prj, writes: 0, legacy_writes: 0 },
             page,
             history,
             open: Vec::new(),
@@ -187,7 +213,11 @@ impl Session {
             stale: false,
             analysis_lang: openecraft_i18n::lang(),
             index: Index::default(),
+            index_db: Default::default(),
             index_rev: 0,
+            index_writes: None,
+            committed_writes: 0,
+            committed_legacy: 0,
             saved,
             file_name,
             tracked,
@@ -219,7 +249,7 @@ impl Session {
     /// `tracked`: the files of a split project as it was read (none: they are looked
     /// at now).
     pub fn replace(&mut self, prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
-        self.prj = Prj(prj);
+        self.prj = Prj { project: prj, writes: self.prj.writes + 1, legacy_writes: self.prj.legacy_writes + 1 };
         self.prj.legacy_mut().normalize();
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = match read {
@@ -235,6 +265,8 @@ impl Session {
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
         self.history.replace(&self.prj, "replace_project");
+        self.committed_writes = self.prj.writes();
+        self.committed_legacy = self.prj.legacy_writes();
         self.mark_saved();
         self.replaced = true;
         self.cache_rev = None;
@@ -344,7 +376,7 @@ impl Session {
     /// must not take back the changes of others. The result counts as saved.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
         self.open.clear();
-        self.history.rebase(self.prj.legacy_mut(), |p| openecraft_core::storage::take_over(p, from, names));
+        self.history.rebase(&mut self.prj.project, |p| openecraft_core::storage::take_over(p, from, names));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
         self.mark_saved();
@@ -499,8 +531,9 @@ impl Session {
     /// taken back.
     pub fn apply_ops(&mut self, ops: Vec<Op>) -> Result<(), EngineError> {
         for (i, op) in ops.iter().enumerate() {
-            if let Err(e) = op.apply(&mut self.prj.0) {
-                ops[..i].iter().rev().for_each(|o| _ = o.inverse().apply(&mut self.prj.0));
+            self.prj.writes += 1;
+            if let Err(e) = op.apply(&mut self.prj.project) {
+                ops[..i].iter().rev().for_each(|o| _ = o.inverse().apply(&mut self.prj.project));
                 return Err(e);
             }
         }
@@ -544,7 +577,11 @@ impl Session {
     /// the project is as it was; the fixups of structure boxes and cable glands are part of
     /// its undo step. Gives its answer with what the fixups did added.
     pub fn run_command(&mut self, plugins: &Plugins, command: &openecraft_api::Command, origin: openecraft_core::engine::Origin, args: &serde_json::Map<String, serde_json::Value>) -> Result<serde_json::Value, String> {
-        let (value, kept) = plugins.run_txn(command, &mut self.history, &mut self.prj.0, origin, true, args)?;
+        // Nothing written beyond the last commit: the step compares the pages its ops name, not the project.
+        self.history.set_known(self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy);
+        let ran = plugins.run_txn(command, &mut self.history, &mut self.prj.project, origin, true, args);
+        self.history.set_known(false);
+        let (value, kept) = ran?;
         self.structure_kept.extend(kept);
         self.flush_store();
         Ok(value)
@@ -559,33 +596,55 @@ impl Session {
     }
 
     fn commit_as(&mut self, can_commit: bool, command: &str) -> bool {
-        if can_commit {
+        // Nothing written since the last commit: no comparison of the project (an idle frame).
+        if !can_commit {
+            return false;
+        }
+        if self.prj.writes() == self.committed_writes && self.open.is_empty() {
+            // An undo, or a project still unsaved in its folder, goes to the files.
+            self.flush_store();
+            return false;
+        }
+        // Typed ops alone since the last commit: they name the pages they changed, so the commit
+        // compares those and the fields beside the pages, not the project (roadmap 1.2). Structure boxes
+        // rename devices on other pages: with them the whole project is compared.
+        let boxes = |p: &Project| p.pages.iter().any(|pg| !pg.structure_boxes.is_empty());
+        let named = (!self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy && !boxes(&self.prj) && !boxes(self.history.committed()))
+            .then(|| openecraft_core::changes::ChangeSet::of_ops_in(&self.open, &self.prj).only_pages())
+            .flatten();
+        {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
-            let prj = self.prj.legacy_mut();
+            let committed = self.history.committed();
+            // The fixups change the fields beside the pages when the ops name their pages: that is no write that names nothing.
+            self.prj.writes += 1;
+            self.prj.legacy_writes += u64::from(named.is_none());
+            let (prj, pages) = (&mut self.prj.project, named.as_deref());
             prj.sync_device_ids();
-            let kept = openecraft_core::structure_boxes::follow(prj, self.history.committed());
+            let kept = openecraft_core::structure_boxes::follow(prj, committed);
             self.structure_kept.extend(kept);
             // New cables leaving an enclosure get their cable glands.
-            openecraft_core::routing3d::glands::follow(prj, self.history.committed());
+            openecraft_core::routing3d::glands::follow(prj, committed, pages);
             // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
             prj.sync_device_ids();
         }
-        let changed = if can_commit && !self.open.is_empty() {
+        let changed = if !self.open.is_empty() {
             let ops = std::mem::take(&mut self.open);
             // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
+            self.history.set_known(named.is_some());
             self.history.track_ops(&self.prj, ops, command) || self.history.track_as(&self.prj, true, command)
         } else {
-            self.history.track_as(&self.prj, can_commit, command)
+            self.history.track_as(&self.prj, true, command)
         };
-        if can_commit {
-            self.flush_store();
-        }
+        self.committed_writes = self.prj.writes();
+        self.committed_legacy = self.prj.legacy_writes();
+        self.flush_store();
         changed
     }
 
     /// Rebuilds the analysis after a committed change or a change of the language
     /// (reports and checks of `plugins`), and the device index after a committed
-    /// change or, while `editing`, every frame. The analysis of a project just opened
+    /// change or, while `editing`, a write (by the index query: pages that did not change
+    /// are not read again; a frame without either builds nothing). The analysis of a project just opened
     /// is built in the background ([`Session::opening`]); after an edit, where threads
     /// are, only the 3D routing is searched in the background, without them where the
     /// front end searches it elsewhere ([`Session::search_routing_elsewhere`])
@@ -593,10 +652,16 @@ impl Session {
     /// again with it).
     pub fn refresh(&mut self, plugins: &Plugins, editing: bool) {
         self.refresh_analysis(plugins);
-        if editing || self.index_rev != self.history.rev {
-            self.index = Index::build(&self.prj);
-            self.index_rev = self.history.rev;
+        let writes = self.prj.writes();
+        // Writes not committed yet reach the index while `editing` only (a drag shows its devices as it goes).
+        if self.index_rev == self.history.rev && (!editing || self.index_writes == Some(writes)) {
+            return;
         }
+        // Committed changes are known by the history; writes not yet committed (a drag) are not: their pages are compared.
+        let changes = (self.index_writes.is_some() && writes == self.committed_writes && self.open.is_empty()).then(|| self.history.changes_since(self.index_rev));
+        self.index = self.index_db.build_changed(&self.prj, changes.as_ref());
+        self.index_rev = self.history.rev;
+        self.index_writes = Some(writes);
     }
 
     /// Rebuilds the analysis like [`Session::refresh`], but not the device index: a
@@ -782,12 +847,13 @@ impl Session {
 
     pub fn undo(&mut self) {
         self.open.clear();
-        self.history.undo(self.prj.legacy_mut());
+        // The history applies the step: not a write to compare at the next commit.
+        self.history.undo(&mut self.prj.project);
     }
 
     pub fn redo(&mut self) {
         self.open.clear();
-        self.history.redo(self.prj.legacy_mut());
+        self.history.redo(&mut self.prj.project);
     }
 
     /// Whether the items of page `page` may be changed: not released, not generated
