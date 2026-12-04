@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} is the source language	{} – исходный язык
 {} must be at least {}	{} должно быть не меньше {}
 {} must be between {} and {}	{} должно быть от {} до {}
-{} must not be negative	{} не может быть отрицательным
 {} of job {} changed since the hand-off	{} задания {} изменилось после передачи
 {} segments need {} bends	Для участков ({}) требуется гибов: {}
 {} would stand outside the room {}	{} оказался бы за пределами помещения {}

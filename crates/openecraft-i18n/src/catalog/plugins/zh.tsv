@@ -1213,7 +1213,6 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {} is the source language	{} 是源语言
 {} must be at least {}	{} 必须至少为 {}
 {} must be between {} and {}	{} 必须介于 {} 和 {} 之间
-{} must not be negative	{} 不能为负数
 {} of job {} changed since the hand-off	自移交以来，作业 {1} 的 {0} 已更改
 {} segments need {} bends	{} 个段需要 {} 个折弯
 {} would stand outside the room {}	{} 将位于房间 {} 之外

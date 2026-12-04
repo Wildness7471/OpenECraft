@@ -1213,7 +1213,6 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {} is the source language	{}은(는) 원본 언어입니다
 {} must be at least {}	{}은(는) {} 이상이어야 합니다
 {} must be between {} and {}	{}은(는) {}에서 {} 사이여야 합니다
-{} must not be negative	{}은(는) 음수일 수 없습니다
 {} of job {} changed since the hand-off	작업 {1}의 {0}이(가) 인계 이후 변경되었습니다
 {} segments need {} bends	구간 {}개에는 굽힘 {}개가 필요합니다
 {} would stand outside the room {}	{}이(가) 방 {} 밖에 놓이게 됩니다

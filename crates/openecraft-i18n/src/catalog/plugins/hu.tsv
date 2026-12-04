@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {} is the source language	{} a forrásnyelv
 {} must be at least {}	A(z) {} legalább {} legyen
 {} must be between {} and {}	A(z) {} értéke {} és {} között legyen
-{} must not be negative	A(z) {} nem lehet negatív
 {} of job {} changed since the hand-off	A(z) {1} megbízás {0} eleme módosult az átadás óta
 {} segments need {} bends	{} szakaszhoz {} hajlítás szükséges
 {} would stand outside the room {}	A(z) {} a(z) {} helyiségen kívül állna

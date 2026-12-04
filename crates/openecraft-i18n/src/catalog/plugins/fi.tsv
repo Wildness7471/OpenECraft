@@ -1220,7 +1220,6 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {} is the source language	{} on lähdekieli
 {} must be at least {}	{} on oltava vähintään {}
 {} must be between {} and {}	{} on oltava välillä {} ja {}
-{} must not be negative	{} ei saa olla negatiivinen
 {} of job {} changed since the hand-off	Työn {1} {0} on muuttunut luovutuksen jälkeen
 {} segments need {} bends	{} osuutta tarvitsee {} taivutusta
 {} would stand outside the room {}	{} jäisi tilan {} ulkopuolelle

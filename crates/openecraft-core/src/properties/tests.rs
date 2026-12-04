@@ -622,7 +622,8 @@ fn assert_chain_equals_frozen(name: &str, prj: &Project) {
     let defs: Vec<PropDef> = all_defs(prj).cloned().collect();
     for obj in objects_of(prj) {
         let classes = obj.classes(prj);
-        for d in defs.iter().filter(|d| classes.contains(&d.class)) {
+        // A block property has no frozen value: its format computes it.
+        for d in defs.iter().filter(|d| d.format.is_empty() && classes.contains(&d.class)) {
             let key = d.key.as_str();
             let (old, new) = (frozen::get(prj, &obj, key), get(prj, &obj, key));
             assert_eq!(new, old, "{name}: {key} of {obj:?}");
