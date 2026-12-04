@@ -16,6 +16,7 @@ use super::eval::{
 };
 use super::functions::find;
 use super::parse::{Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un};
+use super::sets::{self, Node, Run};
 use super::value::Value;
 use openecraft_i18n::tr_fmt;
 use std::cmp::Ordering;
@@ -54,6 +55,8 @@ pub(super) enum Op {
     /// The value of a `let` variable.
     Load(usize),
     Store(usize),
+    /// A path with a filter or a function of sets: run by `sets`, with its expressions as code.
+    Node(Box<Node<Vec<Op>>>),
     /// Reads a path; the indexes of the steps that have one are on the stack.
     Path(Box<[PathStep]>),
     /// Starts counting what a list or the values of a call hold (the first weight).
@@ -185,6 +188,8 @@ impl Compiler<'_> {
             Kind::Text(t) => vec![Op::Const(Value::Text(t.clone()))],
             Kind::Bool(b) => vec![Op::Const(Value::Bool(*b))],
             Kind::Empty => vec![Op::Const(Value::Empty)],
+            Kind::Path(segs) if !self.options.numeric_bool && sets::filters(segs) => self.node(e),
+            Kind::Call(name, args) if !self.options.numeric_bool && sets::is_set_call(name, args) => self.node(e),
             Kind::Path(segs) => self.path(segs),
             Kind::List(items) => {
                 let mut code = vec![Op::Tick, Op::Begin(1)];
@@ -257,6 +262,14 @@ impl Compiler<'_> {
         }
     }
 
+    /// A path with a filter or a call of a function of sets, as one instruction that runs its
+    /// expressions (compiled here) the way the tree evaluator runs them.
+    fn node(&mut self, e: &Expr) -> Vec<Op> {
+        let variables: Vec<String> = self.env.iter().map(|(n, _)| n.clone()).collect();
+        let node = sets::build(e, &|n| variables.iter().any(|v| v == n), &mut |x| self.expr(x));
+        vec![Op::Tick, Op::Node(Box::new(node))]
+    }
+
     fn slot(&mut self) -> usize {
         self.used += 1;
         self.most = self.most.max(self.used);
@@ -316,7 +329,7 @@ impl Compiler<'_> {
         if !self.fold {
             return code;
         }
-        let pure = code.iter().all(|op| !matches!(op, Op::Path(_) | Op::Load(_) | Op::Store(_)));
+        let pure = code.iter().all(|op| !matches!(op, Op::Path(_) | Op::Node(_) | Op::Load(_) | Op::Store(_)));
         let scalars = code.iter().all(|op| match op {
             Op::Const(v) => scalar(v),
             Op::Raise(_) | Op::List(_) | Op::JoinBegin | Op::JoinText => false,
@@ -551,6 +564,17 @@ struct Vm<'a> {
     joins: Vec<JoinFrame>,
 }
 
+impl<'a> Run<'a, Vec<Op>> for Vm<'a> {
+    fn ev(&mut self) -> &mut Eval<'a> {
+        &mut self.ev
+    }
+
+    fn run(&mut self, body: &Vec<Op>) -> Result<Value, Fail> {
+        self.exec(body)?;
+        Ok(self.pop())
+    }
+}
+
 fn wrong_count(name: &str) -> Fail {
     Fail::Error(tr_fmt!("Wrong number of values for {}", name))
 }
@@ -571,6 +595,12 @@ impl<'a> Vm<'a> {
 
     fn top(&mut self) -> &mut JoinFrame {
         self.joins.last_mut().expect("a join frame")
+    }
+
+    fn node(&mut self, node: &Node<Vec<Op>>) -> Result<(), Fail> {
+        let v = sets::value(self, node)?;
+        self.stack.push(v);
+        Ok(())
     }
 
     fn exec(&mut self, ops: &[Op]) -> Result<(), Fail> {
@@ -596,6 +626,7 @@ impl<'a> Vm<'a> {
                     let v = self.ev.resolve_steps(steps)?;
                     self.stack.push(v);
                 }
+                Op::Node(node) => self.node(node)?,
                 Op::Begin(first) => self.held.push(*first),
                 Op::Grow => {
                     let weight = weight_of(self.stack.last().unwrap_or(&Value::Empty));

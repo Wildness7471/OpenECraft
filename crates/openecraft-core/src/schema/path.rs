@@ -228,8 +228,8 @@ pub fn naming<'a>(prj: &'a Project, classes: &[ObjectClass], names: &[String]) -
             return Ok(Some((skipped, def)));
         }
         match names[skipped..].split_first() {
-            Some((first, rest)) if !rest.is_empty() && Hop::from_name(first).is_some() => {
-                classes = if *first == "part" { vec![ObjectClass::Part] } else { vec![ObjectClass::Device, ObjectClass::Part] };
+            Some((first, rest)) if !rest.is_empty() && HOPS.contains(&first.as_str()) => {
+                classes = hop_classes(first).unwrap_or_default();
                 skipped += 1;
             }
             _ => return Ok(None),
@@ -259,6 +259,205 @@ pub fn objects(prj: &Project, kind: ObjectClass) -> Vec<Object> {
             .collect(),
         ObjectClass::Cable => prj.cables.iter().map(|c| Object::Cable(c.tag.clone())).collect(),
         ObjectClass::Part => prj.parts.iter().map(|p| Object::Part(p.number.clone())).collect(),
+    }
+}
+
+// ------------------------------------------------------------------------------ sets
+
+/// A place a path leads to: an object, or one connection point of a function (which is no
+/// object of its own: it has no properties of the schema, only the few of [`PIN_PROPERTIES`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Node {
+    Object(Object),
+    /// The connection point `pin` (an index into the pins of the symbol) of the function (symbol) with this id.
+    Pin { symbol: u64, pin: usize },
+}
+
+/// Where a hop leads from a node: the nodes, and whether the hop is a set (a list when read
+/// through, however many it has) or one relation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Hopped {
+    pub nodes: Vec<Node>,
+    pub set: bool,
+}
+
+/// The names of the relations a path follows, besides `part` and `device`: the functions of
+/// a device (`device_functions`), the connection points of a function or a device
+/// (`connection_points`), what a connection point is wired to (`target`: the functions at
+/// the other ends of its wires, through junctions), the function of a connection point
+/// (`function`), the page of a function (`page`) and the project (`project`).
+pub const HOPS: &[&str] = &["part", "device", "device_functions", "connection_points", "target", "function", "page", "project"];
+
+/// The properties a connection point has: its designation, its number (the position of its
+/// pin) and its kind (`PE`, `N` or `L` by its designation, empty for any other).
+pub const PIN_PROPERTIES: &[&str] = &["name", "number", "kind"];
+
+/// The relations that lead to a set. `device_functions` is not called `functions`: that is
+/// the built-in property `device.functions` (the number of functions), which stays what it is.
+pub const SET_HOPS: &[&str] = &["device_functions", "connection_points", "target"];
+
+/// The classes of the objects a hop leads to (none for a connection point).
+pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
+    use ObjectClass::*;
+    Some(match name {
+        "part" => vec![Part],
+        "device" => vec![Device, Part],
+        "device_functions" | "function" | "target" => vec![Function, Terminal, PlcPoint, Part],
+        "page" => vec![Page],
+        "project" => vec![Project],
+        "connection_points" => Vec::new(),
+        _ => return None,
+    })
+}
+
+/// Whether the names are only relations, with a property of a connection point at the end
+/// (`connection_points`, `device_functions.connection_points.target`, `connection_points.name`):
+/// what a path of a format may be besides a property.
+pub fn navigates(names: &[String]) -> bool {
+    let Some((last, hops)) = names.split_last() else { return false };
+    let is_hop = |n: &String| HOPS.contains(&n.as_str());
+    hops.iter().all(is_hop) && (is_hop(last) || (hops.last().is_some_and(|h| h == "connection_points") && PIN_PROPERTIES.contains(&last.as_str())))
+}
+
+fn function_symbols(prj: &Project, tag: &str) -> Vec<Node> {
+    if tag.is_empty() {
+        return Vec::new();
+    }
+    prj.pages
+        .iter()
+        .flat_map(|pg| pg.symbols.iter())
+        .filter(|s| s.tag == tag && prj.symbol(&s.sym).is_some_and(|d| d.func.has_tag()))
+        .map(|s| Node::Object(Object::Function(s.id)))
+        .collect()
+}
+
+/// The connection points of the symbol: the pins that are not inside it.
+fn pins_of(prj: &Project, symbol: u64) -> Vec<Node> {
+    let Some((_, s)) = properties::find_symbol(prj, symbol) else { return Vec::new() };
+    let Some(def) = prj.symbol(&s.sym) else { return Vec::new() };
+    (0..def.pins.len()).filter(|i| !def.pins[*i].internal).map(|pin| Node::Pin { symbol, pin }).collect()
+}
+
+/// The functions at the other ends of the wires of a connection point: along the wires of
+/// its page, through the points where wires meet, to the first connection points of devices.
+fn targets(prj: &Project, symbol: u64, pin: usize) -> Vec<Node> {
+    use std::collections::{HashMap, HashSet};
+    let Some((pi, s)) = properties::find_symbol(prj, symbol) else { return Vec::new() };
+    let Some(def) = prj.symbol(&s.sym) else { return Vec::new() };
+    if pin >= def.pins.len() {
+        return Vec::new();
+    }
+    let page = &prj.pages[pi];
+    let start = def.pin_world(pin, s.pos, s.rot, s.mirror).key();
+    let mut landed: HashMap<(i64, i64), Vec<(u64, usize)>> = HashMap::new();
+    for t in &page.symbols {
+        let Some(d) = prj.symbol(&t.sym).filter(|d| d.func.has_tag() && !t.tag.is_empty()) else { continue };
+        for j in (0..d.pins.len()).filter(|j| !d.pins[*j].internal) {
+            landed.entry(d.pin_world(j, t.pos, t.rot, t.mirror).key()).or_default().push((t.id, j));
+        }
+    }
+    let mut next: HashMap<(i64, i64), Vec<(i64, i64)>> = HashMap::new();
+    for w in &page.wires {
+        let (a, b) = (w.a.key(), w.b.key());
+        next.entry(a).or_default().push(b);
+        next.entry(b).or_default().push(a);
+    }
+    let (mut seen, mut queue, mut found) = (HashSet::from([start]), vec![start], Vec::<u64>::new());
+    while let Some(at) = queue.pop() {
+        for q in next.get(&at).into_iter().flatten() {
+            if !seen.insert(*q) {
+                continue;
+            }
+            match landed.get(q) {
+                // A connection point of a device ends the way.
+                Some(ends) => {
+                    for (id, _) in ends.iter().filter(|e| **e != (symbol, pin)) {
+                        if !found.contains(id) {
+                            found.push(*id);
+                        }
+                    }
+                }
+                None => queue.push(*q),
+            }
+        }
+    }
+    found.sort_unstable();
+    found.into_iter().map(|id| Node::Object(Object::Function(id))).collect()
+}
+
+fn page_of(prj: &Project, symbol: u64) -> Vec<Node> {
+    properties::find_symbol(prj, symbol).map(|(pi, _)| Node::Object(Object::Page(prj.pages[pi].id))).into_iter().collect()
+}
+
+/// The nodes a relation leads to from a node, `None` when the node has no such relation (the
+/// name may be a property there). A relation that is missing (a device without a part) leads
+/// to an object that does not exist, which has no values.
+pub fn hop(prj: &Project, node: &Node, name: &str) -> Option<Hopped> {
+    let one = |n: Node| Some(Hopped { nodes: vec![n], set: false });
+    let many = |nodes: Vec<Node>| Some(Hopped { nodes, set: true });
+    match (node, name) {
+        (Node::Object(o), "part" | "device") => {
+            let hop = Hop::from_name(name)?;
+            one(Node::Object(hop.apply(prj, o)))
+        }
+        (_, "project") => one(Node::Object(Object::Project)),
+        (Node::Object(Object::Device(tag)), "device_functions") => many(function_symbols(prj, tag)),
+        (Node::Object(Object::Function(id)), "device_functions") => match properties::find_symbol(prj, *id) {
+            Some((_, s)) if !s.tag.is_empty() => many(function_symbols(prj, &s.tag)),
+            _ => many(vec![Node::Object(Object::Function(*id))]),
+        },
+        (Node::Object(Object::Function(id)), "connection_points") => many(pins_of(prj, *id)),
+        (Node::Object(Object::Device(tag)), "connection_points") => {
+            let ids = function_symbols(prj, tag);
+            many(ids.iter().flat_map(|n| if let Node::Object(Object::Function(id)) = n { pins_of(prj, *id) } else { Vec::new() }).collect())
+        }
+        (Node::Object(Object::Function(id)), "page") => Some(Hopped { nodes: page_of(prj, *id), set: false }),
+        (Node::Object(Object::Device(tag)), "page") => {
+            let first = function_symbols(prj, tag).into_iter().next();
+            Some(Hopped { nodes: first.and_then(|n| if let Node::Object(Object::Function(id)) = n { page_of(prj, id).into_iter().next() } else { None }).into_iter().collect(), set: false })
+        }
+        (Node::Object(Object::Page(_)), "page") => one(node.clone()),
+        (Node::Pin { symbol, .. }, "function") => one(Node::Object(Object::Function(*symbol))),
+        (Node::Pin { symbol, .. }, "device") => one(Node::Object(Hop::Device.apply(prj, &Object::Function(*symbol)))),
+        (Node::Pin { symbol, .. }, "page") => Some(Hopped { nodes: page_of(prj, *symbol), set: false }),
+        (Node::Pin { symbol, pin }, "target") => many(targets(prj, *symbol, *pin)),
+        _ => None,
+    }
+}
+
+/// A property of a connection point: its designation (the one the symbol shows, else the
+/// one of its pin), its number and its kind.
+pub fn pin_value(prj: &Project, symbol: u64, pin: usize, name: &str) -> Option<PropValue> {
+    let (_, s) = properties::find_symbol(prj, symbol)?;
+    let def = prj.symbol(&s.sym)?;
+    let designation = s.pins.get(pin).filter(|d| !d.is_empty()).cloned().unwrap_or_else(|| def.pins.get(pin).map(|p| p.label.to_string()).unwrap_or_default());
+    match name {
+        "name" => Some(PropValue::Text(designation)),
+        "number" => Some(PropValue::Int(pin as i64 + 1)),
+        "kind" => {
+            let d = designation.trim().to_uppercase();
+            let phase = d.strip_prefix('L').is_some_and(|rest| rest.chars().all(|c| c.is_ascii_digit() || c == '+' || c == '-'));
+            Some(PropValue::Text(match d.as_str() {
+                "PE" => "PE".into(),
+                "N" => "N".into(),
+                _ if phase => "L".into(),
+                _ => String::new(),
+            }))
+        }
+        _ => None,
+    }
+}
+
+/// The property a path of names denotes at an object, if there is one (no hop is followed).
+pub fn property_at<'a>(prj: &'a Project, obj: &Object, names: &[String], index: Option<u16>) -> Result<Option<Located<'a>>, String> {
+    Ok(key_at(prj, obj, names, index)?.map(|(key, def)| Located { object: obj.clone(), key, def, unit: number_unit(def) }))
+}
+
+/// The node as text: the object as [`reference`] writes it, a connection point as `pin:<symbol id>:<pin>`.
+pub fn node_reference(prj: &Project, node: &Node) -> String {
+    match node {
+        Node::Object(o) => reference(prj, o),
+        Node::Pin { symbol, pin } => format!("pin:{symbol}:{pin}"),
     }
 }
 

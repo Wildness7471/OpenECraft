@@ -60,3 +60,26 @@ fn a_library_function_adds_its_cost_to_the_estimate() {
     assert!(cost("on_error(ln(a), 0)", &[]) >= steps("on_error(ln(a), 0)"));
     assert!(cost("exp(a)", &[]) > cost("abs(a)", &[]));
 }
+
+#[test]
+fn filters_and_set_functions_are_weighted_by_the_size_of_their_sets() {
+    let small = [("connection_points", 2), ("functions", 2), ("target", 2)];
+    let large = [("connection_points", 40), ("functions", 30), ("target", 8)];
+    for text in [
+        "count(connection_points[kind = \"PE\"])",
+        "filter(connection_points, kind = \"PE\")",
+        "map(functions, sum(connection_points.target.cross_section))",
+        "sort(connection_points, name)",
+        "any(connection_points, kind = \"PE\")",
+        "first(connection_points[kind = \"L\"])",
+    ] {
+        let (few, many) = (cost(text, &small), cost(text, &large));
+        assert!(few > cost(text, &[]) && many > few * 4, "{text}: {few} {many}");
+    }
+    // What runs at each element is multiplied by the elements.
+    let inner = cost("sum(connection_points.target.cross_section)", &large);
+    let outer = cost("map(functions, sum(connection_points.target.cross_section))", &large);
+    assert!(outer > inner * 30, "{outer} against {inner}");
+    // Filters nest in the code of the node.
+    assert!(cost("count(connection_points[count(target[kind = \"PE\"]) > 0])", &large) > cost("count(connection_points[kind = \"PE\"])", &large) * 8);
+}

@@ -4,9 +4,65 @@ use std::collections::BTreeMap;
 const SUITE: &str = include_str!("suite.txt");
 
 /// A resolver over a map; the key of a path is its names joined by `.` with `[index]`.
+///
+/// It also has sets of elements for the cases of the suite (`elem:` lines): an element is
+/// a map of fields, a field that reads `@name` leads to the set of that name, and every
+/// element visited costs one step, as a model reports it.
 #[derive(Default)]
 struct Names {
     values: BTreeMap<String, Value>,
+    elems: Vec<BTreeMap<String, Value>>,
+    sets: BTreeMap<String, Vec<u32>>,
+    visited: u64,
+}
+
+/// What following the steps of a path found.
+enum Found {
+    Value(Value),
+    Elems(Vec<u32>),
+}
+
+impl Names {
+    fn label(&self, e: u32) -> Value {
+        self.elems[e as usize].get("name").cloned().unwrap_or_else(|| Value::Text(format!("#{e}")))
+    }
+
+    fn walk(&mut self, from: Option<u32>, steps: &[Step]) -> Result<Found, ResolveError> {
+        let first = &steps[0];
+        let set = match from {
+            None => self.sets.get(&first.name).cloned(),
+            Some(e) => match self.elems[e as usize].get(&first.name) {
+                Some(Value::Text(t)) if t.starts_with('@') => self.sets.get(&t[1..]).cloned(),
+                _ => None,
+            },
+        };
+        let Some(mut elems) = set else {
+            return match from {
+                Some(e) if steps.len() == 1 => self.elems[e as usize].get(&first.name).cloned().map(Found::Value).ok_or(ResolveError::Unknown),
+                Some(_) => Err(ResolveError::Unknown),
+                None => self.values.get(&key(steps)).cloned().map(Found::Value).ok_or(ResolveError::Unknown),
+            };
+        };
+        self.visited += elems.len() as u64;
+        if let Some(Value::Num(n)) = &first.index {
+            elems = elems.into_iter().nth(*n as usize - 1).into_iter().collect();
+        }
+        if steps.len() == 1 {
+            return Ok(Found::Elems(elems));
+        }
+        let (mut values, mut found, mut ends_in_elems) = (Vec::new(), Vec::new(), false);
+        for e in elems {
+            match self.walk(Some(e), &steps[1..])? {
+                Found::Value(Value::List(items)) => values.extend(items),
+                Found::Value(v) => values.push(v),
+                Found::Elems(more) => {
+                    ends_in_elems = true;
+                    found.extend(more);
+                }
+            }
+        }
+        Ok(if ends_in_elems { Found::Elems(found) } else { Found::Value(Value::List(values)) })
+    }
 }
 
 fn key(steps: &[Step]) -> String {
@@ -22,13 +78,43 @@ fn key(steps: &[Step]) -> String {
 
 impl Resolve for Names {
     fn path(&mut self, steps: &[Step]) -> Result<Value, ResolveError> {
-        self.values.get(&key(steps)).cloned().ok_or(ResolveError::Unknown)
+        match self.walk(None, steps)? {
+            Found::Value(v) => Ok(v),
+            Found::Elems(elems) => Ok(Value::List(elems.into_iter().map(|e| self.label(e)).collect())),
+        }
+    }
+
+    fn spent(&mut self) -> u64 {
+        std::mem::take(&mut self.visited)
+    }
+
+    fn members(&mut self, from: Option<Elem>, steps: &[Step]) -> Result<Option<Vec<Elem>>, ResolveError> {
+        let paid = self.visited;
+        match self.walk(from.map(|e| e.0), steps)? {
+            Found::Elems(elems) => Ok(Some(elems.into_iter().map(Elem).collect())),
+            Found::Value(_) => {
+                self.visited = paid;
+                Ok(None)
+            }
+        }
+    }
+
+    fn value_at(&mut self, at: Elem, steps: &[Step]) -> Result<Value, ResolveError> {
+        if steps.is_empty() {
+            return Ok(self.label(at.0));
+        }
+        match self.walk(Some(at.0), steps)? {
+            Found::Value(v) => Ok(v),
+            Found::Elems(elems) => Ok(Value::List(elems.into_iter().map(|e| self.label(e)).collect())),
+        }
     }
 }
 
 struct Case {
     title: String,
     inputs: Vec<(String, String)>,
+    /// `elem: set field = value ; field = value`: an element of a set.
+    elems: Vec<(String, String)>,
     budget: Option<u64>,
     kind: Option<String>,
     format: String,
@@ -44,6 +130,7 @@ fn cases() -> Vec<Case> {
             open = Some(Case {
                 title: title.to_string(),
                 inputs: Vec::new(),
+                elems: Vec::new(),
                 budget: None,
                 kind: None,
                 format: String::new(),
@@ -58,6 +145,9 @@ fn cases() -> Vec<Case> {
         } else if let Some(rest) = line.strip_prefix("in: ") {
             let (name, expr) = rest.split_once(" = ").expect("in: name = expression");
             case.inputs.push((name.to_string(), expr.to_string()));
+        } else if let Some(rest) = line.strip_prefix("elem: ") {
+            let (set, fields) = rest.split_once(" ").expect("elem: set field = value");
+            case.elems.push((set.to_string(), fields.to_string()));
         } else if let Some(rest) = line.strip_prefix("budget: ") {
             case.budget = Some(rest.parse().unwrap());
         } else if let Some(rest) = line.strip_prefix("type: ") {
@@ -72,11 +162,7 @@ fn cases() -> Vec<Case> {
 }
 
 fn run(case: &Case, source: &str) -> Outcome {
-    let mut names = Names::default();
-    for (name, expr) in &case.inputs {
-        let v = evaluate(&parse(expr).unwrap(), &mut Names::default(), &Options::default()).value;
-        names.values.insert(name.clone(), v);
-    }
+    let mut names = names_for(case);
     let expr = parse(source).unwrap_or_else(|e| panic!("{}: {e}", case.title));
     let options = Options { budget: case.budget.unwrap_or(DEFAULT_BUDGET), ..Options::default() };
     evaluate(&expr, &mut names, &options)
@@ -207,7 +293,7 @@ fn golden_bits_of_sine_exponential_and_logarithm() {
 }
 
 /// The functions of the list of block properties (properties.md) that this item builds:
-/// without the regular expressions, the replacement tables, the sets and aggregates and the
+/// without the regular expressions, the replacement tables and the
 /// functions that read the model or belong to 2.32. `function_text(page_column)` reads the model
 /// and has no PR of plan 2-7 yet: it is left out here and named in the PR body.
 const LISTED: &[&str] = &[
@@ -215,7 +301,8 @@ const LISTED: &[&str] = &[
     "length", "starts_with", "ends_with", "contains", "index_of", "split", "count_of", "format", "round_even", "round_to", "floor", "ceil", "trunc", "clamp",
     "abs", "sqrt", "exp", "ln", "log", "min", "max", "gcd", "lcm", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "deg", "rad", "nand", "nor", "xnor",
     "implies", "near", "near_percent", "like", "ilike", "is_empty", "coalesce", "default", "if", "on_error", "lookup", "step", "convert", "unit_of", "value_of",
-    "date", "year", "month", "day", "weekday", "day_of_year", "days_between", "add_days", "add_months", "add_years", "sep",
+    "date", "year", "month", "day", "weekday", "day_of_year", "days_between", "add_days", "add_months", "add_years", "sep", "filter", "map", "sort", "distinct",
+    "first", "last", "nth", "any", "all", "none", "count", "sum", "avg", "median", "mode", "stddev", "distinct_count",
 ];
 
 #[test]
@@ -386,6 +473,19 @@ fn names_for(case: &Case) -> Names {
     for (name, expr) in &case.inputs {
         let v = evaluate(&parse(expr).unwrap(), &mut Names::default(), &Options::default()).value;
         names.values.insert(name.clone(), v);
+    }
+    for (set, fields) in &case.elems {
+        let mut elem = BTreeMap::new();
+        for field in fields.split(" ; ") {
+            let (name, expr) = field.split_once(" = ").expect("field = value");
+            let v = match expr.strip_prefix('@') {
+                Some(_) => Value::Text(expr.to_string()),
+                None => evaluate(&parse(expr).unwrap(), &mut Names::default(), &Options::default()).value,
+            };
+            elem.insert(name.to_string(), v);
+        }
+        names.sets.entry(set.clone()).or_default().push(names.elems.len() as u32);
+        names.elems.push(elem);
     }
     names
 }
