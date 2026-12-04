@@ -21,7 +21,22 @@ use serde_json::{json, Value};
 use std::sync::{Arc, RwLock};
 
 /// The device models of the enabled plugins of a host, kept current by `Plugins`.
-pub type Models = Arc<RwLock<Vec<Model>>>;
+pub type Models = Arc<RwLock<ModelSet>>;
+
+/// The models a host set and how often it set them: the generation is the identity of the models for the queries.
+#[derive(Default)]
+pub struct ModelSet {
+    pub generation: u64,
+    pub list: Vec<Model>,
+}
+
+impl ModelSet {
+    /// Replaces the models; the generation counts up even when the new ones look like the old.
+    pub fn set(&mut self, list: Vec<Model>) {
+        self.generation += 1;
+        self.list = list;
+    }
+}
 
 pub struct Simulation {
     models: Models,
@@ -35,19 +50,14 @@ impl Simulation {
 
 /// The models of the host; the built-in ones while it has set none.
 fn current(models: &Models) -> Vec<Model> {
-    let set = models.read().map(|m| m.clone()).unwrap_or_default();
+    let set = models.read().map(|m| m.list.clone()).unwrap_or_default();
     if set.is_empty() { models::builtin() } else { set }
 }
 
-/// A number that differs when the models differ (their names and functions).
+/// A number that differs when the host set other models: its generation (the built-in fallback has
+/// none of its own, so it stays the same until the host sets models).
 fn models_stamp(models: &Models) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    for m in current(models) {
-        m.name.hash(&mut h);
-        (Arc::as_ptr(&m.run) as *const () as usize).hash(&mut h);
-    }
-    h.finish()
+    models.read().map_or(0, |m| m.generation)
 }
 
 /// A report of the simulation: a table of the project, its netlist and the models. It declares that it reads the

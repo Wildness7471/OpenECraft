@@ -328,10 +328,10 @@ fn the_simulation_reports_declare_their_reads_and_follow_their_edits() {
     assert!(third.reports_undeclared().is_empty());
 }
 
-/// The first examples (the simplest ones; the later ones take minutes in a debug build).
+/// Every example: the slowest test of this file (minutes in a debug build), so the quick profile skips it.
 #[test]
-fn the_declared_simulation_reports_give_the_tables_of_their_functions_on_the_first_examples() {
-    for e in sample::EXAMPLES.iter().take(6) {
+fn the_declared_simulation_reports_give_the_tables_of_their_functions_on_every_example() {
+    for e in sample::EXAMPLES.iter() {
         let mut s = with_project((e.build)());
         let prj = s.project_mut().unwrap();
         prj.simulation.scenarios.push(Scenario { name: "Rest".into(), ..Default::default() });

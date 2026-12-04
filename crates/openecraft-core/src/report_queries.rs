@@ -70,6 +70,8 @@ pub struct Reader<'a> {
     prj: &'a Project,
     an: &'a Analysis,
     db: Option<&'a Db>,
+    /// The areas the report declared.
+    areas: &'a [Area],
 }
 
 thread_local! {
@@ -81,27 +83,32 @@ thread_local! {
 impl<'a> Reader<'a> {
     /// A reader that records nothing, for a report run apart from the queries.
     pub fn plain(prj: &'a Project, an: &'a Analysis) -> Reader<'a> {
-        Reader { prj, an, db: None }
+        Reader { prj, an, db: None, areas: &[] }
     }
 
     fn read(&self, area: Area) {
         let Some(db) = self.db else { return };
-        // Only the read is recorded; the value is in the project or the analysis.
-        let ok = match area {
-            Area::Layout => db.input::<_, Arc<Layout>>("layout", &()).is_ok(),
-            Area::Parts => db.input::<_, Arc<Vec<Part>>>("parts", &()).is_ok(),
-            Area::Pages => db.input::<_, Arc<Pages>>("report_pages", &()).is_ok(),
-            Area::Rest => db.input::<_, Arc<Project>>("report_rest", &()).is_ok(),
-            Area::Netlist => db.input::<_, Arc<Netlist>>("report_netlist", &()).is_ok(),
-            Area::Open => db.input::<_, Arc<Netlist>>("report_open", &()).is_ok(),
-            Area::Connections => db.input::<_, Arc<Vec<Connection>>>("report_connections", &()).is_ok(),
-            Area::Index => db.input::<_, Arc<Index>>("report_index", &()).is_ok(),
-        };
-        if !ok {
+        if !self.areas.contains(&area) {
+            // Not declared: whatever the state of the inputs, the table depends on every analysis,
+            // so it is never stale; the tests see the bug through `ReportDb::undeclared`.
+            let _ = db.input::<_, u64>("analysis", &());
             let mut v = UNDECLARED.take();
             v.push(area);
             UNDECLARED.set(v);
+            return;
         }
+        // Only the read is recorded; the value is in the project or the analysis.
+        match area {
+            Area::Layout => db.input::<_, Arc<Layout>>("layout", &()).map(drop),
+            Area::Parts => db.input::<_, Arc<Vec<Part>>>("parts", &()).map(drop),
+            Area::Pages => db.input::<_, Arc<Pages>>("report_pages", &()).map(drop),
+            Area::Rest => db.input::<_, Arc<Project>>("report_rest", &()).map(drop),
+            Area::Netlist => db.input::<_, Arc<Netlist>>("report_netlist", &()).map(drop),
+            Area::Open => db.input::<_, Arc<Netlist>>("report_open", &()).map(drop),
+            Area::Connections => db.input::<_, Arc<Vec<Connection>>>("report_connections", &()).map(drop),
+            Area::Index => db.input::<_, Arc<Index>>("report_index", &()).map(drop),
+        }
+        .ok();
     }
 
     /// The project, for a report that reads only `areas` of it (and the language):
@@ -173,10 +180,14 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
     db.input::<_, (usize, usize)>("report_fn", &name)?;
     let table = match &r.reads {
         Some(reads) => {
+            if r.areas.is_empty() {
+                // Declares reads but no areas: nothing is synced for it, so every analysis is a change.
+                db.input::<_, u64>("analysis", &())?;
+            }
             if r.stamp.is_some() {
                 db.input::<_, u64>("report_stamp", &name)?;
             }
-            reads(&Reader { prj, an, db: Some(db) })
+            reads(&Reader { prj, an, db: Some(db), areas: &r.areas })
         }
         None => {
             // Wrapped: reads everything, so every analysis is a change.
