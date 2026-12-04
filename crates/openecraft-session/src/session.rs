@@ -708,9 +708,13 @@ impl Session {
                         // The structure is built here, as after every edit: the views read its netlists. The checks, which
                         // read everything, find their issues on a copy beside the window; until then the issues stay.
                         let issues = std::mem::take(&mut self.analysis.issues);
-                        let snapshot = (self.prj.clone(), self.cache.clone(), before.clone());
                         self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {});
                         self.analysis.issues = issues;
+                        // The copy is taken after the build: the project has not changed since, so the build of the job
+                        // takes everything from the queries (no change to compute) and is quick.
+                        let mut queries = self.cache.clone();
+                        queries.set_changes(openecraft_core::changes::ChangeSet::default());
+                        let snapshot = (self.prj.clone(), queries, Some(self.analysis.routing.clone()));
                         self.check_beside(&runner, plugins, snapshot, lang);
                     }
                 }
@@ -754,6 +758,9 @@ impl Session {
         let job = move |ctx: &Ctx| {
             let mut checked = Checked { issues: Vec::new(), queries: CheckQueries::default(), rev, lang };
             openecraft_i18n::with_lang(lang, || {
+                if ctx.cancelled() {
+                    return;
+                }
                 let an = analyse(&prj, &mut cache, before.as_ref(), reports, |_, _, _| Vec::new(), &|_| {});
                 if ctx.cancelled() {
                     return;
@@ -783,11 +790,13 @@ impl Session {
                 }
                 Outcome::Cancelled => {}
                 // Run here, where a failure shows.
-                Outcome::Failed(_) => {
+                // Only for the state shown; otherwise the next job does it.
+                Outcome::Failed(_) if self.analysis_rev == self.history.rev && self.analysis_lang == openecraft_i18n::lang() => {
                     let mut issues = plugins.check_in(self.cache.checks_mut(), &self.prj, &self.analysis);
                     issues.sort_by_key(|i| i.severity);
                     self.analysis.issues = issues;
                 }
+                Outcome::Failed(_) => {}
             }
         }
     }
@@ -835,6 +844,7 @@ impl Session {
         let prj = self.prj.clone();
         let mut cache = std::mem::take(&mut self.cache);
         self.cache_rev = None;
+        self.checking.cancel(&());
         let job = {
             let shared = shared.clone();
             move || {

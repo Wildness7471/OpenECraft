@@ -1391,6 +1391,67 @@ fn an_edit_during_the_checks_cancels_them_and_the_next_result_is_the_newest() {
     assert_eq!(named(&s), vec!["Second".to_string()]);
 }
 
+/// A check that, for the project named "First", tells it started and waits until it is released.
+struct Gate {
+    entered: Mutex<std::sync::mpsc::Sender<()>>,
+    release: Arc<Mutex<std::sync::mpsc::Receiver<()>>>,
+    calls: Calls,
+}
+
+impl openecraft_api::Plugin for Gate {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "gate".into(), name: openecraft_api::Text::Borrowed("Gate"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        let (entered, release, calls) = (self.entered.lock().unwrap().clone(), self.release.clone(), self.calls.clone());
+        reg.check("counting_check", "Gate", move |prj, _| {
+            calls.lock().unwrap().push((std::thread::current().id(), prj.info.name.clone()));
+            if prj.info.name == "First" {
+                entered.send(()).unwrap();
+                release.lock().unwrap().recv().unwrap();
+            }
+            Ok(vec![Issue::plain(openecraft_core::issue::Severity::Info, prj.info.name.clone(), None)])
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn an_edit_while_the_checks_run_cancels_the_running_job() {
+    let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+    let (release_tx, release_rx) = std::sync::mpsc::channel();
+    let calls = Calls::default();
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    let gate = Gate { entered: Mutex::new(entered_tx), release: Arc::new(Mutex::new(release_rx)), calls: calls.clone() };
+    plugins.add(&gate, openecraft_api::Origin::BuiltIn).unwrap();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    calls.lock().unwrap().clear();
+    rename(&mut s, "First");
+    s.refresh(&plugins, false);
+    let first = std::mem::take(&mut *queue.lock().unwrap()).pop().expect("the job of the first revision");
+    let running = std::thread::spawn(first);
+    entered_rx.recv().unwrap();
+    // The first job is inside its check now: an edit and a frame cancel it.
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    release_tx.send(()).unwrap();
+    running.join().unwrap();
+    s.refresh(&plugins, false);
+    assert!(s.checking(), "the job of the newest revision is still to run");
+    assert!(named(&s).iter().all(|n| n != "First"), "the cancelled run is not adopted");
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(!s.checking());
+    assert_eq!(named(&s), vec!["Second".to_string()]);
+    assert_eq!(calls.lock().unwrap().iter().filter(|(_, n)| n == "First").count(), 1);
+}
+
 #[test]
 fn a_run_of_the_checks_stops_at_its_next_check_once_cancelled() {
     let (plugins, _) = counting_plugins();

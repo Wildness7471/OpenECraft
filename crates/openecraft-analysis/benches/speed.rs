@@ -158,7 +158,7 @@ fn main() {
             std::thread::sleep(std::time::Duration::from_millis(10));
             session.refresh(&plugins, false);
         }
-        ok &= report(pages, size, &SNAPSHOT, median_ms(runs(5), || drop((session.prj.clone(), cache.clone()))));
+        ok &= report(pages, size, &SNAPSHOT, median_ms(runs(5), || drop((session.prj.clone(), session.queries().clone(), session.analysis.routing.clone())));
         ok &= report(pages, size, &EDIT_FRAME_WORKER, longest_frame(&mut session, &plugins, runs(5), true));
         ok &= report(pages, size, &EDIT_FRAME_INLINE, longest_frame(&mut session, &plugins, runs(3), false));
         drop(session);
