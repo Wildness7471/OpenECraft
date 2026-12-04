@@ -5,12 +5,12 @@ use crate::builtin::common::int_in;
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_commands, info, Spec};
-use openecraft_core::block_format;
+use openecraft_core::block_format::{self, tables};
 use openecraft_core::format_lang::Value as FormatValue;
 use openecraft_core::functions::{self, FnCategory, FunctionDef};
 use openecraft_core::model::{ArrangedKind, Project};
 use openecraft_core::parts::FnKind;
-use openecraft_core::properties::{self, DataType, FormatDef, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue};
+use openecraft_core::properties::{self, DataType, FormatDef, Group, Object, ObjectClass, Origin, OverrideLevel, PropDef, PropId, PropValue, Replacement, ReplacementTable};
 use openecraft_core::schema::path::{self, Comparison, Path};
 use openecraft_core::schema::{self, Schema};
 use openecraft_core::props::{self, Scheme};
@@ -93,6 +93,26 @@ pub static COMMANDS: &[Spec] = &[
             optional("class", Kind::Str, tr_const!("Object class of the property the format is for, which decides what its names can mean (default: device)")),
         ],
         run: check_format,
+    },
+    Spec {
+        name: "define_replacement_table",
+        help: tr_const!("Defines a replacement table for the function replace of formats (the project's own or a global one that travels with the property library), or changes it"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the table, e.g. wire_colours; replace(value, \"wire_colours\") reads it")),
+            param("entries", Kind::Object, tr_const!("The values and the texts that replace them, e.g. {\"PE\": \"green-yellow\"}")),
+            optional("level", Kind::Str, tr_const!("project (default) or global: a global table is exported and imported with the property library")),
+            optional("fallback", Kind::Bool, tr_const!("A project table asks the global table of the same name for the values it does not list; without it a value it lacks stays as it is")),
+        ],
+        run: define_replacement_table,
+    },
+    Spec {
+        name: "remove_replacement_table",
+        help: tr_const!("Removes a replacement table; one that a format names is kept as long as no table of that name stays at the other level"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the table")),
+            optional("level", Kind::Str, tr_const!("project (default) or global")),
+        ],
+        run: remove_replacement_table,
     },
     Spec {
         name: "rename_property",
@@ -344,6 +364,36 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     };
     properties::define(prj, d)?;
     Ok(def_json(properties::def(prj, key).unwrap()))
+}
+
+fn table_level(a: &Args) -> Result<tables::Level, String> {
+    match a.str("level") {
+        None => Ok(tables::Level::Project),
+        Some(l) => tables::Level::from_key(l).ok_or_else(|| tr_fmt!("Unknown level {}: use project or global", l)),
+    }
+}
+
+fn define_replacement_table(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let level = table_level(a)?;
+    let entries: Vec<Replacement> = a
+        .value("entries")
+        .and_then(Value::as_object)
+        .map(|o| {
+            o.iter()
+                .map(|(from, to)| Replacement { value: from.clone(), text: to.as_str().map_or_else(|| to.to_string(), String::from) })
+                .collect()
+        })
+        .unwrap_or_default();
+    let table = ReplacementTable { name: a.req("name").to_string(), entries, fallback: a.flag("fallback") };
+    let (name, n, fallback) = (table.name.clone(), table.entries.len(), table.fallback);
+    tables::define(&mut prj.property_db, level, table)?;
+    Ok(json!({ "name": name, "level": level.key(), "entries": n, "fallback": fallback }))
+}
+
+fn remove_replacement_table(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let level = table_level(a)?;
+    let n = tables::remove(&mut prj.property_db, level, a.req("name"))?;
+    Ok(json!({ "name": a.req("name"), "level": level.key(), "entries_removed": n }))
 }
 
 fn eval_format(prj: &mut Project, a: &Args) -> Result<Value, String> {

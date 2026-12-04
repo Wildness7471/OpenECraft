@@ -76,6 +76,14 @@ pub trait Resolve {
     fn value_at(&mut self, _at: Elem, _steps: &[Step]) -> Result<Value, ResolveError> {
         Err(ResolveError::Unknown)
     }
+
+    /// The text a replacement table of the model gives a key (`replace(value, "table")`):
+    /// the project's table of that name, then the library's, as the model says (a table
+    /// may fall back to the next level). `Ok(None)`: the table has no entry for the key;
+    /// `Unknown`: there is no such table. A model without tables says so.
+    fn replacement(&mut self, _table: &str, _key: &str) -> Result<Option<String>, ResolveError> {
+        Err(ResolveError::Unknown)
+    }
 }
 
 pub struct Options {
@@ -194,6 +202,9 @@ impl Eval<'_> {
             return Err(Fail::Error(tr_fmt!("Wrong number of values for {}", name)));
         }
         self.charge_steps((f.cost)(values))?;
+        if let Some(done) = super::regex::call(self, name, values).or_else(|| super::replace::call(self, name, values)) {
+            return done;
+        }
         Ok((f.code)(values)?)
     }
 
