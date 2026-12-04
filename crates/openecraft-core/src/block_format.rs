@@ -157,6 +157,41 @@ impl Default for SetSizes {
     }
 }
 
+/// The most connection points of devices one connected network of wires of a page lands on:
+/// what `target` follows through any number of junctions reaches no more of them.
+fn most_landed(prj: &Project, pg: &crate::model::Page) -> u64 {
+    let mut index: HashMap<(i64, i64), usize> = HashMap::new();
+    let mut parent: Vec<usize> = Vec::new();
+    let mut slot = |key: (i64, i64), parent: &mut Vec<usize>| {
+        *index.entry(key).or_insert_with(|| {
+            parent.push(parent.len());
+            parent.len() - 1
+        })
+    };
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        while parent[i] != i {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        i
+    }
+    for w in &pg.wires {
+        let (a, b) = (slot(w.a.key(), &mut parent), slot(w.b.key(), &mut parent));
+        let (ra, rb) = (root(&mut parent, a), root(&mut parent, b));
+        parent[ra] = rb;
+    }
+    let mut landed: HashMap<usize, u64> = HashMap::new();
+    for t in &pg.symbols {
+        let Some(d) = prj.symbol(&t.sym).filter(|d| d.func.has_tag() && !t.tag.is_empty()) else { continue };
+        for j in (0..d.pins.len()).filter(|j| !d.pins[*j].internal) {
+            if let Some(at) = index.get(&d.pin_world(j, t.pos, t.rot, t.mirror).key()).copied() {
+                *landed.entry(root(&mut parent, at)).or_default() += 1;
+            }
+        }
+    }
+    landed.into_values().max().unwrap_or(1).max(1)
+}
+
 impl SetSizes {
     /// The largest sets of the project: the functions of a device, the connection points of
     /// a function or a device, the wires that meet at one point of a page.
@@ -170,13 +205,7 @@ impl SetSizes {
                 (e.0, e.1) = (e.0 + 1, e.1 + pins);
                 most_pins = most_pins.max(pins);
             }
-            let mut meeting: HashMap<(i64, i64), u64> = HashMap::new();
-            for w in &pg.wires {
-                for end in [w.a, w.b] {
-                    *meeting.entry(end.key()).or_default() += 1;
-                }
-            }
-            most_wires = most_wires.max(meeting.into_values().max().unwrap_or(1));
+            most_wires = most_wires.max(most_landed(prj, pg));
         }
         let functions = by_device.values().map(|e| e.0).max().unwrap_or(1).max(1);
         let device_pins = by_device.values().map(|e| e.1).max().unwrap_or(1).max(most_pins);
@@ -186,7 +215,7 @@ impl SetSizes {
     /// The most elements the set of a name may have, 1 for a name that is no set.
     fn of_name(&self, name: &str) -> u64 {
         match name {
-            "functions" => self.functions,
+            "device_functions" => self.functions,
             "connection_points" => self.connection_points,
             "target" => self.target,
             _ => 1,
@@ -209,6 +238,12 @@ fn estimate_sets(program: &Program, sizes: &SetSizes) -> u64 {
 /// whose text does not parse.
 pub fn cost(prj: &Project, d: &PropDef) -> Option<u64> {
     cost_of(d, &SetSizes::of(prj))
+}
+
+/// [`cost`] with the sizes of the sets given, for a caller that shows it often and asks
+/// [`SetSizes::of`] (a scan of the project) only now and then.
+pub fn cost_with(d: &PropDef, sizes: &SetSizes) -> Option<u64> {
+    cost_of(d, sizes)
 }
 
 fn cost_of(d: &PropDef, sizes: &SetSizes) -> Option<u64> {
@@ -254,8 +289,20 @@ pub fn check(prj: &Project, class: ObjectClass, text: &str) -> Checked {
     };
     let classes = classes_of(&PropDef { class, ..Default::default() });
     let (mut errors, mut reads) = (Vec::new(), Vec::new());
-    for segs in format_lang::paths(&expr) {
+    for (scope, segs) in places(&expr) {
         let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
+        // Read at the elements of a set: their properties first, then as everywhere.
+        if !scope.is_empty() {
+            if is_pin_property(scope, &names) {
+                continue;
+            }
+            if let Ok(Some((_, def))) = path::naming(prj, &scope_classes(scope, &classes).unwrap_or_default(), &names) {
+                if !reads.contains(&def.key) {
+                    reads.push(def.key.clone());
+                }
+                continue;
+            }
+        }
         match path::naming(prj, &classes, &names) {
             Ok(Some((_, def))) => {
                 if !reads.contains(&def.key) {
@@ -280,6 +327,30 @@ pub fn check(prj: &Project, class: ObjectClass, text: &str) -> Checked {
     }
     let cost = estimate(prj, &format_lang::compile(&expr, &Options::default()));
     Checked { errors, cost, reads }
+}
+
+/// The paths of a format with the name of the set whose elements read them (empty for the
+/// object of the format). A scope that no relation names is left out: what a name stands
+/// for is not known there.
+fn places(expr: &Expr) -> Vec<(&str, &[Seg])> {
+    let scoped = format_lang::scoped_paths(expr).into_iter().filter(|(scope, _)| path::hop_classes(scope).is_some());
+    format_lang::paths(expr).into_iter().map(|s| ("", s)).chain(scoped).collect()
+}
+
+/// The classes the names read at the elements of a set are looked up in: those the relation
+/// leads to, the classes of the format's object outside any set.
+fn scope_classes(scope: &str, own: &[ObjectClass]) -> Option<Vec<ObjectClass>> {
+    if scope.is_empty() {
+        Some(own.to_vec())
+    } else {
+        path::hop_classes(scope)
+    }
+}
+
+/// Whether the names are a property of a connection point (read at the elements of
+/// `connection_points`), which no definition of the schema stands for.
+fn is_pin_property(scope: &str, names: &[String]) -> bool {
+    scope == "connection_points" && matches!(names, [n] if path::PIN_PROPERTIES.contains(&n.as_str()))
 }
 
 /// The classes of the objects a definition's value is computed for, with the classes such
@@ -326,14 +397,17 @@ pub fn bind(prj: &Project, d: &PropDef, text: &str, keep: &[Binding]) -> Result<
             bindings.push(b);
         }
     };
-    for segs in format_lang::paths(&expr) {
+    for (scope, segs) in places(&expr) {
         let last_end = segs[segs.len() - 1].span.end;
         if let Some(b) = keep.iter().find(|b| b.end == last_end && segs.iter().any(|s| s.span.start == b.start)) {
             add(*b);
             continue;
         }
         let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
-        let Ok(Some((skipped, target))) = path::naming(prj, &classes, &names) else { continue };
+        if is_pin_property(scope, &names) {
+            continue;
+        }
+        let Ok(Some((skipped, target))) = path::naming(prj, &scope_classes(scope, &classes).unwrap_or_default(), &names) else { continue };
         if target.id.is_none() || target.id.is_builtin() {
             continue;
         }
@@ -401,9 +475,10 @@ fn names_key(text: &str, key: &str) -> bool {
 fn fits(prj: &Project, d: &PropDef, f: &FormatDef, id: PropId) -> bool {
     let Ok(expr) = parse(&f.text) else { return false };
     let classes = classes_of(d);
-    let paths = format_lang::paths(&expr);
+    let paths = places(&expr);
     f.bindings.iter().filter(|b| b.id == id).all(|b| {
-        paths.iter().any(|segs| {
+        paths.iter().any(|(scope, segs)| {
+            let Some(classes) = scope_classes(scope, &classes) else { return false };
             let Some(k) = segs.iter().position(|s| s.span.start == b.start) else { return false };
             if segs[segs.len() - 1].span.end != b.end {
                 return false;
@@ -654,10 +729,15 @@ impl<'a> Reader<'a> {
     /// The name of a place as a value: what a set shows of its elements.
     fn label(&self, node: &Node) -> Value {
         match node {
-            Node::Object(o) => Value::Text(o.title(self.prj)),
+            // Never empty: `count` counts only what is set, and an element is always there.
+            Node::Object(o) => {
+                let title = o.title(self.prj);
+                Value::Text(if title.is_empty() { path::reference(self.prj, o) } else { title })
+            }
             Node::Pin { symbol, pin } => {
                 let tag = properties::find_symbol(self.prj, *symbol).map(|(_, s)| s.tag.clone()).unwrap_or_default();
                 let name = path::pin_value(self.prj, *symbol, *pin, "name").map(|v| v.to_text()).unwrap_or_default();
+                let name = if name.is_empty() { (pin + 1).to_string() } else { name };
                 Value::Text(if tag.is_empty() { name } else { format!("{tag}:{name}") })
             }
         }
@@ -701,8 +781,7 @@ impl<'a> Reader<'a> {
             self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
             return Ok(Found::Value(self.value_of(&located)));
         }
-        // A relation that leads to a set wins over a property of the same name (`functions`
-        // of a device is the set; its text is `device.functions`).
+        // A relation that leads to a set wins over a property of the same name.
         let set_first = path::SET_HOPS.contains(&first.name.as_str()) && path::hop(prj, node, &first.name).is_some();
         if !set_first {
             match node {

@@ -97,74 +97,102 @@ pub fn depth(expr: &Expr) -> usize {
 }
 
 /// Every path a format reads that is not a `let` variable, with the places of its names, in
-/// the order of the tree (the paths inside an index come after the path they index).
+/// the order of the tree (the paths inside an index come after the path they index). The
+/// paths inside a filter and the element arguments of a set function are not here: they
+/// are read at the elements of a set, see [`scoped_paths`].
 pub fn paths(expr: &Expr) -> Vec<&[Seg]> {
-    fn walk<'a>(e: &'a Expr, bound: &mut Vec<&'a str>, out: &mut Vec<&'a [Seg]>) {
+    walk_paths(expr).into_iter().filter(|(scope, _)| scope.is_none()).map(|(_, segs)| segs).collect()
+}
+
+/// The paths a format reads at the elements of a set: in a filter (`connection_points[kind
+/// = "PE"]`) and in the element arguments of `filter`, `map`, `sort`, `any`, `all` and
+/// `none`. Each comes with the name of the last hop of the set it is read at (`connection_points`),
+/// whose elements are tried first; the name is empty when the set is not known (a `map` result).
+pub fn scoped_paths(expr: &Expr) -> Vec<(&str, &[Seg])> {
+    walk_paths(expr).into_iter().filter_map(|(scope, segs)| scope.map(|s| (s, segs))).collect()
+}
+
+/// The name of the set an expression gives, as its last hop: the last name of a path, that
+/// of the set a function that keeps elements (`filter`, `sort`, `first`, …) works on.
+fn set_name(e: &Expr) -> &str {
+    match &e.kind {
+        Kind::Path(segs) => segs.last().map_or("", |s| s.name.as_str()),
+        Kind::Call(name, args) if sets::is_set_call(name, args) && matches!(name.as_str(), "filter" | "sort" | "distinct" | "first" | "last" | "nth") => {
+            args.first().map_or("", |a| set_name(&a.value))
+        }
+        _ => "",
+    }
+}
+
+fn walk_paths(expr: &Expr) -> Vec<(Option<&str>, &[Seg])> {
+    type Out<'a> = Vec<(Option<&'a str>, &'a [Seg])>;
+    fn walk<'a>(e: &'a Expr, scope: Option<&'a str>, bound: &mut Vec<&'a str>, out: &mut Out<'a>) {
         match &e.kind {
             Kind::Path(segs) => {
                 if let Some(first) = segs.first() {
                     // Only a single name without an index is a `let` variable (as in the evaluator).
                     let variable = segs.len() == 1 && first.index.is_none() && bound.contains(&first.name.as_str());
                     if !variable {
-                        out.push(segs);
+                        out.push((scope, segs));
                     }
                 }
                 for s in segs {
-                    // A filter is read at each element, its names are the element's.
-                    if let Some(i) = s.index.as_deref().filter(|i| !sets::is_filter(i)) {
-                        walk(i, bound, out);
+                    if let Some(i) = s.index.as_deref() {
+                        // A filter is read at each element of the set the name leads to.
+                        let at = if sets::is_filter(i) { Some(s.name.as_str()) } else { scope };
+                        walk(i, at, bound, out);
                     }
                 }
             }
-            Kind::List(items) => items.iter().for_each(|i| walk(i, bound, out)),
-            Kind::Unary(_, x) => walk(x, bound, out),
+            Kind::List(items) => items.iter().for_each(|i| walk(i, scope, bound, out)),
+            Kind::Unary(_, x) => walk(x, scope, bound, out),
             Kind::Binary(_, a, b) | Kind::In(a, b) => {
-                walk(a, bound, out);
-                walk(b, bound, out);
+                walk(a, scope, bound, out);
+                walk(b, scope, bound, out);
             }
-            Kind::Between(a, b, c) => [a, b, c].iter().for_each(|x| walk(x, bound, out)),
+            Kind::Between(a, b, c) => [a, b, c].iter().for_each(|x| walk(x, scope, bound, out)),
             Kind::Call(name, args) => {
-                let scoped = if sets::is_set_call(name, args) { sets::element_arguments(name) } else { 0..0 };
+                let is_set = sets::is_set_call(name, args);
+                let elements = if is_set { sets::element_arguments(name) } else { 0..0 };
+                let at = args.first().map_or("", |a| set_name(&a.value));
                 for (i, a) in args.iter().enumerate() {
-                    if !scoped.contains(&i) {
-                        walk(&a.value, bound, out);
-                    }
+                    walk(&a.value, if elements.contains(&i) { Some(at) } else { scope }, bound, out);
                 }
             }
             Kind::If(c, t, o) => {
-                walk(c, bound, out);
-                walk(t, bound, out);
+                walk(c, scope, bound, out);
+                walk(t, scope, bound, out);
                 if let Some(o) = o {
-                    walk(o, bound, out);
+                    walk(o, scope, bound, out);
                 }
             }
             Kind::Let(name, value, body) => {
-                walk(value, bound, out);
+                walk(value, scope, bound, out);
                 bound.push(name.as_str());
-                walk(body, bound, out);
+                walk(body, scope, bound, out);
                 bound.pop();
             }
             Kind::Match(v, arms) => {
-                walk(v, bound, out);
+                walk(v, scope, bound, out);
                 for arm in arms {
                     for p in &arm.patterns {
                         match p {
                             Pattern::Any => {}
-                            Pattern::Value(x) | Pattern::Cmp(_, x) => walk(x, bound, out),
+                            Pattern::Value(x) | Pattern::Cmp(_, x) => walk(x, scope, bound, out),
                             Pattern::Range(a, b) => {
-                                walk(a, bound, out);
-                                walk(b, bound, out);
+                                walk(a, scope, bound, out);
+                                walk(b, scope, bound, out);
                             }
                         }
                     }
-                    walk(&arm.body, bound, out);
+                    walk(&arm.body, scope, bound, out);
                 }
             }
             Kind::Num(_) | Kind::Quantity(..) | Kind::Text(_) | Kind::Bool(_) | Kind::Empty => {}
         }
     }
     let mut out = Vec::new();
-    walk(expr, &mut Vec::new(), &mut out);
+    walk(expr, None, &mut Vec::new(), &mut out);
     out
 }
 

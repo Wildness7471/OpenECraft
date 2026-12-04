@@ -7,7 +7,7 @@
 //! sum(connection_points.target.cross_section)       -- a set on the way gives a list
 //! count(connection_points[kind = "PE"])             -- a filter in a path
 //! map(filter(connection_points, kind = "L1"), target.name)
-//! first(sort(functions, name, "desc"))
+//! first(sort(device_functions, name, "desc"))
 //! any(connection_points, kind = "PE")
 //! ```
 //!

@@ -741,14 +741,14 @@ fn terminals(prj: &Project) -> Vec<u64> {
 fn the_functions_and_connection_points_of_a_device() {
     let prj = star_delta();
     let tagged: Vec<&crate::model::SymbolInst> = prj.pages.iter().flat_map(|p| p.symbols.iter()).filter(|s| s.tag == "-M1").collect();
-    assert_eq!(text(&prj, &motor(), "count(functions)"), tagged.len().to_string());
+    assert_eq!(text(&prj, &motor(), "count(device_functions)"), tagged.len().to_string());
     let pins: usize = tagged.iter().map(|s| prj.symbol(&s.sym).unwrap().pins.iter().filter(|p| !p.internal).count()).sum();
     assert!(pins >= 6, "the motor has its six connection points");
     assert_eq!(text(&prj, &motor(), "count(connection_points)"), pins.to_string());
     // A function reads the connection points of its own, and the functions of its device.
     let function = Object::Function(tagged[0].id);
     assert_eq!(text(&prj, &function, "count(connection_points)"), pins.to_string());
-    assert_eq!(text(&prj, &function, "count(functions)"), tagged.len().to_string());
+    assert_eq!(text(&prj, &function, "count(device_functions)"), tagged.len().to_string());
     // The names of the connection points are their designations.
     let names = text(&prj, &motor(), "join(\",\", connection_points.name)");
     assert_eq!(names.split(',').count(), pins, "{names}");
@@ -834,7 +834,7 @@ fn an_empty_set_gives_empty_aggregates_and_no_error() {
         ("mode(connection_points.target.cross_section)", ""),
         ("stddev(connection_points.target.cross_section)", ""),
         ("distinct_count(connection_points.name)", "0"),
-        ("count(functions)", "0"),
+        ("count(device_functions)", "0"),
     ] {
         assert_eq!(text(&prj, &nobody, source), want, "{source}");
     }
@@ -855,7 +855,7 @@ fn the_tree_and_the_compiled_program_read_sets_the_same() {
         "join(\",\", map(sort(connection_points, name, \"desc\"), name))",
         "any(connection_points, name = \"U1\") & all(connection_points, number > 0) & none(connection_points, name = \"Q\")",
         "count(distinct(connection_points.target))",
-        "first(functions) & last(functions)",
+        "first(device_functions) & last(device_functions)",
         "sum(connection_points.target.cross_section)",
     ] {
         let expr = parse(source).unwrap();
@@ -894,11 +894,15 @@ fn a_custom_property_read_through_a_set_is_bound_and_follows_a_rename() {
 #[test]
 fn a_format_with_sets_is_checked_and_its_cost_grows_with_the_project() {
     let prj = star_delta();
-    let good = check(&prj, ObjectClass::Device, "sum(connection_points[kind = \"PE\"].target.cross_section) + count(functions)");
+    let good = check(&prj, ObjectClass::Device, "sum(connection_points[kind = \"PE\"].target.cross_section) + count(device_functions)");
     assert!(good.errors.is_empty(), "{:?}", good.errors);
     assert!(good.cost > 1, "{}", good.cost);
-    // The names inside a filter are the element's: not checked against the device.
-    assert!(check(&prj, ObjectClass::Device, "count(connection_points[nothing = 1])").errors.is_empty());
+    // The names inside a filter are the element's first: those of a connection point are
+    // known, a name no property has is reported there too.
+    assert!(check(&prj, ObjectClass::Device, "count(connection_points[kind = \"PE\" and name = \"x\"])").errors.is_empty());
+    assert_eq!(check(&prj, ObjectClass::Device, "count(connection_points[nothing = 1])").errors.len(), 1);
+    assert_eq!(check(&prj, ObjectClass::Device, "map(connection_points, nothing)").errors.len(), 1);
+    assert!(check(&prj, ObjectClass::Device, "count(device_functions[cross_section > 1])").errors.is_empty());
     let unknown = check(&prj, ObjectClass::Device, "count(connection_pointz)");
     assert_eq!(unknown.errors.len(), 1, "{:?}", unknown.errors);
     // A set weighs by the largest one of the project.
@@ -917,10 +921,81 @@ fn the_names_a_connection_point_and_its_relations_have() {
     assert_eq!(path::pin_value(&prj, pin_symbol(&pin), 0, "nothing"), None);
     let names = |t: &[&str]| t.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     assert!(path::navigates(&names(&["connection_points"])));
-    assert!(path::navigates(&names(&["functions", "connection_points", "target"])));
+    assert!(path::navigates(&names(&["device_functions", "connection_points", "target"])));
     assert!(path::navigates(&names(&["connection_points", "name"])));
     assert!(!path::navigates(&names(&["name"])));
     assert!(!path::navigates(&names(&["part", "name"])));
+}
+
+#[test]
+fn names_inside_filters_and_element_arguments_are_bound_and_follow_a_rename() {
+    let mut prj = star_delta();
+    let mut gauge = user("user.gauge");
+    gauge.class = ObjectClass::Terminal;
+    gauge.ty = DataType::Integer;
+    define(&mut prj, gauge).unwrap();
+    for (i, id) in terminals(&prj).into_iter().enumerate() {
+        set(&mut prj, &Object::Function(id), "user.gauge", &(i + 1).to_string()).unwrap();
+    }
+    let source = "count(connection_points.target[gauge > 2]) * 1000 + sum(map(connection_points.target, gauge))";
+    let mut def = block("user.gauge_use", source, &[]);
+    def.ty = DataType::Integer;
+    define(&mut prj, def).unwrap();
+    let before = get(&prj, &motor(), "user.gauge_use");
+    assert_ne!(before, "0");
+    assert_eq!(properties::def(&prj, "user.gauge_use").unwrap().format.bindings.len(), 2, "both names are bound");
+    let id = id_of(&prj, "user.gauge");
+    schema::rename(&mut prj, id, "user.wire_gauge").unwrap();
+    assert_eq!(text_of(&prj, "user.gauge_use"), source.replace("gauge", "wire_gauge"));
+    assert_eq!(get(&prj, &motor(), "user.gauge_use"), before);
+    // The name is reported when no property of the element has it, and read as one.
+    assert!(check(&prj, ObjectClass::Device, source).errors.is_empty());
+    assert!(check(&prj, ObjectClass::Device, source).reads.contains(&"user.wire_gauge".to_string()));
+}
+
+#[test]
+fn functions_is_the_number_of_functions_at_a_device_and_at_a_function_and_the_set_has_its_own_name() {
+    let prj = star_delta();
+    let first = Object::Function(terminals(&prj)[0]);
+    let function = Object::Function(prj.pages.iter().flat_map(|p| p.symbols.iter()).find(|s| s.tag == "-M1").unwrap().id);
+    for at in [motor(), function.clone(), first] {
+        let number = text(&prj, &at, "device.functions");
+        assert_eq!(text(&prj, &at, "functions"), number);
+        assert!(number.parse::<u32>().is_ok(), "{number}");
+        assert_ne!(text(&prj, &at, "count(device_functions)"), "", "the set is its own name");
+    }
+    let named = check(&prj, ObjectClass::Device, "functions");
+    assert!(named.errors.is_empty() && named.reads == vec!["device.functions".to_string()], "{named:?}");
+    assert!(check(&prj, ObjectClass::Device, "count(device_functions)").reads.is_empty());
+}
+
+#[test]
+fn the_size_of_the_target_set_is_an_upper_bound_through_junctions() {
+    for key in ["star_delta_starter", "lamp_circuit"] {
+        let prj = crate::sample::example(key).unwrap();
+        let sizes = SetSizes::of(&prj);
+        for s in prj.pages.iter().flat_map(|p| p.symbols.iter()).filter(|s| !s.tag.is_empty()) {
+            let pins = path::hop(&prj, &path::Node::Object(Object::Function(s.id)), "connection_points").unwrap().nodes;
+            for pin in pins {
+                let targets = path::hop(&prj, &pin, "target").unwrap().nodes.len() as u64;
+                assert!(targets <= sizes.target, "{key}: {targets} against {}", sizes.target);
+            }
+        }
+    }
+}
+
+#[test]
+fn counting_a_set_counts_connection_points_without_a_designation() {
+    let mut prj = star_delta();
+    let id = prj.pages.iter().flat_map(|p| p.symbols.iter()).find(|s| s.tag == "-M1").unwrap().id;
+    let n = path::hop(&prj, &path::Node::Object(Object::Function(id)), "connection_points").unwrap().nodes.len();
+    for p in prj.pages.iter_mut() {
+        for s in p.symbols.iter_mut().filter(|s| s.id == id) {
+            s.tag.clear();
+            s.pins.iter_mut().for_each(String::clear);
+        }
+    }
+    assert_eq!(text(&prj, &Object::Function(id), "count(connection_points)"), n.to_string());
 }
 
 fn pin_symbol(node: &path::Node) -> u64 {

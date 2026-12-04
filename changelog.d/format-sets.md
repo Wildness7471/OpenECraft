@@ -1,5 +1,5 @@
 - **Sets, filters and aggregates in formats:** a format of a block property can now read sets of objects and
-  calculate with them. A path leads through the functions of a device (`functions`), the connection points of a
+  calculate with them. A path leads through the functions of a device (`device_functions`), the connection points of a
   function or a device (`connection_points`), what a connection point is wired to (`target`, through the points
   where wires meet), and to the page and the project, so that `sum(connection_points.target.cross_section)` adds
   the cross-sections of everything a device is wired to. A condition in square brackets filters a set

@@ -282,19 +282,19 @@ pub struct Hopped {
 }
 
 /// The names of the relations a path follows, besides `part` and `device`: the functions of
-/// a device (`functions`), the connection points of a function or a device
+/// a device (`device_functions`), the connection points of a function or a device
 /// (`connection_points`), what a connection point is wired to (`target`: the functions at
 /// the other ends of its wires, through junctions), the function of a connection point
 /// (`function`), the page of a function (`page`) and the project (`project`).
-pub const HOPS: &[&str] = &["part", "device", "functions", "connection_points", "target", "function", "page", "project"];
+pub const HOPS: &[&str] = &["part", "device", "device_functions", "connection_points", "target", "function", "page", "project"];
 
 /// The properties a connection point has: its designation, its number (the position of its
 /// pin) and its kind (`PE`, `N` or `L` by its designation, empty for any other).
 pub const PIN_PROPERTIES: &[&str] = &["name", "number", "kind"];
 
-/// The relations that lead to a set: they win over a property of the same name (`functions`
-/// of a device is the set of its functions, its text is `device.functions`).
-pub const SET_HOPS: &[&str] = &["functions", "connection_points", "target"];
+/// The relations that lead to a set. `device_functions` is not called `functions`: that is
+/// the built-in property `device.functions` (the number of functions), which stays what it is.
+pub const SET_HOPS: &[&str] = &["device_functions", "connection_points", "target"];
 
 /// The classes of the objects a hop leads to (none for a connection point).
 pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
@@ -302,7 +302,7 @@ pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
     Some(match name {
         "part" => vec![Part],
         "device" => vec![Device, Part],
-        "functions" | "function" | "target" => vec![Function, Terminal, PlcPoint, Part],
+        "device_functions" | "function" | "target" => vec![Function, Terminal, PlcPoint, Part],
         "page" => vec![Page],
         "project" => vec![Project],
         "connection_points" => Vec::new(),
@@ -311,7 +311,7 @@ pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
 }
 
 /// Whether the names are only relations, with a property of a connection point at the end
-/// (`connection_points`, `functions.connection_points.target`, `connection_points.name`):
+/// (`connection_points`, `device_functions.connection_points.target`, `connection_points.name`):
 /// what a path of a format may be besides a property.
 pub fn navigates(names: &[String]) -> bool {
     let Some((last, hops)) = names.split_last() else { return false };
@@ -401,8 +401,8 @@ pub fn hop(prj: &Project, node: &Node, name: &str) -> Option<Hopped> {
             one(Node::Object(hop.apply(prj, o)))
         }
         (_, "project") => one(Node::Object(Object::Project)),
-        (Node::Object(Object::Device(tag)), "functions") => many(function_symbols(prj, tag)),
-        (Node::Object(Object::Function(id)), "functions") => match properties::find_symbol(prj, *id) {
+        (Node::Object(Object::Device(tag)), "device_functions") => many(function_symbols(prj, tag)),
+        (Node::Object(Object::Function(id)), "device_functions") => match properties::find_symbol(prj, *id) {
             Some((_, s)) if !s.tag.is_empty() => many(function_symbols(prj, &s.tag)),
             _ => many(vec![Node::Object(Object::Function(*id))]),
         },
