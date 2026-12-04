@@ -253,7 +253,7 @@ impl Plugins {
                 return Err(e);
             }
         };
-        if sync_ids {
+        if sync_ids && command.ctx.is_none() {
             prj.sync_device_ids();
         }
         let kept = openecraft_core::structure_boxes::follow(prj, history.committed());

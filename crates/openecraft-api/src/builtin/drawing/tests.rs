@@ -42,6 +42,23 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "add_crossing", json!({"page": pg, "x": 240, "y": 40}));
     go(&mut prj, "add_bridge", json!({"page": pg, "x": 260, "y": 50}));
     go(&mut prj, "delete_items", json!({"page": pg, "ids": [text]}));
+    go(&mut prj, "wire_settings", json!({"jump": "bridge", "tee": "large_dot", "reroute": false}));
+}
+
+/// A macro that carries a property definition the project lacks: the definition is taken over
+/// as a typed `property_db` field op, with exact undo and redo.
+#[test]
+fn insert_macro_takes_over_property_definitions_as_typed_ops() {
+    let (p, prj) = setup();
+    let page = prj.pages.iter().find(|x| x.is_editable() && !x.locked && !x.symbols.is_empty()).unwrap();
+    let ids = [page.symbols[0].id].into_iter().collect();
+    let mut m = openecraft_core::macros::capture(&prj, prj.pages.iter().position(|x| x.id == page.id).unwrap(), Some(&ids), "Prop").unwrap();
+    m.properties.push(openecraft_core::properties::PropDef { key: "user.macro_prop".into(), name: "Macro property".into(), ..Default::default() });
+    assert!(!prj.property_db.properties.iter().any(|d| d.key == "user.macro_prop"));
+    let mut lib = openecraft_core::macros::MacroLibrary::default();
+    lib.upsert(m);
+    let after = step(&p, &prj, "insert_macro", json!({"page": page.name, "macro": lib.to_json(), "x": 300, "y": 200}), true, &[page.id]);
+    assert!(after.property_db.properties.iter().any(|d| d.key == "user.macro_prop"));
 }
 
 #[test]
