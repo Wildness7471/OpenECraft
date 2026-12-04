@@ -3637,6 +3637,7 @@ dependencies = [
  "openecraft-core",
  "openecraft-edz",
  "openecraft-i18n",
+ "openecraft-jobs",
  "openecraft-parts",
  "openecraft-shell",
  "openecraft-ui",
@@ -3734,6 +3735,10 @@ dependencies = [
 
 [[package]]
 name = "openecraft-i18n"
+version = "0.1.4"
+
+[[package]]
+name = "openecraft-jobs"
 version = "0.1.4"
 
 [[package]]
