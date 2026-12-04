@@ -904,8 +904,10 @@ impl Session {
             return;
         }
         if self.analysis.id != 0 && self.shown_shape != Some(shape::of(&self.prj)) {
-            self.analysis = Analysis::default();
-            self.analysis.set_reports(plugins.reports().cloned());
+            let mut empty = Analysis::default();
+            empty.set_reports(plugins.reports().cloned());
+            let old = std::mem::replace(&mut self.analysis, empty);
+            self.discard(old);
             self.shown_shape = None;
         }
         self.stale = false;
@@ -957,6 +959,20 @@ impl Session {
         self.take_rebuilt(plugins);
     }
 
+    /// Drops what the frame no longer needs (an analysis or the queries of a project of a thousand pages take
+    /// longer to free than a frame may take) on a thread of its own where there is a runner, which is where
+    /// there are threads; a thread that cannot be started drops it here.
+    fn discard<T: Send + 'static>(&self, old: T) {
+        if self.runner.is_none() {
+            return drop(old);
+        }
+        let slot = Arc::new(Mutex::new(Some(old)));
+        let handed = slot.clone();
+        if std::thread::Builder::new().spawn(move || drop(handed.lock().ok().and_then(|mut o| o.take()))).is_err() {
+            drop(slot.lock().ok().and_then(|mut o| o.take()));
+        }
+    }
+
     /// Takes the analysis built beside the window once it is ready: it is shown when it is of the revision
     /// and language of now (and the plugins did not change since), and its checks start. Its queries are
     /// kept either way, so that the next build compares only what changed after it.
@@ -964,14 +980,16 @@ impl Session {
         for (_, outcome) in self.rebuilding.finished() {
             match outcome {
                 Outcome::Done(Some(r)) if !self.stale => {
-                    self.cache = r.cache;
+                    let old = std::mem::replace(&mut self.cache, r.cache);
+                    self.discard(old);
                     self.cache_rev = Some(r.rev);
                     if r.rev == self.history.rev && r.lang == openecraft_i18n::lang() {
                         let mut analysis = r.analysis;
                         if self.shown_shape == Some(r.shape) {
                             analysis.issues = std::mem::take(&mut self.analysis.issues);
                         }
-                        self.analysis = analysis;
+                        let old = std::mem::replace(&mut self.analysis, analysis);
+                        self.discard(old);
                         self.adopt_tables(r.tables);
                         self.analysis_rev = r.rev;
                         self.analysis_lang = r.lang;
