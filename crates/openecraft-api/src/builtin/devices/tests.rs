@@ -204,25 +204,46 @@ fn renaming_a_device_is_one_op_keyed_by_its_id_and_undo_restores_that_id() {
 }
 
 #[test]
-fn renaming_a_device_to_a_tag_that_exists_joins_them_as_before() {
-    use crate::builtin::step_testing::{setup, typed_ops};
-    use openecraft_core::engine::{Origin, TypedOp};
+fn the_rename_device_command_refuses_a_tag_that_exists() {
+    use crate::builtin::step_testing::setup;
+    use openecraft_core::engine::Origin;
     let (p, mut prj) = setup();
+    prj.normalize();
+    let tags: Vec<String> = prj.device_ids.keys().filter(|t| prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| &s.tag == *t)).take(2).cloned().collect();
+    let mut work = prj.clone();
+    let mut h = openecraft_core::history::History::new(&work);
+    let args = json!({ "tag": tags[0], "new_tag": tags[1] });
+    let result = p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap());
+    assert!(result.is_err());
+    assert!(work == prj);
+}
+
+#[test]
+fn a_join_keeps_the_id_of_the_tag_that_existed_and_is_no_rename_op() {
+    use openecraft_core::engine::{diff, TypedOp};
+    let (_, mut prj) = crate::builtin::step_testing::setup();
     prj.normalize();
     let tags: Vec<String> = prj.device_ids.keys().filter(|t| prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| &s.tag == *t)).take(2).cloned().collect();
     let (from, to) = (tags[0].clone(), tags[1].clone());
     let (kept, lost) = (prj.device_ids[&to], prj.device_ids[&from]);
-    let mut work = prj.clone();
-    let mut h = openecraft_core::history::History::new(&work);
-    let args = json!({ "tag": from, "new_tag": to });
-    let result = p.run_txn(p.command("rename_device").unwrap(), &mut h, &mut work, Origin::Cli, true, args.as_object().unwrap());
-    // The command decides whether it joins; a join keeps the id of the tag that existed and is no rename op.
-    if result.is_ok() {
-        assert_eq!(work.device_ids.get(&to), Some(&kept));
-        assert!(!work.device_ids.values().any(|i| *i == lost));
-        let (ops, _) = typed_ops(&p, &prj, "rename_device", args);
-        assert!(!ops.iter().any(|o| matches!(o, TypedOp::RenameDevice { .. })), "{ops:?}");
-        h.undo(&mut work);
-    }
-    assert!(work == prj);
+    let mut after = prj.clone();
+    openecraft_core::ops::rename_device(&mut after, &from, &to);
+    assert_eq!(after.device_ids.get(&to), Some(&kept));
+    assert!(!after.device_ids.values().any(|i| *i == lost));
+    let ops = diff(&prj, &after);
+    assert!(!ops.iter().any(|o| matches!(o, TypedOp::RenameDevice { .. })), "{ops:?}");
+}
+
+#[test]
+fn renaming_a_cable_moves_its_id_with_one_rename_op() {
+    use crate::builtin::step_testing::{assert_renames_by_id, setup};
+    use openecraft_core::model::{Cable, SymbolInst};
+    let (p, mut prj) = setup();
+    let (cable, symbol) = (prj.new_id(), prj.new_id());
+    prj.cables.push(Cable { id: cable, tag: "-W77".into(), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: symbol, tag: "-W77".into(), values: [("function.cable".to_string(), "-W77".to_string())].into(), ..Default::default() });
+    prj.normalize();
+    assert!(prj.device_ids.contains_key("-W77"));
+    assert_eq!(assert_renames_by_id(&p, &prj, "rename_cable", json!({ "cable": "-W77", "tag": "-W78" })), 1);
+    assert_eq!(assert_renames_by_id(&p, &prj, "rename_symbol_device", json!({ "id": symbol, "new_tag": "-W79" })), 1);
 }
