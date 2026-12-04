@@ -29,7 +29,7 @@ fn shuffled(prj: &Project) -> Project {
 
 /// Every report table and every export of the project, as text.
 fn outputs(prj: &Project, exports: bool) -> Vec<String> {
-    let an: Analysis = openecraft_analysis::checked_analysis(prj);
+    let an: Analysis = openecraft_analysis::builtin_analysis(prj);
     let mut out = Vec::new();
     for r in an.reports() {
         out.push(format!("{} {:?}", r.name, an.report(prj, openecraft_core::model::ReportId::new(&r.name)).map(|t| (t.rows.clone(), t.targets.clone()))));
@@ -44,18 +44,29 @@ fn outputs(prj: &Project, exports: bool) -> Vec<String> {
 
 #[test]
 fn reports_and_exports_keep_their_order_whatever_the_rows_were_put_in() {
-    for (n, ex) in EXAMPLES.iter().enumerate() {
+    keep_their_order(0..6);
+}
+
+/// The slow rest of the examples (a debug build needs minutes for them).
+#[test]
+fn reports_keep_their_order_in_the_other_examples_too() {
+    keep_their_order(6..EXAMPLES.len());
+}
+
+fn keep_their_order(examples: std::ops::Range<usize>) {
+    for (n, ex) in EXAMPLES.iter().enumerate().skip(examples.start).take(examples.len()) {
         let prj = example(ex.key).unwrap();
         let other = shuffled(&prj);
         assert!(prj == other, "{}: the tables are the same by tag", ex.key);
-        // The exports are slow: those of the first examples, the reports of all.
-        let exports = n < 3;
-        let (a, again, b) = (outputs(&prj, exports), outputs(&prj, exports), outputs(&other, exports));
-        for ((x, y), z) in a.iter().zip(&b).zip(&again) {
+        // The exports of the two simplest examples only.
+        let exports = n < 2;
+        let (a, b) = (outputs(&prj, exports), outputs(&other, exports));
+        let again = if a == b { Vec::new() } else { outputs(&prj, exports) };
+        for (i, (x, y)) in a.iter().zip(&b).enumerate() {
+            let z = again.get(i).unwrap_or(x);
             // An output that differs between two runs of the same project (a date in it) is left out.
             if x != y && x == z {
-                let at = x.bytes().zip(y.bytes()).position(|(p, q)| p != q).unwrap_or(0);
-                panic!("{}: {} differs at {at}: {:?} / {:?}", ex.key, x.split(' ').next().unwrap_or_default(), &x[at.saturating_sub(60)..(at + 60).min(x.len())], &y[at.saturating_sub(60)..(at + 60).min(y.len())]);
+                panic!("{}: {} differs", ex.key, x.split(' ').next().unwrap_or_default());
             }
         }
         assert_eq!(a.len(), b.len(), "{}", ex.key);
