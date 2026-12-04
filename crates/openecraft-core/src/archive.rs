@@ -175,6 +175,13 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
             steps.push(tr_fmt!("{} structure identifiers of report blocks and pre-planning saved as row ids", held));
         }
     }
+    if from < 8 {
+        // Format 8 writes the names of devices, cables and harnesses as rows (own part and structure rows).
+        let names = prj.names().len();
+        if names > 0 {
+            steps.push(tr_fmt!("{} device, cable and harness names saved as rows", names));
+        }
+    }
     Ok((prj, Conversion { from, steps }))
 }
 

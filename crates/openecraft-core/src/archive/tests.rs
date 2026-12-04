@@ -98,7 +98,7 @@ fn old_files_are_converted() {
     let (prj, conv) = convert(old).unwrap();
     assert_eq!(conv.from, 0);
     assert!(conv.converted() && !conv.newer());
-    assert_eq!(conv.steps.len(), 4);
+    assert_eq!(conv.steps.len(), 5);
     assert!(conv.message().unwrap().contains("1"));
     assert_eq!(prj.format, FORMAT);
     assert_eq!(prj.devices["-K1"].parts.len(), 1);
@@ -159,7 +159,7 @@ fn user_properties_of_older_files_get_ids_when_converted() {
 }
 
 /// One fixture per format version `convert` still reads (see `fixtures/`).
-const FIXTURES: [(u32, &str); 7] = [
+const FIXTURES: [(u32, &str); 8] = [
     (0, include_str!("fixtures/format0.oec")),
     (1, include_str!("fixtures/format1.oec")),
     (2, include_str!("fixtures/format2.oec")),
@@ -167,6 +167,7 @@ const FIXTURES: [(u32, &str); 7] = [
     (4, include_str!("fixtures/format4.oec")),
     (5, include_str!("fixtures/format5.oec")),
     (6, include_str!("fixtures/format6.oec")),
+    (7, include_str!("fixtures/format7.oec")),
 ];
 
 /// The project file in an archive of version 1.
@@ -195,7 +196,11 @@ fn every_old_fixture_upgrades_on_open() {
 
 #[test]
 fn the_steps_of_each_fixture_are_reported() {
-    let steps = |from: usize| convert(FIXTURES[from].1).unwrap().1.steps;
+    let all = |from: usize| convert(FIXTURES[from].1).unwrap().1.steps;
+    let steps = |from: usize| all(from).into_iter().filter(|s| !s.contains("names saved as rows")).collect::<Vec<_>>();
+    // Every format before 8 gets its names as rows; the fixture of format 7 has four devices.
+    assert_eq!(all(7), vec!["4 device, cable and harness names saved as rows".to_string()]);
+    assert!(all(3).last().is_some_and(|s| s.ends_with("names saved as rows")));
     let has = |from: usize, text: &str| assert!(steps(from).iter().any(|s| s.contains(text)), "format {from}: {:?}", steps(from));
     has(0, "single part assignments");
     has(0, "placed properties converted");

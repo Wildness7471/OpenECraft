@@ -14,6 +14,8 @@ use serde_json::Value;
 
 /// Fields that look like a tag by their name and are none (or are text on purpose).
 const NOT_VISITED: &[(&str, &str)] = &[
+    ("ObjectName.name", "the own part of a tag in the store form only: rows made when a project is written, never in memory"),
+    ("ObjectName.verbatim", "a tag in the store form only: rows made when a project is written, never in memory"),
     ("PlcCard.device", "description of the module, not a device tag"),
     ("Station.device", "description of the head, not a device tag"),
     ("Dock.to", "property key of a placed text"),

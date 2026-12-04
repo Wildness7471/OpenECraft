@@ -686,7 +686,9 @@ fn a_committed_device_keeps_its_id_in_later_saves() {
     let _ = s.prj.legacy_mut().new_id();
     s.commit(true);
     assert_eq!(s.prj.device_id("-K555"), Some(id));
-    assert!(s.prj.to_json().contains(&format!("\"-K555\": {id}")));
+    // The file names it by id: the row of its name.
+    let saved: serde_json::Value = serde_json::from_str(&s.prj.to_json()).unwrap();
+    assert!(saved["names"].as_array().unwrap().iter().any(|r| r["id"] == id && r["name"] == "-K555"));
 }
 
 #[test]
