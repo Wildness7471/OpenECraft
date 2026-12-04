@@ -161,6 +161,11 @@ impl App {
                     }
                     ui.separator();
                 }
+                if self.session.checking() {
+                    ui.label(RichText::new(tr("Checking the project")).small()).on_hover_text(tr("The project check runs in the background; the results shown are those of an earlier state until it ends."));
+                    ui.add(egui::Spinner::new().size(12.0));
+                    ui.separator();
+                }
                 if self.session.routing() {
                     ui.label(RichText::new(tr("Updating the 3D routing")).small()).on_hover_text(tr("Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes."));
                     ui.add(egui::Spinner::new().size(12.0));

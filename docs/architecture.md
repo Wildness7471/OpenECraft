@@ -8,7 +8,7 @@ is in [architecture-analysis.md](architecture-analysis.md).
 
 ```
 openecraft-query (generic engine, no dependencies) ─► openecraft-core (`changes`: input keys of a change)
-openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-canvas (`jobs`)
+openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-canvas (`jobs`), openecraft-session (checks beside the window)
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
@@ -228,6 +228,13 @@ refer to each other (the registry kinds take an `&Analysis`).
   notify (repaint); `Runner::inline()` runs the work at once, the path without threads, with the same results.
   `Slots` keeps one job per key, so a newer job of the key (a revision) cancels the older one. Analysis on
   workers (1.3) and the checks as a background job (1.6) are built on it; jobs on a server are 5.7.
+- Checks beside the window (roadmap 1.3, first slice): a `Session` with a runner (`Session::set_runner`, given by
+  the editor where there are threads) builds the structure of the analysis (netlists, index, wiring) in the frame
+  of an edit, as before, and runs the checks, which read everything, as a job under one `Slots` key on a copy of
+  the project and queries (`run_checks_until` asks for a cancel before each check). The issues of the analysis
+  before stay until the job of its revision and language is done (`Session::checking`); an edit starts the next job
+  and cancels the older. Without a runner (command line, MCP, the website, tests) the checks run in `refresh`.
+  Not yet beside the window: the structure of the analysis, which the views read at once, and the lazy reports.
 - `crates/openecraft-canvas/src/jobs.rs` puts the thread of the editor and the repaint under it and runs work
   that would hold up the window on another thread
   (exports with an analysis of their own from `Session::snapshot`, with progress and a Cancel button in the
