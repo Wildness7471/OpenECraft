@@ -34,6 +34,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.7 PR 3 | #117 | `feat/format-compile` | Merged (arch/next `107370b8`); the check `expensive_formats` declares its reads |
 | 2.7 PR 4 | #119 | `feat/format-functions` | Merged (arch/next `3c158074`); `function_text` left out, needs a home |
 | 2.7 PR 5 | #120 | `feat/format-sets` | Merged (arch/next `3ab826e9`); the set hop of a device's functions is `device_functions` (`functions` stays the built-in count); further hops listed in the PR |
+| 2.7 PR 6 | #129 | `feat/format-regex` | Claimed (draft), building: regex on `fancy-regex` within the step budget, replacement tables at three levels |
 | 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Merged (arch/next `4e819e69`); cable renames move the id too; unblocks 2.2b |
 | 1.2 (lane A's) | #113 | `perf/tracked-changes` | Merged (arch/next `89fcdf11`): idle frames compare nothing; a known commit 0.2 ms against 3.5 ms whole on 1,000 pages; `sync_device_ids` (7 ms) and `Ctx::beside_pages` still scan, `legacy_mut` writes still compare whole (D-R3) |
 | 2.2b PR 1 | #122 | `feat/device-names` | Merged (arch/next `2a1ef87b`, file format 8): names in the store form only (like #114), the table in memory moves to PR 2; a name row whose structure row is missing keeps its id and `verify` warns; open +3.5 % on one run (noise, budget 3 %) |
