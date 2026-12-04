@@ -262,10 +262,8 @@ impl Plugins {
         let mut value = match result {
             Ok(v) => v,
             Err(e) => {
-                match (before, ops) {
-                    (Some(before), _) => *prj = before,
-                    (None, Some(ops)) => ops.iter().rev().for_each(|op| _ = op.inverse().apply(prj)),
-                    (None, None) => {}
+                if let Some(before) = before {
+                    *prj = before;
                 }
                 // An edit of released pages that was not started: the error names the parameter.
                 return Err(openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()));
@@ -352,6 +350,10 @@ impl Plugins {
                         Ok(())
                     });
                     fixups = done;
+                }
+                // A command that failed takes its ops back, so that the project is as it was.
+                if result.is_err() {
+                    ctx.rollback();
                 }
                 (result, Some(ctx.into_ops()))
             }

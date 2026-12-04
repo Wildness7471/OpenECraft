@@ -1066,14 +1066,13 @@ fn an_idle_frame_compares_nothing_and_the_index_reads_only_changed_pages() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut s = Session::new(openecraft_core::sample::bench_project(20, 1), None);
     s.refresh(&plugins, false);
-    let (rev, writes) = (s.history.rev, s.prj.writes());
+    let (rev, writes, builds) = (s.history.rev, s.prj.writes(), s.index_db.builds());
+    assert!(builds > 0);
     // Idle frames: no commit, no index build.
     assert!(!s.commit(true));
     s.refresh(&plugins, true);
-    assert_eq!((s.history.rev, s.prj.writes(), s.index_db.compared()), (rev, writes, s.index_db.compared()));
-    let compared = s.index_db.compared();
     s.refresh(&plugins, false);
-    assert_eq!(s.index_db.compared(), compared, "nothing built again");
+    assert_eq!((s.history.rev, s.prj.writes(), s.index_db.builds()), (rev, writes, builds), "an idle frame builds no index");
     // A committed edit of one page: one page compared.
     let (pi, si) = s.prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|x| !x.tag.is_empty() && s.index.devices.keys().any(|k| k.ends_with(&x.tag))).map(|si| (pi, si))).unwrap();
     s.prj.legacy_mut().pages[pi].symbols[si].tag = "-K99".into();

@@ -7,17 +7,6 @@ use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 
-/// Runs the function `$f` of the command, which changes the page named by the argument `page` and nothing else, as an edit
-/// of that page alone (`Ctx::on_pages`: the step costs in proportion to the page, not to the project).
-macro_rules! on_its_page {
-    ($c:ident, $a:ident, $f:ident) => {{
-        if let Ok(Some(i)) = openecraft_core::structure::find_page($c.project(), $a.req("page")) {
-            let id = $c.project().pages[i].id;
-            $c.on_pages(&[id]);
-        }
-        $c.edit(|p| $f(p, $a))
-    }};
-}
 use openecraft_core::fluid::Medium;
 use openecraft_core::geom::{p, P, GRID};
 use openecraft_core::model::*;
@@ -34,6 +23,17 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
 
+/// Runs the function `$f` of the command, which changes the page named by the argument `page` and nothing else, as an edit
+/// of that page alone (`Ctx::on_pages`: the step costs in proportion to the page, not to the project).
+macro_rules! on_its_page {
+    ($c:ident, $a:ident, $f:ident) => {{
+        if let Ok(i) = page_index($c.project(), $a.req("page")) {
+            let id = $c.project().pages[i].id;
+            $c.on_pages(&[id]);
+        }
+        $c.edit(|p| $f(p, $a))
+    }};
+}
 const JUNCTION_POLICY:Param=optional("junction_policy",Kind::Str,tr_const!("Wire junction policy: inherit, explicit or implicit"));
 
 pub struct Drawing;

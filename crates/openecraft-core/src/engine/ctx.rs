@@ -190,6 +190,8 @@ impl<'a> Ctx<'a> {
                 };
                 let scope: HashSet<u64> = ids.iter().copied().collect();
                 let was: HashMap<u64, &Page> = saved.iter().map(|pg| (pg.id, pg)).collect();
+                // A step that adds or removes pages breaks the scope it was given: the pages it did not name cannot be put back.
+                debug_assert!(self.prj.pages.len() == count, "a step that named the pages {ids:?} added or removed pages");
                 let ops = if self.prj.pages.len() == count { page_set_ops_of(&was, &named(self.prj, &scope), &ids) } else { None };
                 let Some(mut ops) = ops else {
                     restore(self);

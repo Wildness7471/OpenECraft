@@ -320,3 +320,17 @@ fn a_step_beside_the_objects_copies_no_pages() {
     drop(ctx);
     assert_eq!(prj, before);
 }
+
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic(expected = "added or removed pages")]
+fn a_step_on_named_pages_that_adds_a_page_breaks_its_scope() {
+    let (mut prj, at) = large();
+    let id = prj.pages[at].id;
+    let mut ctx = Ctx::new(&mut prj);
+    let _: Result<(), String> = ctx.on_pages(&[id]).edit(|p| {
+        let extra = p.pages[0].clone();
+        p.pages.push(extra);
+        Ok(())
+    });
+}

@@ -16,24 +16,28 @@ use std::sync::{Arc, Mutex};
 /// or [`Session::edit`]. A field of its own, so that a borrow of it leaves the rest of the
 /// session (page, analysis, probe) free. It counts the writes, so that a frame without
 /// one compares nothing (roadmap 1.2).
-pub struct Prj(Project, u64, u64);
+pub struct Prj {
+    project: Project,
+    writes: u64,
+    legacy_writes: u64,
+}
 
 impl std::ops::Deref for Prj {
     type Target = Project;
     fn deref(&self) -> &Project {
-        &self.0
+        &self.project
     }
 }
 
 impl std::fmt::Debug for Prj {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.0.fmt(f)
+        self.project.fmt(f)
     }
 }
 
 impl PartialEq<Project> for Prj {
     fn eq(&self, other: &Project) -> bool {
-        self.0 == *other
+        self.project == *other
     }
 }
 
@@ -41,20 +45,20 @@ impl Prj {
     /// Writes to the project without naming the change: it is found by comparison at the
     /// next [`Session::commit`]. The conventions test counts the calls (`legacy_writes.txt`).
     pub fn legacy_mut(&mut self) -> &mut Project {
-        self.1 += 1;
-        self.2 += 1;
-        &mut self.0
+        self.writes += 1;
+        self.legacy_writes += 1;
+        &mut self.project
     }
 
     /// How many times the project was handed out for writing without saying what changes
     /// ([`Prj::legacy_mut`]): the writes the history finds by comparing.
     pub fn legacy_writes(&self) -> u64 {
-        self.2
+        self.legacy_writes
     }
 
     /// How many times the project was handed out for writing ([`Prj::legacy_mut`], typed ops).
     pub fn writes(&self) -> u64 {
-        self.1
+        self.writes
     }
 }
 
@@ -198,7 +202,7 @@ impl Session {
         let saved = Some(history.state());
         let page = first_schematic(&prj);
         Session {
-            prj: Prj(prj, 0, 0),
+            prj: Prj { project: prj, writes: 0, legacy_writes: 0 },
             page,
             history,
             open: Vec::new(),
@@ -245,7 +249,7 @@ impl Session {
     /// `tracked`: the files of a split project as it was read (none: they are looked
     /// at now).
     pub fn replace(&mut self, prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
-        self.prj = Prj(prj, self.prj.1 + 1, self.prj.2 + 1);
+        self.prj = Prj { project: prj, writes: self.prj.writes + 1, legacy_writes: self.prj.legacy_writes + 1 };
         self.prj.legacy_mut().normalize();
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = match read {
@@ -372,7 +376,7 @@ impl Session {
     /// must not take back the changes of others. The result counts as saved.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
         self.open.clear();
-        self.history.rebase(&mut self.prj.0, |p| openecraft_core::storage::take_over(p, from, names));
+        self.history.rebase(&mut self.prj.project, |p| openecraft_core::storage::take_over(p, from, names));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
         self.mark_saved();
@@ -527,9 +531,9 @@ impl Session {
     /// taken back.
     pub fn apply_ops(&mut self, ops: Vec<Op>) -> Result<(), EngineError> {
         for (i, op) in ops.iter().enumerate() {
-            self.prj.1 += 1;
-            if let Err(e) = op.apply(&mut self.prj.0) {
-                ops[..i].iter().rev().for_each(|o| _ = o.inverse().apply(&mut self.prj.0));
+            self.prj.writes += 1;
+            if let Err(e) = op.apply(&mut self.prj.project) {
+                ops[..i].iter().rev().for_each(|o| _ = o.inverse().apply(&mut self.prj.project));
                 return Err(e);
             }
         }
@@ -575,7 +579,7 @@ impl Session {
     pub fn run_command(&mut self, plugins: &Plugins, command: &openecraft_api::Command, origin: openecraft_core::engine::Origin, args: &serde_json::Map<String, serde_json::Value>) -> Result<serde_json::Value, String> {
         // Nothing written beyond the last commit: the step compares the pages its ops name, not the project.
         self.history.set_known(self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy);
-        let ran = plugins.run_txn(command, &mut self.history, &mut self.prj.0, origin, true, args);
+        let ran = plugins.run_txn(command, &mut self.history, &mut self.prj.project, origin, true, args);
         self.history.set_known(false);
         let (value, kept) = ran?;
         self.structure_kept.extend(kept);
@@ -612,9 +616,9 @@ impl Session {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
             let committed = self.history.committed();
             // The fixups change the fields beside the pages when the ops name their pages: that is no write that names nothing.
-            self.prj.1 += 1;
-            self.prj.2 += u64::from(named.is_none());
-            let (prj, pages) = (&mut self.prj.0, named.as_deref());
+            self.prj.writes += 1;
+            self.prj.legacy_writes += u64::from(named.is_none());
+            let (prj, pages) = (&mut self.prj.project, named.as_deref());
             prj.sync_device_ids();
             let kept = openecraft_core::structure_boxes::follow(prj, committed);
             self.structure_kept.extend(kept);
@@ -844,12 +848,12 @@ impl Session {
     pub fn undo(&mut self) {
         self.open.clear();
         // The history applies the step: not a write to compare at the next commit.
-        self.history.undo(&mut self.prj.0);
+        self.history.undo(&mut self.prj.project);
     }
 
     pub fn redo(&mut self) {
         self.open.clear();
-        self.history.redo(&mut self.prj.0);
+        self.history.redo(&mut self.prj.project);
     }
 
     /// Whether the items of page `page` may be changed: not released, not generated
