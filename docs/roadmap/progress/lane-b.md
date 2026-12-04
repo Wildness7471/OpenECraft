@@ -34,7 +34,8 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.7 PR 3 | #117 | `feat/format-compile` | Merged (arch/next `107370b8`); the check `expensive_formats` declares its reads |
 | 2.7 PR 4 | #119 | `feat/format-functions` | Merged (arch/next `3c158074`); `function_text` left out, needs a home |
 | 2.7 PR 5 | #120 | `feat/format-sets` | Claimed (draft), building; on top of #119 |
-| 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Claimed (draft), building; taken over from lane A, unblocks 2.2b |
+| 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Queued at `338bb8b6`; cable renames move the id too; unblocks 2.2b |
+| 1.2 (lane A's) | #113 | `perf/tracked-changes` | Building from lane A's `4d0bf0e9` |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
