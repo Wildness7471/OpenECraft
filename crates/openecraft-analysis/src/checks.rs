@@ -67,7 +67,7 @@ pub fn builtin() -> Vec<Check> {
         }),
         Check::declared(
             "irregular_tags",
-            tr_const!("Irregular device tags"),
+            tr_const!("Irregular tags of devices, cables and harnesses"),
             |prj| (prj.device_ids.clone(), prj.cables.iter().map(|c| (c.id, c.tag.clone())).collect::<Vec<_>>(), prj.harnesses.iter().map(|h| (h.id, h.tag.clone())).collect::<Vec<_>>(), prj.structures.segments.clone()),
             |(ids, cables, harnesses, segments)| {
                 let cables = cables.iter().map(|(id, tag)| openecraft_core::model::Cable { id: *id, tag: tag.clone(), ..Default::default() }).collect();

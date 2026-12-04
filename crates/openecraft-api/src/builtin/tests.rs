@@ -189,6 +189,34 @@ fn project_checks_are_a_built_in_plugin() {
 }
 
 #[test]
+fn irregular_tags_are_a_check_of_the_plugins_that_follows_what_it_reads() {
+    use openecraft_core::ext::CheckQueries;
+    use openecraft_core::model::{harness::Harness, Cable};
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.sync_device_ids();
+    let found = |issues: Vec<openecraft_core::issue::Issue>| issues.into_iter().filter(|i| i.check == "irregular_tags").map(|i| i.message()).collect::<Vec<_>>();
+    assert!(p.checks().any(|c| c.name == "irregular_tags"));
+    assert!(found(p.check(&prj, &Analysis::build(&prj))).is_empty());
+    prj.devices.insert("=A1=B2-K1".into(), Default::default());
+    prj.cables.push(Cable { id: 7001, tag: "+L=F-W9".into(), ..Default::default() });
+    prj.harnesses.push(Harness { id: 7002, tag: "=A1=B2-H1".into(), ..Default::default() });
+    prj.sync_device_ids();
+    let mut queries = CheckQueries::default();
+    let issues = found(p.check_in(&mut queries, &prj, &Analysis::build(&prj)));
+    assert_eq!(issues.len(), 3, "{issues:?}");
+    assert_eq!(found(p.check(&prj, &Analysis::build(&prj))), issues, "the query gives what the function gives");
+    // Only a cable tag changes: the query reads it.
+    prj.cables.iter_mut().find(|c| c.id == 7001).unwrap().tag = "-W9".into();
+    assert_eq!(found(p.check_in(&mut queries, &prj, &Analysis::build(&prj))).len(), 2);
+    // Only a structure row changes: a tag that named a row now is regular or not as the rows say.
+    let before = queries.recomputed();
+    prj.structures.define(openecraft_core::model::structure::Aspect::Function, "ZZ", "Another");
+    found(p.check_in(&mut queries, &prj, &Analysis::build(&prj)));
+    assert!(queries.recomputed() > before, "a changed row recomputes");
+}
+
+#[test]
 fn macro_boxes_are_listed() {
     let p = Plugins::new(Vec::<String>::new());
     let mut prj = demo_project();

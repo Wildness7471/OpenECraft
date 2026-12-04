@@ -169,3 +169,56 @@ fn two_sides_that_rename_or_add_devices_merge_into_one_name_table() {
     ids.dedup();
     assert_eq!(ids.len(), n, "one id per name");
 }
+
+/// A project whose devices `=B1-K1` and `=B2-K1` have an id and `=B1-K1` a value; the files of it without the structure rows of the texts `lose`.
+fn files_without_rows(lose: &[&str]) -> (Project, std::collections::BTreeMap<String, Vec<u8>>, u64) {
+    use crate::properties::{self, DataType, Object, ObjectClass, PropDef};
+    let mut prj = complete(sample::demo_project());
+    for tag in ["=B1-K1", "=B2-K1"] {
+        prj.devices.insert(tag.into(), Default::default());
+    }
+    for level in ["B1", "B2"] {
+        prj.structures.define(Aspect::Function, level, "Level");
+    }
+    prj.sync_device_ids();
+    assert!(prj.irregular_tags().is_empty(), "the tags are built from rows");
+    let d = PropDef { key: "user.note".into(), name: "Note".into(), class: ObjectClass::Device, ty: DataType::Text, ..Default::default() };
+    properties::define(&mut prj, d).unwrap();
+    properties::set(&mut prj, &Object::Device("=B1-K1".into()), "user.note", "kept").unwrap();
+    let mut files = crate::storage::split(&prj).unwrap();
+    let mut v: serde_json::Value = serde_json::from_slice(&files["data/structures.json"]).unwrap();
+    v["segments"].as_array_mut().unwrap().retain(|r| !lose.contains(&r["text"].as_str().unwrap_or("")));
+    files.insert("data/structures.json".into(), format!("{v}\n").into_bytes());
+    let id = prj.device_ids["=B1-K1"];
+    (prj, files, id)
+}
+
+#[test]
+fn a_device_name_of_a_merge_that_lost_its_row_keeps_its_id_and_values() {
+    let (prj, files, id) = files_without_rows(&["B1"]);
+    let (back, _) = crate::storage::join(&files).unwrap();
+    let old = prj.structures.segments.iter().find(|s| s.identifier == "B1").unwrap().id;
+    assert!(back.structures.segments.iter().all(|s| s.id != old), "the row is lost");
+    assert_eq!(back.device_ids.get("=B1-K1"), Some(&id), "the one device of that name takes the id");
+    assert_eq!(back.device_ids["=B2-K1"], prj.device_ids["=B2-K1"]);
+    assert_eq!(back.property_rows.len(), prj.property_rows.len(), "the values stay with the id");
+}
+
+#[test]
+fn a_lost_row_with_several_devices_of_the_name_keeps_the_ids_and_verify_lists_it() {
+    let (prj, files, id) = files_without_rows(&["B1", "B2"]);
+    let (back, _) = crate::storage::join(&files).unwrap();
+    assert!(back.device_ids.values().any(|i| *i == id), "the id is not dropped");
+    assert_eq!(back.property_rows.len(), prj.property_rows.len(), "the values stay");
+    let an = crate::analysis::Analysis::build(&back);
+    let findings = crate::verify::verify_with(&back, &an).findings;
+    assert!(findings.iter().any(|f| f.message.contains("A device name names row")), "{findings:?}");
+    let again = Project::from_json(&back.to_json()).unwrap();
+    assert!(again.device_ids.values().any(|i| *i == id));
+}
+
+#[test]
+fn the_rows_a_tag_names_that_the_file_lacks() {
+    assert_eq!(lost_rows("=?12+?7-K1"), vec![7, 12]);
+    assert!(lost_rows("=A1-K1").is_empty() && lost_rows("-K?").is_empty());
+}

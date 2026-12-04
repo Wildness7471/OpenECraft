@@ -84,6 +84,25 @@ impl Project {
     }
 }
 
+/// The rows a tag names that the file lacked ([`crate::model::structure_refs::missing_row_text`]
+/// inside it), each once.
+pub fn lost_rows(tag: &str) -> Vec<u64> {
+    if !tag.contains('?') {
+        return Vec::new();
+    }
+    let mut ids: Vec<u64> = tag
+        .split('?')
+        .skip(1)
+        .filter_map(|rest| {
+            let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+            rest[..digits].parse().ok()
+        })
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
 /// The check of the irregular tags.
 pub fn problems(prj: &Project) -> Vec<Issue> {
     prj.irregular_tags()
