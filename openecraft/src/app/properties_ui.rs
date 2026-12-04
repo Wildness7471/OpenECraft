@@ -387,7 +387,7 @@ fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) {
             ui.end_row();
             // The sizes of the sets scan the whole project: kept for a second, not per frame.
             let sizes = {
-                let (now, id) = (ui.input(|i| i.time), egui::Id::new("block_format_set_sizes"));
+                let (now, id) = (ui.input(|i| i.time), egui::Id::unique("block_format_set_sizes"));
                 match ui.data(|m| m.get_temp::<(f64, block_format::SetSizes)>(id)).filter(|(at, _)| now - at < 1.0) {
                     Some((_, sizes)) => sizes,
                     None => {

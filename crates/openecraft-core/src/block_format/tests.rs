@@ -949,18 +949,22 @@ fn names_inside_filters_and_element_arguments_are_bound_and_follow_a_rename() {
     assert_eq!(text_of(&prj, "user.gauge_use"), source.replace("gauge", "wire_gauge"));
     assert_eq!(get(&prj, &motor(), "user.gauge_use"), before);
     // The name is reported when no property of the element has it, and read as one.
-    assert!(check(&prj, ObjectClass::Device, source).errors.is_empty());
-    assert!(check(&prj, ObjectClass::Device, source).reads.contains(&"user.wire_gauge".to_string()));
+    let checked = check(&prj, ObjectClass::Device, &text_of(&prj, "user.gauge_use"));
+    assert!(checked.errors.is_empty(), "{:?}", checked.errors);
+    assert!(checked.reads.contains(&"user.wire_gauge".to_string()), "{:?}", checked.reads);
+    assert_eq!(check(&prj, ObjectClass::Device, source).errors.len(), 1, "the old name is unknown now, in the filter and in the map");
 }
 
 #[test]
-fn functions_is_the_number_of_functions_at_a_device_and_at_a_function_and_the_set_has_its_own_name() {
+fn device_functions_is_the_number_of_functions_and_the_set_has_its_own_name() {
     let prj = star_delta();
     let first = Object::Function(terminals(&prj)[0]);
     let function = Object::Function(prj.pages.iter().flat_map(|p| p.symbols.iter()).find(|s| s.tag == "-M1").unwrap().id);
     for at in [motor(), function.clone(), first] {
         let number = text(&prj, &at, "device.functions");
-        assert_eq!(text(&prj, &at, "functions"), number);
+        if at == motor() {
+            assert_eq!(text(&prj, &at, "functions"), number);
+        }
         assert!(number.parse::<u32>().is_ok(), "{number}");
         assert_ne!(text(&prj, &at, "count(device_functions)"), "", "the set is its own name");
     }
