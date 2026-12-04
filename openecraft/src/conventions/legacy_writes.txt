@@ -200,7 +200,6 @@ openecraft/src/app.rs 3
 openecraft/src/app/arrange_ui.rs 3
 openecraft/src/app/assistant_ui.rs 4
 openecraft/src/app/buildings_ui.rs 18
-openecraft/src/app/cable_rename.rs 1
 openecraft/src/app/cables_ui.rs 3
 openecraft/src/app/check_ui.rs 5
 openecraft/src/app/command_search.rs 2

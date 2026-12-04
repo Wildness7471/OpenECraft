@@ -329,7 +329,7 @@ impl Plugins {
                 .and_then(|()| body(&mut ctx, &Args(args)));
                 // The ids of new devices are part of the step (`device_ids`), not a leftover of it; they change the fields beside the pages only.
                 if sync_ids {
-                    result = result.and_then(|v| ctx.beside_objects().edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
+                    result = result.and_then(|v| ctx.beside_pages().edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
                 }
                 // The fixups are part of the command's ops too, so they are no breach of TYPED.
                 if result.is_ok() {
@@ -339,7 +339,7 @@ impl Plugins {
                     let boxes = |p: &Project| p.pages.iter().any(|pg| !pg.structure_boxes.is_empty());
                     let named = (!boxes(ctx.project()) && !boxes(before)).then(|| openecraft_core::changes::ChangeSet::of_ops_in(ctx.ops(), ctx.project()).only_pages()).flatten();
                     if named.is_some() {
-                        ctx.beside_objects();
+                        ctx.beside_pages();
                     }
                     let _ = ctx.edit(|p| {
                         let kept = if named.is_some() { Vec::new() } else { openecraft_core::structure_boxes::follow(p, before) };

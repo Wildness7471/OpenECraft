@@ -303,14 +303,14 @@ fn a_step_beside_the_objects_copies_no_pages() {
     let before = prj.clone();
     let mut ctx = Ctx::new(&mut prj);
     stats::reset();
-    ctx.beside_objects().edit(|p| {
+    ctx.beside_pages().edit(|p| {
         p.info.name = "Other".into();
         Ok(())
     })
     .unwrap();
     assert_eq!((stats::counts().projects_cloned, stats::counts().pages_compared), (0, 0));
     assert_eq!(ctx.ops().len(), 1);
-    let failed: Result<(), String> = ctx.beside_objects().edit(|p| {
+    let failed: Result<(), String> = ctx.beside_pages().edit(|p| {
         p.info.name = "Third".into();
         Err("no".into())
     });

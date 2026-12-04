@@ -140,6 +140,9 @@ impl ChangeSet {
             TypedOp::Device { .. } => {
                 self.0.insert(Input::Area("devices"));
             }
+            TypedOp::DeviceId { .. } | TypedOp::RenameDevice { .. } => {
+                self.0.extend([Input::Area("devices"), Input::Area("device_ids")]);
+            }
             TypedOp::PartRow { .. } => {
                 self.0.insert(Input::Area("parts"));
             }
@@ -189,7 +192,7 @@ impl ChangeSet {
         for input in self.iter() {
             match input {
                 Input::Page(id) => pages.push(id),
-                Input::Pages | Input::All | Input::Area("devices" | "parts" | "pages") => return None,
+                Input::Pages | Input::All | Input::Area("devices" | "device_ids" | "parts" | "pages") => return None,
                 Input::Enclosure(_) | Input::Layout | Input::Area(_) => {}
             }
         }
