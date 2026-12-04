@@ -459,3 +459,79 @@ fn the_expensive_formats_check_runs_through_the_plugins() {
     define(s.project_mut().unwrap(), block("user.dear", EXPENSIVE_STEPS as usize)).unwrap();
     assert_eq!(found(&s), 1);
 }
+
+fn colour_of(s: &mut Session, core: &str) -> String {
+    run(s, "set_properties", json!({"object":"device:-K1","values":{"user.core":core}})).unwrap();
+    run(s, "eval_format", json!({"object":"device:-K1","text":"replace(user.core, \"colours\")"})).unwrap()["text"].as_str().unwrap().to_string()
+}
+
+fn session_with_core() -> Session {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":"-K1","x":40,"y":40})).unwrap();
+    run(&mut s, "define_property", json!({"key":"user.core","name":"Core","class":"device"})).unwrap();
+    s
+}
+
+#[test]
+fn replacement_tables_are_defined_and_removed_through_the_registry_at_two_levels() {
+    let mut s = session_with_core();
+    let global = run(&mut s, "define_replacement_table", json!({"name":"colours","level":"global","entries":{"PE":"green-yellow","N":"blue"}})).unwrap();
+    assert_eq!((global["level"].as_str(), global["entries"].as_u64()), (Some("global"), Some(2)));
+    assert_eq!(colour_of(&mut s, "PE"), "green-yellow");
+    // The project's table wins; without a fallback it does not ask the global one.
+    run(&mut s, "define_replacement_table", json!({"name":"colours","entries":{"PE":"gn-ye"}})).unwrap();
+    assert_eq!(colour_of(&mut s, "PE"), "gn-ye");
+    assert_eq!(colour_of(&mut s, "N"), "N");
+    let again = run(&mut s, "define_replacement_table", json!({"name":"colours","level":"project","entries":{"PE":"gn-ye"},"fallback":true})).unwrap();
+    assert_eq!(again["fallback"], true);
+    assert_eq!(colour_of(&mut s, "N"), "blue");
+    // A number is read as its text.
+    run(&mut s, "define_replacement_table", json!({"name":"sizes","entries":{"1":2}})).unwrap();
+    assert_eq!(s.project_mut().unwrap().property_db.project_replacements[1].entries[0].text, "2");
+    // Removal.
+    let removed = run(&mut s, "remove_replacement_table", json!({"name":"colours"})).unwrap();
+    assert_eq!((removed["level"].as_str(), removed["entries_removed"].as_u64()), (Some("project"), Some(1)));
+    assert_eq!(colour_of(&mut s, "N"), "blue");
+    assert!(run(&mut s, "remove_replacement_table", json!({"name":"colours"})).is_err(), "no project table of the name any more");
+    run(&mut s, "remove_replacement_table", json!({"name":"colours","level":"global"})).unwrap();
+}
+
+#[test]
+fn a_replacement_table_a_format_uses_cannot_be_removed_and_check_format_finds_one_that_is_missing() {
+    let mut s = session_with_core();
+    let colour = json!({"key":"user.colour","name":"Colour","class":"device","format":"replace(user.core, \"colours\")","overrides":"library"});
+    // The format is saved before its table, as a format may read a property defined later; check_format says what is missing.
+    let missing = run(&mut s, "check_format", json!({"text":"replace(user.core, \"colours\")"})).unwrap();
+    assert_eq!(missing["ok"], false);
+    assert!(missing["errors"][0].as_str().unwrap().contains("colours"), "{missing}");
+    run(&mut s, "define_replacement_table", json!({"name":"colours","entries":{"PE":"green-yellow"}})).unwrap();
+    run(&mut s, "define_property", colour).unwrap();
+    let e = run(&mut s, "remove_replacement_table", json!({"name":"colours"})).unwrap_err();
+    assert!(e.contains("user.colour"), "{e}");
+    assert_eq!(s.project_mut().unwrap().property_db.project_replacements.len(), 1);
+    let checked = run(&mut s, "check_format", json!({"text":"replace(user.core, \"colours\")"})).unwrap();
+    assert_eq!(checked["ok"], true);
+}
+
+#[test]
+fn bad_replacement_tables_and_levels_are_refused() {
+    let mut s = new_session();
+    assert!(run(&mut s, "define_replacement_table", json!({"name":"t","level":"local","entries":{}})).is_err());
+    assert!(run(&mut s, "define_replacement_table", json!({"name":" ","entries":{}})).is_err());
+    assert!(run(&mut s, "define_replacement_table", json!({"name":"t","level":"global","entries":{},"fallback":true})).is_err());
+    assert!(run(&mut s, "remove_replacement_table", json!({"name":"t","level":"nowhere"})).is_err());
+    assert!(run(&mut s, "remove_replacement_table", json!({"name":"t"})).is_err());
+}
+
+#[test]
+fn regular_expressions_run_in_formats_through_the_registry() {
+    let mut s = session_with_core();
+    let eval = |s: &mut Session, text: &str| run(s, "eval_format", json!({"object":"device:-K1","text":text})).unwrap();
+    assert_eq!(eval(&mut s, "regex_replace(\"K12\", \"^(\\\\D+)(\\\\d+)$\", \"$1-$2\")")["text"], "K-12");
+    assert_eq!(eval(&mut s, "regex_match(\"abab\", \"^(ab)\\\\1$\")")["text"], "true");
+    // A bad pattern does not parse; one that runs away stops at the steps.
+    let bad = eval(&mut s, "regex_match(\"a\", \"(b\")");
+    assert!(bad["errors"][0].as_str().unwrap().contains("Invalid regular expression"), "{bad}");
+    let runaway = eval(&mut s, "regex_match(repeat(\"a\", 40) & \"c\", \"^(a|aa)+\\\\1$\")");
+    assert!(runaway["errors"][0].as_str().unwrap().contains("10000 steps"), "{runaway}");
+}
