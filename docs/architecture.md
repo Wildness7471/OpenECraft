@@ -8,6 +8,7 @@ is in [architecture-analysis.md](architecture-analysis.md).
 
 ```
 openecraft-query (generic engine, no dependencies) ─► openecraft-core (`changes`: input keys of a change)
+openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-canvas (`jobs`)
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
@@ -220,8 +221,17 @@ refer to each other (the registry kinds take an `&Analysis`).
   app's `openecraft_ui::io::Store` (a file per key on the desktop, IndexedDB in the
   browser) and decides when a value read back at start-up may replace the start-up
   one; once the store works, it packs and writes on another thread.
-- `crates/openecraft-canvas/src/jobs.rs` runs work that would hold up the window on another thread
-  (exports with an analysis of their own from `Session::snapshot`, reading model and
+- `openecraft-jobs` (roadmap 2.5, no dependencies, no UI code) is the jobs API: a job is a closure that gets a
+  `Ctx` (`cancelled()` / `check()`, `progress(fraction, label)`, `partial(item)`); the caller keeps the `Handle`
+  (`cancel()`, `progress()`, `take_partials()`, `take()` giving an `Outcome`: done, cancelled, or failed by a
+  panic). Cancelling is cooperative: the job stops at its next check. A `Runner` is the injected spawn and
+  notify (repaint); `Runner::inline()` runs the work at once, the path without threads, with the same results.
+  `Slots` keeps one job per key, so a newer job of the key (a revision) cancels the older one. Analysis on
+  workers (1.3) and the checks as a background job (1.6) are built on it; jobs on a server are 5.7.
+- `crates/openecraft-canvas/src/jobs.rs` puts the thread of the editor and the repaint under it and runs work
+  that would hold up the window on another thread
+  (exports with an analysis of their own from `Session::snapshot`, with progress and a Cancel button in the
+  status bar; the layout of the 3D view; reading model and
   parts files); `App` applies the results when they are there. After an edit that
   changes routes the session searches the 3D routing on another thread as well
   (`QueryDb::analyse_kept`, `routes_pending`). Without threads (the browser) the work
