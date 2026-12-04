@@ -4,3 +4,4 @@
 //! the saved state. No UI code; the editor adds its windows, the website its demos.
 
 pub mod session;
+pub mod shape;
