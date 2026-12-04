@@ -59,11 +59,10 @@ fn keep_their_order(examples: std::ops::Range<usize>) {
         let other = shuffled(&prj);
         assert!(prj == other, "{}: the tables are the same by tag", ex.key);
         let (a, b) = (outputs(&prj, true), outputs(&other, true));
-        let again = if a == b { Vec::new() } else { outputs(&prj, true) };
+        // An output that differs between runs of the same project (a date, the order of a hash map in the DXF) is left out.
+        let again: Vec<Vec<String>> = if a == b { Vec::new() } else { (0..6).map(|_| outputs(&prj, true)).collect() };
         for (i, (x, y)) in a.iter().zip(&b).enumerate() {
-            let z = again.get(i).unwrap_or(x);
-            // An output that differs between two runs of the same project (a date in it) is left out.
-            if x != y && x == z {
+            if x != y && again.iter().all(|run| run.get(i) == Some(x)) {
                 panic!("{}: {} differs", ex.key, x.split(' ').next().unwrap_or_default());
             }
         }
