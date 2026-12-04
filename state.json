@@ -263,6 +263,10 @@
  },
  "returned": {},
  "sick": {},
- "train": null,
+ "train": {
+  "lane": "B",
+  "run": "01f11ef9e7bb",
+  "seen": 1796359095.5404963
+ },
  "version": 1
 }
