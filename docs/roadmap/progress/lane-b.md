@@ -5,7 +5,7 @@ chain, property paths, editor and reports on the registry, library files). When 
 properties and units that no open pull request claims. Pull requests go into `arch/next` on the fork, titled
 `[B] <item>: <title>`.
 
-State on 2026-12-03: unpaused. #90, #92, #111, #114 and #115 are merged (2.2a is done), #116 (released pages
+State on 2026-12-03, 22:45: lane B also runs the trains and takes lane A's blocking items while lane A and C are not running (maintainer, 2026-12-03). #90, #92, #111, #114 and #115 are merged (2.2a is done), #116 (released pages
 through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b after the last pull request of 2.3.
 
 ## Items
@@ -34,6 +34,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.7 PR 3 | #117 | `feat/format-compile` | Queued at `541a5edc`; the check `expensive_formats` declares its reads |
 | 2.7 PR 4 | #119 | `feat/format-functions` | Queued at `399c7127` (on top of #117); `function_text` left out, needs a home |
 | 2.7 PR 5 | #120 | `feat/format-sets` | Claimed (draft), building; on top of #119 |
+| 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Claimed (draft), building; taken over from lane A, unblocks 2.2b |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
