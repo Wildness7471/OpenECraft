@@ -349,7 +349,10 @@ impl App {
 
     /// File name and content of an export, made at once; exporters that take a page get
     /// the current one.
-    pub(super) fn exporter_output(&self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) -> Result<(String, Vec<u8>), String> {
+    pub(super) fn exporter_output(&mut self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) -> Result<(String, Vec<u8>), String> {
+        if lang.is_none() {
+            self.session.analysis_now(&self.plugins);
+        }
         let (name, args) = self.export_args(e, lang, extra);
         let result = match lang {
             Some(l) => export_in(&self.session.prj, self.plugins.reports().cloned().collect(), e, l, &args),

@@ -189,10 +189,12 @@ impl App {
         page.symbols.iter().find(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty()).map(|s| s.tag.clone())
     }
 
-    /// Undoes `k` steps and analyses the project again at once: the panes drawn later in
-    /// this frame (the circuits of the buildings pane) must not read the netlist of the
-    /// state before, whose symbols may be gone. The device index is built by the next
-    /// frame: `ui` holds it meanwhile and puts it back at the end of this one.
+    /// Undoes `k` steps and refreshes the analysis: the panes drawn later in this frame
+    /// (the circuits of the buildings pane) must not read the netlist of the state
+    /// before, whose symbols may be gone; where the analysis is built beside the window
+    /// the session shows an empty one meanwhile (`Session::refresh_analysis`). The device
+    /// index is built by the next frame: `ui` holds it meanwhile and puts it back at the
+    /// end of this one.
     pub(super) fn undo(&mut self, k: usize) {
         self.editor.cancel();
         for _ in 0..k {
@@ -201,7 +203,7 @@ impl App {
         self.session.refresh_analysis(&self.plugins);
     }
 
-    /// Redoes a step, analysed at once like [`Self::undo`].
+    /// Redoes a step, analysed like [`Self::undo`].
     pub(super) fn redo(&mut self) {
         self.editor.cancel();
         self.session.redo();
@@ -301,6 +303,7 @@ impl App {
             Cmd::ImportPageTemplates => self.io.open(ctx, Purpose::PageTemplates),
             Cmd::PrintAll | Cmd::PrintPage => {
                 let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
+                self.session.analysis_now(&self.plugins);
                 let html = openecraft_core::svg::print_document_pages(&self.session.prj, &self.session.analysis, &sel, Default::default());
                 if let Err(e) = openecraft_ui::io::print_html(&html) {
                     self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));

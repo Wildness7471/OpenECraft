@@ -4,6 +4,7 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
+use super::App;
 use crate::session::Session;
 use openecraft_core::harness::topology::{self, Source, Topology};
 use openecraft_core::harness::{self, Fixing, FixingKind, Harness, Protection, ProtectionKind};
@@ -31,8 +32,10 @@ struct TopologyAction {
 pub(super) struct HarnessOut {
     /// Show the harness data report.
     pub report: bool,
-    /// File name and SVG of the nailboard to save.
-    pub nailboard: Option<(String, String)>,
+    /// Harness whose nailboard is to be saved.
+    pub nailboard: Option<String>,
+    /// Harness whose derived topology is to be stored in it.
+    pub store: Option<String>,
     /// Exporter to run (name of the registry entry) and the harness it is for.
     pub export: Option<(&'static str, Option<String>)>,
 }
@@ -193,19 +196,36 @@ pub(super) fn harness_pane(session: &mut Session, st: &mut HarnessUi, ui: &mut e
             h.connections.retain(|c| *c != k);
         }
     }
+    let mut store = None;
     if let Some(tag) = st.sel.clone() {
         if action.store {
-            topology::store(session.prj.legacy_mut(), &session.analysis, &tag);
+            store = Some(tag.clone());
         }
         if action.clear {
             topology::clear(session.prj.legacy_mut(), &tag);
         }
     }
-    let nailboard = nailboard.and_then(|tag| openecraft_core::nailboard::layout(&session.prj, &session.analysis, &tag)).map(|nb| {
-        let name = format!("nailboard_{}.svg", nb.tag.trim_start_matches(['-', '=', '+']).replace(['/', '\\', ' '], "_"));
-        (name, openecraft_core::nailboard::svg(&nb))
-    });
-    HarnessOut { report, nailboard, export }
+    HarnessOut { report, nailboard, export, store }
+}
+
+impl App {
+    /// The writes and files the harness pane asked for, from the analysis of the project as it is now.
+    pub(super) fn harness_outputs(&mut self, ctx: &egui::Context, out: &mut HarnessOut) {
+        if out.store.is_none() && out.nailboard.is_none() {
+            return;
+        }
+        self.session.analysis_now(&self.plugins);
+        if let Some(tag) = out.store.take() {
+            topology::store(self.session.prj.legacy_mut(), &self.session.analysis, &tag);
+        }
+        let nailboard = out.nailboard.take().and_then(|tag| openecraft_core::nailboard::layout(&self.session.prj, &self.session.analysis, &tag)).map(|nb| {
+            let name = format!("nailboard_{}.svg", nb.tag.trim_start_matches(['-', '=', '+']).replace(['/', '\\', ' '], "_"));
+            (name, openecraft_core::nailboard::svg(&nb))
+        });
+        if let Some((name, svg)) = nailboard {
+            self.export(ctx, name, ("SVG", "svg"), svg);
+        }
+    }
 }
 fn source_text(s: Source) -> &'static str {
     match s {

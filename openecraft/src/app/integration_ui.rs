@@ -333,6 +333,7 @@ impl App {
         match a {
             Action::Export => {
                 let today = self.today();
+                self.session.analysis_now(&self.plugins);
                 let text = integration::export(self.session.prj.legacy_mut(), &self.session.analysis, c, &today);
                 let name = format!("{}_{}.{}", self.session.prj.info.name, c.id, c.extension);
                 let filter = match c.extension {
@@ -343,6 +344,7 @@ impl App {
                 self.export(ctx, name, (filter, c.extension), text);
             }
             Action::ExportExchange => {
+                self.session.analysis_now(&self.plugins);
                 let text = integration::exchange(&self.session.prj, &self.session.analysis);
                 self.export(ctx, format!("{}_exchange.json", self.session.prj.info.name), ("JSON", "json"), text);
             }
@@ -353,6 +355,7 @@ impl App {
                 let picked: Vec<_> = imp.checked.iter().filter_map(|&i| p.changes.get(i).cloned()).collect();
                 // Checked conflicts were chosen to overwrite the project's values.
                 let today = self.today();
+                self.session.analysis_now(&self.plugins);
                 let n = integration::apply(self.session.prj.legacy_mut(), &self.session.analysis, &CONNECTORS[imp.connector], &picked, true, &today);
                 self.notify(ctx, tr_fmt!("{} values taken over", n));
             }
