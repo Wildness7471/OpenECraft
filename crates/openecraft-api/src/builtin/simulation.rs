@@ -39,6 +39,28 @@ fn current(models: &Models) -> Vec<Model> {
     if set.is_empty() { models::builtin() } else { set }
 }
 
+/// A number that differs when the models differ (their names and functions).
+fn models_stamp(models: &Models) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    for m in current(models) {
+        m.name.hash(&mut h);
+        (Arc::as_ptr(&m.run) as *const () as usize).hash(&mut h);
+    }
+    h.finish()
+}
+
+/// A report of the simulation: a table of the project, its netlist and the models. It declares that it reads the
+/// pages and the rest of the project, the netlist and the models ([`models_stamp`]), so its table is kept until
+/// one of them changes.
+fn report(reg: &mut Registry, models: &Models, name: &str, title: &'static str, table: fn(&Project, &Netlist, &[Model]) -> openecraft_core::table::Table) {
+    use openecraft_core::report_queries::Area;
+    let m = models.clone();
+    reg.report(name, title, move |prj, an| Ok(table(prj, &an.netlist, &current(&m))));
+    let (m, stamp) = (models.clone(), models.clone());
+    reg.reads(&[Area::Pages, Area::Rest, Area::Netlist], Some(Arc::new(move || models_stamp(&stamp))), move |rd| Ok(table(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m))));
+}
+
 pub const STEPS: &str = tr_const!("Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>");
 
 const SIMULATE: &[Param] = &[optional("scenario", Kind::Str, tr_const!("Name of a scenario of the project to play")), optional("steps", Kind::Str, STEPS)];
@@ -72,16 +94,12 @@ impl Plugin for Simulation {
         reg.check("simulation_program", tr_const!("PLC program of the simulation"), move |prj, an| Ok(reports::program_issues(prj, &an.netlist, &current(&m))));
         let m = self.models.clone();
         reg.check("simulation_motions", tr_const!("Motions of the simulation"), move |prj, an| Ok(reports::motion_issues(prj, &an.netlist, &current(&m))));
-        let m = self.models.clone();
-        reg.report("simulation_operating_point", tr_const!("Simulation: voltages and currents"), move |prj, an| Ok(reports::operating_point(prj, &an.netlist, &current(&m))));
-        let m = self.models.clone();
-        reg.report("simulation_assumptions", tr_const!("Simulation: assumed values"), move |prj, an| Ok(reports::assumptions(prj, &an.netlist, &current(&m))));
-        let m = self.models.clone();
-        reg.report("simulation_scenarios", tr_const!("Simulation: scenarios"), move |prj, an| Ok(reports::scenarios(prj, &an.netlist, &current(&m))));
-        let m = self.models.clone();
-        reg.report("simulation_voltage_drop", tr_const!("Simulation: voltage drop of the cables"), move |prj, an| Ok(reports::voltage_drop(prj, &an.netlist, &current(&m))));
-        let m = self.models.clone();
-        reg.report("simulation_pressures", tr_const!("Simulation: pressures and flows"), move |prj, an| Ok(reports::pressures(prj, &an.netlist, &current(&m))));
+        let m = &self.models;
+        report(reg, m, "simulation_operating_point", tr_const!("Simulation: voltages and currents"), reports::operating_point);
+        report(reg, m, "simulation_assumptions", tr_const!("Simulation: assumed values"), reports::assumptions);
+        report(reg, m, "simulation_scenarios", tr_const!("Simulation: scenarios"), reports::scenarios);
+        report(reg, m, "simulation_voltage_drop", tr_const!("Simulation: voltage drop of the cables"), reports::voltage_drop);
+        report(reg, m, "simulation_pressures", tr_const!("Simulation: pressures and flows"), reports::pressures);
         self.exporters(reg);
         Ok(())
     }
