@@ -35,7 +35,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.7 PR 4 | #119 | `feat/format-functions` | Merged (arch/next `3c158074`); `function_text` left out, needs a home |
 | 2.7 PR 5 | #120 | `feat/format-sets` | Merged (arch/next `3ab826e9`); the set hop of a device's functions is `device_functions` (`functions` stays the built-in count); further hops listed in the PR |
 | 2.3 id-keyed device ops (lane A's) | #121 | `feat/device-id-ops` | Merged (arch/next `4e819e69`); cable renames move the id too; unblocks 2.2b |
-| 1.2 (lane A's) | #113 | `perf/tracked-changes` | Queued at `a4dc4467`: idle frames compare nothing; a known commit 0.2 ms against 3.5 ms whole on 1,000 pages; `sync_device_ids` (7 ms) and `Ctx::beside_pages` still scan, `legacy_mut` writes still compare whole (D-R3) |
+| 1.2 (lane A's) | #113 | `perf/tracked-changes` | Merged (arch/next `89fcdf11`): idle frames compare nothing; a known commit 0.2 ms against 3.5 ms whole on 1,000 pages; `sync_device_ids` (7 ms) and `Ctx::beside_pages` still scan, `legacy_mut` writes still compare whole (D-R3) |
 | 2.2b PR 1 | #122 | `feat/device-names` | Claimed (draft), building |
 | 2.5 (lane A's) | #123 | `feat/jobs-api` | Claimed (draft), building; 1.3, 1.6 and 2.7 PR 7 wait on it |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
