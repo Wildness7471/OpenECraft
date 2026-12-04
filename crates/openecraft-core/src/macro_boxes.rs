@@ -125,7 +125,7 @@ pub fn update(prj: &mut Project, lib: &MacroLibrary) -> Updated {
         for s in prj.pages[pi].symbols.iter_mut().filter(|s| ids.contains(&s.id) && !s.tag.is_empty()) {
             let rel = s.pos - at;
             if let Some((_, _, tag)) = old_tags.iter().find(|(sym, q, _)| *sym == s.sym && (q.x - rel.x).abs() < 1.0 && (q.y - rel.y).abs() < 1.0) {
-                s.tag = tag.clone();
+                s.set_tag(tag.clone());
             }
         }
         if let Some(x) = prj.pages[pi].macro_boxes.iter_mut().find(|x| x.id == id) {

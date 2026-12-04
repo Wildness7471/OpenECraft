@@ -2222,7 +2222,7 @@ impl Editor {
             if def.func == Func::Connection && s.tag != *tag {
                 s.pins = vec![device_boxes::next_designation(prj, tag)];
             }
-            s.tag = tag.clone();
+            s.set_tag(tag.clone());
         }
         let once = self.place_once.take();
         if let Some((label, pins)) = &once {

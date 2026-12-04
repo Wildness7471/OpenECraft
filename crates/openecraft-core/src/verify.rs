@@ -145,6 +145,9 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     if !prj.device_tables_agree() {
         push(Severity::Warning, tr("Rows of the device tables are not kept under the ids of their device names").to_string(), None, true);
     }
+    if !prj.device_refs_agree() {
+        push(Severity::Warning, tr("A symbol shows a tag other than the name of its device").to_string(), None, true);
+    }
 
     // Device data.
     let tags = used_tags(prj);
@@ -243,6 +246,10 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     if !prj.device_tables_agree() {
         prj.adopt_device_ids();
         done.push(tr("Rows of the device tables moved under the ids of their device names").to_string());
+    }
+    if !prj.device_refs_agree() {
+        prj.bind_devices();
+        done.push(tr("Symbols bound to the device of their tag").to_string());
     }
 
     let tags = used_tags(prj);

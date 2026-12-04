@@ -815,7 +815,7 @@ fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         if def.func == Func::Connection && sym.tag != tag {
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
         }
-        sym.tag = tag.into();
+        sym.set_tag(tag);
     }
     let terminal = def.func == Func::Terminal;
     apply_symbol_params(&mut sym, a, terminal)?;
@@ -937,7 +937,7 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rot, a.flag("mirror"));
     if let Some(tag) = tag {
-        sym.tag = tag.into();
+        sym.set_tag(tag);
     }
     if pins.len() == sym.pins.len() {
         sym.pins = pins;
@@ -984,7 +984,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = if a.value("scale").is_some() { prj.symbol_table() } else { symbols };
     let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     if let Some(tag) = a.str("tag") {
-        sym.tag = tag.into();
+        sym.set_tag(tag);
     }
     apply_symbol_params(sym, a, terminal)?;
     if terminal {

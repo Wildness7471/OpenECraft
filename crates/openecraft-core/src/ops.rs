@@ -251,48 +251,48 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         s.size = Some(def.bounds.max - def.bounds.min);
     }
     match def.func {
-        Func::Main { .. } => s.tag = prj.next_tag(&structure, letter),
-        Func::Overview | Func::Auxiliary => s.tag = ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)),
+        Func::Main { .. } => s.set_tag(prj.next_tag(&structure, letter)),
+        Func::Overview | Func::Auxiliary => s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter))),
         Func::Aux(kind) => {
-            s.tag = ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter));
+            s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)));
             if def.auto_number {
                 s.pins = next_contact_pins(prj, &s.tag, kind, None);
             }
         }
         Func::Terminal => {
             let letter = if letter.is_empty() { "X" } else { letter };
-            s.tag = ctx.last_strip.clone().unwrap_or_else(|| format!("{structure}-{letter}1"));
+            s.set_tag(ctx.last_strip.clone().unwrap_or_else(|| format!("{structure}-{letter}1")));
             if def.default_label.chars().all(|c| c.is_ascii_digit()) {
                 s.label = next_terminal(prj, &s.tag);
             }
         }
         Func::Plug(kind) => {
-            s.tag = ctx.last_plug.clone().unwrap_or_else(|| prj.next_tag(&structure, letter));
+            s.set_tag(ctx.last_plug.clone().unwrap_or_else(|| prj.next_tag(&structure, letter)));
             s.label = next_plug_pin(prj, &s.tag, kind);
         }
         Func::Plc => {
             if let Some(c) = &def.plc_channel {
                 let previous = prj.latest_imported_card(&c.family, ctx.plc_article.as_deref())
                     .filter(|tag| !prj.channel_placed(tag, &c.family, c.input, c.index));
-                s.tag = ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned)
-                    .unwrap_or_else(|| prj.next_tag(&structure, letter));
+                s.set_tag(ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned)
+                    .unwrap_or_else(|| prj.next_tag(&structure, letter)));
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, c.analog.is_some());
                 s.label = c.address_for(prj, &s.tag);
                 s.function_text = c.function_text.clone();
             } else if !def.plc_channels.is_empty() {
-                s.tag=prj.next_tag(&structure,letter);
+                s.set_tag(prj.next_tag(&structure,letter));
                 s.label.clear();
             } else {
-                s.tag = ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter));
+                s.set_tag(ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)));
                 let analog = def.analog_input();
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, analog.is_some());
                 s.label = next_plc_address(prj, def, &s.tag);
             }
         }
         Func::Connection => {
-            s.tag = crate::device_boxes::tag_at(prj, page, pos)
+            s.set_tag(crate::device_boxes::tag_at(prj, page, pos)
                 .or_else(|| ctx.last_main.get(def.letter).cloned())
-                .unwrap_or_else(|| prj.next_tag(&structure, letter));
+                .unwrap_or_else(|| prj.next_tag(&structure, letter)));
             if s.pins.len() == 1 {
                 s.pins[0] = crate::device_boxes::designation_at(prj, page, pos, &s.tag);
             }
@@ -643,7 +643,7 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
     let in_page_structure = |s: &SymbolInst| {
         let mut s = s.clone();
         if !s.tag.is_empty() && !page.structure_boxes.is_empty() {
-            s.tag = here.complete(&crate::structure::relative_at(page, s.pos, &s.tag));
+            s.set_tag(here.complete(&crate::structure::relative_at(page, s.pos, &s.tag)));
         }
         s
     };
@@ -1152,14 +1152,14 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
             *cable=cable_tags.get(cable).cloned().unwrap_or_default();
         }
         if !s.tag.is_empty() {
-            s.tag = target.complete(&source.relative(&s.tag));
-            if let Some(tag)=rename.get(&s.tag) {s.tag=tag.clone();}
+            s.set_tag(target.complete(&source.relative(&s.tag)));
+            if let Some(tag)=rename.get(&s.tag) {s.set_tag(tag.clone());}
         }
         if let Some(def) = prj.symbol(&s.sym) {
             match def.func {
                 Func::Main { .. } | Func::Aux(_) | Func::Auxiliary | Func::Connection if existing.contains(&s.tag) && !continuing.contains(&s.tag) => {
                     if let Some(n) = rename.get(&s.tag) {
-                        s.tag = n.clone();
+                        s.set_tag(n.clone());
                     } else {
                         // The copy keeps the letters of its tag (`-Q1` → `-Q2`).
                         let dt = crate::structure::Dt::parse(&s.tag);
@@ -1167,7 +1167,7 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
                         let n = prj.next_tag_reserved(&dt.structure(), &letter,&reserved);reserved.insert(n.clone());
                         // Reserve the tag by temporarily recording it.
                         rename.insert(s.tag.clone(), n.clone());
-                        s.tag = n;
+                        s.set_tag(n);
                     }
                 }
                 Func::Terminal if s.label.chars().all(|c| c.is_ascii_digit()) => {
@@ -1177,7 +1177,8 @@ pub fn paste(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> BTreeSet<u
                     // A plug is one device: a plug the target has already gets a new tag.
                     if placed.contains(&s.tag) && !continuing.contains(&s.tag) && !rename.contains_key(&s.tag) {
                         let n = new_tag(prj, &s.tag, def.letter, &mut reserved);
-                        rename.insert(std::mem::replace(&mut s.tag, n.clone()), n);
+                        rename.insert(s.tag.clone(), n.clone());
+                        s.set_tag(n);
                     }
                     if s.label.chars().all(|c| c.is_ascii_digit()) {
                         s.label = next_plug_pin(prj, &s.tag, kind);
@@ -1412,12 +1413,15 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
         return;
     }
     // The hidden id stays with the device.
-    if let Some(id) = prj.names.remove(old) {
+    let moved = prj.names.remove(old);
+    if let Some(id) = moved {
         prj.names.entry(new.to_string()).or_insert(id);
     }
     if let Some(id)=sole_cable_id(prj,old) {
         prj.cables.iter_mut().find(|cable|cable.id==id).unwrap().tag=new.into();
-        rename_cable(prj,old,new);return;
+        rename_cable(prj,old,new);
+        prj.bind_devices();
+        return;
     }
     // Every field that names a device (`structure::tag_fields`); a request record that
     // named it gets a new revision, so that shared projects take it over.
@@ -1429,6 +1433,10 @@ pub fn rename_device(prj: &mut Project, old: &str, new: &str) {
     for c in prj.harnesses.iter_mut().flat_map(|h| h.connections.iter_mut()) {
         *c = crate::harness::key(&c[0], &c[1]);
     }
+    // Every symbol of the device shows the text of its renamed row, with no text edit; a tag
+    // renamed to one that exists joins that device (a merge), and a symbol set by text is bound.
+    prj.refresh_device_tags();
+    prj.bind_devices();
 }
 
 /// Deletes a page; released pages and the last page stay.
@@ -1584,7 +1592,7 @@ pub fn remove_cable(prj: &mut Project, index: usize) -> Cable {
 
 fn edit_cable_symbol(symbol:&mut SymbolInst,old:&str,new:&str) {
     if symbol.values.get("function.cable").is_some_and(|value|value==old) {
-        if symbol.tag==old {symbol.tag=new.into();}
+        if symbol.tag==old {symbol.set_tag(new);}
         if new.is_empty() {symbol.values.remove("function.cable");}
         else {symbol.values.insert("function.cable".into(),new.into());}
     }

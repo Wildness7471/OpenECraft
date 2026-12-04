@@ -154,7 +154,7 @@ pub(super) fn place(prj: &mut Project, at: usize, d: &Drawing, inserts: &[Insert
         let mut part = None;
         for (target, value) in ins.attrs.iter().filter(|(_, v)| !v.is_empty()) {
             match target {
-                AttTarget::Tag => s.tag = value.clone(),
+                AttTarget::Tag => s.set_tag(value.clone()),
                 AttTarget::FunctionText => s.function_text = value.clone(),
                 AttTarget::Label => s.label = value.clone(),
                 AttTarget::Part => part = Some(value.clone()),

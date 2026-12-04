@@ -202,6 +202,9 @@ impl Patch {
             return Err(EngineError::Stale(c.field().into()));
         }
         self.changes.iter().for_each(|c| c.after.put(p));
+        if self.changes.iter().any(|c| matches!(c.field(), "pages" | "names")) {
+            p.settle_device_refs();
+        }
         Ok(())
     }
 }

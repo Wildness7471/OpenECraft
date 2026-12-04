@@ -97,7 +97,7 @@ fn large_project(pages: usize) -> Project {
             for s in &mut p.symbols {
                 s.id = prj.new_id();
                 if s.tag.starts_with('-') {
-                    s.tag = format!("=C{n}{}", s.tag);
+                    s.set_tag(format!("=C{n}{}", s.tag));
                 }
             }
             for w in &mut p.wires {

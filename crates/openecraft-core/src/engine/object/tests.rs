@@ -448,3 +448,67 @@ fn the_inverse_restores_every_level_of_every_aspect_with_every_kind_of_holder() 
     assert_eq!((work.report_blocks[0].function.as_str(), work.preplanning.segments[0].function.as_str()), ("C1.P3.M", "C1"));
     assert_eq!((work.structures.work_areas[0].filter.function.as_str(), work.pages[0].structure_boxes[0].structure.function.as_str()), ("C1", "C1.P2"));
 }
+
+#[test]
+fn whole_field_ops_leave_no_old_device_text_behind() {
+    let before = crate::sample::demo_project();
+    let mut after = before.clone();
+    let tag = after.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| after.names.contains_key(t.as_str())).unwrap();
+    crate::ops::rename_device(&mut after, &tag, &format!("{tag}9"));
+    let set = |pages: bool| {
+        let (b, a) = if pages { (FieldValue::pages(before.pages.clone()), FieldValue::pages(after.pages.clone())) } else { (FieldValue::names(before.names.clone()), FieldValue::names(after.names.clone())) };
+        TypedOp::SetField { before: std::sync::Arc::new(b), after: std::sync::Arc::new(a) }
+    };
+    let shows = |prj: &Project, tag: &str| prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == tag);
+    // The pages first and then the names, and the other way round, forward and back.
+    for order in [[true, false], [false, true]] {
+        let mut prj = before.clone();
+        let ops: Vec<TypedOp> = order.iter().map(|p| set(*p)).collect();
+        for op in &ops {
+            op.apply(&mut prj).unwrap();
+        }
+        assert!(prj.device_refs_agree(), "forward {order:?}");
+        assert!(!shows(&prj, &tag) && shows(&prj, &format!("{tag}9")));
+        for op in ops.iter().rev() {
+            op.inverse().apply(&mut prj).unwrap();
+        }
+        assert!(prj.device_refs_agree(), "back {order:?}");
+        assert!(shows(&prj, &tag) && !shows(&prj, &format!("{tag}9")));
+    }
+}
+
+#[test]
+fn a_names_only_patch_or_field_op_decides_the_text_forward_and_back_and_loses_no_binding() {
+    use crate::engine::{Op, Patch};
+    let before = crate::sample::demo_project();
+    let tag = before.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.clone()).find(|t| before.names.contains_key(t.as_str())).unwrap();
+    let new = format!("{tag}9");
+    let id = before.names[tag.as_str()];
+    // Only the row is renamed: no page holds the new text.
+    let mut after = before.clone();
+    after.names.rename(&tag, &new);
+    let bound = |prj: &Project, tag: &str| prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag && s.device.id() == Some(id)).count();
+    let n = bound(&before, &tag);
+    assert!(n > 0);
+    let check = |prj: &Project, shows: &str, gone: &str, what: &str| {
+        assert!(prj.device_refs_agree(), "{what}");
+        assert_eq!((bound(prj, shows), bound(prj, gone)), (n, 0), "{what}: the row decides the text and the binding stays");
+    };
+    // A patch of the names alone, forward and back.
+    let patch = Patch::between(&before, &after).unwrap();
+    let mut prj = before.clone();
+    Op::Rebase(Box::new(patch.clone())).apply(&mut prj).unwrap();
+    check(&prj, &new, &tag, "patch forward");
+    Op::Rebase(Box::new(patch.inverse())).apply(&mut prj).unwrap();
+    check(&prj, &tag, &new, "patch back");
+    // A field op of the names alone, settled at the end of the step like the engine does.
+    let op = TypedOp::SetField { before: std::sync::Arc::new(FieldValue::names(before.names.clone())), after: std::sync::Arc::new(FieldValue::names(after.names.clone())) };
+    let mut prj = before.clone();
+    op.apply(&mut prj).unwrap();
+    assert_eq!(bound(&prj, &tag), n, "the op alone keeps the binding");
+    prj.settle_device_refs();
+    check(&prj, &new, &tag, "op forward");
+    op.inverse().apply(&mut prj).unwrap();
+    prj.settle_device_refs();
+    check(&prj, &tag, &new, "op back");
+}
