@@ -1,6 +1,7 @@
 //! The function library of the format language: every function that takes its values
 //! evaluated, in tables by area (`text`, `math`, `dates`, `units`; the functions of the
-//! core are in `eval`). Each has a name (snake_case, never translated), a number of
+//! core are in `eval`; `regex` and `replace` are listed for their arity and cost and run by the
+//! evaluator, which has the steps left and the model they need). Each has a name (snake_case, never translated), a number of
 //! values, a cost and its code. The code is a pure function of its values: no clock, no
 //! files, no platform mathematics (`libm` only), so a call whose values are constants is
 //! folded when the format is compiled, and the same values give the same result on every
@@ -72,7 +73,7 @@ pub(super) fn product(values: &[Value]) -> u64 {
 
 /// All functions of the library, the functions of the core first.
 pub fn functions() -> impl Iterator<Item = &'static Function> {
-    super::eval::CORE.iter().chain(text::FUNCTIONS).chain(math::FUNCTIONS).chain(dates::FUNCTIONS).chain(units::FUNCTIONS).chain(super::sets::FUNCTIONS)
+    super::eval::CORE.iter().chain(text::FUNCTIONS).chain(math::FUNCTIONS).chain(dates::FUNCTIONS).chain(units::FUNCTIONS).chain(super::sets::FUNCTIONS).chain(super::regex::FUNCTIONS).chain(super::replace::FUNCTIONS)
 }
 
 /// The function of this name.

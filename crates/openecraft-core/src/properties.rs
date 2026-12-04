@@ -14,7 +14,7 @@ use crate::model::*;
 use crate::symbols::Func;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
-pub use crate::model::properties::{AcceptProperties, Binding, Bounds, DataType, FormatDef, Group, Library, ObjectClass, PropDef, PropId, Protection, Values};
+pub use crate::model::properties::{AcceptProperties, Binding, Bounds, DataType, FormatDef, Group, Library, ObjectClass, PropDef, PropId, Protection, Replacement, ReplacementTable, Values};
 
 mod builtin;
 pub use crate::model::prop_rows as rows;
@@ -382,7 +382,13 @@ pub fn builtin() -> &'static [PropDef] {
 
 impl Library {
     pub fn is_empty(&self) -> bool {
-        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.symbol_schemes.is_empty() && self.project_defaults.is_empty()
+        self.properties.is_empty() && self.functions.is_empty() && self.schemes.is_empty() && self.symbol_schemes.is_empty() && self.project_defaults.is_empty() && self.replacements.is_empty() && self.project_replacements.is_empty()
+    }
+
+    /// The library as a file shared between projects: what is the project's own (the
+    /// values set for the whole project, its replacement tables) is left out.
+    pub fn for_export(&self) -> Library {
+        Library { project_defaults: Default::default(), project_replacements: Vec::new(), ..self.clone() }
     }
 
     /// Gives every property without an id the next free one of `client`'s range, in
@@ -524,6 +530,13 @@ impl Library {
         }
         for (k, v) in other.project_defaults {
             self.project_defaults.entry(k).or_insert(v);
+        }
+        for t in other.replacements {
+            match self.replacements.iter_mut().find(|x| x.name == t.name) {
+                Some(x) => *x = t,
+                None => self.replacements.push(t),
+            }
+            n += 1;
         }
         n
     }

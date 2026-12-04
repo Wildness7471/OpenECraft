@@ -118,7 +118,7 @@ impl App {
             Some(Action::Import) => self.io.open(ctx, Purpose::PropertyLibrary),
             Some(Action::Export) => {
                 // The values set for this project stay with it, out of the shared file.
-                let json = Library { project_defaults: Default::default(), ..self.session.prj.property_db.clone() }.to_json();
+                let json = self.session.prj.property_db.for_export().to_json();
                 self.export(ctx, "properties.json".into(), (tr("OpenECraft property library"), "json"), json);
             }
             Some(Action::Reapply(name)) => {

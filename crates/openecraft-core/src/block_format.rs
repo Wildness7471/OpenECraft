@@ -24,6 +24,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
+pub mod tables;
+
 /// How deep block properties may read each other.
 pub const MAX_NESTING: usize = 16;
 
@@ -323,6 +325,12 @@ pub fn check(prj: &Project, class: ObjectClass, text: &str) -> Checked {
                     errors.push(m);
                 }
             }
+        }
+    }
+    // A table the format names must exist, at some level: it is checked when the format is saved.
+    for table in format_lang::replacement_tables(&expr) {
+        if tables::Level::ALL.iter().all(|l| tables::find(&prj.property_db, *l, &table).is_none()) {
+            errors.push(tr_fmt!("Unknown replacement table {} in the format", table));
         }
     }
     let cost = estimate(prj, &format_lang::compile(&expr, &Options::default()));
@@ -921,6 +929,10 @@ impl Resolve for Reader<'_> {
             Found::Value(v) => Ok(v),
             Found::Nodes(nodes) => Ok(self.names_of(&nodes)),
         }
+    }
+
+    fn replacement(&mut self, table: &str, key: &str) -> Result<Option<String>, ResolveError> {
+        tables::lookup(&self.prj.property_db, table, key).map_err(|tables::NoTable| ResolveError::Unknown)
     }
 
     fn members(&mut self, from: Option<Elem>, steps: &[Step]) -> Result<Option<Vec<Elem>>, ResolveError> {
