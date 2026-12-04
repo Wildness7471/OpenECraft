@@ -39,7 +39,7 @@ through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b aft
 | 2.2b PR 1 | #122 | `feat/device-names` | Merged (arch/next `2a1ef87b`, file format 8): names in the store form only (like #114), the table in memory moves to PR 2; a name row whose structure row is missing keeps its id and `verify` warns; open +3.5 % on one run (noise, budget 3 %) |
 | 2.2b PR 2 | #124 | `feat/by-device` | Claimed (draft), building on #122; takes the name table in memory deferred by PR 1 |
 | 2.5 (lane A's) | #123 | `feat/jobs-api` | Merged (arch/next `7d3779dd`): crate `openecraft-jobs` (cancel token, progress, partial results, newest job per key); exports cancellable from the status bar, imports still run to the end |
-| 1.3 (lane A's) | #125 | `perf/analysis-workers` | PR 1 queued (`68668c8f`): checks run as a job on a worker, cancelled by revision; edit frame 2.5 s at 1,000 pages (structure still on the UI thread). Done-when not met: PR 2 moves `refresh_analysis` (netlists, wiring, index, panels) and lazy reports to the worker |
+| 1.3 (lane A's) | #125 | `perf/analysis-workers` | PR 1 merged (arch/next `33e72ea2`): checks run as a job on a worker, cancelled by revision; edit frame 2.5 s at 1,000 pages (structure still on the UI thread). Done-when not met: PR 2 moves `refresh_analysis` (netlists, wiring, index, panels) and lazy reports to the worker |
 | 2.2 | | | Planned ([2-2-structure-identifiers.md](../plans/2-2-structure-identifiers.md)), 2.2a (4 PRs, identifiers with hidden IDs) under way, 2.2b (5 PRs, device tags) after 2.3 |
 | 2.6 PR 4 | #35 | | Closed: duplicate of #39 (lane A), which is merged |
 
