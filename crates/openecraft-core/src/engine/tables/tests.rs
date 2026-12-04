@@ -1,4 +1,5 @@
 use super::*;
+use crate::engine::diff;
 
 fn part(n: &str) -> Part {
     Part { number: n.into(), ..Default::default() }
@@ -140,3 +141,49 @@ fn a_chain_of_renames_is_one_op_per_device() {
     assert_eq!(ops, [TypedOp::RenameDevice { id: 12, before: "K2".into(), after: "K3".into() }, TypedOp::RenameDevice { id: 11, before: "K1".into(), after: "K2".into() }]);
     roundtrip(&b, &a);
 }
+
+fn complete(mut prj: Project) -> Project {
+    prj.sync_device_ids();
+    prj
+}
+
+/// The names are right after the ops of `before` to `after`, their undo and their redo.
+fn ops_keep_names(before: &Project, after: &Project) {
+    let (before, after) = (complete(before.clone()), complete(after.clone()));
+    let ops = diff(&before, &after);
+    assert!(!ops.is_empty());
+    let mut p = before.clone();
+    for op in &ops {
+        op.apply(&mut p).unwrap();
+    }
+    assert_eq!(p.names(), after.names());
+    for op in ops.iter().rev() {
+        op.inverse().apply(&mut p).unwrap();
+    }
+    assert_eq!(p.names(), before.names());
+    assert_eq!(p.device_ids, before.device_ids);
+    for op in &ops {
+        op.apply(&mut p).unwrap();
+    }
+    assert_eq!(p.names(), after.names());
+}
+
+#[test]
+fn rename_create_and_delete_keep_the_names_exact_under_undo_and_redo() {
+    let base = complete(crate::sample::demo_project());
+    let tag = base.device_ids.keys().next().cloned().unwrap();
+    let mut renamed = base.clone();
+    crate::ops::rename_device(&mut renamed, &tag, "-ZZ99");
+    assert!(diff(&complete(base.clone()), &complete(renamed.clone())).iter().any(|o| matches!(o, TypedOp::RenameDevice { .. })));
+    ops_keep_names(&base, &renamed);
+    // Into a structure that has no row yet.
+    let mut moved = base.clone();
+    crate::ops::rename_device(&mut moved, &tag, "=NEW1+NEWLOC-ZZ99");
+    ops_keep_names(&base, &moved);
+    // Created and deleted.
+    let mut created = base.clone();
+    created.devices.insert("=NEW2-K77".into(), Default::default());
+    ops_keep_names(&base, &created);
+    ops_keep_names(&created, &base);
+}
+

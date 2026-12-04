@@ -347,7 +347,7 @@ fn the_upgrade_moves_custom_values_into_rows() {
     old["format"] = json!(3);
     let (up, conversion) = crate::archive::convert(&old.to_string()).unwrap();
     assert_eq!(conversion.from, 3);
-    assert_eq!(conversion.steps, vec!["5 custom property values moved to property rows".to_string()]);
+    assert_eq!(conversion.steps[0], "5 custom property values moved to property rows");
     let id = up.device_id("-M1").unwrap();
     assert_eq!(up.property_rows.get(id, power, 0), Some(&PropValue::Quantity { si: 5500.0, group: UnitGroup::Power }));
     assert_eq!(up.property_rows.get(0, note, 0), Some(&PropValue::Text("project".into())));
@@ -371,7 +371,7 @@ fn a_file_without_custom_values_converts_without_a_step() {
     let mut old: Value = serde_json::from_str(&prj.to_json()).unwrap();
     old["format"] = json!(3);
     let (up, conversion) = crate::archive::convert(&old.to_string()).unwrap();
-    assert!(conversion.converted() && conversion.steps.is_empty());
+    assert!(conversion.converted() && !conversion.steps.iter().any(|s| s.contains("custom property values")));
     assert!(up.property_rows.is_empty());
 }
 

@@ -37,6 +37,7 @@ pub mod project_template;
 pub mod structure;
 pub mod structure_levels;
 pub mod structure_refs;
+pub mod names;
 pub mod subproject;
 pub mod review;
 pub mod inspection;
@@ -75,9 +76,10 @@ pub mod extra;
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
 /// structure identifier ([`crate::structure::segments`]), 6 the identifiers of pages and
 /// structure boxes by the id of their row ([`structure_refs`]), 7 those of report blocks and
-/// pre-planning segments too. Files of the formats 0 to 6 are converted when opened
+/// pre-planning segments too, 8 the names of devices, cables and harnesses as rows
+/// ([`crate::names`]). Files of the formats 0 to 7 are converted when opened
 /// ([`crate::archive::convert`]).
-pub const FORMAT: u32 = 7;
+pub const FORMAT: u32 = 8;
 /// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
 pub const ID_SLOT: u64 = 1024;
 /// Number of those places.
@@ -252,9 +254,14 @@ pub struct Project {
     /// The clients that created objects ([`crate::objectid`]): who each client number
     /// of an object id stands for.
     pub clients: crate::objectid::Clients,
-    /// Hidden ids of the devices by tag, which follow a rename.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    /// Hidden ids of the devices by tag, which follow a rename. The store form writes
+    /// them as `names` instead.
+    #[serde(skip_serializing_if = "names::skip_ids")]
     pub device_ids: BTreeMap<String, u64>,
+    /// The names of devices, cables and harnesses as rows: the store form only
+    /// ([`crate::names`]); never filled in memory.
+    #[serde(skip_serializing_if = "names::Stored::skip")]
+    pub names: names::Stored,
     /// Values of custom and unit properties by object and property id
     /// ([`crate::properties::rows`]), also rows this version cannot read.
     #[serde(skip_serializing_if = "crate::model::prop_rows::PropRows::is_empty")]
@@ -279,7 +286,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub(crate) fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, device_ids, names: _, property_rows, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -334,6 +341,7 @@ impl Project {
             integration: integration.clone(),
             clients: clients.clone(),
             device_ids: device_ids.clone(),
+            names: Default::default(),
             property_rows: property_rows.clone(),
             next_id: *next_id,
             client: *client,
@@ -400,6 +408,7 @@ impl Default for Project {
             integration: Default::default(),
             clients: Default::default(),
             device_ids: BTreeMap::new(),
+            names: Default::default(),
             property_rows: Default::default(),
             next_id: 1,
             client: 0,
@@ -2936,15 +2945,21 @@ impl Project {
                     tr_fmt!("Not a valid project file: {}", error)
                 })
             },
-            Project::resolve_structure_refs,
+            Project::resolve_references,
         )
+    }
+
+    /// What a file names by id, replaced by the texts of the rows: structure identifiers and device names.
+    fn resolve_references(&mut self) {
+        self.resolve_structure_refs();
+        self.resolve_names();
     }
 
     /// Content of a project file: the store form, the pages name their structure identifiers by row
     /// ([`structure_refs`]).
     pub fn to_json(&self) -> String {
         let prj = self.complete();
-        let text = structure_refs::store_form(&structure_refs::Rows::of(&prj.structures), || serde_json::to_string_pretty(&*prj).unwrap_or_default());
+        let text = structure_refs::store_form(&structure_refs::Rows::of_project(&prj), || serde_json::to_string_pretty(&*prj).unwrap_or_default());
         let (stored, written) = (format!("\"format\": {},", prj.format), format!("\"format\": {},", prj.file_format()));
         if stored == written { text } else { text.replacen(&stored, &written, 1) }
     }

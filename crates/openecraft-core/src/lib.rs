@@ -67,6 +67,7 @@ pub mod model;
 pub mod netlist;
 pub mod numbering;
 pub mod identity;
+pub mod names;
 pub mod objectid;
 pub mod ops;
 pub mod options;
