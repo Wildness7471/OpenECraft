@@ -799,6 +799,11 @@ impl Session {
         self.stale || self.analysis_lang != lang || self.analysis_rev != self.history.rev
     }
 
+    /// The analysis is of the project and the language as they are now.
+    pub fn analysis_current(&self) -> bool {
+        !self.analysis_outdated(openecraft_i18n::lang())
+    }
+
     /// The query databases of the analysis, for counters.
     pub fn queries(&self) -> &QueryDb {
         &self.cache

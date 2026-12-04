@@ -19,7 +19,7 @@ use openecraft_core::model::Project;
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
 use openecraft_core::symbols::Anchor;
 use openecraft_jobs::Runner;
-use openecraft_session::Session;
+use openecraft_session::session::Session;
 use openecraft_core::sample::{bench_project, BENCH_SIZES};
 use std::time::Instant;
 
@@ -94,7 +94,7 @@ fn report(pages: usize, size: usize, b: &Budget, ms: f64) -> bool {
 /// one frame, the check run apart on a worker (`checks_on_worker`) or in the frame of the edit.
 fn longest_frame(s: &mut Session, plugins: &Plugins, edits: usize, checks_on_worker: bool) -> f64 {
     s.set_runner(checks_on_worker.then(|| Runner::new(|work| drop(std::thread::spawn(work)), || {})));
-    let (page, mut longest) = (s.prj.pages.len() / 2, 0.0f64);
+    let (page, mut longest, mut waited) = (s.prj.pages.len() / 2, 0.0f64, 0);
     let sym = s.prj.pages[page].symbols[3].id;
     for k in 0..edits {
         let at = Instant::now();
@@ -105,12 +105,15 @@ fn longest_frame(s: &mut Session, plugins: &Plugins, edits: usize, checks_on_wor
         longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
         // The frames while the checks run: each one only asks whether they are done.
         while s.checking() {
+            waited += 1;
             let at = Instant::now();
             s.refresh(plugins, false);
             longest = longest.max(at.elapsed().as_secs_f64() * 1000.0);
             std::thread::sleep(std::time::Duration::from_millis(2));
         }
     }
+    assert!(!checks_on_worker || waited > 0, "the checks never ran beside the window");
+    assert!(!s.checking() && s.analysis_current(), "the last frame shows the analysis of the project");
     longest
 }
 
@@ -149,6 +152,7 @@ fn main() {
         // snapshot the worker takes is cloned in the frame.
         let plugins = Plugins::new(Vec::<String>::new());
         let mut session = Session::new(prj.clone(), None);
+        session.refresh(&plugins, false);
         while session.opening().is_some() {
             session.opening_shown();
             std::thread::sleep(std::time::Duration::from_millis(10));
