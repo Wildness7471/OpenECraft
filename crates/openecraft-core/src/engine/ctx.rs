@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use crate::model::Project;
+use crate::model::{Page, Project};
 
 use super::object::{copy_objects, page_ops, page_props, Object, Place, TypedOp, PROJECT};
 use super::op::{changed_beside_objects, EngineError, FieldValue, Op};
@@ -133,8 +133,9 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
     for (index, pg) in before.pages.iter().enumerate().rev().filter(|(_, pg)| !in_b.contains(&pg.id)) {
         deletes.push(TypedOp::Delete { at: Place { parent: PROJECT, index }, object: Object::Page(Box::new(pg.clone())) });
     }
+    let by_id: std::collections::HashMap<u64, &Page> = after.pages.iter().map(|pg| (pg.id, pg)).collect();
     for pg in &before.pages {
-        let Some(now) = after.pages.iter().find(|x| x.id == pg.id).filter(|now| *now != pg) else { continue };
+        let Some(now) = by_id.get(&pg.id).copied().filter(|now| *now != pg) else { continue };
         for op in page_ops(pg, now)? {
             match op {
                 TypedOp::Delete { .. } => deletes.push(op),
@@ -174,12 +175,29 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
         .map(|(index, pg)| TypedOp::Create { at: Place { parent: PROJECT, index }, object: Object::Page(Box::new(pg.clone())) })
         .collect();
     let ops: Vec<TypedOp> = [deletes, reorders, moves, pages, creates, changes, super::tables::table_ops(before, after)].concat();
-    // The ops touch only the objects: they are checked on a project of those alone.
-    let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), parts: before.parts.clone(), ..Project::default() };
+    // The ops touch only the objects: they are checked on a project of those alone, and of
+    // the pages only the changed ones while the list of pages stays (an edit costs what it changed).
+    let same_list = a == b;
+    let pages = |p: &Project| -> Vec<Page> {
+        if same_list {
+            p.pages.iter().zip(before.pages.iter().zip(&after.pages)).filter(|(_, (x, y))| x != y).map(|(pg, _)| pg.clone()).collect()
+        } else {
+            p.pages.clone()
+        }
+    };
+    let (devices, parts) = (before.devices != after.devices, before.parts != after.parts);
+    let objects = |p: &Project| Project {
+        pages: pages(p),
+        devices: if devices { p.devices.clone() } else { Default::default() },
+        parts: if parts { p.parts.clone() } else { Vec::new() },
+        ..Project::default()
+    };
+    let mut check = objects(before);
     for op in &ops {
         op.apply(&mut check).ok()?;
     }
-    (check.pages == after.pages && check.devices == after.devices && check.parts == after.parts).then_some(ops)
+    let want = objects(after);
+    (check.pages == want.pages && check.devices == want.devices && check.parts == want.parts).then_some(ops)
 }
 
 #[cfg(test)]

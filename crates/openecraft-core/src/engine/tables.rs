@@ -38,7 +38,7 @@ pub(super) fn set_part(p: &mut Project, at: usize, before: &Option<Box<Part>>, a
 /// The ops that turn the device rows and parts of `before` into those of `after`.
 pub fn table_ops(before: &Project, after: &Project) -> Vec<TypedOp> {
     let mut ops = Vec::new();
-    let tags: std::collections::BTreeSet<&String> = before.devices.keys().chain(after.devices.keys()).collect();
+    let tags: std::collections::BTreeSet<&String> = if before.devices == after.devices { Default::default() } else { before.devices.keys().chain(after.devices.keys()).collect() };
     for tag in tags {
         let (a, b) = (before.devices.get(tag), after.devices.get(tag));
         if a != b {

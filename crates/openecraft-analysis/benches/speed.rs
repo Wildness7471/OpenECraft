@@ -32,6 +32,7 @@ struct Budget {
 
 const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
+const COMMIT: Budget = Budget { name: "commit an edit (undo step)", target_ms: Some(16.0), limit_ms: [500.0, 5_000.0] };
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
 const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
 const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0] };
@@ -100,6 +101,14 @@ fn main() {
             prj.pages[page].symbols[3].pos.x += moved;
             // The way the session refreshes after an edit: the routing of the state before stands in.
             an = cache.analyse_kept(&prj, &an.routing);
+        }));
+
+        // An own edit as one undo step (roadmap 1.2): the typed ops of what changed, found by the history.
+        let mut history = openecraft_core::history::History::new(&prj);
+        ok &= report(pages, size, &COMMIT, median_ms(runs(5), || {
+            moved += 2.0;
+            prj.pages[page].symbols[3].pos.x += moved;
+            assert!(history.track(&prj, true));
         }));
 
         let opts = Opts::default();
