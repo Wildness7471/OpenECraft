@@ -9,7 +9,8 @@
 //!   (`replace(colour, "colours")`); the model asks them through [`Resolve::replacement`]
 //!   and a table of the project may fall back to the global one of the same name.
 //!
-//! A value no table has passes through unchanged; a blank value gives a blank. A table that
+//! A value no table has passes through unchanged; a blank value gives a blank, and a blank
+//! table acts as a list without pairs (its fallback is asked, otherwise the value passes). A table that
 //! is no table at any level is an error.
 
 use super::eval::{weight_of, Eval, Fail, ResolveError, Res, WEIGHT_PER_STEP};
@@ -50,7 +51,14 @@ fn run(ev: &mut Eval, a: &[Value]) -> Res {
             Err(ResolveError::Unknown) => Err(Fail::Error(tr_fmt!("No replacement table {}", table))),
         }
     };
+    // A blank table is a local list without pairs: the fallback, if there is one, is asked.
+    let fall_back = |ev: &mut Eval| match a.get(2) {
+        Some(next) if !next.is_empty() => named(ev, &next.text()),
+        _ => Ok(a[0].clone()),
+    };
     match &a[1] {
+        Value::Empty => fall_back(ev),
+        Value::Text(name) if name.trim().is_empty() => fall_back(ev),
         Value::List(pairs) => {
             for pair in pairs {
                 match pair {
@@ -62,13 +70,9 @@ fn run(ev: &mut Eval, a: &[Value]) -> Res {
                     _ => return Err(Fail::Error(tr_fmt!("The table must be a list of pairs"))),
                 }
             }
-            match a.get(2) {
-                Some(next) if !next.is_empty() => named(ev, &next.text()),
-                _ => Ok(a[0].clone()),
-            }
+            fall_back(ev)
         }
         Value::Text(name) if a.len() == 2 => named(ev, name),
-        Value::Empty => Ok(a[0].clone()),
         _ => Err(Fail::Error(tr_fmt!("The table must be the name of a table or a list of pairs"))),
     }
 }

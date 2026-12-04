@@ -19,16 +19,15 @@ fn value(source: &str) -> Value {
 }
 
 #[test]
-fn the_limit_is_the_steps_left_times_the_backtracks_of_a_step_rounded_down_to_a_power_of_two() {
-    assert_eq!(limit_of(10_000), 524_288);
-    assert_eq!(limit_of(1), 64);
-    assert_eq!(limit_of(0), 64);
-    for left in [1u64, 2, 3, 99, 4_321, 10_000, u64::MAX] {
-        let limit = limit_of(left);
-        assert!(limit.is_power_of_two());
-        assert!(limit <= usize::try_from(left).unwrap_or(usize::MAX).max(1).saturating_mul(BACKTRACKS_PER_STEP));
+fn the_first_limit_is_the_backtracks_of_the_steps_paid_rounded_up_to_a_power_of_two() {
+    assert_eq!(start_limit(0), MIN_LIMIT);
+    assert_eq!(start_limit(3), MIN_LIMIT);
+    assert_eq!(start_limit(100), 8_192);
+    for paid in [1u64, 2, 17, 99, 4_321, u64::MAX] {
+        let limit = start_limit(paid);
+        assert!(limit.is_power_of_two() && limit >= MIN_LIMIT);
     }
-    assert!(limit_of(5_000) < limit_of(10_000));
+    assert!(start_limit(100) < start_limit(1_000));
 }
 
 #[test]
@@ -52,7 +51,7 @@ fn the_cache_is_small() {
 #[test]
 fn a_literal_pattern_is_in_the_cache_when_the_format_is_parsed() {
     parse("regex_match(x, \"^unique-literal-\\d{3}$\")").unwrap();
-    let key = Key { pattern: "^unique-literal-\\d{3}$".into(), flags: String::new(), limit: full_limit() };
+    let key = Key { pattern: "^unique-literal-\\d{3}$".into(), flags: String::new(), limit: MIN_LIMIT };
     assert!(CACHE.with(|c| c.borrow().contains_key(&key)));
 }
 
@@ -96,6 +95,17 @@ fn a_pattern_that_backtracks_stops_at_the_steps_left() {
     let options = Options::default();
     let program = compile(&parse(source).unwrap(), &options).run(&mut Nothing, options.budget);
     assert_eq!(program.value, out.value);
+}
+
+#[test]
+fn many_calls_that_stay_under_the_limit_are_paid_for_their_backtracking() {
+    // One call is cheap, a thousand of them are not: the budget error, not a slow format.
+    let one = "regex_match(repeat(\"a\", 22) & \"c\", \"^(a|aa)+\\1$\")";
+    assert!(matches!(run(one, DEFAULT_BUDGET).value, Value::Bool(false)), "{:?}", run(one, DEFAULT_BUDGET).value);
+    let many = format!("join(\",\", {})", vec![one; 200].join(", "));
+    let out = run(&many, DEFAULT_BUDGET);
+    assert!(matches!(&out.value, Value::Error(m) if m.contains("needs more than 10000 steps")), "{:?}", out.value);
+    assert!(out.steps <= DEFAULT_BUDGET + 1_000_000);
 }
 
 #[test]

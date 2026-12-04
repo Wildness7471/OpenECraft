@@ -1307,7 +1307,7 @@ No twin ferrule for {} at {} (wire to {})	Keine Zwillingsaderendhülse für {} a
 No wall near the point	Keine Wand in der Nähe des Punkts	Aucun mur près du point	No hay ninguna pared cerca del punto
 No wall {}	Keine Wand {}	Pas de mur {}	No hay pared {}
 No wires at the pins of {}	Keine Verbindungen an den Pins von {}	Aucun fil aux broches de {}	No hay cables en los pines de {}
-No {} replacement table {}	Keine Ersetzungstabelle {} auf Ebene {}	Aucune table de remplacement {} au niveau {}	Ninguna tabla de sustitución {} en el nivel {}
+No {} replacement table {}	Keine Ersetzungstabelle {1} auf Ebene {0}	Aucune table de remplacement {1} au niveau {0}	Ninguna tabla de sustitución {1} en el nivel {0}
 Nominal discharge current	Nennableitstoßstrom	Courant nominal de décharge	Corriente nominal de descarga
 Non-return valve	Rückschlagventil	Clapet anti-retour	Válvula de retención
 Not a DWG file	Keine DWG-Datei	Pas un fichier DWG	No es un archivo DWG

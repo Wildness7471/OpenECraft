@@ -2099,3 +2099,16 @@ replace("N", [1, 2])
 type: text
 replace(1, [[1, 2]])
 => 2
+
+## a blank table is a list without pairs: the value passes through
+replace("N", empty)
+=> N
+
+## a blank table name is the same
+replace("N", "")
+=> N
+
+## a blank table still asks the fallback table of the model
+table: colours = PE -> green-yellow ; N -> blue
+replace("N", empty, "colours")
+=> blue

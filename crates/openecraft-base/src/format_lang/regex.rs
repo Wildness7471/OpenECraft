@@ -40,6 +40,9 @@ pub(super) const FUNCTIONS: &[Function] = &[
 /// How many backtracks of a pattern one step of the budget pays for.
 const BACKTRACKS_PER_STEP: usize = 64;
 
+/// The smallest first backtrack limit of a call.
+const MIN_LIMIT: usize = 1 << 10;
+
 /// The longest pattern, in bytes.
 pub const MAX_PATTERN: usize = 1_000;
 
@@ -82,17 +85,6 @@ struct Key {
 
 thread_local! {
     static CACHE: RefCell<HashMap<Key, Arc<Regex>>> = RefCell::new(HashMap::new());
-}
-
-/// The backtrack limit for an evaluation with this many steps left.
-fn limit_of(left: u64) -> usize {
-    let n = usize::try_from(left).unwrap_or(usize::MAX).max(1).saturating_mul(BACKTRACKS_PER_STEP);
-    1 << (usize::BITS - 1 - n.leading_zeros())
-}
-
-/// The backtrack limit of a format that has its whole budget left (what [`check_literals`] compiles with).
-fn full_limit() -> usize {
-    limit_of(super::eval::DEFAULT_BUDGET)
 }
 
 /// The compiled pattern, from the cache or newly compiled; or why it is not one.
@@ -153,7 +145,7 @@ pub(super) fn check_literals(root: &Expr) -> Result<(), FormatError> {
                     };
                     if let (Kind::Text(p), Some(flags)) = (&pattern.value.kind, flags) {
                         if !p.is_empty() {
-                            compiled(p, flags, full_limit()).map_err(|m| FormatError::new(pattern.value.span, m))?;
+                            compiled(p, flags, MIN_LIMIT).map_err(|m| FormatError::new(pattern.value.span, m))?;
                         }
                     }
                 }
@@ -180,60 +172,97 @@ pub(super) fn call(ev: &mut Eval, name: &str, a: &[Value]) -> Option<Res> {
     is_regex(name).then(|| run(ev, name, a))
 }
 
+/// The first backtrack limit of a call: [`BACKTRACKS_PER_STEP`] times what it paid up front,
+/// a power of two (so that the compiled patterns can be kept), at least [`MIN_LIMIT`].
+fn start_limit(paid: u64) -> usize {
+    let n = usize::try_from(paid).unwrap_or(usize::MAX).saturating_mul(BACKTRACKS_PER_STEP).max(MIN_LIMIT);
+    n.checked_next_power_of_two().unwrap_or(1 << (usize::BITS - 1))
+}
+
+/// Runs `f` on the pattern with a small backtrack limit; when a match attempt exceeds it, the
+/// allowance is paid for (limit / [`BACKTRACKS_PER_STEP`] steps), doubled and `f` runs again.
+/// The steps charged are so at least the backtracks done divided by twice that rate, on every
+/// computer the same, and a pattern that needs more than the steps left gives the budget error.
+fn attempt<T>(ev: &mut Eval, pattern: &str, flags: &str, paid: u64, f: impl Fn(&Regex) -> Result<T, Error>) -> Result<T, Fail> {
+    let mut limit = start_limit(paid);
+    loop {
+        let re = compiled(pattern, flags, limit)?;
+        match f(&re) {
+            Ok(v) => return Ok(v),
+            Err(Error::RuntimeError(RuntimeError::BacktrackLimitExceeded)) => {
+                ev.charge_steps((limit / BACKTRACKS_PER_STEP).max(1) as u64)?;
+                limit = limit.checked_mul(2).ok_or(Fail::Budget)?;
+            }
+            Err(e) => return Err(runtime(e)),
+        }
+    }
+}
+
 fn run(ev: &mut Eval, name: &str, a: &[Value]) -> Res {
     if a[0].is_empty() || a[1].is_empty() {
         return Ok(Value::Empty);
     }
     let replacing = name == "regex_replace";
     let flags = a.get(if replacing { 3 } else { 2 }).map(Value::text).unwrap_or_default();
-    let left = ev.options.budget.saturating_sub(ev.steps);
-    let re = compiled(&a[1].text(), &flags, limit_of(left))?;
+    let pattern = a[1].text();
     let owned = a[0].text();
     let text: &str = &owned;
+    let paid = cost(&a[..2]);
+    let go = |ev: &mut Eval, f: &dyn Fn(&Regex) -> Result<Value, Error>| attempt(ev, &pattern, &flags, paid, f);
     match name {
-        "regex_match" => Ok(Value::Bool(re.is_match(text).map_err(runtime)?)),
-        "regex_find" => match re.find(text).map_err(runtime)? {
-            Some(m) => Ok(Value::Text(m.as_str().to_string())),
-            None => Ok(Value::Empty),
-        },
+        "regex_match" => go(ev, &|re| re.is_match(text).map(Value::Bool)),
+        "regex_find" => go(ev, &|re| Ok(re.find(text)?.map_or(Value::Empty, |m| Value::Text(m.as_str().to_string())))),
         "regex_find_all" => {
-            let mut out = Vec::new();
-            for m in re.find_iter(text) {
-                ev.charge_steps(1)?;
-                out.push(Value::Text(m.map_err(runtime)?.as_str().to_string()));
-            }
-            Ok(Value::List(out))
+            let found = go(ev, &|re| re.find_iter(text).map(|m| m.map(|m| Value::Text(m.as_str().to_string()))).collect::<Result<Vec<_>, _>>().map(Value::List))?;
+            charge_matches(ev, found)
         }
         "regex_split" => {
-            let mut out = Vec::new();
-            for part in re.split(text) {
-                ev.charge_steps(1)?;
-                out.push(Value::Text(part.map_err(runtime)?.to_string()));
-            }
-            Ok(Value::List(out))
+            let found = go(ev, &|re| re.split(text).map(|p| p.map(|p| Value::Text(p.to_string()))).collect::<Result<Vec<_>, _>>().map(Value::List))?;
+            charge_matches(ev, found)
         }
-        "regex_captures" => match re.captures(text).map_err(runtime)? {
-            Some(c) => Ok(Value::List((0..c.len()).map(|i| c.get(i).map_or(Value::Empty, |m| Value::Text(m.as_str().to_string()))).collect())),
-            None => Ok(Value::Empty),
-        },
+        "regex_captures" => go(ev, &|re| {
+            Ok(match re.captures(text)? {
+                Some(c) => Value::List((0..c.len()).map(|i| c.get(i).map_or(Value::Empty, |m| Value::Text(m.as_str().to_string()))).collect()),
+                None => Value::Empty,
+            })
+        }),
         _ => {
             let replacement = a[2].text();
-            let (mut out, mut last) = (String::new(), 0);
-            for c in re.captures_iter(text) {
-                ev.charge_steps(1)?;
-                let c = c.map_err(runtime)?;
-                let Some(whole) = c.get(0) else { continue };
-                out.push_str(&text[last..whole.start()]);
-                c.expand(&replacement, &mut out);
-                last = whole.end();
-                if out.len() > MAX_SIZE {
-                    return Err(Fail::Error(too_long()));
+            let done = go(ev, &|re| {
+                let (mut out, mut last, mut n) = (String::new(), 0, 0);
+                for c in re.captures_iter(text) {
+                    let c = c?;
+                    let Some(whole) = c.get(0) else { continue };
+                    n += 1;
+                    out.push_str(&text[last..whole.start()]);
+                    c.expand(&replacement, &mut out);
+                    last = whole.end();
+                    if out.len() > MAX_SIZE {
+                        break;
+                    }
                 }
+                out.push_str(&text[last..]);
+                Ok(Value::List(vec![Value::Text(out), Value::Num(n as f64)]))
+            })?;
+            let Value::List(parts) = done else { return Ok(Value::Empty) };
+            if let Some(Value::Num(n)) = parts.get(1) {
+                ev.charge_steps(*n as u64)?;
             }
-            out.push_str(&text[last..]);
+            let out = parts[0].text();
+            if out.len() > MAX_SIZE {
+                return Err(Fail::Error(too_long()));
+            }
             Ok(Value::Text(out))
         }
     }
+}
+
+/// A step more for every match of a list of them.
+fn charge_matches(ev: &mut Eval, found: Value) -> Res {
+    if let Value::List(items) = &found {
+        ev.charge_steps(items.len() as u64)?;
+    }
+    Ok(found)
 }
 
 #[cfg(test)]
