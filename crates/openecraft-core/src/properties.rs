@@ -1326,6 +1326,31 @@ pub fn set(prj: &mut Project, obj: &Object, key: &str, value: &str) -> Result<()
     Ok(())
 }
 
+/// The value that freezing a block property of an object writes: its format's value becomes the object's own value
+/// (an override at the most specific level; the format stays on the definition and applies
+/// again when the value is removed). Refused where the definition allows no value of its own at
+/// an object, for a property without a format and for a format that fails; the format's
+/// value is the one written, whatever value the object had. This is the text to write (as the
+/// property stores it) or why it cannot be frozen; the caller sets it with `set`, as one operation.
+pub fn frozen_value(prj: &Project, obj: &Object, key: &str) -> Result<String, String> {
+    let d = valid_key(prj, key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?.clone();
+    if d.format.is_empty() {
+        return Err(tr_fmt!("{} has no format to freeze", d.title()));
+    }
+    if !d.allows(OverrideLevel::Object) {
+        return Err(tr_fmt!("{} does not allow a value of its own at an object, so it cannot be frozen", d.title()));
+    }
+    if !obj.classes(prj).iter().any(|c| crate::schema::applies(&d, *c)) {
+        return Err(tr_fmt!("{} is not a property of {}", d.title(), obj.title(prj)));
+    }
+    let computed = crate::block_format::compute(prj, obj, &d, key);
+    let text = crate::block_format::text_of(&d, &computed.value)?;
+    if text.is_empty() {
+        return Err(tr_fmt!("{} has no value to freeze", d.title()));
+    }
+    Ok(text)
+}
+
 /// Sets the value of a property for the whole project ("" removes it): every object of the
 /// property's kinds shows it below the more specific levels. Refused where the definition
 /// does not allow the project level, for a read only property and a property of parts.
