@@ -138,7 +138,7 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         push(Severity::Warning, tr_fmt!("A structure identifier of a report block or of pre-planning names row {}, which the file lacks: set it again", id), None, false);
     }
 
-    for id in prj.device_ids.keys().flat_map(|t| crate::names::lost_rows(t)).collect::<std::collections::BTreeSet<u64>>() {
+    for id in prj.device_ids.keys().flat_map(|t| crate::model::names::lost_rows(t)).collect::<std::collections::BTreeSet<u64>>() {
         push(Severity::Warning, tr_fmt!("A device name names row {}, which the file lacks", id), None, false);
     }
 

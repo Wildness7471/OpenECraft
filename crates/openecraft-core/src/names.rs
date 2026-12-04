@@ -18,7 +18,7 @@
 //! a row is always the text it was made from; [`problems`] lists the irregular tags.
 
 use crate::issue::{Issue, Severity};
-pub use crate::model::names::{Kind, ObjectName, Stored, Texts};
+pub use crate::model::names::{lost_rows, Kind, ObjectName, Stored, Texts};
 use crate::model::structure::{Aspect, Dt, Structures};
 use crate::model::structure_refs::Rows;
 use crate::model::Project;
@@ -82,25 +82,6 @@ impl Project {
         tags.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
         tags
     }
-}
-
-/// The rows a tag names that the file lacked ([`crate::model::structure_refs::missing_row_text`]
-/// inside it), each once.
-pub fn lost_rows(tag: &str) -> Vec<u64> {
-    if !tag.contains('?') {
-        return Vec::new();
-    }
-    let mut ids: Vec<u64> = tag
-        .split('?')
-        .skip(1)
-        .filter_map(|rest| {
-            let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
-            rest[..digits].parse().ok()
-        })
-        .collect();
-    ids.sort_unstable();
-    ids.dedup();
-    ids
 }
 
 /// The check of the irregular tags.

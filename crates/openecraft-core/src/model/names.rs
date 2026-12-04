@@ -63,6 +63,24 @@ impl ObjectName {
     }
 }
 
+/// The rows a tag names that the file lacked ([`missing_row_text`] inside it), each once.
+pub fn lost_rows(tag: &str) -> Vec<u64> {
+    if !tag.contains('?') {
+        return Vec::new();
+    }
+    let mut ids: Vec<u64> = tag
+        .split('?')
+        .skip(1)
+        .filter_map(|rest| {
+            let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+            rest[..digits].parse().ok()
+        })
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids
+}
+
 /// The identifier of every row of the structure management by its id.
 pub struct Texts<'a>(HashMap<u64, (Aspect, &'a str)>);
 
