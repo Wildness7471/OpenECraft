@@ -2,13 +2,14 @@
 //! device table (`Project::devices`, by tag) and the project's parts (`Project::parts`,
 //! by index). A row carries what it replaces, so the inverse is the same op swapped.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::model::{DeviceData, Project};
 use openecraft_parts::Part;
 
 use super::object::TypedOp;
 use super::op::EngineError;
+use super::stats;
 
 /// Puts `after` in the device row `tag`; the row must hold `before` now (`None`: no row).
 pub(super) fn set_device(p: &mut Project, tag: &str, before: &Option<Box<DeviceData>>, after: &Option<Box<DeviceData>>) -> Result<(), EngineError> {
@@ -69,16 +70,64 @@ pub(super) fn set_part(p: &mut Project, at: usize, before: &Option<Box<Part>>, a
 /// device whose id is at another tag in `after` is a [`TypedOp::RenameDevice`] (where the rows allow it),
 /// not a delete and a create; the rest are row and id ops.
 pub fn table_ops(before: &Project, after: &Project) -> Vec<TypedOp> {
+    let mut ops = device_ops(&before.devices, &before.device_ids, &after.devices, &after.device_ids);
+    ops.extend(part_ops(before, after));
+    ops
+}
+
+/// [`table_ops`] for a step known to have changed the device rows and ids of the tags `tags` at most:
+/// only their rows are compared (a cost in proportion to them, not to the tables). The parts are compared whole.
+pub(super) fn table_ops_of(before: &Project, after: &Project, tags: &BTreeSet<String>) -> Vec<TypedOp> {
+    fn rows<T: Clone>(table: &BTreeMap<String, T>, tags: &BTreeSet<String>) -> BTreeMap<String, T> {
+        tags.iter().filter_map(|t| table.get_key_value(t)).map(|(t, v)| (t.clone(), v.clone())).collect()
+    }
+    let mut ops = device_ops(&rows(&before.devices, tags), &rows(&before.device_ids, tags), &rows(&after.devices, tags), &rows(&after.device_ids, tags));
+    ops.extend(part_ops(before, after));
+    ops
+}
+
+/// Calls `f` for the rows of `a` and `b` that differ, by tag (`None`: no row), walking both tables once in order.
+fn changed_rows<'a, T: PartialEq>(a: &'a BTreeMap<String, T>, b: &'a BTreeMap<String, T>, mut f: impl FnMut(&'a String, Option<&'a T>, Option<&'a T>)) {
+    stats::rows_compared(a.len().max(b.len()));
+    let (mut x, mut y) = (a.iter().peekable(), b.iter().peekable());
+    loop {
+        match (x.peek().copied(), y.peek().copied()) {
+            (None, None) => break,
+            (Some((ta, va)), Some((tb, vb))) if ta == tb => {
+                if va != vb {
+                    f(ta, Some(va), Some(vb));
+                }
+                x.next();
+                y.next();
+            }
+            (Some((ta, va)), Some((tb, _))) if ta < tb => {
+                f(ta, Some(va), None);
+                x.next();
+            }
+            (Some((ta, va)), None) => {
+                f(ta, Some(va), None);
+                x.next();
+            }
+            (_, Some((tb, vb))) => {
+                f(tb, None, Some(vb));
+                y.next();
+            }
+        }
+    }
+}
+
+/// The renames, row ops and id ops that turn the device rows `devices` and ids `ids` into `to_devices` and `to_ids`.
+fn device_ops(devices: &BTreeMap<String, DeviceData>, ids: &BTreeMap<String, u64>, to_devices: &BTreeMap<String, DeviceData>, to_ids: &BTreeMap<String, u64>) -> Vec<TypedOp> {
     let mut ops = Vec::new();
     let mut work: Option<(BTreeMap<String, DeviceData>, BTreeMap<String, u64>)> = None;
-    if before.device_ids != after.device_ids {
-        let now: std::collections::HashMap<u64, &String> = after.device_ids.iter().map(|(t, id)| (*id, t)).collect();
+    if ids != to_ids {
+        let now: std::collections::HashMap<u64, &String> = to_ids.iter().map(|(t, id)| (*id, t)).collect();
         // A chain (K1 to K2 while K2 goes to K3) needs several passes; a cycle is left to the row and id ops.
-        let mut pending: Vec<(&String, u64, &String)> = before.device_ids.iter().filter_map(|(tag, id)| now.get(id).filter(|t| **t != tag).map(|t| (tag, *id, *t))).collect();
+        let mut pending: Vec<(&String, u64, &String)> = ids.iter().filter_map(|(tag, id)| now.get(id).filter(|t| **t != tag).map(|t| (tag, *id, *t))).collect();
         while !pending.is_empty() {
             let n = pending.len();
             pending.retain(|(tag, id, new)| {
-                let (devices, ids) = work.get_or_insert_with(|| (before.devices.clone(), before.device_ids.clone()));
+                let (devices, ids) = work.get_or_insert_with(|| (devices.clone(), ids.clone()));
                 let done = rename_device(devices, ids, *id, tag, new).is_ok();
                 if done {
                     ops.push(TypedOp::RenameDevice { id: *id, before: (*tag).clone(), after: (*new).clone() });
@@ -90,21 +139,15 @@ pub fn table_ops(before: &Project, after: &Project) -> Vec<TypedOp> {
             }
         }
     }
-    let (devices, ids) = work.as_ref().map_or((&before.devices, &before.device_ids), |(d, i)| (d, i));
-    let tags: std::collections::BTreeSet<&String> = devices.keys().chain(after.devices.keys()).collect();
-    for tag in tags {
-        let (a, b) = (devices.get(tag), after.devices.get(tag));
-        if a != b {
-            ops.push(TypedOp::Device { tag: tag.clone(), before: a.cloned().map(Box::new), after: b.cloned().map(Box::new) });
-        }
-    }
-    let tags: std::collections::BTreeSet<&String> = ids.keys().chain(after.device_ids.keys()).collect();
-    for tag in tags {
-        let (a, b) = (ids.get(tag).copied(), after.device_ids.get(tag).copied());
-        if a != b {
-            ops.push(TypedOp::DeviceId { tag: tag.clone(), before: a, after: b });
-        }
-    }
+    let (devices, ids) = work.as_ref().map_or((devices, ids), |(d, i)| (d, i));
+    changed_rows(devices, to_devices, |tag, a, b| ops.push(TypedOp::Device { tag: tag.clone(), before: a.cloned().map(Box::new), after: b.cloned().map(Box::new) }));
+    changed_rows(ids, to_ids, |tag, a, b| ops.push(TypedOp::DeviceId { tag: tag.clone(), before: a.copied(), after: b.copied() }));
+    ops
+}
+
+/// The row ops that turn the parts of `before` into those of `after`.
+fn part_ops(before: &Project, after: &Project) -> Vec<TypedOp> {
+    let mut ops = Vec::new();
     let (a, b) = (&before.parts, &after.parts);
     let head = a.iter().zip(b).take_while(|(x, y)| x == y).count();
     let tail = a[head..].iter().rev().zip(b[head..].iter().rev()).take_while(|(x, y)| x == y).count();

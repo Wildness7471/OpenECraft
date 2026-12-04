@@ -115,6 +115,8 @@ pub struct IndexDb {
     pages: BTreeMap<PageKey, Arc<Page>>,
     /// Pages the last build compared with the ones held.
     compared: usize,
+    /// How many times the index was built, for tests that count the work of idle frames.
+    builds: usize,
 }
 
 impl IndexDb {
@@ -128,6 +130,7 @@ impl IndexDb {
     /// name more than pages. `None`: compare everything.
     pub fn build_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) -> Index {
         self.compared = 0;
+        self.builds += 1;
         let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
         let keyed = ids.len() == prj.pages.len() && !ids.contains(&0);
         let keys: Vec<PageKey> = prj.pages.iter().enumerate().map(|(i, p)| if keyed { (0, p.id) } else { (1, i as u64) }).collect();
@@ -151,6 +154,11 @@ impl IndexDb {
         }
         self.db.set_input("page_keys", &(), keys, Durability::Low);
         (*self.db.get(&PROJECT_INDEX, ()).expect("the index queries read inputs that are set and are not cancelled")).clone()
+    }
+
+    /// How many times the index was built ([`IndexDb::build`], [`IndexDb::build_changed`]).
+    pub fn builds(&self) -> usize {
+        self.builds
     }
 
     /// Pages the last [`IndexDb::build`] compared with the ones held.

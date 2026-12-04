@@ -8,6 +8,7 @@ mod ctx;
 mod log;
 mod object;
 mod op;
+pub mod stats;
 mod tables;
 mod txn;
 
@@ -15,7 +16,7 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
-pub use ctx::{diff, project_ops, Ctx};
+pub use ctx::{diff, diff_pages, project_ops, Ctx};
 pub use tables::table_ops;
 pub use object::{copy_objects, find, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
 pub use log::{Entry, Kind, Log};
@@ -81,10 +82,25 @@ impl Engine {
     /// `working`, as well: what the working copy holds beyond the ops (the fixups that
     /// follow a change, such as the ids of new devices) joins the transaction as typed ops
     /// ([`diff`]), so that the step undoes it too. `None` when nothing changed.
-    pub fn apply_over(&mut self, mut txn: Txn, working: &Project) -> Result<Option<u64>, EngineError> {
+    pub fn apply_over(&mut self, txn: Txn, working: &Project) -> Result<Option<u64>, EngineError> {
+        self.apply_over_in(txn, working, None)
+    }
+
+    /// [`Engine::apply_over`] where `working` is known to differ from the engine's project beyond
+    /// the ops only in the pages `pages`, the fields beside the pages, device rows and
+    /// parts: only those are compared (a cost in proportion to them, [`diff_pages`]). `None`
+    /// compares the whole project.
+    pub fn apply_over_in(&mut self, mut txn: Txn, working: &Project, pages: Option<&[u64]>) -> Result<Option<u64>, EngineError> {
         self.check_typed(&txn);
+        // Ops on what pages hold change the devices of those pages only: their tags before the ops (a tag an op took away
+        // may lose its id in `working`) and after them are the rows compared. Other ops compare the device tables whole.
+        let tags = pages.filter(|_| txn.ops.iter().all(on_page)).map(|pages| ctx::page_tags(&self.prj, pages));
         self.run(&txn)?;
-        for op in diff(&self.prj, working) {
+        let beyond = match pages {
+            Some(pages) => ctx::diff_pages_with(&self.prj, working, pages, tags),
+            None => diff(&self.prj, working),
+        };
+        for op in beyond {
             // `diff` checked its ops against the engine's own project, so they fit.
             op.apply(&mut self.prj).expect("the ops of diff fit the project they were found on");
             txn.ops.push(Op::Typed(op));
@@ -221,6 +237,17 @@ impl Engine {
             }
         }
         Ok(())
+    }
+}
+
+/// Whether `op` changes what pages hold, or their properties, and nothing beside them (no page added, removed or moved).
+fn on_page(op: &Op) -> bool {
+    match op {
+        Op::Typed(TypedOp::Create { at, .. } | TypedOp::Delete { at, .. }) => at.parent != PROJECT,
+        Op::Typed(TypedOp::SetProp { .. } | TypedOp::Update { .. }) => true,
+        Op::Typed(TypedOp::Move { from, to, .. }) => from.parent != PROJECT && to.parent != PROJECT,
+        Op::Typed(TypedOp::Reorder { parent, .. }) => *parent != PROJECT,
+        _ => false,
     }
 }
 

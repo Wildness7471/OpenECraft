@@ -1,5 +1,5 @@
 use super::*;
-use crate::engine::{diff, ClientId, Engine, Origin, Txn};
+use crate::engine::{diff, stats, ClientId, Engine, Origin, Txn};
 use crate::model::{Page, PageKind};
 use crate::testkit::Kit;
 
@@ -204,4 +204,133 @@ fn edit_turns_the_fields_into_field_ops() {
     assert!(ctx.ops().iter().all(|o| matches!(o, Op::Typed(_))));
     assert!(ctx.ops().iter().any(|o| matches!(o, Op::Typed(TypedOp::SetField { .. }))));
     assert_eq!(ctx.project().xref.prefix, "#");
+}
+
+/// A project of many pages with symbols, and the index of a page in the middle with a symbol on it.
+fn large() -> (Project, usize) {
+    let prj = crate::sample::bench_project(80, 1);
+    let at = (prj.pages.len() / 2..).find(|&i| !prj.pages[i].symbols.is_empty()).unwrap();
+    (prj, at)
+}
+
+#[test]
+fn the_ops_of_named_pages_compare_those_pages_only() {
+    let (before, at) = large();
+    let mut after = before.clone();
+    after.pages[at].symbols[0].pos.x += 5.0;
+    after.pages[at].name = "Renamed".into();
+    let id = after.pages[at].id;
+    stats::reset();
+    let ops = diff_pages(&before, &after, &[id]);
+    let counts = stats::counts();
+    assert_eq!((counts.pages_compared, counts.projects_cloned), (1, 0));
+    assert_eq!(apply_all(&before, &ops), after);
+    // Whole-project comparison finds the same change, at the cost of every page.
+    stats::reset();
+    assert_eq!(apply_all(&before, &diff(&before, &after)), after);
+    assert!(stats::counts().pages_compared >= before.pages.len());
+}
+
+#[test]
+fn named_pages_that_cannot_be_compared_alone_fall_back_to_the_whole_project() {
+    let (before, at) = large();
+    let mut after = before.clone();
+    let gone = after.pages.remove(at).id;
+    let ops = diff_pages(&before, &after, &[gone]);
+    assert_eq!(apply_all(&before, &ops), after);
+}
+
+#[test]
+fn a_step_on_named_pages_copies_those_pages_and_no_project() {
+    let (mut prj, at) = large();
+    let before = prj.clone();
+    let id = prj.pages[at].id;
+    stats::reset();
+    let mut ctx = Ctx::new(&mut prj);
+    let n = ctx
+        .on_pages(&[id])
+        .edit(|p| {
+            p.pages[at].symbols[0].pos.x += 5.0;
+            let new = p.new_id();
+            p.pages[at].texts.push(crate::model::TextItem { id: new, text: "x".into(), ..Default::default() });
+            Ok(2)
+        })
+        .unwrap();
+    assert_eq!(n, 2);
+    let counts = stats::counts();
+    assert_eq!((counts.projects_cloned, counts.pages_compared), (0, 1));
+    assert!(counts.pages_cloned <= 2, "{counts:?}");
+    let ops = ctx.into_ops();
+    // The ops are the step: they turn the project before into the one after, and back.
+    let mut again = before.clone();
+    ops.iter().for_each(|o| o.apply(&mut again).unwrap());
+    assert_eq!(again, prj);
+    ops.iter().rev().for_each(|o| o.inverse().apply(&mut again).unwrap());
+    assert_eq!(again, before);
+    // `edit` copies the project to find the same.
+    stats::reset();
+    let mut other = before.clone();
+    let mut ctx = Ctx::new(&mut other);
+    ctx.edit(|p| {
+        p.pages[at].symbols[0].pos.x += 5.0;
+        Ok(())
+    })
+    .unwrap();
+    assert!(stats::counts().projects_cloned >= 1);
+}
+
+#[test]
+fn a_failing_step_on_named_pages_changes_nothing() {
+    let (mut prj, at) = large();
+    let before = prj.clone();
+    let id = prj.pages[at].id;
+    let mut ctx = Ctx::new(&mut prj);
+    let r: Result<(), String> = ctx.on_pages(&[id])
+        .edit(|p| {
+        p.pages[at].symbols[0].pos.x += 5.0;
+        p.new_id();
+        Err("no".into())
+    });
+    assert_eq!(r, Err("no".to_string()));
+    assert!(ctx.ops().is_empty());
+    drop(ctx);
+    assert_eq!(prj, before);
+}
+
+#[test]
+fn a_step_beside_the_objects_copies_no_pages() {
+    let (mut prj, _) = large();
+    let before = prj.clone();
+    let mut ctx = Ctx::new(&mut prj);
+    stats::reset();
+    ctx.beside_pages().edit(|p| {
+        p.info.name = "Other".into();
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!((stats::counts().projects_cloned, stats::counts().pages_compared), (0, 0));
+    assert_eq!(ctx.ops().len(), 1);
+    let failed: Result<(), String> = ctx.beside_pages().edit(|p| {
+        p.info.name = "Third".into();
+        Err("no".into())
+    });
+    assert!(failed.is_err());
+    assert_eq!(ctx.project().info.name, "Other");
+    ctx.rollback();
+    drop(ctx);
+    assert_eq!(prj, before);
+}
+
+#[cfg(debug_assertions)]
+#[test]
+#[should_panic(expected = "added or removed pages")]
+fn a_step_on_named_pages_that_adds_a_page_breaks_its_scope() {
+    let (mut prj, at) = large();
+    let id = prj.pages[at].id;
+    let mut ctx = Ctx::new(&mut prj);
+    let _: Result<(), String> = ctx.on_pages(&[id]).edit(|p| {
+        let extra = p.pages[0].clone();
+        p.pages.push(extra);
+        Ok(())
+    });
 }
