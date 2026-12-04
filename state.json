@@ -355,7 +355,12 @@
   }
  },
  "returned": {},
- "sick": {},
+ "sick": {
+  "f77001a5422b6ed0b8031ec24bb2b02fd10bbe88": {
+   "at": 1796426370.920609,
+   "lane": "B"
+  }
+ },
  "train": {
   "lane": "B",
   "run": "01f11ef9e7bb",
