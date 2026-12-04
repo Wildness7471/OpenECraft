@@ -46,7 +46,7 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
     let some = |rng: &mut Rng| ids[rng.below(ids.len())];
     let symbols: Vec<u64> = prj.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.id)).collect();
     loop {
-        let op = match rng.below(12) {
+        let op = match rng.below(14) {
             0 => {
                 let id = prj.new_id();
                 let pg = prj.pages[rng.below(prj.pages.len())].id;
@@ -123,6 +123,23 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
                 let mut xref = prj.xref.clone();
                 xref.prefix = format!("/{}", rng.below(5));
                 (xref != prj.xref).then(|| TypedOp::SetField { before: std::sync::Arc::new(FieldValue::xref(prj.xref.clone())), after: std::sync::Arc::new(FieldValue::xref(xref)) })
+            }
+            12 => {
+                let tag = format!("-D{}", rng.below(30));
+                match (prj.device_ids.get(&tag).copied(), rng.below(2)) {
+                    (None, _) => Some(TypedOp::DeviceId { tag, before: None, after: Some(prj.new_id()) }),
+                    (Some(id), 0) => Some(TypedOp::DeviceId { tag, before: Some(id), after: None }),
+                    (Some(id), _) => Some(TypedOp::DeviceId { tag, before: Some(id), after: Some(prj.new_id()) }),
+                }
+            }
+            13 => {
+                let ids: Vec<(String, u64)> = prj.device_ids.iter().map(|(t, i)| (t.clone(), *i)).collect();
+                let new = format!("-D{}", rng.below(60));
+                let free = !prj.device_ids.contains_key(&new) && !prj.devices.contains_key(&new);
+                (!ids.is_empty() && free).then(|| {
+                    let (tag, id) = ids[rng.below(ids.len())].clone();
+                    TypedOp::RenameDevice { id, before: tag, after: new }
+                })
             }
             _ => {
                 let id = some(rng);
@@ -229,12 +246,14 @@ fn ops_serialise_by_name_and_read_back() {
         TypedOp::Reorder { object: 3, parent: 1, from: 0, to: 2 },
         TypedOp::Update { object: 5, page: 1, before: Object::Text(Box::default()), after: Object::Text(Box::default()) },
         TypedOp::Device { tag: "-K1".into(), before: None, after: Some(Box::default()) },
+        TypedOp::DeviceId { tag: "-K1".into(), before: None, after: Some(4) },
+        TypedOp::RenameDevice { id: 4, before: "-K1".into(), after: "-K2".into() },
         TypedOp::PartRow { at: 0, before: None, after: Some(Box::default()) },
         TypedOp::SetField { before: std::sync::Arc::new(FieldValue::wire_colors(false)), after: std::sync::Arc::new(FieldValue::wire_colors(true)) },
         TypedOp::RenameSegment { id: 17, before: "A1".into(), after: "B1".into() },
     ];
     let names: Vec<String> = ops.iter().map(|o| serde_json::to_value(o).unwrap().as_object().unwrap().keys().next().unwrap().clone()).collect();
-    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "part_row", "set_field", "rename_segment"]);
+    assert_eq!(names, ["create", "delete", "set_prop", "move", "reorder", "update", "device", "device_id", "rename_device", "part_row", "set_field", "rename_segment"]);
     let json = serde_json::to_value(&ops[2]).unwrap();
     assert_eq!(json["set_prop"]["prop"], "symbol_pos");
     assert!(json["set_prop"]["before"].get("pos").is_some());

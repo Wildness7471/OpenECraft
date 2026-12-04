@@ -1487,7 +1487,10 @@ pub fn rename_project_cable(prj:&mut Project,id:u64,new:&str)->Result<bool,Strin
         Err(Problem::Released(released))=>return Err(released.refuse()),
         Ok(())=>{}
     }
-    prj.cables[index].tag=new.into();rename_cable(prj,&old,new);
+    prj.cables[index].tag=new.into();
+    // A cable tag is a device tag: its hidden id moves with it, as in `rename_device`.
+    if let Some(i)=prj.device_ids.remove(&old) {prj.device_ids.entry(new.to_string()).or_insert(i);}
+    rename_cable(prj,&old,new);
     Ok(true)
 }
 

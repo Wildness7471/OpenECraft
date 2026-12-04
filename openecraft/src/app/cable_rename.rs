@@ -132,7 +132,7 @@ impl App {
             let result = draft.prepare(&self.session.prj).and_then(|next| locks(&self.remote, &self.session.prj, &next).map(|free| (next, free)));
             match result {
                 Ok((next, free)) if free.is_empty() => {
-                    *self.session.prj.legacy_mut() = next;
+                    self.session.edit(openecraft_core::engine::Origin::Editor, "rename_cable", |prj| *prj = next);
                     if self.editor.cable_target == draft.old { self.editor.cable_target = draft.text.trim().into(); }
                     return;
                 }

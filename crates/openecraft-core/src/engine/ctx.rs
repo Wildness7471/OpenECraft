@@ -89,7 +89,7 @@ impl<'a> Ctx<'a> {
 pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
     let set = |c: super::op::Change| TypedOp::SetField { before: c.before, after: c.after };
     let mut ops = Vec::new();
-    if before.pages != after.pages || before.devices != after.devices || before.parts != after.parts {
+    if before.pages != after.pages || before.devices != after.devices || before.device_ids != after.device_ids || before.parts != after.parts {
         ops = object_ops(before, after).unwrap_or_else(|| {
             let mut whole = Vec::new();
             let field = |b: FieldValue, a: FieldValue| TypedOp::SetField { before: std::sync::Arc::new(b), after: std::sync::Arc::new(a) };
@@ -98,6 +98,9 @@ pub fn diff(before: &Project, after: &Project) -> Vec<TypedOp> {
             }
             if before.devices != after.devices {
                 whole.push(field(FieldValue::devices(before.devices.clone()), FieldValue::devices(after.devices.clone())));
+            }
+            if before.device_ids != after.device_ids {
+                whole.push(field(FieldValue::device_ids(before.device_ids.clone()), FieldValue::device_ids(after.device_ids.clone())));
             }
             if before.parts != after.parts {
                 whole.push(field(FieldValue::parts(before.parts.clone()), FieldValue::parts(after.parts.clone())));
@@ -175,11 +178,11 @@ fn object_ops(before: &Project, after: &Project) -> Option<Vec<TypedOp>> {
         .collect();
     let ops: Vec<TypedOp> = [deletes, reorders, moves, pages, creates, changes, super::tables::table_ops(before, after)].concat();
     // The ops touch only the objects: they are checked on a project of those alone.
-    let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), parts: before.parts.clone(), ..Project::default() };
+    let mut check = Project { pages: before.pages.clone(), devices: before.devices.clone(), device_ids: before.device_ids.clone(), parts: before.parts.clone(), ..Project::default() };
     for op in &ops {
         op.apply(&mut check).ok()?;
     }
-    (check.pages == after.pages && check.devices == after.devices && check.parts == after.parts).then_some(ops)
+    (check.pages == after.pages && check.devices == after.devices && check.device_ids == after.device_ids && check.parts == after.parts).then_some(ops)
 }
 
 #[cfg(test)]
