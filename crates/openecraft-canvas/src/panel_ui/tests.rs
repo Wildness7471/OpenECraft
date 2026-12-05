@@ -3298,7 +3298,8 @@ pub(super) fn field_of_boxes(n: usize) -> scene3d::Scene3d {
             s.faces.push(scene3d::SceneFace { pts, n: 4, normal, color: egui::Color32::GRAY, layer: scene3d::EQUIPMENT, side: None, obj: Some(i), item: Some((0, i as u64)), outline: true, decal: false, pv: None });
         }
     }
-    s.bvh = openecraft_core::parts::bvh::Bvh::build(&s.objects);
+    s.reach = scene3d::reach(&s.objects, &s.faces);
+    s.bvh = openecraft_core::parts::bvh::Bvh::build(&s.reach);
     s
 }
 
@@ -3365,4 +3366,39 @@ fn paint_order_of_overlapping_rectangles_keeps_the_order_of_all_pairs() {
             }
         }
     }
+}
+
+#[test]
+fn a_model_sticking_out_of_its_box_is_painted_over_the_neighbour_it_covers() {
+    // Object 0 is long along the view and nearer to the eye; its far centre puts it first
+    // by distance. Its model sticks out in front of object 1: the item boxes are apart on
+    // the screen, the faces of 0 are not.
+    let face = |pts: [vec3::V3; 4], obj: usize| scene3d::SceneFace {
+        pts,
+        n: 4,
+        normal: [0.0, 0.0, -1.0],
+        color: egui::Color32::GRAY,
+        layer: scene3d::EQUIPMENT,
+        side: None,
+        obj: Some(obj),
+        item: Some((0, obj as u64)),
+        outline: true,
+        decal: false,
+        pv: None,
+    };
+    let front = |x0: f32, x1: f32, y0: f32, y1: f32, z: f32| [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+    let mut scene = scene3d::Scene3d::default();
+    scene.objects = vec![([0.0, 0.0, 0.0], [20.0, 20.0, 400.0]), ([60.0, 0.0, 40.0], [80.0, 20.0, 60.0])];
+    scene.ducts = vec![false, false];
+    scene.faces = vec![face(front(0.0, 20.0, 0.0, 20.0, 0.0), 0), face(front(20.0, 70.0, 5.0, 15.0, 30.0), 0), face(front(60.0, 80.0, 0.0, 20.0, 40.0), 1)];
+    scene.reach = scene3d::reach(&scene.objects, &scene.faces);
+    scene.bvh = openecraft_core::parts::bvh::Bvh::build(&scene.reach);
+    let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(800.0, 600.0));
+    let camera = gpu3d::Camera { eye: [10.0, 10.0, -200.0], right: [1.0, 0.0, 0.0], up: [0.0, 1.0, 0.0], fwd: [0.0, 0.0, 1.0], f: 1000.0 };
+    let screen = |(lo, hi): (vec3::V3, vec3::V3)| view3d::screen_rect(&camera, rect, lo, hi).unwrap();
+    assert!(!screen(scene.objects[0]).intersects(screen(scene.objects[1])), "the item boxes are apart");
+    assert!(screen(scene.reach[0]).intersects(screen(scene.objects[1])));
+    let prims = view3d::project(&scene, &camera, rect, 1.0, false);
+    let at = |obj: u64| prims.iter().position(|p| matches!(p, view3d::Prim::Face { item: Some((0, o)), .. } if *o == obj)).unwrap();
+    assert!(at(1) < at(0), "object 1 is painted before the model of object 0 that covers it");
 }

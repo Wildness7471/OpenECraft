@@ -5,17 +5,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 ## [0.1.6] - unreleased
 
-- **Faster 3D view without a graphics card:** the painting order of the equipment only
-  compares boxes that overlap on the screen (zoomed out on 10,000 boxes about 11 ms
-  instead of 420 ms).
-- **Smoother large 3D layouts on the graphics card:** the 3D view draws only the equipment in view
-  (about a fifth to half of the vertices of a 10,000 box field, for a few tens of microseconds on
-  the processor), the picture stays the same.
-- **Faster 3D view when zoomed in on a large panel layout:** the processor drawing of the
-  3D view and the picking of a click leave out the equipment outside the view, found with
-  a bounding volume tree over the boxes (`openecraft_parts::bvh`). In a field of 10 000
-  boxes, a view of a part of it takes 19 ms and the whole field 420 ms. The whole field
-  is still slow (ordering all pairs of boxes), and the graphics card drawing is unchanged. Nothing looks different.
+- **Faster 3D view of large layouts:** both the processor and the graphics card draw
+  only the equipment in view, and a click searches only it for what it picks; zoomed out
+  on 10,000 boxes the processor drawing takes about 11 ms instead of 420 ms. Nothing
+  looks different.
 
 ## [0.1.5] - 2026-12-04
 
