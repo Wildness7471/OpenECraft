@@ -565,15 +565,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   documented shape and may need mapping in the machine's import profile.
 - **Arrow keys in the ribbon:** with the key tips on (Alt or F10), the left and right
   arrow keys move through every ribbon tab, wrapping around at the ends.
-- **Add New in the pane menu:** the three-dot menu of a pane lists the tools that are
-  closed and adds the one picked as a tab beside the pane.
-- **Command line (roadmap 1.17):** the status bar has a command line (Ctrl+Space or
-  Home › Find › Command line). Type the name of any command of the editor (`save_as`,
-  `zoom in`) or a short alias (`l` line, `rec` rectangle, `c` circle, `m` move, `sa`
-  point of the wire or graphic being drawn); a symbol being placed or a part dragged in
-  keeps the snap of its connection points and the grid. Selecting and snapping look only
-  at the items near the pointer through an R-tree of the page, so both stay under 1 ms on
-  a page of 50,000 objects.
 - **Command line (roadmap 1.17):** the status bar has a command line (Ctrl+Shift+K or
   Home › Find › Command line). Type the name of any command of the editor or of a plugin
   (`save_as`, `zoom in`, `align_items`) or a short alias (`l` line, `rec` rectangle, `c` circle, `m` move, `sa`
