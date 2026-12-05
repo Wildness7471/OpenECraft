@@ -150,7 +150,7 @@ impl App {
     /// The project was saved to a file (none: the user cancelled). With files of a
     /// split project that another program changed meanwhile (git), the project is
     /// read again: it then holds their changes next to those just saved.
-    fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
+    pub(super) fn saved(&mut self, ctx: &egui::Context, result: Result<Option<(String, usize)>, String>) {
         match result {
             Ok(Some((path, foreign))) => {
                 self.remember_recent(&path);
