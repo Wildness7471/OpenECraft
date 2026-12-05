@@ -1,4 +1,6 @@
 """Tests of lanes.py on throwaway repositories: a bare origin and one clone per computer."""
+import io
+import json
 import os
 import subprocess
 import tempfile
@@ -36,7 +38,7 @@ class FakeGates:
         return self.check(wt, ["x"])
 
 
-class Lanes(unittest.TestCase):
+class Repos(unittest.TestCase):
     def setUp(self):
         self.old = os.getcwd()
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -98,6 +100,8 @@ class Lanes(unittest.TestCase):
             self.on(name)
             lanes.beat(name)
 
+
+class Lanes(Repos):
     def test_the_strongest_computer_merges_the_branches_of_all_lanes_in_one_run(self):
         self.both_alive()
         self.on("A")
@@ -376,6 +380,151 @@ class Lanes(unittest.TestCase):
                 self.assertIsNone(lanes.hold(lanes.slots() / "1.lock"))
             with lanes.permit("x") as n:
                 self.assertEqual(n, 1)
+
+
+class Develop(Repos):
+    """The train of upstream develop: the bare origin stands in for both GitHub repositories and
+    `gh` is faked; a pull request is a ref refs/pull/<n>/head there."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit("develop", {"dev.rs": "ok\n"})
+        self.prs, self.calls = {}, []
+        for target, value in (("UPSTREAM_URL", str(self.root / "origin")), ("gh", self.fake_gh)):
+            p = mock.patch.object(lanes, target, value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def pr(self, n, files, approved=True, draft=False, state="CLEAN"):
+        self.commit(f"refs/pull/{n}/head", files, base="origin/develop")
+        self.prs[n] = {"number": n, "title": f"PR {n}", "headRefOid": lanes.git("rev-parse", "HEAD"),
+                       "isDraft": draft, "reviewDecision": "APPROVED" if approved else "REVIEW_REQUIRED",
+                       "mergeStateStatus": state, "labels": {"ready"}}
+
+    def fake_gh(self, *args, ok=False):
+        self.calls.append(args)
+        if args[:2] == ("pr", "list"):
+            return json.dumps([{k: v for k, v in p.items() if k != "labels"}
+                               for p in self.prs.values() if "ready" in p["labels"]])
+        n = int(args[2])
+        if args[:2] == ("pr", "edit"):
+            self.prs[n]["labels"].discard("ready")
+        if args[:2] == ("pr", "merge"):
+            assert args[args.index("--match-head-commit") + 1] == self.prs[n]["headRefOid"]
+            lanes.git("fetch", "-q", "origin", f"refs/pull/{n}/head")
+            lanes.git("checkout", "-q", "--detach", "origin/develop")
+            lanes.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{n}", "FETCH_HEAD")
+            lanes.git("push", "-q", "origin", "HEAD:refs/heads/develop")
+            lanes.fetch()
+            del self.prs[n]
+        return subprocess.CompletedProcess(args, 0, "", "") if ok else ""
+
+    def merges(self):
+        return [a[2] for a in self.calls if a[:2] == ("pr", "merge")]
+
+    def on_develop(self, f):
+        lanes.fetch()
+        return lanes.git("cat-file", "-e", f"origin/develop:{f}", ok=True).returncode == 0
+
+    def develop(self, *args, gates=(FakeGates, FakeGates)):
+        def make():
+            made = [g() for g in gates]
+            for g, name in zip(made, ("Windows", "Linux")):
+                g.name = name
+            return made
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            lanes.cmd_develop(*args, make_gates=make)
+        return out.getvalue()
+
+    def test_a_dry_run_shows_the_plan_and_changes_nothing(self):
+        self.pr(1, {"a.rs": "ok"})
+        self.pr(2, {"base.rs": "two\n"})
+        self.pr(3, {"base.rs": "three\n"})
+        self.pr(4, {"d.rs": "ok"}, draft=True)
+        self.pr(5, {"e.rs": "ok"}, approved=False)
+        out = self.develop()
+        self.assertIn("#4 PR 4: is a draft", out)
+        self.assertIn("#5 PR 5: is not approved", out)
+        self.assertIn("#3 is left out: conflicts with develop or a pull request merged before it: base.rs", out)
+        self.assertIn(f"gh pr merge 1 --repo nilres/OpenECraft --merge --match-head-commit {self.prs[1]['headRefOid']}", out)
+        self.assertIn("gh pr merge 2", out)
+        self.assertEqual((self.merges(), [a for a in self.calls if a[1] != "list"]), ([], []))
+        self.assertFalse(self.on_develop("a.rs"))
+        self.assertIn("in the train: nothing", self.develop() if not self.prs.clear() else "")
+
+    def test_the_train_merges_in_order_when_both_gates_pass(self):
+        self.pr(1, {"a.rs": "ok"})
+        self.pr(2, {"b.rs": "ok"})
+        out = self.develop("--go")
+        self.assertEqual(self.merges(), ["1", "2"])
+        self.assertTrue(self.on_develop("a.rs") and self.on_develop("b.rs"))
+        self.assertIn("develop has the tested tree", out)
+        self.assertIsNotNone(lanes.sha("origin/lanes-train/develop"))
+
+    def test_a_pull_request_that_fails_on_linux_is_told_and_left_out(self):
+        class LinuxOnly(FakeGates):
+            def check(self, wt, line):
+                return super().check(wt, line) if self.name == "Linux" else None
+        self.pr(1, {"a.rs": "ok"})
+        self.pr(2, {"b.rs": "bad"})
+        self.pr(3, {"c.rs": "ok"})
+        out = self.develop("--go", gates=(LinuxOnly, LinuxOnly))
+        self.assertIn("Gates failed on Linux", out)
+        comment = next(a for a in self.calls if a[:2] == ("pr", "comment"))
+        self.assertEqual(comment[2], "2")
+        self.assertIn("fails the gates on Linux: test of b.rs", comment[-1])
+        self.assertNotIn("ready", self.prs[2]["labels"])
+        self.assertEqual(self.merges(), ["1", "3"])
+        self.assertFalse(self.on_develop("b.rs"))
+
+    def test_a_pull_request_github_would_refuse_stays_out(self):
+        self.pr(1, {"a.rs": "ok"}, state="BLOCKED")
+        self.pr(2, {"b.rs": "ok"})
+        test = self
+
+        class Threads(FakeGates):
+            def run(self, wt, sick=False):
+                test.prs[2]["mergeStateStatus"] = "BLOCKED"  # a new review thread during the gates
+                return super().run(wt)
+        out = self.develop("--go", gates=(Threads, FakeGates))
+        self.assertIn("#1 PR 1: is blocked on GitHub", out)
+        self.assertIn("#2 PR 2: is blocked on GitHub", out)
+        self.assertEqual(self.merges(), [])
+
+    def test_a_broken_develop_merges_nothing(self):
+        self.commit("develop", {"old.rs": "bad"}, base="origin/develop")
+        self.pr(1, {"a.rs": "ok"})
+        with self.assertRaisesRegex(lanes.Stop, "itself fails"):
+            self.develop("--go")
+        self.assertEqual(self.merges(), [])
+
+    def test_the_linux_gates_run_over_ssh_and_stop_at_a_refused_login(self):
+        g = lanes.RemoteGates.__new__(lanes.RemoteGates)
+        g.target, g.jobs, g.folder, g.docker = self.root, 2, "~/OpenECraft", ""
+        g.ssh = lanes.shlex.split("ssh -i k.pub -o IdentitiesOnly=yes me@host")
+        head = lanes.git("rev-parse", "HEAD")
+        seen = []
+
+        real = subprocess.run
+
+        def run(command, **kw):
+            if command[0] != "ssh":
+                return real(command, **kw)
+            seen.append(command)
+            return subprocess.CompletedProcess(command, 255, b"me@host: Permission denied (publickey).", None)
+        with mock.patch.object(lanes.subprocess, "run", run), mock.patch.object(lanes, "DISK_GB", 0):
+            with self.assertRaisesRegex(lanes.Stop, "not tried again"):
+                g.run(".")
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0][:7], ["ssh", "-o", "BatchMode=yes", "-i", "k.pub", "-o", "IdentitiesOnly=yes"])
+        self.assertIn(f"git checkout -qf --detach {head}", seen[0][-1])
+        self.assertIn("cargo clippy -j 2 --workspace --all-targets", seen[0][-1])
+        g.docker = "lanes-train"
+        with mock.patch.object(lanes.subprocess, "run", run), self.assertRaises(lanes.Stop):
+            g.cargo(".", ["clippy"])
+        self.assertTrue(seen[1][-1].startswith("docker exec lanes-train sh -c "))
+        self.assertIn("cargo clippy", seen[1][-1])
 
 
 if __name__ == "__main__":

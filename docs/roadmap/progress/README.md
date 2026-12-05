@@ -215,6 +215,7 @@ public: the state holds no computer names, paths or logs.
 | `git lanes status` | Who runs trains, the queue, what was merged and what came back with the reason |
 | `git lanes cargo <args>` | **Every** build, test and clippy run of a lane, also by agents. Runs one build per 16 GB of memory at a time, the train's included, and keeps worktrees apart. Plain `cargo run` for a window that stays open |
 | `git lanes update` | Takes the newest script |
+| `git lanes develop [--go]` | The train of upstream `develop` (nilres/OpenECraft), started by hand on the computer that reaches the Linux server: the open pull requests into `develop` labelled `ready`, approved and mergeable on GitHub, oldest first, merged plainly into one branch (`lanes-train/develop` of the fork). The gates run here and in a clone on Linux over ssh (`git config --global openecraft.trainSsh '<ssh program, options, host>'`, `openecraft.trainSshDir <clone>`, optional `openecraft.trainSshJobs`; with `openecraft.trainDocker <container>` the clone is in a container of [../tools/train.Dockerfile](../tools/train.Dockerfile)). Both green: `gh pr merge --merge --match-head-commit` of each in order. Red: bisects, comments on the failing pull request and takes its label. Without `--go` it only shows what it would do |
 
 A train merges the queue in order, keeps both sides of catalogs and `CHANGELOG.md`, runs `tidy`, then the full gates.
 A failing test is run again alone (flaky); if it fails again, the train finds the branch by bisection with only that
