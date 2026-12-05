@@ -26,6 +26,33 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   every command works there and edits stay in step with the main window, which keeps
   the start page when the page was its only document. *Page back to main window* (or
   closing the window) puts it back. Dragging a tab out of the window is not done yet.
+- **Wires between two points of one device** (#404): a wire from one connection point
+  of a device to another of the same device (a link between two auxiliary contacts of a
+  contactor, `-K1:53` – `-K1:83`) was left out of the panel wiring. It is now routed
+  like any other wire, with its length, in the panel wiring report, the wiring
+  checklist and the wire list (once, also where the schematic runs from the one point
+  to the other and back); the 3D routing leaves it out and the 3D views draw it only
+  when it is selected. Wires between two devices on one item (the coils of a valve
+  terminal) are still laid and drawn in 3D. Only the same point drawn twice and points
+  bridged inside the symbol stay without a wire.
+- **Multi-pole single-line EPLAN macros** (#418): a single-line placement names one
+  connection designation per pole and side (`1;2;3;4;5;6` for three poles) on the two
+  points its symbol draws. With a definition `user:eplan-lib:LIBRARY:NUMBER:VARIANT` of
+  the two points it is no longer refused for a different pin count: every point gets one
+  pin per pole in the order of the designations (`1` top, `2` bottom, `3` top, …), so
+  one definition serves every pole count. The designations of the pins on one point are
+  written once, as `1/3/5`, instead of on top of each other (on every symbol), and are
+  placed together (Property placement shows one row for them).
+- **Connection point fields wide enough** (#409): the *Connection points* of the
+  Properties pane showed every designation in a field two characters wide, so `X4.24V`
+  or `X2:15` were cut off. A symbol with one connection point (a device connection
+  point) gets a field as wide as the other fields, wider for a longer designation;
+  with several, each column of the rows of four is as wide as its longest designation,
+  also with the larger spacing of tablet mode.
+- **Plug tag once per row** (#410): plug pins and sockets of one plug placed side by
+  side in a row (same tag, at most 20 mm apart) show the plug tag only at the first of
+  them, like the terminals of a strip; before, every pin and socket wrote it and the tags
+  ran into each other.
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
@@ -68,6 +95,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Add pane in the pane menu:** the three-dot menu of a pane lists the closed panes
   (tools, navigators, Insert center, properties, layout panes), by area as in
   *View › Panes*, and adds the one picked as a tab beside the pane.
+- **The parts server's dashboard no longer runs out of memory:** opening the web page
+  read every part with its 2D and 3D models into memory to draw the dashboard, which a
+  database with large models could not afford; the server was stopped by the system
+  and the page answered with an error. The dashboard now counts the parts one at a
+  time.
 
 ## [0.1.5] - 2026-12-04
 
