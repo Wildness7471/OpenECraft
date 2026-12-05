@@ -14,6 +14,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   counter-clockwise from the right. Window selection (drag from left to right: items
   inside) and crossing selection (from right to left: items touched) were already in the
   page editor and are covered by more tests. Still open: dynamic input at the cursor.
+- **Arrow keys in the ribbon:** with the key tips on (Alt or F10), the left and right
+  arrow keys move through every ribbon tab, wrapping around at the ends.
+- **Add pane in the pane menu:** the three-dot menu of a pane lists the closed panes
+  (tools, navigators, Insert center, properties, layout panes), by area as in
+  *View › Panes*, and adds the one picked as a tab beside the pane.
 
 ## [0.1.5] - 2026-12-04
 
