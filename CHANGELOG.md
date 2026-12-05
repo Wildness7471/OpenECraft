@@ -9,9 +9,10 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   endpoints, midpoints, intersections, perpendicular feet, tangent points and centres of
   wires, lines, polylines, circles, arcs and the connection points of symbols, with a marker
   and the name of the snap at the pointer (perpendicular and tangent start from the last
-  point of the wire or graphic being drawn). Selecting and snapping look only at the items
-  near the pointer through an R-tree of the page, so both stay under 1 ms on a page of
-  50,000 objects.
+  point of the wire or graphic being drawn); a symbol being placed or a part dragged in
+  keeps the snap of its connection points and the grid. Selecting and snapping look only
+  at the items near the pointer through an R-tree of the page, so both stay under 1 ms on
+  a page of 50,000 objects.
 
 ## [0.1.5] - 2026-12-04
 

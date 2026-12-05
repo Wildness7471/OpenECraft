@@ -400,6 +400,7 @@ Cards without station: {}	Karten ohne Station: {}	Cartes sans station : {}	Tarje
 Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
 Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wandleuchten	Plafonniers, spots encastrés et appliques	Luminarias de techo, downlights y apliques
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
+Centre	Mitte	Centre	Centro
 Centre curve	Mittellinie	Ligne médiane	Línea central
 Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
@@ -2735,9 +2736,9 @@ Slots	Steckplätze	Emplacements	Slots
 Smallest cross-section of control circuits	Kleinster Querschnitt von Steuerstromkreisen	Section minimale des circuits de commande	Sección mínima de los circuitos de mando
 Smallest cross-section of power circuits	Kleinster Querschnitt von Hauptstromkreisen	Section minimale des circuits de puissance	Sección mínima de los circuitos de potencia
 Smallest room	Kleinster Raum	Plus petite pièce	Sala más pequeña
-Snap to the centre of circles, arcs and ellipses	Fängt am Mittelpunkt von Kreisen, Bögen und Ellipsen	S'accroche au centre des cercles, arcs et ellipses	Se ajusta al centro de círculos, arcos y elipses
+Snap to the centre of circles, arcs and ellipses	Fängt am Zentrum von Kreisen, Bögen und Ellipsen	S'accroche au centre des cercles, arcs et ellipses	Se ajusta al centro de círculos, arcos y elipses
 Snap to the ends of wires, lines and arcs and to connection points	Fängt an den Enden von Leitungen, Linien und Bögen und an Anschlusspunkten	S'accroche aux extrémités des fils, lignes et arcs et aux points de connexion	Se ajusta a los extremos de cables, líneas y arcos y a los puntos de conexión
-Snap to the middle of wires, lines and arcs	Fängt an der Mitte von Leitungen, Linien und Bögen	S'accroche au milieu des fils, lignes et arcs	Se ajusta al centro de cables, líneas y arcos
+Snap to the middle of wires, lines and arcs	Fängt am Mittelpunkt von Leitungen, Linien und Bögen	S'accroche au milieu des fils, lignes et arcs	Se ajusta al punto medio de cables, líneas y arcos
 Snap to the point where a line from the last point meets a wire or line at a right angle	Fängt an dem Punkt, an dem eine Linie vom letzten Punkt im rechten Winkel auf eine Leitung oder Linie trifft	S'accroche au point où une ligne issue du dernier point rencontre un fil ou une ligne à angle droit	Se ajusta al punto donde una línea desde el último punto encuentra un cable o una línea en ángulo recto
 Snap to the point where a line from the last point touches a circle or arc	Fängt an dem Punkt, an dem eine Linie vom letzten Punkt einen Kreis oder Bogen berührt	S'accroche au point où une ligne issue du dernier point touche un cercle ou un arc	Se ajusta al punto donde una línea desde el último punto toca un círculo o un arco
 Snap to where wires, lines, circles and arcs cross	Fängt dort, wo sich Leitungen, Linien, Kreise und Bögen schneiden	S'accroche là où les fils, lignes, cercles et arcs se croisent	Se ajusta donde se cruzan cables, líneas, círculos y arcos

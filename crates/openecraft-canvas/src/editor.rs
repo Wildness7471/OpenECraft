@@ -173,7 +173,7 @@ enum Drag {
     Turn { turning: grips::Turning, start: f32, deg: f32 },
 }
 
-type PageIndexKey = (u64, u64, [usize; 10]);
+type PageIndexKey = (u64, u64, Option<u64>, [usize; 10]);
 
 struct SnapCache {
     page: usize,
@@ -713,6 +713,10 @@ pub struct Editor {
     pub snap_found: Option<Snap>,
     /// Analysis of the frame shown last: tells when `page_index` is out of date.
     index_analysis: Option<u64>,
+    /// The frame shown last while an edit may not be committed yet (pointer down, a
+    /// field with the focus, a drag): the analysis stays the same then, so `page_index`
+    /// is built afresh once a frame.
+    index_frame: Option<u64>,
     page_index: Mutex<Option<(PageIndexKey, Arc<PageIndex>)>>,
     /// The user's keyboard shortcuts.
     pub shortcuts: crate::shortcuts::Shortcuts,
@@ -786,6 +790,7 @@ impl Default for Editor {
             snap_kinds: SnapKinds::default(),
             snap_found: None,
             index_analysis: None,
+            index_frame: None,
             page_index: Mutex::new(None),
             text_proto: None,
             place_once: None,
@@ -1217,14 +1222,15 @@ impl Editor {
     }
 
     /// The spatial index of page `page_i`: kept while the analysis of the project, the
-    /// page and the number of its items stay the same, built afresh for every call
-    /// when no analysis is known.
+    /// page and the number of its items stay the same (and, while an edit may not be
+    /// committed yet, the frame), built afresh for every call when no analysis is known.
     fn page_index(&self, prj: &Project, page_i: usize) -> Arc<PageIndex> {
         let page = &prj.pages[page_i];
         let Some(analysis) = self.index_analysis else { return Arc::new(PageIndex::of_page(prj, page_i)) };
         let key = (
             page.id,
             analysis,
+            self.index_frame,
             [page.texts.len(), page.symbols.len(), page.cable_defs.len(), page.conn_defs.len(), page.junctions.len(), page.wires.len(), page.dimensions.len(), page.shapes.len(), page.structure_boxes.len(), page.images.len()],
         );
         let mut cache = self.page_index.lock().unwrap_or_else(|e| e.into_inner());
@@ -1428,10 +1434,15 @@ impl Editor {
         });
         let drop_hover = resp.dnd_hover_payload::<PlacePayload>().is_some() || resp.dnd_hover_payload::<PartDrag>().is_some();
         self.index_analysis = Some(an.id);
+        // The front ends commit an edit (and analyse it) only when the pointer is up and
+        // no field has the focus; until then the items may change under the same analysis.
+        let editing = ui.input(|i| i.pointer.any_down()) || ui.memory(|m| m.focused().is_some()) || self.busy();
+        self.index_frame = editing.then(|| ui.ctx().cumulative_pass_nr());
         self.snap_found = None;
         let needs_snap = !self.tool.is_review() && (self.tool != Tool::Select || resp.clicked_by(PointerButton::Primary) || drop_hover);
         let snapped = if needs_snap {
-            world.map(|w| self.snap_pointer(prj, page_i, an.id, w, placing))
+            // A part dragged in is placed at its origin: no object snaps either.
+            world.map(|w| if resp.dnd_hover_payload::<PartDrag>().is_some() { self.grid_snap_pointer(prj, page_i, an.id, w, placing) } else { self.snap_pointer(prj, page_i, an.id, w, placing) })
         } else {
             None
         };
@@ -2255,10 +2266,11 @@ impl Editor {
     /// Where the pointer at `w` snaps: to the grid or an invisible grid line. A symbol
     /// being `placing` (by the tool, or dragged in unturned) snaps from its connection
     /// points instead, so they land on such lines; a device connection point snaps
-    /// itself, onto the outline of its box.
+    /// itself, onto the outline of its box. Otherwise the object snaps that are on
+    /// come first; a symbol being placed keeps the snap of its pins.
     fn snap_pointer(&mut self, prj: &Project, page_i: usize, analysis: u64, w: P, placing: Option<(&str, bool)>) -> P {
         let grid_point = self.grid_snap_pointer(prj, page_i, analysis, w, placing);
-        if self.snap_kinds.is_empty() {
+        if self.snap_kinds.is_empty() || placing.is_some() {
             return grid_point;
         }
         let from = self.wire_start.or(self.pts.last().copied());

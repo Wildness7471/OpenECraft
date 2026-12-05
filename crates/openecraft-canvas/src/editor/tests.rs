@@ -1673,6 +1673,56 @@ fn object_snaps_pull_the_pointer_onto_points_of_the_drawing_when_on() {
     assert_eq!(ed.snap_pointer(&prj, 0, 1, p(100.0, 100.0), None), p(100.0, 100.0), "nothing near: the grid");
 }
 
+/// Review of #429: a symbol being placed snaps from its connection points (they land on
+/// the grid and on the snap lines of wire ends); object snaps do not move its origin.
+#[test]
+fn object_snaps_leave_the_pin_snap_of_a_symbol_being_placed() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 1, a: p(10.3, 20.7), b: p(50.3, 20.7), ..Default::default() });
+    let mut ed = Editor::default();
+    let near_midpoint = p(30.0, 21.0);
+    let by_pins = ed.snap_pointer(&prj, 0, 1, near_midpoint, Some(("coil", true)));
+    ed.snap_kinds = SnapKinds::default().toggled(SnapKind::Midpoint).toggled(SnapKind::Endpoint).toggled(SnapKind::Intersection);
+    for placing in [Some(("coil", true)), Some(("coil", false)), Some(("no", true))] {
+        let off = { let mut plain = Editor::default(); plain.snap_pointer(&prj, 0, 1, near_midpoint, placing) };
+        assert_eq!(ed.snap_pointer(&prj, 0, 1, near_midpoint, placing), off, "{placing:?}");
+        assert_eq!(ed.snap_found, None, "no snap marker while placing");
+    }
+    assert_eq!(ed.snap_pointer(&prj, 0, 1, near_midpoint, Some(("coil", true))), by_pins);
+    assert_ne!(by_pins, p(30.3, 20.7), "the origin is not pulled onto the midpoint");
+    // Without a symbol the snap still applies.
+    assert_eq!(ed.snap_pointer(&prj, 0, 1, near_midpoint, None), p(30.3, 20.7));
+}
+
+/// Review of #429: an edit that is not committed yet keeps the analysis (the pointer is
+/// down or a field has the focus); hits still find the items where they are now.
+#[test]
+fn hits_follow_an_edit_not_committed_yet() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 1, a: p(10.0, 10.0), b: p(50.0, 10.0), ..Default::default() });
+    let idx = Index::build(&prj);
+    let an = Analysis::build(&prj);
+    let mut ed = Editor::default();
+    let run = |ed: &mut Editor, prj: &mut Project, events: Vec<Event>| {
+        let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            ed.ui(ui, prj, 0, &idx, &an);
+        });
+        out.textures_delta.clear();
+    };
+    run(&mut ed, &mut prj, vec![]);
+    assert_eq!(ed.hit(&prj, 0, p(30.0, 10.0)), Some(1));
+    // The pointer goes down; meanwhile the wire moves (as a field of the properties
+    // would move it) without a new analysis.
+    run(&mut ed, &mut prj, vec![Event::PointerMoved(pos2(1190.0, 790.0)), button(pos2(1190.0, 790.0), true)]);
+    prj.pages[0].wires[0].a = p(10.0, 80.0);
+    prj.pages[0].wires[0].b = p(50.0, 80.0);
+    run(&mut ed, &mut prj, vec![]);
+    assert_eq!(ed.hit(&prj, 0, p(30.0, 80.0)), Some(1), "found where it is now");
+    assert_eq!(ed.hit(&prj, 0, p(30.0, 10.0)), None, "not where it was");
+}
+
 #[test]
 fn hit_test_on_a_page_of_50000_objects_stays_under_1_ms() {
     let mut prj = Project::default();
