@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = mitoitustehon tyypillinen arvo
 0: no wrapping	0: ei rivitystä
 1 cable duct	1 johtokouru
+1 connection drawn automatically	1 yhteys piirretty automaattisesti
 1 device	1 laite
 1 door	1 ovi
 1 project on the server	1 projekti palvelimella

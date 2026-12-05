@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = 定格容量の標準値
 0: no wrapping	0: 折り返しなし
 1 cable duct	配線ダクト 1
+1 connection drawn automatically	1 件の接続を自動的に描画しました
 1 device	デバイス 1
 1 door	ドア 1
 1 project on the server	サーバー上のプロジェクト: 1 件

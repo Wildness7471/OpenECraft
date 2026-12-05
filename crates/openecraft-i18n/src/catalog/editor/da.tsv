@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = typisk værdi for mærkeeffekten
 0: no wrapping	0: ingen ombrydning
 1 cable duct	1 kabelkanal
+1 connection drawn automatically	1 forbindelse tegnet automatisk
 1 device	1 enhed
 1 door	1 dør
 1 project on the server	1 projekt på serveren

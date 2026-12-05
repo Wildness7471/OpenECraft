@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = 额定功率的典型值
 0: no wrapping	0：不换行
 1 cable duct	1 条线槽
+1 connection drawn automatically	已自动绘制 1 个连接
 1 device	1 个设备
 1 door	1 扇门
 1 project on the server	服务器上有 1 个项目

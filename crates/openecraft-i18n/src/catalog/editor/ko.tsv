@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = 정격 용량의 일반값
 0: no wrapping	0: 줄 바꿈 없음
 1 cable duct	케이블 덕트 1개
+1 connection drawn automatically	연결 1개가 자동으로 그려짐
 1 device	장치 1개
 1 door	문 1개
 1 project on the server	서버에 프로젝트 1개

@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = valore tipico della potenza nominale
 0: no wrapping	0: nessun a capo
 1 cable duct	1 canalina
+1 connection drawn automatically	1 collegamento disegnato automaticamente
 1 device	1 dispositivo
 1 door	1 porta
 1 project on the server	1 progetto sul server

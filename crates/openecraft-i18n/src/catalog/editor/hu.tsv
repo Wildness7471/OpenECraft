@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = a névleges teljesítményhez tartozó tipikus érték
 0: no wrapping	0: nincs tördelés
 1 cable duct	1 kábelcsatorna
+1 connection drawn automatically	1 összeköttetés automatikusan megrajzolva
 1 device	1 készülék
 1 door	1 ajtó
 1 project on the server	1 projekt a kiszolgálón

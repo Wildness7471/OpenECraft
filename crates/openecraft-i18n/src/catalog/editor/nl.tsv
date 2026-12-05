@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = typische waarde voor het nominale vermogen
 0: no wrapping	0: geen tekstterugloop
 1 cable duct	1 kabelgoot
+1 connection drawn automatically	1 verbinding automatisch getekend
 1 device	1 apparaat
 1 door	1 deur
 1 project on the server	1 project op de server

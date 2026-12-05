@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = anma gücünün tipik değeri
 0: no wrapping	0: kaydırma yok
 1 cable duct	1 kablo kanalı
+1 connection drawn automatically	1 bağlantı otomatik olarak çizildi
 1 device	1 cihaz
 1 door	1 kapı
 1 project on the server	Sunucuda 1 proje

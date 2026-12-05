@@ -35,6 +35,7 @@
 0 = typical value of the rated power	0 = valoare tipică pentru puterea nominală
 0: no wrapping	0: fără rupere a rândurilor
 1 cable duct	1 canal de cablu
+1 connection drawn automatically	1 conexiune desenată automat
 1 device	1 aparat
 1 door	1 ușă
 1 project on the server	1 proiect pe server
