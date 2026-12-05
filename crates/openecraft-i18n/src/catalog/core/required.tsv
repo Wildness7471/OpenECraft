@@ -709,7 +709,6 @@ Fluid power and process	Fluidtechnik und Verfahrenstechnik	Fluidique et procéd�
 Fluid power settings	Fluidtechnik-Einstellungen	Paramètres de fluidique	Ajustes de fluídica
 Flush-mounted in the floor	Unterputz im Fußboden	Encastré dans le sol	Empotrado en el suelo
 Flush-mounted in the wall	Unterputz in der Wand	Encastré dans le mur	Empotrado en la pared
-Foot (length)	Fuß	Pied	Pie
 Foot switch NC	Fußschalter Öffner	Interrupteur à pédale NF	Interruptor de pedal NC
 Foot switch NO	Fußschalter Schließer	Interrupteur à pédale NO	Interruptor de pedal NA
 Foot switch NO (NFPA)	Fußschalter Schließer (NFPA)	Interrupteur à pied NO (NFPA)	Interruptor de pie NA (NFPA)
@@ -795,7 +794,6 @@ Generic digital output module 8 channels	Generische Digitalausgabebaugruppe 8 Ka
 Generic function	Allgemeine Funktion	Fonction générique	Función genérica
 Generic parts where the chosen manufacturer has none: {}	Generische Artikel, wo der gewählte Hersteller keinen hat: {}	Articles génériques là où le fabricant choisi n'en a pas : {}	Artículos genéricos donde el fabricante elegido no tiene ninguno: {}
 Gram	Gramm	Gramme	Gramo
-Graphic	Grafik	Graphique	Gráfico
 Graphic (no electrical function)	Grafik (ohne elektrische Funktion)	Graphique (sans fonction électrique)	Gráfico (sin función eléctrica)
 Graphics A4 portrait	Grafik A4 hoch	Graphique A4 portrait	Gráfico A4 vertical
 Greenline	Greenline	Greenline	Greenline
@@ -956,6 +954,7 @@ Intermediate switch, manually operated	Kreuzschalter, handbetätigt	Permutateur,
 Internal	Intern	Interne	Interno
 Internal target	Internes Ziel	Cible interne	Destino interno
 Internal wired	Intern verdrahtet	Câblé interne	Cableado interno
+International foot	Fuß	Pied	Pie
 Interruption point '{}' has no counterpart	Unterbrechungspunkt '{}' hat keine Gegenstelle	Le point d'interruption '{}' n'a pas de correspondant	El punto de interrupción '{}' no tiene contraparte
 Invalid bend {}	Ungültige Biegung {}	Pliage invalide {}	Doblez no válido {}
 Invalid configuration: {}	Ungültige Konfiguration: {}	Configuration invalide : {}	Configuración no válida: {}
@@ -1145,6 +1144,7 @@ Message levels	Meldungsstufen	Niveaux des messages	Niveles de mensajes
 Metal cable carrier	Metallischer Kabelträger	Support de câbles métallique	Soporte de cables metálico
 Meter	Messgerät	Appareil de mesure	Instrumento de medida
 Meter cabinet	Zählerschrank	Armoire de comptage	Armario de contadores
+Meters, current transformers and drives in the main circuit	Messgeräte, Stromwandler und Antriebe im Hauptstromkreis	Appareils de mesure, transformateurs de courant et variateurs dans le circuit principal	Medidores, transformadores de corriente y accionamientos en el circuito principal
 Metre	Meter	Mètre	Metro
 Metric horsepower	Pferdestärke (metrisch)	Cheval-vapeur (métrique)	Caballo de vapor (métrico)
 Milliampere	Milliampere	Milliampère	Miliamperio
@@ -1152,7 +1152,6 @@ Millibar	Millibar	Millibar	Milibar
 Millimetre	Millimeter	Millimètre	Milímetro
 Millisecond	Millisekunde	Milliseconde	Milisegundo
 Millivolt	Millivolt	Millivolt	Milivoltio
-Meters, current transformers and drives in the main circuit	Messgeräte, Stromwandler und Antriebe im Hauptstromkreis	Appareils de mesure, transformateurs de courant et variateurs dans le circuit principal	Medidores, transformadores de corriente y accionamientos en el circuito principal
 Minimum ambient temperature	Minimale Umgebungstemperatur	Température ambiante minimale	Temperatura ambiente mínima
 Minimum bending radius	Minimaler Biegeradius	Rayon de courbure minimal	Radio de curvatura mínimo
 Minimum clearance	Mindestabstand	Distance minimale	Distancia mínima
