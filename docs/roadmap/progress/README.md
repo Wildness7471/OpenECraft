@@ -23,6 +23,10 @@ The history before the lanes (PRs #3 to #39) is in [../progress.md](../progress.
 
 Every lane rereads this README now and acts on its part before its next claim or train:
 
+- **New 2026-12-03: upstream issues mapped, with owners** ([../upstream.md](../upstream.md)). Check it before a claim: issues with an upstream owner are not built by the lanes; 6.1
+  (simulation) and 4.9 (mounting planes) are built upstream and not by the lanes, and the bugs under "Fix on master"
+  are left to upstream contributors.
+
 - **New 2026-12-03: decisions D-R1 to D-R10** ([review of the plan](../decisions.md#d-r)). Read them before the next
   claim: convert as you touch it instead of the spine (D-R3), the file lease on shares (D-R2), the merge analysis
   3.31 (D-R1), undo across sessions in 3.15 (D-R4), no opening of newer projects (D-R5), the later wave 6.19 (D-R7),
