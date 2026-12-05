@@ -889,7 +889,7 @@ fn the_arrangement_entries_reach_svg_and_dxf_like_the_screen() {
         let drawn = after.iter().find(|l| l.contains("font-weight=\"bold\"")).unwrap_or_else(|| panic!("{text}: {after:?}"));
         assert!(drawn.contains("scale(0.800 1)"), "{drawn}");
     }
-    let (before, after) = (crate::dxf::pages_dxf_with(&plain, &Analysis::build(&plain), &[0]), crate::dxf::pages_dxf_with(&arranged, &Analysis::build(&arranged), &[0]));
+    let (before, after) = (crate::dxf::pages_dxf_with(&plain, &Analysis::build(&plain), &[0], true), crate::dxf::pages_dxf_with(&arranged, &Analysis::build(&arranged), &[0], true));
     assert!(!before.contains("7\nMONO\n") && after.contains("7\nMONO\n"));
     assert!(after.contains("41\n0.800\n"));
 }
