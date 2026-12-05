@@ -5,6 +5,10 @@ The roadmap is built on three computers at once, each running one **lane**. They
 folder on branch `docs/architecture-first` (state and notes). The maintainer approved code pull requests and merges
 into `arch/next` and asked to continue as if the target architecture were approved.
 
+These notes, `progress.md` and `docs/roadmap/tools` live only on this branch of the fork: upstream `develop` carries
+none of them (nilres/OpenECraft#484 and its follow-up). The rules every contributor follows on `develop` are in
+AGENTS.md, the JSON store rules in ADR 0015, the questions for the maintainer in `decisions.md`.
+
 | Lane | File | Owns | When blocked, takes |
 | --- | --- | --- | --- |
 | A | [lane-a.md](lane-a.md) | [2.3](../plans/2-3-operations.md) to its last pull request, then [1.2](../phase-1-speed.md#1-2), [2.5](../phase-2-object-model.md#2-5) and [1.3](../phase-1-speed.md#1-3) (2026-12-03; [2.4](../plans/2-4-incremental-queries.md) A2 to C3 are merged); [2.45](../phase-2-object-model.md#2-45) (split of `openecraft-core`) and [2.46](../phase-2-object-model.md#2-46) (panes without `&mut App`), taken over from lane D | Phase-2 items on queries, the navigator and commands |
