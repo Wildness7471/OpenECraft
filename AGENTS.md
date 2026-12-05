@@ -299,7 +299,7 @@ violations. Do not weaken or delete that test to make a change pass.
   by a comment or by assigning it, before the work begins.
 - Open a draft pull request into `develop` with the label `agent` on the first day: one roadmap
   item per pull request, its description saying what was tested.
-- Request the review of one of the other contributors (jessenic or elecktrikgenie, in turn).
+- Request the review of another contributor, a different one in turn.
 - The merge train (`docs/roadmap/tools/lanes.py develop`) batches the approved pull requests
   labelled `ready` and runs the full checks above on Windows and Linux before it merges them.
 - `master` is merged into `develop` once a week.
