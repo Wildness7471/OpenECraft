@@ -135,6 +135,9 @@ struct ShellState {
     dirty: bool,
     /// No project was open (File › Close project) when the app was closed.
     closed: bool,
+    /// The unsaved changes were discarded when the app was closed: the autosaved
+    /// project is not kept open behind File › Start at the next start.
+    discarded: bool,
     /// The editor was started once.
     started: bool,
     workspace: String,
@@ -203,6 +206,7 @@ impl Default for ShellState {
             tablet_once: false,
             dirty: false,
             closed: false,
+            discarded: false,
             started: false,
             workspace: "schematic".into(),
             docks: Vec::new(),
@@ -941,23 +945,26 @@ impl App {
         if system_title_bar {
             self.keep_system_title_bar();
         }
+        // Changes discarded when the app was closed are not unsaved work to keep.
+        let discarded = std::mem::take(&mut self.shell.discarded);
         match (file, self.link.take()) {
             (Some(path), _) => self.open_at_start(crate::startup::Target::File(path)),
             (None, Some(project)) => self.open_at_start(crate::startup::Target::Server(project)),
-            (None, None) => self.apply_startup(),
+            (None, None) => self.apply_startup(discarded),
         }
         self.remote.restore_sign_in();
         self
     }
 
-    fn apply_startup(&mut self) {
+    fn apply_startup(&mut self, discarded: bool) {
         use crate::startup::Action;
+        let unsaved = self.session.dirty() && !discarded;
         match crate::startup::plan(&self.shell.startup, self.session.file_name.as_deref(), self.recovery.as_ref()) {
             Action::Keep => {}
             Action::ShowStart => {
                 // Unsaved work of the last session stays open behind File › Start;
                 // otherwise no project is open until one is chosen there.
-                if self.session.dirty() {
+                if unsaved {
                     self.backstage = Some(crate::ribbon::Page::Start);
                     self.remote.list();
                 } else {
@@ -966,7 +973,7 @@ impl App {
             }
             Action::ShowServer => {
                 // Unsaved work of the last session stays; otherwise no project of it is open.
-                if !self.session.dirty() {
+                if !unsaved {
                     self.replace_project(self.new_project(), None);
                 }
                 self.show_pane(Pane::Tool(ToolPane::ProjectServer));
@@ -1081,6 +1088,8 @@ impl App {
                 self.activate(crate::projects::MAIN);
                 self.updater.restart = restart;
                 if self.shutdown.is_none() {
+                    // Unsaved changes here were discarded in the dialog.
+                    self.shell.discarded = self.session.dirty();
                     self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &self.parts_db, &self.macro_lib, ctx));
                 }
             }
