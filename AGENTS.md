@@ -314,7 +314,7 @@ violations. Do not weaken or delete that test to make a change pass.
 - Commit only when asked. Use an imperative summary line and a short body listing
   the changes.
 - Never commit IDE folders (`.idea/` is ignored) or build output (`target/`, `dist/`).
-- On the development branch `arch/next`, a user-visible change adds a fragment
+- On `develop`, a user-visible change adds a fragment
   `changelog.d/<branch-key>.md` instead of editing `CHANGELOG.md`;
   `python changelog.d/assemble.py` moves the fragments into `CHANGELOG.md` before a
   release (`changelog.d/README.md`).
