@@ -1,4 +1,4 @@
-//! The built-in exports that need this crate (PDF, DWG and the exchange files of the panel layout
+//! The built-in exports that need this crate (PDF, DXF and DWG and the exchange files of the panel layout
 //! and the harnesses in 3D, SolidCraft among them) as registry entries ([`Exporter`]). [`builtin`] is the whole list of
 //! `openecraft_core::exporters::builtin` with them at their places in File › Export.
 
@@ -9,6 +9,7 @@ use openecraft_i18n::tr_const;
 
 const FILE: Param = optional("file", Kind::Str, tr_const!("File name written into the file header"));
 const PDFA: Param = optional("pdfa", Kind::Bool, tr_const!("PDF/A-3b for archiving (fonts embedded, XMP metadata, sRGB output intent)"));
+const SHEETS: Param = optional("sheets", Kind::Bool, tr_const!("A paper space layout per page (AutoCAD 2004) instead of the pages side by side in model space"));
 const LAYERS: Param = optional("layers", Kind::Bool, tr_const!("Layers a viewer can switch (one per drawing layer or kind of line)"));
 
 fn file_name<'a>(a: &'a Args, default: &'a str) -> &'a str {
@@ -18,6 +19,7 @@ fn file_name<'a>(a: &'a Args, default: &'a str) -> &'a str {
 /// The entries of this crate with the entry of the core list each follows.
 const PLACES: &[(&str, &str)] = &[
     ("pdf", "html"),
+    ("dxf", "pdf"),
     ("dwg", "dxf"),
     ("harness_gltf", "wire_rittal"),
     ("harness_jt", "harness_gltf"),
@@ -37,7 +39,14 @@ fn entries() -> Vec<Exporter> {
         let options = crate::pdf::Options { pdfa: a.flag("pdfa"), layers: a.flag("layers"), output: output(a)? };
         Ok(crate::pdf::document_pages_with(prj, an, &openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?, options))
     }))
-    .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT], |prj, an, a| crate::dwg::pages_dwg_with(prj, an, &pages(prj, a)?).map(Export::Binary))
+    .exporter_with("dxf", tr_const!("DXF drawing"), "dxf", false, vec![PAGE_OPT, SHEETS], text(|prj, an, a| {
+        let pages = pages(prj, a)?;
+        if a.flag("sheets") { crate::dwg::sheets_dxf(prj, an, &pages) } else { Ok(openecraft_core::dxf::pages_dxf_with(prj, an, &pages)) }
+    }))
+    .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT, SHEETS], |prj, an, a| {
+        let pages = pages(prj, a)?;
+        if a.flag("sheets") { crate::dwg::sheets_dwg(prj, an, &pages) } else { crate::dwg::pages_dwg_with(prj, an, &pages) }.map(Export::Binary)
+    })
     .exporter_with("harness_gltf", tr_const!("Harnesses in 3D (glTF)"), "gltf", false, vec![HARNESSES], text(|prj, an, a| {
         with_harnesses(prj)?;
         crate::export3d::harness_gltf(prj, an, a.str("harness"))
