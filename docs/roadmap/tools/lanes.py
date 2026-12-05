@@ -15,6 +15,10 @@ the branch is the lock. The fork is public: the state holds no computer names, p
   lanes.py status           who runs trains, the queue, what came back
   lanes.py cargo <args>     every cargo build and test of a lane: waits for a free build permit of
                             this computer and never mixes the code of two worktrees
+  lanes.py develop [--go]   the train of nilres/OpenECraft develop: the approved pull requests
+                            labelled `ready`, oldest first, in one train branch; the gates here
+                            and on Linux over ssh, then `gh pr merge` of each in order. Without
+                            --go it only shows what it would do
 
 Needs Python 3.9, git, gh and cargo-nextest. Tests: python test_lanes.py
 """
@@ -23,6 +27,7 @@ import json
 import os
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -32,6 +37,8 @@ import uuid
 from pathlib import Path
 
 STATE, TARGET, REPO = "lane-coord", "arch/next", "Wildness7471/OpenECraft"
+UPSTREAM, DEVELOP, LABEL, TRAIN = "nilres/OpenECraft", "develop", "ready", "lanes-train/develop"
+UPSTREAM_URL, FORK_URL = f"https://github.com/{UPSTREAM}.git", f"https://github.com/{REPO}.git"
 DOCS = "origin/docs/architecture-first"
 VERSION = 1  # of the state; a computer with an older script stops
 RUN = uuid.uuid4().hex[:12]  # this process, so that two of one lane are told apart
@@ -54,6 +61,7 @@ SQL = re.compile(r"\b(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|\bIN
                  r"|\bPRAGMA\s+user_version", re.I)
 STORE = re.compile(r"\brusqlite\b|\bSqliteStore\b|\bopenecraft[_-]store[_-]sqlite\b")
 WAIVER = re.compile(r"^Storage-pause:[ \t]*(\S.*)$", re.M)
+HANG = '[profile.default]\nslow-timeout = { period = "60s", terminate-after = 20 }\n'
 FAILED = re.compile(r"^\s+(?:FAIL|TIMEOUT|SIG\w+|ABORT)\s+\[[^\]]*\]\s+(?:\(\s*\d+/\d+\)\s+)?(\S+)\s+(\S+)\s*$", re.M)
 
 
@@ -236,11 +244,11 @@ def storage_pause(base, tip):
     return found
 
 
-def worktree():
+def worktree(name="lanes-train", ref=f"origin/{TARGET}"):
     root = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).parent
-    path = root / ".claude" / "worktrees" / "lanes-train"
+    path = root / ".claude" / "worktrees" / name
     if not path.exists():
-        git("worktree", "add", "-q", "--detach", str(path), f"origin/{TARGET}")
+        git("worktree", "add", "-q", "--detach", str(path), ref)
     return path
 
 
@@ -250,10 +258,11 @@ def checkout(wt, ref):
     git("checkout", "-q", "--force", "--detach", ref, cwd=wt)
 
 
-def build(wt, queue, tidy):
-    """Merges the queue onto arch/next. Returns the steps [(branch, commit)], where the first
-    is the base, and the branches that conflict with their files."""
-    checkout(wt, f"origin/{TARGET}")
+def build(wt, queue, tidy, base=f"origin/{TARGET}", into=TARGET):
+    """Merges the queue onto `base`. Returns the steps [(branch, commit)], where the first is the
+    base, and the branches that conflict with their files. Without `tidy` the merges are plain,
+    as GitHub merges a pull request, so the tested tree is the one it will make."""
+    checkout(wt, base)
     steps, bad = [(None, git("rev-parse", "HEAD", cwd=wt))], {}
     for branch, entry in queue:
         # A branch built on another one brings its code along, so it waits for it.
@@ -262,12 +271,12 @@ def build(wt, queue, tidy):
         if missing:
             bad[branch] = ["builds on " + ", ".join(missing) + ", which is not merged"]
             continue
-        paused = storage_pause(steps[0][1], entry["sha"])
+        paused = tidy and storage_pause(steps[0][1], entry["sha"])
         if paused:
             bad[branch] = ["storage pause (decision 0.18): " + "; ".join(paused)]
             continue
-        r = git(*merge_config(), "merge", "-q", "--no-ff", "-m", f"Merge {branch} into {TARGET}", entry["sha"],
-                cwd=wt, ok=True)
+        r = git(*(merge_config() if tidy else []), "merge", "-q", "--no-ff", "-m", f"Merge {branch} into {into}",
+                entry["sha"], cwd=wt, ok=True)
         if r.returncode:
             files = git("diff", "--name-only", "--diff-filter=U", cwd=wt).split()
             if not files:
@@ -275,8 +284,9 @@ def build(wt, queue, tidy):
             bad[branch] = files
             git("merge", "--abort", cwd=wt)
             continue
-        tidy(wt)
-        if git("status", "--porcelain", "-uno", cwd=wt):
+        if tidy:
+            tidy(wt)
+        if tidy and git("status", "--porcelain", "-uno", cwd=wt):
             git("commit", "-qam", f"Tidy the catalog after {branch}", cwd=wt)
         steps.append((branch, git("rev-parse", "HEAD", cwd=wt)))
     return steps, bad
@@ -287,6 +297,8 @@ def build(wt, queue, tidy):
 class Gates:
     """The full gates. `run` gives None when they pass, else (kind, detail): `machine` (memory,
     disk: nobody's fault) or `code` with the command that shows the failure again."""
+
+    name = "Windows" if os.name == "nt" else sys.platform
 
     def __init__(self):
         home = git("config", "openecraft.trainTarget", ok=True).stdout.strip()
@@ -344,7 +356,7 @@ class Gates:
             raise Unfit(f"less than {DISK_GB} GB free")
         # A test that hangs ends after 20 minutes; the config of the repository only warns.
         hang = self.target / "lanes-nextest.toml"
-        hang.write_text('[profile.default]\nslow-timeout = { period = "60s", terminate-after = 20 }\n', encoding="utf-8")
+        hang.write_text(HANG, encoding="utf-8")
         for make in (
             lambda: ["clippy", "-j", str(self.jobs), "--workspace", "--all-targets"],
             lambda: ["clippy", "-j", str(self.jobs), *WASM.split()],
@@ -363,6 +375,34 @@ class Gates:
             if bad:
                 return bad
         return None
+
+
+class RemoteGates(Gates):
+    """The same gates in a clone on another computer, over ssh: `openecraft.trainSsh` is the ssh
+    command with its options and the host, `openecraft.trainSshDir` the clone there,
+    `openecraft.trainSshJobs` its parallel compiler runs. The commit is fetched from the fork."""
+    name = "Linux"
+
+    def __init__(self, ssh, folder, jobs_=2):
+        super().__init__()
+        self.ssh, self.folder, self.jobs = shlex.split(ssh), folder, jobs_
+
+    def cargo(self, wt, line):
+        commit = git("rev-parse", "HEAD", cwd=wt)
+        line = ["lanes-nextest.toml" if a == str(self.target / "lanes-nextest.toml") else a for a in line]
+        script = (f". ~/.cargo/env 2>/dev/null; cd {shlex.quote(self.folder)} && git fetch -q {FORK_URL} {TRAIN}"
+                  f" && git checkout -qf --detach {commit} && printf %s {shlex.quote(HANG)} > lanes-nextest.toml"
+                  f" && CARGO_TERM_COLOR=never cargo {shlex.join(line)}")
+        # Never asks for a password: the server bans after failed logins, so an error stops the train.
+        command = [self.ssh[0], "-o", "BatchMode=yes", *self.ssh[1:], script]
+        try:
+            r = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=GATE_HOURS * 3600)
+        except subprocess.TimeoutExpired:
+            raise Unfit(f"a gate on {self.name} took longer than {GATE_HOURS} hours")
+        out = r.stdout.decode("utf-8", "replace")
+        if r.returncode == 255:
+            raise Stop(f"ssh to the {self.name} computer failed, not tried again: {out.strip()[-300:]}")
+        return r.returncode, out
 
 
 class Unfit(Exception):
@@ -737,11 +777,152 @@ def cmd_cargo(*line):
         return subprocess.run(["cargo", *line], env=env).returncode
 
 
+# --- the train of upstream develop ---------------------------------------------------------------
+
+def gh(*args, ok=False):
+    r = subprocess.run(["gh", *args], capture_output=True, encoding="utf-8")
+    if r.returncode and not ok:
+        raise Stop(f"gh {' '.join(args[:2])} failed: {r.stderr.strip()[-300:]}")
+    return r if ok else r.stdout
+
+
+def develop_pulls():
+    """The open pull requests into develop labelled ready, oldest first."""
+    out = gh("pr", "list", "--repo", UPSTREAM, "--base", DEVELOP, "--state", "open", "--label", LABEL,
+             "--limit", "100", "--json", "number,title,headRefOid,isDraft,reviewDecision,mergeStateStatus")
+    return sorted(json.loads(out), key=lambda p: p["number"])
+
+
+def unmergeable(p):
+    """Why GitHub would refuse to merge it, though it is approved: unresolved threads, conflicts."""
+    return ("is not approved" if p["reviewDecision"] != "APPROVED" else
+            "is blocked on GitHub (unresolved threads or a rule)" if p["mergeStateStatus"] == "BLOCKED" else
+            "conflicts with develop on GitHub" if p["mergeStateStatus"] == "DIRTY" else None)
+
+
+def fetch_develop(pulls):
+    """develop and the heads of the pull requests as local refs; gives develop's commit."""
+    git("fetch", "-q", "--no-write-fetch-head", UPSTREAM_URL, f"+refs/heads/{DEVELOP}:refs/lanes/{DEVELOP}",
+        *(f"+refs/pull/{p['number']}/head:refs/lanes/pull/{p['number']}" for p in pulls))
+    return sha(f"refs/lanes/{DEVELOP}")
+
+
+def develop_gates():
+    config = lambda key: git("config", f"openecraft.{key}", ok=True).stdout.strip()
+    if not config("trainSsh") or not config("trainSshDir"):
+        raise Stop("The develop train also runs the gates on Linux: set git config --global openecraft.trainSsh "
+                   "'<ssh command, options and host>' and openecraft.trainSshDir <the clone there>")
+    return [Gates(), RemoteGates(config("trainSsh"), config("trainSshDir"), int(config("trainSshJobs") or 2))]
+
+
+def gates_together(wt, gates):
+    """Runs the gate sets at once on the checkout; gives (gates, failure) of the first that fails."""
+    results = [None] * len(gates)
+
+    def go(i):
+        try:
+            results[i] = gates[i].run(wt)
+        except Exception as e:
+            results[i] = e
+    threads = [threading.Thread(target=go, args=(i,)) for i in range(len(gates))]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    for g, r in zip(gates, results):
+        if isinstance(r, Unfit):
+            raise Stop(f"The gates could not run on {g.name}: {r}")
+        if isinstance(r, Exception):
+            raise r
+        if r:
+            return g, r
+    return None
+
+
+def cmd_develop(*args, make_gates=develop_gates):
+    guard = hold(slots() / "develop.lock")
+    if not guard:
+        raise Stop("A develop train already runs on this computer")
+    with guard:
+        go = "--go" in args
+        develop_train(go, make_gates() if go else None)
+
+
+def develop_train(go, gates):
+
+    def leave_out(branch, why):
+        """Tells the pull request briefly and takes its label, so the next train leaves it out."""
+        print(f"{branch} is left out: {why}", flush=True)
+        if go:
+            gh("pr", "comment", branch[1:], "--repo", UPSTREAM, "--body", f"Merge train: {why}"[:1000])
+            gh("pr", "edit", branch[1:], "--repo", UPSTREAM, "--remove-label", LABEL)
+
+    while True:
+        pulls = develop_pulls()
+        base = fetch_develop(pulls)
+        queue = []
+        for p in pulls:
+            why = ("is a draft" if p["isDraft"] else unmergeable(p)
+                   or ("moved while it was read" if sha(f"refs/lanes/pull/{p['number']}") != p["headRefOid"] else None))
+            if why:
+                print(f"Skipped #{p['number']} {p['title']}: {why}", flush=True)
+            else:
+                queue.append((f"#{p['number']}", {"sha": p["headRefOid"]}))
+        print(f"{DEVELOP} at {base[:8]}; in the train: {', '.join(b for b, _ in queue) or 'nothing'}", flush=True)
+        if not queue:
+            return
+        wt = worktree("lanes-develop", base)
+        steps, bad = build(wt, queue, None, base, DEVELOP)
+        for branch, files in bad.items():
+            leave_out(branch, f"conflicts with {DEVELOP} or a pull request merged before it: {', '.join(files)}")
+        if len(steps) == 1:
+            return
+        heads = {b: e["sha"] for b, e in queue}
+        head = steps[-1][1]
+        if not go:
+            print(f"Would push {head[:8]} to {TRAIN} of {REPO}, run the gates on this computer and on Linux, "
+                  "and when both pass merge in this order:")
+            for branch, _ in steps[1:]:
+                print(f"  gh pr merge {branch[1:]} --repo {UPSTREAM} --merge --match-head-commit {heads[branch]}")
+            return
+        git("push", "-qf", "origin", f"{head}:refs/heads/{TRAIN}")
+        print(f"Train {head[:8]} on {base[:8]}: {', '.join(b for b, _ in steps[1:])}", flush=True)
+        found = gates_together(wt, gates)
+        if found:
+            g, failure = found
+            print(f"Gates failed on {g.name}: {failure[1]}", flush=True)
+            branch = culprit(wt, steps, failure, g)
+            if branch is None:
+                raise Stop(f"{DEVELOP} {base[:8]} itself fails on {g.name}: {failure[1]}. Fix it first.")
+            leave_out(branch, f"fails the gates on {g.name}: {failure[1]}"[:300])
+            continue
+        now = {f"#{p['number']}": p for p in develop_pulls()}
+        if fetch_develop([]) != base or any(now.get(b, {}).get("headRefOid") != heads[b] or unmergeable(now[b])
+                                            for b, _ in steps[1:]):
+            print(f"{DEVELOP} or a pull request changed during the gates; building the train again", flush=True)
+            continue
+        merged = []
+        for branch, _ in steps[1:]:
+            for attempt in range(4):  # GitHub needs a moment to see the pull request on the new develop
+                r = gh("pr", "merge", branch[1:], "--repo", UPSTREAM, "--merge", "--match-head-commit",
+                       heads[branch], ok=True)
+                if r.returncode == 0:
+                    break
+                time.sleep(15)
+            else:
+                raise Stop(f"{branch} could not be merged (merged: {', '.join(merged) or 'none'}): "
+                           f"{r.stderr.strip()[-300:]}")
+            merged.append(branch)
+            print(f"Merged {branch}", flush=True)
+        tested = git("rev-parse", f"{head}^{{tree}}")
+        now = git("rev-parse", f"{fetch_develop([])}^{{tree}}")
+        print(f"{DEVELOP} " + ("has the tested tree" if now == tested else
+                               f"differs from the tested tree {head[:8]}: check it"), flush=True)
+
+
 def main(argv):
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_PREFIX", "GIT_INDEX_FILE"):  # of the alias
         os.environ.pop(name, None)
     commands = {"setup": cmd_setup, "update": cmd_update, "ready": cmd_ready, "unready": cmd_unready, "status": cmd_status,
-                "watch": cmd_watch, "wait": cmd_wait, "cargo": cmd_cargo}
+                "watch": cmd_watch, "wait": cmd_wait, "cargo": cmd_cargo, "develop": cmd_develop}
     try:
         if not argv or argv[0] not in commands:
             print(__doc__)
