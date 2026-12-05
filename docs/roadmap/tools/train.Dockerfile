@@ -16,5 +16,7 @@ RUN apt-get update \
  && rustup component add clippy \
  && rustup target add wasm32-unknown-unknown \
  && curl -LsSf https://get.nexte.st/latest/linux | tar zxf - -C /usr/local/cargo/bin
+# Without debug info and incremental files the build folder needs about half the disk.
+ENV CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0
 WORKDIR /work
 CMD ["sleep", "infinity"]
