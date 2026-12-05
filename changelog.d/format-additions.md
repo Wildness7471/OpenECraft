@@ -5,4 +5,5 @@
   text as its tooltip and as a check finding, and `on_error` catches it.
 - **Freeze to a value:** the command `freeze_property` (command line, MCP and the Plugins tab) and a lock button in
   the property panel turn the value a format computes into the object's own value in one undo step, where the
-  property allows a value of its own at an object; resetting the value lets the format apply again.
+  property allows a value of its own at an object and no value already wins over the format; resetting the value
+  lets the format apply again.

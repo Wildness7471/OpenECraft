@@ -824,11 +824,24 @@ fn freezing_writes_the_value_of_the_format_as_the_own_value_and_reset_brings_the
     set(&mut prj, &dev, "user.code", "B1").unwrap();
     assert_eq!(get(&prj, &dev, "user.label"), "L-A7");
     assert_eq!(crate::properties::def(&prj, "user.label").unwrap().format.text, "\"L-\" & user.code");
-    // Freezing again writes what the format gives now, not the old own value.
-    assert_eq!(freeze(&mut prj, &dev, "user.label").unwrap(), "L-B1");
+    // An own value is never overwritten by freezing again; reset brings the format back.
+    assert!(freeze(&mut prj, &dev, "user.label").is_err());
+    assert_eq!(stored(&prj, &dev, "user.label").unwrap(), "L-A7");
     set_property(&mut prj, &dev, "user.label", "").unwrap();
     assert_eq!(get(&prj, &dev, "user.label"), "L-B1");
     assert_eq!(origin(&prj, &dev, "user.label"), Origin::Model);
+    assert_eq!(freeze(&mut prj, &dev, "user.label").unwrap(), "L-B1");
+}
+
+#[test]
+fn freezing_keeps_a_project_value_that_wins_over_the_format() {
+    use crate::properties::{define, get, set_project_default, stored};
+    let (mut prj, dev) = (freezing_project(), freezing_dev());
+    define(&mut prj, freezing_block("user.label", "\"from format\"", &["project", "object"])).unwrap();
+    set_project_default(&mut prj, "user.label", "from project").unwrap();
+    assert_eq!(get(&prj, &dev, "user.label"), "from project");
+    assert!(freeze(&mut prj, &dev, "user.label").is_err());
+    assert!(stored(&prj, &dev, "user.label").is_none());
 }
 
 #[test]
