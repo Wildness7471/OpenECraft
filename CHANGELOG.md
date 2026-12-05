@@ -8,7 +8,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 - **Wire processing machine formats:** the wire processing list of a harness is also
   exported for Komax (`wire_komax`, CSV), Schleuniger (`wire_schleuniger`, XML) and
   Rittal Wire Terminal (`wire_rittal`, CSV): one wire per row in processing order with
-  cut length, colour, cross-section, stripping lengths, terminals and seals. The vendors
+  cut length, colour, cross-section, stripping lengths, terminals and seals; every row
+  names its harness and both ends, so wires that share a number stay apart. The vendors
   publish no complete file specifications, so the column names are the commonly
   documented shape and may need mapping in the machine's import profile.
 
