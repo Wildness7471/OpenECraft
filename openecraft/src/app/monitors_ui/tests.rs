@@ -27,6 +27,20 @@ fn a_monitor_restore_applies_the_windows_only() {
 }
 
 #[test]
+fn a_monitor_restore_keeps_the_arrangement_of_another_workspace_for_that_workspace() {
+    let mut app = app();
+    app.set_workspace(Workspace::Schematic);
+    let schematic = app.current_layout("two monitors");
+    app.set_workspace(Workspace::Panel);
+    let panel = crate::dock::to_json(&app.dock);
+    app.restore_setup(&schematic, &[Monitor { x: 0, y: 0, w: 1920, h: 1080 }], 1.0);
+    assert_eq!(app.workspace, Workspace::Panel);
+    assert_eq!(crate::dock::to_json(&app.dock), panel, "the panel layout keeps its own panes");
+    app.set_workspace(Workspace::Schematic);
+    assert_eq!(crate::dock::to_json(&app.dock), schematic.dock, "the schematic arrangement comes back in its workspace");
+}
+
+#[test]
 fn a_monitor_restore_puts_project_windows_back_where_they_were() {
     let mut app = app();
     let mut prj = Project::new_default();

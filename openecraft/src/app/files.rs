@@ -98,7 +98,9 @@ impl App {
                     *known = files;
                 }
                 self.session.mark_saved_at(state);
-                self.recovery = None;
+                if self.current == crate::projects::MAIN {
+                    self.recovery = None;
+                }
                 let name = self.session.file_name.clone().unwrap_or_default();
                 self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&name)));
             }
@@ -164,7 +166,9 @@ impl App {
                 self.web_saving = None;
                 self.release_handles();
                 // Saved locally: no longer a copy of the server project.
-                self.recovery = None;
+                if self.current == crate::projects::MAIN {
+                    self.recovery = None;
+                }
                 if foreign == 0 {
                     self.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
                     return;

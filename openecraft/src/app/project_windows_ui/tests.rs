@@ -126,3 +126,38 @@ fn closing_asks_for_every_project_with_unsaved_changes() {
     assert_eq!(app.unsaved_projects(true), vec![n]);
     assert!(app.unsaved_projects(false).is_empty());
 }
+
+#[test]
+fn keys_changed_with_another_project_in_front_stay_for_every_project() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    app.activate(n);
+    let keys = vec![crate::shortcuts::Shortcut::parse("Ctrl+R").unwrap()];
+    app.editor.shortcuts.set("rotate", keys.clone());
+    app.activate(MAIN);
+    assert_eq!(app.editor.shortcuts.keys("rotate"), keys, "the main project keeps the change");
+    app.activate(n);
+    assert_eq!(app.editor.shortcuts.keys("rotate"), keys);
+}
+
+#[test]
+fn the_server_and_the_vault_always_work_on_the_main_project() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    app.activate(n);
+    assert_eq!(app.with_main(|app| app.session.prj.info.name.clone()), "First");
+    assert_eq!(app.current, n, "the project in front comes back");
+    assert_eq!(app.session.prj.info.name, "Second");
+}
+
+#[test]
+fn the_reconnect_offer_belongs_to_the_main_project() {
+    let (mut app, ctx) = app();
+    app.recovery = Some(crate::startup::ServerProject { url: "http://server".into(), name: "Shared".into() });
+    let n = second(&mut app, "Second");
+    app.activate(n);
+    app.replace_project(Project::new_default(), None);
+    app.saved(&ctx, Ok(Some(("second.ecp".into(), 0))));
+    app.activate(MAIN);
+    assert!(app.recovery.is_some(), "opening or saving another project keeps it");
+}

@@ -341,7 +341,6 @@ pub struct App {
     parked: Vec<project_windows_ui::Parked>,
     /// The number of the project whose state is in `session` and `editor`.
     current: u32,
-    /// The project that is being opened comes into a window of its own.
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
     opened: Option<openecraft_core::storage::folder::Tracked>,
@@ -1045,6 +1044,12 @@ impl App {
     /// Every action that replaces the project (or closes the window) comes here: with
     /// unsaved changes the discard dialog asks first.
     fn request_replace(&mut self, ctx: &egui::Context, r: Replace) {
+        // A server or vault project replaces the main project: it comes to the front, so
+        // the question about unsaved changes and a save before it are about that project.
+        if matches!(r, Replace::Shared(_) | Replace::Copy | Replace::Vault(_)) {
+            self.projects.focus(&self.shell.windows, None);
+            self.activate(crate::projects::MAIN);
+        }
         let dirty = self.session.dirty() || (matches!(r, Replace::Close { .. }) && self.parked.iter().any(|p| p.session.dirty()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
@@ -1100,9 +1105,9 @@ impl App {
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
         self.rename_cable = None;
-        self.recovery = None;
-        // The server and the vault belong to the main project.
+        // The server, the vault and the reconnect offer belong to the main project.
         if self.current == crate::projects::MAIN {
+            self.recovery = None;
             self.remote.close();
             // Another project must not be checked in as a version of the vault's file.
             self.vault.origin = None;
@@ -1540,8 +1545,10 @@ impl eframe::App for App {
         self.poll_loaded(&ctx);
         self.poll_written(&ctx);
         self.poll_jobs(&ctx);
-        self.poll_remote(&ctx);
-        self.poll_vault(&ctx);
+        self.with_main(|app| {
+            app.poll_remote(&ctx);
+            app.poll_vault(&ctx);
+        });
         self.poll_update(&ctx);
         self.autosave.poll(&mut self.session, &mut self.parts_db);
         let actions = self.parts_ui.poll_server(&ctx, &mut self.parts_db);
@@ -1629,8 +1636,10 @@ impl eframe::App for App {
         if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.remote.busy() || self.vault.busy()) {
             self.perform(&ctx, r);
         }
-        self.check_locks(&ctx);
-        self.autosave_remote(&ctx, can_commit);
+        self.with_main(|app| {
+            app.check_locks(&ctx);
+            app.autosave_remote(&ctx, can_commit);
+        });
 
         let mut title = if self.closed {
             "OpenECraft".to_string()
