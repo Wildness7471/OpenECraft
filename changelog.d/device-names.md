@@ -1,2 +1,0 @@
-- **Names of devices, cables and harnesses saved as rows:** project files now keep the own part of each tag (`-K1`) once, beside the ids of its structure levels, so a renamed level changes one row and no tag; older files are upgraded when opened.
-- **Check for irregular tags:** the project check lists device, cable and harness tags that cannot be built from structure and name (an aspect twice, the aspects in another order, blanks around the tag); they are kept as written.

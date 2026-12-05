@@ -3589,7 +3589,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-analysis"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "openecraft-api",
  "openecraft-core",
@@ -3646,7 +3646,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-base"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "epaint_default_fonts",
  "fancy-regex",
@@ -3753,7 +3753,7 @@ version = "0.1.5"
 
 [[package]]
 name = "openecraft-formats"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "acadrust",
  "epaint_default_fonts",
@@ -3774,7 +3774,7 @@ version = "0.1.5"
 
 [[package]]
 name = "openecraft-jobs"
-version = "0.1.4"
+version = "0.1.5"
 
 [[package]]
 name = "openecraft-jt"
@@ -3864,7 +3864,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-query"
-version = "0.1.4"
+version = "0.1.5"
 
 [[package]]
 name = "openecraft-scan"
@@ -3935,7 +3935,7 @@ dependencies = [
 
 [[package]]
 name = "openecraft-store-sqlite"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "openecraft-core",
  "openecraft-i18n",

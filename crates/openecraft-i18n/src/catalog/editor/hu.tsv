@@ -79,6 +79,7 @@ A picture kept in the form, e.g. the company logo	Az űrlapban tárolt kép, pl.
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	A profil a semleges mezőket egy adott rendszer oszlopneveihez rendeli (pl. MATNR az ERP-számhoz SAP-ban). Hozzárendelés nélkül a szokásos angol és német nevek felismerésre kerülnek.
 A project definition based on this one, with its own defaults and scheme	Erre épülő projektdefiníció saját alapértékekkel és sémával
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Ehelyett a fájlkezelőből megnyitott projektfájl nyílik meg. Az utolsó munkamenet nem mentett módosításait soha nem veti el kérdés nélkül.
+A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	A projektmappa egy fájlokat tartalmazó mappa: a böngésző nem tudja megnyitni. Először alakítsa projektfájllá (.oec).
 A reference point at the origin of the plant	Referenciapont a létesítmény origójában
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	A kimutatásblokk létrehozza egy kimutatás oldalait, pl. lécenként egy sorkapocstervet, és frissíti őket.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	A forgatókönyv készülékeket működtet, időt hagy eltelni, és megadja, mi az elvárt; a projektellenőrzés minden forgatókönyvet lejátszik.
@@ -1532,6 +1533,7 @@ Node	Csomópont
 None – draw it with the redline / greenline tools of the toolbar.	Nincs – rajzolja meg az eszköztár redline / greenline eszközeivel.
 None – editing a page or the project data locks it.	Nincs – egy oldal vagy a projektadatok szerkesztése zárolja azokat.
 Not a page template file: {}	Nem oldalsablonfájl: {}
+Not a point: type x y, @dx dy or @length<angle	Nem pont: írja be: x y, @dx dy vagy @length<angle
 Not a symbol library: {}	Nem szimbólumkönyvtár: {}
 Not changed, the lock was refused: {}. Your version is kept in the Project server pane.	Nem módosult, a zárolást elutasították: {}. Az Ön változata megmarad a Projektszerver panelen.
 Not changed: {}	Nem módosult: {}
@@ -2607,6 +2609,7 @@ Twin ferrules where two wires share a connection point	Iker érvéghüvelyek, ah
 Two fingers	Két ujj
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	Két szárny, mindegyik a külső élén zsanérozva; az ajtón lévő eszközök a közepük alatti szárnnyal mozognak
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Itt két vezetéknek kell derékszögben találkoznia. Bekapcsolt automatikus csatlakoztatással a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek.
+Type a point and press Enter: x y in mm, @dx dy relative to the last point, or @length<angle (degrees); it acts like a click of the current tool	Írjon be egy pontot, és nyomja le az Enter billentyűt: x y mm-ben, @dx dy az utolsó ponthoz képest vagy @length<angle (fokban); úgy működik, mint az aktuális eszközzel végzett kattintás
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
 UI scale	A felület mérete
 Understood	Értem

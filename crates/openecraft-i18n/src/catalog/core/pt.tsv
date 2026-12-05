@@ -1815,7 +1815,7 @@ The embedded document {} is damaged	O documento incorporado {} está danificado
 The file is damaged or not a project of Elektroplanung	O arquivo está danificado ou não é um projeto do Elektroplanung
 The file is empty	O arquivo está vazio
 The file was written by a newer version (format {}): data this version does not know is lost when saving	O arquivo foi gravado por uma versão mais recente (formato {}): os dados que esta versão não conhece serão perdidos ao salvar
-The file was written by a newer version (format {}): data this version does not know may be lost when saving	O arquivo foi gravado por uma versão mais recente (formato {}): os dados que esta versão não conhece serão perdidos ao salvar
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	O arquivo foi gravado por uma versão mais recente (formato {}): os dados que esta versão não conhece podem ser perdidos ao salvar
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	O arquivo foi gravado por uma versão mais recente do OpenECraft (formato {}) que esta versão não consegue ler. Atualize o OpenECraft para abri-lo. ({})
 The first column must be Key	A primeira coluna deve ser Key
 The first value of a variable has to be a constant	O valor inicial de uma variável deve ser uma constante

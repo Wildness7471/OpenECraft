@@ -94,8 +94,7 @@ impl App {
         let incoming = self.assistant.endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let asks = mcp::called(&inc.message).and_then(|(tool, args)| {
-                let host = EditorHost::new(&self.plugins, self.session.prj.legacy_mut(), self.session.page, Vec::new());
-                let effect = host.effect(&tool, &args).unwrap_or(Effect::Read);
+                let effect = self.tool_effect(&tool, &args);
                 let a = &self.assistant;
                 let allowed = effect == Effect::Read || a.settings.endpoint_trusted || a.settings.approvals.everything || a.settings.approvals.always.contains(&tool) || a.external_allowed.contains(&tool);
                 (!allowed).then_some((tool, args))
@@ -111,14 +110,19 @@ impl App {
         }
     }
 
+    /// What a tool of the editor's MCP offer does: read, or change the project.
+    fn tool_effect(&mut self, tool: &str, args: &serde_json::Map<String, serde_json::Value>) -> Effect {
+        let host = EditorHost::new(&self.plugins, self.session.prj.legacy_mut(), self.session.page, Vec::new());
+        host.effect(tool, args).unwrap_or(Effect::Read)
+    }
+
     /// The calls of the agent program running a request: changes as those of the
     /// assistant (never in Ask mode, otherwise once allowed).
     fn program_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
         let incoming = self.assistant.program_endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let change = mcp::called(&inc.message).and_then(|(tool, args)| {
-                let host = EditorHost::new(&self.plugins, &mut self.session.prj, self.session.page, Vec::new());
-                (host.effect(&tool, &args).unwrap_or(Effect::Read) != Effect::Read).then_some((tool, args))
+                (self.tool_effect(&tool, &args) != Effect::Read).then_some((tool, args))
             });
             let a = &self.assistant;
             match change {

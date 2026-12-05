@@ -1206,7 +1206,7 @@ PLC symbol table (CSV)	PLC sembol tablosu (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	Siemens STEP 7 classic için PLC sembol tablosu (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	Siemens TIA Portal için PLC etiket tablosu (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	Rockwell Studio 5000 için PLC etiketleri (CSV)
-PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	Schneider Control Expert için PLC değişkenleri (XSY)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	Phoenix Contact PLCnext Engineer için PLC değişkenleri (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	Schneider Control Expert için PLC değişkenleri (XSY)
 PLM	PLM
 PLM engineering BOM (JSON)	PLM mühendislik malzeme listesi (JSON)
@@ -1814,7 +1814,7 @@ The embedded document {} is damaged	Gömülü belge {} hasarlı
 The file is damaged or not a project of Elektroplanung	Dosya bozuk veya bir Elektroplanung projesi değil
 The file is empty	Dosya boş
 The file was written by a newer version (format {}): data this version does not know is lost when saving	Dosya daha yeni bir sürümle yazılmış (format {}): bu sürümün tanımadığı veriler kaydederken kaybolur
-The file was written by a newer version (format {}): data this version does not know may be lost when saving	Dosya daha yeni bir sürümle yazılmış (format {}): bu sürümün tanımadığı veriler kaydederken kaybolur
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	Dosya daha yeni bir sürümle yazılmış (format {}): bu sürümün tanımadığı veriler kaydederken kaybolabilir
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	Dosya, bu sürümün okuyamadığı daha yeni bir OpenECraft sürümüyle (biçim {}) yazılmış. Açmak için OpenECraft'ı güncelleyin. ({})
 The first column must be Key	İlk sütun Key olmalıdır
 The first value of a variable has to be a constant	Bir değişkenin başlangıç değeri sabit olmalıdır

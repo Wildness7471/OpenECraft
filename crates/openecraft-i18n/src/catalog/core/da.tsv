@@ -1815,7 +1815,7 @@ The embedded document {} is damaged	Det integrerede dokument {} er beskadiget
 The file is damaged or not a project of Elektroplanung	Filen er beskadiget eller ikke et projekt fra Elektroplanung
 The file is empty	Filen er tom
 The file was written by a newer version (format {}): data this version does not know is lost when saving	Filen er skrevet af en nyere version (format {}): data, som denne version ikke kender, går tabt ved lagring
-The file was written by a newer version (format {}): data this version does not know may be lost when saving	Filen er skrevet af en nyere version (format {}): data, som denne version ikke kender, går tabt ved lagring
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	Filen er skrevet af en nyere version (format {}): data, som denne version ikke kender, kan gå tabt ved lagring
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	Filen er skrevet af en nyere version af OpenECraft (format {}), som denne version ikke kan læse. Opdater OpenECraft for at åbne den. ({})
 The first column must be Key	Den første kolonne skal være Key
 The first value of a variable has to be a constant	En variabels startværdi skal være en konstant

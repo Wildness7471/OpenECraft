@@ -1815,7 +1815,7 @@ The embedded document {} is damaged	Вбудований документ {} п�
 The file is damaged or not a project of Elektroplanung	Файл пошкоджено або це не проєкт Elektroplanung
 The file is empty	Файл порожній
 The file was written by a newer version (format {}): data this version does not know is lost when saving	Файл записано новішою версією (формат {}): дані, невідомі цій версії, буде втрачено під час збереження
-The file was written by a newer version (format {}): data this version does not know may be lost when saving	Файл записано новішою версією (формат {}): дані, невідомі цій версії, буде втрачено під час збереження
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	Файл записано новішою версією (формат {}): дані, невідомі цій версії, може бути втрачено під час збереження
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	Файл записано новішою версією OpenECraft (формат {}), яку ця версія не може прочитати. Оновіть OpenECraft, щоб відкрити його. ({})
 The first column must be Key	Перший стовпець має бути Key
 The first value of a variable has to be a constant	Початкове значення змінної має бути константою

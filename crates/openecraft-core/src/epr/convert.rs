@@ -1282,9 +1282,9 @@ impl<'a> Converter<'a> {
         }
         self.assign_roles();
         self.pair_references();
-        for pi in 0..file.plants.len() {
+        for (pi, plant) in file.plants.iter().enumerate() {
             let mut names = BTreeSet::new();
-            for si in 0..file.plants[pi].sheets.len() {
+            for si in 0..plant.sheets.len() {
                 if let Some(page) = self.page((pi, si), &mut names) {
                     self.prj.pages.push(page);
                 }

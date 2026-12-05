@@ -1206,7 +1206,7 @@ PLC symbol table (CSV)	PLC-szimbólumtábla (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	PLC-szimbólumtábla a Siemens STEP 7 classic programhoz (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	PLC-változótábla a Siemens TIA Portalhoz (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	PLC-tagek a Rockwell Studio 5000-hez (CSV)
-PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	PLC-változók a Schneider Control Experthez (XSY)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	PLC-változók a Phoenix Contact PLCnext Engineerhez (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	PLC-változók a Schneider Control Experthez (XSY)
 PLM	PLM
 PLM engineering BOM (JSON)	PLM tervezési anyagjegyzék (JSON)
@@ -1815,7 +1815,7 @@ The embedded document {} is damaged	A(z) {} beágyazott dokumentum sérült
 The file is damaged or not a project of Elektroplanung	A fájl sérült, vagy nem Elektroplanung-projekt
 The file is empty	A fájl üres
 The file was written by a newer version (format {}): data this version does not know is lost when saving	A fájlt egy újabb verzió írta ({} formátum): az ebben a verzióban ismeretlen adatok mentéskor elvesznek
-The file was written by a newer version (format {}): data this version does not know may be lost when saving	A fájlt egy újabb verzió írta ({} formátum): az ebben a verzióban ismeretlen adatok mentéskor elvesznek
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	A fájlt egy újabb verzió írta ({} formátum): az ebben a verzióban ismeretlen adatok mentéskor elveszhetnek
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	A fájlt az OpenECraft újabb verziója írta ({} formátum), amelyet ez a verzió nem tud olvasni. A megnyitásához frissítse az OpenECraftot. ({})
 The first column must be Key	Az első oszlopnak Key-nek kell lennie
 The first value of a variable has to be a constant	A változó kezdőértékének konstansnak kell lennie

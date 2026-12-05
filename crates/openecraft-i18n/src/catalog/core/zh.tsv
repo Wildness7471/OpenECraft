@@ -1175,7 +1175,7 @@ PLC symbol table (CSV)	PLC 符号表 (CSV)
 PLC symbol table for Siemens STEP 7 classic (SDF)	用于 Siemens STEP 7 classic 的 PLC 符号表 (SDF)
 PLC tag table for Siemens TIA Portal (Excel)	用于 Siemens TIA Portal 的 PLC 变量表 (Excel)
 PLC tags for Rockwell Studio 5000 (CSV)	用于 Rockwell Studio 5000 的 PLC 标签 (CSV)
-PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	用于 Schneider Control Expert 的 PLC 变量 (XSY)
+PLC variables for Phoenix Contact PLCnext Engineer (PLCopen XML)	用于 Phoenix Contact PLCnext Engineer 的 PLC 变量 (PLCopen XML)
 PLC variables for Schneider Control Expert (XSY)	用于 Schneider Control Expert 的 PLC 变量 (XSY)
 PLM	PLM
 PLM engineering BOM (JSON)	PLM 工程物料清单 (JSON)
@@ -1775,7 +1775,7 @@ The embedded document {} is damaged	嵌入的文档 {} 已损坏
 The file is damaged or not a project of Elektroplanung	文件已损坏或不是 Elektroplanung 项目
 The file is empty	文件为空
 The file was written by a newer version (format {}): data this version does not know is lost when saving	该文件由较新版本写入（格式 {}）：保存时将丢失此版本无法识别的数据
-The file was written by a newer version (format {}): data this version does not know may be lost when saving	该文件由较新版本写入（格式 {}）：保存时将丢失此版本无法识别的数据
+The file was written by a newer version (format {}): data this version does not know may be lost when saving	该文件由较新版本写入（格式 {}）：保存时可能丢失此版本无法识别的数据
 The file was written by a newer version of OpenECraft (format {}) that this version cannot read. Update OpenECraft to open it. ({})	该文件由较新版本的 OpenECraft（格式 {}）写入，此版本无法读取。请更新 OpenECraft 后打开。（{}）
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
