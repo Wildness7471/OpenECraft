@@ -7,7 +7,8 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
 
 - **PLCnext export:** *File › Export* writes the PLC points as global variables of a
   PLCopen XML file (IEC 61131-10) with their `%IX` / `%QX` addresses, which Phoenix
-  Contact PLCnext Engineer imports (exporter `plc_plcnext`).
+  Contact PLCnext Engineer imports (exporter `plc_plcnext`); analog points have their
+  data type, an elementary one of PLCopen or else a derived type of that name.
 
 ## [0.1.5] - 2026-12-04
 
