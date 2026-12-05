@@ -380,19 +380,22 @@ class Gates:
 class RemoteGates(Gates):
     """The same gates in a clone on another computer, over ssh: `openecraft.trainSsh` is the ssh
     command with its options and the host, `openecraft.trainSshDir` the clone there,
-    `openecraft.trainSshJobs` its parallel compiler runs. The commit is fetched from the fork."""
+    `openecraft.trainSshJobs` its parallel compiler runs, `openecraft.trainDocker` the container
+    the clone is in (train.Dockerfile), if any. The commit is fetched from the fork."""
     name = "Linux"
 
-    def __init__(self, ssh, folder, jobs_=2):
+    def __init__(self, ssh, folder, jobs_=2, docker=""):
         super().__init__()
-        self.ssh, self.folder, self.jobs = shlex.split(ssh), folder, jobs_
+        self.ssh, self.folder, self.jobs, self.docker = shlex.split(ssh), folder, jobs_, docker
 
     def cargo(self, wt, line):
         commit = git("rev-parse", "HEAD", cwd=wt)
         line = ["lanes-nextest.toml" if a == str(self.target / "lanes-nextest.toml") else a for a in line]
-        script = (f". ~/.cargo/env 2>/dev/null; cd {shlex.quote(self.folder)} && git fetch -q {FORK_URL} {TRAIN}"
+        script = (f"[ -f ~/.cargo/env ] && . ~/.cargo/env; cd {shlex.quote(self.folder)} && git fetch -q {FORK_URL} {TRAIN}"
                   f" && git checkout -qf --detach {commit} && printf %s {shlex.quote(HANG)} > lanes-nextest.toml"
                   f" && CARGO_TERM_COLOR=never cargo {shlex.join(line)}")
+        if self.docker:
+            script = f"docker exec {shlex.quote(self.docker)} sh -c {shlex.quote(script)}"
         # Never asks for a password: the server bans after failed logins, so an error stops the train.
         command = [self.ssh[0], "-o", "BatchMode=yes", *self.ssh[1:], script]
         try:
@@ -812,7 +815,8 @@ def develop_gates():
     if not config("trainSsh") or not config("trainSshDir"):
         raise Stop("The develop train also runs the gates on Linux: set git config --global openecraft.trainSsh "
                    "'<ssh command, options and host>' and openecraft.trainSshDir <the clone there>")
-    return [Gates(), RemoteGates(config("trainSsh"), config("trainSshDir"), int(config("trainSshJobs") or 2))]
+    return [Gates(), RemoteGates(config("trainSsh"), config("trainSshDir"), int(config("trainSshJobs") or 2),
+                                 config("trainDocker"))]
 
 
 def gates_together(wt, gates):

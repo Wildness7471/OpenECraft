@@ -501,7 +501,7 @@ class Develop(Repos):
 
     def test_the_linux_gates_run_over_ssh_and_stop_at_a_refused_login(self):
         g = lanes.RemoteGates.__new__(lanes.RemoteGates)
-        g.target, g.jobs, g.folder = self.root, 2, "~/OpenECraft"
+        g.target, g.jobs, g.folder, g.docker = self.root, 2, "~/OpenECraft", ""
         g.ssh = lanes.shlex.split("ssh -i k.pub -o IdentitiesOnly=yes me@host")
         head = lanes.git("rev-parse", "HEAD")
         seen = []
@@ -520,6 +520,11 @@ class Develop(Repos):
         self.assertEqual(seen[0][:7], ["ssh", "-o", "BatchMode=yes", "-i", "k.pub", "-o", "IdentitiesOnly=yes"])
         self.assertIn(f"git checkout -qf --detach {head}", seen[0][-1])
         self.assertIn("cargo clippy -j 2 --workspace --all-targets", seen[0][-1])
+        g.docker = "lanes-train"
+        with mock.patch.object(lanes.subprocess, "run", run), self.assertRaises(lanes.Stop):
+            g.cargo(".", ["clippy"])
+        self.assertTrue(seen[1][-1].startswith("docker exec lanes-train sh -c "))
+        self.assertIn("cargo clippy", seen[1][-1])
 
 
 if __name__ == "__main__":
