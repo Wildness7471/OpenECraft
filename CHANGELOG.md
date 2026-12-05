@@ -12,6 +12,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   names its harness and both ends, so wires that share a number stay apart. The vendors
   publish no complete file specifications, so the column names are the commonly
   documented shape and may need mapping in the machine's import profile.
+- **Faster import of EPLAN catalogs whose parts share macros**: `parts_import` reads and
+  decodes a macro shared by a family of parts once for all of them, and the files of
+  the parts no longer make it send the parts a few at a time. Each folder of a catalog
+  is listed once when looking for the macros and pictures of its parts, which makes an
+  import from a network share or a mounted folder several times faster.
 - **Faster 3D view of large layouts:** both the processor and the graphics card draw
   only the equipment in view, and a click searches only it for what it picks; zoomed out
   on 10,000 boxes the processor drawing takes about 11 ms instead of 420 ms. Nothing
