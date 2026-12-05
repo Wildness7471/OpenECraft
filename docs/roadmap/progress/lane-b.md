@@ -8,6 +8,8 @@ properties and units that no open pull request claims. Pull requests go into `ar
 State on 2026-12-03, 22:45: lane B also runs the trains and takes lane A's blocking items while lane A and C are not running (maintainer, 2026-12-03). #90, #92, #111, #114 and #115 are merged (2.2a is done), #116 (released pages
 through a new revision, question 12) is merged; now 2.7 PR 3 to 8, then 2.2b after the last pull request of 2.3.
 
+
+**Stopped 2026-12-04, 18:45 (maintainer):** no train runs. #131, #130 and #132 are ready and queued in `git lanes` (that order); the next session starts `git lanes watch` to merge them. The build cache was cleared, so the first train rebuilds. Next after they merge: 2.4 E3 PR 2 (declare the checks, `Check::declared`), 2.2b PR 3c (panel items, enclosures, harness and field ends, `PlcStation`, fluid groups), 2.4 E4.
 ## Items
 
 | Item | PR | Branch | State |
