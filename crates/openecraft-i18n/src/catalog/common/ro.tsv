@@ -732,6 +732,7 @@ Undo	Anulare acțiune
 Unexpected argument: {}	Argument neașteptat: {}
 Unit	Unitate
 Unknown column: {}	Coloană necunoscută: {}
+Unknown command: {}	Comandă necunoscută: {}
 Unknown connector: {}	Conector necunoscut: {}
 Unknown device: {}	Aparat necunoscut: {}
 Unknown enclosure system: {}	Sistem de carcase necunoscut: {}

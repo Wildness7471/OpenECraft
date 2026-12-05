@@ -70,6 +70,7 @@ pub enum Cmd {
     MoveBy,
     Find,
     CommandSearch,
+    CommandLine,
     SelectAll,
     SelectTool,
     // Insert
@@ -334,6 +335,7 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::Settings,
     Cmd::Quit,
     Cmd::CommandSearch,
+    Cmd::CommandLine,
     Cmd::Theme,
     Cmd::UiScale,
     Cmd::Language,
@@ -577,6 +579,7 @@ pub static ALL: &[Def] = &[
     d(C::MoveBy, "move_by", tr_const!("Move selection by…"), I::Move),
     d(C::Find, "find", tr_const!("Find…"), I::Find).keys("Ctrl+F").tip(tr_const!("Find and replace in the whole project")),
     d(C::CommandSearch, "command_search", tr_const!("Find a command…"), I::Find).keys("Ctrl+Shift+P|F3").tip(tr_const!("Every command of the editor and of the plugins by name")),
+    d(C::CommandLine, "command_line", tr_const!("Command line"), I::Keyboard).keys("Ctrl+Shift+K").tip(tr_const!("Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter")),
     d(C::SelectAll, "select_all", tr_const!("Select all"), I::SelectAll).keys("Ctrl+A").canvas(),
     d(C::SelectTool, "select_tool", tr_const!("Select"), I::Select).tip(tr_const!("Select / move (Esc)")),
     // ---------------------------------------------------------------- insert

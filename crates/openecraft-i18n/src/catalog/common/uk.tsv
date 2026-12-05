@@ -732,6 +732,7 @@ Undo	Скасувати
 Unexpected argument: {}	Неочікуваний аргумент: {}
 Unit	Одиниця
 Unknown column: {}	Невідомий стовпець: {}
+Unknown command: {}	Невідома команда: {}
 Unknown connector: {}	Невідомий конектор: {}
 Unknown device: {}	Невідомий пристрій: {}
 Unknown enclosure system: {}	Невідома система корпусів: {}

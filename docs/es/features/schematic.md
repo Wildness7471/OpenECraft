@@ -301,7 +301,7 @@ hilos; un símbolo que se coloca o se mueve se ajusta desde sus propios puntos d
 conexión (y un hilo movido desde sus extremos), de modo que caen sobre tales líneas y la
 autoconexión los une; un
 campo de coordenadas en la barra de herramientas (`x y` absoluto o `@dx dy` relativo al
-último punto, Enter actúa como un clic de la herramienta actual); *Inicio › Alinear*
+último punto, `@longitud<ángulo` en grados, Enter actúa como un clic de la herramienta actual); *Inicio › Alinear*
 (bordes o centros), *Distribuir* (uniformemente, en horizontal o en vertical), *Mover la
 selección…* y *Copia múltiple…* (n copias a una distancia fija, identificadores y
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,

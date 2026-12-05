@@ -263,7 +263,7 @@ to such wires; a symbol being placed or moved snaps from its own connection poin
 (and a moved wire from its ends), so they land on such lines and auto-connect joins
 them; a
 coordinate field in the tool bar (`x y` absolute or `@dx dy` relative to the last
-point, Enter acts like a click of the current tool); *Home › Align* (edges or
+point, `@length<angle` in degrees, Enter acts like a click of the current tool); *Home › Align* (edges or
 centres), *Distribute* (evenly, horizontally or vertically), *Move selection by…*
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.

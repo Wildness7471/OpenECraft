@@ -727,6 +727,7 @@ Undo	元に戻す
 Unexpected argument: {}	予期しない引数: {}
 Unit	単位
 Unknown column: {}	不明な列: {}
+Unknown command: {}	不明なコマンド：{}
 Unknown connector: {}	不明なコネクター: {}
 Unknown device: {}	不明な機器: {}
 Unknown enclosure system: {}	不明なエンクロージャーシステム: {}

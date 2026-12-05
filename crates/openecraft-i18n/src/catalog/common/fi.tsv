@@ -733,6 +733,7 @@ Unexpected argument: {}	Odottamaton argumentti: {}
 Unit	Yksikkö
 Unknown	Tuntematon
 Unknown column: {}	Tuntematon sarake: {}
+Unknown command: {}	Tuntematon komento: {}
 Unknown connector: {}	Tuntematon konnektori: {}
 Unknown device: {}	Tuntematon laite: {}
 Unknown enclosure system: {}	Tuntematon kotelojärjestelmä: {}
