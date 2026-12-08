@@ -25,12 +25,13 @@ State on 2026-12-03.
 | 3.1 PR 10 | #76 | `feat/folder-oecdb` | Merged (train of lane A). Not in it: `.oecz` v3 online backup, a command for `export_split` |
 | 3.2 | #88 | `feat/store-suite` | Merged (train of lane A). One conformance suite over MemoryStore, SqliteStore and the project folder store (database and split files), foreign changes counted; loads and the CLI commit go through `ProjectFolderStore`; ratchets pin the remaining direct callers. Done-when partial |
 | 3.2 PR 2 | #89 | `feat/store-engine` | Merged (arch/next `0f05c9ad`). Full saves, creation and save counts through `ProjectStore`; the `ProjectFolder` ratchet lists only the 2 archive callers. Not done: the split `.oecp` format (7 pinned callers) moves when `FolderStore` counts foreign changes, a later pull request of 3.2 |
+| 3.24 | #133 | `feat/json-store` | Building: the folder back on its JSON files, `.gitignore`/`.gitattributes` of ADR 0015, `openecraft-store-sqlite` deleted (D-R10) |
 
 ## Next (README, "What each lane takes next")
 
 JSON store only (README, decision 0.18 accepted 2026-12-03; order of 2026-12-03): 3.2 (#89) is merged; next 3.24 (3.1 PR 11, the folder back on its JSON files), the benchmark of [plan 3.25](../plans/3-25-readable-files.md) PR 6 (line format; the grouping key is decided: kind blocks), 3.28 (client numbers), 3.30 (file system layer), 3.25a; 3.26 after the last pull request of 2.3 ([plan](../plans/3-26-operation-journal.md)), 3.27 with 3.3 beside it; 3.25b after 2.2b. No new SQLite work. Between them: 3.17a, 3.18, 3.4, 3.13, 3.6, 3.7, 3.10, 3.14 and 1.4 (1.7 is folded into 5.17); phase-3 items needing 2.3 wait for its last pull request. Check upstream #337 (AI assistant, the open project over MCP) against 3.21 after lane A's upstream sync. Lane C no longer runs trains of its own: a reviewed pull request is queued with `git lanes ready <branch>`; this computer runs `git lanes watch` (2026-12-02: strongest, so it runs the trains of all lanes, at Idle priority) and builds without a shared `target-dir`.
 
-Builds run one at a time with 2 jobs at idle priority (2026-12-02, the maintainer uses the computer).
+Builds run at full speed since 2026-12-07; disk space (about 25 to 45 GB free) and memory are the limits.
 
 ## Notes
 
