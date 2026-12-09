@@ -24,8 +24,7 @@ pub(crate) fn file<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
 
 /// The canonical form of JSON text that is canonical or hand written: an id written as text is
 /// what it says.
-#[cfg(test)]
-pub(crate) fn text(json: &str) -> Result<String, String> {
+pub fn text(json: &str) -> Result<String, String> {
     render(json, false)
 }
 

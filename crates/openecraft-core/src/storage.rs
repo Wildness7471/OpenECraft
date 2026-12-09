@@ -26,6 +26,7 @@ pub mod canonical;
 pub mod folder;
 pub mod fs;
 pub mod group;
+pub mod inspect;
 pub mod library;
 pub mod merge;
 pub mod parts;
