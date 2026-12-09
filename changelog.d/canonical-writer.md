@@ -1,0 +1,1 @@
+- **Readable project folders:** the files of a project folder are written one property per line, so diffs and merges are smaller; folders of earlier versions open as before and are rewritten on the next save.

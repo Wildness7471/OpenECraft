@@ -696,6 +696,25 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn a_layout_1_folder_opens_and_is_saved_as_layout_2() {
+    let dir = temp_dir("folder-layout-1");
+    let index = dir.join("plant").join("Plant.oecp");
+    let prj = with_document();
+    let new = split(&prj).unwrap();
+    write(&index, &crate::storage::tests::layout_1(&new)).unwrap();
+    let old = read(&index).unwrap();
+    assert!(old != new);
+    let (back, _, tracked) = open_tracked(&index).unwrap();
+    assert!(back == prj);
+    // The first save writes every file again in the new form; the next changes nothing.
+    let mut tracked = Some(tracked);
+    let saved = save_tracked(&index, &back, &mut tracked).unwrap();
+    assert!(saved.changed > 0 && saved.foreign == 0);
+    assert!(read(&index).unwrap() == new);
+    assert_eq!(save_tracked(&index, &back, &mut tracked).unwrap().changed, 0);
+}
+
 /// The benchmark on a small project, so that its code keeps working.
 #[test]
 fn the_storage_benchmark_runs_on_a_small_project() {

@@ -41,14 +41,14 @@ fn sample_projects_round_trip() {
 }
 
 #[test]
-fn pages_and_records_are_files_of_one_line() {
+fn pages_and_records_are_written_one_property_per_line() {
     let prj = demo_project();
     let files = split(&prj).unwrap();
     for pg in &prj.pages {
-        let page: Page = serde_json::from_slice(&files[&format!("pages/{}.json", pg.id)]).unwrap();
+        let page: Page = serde_json::from_slice(&canonical::plain(&files[&format!("pages/{}.json", pg.id)])).unwrap();
         assert_eq!(&page, pg);
     }
-    let index: serde_json::Value = serde_json::from_slice(&files[INDEX]).unwrap();
+    let index: serde_json::Value = serde_json::from_slice(&canonical::plain(&files[INDEX])).unwrap();
     assert_eq!(index["layout"], LAYOUT);
     assert_eq!(index["pages"].as_array().unwrap().len(), prj.pages.len());
     assert_eq!(index["project"]["format"], crate::model::FORMAT);
@@ -64,14 +64,20 @@ fn pages_and_records_are_files_of_one_line() {
     assert_eq!(records(&files, "data/devices").count(), prj.devices.len());
     let tag = prj.devices.keys().next().unwrap();
     let device = text(&files, &record_path("data/devices", &file_stem(tag), true));
-    assert!(device.starts_with(&format!("{{{}:", serde_json::to_string(tag).unwrap())), "{device}");
+    assert!(device.starts_with(&format!("{{
+  {}: {{
+", serde_json::to_string(tag).unwrap())), "{device}");
     assert_eq!(records(&files, "data/parts").count(), prj.parts.len());
-    let order: Vec<String> = serde_json::from_slice(&files["data/parts/order.json"]).unwrap();
+    let order: Vec<String> = serde_json::from_slice(&canonical::plain(&files["data/parts/order.json"])).unwrap();
     assert_eq!(order, prj.parts.iter().map(|p| file_stem(&p.number)).collect::<Vec<_>>());
 
     for (path, content) in &files {
         let content = String::from_utf8(content.clone()).unwrap();
-        assert!(content.ends_with('\n') && !content.trim_end_matches('\n').contains('\n'), "{path}");
+        assert!(content.ends_with("}\n") || content.ends_with("]\n"), "{path}");
+        assert!(!content.ends_with("\n\n") && !content.contains('\r'), "{path}");
+        if path.starts_with("pages/") {
+            assert!(content.starts_with("{\n  \"id\": \"0."), "{path}");
+        }
     }
 }
 
@@ -181,7 +187,7 @@ fn embedded_files_are_plain_files_stored_once() {
     for data in [base64_encode(b"%PDF-1.4 test"), base64_encode(b"png bytes"), base64_encode(b"logo bytes")] {
         assert!(files.iter().all(|(_, content)| !String::from_utf8_lossy(content).contains(&data)));
     }
-    assert!(text(&files, &format!("pages/{}.json", prj.pages.last().unwrap().id)).contains(&format!("\"data\":\"file:{}\"", pdf.0)));
+    assert!(text(&files, &format!("pages/{}.json", prj.pages.last().unwrap().id)).contains(&format!("\"data\": \"file:{}\"", pdf.0)));
 
     let (back, _) = join(&files).unwrap();
     assert_eq!(back.pages.last().unwrap().document.as_ref().unwrap().bytes().unwrap(), b"%PDF-1.4 test");
@@ -230,12 +236,12 @@ fn records_missing_in_the_order_are_appended() {
     let prj = demo_project();
     let mut files = split(&prj).unwrap();
     // As after a merge of two branches that each added a page and a part.
-    let mut index: serde_json::Value = serde_json::from_slice(&files[INDEX]).unwrap();
+    let mut index: serde_json::Value = serde_json::from_slice(&canonical::plain(&files[INDEX])).unwrap();
     let last = index["pages"].as_array_mut().unwrap().pop().unwrap();
-    files.insert(INDEX.into(), line(&index).unwrap());
-    let mut order: Vec<String> = serde_json::from_slice(&files["data/parts/order.json"]).unwrap();
+    files.insert(INDEX.into(), canonical::file(&index).unwrap());
+    let mut order: Vec<String> = serde_json::from_slice(&canonical::plain(&files["data/parts/order.json"])).unwrap();
     let first = order.remove(0);
-    files.insert("data/parts/order.json".into(), line(&order).unwrap());
+    files.insert("data/parts/order.json".into(), canonical::file(&order).unwrap());
     let (back, _) = join(&files).unwrap();
     assert_eq!(back.pages.len(), prj.pages.len());
     assert_eq!(back.pages.last().unwrap().id.to_string(), last.as_str().unwrap());
@@ -258,7 +264,7 @@ fn broken_folders_are_refused() {
     assert!(join(&invalid).unwrap_err().contains(&page));
 
     let mut newer = files.clone();
-    newer.insert(INDEX.into(), line(&serde_json::json!({ "layout": LAYOUT + 1 })).unwrap());
+    newer.insert(INDEX.into(), canonical::file(&serde_json::json!({ "layout": LAYOUT + 1 })).unwrap());
     assert!(join(&newer).unwrap_err().contains(&(LAYOUT + 1).to_string()));
 }
 
@@ -281,12 +287,14 @@ fn the_rules_belong_to_the_layout() {
     // rule would read the project without the field and remove its files. Raise
     // LAYOUT with every change of RULES, and add the rules of the new layout here.
     let rules: Vec<String> = RULES.iter().map(|(field, rule)| format!("{field}:{rule:?}")).collect();
-    let layouts = [(
+    let rules_of_1 = (
         1,
         "baselines:List(\"name\") cables:List(\"id\") configuration:Whole devices:Map electrical:Whole field:Whole forms:Whole harnesses:List(\"id\") import_sources:Map languages:Whole layout:Whole \
          mounting_marks:Whole next_id:Whole page_templates:Whole parts:List(\"number\") pct_loops:Whole plc:Whole plc_cards:Map plugs:Map preplanning:Whole property_db:Whole report_blocks:Whole review:Whole \
          revisions:Whole strips:Map structures:Whole symbols:List(\"key\") wiring_marks:Whole",
-    )];
+    );
+    // Layout 2 writes the same files in the canonical form (`canonical`): the rules did not change.
+    let layouts = [rules_of_1, (2, rules_of_1.1)];
     let (layout, expected) = layouts.last().unwrap();
     assert_eq!(*layout, LAYOUT, "the rules of layout {LAYOUT} are not listed");
     assert_eq!(rules.join(" "), expected.split_whitespace().collect::<Vec<_>>().join(" "), "RULES changed: raise LAYOUT");
@@ -297,13 +305,13 @@ fn the_rules_belong_to_the_layout() {
 #[test]
 fn an_index_names_its_layout() {
     let mut files = split(&demo_project()).unwrap();
-    let mut index: serde_json::Value = serde_json::from_slice(&files[INDEX]).unwrap();
+    let mut index: serde_json::Value = serde_json::from_slice(&canonical::plain(&files[INDEX])).unwrap();
     index.as_object_mut().unwrap().remove("layout");
-    files.insert(INDEX.into(), line(&index).unwrap());
+    files.insert(INDEX.into(), canonical::file(&index).unwrap());
     let err = join(&files).unwrap_err();
     assert!(err.contains("no file layout"), "{err}");
     index["layout"] = 0.into();
-    files.insert(INDEX.into(), line(&index).unwrap());
+    files.insert(INDEX.into(), canonical::file(&index).unwrap());
     assert!(join(&files).is_err());
 }
 
@@ -369,10 +377,101 @@ fn changes_of_files_are_taken_over_into_a_project() {
 #[test]
 fn older_project_formats_are_converted() {
     let mut files = split(&demo_project()).unwrap();
-    let mut index: serde_json::Value = serde_json::from_slice(&files[INDEX]).unwrap();
+    let mut index: serde_json::Value = serde_json::from_slice(&canonical::plain(&files[INDEX])).unwrap();
     index["project"]["format"] = 1.into();
-    files.insert(INDEX.into(), line(&index).unwrap());
+    files.insert(INDEX.into(), canonical::file(&index).unwrap());
     let (prj, conv) = join(&files).unwrap();
     assert_eq!((conv.from, prj.format), (1, crate::model::FORMAT));
     assert!(conv.converted());
+}
+
+#[test]
+fn default_objects_write_only_their_keys() {
+    use crate::model::harness::Harness;
+    use crate::model::*;
+    fn keys<T: Serialize>(value: T) -> Vec<String> {
+        serde_json::to_value(value).unwrap().as_object().unwrap().keys().cloned().collect()
+    }
+    assert_eq!(keys(Page::default()), ["function", "id", "kind", "location", "name"]);
+    assert_eq!(keys(SymbolInst::default()), ["id", "sym"]);
+    assert_eq!(keys(Cable::default()), ["id", "tag"]);
+    assert_eq!(keys(Harness::default()), ["id", "tag"]);
+    for only_id in [keys(Wire::default()), keys(TextItem::default()), keys(Shape::default()), keys(Junction::default()), keys(ConnDef::default()), keys(CableDef::default())] {
+        assert_eq!(only_id, ["id"]);
+    }
+    assert!(keys(DeviceData::default()).is_empty() && keys(PlcCard::default()).is_empty() && keys(StripData::default()).is_empty());
+    // A default page: id and name lead, nothing else but its kind.
+    assert_eq!(text_of(&Page::default()), "{\n  \"id\": \"0.0\",\n  \"name\": \"1\",\n  \"function\": \"\",\n  \"location\": \"\",\n  \"kind\": \"Schematic\"\n}\n");
+    // A value that is not the default is written, also when it is the default of another object.
+    let text = TextItem { size: 0.0, ..Default::default() };
+    assert_eq!(keys(&text), ["id", "size"]);
+    assert_eq!(serde_json::from_value::<TextItem>(serde_json::to_value(&text).unwrap()).unwrap(), text);
+}
+
+fn text_of<T: Serialize>(value: &T) -> String {
+    String::from_utf8(canonical::file(value).unwrap()).unwrap()
+}
+
+#[test]
+fn a_second_save_gives_the_same_bytes() {
+    let prj = project_with_files();
+    assert!(split(&prj).unwrap() == split(&prj).unwrap());
+    for example in EXAMPLES {
+        let prj = (example.build)();
+        let files = split(&prj).unwrap();
+        // The file of a page read and written again is the same text.
+        for (path, content) in files.iter().filter(|(path, _)| path.ends_with(".json") || path.ends_with(".oecp")) {
+            let text = String::from_utf8(content.clone()).unwrap();
+            assert_eq!(canonical::text(&text).unwrap(), text, "{path}");
+        }
+    }
+}
+
+#[test]
+fn moving_one_symbol_changes_one_line() {
+    let prj = demo_project();
+    let mut moved = prj.clone();
+    let at = moved.pages.iter().position(|pg| !pg.symbols.is_empty()).unwrap();
+    moved.pages[at].symbols[0].pos.x += 8.0;
+    let (before, after) = (split(&prj).unwrap(), split(&moved).unwrap());
+    let changed: Vec<&String> = after.keys().filter(|path| before.get(*path) != after.get(*path)).collect();
+    assert_eq!(changed, [&format!("pages/{}.json", prj.pages[at].id)]);
+    let (old, new) = (text(&before, changed[0]), text(&after, changed[0]));
+    assert_eq!(old.lines().count(), new.lines().count());
+    let differing: Vec<(&str, &str)> = old.lines().zip(new.lines()).filter(|(a, b)| a != b).collect();
+    assert_eq!(differing.len(), 1, "{differing:?}");
+    assert!(differing[0].0.contains("\"pos\"") && differing[0].1.contains("\"pos\""));
+}
+
+/// The files as layout 1 wrote them: one line each, ids as numbers.
+pub(crate) fn layout_1(files: &Files) -> Files {
+    files
+        .iter()
+        .map(|(path, content)| {
+            if path.starts_with(EMBEDDED) {
+                return (path.clone(), content.clone());
+            }
+            let mut value: serde_json::Value = serde_json::from_slice(&canonical::plain(content)).unwrap();
+            if path == INDEX {
+                value["layout"] = 1.into();
+            }
+            (path.clone(), format!("{value}\n").into_bytes())
+        })
+        .collect()
+}
+
+#[test]
+fn layout_1_files_are_read_and_written_as_layout_2() {
+    for prj in [project_with_files()].into_iter().chain(EXAMPLES.iter().map(|e| (e.build)())) {
+        let new = split(&prj).unwrap();
+        let old = layout_1(&new);
+        assert!(old != new);
+        assert!(text(&old, INDEX).starts_with("{\"layout\":1,"));
+        let page = format!("pages/{}.json", prj.pages[0].id);
+        assert_eq!(text(&old, &page).matches('\n').count(), 1);
+        assert!(text(&new, &page).contains("\"id\": \"0."));
+        let (back, _) = join(&old).unwrap();
+        assert!(back == prj, "{}", prj.info.name);
+        assert!(split(&back).unwrap() == new, "{}", prj.info.name);
+    }
 }

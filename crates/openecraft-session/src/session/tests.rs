@@ -1171,7 +1171,7 @@ fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_a
         std::fs::write(dir.join(format!("pages/{}.json", pg.id)), serde_json::to_string(pg).unwrap()).unwrap();
     }
     let index = dir.join("project.json");
-    let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    let mut v: serde_json::Value = serde_json::from_slice(&openecraft_core::storage::canonical::plain(&std::fs::read(&index).unwrap())).unwrap();
     v["project"]["format"] = serde_json::json!(5);
     std::fs::write(&index, serde_json::to_string(&v).unwrap()).unwrap();
     let mut s = open_folder(&manifest);
@@ -1931,4 +1931,39 @@ fn pages_a_report_block_follows_with_belong_to_the_undo_step_of_the_change() {
     s.refresh(&plugins, false);
     s.commit(true);
     assert_eq!(mine(&s), 0, "back before the block");
+}
+
+fn json_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for e in std::fs::read_dir(dir).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            json_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "json") {
+            out.push(p);
+        }
+    }
+}
+
+#[test]
+fn the_first_commit_in_a_layout_1_folder_writes_every_file_as_layout_2() {
+    settings();
+    let (_dir, manifest) = project_folder("layout-1");
+    let mut files = Vec::new();
+    json_files(manifest.parent().unwrap(), &mut files);
+    for p in &files {
+        let mut value: serde_json::Value = serde_json::from_slice(&openecraft_core::storage::canonical::plain(&std::fs::read(p).unwrap())).unwrap();
+        if p.file_name().is_some_and(|n| n == "project.json") {
+            value["layout"] = 1.into();
+        }
+        std::fs::write(p, format!("{value}\n")).unwrap();
+    }
+    assert!(files.iter().all(|p| std::fs::read_to_string(p).unwrap().trim_end().lines().count() == 1));
+    let mut s = open_folder(&manifest);
+    s.prj.legacy_mut().info.name = "Changed".into();
+    s.commit(true);
+    assert!(!s.dirty() && s.take_save_error().is_none());
+    for p in &files {
+        let text = std::fs::read_to_string(p).unwrap();
+        assert!(text.trim_end().lines().count() > 1 || text.trim_end() == "[]" || text.trim_end() == "{}", "{}: {text}", p.display());
+    }
 }

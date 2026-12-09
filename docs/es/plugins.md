@@ -204,7 +204,7 @@ Para cada petición OpenECraft inicia el programa (`run`, en la carpeta del plug
 un objeto JSON en su stdin y lee un objeto JSON de su stdout, ambos en UTF-8
 (Python se inicia con `PYTHONUTF8=1` y `PYTHONIOENCODING=utf-8`; donde `python3` no está
 instalado, como en Windows, se inicia `python` en su lugar). Cada petición
-tiene `"api": 1`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
+tiene `"api": 2`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
 distinto de cero, con el mensaje en stderr) es un error. `project` es el proyecto como en
 un archivo `.oec`. Un programa que no ha respondido al cabo de 5 minutos se detiene y la
 petición falla. Los plugins se ejecutan con los derechos del usuario: cargue solo carpetas
@@ -253,6 +253,8 @@ Un comando que responde con un error deja el proyecto sin cambios, también en e
 en el servidor MCP.
 
 Los identificadores de estructura están en forma de texto en `project.structures` (`entries` por aspecto, como en un archivo de plantilla de estructura), sin los ids ocultos de sus niveles. El host traslada los ids al proyecto con el que responde un comando, por aspecto e identificador; un proyecto devuelto con filas `segments` también funciona. `API_VERSION` no cambia.
+
+`API_VERSION` es 2: las claves de `project` (y de las formas de `get_page`) que tienen su valor por defecto se omiten, como en los archivos del proyecto (una lista vacía, un texto vacío, un cero, `false`; una forma sin `kind` es una `Line`, un texto sin `size` tiene tamaño 3). Léalas con un valor por defecto. Los plugins escritos para la API 1 se siguen cargando; su `api` queda como lo declararon.
 
 Cada página de `project` tiene un tipo `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` o `"Document"`, y para una página que muestra algo del proyecto, lo que

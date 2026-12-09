@@ -106,7 +106,7 @@ impl Serialize for Node {
 /// (path as in [`super::Files`]; only its name matters) that both come from `base`
 /// (empty: the file is new on both sides).
 pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result<Merged, String> {
-    let parse = |side: &str, bytes: &[u8]| serde_json::from_slice::<Node>(bytes).map_err(|e| openecraft_i18n::tr_fmt!("Not a valid project file: {}", format!("{path} ({side}): {e}")));
+    let parse = |side: &str, bytes: &[u8]| serde_json::from_slice::<Node>(&super::canonical::plain(bytes)).map_err(|e| openecraft_i18n::tr_fmt!("Not a valid project file: {}", format!("{path} ({side}): {e}")));
     let base = if base.iter().all(u8::is_ascii_whitespace) { None } else { Some(parse("base", base)?) };
     let (ours, theirs) = (parse("ours", ours)?, parse("theirs", theirs)?);
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
@@ -137,7 +137,7 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
     // The pages are files of their own and name their identifiers by the id of a row: a row one
     // side dropped as unused may be named by a page of the other side.
     let merged = if name == "structures.json" { keep_rows(merged, &[&ours, &theirs], base.as_ref()) } else { merged };
-    Ok(Merged { content: super::line(&merged)?, conflicts: m.conflicts })
+    Ok(Merged { content: super::canonical::file(&merged)?, conflicts: m.conflicts })
 }
 
 struct Merge {

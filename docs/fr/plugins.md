@@ -205,7 +205,7 @@ Pour chaque requête, OpenECraft démarre le programme (`run`, dans le dossier d
 écrit un objet JSON sur son stdin et lit un objet JSON sur son stdout, tous deux en UTF-8
 (Python est démarré avec `PYTHONUTF8=1` et `PYTHONIOENCODING=utf-8` ; là où `python3` n'est
 pas installé, comme sous Windows, `python` est démarré à la place). Chaque requête
-a `"api": 1`, une `method` et `lang`, le code de la langue dans laquelle l'hôte écrit ses textes (`en`, `de`, `fr`, …), pour les textes qu'un plugin écrit dans la langue de l'utilisateur. Une réponse `{"error": "message"}` (ou un code de sortie non
+a `"api": 2`, une `method` et `lang`, le code de la langue dans laquelle l'hôte écrit ses textes (`en`, `de`, `fr`, …), pour les textes qu'un plugin écrit dans la langue de l'utilisateur. Une réponse `{"error": "message"}` (ou un code de sortie non
 nul, avec le message sur stderr) est une erreur. `project` est le projet tel qu'il est dans
 un fichier `.oec`. Un programme qui n'a pas répondu après 5 minutes est arrêté et la requête
 échoue. Les plugins s'exécutent avec les droits de l'utilisateur : ne chargez que des
@@ -254,6 +254,8 @@ Une commande qui répond par une erreur laisse le projet inchangé, dans l'édit
 serveur MCP aussi.
 
 Les identifiants de structure sont sous forme de texte dans `project.structures` (`entries` par aspect, comme dans un fichier modèle de structure), sans les identifiants cachés de leurs niveaux. L'hôte reporte les identifiants sur le projet que renvoie une commande, par aspect et identifiant ; un projet renvoyé avec des lignes `segments` fonctionne aussi. `API_VERSION` reste inchangé.
+
+`API_VERSION` vaut 2 : les clés de `project` (et des formes de `get_page`) qui ont leur valeur par défaut sont omises, comme dans les fichiers du projet (une liste vide, un texte vide, un zéro, `false` ; une forme sans `kind` est une `Line`, un texte sans `size` a la taille 3). Lisez-les avec une valeur par défaut. Les plugins écrits pour l'API 1 se chargent toujours ; leur `api` reste tel que déclaré.
 
 Chaque page de `project` a un type `kind` : `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` ou `"Document"`, et pour une page qui montre quelque chose du projet, ce

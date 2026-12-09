@@ -145,8 +145,9 @@ providers of tablets and phones, which hand out handles rather than paths. Nothi
 operating system's file functions.
 
 **Hash and date together.** The hash says whether two copies differ. Every hash of the project is BLAKE3: library
-items, `journal/folded.json`, the open cache, snapshots and the tracking of the split files (SHA-256 on `arch/next`
-today, changed with plan 3.25 PR 1). The item's history and its date say
+items, `journal/folded.json`, the open cache, snapshots and the tracking of the split files (BLAKE3 since plan 3.25 PR 1;
+the names of record files, the names of embedded files and the IDs of library items are still derived with SHA-256 until
+plans 3.25 PR 3 to 5 and 3.13 replace them). The item's history and its date say
 which copy is newer, so an older version is never taken over a newer one.
 
 - Every library item, document, model and cached result records the hash of its content.
@@ -182,8 +183,9 @@ are generated, and their user data sits on definition points of the page ([domai
 | Order | Lists keep their order in an `order.json` beside the records, so adding a record does not rewrite the others |
 
 **One property per line, not one file per object.** Every property of a record, a page and each symbol or wire on
-it is one line in a fixed key order, defaults left out; points stay inline (`[120, 80]`), a list of points has one
-point per line, and length never changes the layout. Moving a symbol or renaming a device is a one-line diff and the merge
+it is one line in a fixed key order (`id`, `name`, `tag`, then the order of the type), defaults left out (the types skip them);
+a point stays inline (`{"x": 120, "y": 80}`), a list of points has one
+point per line, a whole number is written without `.0`, the `id` of an object as `"client.counter"`, and length never changes the layout. Moving a symbol or renaming a device is a one-line diff and the merge
 driver (`merge_project_file`) merges two branches by line and record. Splitting further, a file per symbol or per
 device, would give the same diffs with hundreds of thousands of files in a large project, and git, sync tools and an open
 without the cache would handle them all: a 2,000-page project with 80,000 devices is 84,000 files with one file per record and about 7,000 with
@@ -359,6 +361,11 @@ magnitude, not budgets:
   data; the same records in 79 group files used 7.7 MB (measured 2026-12-03).
 - The synthetic pages are light (57 MB of JSON at 2,000 pages against 49 MB at 500), so real projects will be slower
   to analyse and save. Plan 3.25 PR 6 repeats the measurements at 500, 2,000 and 5,000 pages.
+
+After plan 3.25 PR 1 (`storage::canonical`, layout 2) the files are pretty printed, so a 2,000-page project has more bytes and
+lines than the one-line files above; `storage_benchmark_at_the_size_of_the_environment` at its default size (20 pages, debug build,
+one run) gives 484 files, 0.5 MB of data and 2.4 MB on disk for the one-file-per-record layout, and a first save, an open and a
+save of one changed device within the noise of the runs before. The large sizes below were not measured again with it.
 
 ### Measured on Windows (2026-12-08, plan 3.25 PR 6)
 

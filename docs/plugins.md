@@ -206,7 +206,7 @@ For every request OpenECraft starts the program (`run`, in the plugin folder), w
 one JSON object to its stdin and reads one JSON object from its stdout, both in UTF-8
 (Python is started with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; where `python3` is
 not installed, as on Windows, `python` is started instead). Every request
-has `"api": 1`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
+has `"api": 2`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
 code, with the message on stderr) is an error. `project` is the project as in a
 `.oec` file. A program that has not answered after 5 minutes is stopped and the request
 fails. Plugins run with the rights of the user: load only plugin folders you trust.
@@ -250,6 +250,8 @@ A command that answers with an error leaves the project unchanged, also in the e
 and the MCP server.
 
 The structure identifiers are in the text form in `project.structures` (`entries` per aspect, as in a structure template file), without the hidden ids of their levels. The host carries the ids over to the project a command answers with, by aspect and identifier; a project answered with `segments` rows works too. `API_VERSION` stays the same.
+
+`API_VERSION` is 2: the keys of `project` (and of `get_page` shapes) that hold their default are left out, as in the project files (an empty list, an empty text, a zero, `false`; a shape without `kind` is a `Line`, a text without `size` has size 3). Read them with a default. Plugins written for API 1 still load; their `api` stays as declared.
 
 Every page of `project` has a `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` or `"Document"`, and for a page that shows something of the project, what
