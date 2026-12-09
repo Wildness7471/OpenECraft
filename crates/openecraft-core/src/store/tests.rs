@@ -55,6 +55,7 @@ fn a_failed_folder_commit_leaves_the_store_as_it_was() {
     assert!(store.load().unwrap().project == prj);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
 #[test]
 fn every_store_conforms() {
     let dir = temp_dir("all");

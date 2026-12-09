@@ -39,7 +39,7 @@ pasos siguientes se pueden probar en él.
   usa, `library` con un archivo por artículo, símbolo, cajetín, marco, esquema de informe y macro en
   `library/general/<kind>/`). Después, una carpeta de proyecto se guarda con cada cambio, también al deshacer y rehacer: ya no hay nada que guardar, y *Archivo › Guardar como…* escribe una
   carpeta nueva. *Archivar proyecto…* (`.oecz`) empaqueta la carpeta, con sus archivos
-  `library`, en un solo archivo para enviar. Límites: los archivos de `library`, `documents` y `models` se escriben uno tras otro, un fallo entre medias puede dejar una mezcla; conserve una copia o use git. La carpeta solo contiene archivos JSON, así que git muestra cada cambio; un `.gitignore` omite `journal/`, `.cache/`, `.session/`, `.save/`, `.lock`, `output/` y `backup.oecz`, y un `.gitattributes` deja intactos los finales de línea. Un `project.oecdb` de una compilación anterior se ignora. La versión web conserva su archivo único.
+  `library`, en un solo archivo para enviar. Límites: los archivos de `library`, `documents` y `models` se escriben uno tras otro, un fallo entre medias puede dejar una mezcla; conserve una copia o use git. Las filas del proyecto son archivos JSON, así que git muestra cada cambio; un `.gitignore` omite `journal/`, `.cache/`, `.session/`, `.save/`, `.lock`, `output/` y `backup.oecz`, y un `.gitattributes` deja intactos los finales de línea. Un `project.oecdb` de una compilación anterior se ignora. La versión web conserva su archivo único.
 - *Archivo › Cerrar el proyecto* (Ctrl+Shift+F4) cierra el proyecto, pregunta si
   guardar los cambios sin guardar y cierra sus páginas de esquema, disposiciones de
   armario y herramientas: solo queda *Archivo › Inicio* hasta que se abre o se empieza

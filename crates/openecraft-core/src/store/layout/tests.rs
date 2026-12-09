@@ -591,6 +591,31 @@ fn a_database_of_an_earlier_build_is_ignored_when_the_split_files_are_there() {
 }
 
 #[test]
+fn a_save_stopped_midway_leaves_the_old_project() {
+    let dir = temp_dir("stopped-save").join("plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let mut new = prj.clone();
+    let id = new.new_id();
+    new.pages.push(Page::new(id, "9", "Added", PageKind::Schematic));
+    let old_files = storage::split(&prj).unwrap();
+    let added: Vec<String> = storage::split(&new).unwrap().into_keys().filter(|n| !old_files.contains_key(n)).collect();
+    assert!(!added.is_empty());
+    // A folder where a file of the new page belongs: its write fails before the index is written.
+    for name in &added {
+        std::fs::create_dir_all(dir.join(disk_name(name))).unwrap();
+    }
+    assert!(folder.save(&new).is_err());
+    assert!(ProjectFolder::open(&dir.join("plant.oecproj")).unwrap().load().unwrap().project == prj);
+    for name in &added {
+        std::fs::remove_dir_all(dir.join(disk_name(name))).unwrap();
+    }
+    folder.save(&new).unwrap();
+    assert!(folder.load().unwrap().project == new);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
 fn the_project_folder_store_conforms() {
     let dir = temp_dir("store-split");
     let demo = demo_project();
