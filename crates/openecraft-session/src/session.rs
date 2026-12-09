@@ -545,6 +545,8 @@ impl Session {
         };
         match folder.and_then(write) {
             Ok(saved) => {
+                // The counter goes into the record outside git with every write: no id is reused after a branch switch.
+                self.prj.project.claim_client(self.file_name.as_deref().map(std::path::Path::new));
                 self.stored = Some(self.prj.clone());
                 self.stored_checked = true;
                 self.store_failed = None;

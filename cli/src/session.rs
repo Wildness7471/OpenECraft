@@ -267,6 +267,9 @@ impl Session {
         });
         // An error also covers files another program changed (kept as they are): a full save by `write_back` reads them in.
         if done.is_ok() {
+            if let Some(prj) = self.project.as_mut() {
+                prj.claim_client(Some(path));
+            }
             self.saved = self.project.clone();
             self.rows_checked = true;
         }

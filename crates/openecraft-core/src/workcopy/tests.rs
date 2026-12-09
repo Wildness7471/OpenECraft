@@ -342,9 +342,18 @@ fn a_copy_without_a_folder_takes_a_random_number_for_the_session() {
 
 #[test]
 fn renumbering_changes_the_references_and_nothing_else() {
+    renumber(5);
+}
+
+#[test]
+fn renumbering_client_0_takes_the_device_ids_and_the_maps_too() {
+    renumber(0);
+}
+
+fn renumber(from: u16) {
     let base = demo_project();
     let mut prj = base.clone();
-    prj.use_client(5);
+    prj.use_client(from);
     let page = add_page(&mut prj, "new");
     let sym = prj.new_id();
     prj.pages.last_mut().unwrap().symbols.push(crate::model::SymbolInst { id: sym, sym: "contact_no".into(), tag: "-K9".into(), ..Default::default() });
@@ -352,7 +361,7 @@ fn renumbering_changes_the_references_and_nothing_else() {
     let before = prj.object_ids();
     let root = temp_dir("renumber");
     let mut copy = WorkCopy { record_path: root.join("record.json"), client: 8, record: Record::default() };
-    let n = copy.renumber_unpushed(&mut prj, &base, 5).unwrap();
+    let n = copy.renumber_unpushed(&mut prj, &base, from).unwrap();
     assert_eq!(n, 3, "the page, the symbol and the device of the tag");
     assert_eq!((prj.claim.client, copy.client), (8, 8));
     let after = prj.object_ids();

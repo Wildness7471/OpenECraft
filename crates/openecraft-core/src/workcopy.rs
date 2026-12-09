@@ -31,6 +31,11 @@ use std::sync::OnceLock;
 /// The folder of the client files, relative to the project folder.
 pub const CLIENTS: &str = "data/clients";
 
+/// The start of the counter of an older folder's client 0 is picked from this many
+/// slots of this size above its counter.
+pub const ID_SLOT: u64 = 1024;
+const ID_SLOTS: u64 = 1 << 16;
+
 static SETTINGS: OnceLock<PathBuf> = OnceLock::new();
 
 /// Names the settings folder of this program (where the computer ID and the records
@@ -257,7 +262,7 @@ impl WorkCopy {
         let map: BTreeMap<u64, u64> = unpushed.iter().enumerate().map(|(i, id)| (*id, make(self.client, i as u64))).collect();
         if !map.is_empty() {
             let mut json: Value = serde_json::from_str(&mine.to_json()).map_err(|e| e.to_string())?;
-            remap(&mut json, "", &map, from == 0);
+            remap(&mut json, "", &map, from == 0, false);
             let mut out = Project::from_json(&json.to_string())?;
             out.claim = mine.claim.clone();
             *mine = out;
@@ -274,19 +279,22 @@ fn id_key(key: &str) -> bool {
     key == "id" || key == "ids" || key.ends_with("_id") || key.ends_with("_ids") || key == "mounted_on"
 }
 
-fn remap(v: &mut Value, key: &str, map: &BTreeMap<u64, u64>, by_key: bool) {
+/// `ids`: below a key that holds ids (a map of names to ids, `device_ids`), where every
+/// number and every numeric key is one.
+fn remap(v: &mut Value, key: &str, map: &BTreeMap<u64, u64>, by_key: bool, ids: bool) {
+    let ids = !by_key || ids || id_key(key);
     match v {
         Value::Number(n) => {
-            if let Some(new) = n.as_u64().filter(|_| !by_key || id_key(key)).and_then(|id| map.get(&id)) {
+            if let Some(new) = n.as_u64().filter(|_| ids).and_then(|id| map.get(&id)) {
                 *n = (*new).into();
             }
         }
-        Value::Array(items) => items.iter_mut().for_each(|x| remap(x, key, map, by_key)),
+        Value::Array(items) => items.iter_mut().for_each(|x| remap(x, key, map, by_key, ids && by_key)),
         Value::Object(fields) => {
             let old = std::mem::take(fields);
             for (k, mut x) in old {
-                remap(&mut x, &k, map, by_key);
-                let renamed = k.parse::<u64>().ok().filter(|_| !by_key).and_then(|id| map.get(&id)).map_or(k, |new| new.to_string());
+                remap(&mut x, &k, map, by_key, ids && by_key);
+                let renamed = k.parse::<u64>().ok().filter(|_| ids).and_then(|id| map.get(&id)).map_or(k, |new| new.to_string());
                 fields.insert(renamed, x);
             }
         }
@@ -311,6 +319,10 @@ impl Project {
             let project = read_json::<Manifest>(manifest).id;
             if let Ok((mut copy, opened)) = WorkCopy::open(place, settings, &project) {
                 if !done || copy.client != self.claim.client {
+                    // shortcut: until a clash is resolved before the merge (3.29/3.31), an older folder's client 0 starts at a random slot above its counter, as `scatter_ids` did, so clones do not hand out the same ids.
+                    if opened == Opened::Registered && copy.client == 0 && copy.record.next == 0 && self.next_id > 1 {
+                        copy.record.next = self.next_id + (random() % ID_SLOTS + 1) * ID_SLOT;
+                    }
                     copy.apply(self);
                     self.claim.place = Some(place.clone());
                 }

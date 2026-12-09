@@ -23,6 +23,46 @@ fn stored_name(manifest: &std::path::Path) -> String {
     ProjectFolder::open(manifest).unwrap().load().unwrap().project.info.name
 }
 
+fn settings() -> std::path::PathBuf {
+    openecraft_core::workcopy::set_settings_dir(std::env::temp_dir().join(format!("openecraft-session-settings-{}", std::process::id())));
+    openecraft_core::workcopy::settings_dir().unwrap().to_path_buf()
+}
+
+#[test]
+fn an_older_folder_starts_client_0_at_a_random_slot_above_its_counter() {
+    settings();
+    let (dir, manifest) = project_folder("legacy");
+    let folder = manifest.parent().unwrap();
+    std::fs::remove_dir_all(folder.join(openecraft_core::workcopy::CLIENTS)).ok();
+    std::fs::write(folder.join("data/next_id.json"), "5000
+").unwrap();
+    let s = open_folder(&manifest);
+    assert_eq!(s.prj.claim.client, 0);
+    assert!(s.prj.next_id >= 5000 + openecraft_core::workcopy::ID_SLOT, "{}", s.prj.next_id);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_commit_keeps_the_counter_in_the_record_outside_git() {
+    let settings = settings();
+    let (_dir, manifest) = project_folder("record");
+    let key = ProjectFolder::open(&manifest).unwrap().manifest.id;
+    let record = settings.join("clients").join(format!("{key}.json"));
+    let mut s = open_folder(&manifest);
+    let before = s.prj.next_id;
+    let page = (0..5).map(|_| s.prj.legacy_mut().new_id()).last().unwrap();
+    s.prj.legacy_mut().pages.push(Page::new(page, "x", "x", openecraft_core::model::PageKind::Schematic));
+    assert!(s.commit(true));
+    let kept: openecraft_core::workcopy::Record = serde_json::from_slice(&std::fs::read(&record).unwrap()).unwrap();
+    assert!(kept.next > before + 4, "the record follows the commit: {} {before}", kept.next);
+    // On another branch without the page a reopened folder does not hand the ids out again.
+    let mut fresh = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    fresh.pages.retain(|p| p.id != page);
+    let mut again = Session::new(Project::default(), None);
+    again.replace(fresh, Some(manifest.display().to_string()), None);
+    assert!(again.prj.legacy_mut().new_id() > page);
+}
+
 #[test]
 fn a_commit_writes_the_change_to_the_project_folder_and_undo_writes_it_back() {
     let (_dir, manifest) = project_folder("per-op");
