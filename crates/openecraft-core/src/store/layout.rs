@@ -14,6 +14,7 @@ use super::split_folder::{self, Saved};
 use super::{Changeset, Loaded, Meta, ProjectStore, Revision};
 use crate::archive::{self, ArchiveOptions, Conversion};
 use crate::model::{Page, Project};
+use crate::storage::fs;
 use crate::storage::{self, library, Files, EMBEDDED, FILE_REF};
 use crate::workcopy;
 use crate::zip::{self, ZipWriter};
@@ -79,7 +80,7 @@ pub fn place(chosen: &Path) -> PathBuf {
         manifest.as_mut_os_string().push(format!(".{EXT}"));
     }
     let dir = folder_of(&manifest);
-    let free = manifest.is_file() || std::fs::read_dir(dir).map_or(true, |mut entries| entries.next().is_none());
+    let free = fs::is_file(&manifest) || fs::is_empty(dir);
     match (free, manifest.file_stem(), manifest.file_name()) {
         (false, Some(stem), Some(name)) => dir.join(stem).join(name),
         _ => manifest,
@@ -93,11 +94,11 @@ pub fn backup_original(manifest: &Path, conv: &Conversion) -> Result<Option<Path
     if !conv.converted() {
         return Ok(None);
     }
-    let dir = folder_of(manifest).canonicalize().map_err(|e| cannot_read(manifest, &e))?;
+    let dir = fs::canonicalize(folder_of(manifest)).map_err(|e| cannot_read(manifest, &e))?;
     let mut name = dir.file_name().unwrap_or_default().to_owned();
     name.push(format!(".format{}.bak", conv.from));
     let backup = dir.with_file_name(name);
-    if !backup.exists() {
+    if !fs::exists(&backup) {
         copy_dir(&dir, &backup)?;
     }
     Ok(Some(backup))
@@ -105,12 +106,12 @@ pub fn backup_original(manifest: &Path, conv: &Conversion) -> Result<Option<Path
 
 fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
     make_dir(to)?;
-    for entry in std::fs::read_dir(from).map_err(|e| cannot_read(from, &e))?.flatten() {
-        let target = to.join(entry.file_name());
-        if entry.path().is_dir() {
-            copy_dir(&entry.path(), &target)?;
+    for entry in fs::list(from).map_err(|e| cannot_read(from, &e))? {
+        let target = to.join(entry.path.file_name().unwrap_or_default());
+        if entry.stat.is_dir {
+            copy_dir(&entry.path, &target)?;
         } else {
-            std::fs::copy(entry.path(), &target).map_err(|e| cannot_write(&target, &e))?;
+            fs::copy(&entry.path, &target).map_err(|e| cannot_write(&target, &e))?;
         }
     }
     Ok(())
@@ -133,7 +134,7 @@ impl ProjectFolder {
     /// Like [`ProjectFolder::create`] with the manifest as given; the folder is its parent.
     pub fn create_at(manifest_path: &Path, prj: &Project) -> Result<ProjectFolder, String> {
         let dir = folder_of(manifest_path);
-        if std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some()) {
+        if !fs::is_empty(dir) {
             return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
         }
         make_dir(dir)?;
@@ -145,7 +146,7 @@ impl ProjectFolder {
 
     /// Opens the folder of a manifest.
     pub fn open(manifest: &Path) -> Result<ProjectFolder, String> {
-        let bytes = std::fs::read(manifest).map_err(|e| cannot_read(manifest, &e))?;
+        let bytes = fs::read(manifest).map_err(|e| cannot_read(manifest, &e))?;
         let data: Manifest = serde_json::from_slice(&bytes).map_err(|e| tr_fmt!("Not a valid project file: {}", e))?;
         if data.layout > FOLDER_LAYOUT {
             return Err(tr_fmt!("The project was written by a newer version (file layout {})", data.layout));
@@ -185,7 +186,7 @@ impl ProjectFolder {
         for path in walk(&dir.join(LIBRARY)) {
             let rel = rel_path(dir, &path);
             if library::is_file(&rel) {
-                let content = std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
+                let content = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
                 seen.insert(rel.clone(), storage::sha256(&content));
                 items.insert(rel, content);
             }
@@ -204,7 +205,7 @@ impl ProjectFolder {
         }
         for name in wanted {
             // A missing file is reported by the reader (`storage::join`).
-            if let Ok(content) = std::fs::read(dir.join(DOCUMENTS).join(&name)) {
+            if let Ok(content) = fs::read(dir.join(DOCUMENTS).join(&name)) {
                 seen.insert(format!("{DOCUMENTS}/{name}"), String::new());
                 files.insert(format!("{EMBEDDED}{name}"), content);
             }
@@ -247,10 +248,10 @@ impl ProjectFolder {
                 if (top == DOCUMENTS || rel.ends_with(".json")) && !files.contains_key(&named) {
                     let known = match seen.get(&rel) {
                         Some(h) if top == DOCUMENTS => h.is_empty(),
-                        Some(h) => std::fs::read(&path).is_ok_and(|old| *h == storage::sha256(&old)),
+                        Some(h) => fs::read(&path).is_ok_and(|old| *h == storage::sha256(&old)),
                         None => false,
                     };
-                    if known && std::fs::remove_file(&path).is_ok() {
+                    if known && fs::remove_file(&path).is_ok() {
                         seen.remove(&rel);
                         saved.changed += 1;
                     } else if !known && top != DOCUMENTS {
@@ -260,7 +261,7 @@ impl ProjectFolder {
             }
         }
         for (name, content) in [(".gitattributes", ATTRIBUTES), (".gitignore", IGNORE)] {
-            if !dir.join(name).exists() {
+            if !fs::exists(dir.join(name)) {
                 write_atomic(&dir.join(name), content.as_bytes())?;
             }
         }
@@ -268,7 +269,7 @@ impl ProjectFolder {
         let base = ProjectFolder::open(&self.manifest_path).map_or_else(|_| self.manifest.clone(), |f| f.manifest);
         let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout, ..base };
         let json = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())? + "\n";
-        if std::fs::read(&self.manifest_path).map_or(true, |old| old != json.as_bytes()) {
+        if fs::read(&self.manifest_path).map_or(true, |old| old != json.as_bytes()) {
             write_atomic(&self.manifest_path, json.as_bytes())?;
             saved.changed += 1;
         }
@@ -303,14 +304,14 @@ impl ProjectFolder {
         for name in &removed {
             let rel = disk_name(name);
             let path = dir.join(&rel);
-            let known = match (seen.get(&rel), std::fs::read(&path)) {
+            let known = match (seen.get(&rel), fs::read(&path)) {
                 (Some(h), Ok(old)) => *h == storage::sha256(&old),
                 _ => false,
             };
-            if known && std::fs::remove_file(&path).is_ok() {
+            if known && fs::remove_file(&path).is_ok() {
                 seen.remove(&rel);
                 saved.changed += 1;
-            } else if path.is_file() {
+            } else if fs::is_file(&path) {
                 saved.foreign += 1;
             }
         }
@@ -323,7 +324,7 @@ impl ProjectFolder {
     /// converted it, a backup of it is made beside it (`archive::backup_original`).
     /// Returns the folder, what was converted and the backup.
     pub fn import(source: &Path, dir: &Path) -> Result<(ProjectFolder, Conversion, Option<PathBuf>), String> {
-        let packed = std::fs::read(source).ok().filter(|b| archive::is_archive(b));
+        let packed = fs::read(source).ok().filter(|b| archive::is_archive(b));
         if let Some(bytes) = packed.filter(|b| archive::manifest(b).is_ok_and(|m| m.version >= archive::ARCHIVE_VERSION)) {
             let (folder, conv) = ProjectFolder::unpack(&bytes, dir)?;
             return Ok((folder, conv, None));
@@ -332,7 +333,7 @@ impl ProjectFolder {
             let (prj, conv) = split_folder::open(source)?;
             (prj, conv, None)
         } else {
-            let bytes = std::fs::read(source).map_err(|e| cannot_read(source, &e))?;
+            let bytes = fs::read(source).map_err(|e| cannot_read(source, &e))?;
             let (prj, conv) = archive::read_project(&bytes)?;
             let backup = archive::backup_original(source, &bytes, &conv)?;
             (prj, conv, backup)
@@ -367,7 +368,7 @@ impl ProjectFolder {
             for path in walk(&self.dir().join(top)) {
                 let rel = rel_path(self.dir(), &path);
                 if !volatile(&rel) && !library::is_file(&rel) {
-                    entries.push((rel, std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?));
+                    entries.push((rel, fs::read(&path).map_err(|e| cannot_read(&path, &e))?));
                 }
             }
         }
@@ -407,7 +408,7 @@ impl ProjectFolder {
         let entries = zip::read_zip(bytes)?;
         let (manifest, files) = archive::folder_files(&entries)?.ok_or_else(|| tr("The archive contains no project folder").to_string())?;
         let (_, conv) = storage::join(&files)?;
-        if std::fs::read_dir(dir).is_ok_and(|mut found| found.next().is_some()) {
+        if !fs::is_empty(dir) {
             return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
         }
         make_dir(dir)?;
@@ -425,7 +426,7 @@ impl ProjectFolder {
     /// Writes the project as a project file (`.oec`), the exchange and git format.
     pub fn export(&self, file: &Path) -> Result<(), String> {
         let json = self.load()?.project.to_json();
-        std::fs::write(file, json).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), io_error(&e)))
+        fs::write(file, json).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), io_error(&e)))
     }
 }
 
@@ -445,7 +446,7 @@ fn volatile(rel: &str) -> bool {
 /// Reads the split files of the rows (`project.json`, `pages/`, `data/`) with their hashes.
 fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), String> {
     let index = dir.join(INDEX_FILE);
-    let content = std::fs::read(&index).map_err(|e| cannot_read(&index, &e))?;
+    let content = fs::read(&index).map_err(|e| cannot_read(&index, &e))?;
     seen.insert(INDEX_FILE.into(), storage::sha256(&content));
     files.insert(storage::INDEX.to_string(), content);
     for top in ["pages", "data"] {
@@ -455,7 +456,7 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
             if rel.starts_with(workcopy::CLIENTS) {
                 continue;
             }
-            let content = std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
+            let content = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
             seen.insert(rel.clone(), storage::sha256(&content));
             files.insert(rel, content);
         }
@@ -487,7 +488,7 @@ fn write_file(dir: &Path, name: &str, content: &[u8], seen: &mut Seen, saved: &m
     let path = dir.join(&rel);
     if name.starts_with(EMBEDDED) {
         // Named by their content.
-        if !path.is_file() {
+        if !fs::is_file(&path) {
             write_atomic(&path, content)?;
             saved.changed += 1;
         }
@@ -495,7 +496,7 @@ fn write_file(dir: &Path, name: &str, content: &[u8], seen: &mut Seen, saved: &m
         return Ok(());
     }
     let new = storage::sha256(content);
-    match std::fs::read(&path) {
+    match fs::read(&path) {
         Ok(old) if old == content => {}
         Ok(old) if seen.get(&rel) != Some(&storage::sha256(&old)) => {
             saved.foreign += 1;
@@ -546,11 +547,11 @@ fn hash_disk(dir: &Path) -> Seen {
             if top == LIBRARY && !library::is_file(&rel_path(dir, &path)) {
                 continue;
             }
-            let hash = if top == DOCUMENTS { String::new() } else { std::fs::read(&path).map(|c| storage::sha256(&c)).unwrap_or_default() };
+            let hash = if top == DOCUMENTS { String::new() } else { fs::read(&path).map(|c| storage::sha256(&c)).unwrap_or_default() };
             seen.insert(rel_path(dir, &path), hash);
         }
     }
-    if let Ok(content) = std::fs::read(dir.join(INDEX_FILE)) {
+    if let Ok(content) = fs::read(dir.join(INDEX_FILE)) {
         seen.insert(INDEX_FILE.into(), storage::sha256(&content));
     }
     seen
@@ -559,9 +560,9 @@ fn hash_disk(dir: &Path) -> Seen {
 /// All files below `dir`, without the temporary files of a save.
 fn walk(dir: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
-    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let path = entry.path();
-        if path.is_dir() {
+    for entry in fs::list(dir).into_iter().flatten() {
+        let path = entry.path;
+        if entry.stat.is_dir {
             found.extend(walk(&path));
         } else if path.extension().is_none_or(|e| e != "tmp") {
             found.push(path);
@@ -578,11 +579,11 @@ fn write_atomic(path: &Path, content: &[u8]) -> Result<(), String> {
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);
-    std::fs::write(&tmp, content).and_then(|_| std::fs::rename(&tmp, path)).map_err(|e| cannot_write(path, &e))
+    fs::write(&tmp, content).and_then(|_| fs::rename(&tmp, path)).map_err(|e| cannot_write(path, &e))
 }
 
 fn make_dir(dir: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(dir).map_err(|e| cannot_write(dir, &e))
+    fs::create_dir_all(dir).map_err(|e| cannot_write(dir, &e))
 }
 
 fn cannot_read(path: &Path, e: &std::io::Error) -> String {
@@ -633,7 +634,7 @@ impl ProjectFolderStore {
     /// Saves `prj` as the project of `manifest`: a new folder is created, an existing one
     /// is saved over. Files another program changed are kept and counted in [`Saved::foreign`].
     pub fn save_to(manifest: &Path, prj: &Project) -> Result<Saved, String> {
-        if manifest.is_file() {
+        if fs::is_file(manifest) {
             ProjectFolderStore::open(manifest)?.save_counted(prj)
         } else {
             ProjectFolderStore::create(manifest, prj).map(|_| Saved::default())
@@ -684,11 +685,11 @@ impl ProjectStore for ProjectFolderStore {
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         let prefix = format!("{hash}.");
         let found = walk(&self.folder.dir().join(DOCUMENTS)).into_iter().find(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&prefix)));
-        found.map(|p| std::fs::read(&p).map_err(|e| cannot_read(&p, &e))).transpose()
+        found.map(|p| fs::read(&p).map_err(|e| cannot_read(&p, &e))).transpose()
     }
     fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String> {
         let file = self.folder.dir().join(disk_name(path));
-        match std::fs::read(&file) {
+        match fs::read(&file) {
             Ok(bytes) => Ok(Some(bytes)),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(cannot_read(&file, &e)),

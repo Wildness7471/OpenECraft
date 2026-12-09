@@ -16,6 +16,7 @@
 //! - Files are found with the times and sizes the folder listing gives, and read
 //!   and written on all threads.
 
+use super::fs;
 use super::{join, sha256, split, split_since, Files, EMBEDDED, INDEX, INDEX_EXT};
 use crate::archive::Conversion;
 use crate::model::Project;
@@ -56,7 +57,7 @@ pub fn place(chosen: &Path) -> PathBuf {
         index.as_mut_os_string().push(format!(".{INDEX_EXT}"));
     }
     let dir = folder(&index);
-    let free = index.is_file() || std::fs::read_dir(dir).map_or(true, |mut entries| entries.next().is_none());
+    let free = fs::is_file(&index) || fs::is_empty(dir);
     match (free, index.file_stem(), index.file_name()) {
         (false, Some(stem), Some(name)) => dir.join(stem).join(name),
         _ => index,
@@ -310,7 +311,7 @@ pub fn save_tracked(index: &Path, prj: &Project, tracked: &mut Option<Tracked>) 
     }
     for (name, content, hash) in &writes {
         let path = file_path(dir, index, name);
-        let modified = std::fs::metadata(&path).map_err(|e| cannot_read(&path, &e))?.modified().ok();
+        let modified = fs::stat(&path).map_err(|e| cannot_read(&path, &e))?.modified;
         files.insert(name.clone(), Stamp { len: content.len() as u64, modified, hash: hash.clone() });
     }
     if !removes.is_empty() {
@@ -333,12 +334,12 @@ pub fn write(index: &Path, files: &Files) -> Result<usize, String> {
     // Without an index the folder holds no project: files in `pages`, `data` and
     // `files` are someone else's and must neither be replaced nor removed. (Unless
     // a first save of this project was stopped: its journal says so.)
-    if !index.exists() && !listed.is_empty() && !first_save_stopped(dir, index) {
+    if !fs::exists(index) && !listed.is_empty() && !first_save_stopped(dir, index) {
         let names: Vec<&str> = listed.iter().take(3).map(|file| file.name.as_str()).collect();
         return Err(tr_fmt!("The folder {} holds files that belong to no project ({}): a split project needs a folder of its own", dir.display(), names.join(", ")));
     }
     for path in left {
-        let _ = std::fs::remove_file(path);
+        let _ = fs::remove_file(path);
     }
     let on_disk: BTreeMap<&str, &Listed> = listed.iter().map(|file| (file.name.as_str(), file)).collect();
     let differs = |(name, content): &(&String, &Vec<u8>)| match on_disk.get(name.as_str()) {
@@ -346,7 +347,7 @@ pub fn write(index: &Path, files: &Files) -> Result<usize, String> {
         Some(file) if file.len != content.len() as u64 => true,
         // Embedded files are named by their content.
         Some(_) if embedded(name) => false,
-        Some(file) => std::fs::read(&file.path).map_or(true, |old| old != **content),
+        Some(file) => fs::read(&file.path).map_or(true, |old| old != **content),
     };
     let candidates: Vec<(&String, &Vec<u8>)> = files.iter().collect();
     let changed = par_map(&candidates, differs);
@@ -391,7 +392,7 @@ fn cannot_write(path: &Path, e: &std::io::Error) -> String {
 }
 
 fn read_file(path: &Path) -> Result<Vec<u8>, String> {
-    std::fs::read(path).map_err(|e| cannot_read(path, &e))
+    fs::read(path).map_err(|e| cannot_read(path, &e))
 }
 
 fn embedded(name: &str) -> bool {
@@ -431,24 +432,22 @@ struct Listed {
 fn list(index: &Path) -> Result<(Vec<Listed>, Vec<PathBuf>), String> {
     let dir = folder(index);
     let (mut files, mut left) = (Vec::new(), Vec::new());
-    if let Ok(meta) = std::fs::metadata(index) {
-        if meta.is_file() {
-            files.push(Listed { name: INDEX.into(), path: index.to_path_buf(), len: meta.len(), modified: meta.modified().ok() });
+    if let Ok(meta) = fs::stat(index) {
+        if !meta.is_dir {
+            files.push(Listed { name: INDEX.into(), path: index.to_path_buf(), len: meta.size, modified: meta.modified });
         }
     }
-    let mut dirs: Vec<(String, PathBuf)> = FOLDERS.iter().map(|f| (f.to_string(), dir.join(f))).filter(|(_, path)| path.is_dir()).collect();
+    let mut dirs: Vec<(String, PathBuf)> = FOLDERS.iter().map(|f| (f.to_string(), dir.join(f))).filter(|(_, path)| fs::is_dir(path)).collect();
     while let Some((folder, path)) = dirs.pop() {
-        for entry in std::fs::read_dir(&path).map_err(|e| cannot_read(&path, &e))? {
-            let entry = entry.map_err(|e| cannot_read(&path, &e))?;
-            let Some(file) = entry.file_name().to_str().map(String::from) else { continue };
+        for entry in fs::list(&path).map_err(|e| cannot_read(&path, &e))? {
+            let Some(file) = entry.path.file_name().and_then(|n| n.to_str()).map(String::from) else { continue };
             let name = format!("{folder}/{file}");
-            if entry.file_type().is_ok_and(|t| t.is_dir()) {
-                dirs.push((name, entry.path()));
+            if entry.stat.is_dir {
+                dirs.push((name, entry.path));
             } else if owned(&name) {
-                let meta = entry.metadata().map_err(|e| cannot_read(&entry.path(), &e))?;
-                files.push(Listed { name, path: entry.path(), len: meta.len(), modified: meta.modified().ok() });
+                files.push(Listed { name, path: entry.path, len: entry.stat.size, modified: entry.stat.modified });
             } else if name.strip_suffix(TMP).is_some_and(owned) {
-                left.push(entry.path());
+                left.push(entry.path);
             }
         }
     }
@@ -460,7 +459,7 @@ fn list(index: &Path) -> Result<(Vec<Listed>, Vec<PathBuf>), String> {
 fn on_disk(index: &Path, known: Option<&Tracked>) -> Result<BTreeMap<String, Stamp>, String> {
     let (listed, left) = list(index)?;
     for path in left {
-        let _ = std::fs::remove_file(path);
+        let _ = fs::remove_file(path);
     }
     let same = |file: &Listed| known.and_then(|t| t.files.get(&file.name)).filter(|s| s.len == file.len && s.modified == file.modified && s.modified.is_some()).cloned();
     let stamps = par_map(&listed, |file| match same(file) {
@@ -492,31 +491,31 @@ fn commit(dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]
     }
     let folders: BTreeSet<PathBuf> = writes.iter().filter_map(|(name, _)| file_path(dir, index, name).parent().map(Path::to_path_buf)).collect();
     for folder in &folders {
-        std::fs::create_dir_all(folder).map_err(|e| cannot_write(folder, &e))?;
+        fs::create_dir_all(folder).map_err(|e| cannot_write(folder, &e))?;
     }
     // A folder without an index holds no project yet: there is nothing to keep
     // whole, the files are written to their places and the index last.
-    if !index.exists() && removes.is_empty() {
+    if !fs::exists(index) && removes.is_empty() {
         let started = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: true, ..Default::default() };
         let journal = dir.join(JOURNAL);
-        std::fs::write(&journal, serde_json::to_vec(&started).unwrap_or_default()).map_err(|e| cannot_write(&journal, &e))?;
+        fs::write(&journal, serde_json::to_vec(&started).unwrap_or_default()).map_err(|e| cannot_write(&journal, &e))?;
         let (last, first): (Vec<_>, Vec<_>) = writes.iter().partition(|(name, _)| *name == INDEX);
         let put = |(name, content): &&(&str, &[u8])| {
             let path = file_path(dir, index, name);
-            std::fs::write(&path, content).map_err(|e| cannot_write(&path, &e))
+            fs::write(&path, content).map_err(|e| cannot_write(&path, &e))
         };
         par_map(&first, put).into_iter().collect::<Result<Vec<()>, String>>()?;
         last.iter().try_for_each(put)?;
-        return std::fs::remove_file(&journal).map_err(|e| cannot_write(&journal, &e));
+        return fs::remove_file(&journal).map_err(|e| cannot_write(&journal, &e));
     }
     // Next to their places first: the project stays as it was until all are written.
     let staged = par_map(writes, |(name, content)| {
         let path = file_path(dir, index, name);
-        std::fs::write(tmp_path(&path), content).map_err(|e| cannot_write(&path, &e))
+        fs::write(tmp_path(&path), content).map_err(|e| cannot_write(&path, &e))
     });
     if let Some(error) = staged.into_iter().find_map(Result::err) {
         for (name, _) in writes {
-            let _ = std::fs::remove_file(tmp_path(&file_path(dir, index, name)));
+            let _ = fs::remove_file(tmp_path(&file_path(dir, index, name)));
         }
         return Err(error);
     }
@@ -525,11 +524,11 @@ fn commit(dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]
     if let Some(path) = &journal {
         let entry = Journal { index: index.file_name().unwrap_or_default().to_string_lossy().into_owned(), new: false, write: writes.iter().map(|(name, _)| name.to_string()).collect(), remove: removes.to_vec() };
         let tmp = tmp_path(path);
-        std::fs::write(&tmp, serde_json::to_vec(&entry).unwrap_or_default()).and_then(|()| std::fs::rename(&tmp, path)).map_err(|e| cannot_write(path, &e))?;
+        fs::write(&tmp, serde_json::to_vec(&entry).unwrap_or_default()).and_then(|()| fs::rename(&tmp, path)).map_err(|e| cannot_write(path, &e))?;
     }
     apply(dir, index, &writes.iter().map(|(name, _)| *name).collect::<Vec<_>>(), removes)?;
     if let Some(path) = &journal {
-        std::fs::remove_file(path).map_err(|e| cannot_write(path, &e))?;
+        fs::remove_file(path).map_err(|e| cannot_write(path, &e))?;
     }
     Ok(())
 }
@@ -539,9 +538,9 @@ fn commit(dir: &Path, index: &Path, writes: &[(&str, &[u8])], removes: &[String]
 fn apply(dir: &Path, index: &Path, writes: &[&str], removes: &[String]) -> Result<(), String> {
     let place = |name: &&str| {
         let path = file_path(dir, index, name);
-        match std::fs::rename(tmp_path(&path), &path) {
+        match fs::rename(tmp_path(&path), &path) {
             // Moved before the crash.
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound && path.exists() => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound && fs::exists(&path) => Ok(()),
             result => result.map_err(|e| cannot_write(&path, &e)),
         }
     };
@@ -549,7 +548,7 @@ fn apply(dir: &Path, index: &Path, writes: &[&str], removes: &[String]) -> Resul
     par_map(&first, place).into_iter().collect::<Result<Vec<()>, String>>()?;
     for name in removes {
         let path = file_path(dir, index, name);
-        match std::fs::remove_file(&path) {
+        match fs::remove_file(&path) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(cannot_write(&path, &e)),
             _ => {}
         }
@@ -565,20 +564,20 @@ fn apply(dir: &Path, index: &Path, writes: &[&str], removes: &[String]) -> Resul
 fn recover(index: &Path) -> Result<(), String> {
     let dir = folder(index);
     let path = dir.join(JOURNAL);
-    let Ok(bytes) = std::fs::read(&path) else { return Ok(()) };
+    let Ok(bytes) = fs::read(&path) else { return Ok(()) };
     if let Ok(journal) = serde_json::from_slice::<Journal>(&bytes) {
         let named = dir.join(&journal.index);
         let index_name = Path::new(&journal.index).file_name().is_some_and(|name| name == journal.index.as_str()) && is_index(&named);
         if journal.new {
             // A first save that was stopped: the next save finishes it (`write`).
-            if !index_name || !named.exists() {
+            if !index_name || !fs::exists(&named) {
                 return Ok(());
             }
         } else if index_name && journal.write.iter().chain(&journal.remove).all(|name| confined(name)) {
             apply(dir, &named, &journal.write.iter().map(String::as_str).collect::<Vec<_>>(), &journal.remove)?;
         }
     }
-    std::fs::remove_file(&path).map_err(|e| cannot_write(&path, &e))
+    fs::remove_file(&path).map_err(|e| cannot_write(&path, &e))
 }
 
 /// The name is the index or a file of the format inside the project folder: a
@@ -593,17 +592,17 @@ fn confined(name: &str) -> bool {
 
 /// The journal of a first save of this project that did not reach its index.
 fn first_save_stopped(dir: &Path, index: &Path) -> bool {
-    let journal = std::fs::read(dir.join(JOURNAL)).ok().and_then(|bytes| serde_json::from_slice::<Journal>(&bytes).ok());
+    let journal = fs::read(dir.join(JOURNAL)).ok().and_then(|bytes| serde_json::from_slice::<Journal>(&bytes).ok());
     journal.is_some_and(|journal| journal.new && index.file_name().is_some_and(|name| name == journal.index.as_str()))
 }
 
 /// Creates the folder; it must not hold another project.
 fn check_folder(dir: &Path, index: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(dir).map_err(|e| cannot_write(dir, &e))?;
-    for entry in std::fs::read_dir(dir).map_err(|e| cannot_read(dir, &e))?.flatten() {
-        let other = entry.path();
+    fs::create_dir_all(dir).map_err(|e| cannot_write(dir, &e))?;
+    for entry in fs::list(dir).map_err(|e| cannot_read(dir, &e))? {
+        let other = entry.path;
         if is_index(&other) && other.file_name() != index.file_name() {
-            return Err(tr_fmt!("The folder {} already holds the project {}: a split project needs a folder of its own", dir.display(), entry.file_name().to_string_lossy()));
+            return Err(tr_fmt!("The folder {} already holds the project {}: a split project needs a folder of its own", dir.display(), other.file_name().unwrap_or_default().to_string_lossy()));
         }
     }
     Ok(())
@@ -611,23 +610,23 @@ fn check_folder(dir: &Path, index: &Path) -> Result<(), String> {
 
 /// Removes folders without records left (not empty ones are kept by the file system).
 fn tidy(dir: &Path) {
-    let folders = |path: PathBuf| std::fs::read_dir(path).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir())).map(|e| e.path());
+    let folders = |path: PathBuf| fs::list(&path).into_iter().flatten().filter(|e| e.stat.is_dir).map(|e| e.path);
     for field in folders(dir.join("data")) {
         for part in folders(field.clone()) {
-            let _ = std::fs::remove_dir(part);
+            let _ = fs::remove_dir(part);
         }
-        let _ = std::fs::remove_dir(field);
+        let _ = fs::remove_dir(field);
     }
     for name in FOLDERS {
-        let _ = std::fs::remove_dir(dir.join(name));
+        let _ = fs::remove_dir(dir.join(name));
     }
 }
 
 fn write_attributes(dir: &Path) -> Result<(), String> {
     for (name, content) in [(ATTRIBUTES_FILE, ATTRIBUTES), (IGNORE_FILE, IGNORE)] {
         let path = dir.join(name);
-        if !path.exists() {
-            std::fs::write(&path, content).map_err(|e| cannot_write(&path, &e))?;
+        if !fs::exists(&path) {
+            fs::write(&path, content).map_err(|e| cannot_write(&path, &e))?;
         }
     }
     Ok(())

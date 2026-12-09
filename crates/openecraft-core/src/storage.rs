@@ -22,6 +22,7 @@
 //! project saved before.
 
 pub mod folder;
+pub mod fs;
 pub mod library;
 pub mod merge;
 

@@ -73,3 +73,20 @@ fn every_store_conforms() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_folder_store_conforms_on_a_memory_file_system() {
+    let root = PathBuf::from("/memory-store-folder");
+    let _mount = storage::fs::mount(&root, std::sync::Arc::new(storage::fs::Memory::new()));
+    let (demo, count) = (demo_project(), std::cell::Cell::new(0));
+    let path = |n: usize| root.join(n.to_string()).join("plant.oecp");
+    conformance::suite(
+        &demo,
+        |prj| {
+            count.set(count.get() + 1);
+            FolderStore::create(&path(count.get()), prj).unwrap()
+        },
+        |_| FolderStore::open(&path(count.get())).unwrap(),
+    );
+    assert!(!std::fs::exists(&root).unwrap_or(false), "nothing reached the disk");
+}

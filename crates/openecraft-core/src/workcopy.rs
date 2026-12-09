@@ -19,6 +19,7 @@
 //! `data/next_id.json` of older folders is read once (the counter of client 0) and never
 //! written again.
 
+use crate::storage::fs;
 use crate::model::Project;
 use crate::objectid::{client_of, lowest_unused, make};
 use openecraft_i18n::{io_error, tr, tr_fmt};
@@ -119,14 +120,14 @@ fn cannot_write(path: &Path, e: &std::io::Error) -> String {
 
 fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| cannot_write(dir, &e))?;
+        fs::create_dir_all(dir).map_err(|e| cannot_write(dir, &e))?;
     }
     let text = serde_json::to_string(value).map_err(|e| e.to_string())? + "\n";
-    std::fs::write(path, text).map_err(|e| cannot_write(path, &e))
+    fs::write(path, text).map_err(|e| cannot_write(path, &e))
 }
 
 fn read_json<T: Default + for<'a> Deserialize<'a>>(path: &Path) -> T {
-    std::fs::read(path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default()
+    fs::read(path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default()
 }
 
 /// The random ID of this computer, made when the settings folder holds none.
@@ -144,11 +145,11 @@ fn computer_id(settings: &Path) -> Result<String, String> {
 
 /// The client numbers of a folder with the computer each is registered for.
 pub fn table(folder: &Path) -> BTreeMap<u16, String> {
-    let Ok(entries) = std::fs::read_dir(folder.join(CLIENTS)) else { return BTreeMap::new() };
+    let Ok(entries) = fs::list(folder.join(CLIENTS)) else { return BTreeMap::new() };
     entries
-        .flatten()
+        .into_iter()
         .filter_map(|e| {
-            let path = e.path();
+            let path = e.path;
             let number = path.file_stem()?.to_str()?.parse().ok().filter(|_| path.extension().is_some_and(|x| x == "json"))?;
             Some((number, read_json::<ClientFile>(&path).computer))
         })
@@ -186,7 +187,7 @@ impl WorkCopy {
     pub fn open_with(folder: &Path, settings: &Path, project: &str, random: &mut dyn FnMut() -> u16) -> Result<(WorkCopy, Opened), String> {
         let computer = computer_id(settings)?;
         let record_path = settings.join("clients").join(format!("{}.json", key_of(project)));
-        let kept = record_path.is_file().then(|| read_json::<Record>(&record_path));
+        let kept = fs::is_file(&record_path).then(|| read_json::<Record>(&record_path));
         let mut table = table(folder);
         let mine: Vec<u16> = table.iter().filter(|(_, c)| **c == computer).map(|(n, _)| *n).collect();
         let (client, opened) = match (&kept, mine.first()) {
