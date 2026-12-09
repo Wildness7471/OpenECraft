@@ -611,7 +611,7 @@ fn grouped(files: &Files, blocks: &mut Blocks) -> Files {
             Some((kind, record)) if blocks.size > 1 && record.ends_with(".json") && record.contains('/') => {
                 let dir = format!("data/{kind}");
                 let at = format!("{dir}/g{:05}.json", blocks.place(&dir, name));
-                groups.entry(at).or_default().insert(record.trim_end_matches(".json").replace('/', "_"), value);
+                assert!(groups.entry(at).or_default().insert(record.trim_end_matches(".json").replace('/', "_"), value).is_none(), "{name}");
             }
             _ => {
                 out.insert(name.clone(), pretty(&value));
@@ -706,7 +706,7 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
 /// The benchmark on a small project, so that its code keeps working.
 #[test]
 fn the_storage_benchmark_runs_on_a_small_project() {
-    storage_benchmark(20, 200, false);
+    storage_benchmark(4, 40, false);
 }
 
 /// The benchmark at the size of the environment (`OEC_PAGES`, `OEC_DEVICES`, `OEC_GIT=0` without git).

@@ -358,11 +358,11 @@ magnitude, not budgets:
 `storage_benchmark_at_the_size_of_the_environment` in `storage/folder/tests.rs` (ignored; `OEC_PAGES`, `OEC_DEVICES` extra
 synthetic devices, `OEC_GIT=0` without git; `cargo test -p openecraft-core --release storage_benchmark_at -- --ignored --nocapture`).
 Reference project `sample::bench_project` (about 13 devices a page, so 500 pages have 6,378 devices and 2,000 pages 25,539;
-the third row adds 20,000 devices to 500 pages). One run each, Windows 11, local disk (type and antivirus not recorded),
-release build, one run only, so take the times as orders of magnitude. Not done: 5,000 pages (about 64,000 files: would take
+the third row adds 20,000 devices to 500 pages). Windows 11, local disk (type and antivirus not recorded),
+release build, one run each, so take the times as orders of magnitude. Not done: 5,000 pages (about 64,000 files: would take
 over 30 minutes at the measured speed of 1 to 4 ms a file), a network share, Linux, and a cold open (the open comes right
 after the save, so the files are in the cache of the system; the figure in brackets is a read and JSON parse of every file
-without building the model).
+without building the model). Today's first save also serializes the model; the prototype's only writes files it was given.
 
 "Macro" is one page changed plus 10 devices added. Times in ms. "git add / status" is `git add -A` of the whole folder and
 `git status --porcelain` after the macro edit.
