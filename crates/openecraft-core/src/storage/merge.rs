@@ -110,7 +110,7 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
     let base = if base.iter().all(u8::is_ascii_whitespace) { None } else { Some(parse("base", base)?) };
     let (ours, theirs) = (parse("ours", ours)?, parse("theirs", theirs)?);
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
-    let mut m = Merge { order: name == "order.json", index: name.ends_with(&format!(".{}", super::INDEX_EXT)), at: Vec::new(), conflicts: Vec::new() };
+    let mut m = Merge { group: is_group(name), order: name == "order.json", index: name.ends_with(&format!(".{}", super::INDEX_EXT)), at: Vec::new(), conflicts: Vec::new() };
     if m.index {
         // A side written with a layout this version does not know is not merged
         // under the rules of this one. (Only the index names the layout: the driver
@@ -128,7 +128,7 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
         (Node::Value(Value::Number(a)), Node::Value(Value::Number(b))) if name == "next_id.json" => Node::Value(a.as_u64().max(b.as_u64()).into()),
         // Two new files of the same name are two objects (two pages with the same
         // id), not versions of one.
-        (Node::Map(_), _) | (_, Node::Map(_)) if base.is_none() && ours != theirs => {
+        (Node::Map(_), _) | (_, Node::Map(_)) if base.is_none() && ours != theirs && !m.group => {
             m.conflict();
             ours.clone()
         }
@@ -140,7 +140,16 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
     Ok(Merged { content: super::canonical::file(&merged)?, conflicts: m.conflicts })
 }
 
+/// A file of records grouped by id (`0.16-31.json`) or of one such record (`0.52.json`): an object keyed by id, of
+/// which two sides may each have added records to a file that is new on both.
+fn is_group(name: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    name.strip_suffix(".json").and_then(|stem| stem.split_once('.')).is_some_and(|(client, block)| digits(client) && (digits(block) || block.split_once('-').is_some_and(|(a, b)| digits(a) && digits(b))))
+}
+
 struct Merge {
+    /// The file is a group of records: its entries are records, also when it is new on both sides.
+    group: bool,
     /// The file is the order of the records of a list.
     order: bool,
     /// The file is the index: its `pages` are the order of the pages.
@@ -171,7 +180,8 @@ impl Merge {
                     _ => Vec::new(),
                 };
                 let sep = if self.at.is_empty() { "" } else { "." };
-                Node::Map(self.entries(b, fields(o), fields(t), |key| format!("{sep}{key}"), false))
+                let records = self.group && self.at.is_empty();
+                Node::Map(self.entries(b, fields(o), fields(t), |key| format!("{sep}{key}"), records))
             }
             (Node::List(o), Node::List(t)) => {
                 let base_list = match base {
