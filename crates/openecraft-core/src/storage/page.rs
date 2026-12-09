@@ -12,7 +12,7 @@ use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::BTreeSet;
 
-const GRAPHICS_END: &str = ".graphics.json";
+pub(super) const GRAPHICS_END: &str = ".graphics.json";
 
 /// The fields of a page that nothing in the analysis reads. `texts` belongs to them only
 /// while no text of the page is a path function text (`text::path_function`): a page
