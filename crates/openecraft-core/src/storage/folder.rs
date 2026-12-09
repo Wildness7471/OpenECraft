@@ -17,7 +17,7 @@
 //!   and written on all threads.
 
 use super::fs;
-use super::{join, sha256, split, split_since, Files, EMBEDDED, INDEX, INDEX_EXT};
+use super::{hash as digest, join, split, split_since, Files, EMBEDDED, INDEX, INDEX_EXT};
 use crate::archive::Conversion;
 use crate::model::Project;
 use crate::parallel::par_map;
@@ -404,7 +404,7 @@ fn hash(name: &str, content: &[u8]) -> String {
     if embedded(name) {
         String::new()
     } else {
-        sha256(content)
+        digest(content)
     }
 }
 
@@ -465,7 +465,7 @@ fn on_disk(index: &Path, known: Option<&Tracked>) -> Result<BTreeMap<String, Sta
     let stamps = par_map(&listed, |file| match same(file) {
         Some(stamp) => Ok(stamp),
         None if embedded(&file.name) => Ok(Stamp { len: file.len, modified: file.modified, hash: String::new() }),
-        None => Ok(Stamp { len: file.len, modified: file.modified, hash: sha256(&read_file(&file.path)?) }),
+        None => Ok(Stamp { len: file.len, modified: file.modified, hash: digest(&read_file(&file.path)?) }),
     });
     listed.into_iter().zip(stamps).map(|(file, stamp): (Listed, Result<Stamp, String>)| Ok((file.name, stamp?))).collect()
 }

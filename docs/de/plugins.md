@@ -205,7 +205,7 @@ Für jede Anfrage startet OpenECraft das Programm (`run`, im Plugin-Ordner), sch
 JSON-Objekt auf dessen stdin und liest ein JSON-Objekt von dessen stdout, beide in UTF-8
 (Python wird mit `PYTHONUTF8=1` und `PYTHONIOENCODING=utf-8` gestartet; wo `python3`
 nicht installiert ist, wie unter Windows, wird stattdessen `python` gestartet). Jede
-Anfrage hat `"api": 1`, eine `method` und `lang`, den Code der Sprache, in der der Host seine Texte schreibt (`en`, `de`, `fr`, …), für Texte, die ein Plugin in der Sprache des Benutzers schreibt. Eine Antwort `{"error": "message"}` (oder ein
+Anfrage hat `"api": 2`, eine `method` und `lang`, den Code der Sprache, in der der Host seine Texte schreibt (`en`, `de`, `fr`, …), für Texte, die ein Plugin in der Sprache des Benutzers schreibt. Eine Antwort `{"error": "message"}` (oder ein
 Exit-Code ungleich null, mit der Meldung auf stderr) ist ein Fehler. `project` ist das
 Projekt wie in einer `.oec`-Datei. Ein Programm, das nach 5 Minuten nicht geantwortet
 hat, wird beendet und die Anfrage schlägt fehl. Plugins laufen mit den Rechten des
@@ -252,6 +252,8 @@ Ein Befehl, der mit einem Fehler antwortet, lässt das Projekt unverändert, auc
 Editor und im MCP-Server.
 
 Die Strukturkennzeichen stehen in `project.structures` in der Textform (`entries` je Aspekt, wie in einer Strukturvorlage), ohne die versteckten IDs ihrer Ebenen. Der Host überträgt die IDs auf das Projekt, mit dem ein Befehl antwortet, nach Aspekt und Kennzeichen; ein Projekt mit `segments`-Zeilen funktioniert ebenfalls. `API_VERSION` bleibt gleich.
+
+`API_VERSION` ist 2: Schlüssel von `project` (und der Formen von `get_page`), die ihren Standardwert haben, fehlen, wie in den Projektdateien (eine leere Liste, ein leerer Text, eine Null, `false`; eine Form ohne `kind` ist eine `Line`, ein Text ohne `size` hat Größe 3). Lesen Sie sie mit einem Standardwert. Für API 1 geschriebene Plugins werden weiter geladen; ihr `api` bleibt wie deklariert.
 
 Jede Seite von `project` hat eine Art `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` oder `"Document"`, und eine Seite, die etwas vom Projekt zeigt, dazu, was sie

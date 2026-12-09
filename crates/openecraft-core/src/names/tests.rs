@@ -186,7 +186,7 @@ fn files_without_rows(lose: &[&str]) -> (Project, std::collections::BTreeMap<Str
     properties::define(&mut prj, d).unwrap();
     properties::set(&mut prj, &Object::Device("=B1-K1".into()), "user.note", "kept").unwrap();
     let mut files = crate::storage::split(&prj).unwrap();
-    let mut v: serde_json::Value = serde_json::from_slice(&files["data/structures.json"]).unwrap();
+    let mut v: serde_json::Value = serde_json::from_slice(&crate::storage::canonical::plain(&files["data/structures.json"])).unwrap();
     v["segments"].as_array_mut().unwrap().retain(|r| !lose.contains(&r["text"].as_str().unwrap_or("")));
     files.insert("data/structures.json".into(), format!("{v}\n").into_bytes());
     let id = prj.names["=B1-K1"];

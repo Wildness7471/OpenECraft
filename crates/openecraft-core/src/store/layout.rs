@@ -187,7 +187,7 @@ impl ProjectFolder {
             let rel = rel_path(dir, &path);
             if library::is_file(&rel) {
                 let content = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
-                seen.insert(rel.clone(), storage::sha256(&content));
+                seen.insert(rel.clone(), storage::hash(&content));
                 items.insert(rel, content);
             }
         }
@@ -248,7 +248,7 @@ impl ProjectFolder {
                 if (top == DOCUMENTS || rel.ends_with(".json")) && !files.contains_key(&named) {
                     let known = match seen.get(&rel) {
                         Some(h) if top == DOCUMENTS => h.is_empty(),
-                        Some(h) => fs::read(&path).is_ok_and(|old| *h == storage::sha256(&old)),
+                        Some(h) => fs::read(&path).is_ok_and(|old| *h == storage::hash(&old)),
                         None => false,
                     };
                     if known && fs::remove_file(&path).is_ok() {
@@ -305,7 +305,7 @@ impl ProjectFolder {
             let rel = disk_name(name);
             let path = dir.join(&rel);
             let known = match (seen.get(&rel), fs::read(&path)) {
-                (Some(h), Ok(old)) => *h == storage::sha256(&old),
+                (Some(h), Ok(old)) => *h == storage::hash(&old),
                 _ => false,
             };
             if known && fs::remove_file(&path).is_ok() {
@@ -447,7 +447,7 @@ fn volatile(rel: &str) -> bool {
 fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), String> {
     let index = dir.join(INDEX_FILE);
     let content = fs::read(&index).map_err(|e| cannot_read(&index, &e))?;
-    seen.insert(INDEX_FILE.into(), storage::sha256(&content));
+    seen.insert(INDEX_FILE.into(), storage::hash(&content));
     files.insert(storage::INDEX.to_string(), content);
     for top in ["pages", "data"] {
         for path in walk(&dir.join(top)) {
@@ -457,7 +457,7 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
                 continue;
             }
             let content = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
-            seen.insert(rel.clone(), storage::sha256(&content));
+            seen.insert(rel.clone(), storage::hash(&content));
             files.insert(rel, content);
         }
     }
@@ -465,8 +465,8 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
 }
 
 /// Version of the folder format: 2 once `library/` holds files (an older version
-/// would ignore them and overwrite their items with stale ones); `storage::LAYOUT`,
-/// which the split and archive formats of released versions share, stays 1.
+/// would ignore them and overwrite their items with stale ones), as `storage::LAYOUT` is since the
+/// files are written one property per line (`storage::canonical`).
 const FOLDER_LAYOUT: u32 = 2;
 
 fn layout_of<'a>(names: impl IntoIterator<Item = &'a String>) -> u32 {
@@ -495,10 +495,10 @@ fn write_file(dir: &Path, name: &str, content: &[u8], seen: &mut Seen, saved: &m
         seen.insert(rel, String::new());
         return Ok(());
     }
-    let new = storage::sha256(content);
+    let new = storage::hash(content);
     match fs::read(&path) {
         Ok(old) if old == content => {}
-        Ok(old) if seen.get(&rel) != Some(&storage::sha256(&old)) => {
+        Ok(old) if seen.get(&rel) != Some(&storage::hash(&old)) => {
             saved.foreign += 1;
             return Ok(());
         }
@@ -547,12 +547,12 @@ fn hash_disk(dir: &Path) -> Seen {
             if top == LIBRARY && !library::is_file(&rel_path(dir, &path)) {
                 continue;
             }
-            let hash = if top == DOCUMENTS { String::new() } else { fs::read(&path).map(|c| storage::sha256(&c)).unwrap_or_default() };
+            let hash = if top == DOCUMENTS { String::new() } else { fs::read(&path).map(|c| storage::hash(&c)).unwrap_or_default() };
             seen.insert(rel_path(dir, &path), hash);
         }
     }
     if let Ok(content) = fs::read(dir.join(INDEX_FILE)) {
-        seen.insert(INDEX_FILE.into(), storage::sha256(&content));
+        seen.insert(INDEX_FILE.into(), storage::hash(&content));
     }
     seen
 }
@@ -608,7 +608,7 @@ fn file_stem(name: &str) -> String {
 /// shortcut: derived from name, folder and time, not unique across machines; the ID of 2.1 / 3.18 replaces it
 fn new_id(dir: &Path, name: &str) -> String {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-    storage::sha256(format!("{name}|{}|{nanos}|{}", dir.display(), std::process::id()).as_bytes())[..32].to_string()
+    storage::hash(format!("{name}|{}|{nanos}|{}", dir.display(), std::process::id()).as_bytes())[..32].to_string()
 }
 
 /// A project folder as a [`ProjectStore`]: the same trait the memory and split folder

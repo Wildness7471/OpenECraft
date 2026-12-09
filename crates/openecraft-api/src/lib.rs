@@ -28,7 +28,7 @@ pub use params::{optional, param, Args, Kind, Param, Text};
 use serde::{Deserialize, Serialize};
 
 /// Version of the API; external plugins declare the one they were written for.
-pub const API_VERSION: u32 = 1;
+pub const API_VERSION: u32 = 2;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Info {

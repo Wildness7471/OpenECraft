@@ -60,7 +60,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `.oec` file: `convert_project --path plant.oec --format oecp` writes
   `plant/plant.oecp`, `--format oec` or `--format oecz` convert back, and `--project
   plant/plant.oecp` works on it like on a project file – a change rewrites only the
-  files it concerns. Every file is one line of JSON and depends only on the content of
+  files it concerns. Every file is JSON with one property per line and depends only on the content of
   the project, so saving an unchanged project changes nothing. A split project needs a
   folder of its own; other files in it (a README, `.gitattributes`) are left alone. A
   folder that has no index but already holds JSON files in `pages`, `data` or `files`

@@ -62,7 +62,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `.oec` : `convert_project --path plant.oec --format oecp` écrit
   `plant/plant.oecp`, `--format oec` ou `--format oecz` reconvertissent, et `--project
   plant/plant.oecp` y travaille comme sur un fichier de projet – une modification ne réécrit
-  que les fichiers qu'elle concerne. Chaque fichier est une ligne de JSON et ne dépend que
+  que les fichiers qu'elle concerne. Chaque fichier est du JSON avec une propriété par ligne et ne dépend que
   du contenu du projet, de sorte qu'enregistrer un projet inchangé ne modifie rien. Un
   projet fractionné a besoin d'un dossier à lui ; les autres fichiers qui s'y trouvent (un
   README, `.gitattributes`) ne sont pas touchés. Un dossier qui n'a pas d'index mais

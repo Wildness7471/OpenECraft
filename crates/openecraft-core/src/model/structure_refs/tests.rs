@@ -171,7 +171,7 @@ fn both_forms_are_read_everywhere() {
     // A page of the other form in the files of a split project.
     let mut files = crate::storage::split(&prj).unwrap();
     let name = format!("pages/{}.json", prj.pages[1].id);
-    files.insert(name, crate::storage::line(&prj.pages[1]).unwrap());
+    files.insert(name, crate::storage::canonical::file(&prj.pages[1]).unwrap());
     assert_eq!(crate::storage::join(&files).unwrap().0, prj);
 }
 
@@ -639,11 +639,11 @@ fn the_structure_file_merge_restores_rows_and_the_rows_above_them_whichever_side
     let base_prj = structured();
     let files = crate::storage::split(&base_prj).unwrap();
     let base = files["data/structures.json"].clone();
-    let rows_of = |bytes: &[u8]| -> Vec<Value> { serde_json::from_slice::<Value>(bytes).unwrap()["segments"].as_array().unwrap().clone() };
+    let rows_of = |bytes: &[u8]| -> Vec<Value> { serde_json::from_slice::<Value>(&crate::storage::canonical::plain(bytes)).unwrap()["segments"].as_array().unwrap().clone() };
     let all = rows_of(&base);
     // Ours drops the row of `N` (below `SITE`, undefined) and `SITE`; theirs is the base (a direct call of the driver).
     let (n, site) = (all.iter().find(|r| r["text"] == "N").unwrap().clone(), all.iter().find(|r| r["text"] == "SITE").unwrap().clone());
-    let mut v: Value = serde_json::from_slice(&base).unwrap();
+    let mut v: Value = serde_json::from_slice(&crate::storage::canonical::plain(&base)).unwrap();
     v["segments"].as_array_mut().unwrap().retain(|r| r["id"] != n["id"] && r["id"] != site["id"]);
     let ours = format!("{v}
 ").into_bytes();
@@ -655,7 +655,7 @@ fn the_structure_file_merge_restores_rows_and_the_rows_above_them_whichever_side
         assert_eq!(rows, all, "in the order of the writer");
     }
     // A defined row that one side removed comes back (undefined) with the undefined rows below it that the other side has.
-    let mut v: Value = serde_json::from_slice(&base).unwrap();
+    let mut v: Value = serde_json::from_slice(&crate::storage::canonical::plain(&base)).unwrap();
     let defined = v["segments"].as_array().unwrap().iter().find(|r| r["defined"] == true && r["text"] == "CAB1").unwrap().clone();
     v["segments"].as_array_mut().unwrap().retain(|r| r["id"] != defined["id"] && r["parent"] != defined["id"]);
     let merged = merge_file("data/structures.json", &base, format!("{v}
@@ -677,7 +677,7 @@ fn the_page_files_of_a_merge_that_lost_a_row_read_with_the_row_named_in_the_text
     // another way is what `?<id>` and verify are for.
     let prj = structured();
     let mut files = crate::storage::split(&prj).unwrap();
-    let mut v: Value = serde_json::from_slice(&files["data/structures.json"]).unwrap();
+    let mut v: Value = serde_json::from_slice(&crate::storage::canonical::plain(&files["data/structures.json"])).unwrap();
     let list = v["segments"].as_array_mut().unwrap();
     let location = list.iter().position(|r| r["aspect"] == 4 && r["text"] == "CAB1").unwrap();
     let gone = list.remove(location);
@@ -746,11 +746,11 @@ fn the_first_save_of_a_folder_of_the_older_format_writes_its_page_files_as_rows(
     drop(FolderStore::create(&index, &prj).unwrap());
     // The folder as format 5 wrote it: the pages with their texts, the index of that format.
     for pg in &prj.pages {
-        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), crate::storage::line(pg).unwrap()).unwrap();
+        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), crate::storage::canonical::file(pg).unwrap()).unwrap();
     }
-    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    let mut v: Value = serde_json::from_slice(&crate::storage::canonical::plain(&std::fs::read(&index).unwrap())).unwrap();
     v["project"]["format"] = json!(5);
-    std::fs::write(&index, crate::storage::line(&v).unwrap()).unwrap();
+    std::fs::write(&index, crate::storage::canonical::file(&v).unwrap()).unwrap();
     let mut store = FolderStore::open(&index).unwrap();
     let loaded = store.load().unwrap();
     assert!(loaded.conversion.converted() && loaded.conversion.from == 5);
@@ -895,11 +895,11 @@ fn a_format_5_folder_gets_its_pages_in_the_new_form_by_the_first_operation_commi
     drop(FolderStore::create(&index, &prj).unwrap());
     // The folder as format 5 wrote it: texts in the page files.
     for pg in &prj.pages {
-        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), crate::storage::line(pg).unwrap()).unwrap();
+        std::fs::write(dir.join(format!("pages/{}.json", pg.id)), crate::storage::canonical::file(pg).unwrap()).unwrap();
     }
-    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    let mut v: Value = serde_json::from_slice(&crate::storage::canonical::plain(&std::fs::read(&index).unwrap())).unwrap();
     v["project"]["format"] = json!(5);
-    std::fs::write(&index, crate::storage::line(&v).unwrap()).unwrap();
+    std::fs::write(&index, crate::storage::canonical::file(&v).unwrap()).unwrap();
     let mut store = FolderStore::open(&index).unwrap();
     let base = store.load().unwrap().project;
     assert!(store.pages_stale(&base).unwrap());
@@ -1216,9 +1216,9 @@ fn a_format_6_folder_gets_its_blocks_and_segments_in_the_new_form_by_the_first_o
     for (name, file) in [("report_blocks", serde_json::to_vec_pretty(&prj.report_blocks).unwrap()), ("preplanning", serde_json::to_vec_pretty(&prj.preplanning).unwrap())] {
         std::fs::write(dir.join(format!("data/{name}.json")), file).unwrap();
     }
-    let mut v: Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
+    let mut v: Value = serde_json::from_slice(&crate::storage::canonical::plain(&std::fs::read(&index).unwrap())).unwrap();
     v["project"]["format"] = json!(6);
-    std::fs::write(&index, crate::storage::line(&v).unwrap()).unwrap();
+    std::fs::write(&index, crate::storage::canonical::file(&v).unwrap()).unwrap();
     let mut store = FolderStore::open(&index).unwrap();
     let loaded = store.load().unwrap();
     assert!(loaded.conversion.converted() && loaded.conversion.from == 6);
