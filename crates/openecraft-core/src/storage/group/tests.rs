@@ -172,7 +172,7 @@ fn a_folder_with_a_file_per_cable_opens() {
     assert!(files.keys().any(|p| p.starts_with("data/cables/") && p.matches('/').count() == 3));
     let (back, _) = join(&files).unwrap();
     assert!(back == prj);
-    assert_eq!(crate::storage::legacy_paths(&back).len(), 3);
+    assert_eq!(crate::storage::legacy_paths(&back).iter().filter(|p| p.starts_with("data/cables/")).count(), 3);
     assert!(files.contains_key(&crate::storage::legacy_paths(&back)[0]));
     assert!(files.contains_key(INDEX));
 }

@@ -69,7 +69,7 @@ fn pages_and_records_are_written_one_property_per_line() {
 ", serde_json::to_string(tag).unwrap())), "{device}");
     assert_eq!(records(&files, "data/parts").count(), prj.parts.len());
     let order: Vec<String> = serde_json::from_slice(&canonical::plain(&files["data/parts/order.json"])).unwrap();
-    assert_eq!(order, prj.parts.iter().map(|p| file_stem(&p.number)).collect::<Vec<_>>());
+    assert_eq!(order, prj.parts.iter().map(|p| p.number.clone()).collect::<Vec<_>>());
 
     for (path, content) in &files {
         let content = String::from_utf8(content.clone()).unwrap();
@@ -246,7 +246,7 @@ fn records_missing_in_the_order_are_appended() {
     assert_eq!(back.pages.len(), prj.pages.len());
     assert_eq!(back.pages.last().unwrap().id.to_string(), last.as_str().unwrap());
     assert_eq!(back.parts.len(), prj.parts.len());
-    assert_eq!(file_stem(&back.parts.last().unwrap().number), first);
+    assert_eq!(back.parts.last().unwrap().number, first);
 }
 
 #[test]
@@ -293,9 +293,9 @@ fn the_rules_belong_to_the_layout() {
          mounting_marks:Whole next_id:Whole page_templates:Whole parts:List(\"number\") pct_loops:Whole plc:Whole plc_cards:Map plugs:Map preplanning:Whole property_db:Whole report_blocks:Whole review:Whole \
          revisions:Whole strips:Map structures:Whole symbols:List(\"key\") wiring_marks:Whole",
     );
-    // Layout 2 writes the files in the canonical form (`canonical`) and groups the records of cables and
-    // harnesses by id (`group`); folders with a file per record still open.
-    let rules_of_2 = (2, "baselines:List(\"name\") cables:Group configuration:Whole devices:Map electrical:Whole field:Whole forms:Whole harnesses:Group import_sources:Map languages:Whole layout:Whole          mounting_marks:Whole next_id:Whole page_templates:Whole parts:List(\"number\") pct_loops:Whole plc:Whole plc_cards:Map plugs:Map preplanning:Whole property_db:Whole report_blocks:Whole review:Whole          revisions:Whole strips:Map structures:Whole symbols:List(\"key\") wiring_marks:Whole");
+    // Layout 2 writes the files in the canonical form (`canonical`), groups the records of cables and
+    // harnesses by id (`group`) and writes a file per part (`parts`); folders with a file per record still open.
+    let rules_of_2 = (2, "baselines:List(\"name\") cables:Group configuration:Whole devices:Map electrical:Whole field:Whole forms:Whole harnesses:Group import_sources:Map languages:Whole layout:Whole          mounting_marks:Whole next_id:Whole page_templates:Whole parts:Parts pct_loops:Whole plc:Whole plc_cards:Map plugs:Map preplanning:Whole property_db:Whole report_blocks:Whole review:Whole          revisions:Whole strips:Map structures:Whole symbols:List(\"key\") wiring_marks:Whole");
     let layouts = [rules_of_1, rules_of_2];
     let (layout, expected) = layouts.last().unwrap();
     assert_eq!(*layout, LAYOUT, "the rules of layout {LAYOUT} are not listed");

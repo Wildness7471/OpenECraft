@@ -11,6 +11,7 @@
 //! back, so that `Project` and its callers do not change. An item has the stem of its
 //! record file in `data/`, so a folder written before has the same items under
 //! `data/`: both are read (the library file wins) and the next save moves them.
+//! Parts are the exception: they are written to `data/parts/` (`storage::parts`) in the same file.
 //! The standard is `general` until the standards of a project are used (3.4).
 //! shortcut: the ID derives from standard, kind and key (not unique across renames), the object IDs and revisions of 3.13 replace it
 
@@ -42,6 +43,9 @@ struct Kind {
     source: Source,
 }
 
+/// Parts are no library items of the folder any more: they are files of `data/parts/` ([`part_file`]); the
+/// library files of folders written before are still read ([`restore`]) and removed by the first commit.
+const PART: &str = "part";
 const FORMS: &str = "data/forms.json";
 
 const KINDS: [Kind; 7] = [
@@ -85,14 +89,33 @@ pub fn is_file(rel: &str) -> bool {
 }
 
 /// The file of an item.
-fn wrap(kind: &Kind, key: &str, item: Value) -> Result<Vec<u8>, String> {
+fn envelope(kind: &Kind, key: &str, item: Value) -> Envelope {
     let name = item.get("name").and_then(Value::as_str).unwrap_or(key).to_string();
     let id = crate::storage::sha256(format!("{STANDARD}/{}/{key}", kind.name).as_bytes())[..32].to_string();
-    let envelope = Envelope { format: VERSION, id, kind: kind.name.into(), standard: STANDARD.into(), key: key.into(), name, item };
-    serde_json::to_string_pretty(&envelope).map(|text| (text + "\n").into_bytes()).map_err(|e| e.to_string())
+    Envelope { format: VERSION, id, kind: kind.name.into(), standard: STANDARD.into(), key: key.into(), name, item }
 }
 
-fn order_file(stems: &[String]) -> Result<Vec<u8>, String> {
+fn wrap(kind: &Kind, key: &str, item: Value) -> Result<Vec<u8>, String> {
+    serde_json::to_string_pretty(&envelope(kind, key, item)).map(|text| (text + "\n").into_bytes()).map_err(|e| e.to_string())
+}
+
+/// The file of a part, as the project writes it into `data/parts/` (`storage::parts`): the envelope of the
+/// library in the canonical form, so that a merge of the file leaves it as it is.
+pub(crate) fn part_file(number: &str, item: Value) -> Result<Vec<u8>, String> {
+    line(&envelope(&KINDS[0], number, item))
+}
+
+/// The library file of the part with this stem (`storage::file_stem`) and the order of the parts there, as
+/// folders written before have them.
+pub(crate) fn part_library_path(stem: &str) -> String {
+    format!("{}{stem}.json", item_dir(&KINDS[0]))
+}
+
+pub(crate) fn part_library_order() -> String {
+    order_path(&KINDS[0])
+}
+
+fn order_file(stems:&[String]) -> Result<Vec<u8>, String> {
     serde_json::to_string_pretty(stems).map(|text| (text + "\n").into_bytes()).map_err(|e| e.to_string())
 }
 
@@ -106,7 +129,7 @@ fn stem_of_path(path: &str) -> &str {
 /// was.
 pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
     let mut moved = Vec::new();
-    for kind in &KINDS {
+    for kind in KINDS.iter().filter(|k| k.name != PART) {
         match kind.source {
             Source::List { folder, key } => {
                 let prefix = format!("data/{folder}/");
@@ -153,7 +176,7 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
 /// The library files that replace removed record files of `data/`.
 pub fn removals(removed: &BTreeSet<String>) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
-    for kind in &KINDS {
+    for kind in KINDS.iter().filter(|k| k.name != PART) {
         if let Source::List { folder, .. } = kind.source {
             let prefix = format!("data/{folder}/");
             for path in removed.iter().filter(|p| p.starts_with(&prefix) && p.ends_with(".json")) {

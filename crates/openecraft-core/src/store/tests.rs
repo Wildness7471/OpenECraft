@@ -138,3 +138,27 @@ fn a_record_back_in_the_band_does_not_leave_a_stale_own_file() {
     assert!(store.load().unwrap().project == new);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_folder_with_a_file_per_part_in_the_older_layout_is_rewritten_by_its_first_commit() {
+    let prj = demo_project();
+    // The files of an earlier version: one bare record per part in 16 folders, named by stem, and their order.
+    let mut files = storage::split(&prj).unwrap();
+    files.retain(|path, _| !path.starts_with("data/parts/"));
+    let stems: Vec<String> = prj.parts.iter().map(|p| storage::file_stem(&p.number)).collect();
+    for (part, stem) in prj.parts.iter().zip(&stems) {
+        files.insert(storage::record_path("data/parts", stem, true), serde_json::to_vec(part).unwrap());
+    }
+    files.insert("data/parts/order.json".into(), serde_json::to_vec(&stems).unwrap());
+    let mut store = MemoryStore(Core { files, ..Default::default() });
+    let old = store.load().unwrap().project;
+    assert!(old == prj);
+    assert!(store.pages_stale(&old).unwrap());
+    // Nothing changed, yet the first commit writes a file per part and removes the old files.
+    store.save(&old).unwrap();
+    assert!(stems.iter().all(|stem| store.read_file(&storage::record_path("data/parts", stem, true)).unwrap().is_none()));
+    assert!(prj.parts.iter().all(|p| store.read_file(&storage::parts::path(&p.number)).unwrap().is_some()));
+    assert!(store.load().unwrap().project == prj);
+    assert!(!store.pages_stale(&old).unwrap());
+    assert_eq!(store.0.files, storage::split(&prj).unwrap());
+}
