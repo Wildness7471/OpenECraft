@@ -1,4 +1,34 @@
 {
+ "bench": {
+  "analysis": 2742.436,
+  "analysis after a change of one page": 2693.352,
+  "checks (one after the other)": 18570.469,
+  "checks (parallel)": 13218.719000000001,
+  "checks after a change of one page": 94682.6576,
+  "connections": 2266.482,
+  "devices": 50.0,
+  "field": 50.0,
+  "fluid_and_process": 50.0,
+  "harnesses": 50.0,
+  "index": 50.0,
+  "installation": 50.0,
+  "loads": 50.0,
+  "netlist": 50.0,
+  "netlist after a change of one page": 50.0,
+  "open netlist": 50.0,
+  "open_wire_ends": 50.0,
+  "panel wiring": 50.0,
+  "revision": 50.0,
+  "routing": 58.6416,
+  "short_circuit": 50.0,
+  "simulation_motions": 2736.598,
+  "simulation_program": 2793.9034,
+  "simulation_scenarios": 12392.7682,
+  "single_line": 50.0,
+  "structure": 147.0402,
+  "terminal_strips_and_plc": 50.0,
+  "twin_ferrules": 255.0638
+ },
  "machines": {
   "A": {
    "seen": 1796309060.7082756,
@@ -84,6 +114,11 @@
    "at": 1796382671.122198,
    "lane": "B",
    "sha": "a5bd92a2a49a8a080bfacb9a9b90cee3f817c864"
+  },
+  "feat/json-store": {
+   "at": 1796779233.6164234,
+   "lane": "C",
+   "sha": "10c84dac8e196e3e1405dd035f269625413208c3"
   },
   "feat/no-legacy-op": {
    "at": 1796308745.5846744,
@@ -361,18 +396,14 @@
   "ea0707b37bff3eeb02a11427811dd8b1a7f59e54": {
    "at": 1796307243.7776277
   },
+  "f54b92b5da48df5e140480575059571f03c888d2": {
+   "at": 1796779233.616424
+  },
   "fb56a72142085b94d68a9bd709f448ca2a4991da": {
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/json-store": {
-   "at": 1796777233.067141,
-   "lane": "C",
-   "on": {},
-   "sha": "10c84dac8e196e3e1405dd035f269625413208c3"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
