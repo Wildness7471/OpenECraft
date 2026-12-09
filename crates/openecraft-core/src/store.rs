@@ -73,10 +73,17 @@ impl Changeset {
     pub fn between_as(old: Option<&Project>, new: &Project, upgrade: bool) -> Result<Changeset, String> {
         let (changed, kept) = storage::split_since_as(new, old, upgrade)?;
         // shortcut: removed found by splitting all of old, O(project); derive from the store's known paths before PR 5
-        let removed = match old {
+        let mut removed: BTreeSet<String> = match old {
             Some(old) => storage::split(old)?.into_keys().filter(|name| !changed.contains_key(name) && !kept.covers(name)).collect(),
             None => BTreeSet::new(),
         };
+        if let Some(old) = old {
+            removed.extend(storage::own_paths(old).into_iter().filter(|path| !changed.contains_key(path) && !kept.covers(path)));
+        }
+        // Cables, harnesses and parts of a folder written before are one file per record (parts: also library files).
+        if let Some(old) = old.filter(|_| upgrade) {
+            removed.extend(storage::legacy_paths(old).into_iter().filter(|path| !changed.contains_key(path)));
+        }
         let mut set = Changeset { removed, ..Default::default() };
         for (path, content) in changed {
             set.file_set(&path).insert(path, content);
@@ -129,7 +136,16 @@ pub trait ProjectStore {
     /// and pass the answer to [`Changeset::between_as`].
     fn pages_stale(&self, base: &Project) -> Result<bool, String> {
         let (index, structures) = (self.read_file(storage::INDEX)?, self.read_file("data/structures.json")?);
-        Ok(storage::pages_stale(index.as_deref(), structures.as_deref(), base))
+        if storage::pages_stale(index.as_deref(), structures.as_deref(), base) {
+            return Ok(true);
+        }
+        // Cables, harnesses and parts as one file per record: the first commit writes them in groups and files of their own.
+        for path in storage::legacy_paths(base) {
+            if self.read_file(&path)?.is_some() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// [`ProjectStore::commit`] with the counts. Files another program changed are counted

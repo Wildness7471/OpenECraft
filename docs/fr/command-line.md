@@ -95,6 +95,29 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   Sans le pilote, git fusionne les fichiers comme du texte et y écrit les deux versions ;
   un tel fichier est nommé à l'ouverture du projet : prenez une version
   (`git checkout --ours` ou `--theirs`) et configurez le pilote.
+- **Les outils de fichiers** lisent les fichiers d'un dossier de projet, pas le projet
+  ouvert, et fonctionnent aussi dans un clone du projet (`--path` nomme le dossier ; par
+  défaut, le dossier contenant `project.json` dans le dossier courant ou au-dessus).
+  `fmt` réécrit les fichiers sous la forme canonique (ordre des clés, une propriété par
+  ligne, ID sous la forme `client.counter`) sans en changer le sens, pour les fichiers
+  modifiés à la main ou par un agent ; il est idempotent, et `--dry_run` n'échoue que si
+  un fichier diffère. `check_files` signale `fichier:ligne: message` pour les fichiers
+  illisibles ou qui ne correspondent pas à leur type, les ID mal formés ou en double
+  (aussi un ID dans un fichier de groupe et dans un fichier à lui), les renvois vers des
+  objets qui n'existent pas, les numéros de client sans fichier client dans
+  `data/clients` et les enregistrements dans le mauvais fichier (un fichier d'article
+  dont le nom ne correspond pas à son numéro) ; il échoue s'il trouve un problème.
+  `show_file --file pages/105.json` affiche un fichier avec, après chaque ID, le nom de
+  son objet, et `find_device --tag =PLANT+CAB1-K1` affiche le fichier et la ligne de
+  l'enregistrement de l'appareil et de ses symboles. Pour refuser un commit contenant
+  des fichiers cassés, placer la vérification de l'index git dans
+  `.git/hooks/pre-commit` :
+
+  ```bash
+  #!/bin/sh
+  openecraft-cli check_files --staged
+  ```
+
 - **Identifiants des nouveaux objets.** Chaque copie d'un projet fractionné fait commencer
   les identifiants de ses nouveaux objets à un endroit aléatoire au-dessus des identifiants
   utilisés, afin que deux personnes qui ajoutent des objets sur leurs branches ne leur
