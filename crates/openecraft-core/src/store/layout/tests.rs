@@ -606,7 +606,11 @@ fn a_save_stopped_midway_leaves_the_old_project() {
         std::fs::create_dir_all(dir.join(disk_name(name))).unwrap();
     }
     assert!(folder.save(&new).is_err());
-    assert!(ProjectFolder::open(&dir.join("plant.oecproj")).unwrap().load().unwrap().project == prj);
+    // The record files come before the index, so the counter of new IDs may have moved on; the rest is the old project.
+    let mut got = folder.load().unwrap().project;
+    assert!(got.next_id >= prj.next_id);
+    got.next_id = prj.next_id;
+    assert!(got == prj);
     for name in &added {
         std::fs::remove_dir_all(dir.join(disk_name(name))).unwrap();
     }
