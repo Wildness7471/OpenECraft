@@ -11,6 +11,7 @@ use crate::zip::{crc32, dos_date};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::analysis::Analysis;
 use crate::model::{Project, FORMAT};
+use crate::storage::fs;
 use crate::storage;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -91,14 +92,14 @@ impl Conversion {
 /// beside it (an earlier backup stays: it is the older original). Returns the
 /// backup, or none when nothing was converted or the original is no file.
 pub fn backup_original(path: &std::path::Path, bytes: &[u8], conv: &Conversion) -> Result<Option<std::path::PathBuf>, String> {
-    if !conv.converted() || !path.is_file() {
+    if !conv.converted() || !fs::is_file(path) {
         return Ok(None);
     }
     let mut name = path.as_os_str().to_owned();
     name.push(format!(".format{}.bak", conv.from));
     let backup = std::path::PathBuf::from(name);
-    if !backup.exists() {
-        std::fs::write(&backup, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", backup.display(), openecraft_i18n::io_error(&e)))?;
+    if !fs::exists(&backup) {
+        fs::write(&backup, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", backup.display(), openecraft_i18n::io_error(&e)))?;
     }
     Ok(Some(backup))
 }

@@ -31,6 +31,32 @@ fn the_storage_folder_module_is_named_only_inside_store() {
     assert!(found.is_empty(), "use store::split_folder instead of the storage folder module in:\n{}", found.join("\n"));
 }
 
+/// The stores, the folder code, the archive code and the client number record files reach files
+/// only through `storage::fs` (`FileSystem`), so that a platform brings its own file system and
+/// the store conformance suite runs on a memory one. `std::fs` and the file methods of `Path`
+/// outside the layer fail here.
+const FILE_SYSTEM_USERS: &[&str] = &["archive.rs", "workcopy.rs", "storage.rs", "storage/folder.rs", "store.rs", "store/layout.rs"];
+
+fn file_calls_outside_the_layer(text: &str) -> Vec<String> {
+    let banned = ["std::fs", "read_dir(", ".canonicalize()", ".metadata()", ".is_file()", ".is_dir()", ".exists()", "File::open", "File::create", "OpenOptions"];
+    text.lines().filter(|l| !l.trim_start().starts_with("//")).filter(|l| banned.iter().any(|b| l.contains(b))).map(|l| l.trim().to_string()).collect()
+}
+
+#[test]
+fn the_stores_reach_files_only_through_the_file_system_layer() {
+    let mut found = Vec::new();
+    for name in FILE_SYSTEM_USERS {
+        let text = std::fs::read_to_string(core_src().join(name)).unwrap();
+        found.extend(file_calls_outside_the_layer(&text).into_iter().map(|l| format!("{name}: {l}")));
+    }
+    assert!(found.is_empty(), "use crate::storage::fs instead of std::fs in:\n{}", found.join("\n"));
+}
+
+#[test]
+fn the_file_system_guard_fails_a_direct_file_call() {
+    assert_eq!(file_calls_outside_the_layer("let a = std::fs::read(p);\nlet b = p.is_file();\n// std::fs in a comment\nlet c = fs::read(p);").len(), 2);
+}
+
 /// Files that still call the folder functions through the `store::split_folder` facade:
 /// `is_index` and `place` (paths) and `Tracked` / `save_tracked` / `open_tracked` (a save that
 /// compares with the files read). A project folder (`.oecproj`) goes through `ProjectFolderStore`;

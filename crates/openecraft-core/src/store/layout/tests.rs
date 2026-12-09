@@ -643,3 +643,19 @@ fn the_project_folder_store_conforms() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_project_folder_store_conforms_on_a_memory_file_system() {
+    let root = PathBuf::from("/memory-store-layout");
+    let _mount = storage::fs::mount(&root, std::sync::Arc::new(storage::fs::Memory::new()));
+    let demo = demo_project();
+    let (count, path) = (std::cell::Cell::new(0), |n: usize| root.join(n.to_string()).join("Plant.oecproj"));
+    let make = |prj: &Project| {
+        count.set(count.get() + 1);
+        ProjectFolderStore::create(&path(count.get()), prj).unwrap()
+    };
+    conformance::suite(&demo, make, |_| ProjectFolderStore::open(&path(count.get())).unwrap());
+    count.set(100);
+    conformance::foreign_change(&demo, make, |_, page, theirs| storage::fs::write(path(count.get()).parent().unwrap().join(page), theirs).unwrap());
+    assert!(!std::fs::exists(&root).unwrap_or(false), "nothing reached the disk");
+}
