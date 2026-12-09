@@ -55,8 +55,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   eine Mischung hinterlassen, anders als bei einem geteilten Projekt). Eine `project.oecdb` eines
   früheren Builds wird ignoriert, wenn die geteilten Dateien vorhanden sind.
 - Ein **geteiltes Projekt** hält das Projekt als viele kleine Dateien für die
-  Versionsverwaltung (git): den Index `<name>.oecp` mit einem Ordner `pages` (eine Datei
-  je Seite), `data` (eine Datei je Betriebsmittel, Artikel, Kabel … und je Bereich der
+  Versionsverwaltung (git): den Index `<name>.oecp` mit einem Ordner `pages` (je Seite eine Datei für
+  die Technik und, wenn sie Gezeichnetes hat, eine für die Grafik), `data` (eine Datei je Betriebsmittel, Artikel, Kabel … und je Bereich der
   projektweiten Daten; die Dateien einer Art sind auf 16 Ordner verteilt, damit keiner
   zu groß wird) und `files` (eingebettete Dokumente und Bilder als gewöhnliche Dateien)
   daneben. Es enthält dasselbe Projekt wie die `.oec`-Datei:
