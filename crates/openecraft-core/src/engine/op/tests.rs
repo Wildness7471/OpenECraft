@@ -40,7 +40,7 @@ fn every_field_is_covered() {
     }
     // The two fields that never compare are not patched.
     let mut q = a.clone();
-    q.id_floor = Default::default();
+    q.claim = Default::default();
     assert!(Patch::between(&a, &q).is_none());
 }
 

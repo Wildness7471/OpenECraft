@@ -97,7 +97,7 @@ fn projects_are_converted_between_file_folder_split_and_archive() {
     assert!(dir.join("demo/pages").is_dir());
     let opened = run(&mut s, "open_project", json!({ "path": index.display().to_string() })).unwrap();
     assert_eq!(opened["file"], index.display().to_string());
-    assert!(s.project().unwrap() == &demo);
+    assert!(s.project().unwrap().clone().with_counter_of(&demo) == demo);
 
     // Back to a project file and into an archive: by format or by the extension.
     let c = run(&mut s, "convert_project", json!({ "path": index.display().to_string(), "format": "oec" })).unwrap();
@@ -115,7 +115,7 @@ fn projects_are_converted_between_file_folder_split_and_archive() {
     let c = run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "output": manifest.display().to_string() })).unwrap();
     assert_eq!(c["output"], manifest.display().to_string());
     run(&mut s, "open_project", json!({ "path": manifest.display().to_string() })).unwrap();
-    assert!(s.project().unwrap() == &demo);
+    assert!(s.project().unwrap().clone().with_counter_of(&demo) == demo);
     assert!(run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "format": "zip" })).unwrap_err().contains("zip"));
 
     // Split projects are found and changed like project files.

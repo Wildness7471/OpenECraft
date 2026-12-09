@@ -134,7 +134,7 @@ impl Session {
         self.rows_checked = false;
         self.newer = None;
         if path.as_deref().is_some_and(|p| folder::is_index(p) || layout::is_manifest(p)) {
-            prj.scatter_ids();
+            prj.claim_client(path.as_deref().filter(|p| layout::is_manifest(p)));
         }
         self.tracked = tracked;
         match &mut self.history {
@@ -218,7 +218,7 @@ impl Session {
                 let Loaded { project, .. } = ProjectFolderStore::open(&path)?.load()?;
                 self.replace_tracked(project, Some(path.clone()), None);
             } else {
-                self.legacy_mut()?.scatter_ids();
+                self.legacy_mut()?.claim_client(Some(&path));
                 self.saved = self.project.clone();
                 self.path = Some(path.clone());
             }
@@ -242,7 +242,7 @@ impl Session {
             }
             self.tracked = Some(tracked);
         }
-        self.legacy_mut()?.scatter_ids();
+        self.legacy_mut()?.claim_client(None);
         self.saved = self.project.clone();
         self.path = Some(path.clone());
         Ok(path)

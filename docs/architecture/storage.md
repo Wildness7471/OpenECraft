@@ -193,6 +193,13 @@ Plan [3.25](../roadmap/plans/3-25-readable-files.md) builds this form.
 **Every object is keyed by a hidden ID.** No user-facing value is ever a key or a reference. In the files an ID is
 written `"client.counter"` (`"3.17"`: object 17 of client 3); in memory it is a 64-bit number ([ADR 0001](../adr/0001-object-ids.md)).
 
+- **Client numbers of working copies** (`openecraft_core::workcopy`, roadmap 3.28): each computer takes a random
+  unused client number for a project and registers it in `data/clients/<n>.json` (`{"computer": "<ID>"}`); its
+  random computer ID and, per project, the counter and the open block of each kind are kept in the settings folder,
+  outside git. There is no `data/next_id.json` any more: a folder that still has one is read once (the counter of
+  client 0) and the file goes with the next save. A client file of another computer under the number a copy used is a
+  clash after a pull: the copy takes a new number and renumbers its unpushed objects. The project server joins with
+  the lowest unused number (`Clients::join`); its own counter stays in its state file until item 5.18.
 - Every object has a hidden ID: objects, geometry, connectivity, links, operations, snapshots, library items,
   documents and models. A record's file follows from its ID (its group's range, or the ID itself for a large record).
 - Objects refer to each other only by these IDs. A function points to its device by the device's ID; a definition

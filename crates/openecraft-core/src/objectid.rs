@@ -53,16 +53,19 @@ impl Clients {
         self.0.iter().find(|c| c.number == number)
     }
 
-    /// Gives `name` the next free number.
+    /// Gives `name` the lowest unused number: the high random numbers of working copies
+    /// ([`crate::workcopy`]) never fill the table.
     pub fn join(&mut self, name: &str) -> Result<u16, String> {
-        let number = match self.0.iter().map(|c| c.number).max() {
-            Some(u16::MAX) => return Err(tr("The client table is full").into()),
-            Some(n) => n + 1,
-            None => 0,
-        };
+        let number = lowest_unused(self.0.iter().map(|c| c.number)).ok_or_else(|| tr("The client table is full").to_string())?;
         self.0.push(Client { number, name: name.into() });
         Ok(number)
     }
+}
+
+/// The lowest client number not in `used` (none: all 65,536 are taken).
+pub fn lowest_unused(used: impl IntoIterator<Item = u16>) -> Option<u16> {
+    let used: std::collections::BTreeSet<u16> = used.into_iter().collect();
+    (0..=u16::MAX).find(|n| !used.contains(n))
 }
 
 #[cfg(test)]

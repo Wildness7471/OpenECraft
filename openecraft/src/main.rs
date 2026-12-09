@@ -35,6 +35,9 @@ use openecraft_shell::{commands, dock, gestures, monitors, pane_windows, project
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
     env_logger::init();
+    if let Some(dir) = openecraft_client::places::data_dir("OpenECraft") {
+        openecraft_core::workcopy::set_settings_dir(dir);
+    }
     // `--system-title-bar` keeps the title bar of the system from the start and turns its
     // setting on: for graphics drivers that draw the window shifted without it (#339).
     let system_title_bar = std::env::args().any(|a| a == "--system-title-bar");

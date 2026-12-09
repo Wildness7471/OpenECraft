@@ -663,7 +663,7 @@ fn files_of_another_program_are_taken_over_and_undo_keeps_them() {
     let names = s.tracked.as_ref().unwrap().foreign().clone();
     let (disk, _, read) = folder::open_tracked(&index).unwrap();
     s.take_over(&disk, &names, read);
-    assert!(s.prj == disk && !s.dirty());
+    assert!(s.prj == disk.clone().with_counter_of(&s.prj) && !s.dirty());
     assert_eq!((s.prj.pages[0].description.as_str(), s.prj.pages[1].description.as_str()), ("Ours", "Theirs"));
     // Undo takes back our edit and leaves theirs; the project then differs from its files.
     assert!(s.history.can_undo());

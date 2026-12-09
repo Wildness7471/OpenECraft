@@ -42,8 +42,8 @@ fn clients_take_the_next_number_and_never_collide() {
     let second = prj.join_as("agent").unwrap();
     let b = prj.new_id();
     assert_eq!((first, second), (1, 2));
-    assert_eq!((client_of(a), counter_of(a)), (1, 1));
-    assert_eq!((client_of(b), counter_of(b)), (2, 1));
+    assert_eq!((client_of(a), counter_of(a)), (1, 0));
+    assert_eq!((client_of(b), counter_of(b)), (2, 0));
     assert!(!before.contains(&a) && !before.contains(&b) && a != b);
     assert_eq!(prj.clients.get(2).map(|c| c.name.as_str()), Some("agent"));
     // Back as the local client the counter goes on after the ids of client 0.

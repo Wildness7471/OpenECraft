@@ -786,10 +786,10 @@ fn rows_that_loading_joined_away_are_not_named_by_unchanged_pages() {
     let base = crate::storage::split(&prj).unwrap();
     // Two branches give different pages the same new identifier: two rows, two ids.
     let (mut a, mut b) = (prj.clone(), prj.clone());
-    a.id_floor.0 = 5000;
+    a.use_client(5);
     a.pages[0].function = "NEW".into();
     a.normalize();
-    b.id_floor.0 = 9000;
+    b.use_client(9);
     b.pages[3].function = "NEW".into();
     b.normalize();
     let files = merge_files(&base, &crate::storage::split(&a).unwrap(), &crate::storage::split(&b).unwrap());
@@ -833,7 +833,7 @@ fn a_defined_row_one_branch_removed_comes_back_undefined_when_the_other_names_it
     ours.structures.segments.retain(|s| s.identifier != "SPARE");
     ours.normalize();
     let mut theirs = prj.clone();
-    theirs.id_floor.0 = 9000;
+    theirs.use_client(9);
     theirs.pages[0].function = "SPARE".into();
     theirs.pages[0].location = "BRANDNEW".into();
     theirs.normalize();

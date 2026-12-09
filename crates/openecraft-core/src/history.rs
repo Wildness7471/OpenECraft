@@ -295,9 +295,9 @@ impl History {
 
     /// Puts `prj` back to the committed project, dropping what was changed since.
     pub fn revert(&self, prj: &mut Project) {
-        let (floor, cache) = (prj.id_floor, prj.symbol_cache.clone());
+        let (floor, cache) = (prj.claim.clone(), prj.symbol_cache.clone());
         *prj = self.engine.project().clone();
-        (prj.id_floor, prj.symbol_cache) = (floor, cache);
+        (prj.claim, prj.symbol_cache) = (floor, cache);
     }
 
     /// Sets `prj` to the committed project, keeping the two fields that take no part in comparison.
