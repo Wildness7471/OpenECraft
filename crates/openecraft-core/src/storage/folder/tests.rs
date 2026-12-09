@@ -489,19 +489,21 @@ fn missing_and_broken_folders_are_reported() {
     assert!(open(&index).unwrap_err().contains(&format!("pages/{}.json", prj.pages[0].id)));
 }
 
-/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices.
+/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices,
+/// every device with [`PROPERTIES`] properties.
 fn large_project(pages: usize, devices: usize) -> Project {
     let mut prj = crate::sample::bench_project(pages, 1);
     let device = prj.devices.iter().next().unwrap().1.clone();
     for i in 0..devices {
-        let mut device = device.clone();
+        prj.devices.insert(format!("=A{}+S{}-K{i}", i % 40, i % 7), device.clone());
+    }
+    for (i, device) in prj.devices.values_mut().enumerate() {
         device.values.extend((0..PROPERTIES).map(|k| (format!("bench.property_{k:02}"), format!("value {i}-{k}"))));
-        prj.devices.insert(format!("=A{}+S{}-K{i}", i % 40, i % 7), device);
     }
     prj
 }
 
-/// Properties of each synthetic device, so that a record is as large as one of a real project (about 1 KB).
+/// Properties of each device, so that a record is as large as one of a real project (about 1 KB).
 const PROPERTIES: usize = 30;
 
 /// The project with the group size `size` for its cables and harnesses (the setting `group_sizes`).
@@ -639,7 +641,7 @@ fn records_in(files: &Files) -> usize {
 /// sizes from `OEC_PAGES` and `OEC_DEVICES`); prints table rows. The open comes right after the save,
 /// so the files are in the cache of the system.
 fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option<u64>) {
-    let dir = temp_dir("folder-bench");
+    let dir = temp_dir(&format!("folder-bench-{pages}-{devices}-{}", group.unwrap_or(0)));
     let mut prj = large_project(pages, devices);
     if let Some(size) = group {
         prj = with_group_size(prj, size);
@@ -679,7 +681,7 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option
     let _ = std::fs::remove_dir_all(&dir);
 
     // Prototype: group files of 1, 16, 64 and 256 records.
-    let before = split(&large_project(pages, devices)).unwrap();
+    let before = files;
     let after = split(&prj).unwrap();
     let records = before.keys().filter(|n| n.starts_with("data/") && n.matches('/').count() >= 3).count();
     for size in group.map_or(vec![1, 16, 64, 256], |g| vec![g as usize]) {
@@ -744,7 +746,9 @@ fn the_storage_benchmark_runs_on_a_small_project() {
 #[test]
 #[ignore]
 fn storage_benchmark_at_the_size_of_the_environment() {
-    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0, std::env::var("OEC_GROUP").ok().and_then(|g| g.parse().ok()));
+    let group = std::env::var("OEC_GROUP").ok().map(|g| g.parse::<u64>().unwrap_or(0));
+    assert!(group.is_none_or(|g| matches!(g, 1 | 16 | 64 | 256)), "OEC_GROUP must be 1, 16, 64 or 256");
+    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0, group);
 }
 
 /// The files of a split project as a browser lists a picked folder.
