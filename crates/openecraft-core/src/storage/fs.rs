@@ -99,9 +99,9 @@ impl FileSystem for Disk {
         Ok(out)
     }
     fn flush(&self, path: &Path) -> Result<()> {
-        // a folder cannot be opened on Windows; its renames are durable without
-        match std::fs::File::open(path) {
-            // a folder opened for reading may refuse to sync; a file must not hide a failed write
+        // Windows syncs only a handle opened for writing and cannot open a folder: its renames are durable without
+        match std::fs::OpenOptions::new().write(true).open(path) {
+            // only a folder may refuse to sync; a file must not hide a failed write
             Ok(file) => match file.sync_all() {
                 Err(_) if path.is_dir() => Ok(()),
                 r => r,
