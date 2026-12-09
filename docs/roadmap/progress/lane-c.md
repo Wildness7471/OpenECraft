@@ -25,9 +25,9 @@ State on 2026-12-03.
 | 3.1 PR 10 | #76 | `feat/folder-oecdb` | Merged (train of lane A). Not in it: `.oecz` v3 online backup, a command for `export_split` |
 | 3.2 | #88 | `feat/store-suite` | Merged (train of lane A). One conformance suite over MemoryStore, SqliteStore and the project folder store (database and split files), foreign changes counted; loads and the CLI commit go through `ProjectFolderStore`; ratchets pin the remaining direct callers. Done-when partial |
 | 3.2 PR 2 | #89 | `feat/store-engine` | Merged (arch/next `0f05c9ad`). Full saves, creation and save counts through `ProjectStore`; the `ProjectFolder` ratchet lists only the 2 archive callers. Not done: the split `.oecp` format (7 pinned callers) moves when `FolderStore` counts foreign changes, a later pull request of 3.2 |
-| 3.24 | #133 | `feat/json-store` | Queued (10c84dac). The folder back on its JSON files, `.gitignore`/`.gitattributes` of ADR 0015, `openecraft-store-sqlite` deleted (D-R10); conformance suite on MemoryStore, FolderStore and ProjectFolderStore; a save stopped midway leaves the old project except the id counter |
-| 3.25 PR 6 | #134 | `perf/storage-bench` | Building (on #133): the storage benchmark at 500, 2,000 and 5,000 pages |
-| 3.28 | #135 | `feat/client-numbers` | Claimed; built when disk allows (after #134) |
+| 3.24 | #133 | `feat/json-store` | Merged (253e900d). The folder back on its JSON files, `.gitignore`/`.gitattributes` of ADR 0015, `openecraft-store-sqlite` deleted (D-R10); conformance suite on MemoryStore, FolderStore and ProjectFolderStore; a save stopped midway leaves the old project except the id counter |
+| 3.25 PR 6 | #134 | `perf/storage-bench` | Queued (e741e4b1), train under way: the storage benchmark at 500 and 2,000 pages (5,000 past the time limit), today's split files and the kind-block prototype at groups of 1, 16, 64 and 256; table in `docs/architecture/storage.md` |
+| 3.28 | #135 | `feat/client-numbers` | Building |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 
 ## Next (README, "What each lane takes next")
