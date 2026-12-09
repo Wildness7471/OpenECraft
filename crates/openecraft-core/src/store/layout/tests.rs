@@ -687,3 +687,23 @@ fn a_folder_with_the_parts_as_library_files_opens_and_is_rewritten_by_its_first_
     assert_eq!(folder.save(&prj).unwrap().changed, 0);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
+
+#[test]
+fn part_files_keep_their_names_on_the_disk() {
+    let dir = temp_dir("part-names").join("plant");
+    let mut prj = demo_project();
+    // Prefixes that differ only in case, trailing spaces and dots, reserved names, escaped characters.
+    let numbers = ["ACME.AB", "acme.CD", "Acme.EF", "ACME .1", "ACME.X ", "ACME.X.", "CON.1", "ACME.NUL", "ACME.CON .1", "ACME.A/B:C", "ACME.%41"];
+    prj.parts = numbers.iter().map(|n| openecraft_parts::Part { number: (*n).into(), ..Default::default() }).collect();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let on_disk: Vec<String> = walk(&dir.join("data/parts")).iter().map(|p| rel_path(&dir, p)).collect();
+    for number in numbers {
+        let path = storage::parts::path(number);
+        assert!(on_disk.contains(&path), "{number}: {path} not in {on_disk:?}");
+    }
+    assert!(folder.load().unwrap().project == prj);
+    let saved = folder.save(&prj).unwrap();
+    assert_eq!((saved.changed, saved.foreign), (0, 0));
+    assert!(folder.load().unwrap().project == prj);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}

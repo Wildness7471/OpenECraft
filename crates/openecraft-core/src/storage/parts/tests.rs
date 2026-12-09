@@ -64,9 +64,11 @@ fn every_character_no_file_system_allows_is_escaped() {
     assert!(path("A%B.x").contains("A%25B/"));
     // `%` itself is escaped, so a written escape is never the name of a number.
     assert_ne!(path("ACME.%41"), path("ACME.A"));
-    // A trailing dot or space gets a `%` before it.
-    assert_eq!(path("ACME.X."), "data/parts/ACME/X%..json");
-    assert_eq!(path("ACME.X "), "data/parts/ACME/X% .json");
+    // A trailing dot or space is escaped (Windows drops it), also of the folder.
+    assert_eq!(path("ACME.X."), "data/parts/ACME/X%2E.json");
+    assert_eq!(path("ACME.X "), "data/parts/ACME/X%20.json");
+    assert_eq!(path("ACME .X"), "data/parts/ACME%20/X.json");
+    assert_eq!(path("ACME.X. "), "data/parts/ACME/X.%20.json");
 }
 
 #[test]
@@ -77,6 +79,7 @@ fn the_reserved_names_of_windows_are_written_with_a_percent() {
     }
     // Also with an extension, and in any case.
     assert_eq!(path("ACME.NUL.1"), "data/parts/ACME/%NUL.1.json");
+    assert_eq!(path("ACME.CON .1"), "data/parts/ACME/%CON .1.json");
     assert!(path("ACME.nul").starts_with("data/parts/ACME/%nul~"));
     assert_eq!(path("ACME.CONX"), "data/parts/ACME/CONX.json");
     assert_eq!(path("ACME.COM10"), "data/parts/ACME/COM10.json");
@@ -93,6 +96,9 @@ fn numbers_that_differ_only_in_case_land_in_two_files() {
     assert_eq!(lower.len(), numbers.len(), "{lower:?}");
     assert!(path("ACME.AB").ends_with("/AB.json"));
     assert!(path("ACME.ab").contains("/ab~"));
+    // A prefix with a lower-case letter gets a folder of its own, the same for all its parts.
+    assert!(path("acme.AB").starts_with("data/parts/acme~"));
+    assert_eq!(path("acme.AB").rsplit_once('/').unwrap().0, path("acme.CD").rsplit_once('/').unwrap().0);
     let (back, _) = join(&files).unwrap();
     assert!(back == prj);
 }
@@ -115,11 +121,14 @@ fn the_file_equals_the_file_of_the_library() {
     prj.parts[0].manufacturer = "Acme".into();
     let files = split(&prj).unwrap();
     let item = serde_json::to_value(&prj.parts[0]).unwrap();
-    assert_eq!(files["data/parts/ACME/1.json"], library::part_file("ACME.1", item).unwrap());
-    // The library's envelope: the number is its key.
+    assert_eq!(files["data/parts/ACME/1.json"], library::part_file("ACME.1", item.clone()).unwrap());
+    // The library's envelope in the canonical form: the number is its key, the part its item.
     let text = String::from_utf8(files["data/parts/ACME/1.json"].clone()).unwrap();
-    assert!(text.contains("\"kind\": \"part\"") && text.contains("\"key\": \"ACME.1\""));
-    // The files of the library are no longer written into the folder.
+    let keys: Vec<&str> = text.lines().filter(|l| l.starts_with("  \"")).map(|l| l.trim().split('"').nth(1).unwrap()).collect();
+    assert_eq!(keys, ["id", "name", "format", "kind", "standard", "key", "item"]);
+    let file: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!((&file["kind"], &file["standard"], &file["key"]), (&Value::from("part"), &Value::from(library::STANDARD), &Value::from("ACME.1")));
+    assert_eq!(serde_json::from_value::<Part>(file["item"].clone()).unwrap(), prj.parts[0]);    // The files of the library are no longer written into the folder.
     let mut moved = files.clone();
     assert!(library::extract(&mut moved).unwrap().is_empty());
     assert_eq!(moved, files);

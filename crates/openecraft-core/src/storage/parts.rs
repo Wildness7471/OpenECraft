@@ -4,10 +4,12 @@
 //! written exactly in it (`key` and `item.number`), the file name is only a safe form of it, the same on
 //! every system. The prefix is the text before the first `.` of the number (`_` without one), the rest
 //! the text after it. Characters no file system allows (`/ \ : * ? " < > |`, control characters) and `%`
-//! are written `%` and two hex digits; a trailing dot or space and the reserved names of Windows get a `%`
-//! before them. A number with a lower-case letter, or whose name would pass [`LONG`] characters, gets
-//! `~` and 8 hex digits of the BLAKE3 hash of the exact number, so two numbers that differ only in case
-//! never share a file on Windows or macOS. Readers take the number from the file, never from its name.
+//! are written `%` and two hex digits, and so is a trailing dot or space (Windows drops it); the reserved
+//! names of Windows get a `%` before them. A number with a lower-case letter, or whose name would pass
+//! [`LONG`] characters, gets `~` and 8 hex digits of the BLAKE3 hash of the exact number, so two numbers
+//! that differ only in case never share a file on Windows or macOS; a prefix with a lower-case letter gets
+//! the hash of the prefix, so that it never shares a folder either. Readers take the number from the file,
+//! never from its name.
 //!
 //! Folders written before are read as well: one bare record per file in `data/parts/<x>/<stem>.json`, or
 //! the library files `library/general/part/<stem>.json`. [`legacy_paths`] names them; a first commit
@@ -32,11 +34,14 @@ fn safe(text: &str, hashed: bool, number: &str) -> String {
         .chars()
         .map(|c| if c.is_ascii_control() || "/\\:*?\"<>|%".contains(c) { format!("%{:02X}", c as u32) } else { c.to_string() })
         .collect();
-    if tokens.is_empty() {
-        return "%".into();
+    let Some(last) = tokens.last_mut() else { return "%".into() };
+    // Windows drops a trailing dot or space of a name, so it is escaped as well.
+    if *last == "." || *last == " " {
+        *last = format!("%{:02X}", last.as_bytes()[0]);
     }
-    let base: String = tokens.iter().map(String::as_str).collect::<String>().split('.').next().unwrap_or_default().to_string();
-    if RESERVED.iter().any(|r| r.eq_ignore_ascii_case(&base)) {
+    let joined = tokens.concat();
+    let base = joined.split('.').next().unwrap_or_default().trim_end_matches(' ');
+    if RESERVED.iter().any(|r| r.eq_ignore_ascii_case(base)) {
         tokens.insert(0, "%".into());
     }
     let long = tokens.iter().map(|t| t.chars().count()).sum::<usize>() > LONG;
@@ -50,26 +55,21 @@ fn safe(text: &str, hashed: bool, number: &str) -> String {
         }
         return format!("{name}~{}", &super::hash(number.as_bytes())[..8]);
     }
-    let mut name: String = tokens.concat();
-    if name.ends_with(['.', ' ']) {
-        let end = name.pop().unwrap_or('.');
-        name.push('%');
-        name.push(end);
-    }
-    name
+    tokens.concat()
 }
 
 /// The path of the file of the part with this exact number.
 pub fn path(number: &str) -> String {
-    let hashed = number.chars().any(char::is_lowercase);
+    let lower = |text: &str| text.chars().any(char::is_lowercase);
     let (prefix, rest) = number.split_once('.').unwrap_or(("_", number));
     // A real prefix `_` or none is written escaped, so that no number is taken for one without a dot.
+    // The folder follows the rule of the name too: prefixes that differ only in case get two folders.
     let folder = match (prefix, number.contains('.')) {
         ("_", true) => "%5F".to_string(),
         ("", _) => "%2E".to_string(),
-        _ => safe(prefix, false, prefix),
+        _ => safe(prefix, lower(prefix), prefix),
     };
-    format!("data/parts/{folder}/{}.json", safe(rest, hashed, number))
+    format!("data/parts/{folder}/{}.json", safe(rest, lower(number), number))
 }
 
 /// The files of the parts of a list and their numbers in the order of the list; none if `raw` is not
@@ -115,7 +115,11 @@ pub(super) fn join(files: &Files, order: &[String]) -> Result<Vec<Raw>, String> 
             found.insert(number, (record, current));
         }
     }
-    let rank = |number: &str| order.iter().position(|entry| entry == number || *entry == file_stem(number)).unwrap_or(usize::MAX);
+    let mut at: BTreeMap<&str, usize> = BTreeMap::new();
+    for (i, entry) in order.iter().enumerate() {
+        at.entry(entry.as_str()).or_insert(i);
+    }
+    let rank = |number: &str| at.get(number).or_else(|| at.get(file_stem(number).as_str())).copied().unwrap_or(usize::MAX);
     let mut ranked: Vec<(usize, String)> = found.keys().map(|number| (rank(number), number.clone())).collect();
     ranked.sort();
     Ok(ranked.into_iter().filter_map(|(_, number)| found.remove(&number).map(|(record, _)| record)).collect())
