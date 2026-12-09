@@ -1,8 +1,8 @@
 {
  "bench": {
   "analysis": 2742.436,
-  "analysis after a change of one page": 2693.352,
-  "checks (one after the other)": 18570.469,
+  "analysis after a change of one page": 2503.7774,
+  "checks (one after the other)": 18473.626800000002,
   "checks (parallel)": 12911.6456,
   "checks after a change of one page": 92457.8906,
   "connections": 2266.482,
@@ -21,13 +21,13 @@
   "revision": 50.0,
   "routing": 57.2312,
   "short_circuit": 50.0,
-  "simulation_motions": 2729.9592000000002,
-  "simulation_program": 2793.9034,
+  "simulation_motions": 2665.0814,
+  "simulation_program": 2730.5153999999998,
   "simulation_scenarios": 12392.7682,
   "single_line": 50.0,
   "structure": 140.2948,
   "terminal_strips_and_plc": 50.0,
-  "twin_ferrules": 251.8852
+  "twin_ferrules": 234.4172
  },
  "machines": {
   "A": {
@@ -54,6 +54,11 @@
    "at": 1796399283.8747852,
    "lane": "B",
    "sha": "798fe95cc3581a02e826157f785a5e7fb0885024"
+  },
+  "feat/client-numbers": {
+   "at": 1796793939.5605497,
+   "lane": "C",
+   "sha": "7e50a5c4c7419f8c8c66f6370ae729c1d96e04c0"
   },
   "feat/device-id-ops": {
    "at": 1796365167.6212382,
@@ -287,6 +292,9 @@
   }
  },
  "passed": {
+  "068e051e955020ac27aeb260ed214a80633ff98e": {
+   "at": 1796793939.5605505
+  },
   "07e2f7b073705a46037bf9b74475350a736c989a": {
    "at": 1796278443.241468
   },
@@ -411,14 +419,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/client-numbers": {
-   "at": 1796791980.878402,
-   "lane": "C",
-   "on": {},
-   "sha": "7e50a5c4c7419f8c8c66f6370ae729c1d96e04c0"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
