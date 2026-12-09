@@ -5,6 +5,7 @@
   "checks (one after the other)": 18473.626800000002,
   "checks (parallel)": 12911.6456,
   "checks after a change of one page": 92457.8906,
+  "clamp_wires": 50.0,
   "connections": 2266.482,
   "devices": 50.0,
   "field": 50.0,
@@ -54,6 +55,11 @@
    "at": 1796399283.8747852,
    "lane": "B",
    "sha": "798fe95cc3581a02e826157f785a5e7fb0885024"
+  },
+  "feat/canonical-writer": {
+   "at": 1796806016.3059506,
+   "lane": "C",
+   "sha": "d3fb17cff6ea957ccca5078bc49c75d44f119be6"
   },
   "feat/client-numbers": {
    "at": 1796793939.5605497,
@@ -363,6 +369,9 @@
   "93506be65f0c96b89f97d15004b6f87413ee47b4": {
    "at": 1796316920.9840274
   },
+  "9b4feee6d691f09b49eea89213bd2624c5d204d5": {
+   "at": 1796806016.3059516
+  },
   "9ca5751ee17edcd1c832d3c7b5960a2c56a3c9b7": {
    "at": 1796260368.235299
   },
@@ -427,14 +436,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/canonical-writer": {
-   "at": 1796804389.8670805,
-   "lane": "C",
-   "on": {},
-   "sha": "d3fb17cff6ea957ccca5078bc49c75d44f119be6"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
