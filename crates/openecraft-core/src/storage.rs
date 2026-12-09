@@ -12,7 +12,7 @@
 //! files/<sha256>.<ext>          embedded documents and images as plain files
 //! ```
 //!
-//! Every JSON file is one line. The files of a project depend only on its content:
+//! Every JSON file is written by [`canonical`]: one property per line. The files of a project depend only on its content:
 //! splitting an unchanged project gives the same bytes. A list whose records have no
 //! unique key is kept in one file, and embedded files that cannot be decoded stay in
 //! the JSON, so every project can be stored.
@@ -21,6 +21,7 @@
 //! costs: [`split_since`] writes only the pages and data that differ from the
 //! project saved before.
 
+pub mod canonical;
 pub mod folder;
 pub mod fs;
 pub mod library;
@@ -48,7 +49,7 @@ pub const INDEX_EXT: &str = "oecp";
 /// Path of the index in [`Files`]; a project folder names it after the project.
 pub const INDEX: &str = "project.oecp";
 /// Version of the file layout.
-pub const LAYOUT: u32 = 1;
+pub const LAYOUT: u32 = 2;
 
 const PAGES: &str = "pages";
 const ORDER: &str = "order";
@@ -170,11 +171,11 @@ pub fn pages_stale(index: Option<&[u8]>, structures: Option<&[u8]>, base: &Proje
     struct HeadProject {
         format: u32,
     }
-    let Some(head) = index.and_then(|bytes| serde_json::from_slice::<Head>(bytes).ok()) else { return true };
+    let Some(head) = index.and_then(|bytes| serde_json::from_slice::<Head>(&canonical::plain(bytes)).ok()) else { return true };
     if head.project.format < crate::model::FORMAT {
         return true;
     }
-    let stored = structures.and_then(|bytes| serde_json::from_slice::<crate::model::structure::Structures>(bytes).ok()).map(|s| s.segments);
+    let stored = structures.and_then(|bytes| serde_json::from_slice::<crate::model::structure::Structures>(&canonical::plain(bytes)).ok()).map(|s| s.segments);
     stored.unwrap_or_default() != base.complete().structures.segments
 }
 
@@ -233,7 +234,7 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
                     if before.get(&pg.id).is_some_and(|was| unchanged(pg, was)) {
                         kept.pages.insert(name);
                     } else {
-                        files.insert(name, structure_refs::pages_scope(|| line(pg))?);
+                        files.insert(name, structure_refs::pages_scope(|| canonical::file(pg))?);
                     }
                     index.pages.push(pg.id.to_string());
                 }
@@ -252,7 +253,7 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
             Rule::List(key) => match split_list(&raw, key, &folder) {
                 Some((mut records, order)) => {
                     if !order.is_empty() {
-                        records.insert(format!("{folder}/{ORDER}.json"), line(&order)?);
+                        records.insert(format!("{folder}/{ORDER}.json"), canonical::file(&order)?);
                     }
                     Some(records)
                 }
@@ -263,12 +264,12 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
         match records {
             Some(records) => files.extend(records),
             None => {
-                files.insert(format!("{folder}.json"), line(&raw)?);
+                files.insert(format!("{folder}.json"), canonical::file(&raw)?);
             }
         }
     }
     index.project = project;
-    files.insert(INDEX.into(), line(&index)?);
+    files.insert(INDEX.into(), canonical::file(&index)?);
     files.append(&mut embedded.borrow_mut());
     Ok((files, kept))
 }
@@ -613,9 +614,9 @@ fn missing_file(path: &str) -> String {
     tr_fmt!("The project file {} is missing", path)
 }
 
-fn parse<'a, T: Deserialize<'a>>(files: &'a Files, path: &str) -> Result<T, String> {
+fn parse<T: serde::de::DeserializeOwned>(files: &Files, path: &str) -> Result<T, String> {
     let bytes = files.get(path).ok_or_else(|| missing_file(path))?;
-    serde_json::from_slice(bytes).map_err(|e| {
+    serde_json::from_slice(&canonical::plain(bytes)).map_err(|e| {
         if conflict_markers(bytes) {
             tr_fmt!("{} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again", path)
         } else {
@@ -632,13 +633,6 @@ fn conflict_markers(bytes: &[u8]) -> bool {
 
 fn raw<T: Serialize>(value: &T) -> Raw {
     serde_json::value::to_raw_value(value).unwrap_or_default()
-}
-
-/// Content of a JSON file: one line.
-pub(crate) fn line<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
-    let mut text = serde_json::to_string(value).map_err(unwritable)?;
-    text.push('\n');
-    Ok(text.into_bytes())
 }
 
 /// Record files of `folder` (sorted): directly in it or in one of its subfolders,
@@ -674,6 +668,11 @@ pub(crate) fn record_path(folder: &str, stem: &str, spread: bool) -> String {
     format!("{folder}/{digit}/{stem}.json")
 }
 
+/// The hash that tells whether a file changed (BLAKE3, hex).
+pub(crate) fn hash(bytes: &[u8]) -> String {
+    blake3::hash(bytes).to_hex().to_string()
+}
+
 pub(crate) fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -685,7 +684,7 @@ fn split_map(raw: &RawValue, folder: &str) -> Option<Files> {
     let mut files = Files::new();
     for (key, value) in entries {
         let path = record_path(folder, &file_stem(&key), true);
-        if files.insert(path, line(&BTreeMap::from([(key, value)])).ok()?).is_some() {
+        if files.insert(path, canonical::file(&BTreeMap::from([(key, value)])).ok()?).is_some() {
             return None;
         }
     }
@@ -706,7 +705,7 @@ fn split_list(raw: &RawValue, key: &str, folder: &str) -> Option<(Files, Vec<Str
             Err(_) if !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit()) => value.to_string(),
             Err(_) => return None,
         };
-        if files.insert(record_path(folder, &stem, true), line(&record).ok()?).is_some() {
+        if files.insert(record_path(folder, &stem, true), canonical::file(&record).ok()?).is_some() {
             return None;
         }
         order.push(stem);

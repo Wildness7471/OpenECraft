@@ -63,7 +63,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `convert_project --path plant.oec --format oecp` escribe `plant/plant.oecp`,
   `--format oec` o `--format oecz` lo convierten de vuelta, y `--project
   plant/plant.oecp` trabaja con él como con un archivo de proyecto: un cambio reescribe
-  solo los archivos a los que afecta. Cada archivo es una línea de JSON y depende solo del
+  solo los archivos a los que afecta. Cada archivo es JSON con una propiedad por línea y depende solo del
   contenido del proyecto, de modo que guardar un proyecto sin cambios no modifica nada. Un
   proyecto dividido necesita una carpeta propia; los demás archivos que haya en ella (un
   README, `.gitattributes`) no se tocan. Una carpeta que no tiene índice pero ya contiene

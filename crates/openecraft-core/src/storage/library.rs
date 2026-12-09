@@ -14,7 +14,8 @@
 //! The standard is `general` until the standards of a project are used (3.4).
 //! shortcut: the ID derives from standard, kind and key (not unique across renames), the object IDs and revisions of 3.13 replace it
 
-use crate::storage::{file_stem as stem_of, line, record_path, Files};
+use crate::storage::canonical::{file as line, plain};
+use crate::storage::{file_stem as stem_of, record_path, Files};
 use openecraft_i18n::tr_fmt;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
@@ -112,13 +113,13 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
                 let paths: Vec<String> = files.keys().filter(|p| p.starts_with(&prefix) && p.ends_with(".json")).cloned().collect();
                 for path in paths {
                     if path == format!("{prefix}order.json") {
-                        let stems: Vec<String> = serde_json::from_slice(&files[&path]).map_err(|e| e.to_string())?;
+                        let stems: Vec<String> = serde_json::from_slice(&plain(&files[&path])).map_err(|e| e.to_string())?;
                         files.remove(&path);
                         files.insert(order_path(kind), order_file(&stems)?);
                         moved.push(path);
                         continue;
                     }
-                    let item: Value = serde_json::from_slice(&files[&path]).map_err(|e| e.to_string())?;
+                    let item: Value = serde_json::from_slice(&plain(&files[&path])).map_err(|e| e.to_string())?;
                     let Some(text) = item.get(key).and_then(Value::as_str) else { continue };
                     let file = format!("{}{}.json", item_dir(kind), stem_of_path(&path));
                     let content = wrap(kind, text, item.clone())?;
@@ -129,7 +130,7 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
             }
             Source::Whole { file, field } => {
                 let Some(content) = files.get(file) else { continue };
-                let mut fields: BTreeMap<String, Box<RawValue>> = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+                let mut fields: BTreeMap<String, Box<RawValue>> = serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?;
                 let Some(list) = fields.get(field).and_then(|raw| serde_json::from_str::<Vec<Value>>(raw.get()).ok()) else { continue };
                 let names: Vec<Option<String>> = list.iter().map(|item| item.get("name").and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from)).collect();
                 let stems: Vec<String> = names.iter().flatten().map(|n| stem_of(n)).collect();
@@ -181,14 +182,14 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
         let mut items: Vec<(String, Envelope)> = Vec::new();
         for (path, content) in library.range(dir.clone()..).take_while(|(p, _)| p.starts_with(&dir)) {
             let invalid = |why: String| tr_fmt!("Not a valid project file: {}", format!("{path}: {why}"));
-            let envelope: Envelope = serde_json::from_slice(content).map_err(|e| invalid(e.to_string()))?;
+            let envelope: Envelope = serde_json::from_slice(&plain(content)).map_err(|e| invalid(e.to_string()))?;
             if envelope.format > VERSION {
                 return Err(invalid(format!("format {}", envelope.format)));
             }
             items.push((stem_of_path(path).to_string(), envelope));
         }
         let order: Option<Vec<String>> = match library.get(&order_path(kind)) {
-            Some(content) => Some(serde_json::from_slice(content).map_err(|e| tr_fmt!("Not a valid project file: {}", format!("{}: {e}", order_path(kind))))?),
+            Some(content) => Some(serde_json::from_slice(&plain(content)).map_err(|e| tr_fmt!("Not a valid project file: {}", format!("{}: {e}", order_path(kind))))?),
             None => None,
         };
         match kind.source {
@@ -210,7 +211,7 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
                 let rank = |stem: &str| order.iter().position(|s| s == stem).unwrap_or(usize::MAX);
                 items.sort_by_key(|(stem, _)| rank(stem));
                 let mut fields: BTreeMap<String, Box<RawValue>> = match files.get(file) {
-                    Some(content) => serde_json::from_slice(content).map_err(|e| e.to_string())?,
+                    Some(content) => serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?,
                     None => BTreeMap::new(),
                 };
                 let list: Vec<&Value> = items.iter().map(|(_, envelope)| &envelope.item).collect();

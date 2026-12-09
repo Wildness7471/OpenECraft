@@ -64,7 +64,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `--format oec` oder `--format oecz` wandeln zurück, und
   `--project plant/plant.oecp` arbeitet darauf wie auf einer
   Projektdatei – eine Änderung schreibt nur die Dateien neu, die sie betrifft. Jede
-  Datei ist eine Zeile JSON und hängt nur vom Inhalt des Projekts ab, sodass das
+  Datei ist JSON mit einer Eigenschaft pro Zeile und hängt nur vom Inhalt des Projekts ab, sodass das
   Speichern eines unveränderten Projekts nichts ändert. Ein geteiltes Projekt braucht
   einen eigenen Ordner; andere Dateien darin (eine README, `.gitattributes`) bleiben
   unberührt. Ein Ordner, der keinen Index hat, aber schon JSON-Dateien in `pages`,

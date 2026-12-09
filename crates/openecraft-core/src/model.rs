@@ -860,6 +860,7 @@ pub struct Page {
     pub id: u64,
     /// Page number / name as shown in cross references, e.g. "3".
     pub name: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
     /// Section the page is in (its id); 0 = top level. The name starts with the
     /// section's number.
@@ -919,9 +920,13 @@ pub struct Page {
     /// output from other projects); none: the first rows of the whole report.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub report: Option<report_blocks::ReportPart>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub symbols: Vec<SymbolInst>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub wires: Vec<Wire>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub texts: Vec<TextItem>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shapes: Vec<Shape>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub dimensions: Vec<Dimension>,
@@ -1331,12 +1336,16 @@ pub struct SymbolInst {
     pub id: u64,
     /// Key into the symbol library.
     pub sym: String,
+    #[serde(skip_serializing_if = "is_zero")]
     pub pos: P,
     /// Quarter turns clockwise.
+    #[serde(skip_serializing_if = "is_zero")]
     pub rot: u8,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub mirror: bool,
     /// Device tag, e.g. `-K1`: the text of the name row of [`SymbolInst::device`] (derived;
     /// set it with [`SymbolInst::set_tag`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub tag: String,
     /// The hidden id of the device of `tag`, in memory only (roadmap 2.2b PR 3).
     #[serde(skip)]
@@ -1347,9 +1356,12 @@ pub struct SymbolInst {
     pub cable_ref: device_ref::CableRef,
     /// Symbol specific designation: terminal number, potential name, PLC address,
     /// interruption point name, ...
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub label: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub function_text: String,
     /// Connection point designations, one per symbol pin.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pins: Vec<String>,
     /// Tag block placed by hand: position of its top-left corner relative to `pos`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1881,16 +1893,20 @@ impl Default for PlacedProp {
 #[serde(default)]
 pub struct Wire {
     pub id: u64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub a: P,
+    #[serde(skip_serializing_if = "is_zero")]
     pub b: P,
     /// Cubic control offsets from the start and end terminals, in page millimetres.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bend: Option<[P; 2]>,
     /// Wire colour set manually (e.g. "BK", "BU", "GNYE"); empty = from the
     /// potential definition or the project default.
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub color: String,
     /// Cross-section set manually (e.g. "1.5 mm²"); empty = automatic. Hoses and
     /// pipes (fluid nets): nominal size, e.g. "8 mm" or "DN25".
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub cross_section: String,
     /// Conductor construction/type, e.g. H07V-K or MKEM; empty = unspecified.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -2026,14 +2042,20 @@ pub struct Cable {
     /// Complete device tag, e.g. `=A1-W1`.
     pub tag: String,
     /// Cable type, e.g. "H07RN-F 4G1.5".
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub cable_type: String,
     /// Core designations separated by blanks, e.g. "BN BK GY GNYE" or "1 2 3 GNYE".
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub cores: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub cross_section: String,
     /// Length in metres.
+    #[serde(skip_serializing_if = "is_zero")]
     pub length: f32,
     /// Part number (bill of materials: length × part).
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub part: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
     /// Network / bus cable for this bus system (`None`: ordinary cable).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2122,6 +2144,7 @@ pub struct StripData {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub jumpers: BTreeMap<String, u32>,
     /// Spare terminals (not in the schematic) at the end of the strip.
+    #[serde(skip_serializing_if = "is_zero")]
     pub spares: u32,
     /// End brackets and end plates are not placed automatically.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2191,12 +2214,16 @@ impl JumperKind {
 #[serde(default)]
 pub struct PlcCard {
     /// First byte of the card's inputs / outputs (I<start>.0, Q<start>.0).
+    #[serde(skip_serializing_if = "is_zero")]
     pub start_byte: u32,
     /// First byte of the outputs when it differs from the inputs' (mixed modules).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub output_byte: Option<u32>,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub rack: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub slot: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
     /// Station of the hardware configuration the card is plugged into.
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -2470,10 +2497,13 @@ pub enum VAnchor {
 #[serde(default)]
 pub struct TextItem {
     pub id: u64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub pos: P,
     /// Placeholders such as `{page}` or `{prop:Name}` are filled in when the text is
     /// drawn (special texts, see `forms::fill`).
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub text: String,
+    #[serde(skip_serializing_if = "is_default_text_size")]
     pub size: f32,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub layer: String,
@@ -2556,6 +2586,10 @@ impl TextItem {
 /// The width factors a text can have.
 pub const WIDTH_FACTOR: std::ops::RangeInclusive<f32> = 0.1..=10.0;
 
+fn is_default_text_size(v: &f32) -> bool {
+    *v == 3.0
+}
+
 fn is_unit(v: &f32) -> bool {
     *v == 1.0
 }
@@ -2585,9 +2619,13 @@ pub enum ShapeKind {
 #[serde(default)]
 pub struct Shape {
     pub id: u64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub kind: ShapeKind,
+    #[serde(skip_serializing_if = "is_zero")]
     pub a: P,
+    #[serde(skip_serializing_if = "is_zero")]
     pub b: P,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub dashed: bool,
     /// Corner points of polylines and polygons.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -2683,6 +2721,7 @@ pub struct ImageItem {
 #[serde(default)]
 pub struct ConnDef {
     pub id: u64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub pos: P,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub number: String,
@@ -2807,15 +2846,18 @@ pub enum JunctionKind {
 #[serde(default)]
 pub struct Junction {
     pub id: u64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub pos: P,
     #[serde(skip_serializing_if = "is_zero")]
     pub kind: JunctionKind,
+    #[serde(skip_serializing_if = "is_zero")]
     pub dir: TeeDir,
     /// T-junction: 1: from the first arm straight to the second arm, then to the stem;
     /// 2: from the second arm straight to the first arm, then to the stem;
     /// 3: from the stem to the first arm, then to the second arm;
     /// 4: from the stem to the second arm, then to the first arm.
     /// The first arm is the left or upper one. Corner: 1 left, 2 right.
+    #[serde(skip_serializing_if = "is_zero")]
     pub variant: u8,
     /// Drawn as a connection dot instead of the directional symbol.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -2970,9 +3012,12 @@ impl Junction {
 #[serde(default)]
 pub struct CableDef {
     pub id: u64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub a: P,
+    #[serde(skip_serializing_if = "is_zero")]
     pub b: P,
     /// Complete tag of the cable.
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub cable: String,
     /// The cable of `cable` by id, in memory only (set the text with [`CableDef::set_cable`]).
     #[serde(skip)]
@@ -3002,7 +3047,9 @@ impl CableDef {
 #[serde(default)]
 pub struct DeviceData {
     /// Assigned parts (e.g. contactor + auxiliary contact block).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<PartRef>,
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub description: String,
     /// Single part number of files written by older versions.
     #[serde(skip_serializing_if = "String::is_empty")]

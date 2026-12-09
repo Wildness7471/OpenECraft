@@ -5,7 +5,13 @@ use crate::storage::{join, split, Files, INDEX};
 
 fn merged(path: &str, base: &str, ours: &str, theirs: &str) -> (String, Vec<String>) {
     let m = merge_file(path, base.as_bytes(), ours.as_bytes(), theirs.as_bytes()).unwrap();
-    (String::from_utf8(m.content).unwrap(), m.conflicts)
+    (compact(&m.content), m.conflicts)
+}
+
+/// The merged file as one line (the files are written one property per line).
+fn compact(content: &[u8]) -> String {
+    let node: Node = serde_json::from_slice(&crate::storage::canonical::plain(content)).unwrap();
+    serde_json::to_string(&node).unwrap() + "\n"
 }
 
 /// Merges every file of two projects that come from `base`, like git with the merge
@@ -64,20 +70,20 @@ fn fields_changed_by_one_side_are_taken() {
 
 #[test]
 fn records_of_a_list_are_merged_by_their_id() {
-    let base = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1.0,2.0]},{"id":3,"tag":"-K2","pos":[5.0,2.0]},{"id":4,"tag":"-K3","pos":[9.0,2.0]}]}"#;
+    let base = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1,2]},{"id":3,"tag":"-K2","pos":[5,2]},{"id":4,"tag":"-K3","pos":[9,2]}]}"#;
     // We moved -K1 and removed -K3, they renamed -K2 and added two symbols behind it.
-    let ours = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1.0,8.0]},{"id":3,"tag":"-K2","pos":[5.0,2.0]}]}"#;
-    let theirs = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1.0,2.0]},{"id":3,"tag":"-Q2","pos":[5.0,2.0]},{"id":7,"tag":"-F1","pos":[0.5,0.5]},{"id":8,"tag":"-F2","pos":[0.5,0.5]},{"id":4,"tag":"-K3","pos":[9.0,2.0]}]}"#;
+    let ours = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1,8]},{"id":3,"tag":"-K2","pos":[5,2]}]}"#;
+    let theirs = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1,2]},{"id":3,"tag":"-Q2","pos":[5,2]},{"id":7,"tag":"-F1","pos":[0.5,0.5]},{"id":8,"tag":"-F2","pos":[0.5,0.5]},{"id":4,"tag":"-K3","pos":[9,2]}]}"#;
     let (out, conflicts) = merged("pages/1.json", base, ours, theirs);
-    assert_eq!(out, "{\"symbols\":[{\"id\":2,\"tag\":\"-K1\",\"pos\":[1.0,8.0]},{\"id\":3,\"tag\":\"-Q2\",\"pos\":[5.0,2.0]},{\"id\":7,\"tag\":\"-F1\",\"pos\":[0.5,0.5]},{\"id\":8,\"tag\":\"-F2\",\"pos\":[0.5,0.5]}]}\n");
+    assert_eq!(out, "{\"symbols\":[{\"id\":2,\"tag\":\"-K1\",\"pos\":[1,8]},{\"id\":3,\"tag\":\"-Q2\",\"pos\":[5,2]},{\"id\":7,\"tag\":\"-F1\",\"pos\":[0.5,0.5]},{\"id\":8,\"tag\":\"-F2\",\"pos\":[0.5,0.5]}]}\n");
     assert!(conflicts.is_empty(), "{conflicts:?}");
 }
 
 #[test]
 fn what_both_sides_changed_is_a_conflict_and_keeps_ours() {
-    let base = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1.0,2.0]},{"id":3,"tag":"-K2"}]}"#;
-    let ours = r#"{"symbols":[{"id":2,"tag":"-Q1","pos":[1.0,3.0]}]}"#;
-    let theirs = r#"{"symbols":[{"id":2,"tag":"-M1","pos":[4.0,2.0]},{"id":3,"tag":"-K9"}]}"#;
+    let base = r#"{"symbols":[{"id":2,"tag":"-K1","pos":[1,2]},{"id":3,"tag":"-K2"}]}"#;
+    let ours = r#"{"symbols":[{"id":2,"tag":"-Q1","pos":[1,3]}]}"#;
+    let theirs = r#"{"symbols":[{"id":2,"tag":"-M1","pos":[4,2]},{"id":3,"tag":"-K9"}]}"#;
     let (out, conflicts) = merged("pages/1.json", base, ours, theirs);
     assert_eq!(out, format!("{ours}\n"));
     // The tag, the position (a list without ids is one value) and the symbol we

@@ -401,7 +401,7 @@ fn an_upstream_format_file_with_its_new_data_loads() {
     // A split folder of the upstream line: the project data of its index names the format.
     let mut files = crate::storage::split(&prj).unwrap();
     let index = files.get_mut(crate::storage::INDEX).unwrap();
-    let mut v: serde_json::Value = serde_json::from_slice(index).unwrap();
+    let mut v: serde_json::Value = serde_json::from_slice(&crate::storage::canonical::plain(index)).unwrap();
     assert_eq!(v["project"]["format"], crate::model::FORMAT);
     v["project"]["format"] = 3.into();
     *index = serde_json::to_vec(&v).unwrap();
