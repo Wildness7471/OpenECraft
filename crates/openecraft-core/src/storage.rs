@@ -190,6 +190,15 @@ pub fn legacy_paths(prj: &Project) -> Vec<String> {
     group::legacy_paths("cables", prj.cables.iter().map(|c| c.id)).chain(group::legacy_paths("harnesses", prj.harnesses.iter().map(|h| h.id))).collect()
 }
 
+/// The files of cables and harnesses alone in one file; one of them may be left over from a record that
+/// went back to its group, which `split` of the old project cannot name.
+pub fn own_paths(prj: &Project) -> Vec<String> {
+    let own = |kind: &str, ids: Vec<u64>| ids.into_iter().map(|id| group::own_path(&format!("data/{kind}"), id)).collect::<Vec<_>>();
+    let mut paths = own("cables", prj.cables.iter().map(|c| c.id).collect());
+    paths.extend(own("harnesses", prj.harnesses.iter().map(|h| h.id).collect()));
+    paths
+}
+
 /// The files of the project.
 pub fn split(prj: &Project) -> Result<Files, String> {
     split_since(prj, None).map(|(files, _)| files)

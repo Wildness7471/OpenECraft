@@ -77,6 +77,9 @@ impl Changeset {
             Some(old) => storage::split(old)?.into_keys().filter(|name| !changed.contains_key(name) && !kept.covers(name)).collect(),
             None => BTreeSet::new(),
         };
+        if let Some(old) = old {
+            removed.extend(storage::own_paths(old).into_iter().filter(|path| !changed.contains_key(path) && !kept.covers(path)));
+        }
         // Cables and harnesses of a folder written before are one file per record.
         if let Some(old) = old.filter(|_| upgrade) {
             removed.extend(storage::legacy_paths(old));
