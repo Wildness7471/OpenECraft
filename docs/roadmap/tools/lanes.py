@@ -62,6 +62,13 @@ SQL = re.compile(r"\b(?:CREATE|ALTER|DROP)\s+(?:TABLE|INDEX|VIEW|TRIGGER)\b|\bIN
 STORE = re.compile(r"\brusqlite\b|\bSqliteStore\b|\bopenecraft[_-]store[_-]sqlite\b")
 WAIVER = re.compile(r"^Storage-pause:[ \t]*(\S.*)$", re.M)
 HANG = '[profile.default]\nslow-timeout = { period = "60s", terminate-after = 20 }\n'
+# The speed gate (decision D-R8): the 500-page project of the `scale` example in every train. A
+# timing over its limit fails the train; after a train the limits fall to BENCH_FACTOR times what
+# was measured, never rise, and stay at least BENCH_FLOOR_MS (shorter times are noise).
+BENCH = ["run", "--release", "-q", "-p", "openecraft-api", "--example", "scale", "--", "500"]
+BENCH_FACTOR, BENCH_FLOOR_MS = 2.0, 50.0
+TIMING = re.compile(r"^\s*([^:\n]+): ([\d.]+)(ns|µs|us|ms|s)\b", re.M)
+UNIT_MS = {"ns": 1e-6, "µs": 1e-3, "us": 1e-3, "ms": 1.0, "s": 1000.0}
 FAILED = re.compile(r"^\s+(?:FAIL|TIMEOUT|SIG\w+|ABORT)\s+\[[^\]]*\]\s+(?:\(\s*\d+/\d+\)\s+)?(\S+)\s+(\S+)\s*$", re.M)
 
 
@@ -306,6 +313,7 @@ class Gates:
         self.target.mkdir(parents=True, exist_ok=True)
         self.jobs = jobs()
         self.log = self.target / "lanes-gates.log"
+        self.limits, self.measured = {}, {}
 
     def cargo(self, wt, line):
         env = dict(os.environ, CARGO_TARGET_DIR=str(self.target), CARGO_TERM_COLOR="never")
@@ -328,6 +336,20 @@ class Gates:
     def check(self, wt, line):
         """One gate: None, or (kind, detail, line that repeats only the failure)."""
         code, out = self.cargo(wt, line)
+        if line == BENCH and not code:
+            times = timings(out)
+            if over(times, self.limits):  # once more: the computer may have been busy
+                code, out = self.cargo(wt, line)
+                if not code:
+                    times = {n: min(ms, times.get(n, ms)) for n, ms in timings(out).items()}
+        if line == BENCH and not code:
+            self.measured = times
+            slow = over(times, self.limits)
+            if not slow:
+                return None
+            # "slow", not "code": when arch/next alone is slow too, this computer was busy.
+            return "slow", "slower than the limit: " + "; ".join(
+                f"{n} {times[n]:.0f} ms > {self.limits[n]:.0f} ms" for n in slow[:5]), line
         if line[0] == "clippy":
             found = re.findall(r"^(?:warning|error)(?:\[\w+\])?: [^\n]*\n\s+--> \S+", out, re.M)
             new = [w.split("\n")[0] + " " + w.split("--> ")[1] for w in found if not KNOWN.search(w)]
@@ -357,11 +379,13 @@ class Gates:
         # A test that hangs ends after 20 minutes; the config of the repository only warns.
         hang = self.target / "lanes-nextest.toml"
         hang.write_text(HANG, encoding="utf-8")
+        self.limits, self.measured = read_state()[0].get("bench", {}), {}
         for make in (
             lambda: ["clippy", "-j", str(self.jobs), "--workspace", "--all-targets"],
             lambda: ["clippy", "-j", str(self.jobs), *WASM.split()],
             lambda: ["nextest", "run", "--config-file", str(hang), "--build-jobs", str(self.jobs), "-j",
                      str(max(2, self.jobs * 2)), "--workspace", "--no-fail-fast"],
+            lambda: BENCH,
         ):
             bad = self.check(wt, make())
             if bad and bad[0] != "code":
@@ -534,8 +558,27 @@ def current_queue():
     return queue, s
 
 
-def done(branches, tree=None):
+def timings(out):
+    """The timings the `scale` example prints, in milliseconds by name."""
+    return {m[1].strip(): float(m[2]) * UNIT_MS[m[3]] for m in TIMING.finditer(out)}
+
+
+def over(times, limits):
+    return [n for n, ms in times.items() if n in limits and ms > limits[n]]
+
+
+def lowered(limits, times):
+    """The limits after a passing train: they only fall."""
+    new = dict(limits)
+    for n, ms in times.items():
+        new[n] = min(limits.get(n, float("inf")), max(BENCH_FLOOR_MS, BENCH_FACTOR * ms))
+    return new
+
+
+def done(branches, tree=None, bench=None):
     def change(s):
+        if bench:
+            s["bench"] = lowered(s.get("bench", {}), bench)
         for branch, commit in branches:
             e = s["ready"].pop(branch, None)
             if e:
@@ -599,7 +642,7 @@ def train(me, gates):
             done([], tree)
             print(f"{TARGET} moved outside a train; building the train again", flush=True)
             continue
-        done([(b, e["sha"]) for b, e in queue if b not in bad], tree)
+        done([(b, e["sha"]) for b, e in queue if b not in bad], tree, getattr(gates, "measured", None))
         print(f"Merged into {TARGET} as {head[:8]}", flush=True)
 
 

@@ -382,6 +382,47 @@ class Lanes(Repos):
                 self.assertEqual(n, 1)
 
 
+class Bench(unittest.TestCase):
+    """The speed gate: the 500-page `scale` run in every train, with limits that only fall."""
+
+    OUT = ("612 pages, 9000 symbols, 8000 wires\nanalysis: 1.5s\n  index: 12.5ms\n"
+           "checks (parallel): 800ms (3 issues)\nchecks after a change of one page: 450µs\n")
+
+    def gates(self, *outs):
+        g = object.__new__(lanes.Gates)
+        g.limits, g.measured, runs = {}, {}, list(outs)
+        g.cargo = lambda wt, line: (0, runs.pop(0))
+        return g
+
+    def test_the_timings_are_read_in_milliseconds(self):
+        self.assertEqual(lanes.timings(self.OUT), {
+            "analysis": 1500.0, "index": 12.5, "checks (parallel)": 800.0,
+            "checks after a change of one page": 0.45})
+
+    def test_limits_only_fall_and_keep_a_floor(self):
+        limits = lanes.lowered({}, {"analysis": 1000.0, "index": 1.0})
+        self.assertEqual(limits, {"analysis": 2000.0, "index": lanes.BENCH_FLOOR_MS})
+        self.assertEqual(lanes.lowered(limits, {"analysis": 1500.0})["analysis"], 2000.0)
+        self.assertEqual(lanes.lowered(limits, {"analysis": 600.0})["analysis"], 1200.0)
+
+    def test_a_run_over_its_limit_fails_only_when_it_is_slow_twice(self):
+        g = self.gates(self.OUT, self.OUT.replace("1.5s", "900ms"))
+        g.limits = {"analysis": 1000.0}
+        self.assertIsNone(g.check(".", lanes.BENCH))
+        self.assertEqual(g.measured["analysis"], 900.0)
+        g = self.gates(self.OUT, self.OUT)
+        g.limits = {"analysis": 1000.0}
+        kind, what, again = g.check(".", lanes.BENCH)
+        self.assertEqual((kind, again), ("slow", lanes.BENCH))
+        self.assertIn("analysis 1500 ms > 1000 ms", what)
+
+    def test_the_measurement_of_a_train_lowers_the_limits(self):
+        state = {"ready": {}, "merged": {}, "passed": {}, "bench": {"analysis": 5000.0}}
+        with mock.patch.object(lanes, "update", lambda change, message: change(state)):
+            lanes.done([], "tree", {"analysis": 1000.0})
+        self.assertEqual(state["bench"], {"analysis": 2000.0})
+
+
 class Develop(Repos):
     """The train of upstream develop: the bare origin stands in for both GitHub repositories and
     `gh` is faked; a pull request is a ref refs/pull/<n>/head there."""
