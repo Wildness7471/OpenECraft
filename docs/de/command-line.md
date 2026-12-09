@@ -99,6 +99,28 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   beide Fassungen hinein; eine solche Datei wird genannt, wenn das Projekt geöffnet
   wird: Nehmen Sie eine Fassung (`git checkout --ours` oder `--theirs`) und richten Sie
   den Treiber ein.
+- **Dateiwerkzeuge** lesen die Dateien eines Projektordners, nicht das geöffnete Projekt,
+  und arbeiten auch in einem Klon des Projekts (`--path` nennt den Ordner; Standard ist
+  der Ordner mit `project.json` im aktuellen Ordner oder darüber). `fmt` schreibt Dateien
+  in die kanonische Form um (Schlüsselreihenfolge, eine Eigenschaft pro Zeile, IDs als
+  `client.counter`), ohne ihre Bedeutung zu ändern, für Dateien, die von Hand oder von
+  einem Agenten bearbeitet wurden; es ist idempotent, und `--dry_run` schlägt nur fehl,
+  wenn sich eine Datei unterscheidet. `check_files` meldet `Datei:Zeile: Meldung` für
+  Dateien, die sich nicht lesen lassen oder nicht zu ihrem Typ passen, fehlerhafte oder
+  doppelte IDs (auch eine ID in einer Gruppendatei und in einer eigenen Datei), Verweise
+  auf Objekte, die es nicht gibt, Client-Nummern ohne Client-Datei in `data/clients` und
+  Datensätze in der falschen Datei (eine Teiledatei, deren Name nicht zur Nummer passt);
+  es schlägt fehl, wenn es ein Problem findet. `show_file --file pages/105.json` gibt eine
+  Datei aus, jede ID gefolgt vom Namen ihres Objekts, und `find_device --tag
+  =PLANT+CAB1-K1` gibt Datei und Zeile des Datensatzes des Geräts und seiner Symbole aus.
+  Damit ein Commit mit fehlerhaften Dateien abgelehnt wird, kommt die Prüfung des
+  Git-Index in `.git/hooks/pre-commit`:
+
+  ```bash
+  #!/bin/sh
+  openecraft-cli check_files --staged
+  ```
+
 - **IDs neuer Objekte.** Jede Kopie eines geteilten Projekts beginnt die IDs ihrer neuen
   Objekte an einer zufälligen Stelle oberhalb der verwendeten IDs, damit zwei Personen,
   die auf ihren Zweigen Objekte hinzufügen, ihnen nicht dieselben IDs geben (IDs wachsen

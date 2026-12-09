@@ -89,6 +89,27 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   the files as text and writes both versions into them; such a file is named when the
   project is opened: take one version (`git checkout --ours` or `--theirs`) and set
   up the driver.
+- **File tools** read the files of a project folder, not the open project, and work
+  in a clone of the project as well (`--path` names the folder; by default it is the
+  folder with `project.json` at or above the current folder). `fmt` rewrites files
+  into the canonical form (key order, one property per line, ids as `client.counter`)
+  without changing their meaning, for files edited by hand or by an agent; it is
+  idempotent, and `--dry_run` only fails if a file differs. `check_files` reports
+  `file:line: message` for files that do not parse or match their type, malformed or
+  duplicate ids (also one id in a group file and in a file of its own), references to
+  objects that do not exist, client numbers without a client file in `data/clients`
+  and records in the wrong file (a part file whose name does not match its number);
+  it fails if it finds a problem. `show_file --file pages/105.json` prints a file
+  with every id followed by the name of its object, and `find_device --tag
+  =PLANT+CAB1-K1` prints the file and line of the device's record and of its
+  symbols. To refuse a commit with broken files, put the check of the git index into
+  `.git/hooks/pre-commit`:
+
+  ```bash
+  #!/bin/sh
+  openecraft-cli check_files --staged
+  ```
+
 - **Ids of new objects.** Every copy of a split project starts the ids of its new
   objects at a random place above the ids in use, so that two people who add objects
   on their branches do not give them the same ids (ids therefore grow in steps, by up
