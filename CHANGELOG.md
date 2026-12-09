@@ -126,9 +126,6 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   files are saved by Save as before, and the web editor keeps its single file. Limit: the files
   of one save are written one after the other and not journaled across files yet (unlike a
   split project), so a crash in the middle of a save can leave a mix of old and new files.
-- **SQLite project store (library):** the new crate `openecraft-store-sqlite` keeps a project in one
-  database (`project.oecdb`, WAL) behind `ProjectStore`; the project folder does not use it yet
-  and no front end does either.
 - **Model view pages with section, exploded view and hand dimensions:** *Layout
   space › Production › New model view page* adds a page with a parallel projection of
   the enclosure and everything in it (front, right side, top or isometric). The page

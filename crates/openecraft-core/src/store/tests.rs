@@ -55,3 +55,21 @@ fn a_failed_folder_commit_leaves_the_store_as_it_was() {
     assert!(store.load().unwrap().project == prj);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn every_store_conforms() {
+    let dir = temp_dir("all");
+    let demo = demo_project();
+    conformance::suite(&demo, |prj| MemoryStore::new(prj).unwrap(), |store| store);
+    let (split, count) = (dir.join("split"), std::cell::Cell::new(0));
+    let path = |n: usize| split.join(n.to_string()).join("plant.oecp");
+    conformance::suite(
+        &demo,
+        |prj| {
+            count.set(count.get() + 1);
+            FolderStore::create(&path(count.get()), prj).unwrap()
+        },
+        |_| FolderStore::open(&path(count.get())).unwrap(),
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
