@@ -56,7 +56,8 @@ fn pages_and_records_are_files_of_one_line() {
     for field in ["pages", "devices", "parts", "layout", "next_id"] {
         assert!(index["project"].get(field).is_none(), "{field}");
     }
-    assert_eq!(text(&files, "data/next_id.json"), format!("{}\n", prj.next_id));
+    // The counter of new ids is kept by the computer (`workcopy`), not in the files.
+    assert!(!files.contains_key("data/next_id.json"));
     assert!(files.contains_key("data/layout.json"));
 
     // One file per device and part; the order of the parts is a file of its own.
@@ -351,11 +352,11 @@ fn changes_of_files_are_taken_over_into_a_project() {
             None => files.remove(name),
         };
     }
-    assert!(join(&files).unwrap().0 == merged);
+    assert!(join(&files).unwrap().0.with_counter_of(&merged) == merged);
     // Nothing of theirs: the project as it is; all of theirs: their project.
-    assert!(take_over(&ours, &theirs, &BTreeSet::new()) == ours);
+    assert!(take_over(&ours, &theirs, &BTreeSet::new()).with_counter_of(&ours) == ours);
     let all: BTreeSet<String> = b.keys().chain(t.keys()).cloned().collect();
-    assert!(take_over(&ours, &theirs, &all) == theirs);
+    assert!(take_over(&ours, &theirs, &all).with_counter_of(&theirs) == theirs);
     // Without their index (merged by hand): their new page comes last, the removed one goes.
     let mut partly = names.clone();
     partly.remove(INDEX);

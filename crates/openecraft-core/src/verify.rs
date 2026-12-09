@@ -93,7 +93,7 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     let mut seen = BTreeMap::new();
     let mut max = 0;
     for (id, pi) in ids(prj) {
-        if crate::objectid::client_of(id) == prj.client {
+        if crate::objectid::client_of(id) == prj.claim.client {
             max = max.max(crate::objectid::counter_of(id));
         }
         if seen.insert(id, pi).is_some() {
@@ -224,7 +224,7 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     prj.fix_next_id();
     let mut seen: BTreeSet<u64> = ids(prj).into_iter().filter(|(_, pi)| pi.is_none()).map(|(id, _)| id).collect();
     let mut renumbered = 0;
-    let client = prj.client;
+    let client = prj.claim.client;
     for pi in 0..prj.pages.len() {
         let mut fresh = |id: &mut u64, next: &mut u64| {
             if !seen.insert(*id) {

@@ -85,26 +85,20 @@ pub mod extra;
 /// ([`crate::names`]). Files of the formats 0 to 7 are converted when opened
 /// ([`crate::archive::convert`]).
 pub const FORMAT: u32 = 8;
-/// Ids between the places a working copy starts its new ids at ([`Project::scatter_ids`]).
-pub const ID_SLOT: u64 = 1024;
-/// Number of those places.
-pub const ID_SLOTS: u64 = 1 << 16;
-
-/// See [`Project::id_floor`]: equal to every other one, so that it is never compared.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct IdFloor(pub u64);
-
-impl PartialEq for IdFloor {
-    fn eq(&self, _: &IdFloor) -> bool {
-        true
-    }
+/// The client number of a working copy and the place it took it for ([`Project::claim_client`]).
+/// Neither is stored, compared, or changed by undo: they belong to the working copy, not to the project.
+#[derive(Clone, Debug, Default)]
+pub struct Claim {
+    /// Client this working copy creates objects for (0: a local install).
+    pub client: u16,
+    /// The project folder the number was taken for, or an empty path for a number picked without one.
+    pub place: Option<std::path::PathBuf>,
 }
 
-/// A random number (the seed of the hash maps of this process, which differs from
-/// map to map).
-fn random() -> u64 {
-    use std::hash::{BuildHasher, Hasher};
-    std::collections::hash_map::RandomState::new().build_hasher().finish()
+impl PartialEq for Claim {
+    fn eq(&self, _: &Claim) -> bool {
+        true
+    }
 }
 
 fn legacy_format() -> u32 {
@@ -276,13 +270,9 @@ pub struct Project {
     #[serde(skip_serializing_if = "simulation::Simulation::is_empty")]
     pub simulation: simulation::Simulation,
     pub next_id: u64,
-    /// Client this working copy creates objects for (not stored; 0: a local install).
+    /// The client number of this working copy: see [`Project::claim_client`].
     #[serde(skip)]
-    pub client: u16,
-    /// First id this working copy of a split project gives to a new object (not
-    /// stored, never compared; 0: none): see [`Project::scatter_ids`].
-    #[serde(skip)]
-    pub id_floor: IdFloor,
+    pub claim: Claim,
     /// Lookup table of the user symbols (not stored, never compared).
     #[serde(skip)]
     pub symbol_cache: crate::symlib::SymbolCache,
@@ -295,7 +285,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub(crate) fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, names, stored_names: _, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, integration, clients, names, stored_names: _, property_rows, simulation, next_id, claim, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -354,8 +344,7 @@ impl Project {
             stored_names: Default::default(),
             property_rows: property_rows.clone(),
             next_id: *next_id,
-            client: *client,
-            id_floor: *id_floor,
+            claim: claim.clone(),
             symbol_cache: symbol_cache.clone(),
             extra: extra.clone(),
         }
@@ -422,8 +411,7 @@ impl Default for Project {
             property_rows: Default::default(),
             simulation: Default::default(),
             next_id: 1,
-            client: 0,
-            id_floor: IdFloor::default(),
+            claim: Claim::default(),
             symbol_cache: Default::default(),
             extra: Default::default(),
         };
@@ -3077,26 +3065,9 @@ impl Project {
     }
 
     pub fn new_id(&mut self) -> u64 {
-        self.next_id = self.next_id.max(self.id_floor.0);
-        let id = crate::objectid::make(self.client, self.next_id);
+        let id = crate::objectid::make(self.claim.client, self.next_id);
         self.next_id += 1;
         id
-    }
-
-    /// Makes the ids of new objects start at a random place above the ids in use.
-    ///
-    /// Copies of a split project under version control are edited apart and merged
-    /// later; counting on from the same id, two copies would give the same ids to
-    /// different objects. With starts [`ID_SLOT`] apart, picked from [`ID_SLOTS`]
-    /// places, two copies that each add fewer objects than a slot holds meet with a
-    /// chance of 2 in [`ID_SLOTS`]; the verification finds and repairs what is left
-    /// (`crate::verify`). Nothing changes before the first new object, and a
-    /// subproject keeps to the ids reserved for it.
-    pub fn scatter_ids(&mut self) {
-        if self.id_floor.0 == 0 && self.subprojects.parent.is_none() {
-            self.fix_next_id();
-            self.id_floor.0 = self.next_id + (random() % ID_SLOTS + 1) * ID_SLOT;
-        }
     }
 
     /// In a project template, a text holding a placeholder `{NAME}` of its parameters
@@ -3169,8 +3140,8 @@ impl Project {
             self.clients.0.insert(0, crate::objectid::Client { number: 0, name: "local".into() });
         }
         self.sync_device_ids();
-        let floor = self.property_rows.next_prop_above((self.client as u32 + 1) << 16);
-        self.property_db.assign_ids_above(self.client, floor);
+        let floor = self.property_rows.next_prop_above((self.claim.client as u32 + 1) << 16);
+        self.property_db.assign_ids_above(self.claim.client, floor);
         // Make sure each symbol has a designation for each pin.
         let symbols = self.symbol_table();
         for pg in &mut self.pages {
@@ -3194,8 +3165,8 @@ impl Project {
 
     /// Makes `next_id` larger than the counter of every id of this client in use.
     pub fn fix_next_id(&mut self) {
-        let max = self.object_ids().into_iter().filter(|id| crate::objectid::client_of(*id) == self.client).map(crate::objectid::counter_of).max().unwrap_or(0);
-        self.next_id = self.next_id.max(max + 1);
+        let max = self.object_ids().into_iter().filter(|id| crate::objectid::client_of(*id) == self.claim.client).map(crate::objectid::counter_of).max();
+        self.next_id = self.next_id.max(max.map_or(u64::from(self.claim.client == 0), |max| max + 1));
     }
 
     /// Converts single part assignments of older files to part lists; old generic

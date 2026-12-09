@@ -69,6 +69,7 @@ pub mod numbering;
 pub mod identity;
 pub mod names;
 pub mod objectid;
+pub mod workcopy;
 pub mod ops;
 pub mod options;
 pub mod page_templates;

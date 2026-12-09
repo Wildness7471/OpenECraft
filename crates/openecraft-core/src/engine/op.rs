@@ -68,7 +68,7 @@ pub struct Patch {
     pub changes: Vec<Change>,
 }
 
-/// The one list of the fields of `Project` with their types (all but `id_floor` and
+/// The one list of the fields of `Project` with their types (all but `claim` and
 /// `symbol_cache`, whose `PartialEq` is always true, as `history.rs` relies on). It makes
 /// `FieldValue`, a field's value with its own type: nothing passes through serde on the
 /// way, so runtime data such as `PageTable::targets` survives. The destructuring has no
@@ -104,7 +104,7 @@ macro_rules! project_fields {
 
         /// The changed fields of `b` against `a`, in the order of the list.
         fn changed(a: &Project, b: &Project) -> Vec<Change> {
-            let Project { $($f: _,)* id_floor: _, symbol_cache: _, stored_names: _ } = a;
+            let Project { $($f: _,)* claim: _, symbol_cache: _, stored_names: _ } = a;
             let mut out = Vec::new();
             $(if a.$f != b.$f {
                 out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
@@ -182,7 +182,6 @@ project_fields!(
     simulation: crate::model::simulation::Simulation,
     extra: crate::model::extra::Extra,
     next_id: u64,
-    client: u16,
 );
 
 impl Patch {

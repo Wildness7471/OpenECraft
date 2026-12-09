@@ -112,13 +112,13 @@ fn project_files_of_earlier_versions_are_converted() {
     let store = Store::open(&dir).unwrap();
     let entry = store.get("Plant").unwrap();
     assert_eq!((entry.revision, entry.next_id), (7, 5_000_000));
-    assert!(entry.project == prj);
+    assert!(entry.project.clone().with_counter_of(&prj) == prj);
     assert!(dir.join("Plant").join("Plant.oecp").is_file());
     // The project file is kept, but no longer read.
     assert!(!dir.join("Plant.oec").exists() && dir.join("Plant.oec.bak").is_file());
     let again = Store::open(&dir).unwrap();
     assert_eq!(again.projects.len(), 1);
-    assert!(again.get("Plant").unwrap().project == prj);
+    assert!(again.get("Plant").unwrap().project.clone().with_counter_of(&prj) == prj);
 
     // A project file next to the folder of the project is left alone.
     std::fs::write(dir.join("Plant.oec"), Project::default().to_json()).unwrap();

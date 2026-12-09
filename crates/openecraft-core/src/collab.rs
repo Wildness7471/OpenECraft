@@ -884,7 +884,7 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     out.review = crate::review::merge(&theirs.review, &mine.review);
     out.inspection = crate::inspection::merge(&theirs.inspection, &mine.inspection);
     out.next_id = mine.next_id;
-    out.client = mine.client;
+    out.claim = mine.claim.clone();
     // Devices added without the project lock keep their ids; theirs win on a clash.
     for (tag, id) in &mine.names {
         out.names.entry(tag.clone()).or_insert(*id);
@@ -965,8 +965,7 @@ fn with_data(out: &mut Project, src: &Project) {
         property_rows,
         extra,
         next_id: _,
-        client: _,
-        id_floor: _,
+        claim: _,
         symbol_cache: _,
     } = src;
     out.info = info.clone();
@@ -1085,8 +1084,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         property_rows: _,
         extra,
         next_id: _,
-        client: _,
-        id_floor: _,
+        claim: _,
         symbol_cache: _,
     } = a;
     pages.iter().map(|p| p.id).eq(b.pages.iter().map(|p| p.id))
