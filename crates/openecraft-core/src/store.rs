@@ -80,9 +80,9 @@ impl Changeset {
         if let Some(old) = old {
             removed.extend(storage::own_paths(old).into_iter().filter(|path| !changed.contains_key(path) && !kept.covers(path)));
         }
-        // Cables and harnesses of a folder written before are one file per record.
+        // Cables, harnesses and parts of a folder written before are one file per record (parts: also library files).
         if let Some(old) = old.filter(|_| upgrade) {
-            removed.extend(storage::legacy_paths(old));
+            removed.extend(storage::legacy_paths(old).into_iter().filter(|path| !changed.contains_key(path)));
         }
         let mut set = Changeset { removed, ..Default::default() };
         for (path, content) in changed {
@@ -139,7 +139,7 @@ pub trait ProjectStore {
         if storage::pages_stale(index.as_deref(), structures.as_deref(), base) {
             return Ok(true);
         }
-        // Cables and harnesses as one file per record: the first commit writes them in groups.
+        // Cables, harnesses and parts as one file per record: the first commit writes them in groups and files of their own.
         for path in storage::legacy_paths(base) {
             if self.read_file(&path)?.is_some() {
                 return Ok(true);

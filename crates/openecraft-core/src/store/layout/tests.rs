@@ -321,6 +321,11 @@ fn library_files(dir: &Path) -> Vec<String> {
     walk(&dir.join("library")).iter().map(|p| rel_path(dir, p)).collect()
 }
 
+/// The file of the first part in `data/parts/`.
+fn part_file(dir: &Path) -> String {
+    walk(&dir.join("data/parts")).iter().map(|p| rel_path(dir, p)).find(|f| !f.ends_with("/order.json")).unwrap()
+}
+
 fn disk(dir: &Path) -> BTreeMap<String, Vec<u8>> {
     walk(dir).iter().map(|p| (rel_path(dir, p), std::fs::read(p).unwrap())).collect()
 }
@@ -341,17 +346,17 @@ fn library_items_are_files_with_stable_bytes() {
     assert!(!prj.parts.is_empty());
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     let files = library_files(&dir);
-    for kind in ["part", "title_block", "plot_frame"] {
+    for kind in ["title_block", "plot_frame"] {
         assert!(files.iter().any(|f| f.starts_with(&format!("library/general/{kind}/"))), "{kind}");
     }
     assert!(files.iter().any(|f| f == "library/general/title_block.order.json"));
-    // The items are out of the data files.
-    assert!(!dir.join("data/parts").exists());
+    // The items are out of the data files; the parts are files of `data/parts/`, no library items.
+    assert!(!library_files(&dir).iter().any(|f| f.starts_with("library/general/part/")) && dir.join("data/parts").is_dir());
     let forms = std::fs::read_to_string(dir.join("data/forms.json")).unwrap();
     assert!(!forms.contains("title_blocks") && !forms.contains("TB1"));
     // The envelope: fixed order of the keys, one value per line.
-    let part = files.iter().find(|f| f.starts_with("library/general/part/")).unwrap();
-    let text = std::fs::read_to_string(dir.join(part)).unwrap();
+    let item = files.iter().find(|f| f.starts_with("library/general/title_block/")).unwrap();
+    let text = std::fs::read_to_string(dir.join(item)).unwrap();
     let keys: Vec<&str> = text.lines().filter(|l| l.starts_with("  \"")).map(|l| l.trim().split('"').nth(1).unwrap()).collect();
     assert_eq!(keys, ["format", "id", "kind", "standard", "key", "name", "item"]);
     assert!(text.lines().count() > 10 && text.ends_with("}\n"));
@@ -372,7 +377,7 @@ fn library_items_are_files_with_stable_bytes() {
     edited.forms.frames.clear();
     folder.save(&edited).unwrap();
     assert!(folder.load().unwrap().project == edited);
-    assert!(!library_files(&dir).iter().any(|f| f.contains("plot_frame") || f.ends_with(&format!("{}.json", storage::file_stem(&removed.number)))));
+    assert!(!library_files(&dir).iter().any(|f| f.contains("plot_frame")) && !dir.join(storage::parts::path(&removed.number)).exists());
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
@@ -387,7 +392,7 @@ fn a_folder_without_a_library_opens_and_migrates_on_save() {
     assert!(reopened.load().unwrap().project == prj);
     let saved = reopened.save(&prj).unwrap();
     assert!(saved.changed > 0 && saved.foreign == 0);
-    assert!(walk(&dir.join("data/parts")).is_empty() && library_files(&dir).len() > 3);
+    assert!(library_files(&dir).len() > 3);
     assert!(folder.load().unwrap().project == prj);
     assert_eq!(folder.save(&prj).unwrap().changed, 0);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
@@ -398,7 +403,7 @@ fn a_leftover_temporary_file_is_ignored_and_a_stray_file_kept() {
     let dir = temp_dir("library-tmp").join("plant");
     let prj = with_items();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
-    let part = library_files(&dir).into_iter().find(|f| f.starts_with("library/general/part/")).unwrap();
+    let part = part_file(&dir);
     std::fs::write(dir.join(format!("{part}.tmp")), "{ half").unwrap();
     std::fs::create_dir_all(dir.join("library/other/part")).unwrap();
     std::fs::write(dir.join("library/other/part/x.json"), "{}").unwrap();
@@ -418,7 +423,7 @@ fn an_item_file_changed_by_another_program_survives_a_save() {
     let prj = with_items();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     let mut mine = folder.load().unwrap().project;
-    let part = library_files(&dir).into_iter().find(|f| f.starts_with("library/general/part/")).unwrap();
+    let part = part_file(&dir);
     let theirs = std::fs::read_to_string(dir.join(&part)).unwrap().replacen("\"name\": \"", "\"name\": \"theirs ", 1);
     std::fs::write(dir.join(&part), &theirs).unwrap();
     // The project changes the same item; another item is dropped.
@@ -447,7 +452,6 @@ fn commits_write_library_files_and_move_old_items() {
     edited.forms.title_blocks[0].name = "TB3".into();
     let saved = folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
     assert_eq!(saved.foreign, 0);
-    assert!(!dir.join("data/parts").exists());
     assert!(folder.load().unwrap().project == edited);
     assert_eq!(library_files(&dir).iter().filter(|f| f.starts_with("library/general/title_block/")).count(), 1);
     // A folder written before: the commit of one part moves it, the others stay readable.
@@ -499,7 +503,7 @@ fn library_items_round_trip_through_an_archive() {
     // The archive holds the items of the project it is made of, not those on disk.
     let bytes = folder.archive_with(&edited, &ArchiveOptions::default(), Vec::new()).unwrap();
     let names: Vec<String> = zip::read_zip(&bytes).unwrap().into_iter().map(|(n, _)| n).collect();
-    assert!(names.iter().any(|n| n.starts_with("library/general/part/")) && !names.iter().any(|n| n.starts_with("data/parts/")));
+    assert!(names.iter().any(|n| n.starts_with("data/parts/")) && !names.iter().any(|n| n.starts_with("library/general/part/")));
     let copy = base.join("copy");
     let (unpacked, _) = ProjectFolder::unpack(&bytes, &copy).unwrap();
     assert!(unpacked.load().unwrap().project == edited);
@@ -658,4 +662,48 @@ fn the_project_folder_store_conforms_on_a_memory_file_system() {
     count.set(100);
     conformance::foreign_change(&demo, make, |_, page, theirs| storage::fs::write(path(count.get()).parent().unwrap().join(page), theirs).unwrap());
     assert!(!std::fs::exists(&root).unwrap_or(false), "nothing reached the disk");
+}
+
+#[test]
+fn a_folder_with_the_parts_as_library_files_opens_and_is_rewritten_by_its_first_save() {
+    let dir = temp_dir("library-parts-old").join("plant");
+    let prj = with_items();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    // The files of an earlier version: a library file per part and the order of the parts.
+    let _ = std::fs::remove_dir_all(dir.join("data/parts"));
+    let stems: Vec<String> = prj.parts.iter().map(|p| storage::file_stem(&p.number)).collect();
+    std::fs::create_dir_all(dir.join("library/general/part")).unwrap();
+    for (part, stem) in prj.parts.iter().zip(&stems) {
+        let file = storage::library::part_file(&part.number, serde_json::to_value(part).unwrap()).unwrap();
+        std::fs::write(dir.join(format!("library/general/part/{stem}.json")), file).unwrap();
+    }
+    std::fs::write(dir.join("library/general/part.order.json"), serde_json::to_vec(&stems).unwrap()).unwrap();
+    assert!(folder.load().unwrap().project == prj);
+    let saved = folder.save(&prj).unwrap();
+    assert!(saved.changed > 0 && saved.foreign == 0);
+    assert!(!library_files(&dir).iter().any(|f| f.starts_with("library/general/part")));
+    assert!(prj.parts.iter().all(|p| dir.join(storage::parts::path(&p.number)).is_file()));
+    assert!(folder.load().unwrap().project == prj);
+    assert_eq!(folder.save(&prj).unwrap().changed, 0);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn part_files_keep_their_names_on_the_disk() {
+    let dir = temp_dir("part-names").join("plant");
+    let mut prj = demo_project();
+    // Prefixes that differ only in case, trailing spaces and dots, reserved names, escaped characters.
+    let numbers = ["ACME.AB", "acme.CD", "Acme.EF", "ACME .1", "ACME.X ", "ACME.X.", "CON.1", "ACME.NUL", "ACME.CON .1", "ACME.A/B:C", "ACME.%41"];
+    prj.parts = numbers.iter().map(|n| openecraft_parts::Part { number: (*n).into(), ..Default::default() }).collect();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let on_disk: Vec<String> = walk(&dir.join("data/parts")).iter().map(|p| rel_path(&dir, p)).collect();
+    for number in numbers {
+        let path = storage::parts::path(number);
+        assert!(on_disk.contains(&path), "{number}: {path} not in {on_disk:?}");
+    }
+    assert!(folder.load().unwrap().project == prj);
+    let saved = folder.save(&prj).unwrap();
+    assert_eq!((saved.changed, saved.foreign), (0, 0));
+    assert!(folder.load().unwrap().project == prj);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
