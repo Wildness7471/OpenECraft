@@ -496,74 +496,224 @@ fn missing_and_broken_folders_are_reported() {
     assert!(open(&index).unwrap_err().contains(&format!("pages/{}.json", prj.pages[0].id)));
 }
 
-/// A project of 500 pages, 20 000 devices and 2 000 parts made from the demo.
-fn large_project() -> Project {
-    let demo = demo_project();
-    let mut prj = demo.clone();
-    for k in 1..(500 / demo.pages.len() + 1) {
-        for pg in &demo.pages {
-            let mut pg = pg.clone();
-            pg.name = format!("{k}.{}", pg.name);
-            prj.pages.push(pg);
-        }
-    }
-    let _ = crate::verify::repair(&mut prj);
-    let device = demo.devices.values().next().unwrap().clone();
-    for i in 0..20_000 {
+/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices.
+fn large_project(pages: usize, devices: usize) -> Project {
+    let mut prj = crate::sample::bench_project(pages, 1);
+    let device = prj.devices.iter().next().unwrap().1.clone();
+    for i in 0..devices {
         prj.devices.insert(format!("=A{}+S{}-K{i}", i % 40, i % 7), device.clone());
-    }
-    let part = demo.parts[0].clone();
-    for i in 0..2_000 {
-        prj.parts.push(crate::model::Part { number: format!("GEN.SYNTH-{i}"), ..part.clone() });
     }
     prj
 }
 
-/// Timings of a large project: `cargo test -p openecraft-core --release large_project -- --ignored --nocapture`.
-#[test]
-#[ignore]
-fn large_project_timings() {
-    let dir = temp_dir("folder-large");
-    let index = dir.join("large.oecp");
-    let mut prj = large_project();
-    let time = |what: &str, start: std::time::Instant| println!("{what:<44}{:>8.0} ms", start.elapsed().as_secs_f64() * 1000.0);
-    let t = std::time::Instant::now();
+/// One macro inserted: a page changed and ten devices added.
+fn macro_edit(prj: &mut Project) {
+    let at = prj.pages.len() / 2;
+    prj.pages[at].description = "Macro".into();
+    let device = prj.devices.iter().next().unwrap().1.clone();
+    for i in 0..10 {
+        prj.devices.insert(format!("=ZZ+MACRO-K{i}"), device.clone());
+    }
+}
+
+fn env_usize(key: &str, default: usize) -> usize {
+    std::env::var(key).ok().and_then(|v| v.replace(['_', ','], "").parse().ok()).unwrap_or(default)
+}
+
+fn ms(start: std::time::Instant) -> f64 {
+    start.elapsed().as_secs_f64() * 1000.0
+}
+
+fn bytes(files: &Files) -> usize {
+    files.values().map(Vec::len).sum()
+}
+
+/// What the files would take on a disk with 4 KB blocks.
+fn on_disk(files: &Files) -> usize {
+    files.values().map(|c| c.len().div_ceil(4096).max(1) * 4096).sum()
+}
+
+fn mb(n: usize) -> String {
+    format!("{:.1} MB", n as f64 / 1e6)
+}
+
+fn write_all(dir: &Path, files: &Files) {
+    let all: Vec<(&String, &Vec<u8>)> = files.iter().collect();
+    for r in par_map(&all, |(name, content)| {
+        let at = dir.join(name);
+        std::fs::create_dir_all(at.parent().unwrap()).and_then(|_| std::fs::write(&at, content))
+    }) {
+        r.unwrap();
+    }
+}
+
+/// Reads and parses every file as JSON text (the files that are not JSON are only read).
+fn read_all(dir: &Path, index: &str, files: &Files) -> usize {
+    let names: Vec<&String> = files.keys().collect();
+    par_map(&names, |name| {
+        let content = std::fs::read(dir.join(if *name == INDEX { index } else { name })).unwrap();
+        if name.ends_with(".json") || name.ends_with(".oecp") {
+            serde_json::from_slice::<serde_json::Value>(&content).unwrap();
+        }
+        content.len()
+    })
+    .iter()
+    .sum()
+}
+
+/// Runs git in `dir`; the time in ms, or none when git is not there or fails.
+fn git(dir: &Path, args: &[&str]) -> Option<f64> {
+    let start = std::time::Instant::now();
+    let out = std::process::Command::new("git").arg("-C").arg(dir).args(["-c", "user.name=bench", "-c", "user.email=bench@example.com", "-c", "core.autocrlf=false"]).args(args).output().ok()?;
+    out.status.success().then(|| ms(start))
+}
+
+fn cell(t: Option<f64>) -> String {
+    t.map_or("n/a".into(), |t| format!("{t:.0}"))
+}
+
+/// Stable places of records in group files (throwaway prototype): a record keeps its group, a new record
+/// goes into the open group of its kind, as the kind blocks of plan 3.25 do.
+struct Blocks {
+    size: usize,
+    group: BTreeMap<String, usize>,
+    open: BTreeMap<String, (usize, usize)>,
+}
+
+impl Blocks {
+    fn place(&mut self, dir: &str, path: &str) -> usize {
+        if let Some(g) = self.group.get(path) {
+            return *g;
+        }
+        let open = self.open.entry(dir.to_string()).or_insert((0, 0));
+        if open.1 == self.size {
+            *open = (open.0 + 1, 0);
+        }
+        open.1 += 1;
+        self.group.insert(path.to_string(), open.0);
+        open.0
+    }
+}
+
+/// Throwaway prototype of the planned line format: every file pretty printed (one property per line,
+/// keys in a fixed order: sorted), and the record files of `data/<kind>/` collected in group files of
+/// `blocks.size` records. Points are not kept inline here, so the sizes are a little too large.
+fn grouped(files: &Files, blocks: &mut Blocks) -> Files {
+    let pretty = |value: &serde_json::Value| serde_json::to_vec_pretty(value).unwrap();
+    let mut out = Files::new();
+    let mut groups: BTreeMap<String, serde_json::Map<String, serde_json::Value>> = BTreeMap::new();
+    for (name, content) in files {
+        let Ok(value) = serde_json::from_slice::<serde_json::Value>(content) else {
+            out.insert(name.clone(), content.clone());
+            continue;
+        };
+        match name.strip_prefix("data/").and_then(|rest| rest.split_once('/')) {
+            Some((kind, record)) if blocks.size > 1 && record.ends_with(".json") && record.contains('/') => {
+                let dir = format!("data/{kind}");
+                let at = format!("{dir}/g{:05}.json", blocks.place(&dir, name));
+                assert!(groups.entry(at).or_default().insert(record.trim_end_matches(".json").replace('/', "_"), value).is_none(), "{name}");
+            }
+            _ => {
+                out.insert(name.clone(), pretty(&value));
+            }
+        }
+    }
+    for (name, records) in groups {
+        out.insert(name, pretty(&serde_json::Value::Object(records)));
+    }
+    out
+}
+
+/// The records of the group files of `files`.
+fn records_in(files: &Files) -> usize {
+    files.iter().filter(|(name, _)| name.starts_with("data/") && name.rsplit('/').next().is_some_and(|f| f.starts_with('g'))).map(|(_, content)| serde_json::from_slice::<serde_json::Value>(content).unwrap().as_object().unwrap().len()).sum()
+}
+
+/// Measures the split format and the prototype of group files on a project of `pages` pages and
+/// `devices` more devices (`cargo test -p openecraft-core --release storage_benchmark -- --ignored --nocapture`,
+/// sizes from `OEC_PAGES` and `OEC_DEVICES`); prints table rows. The open comes right after the save,
+/// so the files are in the cache of the system.
+fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
+    let dir = temp_dir("folder-bench");
+    let mut prj = large_project(pages, devices);
+    println!("\n{pages} pages, {} devices, {} MB project file", prj.devices.len(), prj.to_json().len() >> 20);
     let files = split(&prj).unwrap();
-    time("split", t);
-    println!("{} files, {} MB of JSON, project file {} MB", files.len(), files.values().map(Vec::len).sum::<usize>() >> 20, prj.to_json().len() >> 20);
+
+    // Today: one file per record.
+    let index = dir.join("today").join("bench.oecp");
     let mut tracked = None;
     let t = std::time::Instant::now();
     save_tracked(&index, &prj, &mut tracked).unwrap();
-    time("first save (all files written)", t);
+    let first = ms(t);
     let t = std::time::Instant::now();
     let (opened, _, read) = open_tracked(&index).unwrap();
-    time("open", t);
-    assert!(opened == prj);
+    let open = ms(t);
+    assert!(split(&opened).unwrap() == files);
     let mut tracked = Some(read);
     let t = std::time::Instant::now();
-    assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 0);
-    time("save, nothing changed (first after open)", t);
+    read_all(index.parent().unwrap(), "bench.oecp", &files);
+    let parse = ms(t);
     let t = std::time::Instant::now();
     assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 0);
-    time("save, nothing changed", t);
-    prj.pages[3].description = "Changed".into();
+    let nothing = ms(t);
+    let folder = index.parent().unwrap();
+    let add = with_git.then(|| git(folder, &["init", "-q"]).and_then(|_| git(folder, &["add", "-A"]))).flatten();
+    if add.is_some() {
+        git(folder, &["commit", "-q", "-m", "first"]);
+    }
+    macro_edit(&mut prj);
     let t = std::time::Instant::now();
-    assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 1);
-    time("save, one page changed", t);
-    let tag = prj.devices.keys().nth(100).unwrap().clone();
-    prj.devices.get_mut(&tag).unwrap().description = "Changed".into();
-    let t = std::time::Instant::now();
-    assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 1);
-    time("save, one device changed", t);
-    let t = std::time::Instant::now();
-    save(&index, &prj).unwrap();
-    time("save without tracking (reads every file)", t);
-    let id = prj.new_id();
-    prj.pages.push(Page::new(id, "new", "New", PageKind::Schematic));
-    let t = std::time::Instant::now();
-    assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 3);
-    time("save, a page added (3 files, journal)", t);
+    let changed = save_tracked(&index, &prj, &mut tracked).unwrap().changed;
+    let edit = ms(t);
+    let status = add.and(git(folder, &["status", "--porcelain"]));
+    println!("| today, 1 file per record | {} | {} / {} | {first:.0} | {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} |", files.len(), mb(bytes(&files)), mb(on_disk(&files)), cell(add), cell(status));
     let _ = std::fs::remove_dir_all(&dir);
+
+    // Prototype: group files of 1, 16, 64 and 256 records.
+    let before = split(&large_project(pages, devices)).unwrap();
+    let after = split(&prj).unwrap();
+    let records = before.keys().filter(|n| n.starts_with("data/") && n.matches('/').count() >= 3).count();
+    for size in [1, 16, 64, 256] {
+        let mut blocks = Blocks { size, group: BTreeMap::new(), open: BTreeMap::new() };
+        let old = grouped(&before, &mut blocks);
+        let new = grouped(&after, &mut blocks);
+        if size > 1 {
+            assert_eq!(records_in(&old), records);
+        }
+        let folder = dir.join(format!("g{size}"));
+        let t = std::time::Instant::now();
+        write_all(&folder, &old);
+        let first = ms(t);
+        let t = std::time::Instant::now();
+        read_all(&folder, INDEX, &old);
+        let open = ms(t);
+        let add = with_git.then(|| git(&folder, &["init", "-q"]).and_then(|_| git(&folder, &["add", "-A"]))).flatten();
+        if add.is_some() {
+            git(&folder, &["commit", "-q", "-m", "first"]);
+        }
+        let (writes, _) = changes(&old, &new);
+        let changed: Files = writes.iter().map(|n| (n.clone(), new[n].clone())).collect();
+        let t = std::time::Instant::now();
+        write_all(&folder, &changed);
+        let edit = ms(t);
+        let status = add.and(git(&folder, &["status", "--porcelain"]));
+        println!("| prototype, groups of {size} | {} | {} / {} | {first:.0} | {open:.0} | n/a | {edit:.0} ({} files, {}) | {} / {} |", old.len(), mb(bytes(&old)), mb(on_disk(&old)), writes.len(), mb(bytes(&changed)), cell(add), cell(status));
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The benchmark on a small project, so that its code keeps working.
+#[test]
+fn the_storage_benchmark_runs_on_a_small_project() {
+    storage_benchmark(4, 40, false);
+}
+
+/// The benchmark at the size of the environment (`OEC_PAGES`, `OEC_DEVICES`, `OEC_GIT=0` without git).
+#[test]
+#[ignore]
+fn storage_benchmark_at_the_size_of_the_environment() {
+    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0);
 }
 
 /// The files of a split project as a browser lists a picked folder.

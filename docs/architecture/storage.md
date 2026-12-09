@@ -333,7 +333,7 @@ done before it is, a bad text merge, or a project copied while it is open. Again
 
 ## Speed of the storage layer
 
-Measured on the synthetic project of `storage/folder/tests.rs` (`large_project_timings`, release, 4 cores, Linux
+Measured on the synthetic project of `storage/folder/tests.rs` (`large_project_timings`, since replaced by `storage_benchmark_at_the_size_of_the_environment`, release, 4 cores, Linux
 container on ext4), with today's split format (one file per record, single-line files). Ranges are the lowest and
 highest of 2 to 3 runs on 2026-12-02 and 2026-12-03; the container's disk is noisy, so take them as orders of
 magnitude, not budgets:
@@ -352,6 +352,53 @@ magnitude, not budgets:
   data; the same records in 79 group files used 7.7 MB (measured 2026-12-03).
 - The synthetic pages are light (57 MB of JSON at 2,000 pages against 49 MB at 500), so real projects will be slower
   to analyse and save. Plan 3.25 PR 6 repeats the measurements at 500, 2,000 and 5,000 pages.
+
+### Measured on Windows (2026-12-08, plan 3.25 PR 6)
+
+`storage_benchmark_at_the_size_of_the_environment` in `storage/folder/tests.rs` (ignored; `OEC_PAGES`, `OEC_DEVICES` extra
+synthetic devices, `OEC_GIT=0` without git; `cargo test -p openecraft-core --release storage_benchmark_at -- --ignored --nocapture`).
+Reference project `sample::bench_project` (about 13 devices a page, so 500 pages have 6,378 devices and 2,000 pages 25,539;
+the third row adds 20,000 devices to 500 pages). Windows 11, local disk (type and antivirus not recorded),
+release build, one run each, so take the times as orders of magnitude. Not done: 5,000 pages (about 64,000 files: would take
+over 30 minutes at the measured speed of 1 to 4 ms a file), a network share, Linux, and a cold open (the open comes right
+after the save, so the files are in the cache of the system; the figure in brackets is a read and JSON parse of every file
+without building the model). Today's first save also serializes the model; the prototype's only writes files it was given.
+
+"Macro" is one page changed plus 10 devices added. Times in ms. "git add / status" is `git add -A` of the whole folder and
+`git status --porcelain` after the macro edit.
+
+| Project and format | Files | Bytes / on disk (4 KB blocks) | First save | Open (read + parse only) | Save, nothing changed | Save, one macro | git add / status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 500 pages, today: one file per record | 7,023 | 3.7 MB / 31.1 MB | 6,790 | 9,894 (5,332) | 94 | 157 (14 files) | 24,158 / 97 |
+| prototype, groups of 1 | 7,023 | 7.5 MB / 34.8 MB | 6,295 | 8,058 | | 7 (14 files) | 22,497 / 66 |
+| prototype, groups of 16 | 915 | 7.9 MB / 10.0 MB | 708 | 996 | | 6 (6 files) | 2,840 / 69 |
+| prototype, groups of 64 | 609 | 7.9 MB / 9.6 MB | 448 | 693 | | 4 (5 files) | 1,930 / 69 |
+| prototype, groups of 256 | 533 | 7.9 MB / 9.6 MB | 462 | 826 | | 4 (5 files) | 1,853 / 76 |
+| 500 pages + 20,000 devices, today | 27,024 | 6.5 MB / 114.1 MB | 26,133 | 33,374 (19,480) | 295 | 306 (14 files) | 197,158 / 84 |
+| prototype, groups of 1 | 27,024 | 13.0 MB / 119.4 MB | 22,071 | 29,524 | | 11 (14 files) | 82,106 / 84 |
+| prototype, groups of 16 | 2,166 | 14.4 MB / 17.7 MB | 1,762 | 2,437 | | 8 (6 files) | 6,743 / 70 |
+| prototype, groups of 64 | 923 | 14.4 MB / 17.1 MB | 781 | 1,074 | | 4 (5 files) | 3,501 / 97 |
+| prototype, groups of 256 | 613 | 14.4 MB / 16.3 MB | 471 | 825 | | 6 (5 files) | 2,385 / 137 |
+| 2,000 pages, today | 28,044 | 14.5 MB / 123.8 MB | 24,479 | 33,283 (21,395) | 358 | 338 (14 files) | 106,645 / 102 |
+| prototype, groups of 1 | 28,044 | 28.3 MB / 137.4 MB | 23,351 | 32,677 | | 15 (14 files) | 141,543 / 99 |
+| prototype, groups of 16 | 3,635 | 29.6 MB / 37.5 MB | 3,098 | 4,526 | | 4 (5 files) | 11,278 / 94 |
+| prototype, groups of 64 | 2,415 | 29.6 MB / 35.9 MB | 1,980 | 3,500 | | 4 (5 files) | 8,612 / 78 |
+| prototype, groups of 256 | 2,109 | 29.6 MB / 35.9 MB | 1,653 | 3,406 | | 3 (5 files) | 6,842 / 76 |
+
+- On Windows the cost is the number of files, not the bytes: a first save and an open take about 1 ms a file, `git add` 3 to
+  7 ms a file. Groups of 16 cut files by 8 to 12 times and every one of these times by about the same.
+- The prototype writes only the changed files in a macro save (a group file holds the new devices: they join the open
+  group of their kind), so its macro time is the time to write 5 to 6 small files; today's figure also includes the save's
+  comparison of the whole project (94 to 358 ms with nothing changed), which the prototype leaves out. Do not read the
+  two columns as like for like.
+- Pretty printing (one property per line, points not yet kept inline) doubles the bytes (13 vs 6.5 MB); grouping removes
+  the block waste, so groups of 16 take 3 to 6 times less disk than today's files.
+- Groups of 64 and 256 gain little over 16 (1.2 to 1.9 times fewer files, 1.1 to 1.5 times faster) at 4 to 16 times the bytes
+  rewritten per edit; the macro save was within noise at all sizes.
+- The prototype is a test helper (`grouped`), not the planned writer: it parses and prints with `serde_json`, groups by
+  stable place (a new record joins the open group of its kind) and leaves the ID blocks, defaults and inline points of
+  the plan out. The open of the prototype is a read and parse of every file, not a model build, so compare it with the
+  bracketed figure of today's format.
 
 | Decision | Why |
 | --- | --- |
