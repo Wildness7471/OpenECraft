@@ -78,7 +78,7 @@ fn a_folder_of_others_is_not_taken() {
 fn a_newer_layout_is_refused() {
     let dir = temp_dir("newer");
     let manifest = dir.join("a.oecproj");
-    std::fs::write(&manifest, format!("{{\"layout\": {}}}", DB_LAYOUT + 1)).unwrap();
+    std::fs::write(&manifest, format!("{{\"layout\": {}}}", FOLDER_LAYOUT + 1)).unwrap();
     assert!(ProjectFolder::open(&manifest).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -560,24 +560,67 @@ fn removing_the_only_arrangement_removes_its_library_file() {
 }
 
 #[test]
-fn a_database_folder_is_refused_without_a_database() {
-    // No database is registered in the tests of core: split files beside `project.oecdb`
-    // are not the project, and nothing may be written next to it.
-    let dir = temp_dir("database-refused").join("plant");
-    let prj = demo_project();
-    let folder = ProjectFolder::create(&dir, &prj).unwrap();
-    std::fs::write(dir.join(DB_FILE), b"SQLite format 3").unwrap();
-    std::fs::remove_file(dir.join("project.json")).unwrap();
-    assert!(folder.load().err().unwrap().contains("project.oecdb"));
-    assert!(folder.save(&prj).unwrap_err().contains("project.oecdb"));
-    assert!(folder.commit(&Changeset::between(None, &prj).unwrap()).unwrap_err().contains("project.oecdb"));
-    assert!(!dir.join("project.json").exists());
+fn a_new_folder_has_no_database_and_the_ignore_and_attribute_files() {
+    let dir = temp_dir("no-database").join("plant");
+    ProjectFolder::create(&dir, &demo_project()).unwrap();
+    assert!(!dir.join("project.oecdb").exists());
+    let ignore = std::fs::read_to_string(dir.join(".gitignore")).unwrap();
+    for line in ["journal/", ".cache/", ".session/", ".save/", ".lock", "output/", "backup.oecz"] {
+        assert!(ignore.lines().any(|l| l == line), "{line}");
+    }
+    assert!(!ignore.lines().any(|l| l.starts_with("history")) && !ignore.contains("oecdb"));
+    let attributes = std::fs::read_to_string(dir.join(".gitattributes")).unwrap();
+    assert!(attributes.lines().any(|l| l == "history/** -text") && attributes.lines().any(|l| l == "*.jsonl -text"));
+    assert!(!attributes.contains("oecdb"));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
-/// No database is registered in this test binary: the folder keeps split files.
 #[test]
-fn the_project_folder_store_conforms_on_split_files() {
-    assert!(database().is_none());
+fn a_database_of_an_earlier_build_is_ignored_when_the_split_files_are_there() {
+    let dir = temp_dir("database-ignored").join("plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    std::fs::write(dir.join("project.oecdb"), b"SQLite format 3").unwrap();
+    assert!(folder.load().unwrap().project == prj);
+    let mut edited = prj.clone();
+    edited.pages[0].name.push_str(" (edited)");
+    folder.save(&edited).unwrap();
+    assert!(folder.load().unwrap().project == edited);
+    assert_eq!(std::fs::read(dir.join("project.oecdb")).unwrap(), b"SQLite format 3");
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_save_stopped_midway_leaves_the_old_project() {
+    let dir = temp_dir("stopped-save").join("plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let mut new = prj.clone();
+    let id = new.new_id();
+    new.pages.push(Page::new(id, "9", "Added", PageKind::Schematic));
+    let old_files = storage::split(&prj).unwrap();
+    let added: Vec<String> = storage::split(&new).unwrap().into_keys().filter(|n| !old_files.contains_key(n)).collect();
+    assert!(!added.is_empty());
+    // A folder where a file of the new page belongs: its write fails before the index is written.
+    for name in &added {
+        std::fs::create_dir_all(dir.join(disk_name(name))).unwrap();
+    }
+    assert!(folder.save(&new).is_err());
+    // The record files come before the index, so the counter of new IDs may have moved on; the rest is the old project.
+    let mut got = folder.load().unwrap().project;
+    assert!(got.next_id >= prj.next_id);
+    got.next_id = prj.next_id;
+    assert!(got == prj);
+    for name in &added {
+        std::fs::remove_dir_all(dir.join(disk_name(name))).unwrap();
+    }
+    folder.save(&new).unwrap();
+    assert!(folder.load().unwrap().project == new);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn the_project_folder_store_conforms() {
     let dir = temp_dir("store-split");
     let demo = demo_project();
     let (count, path) = (std::cell::Cell::new(0), |n: usize| dir.join(n.to_string()).join("Plant.oecproj"));

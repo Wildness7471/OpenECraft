@@ -13,10 +13,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub mod conformance;
-pub mod database;
 pub mod layout;
 
-pub use database::{database, set_database, RowDb};
 pub use crate::storage::folder::Saved;
 pub use layout::{ProjectFolder, ProjectFolderStore};
 
