@@ -26,8 +26,9 @@ State on 2026-12-03.
 | 3.2 | #88 | `feat/store-suite` | Merged (train of lane A). One conformance suite over MemoryStore, SqliteStore and the project folder store (database and split files), foreign changes counted; loads and the CLI commit go through `ProjectFolderStore`; ratchets pin the remaining direct callers. Done-when partial |
 | 3.2 PR 2 | #89 | `feat/store-engine` | Merged (arch/next `0f05c9ad`). Full saves, creation and save counts through `ProjectStore`; the `ProjectFolder` ratchet lists only the 2 archive callers. Not done: the split `.oecp` format (7 pinned callers) moves when `FolderStore` counts foreign changes, a later pull request of 3.2 |
 | 3.24 | #133 | `feat/json-store` | Merged (253e900d). The folder back on its JSON files, `.gitignore`/`.gitattributes` of ADR 0015, `openecraft-store-sqlite` deleted (D-R10); conformance suite on MemoryStore, FolderStore and ProjectFolderStore; a save stopped midway leaves the old project except the id counter |
-| 3.25 PR 6 | #134 | `perf/storage-bench` | Queued (e741e4b1), train under way: the storage benchmark at 500 and 2,000 pages (5,000 past the time limit), today's split files and the kind-block prototype at groups of 1, 16, 64 and 256; table in `docs/architecture/storage.md` |
-| 3.28 | #135 | `feat/client-numbers` | Building |
+| 3.25 PR 6 | #134 | `perf/storage-bench` | Merged: the storage benchmark at 500 and 2,000 pages (5,000 past the time limit), today's split files and the kind-block prototype at groups of 1, 16, 64 and 256; table in `docs/architecture/storage.md` |
+| 3.28 | #135 | `feat/client-numbers` | Queued (7e50a5c4), train under way. Review fixes: the counter record saved after every folder commit (editor and CLI), old folders start client 0 at a random slot above `next_id.json` as `scatter_ids` did, renumbering covers `device_ids`. Open: nothing calls `renumber_unpushed` yet (clash on open needs `verify --repair` until 3.29/3.31) |
+| 3.30 | #136 | `feat/fs-layer` | Building (plan 3.25 PR 0): file interface with disk and memory file systems; OPFS, Android, iOS later |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 
 ## Next (README, "What each lane takes next")
