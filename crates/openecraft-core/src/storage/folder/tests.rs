@@ -1,5 +1,5 @@
 use super::*;
-use crate::storage::INDEX;
+use crate::storage::{group, INDEX};
 use crate::document::Document;
 use crate::model::{Page, PageKind};
 use crate::sample::demo_project;
@@ -494,9 +494,21 @@ fn large_project(pages: usize, devices: usize) -> Project {
     let mut prj = crate::sample::bench_project(pages, 1);
     let device = prj.devices.iter().next().unwrap().1.clone();
     for i in 0..devices {
-        prj.devices.insert(format!("=A{}+S{}-K{i}", i % 40, i % 7), device.clone());
+        let mut device = device.clone();
+        device.values.extend((0..PROPERTIES).map(|k| (format!("bench.property_{k:02}"), format!("value {i}-{k}"))));
+        prj.devices.insert(format!("=A{}+S{}-K{i}", i % 40, i % 7), device);
     }
     prj
+}
+
+/// Properties of each synthetic device, so that a record is as large as one of a real project (about 1 KB).
+const PROPERTIES: usize = 30;
+
+/// The project with the group size `size` for its cables and harnesses (the setting `group_sizes`).
+fn with_group_size(prj: Project, size: u64) -> Project {
+    let mut value = serde_json::to_value(&prj).unwrap();
+    value["group_sizes"] = serde_json::json!({"cables": size, "harnesses": size});
+    serde_json::from_value(value).unwrap()
 }
 
 /// One macro inserted: a page changed and ten devices added.
@@ -626,9 +638,12 @@ fn records_in(files: &Files) -> usize {
 /// `devices` more devices (`cargo test -p openecraft-core --release storage_benchmark -- --ignored --nocapture`,
 /// sizes from `OEC_PAGES` and `OEC_DEVICES`); prints table rows. The open comes right after the save,
 /// so the files are in the cache of the system.
-fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
+fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option<u64>) {
     let dir = temp_dir("folder-bench");
     let mut prj = large_project(pages, devices);
+    if let Some(size) = group {
+        prj = with_group_size(prj, size);
+    }
     println!("\n{pages} pages, {} devices, {} MB project file", prj.devices.len(), prj.to_json().len() >> 20);
     let files = split(&prj).unwrap();
 
@@ -659,14 +674,15 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
     let changed = save_tracked(&index, &prj, &mut tracked).unwrap().changed;
     let edit = ms(t);
     let status = add.and(git(folder, &["status", "--porcelain"]));
-    println!("| today, 1 file per record | {} | {} / {} | {first:.0} | {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} |", files.len(), mb(bytes(&files)), mb(on_disk(&files)), cell(add), cell(status));
+    let clone = add.and_then(|_| git(&dir, &["clone", "-q", "today", "cloned"]));
+    println!("| today, cables in groups of {}, other records 1 file each | {} | {} / {} | {first:.0} | {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} / {} |", group.unwrap_or(group::SIZE), files.len(), mb(bytes(&files)), mb(on_disk(&files)), cell(add), cell(status), cell(clone));
     let _ = std::fs::remove_dir_all(&dir);
 
     // Prototype: group files of 1, 16, 64 and 256 records.
     let before = split(&large_project(pages, devices)).unwrap();
     let after = split(&prj).unwrap();
     let records = before.keys().filter(|n| n.starts_with("data/") && n.matches('/').count() >= 3).count();
-    for size in [1, 16, 64, 256] {
+    for size in group.map_or(vec![1, 16, 64, 256], |g| vec![g as usize]) {
         let mut blocks = Blocks { size, group: BTreeMap::new(), open: BTreeMap::new() };
         let old = grouped(&before, &mut blocks);
         let new = grouped(&after, &mut blocks);
@@ -690,7 +706,8 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
         write_all(&folder, &changed);
         let edit = ms(t);
         let status = add.and(git(&folder, &["status", "--porcelain"]));
-        println!("| prototype, groups of {size} | {} | {} / {} | {first:.0} | {open:.0} | n/a | {edit:.0} ({} files, {}) | {} / {} |", old.len(), mb(bytes(&old)), mb(on_disk(&old)), writes.len(), mb(bytes(&changed)), cell(add), cell(status));
+        let clone = add.and_then(|_| git(&dir, &["clone", "-q", &format!("g{size}"), &format!("g{size}-cloned")]));
+        println!("| prototype, groups of {size} | {} | {} / {} | {first:.0} | {open:.0} | n/a | {edit:.0} ({} files, {}) | {} / {} / {} |", old.len(), mb(bytes(&old)), mb(on_disk(&old)), writes.len(), mb(bytes(&changed)), cell(add), cell(status), cell(clone));
         let _ = std::fs::remove_dir_all(&folder);
     }
     let _ = std::fs::remove_dir_all(&dir);
@@ -718,14 +735,16 @@ fn a_layout_1_folder_opens_and_is_saved_as_layout_2() {
 /// The benchmark on a small project, so that its code keeps working.
 #[test]
 fn the_storage_benchmark_runs_on_a_small_project() {
-    storage_benchmark(4, 40, false);
+    storage_benchmark(4, 40, false, None);
+    storage_benchmark(4, 40, false, Some(64));
 }
 
-/// The benchmark at the size of the environment (`OEC_PAGES`, `OEC_DEVICES`, `OEC_GIT=0` without git).
+/// The benchmark at the size of the environment (`OEC_PAGES`, `OEC_DEVICES`, `OEC_GROUP` 1, 16, 64 or 256
+/// for the group size of the cables and of the prototype, all four of the prototype without it, `OEC_GIT=0` without git).
 #[test]
 #[ignore]
 fn storage_benchmark_at_the_size_of_the_environment() {
-    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0);
+    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0, std::env::var("OEC_GROUP").ok().and_then(|g| g.parse().ok()));
 }
 
 /// The files of a split project as a browser lists a picked folder.

@@ -414,6 +414,54 @@ without building the model). Today's first save also serializes the model; the p
   the plan out. The open of the prototype is a read and parse of every file, not a model build, so compare it with the
   bracketed figure of today's format.
 
+### Baseline with 30 properties a device (2026-12-09, plan 3.25 PR 6)
+
+Same machine and test as above, repeated after PR 1, 3 and 4 with every synthetic device carrying 30 properties (a record of
+about 1 KB, `PROPERTIES` in `storage/folder/tests.rs`) and no extra devices (`OEC_DEVICES=0`); `OEC_GROUP` sets the group
+size of the cables and harnesses (the project setting `group_sizes`, so the writer is unchanged) and of the prototype. One run
+each; the times of one row vary by 10 to 40 % between runs, so compare orders of magnitude. Times in ms: first save, open (read
+and parse only, files in the cache of the system), save with nothing changed, save of one macro, and `git add` / `git status` /
+`git clone` of the folder. The real writer groups only cables and harnesses (`Rule::Group`); devices are still one file each,
+which is why its file count stays near the device count whatever the group size.
+
+| Pages (devices) | Format | Files | Bytes / on disk | First save | Open (parse only) | Save, nothing changed | Save, one macro | git add / status / clone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 500 (6,378) | real writer, group 16 | 6,911 | 4.9 MB / 31.3 MB | 8,199 | 12,407 (6,150) | 908 | 821 | 31,548 / 76 / 10,044 |
+| | real writer, group 1 / 64 / 256 | 7,022 / 6,905 / 6,904 | same | 6,845 / 6,389 / 6,665 | 9,863 / 8,941 / 8,708 | 992 / 662 / 598 | 649 / 695 / 618 | 26,533 / 29,712 / 24,951 · 73–78 · 8,015 / 8,888 / 12,139 |
+| | prototype, group 1 / 16 / 64 / 256 | 6,911 / 915 / 615 / 540 | 6.3 / 6.7 / 6.7 / 6.7 MB; 32.8 / 8.3 / 7.9 / 7.7 MB | 5,627 / 798 / 503 / 596 | 8,647 / 1,322 / 695 / 2,002 | n/a | 103 / 4 / 5 / 11 | 24,966 / 3,451 / 1,966 / 5,114 · 85–166 · 8,514 / 5,767 / 3,387 / 7,769 |
+| 2,000 (25,539) | real writer, group 16 | 27,594 | 19.0 MB / 124.2 MB | 25,714 | 44,318 (18,856) | 2,366 | 2,264 | 163,376 / 101 / 29,141 |
+| | real writer, group 1 / 64 / 256 | 28,043 / 27,572 / 27,566 | same | 25,271 / 25,551 / 24,959 | 33,933 / 33,503 / 33,156 | 2,249 / 2,251 / 2,459 | 2,216 / 2,312 / 2,164 | 107,515 / 102,108 / 102,330 · 97–110 · 31,679 / 30,153 / 31,121 |
+| | prototype, group 1 / 16 / 64 / 256 | 27,594 / 3,635 / 2,437 / 2,137 | 23.0 / 24.2 / 24.2 / 24.2 MB; 128.7 / 30.7 / 29.0 / 28.2 MB | 23,055 / 2,707 / 1,872 / 1,704 | 32,581 / 4,290 / 3,086 / 3,121 | n/a | 378 / 4 / 8 / 6 | 96,718 / 12,596 / 7,765 / 7,389 · 80–103 · 29,965 / 17,402 / 11,862 / 12,678 |
+| 5,000 (63,657) | real writer, group 16 | 68,757 | 47.1 MB / 309.0 MB | 66,631 | 84,379 (57,601) | 5,630 | 5,460 | 414,150 / 138 / 74,831 |
+| | prototype, group 16 | 9,062 | 59.2 MB / 75.1 MB | 7,204 | 12,026 | n/a | 7 | 29,460 / 94 / 10,458 |
+
+Not measured: the other group sizes at 5,000 pages (a run of one size takes 20 minutes and the real writer's rows hardly
+depend on the group size), a cold open (Windows has no cache drop without administrator rights; the open comes right after the
+save), Linux and a network share. To measure them, on that machine and with a release build:
+
+```bash
+for p in 500 2000 5000; do for g in 1 16 64 256; do
+  OEC_PAGES=$p OEC_DEVICES=0 OEC_GROUP=$g cargo test -p openecraft-core --release \
+    storage_benchmark_at -- --ignored --nocapture | grep -E '^\||pages,'
+done; done
+# network share: set TMPDIR (Linux, macOS) or TEMP (Windows) to a folder on the share first;
+# cold open: after a run, drop the cache (Linux: sync; echo 3 | sudo tee /proc/sys/vm/drop_caches) and open the folder.
+```
+
+Findings:
+
+- The cost is still the number of files: groups of 16 cut the prototype's first save, open, `git add` and `git clone` by 8 to 12
+  times (at 5,000 pages: 7 s against 67 s, 12 s against 84 s, 29 s against 414 s), groups of 64 and 256 gain 1.1 to 1.5 times
+  more; the macro save is a few ms at every group size, for 16 as for 256. The default of 16 stands.
+- `git status` stays about 100 ms at every size and format; `git clone` takes a third of `git add` (it packs the objects).
+- Save with nothing changed grows with the project (0.9, 2.3 and 5.6 s at 500, 2,000 and 5,000 pages) and so does the macro save
+  of the real writer, because every save still compares the whole project. Only the prototype, which writes the files it
+  is given, is independent of the size (4 to 7 ms).
+- **Done-when 4 does not hold yet.** The figures above are the baseline for later steps (no earlier figure has the same
+  records, so no step is slower than it). But "saving one changed device does not grow with the project" needs the writer to
+  know what changed (operation journal 3.26; the first step is the prototype's 4 to 7 ms). The file count of done-when 3 is
+  not met either until devices are grouped: 27,594 files at 2,000 pages with 25,539 devices.
+
 | Decision | Why |
 | --- | --- |
 | Operation journal | An operation is applied in memory first, so the screen shows it at once; a writer thread appends it to the journal within milliseconds. The UI never waits for the disk |
