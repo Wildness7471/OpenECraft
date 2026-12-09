@@ -6,6 +6,7 @@
 
 use super::{parse, raw, records, unwritable, Fields, Files, Raw, PAGES};
 use crate::model::Page;
+use openecraft_i18n::tr_fmt;
 use serde::de::{MapAccess, Visitor};
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -86,7 +87,19 @@ pub(super) fn join(files: &Files, order: &[String]) -> Result<Vec<Raw>, String> 
                 return parse(files, path);
             }
             let mut page: Fields = parse(files, path)?;
-            page.extend(parse::<Fields>(files, &drawn)?);
+            for (key, value) in parse::<Fields>(files, &drawn)? {
+                // A merge can leave `texts` in both files (path function texts on one side, free texts on the other): keep both.
+                let Some(own) = page.get(&key) else {
+                    page.insert(key, value);
+                    continue;
+                };
+                let both = if key == "texts" { serde_json::from_str::<Vec<Raw>>(own.get()).ok().zip(serde_json::from_str::<Vec<Raw>>(value.get()).ok()) } else { None };
+                let Some((mut texts, more)) = both else {
+                    return Err(tr_fmt!("Not a valid project file: {}", format!("{path}: {key} is in both files of the page")));
+                };
+                texts.extend(more);
+                page.insert(key, raw(&texts));
+            }
             Ok(raw(&page))
         })
         .collect()

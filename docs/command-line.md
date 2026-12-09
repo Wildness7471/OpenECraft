@@ -53,7 +53,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   crash in between can leave a mix, unlike a split project). A `project.oecdb` of an
   earlier build is ignored when the split files are there.
 - A **split project** keeps the project as many small files for version control (git):
-  the index `<name>.oecp` with a folder `pages` (one file per page), `data` (one file
+  the index `<name>.oecp` with a folder `pages` (a page is an engineering file plus a graphics file when it has drawn content), `data` (one file
   per device, part, cable … and per area of the project-wide data; the files of a kind
   are spread over 16 folders, so that none grows too large) and `files` (embedded
   documents and images as plain files) next to it. It holds the same project as the

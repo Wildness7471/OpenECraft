@@ -194,3 +194,24 @@ fn a_document_page_keeps_its_file_in_the_graphics_file() {
     assert!(String::from_utf8(files[&path].clone()).unwrap().contains("file:files/"));
     assert!(join(&files).unwrap().0 == prj);
 }
+
+#[test]
+fn texts_in_both_files_of_a_page_are_kept() {
+    let mut prj = demo_project();
+    let (a, b) = (prj.new_id(), prj.new_id());
+    prj.pages[0].texts = vec![TextItem { id: a, text: "Path".into(), path_function: true, ..Default::default() }];
+    let mut files = split(&prj).unwrap();
+    // The other side added a free text: a graphics file with `texts` beside the engineering `texts`.
+    let mut other = prj.clone();
+    other.pages[0].texts = vec![TextItem { id: b, text: "Free".into(), ..Default::default() }];
+    let drawn = graphics_of(&page_path(&prj, 0));
+    files.insert(drawn.clone(), split(&other).unwrap().remove(&drawn).unwrap());
+    let (joined, _) = join(&files).unwrap();
+    assert_eq!(joined.pages[0].texts.iter().map(|t| t.text.as_str()).collect::<Vec<_>>(), ["Path", "Free"]);
+    // Any other field in both files is refused.
+    files.insert(drawn, b"{
+  \"id\": \"1.1\"
+}
+".to_vec());
+    assert!(join(&files).is_err());
+}

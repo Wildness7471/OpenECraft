@@ -1,6 +1,8 @@
 use super::*;
 
-/// Roadmap 3.25a: the graphics files of the split pages hold nothing a check or a report reads.
+/// Roadmap 3.25a: the graphics files of the split pages hold nothing a check or a report reads, except
+/// for the two named whole-page readers (`docs/architecture/storage.md`): the report `revision_overview`
+/// and the check `translations`.
 #[test]
 fn analysis_equals_the_analysis_of_the_project_without_its_graphics_files() {
     use openecraft_core::sample::{demo_project, EXAMPLES};
@@ -8,13 +10,17 @@ fn analysis_equals_the_analysis_of_the_project_without_its_graphics_files() {
     let p = Plugins::new(Vec::<String>::new());
     let analyse = |prj: &Project| {
         let an = Analysis::build(prj);
-        // The revision overview lists the added and removed drawn objects (`revision::changes`): it
-        // reads the graphics, so a page is loaded whole for it.
+        // The revision overview lists the added and removed drawn objects (`revision::changes`) and the
+        // translation check counts free texts: both read the graphics, a page is loaded whole for them.
         let tables: Vec<String> = p.reports().filter(|r| r.name != "revision_overview").map(|r| format!("{}: {:?}", r.name, (r.run)(prj, &an))).collect();
-        (p.check(prj, &an), tables)
+        (run_checks(p.checks().filter(|c| c.name != "translations"), prj, &an), tables)
     };
     let mut graphics = 0;
-    for prj in [demo_project()].into_iter().chain(EXAMPLES.iter().take(3).map(|e| (e.build)())) {
+    let mut translated = demo_project();
+    translated.languages.targets = vec!["fr".into()];
+    let id = translated.new_id();
+    translated.pages[0].texts.push(openecraft_core::model::TextItem { id, text: "Free note".into(), ..Default::default() });
+    for prj in [demo_project(), translated].into_iter().chain(EXAMPLES.iter().take(3).map(|e| (e.build)())) {
         let mut files = split(&prj).unwrap();
         let drawn: Vec<String> = files.keys().filter(|k| k.ends_with(".graphics.json")).cloned().collect();
         graphics += drawn.len();
