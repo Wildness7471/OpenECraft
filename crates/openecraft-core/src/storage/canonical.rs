@@ -45,8 +45,12 @@ fn render(json: &str, typed: bool) -> Result<String, String> {
 }
 
 /// The bytes of a file with the ids as numbers again (the form the types read); the text may be
-/// canonical or compact. A text cannot hold `"id"` followed by a colon, so only keys match.
+/// canonical. A text cannot hold `"id"` followed by a colon, so only keys match. A file of one
+/// line is layout 1 (or hand written compact): its `id` texts are texts, never an escape.
 pub fn plain(bytes: &[u8]) -> Cow<'_, [u8]> {
+    if !bytes.trim_ascii_end().contains(&b'\n') {
+        return Cow::Borrowed(bytes);
+    }
     const KEY: &[u8] = b"\"id\"";
     let blank = |at: &mut usize| {
         while bytes.get(*at).is_some_and(u8::is_ascii_whitespace) {

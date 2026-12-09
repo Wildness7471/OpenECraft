@@ -44,8 +44,11 @@ fn plain_reverses_the_ids() {
     assert_eq!(value["note"], "\"id\": \"1.2\"");
     // nothing to change: the same bytes, not a copy
     assert!(matches!(plain(b"{\"id\": 4}"), Cow::Borrowed(_)));
-    // compact text and hand written spacing are read too
-    assert_eq!(&*plain(b"{\"id\":\"0.7\",\"k\" : \"id\", \"id\" :  \"0.8\"}"), b"{\"id\":7,\"k\" : \"id\", \"id\" :  8}");
+    // a file of one line is layout 1: its texts stay texts
+    let one = b"{\"id\":\"1.2\",\"list\":[{\"id\":\"0.7\"}]}\n";
+    assert!(matches!(plain(one), Cow::Borrowed(_)));
+    // hand written spacing in a canonical file is read too
+    assert_eq!(&*plain(b"{\n\"k\" : \"id\", \"id\" :  \"0.8\"}"), b"{\n\"k\" : \"id\", \"id\" :  8}");
 }
 
 #[test]

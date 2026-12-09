@@ -164,6 +164,7 @@ pub fn pages_stale(index: Option<&[u8]>, structures: Option<&[u8]>, base: &Proje
     #[derive(Default, Deserialize)]
     #[serde(default)]
     struct Head {
+        layout: u32,
         project: HeadProject,
     }
     #[derive(Default, Deserialize)]
@@ -172,7 +173,7 @@ pub fn pages_stale(index: Option<&[u8]>, structures: Option<&[u8]>, base: &Proje
         format: u32,
     }
     let Some(head) = index.and_then(|bytes| serde_json::from_slice::<Head>(&canonical::plain(bytes)).ok()) else { return true };
-    if head.project.format < crate::model::FORMAT {
+    if head.project.format < crate::model::FORMAT || head.layout < LAYOUT {
         return true;
     }
     let stored = structures.and_then(|bytes| serde_json::from_slice::<crate::model::structure::Structures>(&canonical::plain(bytes)).ok()).map(|s| s.segments);
@@ -210,6 +211,10 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
         // so are the files of the report blocks and pre-planning, which name them too.
         kept.fields.retain(|field| !matches!(*field, "structures" | "report_blocks" | "preplanning"));
     }
+    // An older layout is rewritten whole: no file stays in its old form.
+    if upgrade {
+        kept.fields.clear();
+    }
     // The pages name their structure identifiers by the id of their row (`structure_refs`): the same
     // texts with other rows are another file, for the report blocks and pre-planning as for a page.
     let rows = Rows::of_project(prj);
@@ -225,7 +230,7 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
     let unique = |pages: &[Page]| pages.iter().map(|pg| pg.id).collect::<BTreeSet<_>>().len() == pages.len();
     let own_pages = unique(&prj.pages);
     let before: BTreeMap<u64, &Page> = last.filter(|last| unique(&last.pages)).map(|last| last.pages.iter().map(|pg| (pg.id, pg)).collect()).unwrap_or_default();
-    let unchanged = |pg: &Page, was: &Page| pg == was && !(upgrade && structure_refs::held_on(pg) > 0) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg));
+    let unchanged = |pg: &Page, was: &Page| pg == was && !upgrade && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg));
     let mut project = structure_refs::store_form(&rows, || {
         with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
             if own_pages {
