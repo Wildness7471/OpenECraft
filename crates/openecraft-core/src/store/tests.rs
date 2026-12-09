@@ -90,3 +90,29 @@ fn the_folder_store_conforms_on_a_memory_file_system() {
     );
     assert!(!std::fs::exists(&root).unwrap_or(false), "nothing reached the disk");
 }
+
+#[test]
+fn a_folder_with_a_file_per_cable_is_regrouped_by_its_first_commit() {
+    let mut prj = demo_project();
+    for i in 0..5u64 {
+        let id = prj.new_id();
+        prj.cables.push(crate::model::Cable { id, tag: format!("W{i}"), ..Default::default() });
+    }
+    // The files of an earlier version: one bare record per cable.
+    let mut files = storage::split(&prj).unwrap();
+    files.retain(|path, _| !path.starts_with("data/cables/"));
+    for cable in &prj.cables {
+        files.insert(storage::group::legacy_paths("cables", [cable.id]).next().unwrap(), serde_json::to_vec(cable).unwrap());
+    }
+    let mut store = MemoryStore(Core { files, ..Default::default() });
+    let old = store.load().unwrap().project;
+    assert!(old == prj);
+    assert!(store.pages_stale(&old).unwrap());
+    // Nothing changed, yet the first commit writes the groups and removes the old files.
+    store.save(&old).unwrap();
+    assert!(storage::legacy_paths(&old).iter().all(|path| store.read_file(path).unwrap().is_none()));
+    assert!(store.0.files.keys().any(|path| path.starts_with("data/cables/0.")));
+    assert!(store.load().unwrap().project == prj);
+    assert!(!store.pages_stale(&old).unwrap());
+    assert_eq!(store.0.files, storage::split(&prj).unwrap());
+}
