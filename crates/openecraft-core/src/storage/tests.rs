@@ -293,8 +293,10 @@ fn the_rules_belong_to_the_layout() {
          mounting_marks:Whole next_id:Whole page_templates:Whole parts:List(\"number\") pct_loops:Whole plc:Whole plc_cards:Map plugs:Map preplanning:Whole property_db:Whole report_blocks:Whole review:Whole \
          revisions:Whole strips:Map structures:Whole symbols:List(\"key\") wiring_marks:Whole",
     );
-    // Layout 2 writes the same files in the canonical form (`canonical`): the rules did not change.
-    let layouts = [rules_of_1, (2, rules_of_1.1)];
+    // Layout 2 writes the files in the canonical form (`canonical`) and groups the records of cables and
+    // harnesses by id (`group`); folders with a file per record still open.
+    let rules_of_2 = (2, "baselines:List(\"name\") cables:Group configuration:Whole devices:Map electrical:Whole field:Whole forms:Whole harnesses:Group import_sources:Map languages:Whole layout:Whole          mounting_marks:Whole next_id:Whole page_templates:Whole parts:List(\"number\") pct_loops:Whole plc:Whole plc_cards:Map plugs:Map preplanning:Whole property_db:Whole report_blocks:Whole review:Whole          revisions:Whole strips:Map structures:Whole symbols:List(\"key\") wiring_marks:Whole");
+    let layouts = [rules_of_1, rules_of_2];
     let (layout, expected) = layouts.last().unwrap();
     assert_eq!(*layout, LAYOUT, "the rules of layout {LAYOUT} are not listed");
     assert_eq!(rules.join(" "), expected.split_whitespace().collect::<Vec<_>>().join(" "), "RULES changed: raise LAYOUT");

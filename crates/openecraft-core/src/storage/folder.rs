@@ -17,7 +17,7 @@
 //!   and written on all threads.
 
 use super::fs;
-use super::{hash as digest, join, split, split_since, Files, EMBEDDED, INDEX, INDEX_EXT};
+use super::{hash as digest, join, split, split_placed, Files, EMBEDDED, INDEX, INDEX_EXT};
 use crate::archive::Conversion;
 use crate::model::Project;
 use crate::parallel::par_map;
@@ -260,7 +260,7 @@ pub fn save_tracked(index: &Path, prj: &Project, tracked: &mut Option<Tracked>) 
     };
     let dir = folder(index);
     // Only what differs from the project saved before is serialized.
-    let (new, kept) = split_since(prj, base.last.as_ref())?;
+    let (new, kept) = split_placed(prj, base.last.as_ref(), false, &|name| base.files.contains_key(name))?;
     let disk = on_disk(index, Some(base))?;
     let names: BTreeSet<&String> = base.files.keys().chain(disk.keys()).chain(new.keys()).collect();
     // What to write (content) or remove (none), files of others, files of both.
