@@ -106,7 +106,11 @@ impl FileSystem for Disk {
                 Err(_) if path.is_dir() => Ok(()),
                 r => r,
             },
-            Err(_) if path.is_dir() => Ok(()),
+            // a folder opens only for reading; syncing it makes renames durable where the system allows it
+            Err(_) if path.is_dir() => {
+                let _ = std::fs::File::open(path).and_then(|dir| dir.sync_all());
+                Ok(())
+            }
             Err(e) => Err(e),
         }
     }
