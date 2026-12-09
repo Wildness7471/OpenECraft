@@ -352,7 +352,7 @@ fn builtin_property_ids_never_change() {
 #[test]
 fn custom_properties_get_ids_of_the_client_range() {
     let mut prj = project();
-    prj.client = 2;
+    prj.claim.client = 2;
     for key in ["user.a", "user.b"] {
         define(&mut prj, PropDef { key: key.into(), name: key.into(), ..Default::default() }).unwrap();
     }

@@ -15,6 +15,7 @@ use super::{Changeset, Loaded, Meta, ProjectStore, Revision};
 use crate::archive::{self, ArchiveOptions, Conversion};
 use crate::model::{Page, Project};
 use crate::storage::{self, library, Files, EMBEDDED, FILE_REF};
+use crate::workcopy;
 use crate::zip::{self, ZipWriter};
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -239,7 +240,7 @@ impl ProjectFolder {
         for top in ["pages", "data", DOCUMENTS, LIBRARY] {
             for path in walk(&dir.join(top)) {
                 let rel = rel_path(dir, &path);
-                if top == LIBRARY && !library::is_file(&rel) {
+                if (top == LIBRARY && !library::is_file(&rel)) || rel.starts_with(workcopy::CLIENTS) {
                     continue;
                 }
                 let named = if top == DOCUMENTS { format!("{EMBEDDED}{}", &rel[DOCUMENTS.len() + 1..]) } else { rel.clone() };
@@ -450,6 +451,10 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
     for top in ["pages", "data"] {
         for path in walk(&dir.join(top)) {
             let rel = rel_path(dir, &path);
+            // The client files belong to `workcopy`, not to the project.
+            if rel.starts_with(workcopy::CLIENTS) {
+                continue;
+            }
             let content = std::fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
             seen.insert(rel.clone(), storage::sha256(&content));
             files.insert(rel, content);

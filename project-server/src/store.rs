@@ -129,6 +129,8 @@ impl Store {
                 Err(e) => return Err(e),
             };
             let next_id = state.next_id.max(project.next_id);
+            // The counter is kept in the state file, not in the project files.
+            let project = Project { next_id, ..project };
             projects.insert(name, Entry { project, revision: state.revision.max(1), next_id, meta: state.meta, copied_from: state.copied_from });
         }
         Ok(Store { dir: Some(dir.to_path_buf()), projects, past: BTreeMap::new(), tracked })

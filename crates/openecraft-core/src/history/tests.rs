@@ -139,14 +139,14 @@ fn steps_are_capped_at_200_and_the_log_is_bounded() {
 }
 
 #[test]
-fn undo_keeps_the_id_floor_of_the_project() {
+fn undo_keeps_the_claim_of_the_project() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
-    prj.id_floor.0 = 99;
+    prj.claim.place = Some("folder".into());
     prj.info.name = "A".into();
     h.track(&prj, true);
     h.undo(&mut prj);
-    assert_eq!(prj.id_floor.0, 99);
+    assert_eq!(prj.claim.place, Some("folder".into()));
 }
 
 #[test]

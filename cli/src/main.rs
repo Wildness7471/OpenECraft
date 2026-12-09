@@ -20,6 +20,9 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(dir) = openecraft_client::places::data_dir("OpenECraft") {
+        openecraft_core::workcopy::set_settings_dir(dir);
+    }
     match command_line::run(&argv) {
         Ok(out) => {
             print!("{out}");

@@ -88,7 +88,7 @@ const RULES: &[(&str, Rule)] = &[
     ("languages", Rule::Whole),
     ("layout", Rule::Whole),
     ("mounting_marks", Rule::Whole),
-    // Changes with every new object: kept out of the index.
+    // Read from folders of earlier versions (the counter of client 0), never written.
     ("next_id", Rule::Whole),
     ("page_templates", Rule::Whole),
     ("parts", Rule::List("number")),
@@ -237,7 +237,8 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
                     index.pages.push(pg.id.to_string());
                 }
             }
-            let skip = |field: &str| (own_pages && field == PAGES) || kept.fields.contains(&field);
+            // The counter of new ids is kept by the computer (`workcopy`), not in the files.
+            let skip = |field: &str| (own_pages && field == PAGES) || field == "next_id" || kept.fields.contains(&field);
             prj.serialize(Capture { skip: &skip }).map_err(unwritable)
         })
     })?;
@@ -551,9 +552,11 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
         };
     }
     fields!(
-        baselines, cables, configuration, devices, electrical, field, forms, harnesses, import_sources, languages, layout, mounting_marks, next_id, page_templates, parts, pct_loops, plc, plc_cards, plugs,
+        baselines, cables, configuration, devices, electrical, field, forms, harnesses, import_sources, languages, layout, mounting_marks, page_templates, parts, pct_loops, plc, plc_cards, plugs,
         preplanning, property_db, report_blocks, review, revisions, strips, structures, symbols, wiring_marks
     );
+    // The counter is not in the files: never lower than either side has it.
+    out.next_id = prj.next_id.max(from.next_id);
     // The pages in the order of the side the index is from; each page from the side
     // its file is from. A page whose file they removed is gone.
     let foreign = |id: u64| names.contains(&format!("{PAGES}/{id}.json"));
@@ -601,7 +604,7 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
         }
     }
     out.pages = pages;
-    out.id_floor = prj.id_floor;
+    out.claim = prj.claim.clone();
     out
 }
 

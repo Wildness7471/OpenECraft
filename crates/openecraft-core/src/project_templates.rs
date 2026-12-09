@@ -66,7 +66,7 @@ pub fn from_template(template: &Project, name: &str, date: &str) -> Project {
     }
     prj.info.date = date.to_string();
     // A new project counts its ids on, whatever the template was read from.
-    prj.id_floor = Default::default();
+    prj.claim = Default::default();
     prj.normalize();
     prj
 }

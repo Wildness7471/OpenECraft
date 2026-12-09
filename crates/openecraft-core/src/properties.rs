@@ -667,8 +667,8 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
         Some(x) => *x = PropDef { id: x.id, ..d },
         None => prj.property_db.properties.push(PropDef { id: PropId(0), ..d }),
     }
-    let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
-    prj.property_db.assign_ids_above(prj.client, floor);
+    let floor = prj.property_rows.next_prop_above((prj.claim.client as u32 + 1) << 16);
+    prj.property_db.assign_ids_above(prj.claim.client, floor);
     if !format_text.trim().is_empty() {
         let bound = def(prj, &d_key).map(|x| crate::block_format::bind(prj, x, &format_text, &kept)).transpose()?;
         if let (Some(f), Some(x)) = (bound, prj.property_db.properties.iter_mut().find(|x| x.key == d_key)) {
@@ -739,8 +739,8 @@ pub(crate) fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Ve
             d.id = PropId(0);
         }
     }
-    let floor = prj.property_rows.next_prop_above((prj.client as u32 + 1) << 16);
-    let client = prj.client;
+    let floor = prj.property_rows.next_prop_above((prj.claim.client as u32 + 1) << 16);
+    let client = prj.claim.client;
     let n = prj.property_db.merge_above(lib, client, floor);
     prj.property_db.rebind_formats(bound, false);
     for (i, f) in crate::block_format::refreshed(prj) {

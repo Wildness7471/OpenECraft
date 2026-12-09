@@ -258,7 +258,7 @@ fn a_format_with_a_syntax_error_or_several_values_is_refused() {
 fn a_merge_that_gives_a_property_a_new_id_keeps_the_formats_bound() {
     // Their `user.base` has an id that a property of mine has: mine keeps its own id.
     let mut theirs = project();
-    theirs.client = 1;
+    theirs.claim.client = 1;
     define(&mut theirs, user("user.base")).unwrap();
     define(&mut theirs, block("user.shown", "\"<\" & user.base & \">\"", &["library"])).unwrap();
     let their_base = id_of(&theirs, "user.base");
@@ -554,7 +554,7 @@ fn a_merge_keeps_the_formats_of_the_project_bound_when_a_property_gets_another_i
     set(&mut mine, &dev(), "user.base", "v").unwrap();
     // The library has `user.base` under an id that is free here: it replaces mine and adopts it.
     let mut theirs = project();
-    theirs.client = 1;
+    theirs.claim.client = 1;
     define(&mut theirs, user("user.base")).unwrap();
     let their_base = id_of(&theirs, "user.base");
     assert_ne!(their_base, id_of(&mine, "user.base"));

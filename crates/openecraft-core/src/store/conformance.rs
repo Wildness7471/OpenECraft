@@ -43,7 +43,7 @@ pub fn foreign_change<S: ProjectStore>(demo: &Project, make: impl Fn(&Project) -
 fn empty_project<S: ProjectStore>(make: &impl Fn(&Project) -> S, reopen: &impl Fn(S) -> S) {
     let prj = Project::default();
     let store = reopen(make(&prj));
-    assert!(store.load().unwrap().project == prj, "a new empty project");
+    assert!(store.load().unwrap().project.with_counter_of(&prj) == prj, "a new empty project");
 }
 
 /// Some thousand pages: stored whole, then edited and shortened by one commit.
@@ -54,7 +54,7 @@ fn large_project<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S,
         old.pages.push(Page::new(id, &n.to_string(), "Bulk", crate::model::PageKind::Schematic));
     }
     let mut store = make(&old);
-    assert!(store.load().unwrap().project == old);
+    assert!(store.load().unwrap().project.with_counter_of(&old) == old);
     let mut new = old.clone();
     new.pages.truncate(old.pages.len() - 1000);
     new.pages[10].name.push_str(" (edited)");
@@ -62,7 +62,7 @@ fn large_project<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S,
     assert_eq!(set.removed.len(), 1000);
     store.commit(&set).unwrap();
     let store = reopen(store);
-    assert!(store.load().unwrap().project == new, "the large project survives a commit and a reopen");
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new, "the large project survives a commit and a reopen");
     assert_eq!(store.read_page(new.pages[10].id).unwrap().as_ref(), Some(&new.pages[10]));
 }
 
@@ -99,9 +99,9 @@ fn commit_then_reload<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) 
     assert!(!set.is_empty());
     assert!(!set.pages.is_empty() && !set.records.is_empty(), "the index and the pages differ");
     assert_eq!(store.commit(&set).unwrap(), 1);
-    assert!(store.load().unwrap().project == new);
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new);
     let store = reopen(store);
-    assert!(store.load().unwrap().project == new, "the commit survives a reopen");
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new, "the commit survives a reopen");
     // An unchanged project changes no page and removes nothing (the index is always written).
     let same = Changeset::between(Some(&new), &new).unwrap();
     assert!(same.pages.is_empty() && same.removed.is_empty());
@@ -117,7 +117,7 @@ fn removals<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, reop
     store.commit(&set).unwrap();
     let store = reopen(store);
     assert!(store.read_page(gone).unwrap().is_none());
-    assert!(store.load().unwrap().project == new);
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new);
 }
 
 /// A full save stores the project as it is (pages added, changed and dropped) and counts what it wrote.
@@ -128,12 +128,12 @@ fn save_whole<S: ProjectStore>(demo: &Project, make: &impl Fn(&Project) -> S, re
     assert!(saved.changed > 0 && saved.foreign == 0, "a save counts the files it wrote: {saved:?}");
     assert_eq!(store.saved(), saved);
     assert!(store.meta().revision >= 1);
-    assert!(store.load().unwrap().project == new, "the save stores the project");
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new, "the save stores the project");
     let mut store = reopen(store);
-    assert!(store.load().unwrap().project == new, "the save survives a reopen");
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new, "the save survives a reopen");
     // The same project again writes less than the first save.
     store.save(&new).unwrap();
-    assert!(store.load().unwrap().project == new);
+    assert!(store.load().unwrap().project.with_counter_of(&new) == new);
     // At most the one row of the revision / manifest changes.
     assert!(store.saved().changed <= 1, "an unchanged project writes nothing but the revision: {:?}", store.saved());
 }
@@ -151,7 +151,7 @@ fn unknown_files_are_kept<S: ProjectStore>(demo: &Project, make: &impl Fn(&Proje
     kept(&store);
     let mut store = reopen(store);
     kept(&store);
-    assert!(store.load().unwrap().project == prj);
+    assert!(store.load().unwrap().project.with_counter_of(&prj) == prj);
     // A later commit of the project leaves it alone.
     let new = edited(&prj);
     store.commit(&Changeset::between(Some(&prj), &new).unwrap()).unwrap();

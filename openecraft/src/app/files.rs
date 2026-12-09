@@ -175,7 +175,7 @@ impl App {
                 let folder = openecraft_core::store::layout::is_manifest(std::path::Path::new(&path));
                 if io::is_split(&path) || folder {
                     // Other copies of the folder may be edited from now on.
-                    self.session.prj.legacy_mut().scatter_ids();
+                    self.session.prj.legacy_mut().claim_client(folder.then(|| std::path::Path::new(&path)));
                 }
                 self.session.file_name = Some(path.clone());
                 self.session.mark_saved();
@@ -749,7 +749,7 @@ impl App {
                     self.replace_project(prj, None);
                     if target.is_some() {
                         self.session.file_name = Some(io::short_name(&loaded.name).to_string());
-                        self.session.prj.legacy_mut().scatter_ids();
+                        self.session.prj.legacy_mut().claim_client(None);
                         self.session.mark_saved();
                     }
                     self.web_target = target;

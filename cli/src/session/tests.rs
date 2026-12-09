@@ -46,7 +46,7 @@ fn split_projects_are_saved_in_place() {
 
     let mut other = session();
     other.open(index.to_str().unwrap()).unwrap();
-    assert!(other.project().unwrap() == s.project().unwrap());
+    assert!(other.project().unwrap().clone().with_counter_of(s.project().unwrap()) == *s.project().unwrap());
     assert_eq!((other.path.as_deref(), other.archive.as_deref()), (Some(index.as_path()), None));
     // The command line writes changes back: only the files that changed.
     let before = std::fs::read(&page).unwrap();
@@ -86,7 +86,7 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
     assert!(!mine.unsaved());
     let mut check = session();
     check.open(index.to_str().unwrap()).unwrap();
-    assert!(check.project().unwrap() == mine.project().unwrap());
+    assert!(check.project().unwrap().clone().with_counter_of(mine.project().unwrap()) == *mine.project().unwrap());
 
     // The same page changed by both: nothing is overwritten.
     theirs.open(index.to_str().unwrap()).unwrap();

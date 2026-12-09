@@ -246,15 +246,15 @@ struct Built {
 }
 
 /// For a split project: its files as they are now. Its new objects get ids apart
-/// from those of other copies of the folder.
+/// from those of other copies of the folder (`openecraft_core::workcopy`).
 fn track(prj: &mut Project, file_name: Option<&str>) -> Option<Tracked> {
     // A project folder keeps what it read itself (`ProjectFolder`).
     if file_name.is_some_and(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f))) {
-        prj.scatter_ids();
+        prj.claim_client(file_name.map(std::path::Path::new));
         return None;
     }
     let index = std::path::Path::new(file_name.filter(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)))?);
-    prj.scatter_ids();
+    prj.claim_client(None);
     // The project was not read from the folder just now (it is restored, or came
     // from elsewhere): nothing is known of the files, so a save replaces none that
     // differs from the project. The app puts the stamps of the last run in place.
@@ -332,7 +332,7 @@ impl Session {
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = match read {
             Some(read) => {
-                self.prj.legacy_mut().scatter_ids();
+                self.prj.legacy_mut().claim_client(None);
                 Some(read)
             }
             None => track(self.prj.legacy_mut(), file_name.as_deref()),
@@ -545,6 +545,8 @@ impl Session {
         };
         match folder.and_then(write) {
             Ok(saved) => {
+                // The counter goes into the record outside git with every write: no id is reused after a branch switch.
+                self.prj.project.claim_client(self.file_name.as_deref().map(std::path::Path::new));
                 self.stored = Some(self.prj.clone());
                 self.stored_checked = true;
                 self.store_failed = None;

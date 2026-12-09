@@ -305,10 +305,17 @@ impl Project {
         std::borrow::Cow::Owned(prj)
     }
 
+    /// This project with the id counter of `like`: the counter is not stored in the project
+    /// files (`crate::workcopy`), so a project read back counts on from its ids in use.
+    pub fn with_counter_of(mut self, like: &Project) -> Project {
+        self.next_id = like.next_id;
+        self
+    }
+
     /// Makes this working copy create its objects as client `number`.
     pub fn use_client(&mut self, number: u16) {
-        self.client = number;
-        self.next_id = 1;
+        self.claim.client = number;
+        self.next_id = 0;
         self.fix_next_id();
     }
 
