@@ -90,17 +90,22 @@ impl FileSystem for Disk {
     }
     fn list(&self, dir: &Path) -> Result<Vec<Entry>> {
         let mut out = Vec::new();
-        for entry in std::fs::read_dir(dir)?.flatten() {
-            if let Ok(meta) = entry.metadata() {
-                out.push(Entry { path: entry.path(), stat: stat_of(&meta) });
-            }
+        for entry in std::fs::read_dir(dir)? {
+            let entry = entry?;
+            // follow a link to a folder; a broken link is listed as the link itself
+            let meta = std::fs::metadata(entry.path()).or_else(|_| entry.metadata())?;
+            out.push(Entry { path: entry.path(), stat: stat_of(&meta) });
         }
         Ok(out)
     }
     fn flush(&self, path: &Path) -> Result<()> {
         // a folder cannot be opened on Windows; its renames are durable without
         match std::fs::File::open(path) {
-            Ok(file) => file.sync_all().or(Ok(())),
+            // a folder opened for reading may refuse to sync; a file must not hide a failed write
+            Ok(file) => match file.sync_all() {
+                Err(_) if path.is_dir() => Ok(()),
+                r => r,
+            },
             Err(_) if path.is_dir() => Ok(()),
             Err(e) => Err(e),
         }

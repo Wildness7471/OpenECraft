@@ -52,6 +52,21 @@ fn the_disk_conforms() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// A link to a folder is listed as a folder, as `Path::is_dir` sees it.
+#[cfg(unix)]
+#[test]
+fn the_disk_follows_a_link_to_a_folder() {
+    let root = std::env::temp_dir().join(format!("openecraft-fs-link-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("real")).unwrap();
+    std::os::unix::fs::symlink(root.join("real"), root.join("link")).unwrap();
+    std::os::unix::fs::symlink(root.join("gone"), root.join("broken")).unwrap();
+    let listed = Disk.list(&root).unwrap();
+    let is_dir = |n: &str| listed.iter().find(|e| e.path == root.join(n)).map(|e| e.stat.is_dir);
+    assert_eq!((is_dir("link"), is_dir("real"), is_dir("broken")), (Some(true), Some(true), Some(false)));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[test]
 fn the_memory_file_system_conforms() {
     conforms(&Memory::new(), Path::new("/memory-conformance"));
