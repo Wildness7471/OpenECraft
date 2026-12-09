@@ -2,11 +2,11 @@
  "bench": {
   "analysis": 2686.6007999999997,
   "analysis after a change of one page": 2503.7774,
-  "checks (one after the other)": 18473.626800000002,
+  "checks (one after the other)": 18456.730799999998,
   "checks (parallel)": 12911.6456,
   "checks after a change of one page": 92457.8906,
   "clamp_wires": 50.0,
-  "connections": 2266.482,
+  "connections": 2204.5362,
   "devices": 50.0,
   "field": 50.0,
   "fluid_and_process": 50.0,
@@ -26,7 +26,7 @@
   "simulation_program": 2730.5153999999998,
   "simulation_scenarios": 12392.7682,
   "single_line": 50.0,
-  "structure": 138.2066,
+  "structure": 127.2246,
   "terminal_strips_and_plc": 50.0,
   "twin_ferrules": 234.4172
  },
@@ -125,6 +125,11 @@
    "at": 1796798811.002712,
    "lane": "C",
    "sha": "d54e368312cc6e0e1f0557d0f75d6da525383632"
+  },
+  "feat/group-records": {
+   "at": 1796812877.717581,
+   "lane": "C",
+   "sha": "7c7662aa2971b8a823d6bda939a4793c41bf566f"
   },
   "feat/jobs-api": {
    "at": 1796382671.122198,
@@ -330,6 +335,9 @@
   "2670d472bf834b8d8761dca2a0a67d52be49b463": {
    "at": 1796377530.6371362
   },
+  "29ea063abd0a27e43e4d5838ea7c846d8fa1378f": {
+   "at": 1796812877.7175817
+  },
   "2d3a99041b308591918c3f778fee8c39e2a2eb76": {
    "at": 1796257974.564368
   },
@@ -436,14 +444,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/group-records": {
-   "at": 1796811526.6108544,
-   "lane": "C",
-   "on": {},
-   "sha": "7c7662aa2971b8a823d6bda939a4793c41bf566f"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
