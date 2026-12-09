@@ -7,7 +7,7 @@ fn folder_files(prj: &crate::model::Project) -> Files {
     let mut files = split(prj).unwrap();
     let index = files.remove(INDEX).unwrap();
     files.insert(INDEX_FILE.into(), index);
-    files.insert("data/clients/0.json".into(), format(br#"{"computer":"0a95c9cc4d2ee5142e66798c1acc3021"}"#).unwrap());
+    files.insert("data/clients/0.json".into(), format("data/clients/0.json", br#"{"computer":"0a95c9cc4d2ee5142e66798c1acc3021"}"#).unwrap());
     files
 }
 
@@ -47,14 +47,14 @@ fn every_example_checks_clean() {
 fn fmt_makes_a_hand_edited_file_canonical_and_is_idempotent() {
     let hand = br#"{"name": "Fan", "tag":"-F1",  "id": 17, "length": 60.0,
   "pos": {"x": 1.0,"y": 2}, "list": [1, 2.0]}"#;
-    let once = format(hand).unwrap();
+    let once = format("x.json", hand).unwrap();
     let canonical = "{\n  \"id\": \"0.17\",\n  \"name\": \"Fan\",\n  \"tag\": \"-F1\",\n  \"length\": 60,\n  \"pos\": {\"x\": 1, \"y\": 2},\n  \"list\": [1, 2]\n}\n";
     assert_eq!(String::from_utf8(once.clone()).unwrap(), canonical);
-    assert_eq!(format(&once).unwrap(), once);
-    assert!(format(b"{\"id\": ").is_err());
+    assert_eq!(format("x.json", &once).unwrap(), once);
+    assert!(format("x.json", b"{\"id\": ").is_err());
     // Every file of a saved project is canonical already.
     for (path, bytes) in &folder_files(&sample::demo_project()) {
-        assert_eq!(format(bytes).unwrap(), *bytes, "{path}");
+        assert_eq!(format(path, bytes).unwrap(), *bytes, "{path}");
     }
 }
 
@@ -212,4 +212,48 @@ fn the_folder_is_read_through_the_file_system() {
     assert_eq!(project_dir(&dir.join("pages")).unwrap(), fs::canonicalize(&dir).unwrap());
     assert!(messages(&read).is_empty());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn harness_project() -> Files {
+    use crate::model::harness::{Harness, Node};
+    let mut prj = sample::example("pump_station").unwrap();
+    let node = |id: &str| Node { id: id.into(), ..Default::default() };
+    prj.harnesses = vec![Harness { id: 9000, tag: "=A1-WH1".into(), nodes: vec![node("N1"), node("1.2")], ..Default::default() }];
+    folder_files(&prj)
+}
+
+#[test]
+fn check_accepts_text_ids_of_harness_nodes() {
+    assert_eq!(messages(&harness_project()), Vec::<String>::new());
+}
+
+#[test]
+fn fmt_leaves_defaults_out_of_a_typed_file_and_keeps_a_text_id_a_text() {
+    let files = harness_project();
+    let path = files.keys().find(|p| p.starts_with("data/harnesses/") && !p.ends_with("order.json")).unwrap().clone();
+    let with_default = text(&files, &path).replacen("\"tag\": \"=A1-WH1\",", "\"tag\": \"=A1-WH1\",\n      \"description\": \"\",\n      \"length\": 0.0,", 1);
+    assert_ne!(with_default, text(&files, &path));
+    assert_eq!(format(&path, with_default.as_bytes()).unwrap(), files[&path]);
+    // A file of one line reads its id texts as texts; the node "1.2" must not become an id.
+    let compact = serde_json::to_string(&serde_json::from_slice::<serde_json::Value>(&canonical::plain(&files[&path])).unwrap()).unwrap();
+    assert!(!compact.contains('\n') && compact.contains("\"id\":\"1.2\""), "{compact}");
+    let spread = String::from_utf8(format(&path, compact.as_bytes()).unwrap()).unwrap();
+    assert!(!spread.contains("\"id\": \"1.2\"") && spread.contains("\\u0031.2"), "{spread}");
+    let mut again = files.clone();
+    again.insert(path, spread.into_bytes());
+    assert!(messages(&again).is_empty());
+}
+
+#[test]
+fn check_finds_a_part_a_field_and_a_legacy_record_that_do_not_match_their_type() {
+    let mut files = cable_project();
+    let part = files.keys().find(|p| p.starts_with("data/parts/GEN/")).unwrap().clone();
+    files.insert(part.clone(), text(&files, &part).replacen("\"item\": {", "\"item\": 5, \"was\": {", 1).into_bytes());
+    assert!(messages(&files).iter().any(|m| m.starts_with(&format!("{part}:"))), "{:?}", messages(&files));
+    let mut files = cable_project();
+    files.insert("data/electrical.json".into(), b"[1]\n".to_vec());
+    assert!(messages(&files).iter().any(|m| m.starts_with("data/electrical.json:1:")), "{:?}", messages(&files));
+    let mut files = cable_project();
+    files.insert("data/cables/0/130.json".into(), b"{\n  \"id\": \"0.130\",\n  \"tag\": 5\n}\n".to_vec());
+    assert!(messages(&files).iter().any(|m| m.starts_with("data/cables/0/130.json:3:")), "{:?}", messages(&files));
 }

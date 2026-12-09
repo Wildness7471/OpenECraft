@@ -9,7 +9,6 @@ use openecraft_core::storage::inspect::{self, Finding};
 use openecraft_core::storage::Files;
 use openecraft_i18n::{io_error, tr, tr_const, tr_fmt};
 use serde_json::Value;
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 pub static TOOLS: &[Tool] = &[
@@ -68,19 +67,37 @@ fn read(path: &Path) -> Result<Vec<u8>, String> {
     fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), io_error(&e)))
 }
 
+/// The name of a file in its project folder (`pages/1.json`); the path as given if it is in none.
+fn project_name(path: &Path) -> String {
+    let Ok(dir) = inspect::project_dir(path) else { return path.display().to_string() };
+    let full = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    full.strip_prefix(&dir).map_or_else(|_| path.display().to_string(), |rel| rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("/"))
+}
+
 fn fmt(_: &mut Session, a: &Args) -> Result<Value, String> {
     let mut targets: Vec<(String, PathBuf)> = Vec::new();
     match a.str("files") {
-        Some(list) => targets.extend(list.split(';').map(str::trim).filter(|f| !f.is_empty()).map(|f| (f.to_string(), PathBuf::from(f)))),
+        Some(list) => {
+            let base = a.str("path").map(|p| folder(Some(p))).transpose()?;
+            for f in list.split(';').map(str::trim).filter(|f| !f.is_empty()) {
+                let path = match &base {
+                    Some(dir) if Path::new(f).is_relative() => dir.join(f),
+                    _ => PathBuf::from(f),
+                };
+                targets.push((project_name(&path), path));
+            }
+        }
         None => {
             let dir = folder(a.str("path"))?;
-            targets.extend(inspect::read_folder(&dir)?.into_keys().map(|name| (name.clone(), dir.join(&name))));
+            // The client files are written by the working copy in their own compact form.
+            let names = inspect::read_folder(&dir)?.into_keys().filter(|name| !name.starts_with("data/clients/"));
+            targets.extend(names.map(|name| (name.clone(), dir.join(&name))));
         }
     }
     let (mut changed, mut failed) = (Vec::new(), Vec::new());
     for (name, path) in targets {
         let old = read(&path)?;
-        match inspect::format(&old) {
+        match inspect::format(&name, &old) {
             Ok(new) if new == old => {}
             Ok(new) => {
                 if !a.flag("dry_run") {
@@ -101,47 +118,64 @@ fn fmt(_: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(Value::String(if changed.is_empty() { tr("All files are canonical").to_string() } else { changed.iter().map(|f| tr_fmt!("Rewrote {}", f)).collect::<Vec<_>>().join("\n") }))
 }
 
-/// The files changed in the git index (added, copied, modified, renamed) with their staged content,
-/// and the removed ones, by path relative to `dir`.
-fn staged(dir: &Path) -> Result<(Files, BTreeSet<String>), String> {
-    let git = |args: &[&str]| -> Result<Vec<u8>, String> {
-        let out = std::process::Command::new("git").arg("-C").arg(dir).args(args).output().map_err(|e| tr_fmt!("Cannot run git: {}", e))?;
-        if out.status.success() {
-            Ok(out.stdout)
-        } else {
-            Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
-        }
-    };
-    let names = |filter: &str| -> Result<Vec<String>, String> {
-        let out = git(&["diff", "--cached", "--relative", "--name-only", "-z", filter])?;
-        Ok(out.split(|b| *b == 0).filter(|n| !n.is_empty()).map(|n| String::from_utf8_lossy(n).into_owned()).collect())
-    };
-    let mut files = Files::new();
-    for name in names("--diff-filter=ACMR")?.into_iter().filter(|n| inspect::is_project_file(n)) {
-        files.insert(name.clone(), git(&["show", &format!(":./{name}")])?);
+/// Runs git in `dir` with `input` on its standard input.
+fn git(dir: &Path, args: &[&str], input: Vec<u8>) -> Result<Vec<u8>, String> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| tr_fmt!("Cannot run git: {}", e))?;
+    let mut stdin = child.stdin.take().ok_or_else(|| tr_fmt!("Cannot run git: {}", "stdin"))?;
+    let writer = std::thread::spawn(move || stdin.write_all(&input));
+    let out = child.wait_with_output().map_err(|e| tr_fmt!("Cannot run git: {}", e))?;
+    let _ = writer.join();
+    if out.status.success() {
+        Ok(out.stdout)
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
     }
-    Ok((files, names("--diff-filter=D")?.into_iter().collect()))
+}
+
+/// The project files of the whole git index, which is what the next commit holds, by path relative to
+/// `dir`: two git processes, whatever the number of files.
+fn staged(dir: &Path) -> Result<Files, String> {
+    let bad = || tr_fmt!("Cannot read {}: {}", dir.display(), "git");
+    let listing = git(dir, &["ls-files", "-s", "-z"], Vec::new())?;
+    let mut entries = Vec::new();
+    for entry in listing.split(|b| *b == 0).filter(|e| !e.is_empty()) {
+        let text = String::from_utf8_lossy(entry);
+        let (meta, name) = text.split_once('\t').ok_or_else(bad)?;
+        let meta: Vec<&str> = meta.split(' ').collect();
+        if meta.len() == 3 && meta[0] != "160000" && inspect::is_project_file(name) {
+            entries.push((name.to_string(), meta[1].to_string()));
+        }
+    }
+    let wanted: String = entries.iter().map(|(_, sha)| format!("{sha}\n")).collect();
+    let blobs = git(dir, &["cat-file", "--batch"], wanted.into_bytes())?;
+    let (mut files, mut at) = (Files::new(), 0);
+    for (name, _) in entries {
+        let end = blobs[at..].iter().position(|b| *b == b'\n').ok_or_else(bad)? + at;
+        let size: usize = String::from_utf8_lossy(&blobs[at..end]).split(' ').nth(2).and_then(|n| n.parse().ok()).ok_or_else(bad)?;
+        files.insert(name, blobs.get(end + 1..end + 1 + size).ok_or_else(bad)?.to_vec());
+        at = end + size + 2;
+    }
+    Ok(files)
 }
 
 fn check_files(_: &mut Session, a: &Args) -> Result<Value, String> {
     let dir = folder(a.str("path"))?;
-    let mut files = inspect::read_folder(&dir)?;
-    let mut only = None;
-    if a.flag("staged") {
-        let (changed, removed) = staged(&dir)?;
-        files.retain(|name, _| !removed.contains(name));
-        only = Some(changed.keys().cloned().collect::<BTreeSet<_>>());
-        files.extend(changed);
-    }
-    let mut found = inspect::check(&files);
-    if let Some(only) = only {
-        found.retain(|f| only.contains(&f.file));
-        let count = only.len();
-        if found.is_empty() {
-            return Ok(Value::String(tr_fmt!("{} staged files checked, no problems found", count)));
-        }
-    } else if found.is_empty() {
-        return Ok(Value::String(tr_fmt!("{} files checked, no problems found", files.len())));
+    let only_staged = a.flag("staged");
+    let files = if only_staged { staged(&dir)? } else { inspect::read_folder(&dir)? };
+    let found = inspect::check(&files);
+    if found.is_empty() {
+        let count = files.len();
+        return Ok(Value::String(if only_staged { tr_fmt!("{} staged files checked, no problems found", count) } else { tr_fmt!("{} files checked, no problems found", count) }));
     }
     Err(lines(&found))
 }

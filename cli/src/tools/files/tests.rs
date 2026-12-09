@@ -99,3 +99,42 @@ fn check_files_staged_refuses_a_broken_staged_file() {
     assert!(call("check_files", json!({ "path": path, "staged": true })).is_ok());
     assert!(call("check_files", json!({ "path": path })).is_err());
 }
+
+#[test]
+fn fmt_leaves_the_client_file_as_the_working_copy_writes_it() {
+    let dir = project_folder("files-fmt-client");
+    let client = dir.join("data/clients/0.json");
+    std::fs::write(&client, "{\"computer\":\"0a95c9cc4d2ee5142e66798c1acc3021\"}").unwrap();
+    let path = dir.display().to_string();
+    assert_eq!(call("fmt", json!({ "path": path, "dry_run": true })).unwrap(), "All files are canonical");
+    call("fmt", json!({ "path": path })).unwrap();
+    assert_eq!(std::fs::read_to_string(&client).unwrap(), "{\"computer\":\"0a95c9cc4d2ee5142e66798c1acc3021\"}");
+    assert!(call("check_files", json!({ "path": path })).is_ok());
+}
+
+#[test]
+fn fmt_files_are_relative_to_the_project_folder() {
+    let dir = project_folder("files-fmt-relative");
+    let page = first_page(&dir);
+    let text = std::fs::read_to_string(&page).unwrap();
+    std::fs::write(&page, text.replacen("\"section\": 5", "\"section\": 5.0", 1)).unwrap();
+    let name = format!("pages/{}", page.file_name().unwrap().to_string_lossy());
+    let done = call("fmt", json!({ "path": dir.display().to_string(), "files": name })).unwrap();
+    assert!(done.contains(&name), "{done}");
+}
+
+#[test]
+fn check_files_staged_sees_the_commit_not_the_working_copy() {
+    let dir = project_folder("files-staged-deletion");
+    let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&dir).args(args).status().unwrap().success(), "{args:?}");
+    git(&["init", "-q"]);
+    git(&["add", "-A"]);
+    let path = dir.display().to_string();
+    // A staged deletion of the client file breaks the unchanged files that use its number.
+    git(&["rm", "-q", "--cached", "data/clients/0.json"]);
+    let err = call("check_files", json!({ "path": path, "staged": true })).unwrap_err();
+    assert!(err.contains("has no client file"), "{err}");
+    // The file is still in the working copy, which is not what the commit holds; staged again it is.
+    git(&["add", "data/clients/0.json"]);
+    assert!(call("check_files", json!({ "path": path, "staged": true })).is_ok());
+}

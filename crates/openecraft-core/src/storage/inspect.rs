@@ -4,22 +4,23 @@
 //! parse and never need the project in memory.
 //!
 //! - [`format`] is the canonical text of a file ([`canonical::text`]): key order, one property per
-//!   line, ids as `"client.counter"`, whole numbers without `.0`. Fields that hold their default
-//!   stay (that needs the types).
+//!   line, ids as `"client.counter"`, whole numbers without `.0`. A file of a known record type (cables,
+//!   harnesses, devices, strips, plugs, PLC cards) is also read and written through its type, so
+//!   that fields that hold their default are left out; the other files keep them.
 //! - [`check`] finds the files that do not parse or do not match their types, ids that are malformed
 //!   or defined twice, references to objects that do not exist, client numbers without a client file
 //!   and records in the wrong file.
 //! - [`show`] and [`find_device`] print records with every id followed by the name it refers to.
 
-use super::{canonical, group, parts, Files, Index, INDEX, LAYOUT};
+use super::{canonical, group, parts, Files, Index, INDEX};
 use crate::model::harness::Harness;
 use crate::model::plugs::PlugData;
-use crate::model::{Cable, DeviceData, Page, PlcCard, StripData};
+use crate::model::{Cable, DeviceData, Page, Part, PlcCard, Project, StripData};
 use crate::objectid::client_of;
 use crate::storage::fs;
 use openecraft_i18n::tr_fmt;
 use serde::de::{DeserializeOwned, MapAccess, Visitor};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -85,10 +86,37 @@ pub fn read_folder(dir: &Path) -> Result<Files, String> {
     Ok(files)
 }
 
-/// The canonical text of a file; an error if it is not JSON.
-pub fn format(bytes: &[u8]) -> Result<Vec<u8>, String> {
+/// The file through its type: defaults left out. Pages are not here: their references to the structure
+/// are written by the project, not by the page alone., the text of the file as `canonical::file` writes it.
+/// `None` if the file has no type or does not match it, or the result would not be stable.
+fn through_type(path: &str, bytes: &[u8]) -> Option<Vec<u8>> {
+    fn round<T: Serialize + DeserializeOwned>(bytes: &[u8]) -> Option<Vec<u8>> {
+        let write = |bytes: &[u8]| canonical::file(&serde_json::from_slice::<T>(&canonical::plain(bytes)).ok()?).ok();
+        let once = write(bytes)?;
+        (write(&once)? == once).then_some(once)
+    }
+    let parts: Vec<&str> = path.split('/').collect();
+    match (parts[0], parts.get(1).copied(), parts.len()) {
+        ("data", Some("cables"), 3) if parts[2] != "order.json" => round::<BTreeMap<String, Cable>>(bytes),
+        ("data", Some("cables"), 4) => round::<Cable>(bytes),
+        ("data", Some("harnesses"), 3) if parts[2] != "order.json" => round::<BTreeMap<String, Harness>>(bytes),
+        ("data", Some("harnesses"), 4) => round::<Harness>(bytes),
+        ("data", Some("devices"), _) => round::<BTreeMap<String, DeviceData>>(bytes),
+        ("data", Some("strips"), _) => round::<BTreeMap<String, StripData>>(bytes),
+        ("data", Some("plugs"), _) => round::<BTreeMap<String, PlugData>>(bytes),
+        ("data", Some("plc_cards"), _) => round::<BTreeMap<String, PlcCard>>(bytes),
+        _ => None,
+    }
+}
+
+/// The canonical text of the file at `path` (relative to the project folder); an error if it is not
+/// JSON.
+pub fn format(path: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
     let text = std::str::from_utf8(bytes).map_err(|e| tr_fmt!("Not a valid project file: {}", e))?;
-    canonical::text(text).map(String::into_bytes)
+    match through_type(path, bytes) {
+        Some(typed) => Ok(typed),
+        None => canonical::text(text).map(String::into_bytes),
+    }
 }
 
 // ---- text positions
@@ -187,6 +215,22 @@ impl<'de> Deserialize<'de> for Entries {
     }
 }
 
+/// The project fields the index holds itself.
+#[derive(Deserialize)]
+struct IndexProject {
+    #[allow(dead_code)]
+    #[serde(default)]
+    project: Project,
+}
+
+/// A part file: the record is the `item`.
+#[derive(Deserialize)]
+struct PartFile {
+    #[allow(dead_code)]
+    #[serde(default)]
+    item: Part,
+}
+
 #[derive(Deserialize)]
 struct Client {
     #[allow(dead_code)]
@@ -266,7 +310,8 @@ impl Checker<'_> {
         // Ids are checked where the project's own objects are written.
         let ids = index || parts[0] == "pages" || (parts[0] == "data" && (parts.get(1).is_some_and(|k| GROUPS.contains(k)) || path == "data/structures.json"));
         if ids {
-            self.ids(path, text, &lines, index);
+            // Elsewhere an `id` can be a text of a record (a node of a harness is "N1").
+            self.ids(path, text, &lines, index || parts[0] == "pages");
         }
         if index {
             return self.index(path, bytes, text, &lines, &value);
@@ -274,8 +319,21 @@ impl Checker<'_> {
         match (parts[0], parts.get(1).copied()) {
             ("pages", _) if parts.len() == 2 => self.page(path, bytes, &parts[1][..parts[1].len() - 5], text, &lines),
             ("data", Some(kind)) if GROUPS.contains(&kind) && parts.len() == 3 => self.group(path, bytes, kind, parts[2], text, &lines),
+            ("data", Some(kind)) if GROUPS.contains(&kind) && parts.len() == 4 => {
+                let result = if kind == "cables" { typed::<Cable>(bytes) } else { typed::<Harness>(bytes) };
+                if let Err(e) = result {
+                    self.bad(path, &e);
+                }
+            }
             ("data", Some(kind)) if MAPS.contains(&kind) => self.map(path, bytes, kind, text, &lines),
-            ("data", Some("parts")) => self.part(path, &value, text, &lines),
+            ("data", Some(field)) if parts.len() == 2 && super::RULES.iter().any(|(n, r)| field.strip_suffix(".json") == Some(*n) && *r == super::Rule::Whole) => {
+                // The field alone, read as the project does; the wrapper has no line end.
+                let wrapped = [format!("{{\"{}\":", &field[..field.len() - 5]).as_bytes(), &plain, b"}"].concat();
+                if let Err(e) = serde_json::from_slice::<Project>(&wrapped) {
+                    self.bad(path, &e);
+                }
+            }
+            ("data", Some("parts")) => self.part(path, bytes, &value, text, &lines),
             ("data", Some("clients")) if parts.len() == 3 => {
                 if let Err(e) = typed::<Client>(bytes) {
                     self.bad(path, &e);
@@ -285,11 +343,14 @@ impl Checker<'_> {
         }
     }
 
-    fn ids(&mut self, path: &str, text: &str, lines: &Lines, index: bool) {
+    fn ids(&mut self, path: &str, text: &str, lines: &Lines, strict: bool) {
+        let index = path == INDEX_FILE || path == INDEX;
         for u in id_uses(text) {
             let line = lines.at(u.at);
             let Some(id) = u.id() else {
-                self.add(path, line, tr_fmt!("The ID {} is malformed: it is written client.counter, like 0.17", u.token));
+                if strict {
+                    self.add(path, line, tr_fmt!("The ID {} is malformed: it is written client.counter, like 0.17", u.token));
+                }
                 continue;
             };
             self.clients.entry(client_of(id)).or_insert_with(|| (path.to_string(), line));
@@ -310,8 +371,11 @@ impl Checker<'_> {
             Ok(index) => index,
             Err(e) => return self.bad(path, &e),
         };
-        if index.layout == 0 || index.layout > LAYOUT {
-            self.add(path, 1, tr_fmt!("The project was written by a newer version (file layout {})", index.layout));
+        if let Err(message) = super::check_layout(index.layout) {
+            self.add(path, 1, message);
+        }
+        if let Err(e) = typed::<IndexProject>(bytes) {
+            return self.bad(path, &e);
         }
         let from = text.find("\"pages\"").unwrap_or(0);
         for stem in &index.pages {
@@ -394,8 +458,15 @@ impl Checker<'_> {
         }
     }
 
-    fn part(&mut self, path: &str, value: &Value, text: &str, lines: &Lines) {
-        if path.ends_with("/order.json") || value.get("kind").and_then(Value::as_str) != Some("part") {
+    fn part(&mut self, path: &str, bytes: &[u8], value: &Value, text: &str, lines: &Lines) {
+        if path.ends_with("/order.json") {
+            return;
+        }
+        let current = value.get("kind").and_then(Value::as_str) == Some("part");
+        if let Err(e) = if current { typed::<PartFile>(bytes) } else { typed::<Part>(bytes) } {
+            return self.bad(path, &e);
+        }
+        if !current {
             return;
         }
         let Some(number) = value.get("key").and_then(Value::as_str) else {
@@ -496,7 +567,9 @@ fn annotate(text: &str, names: &BTreeMap<u64, String>) -> String {
             // A text of an object (a page named `4.1`) is not an id, whatever it looks like.
             let before = line[..start - 1].trim_end();
             let text = ["\"name\":", "\"tag\":", "\"text\":", "\"label\":", "\"description\":"].iter().any(|k| before.ends_with(k));
-            if let Some(id) = line.get(start..end).and_then(canonical::parse_id).filter(|_| !text) {
+            // A text that only looks like an id (a version `1.0`) is left alone unless it is an object or an `id`.
+            let known = |id: &u64| names.contains_key(id) || before.ends_with("\"id\":");
+            if let Some(id) = line.get(start..end).and_then(canonical::parse_id).filter(|id| !text && known(id)) {
                 notes.push(format!("{} = {}", name_of(id), names.get(&id).map_or("?", String::as_str)));
             }
             at = end + 1;
