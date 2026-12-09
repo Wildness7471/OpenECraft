@@ -1,5 +1,34 @@
 use super::*;
 
+/// Roadmap 3.25a: the graphics files of the split pages hold nothing a check or a report reads.
+#[test]
+fn analysis_equals_the_analysis_of_the_project_without_its_graphics_files() {
+    use openecraft_core::sample::{demo_project, EXAMPLES};
+    use openecraft_core::storage::{join, split};
+    let p = Plugins::new(Vec::<String>::new());
+    let analyse = |prj: &Project| {
+        let an = Analysis::build(prj);
+        // The revision overview lists the added and removed drawn objects (`revision::changes`): it
+        // reads the graphics, so a page is loaded whole for it.
+        let tables: Vec<String> = p.reports().filter(|r| r.name != "revision_overview").map(|r| format!("{}: {:?}", r.name, (r.run)(prj, &an))).collect();
+        (p.check(prj, &an), tables)
+    };
+    let mut graphics = 0;
+    for prj in [demo_project()].into_iter().chain(EXAMPLES.iter().take(3).map(|e| (e.build)())) {
+        let mut files = split(&prj).unwrap();
+        let drawn: Vec<String> = files.keys().filter(|k| k.ends_with(".graphics.json")).cloned().collect();
+        graphics += drawn.len();
+        drawn.iter().for_each(|k| drop(files.remove(k)));
+        let (bare, _) = join(&files).unwrap();
+        let (a, b) = (analyse(&bare), analyse(&prj));
+        for (x, y) in a.1.iter().zip(&b.1) {
+            assert!(x == y, "{}: {x:.300} vs {y:.300}", prj.info.name);
+        }
+        assert!(a == b, "{}: {:?} vs {:?}", prj.info.name, a.0, b.0);
+    }
+    assert!(graphics > 0);
+}
+
 #[test]
 fn a_direct_plugin_folder_is_loaded_instead_of_scanning_its_children() {
     let dir = std::env::temp_dir().join(format!("openecraft-direct-plugin-{}", std::process::id()));

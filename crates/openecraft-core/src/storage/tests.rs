@@ -44,8 +44,9 @@ fn sample_projects_round_trip() {
 fn pages_and_records_are_written_one_property_per_line() {
     let prj = demo_project();
     let files = split(&prj).unwrap();
-    for pg in &prj.pages {
-        let page: Page = serde_json::from_slice(&canonical::plain(&files[&format!("pages/{}.json", pg.id)])).unwrap();
+    let order: Vec<String> = prj.pages.iter().map(|pg| pg.id.to_string()).collect();
+    for (pg, page) in prj.pages.iter().zip(page::join(&files, &order).unwrap()) {
+        let page: Page = serde_json::from_str(page.get()).unwrap();
         assert_eq!(&page, pg);
     }
     let index: serde_json::Value = serde_json::from_slice(&canonical::plain(&files[INDEX])).unwrap();
@@ -75,7 +76,7 @@ fn pages_and_records_are_written_one_property_per_line() {
         let content = String::from_utf8(content.clone()).unwrap();
         assert!(content.ends_with("}\n") || content.ends_with("]\n"), "{path}");
         assert!(!content.ends_with("\n\n") && !content.contains('\r'), "{path}");
-        if path.starts_with("pages/") {
+        if path.starts_with("pages/") && !path.ends_with(".graphics.json") {
             assert!(content.starts_with("{\n  \"id\": \"0."), "{path}");
         }
     }
@@ -187,7 +188,7 @@ fn embedded_files_are_plain_files_stored_once() {
     for data in [base64_encode(b"%PDF-1.4 test"), base64_encode(b"png bytes"), base64_encode(b"logo bytes")] {
         assert!(files.iter().all(|(_, content)| !String::from_utf8_lossy(content).contains(&data)));
     }
-    assert!(text(&files, &format!("pages/{}.json", prj.pages.last().unwrap().id)).contains(&format!("\"data\": \"file:{}\"", pdf.0)));
+    assert!(text(&files, &format!("pages/{}.graphics.json", prj.pages.last().unwrap().id)).contains(&format!("\"data\": \"file:{}\"", pdf.0)));
 
     let (back, _) = join(&files).unwrap();
     assert_eq!(back.pages.last().unwrap().document.as_ref().unwrap().bytes().unwrap(), b"%PDF-1.4 test");

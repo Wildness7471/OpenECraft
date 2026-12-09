@@ -4,7 +4,8 @@
 //!
 //! ```text
 //! project.oecp                  index: layout version, page order, small settings
-//! pages/<page id>.json          one file per page
+//! pages/<page id>.json          one file per page: what the analysis reads
+//! pages/<page id>.graphics.json what is only drawn (only if the page has any)
 //! data/<field>/<x>/<key>.json   one file per record (devices, parts, cables, …),
 //!                               in 16 folders (`x`) so that none grows too large
 //! data/<field>/order.json       order of the records of a list
@@ -26,6 +27,7 @@ pub mod folder;
 pub mod fs;
 pub mod library;
 pub mod merge;
+mod page;
 
 use crate::archive::{self, Conversion};
 use crate::document::{base64_encode, Document};
@@ -237,9 +239,11 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
                 for pg in &prj.pages {
                     let name = format!("{PAGES}/{}.json", pg.id);
                     if before.get(&pg.id).is_some_and(|was| unchanged(pg, was)) {
+                        // The graphics file of a page left out is as the one before has it.
+                        kept.pages.insert(page::graphics_of(&name));
                         kept.pages.insert(name);
                     } else {
-                        files.insert(name, structure_refs::pages_scope(|| canonical::file(pg))?);
+                        files.extend(structure_refs::pages_scope(|| page::files(pg, &name))?);
                     }
                     index.pages.push(pg.id.to_string());
                 }
@@ -467,7 +471,7 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
     check_layout(index.layout)?;
     let mut project = index.project;
     if !project.contains_key(PAGES) {
-        project.insert(PAGES.into(), raw(&join_list(files, PAGES, &index.pages, false)?));
+        project.insert(PAGES.into(), raw(&page::join(files, &index.pages)?));
     }
     for (field, rule) in RULES {
         let folder = format!("data/{field}");
@@ -566,7 +570,10 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
     out.next_id = prj.next_id.max(from.next_id);
     // The pages in the order of the side the index is from; each page from the side
     // its file is from. A page whose file they removed is gone.
-    let foreign = |id: u64| names.contains(&format!("{PAGES}/{id}.json"));
+    let foreign = |id: u64| {
+        let file = format!("{PAGES}/{id}.json");
+        names.contains(&page::graphics_of(&file)) || names.contains(&file)
+    };
     let of = |side: &Project, id: u64| side.pages.iter().find(|pg| pg.id == id).cloned();
     let mut pages: Vec<Page> = Vec::new();
     // The pages of our side name their identifiers by the rows of `prj`: a rename made elsewhere
