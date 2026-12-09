@@ -29,8 +29,10 @@ State on 2026-12-03.
 | 3.25 PR 6 | #134 | `perf/storage-bench` | Merged: the storage benchmark at 500 and 2,000 pages (5,000 past the time limit), today's split files and the kind-block prototype at groups of 1, 16, 64 and 256; table in `docs/architecture/storage.md` |
 | 3.28 | #135 | `feat/client-numbers` | Merged. Review fixes: the counter record saved after every folder commit (editor and CLI), old folders start client 0 at a random slot above `next_id.json` as `scatter_ids` did, renumbering covers `device_ids`. Open: nothing calls `renumber_unpushed` yet (clash on open needs `verify --repair` until 3.29/3.31) |
 | 3.30 | #136 | `feat/fs-layer` | Merged: plan 3.25 PR 0: `storage::fs::FileSystem` with `Disk` and `Memory`; stores, layout, archive and workcopy go through it; a conventions test keeps `std::fs` out. OPFS, Android, iOS later |
-| 3.25a PR 1 | #137 | `feat/canonical-writer` | Queued (d3fb17cf), train under way: one property per line, defaults left out, ids as "client.counter", BLAKE3 hashes, `LAYOUT` 2 (a layout 1 folder is rewritten whole on its first commit; one-line layout 1 files keep text ids). `API_VERSION` 2: plugins get no keys at their default (docs/plugins.md). Benchmark re-run not done (disk) |
-| 3.25a PR 2 | #138 | `feat/page-graphics` | Building: each page as an engineering file and, when needed, a graphics file |
+| 3.25a PR 1 | #137 | `feat/canonical-writer` | Merged: one property per line, defaults left out, ids as "client.counter", BLAKE3 hashes, `LAYOUT` 2 (a layout 1 folder is rewritten whole on its first commit; one-line layout 1 files keep text ids). `API_VERSION` 2: plugins get no keys at their default (docs/plugins.md). Benchmark re-run not done (disk) |
+| 3.25a PR 2 | #138 | `feat/page-graphics` | Ready, not queued: owner decision open (question 4). Two readers need the page whole (`revision_overview`, the check "Project languages"); the PR names them as exceptions to the plan's rule (a field any check reads is engineering), marked proposed |
+| 3.25a PR 3 | #139 | `feat/group-records` | Building: cables and harnesses in group files by ID, merge driver per record |
+| 3.25a PR 4 | #140 | `feat/part-files` | Claimed; built after #139 |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 
 ## Next (README, "What each lane takes next")
