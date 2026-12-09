@@ -95,6 +95,28 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   fusiona los archivos como texto y escribe en ellos ambas versiones; un archivo así se
   nombra al abrir el proyecto: tome una versión (`git checkout --ours` o `--theirs`) y
   configure el controlador.
+- **Las herramientas de archivos** leen los archivos de una carpeta de proyecto, no el
+  proyecto abierto, y también funcionan en un clon del proyecto (`--path` indica la
+  carpeta; por defecto, la carpeta con `project.json` en la carpeta actual o por encima).
+  `fmt` reescribe los archivos en la forma canónica (orden de las claves, una propiedad
+  por línea, IDs como `client.counter`) sin cambiar su significado, para archivos
+  editados a mano o por un agente; es idempotente, y `--dry_run` solo falla si un
+  archivo difiere. `check_files` informa `archivo:línea: mensaje` de los archivos que no
+  se pueden leer o no corresponden a su tipo, los IDs mal formados o duplicados (también
+  un ID en un archivo de grupo y en un archivo propio), las remisiones a objetos que no
+  existen, los números de cliente sin archivo de cliente en `data/clients` y los
+  registros en el archivo equivocado (un archivo de artículo cuyo nombre no corresponde
+  a su número); falla si encuentra un problema. `show_file --file pages/105.json`
+  muestra un archivo con cada ID seguido del nombre de su objeto, y `find_device --tag
+  =PLANT+CAB1-K1` muestra el archivo y la línea del registro del dispositivo y de sus
+  símbolos. Para rechazar un commit con archivos rotos, ponga la comprobación del índice
+  de git en `.git/hooks/pre-commit`:
+
+  ```bash
+  #!/bin/sh
+  openecraft-cli check_files --staged
+  ```
+
 - **Identificadores de los objetos nuevos.** Cada copia de un proyecto dividido empieza los
   identificadores de sus objetos nuevos en un lugar aleatorio por encima de los
   identificadores en uso, para que dos personas que añaden objetos en sus ramas no les den

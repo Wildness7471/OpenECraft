@@ -23,10 +23,10 @@ pub(crate) fn file<T: Serialize>(value: &T) -> Result<Vec<u8>, String> {
 }
 
 /// The canonical form of JSON text that is canonical or hand written: an id written as text is
-/// what it says.
-#[cfg(test)]
-pub(crate) fn text(json: &str) -> Result<String, String> {
-    render(json, false)
+/// what it says. In a file of one line ([`plain`] reads its `id` texts as texts) it is a text, and
+/// gets the escape when it reads as an id.
+pub fn text(json: &str) -> Result<String, String> {
+    render(json, !json.trim_end().contains('\n'))
 }
 
 /// `typed`: the text comes from a type, so an `id` that is text and reads as an id of an object
