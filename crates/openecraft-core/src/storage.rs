@@ -28,6 +28,7 @@ pub mod fs;
 pub mod group;
 pub mod library;
 pub mod merge;
+pub mod parts;
 
 use crate::archive::{self, Conversion};
 use crate::document::{base64_encode, Document};
@@ -73,6 +74,8 @@ enum Rule {
     List(&'static str),
     /// A list of records with an `id`, grouped by id into files ([`group`]).
     Group,
+    /// A list of parts, one file each, named by the part number ([`parts`]).
+    Parts,
     /// One file.
     Whole,
 }
@@ -97,7 +100,7 @@ const RULES: &[(&str, Rule)] = &[
     // Read from folders of earlier versions (the counter of client 0), never written.
     ("next_id", Rule::Whole),
     ("page_templates", Rule::Whole),
-    ("parts", Rule::List("number")),
+    ("parts", Rule::Parts),
     ("pct_loops", Rule::Whole),
     ("plc", Rule::Whole),
     ("plc_cards", Rule::Map),
@@ -184,10 +187,11 @@ pub fn pages_stale(index: Option<&[u8]>, structures: Option<&[u8]>, base: &Proje
     stored.unwrap_or_default() != base.complete().structures.segments
 }
 
-/// The record files of cables and harnesses as folders of earlier versions have them (one file per
+/// The record files of cables, harnesses and parts as folders of earlier versions have them (one file per
 /// record): a project read from them is written in groups by its first commit, which removes them.
 pub fn legacy_paths(prj: &Project) -> Vec<String> {
-    group::legacy_paths("cables", prj.cables.iter().map(|c| c.id)).chain(group::legacy_paths("harnesses", prj.harnesses.iter().map(|h| h.id))).collect()
+    let records = group::legacy_paths("cables", prj.cables.iter().map(|c| c.id)).chain(group::legacy_paths("harnesses", prj.harnesses.iter().map(|h| h.id)));
+    records.chain(parts::legacy_paths(prj.parts.iter().map(|p| p.number.as_str()))).collect()
 }
 
 /// The files of cables and harnesses alone in one file; one of them may be left over from a record that
@@ -290,6 +294,15 @@ pub fn split_placed(prj: &Project, last: Option<&Project>, upgrade: bool, known:
                 None => None,
             },
             Rule::Group => match group::split(&raw, &folder, group::size_of(&prj.extra, field), known) {
+                Some((mut records, order)) => {
+                    if !order.is_empty() {
+                        records.insert(format!("{folder}/{ORDER}.json"), canonical::file(&order)?);
+                    }
+                    Some(records)
+                }
+                None => None,
+            },
+            Rule::Parts => match parts::split(&raw) {
                 Some((mut records, order)) => {
                     if !order.is_empty() {
                         records.insert(format!("{folder}/{ORDER}.json"), canonical::file(&order)?);
@@ -527,6 +540,12 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
                     let order_file = format!("{folder}/{ORDER}.json");
                     let order: Vec<String> = if files.contains_key(&order_file) { parse(files, &order_file)? } else { Vec::new() };
                     let list = group::join(files, &folder, &order)?;
+                    (!list.is_empty()).then(|| raw(&list))
+                }
+                Rule::Parts => {
+                    let order_file = format!("{folder}/{ORDER}.json");
+                    let order: Vec<String> = if files.contains_key(&order_file) { parse(files, &order_file)? } else { Vec::new() };
+                    let list = parts::join(files, &order)?;
                     (!list.is_empty()).then(|| raw(&list))
                 }
                 Rule::Whole => None,

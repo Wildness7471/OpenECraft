@@ -19,8 +19,9 @@ fn extracting_and_restoring_gives_the_files_of_the_project_again() {
     let files = storage::split(&prj).unwrap();
     let mut moved = files.clone();
     let from = extract(&mut moved).unwrap();
-    assert!(from.iter().any(|p| p.starts_with("data/parts/")) && moved.keys().any(|p| is_file(p)));
-    assert!(!moved.keys().any(|p| p.starts_with("data/parts/")));
+    // The parts stay in `data/parts/` (`storage::parts`).
+    assert!(!from.iter().any(|p| p.starts_with("data/parts/")) && moved.keys().any(|p| is_file(p)));
+    assert!(moved.keys().any(|p| p.starts_with("data/parts/")) && !moved.keys().any(|p| p.starts_with("library/general/part/")));
     // The same bytes under every extraction.
     let mut again = files.clone();
     extract(&mut again).unwrap();
