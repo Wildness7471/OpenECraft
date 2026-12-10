@@ -23,6 +23,7 @@ pub enum Cmd {
     Save,
     SaveAs,
     SaveAsSplit,
+    SaveAsNewProject,
     SaveAsProjectTemplate,
     ShareLink,
     CloseProject,
@@ -528,6 +529,8 @@ pub static ALL: &[Def] = &[
     d(C::SaveAs, "save_as", tr_const!("Save as…"), I::SaveAs).keys("Ctrl+Shift+S"),
     d(C::SaveAsSplit, "save_as_split", tr_const!("Save as split project…"), I::SaveAs)
         .tip(tr_const!("A folder with one small file per page, device and part instead of one project file, for version control such as git")),
+    d(C::SaveAsNewProject, "save_as_new_project", tr_const!("Save as new project…"), I::SaveAs)
+        .tip(tr_const!("Saves a copy as a project folder with a project ID of its own: it is no longer the same project as this one, for example for a second plant built from this one")),
     d(C::SaveAsProjectTemplate, "save_as_project_template", tr_const!("Save as project template…"), I::Template)
         .tip(tr_const!("Saves the project without revisions, baselines, review and wiring marks as a template for new projects, in the templates folder beside the bundled ones")),
     d(C::ShareLink, "share_link", tr_const!("Copy share link"), I::Copy)
