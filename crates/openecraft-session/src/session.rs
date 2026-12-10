@@ -102,6 +102,9 @@ pub struct Session {
     saved: Option<u64>,
     /// File the project was opened from or saved to.
     pub file_name: Option<String>,
+    /// The project folder was copied by hand from this one and still has its project ID
+    /// ([`Session::renew_project_id`] or [`Session::keep_project_id`] answers it).
+    pub copied_from: Option<std::path::PathBuf>,
     /// The files of a split project as they were when it was opened or last saved:
     /// a save writes what differs from them and leaves what another program changed.
     pub tracked: Option<Tracked>,
@@ -261,13 +264,40 @@ fn track(prj: &mut Project, file_name: Option<&str>) -> Option<Tracked> {
     Some(Tracked::unknown(index))
 }
 
+/// The folder a project folder was copied by hand from (`layout::recognize`).
+fn copy_of(file_name: Option<&str>) -> Option<std::path::PathBuf> {
+    let manifest = std::path::Path::new(file_name.filter(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f)))?);
+    match openecraft_core::store::layout::recognize(manifest) {
+        openecraft_core::store::layout::Origin::Copy { from } => Some(from),
+        openecraft_core::store::layout::Origin::Here => None,
+    }
+}
+
 impl Session {
+    /// Gives the project folder, a hand-made copy, a new project ID (the offer of
+    /// [`Session::copied_from`]); returns the ID.
+    pub fn renew_project_id(&mut self) -> Result<String, String> {
+        let manifest = self.file_name.as_deref().map(std::path::Path::new).filter(|p| self.copied_from.is_some() && openecraft_core::store::layout::is_manifest(p)).ok_or_else(|| openecraft_i18n::tr("The project folder is not a copy of another one").to_string())?;
+        let id = openecraft_core::store::layout::renew_id(manifest)?;
+        self.copied_from = None;
+        Ok(id)
+    }
+
+    /// Keeps the project ID of a folder found to be a copy: it is the same project.
+    pub fn keep_project_id(&mut self) {
+        if let Some(manifest) = self.file_name.as_deref().filter(|p| self.copied_from.is_some() && openecraft_core::store::layout::is_manifest(std::path::Path::new(p))) {
+            openecraft_core::store::layout::keep_here(std::path::Path::new(manifest));
+        }
+        self.copied_from = None;
+    }
+
     /// Opens `prj` (normalised) on its first schematic page; it counts as saved. Its
     /// analysis is built in the background like that of a project opened later (the
     /// project at the start of the app, restored from the last session).
     pub fn new(mut prj: Project, file_name: Option<String>) -> Session {
         prj.normalize();
         let tracked = track(&mut prj, file_name.as_deref());
+        let copied_from = copy_of(file_name.as_deref());
         let history = History::new(&prj);
         let saved = Some(history.state());
         let page = first_schematic(&prj);
@@ -290,6 +320,7 @@ impl Session {
             committed_legacy: 0,
             saved,
             file_name,
+            copied_from,
             tracked,
             newer: None,
             stored: None,
@@ -337,6 +368,7 @@ impl Session {
             }
             None => track(self.prj.legacy_mut(), file_name.as_deref()),
         };
+        self.copied_from = copy_of(file_name.as_deref());
         self.file_name = file_name;
         self.newer = None;
         self.attach_store();

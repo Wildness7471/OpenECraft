@@ -176,6 +176,15 @@ fn key_of(project: &str) -> String {
     project.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect()
 }
 
+/// Carries the record of project `old` over to project `new` (a folder given a new project ID).
+pub fn rekey(old: &str, new: &str) {
+    let Some(settings) = settings_dir() else { return };
+    let dir = settings.join("clients");
+    if let Ok(bytes) = fs::read(dir.join(format!("{}.json", key_of(old)))) {
+        let _ = fs::write(dir.join(format!("{}.json", key_of(new))), bytes);
+    }
+}
+
 impl WorkCopy {
     /// The client of this computer in `folder`, a project folder with the project ID
     /// `project`; `settings` is the settings folder of the computer.

@@ -31,6 +31,8 @@ pub struct Session {
     /// The format of the newer version that wrote the file the project was read from:
     /// the project is never written (this version would stamp it with its own format).
     newer: Option<u32>,
+    /// The project folder was copied by hand from this folder and still has its project ID (`renew_project_id`).
+    pub copied_from: Option<PathBuf>,
     pub server: Server,
     pub vault: Vault,
     /// Built-in plugins; the command line adds the external ones (see `main`).
@@ -66,6 +68,7 @@ impl Session {
             history: None,
             queries: QueryDb::default(),
             newer: None,
+            copied_from: None,
             server,
             vault,
             plugins,
@@ -133,6 +136,7 @@ impl Session {
         prj.normalize();
         self.rows_checked = false;
         self.newer = None;
+        self.copied_from = None;
         if path.as_deref().is_some_and(|p| folder::is_index(p) || layout::is_manifest(p)) {
             prj.claim_client(path.as_deref().filter(|p| layout::is_manifest(p)));
         }
@@ -170,6 +174,10 @@ impl Session {
         // Saving writes a project file, not the archive.
         let file = (!is_archive).then(|| PathBuf::from(path));
         self.replace(prj, file);
+        self.copied_from = match layout::is_manifest(Path::new(path)).then(|| layout::recognize(Path::new(path))) {
+            Some(layout::Origin::Copy { from }) => Some(from),
+            _ => None,
+        };
         if is_archive {
             // Counts as saved: only changes made after opening are refused.
             self.saved = self.project.clone();
@@ -177,6 +185,17 @@ impl Session {
         }
         self.newer = conv.newer().then_some(conv.from);
         Ok(conv)
+    }
+
+    /// Answers the offer of [`Session::copied_from`]: a new project ID for the folder (`renew`), or the shared ID kept.
+    pub fn answer_copy(&mut self, renew: bool) -> Result<Option<String>, String> {
+        let manifest = self.path.clone().filter(|p| self.copied_from.is_some() && layout::is_manifest(p)).ok_or_else(|| tr("The project folder is not a copy of another one").to_string())?;
+        self.copied_from = None;
+        if renew {
+            return layout::renew_id(&manifest).map(Some);
+        }
+        layout::keep_here(&manifest);
+        Ok(None)
     }
 
     /// Marks the project as read from a file of a newer version (when it was not opened by [`Session::open`]).
@@ -202,6 +221,10 @@ impl Session {
             None => tr("The project has no file yet: pass a path").to_string(),
         };
         let path = path.map(PathBuf::from).or_else(|| self.path.clone()).ok_or_else(no_file)?;
+        if self.path.as_ref() != Some(&path) {
+            // The offer of a copied folder is for that folder, not for the file saved to.
+            self.copied_from = None;
+        }
         if layout::is_manifest(&path) {
             // A new manifest makes a folder of its own: `create` refuses one with other files in it.
             let (path, saved) = if path.is_file() {

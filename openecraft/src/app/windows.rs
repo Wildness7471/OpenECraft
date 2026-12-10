@@ -154,6 +154,7 @@ impl App {
         self.pick_folder_window(ctx);
         self.remove_layout_window(ctx);
         self.export_form_window(ctx);
+        self.copied_folder_window(ctx);
         self.import_form_window(ctx);
         self.save_layout_window(ctx);
         self.project_properties_window(ctx);

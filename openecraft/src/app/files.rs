@@ -143,6 +143,48 @@ impl App {
         self.saved(ctx, result.map(Some));
     }
 
+    /// Saves the project as a new project: a project folder that does not exist yet, with a
+    /// project ID of its own (a save over a project folder keeps its ID).
+    pub(super) fn save_as_new_project(&mut self, ctx: &egui::Context) {
+        if let Err(e) = self.session.refuse_write() {
+            return self.notify_warning(ctx, e);
+        }
+        let ext = openecraft_core::store::layout::EXT;
+        let Some(path) = self.io.pick_save(&self.save_name(ext), (tr("OpenECraft project"), ext)) else { return };
+        let path = openecraft_core::store::layout::place(std::path::Path::new(&path));
+        if path.is_file() {
+            return self.notify_warning(ctx, tr_fmt!("{} is a project already: choose a new folder, a new project needs a project folder of its own", io::short_name(&path.display().to_string())));
+        }
+        let result = self.write_project_as(path.display().to_string());
+        self.saved(ctx, result.map(Some));
+    }
+
+    /// The window that offers a project folder copied by hand a new project ID.
+    pub(super) fn copied_folder_window(&mut self, ctx: &egui::Context) {
+        let Some(from) = self.session.copied_from.clone() else { return };
+        let (window, esc) = self.dialogs.window(ctx, tr("Copied project folder"), "copied_folder", None);
+        let (mut renew, mut keep) = (false, false);
+        window.collapsible(false).resizable(false).show(ctx, |ui| {
+            ui.label(tr_fmt!("This project folder looks like a copy of {}: both have the same project ID, and everything that goes by the ID takes them for one project.", from.display()));
+            ui.label(tr("Give this folder a new project ID unless it is the same project, for example moved or restored from a backup."));
+            ui.horizontal(|ui| {
+                renew = ui.button(tr("New project ID")).clicked();
+                keep = ui.button(tr("Keep the ID")).clicked();
+            });
+        });
+        if renew {
+            match self.session.renew_project_id() {
+                Ok(_) => self.notify_ok(ctx, tr("The project folder has a new project ID")),
+                Err(e) => self.notify_error(ctx, e),
+            }
+        } else if keep {
+            self.session.keep_project_id();
+        } else if esc {
+            // Not answered: asked again at the next open.
+            self.session.copied_from = None;
+        }
+    }
+
     /// File name suggested for saving with this extension: the one of the file, or
     /// one made from the project name.
     fn save_name(&self, ext: &str) -> String {
@@ -178,6 +220,7 @@ impl App {
                     self.session.prj.legacy_mut().claim_client(folder.then(|| std::path::Path::new(&path)));
                 }
                 self.session.file_name = Some(path.clone());
+                self.session.copied_from = None;
                 self.session.mark_saved();
                 // A project folder takes every change from now on.
                 self.session.attach_store();
