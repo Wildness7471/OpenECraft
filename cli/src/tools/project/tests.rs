@@ -206,3 +206,21 @@ fn copy_tree(from: &std::path::Path, to: &std::path::Path) {
         }
     }
 }
+
+#[test]
+fn the_offer_of_a_copy_ends_when_it_is_saved_elsewhere() {
+    let dir = temp_dir("project-copied-saved");
+    let a = dir.join("a").join("a.oecproj");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": a.to_str().unwrap() })).unwrap();
+    run(&mut s, "open_project", json!({ "path": a.to_str().unwrap() })).unwrap();
+    copy_tree(a.parent().unwrap(), &dir.join("copy"));
+    let b = dir.join("copy").join("a.oecproj");
+    assert!(run(&mut s, "open_project", json!({ "path": b.to_str().unwrap() })).unwrap().get("warning").is_some());
+    // A project file is no project folder: its content is never taken for a manifest.
+    let file = dir.join("c.oec");
+    run(&mut s, "save_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    assert!(run(&mut s, "renew_project_id", json!({})).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+}

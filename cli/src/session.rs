@@ -189,7 +189,7 @@ impl Session {
 
     /// Answers the offer of [`Session::copied_from`]: a new project ID for the folder (`renew`), or the shared ID kept.
     pub fn answer_copy(&mut self, renew: bool) -> Result<Option<String>, String> {
-        let manifest = self.path.clone().filter(|_| self.copied_from.is_some()).ok_or_else(|| tr("The project folder is not a copy of another one").to_string())?;
+        let manifest = self.path.clone().filter(|p| self.copied_from.is_some() && layout::is_manifest(p)).ok_or_else(|| tr("The project folder is not a copy of another one").to_string())?;
         self.copied_from = None;
         if renew {
             return layout::renew_id(&manifest).map(Some);
@@ -221,6 +221,10 @@ impl Session {
             None => tr("The project has no file yet: pass a path").to_string(),
         };
         let path = path.map(PathBuf::from).or_else(|| self.path.clone()).ok_or_else(no_file)?;
+        if self.path.as_ref() != Some(&path) {
+            // The offer of a copied folder is for that folder, not for the file saved to.
+            self.copied_from = None;
+        }
         if layout::is_manifest(&path) {
             // A new manifest makes a folder of its own: `create` refuses one with other files in it.
             let (path, saved) = if path.is_file() {

@@ -277,7 +277,7 @@ impl Session {
     /// Gives the project folder, a hand-made copy, a new project ID (the offer of
     /// [`Session::copied_from`]); returns the ID.
     pub fn renew_project_id(&mut self) -> Result<String, String> {
-        let manifest = self.file_name.as_deref().map(std::path::Path::new).filter(|_| self.copied_from.is_some()).ok_or_else(|| openecraft_i18n::tr("The project folder is not a copy of another one").to_string())?;
+        let manifest = self.file_name.as_deref().map(std::path::Path::new).filter(|p| self.copied_from.is_some() && openecraft_core::store::layout::is_manifest(p)).ok_or_else(|| openecraft_i18n::tr("The project folder is not a copy of another one").to_string())?;
         let id = openecraft_core::store::layout::renew_id(manifest)?;
         self.copied_from = None;
         Ok(id)
@@ -285,7 +285,7 @@ impl Session {
 
     /// Keeps the project ID of a folder found to be a copy: it is the same project.
     pub fn keep_project_id(&mut self) {
-        if let Some(manifest) = self.file_name.as_deref().filter(|_| self.copied_from.is_some()) {
+        if let Some(manifest) = self.file_name.as_deref().filter(|p| self.copied_from.is_some() && openecraft_core::store::layout::is_manifest(std::path::Path::new(p))) {
             openecraft_core::store::layout::keep_here(std::path::Path::new(manifest));
         }
         self.copied_from = None;

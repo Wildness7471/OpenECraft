@@ -163,13 +163,13 @@ impl App {
     pub(super) fn copied_folder_window(&mut self, ctx: &egui::Context) {
         let Some(from) = self.session.copied_from.clone() else { return };
         let (window, esc) = self.dialogs.window(ctx, tr("Copied project folder"), "copied_folder", None);
-        let (mut renew, mut keep) = (false, esc);
+        let (mut renew, mut keep) = (false, false);
         window.collapsible(false).resizable(false).show(ctx, |ui| {
             ui.label(tr_fmt!("This project folder looks like a copy of {}: both have the same project ID, and everything that goes by the ID takes them for one project.", from.display()));
             ui.label(tr("Give this folder a new project ID unless it is the same project, for example moved or restored from a backup."));
             ui.horizontal(|ui| {
                 renew = ui.button(tr("New project ID")).clicked();
-                keep = ui.button(tr("Keep the ID")).clicked() || esc;
+                keep = ui.button(tr("Keep the ID")).clicked();
             });
         });
         if renew {
@@ -179,6 +179,9 @@ impl App {
             }
         } else if keep {
             self.session.keep_project_id();
+        } else if esc {
+            // Not answered: asked again at the next open.
+            self.session.copied_from = None;
         }
     }
 
