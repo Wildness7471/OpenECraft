@@ -1,12 +1,12 @@
 {
  "bench": {
-  "analysis": 2686.6007999999997,
+  "analysis": 2618.5258,
   "analysis after a change of one page": 2503.7774,
-  "checks (one after the other)": 18456.730799999998,
-  "checks (parallel)": 12911.6456,
-  "checks after a change of one page": 92457.8906,
+  "checks (one after the other)": 18133.0408,
+  "checks (parallel)": 12479.8584,
+  "checks after a change of one page": 92061.537,
   "clamp_wires": 50.0,
-  "connections": 2204.5362,
+  "connections": 2197.366,
   "devices": 50.0,
   "field": 50.0,
   "fluid_and_process": 50.0,
@@ -20,15 +20,15 @@
   "open_wire_ends": 50.0,
   "panel wiring": 50.0,
   "revision": 50.0,
-  "routing": 56.1532,
+  "routing": 55.204,
   "short_circuit": 50.0,
-  "simulation_motions": 2665.0814,
-  "simulation_program": 2730.5153999999998,
-  "simulation_scenarios": 12392.7682,
+  "simulation_motions": 2603.2246,
+  "simulation_program": 2723.2518,
+  "simulation_scenarios": 12227.498000000001,
   "single_line": 50.0,
   "structure": 127.2246,
   "terminal_strips_and_plc": 50.0,
-  "twin_ferrules": 234.4172
+  "twin_ferrules": 233.7162
  },
  "machines": {
   "A": {
@@ -152,10 +152,20 @@
    "lane": "A",
    "sha": "ac4c04d9f4d6f53d96669945f2d8671fc656bd07"
   },
+  "feat/page-graphics": {
+   "at": 1796927077.7736602,
+   "lane": "C",
+   "sha": "8dbdd3fb967447e06f96a6f5d196bf8d08b2ccec"
+  },
   "feat/part-files": {
    "at": 1796817346.8841007,
    "lane": "C",
    "sha": "131896101acf4f12ca821d5d35f8c264e783aec6"
+  },
+  "feat/project-ids": {
+   "at": 1796927077.773662,
+   "lane": "C",
+   "sha": "dd1f085af9593e820b3580a2f220fe3678fc2cb7"
   },
   "feat/prop-arrangement-library": {
    "at": 1796251050.0374372,
@@ -394,6 +404,9 @@
   "9b4feee6d691f09b49eea89213bd2624c5d204d5": {
    "at": 1796806016.3059516
   },
+  "9ca34dbce86753197b0360462acbfeae0d9bd692": {
+   "at": 1796927077.773663
+  },
   "9ca5751ee17edcd1c832d3c7b5960a2c56a3c9b7": {
    "at": 1796260368.235299
   },
@@ -461,20 +474,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/page-graphics": {
-   "at": 1796832912.7810216,
-   "lane": "C",
-   "on": {},
-   "sha": "8dbdd3fb967447e06f96a6f5d196bf8d08b2ccec"
-  },
-  "feat/project-ids": {
-   "at": 1796913604.0125794,
-   "lane": "C",
-   "on": {},
-   "sha": "dd1f085af9593e820b3580a2f220fe3678fc2cb7"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
