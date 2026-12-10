@@ -483,10 +483,6 @@
    "lane": "B"
   }
  },
- "train": {
-  "lane": "C",
-  "run": "de9827176668",
-  "seen": 1796833155.2829797
- },
+ "train": null,
  "version": 1
 }
