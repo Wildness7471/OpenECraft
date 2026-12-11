@@ -9,7 +9,7 @@ where, and why it differs where it does. It answers three questions over the lif
 
 ## OpenECraft first
 
-OpenECraft is designed from its own principles ([target-architecture.md](../target-architecture.md#principles)): hidden
+OpenECraft is designed from its own principles ([target-architecture.md](../architecture/README.md#principles)): hidden
 IDs beneath the names users see, every change an operation, a project folder with readable files, a format language for
 block properties, co-authoring. EPLAN's behaviour is the reference for what users expect to be able to do, not for how
 to store or compute it. A row where EPLAN works differently is not a gap to copy: it records how OpenECraft does the

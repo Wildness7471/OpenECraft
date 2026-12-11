@@ -1,7 +1,7 @@
 # EPLAN structure reference
 
 How EPLAN structures its objects, function definitions, symbols, pages and connection points, collected once so that
-the design of OpenECraft's object model, its default numbering scheme ([target-architecture.md](../target-architecture.md))
+the design of OpenECraft's object model, its default numbering scheme ([target-architecture.md](../architecture/README.md))
 and the EPLAN importers do not have to look it up again.
 
 | | |

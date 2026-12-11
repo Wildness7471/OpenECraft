@@ -8,8 +8,11 @@
 # The screen recording of the website (docs/website.md)
 /website/tour.webm
 /website/tour.jpg
+/website/pages.tsv
 /.idea/
 /.claude/worktrees/
 # Local parts server databases
 parts-db.json
 *.tmp
+# Python caches (docs/roadmap/tools)
+__pycache__/
