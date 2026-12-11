@@ -327,7 +327,7 @@ fn part_file(dir: &Path) -> String {
 }
 
 fn disk(dir: &Path) -> BTreeMap<String, Vec<u8>> {
-    walk(dir).iter().map(|p| (rel_path(dir, p), std::fs::read(p).unwrap())).collect()
+    walk(dir).iter().map(|p| (rel_path(dir, p), p)).filter(|(r, _)| !r.starts_with(".session/")).map(|(r, p)| (r, std::fs::read(p).unwrap())).collect()
 }
 
 /// Makes the folder look as an older version wrote it: the items in the data files.

@@ -823,7 +823,22 @@ impl App {
                     self.session.file_name = Some(loaded.name.clone());
                     self.web_target = Some(io::WebTarget::File { handle, archive: is_archive });
                 }
-                self.notify_ok(ctx, note);
+                let path = std::path::Path::new(&loaded.name);
+                let outside = if openecraft_core::store::layout::is_manifest(path) { openecraft_core::store::layout::changed_outside(path) } else { Vec::new() };
+                if outside.is_empty() {
+                    self.notify_ok(ctx, note);
+                } else {
+                    // Files changed by a pull or a merge: the project data check runs at once.
+                    let v = openecraft_core::verify::verify_with(&self.session.prj, &openecraft_analysis::checked_analysis(&self.session.prj));
+                    let hint = tr_fmt!(
+                        "{} files were changed outside the app since the last save (a pull or a merge). Project data check: {} errors, {} warnings (Verify project in the Projects window).",
+                        outside.len(),
+                        v.count(openecraft_core::issue::Severity::Error) + v.check_errors,
+                        v.count(openecraft_core::issue::Severity::Warning) + v.check_warnings
+                    );
+                    self.projects_ui.result = Some(v);
+                    self.notify_warning(ctx, format!("{note}\n{hint}"));
+                }
             }
             Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
         }

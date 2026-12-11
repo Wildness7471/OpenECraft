@@ -24,7 +24,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+mod integrity;
 mod origin;
+pub use integrity::{backups, changed_outside, damaged};
 pub use origin::{keep_here, project_id, recognize, renew_id, Origin};
 
 pub const EXT: &str = "oecproj";
@@ -206,6 +208,10 @@ impl ProjectFolder {
                 items.insert(rel, content);
             }
         }
+        let problems = integrity::damaged(files.iter().chain(&items));
+        if !problems.is_empty() {
+            return Err(integrity::refusal(&problems));
+        }
         library::restore(&mut files, &items)?;
         let named = format!("\"{FILE_REF}{EMBEDDED}");
         let mut wanted = BTreeSet::new();
@@ -226,7 +232,11 @@ impl ProjectFolder {
             }
         }
         remember(&self.manifest_path, seen);
-        storage::join(&files).map(|(project, conversion)| Loaded { project, conversion })
+        let loaded = storage::join(&files).map(|(project, conversion)| Loaded { project, conversion })?;
+        // Best effort: a folder that cannot be written (read only) is still opened.
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let _ = integrity::daily(self, &loaded.project, now, env!("CARGO_PKG_VERSION"));
+        Ok(loaded)
     }
 
     /// Makes the folder hold `prj`. A file another program changed since the project
@@ -289,6 +299,7 @@ impl ProjectFolder {
             write_atomic(&self.manifest_path, json.as_bytes())?;
             saved.changed += 1;
         }
+        integrity::record(dir, &seen);
         remember(&self.manifest_path, seen);
         Ok(saved)
     }
@@ -332,6 +343,7 @@ impl ProjectFolder {
                 saved.foreign += 1;
             }
         }
+        integrity::record(dir, &seen);
         remember(&self.manifest_path, seen);
         Ok(saved)
     }

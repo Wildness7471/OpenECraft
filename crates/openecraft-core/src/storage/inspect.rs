@@ -18,7 +18,7 @@ use crate::model::plugs::PlugData;
 use crate::model::{Cable, DeviceData, Page, Part, PlcCard, Project, StripData};
 use crate::objectid::client_of;
 use crate::storage::fs;
-use openecraft_i18n::tr_fmt;
+use openecraft_i18n::{tr, tr_fmt};
 use serde::de::{DeserializeOwned, MapAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -239,6 +239,12 @@ struct Client {
 
 // ---- check
 
+/// The first line (from 1) with a conflict marker of git: a merge left half done. No line
+/// of a JSON file can begin so, whatever the text.
+pub fn conflict_line(text: &str) -> Option<usize> {
+    text.lines().position(|l| l.starts_with("<<<<<<< ") || l.starts_with(">>>>>>> ") || l == "=======").map(|i| i + 1)
+}
+
 /// The problems of the files, by file and line.
 pub fn check(files: &Files) -> Vec<Finding> {
     let mut c = Checker { files, out: Vec::new(), defined: BTreeMap::new(), refs: Vec::new(), clients: BTreeMap::new(), parts: BTreeMap::new(), tags: BTreeMap::new(), names: BTreeSet::new(), sizes: BTreeMap::new() };
@@ -299,6 +305,9 @@ impl Checker<'_> {
         let Ok(text) = std::str::from_utf8(bytes) else {
             return self.add(path, 0, tr_fmt!("Not a valid project file: {}", "UTF-8"));
         };
+        if let Some(line) = conflict_line(text) {
+            return self.add(path, line, tr("A merge was left unfinished (conflict marker)").to_string());
+        }
         let lines = Lines::of(text);
         let plain = canonical::plain(bytes);
         let value: Value = match serde_json::from_slice(&plain) {
