@@ -67,3 +67,111 @@ fn a_property_arrangement_is_a_library_file_of_its_own() {
     restore(&mut back, &library).unwrap();
     assert!(storage::join(&back).unwrap().0 == prj);
 }
+
+/// A project with an item of every kind of the library, with keys a file system refuses.
+fn with_every_kind() -> crate::model::Project {
+    use crate::model::{forms::Form, panel::PanelMacro, properties::ReplacementTable, props::Scheme, symlib::UserSymbol};
+    let mut prj = demo_project();
+    prj.symbols.push(UserSymbol { key: "user:a/b".into(), name: "S".into(), ..Default::default() });
+    prj.forms.title_blocks.push(Form { name: "TB: 1".into(), ..Default::default() });
+    prj.forms.frames.push(serde_json::from_str(r#"{"name": "F*1"}"#).unwrap());
+    prj.forms.schemes.push(serde_json::from_str(r#"{"name": "Scheme?"}"#).unwrap());
+    prj.layout.macros.push(PanelMacro { name: "motors/direct_on_line/3_kw".into(), ..Default::default() });
+    prj.property_db.schemes.push(Scheme { name: "CON".into(), ..Default::default() });
+    prj.property_db.functions.push(serde_json::from_str(r#"{"key": "1.10.20/a", "name": "Contact"}"#).unwrap());
+    prj.property_db.properties.push(serde_json::from_str(r#"{"id": 65536, "key": "user.\"x\"", "name": "X"}"#).unwrap());
+    prj.property_db.replacements.push(ReplacementTable { name: "colours|1".into(), ..Default::default() });
+    prj.electrical.rule_sets.push(serde_json::from_str(r#"{"id": "client/1", "name": "Client"}"#).unwrap());
+    prj.page_templates.push(serde_json::from_str(r#"{"name": "Motor <3>"}"#).unwrap());
+    prj
+}
+
+const KIND_NAMES: [&str; 12] = ["part", "symbol", "title_block", "plot_frame", "macro", "report_scheme", "property_scheme", "function_definition", "property", "table", "rule_set", "page_template"];
+
+/// The item files (library and parts) of the project with IDs from a counter, and the other files.
+fn split_library(prj: &crate::model::Project) -> (Files, Files) {
+    let mut files = storage::split(prj).unwrap();
+    extract(&mut files).unwrap();
+    let mut ids = 0;
+    keep_ids(&mut files, &|_| None, &mut || {
+        ids += 1;
+        format!("0194f3a2-7c10-7{ids:03x}-8000-000000000000")
+    })
+    .unwrap();
+    files.into_iter().partition(|(p, _)| is_file(p) || p.starts_with("data/parts/"))
+}
+
+#[test]
+fn every_kind_is_a_file_of_its_own_that_loads_again() {
+    let prj = with_every_kind();
+    let (items, rest) = split_library(&prj);
+    for kind in KIND_NAMES {
+        let at = if kind == "part" { "data/parts/".to_string() } else { format!("library/general/{kind}/") };
+        let file = items.keys().find(|p| p.starts_with(&at) && !p.ends_with("/order.json")).unwrap_or_else(|| panic!("{kind}: {:?}", items.keys().collect::<Vec<_>>()));
+        let envelope: Envelope = serde_json::from_slice(&plain(&items[file])).unwrap();
+        assert_eq!(envelope.kind, kind);
+        assert!(is_uuid7(&envelope.id), "{kind}: {}", envelope.id);
+        assert!(!file.rsplit('/').next().unwrap().contains(['*', '?', ':', '"', '<', '>', '|']), "{file}");
+    }
+    let mut back = rest;
+    let (library, parts): (Files, Files) = items.into_iter().partition(|(p, _)| is_file(p));
+    back.extend(parts);
+    restore(&mut back, &library).unwrap();
+    assert!(storage::join(&back).unwrap().0 == prj);
+}
+
+#[test]
+fn keys_that_a_file_system_refuses_keep_their_exact_text_inside() {
+    let mut prj = demo_project();
+    let keys = ["CON", "a/b:c*?\"", "Key", "key", "x.", "NUL.txt"];
+    for key in keys {
+        prj.property_db.functions.push(serde_json::from_str(&format!(r#"{{"key": {}}}"#, serde_json::to_string(key).unwrap())).unwrap());
+    }
+    let (items, rest) = split_library(&prj);
+    let names: Vec<&String> = items.keys().filter(|p| p.starts_with("library/general/function_definition/") && !p.ends_with("/order.json")).collect();
+    assert_eq!(names.len(), 6);
+    // Two keys that differ only in case never share a file, also on a case-insensitive file system.
+    assert_eq!(names.iter().map(|n| n.to_lowercase()).collect::<BTreeSet<_>>().len(), 6, "{names:?}");
+    assert!(names.iter().all(|n| !n.rsplit('/').next().unwrap().contains(['*', '?', ':', '"', '/'])));
+    let found: BTreeSet<String> = names.iter().map(|p| serde_json::from_slice::<Envelope>(&plain(&items[*p])).unwrap().key).collect();
+    assert_eq!(found, keys.map(String::from).into());
+    let mut back = rest;
+    let (library, parts): (Files, Files) = items.into_iter().partition(|(p, _)| is_file(p));
+    back.extend(parts);
+    restore(&mut back, &library).unwrap();
+    assert!(storage::join(&back).unwrap().0 == prj);
+}
+
+#[test]
+fn ids_are_uuid_version_7_and_a_known_id_is_kept() {
+    let ids: BTreeSet<String> = (0..50u64).map(|i| uuid7(1_700_000_000_000 + i, i * 7919, i * 104_729)).collect();
+    assert_eq!(ids.len(), 50);
+    assert_eq!(uuid7(0x0194_f3a2_7c10, 0xabc, 0), "0194f3a2-7c10-7abc-8000-000000000000");
+    assert!(ids.iter().all(|id| is_uuid7(id)));
+    assert!(!is_uuid7("0194f3a2-7c10-4000-8000-000000000000") && !is_uuid7(&"a".repeat(32)));
+    let prj = with_every_kind();
+    let (first, _) = split_library(&prj);
+    // Written again over the files on disk: the IDs stay and the minter is not asked.
+    let mut again = storage::split(&prj).unwrap();
+    extract(&mut again).unwrap();
+    keep_ids(&mut again, &|p| first.get(p).cloned(), &mut || panic!("minted")).unwrap();
+    let again: Files = again.into_iter().filter(|(p, _)| first.contains_key(p)).collect();
+    assert_eq!(again, first);
+}
+
+#[test]
+fn an_id_derived_from_the_key_is_replaced_once() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let derived = files.clone();
+    let mut once = files.clone();
+    keep_ids(&mut once, &|p| derived.get(p).cloned(), &mut || uuid7(1_700_000_000_000, 5, 6)).unwrap();
+    let envelopes = |files: &Files| -> Vec<Envelope> {
+        files.iter().filter(|(p, _)| (is_file(p) || p.starts_with("data/parts/")) && !p.ends_with("order.json")).map(|(_, c)| serde_json::from_slice(&plain(c)).unwrap()).collect()
+    };
+    assert!(envelopes(&once).iter().all(|e| is_uuid7(&e.id)));
+    let mut twice = files;
+    keep_ids(&mut twice, &|p| once.get(p).cloned(), &mut || panic!("minted")).unwrap();
+    assert_eq!(twice, once);
+}

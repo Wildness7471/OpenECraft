@@ -45,7 +45,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   --condition` la cambian ([plantillas de proyecto](features/schematic.md#plantillas-de-proyecto)).
 - Una **carpeta de proyecto** `Name.oecproj` guarda el proyecto como archivos legibles: el
   archivo `Name.oecproj` (nombre, formato de archivo, ID del proyecto, normas),
-  `project.json` (el índice) con las carpetas `pages` y `data` (archivos JSON, uno por página y registro), `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe y macro en `library/general/<kind>/`). Indique un
+  `project.json` (el índice) con las carpetas `pages` y `data` (archivos JSON, uno por página y registro), `documents`, `models` y `library` (un archivo por símbolo, macro, cajetín, marco, esquema de informe, disposición de propiedades, definición de función, propiedad de usuario, tabla de sustitución, juego de reglas y plantilla de página en `library/general/<kind>/`). Indique un
   archivo `.oecproj` como `--project` o `path`: cada comando que cambia el proyecto escribe
   de inmediato los archivos modificados, así que no hay nada que guardar.
   `convert_project --format oecproj` escribe una, `--format oecz` la empaqueta con sus

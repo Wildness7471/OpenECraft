@@ -354,11 +354,11 @@ fn library_items_are_files_with_stable_bytes() {
     assert!(!library_files(&dir).iter().any(|f| f.starts_with("library/general/part/")) && dir.join("data/parts").is_dir());
     let forms = std::fs::read_to_string(dir.join("data/forms.json")).unwrap();
     assert!(!forms.contains("title_blocks") && !forms.contains("TB1"));
-    // The envelope: fixed order of the keys, one value per line.
+    // The envelope: the canonical order of the keys, one value per line.
     let item = files.iter().find(|f| f.starts_with("library/general/title_block/")).unwrap();
     let text = std::fs::read_to_string(dir.join(item)).unwrap();
     let keys: Vec<&str> = text.lines().filter(|l| l.starts_with("  \"")).map(|l| l.trim().split('"').nth(1).unwrap()).collect();
-    assert_eq!(keys, ["format", "id", "kind", "standard", "key", "name", "item"]);
+    assert_eq!(keys, ["id", "name", "format", "kind", "standard", "key", "item"]);
     assert!(text.lines().count() > 10 && text.ends_with("}\n"));
     // Reload equal (also the order of the title blocks); a repeated save changes nothing.
     let before = disk(&dir);
@@ -536,6 +536,7 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     let prj = with_items();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(FOLDER_LAYOUT, 3);
     assert_eq!(storage::LAYOUT, 2, "the split and archive formats share the version of the folder");
     let path = dir.join(format!("{}.oecproj", file_stem(&prj.info.name)));
     // A folder written before the library files is still read and gets the new version with them.
@@ -706,4 +707,37 @@ fn part_files_keep_their_names_on_the_disk() {
     assert_eq!((saved.changed, saved.foreign), (0, 0));
     assert!(folder.load().unwrap().project == prj);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn every_library_kind_is_stable_under_a_repeated_save_and_keeps_its_ids() {
+    let dir = temp_dir("every-kind").join("plant");
+    let mut prj = with_items();
+    prj.property_db.functions.push(serde_json::from_str(r#"{"key": "1.10/a", "name": "Contact"}"#).unwrap());
+    prj.property_db.properties.push(serde_json::from_str(r#"{"id": 65536, "key": "user.x", "name": "X"}"#).unwrap());
+    prj.electrical.rule_sets.push(serde_json::from_str(r#"{"id": "client/1", "name": "Client"}"#).unwrap());
+    prj.page_templates.push(serde_json::from_str(r#"{"name": "Motor"}"#).unwrap());
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    for kind in ["function_definition", "property", "rule_set", "page_template", "title_block"] {
+        assert!(library_files(&dir).iter().any(|f| f.starts_with(&format!("library/general/{kind}/"))), "{kind}");
+    }
+    let before = disk(&dir);
+    assert!(folder.load().unwrap().project == prj);
+    // Saved again, also from a folder opened again: the same bytes, the same IDs.
+    assert_eq!(folder.save(&prj).unwrap().changed, 0);
+    assert_eq!(disk(&dir), before);
+    let reopened = ProjectFolder::open(&folder.manifest_path).unwrap();
+    reopened.save(&prj).unwrap();
+    assert_eq!(disk(&dir), before);
+    // An edit keeps the ID of the item file and of the part file.
+    let id_of = |path: &str| -> String { serde_json::from_slice::<serde_json::Value>(&std::fs::read(dir.join(path)).unwrap()).unwrap()["id"].as_str().unwrap().to_string() };
+    let function = library_files(&dir).into_iter().find(|f| f.starts_with("library/general/function_definition/")).unwrap();
+    let part = part_file(&dir);
+    let ids = (id_of(&function), id_of(&part));
+    let mut edited = prj.clone();
+    edited.property_db.functions[0].name = "Changed".into();
+    edited.parts[0].description.push_str(" (edited)");
+    folder.save(&edited).unwrap();
+    assert_eq!((id_of(&function), id_of(&part)), ids);
+    assert!(folder.load().unwrap().project == edited);
 }

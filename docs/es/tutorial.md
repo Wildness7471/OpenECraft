@@ -36,7 +36,7 @@ pasos siguientes se pueden probar en él.
   dispositivo y artículo, de modo que un cambio solo toca los archivos a los que afecta.
 - El primer *Archivo › Guardar* de un proyecto nuevo escribe, en la versión de escritorio, una **carpeta de proyecto** `Name.oecproj` (la carpeta contiene el archivo `Name.oecproj` con el nombre, el formato
   de archivo, el ID del proyecto y las normas, `project.json` (el índice) con las carpetas `pages` y `data` (un archivo JSON por página y registro), la carpeta `documents` para los archivos incrustados, `models` y, cuando el proyecto las
-  usa, `library` con un archivo por artículo, símbolo, cajetín, marco, esquema de informe y macro en
+  usa, `library` con un archivo por símbolo, macro, cajetín, marco, esquema de informe, disposición de propiedades, definición de función, propiedad de usuario, tabla de sustitución, juego de reglas y plantilla de página en
   `library/general/<kind>/`). Después, una carpeta de proyecto se guarda con cada cambio, también al deshacer y rehacer: ya no hay nada que guardar, y *Archivo › Guardar como…* escribe una
   carpeta nueva. *Archivar proyecto…* (`.oecz`) empaqueta la carpeta, con sus archivos
   `library`, en un solo archivo para enviar. Límites: los archivos de `library`, `documents` y `models` se escriben uno tras otro, un fallo entre medias puede dejar una mezcla; conserve una copia o use git. Las filas del proyecto son archivos JSON, así que git muestra cada cambio; un `.gitignore` omite `journal/`, `.cache/`, `.session/`, `.save/`, `.lock`, `output/` y `backup.oecz`, y un `.gitattributes` deja intactos los finales de línea. Un `project.oecdb` de una compilación anterior se ignora. La versión web conserva su archivo único.
