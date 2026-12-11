@@ -28,7 +28,8 @@
   "single_line": 50.0,
   "structure": 127.2246,
   "terminal_strips_and_plc": 50.0,
-  "twin_ferrules": 233.7162
+  "twin_ferrules": 233.7162,
+  "wires": 50.0
  },
  "machines": {
   "A": {
@@ -151,6 +152,11 @@
    "at": 1796779233.6164234,
    "lane": "C",
    "sha": "10c84dac8e196e3e1405dd035f269625413208c3"
+  },
+  "feat/library-files": {
+   "at": 1796969580.3486693,
+   "lane": "C",
+   "sha": "ed7aded3c84cf1adaa18183d33a7d35b88f04ea2"
   },
   "feat/no-legacy-op": {
    "at": 1796308745.5846744,
@@ -373,6 +379,9 @@
   "3f1ca5f09219d08fad251d2b308e00e467335f17": {
    "at": 1796418031.7800107
   },
+  "4a9883349e9e441b950f4a147092551add8910c1": {
+   "at": 1796969580.34867
+  },
   "57114f281250a8af8a1459b198c07420a9c0692e": {
    "at": 1796365167.6212404
   },
@@ -482,14 +491,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/library-files": {
-   "at": 1796967863.0725224,
-   "lane": "C",
-   "on": {},
-   "sha": "ed7aded3c84cf1adaa18183d33a7d35b88f04ea2"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
