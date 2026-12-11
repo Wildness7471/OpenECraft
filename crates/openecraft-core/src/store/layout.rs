@@ -184,7 +184,11 @@ impl ProjectFolder {
     /// Gives the library files the ID of the file that is on disk for the same key, a new one otherwise.
     fn keep_ids(&self, files: &mut Files) -> Result<(), String> {
         let dir = self.dir();
-        library::keep_ids(files, &|name| fs::read(dir.join(disk_name(name))).ok(), &mut library::uuid7)
+        let mut mint = || {
+            let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
+            library::uuid7(ms, workcopy::random(), workcopy::random())
+        };
+        library::keep_ids(files, &|name| fs::read(dir.join(disk_name(name))).ok(), &mut mint)
     }
 
     /// The project of the folder; the files it was read from are remembered for

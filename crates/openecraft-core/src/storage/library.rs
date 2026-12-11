@@ -206,10 +206,8 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
     Ok(moved)
 }
 
-/// A UUIDv7 text: 48 bits of Unix milliseconds, then random bits.
-pub fn uuid7() -> String {
-    let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
-    let (a, b) = (crate::workcopy::random(), crate::workcopy::random());
+/// A UUIDv7 text: 48 bits of Unix milliseconds `ms`, then the random bits `a` and `b`.
+pub fn uuid7(ms: u64, a: u64, b: u64) -> String {
     format!("{:08x}-{:04x}-7{:03x}-{:04x}-{:012x}", ms >> 16, ms & 0xffff, a & 0xfff, 0x8000 | ((a >> 12) & 0x3fff), b & 0xffff_ffff_ffff)
 }
 

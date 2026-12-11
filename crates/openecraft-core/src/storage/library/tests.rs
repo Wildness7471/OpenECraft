@@ -144,8 +144,9 @@ fn keys_that_a_file_system_refuses_keep_their_exact_text_inside() {
 
 #[test]
 fn ids_are_uuid_version_7_and_a_known_id_is_kept() {
-    let ids: BTreeSet<String> = (0..50).map(|_| uuid7()).collect();
+    let ids: BTreeSet<String> = (0..50u64).map(|i| uuid7(1_700_000_000_000 + i, i * 7919, i * 104_729)).collect();
     assert_eq!(ids.len(), 50);
+    assert_eq!(uuid7(0x0194_f3a2_7c10, 0xabc, 0), "0194f3a2-7c10-7abc-8000-000000000000");
     assert!(ids.iter().all(|id| is_uuid7(id)));
     assert!(!is_uuid7("0194f3a2-7c10-4000-8000-000000000000") && !is_uuid7(&"a".repeat(32)));
     let prj = with_every_kind();
@@ -165,7 +166,7 @@ fn an_id_derived_from_the_key_is_replaced_once() {
     extract(&mut files).unwrap();
     let derived = files.clone();
     let mut once = files.clone();
-    keep_ids(&mut once, &|p| derived.get(p).cloned(), &mut uuid7).unwrap();
+    keep_ids(&mut once, &|p| derived.get(p).cloned(), &mut || uuid7(1_700_000_000_000, 5, 6)).unwrap();
     let envelopes = |files: &Files| -> Vec<Envelope> {
         files.iter().filter(|(p, _)| (is_file(p) || p.starts_with("data/parts/")) && !p.ends_with("order.json")).map(|(_, c)| serde_json::from_slice(&plain(c)).unwrap()).collect()
     };
