@@ -1,12 +1,12 @@
 {
  "bench": {
-  "analysis": 2618.5258,
+  "analysis": 2570.2075999999997,
   "analysis after a change of one page": 2503.7774,
   "checks (one after the other)": 18133.0408,
   "checks (parallel)": 12479.8584,
   "checks after a change of one page": 92061.537,
   "clamp_wires": 50.0,
-  "connections": 2197.366,
+  "connections": 2131.9642,
   "devices": 50.0,
   "field": 50.0,
   "fluid_and_process": 50.0,
@@ -20,7 +20,7 @@
   "open_wire_ends": 50.0,
   "panel wiring": 50.0,
   "revision": 50.0,
-  "routing": 55.204,
+  "routing": 53.3474,
   "short_circuit": 50.0,
   "simulation_motions": 2603.2246,
   "simulation_program": 2723.2518,
@@ -61,6 +61,11 @@
    "at": 1796806016.3059506,
    "lane": "C",
    "sha": "d3fb17cff6ea957ccca5078bc49c75d44f119be6"
+  },
+  "feat/check-on-open": {
+   "at": 1796965841.250218,
+   "lane": "C",
+   "sha": "c560c12e9cead9dc2f715666a73001cf6c5e4f29"
   },
   "feat/client-numbers": {
    "at": 1796793939.5605497,
@@ -398,6 +403,9 @@
   "8e01ef4a42f237d9169febc58c8e15fa7c337516": {
    "at": 1796293905.322491
   },
+  "9141fedeffff2d8442dbf31c48d3d5943bc71023": {
+   "at": 1796965841.2502203
+  },
   "93506be65f0c96b89f97d15004b6f87413ee47b4": {
    "at": 1796316920.9840274
   },
@@ -474,14 +482,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/check-on-open": {
-   "at": 1796963682.3901093,
-   "lane": "C",
-   "on": {},
-   "sha": "c560c12e9cead9dc2f715666a73001cf6c5e4f29"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
