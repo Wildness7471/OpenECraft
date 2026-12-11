@@ -32,9 +32,14 @@ struct State {
 
 /// The problems of the JSON files (`project.json`, `pages/`, `data/`, `library/`), one text
 /// each, naming the file and for conflict markers the line.
-pub fn damaged(files: &Files) -> Vec<String> {
+pub fn damaged<'a>(files: impl IntoIterator<Item = (&'a String, &'a Vec<u8>)>) -> Vec<String> {
     let mut found = Vec::new();
-    for (name, content) in files.iter().filter(|(n, _)| n.ends_with(".json")) {
+    for (name, content) in files {
+        // The index is read under the name of the split format.
+        let name = if name == storage::INDEX { INDEX_FILE } else { name.as_str() };
+        if !name.ends_with(".json") {
+            continue;
+        }
         let Ok(text) = std::str::from_utf8(content) else {
             found.push(tr_fmt!("{}: not valid text (UTF-8)", name));
             continue;
@@ -44,7 +49,7 @@ pub fn damaged(files: &Files) -> Vec<String> {
         } else {
             match serde_json::from_str::<serde_json::Value>(text) {
                 Err(e) => found.push(tr_fmt!("{}: not valid JSON ({})", name, e)),
-                Ok(v) if !v.is_object() && (name == storage::INDEX || name.starts_with("pages/")) => found.push(tr_fmt!("{}: expected a JSON object", name)),
+                Ok(v) if !v.is_object() && (name == INDEX_FILE || name.starts_with("pages/")) => found.push(tr_fmt!("{}: expected a JSON object", name)),
                 Ok(_) => {}
             }
         }

@@ -198,7 +198,7 @@ impl ProjectFolder {
                 items.insert(rel, content);
             }
         }
-        let problems = integrity::damaged(&files.iter().chain(&items).map(|(n, c)| (n.clone(), c.clone())).collect());
+        let problems = integrity::damaged(files.iter().chain(&items));
         if !problems.is_empty() {
             return Err(integrity::refusal(&problems));
         }

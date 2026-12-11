@@ -25,6 +25,16 @@ fn conflict_markers_are_named_with_file_and_line_and_refuse_the_load() {
 }
 
 #[test]
+fn conflict_markers_in_the_index_are_named() {
+    let (manifest, folder) = folder("index");
+    let index = folder_of(&manifest).join(INDEX_FILE);
+    let text = std::fs::read_to_string(&index).unwrap();
+    std::fs::write(&index, format!("<<<<<<< HEAD\n{text}=======\n{text}>>>>>>> other\n")).unwrap();
+    let err = folder.load().err().unwrap();
+    assert!(err.contains(&format!("{INDEX_FILE}, line 1")), "{err}");
+}
+
+#[test]
 fn broken_json_and_a_wrong_shape_are_named() {
     let (manifest, folder) = folder("broken");
     let dir = folder_of(&manifest);
