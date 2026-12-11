@@ -268,3 +268,12 @@ fn check_accepts_graphics_files_and_finds_one_without_its_page() {
     let found = messages(&files);
     assert!(found.contains(&format!("{graphics}:1: The record refers to {page}, which does not exist")), "{found:?}");
 }
+
+#[test]
+fn check_names_the_line_of_a_conflict_marker() {
+    let mut files = cable_project();
+    let part = files.keys().find(|p| p.starts_with("data/parts/GEN/")).unwrap().clone();
+    files.insert(part.clone(), format!("{{\n<<<<<<< HEAD\n{}=======\n>>>>>>> theirs\n", text(&files, &part)).into_bytes());
+    let found = messages(&files);
+    assert!(found.contains(&format!("{part}:2: A merge was left unfinished (conflict marker)")), "{found:?}");
+}
