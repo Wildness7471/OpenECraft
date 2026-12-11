@@ -33,12 +33,12 @@ State on 2026-12-03.
 | 3.25a PR 2 | #138 | `feat/page-graphics` | Merged (63cbfecc) |
 | 3.25a PR 3 | #139 | `feat/group-records` | Merged: cables and harnesses in group files by ID (16 per file, 64 KB out, 48 KB back), merge driver per record; a stale own file is removed on commit. Open: `group::join` keeps a duplicate id silently (own file wins) |
 | 3.25a PR 4 | #140 | `feat/part-files` | Merged: parts in `data/parts/<prefix>/<rest>.json` in the library's file format; a prefix with a lower-case letter gets `~` + 8 hex of its hash (one folder per case on NTFS), a trailing dot or space is hex-escaped (`%2E`, `%20`; the plan's `%` prefix left the space). Open: name check of part files (PR 7) |
-| 3.25a PR 6 | #142 | `perf/split-bench` | Paused (7affb7b4, draft): benchmark takes `OEC_PAGES` / `OEC_DEVICES` / `OEC_GROUP`, devices filled with properties. Measured on Windows, local disk, 500 pages: first save 7.0 s today vs 0.9 s (group 16) / 0.5 s (group 256) prototype. Not done: 2,000 and 5,000 pages, review, results in storage.md; Linux and network share not available here |
+| 3.25a PR 6 | #142 | `perf/split-bench` | Building again (2,000 and 5,000 pages; was paused at 7affb7b4): benchmark takes `OEC_PAGES` / `OEC_DEVICES` / `OEC_GROUP`, devices filled with properties. Measured on Windows, local disk, 500 pages: first save 7.0 s today vs 0.9 s (group 16) / 0.5 s (group 256) prototype. Not done: 2,000 and 5,000 pages, review, results in storage.md; Linux and network share not available here |
 | 3.25a PR 7 | #141 | `feat/file-tools` | Merged: `fmt`, `check` (`--staged` reads the whole git index), `show_file`, `find_device`; check reports a duplicate id in a group and an own file. Open: `fmt` drops defaults only in cables, harnesses, devices, strips, plugs and PLC cards; pages, part files and `data/<field>.json` keep the text-canonical form (a page alone cannot write its structure references). The editor's hook install waits for 3.29 |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 | 3.18 | #143 | `feat/project-ids` | Merged (4638b55a) |
-| 3.17a | #144 | `feat/check-on-open` | Reviewed, in the train at c560c12e |
-| 3.4 | #145 | `feat/library-files` | Building |
+| 3.17a | #144 | `feat/check-on-open` | Merged (9c3859c4) |
+| 3.4 PR 1 | #145 | `feat/library-files` | In the train at ed7aded3: file model, symbols, macros, title blocks, plot frames, report schemes, arrangements, function definitions, user properties, tables, rule sets, page templates (layout 3). Left: layers, plot styles, forms, dictionaries |
 
 ## Next (README, "What each lane takes next")
 
