@@ -482,10 +482,10 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
     Ok(())
 }
 
-/// Version of the folder format: 2 once `library/` holds files (an older version
-/// would ignore them and overwrite their items with stale ones), as `storage::LAYOUT` is since the
-/// files are written one property per line (`storage::canonical`).
-const FOLDER_LAYOUT: u32 = 2;
+/// Version of the folder format: 3 once `library/` holds files (a build of layout 2 would
+/// ignore them, read the project without those items and overwrite them with stale ones
+/// on its next save); `storage::LAYOUT` (2) is the version of the split and archive formats.
+const FOLDER_LAYOUT: u32 = 3;
 
 fn layout_of<'a>(names: impl IntoIterator<Item = &'a String>) -> u32 {
     if names.into_iter().any(|n| library::is_file(n)) { FOLDER_LAYOUT } else { storage::LAYOUT }

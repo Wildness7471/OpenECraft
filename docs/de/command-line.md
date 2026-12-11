@@ -45,7 +45,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `set_template_parameter`, `set_template_formula` und `set_page --condition` ändern sie
   ([Projektvorlagen](features/schematic.md#projektvorlagen)).
 - Ein **Projektordner** `Name.oecproj` hält das Projekt als lesbare Dateien: die Datei
-  `Name.oecproj` (Name, Dateiformat, Projekt-ID, Normen), `project.json` (der Index) mit den Ordnern `pages` und `data` (JSON-Dateien, eine je Seite und Datensatz), `documents`, `models` und `library` (eine Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema und Makro in `library/general/<kind>/`). Geben Sie eine
+  `Name.oecproj` (Name, Dateiformat, Projekt-ID, Normen), `project.json` (der Index) mit den Ordnern `pages` und `data` (JSON-Dateien, eine je Seite und Datensatz), `documents`, `models` und `library` (eine Datei je Symbol, Makro, Schriftfeld, Plotrahmen, Auswertungsschema, Eigenschaftenanordnung, Funktionsdefinition, Benutzereigenschaft, Ersetzungstabelle, Regelsatz und Seitenvorlage in `library/general/<kind>/`). Geben Sie eine
   `.oecproj`-Datei als `--project` oder `path` an: Jeder Befehl, der das Projekt ändert,
   schreibt die geänderten Dateien sofort, es gibt also nichts zu speichern.
   `convert_project --format oecproj` schreibt einen, `--format oecz` packt ihn mit seinen

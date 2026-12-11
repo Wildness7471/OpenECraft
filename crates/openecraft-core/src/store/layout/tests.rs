@@ -536,6 +536,7 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     let prj = with_items();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(FOLDER_LAYOUT, 3);
     assert_eq!(storage::LAYOUT, 2, "the split and archive formats share the version of the folder");
     let path = dir.join(format!("{}.oecproj", file_stem(&prj.info.name)));
     // A folder written before the library files is still read and gets the new version with them.

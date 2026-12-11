@@ -36,7 +36,7 @@ ci-dessous peuvent y être essayées.
 - Le premier *Fichier › Enregistrer* d'un nouveau projet écrit, dans la version de bureau, un **dossier de projet** `Name.oecproj`
   (le dossier contient le fichier `Name.oecproj` avec le nom, le format de fichier,
   l'ID du projet et les normes, `project.json` (l'index) avec les dossiers `pages` et `data` (un fichier JSON par page et enregistrement), le dossier `documents` pour les fichiers intégrés, `models` et, dès que le projet les utilise, `library` avec
-  un fichier par article, symbole, cartouche, cadre, schéma de rapport et macro dans `library/general/<kind>/`).
+  un fichier par symbole, macro, cartouche, cadre, schéma de rapport, disposition de propriétés, définition de fonction, propriété utilisateur, table de remplacement, jeu de règles et modèle de page dans `library/general/<kind>/`).
   Ensuite, un dossier de projet est enregistré à chaque modification, y compris annuler et rétablir : il n'y a plus rien à enregistrer, et *Fichier › Enregistrer sous…* écrit un
   nouveau dossier. *Archiver le projet…* (`.oecz`) emballe le dossier, avec ses fichiers
   `library`, dans un seul fichier à envoyer. Limites : les fichiers de `library`, `documents` et `models` sont écrits l'un après l'autre, un plantage entre deux peut laisser un mélange ; gardez une copie ou utilisez git. Les lignes du projet sont des fichiers JSON, git montre donc chaque modification ; un `.gitignore` laisse de côté `journal/`, `.cache/`, `.session/`, `.save/`, `.lock`, `output/` et `backup.oecz`, et un `.gitattributes` garde les fins de ligne. Un `project.oecdb` d'une version antérieure est ignoré. La version web garde son fichier unique.
