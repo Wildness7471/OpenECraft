@@ -823,7 +823,13 @@ impl App {
                     self.session.file_name = Some(loaded.name.clone());
                     self.web_target = Some(io::WebTarget::File { handle, archive: is_archive });
                 }
-                self.notify_ok(ctx, note);
+                let outside = openecraft_core::store::layout::changed_outside(std::path::Path::new(&loaded.name));
+                if outside.is_empty() {
+                    self.notify_ok(ctx, note);
+                } else {
+                    let hint = tr_fmt!("{} files were changed outside the app since the last save (a pull or a merge): run Verify project in the Projects window.", outside.len());
+                    self.notify_warning(ctx, format!("{note}\n{hint}"));
+                }
             }
             Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
         }

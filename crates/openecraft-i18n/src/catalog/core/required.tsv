@@ -41,6 +41,7 @@ A letter code has the letters A to Z only: {}	Ein Kennbuchstabe besteht nur aus 
 A level is at least {} mm high	Eine Ebene ist mindestens {} mm hoch	Un niveau a au moins {} mm de haut	Un nivel tiene al menos {} mm de altura
 A link joins building entries of two different rooms	Eine Verbindung verbindet Gebäudeeinführungen zweier verschiedener Räume	Une liaison relie les entrées de bâtiment de deux pièces différentes	Un enlace une entradas de edificio de dos salas distintas
 A link joins two building entries	Eine Verbindung verbindet zwei Gebäudeeinführungen	Une liaison relie deux entrées de bâtiment	Un enlace une dos entradas de edificio
+A merge was left unfinished (conflict marker)	Ein Merge wurde nicht abgeschlossen (Konfliktmarkierung)	Une fusion est restée inachevée (marqueur de conflit)	Una fusión quedó sin terminar (marca de conflicto)
 A name expected at the end of the program	Am Ende des Programms wird ein Name erwartet	Un nom est attendu à la fin du programme	Se espera un nombre al final del programa
 A name expected instead of {}	Statt {} wird ein Name erwartet	Un nom est attendu à la place de {}	Se espera un nombre en lugar de {}
 A pipe run turns at right angles	Eine Rohrtrasse knickt im rechten Winkel ab	Un chemin de tuyauterie tourne à angle droit	Un recorrido de tuberías gira en ángulo recto
@@ -2229,6 +2230,7 @@ The profile {} has no id or no country	Das Profil {} hat keine ID oder kein Land
 The project cannot be written as files: {}	Das Projekt kann nicht als Dateien geschrieben werden: {}	Le projet ne peut pas être écrit sous forme de fichiers : {}	El proyecto no se puede escribir como archivos: {}
 The project database {} holds no project	Die Projektdatenbank {} enthält kein Projekt	La base de données de projet {} ne contient aucun projet	La base de datos de proyecto {} no contiene ningún proyecto
 The project file {} is missing	Die Projektdatei {} fehlt	Le fichier de projet {} est manquant	Falta el archivo de proyecto {}
+The project files are damaged and were not loaded:\n{}	Die Projektdateien sind beschädigt und wurden nicht geladen:\n{}	Les fichiers du projet sont endommagés et n'ont pas été chargés :\n{}	Los archivos del proyecto están dañados y no se cargaron:\n{}
 The project folder {} keeps its project in the database {}, which this program cannot open	Der Projektordner {} hält sein Projekt in der Datenbank {}, die dieses Programm nicht öffnen kann	Le dossier de projet {} garde son projet dans la base de données {}, que ce programme ne peut pas ouvrir	La carpeta de proyecto {} guarda su proyecto en la base de datos {}, que este programa no puede abrir
 The project has no harnesses	Das Projekt hat keine Kabelbäume	Le projet n'a aucun faisceau	El proyecto no tiene mazos
 The project has no panel layout	Das Projekt hat keinen Schaltschrankaufbau	Le projet n'a pas d'implantation d'armoire	El proyecto no tiene diseño de armario
@@ -2792,6 +2794,7 @@ yellow	gelb	jaune	amarillo
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-Tracker {}: seine Strings unterscheiden sich in der Spannung ({} V und {} V)	{}, tracker MPP {} : ses chaînes diffèrent en tension ({} V et {} V)	{}, seguidor MPP {}: sus strings difieren en tensión ({} V y {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-Tracker {}: die Strings liefern {} A, mehr als die {} A, die er nutzt (die Leistung wird begrenzt)	{}, tracker MPP {} : les chaînes fournissent {} A, plus que les {} A qu'il utilise (la puissance est limitée)	{}, seguidor MPP {}: los strings entregan {} A, más que los {} A que usa (la potencia se limita)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-Tracker {}: die Strings erreichen einen Kurzschlussstrom von {} A, mehr als die {} A, die er verträgt	{}, tracker MPP {} : les chaînes atteignent un courant de court-circuit de {} A, plus que les {} A qu'il supporte	{}, seguidor MPP {}: los strings alcanzan una corriente de cortocircuito de {} A, más que los {} A que admite
+{}, line {}: a merge was left unfinished (conflict marker)	{}, Zeile {}: ein Merge wurde nicht abgeschlossen (Konfliktmarkierung)	{}, ligne {} : une fusion est restée inachevée (marqueur de conflit)	{}, línea {}: una fusión quedó sin terminar (marca de conflicto)
 {}, {} meter places	{}, {} Zählerplätze	{}, {} emplacements de compteur	{}, {} puestos de contador
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} Jahre liegt unter 3 Jahren	{} : MTTFd de {} ans inférieur à 3 ans	{}: MTTFd de {} años inferior a 3 años
 {}: PV array {} covers a roof window	{}: PV-Anlage {} verdeckt ein Dachfenster	{} : le champ photovoltaïque {} couvre une fenêtre de toit	{}: el campo fotovoltaico {} cubre una ventana de tejado
@@ -2839,6 +2842,7 @@ yellow	gelb	jaune	amarillo
 {}: device tag without device name	{}: Betriebsmittelkennzeichen ohne Betriebsmittelname	{} : repère d'appareil sans nom d'appareil	{}: designación de dispositivo sin nombre de dispositivo
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: Erder {} hat keine Wände, an denen er verläuft: das Gebäude hat keine Räume oder Dächer	{} : la prise de terre {} n'a pas de murs à suivre : le bâtiment n'a ni pièces ni toits	{}: el electrodo de tierra {} no tiene muros que seguir: el edificio no tiene locales ni tejados
 {}: earth rod {} stands inside the walls of the building	{}: Tiefenerder {} steht innerhalb der Wände des Gebäudes	{} : le piquet de terre {} est à l'intérieur des murs du bâtiment	{}: la pica de tierra {} está dentro de los muros del edificio
+{}: expected a JSON object	{}: ein JSON-Objekt wurde erwartet	{} : un objet JSON était attendu	{}: se esperaba un objeto JSON
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: Fehlerstrom {} A an {} schaltet nicht innerhalb von {} s ab (benötigt {} A)	{} : le courant de défaut {} A à {} ne coupe pas en {} s (il faut {} A)	{}: la corriente de defecto {} A en {} no desconecta en {} s (necesita {} A)
 {}: function texts differ in the single-line diagram and the schematic	{}: Funktionstexte in Übersichtsschaltplan und Stromlaufplan unterscheiden sich	{} : les textes de fonction diffèrent entre le schéma unifilaire et le schéma développé	{}: los textos de función difieren entre el esquema unifilar y el esquema desarrollado
 {}: hole of {} is too close to the cutout of {} on the {}	{}: Bohrung von {} liegt zu nah am Ausschnitt von {} auf {}	{} : le perçage de {} est trop proche de la découpe de {} sur {}	{}: el taladro de {} está demasiado cerca del recorte de {} en {}
@@ -2876,6 +2880,8 @@ yellow	gelb	jaune	amarillo
 {}: none for this cross-section	{}: keine für diesen Querschnitt	{} : aucun pour cette section	{}: ninguno para esta sección
 {}: not in the single-line diagram	{}: nicht im Übersichtsschaltplan	{} : absent du schéma unifilaire	{}: no está en el esquema unifilar
 {}: not placed in the panel layout	{}: nicht im Schaltschrank-Layout platziert	{} : non placé dans l'implantation de l'armoire	{}: no colocado en la distribución del armario
+{}: not valid JSON ({})	{}: kein gültiges JSON ({})	{} : JSON non valide ({})	{}: JSON no válido ({})
+{}: not valid text (UTF-8)	{}: kein gültiger Text (UTF-8)	{} : texte non valide (UTF-8)	{}: texto no válido (UTF-8)
 {}: only terminals on schematic pages have levels ({})	{}: nur Klemmen auf Schaltplanseiten haben Etagen ({})	{} : seules les bornes des pages de schéma ont des étages ({})	{}: solo los bornes en páginas de esquema tienen niveles ({})
 {}: operations per year needed for the B10d of {}	{}: Schaltspiele pro Jahr für den B10d von {} nötig	{} : nombre de manœuvres par an nécessaire pour le B10d de {}	{}: se necesitan las maniobras por año para el B10d de {}
 {}: part {} is not in the project parts	{}: Artikel {} ist nicht in den Projektartikeln	{} : l'article {} n'est pas dans les articles du projet	{}: el artículo {} no está en los artículos del proyecto
