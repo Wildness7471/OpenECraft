@@ -55,7 +55,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   version antérieure est ignoré si les fichiers fractionnés sont présents.
 - Un **projet fractionné** conserve le projet sous forme de nombreux petits fichiers pour la
   gestion de versions (git) : l'index `<name>.oecp` avec, à côté de lui, un dossier `pages`
-  (un fichier par page), `data` (un fichier par appareil, article, câble … et par domaine
+  (par page un fichier technique et, si elle a du contenu dessiné, un fichier graphique), `data` (un fichier par appareil, article, câble … et par domaine
   des données communes au projet ; les fichiers d'un même type sont répartis sur 16
   dossiers, afin qu'aucun ne devienne trop grand) et `files` (les documents et images
   intégrés comme fichiers ordinaires). Il contient le même projet que le fichier

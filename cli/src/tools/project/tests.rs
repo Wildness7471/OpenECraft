@@ -150,3 +150,77 @@ fn new_project_from_the_wizard() {
     assert_eq!(s.project().unwrap().layout.enclosures.len(), 1);
     assert!(run(&mut s, "new_project", json!({ "wizard": { "units": "many" }, "discard": true })).unwrap_err().contains("wizard"));
 }
+
+fn manifest_id(path: &std::path::Path) -> String {
+    openecraft_core::store::ProjectFolder::open(path).unwrap().manifest.id
+}
+
+#[test]
+fn save_as_new_gives_a_new_project_id() {
+    let dir = temp_dir("project-as-new");
+    let a = dir.join("a").join("a.oecproj");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": a.to_str().unwrap() })).unwrap();
+    let b = dir.join("b").join("b.oecproj");
+    let out = run(&mut s, "save_project", json!({ "path": b.to_str().unwrap(), "as_new": true })).unwrap();
+    assert_eq!(out["project_id"], manifest_id(&b));
+    assert_ne!(manifest_id(&a), manifest_id(&b));
+    // Only a new folder: an existing project keeps its ID, and a file is no project folder.
+    assert!(run(&mut s, "save_project", json!({ "path": b.to_str().unwrap(), "as_new": true })).is_err());
+    assert!(run(&mut s, "save_project", json!({ "path": dir.join("c.oec").to_str().unwrap(), "as_new": true })).is_err());
+}
+
+#[test]
+fn a_folder_copied_by_hand_warns_on_open_and_takes_a_new_id_on_request() {
+    let dir = temp_dir("project-copied");
+    let a = dir.join("a").join("a.oecproj");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": a.to_str().unwrap() })).unwrap();
+    run(&mut s, "open_project", json!({ "path": a.to_str().unwrap() })).unwrap();
+    // The copy of a file manager: every file and folder, the ignored ones too.
+    let copy = dir.join("copy");
+    copy_tree(a.parent().unwrap(), &copy);
+    let b = copy.join("a.oecproj");
+    let shared = manifest_id(&a);
+    // Not changed unasked: opening only warns.
+    let out = run(&mut s, "open_project", json!({ "path": b.to_str().unwrap() })).unwrap();
+    assert!(out["warning"].as_str().unwrap().contains("renew_project_id"), "{out}");
+    assert_eq!(manifest_id(&b), shared);
+    let out = run(&mut s, "renew_project_id", json!({})).unwrap();
+    assert_ne!(manifest_id(&b), shared);
+    assert_eq!(out["project_id"], manifest_id(&b));
+    assert_eq!(manifest_id(&a), shared);
+    assert!(run(&mut s, "renew_project_id", json!({})).is_err(), "answered once");
+    let out = run(&mut s, "open_project", json!({ "path": b.to_str().unwrap() })).unwrap();
+    assert!(out.get("warning").is_none());
+}
+
+fn copy_tree(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        if e.path().is_dir() {
+            copy_tree(&e.path(), &to.join(e.file_name()));
+        } else {
+            std::fs::copy(e.path(), to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+#[test]
+fn the_offer_of_a_copy_ends_when_it_is_saved_elsewhere() {
+    let dir = temp_dir("project-copied-saved");
+    let a = dir.join("a").join("a.oecproj");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": a.to_str().unwrap() })).unwrap();
+    run(&mut s, "open_project", json!({ "path": a.to_str().unwrap() })).unwrap();
+    copy_tree(a.parent().unwrap(), &dir.join("copy"));
+    let b = dir.join("copy").join("a.oecproj");
+    assert!(run(&mut s, "open_project", json!({ "path": b.to_str().unwrap() })).unwrap().get("warning").is_some());
+    // A project file is no project folder: its content is never taken for a manifest.
+    let file = dir.join("c.oec");
+    run(&mut s, "save_project", json!({ "path": file.to_str().unwrap() })).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    assert!(run(&mut s, "renew_project_id", json!({})).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+}

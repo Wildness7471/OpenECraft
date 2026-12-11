@@ -24,6 +24,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+mod origin;
+pub use origin::{keep_here, project_id, recognize, renew_id, Origin};
+
 pub const EXT: &str = "oecproj";
 const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
@@ -141,7 +144,9 @@ impl ProjectFolder {
         let manifest = Manifest { id: new_id(dir, &prj.info.name), standards: vec!["general".into()], ..Default::default() };
         let folder = ProjectFolder { manifest_path: manifest_path.to_path_buf(), manifest };
         folder.save(prj)?;
-        ProjectFolder::open(manifest_path)
+        let opened = ProjectFolder::open(manifest_path)?;
+        opened.note_place();
+        Ok(opened)
     }
 
     /// Opens the folder of a manifest.

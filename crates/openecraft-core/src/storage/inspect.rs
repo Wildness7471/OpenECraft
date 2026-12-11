@@ -317,6 +317,7 @@ impl Checker<'_> {
             return self.index(path, bytes, text, &lines, &value);
         }
         match (parts[0], parts.get(1).copied()) {
+            ("pages", _) if parts.len() == 2 && parts[1].ends_with(super::page::GRAPHICS_END) => self.graphics(path, bytes, &parts[1][..parts[1].len() - super::page::GRAPHICS_END.len()]),
             ("pages", _) if parts.len() == 2 => self.page(path, bytes, &parts[1][..parts[1].len() - 5], text, &lines),
             ("data", Some(kind)) if GROUPS.contains(&kind) && parts.len() == 3 => self.group(path, bytes, kind, parts[2], text, &lines),
             ("data", Some(kind)) if GROUPS.contains(&kind) && parts.len() == 4 => {
@@ -397,6 +398,17 @@ impl Checker<'_> {
         let own = id_uses(text).into_iter().find(|u| !u.reference).and_then(|u| u.id());
         if let Some(id) = own.filter(|id| id.to_string() != stem) {
             self.add(path, lines.of_text(text, "\"id\""), tr_fmt!("The record {} is in the wrong file: it belongs in {}", name_of(id), format!("pages/{id}.json")));
+        }
+    }
+
+    /// The graphics file of a page holds the page's drawn objects, not the page itself.
+    fn graphics(&mut self, path: &str, bytes: &[u8], stem: &str) {
+        if let Err(e) = typed::<Page>(bytes) {
+            return self.bad(path, &e);
+        }
+        let page = format!("pages/{stem}.json");
+        if !self.files.contains_key(&page) {
+            self.add(path, 1, tr_fmt!("The record refers to {}, which does not exist", page));
         }
     }
 
