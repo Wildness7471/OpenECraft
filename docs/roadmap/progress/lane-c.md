@@ -37,7 +37,8 @@ State on 2026-12-03.
 | 3.25a PR 7 | #141 | `feat/file-tools` | Merged: `fmt`, `check` (`--staged` reads the whole git index), `show_file`, `find_device`; check reports a duplicate id in a group and an own file. Open: `fmt` drops defaults only in cables, harnesses, devices, strips, plugs and PLC cards; pages, part files and `data/<field>.json` keep the text-canonical form (a page alone cannot write its structure references). The editor's hook install waits for 3.29 |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 | 3.18 | #143 | `feat/project-ids` | Merged (4638b55a) |
-| 3.17a | #144 | `feat/check-on-open` | Building |
+| 3.17a | #144 | `feat/check-on-open` | Reviewed, in the train at c560c12e |
+| 3.4 | #145 | `feat/library-files` | Building |
 
 ## Next (README, "What each lane takes next")
 
