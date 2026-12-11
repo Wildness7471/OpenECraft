@@ -181,6 +181,12 @@ impl ProjectFolder {
         split_folder::save(index, &prj).map(|_| ())
     }
 
+    /// Gives the library files the ID of the file that is on disk for the same key, a new one otherwise.
+    fn keep_ids(&self, files: &mut Files) -> Result<(), String> {
+        let dir = self.dir();
+        library::keep_ids(files, &|name| fs::read(dir.join(disk_name(name))).ok(), &mut library::uuid7)
+    }
+
     /// The project of the folder; the files it was read from are remembered for
     /// [`ProjectFolder::save`]. Of `documents/` only the files the project names are read.
     pub fn load(&self) -> Result<Loaded, String> {
@@ -232,6 +238,7 @@ impl ProjectFolder {
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.manifest_path).cloned()).unwrap_or_else(|| hash_disk(dir));
         let mut files = storage::split_placed(&prj, None, false, &|name| seen.contains_key(name))?.0;
         library::extract(&mut files)?;
+        self.keep_ids(&mut files)?;
         let mut saved = Saved::default();
         let layout = layout_of(files.keys());
         if layout > self.manifest.layout {
@@ -296,6 +303,7 @@ impl ProjectFolder {
         let mut records = changes.records.clone();
         let mut removed = changes.removed.clone();
         removed.extend(library::extract(&mut records)?);
+        self.keep_ids(&mut records)?;
         removed.extend(library::removals(&changes.removed));
         removed.extend(library::stale(&records, &changes.records, &changes.removed, seen.keys()));
         let all = [&changes.pages, &records, &changes.files];
@@ -363,6 +371,7 @@ impl ProjectFolder {
         }
         let mut split = storage::split(&prj)?;
         library::extract(&mut split)?;
+        self.keep_ids(&mut split)?;
         let layout = layout_of(split.keys());
         let manifest = Manifest { name: prj.info.name.clone(), format: prj.format, layout, ..self.manifest.clone() };
         let manifest_name = self.manifest_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| format!("{}.{EXT}", file_stem(&prj.info.name)));
