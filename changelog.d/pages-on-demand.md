@@ -1,0 +1,1 @@
+- **Faster open, less memory:** a large project folder opens without reading the drawn content of its pages (free texts, lines, shapes, pictures, documents); a page's graphics are read when the page is drawn, exported or printed. Saving keeps the graphics of pages that were not read.

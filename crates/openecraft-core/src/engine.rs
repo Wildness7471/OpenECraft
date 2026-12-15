@@ -67,6 +67,16 @@ impl Engine {
         &self.log
     }
 
+    /// Takes the drawn content that `prj` has loaded since (`ProjectFolder::load_graphics`) into
+    /// the pages of the engine's project that have none yet. Not a step: the project is the same.
+    pub fn adopt_graphics(&mut self, prj: &Project) {
+        for (own, loaded) in self.prj.pages.iter_mut().zip(&prj.pages) {
+            if own.id == loaded.id && own.graphics_unloaded() && !loaded.graphics_unloaded() {
+                own.put_drawn(loaded.drawn());
+            }
+        }
+    }
+
     /// Applies all ops or none. Returns the sequence number of the log entry, or
     /// `None` for an empty transaction (not logged, redo stays).
     pub fn apply(&mut self, txn: Txn) -> Result<Option<u64>, EngineError> {

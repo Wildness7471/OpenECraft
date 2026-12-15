@@ -58,6 +58,12 @@ impl History {
         }
     }
 
+    /// Call after the drawn content of pages was loaded into `prj`: the committed project gets it
+    /// too, so that the next [`History::track`] sees no change.
+    pub fn sync_graphics(&mut self, prj: &Project) {
+        self.engine.adopt_graphics(prj);
+    }
+
     /// Call once per frame. `can_commit` is false while the user is still dragging
     /// or typing, so that a whole gesture becomes one undo step.
     /// Returns whether a change was committed.

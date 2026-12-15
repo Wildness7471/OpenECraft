@@ -4,13 +4,16 @@
 //! them, [`join`] reads both back. The fields of each side are listed in
 //! `docs/architecture/storage.md`.
 
-use super::{parse, raw, records, unwritable, Fields, Files, Raw, PAGES};
-use crate::model::Page;
+use super::{parse, raw, records, unwritable, Fields, Files, Raw, EMBEDDED, FILE_REF, PAGES};
+use crate::document::base64_encode;
+use crate::model::document::with_reader;
+use openecraft_parts::Shared;
+use crate::model::{Drawn, Page};
 use openecraft_i18n::tr_fmt;
 use serde::de::{MapAccess, Visitor};
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) const GRAPHICS_END: &str = ".graphics.json";
 
@@ -22,6 +25,42 @@ pub(super) const GRAPHICS: [&str; 5] = ["texts", "shapes", "dimensions", "images
 /// The path of the graphics file of the page file `path`.
 pub(super) fn graphics_of(path: &str) -> String {
     format!("{}{GRAPHICS_END}", path.strip_suffix(".json").unwrap_or(path))
+}
+
+/// The graphics file of the page `id` in a project folder.
+pub fn graphics_path(id: u64) -> String {
+    graphics_of(&format!("{PAGES}/{id}.json"))
+}
+
+/// The drawn content of the graphics file `bytes`; `read` gives an embedded file (the document
+/// of a document page, a picture) by its name in `documents/`.
+pub fn drawn(bytes: &[u8], read: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Drawn, String> {
+    let text = String::from_utf8_lossy(&super::canonical::plain(bytes)).into_owned();
+    let named = format!("\"{FILE_REF}{EMBEDDED}");
+    let mut embedded: BTreeMap<String, Shared<String>> = BTreeMap::new();
+    for (at, _) in text.match_indices(&named) {
+        let path = text[at + 1 + FILE_REF.len()..].split('"').next().unwrap_or_default();
+        if let Some(content) = path.strip_prefix(EMBEDDED).filter(|_| !embedded.contains_key(path)).and_then(read) {
+            embedded.insert(path.to_string(), base64_encode(&content).into());
+        }
+    }
+    let missing = std::rc::Rc::new(std::cell::RefCell::new(None::<String>));
+    let noted = missing.clone();
+    let reader = move |stored: &str| {
+        let path = stored.strip_prefix(FILE_REF)?;
+        let data = embedded.get(path).cloned();
+        if data.is_none() {
+            noted.borrow_mut().get_or_insert_with(|| path.to_string());
+        }
+        data
+    };
+    let drawn = with_reader(Box::new(reader), || serde_json::from_str::<Drawn>(&text));
+    let missing = missing.borrow_mut().take();
+    match (drawn, missing) {
+        (_, Some(path)) => Err(super::missing_file(&path)),
+        (Ok(drawn), None) => Ok(drawn),
+        (Err(e), None) => Err(tr_fmt!("Not a valid project file: {}", e)),
+    }
 }
 
 /// The fields of a page in the order they are written.

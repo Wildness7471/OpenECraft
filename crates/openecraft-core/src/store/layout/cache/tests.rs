@@ -46,7 +46,7 @@ fn load(manifest: &Path) -> Loaded {
 }
 
 fn cached(dir: &Path) -> bool {
-    listing(dir).and_then(|listing| read(dir, &listing)).is_some()
+    listing(dir).and_then(|listing| read(dir, &listing, false)).is_some()
 }
 
 /// A page file of the folder and its content.
@@ -72,7 +72,7 @@ fn the_first_open_writes_the_cache_and_the_next_reads_it() {
     let first = load(&manifest);
     assert!(dir.join(".cache/open.bin").is_file());
     assert!(cached(&dir));
-    let (again, seen) = read(&dir, &listing(&dir).unwrap()).unwrap();
+    let (again, seen) = read(&dir, &listing(&dir).unwrap(), false).unwrap();
     assert!(again.project == first.project, "the image is the project of the files");
     assert_eq!(again.project.to_json(), first.project.to_json());
     assert_eq!(again.conversion, first.conversion);
@@ -195,7 +195,7 @@ fn another_build_does_not_read_the_cache() {
     let others = sections(&bytes).unwrap();
     let image = image(&[("stamps", serde_json::to_vec(&stamps).unwrap()), ("project", others["project"].to_vec()), ("pages", others["pages"].to_vec()), ("results", b"2.11".to_vec())]);
     std::fs::write(dir.join(CACHE), image).unwrap();
-    assert!(read(&dir, &listing).is_none());
+    assert!(read(&dir, &listing, false).is_none());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -230,7 +230,7 @@ fn many_pages_come_back_in_their_order() {
     let manifest = dir.join("many.oecproj");
     ProjectFolder::create_at(&manifest, &prj).unwrap();
     let first = load(&manifest);
-    let (again, _) = read(&dir, &listing(&dir).unwrap()).unwrap();
+    let (again, _) = read(&dir, &listing(&dir).unwrap(), false).unwrap();
     assert!(again.project == first.project);
     assert!(first.project.pages.len() >= 60);
     let _ = std::fs::remove_dir_all(&dir);
@@ -240,7 +240,7 @@ fn many_pages_come_back_in_their_order() {
 fn a_hit_binds_devices_and_cables_like_a_load_of_the_files() {
     let (dir, manifest, _) = aged_folder("bound");
     let first = load(&manifest);
-    let (again, _) = read(&dir, &listing(&dir).unwrap()).unwrap();
+    let (again, _) = read(&dir, &listing(&dir).unwrap(), false).unwrap();
     assert_eq!(again.project.refs_agree(), (true, true));
     assert_eq!(again.project.refs_agree(), first.project.refs_agree());
     let ids = |p: &Project| p.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| (s.device.id(), s.cable_ref.id()))).collect::<Vec<_>>();
@@ -260,7 +260,7 @@ fn another_format_does_not_read_the_cache() {
     assert_eq!(stamps.format, format());
     stamps.format.0 += 1;
     std::fs::write(dir.join(CACHE), image(&[("stamps", serde_json::to_vec(&stamps).unwrap()), ("project", others["project"].to_vec()), ("pages", others["pages"].to_vec())])).unwrap();
-    assert!(read(&dir, &listing).is_none());
+    assert!(read(&dir, &listing, false).is_none());
     let _ = std::fs::remove_dir_all(&dir);
 }
 

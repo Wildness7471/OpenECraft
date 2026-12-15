@@ -49,6 +49,7 @@ fn fields_of_page(pg: &Page) -> Vec<&'static str> {
         structure_boxes: _,
         moved_lines: _,
         extra: _,
+        unloaded: _,
     } = pg;
     vec![
         "id", "name", "description", "section", "assignment", "function", "installation", "location", "other", "product", "designation", "locked", "generated", "condition", "title_block", "frame", "scale",

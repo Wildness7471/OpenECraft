@@ -819,3 +819,173 @@ fn a_folder_of_layout_3_migrates_its_layers_forms_and_dictionary_on_save() {
     assert!(ProjectFolder::open(&folder.manifest_path).unwrap().load().unwrap().project == prj);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
+
+/// `pages` schematic pages, each with a free text and a line (a graphics file each) and, on every
+/// seventh, a text that is a path function text (its texts stay in the page file).
+fn drawn_project(pages: usize) -> Project {
+    use crate::model::{Shape, TextItem};
+    let mut prj = Project {
+        pages: Vec::new(),
+        ..Default::default()
+    };
+    prj.info.name = "Drawn".into();
+    for n in 0..pages {
+        let id = prj.new_id();
+        let mut page = Page::new(
+            id,
+            &(n + 1).to_string(),
+            &format!("Page {n}"),
+            PageKind::Schematic,
+        );
+        page.texts.push(TextItem {
+            id: prj.new_id(),
+            text: format!("Note {n}"),
+            path_function: n % 7 == 0,
+            ..Default::default()
+        });
+        page.shapes.push(Shape {
+            id: prj.new_id(),
+            ..Default::default()
+        });
+        prj.pages.push(page);
+    }
+    prj
+}
+
+fn graphics_files(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+    walk(&dir.join("pages"))
+        .into_iter()
+        .filter(|p| p.to_string_lossy().ends_with(".graphics.json"))
+        .map(|p| (rel_path(dir, &p), std::fs::read(&p).unwrap()))
+        .collect()
+}
+
+fn lazy_folder(name: &str, pages: usize) -> (PathBuf, ProjectFolder, Project) {
+    let dir = temp_dir(name);
+    let prj = drawn_project(pages);
+    let folder = ProjectFolder::create_at(&dir.join("plant.oecproj"), &prj).unwrap();
+    (dir, folder, prj)
+}
+
+#[test]
+fn a_lazy_open_leaves_the_graphics_in_their_files_and_loads_them_by_page() {
+    let (dir, folder, prj) = lazy_folder("lazy-open", 30);
+    // The first open reads the files and writes the cache, the next one reads the cache: both are lazy alike.
+    for cache in [false, true, true] {
+        if !cache {
+            let _ = std::fs::remove_dir_all(dir.join(".cache"));
+        }
+        let mut lazy = folder.load_lazy().unwrap().project;
+        // Pages with a path function text keep their texts in the page file, the shapes are still in the graphics file.
+        assert_eq!(lazy.unloaded_graphics(), 30);
+        assert!(lazy.pages.iter().all(|pg| pg.shapes.is_empty()));
+        assert!(
+            lazy.pages.iter().filter(|pg| pg.texts.is_empty()).count() == 25
+                && lazy.pages[0].texts.len() == 1
+        );
+        let id = lazy.pages[3].id;
+        assert_eq!(folder.load_graphics(&mut lazy, Some(&[id])).unwrap(), 1);
+        assert_eq!(lazy.unloaded_graphics(), 29);
+        assert_eq!(lazy.pages[3], prj.pages[3]);
+        // A page that is loaded is not read again; the rest follows.
+        assert_eq!(folder.load_graphics(&mut lazy, Some(&[id])).unwrap(), 0);
+        assert_eq!(folder.load_graphics(&mut lazy, None).unwrap(), 29);
+        assert!(lazy == prj && lazy.unloaded_graphics() == 0);
+    }
+    assert!(
+        folder.load().unwrap().project == prj,
+        "a full load stays whole"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_save_after_a_lazy_open_keeps_the_graphics_of_the_pages_it_did_not_load() {
+    let (dir, folder, prj) = lazy_folder("lazy-save", 12);
+    let before = graphics_files(&dir);
+    assert_eq!(before.len(), 12);
+    let mut lazy = folder.load_lazy().unwrap().project;
+    let shown = lazy.pages[4].id;
+    folder.load_graphics(&mut lazy, Some(&[shown])).unwrap();
+    // An edit of another page, of the page shown, and of the engineering of an unloaded one.
+    lazy.pages[1].description = "Edited".into();
+    lazy.pages[4].shapes.clear();
+    lazy.pages[6].name = "Renamed".into();
+    let saved = folder.save(&lazy).unwrap();
+    assert_eq!(saved.foreign, 0);
+    let after = graphics_files(&dir);
+    let shown_file = format!("pages/{shown}.graphics.json");
+    assert_eq!(after.len(), 12);
+    for (name, content) in &before {
+        assert_eq!(after[name] == *content, *name != shown_file, "{name}");
+    }
+    // The pages that were never loaded have their graphics on disk as before.
+    let mut want = prj.clone();
+    want.pages[1].description = "Edited".into();
+    want.pages[4].shapes.clear();
+    want.pages[6].name = "Renamed".into();
+    assert!(folder.load().unwrap().project == want);
+    // The save of one edit by changeset, from a project that was not loaded.
+    let mut again = folder.load_lazy().unwrap().project;
+    let old = again.clone();
+    again.pages[9].description = "By commit".into();
+    folder
+        .commit(&crate::store::Changeset::between(Some(&old), &again).unwrap())
+        .unwrap();
+    want.pages[9].description = "By commit".into();
+    assert!(folder.load().unwrap().project == want);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn what_leaves_a_lazy_project_has_its_graphics() {
+    let (dir, folder, prj) = lazy_folder("lazy-leave", 6);
+    let lazy = folder.load_lazy().unwrap().project;
+    // An archive of the folder (and so the daily backup) carries the graphics.
+    let bytes = folder
+        .archive_with(&lazy, &ArchiveOptions::default(), Vec::new())
+        .unwrap();
+    let (unpacked, _) = ProjectFolder::unpack(&bytes, &dir.join("unpacked")).unwrap();
+    assert!(unpacked.load().unwrap().project == prj);
+    // A new folder cannot be written from a project that lacks them.
+    let error = ProjectFolder::create_at(&dir.join("other").join("o.oecproj"), &lazy).unwrap_err();
+    assert!(error.contains('6'), "{error}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn loading_graphics_is_no_change_for_the_history() {
+    let (dir, folder, _) = lazy_folder("lazy-history", 6);
+    let mut prj = folder.load_lazy().unwrap().project;
+    let mut history = crate::history::History::new(&prj);
+    assert!(
+        !history.track(&prj, true),
+        "an open project is the committed one"
+    );
+    let id = prj.pages[2].id;
+    folder.load_graphics(&mut prj, Some(&[id])).unwrap();
+    history.sync_graphics(&prj);
+    assert!(!history.track(&prj, true) && !history.can_undo());
+    // An edit of the loaded page is a step, and undoing it gives the loaded page back.
+    prj.pages[2].shapes.clear();
+    assert!(history.track(&prj, true));
+    history.undo(&mut prj);
+    assert_eq!(prj.pages[2].shapes.len(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_project_of_5000_pages_loads_the_graphics_of_the_visible_page_only() {
+    let (dir, folder, _) = lazy_folder("lazy-5000", 5000);
+    let first = folder.load_lazy().unwrap().project;
+    assert_eq!((first.pages.len(), first.unloaded_graphics()), (5000, 5000));
+    // From the cache.
+    let mut lazy = folder.load_lazy().unwrap().project;
+    let loaded = |prj: &Project| prj.pages.len() - prj.unloaded_graphics();
+    assert_eq!(loaded(&lazy), 0);
+    let visible = lazy.pages[2500].id;
+    assert_eq!(folder.load_graphics(&mut lazy, Some(&[visible])).unwrap(), 1);
+    assert_eq!(loaded(&lazy), 1, "the counter of loaded pages");
+    assert!(lazy.pages[2500].shapes.len() == 1 && lazy.pages[2501].shapes.is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
