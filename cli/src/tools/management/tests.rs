@@ -115,6 +115,8 @@ fn projects_are_converted_between_file_folder_split_and_archive() {
     let c = run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "output": manifest.display().to_string() })).unwrap();
     assert_eq!(c["output"], manifest.display().to_string());
     run(&mut s, "open_project", json!({ "path": manifest.display().to_string() })).unwrap();
+    // A folder opens without the drawn content of its pages: the next tool call loads it.
+    s.load_graphics(None).unwrap();
     assert!(s.project().unwrap().clone().with_counter_of(&demo) == demo);
     assert!(run(&mut s, "convert_project", json!({ "path": file.display().to_string(), "format": "zip" })).unwrap_err().contains("zip"));
 

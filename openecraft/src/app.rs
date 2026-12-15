@@ -1081,7 +1081,7 @@ impl App {
                 self.activate(crate::projects::MAIN);
                 self.updater.restart = restart;
                 if self.shutdown.is_none() {
-                    self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &self.parts_db, &self.macro_lib, ctx));
+                    self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &mut self.session, &self.parts_db, &self.macro_lib, ctx));
                 }
             }
         }
@@ -1693,7 +1693,7 @@ impl eframe::App for App {
         if let Some(shutdown) = &self.shutdown {
             let Some(prepared) = &shutdown.prepared else { return };
             prepared.apply(storage);
-        } else if self.autosave.save(&self.session, &self.parts_db) || self.session.newer_format().is_some() {
+        } else if self.autosave.save(&mut self.session, &self.parts_db) || self.session.newer_format().is_some() {
             storage.set_string("project_packed", String::new());
             storage.set_string("parts_db", String::new());
         } else {

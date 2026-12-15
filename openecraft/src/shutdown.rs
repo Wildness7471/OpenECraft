@@ -22,7 +22,11 @@ pub struct Shutdown {
 }
 
 impl Shutdown {
-    pub fn start(autosave: &mut Autosave, session: &Session, parts: &PartsDb, macros: &MacroLibrary, ctx: &egui::Context) -> Self {
+    pub fn start(autosave: &mut Autosave, session: &mut Session, parts: &PartsDb, macros: &MacroLibrary, ctx: &egui::Context) -> Self {
+        // Changes no folder holds are restored from the recovery copy, which must have every page whole.
+        if session.dirty() {
+            let _ = session.load_graphics(None);
+        }
         let step = Arc::new(AtomicUsize::new(0));
         let progress = step.clone();
         let (previous, store, ready) = autosave.closing();

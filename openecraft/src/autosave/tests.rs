@@ -28,9 +28,9 @@ fn the_stored_project_and_parts_replace_the_start_up_ones() {
     let mut first = Autosave::start(store.clone(), &ctx, &PartsDb::default());
     let mut session = Session::new(named("stored"), None);
     let mut start_parts = PartsDb::default();
-    assert!(!first.save(&session, &parts), "nothing is written before the stored values arrived");
+    assert!(!first.save(&mut session, &parts), "nothing is written before the stored values arrived");
     first.poll(&mut session, &mut start_parts);
-    assert!(first.save(&session, &parts));
+    assert!(first.save(&mut session, &parts));
 
     // The next run starts with another project and gets the stored one.
     let mut next = Autosave::start(store, &ctx, &PartsDb::default());
@@ -92,11 +92,11 @@ fn later_saves_are_written_on_another_thread() {
     let mut autosave = Autosave::start(store.clone(), &ctx, &PartsDb::default());
     let mut session = Session::new(named("first"), None);
     autosave.poll(&mut session, &mut PartsDb::default());
-    assert!(autosave.save(&session, &PartsDb::default()), "the first write is made at once");
+    assert!(autosave.save(&mut session, &PartsDb::default()), "the first write is made at once");
     session.prj.legacy_mut().info.name = "second".into();
-    assert!(autosave.save(&session, &PartsDb::default()));
+    assert!(autosave.save(&mut session, &PartsDb::default()));
     session.prj.legacy_mut().info.name = "third".into();
-    autosave.save(&session, &PartsDb::default());
+    autosave.save(&mut session, &PartsDb::default());
     autosave.finish();
     // The next run gets the last state saved.
     let mut next = Autosave::start(store, &ctx, &PartsDb::default());
@@ -113,11 +113,11 @@ fn a_recovery_copy_is_claimed_only_once_it_is_written() {
     let mut parts = PartsDb::default();
     assert!(autosave.backup().is_none());
     // Before the stored values arrived nothing is written.
-    autosave.save(&session, &parts);
+    autosave.save(&mut session, &parts);
     autosave.finish();
     assert!(autosave.backup().is_none());
     autosave.poll(&mut session, &mut parts);
-    autosave.save(&session, &parts);
+    autosave.save(&mut session, &parts);
     autosave.finish();
     let state = session.history.state();
     assert_eq!(autosave.backup().map(|(s, _)| *s), Some(state));
@@ -137,7 +137,7 @@ fn a_failed_write_is_no_recovery_copy() {
     let mut session = Session::new(named("work"), None);
     let mut parts = PartsDb::default();
     autosave.poll(&mut session, &mut parts);
-    assert!(!autosave.save(&session, &parts));
+    assert!(!autosave.save(&mut session, &parts));
     autosave.finish();
     assert!(autosave.backup().is_none());
     let _ = std::fs::remove_file(file);

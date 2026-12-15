@@ -125,6 +125,8 @@ pub struct Session {
     save_error: Option<String>,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
+    /// The page whose graphics file could not be read ([`Session::load_page_graphics`]).
+    graphics_failed: Option<u64>,
     /// The project is new to the session (at its start or replaced) and has no analysis
     /// yet: the next one is built in the background (`opening`).
     replaced: bool,
@@ -328,6 +330,7 @@ impl Session {
             stored_checked: false,
             save_error: None,
             store_foreign: 0,
+            graphics_failed: None,
             replaced: true,
             opening: None,
             waiting: None,
@@ -392,6 +395,7 @@ impl Session {
         self.searched = false;
         self.routing = None;
         self.asked = None;
+        self.graphics_failed = None;
         self.probe = Default::default();
     }
 
@@ -514,6 +518,52 @@ impl Session {
         self.stored = Some(base);
         self.stored_checked = false;
         self.store_failed = None;
+    }
+
+    /// Reads the graphics files of the pages `ids` (none: all) the project folder keeps and the page
+    /// shows no drawn content of yet (`ProjectFolder::load_lazy`). Every reader of the drawn content of
+    /// a page (the page drawn, an export, a print, a search) comes here first. No edit: the history
+    /// and the folder's base take the content too, so that no undo step and no write follows.
+    /// Gives how many pages it read.
+    pub fn load_graphics(&mut self, ids: Option<&[u64]>) -> Result<usize, String> {
+        if !self.prj.pages.iter().any(|pg| pg.graphics_unloaded() && ids.is_none_or(|ids| ids.contains(&pg.id))) {
+            return Ok(0);
+        }
+        let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f)).ok_or_else(|| openecraft_i18n::tr("The graphics of the pages are in the project folder, which is not known").to_string())?;
+        let wanted: Vec<u64> = self.prj.pages.iter().filter(|pg| pg.graphics_unloaded() && ids.is_none_or(|ids| ids.contains(&pg.id))).map(|pg| pg.id).collect();
+        let read = ProjectFolderStore::open(folder)?.read_graphics(&wanted)?;
+        let count = read.len();
+        for (id, drawn) in read {
+            if let Some(pg) = self.prj.project.pages.iter_mut().find(|pg| pg.id == id) {
+                pg.put_drawn(drawn);
+            }
+        }
+        self.history.sync_graphics(&self.prj);
+        if let Some(stored) = &mut self.stored {
+            stored.adopt_graphics(&self.prj);
+        }
+        Ok(count)
+    }
+
+    /// [`Session::load_graphics`] of the pages named `page` (none: all pages), for an export.
+    pub fn load_graphics_of(&mut self, page: Option<&str>) -> Result<usize, String> {
+        match page {
+            None => self.load_graphics(None),
+            Some(name) => {
+                self.load_graphics(Some(&openecraft_core::structure::pages_named(&self.prj, name)))
+            }
+        }
+    }
+
+    /// The graphics of the page shown, once; a page whose file cannot be read is not tried again
+    /// until another is shown (the error comes once).
+    pub fn load_page_graphics(&mut self) -> Result<(), String> {
+        let Some(pg) = self.prj.pages.get(self.page).filter(|pg| pg.graphics_unloaded()) else { return Ok(()) };
+        let id = pg.id;
+        if self.graphics_failed == Some(id) {
+            return Ok(());
+        }
+        self.load_graphics(Some(&[id])).map(drop).inspect_err(|_| self.graphics_failed = Some(id))
     }
 
     /// The project was read from a file a newer version wrote (`format`): it opens read

@@ -115,7 +115,9 @@ fn project_folders_are_opened_and_saved_through_their_manifest() {
     let folder = ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
     let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
     let name = manifest.display().to_string();
-    let (back, conv, archive, tracked) = open_project(&name, &std::fs::read(&manifest).unwrap()).unwrap();
+    let (mut back, conv, archive, tracked) = open_project(&name, &std::fs::read(&manifest).unwrap()).unwrap();
+    // Opened without the drawn content of the pages: loaded, the project is the one saved.
+    folder.load_graphics(&mut back, None).unwrap();
     assert!(back == prj && !archive && !conv.converted() && tracked.is_none());
     // Saving writes the folder, never the project over the manifest.
     let mut ours = prj.clone();
@@ -196,4 +198,89 @@ fn embedded_files_stay_when_a_folder_is_saved_back_from_the_browser() {
     // A page another program added may use it.
     assert!(removes.is_empty() && !guards.iter().any(|g| g.path.starts_with("files/")));
     assert!(after.contains_key("files/x.pdf"), "known as before, so that the next save leaves it too");
+}
+
+/// A project folder of `pages` schematic pages with a free text and a line each.
+fn drawn_folder(name: &str, pages: usize) -> (std::path::PathBuf, std::path::PathBuf, openecraft_core::model::Project) {
+    use openecraft_core::model::{Page, PageKind, Shape, TextItem};
+    let dir = temp_dir(name);
+    let mut prj = openecraft_core::model::Project { pages: Vec::new(), ..Default::default() };
+    prj.info.name = "Drawn".into();
+    for n in 0..pages {
+        let id = prj.new_id();
+        let mut page = Page::new(id, &(n + 1).to_string(), &format!("Page {n}"), PageKind::Schematic);
+        page.texts.push(TextItem { id: prj.new_id(), text: format!("Note {n}"), ..Default::default() });
+        page.shapes.push(Shape { id: prj.new_id(), ..Default::default() });
+        prj.pages.push(page);
+    }
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    (dir, manifest, prj)
+}
+
+fn graphics_files(dir: &std::path::Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+    std::fs::read_dir(dir.join("plant").join("pages"))
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".graphics.json"))
+        .map(|e| (e.file_name().to_string_lossy().into_owned(), std::fs::read(e.path()).unwrap()))
+        .collect()
+}
+
+/// The editor's open path with a folder of `OEC_PAGES` pages (default 200): graphics load with the page shown,
+/// an export, a save of another page.
+#[test]
+fn a_project_folder_opens_without_its_graphics_and_loads_them_with_the_pages_that_are_read() {
+    use openecraft_session::session::Session;
+    let pages: usize = std::env::var("OEC_PAGES").ok().and_then(|n| n.parse().ok()).unwrap_or(200);
+    let (dir, manifest, prj) = drawn_folder("io-on-demand", pages);
+    let name = manifest.display().to_string();
+    // The first open reads the files and writes the open cache, the second one reads the cache.
+    let bytes = std::fs::read(&manifest).unwrap();
+    let started = std::time::Instant::now();
+    open_project(&name, &bytes).unwrap();
+    let first = started.elapsed();
+    let started = std::time::Instant::now();
+    let (opened, _, _, _) = open_project(&name, &bytes).unwrap();
+    if std::env::var("OEC_PAGES").is_ok() {
+        eprintln!("open path of {pages} pages: {first:?} from the files, {:?} from the cache", started.elapsed());
+    }
+    let mut session = Session::new(opened, Some(name));
+    session.attach_store();
+    let loaded = |s: &Session| s.prj.pages.len() - s.prj.unloaded_graphics();
+    assert_eq!(loaded(&session), 0);
+    // The page shown loads its graphics, and loading is no edit.
+    let shown = pages / 2;
+    session.page = shown;
+    session.load_page_graphics().unwrap();
+    session.load_page_graphics().unwrap();
+    assert_eq!(loaded(&session), 1);
+    assert_eq!(session.prj.pages[shown].shapes.len(), 1);
+    assert!(session.prj.pages[shown + 1].shapes.is_empty());
+    session.commit(true);
+    assert!(!session.dirty() && !session.history.can_undo(), "loading a page is no undo step");
+    // An export of one page reads that page only; the whole project reads them all.
+    let page_name = session.prj.pages[shown + 1].name.clone();
+    assert_eq!(session.load_graphics_of(Some(&page_name)).unwrap(), 1);
+    assert_eq!(loaded(&session), 2);
+    let svg = openecraft_core::exporters::builtin().into_iter().find(|e| e.name == "svg").unwrap();
+    let mut args = serde_json::Map::new();
+    args.insert("page".into(), page_name.clone().into());
+    let out = (svg.run)(&session.prj, &openecraft_core::analysis::Analysis::default(), &openecraft_api::Args(&args)).unwrap().into_bytes();
+    assert!(String::from_utf8_lossy(&out).contains(&format!("Note {}", shown + 1)));
+    assert_eq!(loaded(&session), 2);
+    // A save after an edit of the page shown writes no other graphics file.
+    let before = graphics_files(&dir);
+    session.edit(openecraft_core::engine::Origin::Editor, "edit_text", |prj| prj.pages[shown].texts[0].text = "Edited".into());
+    assert!(!session.dirty(), "the folder takes the edit at once");
+    let after = graphics_files(&dir);
+    let changed: Vec<_> = before.iter().filter(|(n, c)| after[*n] != **c).map(|(n, _)| n.clone()).collect();
+    assert_eq!(changed, [format!("{}.graphics.json", session.prj.pages[shown].id)]);
+    assert_eq!(after.len(), pages);
+    assert_eq!(session.load_graphics_of(None).unwrap(), pages - 2);
+    assert_eq!(loaded(&session), pages);
+    assert_eq!(session.prj.pages[0], prj.pages[0]);
+    session.commit(true);
+    assert!(!session.dirty(), "loading every page is no edit either");
+    let _ = std::fs::remove_dir_all(&dir);
 }

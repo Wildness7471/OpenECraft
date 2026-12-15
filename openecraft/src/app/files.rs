@@ -51,6 +51,10 @@ impl App {
         if !save_as && self.web_target.is_some() {
             return self.write_back(ctx);
         }
+        // A save in place keeps the graphics files of the pages not loaded; any other writes every page.
+        if (save_as || !self.save_in_place()) && !self.load_all_graphics(ctx) {
+            return;
+        }
         let ext = self.project_ext();
         let filter = (tr("OpenECraft project"), ext);
         let result = match (&self.session.file_name, save_as) {
@@ -363,6 +367,9 @@ impl App {
     pub(super) fn run_exporter_with(&mut self, ctx: &egui::Context, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) {
         let (title, extension) = (text(&e.title).to_string(), e.extension.clone());
         let (name, args) = self.export_args(e, lang, extra);
+        if !self.load_graphics_of(ctx, args.get("page").and_then(|p| p.as_str())) {
+            return;
+        }
         let mut snapshot = self.session.snapshot(&self.plugins);
         let (e, lang) = (e.clone(), lang.map(String::from));
         let label = tr_fmt!("Exporting {}", name);
@@ -397,6 +404,7 @@ impl App {
             self.session.analysis_now(&self.plugins);
         }
         let (name, args) = self.export_args(e, lang, extra);
+        self.session.load_graphics_of(args.get("page").and_then(|p| p.as_str()))?;
         let result = match lang {
             Some(l) => export_in(&self.session.prj, self.plugins.reports().cloned().collect(), e, l, &args),
             None => (e.run)(&self.session.prj, &self.session.analysis, &Args(&args)),
