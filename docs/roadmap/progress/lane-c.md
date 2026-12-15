@@ -5,7 +5,7 @@ follow-ups of 1.21 (merged). Since 2026-12-03 it owns the JSON store: 3.24, the 
 3.25a, 3.26, 3.3 with 3.27, 3.14 ([README](README.md#json-store-only-decision-018)). When blocked it takes phase-3 items on files and sharing that no
 open pull request claims. Pull requests go into `arch/next`, titled `[C] <item>: <title>`.
 
-State on 2026-12-03.
+State on 2026-12-15: paused at a stopping point (maintainer's request), nothing in flight. Next: 3.6 and 3.7 (lane C in the README table); 3.26 and 3.14 wait for the last 2.3 PR of lane A.
 
 ## Items
 
@@ -42,8 +42,8 @@ State on 2026-12-03.
 | 3.4 PR 2 | #146 | `feat/library-files-2` | Merged (train C, 2026-12-15): layers, plot styles, forms, dictionaries as library files (layout 4); `PlotTable.styles` defaulted so `check_files` accepts the folder; `.oecz` of a newer layout refused. Left: deterministic migration IDs, sha-derived part IDs in `.oecp` / web save, `inspect` reading `library/` |
 | 3.27 | #147 | `feat/open-cache` | Merged (train C, 2026-12-15). `.cache/open.bin` (size, time, hash, racily clean; format and layout in its stamps). 5,000 pages open in 733 ms from the cache; memory 435 / 644 MB. Review fixed: devices and cables not bound on a hit. Left: cache written on open only, not after a save (`shortcut:`); no open-time indexes in the image yet |
 | 3.3 | #148 | `feat/pages-on-demand` | Merged (train C, 2026-12-15). Model and folder part: `load_lazy`, per-page graphics state, `load_graphics`, loaded-page counter (5,000 pages: test at model level). Save keeps graphics and documents of unloaded pages; an unloaded page given new graphics is an error. A lazy cache hit skips the daily backup. No front end calls it yet (no changelog) |
-| 3.3 PR 2 | #149 | `feat/pages-on-demand-2` | Reviewed, queued at 489b6154. Editor and CLI open folders lazily; canvas, exports (`load_graphics_for_export`), print, Save as and CLI / MCP tools load the pages they read. Review fixed: a broken graphics file blocked Open, New and Close (editor and MCP), an error posted every frame. Left: recovery copy and unloaded marks not checked |
-| 3.13 | #150 | `feat/library-hashes` | Claimed; builds once the train has started |
+| 3.3 PR 2 | #149 | `feat/pages-on-demand-2` | Merged (train C, 2026-12-15). Editor and CLI open folders lazily; canvas, exports (`load_graphics_for_export`), print, Save as and CLI / MCP tools load the pages they read. Review fixed: a broken graphics file blocked Open, New and Close (editor and MCP), an error posted every frame. Left: recovery copy and unloaded marks not checked |
+| 3.13 | #150 | `feat/library-hashes` | Merged (train C, 2026-12-15). Content hash and revisions per library item in `history/library/<day>.jsonl` (`merge=union`), removals recorded; `library_sync` skips older copies and items removed here; command shows hash and revisions. Left: no editor pane for items, parts sync untested, `append_history` race between two processes, 3.15 / 3.26 take the lines over |
 
 ## Next (README, "What each lane takes next")
 
