@@ -2,9 +2,9 @@
  "bench": {
   "analysis": 2570.2075999999997,
   "analysis after a change of one page": 2503.7774,
-  "checks (one after the other)": 18061.5206,
-  "checks (parallel)": 12343.311599999999,
-  "checks after a change of one page": 89875.2228,
+  "checks (one after the other)": 17902.3914,
+  "checks (parallel)": 12325.0234,
+  "checks after a change of one page": 89631.98640000001,
   "clamp_wires": 50.0,
   "connections": 2131.9642,
   "devices": 50.0,
@@ -22,9 +22,9 @@
   "revision": 50.0,
   "routing": 53.3474,
   "short_circuit": 50.0,
-  "simulation_motions": 2603.2246,
+  "simulation_motions": 2592.99,
   "simulation_program": 2650.4287999999997,
-  "simulation_scenarios": 12102.481,
+  "simulation_scenarios": 12042.6778,
   "single_line": 50.0,
   "structure": 127.2246,
   "terminal_strips_and_plc": 50.0,
@@ -153,6 +153,11 @@
    "lane": "C",
    "sha": "13f6c65763443fbab9ec2a97094218ccaa6f2707"
   },
+  "feat/library-hashes": {
+   "at": 1797346867.781675,
+   "lane": "C",
+   "sha": "e3d5bcb86f24ca471980a5f3ebd99baecb14d00c"
+  },
   "feat/no-legacy-op": {
    "at": 1796308745.5846744,
    "lane": "A",
@@ -187,11 +192,6 @@
    "at": 1796927077.773662,
    "lane": "C",
    "sha": "dd1f085af9593e820b3580a2f220fe3678fc2cb7"
-  },
-  "feat/prop-arrangement-library": {
-   "at": 1796251050.0374372,
-   "lane": "B",
-   "sha": "c0581a2fb373e243427edcf04069913c54676711"
   },
   "feat/query-session-db": {
    "at": 1796254306.8739474,
@@ -514,16 +514,12 @@
   },
   "fb56a72142085b94d68a9bd709f448ca2a4991da": {
    "at": 1796360253.7485492
+  },
+  "fd72eb1dcb06b7e3fd396f169069cbf1791fb484": {
+   "at": 1797346867.7816758
   }
  },
- "ready": {
-  "feat/library-hashes": {
-   "at": 1797345423.327314,
-   "lane": "C",
-   "on": {},
-   "sha": "e3d5bcb86f24ca471980a5f3ebd99baecb14d00c"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
