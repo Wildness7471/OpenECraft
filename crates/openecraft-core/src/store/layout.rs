@@ -25,6 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+mod cache;
 mod integrity;
 mod origin;
 pub use integrity::{backups, changed_outside, damaged};
@@ -198,6 +199,13 @@ impl ProjectFolder {
     /// [`ProjectFolder::save`]. Of `documents/` only the files the project names are read.
     pub fn load(&self) -> Result<Loaded, String> {
         let dir = self.dir();
+        // The open cache (`cache`): a hit reads no file of the project.
+        let listing = cache::listing(dir);
+        if let Some((loaded, seen)) = listing.as_ref().and_then(|listing| cache::read(dir, listing)) {
+            remember(&self.manifest_path, seen);
+            self.daily(&loaded);
+            return Ok(loaded);
+        }
         let (mut files, mut seen) = (Files::new(), Seen::new());
         read_rows(dir, &mut files, &mut seen)?;
         let mut items = Files::new();
@@ -232,12 +240,19 @@ impl ProjectFolder {
                 files.insert(format!("{EMBEDDED}{name}"), content);
             }
         }
+        let mut loaded = storage::join(&files).map(|(project, conversion)| Loaded { project, conversion })?;
+        if let Some(listing) = &listing {
+            loaded = cache::write(dir, loaded, &seen, listing);
+        }
         remember(&self.manifest_path, seen);
-        let loaded = storage::join(&files).map(|(project, conversion)| Loaded { project, conversion })?;
-        // Best effort: a folder that cannot be written (read only) is still opened.
+        self.daily(&loaded);
+        Ok(loaded)
+    }
+
+    /// Best effort: a folder that cannot be written (read only) is still opened.
+    fn daily(&self, loaded: &Loaded) {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
         let _ = integrity::daily(self, &loaded.project, now, env!("CARGO_PKG_VERSION"));
-        Ok(loaded)
     }
 
     /// Makes the folder hold `prj`. A file another program changed since the project

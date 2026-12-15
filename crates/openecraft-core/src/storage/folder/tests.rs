@@ -682,9 +682,19 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option
     let t = std::time::Instant::now();
     folder.load().unwrap();
     let backup = ms(t);
+    // The open cache (3.27): the load above wrote it. This open comes right after the files were written, so those
+    // written in the last two seconds before the cache are hashed (racily clean); it then renews their stamps, and the
+    // next open reads the cache alone. What the open project keeps is the heap in use.
     let t = std::time::Instant::now();
+    drop(ProjectFolder::open(&manifest).unwrap().load().unwrap());
+    let racy = ms(t);
+    let (before, t) = (crate::alloc_count::live(), std::time::Instant::now());
+    crate::alloc_count::reset_peak();
     let opened = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
     let open = ms(t);
+    let (kept, peak) = (crate::alloc_count::live() - before, crate::alloc_count::peak() - before);
+    let cache = std::fs::metadata(manifest.parent().unwrap().join(".cache/open.bin")).unwrap().len();
+    println!("open from the cache: {open:.0} ms, the first {racy:.0} ms ({} cache file), {} in memory, peak {} during the open", mb(cache as usize), mb(kept), mb(peak));
     assert!(split(&opened).unwrap() == files);
     let path = manifest.parent().unwrap();
     let disk = disk_files(path);
