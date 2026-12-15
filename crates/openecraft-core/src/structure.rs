@@ -528,6 +528,12 @@ pub fn find_page(prj: &Project, name: &str) -> Result<Option<usize>, String> {
     Err(tr_fmt!("Several pages are named {}, give the full name: {}", name, full.join(", ")))
 }
 
+/// The ids of the pages `find_page` may mean by `name`: by name or by full name (all of them, also when it is not unique).
+pub fn pages_named(prj: &Project, name: &str) -> Vec<u64> {
+    let name = name.trim();
+    prj.pages.iter().filter(|pg| pg.name == name || page_full_name(pg) == name).map(|pg| pg.id).collect()
+}
+
 /// Complete tag of a tag entered on a page: missing aspects come from the page.
 pub fn complete(page: &Page, entered: &str) -> String {
     Dt::of_page(page).complete(entered)

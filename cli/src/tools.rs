@@ -171,6 +171,11 @@ pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String,
     let entry = entry.into();
     let values = &openecraft_api::builtin::current_names(entry.name(), values);
     params::check(entry.params(), values)?;
+    // The tool finds the drawn content of the pages it touches loaded: the page it names, otherwise every page.
+    // A tool that needs no project (open, new) replaces it and reads no graphics: a broken file must not block it.
+    if !matches!(&entry, Entry::Tool(t) if !t.needs_project) {
+        session.load_graphics(values.get("page").and_then(Value::as_str))?;
+    }
     let before = match &entry {
         Entry::Tool(t) if t.needs_project => Some(session.project()?.clone()),
         _ => None,

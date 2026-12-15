@@ -109,6 +109,16 @@ impl Page {
 }
 
 impl Project {
+    /// Takes the drawn content that `loaded` has for the pages of this project that have none yet.
+    pub fn adopt_graphics(&mut self, loaded: &Project) {
+        let loaded: std::collections::BTreeMap<u64, &Page> = loaded.pages.iter().map(|pg| (pg.id, pg)).collect();
+        for own in self.pages.iter_mut().filter(|pg| pg.graphics_unloaded()) {
+            if let Some(loaded) = loaded.get(&own.id).filter(|pg| !pg.graphics_unloaded()) {
+                own.put_drawn(loaded.drawn());
+            }
+        }
+    }
+
     /// How many pages have their drawn content in a graphics file, not in memory.
     pub fn unloaded_graphics(&self) -> usize {
         self.pages

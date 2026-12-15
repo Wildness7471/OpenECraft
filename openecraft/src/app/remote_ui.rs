@@ -328,7 +328,7 @@ impl App {
     /// changes cannot go to the server for the time being.
     fn write_recovery(&mut self) {
         if self.session.dirty() {
-            self.autosave.save(&self.session, &self.parts_db);
+            self.autosave.save(&mut self.session, &self.parts_db);
         }
     }
 

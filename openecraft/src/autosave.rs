@@ -79,7 +79,11 @@ impl Autosave {
     /// has worked so far: until it does, the caller keeps both in eframe's storage too.
     /// Once it works, they are packed and written on another thread (after the write
     /// before has finished), so that the editor does not wait for it.
-    pub fn save(&mut self, session: &Session, parts: &PartsDb) -> bool {
+    pub fn save(&mut self, session: &mut Session, parts: &PartsDb) -> bool {
+        // Changes no folder holds are restored from this copy, which must have every page whole (`Session::load_graphics`).
+        if session.dirty() {
+            let _ = session.load_graphics(None);
+        }
         // A project of a newer format leaves no recovery copy: this version would stamp it with its own format.
         let project = (!self.awaiting_project).then(|| session.newer_format().is_none().then(|| session.prj.clone()));
         if matches!(project, Some(Some(_))) {

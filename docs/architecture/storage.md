@@ -592,8 +592,13 @@ each); both opens from the cache in the same run, memory as above:
   what is left for 3.27's compact memory model and shared pages.
 - The first open from the files still parses every graphics file (the cache is written from the whole project) and the cache
   holds all of them; only the cache hit is lazy.
-- Readers of the drawn fields are not yet behind one accessor: the editor, exports, print, command line and MCP load the
-  project whole (`load`) until each one calls `load_graphics` for the pages it draws.
+- The front ends read through `Session::load_graphics` (the editor: the page shown, with the exports of one page and a print of
+  it; every other command, tool pane, export and Save as loads all pages first; a save in place keeps the files of pages never
+  shown) and `tools::call` (command line and MCP: the page a tool names, otherwise all pages). Loading is no undo step and no write.
+- Editor open path (`io::open_project` of a folder, 5,000 pages with one free text and one line each, no engineering content),
+  release build, Intel Core i7-12700, Windows 11 Pro build 26300, 2026-12-15, one run, other builds running on the machine: 12.7 s
+  from the files (writes the open cache), 689 ms from the cache; 1 of 5,000 pages loaded after one is shown
+  (`OEC_PAGES=5000`, test `a_project_folder_opens_without_its_graphics_and_loads_them_with_the_pages_that_are_read`).
 
 | Decision | Why |
 | --- | --- |
