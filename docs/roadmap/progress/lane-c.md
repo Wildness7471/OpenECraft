@@ -33,13 +33,15 @@ State on 2026-12-03.
 | 3.25a PR 2 | #138 | `feat/page-graphics` | Merged (63cbfecc) |
 | 3.25a PR 3 | #139 | `feat/group-records` | Merged: cables and harnesses in group files by ID (16 per file, 64 KB out, 48 KB back), merge driver per record; a stale own file is removed on commit. Open: `group::join` keeps a duplicate id silently (own file wins) |
 | 3.25a PR 4 | #140 | `feat/part-files` | Merged: parts in `data/parts/<prefix>/<rest>.json` in the library's file format; a prefix with a lower-case letter gets `~` + 8 hex of its hash (one folder per case on NTFS), a trailing dot or space is hex-escaped (`%2E`, `%20`; the plan's `%` prefix left the space). Open: name check of part files (PR 7) |
-| 3.25a PR 6 | #142 | `perf/split-bench` | Reviewed, queued at 38ff9424. Measures the project folder (layout 3, library files) on Windows, local NVMe: 500 / 2,000 / 5,000 pages first save 13.4 / 58.8 / 130 s, open 8.5 / 33 / 261 s, macro save 6.9 / 95 / 252 s. Open under 1 s and edit under 100 ms missed; done-when 4 not met (question 5). `commit` reads back every handed device file (about 1 ms each): left to 3.26 and the writer thread. Left for another machine: Linux, network share, cold open |
+| 3.25a PR 6 | #142 | `perf/split-bench` | Merged (train C, 2026-12-14). Measures the project folder (layout 3, library files) on Windows, local NVMe: 500 / 2,000 / 5,000 pages first save 13.4 / 58.8 / 130 s, open 8.5 / 33 / 261 s, macro save 6.9 / 95 / 252 s. Open under 1 s and edit under 100 ms missed; done-when 4 not met (question 5). `commit` reads back every handed device file (about 1 ms each): left to 3.26 and the writer thread. Left for another machine: Linux, network share, cold open |
 | 3.25a PR 7 | #141 | `feat/file-tools` | Merged: `fmt`, `check` (`--staged` reads the whole git index), `show_file`, `find_device`; check reports a duplicate id in a group and an own file. Open: `fmt` drops defaults only in cables, harnesses, devices, strips, plugs and PLC cards; pages, part files and `data/<field>.json` keep the text-canonical form (a page alone cannot write its structure references). The editor's hook install waits for 3.29 |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 | 3.18 | #143 | `feat/project-ids` | Merged (4638b55a) |
 | 3.17a | #144 | `feat/check-on-open` | Merged (9c3859c4) |
 | 3.4 PR 1 | #145 | `feat/library-files` | Merged (0b96766f): file model, symbols, macros, title blocks, plot frames, report schemes, arrangements, function definitions, user properties, tables, rule sets, page templates (layout 3) |
-| 3.4 PR 2 | #146 | `feat/library-files-2` | Building: layers, plot styles, forms, dictionaries |
+| 3.4 PR 2 | #146 | `feat/library-files-2` | Reviewed, queued at 13f6c657: layers, plot styles, forms, dictionaries as library files (layout 4); `PlotTable.styles` defaulted so `check_files` accepts the folder; `.oecz` of a newer layout refused. Left: deterministic migration IDs, sha-derived part IDs in `.oecp` / web save, `inspect` reading `library/` |
+| 3.27 | #147 | `feat/open-cache` | Claimed; builds once the train has started |
+| 3.3 | #148 | `feat/pages-on-demand` | Claimed; builds after 3.27 |
 
 ## Next (README, "What each lane takes next")
 
