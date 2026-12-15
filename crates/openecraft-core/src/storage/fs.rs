@@ -92,8 +92,12 @@ impl FileSystem for Disk {
         let mut out = Vec::new();
         for entry in std::fs::read_dir(dir)? {
             let entry = entry?;
-            // follow a link to a folder; a broken link is listed as the link itself
-            let meta = std::fs::metadata(entry.path()).or_else(|_| entry.metadata())?;
+            // follow a link to a folder; a broken link is listed as the link itself. Only a link costs a
+            // call of its own: the size and time of any other entry come with the listing.
+            let meta = match entry.file_type() {
+                Ok(kind) if !kind.is_symlink() => entry.metadata()?,
+                _ => std::fs::metadata(entry.path()).or_else(|_| entry.metadata())?,
+            };
             out.push(Entry { path: entry.path(), stat: stat_of(&meta) });
         }
         Ok(out)
