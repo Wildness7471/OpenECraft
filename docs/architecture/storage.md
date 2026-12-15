@@ -562,6 +562,39 @@ the benchmark holds itself.
   (compressed chunks and their parsed pages together). That is the figure 3.3 (pages on demand) has to bring down for phones and tablets.
 - Windows only, one run: Linux, macOS and a network share are not measured.
 
+### Pages on demand (2026-12-15, roadmap 3.3)
+
+`ProjectFolder::load_lazy` opens a folder without the drawn content of its pages (`texts`, `shapes`, `dimensions`, `images`,
+`document`: the graphics side of the table above): a page with a graphics file is `Page::unloaded` and its drawn fields are
+empty until `ProjectFolder::load_graphics` reads `pages/<id>.graphics.json`. The open cache keeps the drawn content in a
+section of its own, so a lazy open from the cache parses none of it. A save writes no graphics file for an unloaded page and
+keeps the one on disk (`Kept`, also for `commit`); `History::sync_graphics` gives the committed project the content that was
+loaded, so loading is no step; the archive loads every page first, and a new folder refuses a project with
+unloaded pages. A save refuses an unloaded page that gained drawn content, and keeps `documents/` whole while any page is
+unloaded (the pictures and documents it names are in graphics files not read). The daily backup is an archive, so a lazy open
+from the cache skips it (it would read every graphics file); the first open from the files and every full `load` write it. `ProjectFolder::load` stays a full load.
+
+The benchmark with `OEC_DRAWN=20` (20 free texts and 20 lines on every page), `OEC_DEVICES=0 OEC_GROUP=16 OEC_GIT=0`, release
+build, same machine as the 3.27 rows (Intel Core i7-12700, 64 GB, NVMe SSD, Windows 11 Pro build 26300, 2026-12-15, one run
+each); both opens from the cache in the same run, memory as above:
+
+| Pages (devices) | Open from the cache | Lazy open | In memory / peak | Lazy in memory / peak | Pages with graphics loaded after one is shown |
+| --- | --- | --- | --- | --- | --- |
+| 500 (6,378) | 76 ms | 72 ms | 45.3 / 59.0 MB | 42.0 / 55.4 MB | 1 of 500 |
+| 2,000 (25,539) | 306 ms | 281 ms | 179.7 / 233.6 MB | 167.7 / 220.6 MB | 1 of 2,000 |
+| 5,000 (63,657) | 794 ms | 776 ms | 462.5 / 677.0 MB | 431.7 / 643.3 MB | 1 of 5,000 |
+
+- **Open under 1 s from the cache is met** at every size, with and without the lazy open.
+- **Memory is hardly lower here (about 7 %)**: the synthetic pages hold 40 drawn objects each and about 90 KB of engineering
+  content (symbols, wires, 13 devices), so the graphics are a small part of what is in memory. A real drawing with frames,
+  lines and pictures has far more drawn content per page; no budget for phones and tablets is met or missed by this
+  measurement, because it has none to compare with. What the engineering content of 5,000 pages costs (about 430 MB) is
+  what is left for 3.27's compact memory model and shared pages.
+- The first open from the files still parses every graphics file (the cache is written from the whole project) and the cache
+  holds all of them; only the cache hit is lazy.
+- Readers of the drawn fields are not yet behind one accessor: the editor, exports, print, command line and MCP load the
+  project whole (`load`) until each one calls `load_graphics` for the pages it draws.
+
 | Decision | Why |
 | --- | --- |
 | Operation journal | An operation is applied in memory first, so the screen shows it at once; a writer thread appends it to the journal within milliseconds. The UI never waits for the disk |
