@@ -38,7 +38,8 @@ State on 2026-12-03.
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 | 3.18 | #143 | `feat/project-ids` | Merged (4638b55a) |
 | 3.17a | #144 | `feat/check-on-open` | Merged (9c3859c4) |
-| 3.4 PR 1 | #145 | `feat/library-files` | In the train at ed7aded3: file model, symbols, macros, title blocks, plot frames, report schemes, arrangements, function definitions, user properties, tables, rule sets, page templates (layout 3). Left: layers, plot styles, forms, dictionaries |
+| 3.4 PR 1 | #145 | `feat/library-files` | Merged (0b96766f): file model, symbols, macros, title blocks, plot frames, report schemes, arrangements, function definitions, user properties, tables, rule sets, page templates (layout 3) |
+| 3.4 PR 2 | #146 | `feat/library-files-2` | Claimed; builds after #142: layers, plot styles, forms, dictionaries |
 
 ## Next (README, "What each lane takes next")
 
