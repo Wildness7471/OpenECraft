@@ -218,6 +218,10 @@ fn drawn_folder(name: &str, pages: usize) -> (std::path::PathBuf, std::path::Pat
     (dir, manifest, prj)
 }
 
+fn shown_name_of(s: &openecraft_session::session::Session, i: usize) -> String {
+    s.prj.pages[i].name.clone()
+}
+
 fn graphics_files(dir: &std::path::Path) -> std::collections::BTreeMap<String, Vec<u8>> {
     std::fs::read_dir(dir.join("plant").join("pages"))
         .unwrap()
@@ -263,12 +267,17 @@ fn a_project_folder_opens_without_its_graphics_and_loads_them_with_the_pages_tha
     let page_name = session.prj.pages[shown + 1].name.clone();
     assert_eq!(session.load_graphics_of(Some(&page_name)).unwrap(), 1);
     assert_eq!(loaded(&session), 2);
-    let svg = openecraft_core::exporters::builtin().into_iter().find(|e| e.name == "svg").unwrap();
+    let exporters = openecraft_core::exporters::builtin();
+    let svg = exporters.iter().find(|e| e.name == "svg").unwrap();
     let mut args = serde_json::Map::new();
+    args.insert("page".into(), shown_name_of(&session, shown + 2).into());
+    assert_eq!(session.load_graphics_for_export(&args).unwrap(), 1);
+    assert_eq!(loaded(&session), 3);
     args.insert("page".into(), page_name.clone().into());
+    assert_eq!(session.load_graphics_for_export(&args).unwrap(), 0);
     let out = (svg.run)(&session.prj, &openecraft_core::analysis::Analysis::default(), &openecraft_api::Args(&args)).unwrap().into_bytes();
     assert!(String::from_utf8_lossy(&out).contains(&format!("Note {}", shown + 1)));
-    assert_eq!(loaded(&session), 2);
+    assert_eq!(loaded(&session), 3);
     // A save after an edit of the page shown writes no other graphics file.
     let before = graphics_files(&dir);
     session.edit(openecraft_core::engine::Origin::Editor, "edit_text", |prj| prj.pages[shown].texts[0].text = "Edited".into());
@@ -277,7 +286,13 @@ fn a_project_folder_opens_without_its_graphics_and_loads_them_with_the_pages_tha
     let changed: Vec<_> = before.iter().filter(|(n, c)| after[*n] != **c).map(|(n, _)| n.clone()).collect();
     assert_eq!(changed, [format!("{}.graphics.json", session.prj.pages[shown].id)]);
     assert_eq!(after.len(), pages);
-    assert_eq!(session.load_graphics_of(None).unwrap(), pages - 2);
+    // A whole-project PDF export (no page argument) reads every page.
+    let formats = openecraft_formats::exporters::builtin();
+    let pdf = formats.iter().find(|e| e.name == "pdf").unwrap();
+    let no_args = serde_json::Map::new();
+    assert_eq!(session.load_graphics_for_export(&no_args).unwrap(), pages - 3);
+    assert_eq!(session.prj.unloaded_graphics(), 0);
+    assert!((pdf.run)(&session.prj, &openecraft_core::analysis::Analysis::default(), &openecraft_api::Args(&no_args)).unwrap().into_bytes().starts_with(b"%PDF"));
     assert_eq!(loaded(&session), pages);
     assert_eq!(session.prj.pages[0], prj.pages[0]);
     session.commit(true);

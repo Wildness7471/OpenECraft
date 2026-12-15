@@ -127,6 +127,8 @@ pub struct Session {
     store_foreign: usize,
     /// The page whose graphics file could not be read ([`Session::load_page_graphics`]).
     graphics_failed: Option<u64>,
+    /// A load of every page failed and was told ([`Session::first_graphics_failure`]).
+    graphics_all_failed: bool,
     /// The project is new to the session (at its start or replaced) and has no analysis
     /// yet: the next one is built in the background (`opening`).
     replaced: bool,
@@ -331,6 +333,7 @@ impl Session {
             save_error: None,
             store_foreign: 0,
             graphics_failed: None,
+            graphics_all_failed: false,
             replaced: true,
             opening: None,
             waiting: None,
@@ -396,6 +399,7 @@ impl Session {
         self.routing = None;
         self.asked = None;
         self.graphics_failed = None;
+        self.graphics_all_failed = false;
         self.probe = Default::default();
     }
 
@@ -542,7 +546,18 @@ impl Session {
         if let Some(stored) = &mut self.stored {
             stored.adopt_graphics(&self.prj);
         }
+        self.graphics_all_failed = false;
         Ok(count)
+    }
+
+    /// True once per failure of a load of every page, so that a pane drawn every frame tells it once.
+    pub fn first_graphics_failure(&mut self) -> bool {
+        !std::mem::replace(&mut self.graphics_all_failed, true)
+    }
+
+    /// [`Session::load_graphics_of`] for the arguments of an exporter (its `page`, none: all pages).
+    pub fn load_graphics_for_export(&mut self, args: &serde_json::Map<String, serde_json::Value>) -> Result<usize, String> {
+        self.load_graphics_of(args.get("page").and_then(|p| p.as_str()))
     }
 
     /// [`Session::load_graphics`] of the pages named `page` (none: all pages), for an export.

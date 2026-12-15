@@ -367,7 +367,7 @@ impl App {
     pub(super) fn run_exporter_with(&mut self, ctx: &egui::Context, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>) {
         let (title, extension) = (text(&e.title).to_string(), e.extension.clone());
         let (name, args) = self.export_args(e, lang, extra);
-        if !self.load_graphics_of(ctx, args.get("page").and_then(|p| p.as_str())) {
+        if !self.load_graphics_for_export(ctx, &args) {
             return;
         }
         let mut snapshot = self.session.snapshot(&self.plugins);
@@ -404,7 +404,7 @@ impl App {
             self.session.analysis_now(&self.plugins);
         }
         let (name, args) = self.export_args(e, lang, extra);
-        self.session.load_graphics_of(args.get("page").and_then(|p| p.as_str()))?;
+        self.session.load_graphics_for_export(&args)?;
         let result = match lang {
             Some(l) => export_in(&self.session.prj, self.plugins.reports().cloned().collect(), e, l, &args),
             None => (e.run)(&self.session.prj, &self.session.analysis, &Args(&args)),

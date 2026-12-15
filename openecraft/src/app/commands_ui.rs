@@ -258,15 +258,17 @@ impl App {
         match self.session.load_graphics(None) {
             Ok(_) => true,
             Err(e) => {
-                self.notify_error(ctx, e);
+                if self.session.first_graphics_failure() {
+                    self.notify_error(ctx, e);
+                }
                 false
             }
         }
     }
 
-    /// Like [`App::load_all_graphics`] for an export of the page named `page` (none: all pages).
-    pub(super) fn load_graphics_of(&mut self, ctx: &egui::Context, page: Option<&str>) -> bool {
-        match self.session.load_graphics_of(page) {
+    /// Like [`App::load_all_graphics`] for an export with the arguments `args` (its `page`, none: all pages).
+    pub(super) fn load_graphics_for_export(&mut self, ctx: &egui::Context, args: &serde_json::Map<String, serde_json::Value>) -> bool {
+        match self.session.load_graphics_for_export(args) {
             Ok(_) => true,
             Err(e) => {
                 self.notify_error(ctx, e);
@@ -1145,7 +1147,7 @@ fn acts_on_page_shown(cmd: Cmd) -> bool {
     use Cmd::*;
     matches!(
         cmd,
-        Backstage | StartPage | Save | ProjectProperties | Settings | Quit | Cut | Copy | Paste | Undo | Redo | Delete | DeleteCompletely | Rotate | Mirror | Align | Distribute | AlignCoreLabels | MoveBy
+        Backstage | StartPage | Save | NewProject | CloseProject | NewFromTemplateFile | OpenDemo | OpenExample | Open | ImportProject | ProjectProperties | Settings | Quit | Cut | Copy | Paste | Undo | Redo | Delete | DeleteCompletely | Rotate | Mirror | Align | Distribute | AlignCoreLabels | MoveBy
             | SelectAll | SelectTool | SpecialText | PathFunctionText | WireTool | TextTool | ConnDefTool | CableDefTool | StructureBoxTool | JunctionTool | CornerTool | CrossingTool | BridgeTool
             | InterruptionPoint | PotentialPoint | DeviceBoxTool | DeviceConnectionTool | LineTool | RectTool | CircleTool | EllipseTool | ArcTool | PolylineTool | PolygonTool | InsertImage
             | DimAligned | DimHorizontal | DimVertical | CommentTool | Markup | SnapEndpoint | SnapMidpoint | SnapIntersection | SnapPerpendicular | SnapTangent | SnapCentre
