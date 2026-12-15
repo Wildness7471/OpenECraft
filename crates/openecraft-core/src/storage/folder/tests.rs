@@ -489,7 +489,7 @@ fn missing_and_broken_folders_are_reported() {
     assert!(open(&index).unwrap_err().contains(&format!("pages/{}.json", prj.pages[0].id)));
 }
 
-/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices,
+/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices and library items,
 /// every device with [`PROPERTIES`] properties.
 fn large_project(pages: usize, devices: usize) -> Project {
     let mut prj = crate::sample::bench_project(pages, 1);
@@ -500,6 +500,9 @@ fn large_project(pages: usize, devices: usize) -> Project {
     for (i, device) in prj.devices.values_mut().enumerate() {
         device.values.extend((0..PROPERTIES).map(|k| (format!("bench.property_{k:02}"), format!("value {i}-{k}"))));
     }
+    // Library items, a file each in `library/`: a title block for every 20 pages.
+    let form = crate::forms::title_block(&prj, 0).into_owned();
+    prj.forms.title_blocks.extend((0..pages.div_ceil(20)).map(|i| crate::model::forms::Form { name: format!("Title block {i}"), ..form.clone() }));
     prj
 }
 
@@ -636,11 +639,32 @@ fn records_in(files: &Files) -> usize {
     files.iter().filter(|(name, _)| name.starts_with("data/") && name.rsplit('/').next().is_some_and(|f| f.starts_with('g'))).map(|(_, content)| serde_json::from_slice::<serde_json::Value>(content).unwrap().as_object().unwrap().len()).sum()
 }
 
-/// Measures the split format and the prototype of group files on a project of `pages` pages and
-/// `devices` more devices (`cargo test -p openecraft-core --release storage_benchmark -- --ignored --nocapture`,
-/// sizes from `OEC_PAGES` and `OEC_DEVICES`); prints table rows. The open comes right after the save,
-/// so the files are in the cache of the system.
+/// The files of a folder by their path in it, without the hidden ones (`.git`, `.session`, `.gitignore`).
+fn disk_files(dir: &Path) -> Files {
+    let mut out = Files::new();
+    let mut todo = vec![dir.to_path_buf()];
+    while let Some(at) = todo.pop() {
+        for entry in std::fs::read_dir(&at).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().unwrap().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            if path.is_dir() {
+                todo.push(path);
+            } else {
+                out.insert(path.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/"), std::fs::read(&path).unwrap());
+            }
+        }
+    }
+    out
+}
+
+/// Measures the project folder as the editor writes it (`store::ProjectFolder`, with its library files) and the
+/// prototype of group files on a project of `pages` pages and `devices` more devices
+/// (`cargo test -p openecraft-core --release storage_benchmark -- --ignored --nocapture`, sizes from `OEC_PAGES`
+/// and `OEC_DEVICES`); prints table rows. The opens come right after the save, so the files are in the cache of the system.
 fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option<u64>) {
+    use crate::store::{Changeset, ProjectFolder};
     let dir = temp_dir(&format!("folder-bench-{pages}-{devices}-{}", group.unwrap_or(0)));
     let mut prj = large_project(pages, devices);
     if let Some(size) = group {
@@ -649,35 +673,43 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option
     println!("\n{pages} pages, {} devices, {} MB project file", prj.devices.len(), prj.to_json().len() >> 20);
     let files = split(&prj).unwrap();
 
-    // Today: one file per record.
-    let index = dir.join("today").join("bench.oecp");
-    let mut tracked = None;
+    // Today: the project folder, as the editor saves and opens it.
+    let manifest = dir.join("today").join("bench.oecproj");
     let t = std::time::Instant::now();
-    save_tracked(&index, &prj, &mut tracked).unwrap();
+    let folder = ProjectFolder::create_at(&manifest, &prj).unwrap();
     let first = ms(t);
+    // The first open of a day also writes the daily backup of the folder.
     let t = std::time::Instant::now();
-    let (opened, _, read) = open_tracked(&index).unwrap();
+    folder.load().unwrap();
+    let backup = ms(t);
+    let t = std::time::Instant::now();
+    let opened = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
     let open = ms(t);
     assert!(split(&opened).unwrap() == files);
-    let mut tracked = Some(read);
+    let path = manifest.parent().unwrap();
+    let disk = disk_files(path);
+    let library = disk.keys().filter(|n| n.starts_with("library/")).count();
+    assert!(library > 0, "no library files");
     let t = std::time::Instant::now();
-    read_all(index.parent().unwrap(), "bench.oecp", &files);
+    read_all(path, INDEX, &disk);
     let parse = ms(t);
     let t = std::time::Instant::now();
-    assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 0);
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().save(&prj).unwrap().changed, 0);
     let nothing = ms(t);
-    let folder = index.parent().unwrap();
-    let add = with_git.then(|| git(folder, &["init", "-q"]).and_then(|_| git(folder, &["add", "-A"]))).flatten();
+    let add = with_git.then(|| git(path, &["init", "-q"]).and_then(|_| git(path, &["add", "-A"]))).flatten();
     if add.is_some() {
-        git(folder, &["commit", "-q", "-m", "first"]);
+        git(path, &["commit", "-q", "-m", "first"]);
     }
+    let before = prj.clone();
     macro_edit(&mut prj);
+    // As the editor writes an edit (`Session::flush_store`): the changes since the last write.
     let t = std::time::Instant::now();
-    let changed = save_tracked(&index, &prj, &mut tracked).unwrap().changed;
+    let set = Changeset::between(Some(&before), &prj).unwrap();
+    let changed = ProjectFolder::open(&manifest).unwrap().commit(&set).unwrap().changed;
     let edit = ms(t);
-    let status = add.and(git(folder, &["status", "--porcelain"]));
+    let status = add.and(git(path, &["status", "--porcelain"]));
     let clone = add.and_then(|_| git(&dir, &["clone", "-q", "today", "cloned"]));
-    println!("| today, cables in groups of {}, other records 1 file each | {} | {} / {} | {first:.0} | {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} / {} |", group.unwrap_or(group::SIZE), files.len(), mb(bytes(&files)), mb(on_disk(&files)), cell(add), cell(status), cell(clone));
+    println!("| project folder, cables in groups of {} | {} ({library} library) | {} / {} | {first:.0} | {backup:.0} / {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} / {} |", group.unwrap_or(group::SIZE), disk.len(), mb(bytes(&disk)), mb(on_disk(&disk)), cell(add), cell(status), cell(clone));
     let _ = std::fs::remove_dir_all(&dir);
 
     // Prototype: group files of 1, 16, 64 and 256 records.
