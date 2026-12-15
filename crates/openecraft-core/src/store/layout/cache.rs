@@ -32,6 +32,10 @@ const HASH: usize = 32;
 
 type Time = (u64, u32);
 
+fn format() -> (u32, u32) {
+    (FORMAT, FOLDER_LAYOUT)
+}
+
 fn time(t: SystemTime) -> Time {
     t.duration_since(UNIX_EPOCH).map_or((0, 0), |d| (d.as_secs(), d.subsec_nanos()))
 }
@@ -42,11 +46,13 @@ fn time(t: SystemTime) -> Time {
 #[serde(default)]
 struct Stamps {
     build: String,
+    /// `model::FORMAT` and `FOLDER_LAYOUT` of the image: a build that changes one without a new version reads no image.
+    format: (u32, u32),
     listed: Time,
     /// Path, size, change time (none: unknown), hash.
     files: Vec<(String, u64, Option<Time>, String)>,
-    /// `documents/<name>` and size.
-    documents: Vec<(String, u64)>,
+    /// `documents/<name>`, size and change time.
+    documents: Vec<(String, u64, Option<Time>)>,
 }
 
 /// The files of the rows and the library as the folder lists them now (`None`: no folder to list).
@@ -85,7 +91,7 @@ pub(super) fn read(dir: &Path, listing: &Listing) -> Option<(Loaded, Seen)> {
     let bytes = fs::read(dir.join(CACHE)).ok()?;
     let sections = sections(&bytes)?;
     let stamps: Stamps = serde_json::from_slice(sections.get("stamps")?).ok()?;
-    if stamps.build != env!("CARGO_PKG_VERSION") {
+    if stamps.build != env!("CARGO_PKG_VERSION") || stamps.format != format() {
         return None;
     }
     let hashed = valid(dir, &stamps, listing)?;
@@ -93,16 +99,18 @@ pub(super) fn read(dir: &Path, listing: &Listing) -> Option<(Loaded, Seen)> {
     let mut project = Project::read_json(std::str::from_utf8(&skeleton).ok()?).ok()?;
     let chunks = chunks(sections.get("pages")?)?;
     project.pages = par_map(&chunks, |chunk| inflate(chunk).and_then(|json| serde_json::from_slice::<Page>(&json).ok())).into_iter().collect::<Option<_>>()?;
+    // The ids that `serde` skips, as `Project::from_json` binds them.
+    project.bind_devices();
     if hashed {
         // The files that were hashed were found the same: stamp them as they are now, so that the next open need not hash them (best effort).
         let files = stamps.files.iter().map(|(name, _, _, hash)| (name.clone(), listing.files[name].0, listing.files[name].1.map(time), hash.clone())).collect();
-        let renewed = Stamps { listed: time(listing.began), files, ..Stamps { build: stamps.build.clone(), documents: stamps.documents.clone(), ..Default::default() } };
+        let renewed = Stamps { build: stamps.build.clone(), format: stamps.format, listed: time(listing.began), files, documents: stamps.documents.clone() };
         let mut again: Vec<(&str, Vec<u8>)> = sections.iter().filter(|(name, _)| **name != "stamps").map(|(name, bytes)| (*name, bytes.to_vec())).collect();
         again.push(("stamps", serde_json::to_vec(&renewed).ok()?));
         let _ = write_atomic(&dir.join(CACHE), &image(&again));
     }
     let mut seen: Seen = stamps.files.into_iter().map(|(name, _, _, hash)| (name, hash)).collect();
-    seen.extend(stamps.documents.into_iter().map(|(name, _)| (name, String::new())));
+    seen.extend(stamps.documents.into_iter().map(|(name, ..)| (name, String::new())));
     Some((Loaded { project, conversion: Conversion { from: FORMAT, steps: Vec::new() } }, seen))
 }
 
@@ -110,8 +118,9 @@ pub(super) fn read(dir: &Path, listing: &Listing) -> Option<(Loaded, Seen)> {
 /// change time or by hash; then whether some were only found the same by hash.
 fn valid(dir: &Path, stamps: &Stamps, listing: &Listing) -> Option<bool> {
     let known = stamps.files.len() == listing.files.len() && stamps.files.iter().all(|(name, ..)| listing.files.contains_key(name));
-    let documents = stamps.documents.iter().all(|(name, len)| fs::stat(dir.join(name)).is_ok_and(|s| !s.is_dir && s.size == *len));
-    if !known || !documents {
+    let documents = stamps.documents.iter().all(|(name, len, modified)| fs::stat(dir.join(name)).is_ok_and(|s| !s.is_dir && s.size == *len && modified.is_some() && s.modified.map(time) == *modified));
+    // A size that differs never matches by hash: no file is read for a folder that changed much.
+    if !known || !documents || stamps.files.iter().any(|(name, len, ..)| listing.files[name].0 != *len) {
         return None;
     }
     let racy = time(stamps_listed(stamps).checked_sub(RESOLUTION).unwrap_or(UNIX_EPOCH));
@@ -157,8 +166,11 @@ fn image_of(dir: &Path, project: &Project, skeleton: Option<Vec<u8>>, seen: &See
         let (len, modified) = listing.files[name];
         (name.clone(), len, modified.map(time), hash.clone())
     });
-    let documents = seen.keys().filter(|name| name.starts_with("documents/")).filter_map(|name| Some((name.clone(), fs::stat(dir.join(name)).ok()?.size)));
-    let stamps = Stamps { build: env!("CARGO_PKG_VERSION").into(), listed: time(listing.began), files: files.collect(), documents: documents.collect() };
+    let documents = seen.keys().filter(|name| name.starts_with("documents/")).filter_map(|name| {
+        let stat = fs::stat(dir.join(name)).ok()?;
+        Some((name.clone(), stat.size, stat.modified.map(time)))
+    });
+    let stamps = Stamps { build: env!("CARGO_PKG_VERSION").into(), format: format(), listed: time(listing.began), files: files.collect(), documents: documents.collect() };
     // Every file the listing saw was read, or the folder changed while it was read: no image then.
     if stamps.files.len() != listing.files.len() {
         return None;
