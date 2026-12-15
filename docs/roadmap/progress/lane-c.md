@@ -39,8 +39,8 @@ State on 2026-12-03.
 | 3.18 | #143 | `feat/project-ids` | Merged (4638b55a) |
 | 3.17a | #144 | `feat/check-on-open` | Merged (9c3859c4) |
 | 3.4 PR 1 | #145 | `feat/library-files` | Merged (0b96766f): file model, symbols, macros, title blocks, plot frames, report schemes, arrangements, function definitions, user properties, tables, rule sets, page templates (layout 3) |
-| 3.4 PR 2 | #146 | `feat/library-files-2` | Reviewed, queued at 13f6c657: layers, plot styles, forms, dictionaries as library files (layout 4); `PlotTable.styles` defaulted so `check_files` accepts the folder; `.oecz` of a newer layout refused. Left: deterministic migration IDs, sha-derived part IDs in `.oecp` / web save, `inspect` reading `library/` |
-| 3.27 | #147 | `feat/open-cache` | Claimed; builds once the train has started |
+| 3.4 PR 2 | #146 | `feat/library-files-2` | Merged (train C, 2026-12-15): layers, plot styles, forms, dictionaries as library files (layout 4); `PlotTable.styles` defaulted so `check_files` accepts the folder; `.oecz` of a newer layout refused. Left: deterministic migration IDs, sha-derived part IDs in `.oecp` / web save, `inspect` reading `library/` |
+| 3.27 | #147 | `feat/open-cache` | Reviewed, queued at 342fb4e2. `.cache/open.bin` (size, time, hash, racily clean; format and layout in its stamps). 5,000 pages open in 733 ms from the cache; memory 435 / 644 MB. Review fixed: devices and cables not bound on a hit. Left: cache written on open only, not after a save (`shortcut:`); no open-time indexes in the image yet |
 | 3.3 | #148 | `feat/pages-on-demand` | Claimed; builds after 3.27 |
 
 ## Next (README, "What each lane takes next")
