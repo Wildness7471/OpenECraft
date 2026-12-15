@@ -44,7 +44,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `get_template`, `set_template_parameter`, `set_template_formula` et `set_page
   --condition` le modifient ([modèles de projet](features/schematic.md#modèles-de-projet)).
 - Un **dossier de projet** `Name.oecproj` conserve le projet sous forme de fichiers lisibles :
-  le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json` (l'index) avec les dossiers `pages` et `data` (fichiers JSON, un par page et enregistrement), `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport et macro dans `library/general/<kind>/`). Indiquez un
+  le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json` (l'index) avec les dossiers `pages` et `data` (fichiers JSON, un par page et enregistrement), `documents`, `models` et `library` (un fichier par symbole, macro, cartouche, cadre, schéma de rapport, disposition de propriétés, définition de fonction, propriété utilisateur, table de remplacement, jeu de règles et modèle de page dans `library/general/<kind>/`). Indiquez un
   fichier `.oecproj` comme `--project` ou `path` : chaque commande qui modifie le projet
   écrit aussitôt les fichiers modifiés, il n'y a donc rien à enregistrer.
   `convert_project --format oecproj` en écrit un, `--format oecz` l'emballe avec ses
@@ -55,7 +55,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   version antérieure est ignoré si les fichiers fractionnés sont présents.
 - Un **projet fractionné** conserve le projet sous forme de nombreux petits fichiers pour la
   gestion de versions (git) : l'index `<name>.oecp` avec, à côté de lui, un dossier `pages`
-  (un fichier par page), `data` (un fichier par appareil, article, câble … et par domaine
+  (par page un fichier technique et, si elle a du contenu dessiné, un fichier graphique), `data` (un fichier par appareil, article, câble … et par domaine
   des données communes au projet ; les fichiers d'un même type sont répartis sur 16
   dossiers, afin qu'aucun ne devienne trop grand) et `files` (les documents et images
   intégrés comme fichiers ordinaires). Il contient le même projet que le fichier

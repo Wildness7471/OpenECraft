@@ -1,5 +1,5 @@
 //! Library items as files of the project folder: `library/<standard>/<kind>/<stem>.json`,
-//! one item (a part, a symbol, a title block, a plot frame, a report scheme, a
+//! one item (a part, a symbol, a macro, a title block, a plot frame, a report scheme, a function definition, a property, a table, a rule set, a page template, a
 //! property arrangement) in a
 //! minimal envelope (format version, ID, kind, standard, key, name, the item). The
 //! file is pretty JSON, one value per line with a fixed order of the keys, so that
@@ -13,7 +13,7 @@
 //! `data/`: both are read (the library file wins) and the next save moves them.
 //! Parts are the exception: they are written to `data/parts/` (`storage::parts`) in the same file.
 //! The standard is `general` until the standards of a project are used (3.4).
-//! shortcut: the ID derives from standard, kind and key (not unique across renames), the object IDs and revisions of 3.13 replace it
+//! The hidden ID is a UUIDv7 that the file keeps ([`keep_ids`]: the ID of the file on disk for the same key). shortcut: a renamed key is a new file with a new ID, the content hashes and revisions of 3.13 follow renames
 
 use crate::storage::canonical::{file as line, plain};
 use crate::storage::{file_stem as stem_of, record_path, Files};
@@ -34,8 +34,10 @@ pub const VERSION: u32 = 1;
 enum Source {
     /// A list stored as one record file per item (`data/<folder>/`), named by this field.
     List { folder: &'static str, key: &'static str },
-    /// A list field of a whole-file record (`data/forms.json`, `data/layout.json`), named by its `name`.
-    Whole { file: &'static str, field: &'static str },
+    /// A list field of a whole-file record (`data/forms.json`, `data/layout.json`), keyed by this field of the item.
+    Whole { file: &'static str, field: &'static str, key: &'static str },
+    /// A whole-file record that is the list itself (`data/page_templates.json`), keyed by `name`.
+    Array { file: &'static str },
 }
 
 struct Kind {
@@ -43,19 +45,36 @@ struct Kind {
     source: Source,
 }
 
+impl Kind {
+    /// The whole-file record the items of the kind are taken out of.
+    fn record(&self) -> Option<&'static str> {
+        match self.source {
+            Source::Whole { file, .. } | Source::Array { file } => Some(file),
+            Source::List { .. } => None,
+        }
+    }
+}
+
 /// Parts are no library items of the folder any more: they are files of `data/parts/` ([`part_file`]); the
 /// library files of folders written before are still read ([`restore`]) and removed by the first commit.
 const PART: &str = "part";
 const FORMS: &str = "data/forms.json";
 
-const KINDS: [Kind; 7] = [
+const PROPERTIES: &str = "data/property_db.json";
+
+const KINDS: [Kind; 12] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number" } },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key" } },
-    Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks" } },
-    Kind { name: "plot_frame", source: Source::Whole { file: FORMS, field: "frames" } },
-    Kind { name: "macro", source: Source::Whole { file: "data/layout.json", field: "macros" } },
-    Kind { name: "report_scheme", source: Source::Whole { file: FORMS, field: "schemes" } },
-    Kind { name: "property_scheme", source: Source::Whole { file: "data/property_db.json", field: "schemes" } },
+    Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" } },
+    Kind { name: "plot_frame", source: Source::Whole { file: FORMS, field: "frames", key: "name" } },
+    Kind { name: "macro", source: Source::Whole { file: "data/layout.json", field: "macros", key: "name" } },
+    Kind { name: "report_scheme", source: Source::Whole { file: FORMS, field: "schemes", key: "name" } },
+    Kind { name: "property_scheme", source: Source::Whole { file: PROPERTIES, field: "schemes", key: "name" } },
+    Kind { name: "function_definition", source: Source::Whole { file: PROPERTIES, field: "functions", key: "key" } },
+    Kind { name: "property", source: Source::Whole { file: PROPERTIES, field: "properties", key: "key" } },
+    Kind { name: "table", source: Source::Whole { file: PROPERTIES, field: "replacements", key: "name" } },
+    Kind { name: "rule_set", source: Source::Whole { file: "data/electrical.json", field: "rule_sets", key: "id" } },
+    Kind { name: "page_template", source: Source::Array { file: "data/page_templates.json" } },
 ];
 
 #[derive(Serialize, Deserialize)]
@@ -96,7 +115,7 @@ fn envelope(kind: &Kind, key: &str, item: Value) -> Envelope {
 }
 
 fn wrap(kind: &Kind, key: &str, item: Value) -> Result<Vec<u8>, String> {
-    serde_json::to_string_pretty(&envelope(kind, key, item)).map(|text| (text + "\n").into_bytes()).map_err(|e| e.to_string())
+    line(&envelope(kind, key, item))
 }
 
 /// The file of a part, as the project writes it into `data/parts/` (`storage::parts`): the envelope of the
@@ -121,6 +140,21 @@ fn order_file(stems:&[String]) -> Result<Vec<u8>, String> {
 
 fn stem_of_path(path: &str) -> &str {
     path.rsplit('/').next().and_then(|f| f.strip_suffix(".json")).unwrap_or_default()
+}
+
+/// Writes the items of a list as library files of the kind and their order. Not done (false) when an item has no
+/// usable key or two have the same file: they stay in the record.
+fn put_items(files: &mut Files, kind: &Kind, key: &str, list: Vec<Value>) -> Result<bool, String> {
+    let keys: Vec<Option<String>> = list.iter().map(|item| item.get(key).and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from)).collect();
+    let stems: Vec<String> = keys.iter().flatten().map(|n| stem_of(n)).collect();
+    if list.is_empty() || stems.len() != list.len() || stems.iter().collect::<BTreeSet<_>>().len() != list.len() {
+        return Ok(false);
+    }
+    for ((item, key), stem) in list.into_iter().zip(&keys).zip(&stems) {
+        files.insert(format!("{}{stem}.json", item_dir(kind)), wrap(kind, key.as_deref().unwrap_or_default(), item)?);
+    }
+    files.insert(order_path(kind), order_file(&stems)?);
+    Ok(true)
 }
 
 /// Takes the items out of the files of the split format and puts them into library
@@ -151,26 +185,58 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
                     moved.push(path);
                 }
             }
-            Source::Whole { file, field } => {
+            Source::Whole { file, field, key } => {
                 let Some(content) = files.get(file) else { continue };
                 let mut fields: BTreeMap<String, Box<RawValue>> = serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?;
                 let Some(list) = fields.get(field).and_then(|raw| serde_json::from_str::<Vec<Value>>(raw.get()).ok()) else { continue };
-                let names: Vec<Option<String>> = list.iter().map(|item| item.get("name").and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from)).collect();
-                let stems: Vec<String> = names.iter().flatten().map(|n| stem_of(n)).collect();
-                // Items without a unique name stay in the forms.
-                if list.is_empty() || stems.len() != list.len() || stems.iter().collect::<BTreeSet<_>>().len() != list.len() {
+                if !put_items(files, kind, key, list)? {
                     continue;
                 }
-                for ((item, name), stem) in list.into_iter().zip(&names).zip(&stems) {
-                    files.insert(format!("{}{stem}.json", item_dir(kind)), wrap(kind, name.as_deref().unwrap_or_default(), item)?);
-                }
-                files.insert(order_path(kind), order_file(&stems)?);
                 fields.remove(field);
                 files.insert(file.into(), line(&fields)?);
+            }
+            Source::Array { file } => {
+                let Some(list) = files.get(file).and_then(|content| serde_json::from_slice::<Vec<Value>>(&plain(content)).ok()) else { continue };
+                if put_items(files, kind, "name", list)? {
+                    files.insert(file.into(), line(&Vec::<Value>::new())?);
+                }
             }
         }
     }
     Ok(moved)
+}
+
+/// A UUIDv7 text: 48 bits of Unix milliseconds `ms`, then the random bits `a` and `b`.
+pub fn uuid7(ms: u64, a: u64, b: u64) -> String {
+    format!("{:08x}-{:04x}-7{:03x}-{:04x}-{:012x}", ms >> 16, ms & 0xffff, a & 0xfff, 0x8000 | ((a >> 12) & 0x3fff), b & 0xffff_ffff_ffff)
+}
+
+fn is_uuid7(id: &str) -> bool {
+    let b = id.as_bytes();
+    b.len() == 36
+        && b.iter().enumerate().all(|(i, c)| if matches!(i, 8 | 13 | 18 | 23) { *c == b'-' } else { c.is_ascii_hexdigit() })
+        && b[14] == b'7'
+        && matches!(b[19], b'8' | b'9' | b'a' | b'b' | b'A' | b'B')
+}
+
+/// Gives the item files (library and parts) their hidden ID: the one of the file `old` returns for the same path
+/// and key, otherwise a new one from `mint`. `extract` and `part_file` write a placeholder derived from the key, which
+/// an ID of a folder written before also is: it is replaced once. A repeated save keeps every ID.
+pub fn keep_ids(files: &mut Files, old: &dyn Fn(&str) -> Option<Vec<u8>>, mint: &mut dyn FnMut() -> String) -> Result<(), String> {
+    for (path, content) in files.iter_mut().filter(|(p, _)| is_file(p) || p.starts_with("data/parts/")) {
+        let Ok(mut envelope) = serde_json::from_slice::<Envelope>(&plain(content)) else { continue };
+        let kept = old(path).and_then(|bytes| serde_json::from_slice::<Envelope>(&plain(&bytes)).ok()).filter(|was| was.key == envelope.key && is_uuid7(&was.id));
+        let id = match kept {
+            Some(was) => was.id,
+            None if is_uuid7(&envelope.id) => continue,
+            None => mint(),
+        };
+        if id != envelope.id {
+            envelope.id = id;
+            *content = line(&envelope)?;
+        }
+    }
+    Ok(())
 }
 
 /// The library files that replace removed record files of `data/`.
@@ -192,7 +258,7 @@ pub fn removals(removed: &BTreeSet<String>) -> BTreeSet<String> {
 /// is not written at all) which the new `files` (after it) no
 /// longer hold.
 pub fn stale<'a>(files: &Files, changed: &Files, removed: &BTreeSet<String>, known: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
-    let forms: Vec<&Kind> = KINDS.iter().filter(|k| matches!(k.source, Source::Whole { file, .. } if changed.contains_key(file) || removed.contains(file))).collect();
+    let forms: Vec<&Kind> = KINDS.iter().filter(|k| k.record().is_some_and(|file| changed.contains_key(file) || removed.contains(file))).collect();
     known.filter(|rel| !files.contains_key(*rel) && forms.iter().any(|k| rel.starts_with(&item_dir(k)) || **rel == order_path(k))).cloned().collect()
 }
 
@@ -226,20 +292,28 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
                     files.insert(format!("{folder}/order.json"), line(&stems)?);
                 }
             }
-            Source::Whole { file, field } => {
+            Source::Whole { .. } | Source::Array { .. } => {
                 if items.is_empty() {
                     continue;
                 }
                 let order = order.unwrap_or_default();
                 let rank = |stem: &str| order.iter().position(|s| s == stem).unwrap_or(usize::MAX);
                 items.sort_by_key(|(stem, _)| rank(stem));
-                let mut fields: BTreeMap<String, Box<RawValue>> = match files.get(file) {
-                    Some(content) => serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?,
-                    None => BTreeMap::new(),
-                };
                 let list: Vec<&Value> = items.iter().map(|(_, envelope)| &envelope.item).collect();
-                fields.insert(field.into(), serde_json::value::to_raw_value(&list).map_err(|e| e.to_string())?);
-                files.insert(file.into(), line(&fields)?);
+                match kind.source {
+                    Source::Whole { file, field, .. } => {
+                        let mut fields: BTreeMap<String, Box<RawValue>> = match files.get(file) {
+                            Some(content) => serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?,
+                            None => BTreeMap::new(),
+                        };
+                        fields.insert(field.into(), serde_json::value::to_raw_value(&list).map_err(|e| e.to_string())?);
+                        files.insert(file.into(), line(&fields)?);
+                    }
+                    Source::Array { file } => {
+                        files.insert(file.into(), line(&list)?);
+                    }
+                    Source::List { .. } => {}
+                }
             }
         }
     }

@@ -1937,7 +1937,9 @@ fn json_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     for e in std::fs::read_dir(dir).unwrap().flatten() {
         let p = e.path();
         if p.is_dir() {
-            json_files(&p, out);
+            if !e.file_name().to_string_lossy().starts_with('.') {
+                json_files(&p, out);
+            }
         } else if p.extension().is_some_and(|x| x == "json") {
             out.push(p);
         }
@@ -1965,5 +1967,36 @@ fn the_first_commit_in_a_layout_1_folder_writes_every_file_as_layout_2() {
     for p in &files {
         let text = std::fs::read_to_string(p).unwrap();
         assert!(text.trim_end().lines().count() > 1 || text.trim_end() == "[]" || text.trim_end() == "{}", "{}: {text}", p.display());
+    }
+}
+
+#[test]
+fn a_project_folder_copied_by_hand_is_offered_a_new_id() {
+    let (dir, manifest) = project_folder("copied");
+    let first = open_folder(&manifest);
+    assert!(first.copied_from.is_none());
+    let copy = dir.join("copy");
+    copy_tree(manifest.parent().unwrap(), &copy);
+    let copied = copy.join(manifest.file_name().unwrap());
+    let mut s = open_folder(&copied);
+    assert!(s.copied_from.is_some());
+    let shared = ProjectFolder::open(&manifest).unwrap().manifest.id;
+    assert_eq!(ProjectFolder::open(&copied).unwrap().manifest.id, shared, "finding a copy changes nothing");
+    let new = s.renew_project_id().unwrap();
+    assert_ne!(new, shared);
+    assert!(s.copied_from.is_none());
+    assert!(s.renew_project_id().is_err());
+    assert!(open_folder(&copied).copied_from.is_none());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+fn copy_tree(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        if e.path().is_dir() {
+            copy_tree(&e.path(), &to.join(e.file_name()));
+        } else {
+            std::fs::copy(e.path(), to.join(e.file_name())).unwrap();
+        }
     }
 }

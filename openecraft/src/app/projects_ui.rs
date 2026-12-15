@@ -69,7 +69,7 @@ pub struct ProjectsUi {
     comment: String,
     pdf: bool,
     compact: bool,
-    result: Option<verify::Verification>,
+    pub(super) result: Option<verify::Verification>,
     repaired: Vec<String>,
 }
 

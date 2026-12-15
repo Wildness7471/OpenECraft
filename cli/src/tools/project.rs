@@ -60,9 +60,19 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "save_project",
         help: tr_const!("Saves the project to its file or to a new path"),
-        params: &[optional("path", Kind::Str, tr_const!("New file name (save as)"))],
+        params: &[
+            optional("path", Kind::Str, tr_const!("New file name (save as)")),
+            optional("as_new", Kind::Bool, tr_const!("Save as a new project: path is a project folder (.oecproj) that does not exist yet, and the copy gets a project ID of its own")),
+        ],
         needs_project: true,
         run: save_project,
+    },
+    Tool {
+        name: "renew_project_id",
+        help: tr_const!("Answers the warning of open_project about a project folder copied by hand: gives the folder a new project ID, or keeps the shared one (keep)"),
+        params: &[optional("keep", Kind::Bool, tr_const!("Keep the project ID: the folder is the same project"))],
+        needs_project: true,
+        run: renew_project_id,
     },
     Tool {
         name: "project_info",
@@ -170,6 +180,10 @@ fn open_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     ensure_unsaved_ok(s, a)?;
     let conv = s.open(a.req("path"))?;
     let mut out = summary(s)?;
+    if let Some(from) = &s.copied_from {
+        out["copied_from"] = json!(from.display().to_string());
+        out["warning"] = json!(tr_fmt!("This project folder looks copied by hand from {} and has the same project ID: call renew_project_id for a new ID, or with keep to keep it", from.display()));
+    }
     out["format"] = json!(conv.from);
     if let Some(note) = conv.message() {
         out["conversion"] = json!(note);
@@ -210,8 +224,30 @@ fn import_project(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn save_project(s: &mut Session, a: &Args) -> Result<Value, String> {
+    if a.flag("as_new") {
+        return save_project_as_new(s, a);
+    }
     let path = s.save(a.str("path"))?;
     Ok(json!({ "path": path.display().to_string() }))
+}
+
+fn save_project_as_new(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let path = a.str("path").ok_or_else(|| tr("A new project needs a path").to_string())?;
+    if !openecraft_core::store::layout::is_manifest(std::path::Path::new(path)) {
+        return Err(tr_fmt!("A new project needs a project folder: give a path ending in .{}", openecraft_core::store::layout::EXT));
+    }
+    if std::path::Path::new(path).exists() {
+        return Err(tr_fmt!("{} exists: a new project needs a project folder that does not exist yet", path));
+    }
+    let path = s.save(Some(path))?;
+    let id = openecraft_core::store::layout::project_id(&path)?;
+    Ok(json!({ "path": path.display().to_string(), "project_id": id }))
+}
+
+fn renew_project_id(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let kept = a.flag("keep");
+    let id = s.answer_copy(!kept)?;
+    Ok(json!({ "project_id": id, "kept": kept }))
 }
 
 fn project_info(s: &mut Session, _: &Args) -> Result<Value, String> {

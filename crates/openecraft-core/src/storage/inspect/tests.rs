@@ -257,3 +257,23 @@ fn check_finds_a_part_a_field_and_a_legacy_record_that_do_not_match_their_type()
     files.insert("data/cables/0/130.json".into(), b"{\n  \"id\": \"0.130\",\n  \"tag\": 5\n}\n".to_vec());
     assert!(messages(&files).iter().any(|m| m.starts_with("data/cables/0/130.json:3:")), "{:?}", messages(&files));
 }
+
+#[test]
+fn check_accepts_graphics_files_and_finds_one_without_its_page() {
+    let mut files = folder_files(&sample::example("pump_station").unwrap());
+    let graphics = files.keys().find(|p| p.ends_with(".graphics.json")).unwrap().clone();
+    assert_eq!(messages(&files), Vec::<String>::new());
+    let page = graphics.replace(".graphics.json", ".json");
+    files.remove(&page);
+    let found = messages(&files);
+    assert!(found.contains(&format!("{graphics}:1: The record refers to {page}, which does not exist")), "{found:?}");
+}
+
+#[test]
+fn check_names_the_line_of_a_conflict_marker() {
+    let mut files = cable_project();
+    let part = files.keys().find(|p| p.starts_with("data/parts/GEN/")).unwrap().clone();
+    files.insert(part.clone(), format!("{{\n<<<<<<< HEAD\n{}=======\n>>>>>>> theirs\n", text(&files, &part)).into_bytes());
+    let found = messages(&files);
+    assert!(found.contains(&format!("{part}:2: A merge was left unfinished (conflict marker)")), "{found:?}");
+}

@@ -44,7 +44,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   `set_template_formula` and `set_page --condition` change it
   ([project templates](features/schematic.md#project-templates)).
 - A **project folder** `Name.oecproj` keeps the project as readable files: the file
-  `Name.oecproj` (name, file format, project ID, standards), `project.json` (the index) with the folders `pages` and `data` (JSON files, one per page and record), `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme and macro in `library/general/<kind>/`). Give a `.oecproj` file as
+  `Name.oecproj` (name, file format, project ID, standards), `project.json` (the index) with the folders `pages` and `data` (JSON files, one per page and record), `documents`, `models` and `library` (one file per symbol, macro, title block, plot frame, report scheme, property arrangement, function definition, user property, replacement table, rule set and page template in `library/general/<kind>/`). Give a `.oecproj` file as
   `--project` or `path`: every command that changes the project writes the changed files
   at once, so there is nothing to save. `convert_project --format oecproj` writes one,
   `--format oecz` packs it with its `library` files, `--format oec` exports it. A
@@ -53,7 +53,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path Beckhoff --part
   crash in between can leave a mix, unlike a split project). A `project.oecdb` of an
   earlier build is ignored when the split files are there.
 - A **split project** keeps the project as many small files for version control (git):
-  the index `<name>.oecp` with a folder `pages` (one file per page), `data` (one file
+  the index `<name>.oecp` with a folder `pages` (a page is an engineering file plus a graphics file when it has drawn content), `data` (one file
   per device, part, cable … and per area of the project-wide data; the files of a kind
   are spread over 16 folders, so that none grows too large) and `files` (embedded
   documents and images as plain files) next to it. It holds the same project as the

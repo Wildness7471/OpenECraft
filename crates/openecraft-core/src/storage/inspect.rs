@@ -18,7 +18,7 @@ use crate::model::plugs::PlugData;
 use crate::model::{Cable, DeviceData, Page, Part, PlcCard, Project, StripData};
 use crate::objectid::client_of;
 use crate::storage::fs;
-use openecraft_i18n::tr_fmt;
+use openecraft_i18n::{tr, tr_fmt};
 use serde::de::{DeserializeOwned, MapAccess, Visitor};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -239,6 +239,12 @@ struct Client {
 
 // ---- check
 
+/// The first line (from 1) with a conflict marker of git: a merge left half done. No line
+/// of a JSON file can begin so, whatever the text.
+pub fn conflict_line(text: &str) -> Option<usize> {
+    text.lines().position(|l| l.starts_with("<<<<<<< ") || l.starts_with(">>>>>>> ") || l == "=======").map(|i| i + 1)
+}
+
 /// The problems of the files, by file and line.
 pub fn check(files: &Files) -> Vec<Finding> {
     let mut c = Checker { files, out: Vec::new(), defined: BTreeMap::new(), refs: Vec::new(), clients: BTreeMap::new(), parts: BTreeMap::new(), tags: BTreeMap::new(), names: BTreeSet::new(), sizes: BTreeMap::new() };
@@ -299,6 +305,9 @@ impl Checker<'_> {
         let Ok(text) = std::str::from_utf8(bytes) else {
             return self.add(path, 0, tr_fmt!("Not a valid project file: {}", "UTF-8"));
         };
+        if let Some(line) = conflict_line(text) {
+            return self.add(path, line, tr("A merge was left unfinished (conflict marker)").to_string());
+        }
         let lines = Lines::of(text);
         let plain = canonical::plain(bytes);
         let value: Value = match serde_json::from_slice(&plain) {
@@ -317,6 +326,7 @@ impl Checker<'_> {
             return self.index(path, bytes, text, &lines, &value);
         }
         match (parts[0], parts.get(1).copied()) {
+            ("pages", _) if parts.len() == 2 && parts[1].ends_with(super::page::GRAPHICS_END) => self.graphics(path, bytes, &parts[1][..parts[1].len() - super::page::GRAPHICS_END.len()]),
             ("pages", _) if parts.len() == 2 => self.page(path, bytes, &parts[1][..parts[1].len() - 5], text, &lines),
             ("data", Some(kind)) if GROUPS.contains(&kind) && parts.len() == 3 => self.group(path, bytes, kind, parts[2], text, &lines),
             ("data", Some(kind)) if GROUPS.contains(&kind) && parts.len() == 4 => {
@@ -397,6 +407,17 @@ impl Checker<'_> {
         let own = id_uses(text).into_iter().find(|u| !u.reference).and_then(|u| u.id());
         if let Some(id) = own.filter(|id| id.to_string() != stem) {
             self.add(path, lines.of_text(text, "\"id\""), tr_fmt!("The record {} is in the wrong file: it belongs in {}", name_of(id), format!("pages/{id}.json")));
+        }
+    }
+
+    /// The graphics file of a page holds the page's drawn objects, not the page itself.
+    fn graphics(&mut self, path: &str, bytes: &[u8], stem: &str) {
+        if let Err(e) = typed::<Page>(bytes) {
+            return self.bad(path, &e);
+        }
+        let page = format!("pages/{stem}.json");
+        if !self.files.contains_key(&page) {
+            self.add(path, 1, tr_fmt!("The record refers to {}, which does not exist", page));
         }
     }
 

@@ -182,6 +182,24 @@ are generated, and their user data sits on definition points of the page ([domai
 | Large values | Long texts and notes as values of their own lines; embedded files in `documents/` by hash |
 | Order | Lists keep their order in an `order.json` beside the records, so adding a record does not rewrite the others |
 
+**Engineering and graphics of a page.** What any check, report, connection or cross reference reads is engineering
+(`pages/<id>.json`, always); what is only drawn is graphics (`pages/<id>.graphics.json`, only when the page has any;
+`openecraft_core::storage::page`). A folder whose pages have no graphics file (the first files of layout 2) is read as
+before: the layout number stays 2. A test lists every `Page` field on one side and fails for a new field in neither.
+Readers were listed in `netlist`, `analysis`, `checks`, `reports`, `references`, `functions`, `device_boxes` and the
+other modules that read a page (`rg "\.(texts|shapes|dimensions|images|document)\b"`):
+
+| Field of `Page` | Side | Read by |
+| --- | --- | --- |
+| `id`, `name`, `description`, `section`, `kind`, `locked`, `generated`, `condition`, `scale`, `title_block`, `frame`, `values`, `designation` | engineering | page lists, references, reports, title blocks, options |
+| `assignment`, `function`, `installation`, `location`, `other`, `product`, `structure_boxes` | engineering | structure of the devices (`structure::scope`), checks |
+| `symbols`, `wires`, `junctions`, `conn_defs`, `cable_defs`, `macro_boxes` | engineering | netlist, devices, cross references, every check and report |
+| `moved_lines` | engineering | check "Lines left by a move", routing |
+| `plan`, `model`, `report` | engineering | what an installation plan, a model view and a report page show (reports, exports) |
+| `texts` of a page with a path function text | engineering | `text::path_function` (function texts of the devices in a column); all texts of the page stay together so that their order survives |
+| `texts` (otherwise), `shapes`, `dimensions`, `images`, `document` | graphics | drawing, export, search and replace, layers, selection; two readers need the page whole and are named exceptions to the rule (decided 2026-12-09: the plan says a field any check or report reads is engineering; these two are accepted exceptions): the report `revision_overview` compares them with the revision (`revision::changes`), and the check "Project languages" counts the free texts that lack a translation (`translation::missing`). Both read the graphics files too once a project is open; the analysis of a project without its graphics files differs from the whole one only in those two |
+| fields this version does not know (`extra`) | engineering | kept as they were read |
+
 **One property per line, not one file per object.** Every property of a record, a page and each symbol or wire on
 it is one line in a fixed key order (`id`, `name`, `tag`, then the order of the type), defaults left out (the types skip them);
 a point stays inline (`{"x": 120, "y": 80}`), a list of points has one
