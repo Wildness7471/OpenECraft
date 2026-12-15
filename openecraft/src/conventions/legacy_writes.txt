@@ -185,6 +185,7 @@ crates/openecraft-core/src/sections.rs 12
 crates/openecraft-core/src/settings_scheme.rs 1
 crates/openecraft-core/src/singleline.rs 6
 crates/openecraft-core/src/sizing.rs 1
+crates/openecraft-core/src/store/layout.rs 1
 crates/openecraft-core/src/strips.rs 13
 crates/openecraft-core/src/structure.rs 5
 crates/openecraft-core/src/structure/tag_fields.rs 1

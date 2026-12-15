@@ -140,6 +140,9 @@ impl ProjectFolder {
 
     /// Like [`ProjectFolder::create`] with the manifest as given; the folder is its parent.
     pub fn create_at(manifest_path: &Path, prj: &Project) -> Result<ProjectFolder, String> {
+        if prj.unloaded_graphics() > 0 {
+            return Err(tr_fmt!("The graphics of {} pages are not loaded: load them before the project is written to a new folder", prj.unloaded_graphics()));
+        }
         let dir = folder_of(manifest_path);
         if !fs::is_empty(dir) {
             return Err(tr_fmt!("The folder {} is not empty: a project folder needs a folder of its own", dir.display()));
@@ -198,12 +201,41 @@ impl ProjectFolder {
     /// The project of the folder; the files it was read from are remembered for
     /// [`ProjectFolder::save`]. Of `documents/` only the files the project names are read.
     pub fn load(&self) -> Result<Loaded, String> {
+        self.load_as(false)
+    }
+
+    /// [`ProjectFolder::load`] without the drawn content of the pages that have a graphics file
+    /// (`Page::unloaded`): it is read by [`ProjectFolder::load_graphics`] when a page is drawn,
+    /// exported or printed. Saving keeps the graphics file of a page that was not loaded. A
+    /// project of an older file layout is loaded whole. Every reader of the drawn fields of a page
+    /// must load first: the editor draws, the exports and the archive do (`archive_with`).
+    pub fn load_lazy(&self) -> Result<Loaded, String> {
+        self.load_as(true)
+    }
+
+    /// Reads the graphics files of the pages `ids` (none: all) that are not loaded into `prj`. Returns how many it read.
+    pub fn load_graphics(&self, prj: &mut Project, ids: Option<&[u64]>) -> Result<usize, String> {
+        let dir = self.dir();
+        let mut read = 0;
+        for page in prj.pages.iter_mut().filter(|pg| pg.graphics_unloaded() && ids.is_none_or(|ids| ids.contains(&pg.id))) {
+            let path = dir.join(storage::graphics_path(page.id));
+            let bytes = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
+            page.put_drawn(storage::drawn(&bytes, &|name| fs::read(dir.join(DOCUMENTS).join(name)).ok())?);
+            read += 1;
+        }
+        Ok(read)
+    }
+
+    fn load_as(&self, lazy: bool) -> Result<Loaded, String> {
         let dir = self.dir();
         // The open cache (`cache`): a hit reads no file of the project.
         let listing = cache::listing(dir);
-        if let Some((loaded, seen)) = listing.as_ref().and_then(|listing| cache::read(dir, listing)) {
+        if let Some((loaded, seen)) = listing.as_ref().and_then(|listing| cache::read(dir, listing, lazy)) {
             remember(&self.manifest_path, seen);
-            self.daily(&loaded);
+            // The backup is an archive and needs every graphics file: a lazy hit leaves it to a full open.
+            if loaded.project.unloaded_graphics() == 0 {
+                self.daily(&loaded);
+            }
             return Ok(loaded);
         }
         let (mut files, mut seen) = (Files::new(), Seen::new());
@@ -244,8 +276,15 @@ impl ProjectFolder {
         if let Some(listing) = &listing {
             loaded = cache::write(dir, loaded, &seen, listing);
         }
+        let graphics: BTreeSet<String> = seen.keys().filter(|name| name.ends_with(".graphics.json")).cloned().collect();
         remember(&self.manifest_path, seen);
         self.daily(&loaded);
+        // A page of the layouts before the graphics files is read whole: no graphics file, nothing to leave out.
+        if lazy && !loaded.conversion.converted() {
+            for page in loaded.project.pages.iter_mut().filter(|pg| graphics.contains(&storage::graphics_path(pg.id))) {
+                page.unload_drawn();
+            }
+        }
         Ok(loaded)
     }
 
@@ -266,7 +305,7 @@ impl ProjectFolder {
         make_dir(&dir.join(MODELS))?;
         // shortcut: a folder this process did not read is taken as it is now, so a save over it keeps nothing of others
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.manifest_path).cloned()).unwrap_or_else(|| hash_disk(dir));
-        let mut files = storage::split_placed(&prj, None, false, &|name| seen.contains_key(name))?.0;
+        let (mut files, kept) = storage::split_placed(&prj, None, false, &|name| seen.contains_key(name))?;
         library::extract(&mut files)?;
         self.keep_ids(&mut files)?;
         let mut saved = Saved::default();
@@ -286,8 +325,12 @@ impl ProjectFolder {
                 if (top == LIBRARY && !library::is_file(&rel)) || rel.starts_with(workcopy::CLIENTS) {
                     continue;
                 }
+                // The pictures and documents of pages not loaded are named in graphics files not read.
+                if top == DOCUMENTS && prj.unloaded_graphics() > 0 {
+                    continue;
+                }
                 let named = if top == DOCUMENTS { format!("{EMBEDDED}{}", &rel[DOCUMENTS.len() + 1..]) } else { rel.clone() };
-                if (top == DOCUMENTS || rel.ends_with(".json")) && !files.contains_key(&named) {
+                if (top == DOCUMENTS || rel.ends_with(".json")) && !files.contains_key(&named) && !kept.covers(&named) {
                     let known = match seen.get(&rel) {
                         Some(h) if top == DOCUMENTS => h.is_empty(),
                         Some(h) => fs::read(&path).is_ok_and(|old| *h == storage::hash(&old)),
@@ -395,6 +438,7 @@ impl ProjectFolder {
     /// `archive::archive_with`.
     pub fn archive_with(&self, prj: &Project, opts: &ArchiveOptions, reports: archive::Reports) -> Result<Vec<u8>, String> {
         let mut prj = prj.clone();
+        self.load_graphics(&mut prj, None)?;
         prj.sync_device_ids();
         prj.format = prj.file_format();
         if opts.compact {

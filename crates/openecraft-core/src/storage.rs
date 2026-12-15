@@ -31,6 +31,7 @@ pub mod inspect;
 pub mod library;
 pub mod merge;
 mod page;
+pub use page::{drawn, graphics_path};
 pub mod parts;
 
 use crate::archive::{self, Conversion};
@@ -274,6 +275,10 @@ pub fn split_placed(prj: &Project, last: Option<&Project>, upgrade: bool, known:
                         kept.pages.insert(name);
                     } else {
                         files.extend(structure_refs::pages_scope(|| page::files(pg, &name))?);
+                        // A page whose graphics were not loaded has them in the file it was read from.
+                        if pg.graphics_unloaded() {
+                            kept.pages.insert(page::graphics_of(&name));
+                        }
                     }
                     index.pages.push(pg.id.to_string());
                 }

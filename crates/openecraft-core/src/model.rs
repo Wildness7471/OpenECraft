@@ -25,6 +25,8 @@ pub mod process;
 pub mod options;
 pub mod page_templates;
 pub mod graphics;
+pub mod drawn;
+pub use drawn::{Drawn, Unloaded};
 pub mod potentials;
 pub mod checks;
 pub mod mounting;
@@ -960,6 +962,9 @@ pub struct Page {
     /// Fields this version does not know, kept as they were read.
     #[serde(flatten, skip_serializing_if = "extra::Extra::is_empty")]
     pub extra: extra::Extra,
+    /// The drawn content is not in memory: it is in the graphics file of the page ([`Drawn`]).
+    #[serde(skip)]
+    pub unloaded: Unloaded,
 }
 
 /// An end of a wire that a move left where it was.
@@ -1299,6 +1304,7 @@ impl Page {
             structure_boxes: Vec::new(),
             moved_lines: Vec::new(),
             extra: Default::default(),
+            unloaded: Unloaded::default(),
         }
     }
 

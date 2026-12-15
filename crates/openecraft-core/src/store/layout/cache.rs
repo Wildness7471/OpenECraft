@@ -17,7 +17,7 @@
 //! shortcut: the image is of the open only, a save does not write it (the next open does), and no open-time index is in it yet
 
 use super::*;
-use crate::model::FORMAT;
+use crate::model::{Drawn, FORMAT};
 use crate::parallel::par_map;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -25,7 +25,7 @@ const CACHE: &str = ".cache/open.bin";
 const MAGIC: &[u8; 8] = b"OECCACHE";
 /// Raised with every change of the sections or of the model the image holds. The version of the
 /// program is part of the stamps too, so another build never reads an image of this one.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 /// The coarsest change time of the file systems in use (FAT: two seconds).
 const RESOLUTION: Duration = Duration::from_secs(2);
 const HASH: usize = 32;
@@ -87,7 +87,7 @@ pub(super) fn listing(dir: &Path) -> Option<Listing> {
 }
 
 /// The project and the hashes of its files from a valid cache.
-pub(super) fn read(dir: &Path, listing: &Listing) -> Option<(Loaded, Seen)> {
+pub(super) fn read(dir: &Path, listing: &Listing, lazy: bool) -> Option<(Loaded, Seen)> {
     let bytes = fs::read(dir.join(CACHE)).ok()?;
     let sections = sections(&bytes)?;
     let stamps: Stamps = serde_json::from_slice(sections.get("stamps")?).ok()?;
@@ -99,6 +99,26 @@ pub(super) fn read(dir: &Path, listing: &Listing) -> Option<(Loaded, Seen)> {
     let mut project = Project::read_json(std::str::from_utf8(&skeleton).ok()?).ok()?;
     let chunks = chunks(sections.get("pages")?)?;
     project.pages = par_map(&chunks, |chunk| inflate(chunk).and_then(|json| serde_json::from_slice::<Page>(&json).ok())).into_iter().collect::<Option<_>>()?;
+    // The drawn content of each page (no bytes: none). A lazy open leaves it in the graphics file the listing has.
+    let drawn = self::chunks(sections.get("drawn")?)?;
+    if drawn.len() != project.pages.len() {
+        return None;
+    }
+    let mut parse = Vec::new();
+    for (page, chunk) in project.pages.iter_mut().zip(&drawn) {
+        if chunk.is_empty() {
+            continue;
+        }
+        if lazy && listing.files.contains_key(&storage::graphics_path(page.id)) {
+            page.mark_unloaded();
+        } else {
+            parse.push((page, *chunk));
+        }
+    }
+    let parsed = par_map(&parse, |(_, chunk)| inflate(chunk).and_then(|json| serde_json::from_slice::<Drawn>(&json).ok()));
+    for ((page, _), drawn) in parse.into_iter().zip(parsed) {
+        page.put_drawn(drawn?);
+    }
     // The ids that `serde` skips, as `Project::from_json` binds them.
     project.bind_devices();
     if hashed {
@@ -157,11 +177,16 @@ fn try_write(dir: &Path, project: Project, seen: &Seen, listing: &Listing) -> Pr
     let pages = std::mem::take(&mut project.pages);
     let skeleton = serde_json::to_vec(&project).ok().map(|json| deflate(&json));
     project.pages = pages;
-    let _ = image_of(dir, &project, skeleton, seen, listing);
+    // The drawn content is a section of its own, so that a lazy open parses none of it.
+    let drawn: Vec<Drawn> = project.pages.iter_mut().map(Page::take_drawn).collect();
+    let _ = image_of(dir, &project, &drawn, skeleton, seen, listing);
+    for (page, drawn) in project.pages.iter_mut().zip(drawn) {
+        page.put_drawn(drawn);
+    }
     project
 }
 
-fn image_of(dir: &Path, project: &Project, skeleton: Option<Vec<u8>>, seen: &Seen, listing: &Listing) -> Option<()> {
+fn image_of(dir: &Path, project: &Project, drawn: &[Drawn], skeleton: Option<Vec<u8>>, seen: &Seen, listing: &Listing) -> Option<()> {
     let files = seen.iter().filter(|(name, _)| listing.files.contains_key(*name)).map(|(name, hash)| {
         let (len, modified) = listing.files[name];
         (name.clone(), len, modified.map(time), hash.clone())
@@ -175,16 +200,22 @@ fn image_of(dir: &Path, project: &Project, skeleton: Option<Vec<u8>>, seen: &See
     if stamps.files.len() != listing.files.len() {
         return None;
     }
-    let chunks = par_map(&project.pages, |page| serde_json::to_vec(page).ok().map(|json| deflate(&json)));
-    let mut pages = Vec::new();
-    pages.extend((chunks.len() as u32).to_le_bytes());
+    let pages = pack(par_map(&project.pages, |page| serde_json::to_vec(page).ok().map(|json| deflate(&json))))?;
+    let drawn = pack(par_map(drawn, |drawn| if drawn.is_empty() { Some(Vec::new()) } else { serde_json::to_vec(drawn).ok().map(|json| deflate(&json)) }))?;
+    let image = image(&[("stamps", serde_json::to_vec(&stamps).ok()?), ("project", skeleton?), ("pages", pages), ("drawn", drawn)]);
+    write_atomic(&dir.join(CACHE), &image).ok()
+}
+
+/// The chunks as a section: a count, then length and bytes of each.
+fn pack(chunks: Vec<Option<Vec<u8>>>) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    out.extend((chunks.len() as u32).to_le_bytes());
     for chunk in chunks {
         let chunk = chunk?;
-        pages.extend((chunk.len() as u32).to_le_bytes());
-        pages.extend(chunk);
+        out.extend((chunk.len() as u32).to_le_bytes());
+        out.extend(chunk);
     }
-    let image = image(&[("stamps", serde_json::to_vec(&stamps).ok()?), ("project", skeleton?), ("pages", pages)]);
-    write_atomic(&dir.join(CACHE), &image).ok()
+    Some(out)
 }
 
 fn deflate(bytes: &[u8]) -> Vec<u8> {
@@ -233,7 +264,7 @@ fn sections(bytes: &[u8]) -> Option<BTreeMap<&str, &[u8]>> {
     rest.is_empty().then_some(found)
 }
 
-/// The chunks of the `pages` section: a count, then length and bytes of each.
+/// The chunks of the `pages` or `drawn` section: a count, then length and bytes of each.
 fn chunks(mut rest: &[u8]) -> Option<Vec<&[u8]>> {
     let count = u32::from_le_bytes(take(&mut rest, 4)?.try_into().ok()?);
     let mut found = Vec::new();

@@ -526,6 +526,11 @@ fn macro_edit(prj: &mut Project) {
     }
 }
 
+/// An id for the drawn object `i` of a page that no other id of the project has (ids of these pages are not used by the benchmark's own).
+fn prj_id(page: &crate::model::Page, i: usize) -> u64 {
+    page.id * 1_000 + i as u64 + 1
+}
+
 fn env_usize(key: &str, default: usize) -> usize {
     std::env::var(key).ok().and_then(|v| v.replace(['_', ','], "").parse().ok()).unwrap_or(default)
 }
@@ -670,6 +675,14 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option
     if let Some(size) = group {
         prj = with_group_size(prj, size);
     }
+    // `OEC_DRAWN`: free texts and lines on every page, to see what a lazy open (3.3) leaves out.
+    for page in prj.pages.iter_mut() {
+        for i in 0..env_usize("OEC_DRAWN", 0) {
+            let (text, shape) = (prj_id(page, 2 * i), prj_id(page, 2 * i + 1));
+            page.texts.push(crate::model::TextItem { id: text, text: format!("Note {i} on page {}", page.name), ..Default::default() });
+            page.shapes.push(crate::model::Shape { id: shape, ..Default::default() });
+        }
+    }
     println!("\n{pages} pages, {} devices, {} MB project file", prj.devices.len(), prj.to_json().len() >> 20);
     let files = split(&prj).unwrap();
 
@@ -695,6 +708,17 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option
     let (kept, peak) = (crate::alloc_count::live() - before, crate::alloc_count::peak() - before);
     let cache = std::fs::metadata(manifest.parent().unwrap().join(".cache/open.bin")).unwrap().len();
     println!("open from the cache: {open:.0} ms, the first {racy:.0} ms ({} cache file), {} in memory, peak {} during the open", mb(cache as usize), mb(kept), mb(peak));
+    // The same open without the graphics of the pages (3.3): the pages with a graphics file stay unloaded until one is shown.
+    let (before, t) = (crate::alloc_count::live(), std::time::Instant::now());
+    crate::alloc_count::reset_peak();
+    let mut lazy = ProjectFolder::open(&manifest).unwrap().load_lazy().unwrap().project;
+    let lazy_open = ms(t);
+    let (lazy_kept, lazy_peak) = (crate::alloc_count::live() - before, crate::alloc_count::peak() - before);
+    let unloaded = lazy.unloaded_graphics();
+    let shown = lazy.pages[lazy.pages.len() / 2].id;
+    ProjectFolder::open(&manifest).unwrap().load_graphics(&mut lazy, Some(&[shown])).unwrap();
+    println!("lazy open: {lazy_open:.0} ms, {} in memory, peak {}; {unloaded} of {pages} pages have graphics not loaded, {} loaded after one page is shown", mb(lazy_kept), mb(lazy_peak), pages - lazy.unloaded_graphics());
+    drop(lazy);
     assert!(split(&opened).unwrap() == files);
     let path = manifest.parent().unwrap();
     let disk = disk_files(path);
