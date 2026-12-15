@@ -26,6 +26,8 @@ use serde_json::value::RawValue;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod revisions;
+
 /// The folder of the library files in a project folder.
 pub const DIR: &str = "library";
 /// The standard folder of all items.

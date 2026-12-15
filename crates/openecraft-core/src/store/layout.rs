@@ -28,7 +28,9 @@ use std::sync::Mutex;
 mod cache;
 mod integrity;
 mod origin;
+mod revisions;
 pub use integrity::{backups, changed_outside, damaged};
+pub use revisions::{ItemRevisions, Skipped, Synced};
 pub use origin::{keep_here, project_id, recognize, renew_id, Origin};
 
 pub const EXT: &str = "oecproj";
@@ -320,6 +322,7 @@ impl ProjectFolder {
         let (mut files, kept) = storage::split_placed(&prj, None, false, &|name| seen.contains_key(name))?;
         library::extract(&mut files)?;
         self.keep_ids(&mut files)?;
+        self.record_revisions(&files)?;
         let mut saved = Saved::default();
         let layout = layout_of(files.keys());
         if layout > self.manifest.layout {
@@ -390,6 +393,7 @@ impl ProjectFolder {
         let mut removed = changes.removed.clone();
         removed.extend(library::extract(&mut records)?);
         self.keep_ids(&mut records)?;
+        self.record_revisions(&records)?;
         removed.extend(library::removals(&changes.removed));
         removed.extend(library::stale(&records, &changes.records, &changes.removed, seen.keys()));
         let all = [&changes.pages, &records, &changes.files];
@@ -738,6 +742,16 @@ impl ProjectFolderStore {
     /// [`ProjectFolder::read_graphics`]: the drawn content of the pages `ids`, for `Page::put_drawn`.
     pub fn read_graphics(&self, ids: &[u64]) -> Result<Vec<(u64, crate::model::Drawn)>, String> {
         self.folder.read_graphics(ids)
+    }
+
+    /// [`ProjectFolder::library_revisions`]: the library items with their hashes and revisions.
+    pub fn library_revisions(&self) -> Result<Vec<ItemRevisions>, String> {
+        self.folder.library_revisions()
+    }
+
+    /// [`ProjectFolder::sync_library`]: takes the newer items of another folder over.
+    pub fn sync_library(&self, source: &Path) -> Result<Synced, String> {
+        self.folder.sync_library(source)
     }
 
     /// Writes `prj` into the new or empty folder of `manifest` and opens it.

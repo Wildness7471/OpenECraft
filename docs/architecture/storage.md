@@ -123,6 +123,14 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
   first save moves the items. Left for later PRs: the IDs of a migration are minted at random (not the same twice),
   and the part files of the `.oecp` split export and of the web save carry the ID derived from the key until a
   folder save gives them a UUIDv7.
+- Built in 3.13 (`storage::library::revisions`, `store::layout::revisions`): the hash of an item is the BLAKE3 hash of its
+  canonical `item` (not its ID). Every save and commit of a folder appends a line for each item whose content changed
+  to `history/library/<UTC day>.jsonl` (kind, key, hash, previous hash, time, author, front end), which is committed to
+  git and kept out of the item file; the full history of 3.15 will take these lines over. `ProjectFolder::sync_library`
+  (command line and MCP tool `library_sync`) takes the items of another folder: a new item is added, an item in place is
+  replaced only by a newer revision (the table below, with the date of the last revision when neither hash is in the
+  other's history); an older copy, and an item with no history on either side, is left and reported.
+  `library_item_revisions` lists every item with its hash and revisions. A renamed key starts a new line of revisions.
 - Pictures and 3D models an item needs are files beside it, referred to by name and hash.
 - Users can look into the folder, copy items from other projects into it, or replace items in bulk, for example
   every plot frame at once.
