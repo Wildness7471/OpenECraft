@@ -434,7 +434,8 @@ without building the model). Today's first save also serializes the model; the p
 
 ### Baseline with 30 properties a device (2026-12-09, plan 3.25 PR 6)
 
-Same machine and test as above, repeated after PR 1, 3 and 4 with every synthetic device carrying 30 properties (a record of
+Same machine and test as above, repeated after PR 1, 3 and 4, on the split export (`storage::folder`, the `.oecp` index; "real
+writer" below), not the project folder the editor saves since, with every synthetic device carrying 30 properties (a record of
 about 1 KB, `PROPERTIES` in `storage/folder/tests.rs`) and no extra devices (`OEC_DEVICES=0`); `OEC_GROUP` sets the group
 size of the cables and harnesses (the project setting `group_sizes`, so the writer is unchanged) and of the prototype. One run
 each; the times of one row vary by 10 to 40 % between runs, so compare orders of magnitude. Times in ms: first save, open (read
@@ -479,6 +480,50 @@ Findings:
   records, so no step is slower than it). But "saving one changed device does not grow with the project" needs the writer to
   know what changed (operation journal 3.26; the first step is the prototype's 4 to 7 ms). The file count of done-when 3 is
   not met either until devices are grouped: 27,594 files at 2,000 pages with 25,539 devices.
+
+### The project folder with its library files (2026-12-14, plan 3.25 PR 6)
+
+The same test after 3.25a PR 1 to 4 and 7, 3.18, 3.17a and 3.4 PR 1, now through `store::ProjectFolder` as the editor saves
+(folder layout 3: `project.json`, pages, records, `library/` item files, `.oecproj` manifest): first save is
+`ProjectFolder::create_at`; open is `load()`, the first of the day with its daily backup (`.session/backups/`), then again;
+save with nothing changed is `save()`; the macro (one page changed, 10 devices added) is written as `Session::flush_store`
+writes an edit, `Changeset::between` and `commit`. The benchmark project has a title block for every 20 pages as library
+items (26, 101 and 251 library files). Machine: Intel Core i7-12700 (20 threads), 64 GB, Micron NVMe SSD 512 GB (local),
+Windows 11 Pro build 26300, git 2.53, release build, `OEC_DEVICES=0` and no `OEC_GROUP` (the folder with its default group size 16
+for cables and harnesses, the prototype at all four sizes). One run each; times in ms.
+
+| Pages (devices) | Format | Files | Bytes / on disk | First save | Open: first of the day / again (parse only) | Save, nothing changed | Save, one macro | git add / status / clone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 500 (6,378) | project folder | 6,938 (26 library) | 13.6 MB / 31.5 MB | 13,365 | 8,508 / 7,551 (5,052) | 7,415 | 6,871 (13 files written) | 23,615 / 86 / 8,545 |
+| | prototype, group 1 / 16 / 64 / 256 | 6,911 / 915 / 615 / 540 | 14.9 / 15.7 / 15.7 / 15.7 MB; 32.9 / 18.0 / 17.0 / 16.8 MB | 5,875 / 745 / 489 / 452 | 7,997 / 1,179 / 811 / 713 | n/a | 14 / 5 / 4 / 3 | 23,197 / 2,990 / 2,114 / 1,886 · 80–87 · 8,868 / 5,356 / 3,682 / 3,333 |
+| 2,000 (25,539) | project folder | 27,696 (101 library) | 54.0 MB / 125.0 MB | 58,754 | 33,381 / 29,419 (19,023) | 32,000 | 95,258 (13 files written) | 128,354 / 105 / 32,217 |
+| | prototype, group 1 / 16 / 64 / 256 | 27,594 / 3,635 / 2,437 / 2,137 | 58.2 / 61.0 / 61.0 / 61.0 MB; 129.4 / 70.4 / 65.7 / 65.1 MB | 22,870 / 2,909 / 1,940 / 1,683 | 33,492 / 4,878 / 3,039 / 2,565 | n/a | 18 / 4 / 4 / 3 | 99,137 / 11,422 / 7,986 / 7,093 · 74–96 · 36,179 / 19,791 / 13,251 / 11,927 |
+| 5,000 (63,657) | project folder | 69,009 (251 library) | 135.0 MB / 311.0 MB | 129,793 | 261,301 / 283,422 (68,533) | 276,468 | 251,565 (13 files written) | 605,442 / 251 / 81,033 |
+| | prototype, group 1 / 16 / 64 / 256 | 68,757 / 9,062 / 6,077 / 5,331 | 144.6 / 151.6 / 151.6 / 151.6 MB; 321.4 / 174.5 / 162.5 / 161.3 MB | 56,905 / 7,438 / 4,641 / 4,100 | 80,732 / 13,066 / 7,760 / 6,829 | n/a | 12 / 7 / 5 / 8 | 493,717 / 30,664 / 21,701 / 17,723 · 92–129 · 83,973 / 11,506 / 33,155 / 28,477 |
+
+Against the budgets of [speed.md](speed.md) (the others have no budget there):
+
+- **Open a project, < 1 s: missed** at every size, by 8 times at 500 pages, 33 times at 2,000 and over 250 times at 5,000
+  (the open again: 7.6, 29 and 283 s). Reading the files alone (the bracketed figure) is 5, 19 and 69 s: the number of files,
+  not the model, is most of it. Even the prototype's groups of 16 (1.2, 4.9 and 13 s, read and parse only) miss it.
+- **Edit visible and its checks up to date, < 100 ms: missed** where the write of an edit runs on the calling thread
+  (`Session::flush_store`, a shortcut until the writer thread of plan 3-1 PR 3): one macro took 6.9, 95 and 252 s. Only 13
+  files are written; the time is the comparison. `Changeset::between` keeps a field whole when any of its records changed
+  (237 ms at 500 pages), so adding 10 devices hands all 6,391 device files to `commit`, which reads each one back to see that it
+  is unchanged, about 1 ms a file on Windows.
+- **Done-when 4 does not hold.** The macro save grows with the project (7, 95, 252 s), and the project folder is slower than
+  the split export of 2026-12-09 in every step it shares with it (first save 13, 59 and 130 s against 8, 26 and 67 s; the
+  macro 6.9 s against 0.8 s at 500 pages): it writes the library files, keeps the IDs and compares by changeset. These rows
+  are the baseline of today's layout for the next steps (grouped devices, the operation journal 3.26, the open cache 3.27).
+- Groups of 16 remain the choice: 7.6 times fewer files than one per record, and the first save, open and `git add` fall by
+  about as much; 64 and 256 gain 1.2 to 1.9 times more. `git status` stays at 74 to 251 ms; for the project folder
+  `git clone` is 3 to 7 times faster than `git add`.
+
+Not measured here, left for another machine: Linux, a network share (set `TMPDIR` or `TEMP` to a folder on it, as in the
+commands above), and a cold open (Windows has no cache drop without administrator rights: both opens come right after the
+save, so the files are in the cache of the system; the open again at 5,000 pages was slower than the first, so take these
+times as orders of magnitude). The project folder at group sizes 1, 64 and 256 was not run at 2,000 and 5,000 pages: it groups
+only cables and harnesses, so its rows hardly depend on the size (see the split export above).
 
 | Decision | Why |
 | --- | --- |

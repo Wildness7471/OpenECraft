@@ -705,11 +705,13 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option
     // As the editor writes an edit (`Session::flush_store`): the changes since the last write.
     let t = std::time::Instant::now();
     let set = Changeset::between(Some(&before), &prj).unwrap();
+    let between = ms(t);
+    let compared = set.pages.len() + set.records.len() + set.files.len();
     let changed = ProjectFolder::open(&manifest).unwrap().commit(&set).unwrap().changed;
     let edit = ms(t);
     let status = add.and(git(path, &["status", "--porcelain"]));
     let clone = add.and_then(|_| git(&dir, &["clone", "-q", "today", "cloned"]));
-    println!("| project folder, cables in groups of {} | {} ({library} library) | {} / {} | {first:.0} | {backup:.0} / {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} / {} |", group.unwrap_or(group::SIZE), disk.len(), mb(bytes(&disk)), mb(on_disk(&disk)), cell(add), cell(status), cell(clone));
+    println!("| project folder, cables in groups of {} | {} ({library} library) | {} / {} | {first:.0} | {backup:.0} / {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({between:.0} changeset of {compared} files, {changed} written) | {} / {} / {} |", group.unwrap_or(group::SIZE), disk.len(), mb(bytes(&disk)), mb(on_disk(&disk)), cell(add), cell(status), cell(clone));
     let _ = std::fs::remove_dir_all(&dir);
 
     // Prototype: group files of 1, 16, 64 and 256 records.
