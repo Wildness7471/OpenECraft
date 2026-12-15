@@ -780,7 +780,9 @@ fn layers_plot_styles_forms_and_dictionaries_are_stable_files_that_commits_write
     edited.layers[1].visible = true;
     let saved = folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
     let after = disk(&dir);
-    let changed: Vec<&String> = after.keys().filter(|n| before.get(*n) != after.get(*n)).collect();
+    // The revisions of the two items are a line in the history of the day, not counted as a project file.
+    let changed: Vec<&String> = after.keys().filter(|n| !n.starts_with("history/") && before.get(*n) != after.get(*n)).collect();
+    assert!(after.keys().any(|n| n.starts_with("history/library/")));
     assert_eq!(saved.changed, changed.len(), "{changed:?}");
     assert!(changed.iter().all(|n| n.starts_with("library/general/dictionary_entry/") || n.starts_with("library/general/layer/")), "{changed:?}");
     assert_eq!(changed.len(), 2, "{changed:?}");
