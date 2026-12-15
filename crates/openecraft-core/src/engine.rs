@@ -70,12 +70,7 @@ impl Engine {
     /// Takes the drawn content that `prj` has loaded since (`ProjectFolder::load_graphics`) into
     /// the pages of the engine's project that have none yet. Not a step: the project is the same.
     pub fn adopt_graphics(&mut self, prj: &Project) {
-        let loaded: std::collections::BTreeMap<u64, &crate::model::Page> = prj.pages.iter().map(|pg| (pg.id, pg)).collect();
-        for own in self.prj.pages.iter_mut().filter(|pg| pg.graphics_unloaded()) {
-            if let Some(loaded) = loaded.get(&own.id).filter(|pg| !pg.graphics_unloaded()) {
-                own.put_drawn(loaded.drawn());
-            }
-        }
+        self.prj.adopt_graphics(prj);
     }
 
     /// Applies all ops or none. Returns the sequence number of the log entry, or

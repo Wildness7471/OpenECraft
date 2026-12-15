@@ -155,6 +155,32 @@ impl Session {
         self.simulation = None;
     }
 
+    /// Reads the graphics files of the pages named `page` (none: all pages) that the project folder keeps and the project
+    /// has not loaded (`ProjectFolder::load_lazy`). Not an edit: the history and the saved project take the content too.
+    pub fn load_graphics(&mut self, page: Option<&str>) -> Result<usize, String> {
+        let Some(prj) = self.project.as_mut() else { return Ok(0) };
+        let named = page.map(|n| openecraft_core::structure::pages_named(prj, n));
+        let ids: Vec<u64> = prj.pages.iter().filter(|pg| pg.graphics_unloaded() && named.as_ref().is_none_or(|ids| ids.contains(&pg.id))).map(|pg| pg.id).collect();
+        if ids.is_empty() {
+            return Ok(0);
+        }
+        let manifest = self.path.as_deref().filter(|p| layout::is_manifest(p)).ok_or_else(|| tr("The graphics of the pages are in the project folder, which is not known").to_string())?;
+        let read = ProjectFolderStore::open(manifest)?.read_graphics(&ids)?;
+        let count = read.len();
+        for (id, drawn) in read {
+            if let Some(pg) = prj.pages.iter_mut().find(|pg| pg.id == id) {
+                pg.put_drawn(drawn);
+            }
+        }
+        if let Some(h) = &mut self.history {
+            h.sync_graphics(prj);
+        }
+        if let Some(saved) = &mut self.saved {
+            saved.adopt_graphics(prj);
+        }
+        Ok(count)
+    }
+
     /// Opens a project file or archive (converted to the current file format).
     pub fn open(&mut self, path: &str) -> Result<Conversion, String> {
         if folder::is_index(Path::new(path)) {
@@ -163,7 +189,8 @@ impl Session {
             self.newer = conv.newer().then_some(conv.from);
             return Ok(conv);
         }
-        let (prj, conv, is_archive) = read_project(Path::new(path))?;
+        // A project folder is read without the drawn content of its pages: `tools::call` loads what a tool touches.
+        let (prj, conv, is_archive) = read_project_as(Path::new(path), true)?;
         if layout::is_manifest(Path::new(path)) {
             // The original folder stays as it was (`<folder>.format<N>.bak`).
             layout::backup_original(Path::new(path), &conv)?;
@@ -388,12 +415,18 @@ impl Session {
 
 /// Reads a project file, the index of a split project or an archive (`true`).
 pub fn read_project(path: &Path) -> Result<(Project, Conversion, bool), String> {
+    read_project_as(path, false)
+}
+
+/// [`read_project`]; `lazy`: a project folder without the drawn content of its pages ([`Session::load_graphics`]).
+fn read_project_as(path: &Path, lazy: bool) -> Result<(Project, Conversion, bool), String> {
     if folder::is_index(path) {
         let Loaded { project: prj, conversion: conv } = FolderStore::open(path)?.load()?;
         return Ok((prj, conv, false));
     }
     if layout::is_manifest(path) {
-        let Loaded { project: prj, conversion: conv } = ProjectFolderStore::open(path)?.load()?;
+        let folder = ProjectFolderStore::open(path)?;
+        let Loaded { project: prj, conversion: conv } = if lazy { folder.load_lazy()? } else { folder.load()? };
         return Ok((prj, conv, false));
     }
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;

@@ -425,6 +425,13 @@ impl App {
     #[allow(clippy::too_many_lines)]
     fn tool_pane(&mut self, ui: &mut egui::Ui, t: ToolPane) {
         use ToolPane as T;
+        // The tools read every page, except these (`App::load_all_graphics`).
+        if !matches!(t, T::Start | T::Help | T::PageProperties | T::Parts | T::DataPortal) {
+            let ctx = ui.ctx().clone();
+            if !self.load_all_graphics(&ctx) {
+                return;
+            }
+        }
         match t {
             // Only the main window's stand-in while the page is in a window of its own
             // (`PaneWindows::keep_document`); dropped from stored arrangements.
@@ -711,6 +718,10 @@ impl App {
         self.editor.review_selected = self.review_ui.selected;
         self.editor.full_crosshair = self.shell.full_crosshair;
         self.simulation_on_page(page);
+        // The page drawn is read from its graphics file when it is shown (`Session::load_page_graphics`).
+        if let Err(e) = self.session.load_page_graphics() {
+            self.notify_error(&ctx, e);
+        }
         let out = self.editor.ui(ui, self.session.prj.legacy_mut(), page, idx, &self.session.analysis);
         if out.open_properties && matches!(self.editor.tool, Tool::Junction(_)) {
             self.show_symbol_tool_properties();

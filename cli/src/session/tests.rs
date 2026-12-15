@@ -256,3 +256,44 @@ fn analysis_after_edits_equals_a_fresh_one() {
     run(&mut s, "undo", serde_json::json!({})).unwrap();
     assert_eq!(s.checked().unwrap().connections.len(), Analysis::build(s.project().unwrap()).connections.len());
 }
+
+#[test]
+fn a_project_folder_opens_without_its_graphics_and_a_tool_loads_the_pages_it_names() {
+    use crate::testing::run;
+    use openecraft_core::model::{Page, PageKind, Shape};
+    let dir = temp_dir("session-on-demand");
+    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    for n in 0..8 {
+        let id = prj.new_id();
+        let mut page = Page::new(id, &(n + 1).to_string(), &format!("Page {n}"), PageKind::Schematic);
+        page.shapes.push(Shape { id: prj.new_id(), ..Default::default() });
+        prj.pages.push(page);
+    }
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let graphics = || -> Vec<Vec<u8>> {
+        let mut files: Vec<_> = std::fs::read_dir(dir.join("plant").join("pages")).unwrap().flatten().map(|e| e.path()).filter(|p| p.to_string_lossy().ends_with(".graphics.json")).collect();
+        files.sort();
+        files.iter().map(|p| std::fs::read(p).unwrap()).collect()
+    };
+    let before = graphics();
+    assert_eq!(before.len(), 8);
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(s.project().unwrap().unloaded_graphics(), 8);
+    // An edit of a page loads that page first: no "unloaded page given new graphics" error, and the others stay in their files.
+    run(&mut s, "add_text", serde_json::json!({ "page": "3", "x": 10, "y": 10, "text": "Hello" })).unwrap();
+    assert_eq!(s.project().unwrap().unloaded_graphics(), 7);
+    assert!(!s.unsaved());
+    let after = graphics();
+    assert_eq!(after.iter().zip(&before).filter(|(a, b)| a != b).count(), 1);
+    // A tool that names no page reads them all.
+    run(&mut s, "list_pages", serde_json::json!({})).unwrap();
+    assert_eq!(s.project().unwrap().unloaded_graphics(), 0);
+    s.undo().unwrap();
+    assert!(s.project().unwrap().pages[2].texts.is_empty(), "undone");
+    let mut other = session();
+    other.open(file.to_str().unwrap()).unwrap();
+    other.load_graphics(None).unwrap();
+    assert!(other.project().unwrap().pages[3].texts.is_empty() && other.project().unwrap().pages[3].shapes.len() == 1);
+}

@@ -252,10 +252,46 @@ impl App {
         }
     }
 
+    /// Reads the drawn content of the pages the project folder still keeps in graphics files, for what
+    /// reads every page (`Session::load_graphics`). False (and told) when a file could not be read.
+    pub(super) fn load_all_graphics(&mut self, ctx: &egui::Context) -> bool {
+        match self.session.load_graphics(None) {
+            Ok(_) => true,
+            Err(e) => {
+                if self.session.first_graphics_failure() {
+                    self.notify_error(ctx, e);
+                }
+                false
+            }
+        }
+    }
+
+    /// Like [`App::load_all_graphics`] for an export with the arguments `args` (its `page`, none: all pages).
+    pub(super) fn load_graphics_for_export(&mut self, ctx: &egui::Context, args: &serde_json::Map<String, serde_json::Value>) -> bool {
+        match self.session.load_graphics_for_export(args) {
+            Ok(_) => true,
+            Err(e) => {
+                self.notify_error(ctx, e);
+                false
+            }
+        }
+    }
+
+    /// Whether Save writes the project folder in place, which keeps the graphics files of pages not loaded.
+    pub(super) fn save_in_place(&self) -> bool {
+        let folder = self.session.file_name.as_deref().is_some_and(|f| openecraft_core::store::layout::is_manifest(std::path::Path::new(f)));
+        folder && self.remote.shared.is_none() && self.vault.origin.is_none() && self.web_target.is_none()
+    }
+
     /// Runs a command without asking (`run` asked before one that replaces the project).
     #[allow(clippy::too_many_lines)]
     pub(super) fn exec(&mut self, ctx: &egui::Context, cmd: Cmd) {
         if self.panel_ui.toggle_view_setting(cmd) {
+            return;
+        }
+        // What may read a page that was not shown finds its drawn content loaded: only the commands of the
+        // page shown, the views and the settings leave the rest in the files.
+        if !acts_on_page_shown(cmd) && !self.load_all_graphics(ctx) {
             return;
         }
         let page = self.session.page;
@@ -304,6 +340,9 @@ impl App {
             Cmd::ImportPageTemplates => self.io.open(ctx, Purpose::PageTemplates),
             Cmd::PrintAll | Cmd::PrintPage => {
                 let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
+                if let Err(e) = self.session.load_page_graphics() {
+                    return self.notify_error(ctx, e);
+                }
                 self.session.analysis_now(&self.plugins);
                 let html = openecraft_core::svg::print_document_pages(&self.session.prj, &self.session.analysis, &sel, Default::default());
                 if let Err(e) = openecraft_ui::io::print_html(&html) {
@@ -1102,3 +1141,19 @@ fn close_command_menu(ui: &egui::Ui) {
 
 #[cfg(test)]
 mod tests;
+
+/// The commands that read the drawn content of the page shown only (or none): the others load every page first.
+fn acts_on_page_shown(cmd: Cmd) -> bool {
+    use Cmd::*;
+    matches!(
+        cmd,
+        Backstage | StartPage | Save | NewProject | CloseProject | NewFromTemplateFile | OpenDemo | OpenExample | Open | ImportProject | ProjectProperties | Settings | Quit | Cut | Copy | Paste | Undo | Redo | Delete | DeleteCompletely | Rotate | Mirror | Align | Distribute | AlignCoreLabels | MoveBy
+            | SelectAll | SelectTool | SpecialText | PathFunctionText | WireTool | TextTool | ConnDefTool | CableDefTool | StructureBoxTool | JunctionTool | CornerTool | CrossingTool | BridgeTool
+            | InterruptionPoint | PotentialPoint | DeviceBoxTool | DeviceConnectionTool | LineTool | RectTool | CircleTool | EllipseTool | ArcTool | PolylineTool | PolygonTool | InsertImage
+            | DimAligned | DimHorizontal | DimVertical | CommentTool | Markup | SnapEndpoint | SnapMidpoint | SnapIntersection | SnapPerpendicular | SnapTangent | SnapCentre
+            | NewSchematicPage | NewPage | NewSubPage | NewSection | NewDocumentPage | MovePageUp | MovePageDown | DeletePage | FitPage | ZoomActual | ZoomIn | ZoomOut | PreviousPage | NextPage
+            | NextPane | PreviousPane | NextPageTab | PreviousPageTab | ClosePageTab | Grid | GridSize | ConnectionPoints | RevisionMarks | MacroBoxes | WireColours | Panes | FullScreen | Theme
+            | UiScale | Language | MinimizeRibbon | Shortcuts | CustomizeRibbon | Help | Tutorial | About | VersionHistory | Legal | ReportBug | CheckForUpdates | InstallUpdate | DownloadUpdate
+            | SkipUpdate | PostponeUpdate | SavedWorkspaces | SaveWorkspace | ResetLayout | PrintPage
+    )
+}

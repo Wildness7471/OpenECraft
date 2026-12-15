@@ -215,15 +215,27 @@ impl ProjectFolder {
 
     /// Reads the graphics files of the pages `ids` (none: all) that are not loaded into `prj`. Returns how many it read.
     pub fn load_graphics(&self, prj: &mut Project, ids: Option<&[u64]>) -> Result<usize, String> {
-        let dir = self.dir();
-        let mut read = 0;
-        for page in prj.pages.iter_mut().filter(|pg| pg.graphics_unloaded() && ids.is_none_or(|ids| ids.contains(&pg.id))) {
-            let path = dir.join(storage::graphics_path(page.id));
-            let bytes = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
-            page.put_drawn(storage::drawn(&bytes, &|name| fs::read(dir.join(DOCUMENTS).join(name)).ok())?);
-            read += 1;
+        let wanted: Vec<u64> = prj.pages.iter().filter(|pg| pg.graphics_unloaded() && ids.is_none_or(|ids| ids.contains(&pg.id))).map(|pg| pg.id).collect();
+        let read = self.read_graphics(&wanted)?;
+        let count = read.len();
+        for (id, drawn) in read {
+            if let Some(page) = prj.pages.iter_mut().find(|pg| pg.id == id) {
+                page.put_drawn(drawn);
+            }
         }
-        Ok(read)
+        Ok(count)
+    }
+
+    /// The drawn content of the pages `ids` as their graphics files hold it.
+    pub fn read_graphics(&self, ids: &[u64]) -> Result<Vec<(u64, crate::model::Drawn)>, String> {
+        let dir = self.dir();
+        ids.iter()
+            .map(|&id| {
+                let path = dir.join(storage::graphics_path(id));
+                let bytes = fs::read(&path).map_err(|e| cannot_read(&path, &e))?;
+                Ok((id, storage::drawn(&bytes, &|name| fs::read(dir.join(DOCUMENTS).join(name)).ok())?))
+            })
+            .collect()
     }
 
     fn load_as(&self, lazy: bool) -> Result<Loaded, String> {
@@ -716,6 +728,16 @@ impl ProjectFolderStore {
     /// Opens the folder of a manifest; the project is read with [`ProjectStore::load`].
     pub fn open(manifest: &Path) -> Result<ProjectFolderStore, String> {
         Ok(ProjectFolderStore { folder: ProjectFolder::open(manifest)?, revision: 0, last: Saved::default() })
+    }
+
+    /// [`ProjectFolder::load_lazy`]: the project without the drawn content of its pages.
+    pub fn load_lazy(&self) -> Result<Loaded, String> {
+        self.folder.load_lazy()
+    }
+
+    /// [`ProjectFolder::read_graphics`]: the drawn content of the pages `ids`, for `Page::put_drawn`.
+    pub fn read_graphics(&self, ids: &[u64]) -> Result<Vec<(u64, crate::model::Drawn)>, String> {
+        self.folder.read_graphics(ids)
     }
 
     /// Writes `prj` into the new or empty folder of `manifest` and opens it.
