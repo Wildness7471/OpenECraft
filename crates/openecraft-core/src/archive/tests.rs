@@ -409,3 +409,12 @@ fn an_upstream_format_file_with_its_new_data_loads() {
     assert_eq!(conv.from, 3);
     check(&joined);
 }
+
+#[test]
+fn an_archive_of_a_newer_folder_layout_is_refused() {
+    let manifest = format!("{{\"layout\": {}}}", crate::storage::library::FOLDER_LAYOUT + 1).into_bytes();
+    let entries = vec![("a.oecproj".to_string(), manifest), ("project.json".to_string(), b"{}".to_vec())];
+    assert!(folder_files(&entries).is_err());
+    let older = vec![("a.oecproj".to_string(), b"{\"layout\": 3}".to_vec())];
+    assert!(folder_files(&older).is_ok());
+}

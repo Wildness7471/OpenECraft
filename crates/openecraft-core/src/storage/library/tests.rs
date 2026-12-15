@@ -83,10 +83,20 @@ fn with_every_kind() -> crate::model::Project {
     prj.property_db.replacements.push(ReplacementTable { name: "colours|1".into(), ..Default::default() });
     prj.electrical.rule_sets.push(serde_json::from_str(r#"{"id": "client/1", "name": "Client"}"#).unwrap());
     prj.page_templates.push(serde_json::from_str(r#"{"name": "Motor <3>"}"#).unwrap());
+    prj.layers.push(serde_json::from_str(r#"{"name": "Notes: 1"}"#).unwrap());
+    prj.layers.push(serde_json::from_str(r#"{"name": "Hidden", "visible": false}"#).unwrap());
+    prj.plot_table = Some(crate::model::graphics::PlotTable { color_dependent: false, styles: vec![crate::model::graphics::PlotStyle { name: "Thin/1".into(), ..Default::default() }] });
+    prj.forms.reports.insert(crate::model::ReportKind::DeviceList.into(), crate::model::forms::ReportForm { title: "Devices".into(), ..Default::default() });
+    // A language called `id` and a translation that reads as an object id are texts, not ids.
+    prj.languages.dictionary.insert("Motor: 1/2".into(), [("de".to_string(), "Motor".to_string()), ("id".to_string(), "1.5".to_string())].into());
+    prj.languages.dictionary.insert("Pump".into(), [("de".to_string(), "Pumpe".to_string())].into());
     prj
 }
 
-const KIND_NAMES: [&str; 12] = ["part", "symbol", "title_block", "plot_frame", "macro", "report_scheme", "property_scheme", "function_definition", "property", "table", "rule_set", "page_template"];
+const KIND_NAMES: [&str; 16] = [
+    "part", "symbol", "title_block", "plot_frame", "macro", "report_scheme", "property_scheme", "function_definition", "property", "table", "rule_set", "page_template", "layer", "plot_style", "report_form",
+    "dictionary_entry",
+];
 
 /// The item files (library and parts) of the project with IDs from a counter, and the other files.
 fn split_library(prj: &crate::model::Project) -> (Files, Files) {
@@ -174,4 +184,48 @@ fn an_id_derived_from_the_key_is_replaced_once() {
     let mut twice = files;
     keep_ids(&mut twice, &|p| once.get(p).cloned(), &mut || panic!("minted")).unwrap();
     assert_eq!(twice, once);
+}
+
+#[test]
+fn layers_plot_styles_report_forms_and_dictionary_entries_leave_the_index_and_forms() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let count = |kind: &str| files.keys().filter(|p| p.starts_with(&format!("library/general/{kind}/"))).count();
+    assert_eq!((count("layer"), count("plot_style"), count("report_form"), count("dictionary_entry")), (2, 1, 1, 2));
+    let index = std::str::from_utf8(&files[storage::INDEX]).unwrap();
+    assert!(!index.contains("Notes: 1") && !index.contains("Thin/1") && index.contains("plot_table"), "{index}");
+    assert!(!std::str::from_utf8(&files["data/languages.json"]).unwrap().contains("Pump"));
+    assert!(!std::str::from_utf8(&files["data/forms.json"]).unwrap().contains("Devices"));
+    // The order of the layers is kept, and the kinds are the ones of layout 4.
+    assert!(files.keys().filter(|p| is_newer_file(p)).count() >= 4 && !is_newer_file("library/general/part/a.json") && is_file("library/general/layer.order.json"));
+    let library: Files = files.iter().filter(|(p, _)| is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    let mut back: Files = files.into_iter().filter(|(p, _)| !is_file(p)).collect();
+    restore(&mut back, &library).unwrap();
+    let joined = storage::join(&back).unwrap().0;
+    assert_eq!(joined.layers, prj.layers);
+    assert!(joined == prj);
+}
+
+#[test]
+fn a_project_without_the_new_kinds_keeps_its_index_bytes() {
+    let mut prj = demo_project();
+    prj.layers.clear();
+    prj.plot_table = None;
+    prj.languages = Default::default();
+    prj.forms.reports.clear();
+    let files = storage::split(&prj).unwrap();
+    let mut moved = files.clone();
+    extract(&mut moved).unwrap();
+    assert_eq!(moved[storage::INDEX], files[storage::INDEX]);
+}
+
+#[test]
+fn a_plot_table_without_named_styles_stays_in_the_index() {
+    let mut prj = demo_project();
+    prj.plot_table = Some(crate::model::graphics::PlotTable { color_dependent: true, styles: vec![Default::default(), Default::default()] });
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    assert!(!files.keys().any(|p| p.contains("plot_style")));
+    assert!(storage::join(&files).unwrap().0 == prj);
 }

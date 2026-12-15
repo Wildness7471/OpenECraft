@@ -288,7 +288,11 @@ pub(crate) fn folder_files(entries: &[(String, Vec<u8>)]) -> Result<Option<(Stri
             return Err(tr_fmt!("The archive holds the file name {}, which leaves the folder", name));
         }
     }
-    let Some((manifest, _)) = entries.iter().find(|(n, _)| !n.contains('/') && n.to_ascii_lowercase().ends_with(".oecproj")) else { return Ok(None) };
+    let Some((manifest, text)) = entries.iter().find(|(n, _)| !n.contains('/') && n.to_ascii_lowercase().ends_with(".oecproj")) else { return Ok(None) };
+    let layout = serde_json::from_slice::<serde_json::Value>(text).ok().and_then(|v| v["layout"].as_u64()).unwrap_or(0);
+    if layout > u64::from(crate::storage::library::FOLDER_LAYOUT) {
+        return Err(tr_fmt!("The project was written by a newer version (file layout {})", layout));
+    }
     let mut files = storage::Files::new();
     let mut items = storage::Files::new();
     for (name, content) in entries {

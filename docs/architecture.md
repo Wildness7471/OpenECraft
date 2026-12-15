@@ -211,8 +211,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    as a store of changesets, with a memory and a split folder backend and the conformance
    suite every backend runs; `store/layout` is the project folder `Name.oecproj`:
    manifest with name, format, layout, project ID and standards, `project.json` (the index), `pages/` and `data/` (the rows, JSON files), `documents/`, `models/` and `library/general/<kind>/<stem>.json`
-   for parts, symbols, title blocks, plot frames, report schemes and macros, `FOLDER_LAYOUT` 2 once library files
-   exist; it saves every committed change, only the files that changed, and packs the
+   for parts, symbols, title blocks, plot frames, report schemes and macros, `FOLDER_LAYOUT` 3 once library files
+   exist, 4 once layers, plot styles, report forms or dictionary entries are files too; it saves every committed change, only the files that changed, and packs the
    folder as an `.oecz` archive of version 3, versions 1 and 2 still read; the files of
    one save are not journaled across files, unlike the split project's `.oecp-save`;
    there is no SQLite project store (decision 0.18, ADR 0015); `.oecz` holds the same files, a `project.oecdb` of an earlier build is ignored),
