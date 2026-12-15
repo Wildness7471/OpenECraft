@@ -33,13 +33,13 @@ State on 2026-12-03.
 | 3.25a PR 2 | #138 | `feat/page-graphics` | Merged (63cbfecc) |
 | 3.25a PR 3 | #139 | `feat/group-records` | Merged: cables and harnesses in group files by ID (16 per file, 64 KB out, 48 KB back), merge driver per record; a stale own file is removed on commit. Open: `group::join` keeps a duplicate id silently (own file wins) |
 | 3.25a PR 4 | #140 | `feat/part-files` | Merged: parts in `data/parts/<prefix>/<rest>.json` in the library's file format; a prefix with a lower-case letter gets `~` + 8 hex of its hash (one folder per case on NTFS), a trailing dot or space is hex-escaped (`%2E`, `%20`; the plan's `%` prefix left the space). Open: name check of part files (PR 7) |
-| 3.25a PR 6 | #142 | `perf/split-bench` | Building again (2,000 and 5,000 pages; was paused at 7affb7b4): benchmark takes `OEC_PAGES` / `OEC_DEVICES` / `OEC_GROUP`, devices filled with properties. Measured on Windows, local disk, 500 pages: first save 7.0 s today vs 0.9 s (group 16) / 0.5 s (group 256) prototype. Not done: 2,000 and 5,000 pages, review, results in storage.md; Linux and network share not available here |
+| 3.25a PR 6 | #142 | `perf/split-bench` | Reviewed, queued at 38ff9424. Measures the project folder (layout 3, library files) on Windows, local NVMe: 500 / 2,000 / 5,000 pages first save 13.4 / 58.8 / 130 s, open 8.5 / 33 / 261 s, macro save 6.9 / 95 / 252 s. Open under 1 s and edit under 100 ms missed; done-when 4 not met (question 5). `commit` reads back every handed device file (about 1 ms each): left to 3.26 and the writer thread. Left for another machine: Linux, network share, cold open |
 | 3.25a PR 7 | #141 | `feat/file-tools` | Merged: `fmt`, `check` (`--staged` reads the whole git index), `show_file`, `find_device`; check reports a duplicate id in a group and an own file. Open: `fmt` drops defaults only in cables, harnesses, devices, strips, plugs and PLC cards; pages, part files and `data/<field>.json` keep the text-canonical form (a page alone cannot write its structure references). The editor's hook install waits for 3.29 |
 | Speed gate (D-R8) | | `docs/architecture-first` | Done (`c0b9dd07`): `lanes.py` runs the 500-page `scale` example in every train; limits twice the best train, at least 50 ms, only falling |
 | 3.18 | #143 | `feat/project-ids` | Merged (4638b55a) |
 | 3.17a | #144 | `feat/check-on-open` | Merged (9c3859c4) |
 | 3.4 PR 1 | #145 | `feat/library-files` | Merged (0b96766f): file model, symbols, macros, title blocks, plot frames, report schemes, arrangements, function definitions, user properties, tables, rule sets, page templates (layout 3) |
-| 3.4 PR 2 | #146 | `feat/library-files-2` | Claimed; builds after #142: layers, plot styles, forms, dictionaries |
+| 3.4 PR 2 | #146 | `feat/library-files-2` | Building: layers, plot styles, forms, dictionaries |
 
 ## Next (README, "What each lane takes next")
 
@@ -80,6 +80,11 @@ Questions 1, 2 and 4 (folder store, its journal, the kill done-when) are answere
 3. 1.18 needs a frame time measured on a real GPU. Can you run the desktop editor on a large layout and read the
    frame time (a measurement overlay can be added), or should 1.18 count as done on vertex counts and CPU cost?
    Recommendation: add a frame-time readout and measure once on your machine; EPLAN gives no fps figure either.
+
+5. 3.25a done-when 4 is not met: the project folder opens in 8.5 s at 500 pages and 261 s at 5,000 (budget 1 s), and a
+   macro save takes 6.9 to 252 s (budget 100 ms). Should 3.25a close with these numbers recorded and the speed work
+   go to 3.26 (journal) and the writer thread, or stay open until the budgets are met? Recommendation: close it as
+   measured, and make "open under 1 s at 500 pages" a done-when of 3.26.
 
 ## 1.21 follow-ups (review of #36, not checked whether the fix covered them)
 
