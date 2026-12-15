@@ -98,5 +98,6 @@ pub struct PlotTable {
     /// Colour-dependent: style `n` is for the AutoCAD colour index `n + 1`; otherwise the
     /// styles are named and layers choose them (`Layer::plot_style`).
     pub color_dependent: bool,
+    #[serde(default)]
     pub styles: Vec<PlotStyle>,
 }

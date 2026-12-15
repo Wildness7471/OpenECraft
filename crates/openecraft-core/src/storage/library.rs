@@ -15,6 +15,9 @@
 //! The standard is `general` until the standards of a project are used (3.4).
 //! The hidden ID is a UUIDv7 that the file keeps ([`keep_ids`]: the ID of the file on disk for the same key). shortcut: a renamed key is a new file with a new ID, the content hashes and revisions of 3.13 follow renames
 
+/// Version of the folder format that holds every library kind (`store::layout`): older builds refuse it.
+pub const FOLDER_LAYOUT: u32 = 4;
+
 use crate::storage::canonical::{file as line, plain};
 use crate::storage::{self, file_stem as stem_of, record_path, Files};
 use openecraft_i18n::tr_fmt;

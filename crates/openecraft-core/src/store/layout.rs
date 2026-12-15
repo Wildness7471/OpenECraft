@@ -15,6 +15,7 @@ use super::{Changeset, Loaded, Meta, ProjectStore, Revision};
 use crate::archive::{self, ArchiveOptions, Conversion};
 use crate::model::{Page, Project};
 use crate::storage::fs;
+use crate::storage::library::FOLDER_LAYOUT;
 use crate::storage::{self, library, Files, EMBEDDED, FILE_REF};
 use crate::workcopy;
 use crate::zip::{self, ZipWriter};
@@ -499,7 +500,6 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
 /// on its next save), 4 once it holds layers, plot styles, report forms or dictionary entries
 /// (a build of layout 3 would do the same with them); `storage::LAYOUT` (2) is the version of
 /// the split and archive formats.
-const FOLDER_LAYOUT: u32 = 4;
 const LIBRARY_LAYOUT: u32 = 3;
 
 fn layout_of<'a>(names: impl IntoIterator<Item = &'a String>) -> u32 {
