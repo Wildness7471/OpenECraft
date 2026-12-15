@@ -1,5 +1,5 @@
 use super::*;
-use crate::storage::INDEX;
+use crate::storage::{group, INDEX};
 use crate::document::Document;
 use crate::model::{Page, PageKind};
 use crate::sample::demo_project;
@@ -489,14 +489,31 @@ fn missing_and_broken_folders_are_reported() {
     assert!(open(&index).unwrap_err().contains(&format!("pages/{}.json", prj.pages[0].id)));
 }
 
-/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices.
+/// The reference project of the speed budgets (`sample::bench_project`) plus `devices` synthetic devices and library items,
+/// every device with [`PROPERTIES`] properties.
 fn large_project(pages: usize, devices: usize) -> Project {
     let mut prj = crate::sample::bench_project(pages, 1);
     let device = prj.devices.iter().next().unwrap().1.clone();
     for i in 0..devices {
         prj.devices.insert(format!("=A{}+S{}-K{i}", i % 40, i % 7), device.clone());
     }
+    for (i, device) in prj.devices.values_mut().enumerate() {
+        device.values.extend((0..PROPERTIES).map(|k| (format!("bench.property_{k:02}"), format!("value {i}-{k}"))));
+    }
+    // Library items, a file each in `library/`: a title block for every 20 pages.
+    let form = crate::forms::title_block(&prj, 0).into_owned();
+    prj.forms.title_blocks.extend((0..pages.div_ceil(20)).map(|i| crate::model::forms::Form { name: format!("Title block {i}"), ..form.clone() }));
     prj
+}
+
+/// Properties of each device, so that a record is as large as one of a real project (about 1 KB).
+const PROPERTIES: usize = 30;
+
+/// The project with the group size `size` for its cables and harnesses (the setting `group_sizes`).
+fn with_group_size(prj: Project, size: u64) -> Project {
+    let mut value = serde_json::to_value(&prj).unwrap();
+    value["group_sizes"] = serde_json::json!({"cables": size, "harnesses": size});
+    serde_json::from_value(value).unwrap()
 }
 
 /// One macro inserted: a page changed and ten devices added.
@@ -622,51 +639,86 @@ fn records_in(files: &Files) -> usize {
     files.iter().filter(|(name, _)| name.starts_with("data/") && name.rsplit('/').next().is_some_and(|f| f.starts_with('g'))).map(|(_, content)| serde_json::from_slice::<serde_json::Value>(content).unwrap().as_object().unwrap().len()).sum()
 }
 
-/// Measures the split format and the prototype of group files on a project of `pages` pages and
-/// `devices` more devices (`cargo test -p openecraft-core --release storage_benchmark -- --ignored --nocapture`,
-/// sizes from `OEC_PAGES` and `OEC_DEVICES`); prints table rows. The open comes right after the save,
-/// so the files are in the cache of the system.
-fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
-    let dir = temp_dir("folder-bench");
+/// The files of a folder by their path in it, without the hidden ones (`.git`, `.session`, `.gitignore`).
+fn disk_files(dir: &Path) -> Files {
+    let mut out = Files::new();
+    let mut todo = vec![dir.to_path_buf()];
+    while let Some(at) = todo.pop() {
+        for entry in std::fs::read_dir(&at).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().unwrap().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            if path.is_dir() {
+                todo.push(path);
+            } else {
+                out.insert(path.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/"), std::fs::read(&path).unwrap());
+            }
+        }
+    }
+    out
+}
+
+/// Measures the project folder as the editor writes it (`store::ProjectFolder`, with its library files) and the
+/// prototype of group files on a project of `pages` pages and `devices` more devices
+/// (`cargo test -p openecraft-core --release storage_benchmark -- --ignored --nocapture`, sizes from `OEC_PAGES`
+/// and `OEC_DEVICES`); prints table rows. The opens come right after the save, so the files are in the cache of the system.
+fn storage_benchmark(pages: usize, devices: usize, with_git: bool, group: Option<u64>) {
+    use crate::store::{Changeset, ProjectFolder};
+    let dir = temp_dir(&format!("folder-bench-{pages}-{devices}-{}", group.unwrap_or(0)));
     let mut prj = large_project(pages, devices);
+    if let Some(size) = group {
+        prj = with_group_size(prj, size);
+    }
     println!("\n{pages} pages, {} devices, {} MB project file", prj.devices.len(), prj.to_json().len() >> 20);
     let files = split(&prj).unwrap();
 
-    // Today: one file per record.
-    let index = dir.join("today").join("bench.oecp");
-    let mut tracked = None;
+    // Today: the project folder, as the editor saves and opens it.
+    let manifest = dir.join("today").join("bench.oecproj");
     let t = std::time::Instant::now();
-    save_tracked(&index, &prj, &mut tracked).unwrap();
+    let folder = ProjectFolder::create_at(&manifest, &prj).unwrap();
     let first = ms(t);
+    // The first open of a day also writes the daily backup of the folder.
     let t = std::time::Instant::now();
-    let (opened, _, read) = open_tracked(&index).unwrap();
+    folder.load().unwrap();
+    let backup = ms(t);
+    let t = std::time::Instant::now();
+    let opened = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
     let open = ms(t);
     assert!(split(&opened).unwrap() == files);
-    let mut tracked = Some(read);
+    let path = manifest.parent().unwrap();
+    let disk = disk_files(path);
+    let library = disk.keys().filter(|n| n.starts_with("library/")).count();
+    assert!(library > 0, "no library files");
     let t = std::time::Instant::now();
-    read_all(index.parent().unwrap(), "bench.oecp", &files);
+    read_all(path, INDEX, &disk);
     let parse = ms(t);
     let t = std::time::Instant::now();
-    assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 0);
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().save(&prj).unwrap().changed, 0);
     let nothing = ms(t);
-    let folder = index.parent().unwrap();
-    let add = with_git.then(|| git(folder, &["init", "-q"]).and_then(|_| git(folder, &["add", "-A"]))).flatten();
+    let add = with_git.then(|| git(path, &["init", "-q"]).and_then(|_| git(path, &["add", "-A"]))).flatten();
     if add.is_some() {
-        git(folder, &["commit", "-q", "-m", "first"]);
+        git(path, &["commit", "-q", "-m", "first"]);
     }
+    let before = prj.clone();
     macro_edit(&mut prj);
+    // As the editor writes an edit (`Session::flush_store`): the changes since the last write.
     let t = std::time::Instant::now();
-    let changed = save_tracked(&index, &prj, &mut tracked).unwrap().changed;
+    let set = Changeset::between(Some(&before), &prj).unwrap();
+    let between = ms(t);
+    let compared = set.pages.len() + set.records.len() + set.files.len();
+    let changed = ProjectFolder::open(&manifest).unwrap().commit(&set).unwrap().changed;
     let edit = ms(t);
-    let status = add.and(git(folder, &["status", "--porcelain"]));
-    println!("| today, 1 file per record | {} | {} / {} | {first:.0} | {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({changed} files) | {} / {} |", files.len(), mb(bytes(&files)), mb(on_disk(&files)), cell(add), cell(status));
+    let status = add.and(git(path, &["status", "--porcelain"]));
+    let clone = add.and_then(|_| git(&dir, &["clone", "-q", "today", "cloned"]));
+    println!("| project folder, cables in groups of {} | {} ({library} library) | {} / {} | {first:.0} | {backup:.0} / {open:.0} ({parse:.0}) | {nothing:.0} | {edit:.0} ({between:.0} changeset of {compared} files, {changed} written) | {} / {} / {} |", group.unwrap_or(group::SIZE), disk.len(), mb(bytes(&disk)), mb(on_disk(&disk)), cell(add), cell(status), cell(clone));
     let _ = std::fs::remove_dir_all(&dir);
 
     // Prototype: group files of 1, 16, 64 and 256 records.
-    let before = split(&large_project(pages, devices)).unwrap();
+    let before = files;
     let after = split(&prj).unwrap();
     let records = before.keys().filter(|n| n.starts_with("data/") && n.matches('/').count() >= 3).count();
-    for size in [1, 16, 64, 256] {
+    for size in group.map_or(vec![1, 16, 64, 256], |g| vec![g as usize]) {
         let mut blocks = Blocks { size, group: BTreeMap::new(), open: BTreeMap::new() };
         let old = grouped(&before, &mut blocks);
         let new = grouped(&after, &mut blocks);
@@ -690,7 +742,8 @@ fn storage_benchmark(pages: usize, devices: usize, with_git: bool) {
         write_all(&folder, &changed);
         let edit = ms(t);
         let status = add.and(git(&folder, &["status", "--porcelain"]));
-        println!("| prototype, groups of {size} | {} | {} / {} | {first:.0} | {open:.0} | n/a | {edit:.0} ({} files, {}) | {} / {} |", old.len(), mb(bytes(&old)), mb(on_disk(&old)), writes.len(), mb(bytes(&changed)), cell(add), cell(status));
+        let clone = add.and_then(|_| git(&dir, &["clone", "-q", &format!("g{size}"), &format!("g{size}-cloned")]));
+        println!("| prototype, groups of {size} | {} | {} / {} | {first:.0} | {open:.0} | n/a | {edit:.0} ({} files, {}) | {} / {} / {} |", old.len(), mb(bytes(&old)), mb(on_disk(&old)), writes.len(), mb(bytes(&changed)), cell(add), cell(status), cell(clone));
         let _ = std::fs::remove_dir_all(&folder);
     }
     let _ = std::fs::remove_dir_all(&dir);
@@ -718,14 +771,18 @@ fn a_layout_1_folder_opens_and_is_saved_as_layout_2() {
 /// The benchmark on a small project, so that its code keeps working.
 #[test]
 fn the_storage_benchmark_runs_on_a_small_project() {
-    storage_benchmark(4, 40, false);
+    storage_benchmark(4, 40, false, None);
+    storage_benchmark(4, 40, false, Some(64));
 }
 
-/// The benchmark at the size of the environment (`OEC_PAGES`, `OEC_DEVICES`, `OEC_GIT=0` without git).
+/// The benchmark at the size of the environment (`OEC_PAGES`, `OEC_DEVICES`, `OEC_GROUP` 1, 16, 64 or 256
+/// for the group size of the cables and of the prototype, all four of the prototype without it, `OEC_GIT=0` without git).
 #[test]
 #[ignore]
 fn storage_benchmark_at_the_size_of_the_environment() {
-    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0);
+    let group = std::env::var("OEC_GROUP").ok().map(|g| g.parse::<u64>().unwrap_or(0));
+    assert!(group.is_none_or(|g| matches!(g, 1 | 16 | 64 | 256)), "OEC_GROUP must be 1, 16, 64 or 256");
+    storage_benchmark(env_usize("OEC_PAGES", 20), env_usize("OEC_DEVICES", 200), env_usize("OEC_GIT", 1) != 0, group);
 }
 
 /// The files of a split project as a browser lists a picked folder.
