@@ -30,6 +30,14 @@ pub struct Entry {
     pub author: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub front_end: Option<String>,
+    /// The item was removed: `hash` is empty and `previous` is the hash it had. A sync does not bring it back from
+    /// a copy that has this hash in its history.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub removed: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 /// The kind, the key and the content hash of an item file (a library file or a part file); none for any other file.
@@ -64,7 +72,7 @@ pub fn changes(new: &Files, old: &dyn Fn(&str) -> Option<Vec<u8>>, now: u64, aut
         let Some((kind, key, hash)) = identify(path, content) else { continue };
         let before = old(path).and_then(|bytes| identify(path, &bytes)).map(|(_, _, hash)| hash);
         if before.as_ref() != Some(&hash) {
-            out.push(Entry { kind, key, hash, previous: before, changed: now, author: author.clone(), front_end: front_end.clone() });
+            out.push(Entry { kind, key, hash, previous: before, changed: now, author: author.clone(), front_end: front_end.clone(), removed: false });
         }
     }
     out

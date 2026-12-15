@@ -131,6 +131,11 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
   replaced only by a newer revision (the table below, with the date of the last revision when neither hash is in the
   other's history); an older copy, and an item with no history on either side, is left and reported.
   `library_item_revisions` lists every item with its hash and revisions. A renamed key starts a new line of revisions.
+  Only what reached the disk is a revision (a file another program changed is skipped by a save and logged by none).
+  A removed item is a line too (`removed`, empty hash, the hash it had as `previous`), so a sync does not bring it back
+  from a copy with that hash in its history ("removed here"). `.gitattributes` sets `merge=union` for
+  `history/**/*.jsonl` (lines of two users are both kept; the order does not matter); it is written only when the file
+  is missing, so a folder made before needs the line added by hand.
 - Pictures and 3D models an item needs are files beside it, referred to by name and hash.
 - Users can look into the folder, copy items from other projects into it, or replace items in bulk, for example
   every plot frame at once.

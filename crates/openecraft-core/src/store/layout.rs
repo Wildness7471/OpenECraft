@@ -41,7 +41,7 @@ const INDEX_FILE: &str = "project.json";
 const LIBRARY: &str = library::DIR;
 const MANIFEST_FILE: &str = "manifest.json";
 const PDF_FILE: &str = "project.pdf";
-const ATTRIBUTES: &str = "# OpenECraft project folder: no conversion of line ends, merged record by record\n# (git config merge.openecraft.driver, see docs/command-line.md).\n*.oecproj -text\nproject.json -text merge=openecraft\npages/*.json -text merge=openecraft\ndata/**/*.json -text merge=openecraft\ndocuments/** binary\nmodels/** binary\nlibrary/**/*.json -text\nhistory/** -text\n*.jsonl -text\n";
+const ATTRIBUTES: &str = "# OpenECraft project folder: no conversion of line ends, merged record by record\n# (git config merge.openecraft.driver, see docs/command-line.md).\n*.oecproj -text\nproject.json -text merge=openecraft\npages/*.json -text merge=openecraft\ndata/**/*.json -text merge=openecraft\ndocuments/** binary\nmodels/** binary\nlibrary/**/*.json -text\nhistory/** -text\n*.jsonl -text\nhistory/**/*.jsonl merge=union\n";
 const IGNORE: &str = "# OpenECraft: what a session writes beside the project (history/ is committed)
 journal/
 .cache/
@@ -322,16 +322,19 @@ impl ProjectFolder {
         let (mut files, kept) = storage::split_placed(&prj, None, false, &|name| seen.contains_key(name))?;
         library::extract(&mut files)?;
         self.keep_ids(&mut files)?;
-        self.record_revisions(&files)?;
+        let before = self.items_on_disk(&files);
         let mut saved = Saved::default();
         let layout = layout_of(files.keys());
         if layout > self.manifest.layout {
             self.stamp(layout)?;
         }
         // The library files first (the record files lose their items), the index last.
-        for (name, content) in write_order(files.iter()) {
-            write_file(dir, name, content, &mut seen, &mut saved)?;
+        let wrote = write_order(files.iter()).into_iter().try_for_each(|(name, content)| write_file(dir, name, content, &mut seen, &mut saved));
+        if let Err(e) = wrote {
+            let _ = self.record_revisions(&files, &before, Vec::new());
+            return Err(e);
         }
+        let mut gone: Vec<revisions::Entry> = Vec::new();
         // Pages and records the project dropped, and embedded files it replaced: only
         // those it read itself; the others came from elsewhere.
         for top in ["pages", "data", DOCUMENTS, LIBRARY] {
@@ -351,7 +354,9 @@ impl ProjectFolder {
                         Some(h) => fs::read(&path).is_ok_and(|old| *h == storage::hash(&old)),
                         None => false,
                     };
+                    let old = if top == LIBRARY { fs::read(&path).ok() } else { None };
                     if known && fs::remove_file(&path).is_ok() {
+                        gone.extend(old.and_then(|old| revisions::removal(&rel, &old)));
                         seen.remove(&rel);
                         saved.changed += 1;
                     } else if !known && top != DOCUMENTS {
@@ -360,6 +365,7 @@ impl ProjectFolder {
                 }
             }
         }
+        self.record_revisions(&files, &before, gone)?;
         for (name, content) in [(".gitattributes", ATTRIBUTES), (".gitignore", IGNORE)] {
             if !fs::exists(dir.join(name)) {
                 write_atomic(&dir.join(name), content.as_bytes())?;
@@ -393,7 +399,7 @@ impl ProjectFolder {
         let mut removed = changes.removed.clone();
         removed.extend(library::extract(&mut records)?);
         self.keep_ids(&mut records)?;
-        self.record_revisions(&records)?;
+        let before = self.items_on_disk(&records);
         removed.extend(library::removals(&changes.removed));
         removed.extend(library::stale(&records, &changes.records, &changes.removed, seen.keys()));
         let all = [&changes.pages, &records, &changes.files];
@@ -401,23 +407,29 @@ impl ProjectFolder {
         if layout > self.manifest.layout {
             self.stamp(layout)?;
         }
-        for (name, content) in write_order(all.iter().flat_map(|set| set.iter())) {
-            write_file(dir, name, content, &mut seen, &mut saved)?;
+        let wrote = write_order(all.iter().flat_map(|set| set.iter())).into_iter().try_for_each(|(name, content)| write_file(dir, name, content, &mut seen, &mut saved));
+        if let Err(e) = wrote {
+            let _ = self.record_revisions(&records, &before, Vec::new());
+            return Err(e);
         }
+        let mut gone: Vec<revisions::Entry> = Vec::new();
         for name in &removed {
             let rel = disk_name(name);
             let path = dir.join(&rel);
-            let known = match (seen.get(&rel), fs::read(&path)) {
-                (Some(h), Ok(old)) => *h == storage::hash(&old),
+            let old = fs::read(&path).ok();
+            let known = match (seen.get(&rel), &old) {
+                (Some(h), Some(old)) => *h == storage::hash(old),
                 _ => false,
             };
             if known && fs::remove_file(&path).is_ok() {
+                gone.extend(old.and_then(|old| revisions::removal(&rel, &old)));
                 seen.remove(&rel);
                 saved.changed += 1;
             } else if fs::is_file(&path) {
                 saved.foreign += 1;
             }
         }
+        self.record_revisions(&records, &before, gone)?;
         integrity::record(dir, &seen);
         remember(&self.manifest_path, seen);
         Ok(saved)

@@ -5,7 +5,8 @@
 //! without ever replacing an item by an older copy of it.
 
 use super::*;
-use library::revisions::{self as rev, Entry, Order};
+use library::revisions::{self as rev, Order};
+pub(super) use library::revisions::Entry;
 
 /// One item of the folder with its content hash and its revisions, oldest first.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -42,6 +43,13 @@ fn who() -> (Option<String>, Option<String>) {
     let author = ["USERNAME", "USER"].iter().find_map(|v| std::env::var(v).ok()).filter(|a| !a.is_empty());
     let front_end = std::env::current_exe().ok().and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()));
     (author, front_end)
+}
+
+/// The entry for the item file `rel` (holding `old`) that was removed from the folder.
+pub(super) fn removal(rel: &str, old: &[u8]) -> Option<Entry> {
+    let (kind, key, hash) = rev::identify(rel, old)?;
+    let (author, front_end) = who();
+    Some(Entry { kind, key, hash: String::new(), previous: Some(hash), changed: now(), author, front_end, removed: true })
 }
 
 fn reason(order: Order) -> &'static str {
@@ -81,12 +89,22 @@ impl ProjectFolder {
         write_atomic(&path, &text)
     }
 
-    /// Records a revision for every item file of `files` that differs from the one on disk.
-    pub(super) fn record_revisions(&self, files: &Files) -> Result<(), String> {
+    /// The item files of `files` as they are on disk now.
+    pub(super) fn items_on_disk(&self, files: &Files) -> Files {
+        let dir = self.dir();
+        files.iter().filter(|(path, content)| rev::identify(path, content).is_some()).filter_map(|(path, _)| Some((path.clone(), fs::read(dir.join(disk_name(path))).ok()?))).collect()
+    }
+
+    /// Records the revisions of the item files of `files` that were written (the disk holds them now and held
+    /// `before` something else; a file another program changed was skipped by the save and is no revision), and
+    /// the `removed` items.
+    pub(super) fn record_revisions(&self, files: &Files, before: &Files, removed: Vec<Entry>) -> Result<(), String> {
         let dir = self.dir();
         let at = now();
         let (author, front_end) = who();
-        let entries = rev::changes(files, &|path| fs::read(dir.join(disk_name(path))).ok(), at, author, front_end);
+        let written: Files = files.iter().filter(|(path, content)| fs::read(dir.join(disk_name(path))).is_ok_and(|disk| disk == **content)).map(|(p, c)| (p.clone(), c.clone())).collect();
+        let mut entries = rev::changes(&written, &|path| before.get(path).cloned(), at, author, front_end);
+        entries.extend(removed);
         self.append_history(&entries, at)
     }
 
@@ -118,14 +136,23 @@ impl ProjectFolder {
         let (author, front_end) = who();
         let mut synced = Synced::default();
         let mut files = Files::new();
-        let mut entries: Vec<Entry> = Vec::new();
+        let mut entries: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
+        let mut names: BTreeMap<String, (String, bool)> = BTreeMap::new();
         for (path, content) in &incoming {
             let Some((kind, key, hash)) = rev::identify(path, content) else { continue };
             let item = format!("{kind}/{key}");
             let log = rev::of(&incoming_log, &kind, &key);
             let current = have.get(path).and_then(|c| rev::identify(path, c)).map(|(_, _, h)| h);
             let previous = match &current {
-                None => None,
+                None => {
+                    // An item removed here stays removed when the copy is one it had (or was made from).
+                    let mine = rev::of(&have_log, &kind, &key);
+                    if mine.iter().any(|e| e.removed) && rev::compare("", &mine, &hash, &log) == Order::Older {
+                        synced.skipped.push(Skipped { kind, key, reason: "removed here" });
+                        continue;
+                    }
+                    None
+                }
                 Some(current) => {
                     let order = rev::compare(current, &rev::of(&have_log, &kind, &key), &hash, &log);
                     if order == Order::Same {
@@ -140,11 +167,11 @@ impl ProjectFolder {
             };
             let mut taken: Vec<Entry> = log.into_iter().filter(|e| !have_log.contains(e)).cloned().collect();
             if !taken.iter().any(|e| e.hash == hash) {
-                taken.push(Entry { kind, key, hash, previous: previous.clone(), changed: at, author: author.clone(), front_end: front_end.clone() });
+                taken.push(Entry { kind, key, hash, previous: previous.clone(), changed: at, author: author.clone(), front_end: front_end.clone(), removed: false });
             }
-            entries.extend(taken);
+            entries.insert(path.clone(), taken);
             files.insert(path.clone(), content.clone());
-            if previous.is_some() { synced.replaced.push(item) } else { synced.added.push(item) }
+            names.insert(path.clone(), (item, previous.is_some()));
         }
         if files.is_empty() {
             return Ok(synced);
@@ -156,10 +183,26 @@ impl ProjectFolder {
         }
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.manifest_path).cloned()).unwrap_or_else(|| hash_disk(dir));
         let mut saved = Saved::default();
-        self.append_history(&entries, at)?;
+        let mut result = Ok(());
         for (name, content) in &files {
-            write_file(dir, name, content, &mut seen, &mut saved)?;
+            result = write_file(dir, name, content, &mut seen, &mut saved);
+            if result.is_err() {
+                break;
+            }
         }
+        // Only what reached the disk is a revision; an item another program changed meanwhile is skipped.
+        let mut logged: Vec<Entry> = Vec::new();
+        for (path, (item, replaced)) in &names {
+            let (kind, key) = item.split_once('/').unwrap_or_default();
+            if files.get(path).is_some_and(|content| fs::read(dir.join(path)).is_ok_and(|disk| disk == *content)) {
+                logged.extend(entries.remove(path).unwrap_or_default());
+                if *replaced { synced.replaced.push(item.clone()) } else { synced.added.push(item.clone()) }
+            } else if result.is_ok() {
+                synced.skipped.push(Skipped { kind: kind.into(), key: key.into(), reason: "changed on disk meanwhile" });
+            }
+        }
+        self.append_history(&logged, at)?;
+        result?;
         integrity::record(dir, &seen);
         remember(&self.manifest_path, seen);
         Ok(synced)

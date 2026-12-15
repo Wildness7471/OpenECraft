@@ -1,7 +1,7 @@
 use super::*;
 
 fn entry(hash: &str, previous: Option<&str>, changed: u64) -> Entry {
-    Entry { kind: "macro".into(), key: "Row".into(), hash: hash.into(), previous: previous.map(String::from), changed, author: None, front_end: None }
+    Entry { kind: "macro".into(), key: "Row".into(), hash: hash.into(), previous: previous.map(String::from), changed, author: None, front_end: None, removed: false }
 }
 
 fn refs(log: &[Entry]) -> Vec<&Entry> {

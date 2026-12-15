@@ -87,3 +87,43 @@ fn a_new_item_is_added_and_an_item_without_history_is_not_replaced() {
     assert_eq!(description(&mine, "Row"), "mine");
     assert!(mine.load().unwrap().project.layout.macros.iter().any(|m| m.name == "Extra"));
 }
+
+fn history_lines(dir: &Path) -> usize {
+    walk(&dir.join("history/library")).iter().map(|p| std::fs::read_to_string(p).unwrap().lines().count()).sum()
+}
+
+#[test]
+fn a_file_another_program_changed_is_no_revision() {
+    let dir = fresh("foreign");
+    let folder = ProjectFolder::create(&dir, &with_macro("Row", "a")).unwrap();
+    let mut prj = folder.load().unwrap().project;
+    let path = dir.join(item(&folder, "Row").path);
+    let pulled = std::fs::read_to_string(&path).unwrap().replace("\"a\"", "\"pulled\"");
+    std::fs::write(&path, &pulled).unwrap();
+    let lines = history_lines(&dir);
+    prj.layout.macros[0].description = "mine".into();
+    let saved = folder.save(&prj).unwrap();
+    assert_eq!(saved.foreign, 1);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), pulled);
+    assert_eq!(history_lines(&dir), lines, "nothing was written, so no revision");
+}
+
+#[test]
+fn a_removed_item_is_not_brought_back_by_a_sync_with_an_old_copy() {
+    let (mine_dir, other_dir) = (fresh("gone"), fresh("master"));
+    let mine = ProjectFolder::create(&mine_dir, &with_macro("Row", "a")).unwrap();
+    ProjectFolder::create(&other_dir, &with_macro("Row", "a")).unwrap();
+    let mut prj = mine.load().unwrap().project;
+    prj.layout.macros.clear();
+    mine.save(&prj).unwrap();
+    assert!(mine.library_revisions().unwrap().iter().all(|i| i.key != "Row"));
+    let synced = mine.sync_library(&other_dir).unwrap();
+    assert!(synced.added.is_empty(), "{synced:?}");
+    assert_eq!(synced.skipped.iter().map(|s| s.reason).collect::<Vec<_>>(), ["removed here"]);
+    assert!(mine.load().unwrap().project.layout.macros.is_empty());
+}
+
+#[test]
+fn the_attributes_merge_history_files_by_union() {
+    assert!(ATTRIBUTES.lines().any(|l| l == "history/**/*.jsonl merge=union"));
+}
