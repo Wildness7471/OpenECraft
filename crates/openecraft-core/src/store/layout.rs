@@ -496,11 +496,14 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
 
 /// Version of the folder format: 3 once `library/` holds files (a build of layout 2 would
 /// ignore them, read the project without those items and overwrite them with stale ones
-/// on its next save); `storage::LAYOUT` (2) is the version of the split and archive formats.
-const FOLDER_LAYOUT: u32 = 3;
+/// on its next save), 4 once it holds layers, plot styles, report forms or dictionary entries
+/// (a build of layout 3 would do the same with them); `storage::LAYOUT` (2) is the version of
+/// the split and archive formats.
+const FOLDER_LAYOUT: u32 = 4;
+const LIBRARY_LAYOUT: u32 = 3;
 
 fn layout_of<'a>(names: impl IntoIterator<Item = &'a String>) -> u32 {
-    if names.into_iter().any(|n| library::is_file(n)) { FOLDER_LAYOUT } else { storage::LAYOUT }
+    names.into_iter().map(|n| if library::is_newer_file(n) { FOLDER_LAYOUT } else if library::is_file(n) { LIBRARY_LAYOUT } else { storage::LAYOUT }).max().unwrap_or(storage::LAYOUT)
 }
 
 /// Library files first, the index last, the rest between: the record files lose their

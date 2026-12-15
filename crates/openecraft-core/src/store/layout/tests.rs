@@ -535,8 +535,8 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     let dir = temp_dir("library-layout").join("plant");
     let prj = with_items();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
-    assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
-    assert_eq!(FOLDER_LAYOUT, 3);
+    assert_eq!(folder.manifest.layout, LIBRARY_LAYOUT, "only kinds of layout 3");
+    assert_eq!((LIBRARY_LAYOUT, FOLDER_LAYOUT), (3, 4));
     assert_eq!(storage::LAYOUT, 2, "the split and archive formats share the version of the folder");
     let path = dir.join(format!("{}.oecproj", file_stem(&prj.info.name)));
     // A folder written before the library files is still read and gets the new version with them.
@@ -544,6 +544,11 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     std::fs::write(&path, r#"{"layout": 1}"#).unwrap();
     let old = ProjectFolder::open(&path).unwrap();
     old.save(&prj).unwrap();
+    assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, LIBRARY_LAYOUT);
+    // A layer, a plot style, a report form or a dictionary entry needs layout 4.
+    let mut more = prj.clone();
+    more.layers.push(serde_json::from_str(r#"{"name": "Notes"}"#).unwrap());
+    old.save(&more).unwrap();
     assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, FOLDER_LAYOUT);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
@@ -740,4 +745,77 @@ fn every_library_kind_is_stable_under_a_repeated_save_and_keeps_its_ids() {
     folder.save(&edited).unwrap();
     assert_eq!((id_of(&function), id_of(&part)), ids);
     assert!(folder.load().unwrap().project == edited);
+}
+
+/// A project with an item of each kind of layout 4.
+fn with_layout_4_kinds() -> Project {
+    let mut prj = with_items();
+    prj.layers.push(serde_json::from_str(r#"{"name": "Notes"}"#).unwrap());
+    prj.layers.push(serde_json::from_str(r#"{"name": "Hidden", "visible": false}"#).unwrap());
+    prj.plot_table = Some(crate::model::graphics::PlotTable { color_dependent: false, styles: vec![crate::model::graphics::PlotStyle { name: "Thin".into(), ..Default::default() }] });
+    prj.forms.reports.insert(crate::model::ReportKind::DeviceList.into(), crate::model::forms::ReportForm { title: "Devices".into(), ..Default::default() });
+    prj.languages.dictionary.insert("Motor".into(), [("de".to_string(), "Motor".to_string())].into());
+    prj.languages.dictionary.insert("Pump".into(), [("de".to_string(), "Pumpe".to_string())].into());
+    prj
+}
+
+#[test]
+fn layers_plot_styles_forms_and_dictionaries_are_stable_files_that_commits_write_alone() {
+    let dir = temp_dir("layout4-kinds").join("plant");
+    let prj = with_layout_4_kinds();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    for kind in ["layer", "plot_style", "report_form", "dictionary_entry"] {
+        assert!(library_files(&dir).iter().any(|f| f.starts_with(&format!("library/general/{kind}/"))), "{kind}");
+    }
+    let index = std::fs::read_to_string(dir.join("project.json")).unwrap();
+    assert!(!index.contains("Hidden") && !index.contains("Thin"));
+    let before = disk(&dir);
+    assert!(folder.load().unwrap().project == prj);
+    assert_eq!(folder.save(&prj).unwrap().changed, 0);
+    assert_eq!(disk(&dir), before);
+    // A commit of one dictionary entry and one layer writes those two files only (the index is unchanged).
+    let mut edited = prj.clone();
+    edited.languages.dictionary.get_mut("Pump").unwrap().insert("fr".into(), "Pompe".into());
+    edited.layers[1].visible = true;
+    let saved = folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
+    let after = disk(&dir);
+    let changed: Vec<&String> = after.keys().filter(|n| before.get(*n) != after.get(*n)).collect();
+    assert_eq!(saved.changed, changed.len(), "{changed:?}");
+    assert!(changed.iter().all(|n| n.starts_with("library/general/dictionary_entry/") || n.starts_with("library/general/layer/")), "{changed:?}");
+    assert_eq!(changed.len(), 2, "{changed:?}");
+    assert!(folder.load().unwrap().project == edited);
+    // Removing the last item of a kind removes its files.
+    let last = edited.clone();
+    edited.layers.clear();
+    edited.plot_table = None;
+    edited.forms.reports.clear();
+    edited.languages.dictionary.clear();
+    folder.commit(&crate::store::Changeset::between(Some(&last), &edited).unwrap()).unwrap();
+    assert!(!library_files(&dir).iter().any(|f| ["layer", "plot_style", "report_form", "dictionary_entry"].iter().any(|k| f.starts_with(&format!("library/general/{k}/")) || f.starts_with(&format!("library/general/{k}.order")))), "{:?}", library_files(&dir));
+    assert!(folder.load().unwrap().project == edited);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_folder_of_layout_3_migrates_its_layers_forms_and_dictionary_on_save() {
+    let dir = temp_dir("layout4-migrate").join("plant");
+    let prj = with_layout_4_kinds();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    // Make it a folder of layout 3: the items in the index and the data files, no files of the new kinds.
+    for name in library_files(&dir).into_iter().filter(|f| ["layer", "plot_style", "report_form", "dictionary_entry"].iter().any(|k| f.starts_with(&format!("library/general/{k}")))) {
+        std::fs::remove_file(dir.join(name)).unwrap();
+    }
+    let all = storage::split(&prj).unwrap();
+    for name in ["project.oecp", "data/forms.json", "data/languages.json"] {
+        std::fs::write(dir.join(disk_name(name)), &all[name]).unwrap();
+    }
+    std::fs::write(&folder.manifest_path, r#"{"layout": 3}"#).unwrap();
+    let old = ProjectFolder::open(&folder.manifest_path).unwrap();
+    assert!(old.load().unwrap().project == prj);
+    old.save(&prj).unwrap();
+    assert_eq!(ProjectFolder::open(&folder.manifest_path).unwrap().manifest.layout, FOLDER_LAYOUT);
+    assert!(library_files(&dir).iter().any(|f| f.starts_with("library/general/layer/")));
+    assert!(ProjectFolder::open(&folder.manifest_path).unwrap().load().unwrap().project == prj);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
