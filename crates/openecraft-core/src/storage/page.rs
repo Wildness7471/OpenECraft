@@ -40,7 +40,8 @@ pub fn drawn(bytes: &[u8], read: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Dra
     let mut embedded: BTreeMap<String, Shared<String>> = BTreeMap::new();
     for (at, _) in text.match_indices(&named) {
         let path = text[at + 1 + FILE_REF.len()..].split('"').next().unwrap_or_default();
-        if let Some(content) = path.strip_prefix(EMBEDDED).filter(|_| !embedded.contains_key(path)).and_then(read) {
+        let named = path.strip_prefix(EMBEDDED).filter(|name| !name.contains(['/', '\\']));
+        if let Some(content) = named.filter(|_| !embedded.contains_key(path)).and_then(read) {
             embedded.insert(path.to_string(), base64_encode(&content).into());
         }
     }
@@ -105,6 +106,9 @@ pub(super) fn files(pg: &Page, name: &str) -> Result<Vec<(String, Vec<u8>)>, Str
     let (graphics, engineering): (Vec<_>, Vec<_>) = all.into_iter().partition(|(key, _)| drawn(key));
     let mut out = vec![(name.to_string(), super::canonical::file(&Entries(engineering))?)];
     if !graphics.is_empty() {
+        if pg.graphics_unloaded() {
+            return Err(tr_fmt!("Page {} has drawn content but its graphics were not loaded: load them before saving", pg.id));
+        }
         out.push((graphics_of(name), super::canonical::file(&Entries(graphics))?));
     }
     Ok(out)

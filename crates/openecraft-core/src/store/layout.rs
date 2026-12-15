@@ -232,7 +232,10 @@ impl ProjectFolder {
         let listing = cache::listing(dir);
         if let Some((loaded, seen)) = listing.as_ref().and_then(|listing| cache::read(dir, listing, lazy)) {
             remember(&self.manifest_path, seen);
-            self.daily(&loaded);
+            // The backup is an archive and needs every graphics file: a lazy hit leaves it to a full open.
+            if loaded.project.unloaded_graphics() == 0 {
+                self.daily(&loaded);
+            }
             return Ok(loaded);
         }
         let (mut files, mut seen) = (Files::new(), Seen::new());
@@ -320,6 +323,10 @@ impl ProjectFolder {
             for path in walk(&dir.join(top)) {
                 let rel = rel_path(dir, &path);
                 if (top == LIBRARY && !library::is_file(&rel)) || rel.starts_with(workcopy::CLIENTS) {
+                    continue;
+                }
+                // The pictures and documents of pages not loaded are named in graphics files not read.
+                if top == DOCUMENTS && prj.unloaded_graphics() > 0 {
                     continue;
                 }
                 let named = if top == DOCUMENTS { format!("{EMBEDDED}{}", &rel[DOCUMENTS.len() + 1..]) } else { rel.clone() };

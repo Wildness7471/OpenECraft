@@ -569,8 +569,10 @@ the benchmark holds itself.
 empty until `ProjectFolder::load_graphics` reads `pages/<id>.graphics.json`. The open cache keeps the drawn content in a
 section of its own, so a lazy open from the cache parses none of it. A save writes no graphics file for an unloaded page and
 keeps the one on disk (`Kept`, also for `commit`); `History::sync_graphics` gives the committed project the content that was
-loaded, so loading is no step; the archive and the daily backup load every page first, and a new folder refuses a project with
-unloaded pages. `ProjectFolder::load` stays a full load.
+loaded, so loading is no step; the archive loads every page first, and a new folder refuses a project with
+unloaded pages. A save refuses an unloaded page that gained drawn content, and keeps `documents/` whole while any page is
+unloaded (the pictures and documents it names are in graphics files not read). The daily backup is an archive, so a lazy open
+from the cache skips it (it would read every graphics file); the first open from the files and every full `load` write it. `ProjectFolder::load` stays a full load.
 
 The benchmark with `OEC_DRAWN=20` (20 free texts and 20 lines on every page), `OEC_DEVICES=0 OEC_GROUP=16 OEC_GIT=0`, release
 build, same machine as the 3.27 rows (Intel Core i7-12700, 64 GB, NVMe SSD, Windows 11 Pro build 26300, 2026-12-15, one run

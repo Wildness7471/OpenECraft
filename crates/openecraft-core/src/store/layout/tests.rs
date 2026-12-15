@@ -989,3 +989,53 @@ fn a_project_of_5000_pages_loads_the_graphics_of_the_visible_page_only() {
     assert!(lazy.pages[2500].shapes.len() == 1 && lazy.pages[2501].shapes.is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn with_embedded(prj: &mut Project) {
+    use crate::model::ImageItem;
+    let id = prj.new_id();
+    prj.pages[2].images.push(ImageItem { id, file: Document::new("photo.png", b"png bytes"), ..Default::default() });
+    prj.pages[3].document = Some(Document::new("sheet.pdf", b"%PDF-1.4 lazy"));
+}
+
+#[test]
+fn a_save_after_a_lazy_open_keeps_the_pictures_and_documents_of_unloaded_pages() {
+    let dir = temp_dir("lazy-embedded");
+    let mut prj = drawn_project(6);
+    with_embedded(&mut prj);
+    let folder = ProjectFolder::create_at(&dir.join("plant.oecproj"), &prj).unwrap();
+    let files = std::fs::read_dir(folder.dir().join("documents")).unwrap().count();
+    assert_eq!(files, 2);
+    for cache in [false, true] {
+        if !cache {
+            let _ = std::fs::remove_dir_all(folder.dir().join(".cache"));
+        }
+        let mut lazy = folder.load_lazy().unwrap().project;
+        lazy.pages[1].description = "Edited".into();
+        folder.save(&lazy).unwrap();
+        assert_eq!(std::fs::read_dir(folder.dir().join("documents")).unwrap().count(), 2);
+        assert!(folder.load().unwrap().project.pages[3].document.is_some());
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_save_refuses_drawn_content_on_a_page_whose_graphics_were_not_loaded() {
+    let (dir, folder, _) = lazy_folder("lazy-refuse", 4);
+    let before = graphics_files(&dir);
+    let mut lazy = folder.load_lazy().unwrap().project;
+    lazy.pages[1].shapes.push(crate::model::Shape { id: 99_999, ..Default::default() });
+    let error = folder.save(&lazy).unwrap_err();
+    assert!(error.contains("not loaded"), "{error}");
+    assert_eq!(graphics_files(&dir), before);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_graphics_file_cannot_name_a_file_outside_documents() {
+    let read = |name: &str| (name == "../secret.txt").then(|| b"secret".to_vec());
+    let bytes = br#"{"document":{"name":"x.pdf","data":"file:files/../secret.txt"}}"#;
+    let ok = br#"{"document":{"name":"x.pdf","data":"file:files/secret.txt"}}"#;
+    let read_ok = |name: &str| (name == "secret.txt").then(|| b"secret".to_vec());
+    assert!(storage::drawn(ok, &read_ok).is_ok());
+    assert!(storage::drawn(bytes, &read).is_err(), "a name with a path is not read");
+}
