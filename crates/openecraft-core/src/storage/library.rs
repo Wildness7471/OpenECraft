@@ -15,8 +15,11 @@
 //! The standard is `general` until the standards of a project are used (3.4).
 //! The hidden ID is a UUIDv7 that the file keeps ([`keep_ids`]: the ID of the file on disk for the same key). shortcut: a renamed key is a new file with a new ID, the content hashes and revisions of 3.13 follow renames
 
+/// Version of the folder format that holds every library kind (`store::layout`): older builds refuse it.
+pub const FOLDER_LAYOUT: u32 = 4;
+
 use crate::storage::canonical::{file as line, plain};
-use crate::storage::{file_stem as stem_of, record_path, Files};
+use crate::storage::{self, file_stem as stem_of, record_path, Files};
 use openecraft_i18n::tr_fmt;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
@@ -34,8 +37,10 @@ pub const VERSION: u32 = 1;
 enum Source {
     /// A list stored as one record file per item (`data/<folder>/`), named by this field.
     List { folder: &'static str, key: &'static str },
-    /// A list field of a whole-file record (`data/forms.json`, `data/layout.json`), keyed by this field of the item.
-    Whole { file: &'static str, field: &'static str, key: &'static str },
+    /// A list field of a whole-file record (`data/forms.json`, `data/layout.json`, or the index with `at` naming the objects down to it), keyed by this field of the item.
+    Whole { file: &'static str, at: &'static [&'static str], field: &'static str, key: &'static str },
+    /// A map field of a whole-file record, one item per entry, keyed by the map key.
+    Map { file: &'static str, field: &'static str },
     /// A whole-file record that is the list itself (`data/page_templates.json`), keyed by `name`.
     Array { file: &'static str },
 }
@@ -49,7 +54,7 @@ impl Kind {
     /// The whole-file record the items of the kind are taken out of.
     fn record(&self) -> Option<&'static str> {
         match self.source {
-            Source::Whole { file, .. } | Source::Array { file } => Some(file),
+            Source::Whole { file, .. } | Source::Map { file, .. } | Source::Array { file } => Some(file),
             Source::List { .. } => None,
         }
     }
@@ -62,20 +67,29 @@ const FORMS: &str = "data/forms.json";
 
 const PROPERTIES: &str = "data/property_db.json";
 
-const KINDS: [Kind; 12] = [
+const KINDS: [Kind; 16] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number" } },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key" } },
-    Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" } },
-    Kind { name: "plot_frame", source: Source::Whole { file: FORMS, field: "frames", key: "name" } },
-    Kind { name: "macro", source: Source::Whole { file: "data/layout.json", field: "macros", key: "name" } },
-    Kind { name: "report_scheme", source: Source::Whole { file: FORMS, field: "schemes", key: "name" } },
-    Kind { name: "property_scheme", source: Source::Whole { file: PROPERTIES, field: "schemes", key: "name" } },
-    Kind { name: "function_definition", source: Source::Whole { file: PROPERTIES, field: "functions", key: "key" } },
-    Kind { name: "property", source: Source::Whole { file: PROPERTIES, field: "properties", key: "key" } },
-    Kind { name: "table", source: Source::Whole { file: PROPERTIES, field: "replacements", key: "name" } },
-    Kind { name: "rule_set", source: Source::Whole { file: "data/electrical.json", field: "rule_sets", key: "id" } },
+    Kind { name: "title_block", source: Source::Whole { file: FORMS, at: &[], field: "title_blocks", key: "name" } },
+    Kind { name: "plot_frame", source: Source::Whole { file: FORMS, at: &[], field: "frames", key: "name" } },
+    Kind { name: "macro", source: Source::Whole { file: "data/layout.json", at: &[], field: "macros", key: "name" } },
+    Kind { name: "report_scheme", source: Source::Whole { file: FORMS, at: &[], field: "schemes", key: "name" } },
+    Kind { name: "property_scheme", source: Source::Whole { file: PROPERTIES, at: &[], field: "schemes", key: "name" } },
+    Kind { name: "function_definition", source: Source::Whole { file: PROPERTIES, at: &[], field: "functions", key: "key" } },
+    Kind { name: "property", source: Source::Whole { file: PROPERTIES, at: &[], field: "properties", key: "key" } },
+    Kind { name: "table", source: Source::Whole { file: PROPERTIES, at: &[], field: "replacements", key: "name" } },
+    Kind { name: "rule_set", source: Source::Whole { file: "data/electrical.json", at: &[], field: "rule_sets", key: "id" } },
     Kind { name: "page_template", source: Source::Array { file: "data/page_templates.json" } },
+    Kind { name: "layer", source: Source::Whole { file: storage::INDEX, at: &["project"], field: "layers", key: "name" } },
+    Kind { name: "plot_style", source: Source::Whole { file: storage::INDEX, at: &["project", "plot_table"], field: "styles", key: "name" } },
+    Kind { name: "report_form", source: Source::Map { file: FORMS, field: "reports" } },
+    Kind { name: "dictionary_entry", source: Source::Map { file: "data/languages.json", field: "dictionary" } },
 ];
+
+/// The kinds that folder layout 4 added: a build of layout 3 ignores their files.
+const SINCE_LAYOUT_4: [&str; 4] = ["layer", "plot_style", "report_form", "dictionary_entry"];
+
+type Fields = BTreeMap<String, Box<RawValue>>;
 
 #[derive(Serialize, Deserialize)]
 struct Envelope {
@@ -105,6 +119,11 @@ pub fn is_file(rel: &str) -> bool {
         [file] => file.strip_suffix(".order.json").is_some_and(|kind| KINDS.iter().any(|k| k.name == kind)),
         _ => false,
     }
+}
+
+/// The path is a library file of a kind that folder layout 4 added (the layout 3 build ignores it).
+pub fn is_newer_file(rel: &str) -> bool {
+    is_file(rel) && rel.split('/').nth(2).is_some_and(|part| SINCE_LAYOUT_4.contains(&part.strip_suffix(".order.json").unwrap_or(part)))
 }
 
 /// The file of an item.
@@ -142,19 +161,41 @@ fn stem_of_path(path: &str) -> &str {
     path.rsplit('/').next().and_then(|f| f.strip_suffix(".json")).unwrap_or_default()
 }
 
-/// Writes the items of a list as library files of the kind and their order. Not done (false) when an item has no
+/// Writes items (key, item) as library files of the kind and their order. Not done (false) when an item has no
 /// usable key or two have the same file: they stay in the record.
-fn put_items(files: &mut Files, kind: &Kind, key: &str, list: Vec<Value>) -> Result<bool, String> {
-    let keys: Vec<Option<String>> = list.iter().map(|item| item.get(key).and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from)).collect();
-    let stems: Vec<String> = keys.iter().flatten().map(|n| stem_of(n)).collect();
-    if list.is_empty() || stems.len() != list.len() || stems.iter().collect::<BTreeSet<_>>().len() != list.len() {
+fn put_entries(files: &mut Files, kind: &Kind, entries: Vec<(Option<String>, Value)>) -> Result<bool, String> {
+    let stems: Vec<String> = entries.iter().filter_map(|(key, _)| key.as_deref().map(stem_of)).collect();
+    if entries.is_empty() || stems.len() != entries.len() || stems.iter().collect::<BTreeSet<_>>().len() != entries.len() {
         return Ok(false);
     }
-    for ((item, key), stem) in list.into_iter().zip(&keys).zip(&stems) {
+    for ((key, item), stem) in entries.into_iter().zip(&stems) {
         files.insert(format!("{}{stem}.json", item_dir(kind)), wrap(kind, key.as_deref().unwrap_or_default(), item)?);
     }
     files.insert(order_path(kind), order_file(&stems)?);
     Ok(true)
+}
+
+/// The items of a list, keyed by this field of each.
+fn put_items(files: &mut Files, kind: &Kind, key: &str, list: Vec<Value>) -> Result<bool, String> {
+    let entries = list.into_iter().map(|item| (item.get(key).and_then(Value::as_str).filter(|n| !n.is_empty()).map(String::from), item)).collect();
+    put_entries(files, kind, entries)
+}
+
+/// Calls `f` with the object `at` names inside `fields` (no step: `fields` itself); when `f` says it changed
+/// the object (true), the object is put back.
+fn descend(fields: &mut Fields, at: &[&str], f: &mut dyn FnMut(&mut Fields) -> Result<bool, String>) -> Result<bool, String> {
+    let Some((first, rest)) = at.split_first() else { return f(fields) };
+    let Some(mut inner) = fields.get(*first).and_then(|raw| serde_json::from_str::<Fields>(raw.get()).ok()) else { return Ok(false) };
+    if !descend(&mut inner, rest, f)? {
+        return Ok(false);
+    }
+    fields.insert((*first).into(), serde_json::value::to_raw_value(&inner).map_err(|e| e.to_string())?);
+    Ok(true)
+}
+
+/// The fields of a whole-file record.
+fn read_fields(files: &Files, file: &str) -> Result<Option<Fields>, String> {
+    files.get(file).map(|content| serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())).transpose()
 }
 
 /// Takes the items out of the files of the split format and puts them into library
@@ -185,11 +226,25 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
                     moved.push(path);
                 }
             }
-            Source::Whole { file, field, key } => {
-                let Some(content) = files.get(file) else { continue };
-                let mut fields: BTreeMap<String, Box<RawValue>> = serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?;
-                let Some(list) = fields.get(field).and_then(|raw| serde_json::from_str::<Vec<Value>>(raw.get()).ok()) else { continue };
+            Source::Whole { file, at, field, key } => {
+                let Some(mut fields) = read_fields(files, file)? else { continue };
+                let mut found = None;
+                descend(&mut fields, at, &mut |inner| {
+                    found = inner.get(field).and_then(|raw| serde_json::from_str::<Vec<Value>>(raw.get()).ok());
+                    Ok(false)
+                })?;
+                let Some(list) = found else { continue };
                 if !put_items(files, kind, key, list)? {
+                    continue;
+                }
+                descend(&mut fields, at, &mut |inner| Ok(inner.remove(field).is_some()))?;
+                files.insert(file.into(), line(&fields)?);
+            }
+            Source::Map { file, field } => {
+                let Some(mut fields) = read_fields(files, file)? else { continue };
+                let Some(map) = fields.get(field).and_then(|raw| serde_json::from_str::<BTreeMap<String, Value>>(raw.get()).ok()) else { continue };
+                let entries = map.into_iter().map(|(key, item)| (Some(key).filter(|k| !k.is_empty()), item)).collect();
+                if !put_entries(files, kind, entries)? {
                     continue;
                 }
                 fields.remove(field);
@@ -262,6 +317,19 @@ pub fn stale<'a>(files: &Files, changed: &Files, removed: &BTreeSet<String>, kno
     known.filter(|rel| !files.contains_key(*rel) && forms.iter().any(|k| rel.starts_with(&item_dir(k)) || **rel == order_path(k))).cloned().collect()
 }
 
+/// Sets `field` of the object `at` names in the whole-file record `file` (a new record when there is none).
+fn put_field(files: &mut Files, file: &str, at: &[&str], field: &str, value: Box<RawValue>) -> Result<(), String> {
+    let mut fields = read_fields(files, file)?.unwrap_or_default();
+    let done = descend(&mut fields, at, &mut |inner| {
+        inner.insert(field.into(), value.clone());
+        Ok(true)
+    })?;
+    if done {
+        files.insert(file.into(), line(&fields)?);
+    }
+    Ok(())
+}
+
 /// Puts the items of library files (by their path in the folder) into the files of
 /// the split format, which `storage::join` reads. Items of the same stem replace
 /// those of `data/`; the order of a kind replaces its order.
@@ -292,7 +360,7 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
                     files.insert(format!("{folder}/order.json"), line(&stems)?);
                 }
             }
-            Source::Whole { .. } | Source::Array { .. } => {
+            Source::Whole { .. } | Source::Map { .. } | Source::Array { .. } => {
                 if items.is_empty() {
                     continue;
                 }
@@ -301,13 +369,14 @@ pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
                 items.sort_by_key(|(stem, _)| rank(stem));
                 let list: Vec<&Value> = items.iter().map(|(_, envelope)| &envelope.item).collect();
                 match kind.source {
-                    Source::Whole { file, field, .. } => {
-                        let mut fields: BTreeMap<String, Box<RawValue>> = match files.get(file) {
-                            Some(content) => serde_json::from_slice(&plain(content)).map_err(|e| e.to_string())?,
-                            None => BTreeMap::new(),
-                        };
-                        fields.insert(field.into(), serde_json::value::to_raw_value(&list).map_err(|e| e.to_string())?);
-                        files.insert(file.into(), line(&fields)?);
+                    Source::Whole { file, at, field, .. } => {
+                        let value = serde_json::value::to_raw_value(&list).map_err(|e| e.to_string())?;
+                        put_field(files, file, at, field, value)?;
+                    }
+                    Source::Map { file, field } => {
+                        let map: BTreeMap<&str, &Value> = items.iter().map(|(_, envelope)| (envelope.key.as_str(), &envelope.item)).collect();
+                        let value = serde_json::value::to_raw_value(&map).map_err(|e| e.to_string())?;
+                        put_field(files, file, &[], field, value)?;
                     }
                     Source::Array { file } => {
                         files.insert(file.into(), line(&list)?);

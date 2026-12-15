@@ -8,6 +8,8 @@ pub use openecraft_base::{
     format_lang, formula, geom, issue, keywords, parallel, params, qr, raster, sexpr, table, ttf, units, wallscan, xlsx, xml, zip,
 };
 
+#[cfg(test)]
+mod alloc_count;
 pub mod archive;
 pub mod arrange;
 pub mod climate;

@@ -277,3 +277,17 @@ fn check_names_the_line_of_a_conflict_marker() {
     let found = messages(&files);
     assert!(found.contains(&format!("{part}:2: A merge was left unfinished (conflict marker)")), "{found:?}");
 }
+
+#[test]
+fn check_accepts_a_folder_whose_named_plot_styles_are_library_files() {
+    let mut prj = sample::demo_project();
+    prj.plot_table = Some(crate::model::graphics::PlotTable { color_dependent: false, styles: vec![crate::model::graphics::PlotStyle { name: "Thin".into(), ..Default::default() }] });
+    let dir = std::env::temp_dir().join(format!("oec-inspect-plot-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    crate::store::ProjectFolder::create(&dir, &prj).unwrap();
+    let files = read_folder(&dir).unwrap();
+    assert!(text(&files, INDEX_FILE).contains("plot_table"));
+    // Only the client number of a folder no editor opened is left: no "missing field".
+    assert!(messages(&files).iter().all(|m| m.contains("client file")), "{:?}", messages(&files));
+    let _ = std::fs::remove_dir_all(&dir);
+}
