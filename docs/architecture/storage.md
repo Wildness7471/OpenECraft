@@ -113,6 +113,16 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
   parallel would always conflict on those lines, and GitHub's merge button does not run the merge driver. The hash
   is computed from the content (and kept in the open cache); the revisions, with their previous hash, date and
   author, are entries of the history of the folder that holds the item (`history/`).
+- Built so far (3.4 PRs 1 and 2; `openecraft_core::storage::library`): `library/general/<kind>/<stem>.json` with the
+  kinds `symbol`, `macro`, `title_block`, `plot_frame`, `report_scheme`, `property_scheme`, `function_definition`,
+  `property`, `table`, `rule_set`, `page_template`, `layer`, `plot_style`, `report_form` and `dictionary_entry`, the
+  order of a kind in `<kind>.order.json`. A report form is keyed by its report, a dictionary entry by its source
+  text (one file per text with all its translations). The folder layout is 3 with the first kinds and 4 once a
+  layer, plot style, report form or dictionary entry is a file: a build that does not know a kind refuses the folder
+  instead of dropping its items. A folder written before is read from the index and the data files, and its
+  first save moves the items. Left for later PRs: the IDs of a migration are minted at random (not the same twice),
+  and the part files of the `.oecp` split export and of the web save carry the ID derived from the key until a
+  folder save gives them a UUIDv7.
 - Pictures and 3D models an item needs are files beside it, referred to by name and hash.
 - Users can look into the folder, copy items from other projects into it, or replace items in bulk, for example
   every plot frame at once.
