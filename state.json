@@ -3,7 +3,7 @@
   "analysis": 2570.2075999999997,
   "analysis after a change of one page": 2503.7774,
   "checks (one after the other)": 18061.5206,
-  "checks (parallel)": 12429.9422,
+  "checks (parallel)": 12343.311599999999,
   "checks after a change of one page": 89875.2228,
   "clamp_wires": 50.0,
   "connections": 2131.9642,
@@ -28,7 +28,7 @@
   "single_line": 50.0,
   "structure": 127.2246,
   "terminal_strips_and_plc": 50.0,
-  "twin_ferrules": 233.7162,
+  "twin_ferrules": 231.8786,
   "wires": 50.0
  },
  "machines": {
@@ -173,6 +173,11 @@
    "lane": "C",
    "sha": "9f09543425b47f3dccbd31cfb124b679c0d4df91"
   },
+  "feat/pages-on-demand-2": {
+   "at": 1797341766.3438163,
+   "lane": "C",
+   "sha": "489b6154e4664ca2c9ea12865cc86deb8f2cfd4b"
+  },
   "feat/part-files": {
    "at": 1796817346.8841007,
    "lane": "C",
@@ -202,11 +207,6 @@
    "at": 1796293905.3224883,
    "lane": "C",
    "sha": "75bbf523ccbfed7a6b86235164e8ba15e61095f5"
-  },
-  "feat/store-suite": {
-   "at": 1796251050.0374346,
-   "lane": "C",
-   "sha": "a61bd299ac2f271f3c9523076fa7cd7c87c2417f"
   },
   "feat/structure-holders": {
    "at": 1796329612.9540732,
@@ -386,6 +386,9 @@
   "37162634689fb955636115fe758aa90ab488bcd2": {
    "at": 1796823188.4071941
   },
+  "3add61653c6f025398ca8560d5d8e9f0e61665d6": {
+   "at": 1797341766.343817
+  },
   "3f1ca5f09219d08fad251d2b308e00e467335f17": {
    "at": 1796418031.7800107
   },
@@ -513,14 +516,7 @@
    "at": 1796360253.7485492
   }
  },
- "ready": {
-  "feat/pages-on-demand-2": {
-   "at": 1797340301.8138118,
-   "lane": "C",
-   "on": {},
-   "sha": "489b6154e4664ca2c9ea12865cc86deb8f2cfd4b"
-  }
- },
+ "ready": {},
  "returned": {},
  "sick": {
   "7b60a103ac52a10874492363593722b8e646c277": {
