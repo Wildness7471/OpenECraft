@@ -5,7 +5,7 @@ follow-ups of 1.21 (merged). Since 2026-12-03 it owns the JSON store: 3.24, the 
 3.25a, 3.26, 3.3 with 3.27, 3.14 ([README](README.md#json-store-only-decision-018)). When blocked it takes phase-3 items on files and sharing that no
 open pull request claims. Pull requests go into `arch/next`, titled `[C] <item>: <title>`.
 
-State on 2026-12-16: running. Order: 3.6, 3.7, 3.10; 3.26 and 3.14 wait for the last 2.3 PR of lane A.
+State on 2026-12-16: running. Order: 3.6, 3.26 PR 1 to 6, 3.14, 3.7, 3.10. 3.26 is not blocked: #106, #107 and #112 of 2.3 are merged and `Op::Legacy` is gone; what stays of 2.3 (`legacy_mut`, `legacy_writes.txt`) still makes typed steps through `engine::diff`.
 
 ## Items
 
@@ -45,7 +45,8 @@ State on 2026-12-16: running. Order: 3.6, 3.7, 3.10; 3.26 and 3.14 wait for the 
 | 3.3 PR 2 | #149 | `feat/pages-on-demand-2` | Merged (train C, 2026-12-15). Editor and CLI open folders lazily; canvas, exports (`load_graphics_for_export`), print, Save as and CLI / MCP tools load the pages they read. Review fixed: a broken graphics file blocked Open, New and Close (editor and MCP), an error posted every frame. Left: recovery copy and unloaded marks not checked |
 | 3.13 | #150 | `feat/library-hashes` | Merged (train C, 2026-12-15). Content hash and revisions per library item in `history/library/<day>.jsonl` (`merge=union`), removals recorded; `library_sync` skips older copies and items removed here; command shows hash and revisions. Left: no editor pane for items, parts sync untested, `append_history` race between two processes, 3.15 / 3.26 take the lines over |
 | 3.6 | #151 | `feat/standards` | Building |
-| 3.7 | #152 | `feat/item-numbers` | Claimed; builds after 3.6 |
+| 3.26 PR 1 | #154 | `feat/journal-writer` | Claimed; builds after 3.6 |
+| 3.7 | #152 | `feat/item-numbers` | Claimed; builds after 3.26 |
 | 3.10 | #153 | `feat/parts-as-files` | Claimed; builds after 3.7 |
 
 ## Next (README, "What each lane takes next")
