@@ -39,7 +39,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "pin_standard",
-        help: tr_const!("Pins a placed object to one standard: it stays on it when the list changes"),
+        help: tr_const!("Pins a placed object to one standard; the pin is stored with the project, drawing and netlist do not read it yet"),
         params: &[param("id", Kind::Int, tr_const!("Id of the object")), param("standard", Kind::Str, tr_const!("The standard, general for the project's own items"))],
         run: pin,
     },
@@ -81,6 +81,9 @@ fn set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn pin(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = a.int("id").and_then(|i| u64::try_from(i).ok()).ok_or_else(|| tr_fmt!("{} is not an object id", a.int("id").unwrap_or_default()))?;
+        if !prj.pages.iter().any(|p| openecraft_core::ops::all_ids(p).contains(&id)) {
+            return Err(tr_fmt!("No item with id {}", id));
+        }
         prj.standards.pin(id, a.req("standard"))?;
         Ok(show(prj))
     })

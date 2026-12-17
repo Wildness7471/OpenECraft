@@ -405,15 +405,15 @@ fn a_leftover_temporary_file_is_ignored_and_a_stray_file_kept() {
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     let part = part_file(&dir);
     std::fs::write(dir.join(format!("{part}.tmp")), "{ half").unwrap();
-    std::fs::create_dir_all(dir.join("library/Other/part")).unwrap();
-    std::fs::write(dir.join("library/Other/part/x.json"), "{}").unwrap();
+    std::fs::create_dir_all(dir.join("library/other/part")).unwrap();
+    std::fs::write(dir.join("library/other/part/x.json"), "{}").unwrap();
     std::fs::write(dir.join("library/macro.json"), "{}").unwrap();
     assert!(folder.load().unwrap().project == prj);
     let mut edited = prj.clone();
     edited.parts.clear();
     assert_eq!(folder.save(&edited).unwrap().foreign, 0);
     assert!(folder.load().unwrap().project == edited);
-    assert!(dir.join("library/Other/part/x.json").is_file() && dir.join("library/macro.json").is_file());
+    assert!(dir.join("library/other/part/x.json").is_file() && dir.join("library/macro.json").is_file());
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
@@ -1084,5 +1084,19 @@ fn items_of_several_standards_are_files_of_their_own_and_need_the_newest_layout(
     let older = ProjectFolder::open(&folder.manifest_path).unwrap();
     older.save(&listed).unwrap();
     assert_eq!(ProjectFolder::open(&folder.manifest_path).unwrap().manifest.layout, FOLDER_LAYOUT);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn the_revisions_of_one_key_are_kept_per_standard() {
+    let dir = temp_dir("standards-revisions").join("plant");
+    let prj = with_standards();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    let items = folder.library_revisions().unwrap();
+    for standard in ["acme", "nfpa"] {
+        let item = items.iter().find(|i| i.standard == standard && i.kind == "plot_frame" && i.key == "F1").unwrap_or_else(|| panic!("{standard}"));
+        assert_eq!(item.revisions.len(), 1, "{standard}: its own line only");
+        assert!(item.revisions.iter().all(|r| r.standard == standard));
+    }
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }

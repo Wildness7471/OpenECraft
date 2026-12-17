@@ -173,7 +173,9 @@ pub fn scheme<'a>(prj: &'a Project, name: &str) -> Option<&'a Scheme> {
 }
 
 pub fn all_schemes(prj: &Project) -> impl Iterator<Item = &Scheme> {
-    builtin_schemes().iter().chain(prj.property_db.schemes.iter())
+    let won = prj.standards.winners("property_scheme").filter_map(|i| i.get::<Scheme>());
+    let replaced = |s: &&Scheme| prj.standards.item::<Scheme>("property_scheme", &s.name).is_none();
+    won.chain(builtin_schemes().iter().filter(replaced)).chain(prj.property_db.schemes.iter().filter(replaced))
 }
 
 /// How far a scheme moves a text with the symbol: only what is measured from the

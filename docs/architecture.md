@@ -137,7 +137,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    survives a language change and MCP clients get a stable `key`; plugin and generated
    texts are `Issue::plain`), `keywords` (abbreviations and synonyms of device names
    for searches: "RCD" finds the residual current device).
-2. `symbols`, `symlib`: symbol definitions. The 2D PXF decoder lives in
+2. `symbols`, `symlib`, `standards`: symbol definitions. `standards` is the ordered list of standards of a project and the one resolver of the library kinds (first standard with the key wins, General last; `docs/architecture/standards.md`); it depends on nothing. The 2D PXF decoder lives in
    `symlib::ema`. The macro module uses its device definitions to construct
    native multi-device window macros. Macro resolution also visits primitive text
    and literal attribute-block rows in these lower-layer definitions. The built-in library is static

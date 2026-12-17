@@ -84,7 +84,7 @@ pub fn builtin() -> Vec<Check> {
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
         Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.scheme_usage()), |(db, used)| db.unused_schemes(used).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name)).collect()),
         Check::declared("standards", tr_const!("Standards"), |prj| prj.standards.lower(), |lower| {
-            lower.iter().map(|l| openecraft_core::issue!(Severity::Warning, None, "The {} {} comes from the standard {}, not from {}", l.kind, l.key, l.standard, l.first)).collect()
+            lower.iter().map(|l| openecraft_core::issue!(Severity::Warning, None, "The {} {} comes from the standard {}, not from {}", openecraft_core::standards::kind_title(&l.kind), l.key, l.standard, l.first)).collect()
         }),
     ]
 }

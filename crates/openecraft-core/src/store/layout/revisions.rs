@@ -11,6 +11,7 @@ pub(super) use library::revisions::Entry;
 /// One item of the folder with its content hash and its revisions, oldest first.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct ItemRevisions {
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub path: String,
@@ -21,6 +22,7 @@ pub struct ItemRevisions {
 /// An incoming item that was not taken, and how it relates to the item in place.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Skipped {
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub reason: &'static str,
@@ -47,9 +49,9 @@ fn who() -> (Option<String>, Option<String>) {
 
 /// The entry for the item file `rel` (holding `old`) that was removed from the folder.
 pub(super) fn removal(rel: &str, old: &[u8]) -> Option<Entry> {
-    let (kind, key, hash) = rev::identify(rel, old)?;
+    let (standard, kind, key, hash) = rev::identify(rel, old)?;
     let (author, front_end) = who();
-    Some(Entry { kind, key, hash: String::new(), previous: Some(hash), changed: now(), author, front_end, removed: true })
+    Some(Entry { standard, kind, key, hash: String::new(), previous: Some(hash), changed: now(), author, front_end, removed: true })
 }
 
 fn reason(order: Order) -> &'static str {
@@ -114,12 +116,12 @@ impl ProjectFolder {
         let mut out: Vec<ItemRevisions> = items
             .iter()
             .filter_map(|(path, content)| {
-                let (kind, key, hash) = rev::identify(path, content)?;
-                let revisions = rev::of(&history, &kind, &key).into_iter().cloned().collect();
-                Some(ItemRevisions { kind, key, path: path.clone(), hash, revisions })
+                let (standard, kind, key, hash) = rev::identify(path, content)?;
+                let revisions = rev::of(&history, &standard, &kind, &key).into_iter().cloned().collect();
+                Some(ItemRevisions { standard, kind, key, path: path.clone(), hash, revisions })
             })
             .collect();
-        out.sort_by(|a, b| (&a.kind, &a.key).cmp(&(&b.kind, &b.key)));
+        out.sort_by(|a, b| (&a.standard, &a.kind, &a.key).cmp(&(&b.standard, &b.kind, &b.key)));
         Ok(out)
     }
 
@@ -139,27 +141,27 @@ impl ProjectFolder {
         let mut entries: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
         let mut names: BTreeMap<String, (String, bool)> = BTreeMap::new();
         for (path, content) in &incoming {
-            let Some((kind, key, hash)) = rev::identify(path, content) else { continue };
-            let item = format!("{kind}/{key}");
-            let log = rev::of(&incoming_log, &kind, &key);
-            let current = have.get(path).and_then(|c| rev::identify(path, c)).map(|(_, _, h)| h);
+            let Some((standard, kind, key, hash)) = rev::identify(path, content) else { continue };
+            let item = if standard == library::STANDARD { format!("{kind}/{key}") } else { format!("{standard}/{kind}/{key}") };
+            let log = rev::of(&incoming_log, &standard, &kind, &key);
+            let current = have.get(path).and_then(|c| rev::identify(path, c)).map(|(.., h)| h);
             let previous = match &current {
                 None => {
                     // An item removed here stays removed when the copy is one it had (or was made from).
-                    let mine = rev::of(&have_log, &kind, &key);
+                    let mine = rev::of(&have_log, &standard, &kind, &key);
                     if mine.iter().any(|e| e.removed) && rev::compare("", &mine, &hash, &log) == Order::Older {
-                        synced.skipped.push(Skipped { kind, key, reason: "removed here" });
+                        synced.skipped.push(Skipped { standard, kind, key, reason: "removed here" });
                         continue;
                     }
                     None
                 }
                 Some(current) => {
-                    let order = rev::compare(current, &rev::of(&have_log, &kind, &key), &hash, &log);
+                    let order = rev::compare(current, &rev::of(&have_log, &standard, &kind, &key), &hash, &log);
                     if order == Order::Same {
                         continue;
                     }
                     if !order.takes() {
-                        synced.skipped.push(Skipped { kind, key, reason: reason(order) });
+                        synced.skipped.push(Skipped { standard, kind, key, reason: reason(order) });
                         continue;
                     }
                     Some(current.clone())
@@ -167,7 +169,7 @@ impl ProjectFolder {
             };
             let mut taken: Vec<Entry> = log.into_iter().filter(|e| !have_log.contains(e)).cloned().collect();
             if !taken.iter().any(|e| e.hash == hash) {
-                taken.push(Entry { kind, key, hash, previous: previous.clone(), changed: at, author: author.clone(), front_end: front_end.clone(), removed: false });
+                taken.push(Entry { standard, kind, key, hash, previous: previous.clone(), changed: at, author: author.clone(), front_end: front_end.clone(), removed: false });
             }
             entries.insert(path.clone(), taken);
             files.insert(path.clone(), content.clone());
@@ -193,12 +195,12 @@ impl ProjectFolder {
         // Only what reached the disk is a revision; an item another program changed meanwhile is skipped.
         let mut logged: Vec<Entry> = Vec::new();
         for (path, (item, replaced)) in &names {
-            let (kind, key) = item.split_once('/').unwrap_or_default();
+            let Some((standard, kind, key, _)) = files.get(path).and_then(|c| rev::identify(path, c)) else { continue };
             if files.get(path).is_some_and(|content| fs::read(dir.join(path)).is_ok_and(|disk| disk == *content)) {
                 logged.extend(entries.remove(path).unwrap_or_default());
                 if *replaced { synced.replaced.push(item.clone()) } else { synced.added.push(item.clone()) }
             } else if result.is_ok() {
-                synced.skipped.push(Skipped { kind: kind.into(), key: key.into(), reason: "changed on disk meanwhile" });
+                synced.skipped.push(Skipped { standard, kind, key, reason: "changed on disk meanwhile" });
             }
         }
         self.append_history(&logged, at)?;

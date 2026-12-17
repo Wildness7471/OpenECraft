@@ -342,7 +342,8 @@ fn restore_standards(files: &mut Files, library: &Files) -> Result<(), String> {
     for (path, content) in library.range(format!("{DIR}/")..).take_while(|(p, _)| p.starts_with(&format!("{DIR}/"))) {
         let Some((standard, kind, Some(_))) = parts(path).filter(|(standard, ..)| *standard != STANDARD) else { continue };
         let invalid = |why: String| tr_fmt!("Not a valid project file: {}", format!("{path}: {why}"));
-        let envelope: Envelope = serde_json::from_slice(&plain(content)).map_err(|e| invalid(e.to_string()))?;
+        // A file that is no envelope is not ours: it stays where it is, as before standards had folders.
+        let Ok(envelope) = serde_json::from_slice::<Envelope>(&plain(content)) else { continue };
         if envelope.format > VERSION {
             return Err(invalid(format!("format {}", envelope.format)));
         }

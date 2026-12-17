@@ -162,9 +162,12 @@ Public descriptions only; the exact content of each is **not confirmed**.
   own, pins by object id and the items of every standard beside General, with one resolver (`Standards::resolve`,
   cached by kind and key until the list or an item changes) that every kind uses. General is the project's own fields
   and the built-in items, always last. Lookups routed through it: user symbols (`SymbolCache::table_for`), title
-  blocks (`forms::find`), plot frames (`frame::find`), report schemes (`forms::report_form`), property
-  arrangements (`props::scheme`), panel macros (`panel::all_macros`) and page templates (`page_templates::all`); the other
-  kinds resolve (`Standards::resolve`) but their lookups still read General only. The check `standards` lists the items
+  blocks (`forms::find`), plot frames (`frame::find`), report schemes and report forms (`forms::report_form`), property
+  arrangements (`props::scheme`), function definitions (`functions::get`), panel macros (`panel::all_macros`) and page
+  templates (`page_templates::all`), with the lists to pick from (`names`, `scheme_names`, `Project::user_symbols`); the
+  netlist and the analysis shape read the symbols a standard wins; the other kinds (part, property, table, rule set,
+  layer, plot style, dictionary entry) resolve (`Standards::resolve`) but their lookups still read General only, and the
+  check does not list them (`standards::ROUTED`). The check `standards` lists the items
   taken from a standard further down the list; commands `list_standards`, `set_standards`, `pin_standard`,
   `unpin_standard`; the editor edits the list under Settings > Standards. The drawing of a pinned symbol does not
   follow the pin yet (`Standards::resolve_for` does), and the manifest's `standards` field is not written from the list.

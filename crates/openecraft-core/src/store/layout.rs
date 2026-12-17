@@ -355,6 +355,10 @@ impl ProjectFolder {
                         None => false,
                     };
                     let old = if top == LIBRARY { fs::read(&path).ok() } else { None };
+                    // A file of another standard that is no item is not ours: it stays.
+                    if top == LIBRARY && library::is_standard_file(&rel) && old.as_deref().is_none_or(|o| revisions::removal(&rel, o).is_none()) {
+                        continue;
+                    }
                     if known && fs::remove_file(&path).is_ok() {
                         gone.extend(old.and_then(|old| revisions::removal(&rel, &old)));
                         seen.remove(&rel);
@@ -417,6 +421,10 @@ impl ProjectFolder {
             let rel = disk_name(name);
             let path = dir.join(&rel);
             let old = fs::read(&path).ok();
+            // A file of another standard that is no item is not ours: it stays.
+            if library::is_standard_file(&rel) && old.as_deref().is_none_or(|o| revisions::removal(&rel, o).is_none()) {
+                continue;
+            }
             let known = match (seen.get(&rel), &old) {
                 (Some(h), Some(old)) => *h == storage::hash(old),
                 _ => false,

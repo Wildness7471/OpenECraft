@@ -246,12 +246,14 @@ pub fn builtin_def(key: &str) -> Option<&'static FunctionDef> {
 /// A definition by key: the project's own first (they may refine built-in ones
 /// under a new key), then the built-in ones.
 pub fn get<'a>(prj: &'a Project, key: &str) -> Option<&'a FunctionDef> {
-    prj.property_db.functions.iter().find(|d| d.key == key).or_else(|| builtin_def(key))
+    prj.standards.item::<FunctionDef>("function_definition", key).or_else(|| prj.property_db.functions.iter().find(|d| d.key == key)).or_else(|| builtin_def(key))
 }
 
 /// All definitions: built-in, then the project's own.
 pub fn all(prj: &Project) -> impl Iterator<Item = &FunctionDef> {
-    builtin().iter().chain(prj.property_db.functions.iter())
+    let won = prj.standards.winners("function_definition").filter_map(|i| i.get::<FunctionDef>());
+    let replaced = |d: &&FunctionDef| prj.standards.item::<FunctionDef>("function_definition", &d.key).is_none();
+    won.chain(builtin().iter().filter(replaced)).chain(prj.property_db.functions.iter().filter(replaced))
 }
 
 /// Built-in definition a library symbol stands for.

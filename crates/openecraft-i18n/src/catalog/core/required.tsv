@@ -1495,6 +1495,7 @@ Page number	Seitennummer	Numéro de page	Número de página
 Page order	Seitenreihenfolge	Ordre des pages	Orden de páginas
 Page property of the property database (by key)	Seiteneigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de page de la base de propriétés (par clé)	Propiedad de página de la base de propiedades (por clave)
 Page structure (=A1+CAB1)	Seitenstruktur (=A1+CAB1)	Structure de la page (=A1+CAB1)	Estructura de la página (=A1+CAB1)
+Page template	Seitenvorlage	Modèle de page	Plantilla de página
 Page {} has drawn content but its graphics were not loaded: load them before saving	Seite {} hat gezeichneten Inhalt, aber ihre Grafiken wurden nicht geladen: Vor dem Speichern laden	La page {} a un contenu dessiné, mais ses graphiques n'ont pas été chargés : les charger avant d'enregistrer	La página {} tiene contenido dibujado, pero sus gráficos no se cargaron: cárgalos antes de guardar
 Page {} has no single-line symbols	Seite {} hat keine einpoligen Symbole	La page {} n'a pas de symboles unifilaires	La página {} no tiene símbolos unifilares
 Page {} is locked	Seite {} ist gesperrt	La page {} est verrouillée	La página {} está bloqueada
@@ -1664,6 +1665,7 @@ Project property of the property database (by key)	Projekteigenschaft der Eigens
 Project revision	Projektrevision	Révision du projet	Revisión del proyecto
 Project symbols	Projektsymbole	Symboles du projet	Símbolos del proyecto
 Proof test interval	Prüfintervall	Intervalle de test périodique	Intervalo de prueba
+Property arrangement	Eigenschaftenanordnung	Disposition des propriétés	Disposición de propiedades
 Property arrangement {} is not used	Die Eigenschaftsanordnung {} wird nicht verwendet	La disposition de propriétés {} n'est pas utilisée	La disposición de propiedades {} no se usa
 Property arrangements	Eigenschaftsanordnungen	Dispositions des propriétés	Disposiciones de propiedades
 Prospective short-circuit current	Unbeeinflusster Kurzschlussstrom	Courant de court-circuit présumé	Corriente de cortocircuito prevista
@@ -1771,7 +1773,9 @@ Remote I/O	Dezentrale Peripherie	E/S déportées	E/S remotas
 Remote I/O {} has no controller	Dezentrale Peripherie {} hat keine Steuerung	Les E/S déportées {} n'ont pas de contrôleur	Las E/S remotas {} no tienen controlador
 Replace needs the text to find	Ersetzen braucht den zu suchenden Text	Remplacer nécessite le texte à rechercher	Reemplazar necesita el texto a buscar
 Replacement part number	Ersatzartikelnummer	Référence de remplacement	Número de artículo de sustitución
+Report form	Berichtsformular	Formulaire de rapport	Formulario de informe
 Report pages	Auswertungsseiten	Pages de rapport	Páginas de informe
+Report scheme	Auswertungsschema	Schéma d'état	Esquema de informe
 Report {} is not available: the plugin that provides it is not loaded	Auswertung {} ist nicht verfügbar: Das Plugin, das sie liefert, ist nicht geladen	Le rapport {} n'est pas disponible : le plugin qui le fournit n'est pas chargé	El informe {} no está disponible: el plugin que lo proporciona no está cargado
 Require explicit wire junctions	Explizite Drahtverbindungen verlangen	Exiger des jonctions explicites	Exigir uniones explícitas
 Residual current device	Fehlerstromschutzschalter	Interrupteur différentiel	Interruptor diferencial

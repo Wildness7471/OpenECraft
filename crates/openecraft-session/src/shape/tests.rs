@@ -28,3 +28,17 @@ fn adding_deleting_or_reordering_changes_the_shape() {
         assert_ne!(of(&prj), before, "{what}");
     }
 }
+
+#[test]
+fn a_list_change_that_alters_the_pins_of_a_symbol_changes_the_shape() {
+    use openecraft_core::model::symlib::{UserPin, UserSymbol};
+    let mut prj = demo_project();
+    let coil = |pins: usize| UserSymbol { key: "user:coil".into(), pins: (0..pins).map(|_| UserPin { pos: Default::default(), label: String::new(), internal: false }).collect(), ..Default::default() };
+    for (standard, pins) in [("acme", 2), ("nfpa", 3)] {
+        prj.standards.add_item(standard, "symbol", "user:coil", serde_json::to_value(coil(pins)).unwrap()).unwrap();
+    }
+    prj.standards.set_order(&["acme".to_string(), "nfpa".to_string()]).unwrap();
+    let before = of(&prj);
+    prj.standards.set_order(&["nfpa".to_string(), "acme".to_string()]).unwrap();
+    assert_ne!(of(&prj), before);
+}

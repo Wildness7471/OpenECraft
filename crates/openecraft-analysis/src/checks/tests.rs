@@ -293,7 +293,7 @@ fn the_standards_check_lists_items_taken_from_lower_standards() {
     // The frame comes from the first standard, the title block from the second; iec is not in the list.
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].severity, Severity::Warning);
-    assert_eq!(found[0].message(), "The title_block TB comes from the standard nfpa, not from acme");
+    assert_eq!(found[0].message(), "The Title block TB comes from the standard nfpa, not from acme");
     prj.standards.set_kind_order("title_block", Some(&["nfpa".to_string()])).unwrap();
     assert!(run(&prj).is_empty());
 }

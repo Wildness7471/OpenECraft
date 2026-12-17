@@ -3112,6 +3112,17 @@ pub fn is_left(a: &Anchor) -> bool {
 
 impl Project {
     /// A symbol this project can place: a built-in one or one of its user symbols.
+    /// The user symbols in effect: those a standard beside General wins, then the project's own that they do not replace.
+    pub fn user_symbols(&self) -> impl Iterator<Item = &symlib::UserSymbol> {
+        let won = self.standards.winners("symbol").filter_map(|i| i.get::<symlib::UserSymbol>());
+        won.chain(self.symbols.iter().filter(|u| self.standards.item::<symlib::UserSymbol>("symbol", &u.key).is_none()))
+    }
+
+    /// The user symbol of a key in effect (see [`Project::user_symbols`]).
+    pub fn user_symbol(&self, key: &str) -> Option<&symlib::UserSymbol> {
+        self.standards.item::<symlib::UserSymbol>("symbol", key).or_else(|| self.symbols.iter().find(|u| u.key == key))
+    }
+
     pub fn symbol(&self, key: &str) -> Option<SymbolRef> {
         self.symbol_table().get(key)
     }

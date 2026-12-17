@@ -27,7 +27,7 @@ struct Host(Project);
 
 impl PartialEq for Host {
     fn eq(&self, other: &Self) -> bool {
-        self.0.symbols == other.0.symbols
+        self.0.symbols == other.0.symbols && self.0.standards.stamp() == other.0.standards.stamp()
     }
 }
 
@@ -44,7 +44,8 @@ type Rails = Vec<Vec<(String, String)>>;
 
 fn host(db: &Db, (): ()) -> Result<Host, Error> {
     let symbols = db.input::<(), crate::model::symlib::SymbolList>("symbols", &())?;
-    Ok(Host(Project { symbols: (*symbols).clone(), ..Project::default() }))
+    let standards = db.input::<(), crate::standards::Standards>("standards", &())?;
+    Ok(Host(Project { symbols: (*symbols).clone(), standards: (*standards).clone(), ..Project::default() }))
 }
 
 #[allow(clippy::redundant_allocation)] // the input is an Arc kept beside the database too
@@ -131,6 +132,8 @@ pub struct NetQueries {
     db: Db,
     pages: HashMap<u64, Arc<Page>>,
     symbols: Option<crate::model::symlib::SymbolList>,
+    /// The stamp of the standards last given to the database.
+    standards: Option<u64>,
     /// Scans run when the last sync began.
     mark: usize,
     /// Pages the last sync compared with the ones held.
@@ -154,6 +157,10 @@ impl NetQueries {
         if self.symbols.as_ref().is_none_or(|s| !s.same_snapshot(&prj.symbols)) {
             self.symbols = Some(prj.symbols.clone());
             self.db.set_input("symbols", &(), prj.symbols.clone(), Durability::High);
+        }
+        if self.standards != Some(prj.standards.stamp()) {
+            self.standards = Some(prj.standards.stamp());
+            self.db.set_input("standards", &(), prj.standards.clone(), Durability::High);
         }
         if beyond {
             self.db.set_input("rest", &(), prj.without_pages(), Durability::High);

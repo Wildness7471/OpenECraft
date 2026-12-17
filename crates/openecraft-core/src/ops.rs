@@ -226,7 +226,7 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
         sym: def.key.into(), label: def.default_label.into(),
         pins: def.pins.iter().map(|x| x.label.to_string()).collect(), ..Default::default()
     };
-    if let Some(u) = prj.symbols.iter().find(|u| u.key == def.key) {
+    if let Some(u) = prj.user_symbol(def.key) {
         s.function_text.clone_from(&u.default_function_text);
         s.values.clone_from(&u.default_values);
     }
@@ -704,7 +704,7 @@ impl Clip {
         for instance in &self.symbols {
             let key = crate::symlib::scale_of(&instance.sym).0;
             if !self.symbol_defs.iter().any(|s| s.key == key) {
-                if let Some(definition) = project.symbols.iter().find(|s| s.key == key) {
+                if let Some(definition) = project.user_symbol(key) {
                     self.symbol_defs.push(definition.clone());
                 }
             }

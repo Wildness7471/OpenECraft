@@ -129,7 +129,10 @@ its kind, written as readable JSON. Every standard folder can hold every kind:
   standard, kind and key); the index holds the small settings and `storage::library::extract` / `restore` move the
   items to and from their files, so the folder, the split export, `.oecz` and the open cache carry them alike. The
   folder layout is 5 once such a file exists: a build of layout 4 would read the project without them. The manifest's
-  `standards` field is not written from the list yet.
+  `standards` field is not written from the list yet. A `.json` file under `library/<standard>/<kind>/` that is no item
+  envelope is not ours: it is skipped on load and kept on save. The history lines (3.13) carry the standard
+  (`standard`, left out for General), so the revisions of one key in several standards are kept apart; a sync of
+  items judges each standard's item by its own log.
 - Built in 3.13 (`storage::library::revisions`, `store::layout::revisions`): the hash of an item is the BLAKE3 hash of its
   canonical `item` (not its ID). Every save and commit of a folder appends a line for each item whose content changed
   to `history/library/<UTC day>.jsonl` (kind, key, hash, previous hash, time, author, front end), which is committed to

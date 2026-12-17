@@ -29,6 +29,9 @@ pub fn of(prj: &Project) -> u64 {
     for u in prj.symbols.iter() {
         (u.key.as_str(), u.pins.len()).hash(&mut h);
     }
+    for i in prj.standards.winners("symbol") {
+        (i.key.as_str(), i.get::<openecraft_core::model::symlib::UserSymbol>().map_or(0, |u| u.pins.len())).hash(&mut h);
+    }
     prj.layout.enclosures.len().hash(&mut h);
     for e in &prj.layout.enclosures {
         (e.id, e.items.len(), e.paths.len()).hash(&mut h);

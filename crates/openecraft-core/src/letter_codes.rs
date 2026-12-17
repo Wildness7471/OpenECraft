@@ -295,7 +295,7 @@ pub fn class_of_part(part: &openecraft_parts::Part) -> Option<&'static str> {
 
 /// The class of the devices of a symbol: the one of a user symbol, else the built-in one.
 pub fn symbol_class(prj: &Project, def: &SymbolDef) -> Option<String> {
-    let own = prj.symbols.iter().find(|u| u.key == def.key).map(|u| u.class.trim()).filter(|c| !c.is_empty());
+    let own = prj.user_symbol(def.key).map(|u| u.class.trim()).filter(|c| !c.is_empty());
     own.map(str::to_string).or_else(|| class_of_symbol(def).map(str::to_string))
 }
 

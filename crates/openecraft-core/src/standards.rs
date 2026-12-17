@@ -13,9 +13,11 @@
 //! ([`Standards::item`]) and fall back to General, which is their old path. The answer is kept
 //! per key and dropped when the list or an item changes.
 //!
-//! shortcut: a pin ([`Standards::pin`]) is honoured by [`Standards::resolve_for`]; the drawing
-//! of a pinned symbol still takes the key's winner, the pin by object is read by callers that
-//! know the object.
+//! shortcut: a pin ([`Standards::pin`]) is stored and honoured by [`Standards::resolve_for`], but
+//! the drawing, the index and the netlist look symbols up by key, so a pinned symbol still takes
+//! the key's winner; resolving placed symbols by object id is the rest of roadmap 3.6.
+//! shortcut: only the [`ROUTED`] kinds are read by their lookups, the others keep reading General
+//! (the check lists only routed kinds); route one by asking [`Standards::item`] in its lookup and adding it there.
 
 use openecraft_i18n::{tr, tr_fmt};
 use serde::de::DeserializeOwned;
@@ -23,6 +25,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::any::Any;
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
@@ -33,6 +36,26 @@ pub const GENERAL: &str = "general";
 pub const KINDS: [&str; 16] = [
     "part", "symbol", "title_block", "plot_frame", "macro", "report_scheme", "property_scheme", "function_definition", "property", "table", "rule_set", "page_template", "layer", "plot_style", "report_form", "dictionary_entry",
 ];
+
+/// The kinds whose lookups ask the resolver; the others still read General only.
+pub const ROUTED: [&str; 9] = ["symbol", "title_block", "plot_frame", "macro", "report_scheme", "property_scheme", "function_definition", "page_template", "report_form"];
+
+/// The name of a routed kind as shown in messages.
+pub fn kind_title(kind: &str) -> String {
+    match kind {
+        "symbol" => tr("Symbol"),
+        "title_block" => tr("Title block"),
+        "plot_frame" => tr("Plot frame"),
+        "macro" => tr("Macro"),
+        "report_scheme" => tr("Report scheme"),
+        "property_scheme" => tr("Property arrangement"),
+        "function_definition" => tr("Function definition"),
+        "page_template" => tr("Page template"),
+        "report_form" => tr("Report form"),
+        other => return other.to_string(),
+    }
+    .to_string()
+}
 
 pub fn kinds() -> impl Iterator<Item = &'static str> {
     KINDS.into_iter()
@@ -87,7 +110,7 @@ impl PartialEq for Item {
 /// Equal as JSON, a number written `1` the same as one written `1.0` (the files write floats without a point).
 fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
-        (Value::Number(x), Value::Number(y)) => x == y || x.as_f64() == y.as_f64(),
+        (Value::Number(x), Value::Number(y)) if x.is_f64() || y.is_f64() => x.as_f64() == y.as_f64(),
         (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(x, y)| same(x, y)),
         (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, x)| y.get(k).is_some_and(|y| same(x, y))),
         _ => a == b,
@@ -119,6 +142,23 @@ impl std::fmt::Debug for Cache {
 
 static STAMPS: AtomicU64 = AtomicU64::new(1);
 
+fn items_empty(items: &Arc<Vec<Item>>) -> bool {
+    items.is_empty()
+}
+
+/// Sorted by standard, kind and key (the lookups search it), the last of a repeated key wins.
+fn sorted_items<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Arc<Vec<Item>>, D::Error> {
+    let mut v = Vec::<Item>::deserialize(d)?;
+    v.reverse();
+    v.sort_by(|a, b| (&a.standard, &a.kind, &a.key).cmp(&(&b.standard, &b.kind, &b.key)));
+    v.dedup_by(|b, a| (&a.standard, &a.kind, &a.key) == (&b.standard, &b.kind, &b.key));
+    Ok(Arc::new(v))
+}
+
+fn fresh_stamp() -> u64 {
+    STAMPS.fetch_add(1, Ordering::Relaxed)
+}
+
 /// The list of standards of a project, its pins and the items of the standards beside General.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -133,9 +173,10 @@ pub struct Standards {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pins: BTreeMap<u64, String>,
     /// By standard, kind and key.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    items: Vec<Item>,
-    #[serde(skip)]
+    #[serde(skip_serializing_if = "items_empty", deserialize_with = "sorted_items")]
+    items: Arc<Vec<Item>>,
+    /// Fresh for every value made by `Default` or read from JSON: tables made from the items compare it.
+    #[serde(skip, default = "fresh_stamp")]
     stamp: u64,
     #[serde(skip)]
     cache: Cache,
@@ -143,7 +184,7 @@ pub struct Standards {
 
 impl PartialEq for Standards {
     fn eq(&self, o: &Self) -> bool {
-        (&self.order, &self.kinds, &self.pins, &self.items) == (&o.order, &o.kinds, &o.pins, &o.items)
+        (&self.order, &self.kinds, &self.pins) == (&o.order, &o.kinds, &o.pins) && (Arc::ptr_eq(&self.items, &o.items) || self.items == o.items)
     }
 }
 
@@ -169,7 +210,7 @@ impl Standards {
 
     fn changed(&mut self) {
         self.cache = Cache::default();
-        self.stamp = STAMPS.fetch_add(1, Ordering::Relaxed);
+        self.stamp = fresh_stamp();
     }
 
     /// The standards of the project before General, in order.
@@ -256,31 +297,34 @@ impl Standards {
         }
         let new = Item { standard, kind: kind.into(), key: key.into(), item, decoded: Decoded::default() };
         let at = |i: &Item| (i.standard.as_str(), i.kind.as_str(), i.key.as_str()).cmp(&(new.standard.as_str(), new.kind.as_str(), new.key.as_str()));
-        match self.items.binary_search_by(at) {
-            Ok(i) => self.items[i] = new,
-            Err(i) => self.items.insert(i, new),
+        let items = Arc::make_mut(&mut self.items);
+        match items.binary_search_by(at) {
+            Ok(i) => items[i] = new,
+            Err(i) => items.insert(i, new),
         }
         self.changed();
         Ok(())
     }
 
     pub fn remove_item(&mut self, standard: &str, kind: &str, key: &str) -> bool {
-        let before = self.items.len();
-        self.items.retain(|i| !(i.standard == standard && i.kind == kind && i.key == key));
-        let was = self.items.len() != before;
-        if was {
-            self.changed();
-        }
-        was
+        let Some(at) = self.position(standard, kind, key) else { return false };
+        Arc::make_mut(&mut self.items).remove(at);
+        self.changed();
+        true
     }
 
     /// The item of this standard, wherever it ranks.
     pub fn item_of(&self, standard: &str, kind: &str, key: &str) -> Option<&Item> {
-        self.items.iter().find(|i| i.standard == standard && i.kind == kind && i.key == key)
+        self.position(standard, kind, key).map(|i| &self.items[i])
+    }
+
+    /// The items are sorted by standard, kind and key.
+    fn position(&self, standard: &str, kind: &str, key: &str) -> Option<usize> {
+        self.items.binary_search_by(|i| (i.standard.as_str(), i.kind.as_str(), i.key.as_str()).cmp(&(standard, kind, key))).ok()
     }
 
     fn winner_in(&self, list: &[&str], kind: &str, key: &str) -> Option<usize> {
-        list.iter().filter(|s| **s != GENERAL).find_map(|s| self.items.iter().position(|i| i.standard == *s && i.kind == kind && i.key == key))
+        list.iter().filter(|s| **s != GENERAL).find_map(|s| self.position(s, kind, key))
     }
 
     /// The item that wins for a key: the first standard of the list that has it. `None`: General does (the project's own fields and the built-in items).
@@ -316,10 +360,10 @@ impl Standards {
         self.items.iter().filter(move |i| i.kind == kind && self.resolve(kind, &i.key).is_some_and(|w| std::ptr::eq(w, *i)))
     }
 
-    /// The items that come from a standard further down the list than the first, General aside.
+    /// The items of a routed kind that come from a standard further down the list than the first, General aside.
     pub fn lower(&self) -> Vec<Lower> {
         let mut out: Vec<Lower> = Vec::new();
-        for i in &self.items {
+        for i in self.items.iter().filter(|i| ROUTED.contains(&i.kind.as_str())) {
             let list = self.list(&i.kind);
             let first = list[0];
             if first != i.standard && self.resolve(&i.kind, &i.key).is_some_and(|w| std::ptr::eq(w, i)) {

@@ -221,3 +221,87 @@ fn items_of_one_key_in_several_standards_survive_the_split_the_archive_and_the_j
     let bytes = crate::archive::archive_with(&prj, &Default::default(), Vec::new());
     assert!(crate::archive::restore(&bytes).unwrap().0 == prj);
 }
+
+#[test]
+fn a_value_read_from_json_has_a_stamp_of_its_own_and_sorted_items() {
+    let mut s = Standards::default();
+    s.add_item("nfpa", "symbol", "b", json!({})).unwrap();
+    s.add_item("acme", "symbol", "a", json!({})).unwrap();
+    let text = serde_json::to_string(&s).unwrap();
+    let (x, y): (Standards, Standards) = (serde_json::from_str(&text).unwrap(), serde_json::from_str(&text).unwrap());
+    assert!(x == s && x.stamp() != y.stamp() && x.stamp() != 0);
+    // Items out of order in a file are sorted, the last of a repeated key wins.
+    let loose = r#"{"order":["acme"],"items":[{"standard":"nfpa","kind":"symbol","key":"b","item":1},{"standard":"acme","kind":"symbol","key":"a","item":2},{"standard":"acme","kind":"symbol","key":"a","item":3}]}"#;
+    let s: Standards = serde_json::from_str(loose).unwrap();
+    assert_eq!(s.items().iter().map(|i| (i.standard.as_str(), i.key.as_str())).collect::<Vec<_>>(), [("acme", "a"), ("nfpa", "b")]);
+    assert_eq!(s.resolve("symbol", "a").unwrap().item, json!(3));
+}
+
+#[test]
+fn large_integers_that_differ_are_not_equal() {
+    let big = |n: u64| Item { standard: "a".into(), kind: "symbol".into(), key: "k".into(), item: json!({"n": n}), decoded: Decoded::default() };
+    assert!(big(1 << 60) != big((1 << 60) + 1) && big(5) == big(5));
+    assert!(same(&json!(1), &json!(1.0)));
+}
+
+#[test]
+fn only_routed_kinds_are_listed_as_lower() {
+    assert!(ROUTED.iter().all(|k| KINDS.contains(k)));
+    let mut s = Standards::default();
+    for kind in kinds() {
+        s.add_item("acme", kind, "k", json!({})).unwrap();
+        s.add_item("nfpa", kind, "k", json!({})).unwrap();
+    }
+    s.set_order(&names(&["acme", "nfpa"])).unwrap();
+    s.remove_item("acme", "symbol", "k");
+    let lower: Vec<String> = s.lower().into_iter().map(|l| l.kind).collect();
+    assert_eq!(lower, ["symbol"]);
+}
+
+/// The real lookup of each routed kind follows the list, down to the project's own item.
+#[test]
+fn the_lookup_of_every_routed_kind_follows_the_list() {
+    use crate::model::{page_templates::PageTemplate, props::Scheme};
+    let mut prj = crate::sample::demo_project();
+    let kind = crate::model::ReportId::new("devices");
+    let scheme = |who: &str| json!({"name": "S", "kind": kind.as_str(), "form": {"title": who}});
+    let function = |who: &str| json!({"key": "fn.x", "name": who});
+    for who in ["acme", "nfpa"] {
+        let s = &mut prj.standards;
+        s.add_item(who, "symbol", "user:s", serde_json::to_value(crate::model::symlib::UserSymbol { key: "user:s".into(), name: who.into(), ..Default::default() }).unwrap()).unwrap();
+        s.add_item(who, "title_block", "TB", serde_json::to_value(form(if who == "acme" { 1 } else { 2 })).unwrap()).unwrap();
+        s.add_item(who, "plot_frame", "F", json!({"name": "F", "columns": if who == "acme" { 5 } else { 7 }})).unwrap();
+        s.add_item(who, "macro", "m", json!({"name": "m", "description": who})).unwrap();
+        s.add_item(who, "report_scheme", "S", scheme(who)).unwrap();
+        s.add_item(who, "property_scheme", "P", serde_json::to_value(Scheme { name: "P".into(), description: who.into(), ..Default::default() }).unwrap()).unwrap();
+        s.add_item(who, "function_definition", "fn.x", function(who)).unwrap();
+        s.add_item(who, "page_template", "T", serde_json::to_value(PageTemplate { name: "T".into(), description: who.into(), ..Default::default() }).unwrap()).unwrap();
+        s.add_item(who, "report_form", kind.as_str(), json!({"title": who})).unwrap();
+    }
+    let seen = |prj: &crate::model::Project| -> Vec<String> {
+        vec![
+            match prj.symbol("user:s") { Some(crate::symbols::SymbolRef::User(d)) => d.name.to_string(), _ => String::new() },
+            lines(prj).to_string(),
+            crate::frame::find(prj, "F").columns.to_string(),
+            crate::panel::all_macros(prj).iter().find(|m| m.name == "m").map(|m| m.description.clone()).unwrap_or_default(),
+            crate::forms::report_form(prj, kind, "S").map(|f| f.title.clone()).unwrap_or_default(),
+            crate::props::scheme(prj, "P").map(|s| s.description.clone()).unwrap_or_default(),
+            crate::functions::get(prj, "fn.x").map(|d| d.name.clone()).unwrap_or_default(),
+            crate::page_templates::all(prj).iter().find(|t| t.name == "T").map(|t| t.description.clone()).unwrap_or_default(),
+            crate::forms::report_form(prj, kind, "").map(|f| f.title.clone()).unwrap_or_default(),
+        ]
+    };
+    let none = seen(&prj);
+    assert!(none.iter().all(|s| s != "acme" && s != "nfpa"), "no list: General only: {none:?}");
+    prj.standards.set_order(&names(&["nfpa", "acme"])).unwrap();
+    assert_eq!(seen(&prj), ["nfpa", "2", "7", "nfpa", "nfpa", "nfpa", "nfpa", "nfpa", "nfpa"]);
+    prj.standards.set_order(&names(&["acme"])).unwrap();
+    assert_eq!(seen(&prj), ["acme", "1", "5", "acme", "acme", "acme", "acme", "acme", "acme"]);
+    prj.standards.set_order(&[]).unwrap();
+    assert_eq!(seen(&prj), none);
+    // The names to pick from and the symbols in effect show the standard's items.
+    prj.standards.set_order(&names(&["acme"])).unwrap();
+    assert!(crate::frame::names(&prj).contains(&"F".to_string()) && crate::forms::names(&prj).contains(&"TB".to_string()));
+    assert!(crate::forms::scheme_names(&prj, kind).contains(&"S".to_string()));
+    assert!(prj.user_symbols().any(|u| u.key == "user:s" && u.name == "acme"));
+}

@@ -17,6 +17,9 @@ pub const DIR: &str = "history/library";
 /// One revision of an item.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
+    /// The standard of the item (`general` for the items every project has).
+    #[serde(default = "general", skip_serializing_if = "is_general")]
+    pub standard: String,
     pub kind: String,
     pub key: String,
     /// The hash of the content after the change.
@@ -36,18 +39,26 @@ pub struct Entry {
     pub removed: bool,
 }
 
+fn general() -> String {
+    super::STANDARD.into()
+}
+
+fn is_general(s: &str) -> bool {
+    s == super::STANDARD
+}
+
 fn is_false(b: &bool) -> bool {
     !*b
 }
 
-/// The kind, the key and the content hash of an item file (a library file or a part file); none for any other file.
-pub fn identify(path: &str, content: &[u8]) -> Option<(String, String, String)> {
+/// The standard, the kind, the key and the content hash of an item file (a library file or a part file); none for any other file.
+pub fn identify(path: &str, content: &[u8]) -> Option<(String, String, String, String)> {
     if !(is_file(path) && !path.ends_with(".order.json") || path.starts_with("data/parts/")) {
         return None;
     }
     let envelope: Envelope = serde_json::from_slice(&plain(content)).ok()?;
     let hash = storage::hash(&line(&envelope.item).ok()?);
-    Some((envelope.kind, envelope.key, hash))
+    Some((envelope.standard, envelope.kind, envelope.key, hash))
 }
 
 /// The entries of the files of `history/library/`, oldest first (the files are named by day); a line that is not an
@@ -61,18 +72,18 @@ pub fn read(files: &Files) -> Vec<Entry> {
 }
 
 /// The revisions of one item, oldest first.
-pub fn of<'a>(entries: &'a [Entry], kind: &str, key: &str) -> Vec<&'a Entry> {
-    entries.iter().filter(|e| e.kind == kind && e.key == key).collect()
+pub fn of<'a>(entries: &'a [Entry], standard: &str, kind: &str, key: &str) -> Vec<&'a Entry> {
+    entries.iter().filter(|e| e.standard == standard && e.kind == kind && e.key == key).collect()
 }
 
 /// The lines for the item files `new` that differ in content from `old(path)`: the item is new or changed.
 pub fn changes(new: &Files, old: &dyn Fn(&str) -> Option<Vec<u8>>, now: u64, author: Option<String>, front_end: Option<String>) -> Vec<Entry> {
     let mut out = Vec::new();
     for (path, content) in new {
-        let Some((kind, key, hash)) = identify(path, content) else { continue };
-        let before = old(path).and_then(|bytes| identify(path, &bytes)).map(|(_, _, hash)| hash);
+        let Some((standard, kind, key, hash)) = identify(path, content) else { continue };
+        let before = old(path).and_then(|bytes| identify(path, &bytes)).map(|(.., hash)| hash);
         if before.as_ref() != Some(&hash) {
-            out.push(Entry { kind, key, hash, previous: before, changed: now, author: author.clone(), front_end: front_end.clone(), removed: false });
+            out.push(Entry { standard, kind, key, hash, previous: before, changed: now, author: author.clone(), front_end: front_end.clone(), removed: false });
         }
     }
     out
