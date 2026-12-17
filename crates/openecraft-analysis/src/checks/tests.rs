@@ -279,3 +279,21 @@ fn terminal_clamps_go_by_the_place_of_their_pins() {
     let two = prj.symbol("term").unwrap();
     assert_eq!((0..2).map(|p| clamp_name(&two, p)).collect::<Vec<_>>(), ["1", "2"]);
 }
+
+#[test]
+fn the_standards_check_lists_items_taken_from_lower_standards() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let run = |prj: &Project| builtin().into_iter().find(|c| c.name == "standards").map(|c| (c.run)(prj, &Analysis::build(prj)).unwrap()).unwrap();
+    for (standard, kind, key) in [("acme", "plot_frame", "F"), ("nfpa", "plot_frame", "F"), ("nfpa", "title_block", "TB"), ("iec", "symbol", "user:s")] {
+        prj.standards.add_item(standard, kind, key, serde_json::json!({})).unwrap();
+    }
+    assert!(run(&prj).is_empty(), "a project without a list takes everything from General");
+    prj.standards.set_order(&["acme".to_string(), "nfpa".to_string()]).unwrap();
+    let found = run(&prj);
+    // The frame comes from the first standard, the title block from the second; iec is not in the list.
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].severity, Severity::Warning);
+    assert_eq!(found[0].message(), "The Title block TB comes from the standard nfpa, not from acme");
+    prj.standards.set_kind_order("title_block", Some(&["nfpa".to_string()])).unwrap();
+    assert!(run(&prj).is_empty());
+}

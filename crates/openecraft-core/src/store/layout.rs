@@ -355,6 +355,10 @@ impl ProjectFolder {
                         None => false,
                     };
                     let old = if top == LIBRARY { fs::read(&path).ok() } else { None };
+                    // A file of another standard that is no item is not ours: it stays.
+                    if top == LIBRARY && library::is_standard_file(&rel) && old.as_deref().is_none_or(|o| revisions::removal(&rel, o).is_none()) {
+                        continue;
+                    }
                     if known && fs::remove_file(&path).is_ok() {
                         gone.extend(old.and_then(|old| revisions::removal(&rel, &old)));
                         seen.remove(&rel);
@@ -417,6 +421,10 @@ impl ProjectFolder {
             let rel = disk_name(name);
             let path = dir.join(&rel);
             let old = fs::read(&path).ok();
+            // A file of another standard that is no item is not ours: it stays.
+            if library::is_standard_file(&rel) && old.as_deref().is_none_or(|o| revisions::removal(&rel, o).is_none()) {
+                continue;
+            }
             let known = match (seen.get(&rel), &old) {
                 (Some(h), Some(old)) => *h == storage::hash(old),
                 _ => false,
@@ -585,12 +593,14 @@ fn read_rows(dir: &Path, files: &mut Files, seen: &mut Seen) -> Result<(), Strin
 /// Version of the folder format: 3 once `library/` holds files (a build of layout 2 would
 /// ignore them, read the project without those items and overwrite them with stale ones
 /// on its next save), 4 once it holds layers, plot styles, report forms or dictionary entries
-/// (a build of layout 3 would do the same with them); `storage::LAYOUT` (2) is the version of
-/// the split and archive formats.
+/// (a build of layout 3 would do the same with them), 5 once it holds items of a standard beside
+/// General (`library/<standard>/`: a build of layout 4 would read the project without them);
+/// `storage::LAYOUT` (2) is the version of the split and archive formats.
 const LIBRARY_LAYOUT: u32 = 3;
+const KINDS_LAYOUT: u32 = 4;
 
 fn layout_of<'a>(names: impl IntoIterator<Item = &'a String>) -> u32 {
-    names.into_iter().map(|n| if library::is_newer_file(n) { FOLDER_LAYOUT } else if library::is_file(n) { LIBRARY_LAYOUT } else { storage::LAYOUT }).max().unwrap_or(storage::LAYOUT)
+    names.into_iter().map(|n| if library::is_standard_file(n) { FOLDER_LAYOUT } else if library::is_newer_file(n) { KINDS_LAYOUT } else if library::is_file(n) { LIBRARY_LAYOUT } else { storage::LAYOUT }).max().unwrap_or(storage::LAYOUT)
 }
 
 /// Library files first, the index last, the rest between: the record files lose their

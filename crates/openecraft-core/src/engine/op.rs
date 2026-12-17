@@ -175,6 +175,7 @@ project_fields!(
     model_options: options::ModelOptions,
     xref: CrossRefs,
     check_settings: checks::CheckSettings,
+    standards: crate::standards::Standards,
     integration: integration::Integration,
     clients: crate::objectid::Clients,
     names: crate::model::name_table::NameTable,

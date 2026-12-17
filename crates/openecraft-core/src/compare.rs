@@ -63,10 +63,11 @@ pub enum Section {
     PageTemplates,
     Layers,
     Workflow,
+    Standards,
 }
 
 impl Section {
-    const ALL: [Section; 17] = [
+    const ALL: [Section; 18] = [
         Section::Info,
         Section::WireNumbering,
         Section::Wires,
@@ -84,6 +85,7 @@ impl Section {
         Section::PageTemplates,
         Section::Layers,
         Section::Workflow,
+        Section::Standards,
     ];
 
     pub fn title(self) -> &'static str {
@@ -105,6 +107,7 @@ impl Section {
             Section::PageTemplates => tr("Page templates"),
             Section::Layers => tr("Layers"),
             Section::Workflow => tr("Approvers"),
+            Section::Standards => tr("Standards"),
         }
     }
 
@@ -127,6 +130,7 @@ impl Section {
             Section::PageTemplates => a.page_templates == b.page_templates,
             Section::Layers => a.layers == b.layers && a.default_layers == b.default_layers,
             Section::Workflow => a.workflow == b.workflow,
+            Section::Standards => a.standards == b.standards,
         }
     }
 
@@ -180,6 +184,7 @@ impl Section {
                 to.default_layers = from.default_layers.clone();
             }
             Section::Workflow => to.workflow = from.workflow.clone(),
+            Section::Standards => to.standards = from.standards.clone(),
         }
     }
 }

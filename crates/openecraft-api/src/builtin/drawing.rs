@@ -748,9 +748,9 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
 fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let query = a.str("query").unwrap_or_default().to_lowercase();
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
-    let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
-    let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
-    let user: Vec<SymbolRef> = prj.symbols.iter().filter_map(|u| prj.symbol(&u.key)).collect();
+    let function_texts: std::collections::HashMap<&str, &str> = prj.user_symbols().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
+    let defaults: std::collections::HashMap<_, _> = prj.user_symbols().map(|u| (u.key.as_str(), &u.default_values)).collect();
+    let user: Vec<SymbolRef> = prj.user_symbols().filter_map(|u| prj.symbol(&u.key)).collect();
     let list = symbols::library()
         .iter()
         .map(SymbolRef::Builtin)

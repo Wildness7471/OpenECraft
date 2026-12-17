@@ -254,8 +254,10 @@ pub fn merge(prj: &mut Project, lib: FormLibrary) -> (usize, usize) {
 /// Report form of a report: the scheme of that name, otherwise the report's form.
 pub fn report_form<'a>(prj: &'a Project, kind: impl Into<ReportId>, scheme: &str) -> Option<&'a ReportForm> {
     let kind = kind.into();
-    let named = prj.forms.schemes.iter().find(|s| !scheme.is_empty() && s.kind == kind && s.name == scheme);
-    named.map(|s| &s.form).or_else(|| prj.forms.reports.get(&kind))
+    let from_standard = prj.standards.item::<crate::model::forms::ReportScheme>("report_scheme", scheme).filter(|s| s.kind == kind);
+    let named = from_standard.or_else(|| prj.forms.schemes.iter().find(|s| !scheme.is_empty() && s.kind == kind && s.name == scheme));
+    let own = || prj.standards.item::<ReportForm>("report_form", kind.as_str()).or_else(|| prj.forms.reports.get(&kind));
+    named.map(|s| &s.form).or_else(own)
 }
 
 /// Renames a scheme together with the report blocks and pages that use it. Fails for
@@ -282,7 +284,9 @@ pub fn rename_scheme(prj: &mut Project, kind: impl Into<ReportId>, old: &str, ne
 /// Names of the schemes of a report.
 pub fn scheme_names(prj: &Project, kind: impl Into<ReportId>) -> Vec<String> {
     let kind = kind.into();
-    prj.forms.schemes.iter().filter(|s| s.kind == kind).map(|s| s.name.clone()).collect()
+    let mut v: Vec<String> = prj.standards.winners("report_scheme").filter_map(|i| i.get::<crate::model::forms::ReportScheme>()).filter(|s| s.kind == kind).map(|s| s.name.clone()).collect();
+    v.extend(prj.forms.schemes.iter().filter(|s| s.kind == kind).map(|s| s.name.clone()).filter(|n| !v.contains(n)).collect::<Vec<_>>());
+    v
 }
 
 fn label(items: &mut Vec<FormItem>, x: f32, y: f32, text: &'static str) {
@@ -360,7 +364,8 @@ pub fn builtin() -> Vec<Form> {
 
 /// Names of all title blocks of a project (custom ones first).
 pub fn names(prj: &Project) -> Vec<String> {
-    let mut v: Vec<String> = prj.forms.title_blocks.iter().map(|f| f.name.clone()).collect();
+    let mut v: Vec<String> = prj.standards.winners("title_block").map(|i| i.key.clone()).collect();
+    v.extend(prj.forms.title_blocks.iter().map(|f| f.name.clone()).filter(|n| !v.contains(n)).collect::<Vec<_>>());
     for f in builtin() {
         if !v.contains(&f.name) {
             v.push(f.name);
@@ -372,6 +377,9 @@ pub fn names(prj: &Project) -> Vec<String> {
 /// A title block by name: the project's own ones take precedence over the built-in
 /// ones; unknown names give the standard title block.
 pub fn find<'a>(prj: &'a Project, name: &str) -> Cow<'a, Form> {
+    if let Some(f) = prj.standards.item::<Form>("title_block", name) {
+        return Cow::Borrowed(f);
+    }
     if let Some(f) = prj.forms.title_blocks.iter().find(|f| f.name == name) {
         return Cow::Borrowed(f);
     }

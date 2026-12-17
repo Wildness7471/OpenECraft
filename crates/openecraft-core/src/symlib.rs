@@ -315,7 +315,10 @@ pub fn front_views() -> FrontViews {
 /// The user symbols of one project by key, rebuilt when the list changes. A
 /// [`Project`] carries one; clones of a project share it until their symbols differ.
 #[derive(Clone, Default)]
-pub struct SymbolCache(Arc<Mutex<Option<(crate::model::symlib::SymbolList, Defs, Scaled)>>>, front_view::FrontCache);
+pub struct SymbolCache(Arc<Mutex<Option<Table>>>, front_view::FrontCache);
+
+/// The list the table was made from, its definitions, the scaled ones, the stamp of the standards and the symbols they win.
+type Table = (crate::model::symlib::SymbolList, Defs, Scaled, u64, Option<Defs>);
 
 /// Most scaled symbols kept: dragging a factor looks up a new one in every frame.
 const MAX_SCALED: usize = 64;
@@ -331,15 +334,24 @@ impl SymbolCache {
     }
     /// The symbols of a project with the user symbols `list`, as a snapshot.
     pub fn table(&self, list: &crate::model::symlib::SymbolList) -> Symbols {
-        if list.is_empty() {
+        self.table_for(list, None)
+    }
+
+    /// [`SymbolCache::table`] with the symbols that a standard beside General wins (`crate::standards`): they come before the built-in ones.
+    pub fn table_for(&self, list: &crate::model::symlib::SymbolList, standards: Option<&crate::standards::Standards>) -> Symbols {
+        let standards = standards.filter(|s| !s.items().is_empty());
+        if list.is_empty() && standards.is_none() {
             return Symbols::default();
         }
+        let stamp = standards.map_or(0, |s| s.stamp());
         let mut cache = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        if cache.as_ref().is_none_or(|(have, _, _)| !have.same_snapshot(list)) {
+        if cache.as_ref().is_none_or(|(have, _, _, was, _)| !have.same_snapshot(list) || *was != stamp) {
             let defs = list.iter().map(|u| (u.key.clone(), Arc::new(to_def(u)))).collect();
-            *cache = Some((list.clone(), Arc::new(defs), Scaled::default()));
+            let won: HashMap<String, Arc<SymbolDef>> = standards.into_iter().flat_map(|s| s.winners("symbol")).filter_map(|i| i.get::<crate::model::symlib::UserSymbol>()).map(|u| (u.key.clone(), Arc::new(to_def(u)))).collect();
+            *cache = Some((list.clone(), Arc::new(defs), Scaled::default(), stamp, (!won.is_empty()).then(|| Arc::new(won))));
         }
-        Symbols { user: cache.as_ref().map(|(_, defs, _)| defs.clone()), scaled: cache.as_ref().map(|(_, _, s)| s.clone()).unwrap_or_default() }
+        let (user, scaled, over) = cache.as_ref().map_or((None, Scaled::default(), None), |(_, defs, s, _, over)| (Some(defs.clone()), s.clone(), over.clone()));
+        Symbols { user: user.filter(|d| !d.is_empty() || over.is_some()), over, scaled }
     }
 }
 
@@ -348,27 +360,41 @@ impl SymbolCache {
 #[derive(Clone, Default)]
 pub struct Symbols {
     user: Option<Defs>,
+    /// The symbols a standard beside General wins: before the built-in ones.
+    over: Option<Defs>,
     scaled: Scaled,
 }
 
 impl Symbols {
     /// Whether both tables share the same immutable definition snapshot.
     pub fn same_snapshot(&self, other: &Self) -> bool {
-        match (&self.user, &other.user) {
+        let same_user = match (&self.user, &other.user) {
             (None, None) => true,
             (Some(a), Some(b)) => Arc::ptr_eq(a, b),
             _ => false,
-        }
+        };
+        let same_over = match (&self.over, &other.over) {
+            (None, None) => true,
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            _ => false,
+        };
+        same_user && same_over
     }
 
     pub fn get(&self, key: &str) -> Option<SymbolRef> {
+        if let Some(found) = self.over.as_ref().and_then(|over| self.user_symbol(over, key)) {
+            return Some(found);
+        }
         if let Some(d) = symbols::builtin(key) {
             return Some(SymbolRef::Builtin(d));
         }
         if !key.starts_with(PREFIX) {
             return None;
         }
-        let user = self.user.as_ref()?;
+        self.user_symbol(self.user.as_ref()?, key)
+    }
+
+    fn user_symbol(&self, user: &Defs, key: &str) -> Option<SymbolRef> {
         if let Some(d) = user.get(key) {
             return Some(SymbolRef::User(d.clone()));
         }

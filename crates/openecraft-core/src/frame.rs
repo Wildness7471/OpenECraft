@@ -229,7 +229,8 @@ pub fn display_name(name: &str) -> String {
 
 /// Names of all frames of a project (its own first).
 pub fn names(prj: &Project) -> Vec<String> {
-    let mut v: Vec<String> = prj.forms.frames.iter().map(|f| f.name.clone()).collect();
+    let mut v: Vec<String> = prj.standards.winners("plot_frame").map(|i| i.key.clone()).collect();
+    v.extend(prj.forms.frames.iter().map(|f| f.name.clone()).filter(|n| !v.contains(n)).collect::<Vec<_>>());
     for (name, ..) in BUILTIN {
         if !v.iter().any(|n| n == name) {
             v.push(name.to_string());
@@ -241,6 +242,9 @@ pub fn names(prj: &Project) -> Vec<String> {
 /// A frame by name: the project's own ones take precedence; unknown names give
 /// the default frame.
 pub fn find(prj: &Project, name: &str) -> PlotFrame {
+    if let Some(f) = prj.standards.item::<PlotFrame>("plot_frame", name) {
+        return f.clone();
+    }
     if let Some(f) = prj.forms.frames.iter().find(|f| f.name == name) {
         return f.clone();
     }

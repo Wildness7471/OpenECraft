@@ -15,8 +15,9 @@
 //! The standard is `general` until the standards of a project are used (3.4).
 //! The hidden ID is a UUIDv7 that the file keeps ([`keep_ids`]: the ID of the file on disk for the same key). shortcut: a renamed key is a new file with a new ID, the content hashes and revisions of 3.13 follow renames
 
-/// Version of the folder format that holds every library kind (`store::layout`): older builds refuse it.
-pub const FOLDER_LAYOUT: u32 = 4;
+/// Version of the folder format that holds every library kind and the items of the standards beside General
+/// (`library/<standard>/`, 3.6; `store::layout`): older builds refuse it.
+pub const FOLDER_LAYOUT: u32 = 5;
 
 use crate::storage::canonical::{file as line, plain};
 use crate::storage::{self, file_stem as stem_of, record_path, Files};
@@ -31,7 +32,7 @@ pub mod revisions;
 /// The folder of the library files in a project folder.
 pub const DIR: &str = "library";
 /// The standard folder of all items.
-pub const STANDARD: &str = "general";
+pub const STANDARD: &str = crate::standards::GENERAL;
 /// Version of the envelope.
 pub const VERSION: u32 = 1;
 
@@ -112,27 +113,51 @@ fn order_path(kind: &Kind) -> String {
     format!("{DIR}/{STANDARD}/{}.order.json", kind.name)
 }
 
-/// The path is a library file this version reads and writes (other standards and
-/// other files stay as they are).
-pub fn is_file(rel: &str) -> bool {
-    let Some(rest) = rel.strip_prefix(DIR).and_then(|r| r.strip_prefix('/')).and_then(|r| r.strip_prefix(STANDARD)).and_then(|r| r.strip_prefix('/')) else { return false };
-    match rest.split('/').collect::<Vec<_>>()[..] {
-        [kind, file] => KINDS.iter().any(|k| k.name == kind) && file.ends_with(".json") && file != ".json",
-        [file] => file.strip_suffix(".order.json").is_some_and(|kind| KINDS.iter().any(|k| k.name == kind)),
-        _ => false,
+/// The standard, kind and file of a path of a library file: `library/<standard>/<kind>/<file>.json`
+/// (the order of a kind: `library/<standard>/<kind>.order.json`, kind and no file).
+fn parts(rel: &str) -> Option<(&str, &str, Option<&str>)> {
+    let rest = rel.strip_prefix(DIR)?.strip_prefix('/')?;
+    let (standard, rest) = rest.split_once('/')?;
+    if standard.is_empty() || !standard.chars().all(|c| matches!(c, 'a'..='z' | '0'..='9' | '_' | '-')) {
+        return None;
     }
+    match rest.split('/').collect::<Vec<_>>()[..] {
+        [kind, file] if KINDS.iter().any(|k| k.name == kind) && file.ends_with(".json") && file != ".json" => Some((standard, kind, Some(file))),
+        [file] => file.strip_suffix(".order.json").filter(|kind| KINDS.iter().any(|k| k.name == *kind)).map(|kind| (standard, kind, None)),
+        _ => None,
+    }
+}
+
+/// The names of the kinds of library items.
+pub fn kind_names() -> impl Iterator<Item = &'static str> {
+    KINDS.iter().map(|k| k.name)
+}
+
+/// The path is a library file this version reads and writes: of General, or of another standard
+/// (their items are [`crate::standards::Item`]s of the index).
+pub fn is_file(rel: &str) -> bool {
+    parts(rel).is_some()
+}
+
+/// The path is a file of a standard beside General (a build of layout 4 ignores it).
+pub fn is_standard_file(rel: &str) -> bool {
+    parts(rel).is_some_and(|(standard, ..)| standard != STANDARD)
 }
 
 /// The path is a library file of a kind that folder layout 4 added (the layout 3 build ignores it).
 pub fn is_newer_file(rel: &str) -> bool {
-    is_file(rel) && rel.split('/').nth(2).is_some_and(|part| SINCE_LAYOUT_4.contains(&part.strip_suffix(".order.json").unwrap_or(part)))
+    parts(rel).is_some_and(|(standard, kind, _)| standard == STANDARD && SINCE_LAYOUT_4.contains(&kind))
 }
 
 /// The file of an item.
 fn envelope(kind: &Kind, key: &str, item: Value) -> Envelope {
+    envelope_in(STANDARD, kind.name, key, item)
+}
+
+fn envelope_in(standard: &str, kind: &str, key: &str, item: Value) -> Envelope {
     let name = item.get("name").and_then(Value::as_str).unwrap_or(key).to_string();
-    let id = crate::storage::sha256(format!("{STANDARD}/{}/{key}", kind.name).as_bytes())[..32].to_string();
-    Envelope { format: VERSION, id, kind: kind.name.into(), standard: STANDARD.into(), key: key.into(), name, item }
+    let id = crate::storage::sha256(format!("{standard}/{kind}/{key}").as_bytes())[..32].to_string();
+    Envelope { format: VERSION, id, kind: kind.into(), standard: standard.into(), key: key.into(), name, item }
 }
 
 fn wrap(kind: &Kind, key: &str, item: Value) -> Result<Vec<u8>, String> {
@@ -260,7 +285,86 @@ pub fn extract(files: &mut Files) -> Result<Vec<String>, String> {
             }
         }
     }
+    extract_standards(files)?;
     Ok(moved)
+}
+
+/// The items of the standards beside General, which the index holds as `project.standards.items`
+/// ([`crate::standards`]), as files `library/<standard>/<kind>/<stem>.json`. A group of a standard and kind
+/// whose keys give no usable and different file names stays in the index.
+fn extract_standards(files: &mut Files) -> Result<(), String> {
+    let Some(mut fields) = read_fields(files, storage::INDEX)? else { return Ok(()) };
+    let Some(mut project) = fields.get("project").and_then(|raw| serde_json::from_str::<Fields>(raw.get()).ok()) else { return Ok(()) };
+    let Some(mut standards) = project.get("standards").and_then(|raw| serde_json::from_str::<serde_json::Map<String, Value>>(raw.get()).ok()) else { return Ok(()) };
+    let Some(Value::Array(list)) = standards.remove("items") else { return Ok(()) };
+    let mut groups: BTreeMap<(String, String), Vec<(String, Value)>> = BTreeMap::new();
+    let mut kept = Vec::new();
+    for entry in list {
+        let text = |name: &str| entry.get(name).and_then(Value::as_str).map(String::from);
+        match (text("standard"), text("kind"), text("key"), entry.get("item")) {
+            (Some(standard), Some(kind), Some(key), Some(item)) if standard != STANDARD && !key.is_empty() && KINDS.iter().any(|k| k.name == kind) => {
+                groups.entry((standard, kind)).or_default().push((key, item.clone()));
+            }
+            _ => kept.push(entry),
+        }
+    }
+    for ((standard, kind), entries) in groups {
+        let stems: BTreeSet<String> = entries.iter().map(|(key, _)| stem_of(key)).collect();
+        if stems.len() != entries.len() || !is_file(&format!("{DIR}/{standard}/{kind}/{}.json", stem_of(&entries[0].0))) {
+            kept.extend(entries.into_iter().map(|(key, item)| json_item(&standard, &kind, &key, item)));
+            continue;
+        }
+        for (key, item) in entries {
+            files.insert(format!("{DIR}/{standard}/{kind}/{}.json", stem_of(&key)), line(&envelope_in(&standard, &kind, &key, item))?);
+        }
+    }
+    if !kept.is_empty() {
+        standards.insert("items".into(), Value::Array(kept));
+    }
+    let raw = (!standards.is_empty()).then(|| serde_json::value::to_raw_value(&standards)).transpose().map_err(|e| e.to_string())?;
+    match raw {
+        Some(raw) => project.insert("standards".into(), raw),
+        None => project.remove("standards"),
+    };
+    fields.insert("project".into(), serde_json::value::to_raw_value(&project).map_err(|e| e.to_string())?);
+    files.insert(storage::INDEX.into(), line(&fields)?);
+    Ok(())
+}
+
+fn json_item(standard: &str, kind: &str, key: &str, item: Value) -> Value {
+    serde_json::json!({ "standard": standard, "kind": kind, "key": key, "item": item })
+}
+
+/// Puts the items of the standards beside General into `standards.items` of the index, after those it
+/// holds, in the order of standard, kind and key.
+fn restore_standards(files: &mut Files, library: &Files) -> Result<(), String> {
+    let mut found: Vec<Value> = Vec::new();
+    for (path, content) in library.range(format!("{DIR}/")..).take_while(|(p, _)| p.starts_with(&format!("{DIR}/"))) {
+        let Some((standard, kind, Some(_))) = parts(path).filter(|(standard, ..)| *standard != STANDARD) else { continue };
+        let invalid = |why: String| tr_fmt!("Not a valid project file: {}", format!("{path}: {why}"));
+        // A file that is no envelope is not ours: it stays where it is, as before standards had folders.
+        let Ok(envelope) = serde_json::from_slice::<Envelope>(&plain(content)) else { continue };
+        if envelope.format > VERSION {
+            return Err(invalid(format!("format {}", envelope.format)));
+        }
+        found.push(json_item(standard, kind, &envelope.key, envelope.item));
+    }
+    if found.is_empty() {
+        return Ok(());
+    }
+    let mut fields = read_fields(files, storage::INDEX)?.unwrap_or_default();
+    let mut project = fields.get("project").and_then(|raw| serde_json::from_str::<Fields>(raw.get()).ok()).unwrap_or_default();
+    let mut standards = project.get("standards").and_then(|raw| serde_json::from_str::<serde_json::Map<String, Value>>(raw.get()).ok()).unwrap_or_default();
+    if let Some(Value::Array(list)) = standards.remove("items") {
+        found.extend(list);
+    }
+    let at = |v: &Value| ["standard", "kind", "key"].map(|n| v.get(n).and_then(Value::as_str).unwrap_or_default().to_string());
+    found.sort_by_key(at);
+    standards.insert("items".into(), Value::Array(found));
+    project.insert("standards".into(), serde_json::value::to_raw_value(&standards).map_err(|e| e.to_string())?);
+    fields.insert("project".into(), serde_json::value::to_raw_value(&project).map_err(|e| e.to_string())?);
+    files.insert(storage::INDEX.into(), line(&fields)?);
+    Ok(())
 }
 
 /// A UUIDv7 text: 48 bits of Unix milliseconds `ms`, then the random bits `a` and `b`.
@@ -316,7 +420,9 @@ pub fn removals(removed: &BTreeSet<String>) -> BTreeSet<String> {
 /// longer hold.
 pub fn stale<'a>(files: &Files, changed: &Files, removed: &BTreeSet<String>, known: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
     let forms: Vec<&Kind> = KINDS.iter().filter(|k| k.record().is_some_and(|file| changed.contains_key(file) || removed.contains(file))).collect();
-    known.filter(|rel| !files.contains_key(*rel) && forms.iter().any(|k| rel.starts_with(&item_dir(k)) || **rel == order_path(k))).cloned().collect()
+    // The items of the other standards are in the index: when it changed, the files it no longer yields are stale.
+    let standards = changed.contains_key(storage::INDEX) || removed.contains(storage::INDEX);
+    known.filter(|rel| !files.contains_key(*rel) && (forms.iter().any(|k| rel.starts_with(&item_dir(k)) || **rel == order_path(k)) || (standards && is_standard_file(rel)))).cloned().collect()
 }
 
 /// Sets `field` of the object `at` names in the whole-file record `file` (a new record when there is none).
@@ -336,6 +442,7 @@ fn put_field(files: &mut Files, file: &str, at: &[&str], field: &str, value: Box
 /// the split format, which `storage::join` reads. Items of the same stem replace
 /// those of `data/`; the order of a kind replaces its order.
 pub fn restore(files: &mut Files, library: &Files) -> Result<(), String> {
+    restore_standards(files, library)?;
     for kind in &KINDS {
         let dir = item_dir(kind);
         let mut items: Vec<(String, Envelope)> = Vec::new();

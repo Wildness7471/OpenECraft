@@ -207,3 +207,31 @@ fn bench_edit_against_the_legacy_build() {
     legacy(&prj);
     println!("legacy, any edit (no warm scans): {:?}", t.elapsed());
 }
+
+#[test]
+fn a_symbol_only_a_standard_has_is_scanned_with_its_pins_and_follows_the_list() {
+    use crate::model::symlib::{UserPin, UserSymbol};
+    let coil = |name: &str, pins: usize| UserSymbol {
+        key: "user:coil".into(),
+        name: name.into(),
+        pins: (0..pins).map(|i| UserPin { pos: p(0.0, 10.0 * i as f32), label: i.to_string(), internal: false }).collect(),
+        ..Default::default()
+    };
+    let mut prj = crate::sample::demo_project();
+    let page = schematic(&prj);
+    let id = prj.new_id();
+    prj.pages[page].symbols.push(crate::model::SymbolInst { id, sym: "user:coil".into(), pos: p(400.0, 300.0), label: "K9".into(), pins: vec!["0".into(), "1".into(), "2".into()], ..Default::default() });
+    for (standard, pins) in [("acme", 2), ("nfpa", 3)] {
+        prj.standards.add_item(standard, "symbol", "user:coil", serde_json::to_value(coil(standard, pins)).unwrap()).unwrap();
+    }
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "no list: the symbol has no definition");
+    assert!(!queried(&mut q, &prj).0.pin_net.contains_key(&(id, 0)));
+    prj.standards.set_order(&["acme".to_string(), "nfpa".to_string()]).unwrap();
+    assert_same(&prj, &mut q, "acme");
+    let nl = queried(&mut q, &prj).0;
+    assert!(nl.pin_net.contains_key(&(id, 1)) && !nl.pin_net.contains_key(&(id, 2)), "two pins");
+    prj.standards.set_order(&["nfpa".to_string(), "acme".to_string()]).unwrap();
+    assert_same(&prj, &mut q, "nfpa");
+    assert!(queried(&mut q, &prj).0.pin_net.contains_key(&(id, 2)), "three pins after the list changed");
+}

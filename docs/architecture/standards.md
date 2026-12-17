@@ -157,8 +157,20 @@ Public descriptions only; the exact content of each is **not confirmed**.
   it, the command `set_page_tree` in `crates/openecraft-api/src/builtin/structure.rs` sets it, and PDF bookmarks follow
   it (`pdf.rs`).
 - **Symbol sets.** `crates/openecraft-core/src/symbols.rs` holds IEC, NFPA, GB / GOST / JIS, fluid power, P&ID and
-  single-line sets as built-in libraries. The ordered list of standards and its resolving, described above, is the
-  target and is not built.
+  single-line sets as built-in libraries. The ordered list of standards and its resolving, described above, are
+  `Project::standards` (`crates/openecraft-core/src/standards.rs`, roadmap 3.6): the list, the list a kind may have of its
+  own, pins by object id and the items of every standard beside General, with one resolver (`Standards::resolve`,
+  cached by kind and key until the list or an item changes) that every kind uses. General is the project's own fields
+  and the built-in items, always last. Lookups routed through it: user symbols (`SymbolCache::table_for`), title
+  blocks (`forms::find`), plot frames (`frame::find`), report schemes and report forms (`forms::report_form`), property
+  arrangements (`props::scheme`), function definitions (`functions::get`), panel macros (`panel::all_macros`) and page
+  templates (`page_templates::all`), with the lists to pick from (`names`, `scheme_names`, `Project::user_symbols`); the
+  netlist and the analysis shape read the symbols a standard wins; the other kinds (part, property, table, rule set,
+  layer, plot style, dictionary entry) resolve (`Standards::resolve`) but their lookups still read General only, and the
+  check does not list them (`standards::ROUTED`). The check `standards` lists the items
+  taken from a standard further down the list; commands `list_standards`, `set_standards`, `pin_standard`,
+  `unpin_standard`; the editor edits the list under Settings > Standards. The drawing of a pinned symbol does not
+  follow the pin yet (`Standards::resolve_for` does), and the manifest's `standards` field is not written from the list.
 - **Rules.** `crates/openecraft-core/src/rules.rs` has the rule set `iec60204-1`; the user documentation also names
   IEC 61439-1 and UL 508A / NFPA 79 rule sets (`docs/features/calculations.md`; not verified in code).
 

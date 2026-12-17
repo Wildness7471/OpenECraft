@@ -210,7 +210,7 @@ pub fn listed_user_symbols(prj: &Project, db: &PartsDb) -> Vec<SymbolRef> {
         .filter_map(|v| v["symbol"]["key"].as_str())
         .collect();
     let mut families = std::collections::BTreeMap::new();
-    for sym in prj.symbols.iter().filter(|s| !represented.contains(s.key.as_str())) {
+    for sym in prj.user_symbols().filter(|s| !represented.contains(s.key.as_str())) {
         if let Some(c) = &sym.plc_channel {
             let first = families.entry(c.family.as_str()).or_insert((c.index, &sym.key));
             if c.index < first.0 {
@@ -219,8 +219,7 @@ pub fn listed_user_symbols(prj: &Project, db: &PartsDb) -> Vec<SymbolRef> {
         }
     }
     let mut v: Vec<SymbolRef> = prj
-        .symbols
-        .iter()
+        .user_symbols()
         .filter(|s| {
             if represented.contains(s.key.as_str()) {
                 return false;
