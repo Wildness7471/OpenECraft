@@ -5,7 +5,7 @@ follow-ups of 1.21 (merged). Since 2026-12-03 it owns the JSON store: 3.24, the 
 3.25a, 3.26, 3.3 with 3.27, 3.14 ([README](README.md#json-store-only-decision-018)). When blocked it takes phase-3 items on files and sharing that no
 open pull request claims. Pull requests go into `arch/next`, titled `[C] <item>: <title>`.
 
-State on 2026-12-16: running. Order: 3.6 PR 2, 3.26 PR 1 to 6, 3.14, 3.7, 3.10. 3.26 is not blocked: #106, #107 and #112 of 2.3 are merged and `Op::Legacy` is gone; what stays of 2.3 (`legacy_mut`, `legacy_writes.txt`) still makes typed steps through `engine::diff`.
+State on 2026-12-16: paused at a stopping point (maintainer's request), nothing in flight. #152 to #155 are claims without code. Order when resumed: 3.6 PR 2, 3.26 PR 1 to 6, 3.14, 3.7, 3.10. 3.26 is not blocked: #106, #107 and #112 of 2.3 are merged and `Op::Legacy` is gone; what stays of 2.3 (`legacy_mut`, `legacy_writes.txt`) still makes typed steps through `engine::diff`.
 
 ## Items
 
@@ -44,8 +44,8 @@ State on 2026-12-16: running. Order: 3.6 PR 2, 3.26 PR 1 to 6, 3.14, 3.7, 3.10. 
 | 3.3 | #148 | `feat/pages-on-demand` | Merged (train C, 2026-12-15). Model and folder part: `load_lazy`, per-page graphics state, `load_graphics`, loaded-page counter (5,000 pages: test at model level). Save keeps graphics and documents of unloaded pages; an unloaded page given new graphics is an error. A lazy cache hit skips the daily backup. No front end calls it yet (no changelog) |
 | 3.3 PR 2 | #149 | `feat/pages-on-demand-2` | Merged (train C, 2026-12-15). Editor and CLI open folders lazily; canvas, exports (`load_graphics_for_export`), print, Save as and CLI / MCP tools load the pages they read. Review fixed: a broken graphics file blocked Open, New and Close (editor and MCP), an error posted every frame. Left: recovery copy and unloaded marks not checked |
 | 3.13 | #150 | `feat/library-hashes` | Merged (train C, 2026-12-15). Content hash and revisions per library item in `history/library/<day>.jsonl` (`merge=union`), removals recorded; `library_sync` skips older copies and items removed here; command shows hash and revisions. Left: no editor pane for items, parts sync untested, `append_history` race between two processes, 3.15 / 3.26 take the lines over |
-| 3.6 | #151 | `feat/standards` | Reviewed, queued at df62de1b. Ordered list, one resolver for 9 kinds (`ROUTED`), standards in netlist and analysis shape, history per standard, check, commands, settings field. Done-when not met yet: pins are stored but not read by drawing, index or netlist; part, property, table, rule_set, layer, plot_style and dictionary_entry still read General only. Not benchmarked |
-| 3.6 PR 2 | #155 | `feat/standards-2` | Claimed; builds after #151: pins in drawing, index and netlist, the other 7 kinds, a command that adds an item to a standard, translated docs, drawing speed measured |
+| 3.6 | #151 | `feat/standards` | Merged (arch/next `8e94105c`). Ordered list, one resolver for 9 kinds (`ROUTED`), standards in netlist and analysis shape, history per standard, check, commands, settings field. Done-when not met yet: pins are stored but not read by drawing, index or netlist; part, property, table, rule_set, layer, plot_style and dictionary_entry still read General only. Not benchmarked |
+| 3.6 PR 2 | #155 | `feat/standards-2` | Claimed, not started: pins in drawing, index and netlist, the other 7 kinds, a command that adds an item to a standard, translated docs, drawing speed measured |
 | 3.26 PR 1 | #154 | `feat/journal-writer` | Claimed; builds after 3.6 PR 2 |
 | 3.7 | #152 | `feat/item-numbers` | Claimed; builds after 3.26 |
 | 3.10 | #153 | `feat/parts-as-files` | Claimed; builds after 3.7 |
