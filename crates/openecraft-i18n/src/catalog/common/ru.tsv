@@ -78,6 +78,7 @@ Clearance top	Зазор сверху
 Clearances	Зазоры
 Client	Заказчик
 Close	Закрыть
+Code	Код
 Coding: {}	Кодировка: {}
 Coil voltage	Напряжение катушки
 Collision class	Класс коллизий
@@ -98,6 +99,9 @@ Connection points	Точки подключения
 Connections	Соединения
 Connector	Разъём
 Contact voltage UB (V)	Напряжение прикосновения UB (В)
+Contactor	Контактор
+Control	Управление
+Control voltage	Напряжение управления
 Controller	Контроллер
 Cooling	Охлаждение
 Copper	Медь
@@ -135,14 +139,17 @@ Device connection box three-phase	Соединительная коробка д
 Device connection point	Точка подключения устройства
 Device description	Описание устройства
 Device tag	Обозначение устройства
+Device tag of the board (default: the next free one)	Обозначение устройства платы (по умолчанию: следующее свободное)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Устройство, к которому идёт заземляющий проводник конструкции (шина заземления или уравнивания потенциалов); пусто: нет
 Device {}	Устройство {}
 Devices	Устройства
+Diameter (mm)	Диаметр (мм)
 Dimensions	Размеры
 Direction	Направление
 Discard	Отменить
 Discard changes	Отменить изменения
 Display	Отображение
+Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none	Вид документа (&) листа, например EFS (коды: list_structure); пусто: нет
 Documentation	Документация
 Documents	Документы
 Done	Выполнено
@@ -161,6 +168,7 @@ Editor	Редактор
 Electrical separation	Электрическое разделение
 Electro-fluid cross reference	Перекрёстные ссылки электрика – гидропневматика
 Email	Эл. почта
+Emergency stop	Аварийный останов
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Пусто: значение по умолчанию. Задайте другие значения там, где издание стандарта, по которому проверяется установка, отличается.
 Enclosure	Корпус
 Enclosures	Корпуса
@@ -195,6 +203,7 @@ Fluid device	Устройство гидропневматики
 Fluid device groups	Группы устройств гидропневматики
 Fluid netlist	Список цепей гидропневматики
 Format	Формат
+Frequency converter	Преобразователь частоты
 From	От
 Function	Функция
 Function (=)	Функциональное назначение (=)
@@ -229,6 +238,7 @@ Image	Изображение
 Import	Импорт
 Incomplete	Не завершено
 Input	Вход
+Insert after this page (default: at the end)	Вставить после этого листа (по умолчанию: в конец)
 Inspection and test report	Протокол осмотра и испытаний
 Inspector	Проверяющий
 Installation	Установка
@@ -308,6 +318,7 @@ Module	Модуль
 Modules	Модули
 Modules in series	Модули последовательно
 Modules side by side in a row	Модули рядом в ряду
+Motor protection switch	Автомат защиты двигателя
 Mounted	Смонтировано
 Mounting	Монтаж
 Mounting data	Монтажные данные
@@ -356,6 +367,7 @@ No such PV array	Нет такого фотоэлектрического пол
 No such page	Такого листа нет
 No such section	Нет такого раздела
 No symbol with id {}	Нет символа с ID {}
+No terminal {} on strip {}	Нет клеммы {} на колодке {}
 No title block of the project named {}	Нет основной надписи проекта с именем {}
 Nominal size	Условный проход
 Not OK	Не OK
@@ -394,6 +406,8 @@ PCT loop overview	Обзор контуров КИПиА
 PELV	ЗСНН
 PL	PL
 PLC	ПЛК
+PLC address {} used on several cards: {}	Адрес ПЛК {} используется на нескольких платах: {}
+PLC address {} used {} times on card {}	Адрес ПЛК {} используется {} раз на плате {}
 PLC card	Плата ПЛК
 PV array	Фотоэлектрическое поле
 PVC (70 °C)	ПВХ (70 °C)
@@ -418,7 +432,6 @@ Part number already exists	Номер изделия уже существует
 Part {}	Изделие {}
 Parts	Изделия
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Изделия (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
-Parts import failed: {}	Ошибка импорта изделий: {}
 Passed	Пройдено
 Password	Пароль
 Phase sequence	Чередование фаз
@@ -456,6 +469,7 @@ Previous page	Предыдущий лист
 Price	Цена
 Price unit	Единица цены
 Privacy	Конфиденциальность
+Problems	Проблемы
 Process engineering	Технология процессов
 Product group	Группа продуктов
 Product subgroup	Подгруппа продуктов
@@ -476,6 +490,7 @@ Protection	Защита
 Protective conductor (Ω)	Защитный проводник (Ом)
 Protective device	Защитное устройство
 Protective measure	Мера защиты
+Pump	Насос
 Quantity	Количество
 Quantity (default 1)	Количество (по умолчанию 1)
 Quantity unit	Единица количества
@@ -488,11 +503,13 @@ Rail	Рейка
 Range	Диапазон
 Rated current	Номинальный ток
 Rated power	Номинальная мощность
+Rated voltage	Номинальное напряжение
 Rear wall	Задняя стенка
 Reason for the test	Причина испытания
 Rectangle	Прямоугольник
 Rectangular	Прямоугольный
 Redo	Повторить
+References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Обозначения (J1) или префиксы обозначений (J) компонентов, контакты которых становятся точками подключения, через запятую (по умолчанию: разъёмы)
 Refresh	Обновить
 Register entry	Запись в реестре
 Reject	Отклонить
@@ -504,6 +521,7 @@ Remark	Примечание
 Remove	Удалить
 Remove from favorites	Удалить из избранного
 Remove the boundary	Удалить границу
+Remove the level	Удалить уровень
 Remove the lightning protection system	Удалить молниезащиту
 Remove the reference point	Удалить опорную точку
 Repair	Ремонт
@@ -575,6 +593,7 @@ Signed in as {} ({})	Вход выполнен как {} ({})
 Signed out	Выход выполнен
 Signing in…	Вход…
 Single-line / multi-line	Однолинейная / многолинейная
+Single-line diagram	Однолинейная схема
 Site	Участок
 Site plan	Генплан
 Size	Размер
@@ -582,10 +601,13 @@ Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
 Source	Источник
+Standard	Стандарт
 Start	Начало
+Start page	Начальная страница
 Started	Начато
 State	Состояние
 Status	Состояние
+Stop	Стоп
 String	Цепочка
 Strip	Зачистка
 Structure	Структура
@@ -603,9 +625,12 @@ Symbols	Символы
 System	Система
 T-junction	Т-образный узел
 Tables	Таблицы
+Tag	Обозначение
+Technical characteristics	Технические характеристики
 Technical data	Технические данные
 Terminal	Клемма
 Terminal diagram	Схема клемм
+Terminal level	Ярус клеммы
 Terminal number	Номер клеммы
 Terminal strip	Клеммная колодка
 Terminal strips	Клеммные колодки

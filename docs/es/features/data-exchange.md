@@ -1,6 +1,6 @@
 # Salida e intercambio de datos
 
-Exportaciones PDF, DXF / DWG, SVG y 3D, importación DXF / DWG, la capa de integración empresarial (ERP, PDM, PLM, ECAD, MCAD, compras, máquinas de cableado) y Autodesk Vault.
+Exportaciones PDF, DXF / DWG, SVG y 3D, importación DXF / DWG, la capa de integración empresarial (ERP, PDM, PLM, ECAD, MCAD, compras, máquinas de cableado), el intercambio con KiCad y FreeCAD, los proyectos de Elektroplanung y Autodesk Vault.
 
 ## Salida / intercambio de datos
 
@@ -65,6 +65,139 @@ modificados en ambos lados desde entonces se notifican como conflictos y los val
 el otro sistema dejó sin cambios nunca sobrescriben las ediciones locales. Un archivo de
 intercambio neutro (`openecraft.exchange/1`, JSON) lo contiene todo para los sistemas sin
 conector; el registro de intercambio se conserva en el proyecto.
+
+## KiCad y FreeCAD
+
+OpenECraft intercambia datos con las herramientas libres de diseño de placas, [KiCad](https://www.kicad.org),
+y de diseño mecánico, [FreeCAD](https://www.freecad.org), en sus propios formatos de archivo.
+
+| Qué | Sentido | Cómo |
+| --- | --- | --- |
+| Una placa como dispositivo | KiCad → OpenECraft | *Archivo › Importación › Importar placa de KiCad como dispositivo…* lee la lista de redes de la placa (`.net`) |
+| Un circuito para una placa | OpenECraft → KiCad | *Archivo › Exportación*, *Lista de redes de KiCad*; en el editor de placas de KiCad *Archivo › Importar › Lista de redes* |
+| Símbolos | ambos | *Archivo › Exportación*, *Biblioteca de símbolos de KiCad*; *Importar biblioteca de símbolos…* lee `.kicad_sym` |
+| Números de artículo y descripciones | KiCad → OpenECraft | conector *KiCad* de la integración empresarial: una lista de redes o una lista de materiales (CSV) |
+| El diseño de armario en 3D | OpenECraft → FreeCAD | *Archivo › Exportación*, *Diseño de armario en 3D para FreeCAD*: una macro que construye el diseño |
+| Posiciones de los dispositivos | FreeCAD → OpenECraft | conector *FreeCAD* de la integración empresarial: el documento guardado en FreeCAD (`.FCStd`) |
+| Modelos 3D de artículos y placas | KiCad, FreeCAD → OpenECraft | archivos STEP como modelo 3D de un artículo |
+| Dibujos | ambos | DXF |
+
+**Una placa diseñada en KiCad como dispositivo.** Escriba la lista de redes en el
+editor de esquemas de KiCad (*Archivo › Exportar › Lista de redes…*, formato KiCad, o
+`kicad-cli sch export netlist`). *Importar placa de KiCad como dispositivo…* añade una
+página de esquema con una caja de dispositivo para la placa y un punto de conexión
+del dispositivo por cada pin de sus conectores (`J1.1`, `J1.2` …), con la red de la
+placa escrita en cada pin (`+24V`, `IN1`). La placa se cablea entonces como cualquier
+otro dispositivo y aparece en las listas de conexiones, los planos de cables y la
+lista de materiales. Los conectores son los componentes con las referencias J, P, X,
+CN, CON, TB o XS y los de las bibliotecas *Connector* y *TerminalBlock* de KiCad, sin
+los puntos de prueba (TP) ni los puentes (JP); una
+placa con muchos pines continúa en más cajas y páginas. La placa recibe un artículo
+(`PCB.<nombre>`) con el título, la empresa y la revisión del cajetín y la lista de sus
+componentes. La herramienta `import_kicad` de la línea de comandos y del servidor MCP
+toma además el archivo de placa (`.kicad_pcb`), cuyo contorno en la capa `Edge.Cuts`
+da el tamaño del artículo, el identificador del equipo y los componentes cuyos pines
+son las conexiones. El modelo 3D de la placa es el archivo STEP que escribe KiCad
+(*Archivo › Exportar › STEP*, `kicad-cli pcb export step`), asignado al artículo como
+cualquier modelo.
+
+**El circuito como lista de redes de KiCad.** Cada dispositivo con conexiones
+eléctricas es un componente (referencia: el identificador del equipo, valor: el
+número de tipo de su artículo, campos *Part number*, *Manufacturer* y
+*Order number*), cada potencial una red de puntos de conexión. Las huellas se asignan
+en KiCad; sus pads se llaman como los puntos de conexión (`A1`, `13`). Los
+componentes conservan su identidad de una exportación a otra, de modo que el editor
+de placas actualiza un diseño en lugar de empezar de nuevo. Una lista de redes o una
+lista de materiales (CSV con la columna *Reference*) que vuelve de KiCad asigna
+números de artículo y descripciones mediante el conector *KiCad*, como lista de
+cambios para revisar.
+
+**Símbolos.** La exportación escribe los símbolos colocados en el proyecto y sus
+símbolos de usuario (con el parámetro `all` toda la biblioteca) como biblioteca de
+símbolos de KiCad: 4 mm aquí son 2,54 mm (100 mil) allí, de modo que los puntos de
+conexión quedan en la rejilla de KiCad. Un archivo `.kicad_sym` se lee como símbolos
+de usuario en una biblioteca con el nombre del archivo, 1,27 mm (50 mil) allí
+como 4 mm aquí: un símbolo por unidad
+(`LM358 A`, `LM358 B`), los nombres de los pines dentro, los símbolos derivados con
+el dibujo de su padre, los símbolos de alimentación como potenciales. Leer de nuevo
+una biblioteca reemplaza sus símbolos.
+
+**El diseño de armario en FreeCAD.** La exportación es una macro: ejecutada en
+FreeCAD (*Macro › Macros…*), construye un documento con un contenedor de pieza por
+armario y un objeto por componente, carril, canaleta y dispositivo, con los
+identificadores de equipo como nombres, en forma de sólidos (los objetos con
+muchísimos triángulos siguen siendo mallas; dos ajustes al principio de la macro lo
+deciden). Cada dispositivo lleva su identificador, número de artículo, armario, cara
+de montaje y lugar como propiedades del grupo *OpenECraft*. Mueva los dispositivos en
+FreeCAD, guarde el documento y lea el archivo `.FCStd` con el conector *FreeCAD*: las
+posiciones vuelven como lista de cambios, con la detección de conflictos de todo
+conector. Los modelos diseñados en FreeCAD se asignan a los artículos como archivos
+STEP.
+
+```bash
+openecraft-cli -p plant.oec import_kicad --path relay-io.net --board relay-io.kicad_pcb
+openecraft-cli -p plant.oec import_kicad --path Device.kicad_sym
+openecraft-cli -p plant.oec export --format kicad_netlist --path plant.net
+openecraft-cli -p plant.oec export --format kicad_symbols --path plant.kicad_sym
+openecraft-cli -p plant.oec integration_export --connector freecad --path plant.FCMacro
+openecraft-cli -p plant.oec integration_import --connector freecad --path plant.FCStd --apply
+```
+
+## Proyectos de Elektroplanung
+
+Los proyectos del programa gratuito *Elektroplanung* (`.epr`) se abren como un proyecto
+propio: *Archivo › Importación › Importar proyecto de otro programa…*, *Archivo › Abrir* o
+`import_project` en la línea de comandos. No hace falta nada del programa antiguo: el
+archivo contiene sus símbolos, y cada uno de los que se usan se convierte en un símbolo
+del proyecto con su dibujo y sus puntos de conexión (biblioteca *Elektroplanung*), en la
+variante y con las opciones del símbolo colocado.
+
+| En el archivo | En el proyecto |
+| --- | --- |
+| Instalación | función (`=`) de sus páginas; una sola instalación sin designación no la necesita |
+| Hoja de esquema | página de esquema (A4, tantas columnas como caminos de corriente tiene la instalación) con su lugar (`+`) |
+| Portada, índice, referencias cruzadas, plano de bornes, resumen de fusibles, lista de artículos | portada y páginas de informe, rellenadas por OpenECraft: las referencias cruzadas como lista de dispositivos, el resumen de fusibles como informe *Resumen de fusibles* |
+| Cajetín | cajetín de las páginas con las mismas líneas, textos y marcadores; creado, modificado, autor, número de plano, propietario y cliente son propiedades del proyecto y de sus páginas |
+| Símbolo colocado | símbolo del proyecto con identificador, texto de función, valor (*Características técnicas*) y artículo |
+| Contacto con el identificador de una bobina o de otro dispositivo | función auxiliar de ese dispositivo, listada en su espejo de contactos |
+| Cable, barra | cables; una barra nombra su potencial |
+| Borne | borne de su regleta; los bornes con el mismo número pasan a ser los niveles de un borne |
+| Referencia a otra hoja | punto de interrupción donde un cable o una barra termina en ella, con el mismo nombre que la referencia de la otra hoja que apunta de vuelta; si no una nota |
+| Línea, rectángulo, círculo, curva, texto, tabla, imagen | gráficos, textos e imágenes de la página |
+
+Los cables se unen donde el archivo nombra una conexión, no donde se tocan por casualidad:
+las páginas quedan en *Exigir uniones explícitas*. El archivo no dice qué referencia de
+la otra hoja continúa un cable: dos referencias se unen cuando sus textos nombran el
+camino de corriente de la otra (`2.1` y `1.8`), si no en su orden desde arriba. Una hoja
+cuyo dibujo es mayor que el área de dibujo de su página se reduce si la importación lo
+pide (*Reducir las hojas … para que quepan* en el diálogo de la importación, `fit=true`
+en la línea de comandos). El diálogo dice cuántas hojas no caben y nombra cada una con
+lo que su dibujo sobrepasa el área de dibujo, en porcentaje del área;
+`import_project --inspect` dice lo mismo en la línea de comandos sin importar. Los
+textos del cajetín quedan en el centro de sus campos, tan grandes como el campo lo
+permite. Tras la importación, un mensaje indica lo que el archivo
+contiene y el proyecto no, por ejemplo las referencias unidas por su orden o que no
+encontraron otro extremo. El formato de archivo se describe en `docs/epr-format.md` del
+repositorio.
+
+**Planos como salas** (*Construir los planos … en el espacio de montaje* en el diálogo
+de la importación, `rooms=true` en la línea de comandos): una hoja sin cables cuyo dibujo
+encierra salas con nombre y aparatos dentro pasa a ser un nivel de un edificio en el
+espacio de montaje, un edificio por instalación con las hojas como niveles de abajo
+arriba. Las líneas y los rectángulos son las paredes, un texto dentro da nombre a la
+sala, una curva junto a una pared es el giro de una puerta, y dos extremos de pared
+enfrentados son una abertura. Los símbolos de la hoja quedan en sus salas como artículos
+de la instalación de salas, con sus identificadores: tomas, interruptores y termostatos
+en la pared más cercana, luminarias de techo y detectores de humo en el techo; un símbolo
+sin artículo de su tipo figura allí como caja de conexión de aparato. La página de la
+hoja pasa a ser la página de plano de instalación de su nivel. Se dibuja a partir de las
+salas, de modo que una pared, puerta o aparato movido en el espacio de montaje también se
+mueve en la página, y lo que se arrastra en la página se mueve en el espacio de montaje. La escala es la que dice un texto de la
+hoja (`M 1:50`), si no 1 : 50, o `plan_scale`. Las paredes oblicuas reciben esquinas en
+ángulo recto, y lo que la hoja dibuja junto a sus salas (leyendas, notas) no se importa.
+Una puerta o pared dibujada hasta a un milímetro de su pared se coloca sobre ella. El
+diálogo de la importación dice cuántas hojas son planos y cuántas salas, puertas y
+aparatos contiene cada una.
 
 ## Autodesk Vault
 

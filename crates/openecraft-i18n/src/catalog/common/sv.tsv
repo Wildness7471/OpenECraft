@@ -78,6 +78,7 @@ Clearance top	Avstånd uppåt
 Clearances	Avstånd
 Client	Beställare
 Close	Stäng
+Code	Kod
 Coding: {}	Kodning: {}
 Coil voltage	Spolspänning
 Collision class	Kollisionsklass
@@ -98,6 +99,9 @@ Connection points	Anslutningspunkter
 Connections	Förbindelser
 Connector	Kontaktdon
 Contact voltage UB (V)	Beröringsspänning UB (V)
+Contactor	Kontaktor
+Control	Styrning
+Control voltage	Manöverspänning
 Controller	Styrenhet
 Cooling	Kylning
 Copper	Koppar
@@ -135,14 +139,17 @@ Device connection box three-phase	Apparatanslutningsdosa trefas
 Device connection point	Apparatanslutningspunkt
 Device description	Enhetsbeskrivning
 Device tag	Apparatbeteckning
+Device tag of the board (default: the next free one)	Kretskortets apparatbeteckning (standard: nästa lediga)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat som stativets jordledare går till (jordnings- eller potentialutjämningsskena); tom: ingen
 Device {}	Apparat {}
 Devices	Apparater
+Diameter (mm)	Diameter (mm)
 Dimensions	Mått
 Direction	Riktning
 Discard	Ignorera
 Discard changes	Släng ändringarna
 Display	Visning
+Document kind (&) of the page, e.g. EFS (codes: list_structure); empty: none	Sidans dokumentslag (&), t.ex. EFS (koder: list_structure); tomt: inget
 Documentation	Dokumentation
 Documents	Dokument
 Done	Klar
@@ -161,6 +168,7 @@ Editor	Redigerare
 Electrical separation	Elektrisk separation
 Electro-fluid cross reference	Elektro-fluid-korsreferens
 Email	E-post
+Emergency stop	Nödstopp
 Empty: the default. Set other values where the edition of the standard the installation is verified against differs.	Tom: standardvärdet. Ange andra värden där utgåvan av standarden som installationen kontrolleras mot avviker.
 Enclosure	Kapsling
 Enclosures	Kapslingar
@@ -195,6 +203,7 @@ Fluid device	Fluidapparat
 Fluid device groups	Fluidapparatgrupper
 Fluid netlist	Fluidnätlista
 Format	Format
+Frequency converter	Frekvensomriktare
 From	Från
 Function	Funktion
 Function (=)	Funktion (=)
@@ -229,6 +238,7 @@ Image	Bild
 Import	Import
 Incomplete	Ofullständig
 Input	Ingång
+Insert after this page (default: at the end)	Infoga efter den här sidan (standard: i slutet)
 Inspection and test report	Besiktnings- och provningsprotokoll
 Inspector	Besiktningsman
 Installation	Uppställning
@@ -308,6 +318,7 @@ Module	Modul
 Modules	Moduler
 Modules in series	Moduler i serie
 Modules side by side in a row	Moduler bredvid varandra i en rad
+Motor protection switch	Motorskyddsbrytare
 Mounted	Monterad
 Mounting	Montering
 Mounting data	Monteringsdata
@@ -356,6 +367,7 @@ No such PV array	Inget sådant solcellsfält
 No such page	Sidan finns inte
 No such section	Avsnittet finns inte
 No symbol with id {}	Ingen symbol med ID {}
+No terminal {} on strip {}	Ingen plint {} på plintraden {}
 No title block of the project named {}	Ingen namnruta i projektet med namnet {}
 Nominal size	Nominell storlek
 Not OK	Inte OK
@@ -394,6 +406,8 @@ PCT loop overview	Översikt över instrumentslingor
 PELV	PELV
 PL	PL
 PLC	PLC
+PLC address {} used on several cards: {}	PLC-adress {} används på flera kort: {}
+PLC address {} used {} times on card {}	PLC-adress {} används {} gånger på kort {}
 PLC card	PLC-kort
 PV array	Solcellsfält
 PVC (70 °C)	PVC (70 °C)
@@ -418,7 +432,6 @@ Part number already exists	Artikelnumret finns redan
 Part {}	Artikel {}
 Parts	Artiklar
 Parts (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)	Artiklar (CSV, JSON, BMEcat, EPLAN XML, EDZ, ZIP)
-Parts import failed: {}	Artikelimporten misslyckades: {}
 Passed	Godkänd
 Password	Lösenord
 Phase sequence	Fasföljd
@@ -456,6 +469,7 @@ Previous page	Föregående sida
 Price	Pris
 Price unit	Prisenhet
 Privacy	Integritet
+Problems	Problem
 Process engineering	Processteknik
 Product group	Produktgrupp
 Product subgroup	Produktundergrupp
@@ -476,6 +490,7 @@ Protection	Skydd
 Protective conductor (Ω)	Skyddsledare (Ω)
 Protective device	Skyddsdon
 Protective measure	Skyddsåtgärd
+Pump	Pump
 Quantity	Mängd
 Quantity (default 1)	Antal (standard 1)
 Quantity unit	Mängdenhet
@@ -488,11 +503,13 @@ Rail	Skena
 Range	Område
 Rated current	Märkström
 Rated power	Märkeffekt
+Rated voltage	Märkspänning
 Rear wall	Bakvägg
 Reason for the test	Anledning till provningen
 Rectangle	Rektangel
 Rectangular	Rektangulär
 Redo	Gör om
+References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referenser (J1) eller referensprefix (J) för de komponenter vars stift blir anslutningspunkter, åtskilda med kommatecken (standard: kontaktdonen)
 Refresh	Uppdatera
 Register entry	Registrering
 Reject	Avvisa
@@ -504,6 +521,7 @@ Remark	Anmärkning
 Remove	Ta bort
 Remove from favorites	Ta bort från favoriter
 Remove the boundary	Ta bort gränsen
+Remove the level	Ta bort nivån
 Remove the lightning protection system	Ta bort åskskyddet
 Remove the reference point	Ta bort referenspunkten
 Repair	Reparation
@@ -575,6 +593,7 @@ Signed in as {} ({})	Inloggad som {} ({})
 Signed out	Utloggad
 Signing in…	Loggar in…
 Single-line / multi-line	Enlinje / flerlinje
+Single-line diagram	Enlinjeschema
 Site	Tomt
 Site plan	Situationsplan
 Size	Storlek
@@ -582,10 +601,13 @@ Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
+Standard	Standard
 Start	Start
+Start page	Startsida
 Started	Påbörjad
 State	Tillstånd
 Status	Status
+Stop	Stopp
 String	Sträng
 Strip	Avskalning
 Structure	Struktur
@@ -603,9 +625,12 @@ Symbols	Symboler
 System	System
 T-junction	T-stycke
 Tables	Tabeller
+Tag	Beteckning
+Technical characteristics	Tekniska egenskaper
 Technical data	Tekniska data
 Terminal	Plint
 Terminal diagram	Plintschema
+Terminal level	Plintvåning
 Terminal number	Plintnummer
 Terminal strip	Plintrad
 Terminal strips	Plintrader

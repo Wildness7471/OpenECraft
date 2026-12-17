@@ -1,6 +1,6 @@
 # Sorties et échange de données
 
-Exports PDF, DXF / DWG, SVG et 3D, import DXF / DWG, la couche d'intégration d'entreprise (ERP, PDM, PLM, ECAD, MCAD, achats, machines de câblage) et Autodesk Vault.
+Exports PDF, DXF / DWG, SVG et 3D, import DXF / DWG, la couche d'intégration d'entreprise (ERP, PDM, PLM, ECAD, MCAD, achats, machines de câblage), l'échange avec KiCad et FreeCAD, les projets d'Elektroplanung et Autodesk Vault.
 
 ## Sorties / échange de données
 
@@ -68,6 +68,141 @@ des deux côtés depuis lors sont signalées comme conflits et que les valeurs l
 inchangées par l'autre système n'écrasent jamais les modifications locales. Un fichier
 d'échange neutre (`openecraft.exchange/1`, JSON) contient tout pour les systèmes sans
 connecteur ; le journal des échanges est conservé dans le projet.
+
+## KiCad et FreeCAD
+
+OpenECraft échange des données avec les outils libres de conception de circuits imprimés, [KiCad](https://www.kicad.org),
+et de conception mécanique, [FreeCAD](https://www.freecad.org), dans leurs propres formats de fichier.
+
+| Quoi | Sens | Comment |
+| --- | --- | --- |
+| Une carte comme appareil | KiCad → OpenECraft | *Fichier › Import › Importer une carte KiCad comme appareil…* lit la liste d'équipotentielles de la carte (`.net`) |
+| Un circuit pour une carte | OpenECraft → KiCad | *Fichier › Export*, *Liste d'équipotentielles KiCad* ; dans l'éditeur de circuits imprimés de KiCad *Fichier › Importer › Netliste* |
+| Symboles | les deux | *Fichier › Export*, *Bibliothèque de symboles KiCad* ; *Importer une bibliothèque de symboles…* lit `.kicad_sym` |
+| Références et descriptions | KiCad → OpenECraft | connecteur *KiCad* de l'intégration d'entreprise : une liste d'équipotentielles ou une nomenclature (CSV) |
+| L'implantation d'armoire en 3D | OpenECraft → FreeCAD | *Fichier › Export*, *Implantation d'armoire en 3D pour FreeCAD* : une macro qui construit l'implantation |
+| Positions des appareils | FreeCAD → OpenECraft | connecteur *FreeCAD* de l'intégration d'entreprise : le document enregistré dans FreeCAD (`.FCStd`) |
+| Modèles 3D d'articles et de cartes | KiCad, FreeCAD → OpenECraft | fichiers STEP comme modèle 3D d'un article |
+| Dessins | les deux | DXF |
+
+**Une carte conçue dans KiCad comme appareil.** Écrivez la liste d'équipotentielles
+dans l'éditeur de schémas de KiCad (*Fichier › Exporter › Netliste…*, format KiCad,
+ou `kicad-cli sch export netlist`). *Importer une carte KiCad comme appareil…* ajoute
+une page de schéma avec une boîte d'appareil pour la carte et un point de connexion
+d'appareil pour chaque broche de ses connecteurs (`J1.1`, `J1.2` …), l'équipotentielle
+de la carte écrite à chaque broche (`+24V`, `IN1`). La carte se câble alors comme tout
+autre appareil et figure dans les listes de connexions, les plans de câbles et la
+nomenclature. Les connecteurs sont les composants de références J, P, X, CN, CON, TB
+ou XS et ceux des bibliothèques *Connector* et *TerminalBlock* de KiCad, sans les
+points de test (TP) ni les cavaliers (JP) ; une carte à
+nombreuses broches se poursuit sur d'autres boîtes et pages. La carte reçoit un
+article (`PCB.<nom>`) avec le titre, la société et la révision du cartouche et la
+liste de ses composants. L'outil `import_kicad` de la ligne de commande et du serveur
+MCP prend aussi le fichier de carte (`.kicad_pcb`), dont le contour sur la couche
+`Edge.Cuts` donne la taille de l'article, le repère d'appareil et les composants dont
+les broches sont les connexions. Le modèle 3D de la carte est le fichier STEP que
+KiCad écrit (*Fichier › Exporter › STEP*, `kicad-cli pcb export step`), affecté à
+l'article comme tout modèle.
+
+**Le circuit comme liste d'équipotentielles KiCad.** Chaque appareil ayant des
+connexions électriques est un composant (référence : le repère d'appareil, valeur :
+le numéro de type de son article, champs *Part number*, *Manufacturer* et
+*Order number*), chaque potentiel une équipotentielle de points de connexion. Les
+empreintes sont affectées dans KiCad ; leurs pastilles portent le nom des points de
+connexion (`A1`, `13`). Les composants gardent leur identité d'un export à l'autre :
+l'éditeur de circuits imprimés met à jour une implantation au lieu de recommencer.
+Une liste d'équipotentielles ou une nomenclature (CSV avec la colonne *Reference*)
+qui revient de KiCad affecte références et descriptions par le connecteur *KiCad*,
+sous forme de liste de modifications à vérifier.
+
+**Symboles.** L'export écrit les symboles placés dans le projet et ses symboles
+utilisateur (avec le paramètre `all` toute la bibliothèque) comme bibliothèque de
+symboles KiCad : 4 mm ici valent 2,54 mm (100 mil) là-bas, de sorte que les points de
+connexion sont sur la grille de KiCad. Un fichier `.kicad_sym` est lu comme symboles
+utilisateur dans une bibliothèque nommée d'après le fichier, 1,27 mm (50 mil)
+là-bas valant 4 mm ici : un symbole par unité
+(`LM358 A`, `LM358 B`), les noms de broches à l'intérieur, les symboles dérivés avec
+le dessin de leur parent, les symboles d'alimentation comme potentiels. Relire une
+bibliothèque remplace ses symboles.
+
+**L'implantation d'armoire dans FreeCAD.** L'export est une macro : exécutée dans
+FreeCAD (*Macro › Macros…*), elle construit un document avec un conteneur de pièce
+par armoire et un objet par composant, rail, goulotte et appareil, nommés par les
+repères d'appareil, sous forme de solides (les objets à très nombreux triangles
+restent des maillages ; deux réglages en tête de la macro en décident). Chaque
+appareil porte son repère, sa référence, son armoire, sa face de montage et sa place
+comme propriétés du groupe *OpenECraft*. Déplacez les appareils dans FreeCAD,
+enregistrez le document et lisez le fichier `.FCStd` avec le connecteur *FreeCAD* :
+les positions reviennent sous forme de liste de modifications, avec la détection de
+conflits de tout connecteur. Les modèles conçus dans FreeCAD sont affectés aux
+articles comme fichiers STEP.
+
+```bash
+openecraft-cli -p plant.oec import_kicad --path relay-io.net --board relay-io.kicad_pcb
+openecraft-cli -p plant.oec import_kicad --path Device.kicad_sym
+openecraft-cli -p plant.oec export --format kicad_netlist --path plant.net
+openecraft-cli -p plant.oec export --format kicad_symbols --path plant.kicad_sym
+openecraft-cli -p plant.oec integration_export --connector freecad --path plant.FCMacro
+openecraft-cli -p plant.oec integration_import --connector freecad --path plant.FCStd --apply
+```
+
+## Projets d'Elektroplanung
+
+Les projets du logiciel gratuit *Elektroplanung* (`.epr`) s'ouvrent comme un projet à
+part entière : *Fichier › Import › Importer le projet d'un autre programme…*,
+*Fichier › Ouvrir* ou `import_project` en ligne de commande. Rien de l'ancien programme
+n'est nécessaire : le fichier contient ses symboles, et chacun de ceux qui sont utilisés
+devient un symbole du projet avec son dessin et ses points de connexion (bibliothèque
+*Elektroplanung*), dans la variante et avec les options du symbole placé.
+
+| Dans le fichier | Dans le projet |
+| --- | --- |
+| Installation | fonction (`=`) de ses pages ; une seule installation sans repère n'en a pas besoin |
+| Feuille de schéma | page de schéma (A4, autant de colonnes que l'installation a de chemins de courant) avec son lieu (`+`) |
+| Page de garde, sommaire, renvois, plan de bornes, vue d'ensemble des fusibles, liste d'articles | page de garde et pages de rapport, remplies par OpenECraft : les renvois comme liste des appareils, la vue d'ensemble des fusibles comme rapport *Vue d'ensemble des fusibles* |
+| Cartouche | cartouche des pages avec les mêmes lignes, textes et espaces réservés ; création, modification, auteur, numéro de dessin, propriétaire et client sont des propriétés du projet et de ses pages |
+| Symbole placé | symbole du projet avec repère, texte de fonction, valeur (*Caractéristiques techniques*) et article |
+| Contact portant le repère d'une bobine ou d'un autre appareil | fonction auxiliaire de cet appareil, listée dans son miroir de contacts |
+| Fil, barre | fils ; une barre nomme son potentiel |
+| Borne | borne de son bornier ; les bornes de même numéro deviennent les étages d'une borne |
+| Renvoi vers une autre feuille | point d'interruption là où un fil ou une barre s'y termine, avec le même nom que le renvoi de l'autre feuille qui pointe en retour ; sinon une note |
+| Ligne, rectangle, cercle, courbe, texte, tableau, image | graphiques, textes et images de la page |
+
+Les fils sont reliés là où le fichier nomme une connexion, pas là où ils se touchent par
+hasard : les pages sont réglées sur *Exiger des jonctions explicites*. Le fichier ne dit
+pas quel renvoi de l'autre feuille continue un fil : deux renvois sont reliés lorsque
+leurs textes nomment le chemin de courant de l'autre (`2.1` et `1.8`), sinon dans leur
+ordre à partir du haut. Une feuille dont le dessin est plus grand que la zone de dessin
+de sa page est réduite si l'import le demande (*Réduire les feuilles … pour qu'elles y
+tiennent* dans la boîte de dialogue de l'import, `fit=true` en ligne de commande). La boîte de
+dialogue dit combien de feuilles ne tiennent pas et nomme chacune d'elles avec le
+dépassement de son dessin sur la zone de dessin, en pour cent de la zone ;
+`import_project --inspect` dit la même chose en ligne de commande sans importer. Les
+textes du cartouche sont placés au milieu de leurs champs, aussi grands que le champ le
+permet. Après
+l'import, un message indique ce que le fichier contient et que le projet ne contient pas,
+par exemple les renvois reliés d'après leur ordre ou restés sans autre extrémité. Le
+format de fichier est décrit dans `docs/epr-format.md` du dépôt.
+
+**Plans comme salles** (*Construire les plans … dans l'espace de montage* dans la boîte
+de dialogue de l'import, `rooms=true` en ligne de commande) : une feuille sans fils dont
+le dessin entoure des salles nommées contenant des appareils devient un niveau d'un
+bâtiment dans l'espace de montage, un bâtiment par installation avec les feuilles comme
+niveaux de bas en haut. Les lignes et les rectangles sont les murs, un texte à
+l'intérieur nomme la salle, une courbe contre un mur est le débattement d'une porte, et
+deux extrémités de murs qui se font face sont une ouverture. Les symboles de la feuille
+sont posés dans leurs salles comme articles de l'installation des salles, avec leurs
+repères – prises, interrupteurs et thermostats sur le mur le plus proche, plafonniers et
+détecteurs de fumée au plafond ; un symbole sans article de son type y figure comme boîte
+de raccordement d'appareil. La page de la feuille devient la page de plan d'installation
+de son niveau. Elle est dessinée à partir des salles : un mur, une porte ou un appareil
+déplacé dans l'espace de montage se déplace donc aussi sur la page, et ce que l'on fait
+glisser sur la page se déplace dans l'espace de montage. L'échelle est celle qu'indique un texte de la feuille (`M 1:50`),
+sinon 1 : 50, ou `plan_scale`. Les murs en biais reçoivent des angles droits, et ce que
+la feuille dessine à côté de ses salles (légendes, remarques) n'est pas importé. Une
+porte ou un mur dessiné jusqu'à un millimètre à côté de son mur est posé sur celui-ci. La
+boîte de dialogue de l'import dit combien de feuilles sont des plans et combien de
+salles, de portes et d'appareils chacune contient.
 
 ## Autodesk Vault
 
