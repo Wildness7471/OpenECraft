@@ -169,7 +169,7 @@ pub fn builtin_scheme(name: &str) -> Option<&'static Scheme> {
 
 /// A scheme by name: built-in or the project's.
 pub fn scheme<'a>(prj: &'a Project, name: &str) -> Option<&'a Scheme> {
-    builtin_scheme(name).or_else(|| prj.property_db.schemes.iter().find(|s| s.name == name))
+    prj.standards.item::<Scheme>("property_scheme", name).or_else(|| builtin_scheme(name)).or_else(|| prj.property_db.schemes.iter().find(|s| s.name == name))
 }
 
 pub fn all_schemes(prj: &Project) -> impl Iterator<Item = &Scheme> {

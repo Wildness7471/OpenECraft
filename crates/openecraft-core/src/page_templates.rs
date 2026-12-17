@@ -63,7 +63,8 @@ pub fn display_name(name: &str) -> String {
 
 /// All templates of a project: its own first, then the built-in ones it does not replace.
 pub fn all(prj: &Project) -> Vec<PageTemplate> {
-    let mut v = prj.page_templates.clone();
+    let mut v: Vec<PageTemplate> = prj.standards.winners("page_template").filter_map(|i| i.get::<PageTemplate>().cloned()).collect();
+    v.extend(prj.page_templates.iter().filter(|t| !v.iter().any(|w| w.name == t.name)).cloned().collect::<Vec<_>>());
     for t in builtin() {
         if !v.iter().any(|x| x.name == t.name) {
             v.push(t);

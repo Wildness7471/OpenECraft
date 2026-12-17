@@ -3,11 +3,12 @@ use crate::sample::demo_project;
 use crate::storage;
 
 #[test]
-fn only_files_of_known_kinds_and_the_standard_are_library_files() {
-    for yes in ["library/general/part/a~1.json", "library/general/title_block.order.json", "library/general/symbol/x.json"] {
+fn only_files_of_known_kinds_of_a_standard_are_library_files() {
+    for yes in ["library/general/part/a~1.json", "library/general/title_block.order.json", "library/general/symbol/x.json", "library/acme/symbol/x.json", "library/nfpa-2/macro.order.json"] {
         assert!(is_file(yes), "{yes}");
     }
-    for no in ["library/macro.json", "library/other/part/a.json", "library/general/other/a.json","library/general/part/a.json.tmp", "library/general/part/a/b.json", "library/general/part", "library/general/part/.json", "data/parts/a.json"] {
+    assert!(is_standard_file("library/acme/symbol/x.json") && !is_standard_file("library/general/symbol/x.json"));
+    for no in ["library/macro.json", "library/Other/part/a.json", "library//part/a.json", "library/other/other/a.json", "library/general/other/a.json","library/general/part/a.json.tmp", "library/general/part/a/b.json", "library/general/part", "library/general/part/.json", "data/parts/a.json"] {
         assert!(!is_file(no), "{no}");
     }
 }
@@ -228,4 +229,31 @@ fn a_plot_table_without_named_styles_stays_in_the_index() {
     extract(&mut files).unwrap();
     assert!(!files.keys().any(|p| p.contains("plot_style")));
     assert!(storage::join(&files).unwrap().0 == prj);
+}
+
+#[test]
+fn the_items_of_other_standards_are_files_in_a_stable_order() {
+    let mut prj = demo_project();
+    prj.standards.add_item("acme", "title_block", "a", serde_json::json!({"name": "a"})).unwrap();
+    prj.standards.add_item("acme", "symbol", "user:b", serde_json::json!({"key": "user:b"})).unwrap();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    assert!(files.keys().any(|p| p.starts_with("library/acme/title_block/")) && files.keys().any(|p| p.starts_with("library/acme/symbol/")));
+    // The same bytes under every extraction, and the order of the items is the order of the model.
+    let mut again = storage::split(&prj).unwrap();
+    extract(&mut again).unwrap();
+    assert_eq!(again, files);
+    // An item file of another standard is read with the rest, in the order of standard, kind and key.
+    let mut library: Files = files.iter().filter(|(p, _)| is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    library.insert("library/nfpa/symbol/c.json".into(), wrap(&KINDS[1], "user:c", serde_json::json!({"key": "user:c"})).unwrap());
+    let mut back: Files = files.into_iter().filter(|(p, _)| !is_file(p)).collect();
+    restore(&mut back, &library).unwrap();
+    let keys: Vec<(String, String)> = storage::join(&back).unwrap().0.standards.items().iter().map(|i| (i.standard.clone(), i.key.clone())).collect();
+    assert_eq!(keys, [("acme".into(), "user:b".into()), ("acme".into(), "a".into()), ("nfpa".into(), "user:c".into())]);
+}
+
+#[test]
+fn the_kinds_are_those_the_standards_resolve() {
+    assert!(kind_names().eq(crate::standards::kinds()));
+    assert_eq!(STANDARD, crate::standards::GENERAL);
 }

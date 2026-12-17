@@ -254,7 +254,8 @@ pub fn merge(prj: &mut Project, lib: FormLibrary) -> (usize, usize) {
 /// Report form of a report: the scheme of that name, otherwise the report's form.
 pub fn report_form<'a>(prj: &'a Project, kind: impl Into<ReportId>, scheme: &str) -> Option<&'a ReportForm> {
     let kind = kind.into();
-    let named = prj.forms.schemes.iter().find(|s| !scheme.is_empty() && s.kind == kind && s.name == scheme);
+    let from_standard = prj.standards.item::<crate::model::forms::ReportScheme>("report_scheme", scheme).filter(|s| s.kind == kind);
+    let named = from_standard.or_else(|| prj.forms.schemes.iter().find(|s| !scheme.is_empty() && s.kind == kind && s.name == scheme));
     named.map(|s| &s.form).or_else(|| prj.forms.reports.get(&kind))
 }
 
@@ -372,6 +373,9 @@ pub fn names(prj: &Project) -> Vec<String> {
 /// A title block by name: the project's own ones take precedence over the built-in
 /// ones; unknown names give the standard title block.
 pub fn find<'a>(prj: &'a Project, name: &str) -> Cow<'a, Form> {
+    if let Some(f) = prj.standards.item::<Form>("title_block", name) {
+        return Cow::Borrowed(f);
+    }
     if let Some(f) = prj.forms.title_blocks.iter().find(|f| f.name == name) {
         return Cow::Borrowed(f);
     }

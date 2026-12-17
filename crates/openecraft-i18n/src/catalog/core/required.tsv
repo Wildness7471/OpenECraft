@@ -39,6 +39,7 @@ A global replacement table has no next level to fall back to	Eine globale Ersetz
 A layer needs a name	Eine Ebene braucht einen Namen	Un calque doit avoir un nom	Una capa necesita un nombre
 A letter code has the letters A to Z only: {}	Ein Kennbuchstabe besteht nur aus den Buchstaben A bis Z: {}	Un code lettre ne contient que les lettres A à Z : {}	Un código de letras solo tiene las letras de la A a la Z: {}
 A level is at least {} mm high	Eine Ebene ist mindestens {} mm hoch	Un niveau a au moins {} mm de haut	Un nivel tiene al menos {} mm de altura
+A library item needs a key	Ein Bibliothekselement braucht einen Schlüssel	Un élément de bibliothèque a besoin d'une clé	Un elemento de biblioteca necesita una clave
 A link joins building entries of two different rooms	Eine Verbindung verbindet Gebäudeeinführungen zweier verschiedener Räume	Une liaison relie les entrées de bâtiment de deux pièces différentes	Un enlace une entradas de edificio de dos salas distintas
 A link joins two building entries	Eine Verbindung verbindet zwei Gebäudeeinführungen	Une liaison relie deux entrées de bâtiment	Un enlace une dos entradas de edificio
 A merge was left unfinished (conflict marker)	Ein Merge wurde nicht abgeschlossen (Konfliktmarkierung)	Une fusion est restée inachevée (marqueur de conflit)	Una fusión quedó sin terminar (marca de conflicto)
@@ -2201,6 +2202,7 @@ The index of the project names no file layout: it was not written by OpenECraft	
 The inner wall leaves the room	Die Innenwand verlässt den Raum	Le mur intérieur sort de la salle	La pared interior sale de la sala
 The installation page of {} is full	Die Installationsseite von {} ist voll	La page d'installation de {} est pleine	La página de instalación de {} está llena
 The item is no frame in an opening of a side wall	Das Element ist kein Rahmen in einer Öffnung einer Seitenwand	L'élément n'est pas un cadre dans une ouverture d'une paroi latérale	El elemento no es un marco en una abertura de una pared lateral
+The items of General are the project's own	Die Elemente von General sind die eigenen des Projekts	Les éléments de General sont ceux du projet	Los elementos de General son los propios del proyecto
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Die Art der in Grundrissen als {} gezeichneten Geräte: sie stehen in ihren Räumen als Geräteanschlussdosen	Le type des appareils dessinés comme {} dans les plans : ils figurent dans leurs salles comme boîtes de raccordement d'appareil	El tipo de los aparatos dibujados como {} en los planos: figuran en sus salas como cajas de conexión de aparato
 The last page cannot be deleted	Die letzte Seite kann nicht gelöscht werden	La dernière page ne peut pas être supprimée	La última página no se puede eliminar
 The letter code scheme needs a name	Das Schema der Kennbuchstaben braucht einen Namen	Le schéma de codes lettres a besoin d'un nom	El esquema de códigos de letras necesita un nombre
@@ -2272,6 +2274,7 @@ The table must be the name of a table or a list of pairs	Die Tabelle muss der Na
 The value is longer than {} characters	Der Wert ist länger als {} Zeichen	La valeur est plus longue que {} caractères	El valor es más largo que {} caracteres
 The value {} is in the replacement table {} twice	Der Wert {} steht zweimal in der Ersetzungstabelle {}	La valeur {} figure deux fois dans la table de remplacement {}	El valor {} aparece dos veces en la tabla de sustitución {}
 The workbook has no sheet	Die Arbeitsmappe hat kein Blatt	Le classeur n'a pas de feuille	El libro no tiene ninguna hoja
+The {} {} comes from the standard {}, not from {}	{} {} stammt aus dem Standard {}, nicht aus {}	{} {} vient de la norme {}, pas de {}	{} {} procede de la norma {}, no de {}
 There is no device box at this point: give the device tag	An diesem Punkt ist keine Gerätebox: Betriebsmittelkennzeichen angeben	Il n'y a pas de boîte d'appareil à ce point : indiquez le repère d'appareil	En este punto no hay ninguna caja de dispositivo: indique el identificador del equipo
 There is no free place for another connection point on the outline of this box	Auf dem Umriss dieser Box ist kein Platz für einen weiteren Anschlusspunkt	Il n'y a plus de place libre pour un autre point de connexion sur le contour de cette boîte	No queda sitio libre para otro punto de conexión en el contorno de esta caja
 Thermal overload relay	Thermisches Überlastrelais	Relais thermique	Relé térmico de sobrecarga
@@ -2394,6 +2397,7 @@ Unknown flag {} of a regular expression (use i, m, s or x)	Unbekannte Option {} 
 Unknown function {}	Unbekannte Funktion {}	Fonction inconnue {}	Función desconocida {}
 Unknown function {} in the formula	Unbekannte Funktion {} in der Formel	Fonction inconnue {} dans la formule	Función desconocida {} en la fórmula
 Unknown job {}	Unbekannter Auftrag {}	Ordre inconnu {}	Orden desconocida {}
+Unknown kind of library item: {}	Unbekannte Art von Bibliothekselement: {}	Type d'élément de bibliothèque inconnu : {}	Tipo de elemento de biblioteca desconocido: {}
 Unknown letter-code class: {}	Unbekannte Kennbuchstabenklasse: {}	Classe des codes lettres inconnue : {}	Clase del código de letras desconocida: {}
 Unknown macro	Unbekanntes Makro	Macro inconnue	Macro desconocida
 Unknown macro box	Unbekannter Makrokasten	Boîte de macro inconnue	Caja de macro desconocida
@@ -2712,6 +2716,7 @@ yellow	gelb	jaune	amarillo
 {} is no valid name: letters, digits and _, not starting with a digit	{} ist kein gültiger Name: Buchstaben, Ziffern und _, nicht mit einer Ziffer am Anfang	{} n'est pas un nom valide : lettres, chiffres et _, sans chiffre au début	{} no es un nombre válido: letras, dígitos y _, sin empezar por un dígito
 {} is not a busbar machine	{} ist keine Schienenbearbeitungsmaschine	{} n'est pas une machine à barres	{} no es una máquina de pletinas
 {} is not a date	{} ist kein Datum	{} n'est pas une date	{} no es una fecha
+{} is not a name of a standard (letters, digits, _ and -, at most 40)	{} ist kein Name eines Standards (Buchstaben, Ziffern, _ und -, höchstens 40)	{} n'est pas un nom de norme (lettres, chiffres, _ et -, 40 au plus)	{} no es un nombre de norma (letras, cifras, _ y -, como máximo 40)
 {} is not a number	{} ist keine Zahl	{} n'est pas un nombre	{} no es un número
 {} is not a picture or PDF file: {}	{} ist keine Bild- oder PDF-Datei: {}	{} n'est pas un fichier image ou PDF : {}	{} no es un archivo de imagen ni PDF: {}
 {} is not a position	{} ist keine Position	{} n'est pas une position	{} no es una posición

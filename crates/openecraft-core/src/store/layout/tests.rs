@@ -405,15 +405,15 @@ fn a_leftover_temporary_file_is_ignored_and_a_stray_file_kept() {
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     let part = part_file(&dir);
     std::fs::write(dir.join(format!("{part}.tmp")), "{ half").unwrap();
-    std::fs::create_dir_all(dir.join("library/other/part")).unwrap();
-    std::fs::write(dir.join("library/other/part/x.json"), "{}").unwrap();
+    std::fs::create_dir_all(dir.join("library/Other/part")).unwrap();
+    std::fs::write(dir.join("library/Other/part/x.json"), "{}").unwrap();
     std::fs::write(dir.join("library/macro.json"), "{}").unwrap();
     assert!(folder.load().unwrap().project == prj);
     let mut edited = prj.clone();
     edited.parts.clear();
     assert_eq!(folder.save(&edited).unwrap().foreign, 0);
     assert!(folder.load().unwrap().project == edited);
-    assert!(dir.join("library/other/part/x.json").is_file() && dir.join("library/macro.json").is_file());
+    assert!(dir.join("library/Other/part/x.json").is_file() && dir.join("library/macro.json").is_file());
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
@@ -536,7 +536,7 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     let prj = with_items();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
     assert_eq!(folder.manifest.layout, LIBRARY_LAYOUT, "only kinds of layout 3");
-    assert_eq!((LIBRARY_LAYOUT, FOLDER_LAYOUT), (3, 4));
+    assert_eq!((LIBRARY_LAYOUT, FOLDER_LAYOUT), (3, 5));
     assert_eq!(storage::LAYOUT, 2, "the split and archive formats share the version of the folder");
     let path = dir.join(format!("{}.oecproj", file_stem(&prj.info.name)));
     // A folder written before the library files is still read and gets the new version with them.
@@ -549,7 +549,7 @@ fn a_folder_with_library_files_needs_the_newer_layout() {
     let mut more = prj.clone();
     more.layers.push(serde_json::from_str(r#"{"name": "Notes"}"#).unwrap());
     old.save(&more).unwrap();
-    assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(ProjectFolder::open(&path).unwrap().manifest.layout, KINDS_LAYOUT);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
@@ -764,7 +764,7 @@ fn layers_plot_styles_forms_and_dictionaries_are_stable_files_that_commits_write
     let dir = temp_dir("layout4-kinds").join("plant");
     let prj = with_layout_4_kinds();
     let folder = ProjectFolder::create(&dir, &prj).unwrap();
-    assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(folder.manifest.layout, KINDS_LAYOUT);
     for kind in ["layer", "plot_style", "report_form", "dictionary_entry"] {
         assert!(library_files(&dir).iter().any(|f| f.starts_with(&format!("library/general/{kind}/"))), "{kind}");
     }
@@ -816,7 +816,7 @@ fn a_folder_of_layout_3_migrates_its_layers_forms_and_dictionary_on_save() {
     let old = ProjectFolder::open(&folder.manifest_path).unwrap();
     assert!(old.load().unwrap().project == prj);
     old.save(&prj).unwrap();
-    assert_eq!(ProjectFolder::open(&folder.manifest_path).unwrap().manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(ProjectFolder::open(&folder.manifest_path).unwrap().manifest.layout, KINDS_LAYOUT);
     assert!(library_files(&dir).iter().any(|f| f.starts_with("library/general/layer/")));
     assert!(ProjectFolder::open(&folder.manifest_path).unwrap().load().unwrap().project == prj);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
@@ -1040,4 +1040,49 @@ fn a_graphics_file_cannot_name_a_file_outside_documents() {
     let read_ok = |name: &str| (name == "secret.txt").then(|| b"secret".to_vec());
     assert!(storage::drawn(ok, &read_ok).is_ok());
     assert!(storage::drawn(bytes, &read).is_err(), "a name with a path is not read");
+}
+
+/// The demo with items of one key in two standards and a list.
+fn with_standards() -> Project {
+    let mut prj = with_items();
+    for (standard, columns) in [("acme", 5), ("nfpa", 7)] {
+        prj.standards.add_item(standard, "plot_frame", "F1", serde_json::json!({"name": "F1", "columns": columns})).unwrap();
+    }
+    prj.standards.set_order(&["nfpa".to_string(), "acme".to_string()]).unwrap();
+    prj
+}
+
+#[test]
+fn items_of_several_standards_are_files_of_their_own_and_need_the_newest_layout() {
+    let dir = temp_dir("standards-folder").join("plant");
+    let prj = with_standards();
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    assert_eq!(folder.manifest.layout, FOLDER_LAYOUT);
+    let files = library_files(&dir);
+    assert!(files.iter().any(|f| f.starts_with("library/acme/plot_frame/")) && files.iter().any(|f| f.starts_with("library/nfpa/plot_frame/")), "{files:?}");
+    assert!(folder.load().unwrap().project == prj);
+    // The open cache, written by the first lazy open and read by the second, holds them too.
+    for _ in 0..2 {
+        assert!(folder.load_lazy().unwrap().project.standards == prj.standards);
+    }
+    assert_eq!(crate::frame::find(&folder.load().unwrap().project, "F1").columns, 7);
+    // A commit writes an item and removes the file of one that is gone.
+    let mut edited = prj.clone();
+    edited.standards.add_item("acme", "plot_frame", "F2", serde_json::json!({"name": "F2"})).unwrap();
+    edited.standards.remove_item("nfpa", "plot_frame", "F1");
+    folder.commit(&crate::store::Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
+    let files = library_files(&dir);
+    assert!(!files.iter().any(|f| f.starts_with("library/nfpa/plot_frame/")) && files.iter().filter(|f| f.starts_with("library/acme/plot_frame/")).count() == 2, "{files:?}");
+    assert!(folder.load().unwrap().project == edited);
+    // A list changed alone leaves the item files as they are.
+    let mut listed = edited.clone();
+    listed.standards.set_order(&[]).unwrap();
+    folder.commit(&crate::store::Changeset::between(Some(&edited), &listed).unwrap()).unwrap();
+    assert!(folder.load().unwrap().project == listed && library_files(&dir) == files);
+    // A build of an older layout refuses the folder.
+    std::fs::write(&folder.manifest_path, format!("{{\"layout\": {}}}", FOLDER_LAYOUT - 1)).unwrap();
+    let older = ProjectFolder::open(&folder.manifest_path).unwrap();
+    older.save(&listed).unwrap();
+    assert_eq!(ProjectFolder::open(&folder.manifest_path).unwrap().manifest.layout, FOLDER_LAYOUT);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }

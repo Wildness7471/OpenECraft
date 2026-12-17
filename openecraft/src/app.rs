@@ -63,6 +63,7 @@ mod settings_ui;
 mod start_page;
 mod status_bar;
 mod windows;
+mod standards_ui;
 mod xref_ui;
 mod wires_ui;
 mod compare_ui;

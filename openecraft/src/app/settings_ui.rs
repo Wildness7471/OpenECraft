@@ -19,6 +19,7 @@ pub(super) enum Node {
     CrossReferences,
     Wires,
     Checks,
+    Standards,
     Marking,
     Scheme,
     ProjectTools,
@@ -32,7 +33,7 @@ pub(super) enum Node {
 }
 
 impl Node {
-    const PROJECT: [Node; 7] = [Node::WireNumbering, Node::CrossReferences, Node::Wires, Node::Checks, Node::Marking, Node::Scheme, Node::ProjectTools];
+    const PROJECT: [Node; 8] = [Node::WireNumbering, Node::CrossReferences, Node::Wires, Node::Checks, Node::Standards, Node::Marking, Node::Scheme, Node::ProjectTools];
     const USER: [Node; 7] = [Node::Appearance, Node::Startup, Node::Shortcuts, Node::Ribbon, Node::Servers, Node::Assistant, Node::Updates];
 
     /// The node shown: the settings of the project wait for one (greyed out while none
@@ -47,6 +48,7 @@ impl Node {
             Node::CrossReferences => tr("Cross references"),
             Node::Wires => tr("Wire crossings"),
             Node::Checks => tr("Check settings"),
+            Node::Standards => tr("Standards"),
             Node::Marking => tr("Marking"),
             Node::Scheme => tr("Settings scheme"),
             Node::ProjectTools => tr("Further project settings"),
@@ -78,6 +80,9 @@ pub(super) struct SettingsUi {
     recording: Option<(MouseAction, bool)>,
     /// Why the gesture recorded last was not taken.
     refused: bool,
+    /// The list of standards being typed, and why the last one was refused.
+    pub(super) standards: Option<String>,
+    pub(super) standards_error: String,
 }
 
 /// The parts of the keys and gestures.
@@ -116,6 +121,8 @@ impl Default for SettingsUi {
             section: Section::Keys,
             recording: None,
             refused: false,
+            standards: None,
+            standards_error: String::new(),
         }
     }
 }
@@ -178,6 +185,7 @@ impl App {
                     Node::CrossReferences => self.xref_body(ui),
                     Node::Wires => self.wires_body(ui),
                     Node::Checks => self.check_settings_body(ui),
+                    Node::Standards => self.standards_body(ui),
                     Node::Marking => self.marking_body(ui),
                     Node::Scheme => self.scheme_settings(ui),
                     Node::ProjectTools => self.project_tool_links(ui),
