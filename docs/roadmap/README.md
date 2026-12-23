@@ -21,6 +21,9 @@ Sizes are relative effort: S, M, L, XL.
 | 6 | Beyond EPLAN | 2 to 5, per item | [phase-6-beyond.md](phase-6-beyond.md) |
 | C | Content: symbols, catalogs, forms, manual, translations | runs alongside | [content.md](content.md) |
 
+Open issues and pull requests of `nilres/OpenECraft` and the items they map to, with what is built upstream instead
+of in the fork: [upstream.md](upstream.md).
+
 The **Needs** column of each item decides when it can start, not its phase (decided 2026-12-03,
 [D-S11](decisions.md#d-s11)): an item starts when every item it needs is done, so phase-3 items run while phase 2 is
 open, and the few phase-4 items that need a phase-5 or phase-6 item wait for it. The phases give the order of
