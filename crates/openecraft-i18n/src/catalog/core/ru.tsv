@@ -836,6 +836,7 @@ Gas flow switch NC	Реле протока газа, размыкающий ко
 Gas flow switch NO	Реле протока газа, замыкающий контакт
 Gateway	Шлюз
 Gear ratio	Передаточное число
+Generate report blocks that are out of date again after a batch	Создавать устаревшие блоки отчётов заново после пакета команд
 Generated page {} is released	Созданный лист {} выпущен
 Generic EtherCAT bus coupler	Типовой шинный соединитель EtherCAT
 Generic PLC CPU with EtherCAT master	Типовой CPU ПЛК с ведущим устройством EtherCAT
@@ -1837,6 +1838,7 @@ Replace needs the text to find	Для замены требуется иском
 Replacement part number	Номер заменяющего изделия
 Replacement table {} comes from standard {}, further down the list than {}	Таблица замен {} взята из стандарта {}, ниже по списку, чем {}
 Replacement tables	Таблицы замен
+Report block {} stays out of date: {}	Блок отчёта {} остаётся устаревшим: {}
 Report definition {} comes from standard {}, further down the list than {}	Определение отчёта {} взято из стандарта {}, ниже по списку, чем {}
 Report definitions	Определения отчётов
 Report form	Форма отчёта

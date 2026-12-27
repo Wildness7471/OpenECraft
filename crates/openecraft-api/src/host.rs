@@ -971,6 +971,16 @@ impl Plugins {
         self.lacks(right, effect).map_or(Ok(()), |title| Err(collab::refusal(title)))
     }
 
+    /// Whether the report blocks of `prj` that are out of date are generated again at the end of a batch
+    /// (`report_blocks::regenerate_outdated`): the setting asks for it, there is a block it concerns, and the user may
+    /// generate them with the command.
+    pub fn regenerates_after_batch(&self, prj: &Project) -> bool {
+        use openecraft_core::settings;
+        openecraft_core::report_blocks::regenerates(prj)
+            && settings::get_bool(prj, settings::REGENERATE_REPORT_BLOCKS)
+            && self.command("generate_report_blocks").is_some_and(|c| self.allowed(c).is_ok())
+    }
+
     /// The right (its English title) missing for `command` ([`Plugins::allowed`]), for a front end that greys it out.
     pub fn missing_right(&self, command: &Command) -> Option<&'static str> {
         self.lacks(command.right.as_deref().and_then(FunctionRight::from_name), command.effect)

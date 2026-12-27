@@ -837,6 +837,7 @@ Gas flow switch NC	Spínač průtoku plynu, rozpínací
 Gas flow switch NO	Spínač průtoku plynu, spínací
 Gateway	Brána
 Gear ratio	Převodový poměr
+Generate report blocks that are out of date again after a batch	Po dávce znovu vygenerovat zastaralé bloky výkazů
 Generated page {} is released	Vytvořená stránka {} je uvolněna
 Generic EtherCAT bus coupler	Obecný sběrnicový modul EtherCAT
 Generic PLC CPU with EtherCAT master	Obecná CPU PLC s masterem EtherCAT
@@ -1838,6 +1839,7 @@ Replace needs the text to find	Nahrazení potřebuje hledaný text
 Replacement part number	Číslo náhradního artiklu
 Replacement table {} comes from standard {}, further down the list than {}	Tabulka náhrad {} pochází z normy {}, níže v seznamu než {}
 Replacement tables	Tabulky náhrad
+Report block {} stays out of date: {}	Blok výkazů {} zůstává zastaralý: {}
 Report definition {} comes from standard {}, further down the list than {}	Definice výkazu {} pochází z normy {}, níže v seznamu než {}
 Report definitions	Definice sestav
 Report form	Formulář výkazu

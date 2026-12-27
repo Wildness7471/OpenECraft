@@ -801,6 +801,7 @@ Gas flow switch NC	가스 유량 스위치 b접점
 Gas flow switch NO	가스 유량 스위치 a접점
 Gateway	게이트웨이
 Gear ratio	기어비
+Generate report blocks that are out of date again after a batch	일괄 처리 후 오래된 보고서 블록을 다시 생성
 Generated page {} is released	생성된 페이지 {}이(가) 릴리스되었습니다
 Generic EtherCAT bus coupler	일반 EtherCAT 버스 커플러
 Generic PLC CPU with EtherCAT master	EtherCAT 마스터가 있는 일반 PLC CPU
@@ -1755,6 +1756,7 @@ Replace needs the text to find	바꾸기에는 찾을 텍스트가 필요합니�
 Replacement part number	대체 부품 번호
 Replacement table {} comes from standard {}, further down the list than {}	대체 표 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Replacement tables	대체 표
+Report block {} stays out of date: {}	보고서 블록 {}이(가) 오래된 상태로 유지됨: {}
 Report definition {} comes from standard {}, further down the list than {}	보고서 정의 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Report definitions	보고서 정의
 Report form	보고서 양식

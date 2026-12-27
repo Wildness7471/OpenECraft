@@ -837,6 +837,7 @@ Gas flow switch NC	Flussostato per gas NC
 Gas flow switch NO	Flussostato per gas NA
 Gateway	Gateway
 Gear ratio	Rapporto di trasmissione
+Generate report blocks that are out of date again after a batch	Generare di nuovo i blocchi di report non aggiornati dopo un batch
 Generated page {} is released	La pagina generata {} è rilasciata
 Generic EtherCAT bus coupler	Accoppiatore bus EtherCAT generico
 Generic PLC CPU with EtherCAT master	CPU PLC generica con master EtherCAT
@@ -1840,6 +1841,7 @@ Replace needs the text to find	La sostituzione richiede il testo da cercare
 Replacement part number	Codice articolo sostitutivo
 Replacement table {} comes from standard {}, further down the list than {}	La tabella di sostituzione {} viene dalla norma {}, più in basso nell'elenco di {}
 Replacement tables	Tabelle di sostituzione
+Report block {} stays out of date: {}	Il blocco di report {} resta non aggiornato: {}
 Report definition {} comes from standard {}, further down the list than {}	La definizione di report {} viene dalla norma {}, più in basso nell'elenco di {}
 Report definitions	Definizioni di report
 Report form	Modulo di report

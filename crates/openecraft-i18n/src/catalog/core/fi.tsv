@@ -1036,6 +1036,7 @@ Gas flow switch NO	Kaasuvirtauskytkin, sulkeutuva
 Gateway	Yhdyskäytävä
 Gear ratio	Välityssuhde
 General supply	Yleissähkö
+Generate report blocks that are out of date again after a batch	Luo vanhentuneet raporttilohkot uudelleen komentoerän jälkeen
 Generated page {} is released	Luotu sivu {} on vapautettu
 Generic EtherCAT bus coupler	Yleinen EtherCAT-väyläliitin
 Generic PLC CPU with EtherCAT master	Yleinen PLC-CPU EtherCAT-masterilla
@@ -2268,6 +2269,7 @@ Replace needs the text to find	Korvaaminen tarvitsee etsittävän tekstin
 Replacement part number	Korvaavan osan numero
 Replacement table {} comes from standard {}, further down the list than {}	Korvaustaulukko {} tulee standardista {}, listassa alempana kuin {}
 Replacement tables	Korvaustaulukot
+Report block {} stays out of date: {}	Raporttilohko {} jää vanhentuneeksi: {}
 Report definition {} comes from standard {}, further down the list than {}	Raporttimääritys {} tulee standardista {}, listassa alempana kuin {}
 Report definitions	Raporttimääritykset
 Report form	Raporttilomake

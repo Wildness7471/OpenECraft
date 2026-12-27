@@ -836,6 +836,7 @@ Gas flow switch NC	Gázáramlás-kapcsoló, nyitóérintkező
 Gas flow switch NO	Gázáramlás-kapcsoló, záróérintkező
 Gateway	Átjáró
 Gear ratio	Áttétel
+Generate report blocks that are out of date again after a batch	Az elavult kimutatásblokkok újbóli létrehozása egy köteg után
 Generated page {} is released	A(z) {} generált oldal ki van adva
 Generic EtherCAT bus coupler	Általános EtherCAT-buszcsatoló
 Generic PLC CPU with EtherCAT master	Általános PLC-CPU EtherCAT-masterrel
@@ -1836,6 +1837,7 @@ Replace needs the text to find	A cseréhez meg kell adni a keresendő szöveget
 Replacement part number	Helyettesítő cikkszám
 Replacement table {} comes from standard {}, further down the list than {}	A(z) {} helyettesítési táblázat a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Replacement tables	Helyettesítési táblázatok
+Report block {} stays out of date: {}	A(z) {} kimutatásblokk elavult marad: {}
 Report definition {} comes from standard {}, further down the list than {}	A(z) {} kimutatásdefiníció a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Report definitions	Jelentésdefiníciók
 Report form	Kimutatás-űrlap

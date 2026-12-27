@@ -844,6 +844,7 @@ Gas flow switch NC	Czujnik przepływu gazu, rozwierny
 Gas flow switch NO	Czujnik przepływu gazu, zwierny
 Gateway	Brama sieciowa
 Gear ratio	Przełożenie
+Generate report blocks that are out of date again after a batch	Generuj ponownie nieaktualne bloki raportów po wsadzie poleceń
 Generated page {} is released	Wygenerowana strona {} jest wydana
 Generic EtherCAT bus coupler	Uniwersalne sprzęgło magistrali EtherCAT
 Generic PLC CPU with EtherCAT master	Uniwersalna jednostka CPU PLC z masterem EtherCAT
@@ -1851,6 +1852,7 @@ Replace needs the text to find	Zamiana wymaga tekstu do wyszukania
 Replacement part number	Numer artykułu zamiennego
 Replacement table {} comes from standard {}, further down the list than {}	Tabela zamian {} pochodzi z normy {}, niżej na liście niż {}
 Replacement tables	Tabele zamian
+Report block {} stays out of date: {}	Blok raportu {} pozostaje nieaktualny: {}
 Report definition {} comes from standard {}, further down the list than {}	Definicja raportu {} pochodzi z normy {}, niżej na liście niż {}
 Report definitions	Definicje raportów
 Report form	Formularz raportu

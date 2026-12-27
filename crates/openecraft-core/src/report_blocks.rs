@@ -665,6 +665,74 @@ pub fn out_of_date_blocks(prj: &Project, mut analyse: impl FnMut() -> Analysis) 
     out
 }
 
+/// What [`regenerate_outdated`] did.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Regenerated {
+    /// The blocks generated again.
+    pub blocks: Vec<String>,
+    /// Why others that are out of date were not, a sentence each.
+    pub refused: Vec<String>,
+}
+
+/// The message that a report block got no pages, with the reason.
+pub fn stays_out_of_date(block: &str, reason: &str) -> String {
+    tr_fmt!("Report block {} stays out of date: {}", block, reason)
+}
+
+/// A block a batch may generate again: a frozen one stays as it is, one that follows the project does so by itself
+/// ([`follow`]), and a branch limited to a working section leaves the report pages to the project it is merged into.
+pub fn regenerates(prj: &Project) -> bool {
+    prj.branch_limit().is_none() && prj.report_blocks.iter().any(|b| !b.frozen && !b.auto)
+}
+
+/// Generates the report blocks that are out of date ([`out_of_date_blocks`]) again, each in the language of its pages.
+/// One with a locked or protected page stays as it is, out of date, and is named; the others are generated all the same.
+/// One round: a report the pages made here change once more (a table of contents) may be out of date again. `analyse`
+/// gives the analysis of a project with its reports and its 3D routing.
+pub fn regenerate_outdated(prj: &mut Project, mut analyse: impl FnMut(&Project) -> Analysis) -> Regenerated {
+    use openecraft_i18n::{lang, loaded, with_lang, Lang};
+    let mut out = Regenerated::default();
+    if !regenerates(prj) {
+        return out;
+    }
+    let states = out_of_date_blocks(prj, || analyse(prj));
+    let mut stale: Vec<(Lang, usize)> = Vec::new();
+    for (i, b) in prj.report_blocks.iter().enumerate().filter(|(i, b)| !b.auto && states[*i] == Some(true)) {
+        // Without the catalog of its language the pages would get English texts.
+        let of = b.result.split_once(':').and_then(|(code, _)| Lang::from_code(code)).filter(|l| loaded(*l));
+        stale.push((of.unwrap_or_else(lang), i));
+    }
+    while let Some(&(of, _)) = stale.first() {
+        let (now, later): (Vec<_>, Vec<_>) = stale.into_iter().partition(|(l, _)| *l == of);
+        stale = later;
+        let blocks: Vec<usize> = now.into_iter().map(|(_, i)| i).collect();
+        let reasons = with_lang(of, || {
+            let an = analyse(prj);
+            let names: Vec<String> = blocks.iter().map(|&i| prj.report_blocks[i].name.clone()).collect();
+            tables_first(prj, &an, |b| names.contains(&b.name));
+            let before = report_pages_now(prj);
+            let (mut made, mut reasons) = (Vec::new(), Vec::new());
+            for &i in &blocks {
+                let mut next = prj.clone();
+                let done = generate_pages(&mut next, &an, i).and_then(|_| crate::model::protection::refused(prj, &next, "generate_report_blocks").map_or(Ok(()), Err));
+                match done {
+                    Ok(()) => {
+                        *prj = next;
+                        made.push(i);
+                    }
+                    Err(reason) => reasons.push((i, reason)),
+                }
+            }
+            keep_results(prj, &an, &made, &before);
+            out.blocks.extend(made.iter().map(|&i| prj.report_blocks[i].name.clone()));
+            reasons
+        });
+        // Told in the language of the program.
+        out.refused.extend(reasons.into_iter().map(|(i, reason)| stays_out_of_date(&prj.report_blocks[i].name, &reason)));
+    }
+    out
+}
+
 /// The report pages with their places: what a generation changes.
 fn report_pages_now(prj: &Project) -> Vec<(usize, Page)> {
     prj.pages.iter().enumerate().filter(|(_, p)| p.report.is_some()).map(|(i, p)| (i, p.clone())).collect()

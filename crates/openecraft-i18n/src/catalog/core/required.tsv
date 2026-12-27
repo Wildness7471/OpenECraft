@@ -1101,6 +1101,7 @@ Gas flow switch NO	Gasströmungsschalter Schließer	Contrôleur de débit de gaz
 Gateway	Gateway	Passerelle	Puerta de enlace
 Gear ratio	Übersetzung	Rapport de réduction	Relación de transmisión
 General supply	Allgemeinstrom	Services généraux	Servicios comunes
+Generate report blocks that are out of date again after a batch	Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen	Générer à nouveau les blocs de rapports périmés après un lot	Generar de nuevo los bloques de informes desactualizados tras un lote
 Generated page {} is released	Erzeugte Seite {} ist freigegeben	La page générée {} est validée	La página generada {} está liberada
 Generic EtherCAT bus coupler	Generischer EtherCAT-Buskoppler	Coupleur de bus EtherCAT générique	Acoplador de bus EtherCAT genérico
 Generic PLC CPU with EtherCAT master	Generische SPS-CPU mit EtherCAT-Master	CPU d'automate générique avec maître EtherCAT	CPU de PLC genérica con maestro EtherCAT
@@ -2384,6 +2385,7 @@ Replacement part number	Ersatzartikelnummer	Référence de remplacement	Número 
 Replacement table {} comes from standard {}, further down the list than {}	Ersetzungstabelle {} kommt aus der Norm {}, weiter unten in der Liste als {}	La table de remplacement {} vient de la norme {}, plus bas dans la liste que {}	La tabla de sustitución {} viene de la norma {}, más abajo en la lista que {}
 Replacement tables	Ersetzungstabellen	Tables de remplacement	Tablas de sustitución
 Report block {} is frozen	Der Auswertungsblock {} ist eingefroren	Le bloc de rapports {} est figé	El bloque de informes {} está congelado
+Report block {} stays out of date: {}	Der Auswertungsblock {} bleibt veraltet: {}	Le bloc de rapports {} reste périmé : {}	El bloque de informes {} sigue desactualizado: {}
 Report definition {} comes from standard {}, further down the list than {}	Auswertungsdefinition {} kommt aus der Norm {}, weiter unten in der Liste als {}	La définition de rapport {} vient de la norme {}, plus bas dans la liste que {}	La definición de informe {} viene de la norma {}, más abajo en la lista que {}
 Report definitions	Auswertungsdefinitionen	Définitions de rapport	Definiciones de informe
 Report form	Berichtsformular	Formulaire de rapport	Formulario de informe

@@ -535,3 +535,4 @@
 535	function.automatic_text
 536	function.automatic_text_format
 537	function.short_position
+538	project.regenerate_report_blocks

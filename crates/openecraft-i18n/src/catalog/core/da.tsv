@@ -837,6 +837,7 @@ Gas flow switch NC	Gasstrømningsafbryder, bryde
 Gas flow switch NO	Gasstrømningsafbryder, slutte
 Gateway	Gateway
 Gear ratio	Udvekslingsforhold
+Generate report blocks that are out of date again after a batch	Generer forældede rapportblokke igen efter en batch
 Generated page {} is released	Den genererede side {} er frigivet
 Generic EtherCAT bus coupler	Generisk EtherCAT-buskobler
 Generic PLC CPU with EtherCAT master	Generisk PLC-CPU med EtherCAT-master
@@ -1839,6 +1840,7 @@ Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
 Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
 Replacement tables	Erstatningstabeller
+Report block {} stays out of date: {}	Rapportblok {} forbliver forældet: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformular

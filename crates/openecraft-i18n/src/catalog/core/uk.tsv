@@ -836,6 +836,7 @@ Gas flow switch NC	Реле потоку газу, розмикальне
 Gas flow switch NO	Реле потоку газу, замикальне
 Gateway	Шлюз
 Gear ratio	Передавальне число
+Generate report blocks that are out of date again after a batch	Створювати застарілі блоки звітів заново після пакета команд
 Generated page {} is released	Згенеровану сторінку {} затверджено
 Generic EtherCAT bus coupler	Універсальний шинний з’єднувач EtherCAT
 Generic PLC CPU with EtherCAT master	Універсальний CPU ПЛК з EtherCAT master
@@ -1836,6 +1837,7 @@ Replace needs the text to find	Для заміни потрібен текст �
 Replacement part number	Номер замінного виробу
 Replacement table {} comes from standard {}, further down the list than {}	Таблиця замін {} походить зі стандарту {}, нижче у списку, ніж {}
 Replacement tables	Таблиці замін
+Report block {} stays out of date: {}	Блок звітів {} залишається застарілим: {}
 Report definition {} comes from standard {}, further down the list than {}	Визначення звіту {} походить зі стандарту {}, нижче у списку, ніж {}
 Report definitions	Визначення звітів
 Report form	Форма звіту

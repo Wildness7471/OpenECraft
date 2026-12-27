@@ -147,7 +147,18 @@ veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
 (`set_report_block name= frozen=true`) hält die Seiten eines Blocks fest, wie sie jetzt sind:
 Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
 wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
-Seiten nicht folgen können. Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
+Seiten nicht folgen können.
+Die Einstellung *Veraltete Auswertungsblöcke nach einem Stapel neu erzeugen*
+(`project.regenerate_report_blocks`, anfangs aus) tut das am Ende jedes Stapels von Befehlen:
+`batch`, `run_code`, ein gespeichertes Skript und jedes Projekt von `run_script`, im
+Rückgängig-Schritt des Stapels und in der Sprache der Seiten. Im Stapel gelöschte
+Auswertungsseiten kommen zurück, und ein nie erzeugter Block bekommt seine Seiten. Ein Block
+mit einer gesperrten oder geschützten Seite bleibt veraltet und wird genannt, einmal je Grund.
+Antwortet ein Plugin auf den Stapel mit einer eigenen Änderung, werden die Blöcke danach
+erzeugt, im Rückgängig-Schritt seiner letzten Antwort. Im Editor kommen die Seiten, sobald
+die Auswertung des Projekts fertig ist; nach einer Änderung oder einem Rückgängig davor bleiben
+die Blöcke veraltet.
+Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
 außer der Block behält eine (*Eine Seite ohne Zeilen, solange keine Gruppe welche hat*,
 `set_report_block name= empty_page=true`): Diese Seite behält Identität, Namen und Platz, wenn die
 erste Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird jedes Mal neu geschrieben.

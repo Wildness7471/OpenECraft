@@ -6488,3 +6488,227 @@ fn a_journal_that_could_not_be_opened_is_an_error_of_its_folder_only() {
     s.replace(demo_project(), None, None);
     assert_eq!(s.journal_error(), None);
 }
+
+/// The demo project with a device list of two rows per page, generated, shown, with out-of-date blocks generated again
+/// after a batch; and the queue its work beside the window waits in.
+fn with_device_list() -> (Session, Plugins, Queue) {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (s, queue) = device_list_session(&plugins, false, |_| {});
+    (s, plugins, queue)
+}
+
+/// [`with_device_list`] for `plugins`; the list follows the project when `auto`, and `change` changes the project generated.
+fn device_list_session(plugins: &Plugins, auto: bool, change: impl FnOnce(&mut Project)) -> (Session, Queue) {
+    use openecraft_core::{forms::{ReportForm, ReportScheme}, model::ReportKind, report_blocks::{generate_all_with, ReportBlock}, settings};
+    let mut prj = demo_project();
+    settings::set(&mut prj, settings::REGENERATE_REPORT_BLOCKS, "true").unwrap();
+    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::DeviceList.into(), form: ReportForm { rows: 2, ..Default::default() } });
+    prj.report_blocks = vec![ReportBlock { name: "Devices".into(), kind: ReportKind::DeviceList.into(), scheme: "Short".into(), per_group: false, auto, ..Default::default() }];
+    let reports = plugins.reports_of(&prj);
+    generate_all_with(&mut prj, reports).unwrap();
+    change(&mut prj);
+    let mut s = Session::new(prj, None);
+    s.refresh(plugins, false);
+    opened(&mut s, plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    settle(&mut s, plugins, &queue);
+    (s, queue)
+}
+
+fn batch(s: &mut Session, plugins: &Plugins, steps: &[serde_json::Value]) {
+    s.run_batch(plugins, &plugins.batch(steps).unwrap(), openecraft_core::engine::Origin::Mcp).unwrap();
+}
+
+/// Runs a batch that adds a device to the first schematic page.
+fn add_device(s: &mut Session, plugins: &Plugins, tag: &str) {
+    let page = s.prj.pages.iter().find(|p| p.kind == PageKind::Schematic).unwrap().name.clone();
+    batch(s, plugins, &[serde_json::json!({ "command": "place_symbol", "args": { "page": page, "symbol": "coil", "x": 200, "y": 200, "tag": tag } })]);
+}
+
+fn list_pages(s: &Session) -> Vec<u64> {
+    openecraft_core::report_blocks::report_pages(&s.prj, Some("Devices")).into_iter().map(|i| s.prj.pages[i].id).collect()
+}
+
+/// The notes that name the device list.
+fn list_notes(s: &mut Session) -> Vec<String> {
+    s.take_notes().into_iter().filter(|n| n.contains("Devices")).collect()
+}
+
+fn regenerated(s: &Session, before: &str) -> bool {
+    s.prj.report_blocks[0].result != before
+}
+
+#[test]
+fn report_blocks_are_generated_again_beside_the_window_in_the_step_of_the_batch() {
+    let (mut s, plugins, queue) = with_device_list();
+    let (before, steps, hash) = (s.prj.project.clone(), s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    assert!(!regenerated(&s, &hash), "the window does not wait for it");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    let after = s.prj.project.clone();
+    s.undo();
+    assert!(s.prj == before, "one undo takes the batch back with the pages");
+    settle(&mut s, &plugins, &queue);
+    assert!(s.prj == before, "an undo generates nothing");
+    s.redo();
+    settle(&mut s, &plugins, &queue);
+    assert!(s.prj == after);
+}
+
+#[test]
+fn an_edit_after_the_batch_leaves_its_report_blocks_out_of_date() {
+    let (mut s, plugins, queue) = with_device_list();
+    let hash = s.prj.report_blocks[0].result.clone();
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    let steps = s.history.undo_steps();
+    rename(&mut s, "Edited meanwhile");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(!regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    // A single edit is no batch either.
+    s.edit(openecraft_core::engine::Origin::Editor, "delete", |p| p.pages.iter_mut().for_each(|p| p.symbols.retain(|s| s.tag != "-K901")));
+    settle(&mut s, &plugins, &queue);
+    assert!(!regenerated(&s, &hash));
+}
+
+#[test]
+fn without_a_runner_the_report_blocks_are_generated_again_at_the_next_refresh() {
+    let (mut s, plugins, _) = with_device_list();
+    s.set_runner(None);
+    let (steps, hash) = (s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps + 1);
+}
+
+#[test]
+fn a_batch_that_changes_nothing_leaves_the_report_blocks_of_the_batch_before_it_to_do() {
+    let (mut s, plugins, queue) = with_device_list();
+    let hash = s.prj.report_blocks[0].result.clone();
+    add_device(&mut s, &plugins, "-K901");
+    s.refresh(&plugins, false);
+    let steps = s.history.undo_steps();
+    batch(&mut s, &plugins, &[serde_json::json!({ "command": "list_pages" })]);
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash));
+    assert_eq!(s.history.undo_steps(), steps);
+}
+
+/// Roadmap 4.11: a new page needs the right to edit the project, whoever makes it.
+#[test]
+fn report_pages_without_the_right_to_them_are_not_generated_after_a_batch() {
+    use openecraft_core::collab::{ProjectRight, Rights};
+    let (mut s, plugins, queue) = with_device_list();
+    let (pages, hash) = (list_pages(&s), s.prj.report_blocks[0].result.clone());
+    s.rights = Rights { project: Some([ProjectRight::View, ProjectRight::EditPages].into()), functions: None };
+    for (tag, notes) in [("-K901", 1), ("-K902", 0)] {
+        add_device(&mut s, &plugins, tag);
+        let after = s.prj.project.clone();
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert!(s.prj == after, "{tag}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{tag}: a reason is told once");
+    }
+    s.rights = Rights::default();
+    add_device(&mut s, &plugins, "-K903");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(regenerated(&s, &hash) && list_pages(&s).len() > pages.len());
+}
+
+/// Roadmap 2.39: the pages a branch holds stay as they are in the project, those of a report block too.
+#[test]
+fn report_pages_a_branch_holds_are_neither_generated_again_nor_removed() {
+    use openecraft_core::{model::subproject::HeldSection, report_blocks::report_pages};
+    for auto in [false, true] {
+        let plugins = Plugins::new(Vec::<String>::new());
+        let (mut s, queue) = device_list_session(&plugins, auto, |p| {
+            let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();
+            p.subprojects.held.push(HeldSection { branch: "work".into(), section: "Lists".into(), project: p.info.id.clone(), objects, ..Default::default() });
+        });
+        let pages = list_pages(&s);
+        // Enough to leave a page of two rows empty.
+        let steps = ["-S1", "-S2", "-S3", "-S4"].map(|tag| serde_json::json!({ "command": "delete_device", "args": { "tag": tag } }));
+        batch(&mut s, &plugins, &steps);
+        let after = s.prj.project.clone();
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert_eq!(list_pages(&s), pages, "auto {auto}");
+        assert!(s.prj == after, "auto {auto}");
+        assert_eq!(list_notes(&mut s).len(), 1, "auto {auto}");
+    }
+}
+
+/// The page of an empty result ([`openecraft_core::report_blocks::ReportBlock::empty_page`]) is the same one with other groups.
+#[test]
+fn a_held_empty_page_keeps_its_groups_and_the_reason_is_told() {
+    use openecraft_core::{engine::Origin, model::subproject::HeldSection, report_blocks::{generate_all_with, report_pages}};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (mut s, queue) = device_list_session(&plugins, true, |p| {
+        let b = &mut p.report_blocks[0];
+        (b.per_group, b.empty_page, b.groups) = (true, true, "none".into());
+        let reports = plugins.reports_of(p);
+        generate_all_with(p, reports).unwrap();
+        let objects = report_pages(p, Some("Devices")).into_iter().map(|i| p.pages[i].id).collect();
+        p.subprojects.held.push(HeldSection { branch: "work".into(), section: "Lists".into(), project: p.info.id.clone(), objects, ..Default::default() });
+    });
+    let groups = |s: &Session| report_pages(&s.prj, Some("Devices")).into_iter().map(|i| s.prj.pages[i].report.as_ref().unwrap().groups.clone()).collect::<Vec<_>>();
+    assert_eq!(groups(&s), ["none"]);
+    for (other, notes) in [("neither", 1), ("nothing", 0)] {
+        s.edit(Origin::Editor, "groups", |p| p.report_blocks[0].groups = other.into());
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert_eq!(groups(&s), ["none"], "{other}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{other}: a reason is told once");
+    }
+}
+
+#[test]
+fn report_blocks_that_follow_the_project_get_no_pages_without_the_right_to_them() {
+    use openecraft_core::collab::{ProjectRight, Rights};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (mut s, queue) = device_list_session(&plugins, true, |_| {});
+    let pages = list_pages(&s);
+    s.rights = Rights { project: Some([ProjectRight::View, ProjectRight::EditPages].into()), functions: None };
+    for (tags, notes) in [(["-K901", "-K902"], 1), (["-K903", "-K904"], 0)] {
+        tags.iter().for_each(|tag| add_device(&mut s, &plugins, tag));
+        let after = s.prj.project.clone();
+        settle(&mut s, &plugins, &queue);
+        settle(&mut s, &plugins, &queue);
+        assert!(s.prj == after, "{tags:?}");
+        assert_eq!(list_notes(&mut s).len(), notes, "{tags:?}: a reason is told once");
+    }
+    s.rights = Rights::default();
+    add_device(&mut s, &plugins, "-K905");
+    settle(&mut s, &plugins, &queue);
+    settle(&mut s, &plugins, &queue);
+    assert!(list_pages(&s).len() >= pages.len() + 2);
+}
+
+#[test]
+fn report_blocks_are_generated_again_after_the_answer_of_an_event_handler_to_the_batch() {
+    for beside in [true, false] {
+        let (plugins, _) = describer(false);
+        let (mut s, queue) = device_list_session(&plugins, false, |_| {});
+        if !beside {
+            s.set_runner(None);
+        }
+        let (steps, hash) = (s.history.undo_steps(), s.prj.report_blocks[0].result.clone());
+        add_device(&mut s, &plugins, "-K901");
+        s.refresh(&plugins, false);
+        (0..3).for_each(|_| settle(&mut s, &plugins, &queue));
+        assert!(s.prj.pages[0].description.starts_with("After "), "beside {beside}: answered");
+        assert!(regenerated(&s, &hash), "beside {beside}");
+        assert_eq!(s.history.undo_steps(), steps + 2, "beside {beside}: the batch, and the answer with the pages");
+    }
+}

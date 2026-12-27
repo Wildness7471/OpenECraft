@@ -837,6 +837,7 @@ Gas flow switch NC	Comutator de debit de gaz NÎ
 Gas flow switch NO	Comutator de debit de gaz ND
 Gateway	Gateway
 Gear ratio	Raport de transmisie
+Generate report blocks that are out of date again after a batch	Generează din nou blocurile de raport neactualizate după un lot
 Generated page {} is released	Pagina generată {} este aprobată
 Generic EtherCAT bus coupler	Cuplor de magistrală EtherCAT generic
 Generic PLC CPU with EtherCAT master	CPU PLC generic cu master EtherCAT
@@ -1838,6 +1839,7 @@ Replace needs the text to find	Înlocuirea necesită textul de căutat
 Replacement part number	Număr articol de înlocuire
 Replacement table {} comes from standard {}, further down the list than {}	Tabelul de înlocuire {} provine din standardul {}, mai jos în listă decât {}
 Replacement tables	Tabele de înlocuire
+Report block {} stays out of date: {}	Blocul de raport {} rămâne neactualizat: {}
 Report definition {} comes from standard {}, further down the list than {}	Definiția de raport {} provine din standardul {}, mai jos în listă decât {}
 Report definitions	Definiții de raport
 Report form	Formular de raport

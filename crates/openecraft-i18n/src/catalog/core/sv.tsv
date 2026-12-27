@@ -837,6 +837,7 @@ Gas flow switch NC	Gasflödesvakt, brytande
 Gas flow switch NO	Gasflödesvakt, slutande
 Gateway	Gateway
 Gear ratio	Utväxling
+Generate report blocks that are out of date again after a batch	Generera inaktuella rapportblock på nytt efter en batch
 Generated page {} is released	Den genererade sidan {} är frisläppt
 Generic EtherCAT bus coupler	Generisk EtherCAT-busskopplare
 Generic PLC CPU with EtherCAT master	Generisk PLC-CPU med EtherCAT-master
@@ -1839,6 +1840,7 @@ Replace needs the text to find	Ersätt behöver texten som ska sökas
 Replacement part number	Artikelnummer för ersättningsartikel
 Replacement table {} comes from standard {}, further down the list than {}	Ersättningstabellen {} kommer från standarden {}, längre ner i listan än {}
 Replacement tables	Ersättningstabeller
+Report block {} stays out of date: {}	Rapportblock {} förblir inaktuellt: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer från standarden {}, längre ner i listan än {}
 Report definitions	Rapportdefinitioner
 Report form	Rapportformulär

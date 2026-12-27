@@ -803,6 +803,7 @@ Gas flow switch NC	ガスフロースイッチ b接点
 Gas flow switch NO	ガスフロースイッチ a接点
 Gateway	ゲートウェイ
 Gear ratio	減速比
+Generate report blocks that are out of date again after a batch	一括処理の後に古いレポートブロックを再生成する
 Generated page {} is released	生成されたページ {} はリリース済みです
 Generic EtherCAT bus coupler	汎用 EtherCAT バスカプラー
 Generic PLC CPU with EtherCAT master	EtherCAT マスター付き汎用 PLC CPU
@@ -1771,6 +1772,7 @@ Replace needs the text to find	置換には検索するテキストが必要で�
 Replacement part number	代替部品番号
 Replacement table {} comes from standard {}, further down the list than {}	置換テーブル {} は規格 {} からのもので、リストで {} より下にあります
 Replacement tables	置換表
+Report block {} stays out of date: {}	レポートブロック {} は古いままです: {}
 Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
 Report definitions	レポート定義
 Report form	レポートフォーム

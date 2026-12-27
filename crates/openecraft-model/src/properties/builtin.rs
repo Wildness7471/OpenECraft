@@ -639,4 +639,5 @@ pub(super) const ROWS: &[Row] = &[
     r("function.automatic_text_format", tr_const!("Format of the automatic function text"), Function, General, MultiLine, ""),
     // The location as a cross reference shows it on the page it is drawn on (#1813).
     r("function.short_position", tr_const!("Position as a cross reference"), Function, General, Text, "").ro(),
+    r("project.regenerate_report_blocks", tr_const!("Generate report blocks that are out of date again after a batch"), Project, General, Bool, "").setting(),
 ];

@@ -837,6 +837,7 @@ Gas flow switch NC	Gasstromingsschakelaar verbreekcontact
 Gas flow switch NO	Gasstromingsschakelaar maakcontact
 Gateway	Gateway
 Gear ratio	Overbrengingsverhouding
+Generate report blocks that are out of date again after a batch	Verouderde rapportblokken na een batch opnieuw genereren
 Generated page {} is released	Gegenereerde pagina {} is vrijgegeven
 Generic EtherCAT bus coupler	Generieke EtherCAT-buskoppelaar
 Generic PLC CPU with EtherCAT master	Generieke PLC-CPU met EtherCAT-master
@@ -1841,6 +1842,7 @@ Replace needs the text to find	Vervangen heeft de te zoeken tekst nodig
 Replacement part number	Artikelnummer vervangend artikel
 Replacement table {} comes from standard {}, further down the list than {}	Vervangingstabel {} komt uit norm {}, verder omlaag in de lijst dan {}
 Replacement tables	Vervangingstabellen
+Report block {} stays out of date: {}	Rapportblok {} blijft verouderd: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitie {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report definitions	Rapportdefinities
 Report form	Rapportformulier

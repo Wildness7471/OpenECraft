@@ -836,6 +836,7 @@ Gas flow switch NC	Gaz akış şalteri NK
 Gas flow switch NO	Gaz akış şalteri NA
 Gateway	Ağ geçidi
 Gear ratio	Dişli oranı
+Generate report blocks that are out of date again after a batch	Güncel olmayan rapor bloklarını bir toplu işlemden sonra yeniden oluştur
 Generated page {} is released	Oluşturulan sayfa {} yayımlanmış
 Generic EtherCAT bus coupler	Genel EtherCAT bus kuplörü
 Generic PLC CPU with EtherCAT master	EtherCAT master'lı genel PLC CPU'su
@@ -1836,6 +1837,7 @@ Replace needs the text to find	Değiştirme için aranacak metin gerekli
 Replacement part number	Yedek parça numarası
 Replacement table {} comes from standard {}, further down the list than {}	Değiştirme tablosu {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Replacement tables	Değiştirme tabloları
+Report block {} stays out of date: {}	Rapor bloğu {} güncel değil olarak kalıyor: {}
 Report definition {} comes from standard {}, further down the list than {}	Rapor tanımı {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Report definitions	Rapor tanımları
 Report form	Rapor formu

@@ -585,3 +585,59 @@ fn a_report_is_not_kept_from_an_interim_routing() {
     let output: Vec<_> = target.pages.iter().filter_map(|p| p.report.as_ref()?.frozen.as_ref()).map(|f| f.rows.clone()).collect();
     assert_eq!(output, wanted);
 }
+
+/// A device list of two rows per page for each name, generated.
+fn short_lists(names: &[&str]) -> Project {
+    let mut prj = demo_project();
+    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::DeviceList.into(), form: ReportForm { rows: 2, ..Default::default() } });
+    prj.report_blocks = names.iter().map(|name| ReportBlock { per_group: false, scheme: "Short".into(), ..block(name, ReportKind::DeviceList) }).collect();
+    generate_all(&mut prj).unwrap();
+    prj
+}
+
+fn delete_device(prj: &mut Project, tag: &str) {
+    prj.pages.iter_mut().for_each(|p| p.symbols.retain(|s| s.tag != tag));
+}
+
+#[test]
+fn only_blocks_out_of_date_that_may_change_are_generated_again() {
+    use openecraft_core::model::protection::Source;
+    let mut prj = short_lists(&["Devices", "Frozen", "Locked", "Protected", "Follows"]);
+    let an = openecraft_analysis::checked_analysis(&prj);
+    set_frozen(&mut prj, &an, 1, true).unwrap();
+    let locked = block_pages_of(&prj, "Locked")[0];
+    prj.pages[locked].locked = true;
+    let protected = block_pages_of(&prj, "Protected")[0];
+    let id = prj.pages[protected].id;
+    prj.protection.objects.insert(id, Source::Manual);
+    prj.report_blocks[4].auto = true;
+    let current = prj.clone();
+    assert_eq!(regenerate_outdated(&mut prj, openecraft_analysis::checked_analysis), Regenerated::default());
+    assert!(prj == current, "nothing is out of date");
+
+    delete_device(&mut prj, "-K1");
+    // The protected page would take the other form.
+    prj.report_blocks[3].scheme.clear();
+    let before = prj.clone();
+    let done = regenerate_outdated(&mut prj, openecraft_analysis::checked_analysis);
+    assert_eq!(done.blocks, ["Devices"]);
+    assert_eq!(done.refused.len(), 2);
+    assert!(done.refused[0].contains("Locked") && done.refused[1].contains("Protected"), "{:?}", done.refused);
+    let states = out_of_date_blocks(&prj, || openecraft_analysis::checked_analysis(&prj));
+    assert_eq!(states[..4], [Some(false), Some(false), Some(true), Some(true)]);
+    assert_eq!(prj.report_blocks[1..], before.report_blocks[1..]);
+    let pages = |prj: &Project, name: &str| block_pages_of(prj, name).into_iter().map(|i| prj.pages[i].clone()).collect::<Vec<_>>();
+    for name in ["Frozen", "Locked", "Protected", "Follows"] {
+        assert!(pages(&prj, name) == pages(&before, name), "{name}");
+    }
+}
+
+#[test]
+fn a_block_is_generated_again_in_the_language_of_its_pages() {
+    use openecraft_i18n::{with_lang, Lang};
+    let mut prj = with_lang(Lang::De, || short_lists(&["Devices"]));
+    delete_device(&mut prj, "-K1");
+    let done = with_lang(Lang::En, || regenerate_outdated(&mut prj, openecraft_analysis::checked_analysis));
+    assert_eq!(done, Regenerated { blocks: vec!["Devices".into()], refused: Vec::new() });
+    assert!(prj.report_blocks[0].result.starts_with("de:"), "{}", prj.report_blocks[0].result);
+}

@@ -2224,3 +2224,25 @@ fn an_unloaded_plugin_offers_nothing_and_can_be_added_again() {
     p.add(&Answering("works", json!([])), Origin::External(dir.to_path_buf())).unwrap();
     assert_eq!(p.unload(dir), Some(true));
 }
+
+/// Report blocks are generated again after a batch only where the setting asks for it, for a block that may change, and
+/// for a user who may generate them with the command.
+#[test]
+fn a_batch_generates_report_blocks_again_only_by_the_setting_and_with_the_right() {
+    use openecraft_core::{collab::{ProjectRole, Rights}, model::ReportKind, report_blocks::ReportBlock, settings};
+    let mut p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.report_blocks = vec![ReportBlock { name: "Devices".into(), kind: ReportKind::DeviceList.into(), ..Default::default() }];
+    assert!(!p.regenerates_after_batch(&prj), "off by default");
+    settings::set(&mut prj, settings::REGENERATE_REPORT_BLOCKS, "true").unwrap();
+    assert!(p.regenerates_after_batch(&prj));
+    for (frozen, auto) in [(true, false), (false, true)] {
+        let mut other = prj.clone();
+        (other.report_blocks[0].frozen, other.report_blocks[0].auto) = (frozen, auto);
+        assert!(!p.regenerates_after_batch(&other), "frozen {frozen}, auto {auto}");
+    }
+    p.set_rights(Rights { project: Some(Default::default()), functions: None });
+    assert!(!p.regenerates_after_batch(&prj), "without the right to edit");
+    p.set_rights(Rights::of_role(ProjectRole::Manager));
+    assert!(p.regenerates_after_batch(&prj));
+}
