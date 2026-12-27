@@ -57,3 +57,13 @@ fn a_quantity_default_typed_as_a_bare_number_is_in_the_unit_of_the_definition() 
     let text = PropDef { ty: DataType::Text, unit_group: String::new(), unit: String::new(), ..def };
     assert_eq!(draft_definition(Draft { def: text, ..Default::default() }).unwrap().default, "7");
 }
+
+/// A formula at a function cannot read a list of its device; the attribute blocks of its symbol show it.
+#[test]
+fn the_lists_of_a_device_are_offered_only_for_attribute_blocks() {
+    let mut list = PropDef { key: "user.io".into(), class: ObjectClass::Device, ..Default::default() };
+    assert!(!offered(&list, ObjectClass::Function, true), "no list");
+    list.format.text = "each point in device_functions\naddress: point.plc.address".into();
+    assert!(offered(&list, ObjectClass::Function, true) && !offered(&list, ObjectClass::Function, false));
+    assert!(offered(&list, ObjectClass::Device, false) && !offered(&list, ObjectClass::Page, true));
+}

@@ -1256,11 +1256,22 @@ fn origin_hint(origin: Origin) -> Option<String> {
 /// Menu that offers the property keys of some object classes; returns the chosen key.
 /// `editable`: only properties that can have values (function definition defaults).
 pub fn key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, label: &str) -> Option<String> {
-    key_picker_at(ui, prj, classes, editable, None, label)
+    key_menu(ui, prj, classes, (editable, false), None, label)
+}
+
+/// [`key_picker`] for the attribute blocks of a symbol, with the lists of its device: a block shows them, a formula at a
+/// function cannot read them.
+pub fn block_key_picker(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], label: &str) -> Option<String> {
+    key_menu(ui, prj, classes, (false, true), None, label)
 }
 
 /// [`key_picker`] that offers only the properties whose value may be set at `level`.
 pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], editable: bool, level: Option<OverrideLevel>, label: &str) -> Option<String> {
+    key_menu(ui, prj, classes, (editable, false), level, label)
+}
+
+/// The menu of the pickers: only `editable` properties, with the `device_lists` at the functions.
+fn key_menu(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], (editable, device_lists): (bool, bool), level: Option<OverrideLevel>, label: &str) -> Option<String> {
     let mut picked = None;
     // Stays open while the filter and index fields are used.
     let config = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
@@ -1271,7 +1282,7 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         let fl = f.to_lowercase();
         egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
             for c in classes {
-                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| d.class == *c && (!editable || (!d.read_only && !d.field)) && !openecraft_core::settings::machine_only(&d.key) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
+                let defs: Vec<&PropDef> = properties::all_defs(prj).filter(|d| offered(d, *c, device_lists) && (!editable || (!d.read_only && !d.field && !d.is_list())) && !openecraft_core::settings::machine_only(&d.key) && level.is_none_or(|l| d.allows(l)) && (fl.is_empty() || d.title().to_lowercase().contains(&fl) || d.key.contains(&fl))).collect();
                 if defs.is_empty() {
                     continue;
                 }
@@ -1307,6 +1318,11 @@ pub fn key_picker_at(ui: &mut egui::Ui, prj: &Project, classes: &[ObjectClass], 
         }
     });
     picked
+}
+
+/// Whether a picker offers `d` under the class `c`: its own, and with `device_lists` those of the device at its functions.
+fn offered(d: &PropDef, c: ObjectClass, device_lists: bool) -> bool {
+    d.class == c || (device_lists && c == ObjectClass::Function && d.class == ObjectClass::Device && d.is_list())
 }
 
 /// The lists a symbol can show with a button that places all entries of one; gives its key and the distance of the entries in mm.
