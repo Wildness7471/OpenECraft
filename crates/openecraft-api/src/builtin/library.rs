@@ -109,7 +109,7 @@ pub const SYNC: FolderTool = FolderTool {
         optional("source", Kind::Str, tr_const!("The project folder (or its manifest) or library folder to synchronize from; default: the master library of the project (set_library_master)")),
         optional("standard", Kind::Str, tr_const!("The standard of the project whose items are synchronized, from its own master library; default: general")),
         optional("dry_run", Kind::Bool, tr_const!("Only list what the sync would take and keep; nothing is changed")),
-        optional("take", Kind::Str, tr_const!("Further items to take despite their case, as <kind>:<key> separated by commas (the names the answer lists)")),
+        optional("take", Kind::Str, tr_const!("Further items to take despite their case, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is taken only when named here: the project went back to its state, or the history does not show that the source's was made from it")),
         optional("update_placements", Kind::Bool, tr_const!("Also update the placements of the 3D macros the sync changes (the answer lists them as panel_macros)")),
     ],
 };

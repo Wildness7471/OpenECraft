@@ -3958,6 +3958,7 @@ yellow	keltainen
 {}: the further designation {} is the tag of another device	{}: lisätunnus {} on toisen laitteen tunnus
 {}: the generator junction box {} of PV array {} does not exist	{0}: aurinkopaneelikentän {2} generaattorin liitäntäkoteloa {1} ei ole
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historia ei osoita, että projektin tila on tehty pääkirjaston tilasta ({}). Lähetys korvaa sen tilan kaikilta
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: projektin historiaa ei voi lukea kokonaan, ja projekti on voinut poistaa kohteen. Se otetaan vain, kun valitset sen
 {}: the labels of the two symbols differ	{}: kahden symbolin tunnisteet eroavat
 {}: the level of the room no longer exists	{}: tilan kerrosta ei enää ole
 {}: the lightning protection has no earth electrode	{}: ukkossuojauksella ei ole maadoituselektrodia
@@ -3965,6 +3966,7 @@ yellow	keltainen
 {}: the links of jumper {} run in a circle	{}: sillan {} yhteydet muodostavat silmukan
 {}: the module {} of PV array {} has no electrical data	{0}: aurinkopaneelikentän {2} moduulilla {1} ei ole sähkötietoja
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: parit, joiden läpi virta kulkee, eivät sovi sen funktiomäärittelyn liitäntäpisteisiin, laskelmat päättyvät siihen
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: projekti palasi tilaansa ({}), tai historia ei osoita, että lähteen tila on tehty siitä. Se korvataan vain, kun valitset kohteen
 {}: the rated conditional short-circuit current holds with a short-circuit protective device, but none is at or upstream of the incoming terminals	{}: ehdollinen mitoitusoikosulkuvirta pätee oikosulkusuojalaitteen kanssa, mutta syöttöliittimissä tai niitä ennen ei ole sellaista
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: laitteelle asetettu nimellisvirta \"{}\" ei ole lukua 0 suurempi luku, laskelmat käyttävät sen osan arvoa
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: laitteelle asetettu nimellisteho \"{}\" ei ole lukua 0 suurempi luku, laskelmat käyttävät sen osan arvoa

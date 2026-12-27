@@ -1587,6 +1587,15 @@ refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
 
+A sync takes an item newer in the source unasked only when the histories show that the source's state was made from the
+project's. When the project went back to its state from one the source went on to (an undone sync, an edit back), the item is
+`both_changed` and the project's side is proposed, also with an older date. When the project's state is not that of its last
+revision, or the source went past it and back, it stays `source_newer` but is not taken. Both rows have `uncertain` (the date
+and author of the project's state), a note says so, and `take` with the name takes the item. An edit of its own that the
+project took back does not count, nor does an item without revisions. While the history of the project cannot be read whole,
+every item is taken only by its name; the notes say what is wrong. No command repairs damaged lines: restore the files in
+`history/` from git or a backup.
+
 `publish_library` (command line, MCP and the editor's assistant) sends items the other way, to the master library or
 the folder `target`. It lists what would be sent unless `dry_run` is `false`, since undo does not reach that folder.
 Sent are the items newer in the project (`newer`); one the master does not have (`new`) only with `items`

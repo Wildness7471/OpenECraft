@@ -688,7 +688,7 @@ Functional assignment aspect (==) of the page; the devices on the page move alon
 Functional assignment filter (==)	Toiminnallisen kohdistuksen suodatin (==)
 Furniture: its id as list_lighting shows it	Kaluste: sen tunnus, kuten list_lighting sen näyttää
 Further device tags of the loop, separated by commas or blanks	Piirin muut laitetunnukset pilkuilla tai välilyönneillä erotettuina
-Further items to take despite their case, as <kind>:<key> separated by commas (the names the answer lists)	Muut tapauksestaan huolimatta mukaan otettavat kohteet muodossa <kind>:<key> pilkuin erotettuina (vastauksen luettelemat nimet)
+Further items to take despite their case, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is taken only when named here: the project went back to its state, or the history does not show that the source's was made from it	Muut tapauksestaan huolimatta mukaan otettavat kohteet muodossa <kind>:<key> pilkuin erotettuina (vastauksen luettelemat nimet). Kohde, jonka merkintä on uncertain, otetaan vain, kun se nimetään tässä: projekti palasi tilaansa, tai historia ei osoita, että lähteen tila on tehty siitä
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Viennin muut parametrit muodossa nimi=arvo pilkuilla erotettuina (katso list_exports), esim. harness=-WH1
 Fuse overview	Sulakekatsaus
 Gap between devices side by side	Vierekkäisten laitteiden välinen rako

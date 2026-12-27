@@ -3096,11 +3096,13 @@ yellow	žlutá
 {}: the further designation {} is the tag of another device	{}: další označení {} je označení jiného přístroje
 {}: the generator junction box {} of PV array {} does not exist	{}: generátorová přípojková skříň {} FV pole {} neexistuje
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historie neukazuje, že stav projektu vznikl ze stavu v hlavní knihovně ({}). Odeslání tento stav všem přepíše
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: historii projektu nelze přečíst celou a projekt mohl položku odebrat. Převezme se, jen když ji vyberete
 {}: the labels of the two symbols differ	{}: popisky obou symbolů se liší
 {}: the lightning protection has no earth electrode	{}: ochrana před bleskem nemá zemnič
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: ochrana před bleskem nemá zdi, podél kterých by vedla: budova nemá místnosti ani střechy
 {}: the module {} of PV array {} has no electrical data	{}: modul {} FV pole {} nemá elektrická data
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: páry, kterými prochází proud, neodpovídají přípojným bodům jeho definice funkce, výpočty tam končí
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: projekt se vrátil ke svému stavu ({}), nebo historie neukazuje, že stav zdroje z něj vznikl. Nahradí se, jen když položku vyberete
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý proud \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou proud jeho artiklu
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý výkon \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou výkon jeho artiklu
 {}: the representation type {} is not active in this project	{}: typ zobrazení {} není v tomto projektu aktivní

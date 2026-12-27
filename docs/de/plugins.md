@@ -1691,6 +1691,15 @@ die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_libr
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
 
+Eine Synchronisierung übernimmt ein in der Quelle neueres Element nur dann ungefragt, wenn die Historien zeigen, dass der Stand der
+Quelle aus dem des Projekts entstanden ist. Kehrte das Projekt von einem Stand, von dem die Quelle weiterging, zu seinem zurück (eine
+rückgängig gemachte Synchronisierung, eine Änderung zurück), ist das Element `both_changed`, und das Projekt wird vorgeschlagen, auch mit
+älterem Datum. Ist der Stand des Projekts nicht der seiner letzten Revision oder ging die Quelle über ihn hinaus und zurück, bleibt es
+`source_newer`, wird aber nicht übernommen. Beide Zeilen haben `uncertain` (Datum und Autor des Stands im Projekt), ein Hinweis
+sagt es, und `take` mit dem Namen übernimmt das Element. Eine eigene Änderung, die das Projekt zurücknahm, zählt nicht, ebenso wenig ein
+Element ohne Revisionen. Solange die Historie des Projekts nicht vollständig lesbar ist, wird jedes Element nur mit seinem Namen übernommen; die Hinweise sagen, was fehlt.
+Beschädigte Zeilen repariert kein Befehl: Stellen Sie die Dateien in `history/` aus git oder einer Sicherung wieder her.
+
 `publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
 Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig
 reicht nicht bis in diesen Ordner. Gesendet werden die im Projekt neueren Elemente (`newer`); eines, das die Stammbibliothek nicht

@@ -3093,11 +3093,13 @@ yellow	жовтий
 {}: the further designation {} is the tag of another device	{}: додаткове позначення {} є позначенням іншого пристрою
 {}: the generator junction box {} of PV array {} does not exist	{}: генераторної з'єднувальної коробки {} фотоелектричного поля {} не існує
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: історія не показує, що стан проєкту отримано зі стану в головній бібліотеці ({}). Надсилання перезапише цей стан для всіх
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: історію проєкту не вдається прочитати повністю, і проєкт міг видалити цей елемент. Його буде взято, лише якщо ви його виберете
 {}: the labels of the two symbols differ	{}: мітки двох символів різняться
 {}: the lightning protection has no earth electrode	{}: у блискавкозахисту немає заземлювача
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: блискавкозахист не має стін, уздовж яких проходить: у будівлі немає приміщень і дахів
 {}: the module {} of PV array {} has no electrical data	{}: модуль {} фотоелектричного поля {} не має електричних даних
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: пари, через які проходить струм, не відповідають точкам підключення його визначення функції, розрахунки зупиняються там
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: проєкт повернувся до свого стану ({}), або історія не показує, що стан джерела отримано з нього. Його буде замінено, лише якщо ви виберете елемент
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальний струм \"{}\", заданий для пристрою, не є числом більшим за 0, розрахунки беруть струм його виробу
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номінальна потужність \"{}\", задана для пристрою, не є числом більшим за 0, розрахунки беруть потужність його виробу
 {}: the representation type {} is not active in this project	{}: тип подання {} не активний у цьому проєкті

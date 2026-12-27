@@ -95,6 +95,11 @@ impl SyncDialog {
         self.shown = row.map(|r| (r.name(), library_sync::item_diff(&self.ours, &self.theirs, r)));
     }
 
+    /// What cannot be read of the project's history: nothing is proposed or followed until it can.
+    pub fn gaps(&self) -> Vec<String> {
+        self.ours.history.check(&[])
+    }
+
     /// Whether the rows hold one newer in the source.
     pub fn has_newer(&self) -> bool {
         self.rows().any(|r| r.case == Case::SourceNewer)
@@ -151,16 +156,22 @@ impl SyncDialog {
     /// Takes the chosen rows into the session's project as one undo step `sync_library`, the
     /// notes left on its writer for the save; gives the number of items taken. When the project
     /// changed since the plan was made, the plan is made again (keeping the choices of the rows
-    /// it still has) and nothing is taken.
+    /// that are as they were) and nothing is taken.
     pub fn apply(&mut self, session: &mut Session) -> Result<usize, String> {
         if writes(session) != self.made || folder_of(session) != self.folder {
             let chosen = std::mem::take(&mut self.chosen);
+            let before = std::mem::take(&mut self.plan.rows);
             let update_placements = self.update_placements;
             let standard = self.standard().to_string();
             *self = SyncDialog::read(self.fs.clone(), session, &self.source.clone(), &standard)?;
             self.update_placements = update_placements;
-            for (name, c) in chosen {
-                self.choose(&name, c);
+            // Made for these states: one that is another by now starts as the plan proposes it.
+            let states = |r: &Row| (r.name(), r.project_hash.clone(), r.source_hash.clone(), r.uncertain.is_some());
+            let now: BTreeSet<_> = self.plan.rows.iter().map(states).collect();
+            for name in before.iter().filter(|r| now.contains(&states(r))).map(Row::name) {
+                if let Some(c) = chosen.get(&name) {
+                    self.choose(&name, *c);
+                }
             }
             return Err(super::stale_list().to_string());
         }
@@ -249,6 +260,9 @@ pub fn case_text(case: Case) -> &'static str {
 
 /// What a choice of a row does, for its hover text.
 pub fn choice_text(row: &Row) -> String {
+    if let Some(warning) = row.warning() {
+        return warning;
+    }
     match row.case {
         Case::RemovedInSource => tr("Chosen: the item is removed from the project, as in the source").to_string(),
         Case::Pinned => tr("The project keeps its revision of this item: unpin it to take the source's").to_string(),
@@ -263,6 +277,9 @@ pub fn choice_text(row: &Row) -> String {
 pub fn proposal_text(row: &Row) -> String {
     if let Some(moved) = &row.moves {
         return moves_text(moved);
+    }
+    if row.uncertain.is_some() {
+        return tr("Project (stays unless chosen)").to_string();
     }
     match row.proposed {
         Some("source") => tr("Source (newer)").to_string(),
@@ -429,6 +446,10 @@ pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Ac
     }
     if d.folder.is_none() {
         ui.weak(tr("The project is not in a project folder: its items have no history, and the sync records none."));
+    }
+    let gaps = d.gaps();
+    if !gaps.is_empty() {
+        ui.colored_label(ui.visuals().warn_fg_color, tr_fmt!("Nothing is ticked or followed until the history of the project can be read whole again: {}", gaps.join("; ")));
     }
     if let Some(e) = &st.error {
         ui.colored_label(ui.visuals().error_fg_color, e);

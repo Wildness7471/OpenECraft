@@ -6,7 +6,7 @@
 //!
 //! What a sync takes for newer is not enough here, since the master is everybody's and no undo gives it back: unasked an
 //! item goes only when the histories show that the project's state was made from the one the master has now
-//! ([`standing`]). Any other goes only when named, with a warning ([`SendRow::warning`]). Nothing is sent while the
+//! ([`library_sync::standing`]). Any other goes only when named, with a warning ([`SendRow::warning`]). Nothing is sent while the
 //! history or a folder of the master cannot be read whole ([`SendPlan::unsure`]) or the master is a project of another
 //! file format ([`fits`]).
 //!
@@ -24,7 +24,7 @@
 
 use super::history::{self, Entry, Synced, Writer};
 use super::layout::{self, Manifest, FOLDER_LAYOUT};
-use super::library_sync::{self, Row, Side};
+use super::library_sync::{self, Replaced, Row, Side};
 use crate::fsys::{self, FileSystem, Fs, Lock};
 use crate::storage::canonical::canonical;
 use crate::storage::library::{self, Item};
@@ -104,11 +104,9 @@ impl Case {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SendRow {
     pub case: Case,
-    /// The row of the sync with the master as the taking side: its `project_*` are the master's, its `source_*` the project's.
+    /// The row of the sync with the master as the taking side: its `project_*` are the master's, its `source_*` the project's,
+    /// and [`Row::uncertain`] is the master's state it would overwrite.
     pub row: Row,
-    /// The histories do not show that the project's state was made from the master's ([`standing`]), whose state this is:
-    /// its date and author.
-    pub uncertain: Option<String>,
     /// Why the item cannot be sent although its case could.
     pub blocked: Option<String>,
 }
@@ -127,12 +125,12 @@ impl SendRow {
     /// project holds items that are of no use to the others; so are those that take a state of the master away
     /// ([`SendRow::warning`]).
     pub fn by_default(&self) -> bool {
-        self.case == Case::Newer && self.row.by_default && self.blocked.is_none() && self.uncertain.is_none()
+        self.case == Case::Newer && self.row.by_default && self.blocked.is_none()
     }
 
     /// What the user has to know before the item is sent.
     pub fn warning(&self) -> Option<String> {
-        let state = self.uncertain.as_ref().filter(|_| self.sendable())?;
+        let state = self.row.uncertain.as_ref().filter(|_| self.sendable())?;
         Some(tr_fmt!("{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone", self.name(), state))
     }
 
@@ -155,76 +153,9 @@ pub struct SendPlan {
     pub unsure: Option<String>,
 }
 
-/// One revision of an item for [`standing`]: its line, the state after it and those it was made from.
-#[derive(Clone, Debug)]
-struct Step<'a> {
-    line: (&'a str, u64),
-    hash: Option<&'a str>,
-    prev: Vec<&'a str>,
-}
-
-fn steps<'a>(side: &'a Side, kind: &str, id: Option<&String>) -> Vec<Step<'a>> {
-    let revisions = id.map(|id| side.history.revisions(kind, id)).unwrap_or_default();
-    revisions.iter().map(|r| Step { line: (&r.copy, r.seq), hash: r.hash.as_deref(), prev: r.prev.iter().map(String::as_str).collect() }).collect()
-}
-
-/// What the histories say of the project's state of an item towards the master's.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Standing {
-    /// Made from it: nothing of the master is lost.
-    Builds,
-    /// The master went back to a state the project went on from: a decision there.
-    Returned,
-    /// Neither is shown.
-    Uncertain,
-}
-
-/// Whether the project's state `now` of an item was made from the master's state `there`, by their revisions `ours` and
-/// `master`. Only the steps count (`prev` to `hash`), never the times. It was, when
-///
-/// 1. the master's last revision has its state, and no revision of the master ever left that state;
-/// 2. every way back from `now` through `ours` leads to `there`, and to none of the states `there` was made from before: an
-///    undone sync with an edit after it goes past `there`, although `there` is in the project's history;
-/// 3. every line of the master the project does not know is a step forward in the project's history too.
-fn standing(now: &str, there: &str, ours: &[Step], master: &[Step]) -> Standing {
-    let sources = |state: &str| ours.iter().filter(move |s| s.hash == Some(state)).flat_map(|s| s.prev.iter().copied().filter(|p| Some(*p) != s.hash)).collect::<Vec<_>>();
-    // The states before `state`, not looked further back than `end`.
-    let before = |state: &str, end: Option<&str>| {
-        let (mut seen, mut left) = (BTreeSet::new(), sources(state));
-        while let Some(at) = left.pop() {
-            if seen.insert(at) && Some(at) != end {
-                left.extend(sources(at));
-            }
-        }
-        seen
-    };
-    let known: BTreeSet<(&str, u64)> = ours.iter().map(|s| s.line).collect();
-    let mut certain = master.last().is_some_and(|s| s.hash == Some(there)) && !master.iter().any(|s| s.hash != Some(there) && s.prev.contains(&there));
-    for s in master.iter().filter(|s| !known.contains(&s.line)) {
-        let Some(hash) = s.hash else {
-            certain = false;
-            continue;
-        };
-        for prev in s.prev.iter().filter(|p| **p != hash) {
-            match (before(hash, None).contains(prev), before(prev, None).contains(hash)) {
-                (true, false) => {}
-                (false, true) if hash == there => return Standing::Returned,
-                _ => certain = false,
-            }
-        }
-    }
-    let way = before(now, Some(there));
-    let made_from = before(there, None);
-    // A state that came from nowhere (removed and made again) was made from nothing of the master.
-    let from_nowhere = |state: &str| ours.iter().any(|s| s.hash == Some(state) && s.prev.is_empty()) || sources(state).is_empty();
-    let mut own = way.iter().copied().filter(|s| *s != there).chain([now]);
-    let builds = way.contains(there) && own.all(|s| !made_from.contains(s) && !from_nowhere(s));
-    if certain && builds { Standing::Builds } else { Standing::Uncertain }
-}
-
 /// The rule of a send of the project's items to `master` ([`Case`]).
 pub fn plan(project: &Side, master: &Side) -> SendPlan {
-    let sync = library_sync::plan(master, project);
+    let sync = library_sync::plan_over(master, project, Replaced::Master);
     let same = sync.rows.iter().filter(|r| r.case == library_sync::Case::Same).count();
     let mut gaps = master.history.check(&[]);
     gaps.extend(master.unlisted.clone());
@@ -232,26 +163,13 @@ pub fn plan(project: &Side, master: &Side) -> SendPlan {
     let filed: BTreeSet<(String, String)> = project.files.iter().filter_map(|(rel, content)| library::item_of_file(rel, content)).map(|i| (i.kind, i.key)).collect();
     let row = |row: Row| {
         let mut case = Case::of(row.case)?;
-        let mut uncertain = None;
-        if case == Case::Newer {
-            let (now, there) = (row.source_hash.as_deref().unwrap_or_default(), row.project_hash.as_deref().unwrap_or_default());
-            let (ours, theirs) = (steps(project, &row.kind, row.source_id.as_ref()), steps(master, &row.kind, row.project_id.as_ref()));
-            match standing(now, there, &ours, &theirs) {
-                Standing::Builds => {}
-                Standing::Returned => case = Case::BothChanged,
-                Standing::Uncertain => {
-                    if theirs.iter().any(|s| s.hash == Some(now) || s.prev.contains(&now)) {
-                        case = Case::Earlier;
-                    }
-                    let last = row.project_id.as_ref().and_then(|id| master.history.revisions(&row.kind, id).iter().rev().find(|r| r.hash.as_deref() == Some(there)));
-                    let state = last.map(|r| format!("{} {}", r.time, r.author).trim().to_string()).or_else(|| row.project_changed.clone());
-                    uncertain = Some(state.unwrap_or_else(|| there.chars().take(12).collect()));
-                }
-            }
+        let had = |hash: &str| row.project_id.as_ref().is_some_and(|id| master.history.chain(&row.kind, id).contains(hash));
+        if case == Case::Newer && row.uncertain.is_some() && row.source_hash.as_deref().is_some_and(had) {
+            case = Case::Earlier;
         }
         let no_file = || (!filed.contains(&(row.kind.clone(), row.key.clone()))).then(|| tr_fmt!("{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)", row.name()));
         let blocked = if case.sendable() { unsure.clone().or_else(no_file) } else { None };
-        Some(SendRow { case, uncertain, blocked, row })
+        Some(SendRow { case, blocked, row })
     };
     SendPlan { rows: sync.rows.into_iter().filter_map(row).collect(), same, unsure }
 }
@@ -848,7 +766,7 @@ pub fn answer(plan: &SendPlan, target: &Path, dry_run: bool, sent: &BTreeSet<Str
             if let Some(key) = &r.row.project_key {
                 v["master_key"] = json!(key);
             }
-            if let Some(state) = &r.uncertain {
+            if let Some(state) = &r.row.uncertain {
                 v["uncertain"] = json!(state);
             }
             if let Some(why) = r.blocked.as_ref().filter(|why| plan.unsure.as_ref() != Some(why)) {

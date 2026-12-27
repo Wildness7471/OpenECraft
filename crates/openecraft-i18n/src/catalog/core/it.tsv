@@ -3101,11 +3101,13 @@ yellow	giallo
 {}: the further designation {} is the tag of another device	{}: la designazione aggiuntiva {} è la sigla di un altro dispositivo
 {}: the generator junction box {} of PV array {} does not exist	{}: il quadro di campo {} del campo FV {} non esiste
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: la cronologia non mostra che lo stato del progetto derivi da quello della libreria master ({}). L'invio sovrascrive quello stato per tutti
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: la cronologia del progetto non è leggibile per intero e il progetto potrebbe aver rimosso l'elemento. Viene preso solo se lo si sceglie
 {}: the labels of the two symbols differ	{}: le etichette dei due simboli sono diverse
 {}: the lightning protection has no earth electrode	{}: la protezione contro i fulmini non ha dispersore
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: la protezione contro i fulmini non ha muri da seguire: l'edificio non ha locali né tetti
 {}: the module {} of PV array {} has no electrical data	{}: il modulo {} del campo fotovoltaico {} non ha dati elettrici
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: le coppie attraversate dalla corrente non corrispondono ai punti di connessione della sua definizione di funzione, i calcoli si fermano lì
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: il progetto è tornato al suo stato ({}), oppure la cronologia non mostra che quello della sorgente ne derivi. Viene sostituito solo se si sceglie l'elemento
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: la corrente nominale \"{}\" impostata per il dispositivo non è un numero maggiore di 0, i calcoli usano quella del suo articolo
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: la potenza nominale \"{}\" impostata per il dispositivo non è un numero maggiore di 0, i calcoli usano quella del suo articolo
 {}: the representation type {} is not active in this project	{}: il tipo di rappresentazione {} non è attivo in questo progetto

@@ -502,7 +502,7 @@ fn an_item_changed_outside_the_masters_history_is_overwritten_only_when_named() 
     f.rename("ann", "user:x", "X 3");
     let (ours, master) = f.sides("ann");
     let row = plan(&ours, &master).rows.into_iter().find(|r| r.row.key == "user:x").unwrap();
-    assert!(row.case == Case::Newer && row.uncertain.is_some() && !row.by_default() && row.sendable(), "{row:?}");
+    assert!(row.case == Case::Newer && row.row.uncertain.is_some() && !row.by_default() && row.sendable(), "{row:?}");
     assert!(f.send("ann", &[]).unwrap().sent.is_empty());
     let done = f.send("ann", &["symbol:user:x"]).unwrap();
     assert!(done.sent.len() == 1 && done.notes.iter().any(|n| n.contains("overwrites")), "{done:?}");
@@ -608,7 +608,7 @@ fn items_that_swap_their_files_all_arrive_or_none_and_a_crash_leaves_the_content
 
 #[test]
 fn an_item_takes_the_file_of_another_only_after_that_one_moved() {
-    let row = |i: usize| Row { standard: GENERAL.into(), kind: "symbol".into(), key: format!("k{i}"), case: library_sync::Case::SourceNewer, project_id: Some(format!("{i}")), source_id: None, project_key: None, project_hash: None, source_hash: None, project_changed: None, source_changed: None, proposed: None, held_by: None, moves: None, by_default: true };
+    let row = |i: usize| Row { uncertain: None, standard: GENERAL.into(), kind: "symbol".into(), key: format!("k{i}"), case: library_sync::Case::SourceNewer, project_id: Some(format!("{i}")), source_id: None, project_key: None, project_hash: None, source_hash: None, project_changed: None, source_changed: None, proposed: None, held_by: None, moves: None, by_default: true };
     let rows: Vec<Row> = (0..3).map(row).collect();
     let of = |i: usize, old: &str, rel: &str| Change { row: &rows[i], old: Some((old.into(), Vec::new())), rel: rel.into(), content: Vec::new() };
     assert_eq!(order(&[of(0, "a", "b"), of(1, "b", "c"), of(2, "c", "d")]), [vec![2], vec![1], vec![0]]);
@@ -718,7 +718,7 @@ fn an_item_goes_only_over_the_state_of_the_master_it_was_chosen_for() {
     assert_eq!(f.memory.read(&file).unwrap(), old);
     // Shown again, it goes only when named.
     let row = done.plan.rows.iter().find(|r| r.row.key == "user:x").unwrap();
-    assert!(row.sendable() && !row.by_default() && row.uncertain.is_some(), "{row:?}");
+    assert!(row.sendable() && !row.by_default() && row.row.uncertain.is_some(), "{row:?}");
     assert!(f.send("ann", &[]).unwrap().sent.is_empty());
     assert_eq!(f.send("ann", &["symbol:user:x"]).unwrap().sent.len(), 1);
 }
@@ -854,184 +854,4 @@ fn an_item_renamed_in_the_project_leaves_no_file_of_its_former_key() {
 fn the_folder_of_the_project_itself_is_refused() {
     let f = Folders::new("own");
     assert!(sides(&*f.fs, &f.load("ann"), Some(&f.dir("ann")), &f.dir("ann"), GENERAL).is_err());
-}
-
-/// A version of an item in the model of [`nothing_the_project_did_not_build_on_is_replaced_unasked`]: what it was really
-/// made from, which the rule has to find out from the lines alone.
-#[derive(Clone)]
-struct Version {
-    content: &'static str,
-    number: usize,
-    /// The versions it was made from, itself included.
-    made_from: BTreeSet<usize>,
-    /// Their contents in order, its own last.
-    contents: Vec<&'static str>,
-}
-
-/// One item in the project (its undo steps) and in the master, with their histories.
-#[derive(Clone)]
-struct Model {
-    project: Vec<Version>,
-    ours: Vec<Step<'static>>,
-    master: Version,
-    theirs: Vec<Step<'static>>,
-    /// The versions and lines made so far.
-    count: usize,
-}
-
-#[derive(Default)]
-struct Seen {
-    histories: usize,
-    sent: usize,
-    returned: usize,
-}
-
-impl Model {
-    /// With the line that made the item, or without: it is older than the history.
-    fn new(born: bool) -> Model {
-        let first = Version { content: "a", number: 0, made_from: BTreeSet::from([0]), contents: vec!["a"] };
-        let line = Step { line: ("master", 0), hash: Some("a"), prev: Vec::new() };
-        let lines = if born { vec![line] } else { Vec::new() };
-        Model { project: vec![first.clone()], ours: lines.clone(), master: first, theirs: lines, count: 0 }
-    }
-
-    fn edited(&mut self, from: &Version, content: &'static str) -> Version {
-        self.count += 1;
-        let mut next = Version { content, number: self.count, ..from.clone() };
-        next.made_from.insert(self.count);
-        next.contents.push(content);
-        next
-    }
-
-    fn line(&mut self, copy: &'static str, hash: &'static str, prev: &'static str) -> Step<'static> {
-        self.count += 1;
-        Step { line: (copy, self.count as u64), hash: Some(hash), prev: vec![prev] }
-    }
-
-    fn now(&self) -> &Version {
-        &self.project[self.project.len() - 1]
-    }
-
-    /// The master's state is the one the project went on from, or the same content reached over the same contents.
-    fn built_on_the_master(&self) -> bool {
-        let (now, there) = (self.now(), &self.master);
-        let earlier = &there.contents[..there.contents.len() - 1];
-        now.made_from.contains(&there.number) || now.contents.iter().enumerate().any(|(i, c)| *c == there.content && earlier.iter().all(|e| *e == there.content && !earlier.iter().any(|o| o != e) || now.contents[..i].contains(e)))
-    }
-
-    /// Every way to go on with up to `edits` steps of the project and `master` of the master.
-    fn go_on(&self, edits: usize, master: usize, seen: &mut Seen) {
-        seen.histories += 1;
-        let (now, there) = (self.now().content, self.master.content);
-        if master > 0 {
-            for content in ["a", "b", "c"].into_iter().filter(|c| *c != there) {
-                let mut next = self.clone();
-                next.master = next.edited(&self.master, content);
-                let line = next.line("master", content, there);
-                next.theirs.push(line);
-                next.go_on(edits, master - 1, seen);
-            }
-        }
-        let standing = if now == there { Standing::Uncertain } else { standing(now, there, &self.ours, &self.theirs) };
-        if standing == Standing::Builds {
-            seen.sent += 1;
-            assert!(self.built_on_the_master(), "{now} made over {:?} replaces {there} made over {:?}\nproject {:#?}\nmaster {:#?}", self.now().contents, self.master.contents, self.ours, self.theirs);
-        }
-        seen.returned += usize::from(standing == Standing::Returned);
-        if edits == 0 {
-            return;
-        }
-        for content in ["a", "b", "c"].into_iter().filter(|c| *c != now) {
-            let mut next = self.clone();
-            let version = next.edited(self.now(), content);
-            next.project.push(version);
-            let line = next.line("project", content, now);
-            next.ours.push(line);
-            next.go_on(edits - 1, master, seen);
-        }
-        if self.project.len() > 1 {
-            let mut next = self.clone();
-            next.project.pop();
-            let line = next.line("project", next.now().content, now);
-            next.ours.push(line);
-            next.go_on(edits - 1, master, seen);
-        }
-        if now == there {
-            return;
-        }
-        let missing = |of: &[Step<'static>], there: &[Step<'static>]| of.iter().filter(|s| !there.iter().any(|t| t.line == s.line)).cloned().collect::<Vec<_>>();
-        // The master's state taken, by default or by name.
-        let mut next = self.clone();
-        next.ours.extend(missing(&self.theirs, &self.ours));
-        let line = next.line("project", there, now);
-        next.ours.push(line);
-        next.project.push(self.master.clone());
-        next.go_on(edits - 1, master, seen);
-        // The project's state sent, unasked or by name.
-        if standing != Standing::Returned {
-            let mut next = self.clone();
-            next.theirs.extend(missing(&self.ours, &self.theirs));
-            let line = next.line("sender", now, there);
-            next.theirs.push(line);
-            next.master = self.now().clone();
-            next.go_on(edits - 1, master, seen);
-        }
-    }
-}
-
-#[test]
-fn nothing_the_project_did_not_build_on_is_replaced_unasked() {
-    let mut seen = Seen::default();
-    for born in [true, false] {
-        Model::new(born).go_on(4, 4, &mut seen);
-    }
-    assert!(seen.sent > 0 && seen.returned > 0 && seen.histories > 10_000, "{} histories, {} sent, {} returned", seen.histories, seen.sent, seen.returned);
-}
-
-#[test]
-fn an_everyday_change_is_sent_unasked() {
-    // Letters: the project's edit to that state; `<` undo, `s` the master's state taken, `>` sent; capitals: an edit of the master.
-    for (way, sent) in [("b", true), ("bc", true), ("b<c", true), ("Bsc", true), ("b>c", true), ("Bs>c", true), ("Bs<", false), ("Bs<c", false), ("b>A", false), ("b>Ac", false), ("b<bc", false), ("bB", false), ("Bb", false), ("cB", false)] {
-        let mut m = Model::new(true);
-        for step in way.chars() {
-            let (now, there) = (m.now().content, m.master.content);
-            match step {
-                '<' => {
-                    m.project.pop();
-                    let line = m.line("project", m.now().content, now);
-                    m.ours.push(line);
-                }
-                's' => {
-                    m.ours.extend(m.theirs.iter().filter(|s| !m.ours.iter().any(|t| t.line == s.line)).cloned().collect::<Vec<_>>());
-                    let line = m.line("project", there, now);
-                    m.ours.push(line);
-                    m.project.push(m.master.clone());
-                }
-                '>' => {
-                    m.theirs.extend(m.ours.iter().filter(|s| !m.theirs.iter().any(|t| t.line == s.line)).cloned().collect::<Vec<_>>());
-                    if now != there {
-                        let line = m.line("sender", now, there);
-                        m.theirs.push(line);
-                    }
-                    m.master = m.now().clone();
-                }
-                _ => {
-                    let content = ["a", "b", "c"].into_iter().find(|c| c.contains(step.to_ascii_lowercase())).unwrap();
-                    if step.is_ascii_uppercase() {
-                        m.master = m.edited(&m.master.clone(), content);
-                        let line = m.line("master", content, there);
-                        m.theirs.push(line);
-                    } else {
-                        let next = m.edited(&m.now().clone(), content);
-                        m.project.push(next);
-                        let line = m.line("project", content, now);
-                        m.ours.push(line);
-                    }
-                }
-            }
-        }
-        let (now, there) = (m.now().content, m.master.content);
-        let is = now != there && standing(now, there, &m.ours, &m.theirs) == Standing::Builds;
-        assert_eq!(is, sent, "{way}");
-    }
 }

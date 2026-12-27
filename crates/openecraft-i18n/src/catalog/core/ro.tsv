@@ -3095,11 +3095,13 @@ yellow	galben
 {}: the further designation {} is the tag of another device	{}: denumirea suplimentară {} este identificatorul altui dispozitiv
 {}: the generator junction box {} of PV array {} does not exist	{}: cutia de joncțiune a generatorului {} a câmpului PV {} nu există
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: istoricul nu arată că starea proiectului provine din cea a bibliotecii principale ({}). Trimiterea suprascrie acea stare pentru toți
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: istoricul proiectului nu poate fi citit în întregime, iar proiectul poate să fi eliminat elementul. Se preia numai când îl alegeți
 {}: the labels of the two symbols differ	{}: etichetele celor două simboluri diferă
 {}: the lightning protection has no earth electrode	{}: protecția contra trăsnetului nu are priză de pământ
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: protecția contra trăsnetului nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: the module {} of PV array {} has no electrical data	{}: modulul {} al câmpului fotovoltaic {} nu are date electrice
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: perechile prin care trece curentul nu se potrivesc cu punctele de conexiune ale definiției sale de funcție, calculele se opresc acolo
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: proiectul a revenit la starea sa ({}) sau istoricul nu arată că cea a sursei provine din ea. Se înlocuiește numai când alegeți elementul
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: curentul nominal \"{}\" setat pentru aparat nu este un număr mai mare decât 0, calculele îl iau pe cel al articolului
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: puterea nominală \"{}\" setată pentru aparat nu este un număr mai mare decât 0, calculele o iau pe cea a articolului
 {}: the representation type {} is not active in this project	{}: tipul de reprezentare {} nu este activ în acest proiect

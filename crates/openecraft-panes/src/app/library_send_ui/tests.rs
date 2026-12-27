@@ -72,7 +72,7 @@ fn send_back_writes_only_the_chosen_items_and_undo_does_not_reach_the_folder() {
     let d = st.send.as_mut().unwrap();
     let at = d.plan.rows.iter().position(|r| r.name() == "symbol:user:x").unwrap();
     assert!(!d.is_chosen(&d.plan.rows[at]) && d.warnings().is_empty(), "{:?}", d.plan.rows[at]);
-    (d.plan.rows[at].case, d.plan.rows[at].uncertain) = (Case::Earlier, Some("2026-12-27 ann".into()));
+    (d.plan.rows[at].case, d.plan.rows[at].row.uncertain) = (Case::Earlier, Some("2026-12-27 ann".into()));
     d.choose("symbol:user:x", true);
     assert_eq!((d.count(), d.warnings().len()), (1, 1));
     drop(s);

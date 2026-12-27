@@ -3093,11 +3093,13 @@ yellow	sárga
 {}: the further designation {} is the tag of another device	{}: a(z) {} további jelölés egy másik készülék azonosítója
 {}: the generator junction box {} of PV array {} does not exist	{}: a(z) {} generátor csatlakozódoboz a(z) {} PV mezőhöz nem létezik
 {}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: az előzmények nem mutatják, hogy a projekt állapota a törzskönyvtárban lévőből készült ({}). A küldés mindenkinél felülírja azt az állapotot
+{}: the history of the project cannot be read whole, and the project may have removed the item. It is taken only when you choose it	{}: a projekt előzményei nem olvashatók teljesen, és lehet, hogy a projekt eltávolította az elemet. Csak akkor kerül átvételre, ha kiválasztja
 {}: the labels of the two symbols differ	{}: a két szimbólum felirata eltér
 {}: the lightning protection has no earth electrode	{}: a villámvédelemnek nincs földelője
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: a villámvédelemnek nincsenek falai, amelyek mentén futhatna: az épületnek nincsenek helyiségei vagy tetői
 {}: the module {} of PV array {} has no electrical data	{0}: a(z) {2} PV-mező {1} moduljának nincsenek elektromos adatai
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: az áram által átjárt párok nem illenek a funkciódefiníció csatlakozási pontjaihoz, a számítások ott megállnak
+{}: the project went back to its state ({}), or the history does not show that the source's was made from it. It is replaced only when you choose the item	{}: a projekt visszatért az állapotához ({}), vagy az előzmények nem mutatják, hogy a forrásé abból készült. Csak akkor cserélődik le, ha kiválasztja az elemet
 {}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a készüléknél megadott \"{}\" névleges áram nem 0-nál nagyobb szám, a számítások az alkatrészéét veszik
 {}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: a készüléknél megadott \"{}\" névleges teljesítmény nem 0-nál nagyobb szám, a számítások az alkatrészéét veszik
 {}: the representation type {} is not active in this project	{}: a(z) {} ábrázolástípus nem aktív ebben a projektben

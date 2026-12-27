@@ -124,6 +124,71 @@ fn the_dialog_shows_the_cases_proposes_the_newer_date_and_takes_only_the_chosen_
 }
 
 #[test]
+fn an_item_the_project_took_back_from_the_source_is_chosen_only_by_the_user() {
+    let (original, copy, dir) = pair("took-back");
+    let source = copy.parent().unwrap();
+    let native = openecraft_core::fsys::native;
+    let mut c = open(&copy, || 1_000_000);
+    rename(&mut c, "user:x", "X 1");
+    rename(&mut c, "user:z", "Z 1");
+    c.fold_now();
+    let mut o = open(&original, || 2_000_000);
+    assert_eq!(SyncDialog::read(native(), &mut o, source, GENERAL).unwrap().apply(&mut o), Ok(2));
+    o.undo();
+    o.fold_now();
+    // The project goes on with z as it was in the source; the source goes on with both.
+    rename(&mut o, "user:z", "Z 1");
+    o.fold_now();
+    c.writer.now_ms = || 3_000_000;
+    rename(&mut c, "user:x", "X 2");
+    rename(&mut c, "user:z", "Z 2");
+    drop(c);
+
+    let mut d = SyncDialog::read(native(), &mut o, source, GENERAL).unwrap();
+    let x = row(&d, "user:x").clone();
+    assert!(x.case == Case::BothChanged && x.proposed == Some("project") && !d.is_chosen(&x), "newer in the source, but the project took it back: {x:?}");
+    assert_eq!((proposal_text(&x), choice_text(&x)), (tr("Project (stays unless chosen)").to_string(), x.warning().unwrap()));
+    assert!(d.is_chosen(row(&d, "user:z")), "{:?}", row(&d, "user:z"));
+    assert_eq!(follow(native(), &mut o, source, GENERAL).unwrap().0, 1, "only z is followed");
+    assert_eq!((name(&o.prj, "user:x"), name(&o.prj, "user:z")), (Some("user:x".into()), Some("Z 2".into())));
+
+    // A choice made for one state of the project is none for another.
+    d = SyncDialog::read(native(), &mut o, source, GENERAL).unwrap();
+    d.choose("symbol:user:x", true);
+    o.writer.now_ms = || 4_000_000;
+    rename(&mut o, "user:x", "X ours");
+    assert!(d.apply(&mut o).is_err() && !d.is_chosen(row(&d, "user:x")));
+    d.choose("symbol:user:x", true);
+    assert_eq!(d.apply(&mut o), Ok(1));
+    assert_eq!(name(&o.prj, "user:x"), Some("X 2".into()));
+    drop(o);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_history_with_a_damaged_line_is_named_and_nothing_is_chosen_or_followed() {
+    let (original, copy, dir) = pair("gaps");
+    let source = copy.parent().unwrap();
+    let native = openecraft_core::fsys::native;
+    let mut c = open(&copy, || 1_000_000);
+    rename(&mut c, "user:x", "X 1");
+    drop(c);
+    let segment = original.parent().unwrap().join(history::DIR).join("0").join("2026-12-01-cccc0000-s.jsonl");
+    std::fs::create_dir_all(segment.parent().unwrap()).unwrap();
+    std::fs::write(&segment, "{ damaged\n").unwrap();
+    let mut o = open(&original, || 2_000_000);
+    let d = SyncDialog::read(native(), &mut o, source, GENERAL).unwrap();
+    assert_eq!((d.gaps().len(), d.taken(), row(&d, "user:x").case), (1, 0, Case::SourceNewer));
+    assert_eq!(follow(native(), &mut o, source, GENERAL).unwrap().0, 0);
+    // The file repaired, it is chosen again.
+    std::fs::remove_file(&segment).unwrap();
+    let d = SyncDialog::read(native(), &mut o, source, GENERAL).unwrap();
+    assert_eq!((d.gaps().len(), d.taken()), (0, 1));
+    drop(o);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_plan_made_before_a_change_is_made_again_and_nothing_is_taken() {
     let (original, copy, dir) = pair("stale");
     let mut c = open(&copy, || 1_000_000);
