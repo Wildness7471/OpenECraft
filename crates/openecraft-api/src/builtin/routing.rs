@@ -206,13 +206,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_door_crossings",
-        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them. Nothing is routed through them yet"),
+        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them"),
         params: &[optional("enclosure", Kind::Str, tr_const!("Enclosure (all if missing)"))],
         run: |c, a| list_door_crossings(c.project(), a),
     },
     CtxSpec {
         name: "add_door_crossing",
-        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet. It is stored and checked only: nothing is routed through it yet"),
+        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
             param("y", Kind::Num, CROSSING_Y),
@@ -227,7 +227,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "edit_door_crossing",
-        help: tr_const!("Changes a crossing of a door leaf; what is not given stays. It is stored and checked only: nothing is routed through it yet"),
+        help: tr_const!("Changes a crossing of a door leaf; what is not given stays"),
         params: &[
             param("enclosure", Kind::Str, ENCLOSURE),
             param("id", Kind::Int, CROSSING_ID),

@@ -3060,6 +3060,7 @@ yellow	sárga
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: az eszköznek nincs főfunkciója, amely a szekrényelrendezésben elhelyezhető; használja ezt: place_panel_device
 {}: the device {} of PV array {} does not exist	{}: a(z) {} eszköz a(z) {} PV-mezőhöz nem létezik
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: a(z) {} gyűjtősínrendszeren lévő készülékek {} A-t vesznek fel {} egyidejűségi tényezővel, a névleges áram ({} A) felett
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: a(z) {} ajtóátvezetés hurka {} mm, a zsanérhoz {} mm kell
 {}: the earthing busbar {} of PV array {} does not exist	{}: a(z) {} földelősín a(z) {} PV mezőhöz nem létezik
 {}: the freestanding PV array {} stands on {}	{}: a(z) {} szabadföldi PV-mező ezen áll: {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: a(z) {} és {} szabadföldi PV-mezők átfedik egymást

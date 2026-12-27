@@ -3066,6 +3066,7 @@ yellow	giallo
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: il dispositivo non ha una funzione principale da posizionare nel layout del quadro; usare place_panel_device
 {}: the device {} of PV array {} does not exist	{}: il dispositivo {} del campo fotovoltaico {} non esiste
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: i dispositivi sul sistema di sbarre {} assorbono {} A con il fattore di contemporaneità {}, sopra la sua corrente nominale {} A
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: il passaggio porta {} ha un'ansa di {} mm, la cerniera richiede {} mm
 {}: the earthing busbar {} of PV array {} does not exist	{}: la barra di terra {} del campo FV {} non esiste
 {}: the freestanding PV array {} stands on {}	{}: il campo FV a terra {} si trova su {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: i campi FV a terra {} e {} si sovrappongono

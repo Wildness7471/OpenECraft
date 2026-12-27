@@ -3075,6 +3075,7 @@ yellow	sarı
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: cihazın pano yerleşimine yerleştirilecek ana fonksiyonu yok; place_panel_device kullanın
 {}: the device {} of PV array {} does not exist	{0}: PV dizisi {2} için {1} cihazı mevcut değil
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{0}: {1} bara sistemindeki cihazlar {3} eşzamanlılık katsayısıyla {2} A çekiyor, anma akımı {4} A üzerinde
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: {} kapı geçişinin ilmeği {} mm, menteşe için {} mm gerekir
 {}: the earthing busbar {} of PV array {} does not exist	{0}: PV dizisi {2} için topraklama barası {1} yok
 {}: the freestanding PV array {} stands on {}	{}: arazi tipi PV dizisi {}, {} üzerinde duruyor
 {}: the freestanding PV arrays {} and {} stand on each other	{}: arazi tipi PV dizileri {} ve {} üst üste duruyor

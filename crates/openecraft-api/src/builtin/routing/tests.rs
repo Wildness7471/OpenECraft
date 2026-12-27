@@ -1206,18 +1206,19 @@ fn a_line_selected_without_a_list_keeps_the_cross_section() {
 }
 
 #[test]
-fn door_crossings_are_stored_listed_and_change_no_route() {
+fn door_crossings_are_stored_listed_and_lead_the_wires() {
     let mut s = demo();
     let before = Analysis::build(s.project().unwrap());
     let c = run(&mut s, "add_door_crossing", json!({ "enclosure": "+CAB1", "y": 700 })).unwrap();
     assert_eq!(c, json!({ "enclosure": "+CAB1", "id": c["id"], "name": "C1", "leaf": 1, "y": 700.0, "width": 50.0, "length": 0.0, "kind": "any", "classes": [] }));
     let d = run(&mut s, "add_door_crossing", json!({ "enclosure": "+CAB1", "y": 400, "leaf": 1, "width": 30, "length": 200, "kind": "wires", "classes": "signal, control", "name": "Signals" })).unwrap();
     assert_eq!((&d["name"], &d["kind"], &d["classes"], d["length"].as_f64()), (&json!("Signals"), &json!("wires"), &json!(["signal", "control"]), Some(200.0)));
-    // Wires and cables run as before: the crossings are stored only.
+    // Every wire over the hinge runs through one of them, and none did before.
     let after = Analysis::build(s.project().unwrap());
-    let wiring = |an: &Analysis| an.wiring.iter().map(|w| (routing3d::wire_key(w), w.length)).collect::<Vec<_>>();
-    let routes = |an: &Analysis| an.routing.items.iter().map(|i| (i.key.clone(), i.length)).collect::<Vec<_>>();
-    assert_eq!((wiring(&after), routes(&after)), (wiring(&before), routes(&before)));
+    let heights = |an: &Analysis| an.wiring.iter().filter(|w| !w.on_door()).flat_map(|w| [&w.door_routes.0, &w.door_routes.1]).flatten().map(|r| r.points.last().unwrap().y).collect::<Vec<_>>();
+    let through = |y: f32| (674.9..=725.1).contains(&y) || (384.9..=415.1).contains(&y);
+    assert!(!heights(&before).is_empty() && !heights(&before).into_iter().all(through), "{:?}", heights(&before));
+    assert!(heights(&after).into_iter().all(through), "{:?}", heights(&after));
 
     let edit = |s: &mut Session, args: Value| {
         let mut all = json!({ "enclosure": "+CAB1", "id": d["id"] });

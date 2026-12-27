@@ -2922,6 +2922,7 @@ yellow	노랑
 {}: the device has its main function at symbol {}; place that function instead	{}: 장치의 주 기능은 심볼 {}에 있습니다. 그 기능을 배치하세요
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: 장치에 패널 레이아웃에 배치할 주 기능이 없습니다. place_panel_device를 사용하세요
 {}: the device {} of PV array {} does not exist	{0}: 태양광 어레이 {2}의 장치 {1}이(가) 없습니다
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: 도어 통과부 {}의 루프는 {} mm이지만 힌지에는 {} mm가 필요합니다
 {}: the earthing busbar {} of PV array {} does not exist	{0}: 태양광 어레이 {2}의 접지 부스바 {1}이(가) 없습니다
 {}: the freestanding PV array {} stands on {}	{}: 지상형 태양광 어레이 {}이(가) {} 위에 있습니다
 {}: the freestanding PV arrays {} and {} stand on each other	{}: 지상형 태양광 어레이 {}와(과) {}이(가) 겹칩니다

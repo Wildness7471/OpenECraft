@@ -247,7 +247,7 @@ fn lead(prj: &Project, pos: &[V3], networks: &Networks, j: &mut Job, on: OnDoor,
     for (i, place) in on.into_iter().enumerate() {
         let Some((k, at)) = place else { continue };
         let axis = axis(j, i);
-        let (route, inside, length) = panel::cable_over_door(&prj.layout.enclosures[k], at, axis, (control, i == 1), looped, radius, &|s, t| on_door(networks, class, k, s, t));
+        let (route, inside, length) = panel::cable_over_door(&prj.layout.enclosures[k], at, axis, (control, i == 1, class), looped, radius, &|s, t| on_door(networks, class, k, s, t));
         j.extra += length;
         let end = &mut j.ends[i];
         (end.point, end.leave) = (Some(add(inside, pos[k])), None);
@@ -347,6 +347,7 @@ pub fn wires_beside_cables(prj: &Project, wiring: &mut [RoutedWire], conns: &[Co
     let jobs = super::jobs(prj, wiring, conns, open);
     let hands = manual::hands(&prj.layout, &|k| jobs.iter().any(|j| j.key == k));
     let at = |key: &str| jobs.iter().position(|j| j.key == key);
+    let cables = panel::crossings::CableClasses::of(prj, conns);
     let mut moved: Vec<usize> = Vec::new();
     let mut lanes: BTreeMap<usize, manual::Lanes> = BTreeMap::new();
     for n in manual::order(&jobs.iter().map(|j| j.key.as_str()).collect::<Vec<_>>(), &hands) {
@@ -361,7 +362,7 @@ pub fn wires_beside_cables(prj: &Project, wiring: &mut [RoutedWire], conns: &[Co
         let ends = (&wiring[i].from, &wiring[i].to);
         let name = |p| crate::netlist::pin_designation(prj, p);
         let Some(conn) = conns.iter().find(|c| name(c.a) == *ends.0 && name(c.b) == *ends.1) else { continue };
-        if let Some(w) = panel::wire_led(prj, conn, &control).routed.pop() {
+        if let Some(w) = panel::wire_led(prj, conn, &control, &cables).routed.pop() {
             wiring[i] = w;
             moved.push(i);
         }

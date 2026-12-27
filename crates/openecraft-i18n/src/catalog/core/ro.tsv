@@ -3062,6 +3062,7 @@ yellow	galben
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: dispozitivul nu are o funcție principală de plasat în amplasarea în tablou; folosiți place_panel_device
 {}: the device {} of PV array {} does not exist	{}: dispozitivul {} al câmpului fotovoltaic {} nu există
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: aparatele de pe sistemul de bare {} absorb {} A cu factorul de simultaneitate {}, peste curentul său nominal {} A
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: trecerea ușii {} are o buclă de {} mm, balamaua necesită {} mm
 {}: the earthing busbar {} of PV array {} does not exist	{}: bara de împământare {} a câmpului PV {} nu există
 {}: the freestanding PV array {} stands on {}	{}: câmpul PV la sol {} stă pe {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: câmpurile PV la sol {} și {} se suprapun

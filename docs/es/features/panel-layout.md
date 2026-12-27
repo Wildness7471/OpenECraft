@@ -1521,8 +1521,14 @@ sirve (hilos, cables, tubos o todos) y las clases que admite. Los comandos
 `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` y `list_door_crossings` los
 escriben y listan, y la comprobación *Pasos de puerta* notifica el que sobresale de su hoja,
 se solapa con otro o cuya hoja ya no existe. Cuando cambian las hojas de la
-puerta, un paso conserva su bisagra. Por ahora solo se guardan y se comprueban: los
-hilos, cables y tubos siguen cruzando la bisagra como sin ellos (hoja de ruta 2.27).
+puerta, un paso conserva su bisagra. Lo que va a un aparato de la puerta
+recorre la puerta hasta el paso de su hoja previsto para su tipo o clase, y si no hay ninguno,
+hasta uno abierto a todos; de varios, hasta el más cercano. Allí cruza tan cerca de su aparato
+como lo permite el ancho, y la longitud fijada para el bucle cuenta en la longitud del hilo
+(0: como sin paso). Si ningún paso lo admite, cruza como en una puerta sin pasos. Un camino
+llevado a mano por la puerta cruza a la altura de su último punto en ella. Los pasos de los
+tubos cuentan en su longitud calculada; el camino de un tubo en 3D todavía no los sigue (hoja
+de ruta 2.27).
 
 Los hilos de un armario con canaletas en su placa de montaje discurren por las canaletas
 (el ajuste de diseño *Tender los cables en 3D* los tiende como cables en su lugar). En un

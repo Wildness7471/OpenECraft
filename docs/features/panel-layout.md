@@ -1346,8 +1346,13 @@ loop, what it is for (wires, cables, tubes or any) and the classes it admits. Th
 `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` and `list_door_crossings`
 write and list them, and the check *Door crossings* reports one that reaches beyond its leaf,
 overlaps another one or whose leaf is gone. When the leaves of the door change, a crossing
-keeps its hinge. So far they are only stored and checked: wires,
-cables and tubes still cross the hinge as without them (roadmap 2.27).
+keeps its hinge. What goes to a device on the door runs along the door to the
+crossing of its leaf that is meant for its kind or class, otherwise to one open to all; of
+several to the nearest. It crosses there as near to its device as the width allows, and the
+length set for the loop counts in the length of the wire (0: as without a crossing). Where no
+crossing admits it, it crosses as on a door without crossings. A route led by hand on the door
+crosses at the height of its last point there. The crossings of hoses count in their
+calculated length; the way of a hose in 3D does not follow them yet (roadmap 2.27).
 
 The wires of a cabinet with cable ducts on its mounting plate run through the ducts
 (layout setting *Route wires in 3D* routes them like cables instead). In a cabinet

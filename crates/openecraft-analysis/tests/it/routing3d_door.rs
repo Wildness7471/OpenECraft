@@ -3,7 +3,7 @@
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::model::connection::ConnectionKey;
 use openecraft_core::model::line::Core;
-use openecraft_core::model::routing3d::{ControlPoint, Joint, Surface};
+use openecraft_core::model::routing3d::{Class, ControlPoint, DoorCrossing, Joint, PathKind, Surface};
 use openecraft_core::model::{Cable, Project};
 use openecraft_core::panel::{self, doors, Face, ItemKind, PanelItem};
 use openecraft_core::parts::vec3::{dist, V3};
@@ -543,4 +543,166 @@ fn a_wire_between_two_devices_on_the_door_joins_another_one_at_a_place() {
     // Not in the cabinet: it stays on the door.
     let inside = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [20.0, 300.0, 20.0], ..Default::default() };
     assert!(manual::join(&mut prj, &an.routing, key, Joint::To, Some(inside), 0).is_err());
+}
+
+/// A crossing of the one leaf of the demo's door, 40 mm wide.
+fn crossing(prj: &mut Project, y: f32, kind: PathKind, length: f32) {
+    let id = prj.new_id();
+    prj.layout.enclosures[0].door_crossings.push(DoorCrossing { id, name: format!("C{id}"), y, width: 40.0, length, kind, ..Default::default() });
+}
+
+/// How high the wire crosses the hinge, and its length.
+fn crosses(an: &Analysis, key: &str) -> (f32, f32) {
+    let w = an.wiring.iter().find(|w| openecraft_core::routing3d::wire_key(w) == key).unwrap();
+    let route = w.door_routes.0.as_ref().or(w.door_routes.1.as_ref()).unwrap();
+    (route.points.last().unwrap().y, w.length)
+}
+
+/// A route: its key, its length and its points.
+type LaidRoute = (String, f32, Vec<V3>);
+
+/// The wires and routes as lists show them.
+fn laid(an: &Analysis) -> (Vec<openecraft_core::panel::RoutedWire>, Vec<LaidRoute>) {
+    (an.wiring.to_vec(), an.routing.items.iter().map(|i| (i.key.clone(), i.length, i.points.clone())).collect())
+}
+
+#[test]
+fn cables_and_wires_take_the_crossing_of_the_door_meant_for_them() {
+    for looped in [false, true] {
+        let mut prj = with_cable("-K1", "-P1");
+        prj.layout.routing.hinge_loop = looped;
+        let height = prj.layout.enclosures[0].height;
+        let (low, middle) = (height - 60.0, height / 2.0);
+        crossing(&mut prj, low, PathKind::Cables, 0.0);
+        crossing(&mut prj, middle, PathKind::Wires, 0.0);
+        let an = Analysis::build(&prj);
+        let cable = an.routing.item(CABLE).unwrap();
+        assert!(cable.routed(), "{:?}", cable.status);
+        let hinge = |it: &RoutedItem| if it.ends[0].door.is_some() { on_door(&prj, it).last().copied() } else { on_door(&prj, it).first().copied() }.unwrap();
+        assert!((hinge(cable)[1] - low).abs() <= 20.1, "the cable at the bottom: {:?}", hinge(cable));
+        // In the cabinet it goes on from there.
+        let inside = if cable.ends[0].door.is_some() { cable.points[0] } else { *cable.points.last().unwrap() };
+        assert!((inside[1] - hinge(cable)[1]).abs() < 0.1, "{inside:?}");
+        for key in [LEAD, OTHER] {
+            let (y, _) = crosses(&an, key);
+            assert!((y - middle).abs() <= 20.1, "{key} in the middle: {y}");
+        }
+    }
+}
+
+#[test]
+fn the_loop_set_at_a_crossing_counts_in_wires_cables_and_hoses() {
+    let lengths = |looped: bool, length: f32| {
+        let mut prj = with_cable("-K1", "-P1");
+        prj.layout.routing.hinge_loop = looped;
+        crossing(&mut prj, 500.0, PathKind::Any, length);
+        let an = Analysis::build(&prj);
+        let c = an.connections.iter().find(|c| [c.a, c.b].iter().any(|p| prj.pages[p.page].symbols[p.sym].tag.as_str() == "-S3") && [c.a, c.b].iter().any(|p| prj.pages[p.page].symbols[p.sym].tag.as_str() == "-K1")).unwrap();
+        let hose = openecraft_core::fluid::route(&prj, c.a, c.b).unwrap().length * 1000.0;
+        [crosses(&an, OTHER).1, an.routing.item(CABLE).unwrap().length, hose]
+    };
+    let apart = |a: [f32; 3], b: [f32; 3]| [0, 1, 2].map(|i| b[i] - a[i]);
+    // Without the loop worked out it counts as 150 mm.
+    assert!(apart(lengths(false, 0.0), lengths(false, 400.0)).iter().all(|d| (d - 250.0).abs() < 0.5));
+    let looped = [0.0, 400.0, 500.0].map(|l| lengths(true, l));
+    assert!(apart(looped[1], looped[2]).iter().all(|d| (d - 100.0).abs() < 0.5));
+    assert!(apart(looped[0], looped[1]).iter().all(|d| d.abs() > 1.0), "worked out otherwise: {looped:?}");
+}
+
+#[test]
+fn a_crossing_that_admits_nothing_there_changes_nothing_and_one_taken_away_leaves_the_old_way() {
+    let base = with_cable("-K1", "-P1");
+    let mut cache = QueryDb::default();
+    let before = laid(&cache.analyse(&base));
+    let mut prj = base.clone();
+    crossing(&mut prj, 600.0, PathKind::Tubes, 300.0);
+    prj.layout.enclosures[0].door_crossings[0].classes = vec![Class::Fluid];
+    assert!(laid(&cache.analyse(&prj)) == before, "for hoses alone");
+    // One more edit of the crossing alone reaches the wires, also in the results kept.
+    let c = &mut prj.layout.enclosures[0].door_crossings[0];
+    (c.kind, c.classes, c.width) = (PathKind::Any, Vec::new(), 40.0);
+    let an = cache.analyse(&prj);
+    assert!((crosses(&an, LEAD).0 - 600.0).abs() <= 20.1);
+    assert!(laid(&an) != before && laid(&an) == laid(&Analysis::build(&prj)));
+    prj.layout.enclosures[0].door_crossings.clear();
+    assert!(laid(&cache.analyse(&prj)) == before);
+}
+
+#[test]
+fn a_wire_led_by_hand_on_the_door_crosses_where_its_last_point_says() {
+    let mut prj = demo_project();
+    let points = vec![door(&prj, 300.0, 560.0), door(&prj, 120.0, 560.0)];
+    lay(&mut prj, LEAD, points);
+    let alone = crosses(&Analysis::build(&prj), LEAD);
+    assert!((alone.0 - 560.0).abs() < 0.5, "{alone:?}");
+    crossing(&mut prj, 300.0, PathKind::Any, 700.0);
+    assert_eq!(crosses(&Analysis::build(&prj), LEAD), alone, "past the crossing");
+    // In the crossing its loop counts.
+    prj.layout.enclosures[0].door_crossings[0].y = 550.0;
+    let through = crosses(&Analysis::build(&prj), LEAD);
+    assert!(through.0 == alone.0 && through.1 > alone.1 + 100.0, "{through:?} {alone:?}");
+}
+
+#[test]
+fn the_cores_of_a_mixed_cable_take_the_crossing_of_the_cable() {
+    use openecraft_core::model::potentials::{PotentialDef, PotentialKind};
+    let mut prj = demo_project();
+    let an = Analysis::build(&prj);
+    let name = |p| openecraft_core::netlist::pin_designation(&prj, p);
+    let pin = |p: openecraft_core::netlist::PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
+    let cores: Vec<(ConnectionKey, String)> = [OTHER, LEAD]
+        .map(|key| an.connections.iter().find(|c| format!("{}|{}", name(c.a), name(c.b)) == key).unwrap())
+        .map(|c| (ConnectionKey::new(pin(c.a), pin(c.b)), c.net.clone()))
+        .into();
+    assert_ne!(cores[0].1, cores[1].1, "on two nets");
+    let core_rows = cores.iter().zip(["BN", "BU"]).enumerate().map(|(n, ((key, _), name))| Core { id: 987_001 + n as u64, name: name.into(), connection: Some(*key), ..Default::default() }).collect();
+    prj.cables.push(Cable { id: 987_000, tag: CABLE.into(), cores: "BN BU".into(), cross_section: "0.75 mm²".into(), core_rows, ..Default::default() });
+    for ((_, net), kind) in cores.iter().zip([PotentialKind::L, PotentialKind::Signal]) {
+        prj.potentials.retain(|p| p.name != *net);
+        prj.potentials.push(PotentialDef { name: net.clone(), kind, ..Default::default() });
+    }
+    let height = prj.layout.enclosures[0].height;
+    for (y, class) in [(height / 2.0, Class::Power), (height - 60.0, Class::Signal)] {
+        crossing(&mut prj, y, PathKind::Any, 0.0);
+        prj.layout.enclosures[0].door_crossings.last_mut().unwrap().classes = vec![class];
+    }
+    let an = Analysis::build(&prj);
+    let classes: Vec<Class> = cores.iter().map(|(_, net)| openecraft_core::routing3d::class_of_net(&prj, net)).collect();
+    assert_eq!(classes, [Class::Power, Class::Signal]);
+    assert_eq!(an.routing.item(CABLE).unwrap().class, Class::Power);
+    for key in [OTHER, LEAD] {
+        assert_eq!(an.wiring.iter().find(|w| openecraft_core::routing3d::wire_key(w) == key).unwrap().cable, CABLE);
+        let (y, _) = crosses(&an, key);
+        assert!((y - height / 2.0).abs() <= 20.1, "{key} with its cable: {y}");
+    }
+    assert!(laid(&QueryDb::default().analyse(&prj)) == laid(&an));
+    // Without the cable the wire of the signal goes to its own crossing.
+    prj.cables.clear();
+    assert!((crosses(&Analysis::build(&prj), LEAD).0 - (height - 60.0)).abs() <= 20.1);
+}
+
+#[test]
+fn a_frozen_cable_gets_the_length_of_a_crossing_at_its_place_and_is_laid_again_for_one_elsewhere() {
+    use openecraft_core::routing3d::{freeze, Status};
+    let mut prj = with_cable("-K1", "-P1");
+    let an = Analysis::build(&prj);
+    let before = an.routing.item(CABLE).unwrap().clone();
+    let along = on_door(&prj, &before);
+    let hinge = if before.ends[0].door.is_some() { along[along.len() - 1] } else { along[0] };
+    assert_eq!(freeze(&mut prj, &an.routing, &[CABLE.to_string()]), 1);
+    // Where it crosses already: the same way, with the loop set there instead of 150 mm.
+    crossing(&mut prj, hinge[1], PathKind::Cables, 400.0);
+    let an = Analysis::build(&prj);
+    let same = an.routing.item(CABLE).unwrap();
+    assert!(same.status == Status::Frozen && same.points == before.points, "{:?}", same.status);
+    assert!((same.length - before.length - 250.0).abs() < 0.5, "{} {}", same.length, before.length);
+    let change = an.routing.changes.iter().find(|c| c.key == CABLE).expect("told against the length it was frozen with");
+    assert!(change.before == before.length && change.after == Some(same.length));
+    // Elsewhere: the frozen way starts at another place, so it is routed again, and that is told.
+    let height = prj.layout.enclosures[0].height;
+    let y = if hinge[1] > height / 2.0 { 100.0 } else { height - 100.0 };
+    prj.layout.enclosures[0].door_crossings[0].y = y;
+    let an = Analysis::build(&prj);
+    let moved = an.routing.item(CABLE).unwrap();
+    assert!(moved.status == Status::Rerouted && moved.points != before.points, "{:?}", moved.status);
 }

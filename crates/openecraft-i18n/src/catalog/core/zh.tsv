@@ -2912,6 +2912,7 @@ yellow	黄色
 {}: the device has its main function at symbol {}; place that function instead	{}：设备的主功能在符号 {} 上；请放置该功能
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}：该设备没有可放置到安装板布局中的主功能；请使用 place_panel_device
 {}: the device {} of PV array {} does not exist	{0}：光伏阵列 {2} 的设备 {1} 不存在
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}：柜门过线处 {} 的线环为 {} mm，铰链需要 {} mm
 {}: the earthing busbar {} of PV array {} does not exist	{0}：光伏阵列 {2} 的接地母线 {1} 不存在
 {}: the freestanding PV array {} stands on {}	{}：地面光伏阵列 {} 位于 {} 上
 {}: the freestanding PV arrays {} and {} stand on each other	{}：地面光伏阵列 {} 和 {} 相互重叠

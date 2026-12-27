@@ -42,7 +42,7 @@ pub use over_door::DoorWay;
 pub use controls::{add_control, control_points, move_control, remove_control};
 pub use shield::{is_shielded, ShieldEnd, ShieldInfo, Termination};
 pub use crate::model::routing3d::ShieldEnds;
-pub use crate::panel::network::class_of_net;
+pub use crate::panel::network::{class_of_cable, class_of_net};
 pub use crate::model::routing3d::{Class, ControlPoint, DoorCrossing, FrozenLeg, FrozenRoute, InstallationZone, Laying, PathKind, Reservation, ReserveMode, RouteControl, RouteKind, RouteRule, RouteStep, RuleTarget, Surface, Take, RoutingPath, RoutingRules, ZoneKind};
 pub use crate::model::routing3d::german_zones;
 
@@ -490,15 +490,6 @@ pub fn runs_freely(e: &panel::Enclosure) -> bool {
 pub fn ties_in(layout: &Layout, e: &panel::Enclosure, kind: RouteKind, diameter: f32) -> bool {
     let cell = layout.routing.grid.max(if e.is_room() { room::ROOM_GRID } else { 5.0 });
     kind != RouteKind::Tube && runs_freely(e) && diameter <= grid::tied_thickness(cell)
-}
-
-/// Class of a cable: signal for shielded and bus cables, otherwise the class of its
-/// cores (the highest).
-pub fn class_of_cable(prj: &Project, c: &Cable, conns: &[&Connection]) -> Class {
-    if is_shielded(c) {
-        return Class::Signal;
-    }
-    conns.iter().map(|x| class_of_net(prj, &x.net)).min().unwrap_or(Class::Control)
 }
 
 /// Outer diameter of a cable: as set, otherwise from its cores and cross-section.

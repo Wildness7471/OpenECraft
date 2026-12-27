@@ -3924,6 +3924,7 @@ yellow	keltainen
 {}: the device it was refined into is gone; it is not made again	{}: laite, joksi se tarkennettiin, puuttuu; sitä ei luoda uudelleen
 {}: the device {} of PV array {} does not exist	{0}: aurinkopaneelikentän {2} laitetta {1} ei ole
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: kiskojärjestelmän {} laitteet ottavat {} A tasoituskertoimella {}, yli sen nimellisvirran {} A
+{}: the door crossing {} has a loop of {} mm, the hinge needs {} mm	{}: oven ylityksen {} lenkki on {} mm, sarana tarvitsee {} mm
 {}: the earthing busbar {} of PV array {} does not exist	{0}: aurinkopaneelikentän {2} maadoituskiskoa {1} ei ole
 {}: the freestanding PV array {} stands on {}	{}: maa-asennettu aurinkopaneelikenttä {} on kohteen {} päällä
 {}: the freestanding PV arrays {} and {} stand on each other	{}: maa-asennetut aurinkopaneelikentät {} ja {} ovat päällekkäin

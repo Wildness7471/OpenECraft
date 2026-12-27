@@ -1552,8 +1552,15 @@ longueur de sa boucle, son usage (fils, câbles, tuyaux ou tous) et les classes 
 Les commandes `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` et
 `list_door_crossings` les écrivent et les listent, et le contrôle *Passages de porte* signale
 celui qui dépasse de son vantail, en chevauche un autre ou dont le vantail n'existe plus. Quand
-les vantaux de la porte changent, un passage garde sa charnière. Pour l'instant, ils sont seulement enregistrés et contrôlés : les fils, les câbles et les tuyaux
-franchissent encore la charnière comme sans eux (feuille de route 2.27).
+les vantaux de la porte changent, un passage garde sa charnière. Ce qui va à un appareil de la
+porte longe la porte jusqu'au passage de son vantail prévu pour son genre ou sa classe, sinon
+jusqu'à un passage ouvert à tous ; de plusieurs, jusqu'au plus proche. Il y franchit la
+charnière aussi près de son appareil que la largeur le permet, et la longueur fixée pour la
+boucle compte dans la longueur du fil (0 : comme sans passage). Si aucun passage ne l'admet, il
+la franchit comme sur une porte sans passages. Un trajet mené à la main sur la porte la
+franchit à la hauteur de son dernier point sur celle-ci. Les passages des tuyaux comptent dans
+leur longueur calculée ; le trajet d'un tuyau en 3D ne les suit pas encore (feuille de route
+2.27).
 
 Les fils d'une armoire ayant des goulottes sur sa plaque de montage passent par les
 goulottes (le paramètre d'implantation *Router les fils en 3D* les route plutôt comme

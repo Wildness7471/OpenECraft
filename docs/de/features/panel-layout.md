@@ -1516,8 +1516,15 @@ seiner Schlaufe, wofür er ist (Drähte, Kabel, Schläuche oder alles) und die K
 zulässt. Die Befehle `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` und
 `list_door_crossings` schreiben und listen sie, und die Prüfung *Türübergänge* meldet einen,
 der über seinen Flügel hinausreicht, einen anderen überlappt oder dessen Flügel es nicht mehr
-gibt. Ändern sich die Flügel der Tür, behält ein Übergang sein Scharnier. Bisher werden sie nur gespeichert und geprüft: Drähte, Kabel und Schläuche überqueren
-das Scharnier weiter wie ohne sie (Roadmap 2.27).
+gibt. Ändern sich die Flügel der Tür, behält ein Übergang sein Scharnier. Was zu einem Gerät auf der
+Tür führt, läuft auf der Tür zu dem Übergang ihres Flügels, der für seine Art oder Klasse
+gedacht ist, sonst zu einem, der für alles offen ist; von mehreren zum nächsten. Dort
+überquert es das Scharnier so nah an seinem Gerät, wie die Breite es zulässt, und die
+eingestellte Länge der Schlaufe zählt zur Länge des Drahts (0: wie ohne Übergang). Lässt kein
+Übergang es zu, überquert es das Scharnier wie an einer Tür ohne Übergänge. Ein auf der Tür
+von Hand geführter Weg überquert es auf der Höhe seines letzten Punkts dort. Die Übergänge der
+Schläuche zählen zu ihrer berechneten Länge; der Weg eines Schlauchs in 3D folgt ihnen noch
+nicht (Roadmap 2.27).
 
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die
 Kanäle (die Layout-Einstellung *Drähte in 3D verlegen* verlegt sie stattdessen wie
