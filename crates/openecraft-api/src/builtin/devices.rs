@@ -15,6 +15,7 @@ use openecraft_core::panel;
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 
 pub struct Devices;
 
@@ -57,6 +58,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lists PLC channels and functions of the assigned parts that are not placed yet, with the symbol, tag, label and pins for place_symbol"),
         params: &[],
         run: |c, a| list_unplaced(c.project(), a),
+    },
+    CtxSpec {
+        name: "list_unplaced_devices",
+        help: tr_const!("Lists the devices that have data but no symbol and no place in the panel layout, with their description and parts; delete_device removes one"),
+        params: &[],
+        run: |c, a| list_unplaced_devices(c.project(), a),
     },
     CtxSpec {
         name:"add_device_part",
@@ -512,6 +519,25 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
     v.extend(openecraft_core::unplaced::device_functions(prj, None).into_iter().map(|u| item("function", u)));
     v.extend(openecraft_core::unplaced::potentials(prj).into_iter().map(|u| item("potential", u)));
     Ok(Value::Array(v))
+}
+
+/// The devices only their record is left of, planned or forgotten: no symbol (also of an inactive
+/// option), item, enclosure, strip, plug, PLC card or station, cable, harness, place of the plant layout
+/// or fluid group has the tag, and it is no material of the project.
+fn list_unplaced_devices(prj: &Project, _: &Args) -> Result<Value, String> {
+    let mut used: BTreeSet<&str> = prj.pages.iter().flat_map(|page| &page.symbols).map(|s| s.tag.as_str()).collect();
+    used.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str()));
+    used.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter().map(|i| i.tag.as_str()).chain([e.device_tag.as_str()])));
+    used.extend(prj.strips.keys().chain(prj.plugs.keys()).chain(prj.plc_cards.keys()).map(String::as_str));
+    used.extend(prj.plc.stations.iter().map(|s| &*s.tag).chain(prj.fluid.groups.iter().map(|g| &*g.tag)));
+    used.extend(prj.field.places.iter().map(|p| p.tag.as_str()));
+    used.extend(prj.cables.iter().map(|c| c.tag.as_str()).chain(prj.harnesses.iter().map(|h| h.tag.as_str())));
+    let mut left: Vec<_> = prj.devices.iter().filter(|(tag, d)| !used.contains(tag.as_str()) && !parts::is_material_device(prj, tag, d)).collect();
+    left.sort_by(|a, b| openecraft_core::model::natural_cmp(a.0, b.0));
+    let row = |(tag, d): (&String, &openecraft_core::model::DeviceData)| {
+        json!({ "tag": tag, "description": d.description, "parts": d.parts.iter().map(|r| json!({ "id": r.id, "number": r.number, "count": r.count })).collect::<Vec<_>>() })
+    };
+    Ok(left.into_iter().map(row).collect())
 }
 
 /// Page indices of a comma separated list of page names.

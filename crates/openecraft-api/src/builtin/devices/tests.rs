@@ -885,3 +885,24 @@ fn a_24_channel_knx_actuator_spans_pages_as_one_device_and_is_counted_once() {
     let extra = run(&mut s, "place_symbol", json!({ "page": "4", "symbol": "no", "tag": "-K5", "x": 20, "y": 120 })).unwrap()["id"].as_u64().unwrap();
     assert_eq!(run(&mut s, "unpaired_functions", json!({ "tag": "-K5" })).unwrap(), json!([{ "id": extra }]));
 }
+
+#[test]
+fn devices_only_their_data_is_left_of_are_listed_until_deleted() {
+    use openecraft_core::model::DeviceData;
+    let mut s = demo_session();
+    let tags = |s: &mut Session| run(s, "list_unplaced_devices", json!({})).unwrap().as_array().unwrap().iter().map(|d| d["tag"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let before = tags(&mut s);
+    // A record without a part: neither the check nor list_unplaced knows it.
+    s.project_mut().unwrap().devices.insert("-Q95".into(), DeviceData { description: "Pump".into(), ..Default::default() });
+    let mut with = before.clone();
+    with.push("-Q95".into());
+    let listed = tags(&mut s);
+    assert_eq!(listed.iter().collect::<std::collections::BTreeSet<_>>(), with.iter().collect());
+    run(&mut s, "delete_device", json!({ "tag": "-Q95" })).unwrap();
+    assert_eq!(tags(&mut s), before);
+    // A device of the plant layout has its place there.
+    let prj = s.project_mut().unwrap();
+    prj.devices.insert("-Q96".into(), DeviceData { description: "Fan".into(), ..Default::default() });
+    prj.field.places.push(openecraft_core::model::field::Place { tag: "-Q96".into(), ..Default::default() });
+    assert_eq!(tags(&mut s), before);
+}

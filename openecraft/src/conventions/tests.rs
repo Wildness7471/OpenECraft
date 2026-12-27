@@ -2039,6 +2039,7 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
     const READERS: &[(&str, &str)] = &[
+        ("crates/openecraft-api/src/builtin/devices.rs", "a device of a switched-off symbol is not left over"),
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/standards.rs", "the arrangement a switched-off symbol names is in use"),
