@@ -70,18 +70,17 @@ fn next_list() -> u64 {
     LISTS.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The reports beyond the built-in ones (a plugin's, a definition of the project) the window asks for by itself once
-/// an analysis is shown: those of the report blocks that follow the project, of the page shown and the `wanted` ones.
-fn plugin_reports_drawn(prj: &Project, page: usize, wanted: &[ReportId]) -> Vec<ReportId> {
+/// The reports the window asks for by itself once an analysis is shown: those of the report blocks that follow the project, of the page shown and the `wanted` ones.
+fn reports_drawn(prj: &Project, page: usize, wanted: &[ReportId]) -> Vec<ReportId> {
     let shown = prj.pages.get(page).filter(|p| p.report.as_ref().is_none_or(|r| r.frozen.is_none())).and_then(|p| match p.kind {
         PageKind::Report(kind) => Some(kind),
         _ => None,
     });
     let following = prj.report_blocks.iter().filter(|b| b.auto).map(|b| b.kind);
-    following.chain(shown).chain(wanted.iter().copied()).filter(|kind| kind.builtin().is_none()).collect()
+    following.chain(shown).chain(wanted.iter().copied()).collect()
 }
 
-/// Makes the tables of `kinds` on the thread of the build, since a plugin may take its time: the reports of `analysis`
+/// Makes the tables of `kinds` on the thread of the build, since a plugin or a large project may take its time: the reports of `analysis`
 /// then give them at once, for as long as it is shown. They are made outside the queries, which the window asks for
 /// other tables meanwhile; the table of one that declares its reads is then kept by them over edits
 /// ([`Analysis::make_report`]).
@@ -722,6 +721,8 @@ type Snapshot3 = (Project, QueryDb, Option<openecraft_core::routing3d::Routing>)
 struct Reports {
     tables: HashMap<ReportId, (u64, Arc<Table>)>,
     wanted: BTreeSet<ReportId>,
+    /// Those of `wanted` only a command waits for ([`Session::reports_ready`]): no longer wanted once it has them.
+    once: BTreeSet<ReportId>,
     jobs: Slots<ReportId, Option<Arc<Table>>>,
     /// The analysis (its `id`) each job runs for.
     running: HashMap<ReportId, u64>,
@@ -3029,7 +3030,8 @@ impl Session {
     }
 
     /// The analysis of the project as it is now, built here at once (the structure; the checks beside the
-    /// window where there is a runner) when it is not there yet. A command that writes to the project from the
+    /// window where there is a runner) when it is not there yet: it holds up the window, so the front ends wait for
+    /// [`Session::reports_ready`] first. A command that writes to the project from the
     /// netlists or the wiring calls it first: the analysis shown may be of an earlier state.
     pub fn analysis_now(&mut self, plugins: &Plugins) {
         let lang = openecraft_i18n::lang();
@@ -3041,7 +3043,7 @@ impl Session {
     /// The table of report `id` for the analysis shown. Where the checks run beside the window
     /// ([`Session::set_runner`]) it is made there too: `None` until it is ready (the window repaints then),
     /// and the table of an earlier analysis is given meanwhile. Without a runner it is made at once.
-    /// A command that writes or exports from the table calls [`Session::analysis_now`] and asks
+    /// A command that writes or exports from the table waits for [`Session::reports_ready`] and asks
     /// [`Analysis::report`] itself.
     pub fn report(&self, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
@@ -3050,7 +3052,7 @@ impl Session {
         st.wanted.insert(id);
         let earlier = st.tables.get(&id).cloned();
         let an = self.analysis.id;
-        let of_issues = self.analysis.reports().iter().any(|r| r.name == id.as_str() && r.areas.contains(&Area::Issues));
+        let of_issues = self.reads_issues(id);
         if let Some((made_for, table)) = &earlier {
             if *made_for == an && !of_issues {
                 return Some(table.clone());
@@ -3124,6 +3126,52 @@ impl Session {
             }
         }
         blocks.iter().map(|b| st.states.iter().any(|(of, stale)| of == b && *stale == Some(true))).collect()
+    }
+
+    fn reads_issues(&self, id: ReportId) -> bool {
+        self.analysis.reports().iter().any(|r| r.name == id.as_str() && r.areas.contains(&Area::Issues))
+    }
+
+    /// Whether a command that prints, exports or generates from the tables of `ids` can run now without holding up
+    /// the window: the analysis is of the project as it is now and has the tables ([`Analysis::report`] gives them at
+    /// once). What is missing is asked for beside the window; the front end asks again after a later
+    /// [`Session::refresh`]. Always true without a runner, where [`Session::analysis_now`] builds here, and for a
+    /// report that is not there or failed beside the window (the command then shows why).
+    pub fn reports_ready(&mut self, ids: &[ReportId]) -> bool {
+        if self.runner.is_none() {
+            return true;
+        }
+        if self.opening.is_some() || self.awaiting || !self.analysis_current() || !self.rebuilding.is_empty() {
+            return false;
+        }
+        let an = self.analysis.id;
+        let mut ready = true;
+        for id in ids {
+            if let Ok(mut st) = self.reports.lock() {
+                if !st.wanted.contains(id) {
+                    st.once.insert(*id);
+                }
+                if st.absent.contains(&(*id, an)) || st.failed.contains(&(*id, an)) {
+                    continue;
+                }
+            }
+            match self.report(*id) {
+                // Not one that reads the issues: those of the checks still running would never reach a table held.
+                Some(_) if self.reads_issues(*id) => {}
+                Some(table) if self.report_current(*id) => self.analysis.hold_report(*id, table, openecraft_core::settings::stamp),
+                _ => ready = false,
+            }
+        }
+        if ready {
+            if let Ok(mut st) = self.reports.lock() {
+                for id in ids {
+                    if st.once.remove(id) {
+                        st.wanted.remove(id);
+                    }
+                }
+            }
+        }
+        ready
     }
 
     /// [`Session::report`] gave `None` because the table is still being made (not because there is none).
@@ -3272,15 +3320,20 @@ impl Session {
         self.stale = false;
         self.results.rebuilt();
         let committed = self.all_committed();
-        // The checks of the analysis before read a state that is gone.
+        // The checks and the reports of the analysis before read a state that is gone.
         self.checking.cancel(&());
+        if let Ok(mut st) = self.reports.lock() {
+            for (id, _) in std::mem::take(&mut st.running) {
+                st.jobs.cancel(&id);
+            }
+        }
         let mut queries = self.cache.clone();
         if let Some(from) = self.cache_rev {
             queries.set_changes(self.history.changes_since(from));
         }
         let (prj, reports) = (self.prj.clone(), plugins.report_list());
         let wanted: Vec<ReportId> = self.reports.lock().map(|r| r.wanted.iter().copied().collect()).unwrap_or_default();
-        let drawn = plugin_reports_drawn(&self.prj, self.page, &wanted);
+        let drawn = reports_drawn(&self.prj, self.page, &wanted);
         // The issues shown until the checks of this build end: the tables that read them are made with them.
         let issues = if wanted.is_empty() && drawn.is_empty() { Vec::new() } else { self.analysis.issues.clone() };
         let job = move |ctx: &Ctx| -> Option<Rebuilt> {
@@ -3840,7 +3893,7 @@ impl Session {
         let shared = Arc::new(Mutex::new(Built { progress: STARTED, result: None }));
         let (rev, lang) = (self.history.rev, openecraft_i18n::lang());
         let prj = self.prj.clone();
-        let drawn = plugin_reports_drawn(&self.prj, self.page, &[]);
+        let drawn = reports_drawn(&self.prj, self.page, &[]);
         let mut cache = std::mem::take(&mut self.cache);
         // The results kept in the project folder (roadmap 2.11), read and written by the job; those
         // of the project after its edits are written when it leaves the folder (`results_write`). A

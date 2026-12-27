@@ -1201,14 +1201,21 @@ pub fn rename_block_at(prj: &mut Project, block: usize, new: &str) -> bool {
 pub fn generate_all_with(prj: &mut Project, reports: Vec<crate::ext::Report>) -> Result<usize, String> {
     let mut an = Analysis::build(prj);
     an.set_reports(reports);
-    tables_first(prj, &an, |b| !b.frozen);
+    generate_all_from(prj, &an)
+}
+
+/// Generates all report blocks but the frozen ones from `an`, the analysis of `prj` with its reports.
+pub fn generate_all_from(prj: &mut Project, an: &Analysis) -> Result<usize, String> {
+    let routed = an.routes_pending.then(|| complete(prj, an));
+    let an = routed.as_ref().unwrap_or(an);
+    tables_first(prj, an, |b| !b.frozen);
     let live: Vec<usize> = (0..prj.report_blocks.len()).filter(|&i| !prj.report_blocks[i].frozen).collect();
     let before = report_pages_now(prj);
     let mut n = 0;
     for &i in &live {
-        n += generate_pages(prj, &an, i)?;
+        n += generate_pages(prj, an, i)?;
     }
-    keep_results(prj, &an, &live, &before);
+    keep_results(prj, an, &live, &before);
     Ok(n)
 }
 

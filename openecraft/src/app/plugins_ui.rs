@@ -68,13 +68,13 @@ impl App {
         }));
     }
 
-    fn show_plugin_report(&mut self, name: String, title: String) {
-        self.session.analysis_now(&self.plugins);
-        let table = match self.plugins.report(&name) {
-            Some(r) => (r.run)(&self.session.prj, &self.session.analysis),
-            None => return,
-        };
-        self.plugins_ui.report = Some((name, title, table));
+    fn show_plugin_report(&mut self, ctx: &egui::Context, name: String, title: String) {
+        self.when_analysed(ctx, format!("plugin_report {name}"), Vec::new(), move |app, _| {
+            app.session.analysis_now(&app.plugins);
+            let Some(r) = app.plugins.report(&name) else { return };
+            let table = (r.run)(&app.session.prj, &app.session.analysis);
+            app.plugins_ui.report = Some((name, title, table));
+        });
     }
 
     /// Plugins whose checks, reports or menu entries changed: the analysis is rebuilt.
@@ -274,10 +274,11 @@ impl App {
         if let Some((pg, id)) = jump {
             self.goto(pg, id);
         }
+        if open || refresh {
+            self.plugins_ui.report = Some((name.clone(), title.clone(), table));
+        }
         if refresh {
-            self.show_plugin_report(name, title);
-        } else if open {
-            self.plugins_ui.report = Some((name, title, table));
+            self.show_plugin_report(ctx, name, title);
         }
     }
 }

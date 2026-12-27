@@ -480,6 +480,12 @@ impl App {
                 if let Some(csv) = out.csv {
                     self.export(&ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
                 }
+                if out.csv_later {
+                    self.when_analysed(&ctx, "plc_symbols", Vec::new(), |app, ctx| {
+                        let csv = super::engineering::symbol_table(&mut app.session, &app.plugins);
+                        app.export(ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
+                    });
+                }
                 if out.import {
                     self.io.open(&ctx, Purpose::PlcTable);
                 }
@@ -863,17 +869,19 @@ impl App {
                 let stale = self.session.outdated_blocks(&self.plugins);
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, &stale, ui);
                 let ctx = ui.ctx().clone();
-                let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i))).or_else(|| out.generate_level.as_ref().map(|l| self.generate_report_level(l)));
-                match notice {
-                    Some(Ok(msg)) => self.notify(&ctx, msg),
-                    Some(Err(e)) => self.notify_error(&ctx, e),
-                    None => {}
+                match out.notice {
+                    Some(notice) => self.notify_result(&ctx, notice),
+                    None => match (out.generate, out.generate_level) {
+                        (Some(i), _) => self.request_report_block(&ctx, i),
+                        (None, Some(level)) => self.request_report_level(&ctx, level),
+                        (None, None) => {}
+                    },
                 }
-                if let Some(Err(e)) = out.freeze.map(|(i, frozen)| self.freeze_report_block(i, frozen)) {
-                    self.notify_error(&ctx, e);
+                if let Some((i, frozen)) = out.freeze {
+                    self.request_on_block(&ctx, i, "freeze_block", move |app, i| app.freeze_report_block(i, frozen).map(|()| None));
                 }
-                if let Some(Err(e)) = out.follow.map(|(i, auto)| self.follow_report_block(i, auto)) {
-                    self.notify_error(&ctx, e);
+                if let Some((i, auto)) = out.follow {
+                    self.request_on_block(&ctx, i, "follow_block", move |app, i| app.follow_report_block(i, auto).map(|()| None));
                 }
                 if out.generate_all {
                     self.generate_report_blocks(&ctx);

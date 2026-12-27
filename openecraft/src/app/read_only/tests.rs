@@ -415,6 +415,26 @@ fn a_file_read_into_a_table_leaves_out_the_kept_cells_after_asking() {
 }
 
 #[test]
+fn the_answer_reads_the_file_into_the_project_it_was_asked_for() {
+    use openecraft_core::tables::TableKind;
+    let mut prj = listed();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut app, ctx) = app(prj);
+    let first = app.current;
+    app.import_table(&ctx, TableKind::Devices, b"Key;Description\n-K1;Pump\n-K9;Fan\n");
+    assert!(app.import_kept.is_some());
+    app.open_project_window(listed(), None);
+    let second = *app.projects.ids().last().unwrap();
+    app.activate(second);
+    crate::app::test_steps::click(&ctx, "Import the other cells", |ui| app.import_kept_window(ui.ctx()));
+    assert!(app.import_kept.is_none() && app.current == second);
+    let description = |app: &App| app.session.prj.devices.get("-K1").map_or(String::new(), |d| d.description.clone());
+    assert_eq!(description(&app), "");
+    app.activate(first);
+    assert_eq!(description(&app), "Pump");
+}
+
+#[test]
 fn copying_a_symbol_for_all_placements_leaves_out_the_held_pages() {
     let mut prj = plant();
     let limit = held::take(&prj, "sub", "Cabinet A").unwrap();

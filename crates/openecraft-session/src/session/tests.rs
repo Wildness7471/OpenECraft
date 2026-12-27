@@ -2423,6 +2423,87 @@ fn analysis_now_builds_what_a_command_that_writes_needs() {
 }
 
 #[test]
+fn a_command_waits_for_the_analysis_and_its_tables_without_making_them_here() {
+    let calls = Calls::default();
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Slow(calls.clone()), openecraft_api::Origin::BuiltIn).unwrap();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    let ids = [ReportId::new("slow_names"), openecraft_core::model::ReportKind::DeviceList.into(), ReportId::new("not_there")];
+    rename(&mut s, "First");
+    s.refresh(&plugins, false);
+    assert!(!s.reports_ready(&ids), "the analysis is being built");
+    settle(&mut s, &plugins, &queue);
+    calls.lock().unwrap().clear();
+    assert!(!s.reports_ready(&ids), "the tables are asked for");
+    assert!(calls.lock().unwrap().is_empty());
+    // An edit while they are made: their jobs are cancelled, the wait goes on for the tables of the edited project.
+    rename(&mut s, "Second");
+    s.refresh(&plugins, false);
+    assert!(!s.reports_ready(&ids));
+    drain(&queue);
+    assert!(calls.lock().unwrap().iter().all(|(_, n)| n == "Second"), "the run of the first revision was cancelled");
+    for _ in 0..20 {
+        s.refresh(&plugins, false);
+        if s.reports_ready(&ids) {
+            break;
+        }
+        drain(&queue);
+    }
+    assert!(s.reports_ready(&ids), "also with a report that is not there");
+    let (here, made) = (std::thread::current().id(), s.analysis.reports_computed());
+    assert_eq!(s.analysis.report(&s.prj, ids[0]).unwrap().rows, [["Second"]]);
+    assert!(!s.analysis.report(&s.prj, ids[1]).unwrap().rows.is_empty());
+    assert_eq!(s.analysis.reports_computed(), made, "the tables were there");
+    let levels = openecraft_core::settings::Levels { user: [(openecraft_core::settings::UNDO_STEPS.to_string(), "4321".to_string())].into(), ..Default::default() };
+    openecraft_core::settings::with_levels(levels, || s.analysis.report(&s.prj, ids[1]));
+    assert!(calls.lock().unwrap().iter().all(|(t, _)| *t != here));
+    assert!(calls.lock().unwrap().iter().all(|(t, _)| *t != here));
+    // Waited for once: the next build does not make them again.
+    settle(&mut s, &plugins, &queue);
+    calls.lock().unwrap().clear();
+    rename(&mut s, "Third");
+    s.refresh(&plugins, false);
+    settle(&mut s, &plugins, &queue);
+    assert!(calls.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_command_does_not_wait_for_a_report_that_fails_beside_the_window() {
+    struct Fails;
+    impl openecraft_api::Plugin for Fails {
+        fn info(&self) -> openecraft_api::Info {
+            openecraft_api::Info { id: "fails".into(), name: openecraft_api::Text::Borrowed("Fails"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+            let here = std::thread::current().id();
+            reg.report("fails", "Fails", move |_, _| {
+                assert_eq!(std::thread::current().id(), here, "fails on a worker");
+                Ok(Table::new(["Name"]))
+            });
+            Ok(())
+        }
+    }
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Fails, openecraft_api::Origin::BuiltIn).unwrap();
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    assert!(s.reports_ready(&[ReportId::new("fails")]), "without a runner nothing waits");
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    assert!(!s.reports_ready(&[ReportId::new("fails")]));
+    drain(&queue);
+    s.refresh(&plugins, false);
+    assert!(s.reports_ready(&[ReportId::new("fails")]));
+}
+
+#[test]
 fn the_plugins_changing_while_a_build_runs_builds_again() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut s = Session::new(demo_project(), None);
@@ -2590,8 +2671,18 @@ fn the_statistics_made_beside_the_window_count_the_issues_of_the_checks_that_end
             vec![openecraft_core::model::grid::Profile { id: "zz".into(), country: "ZZ".into(), rules: openecraft_core::model::grid::Requirements { network: Some(openecraft_core::model::grid::Network::Tn), ..Default::default() }, ..Default::default() }],
         );
     });
+    // An export while the checks still run takes the table with the former issues and does not keep it.
+    for _ in 0..20 {
+        s.refresh(&plugins, false);
+        if s.reports_ready(&[id]) {
+            break;
+        }
+        drain(&queue);
+    }
+    assert!(!s.issues_current() && s.reports_ready(&[id]));
     settle(&mut s, &plugins, &queue);
     assert!(s.issues_current() && errors(&s) > before, "the checks found the error");
+    assert_eq!(s.analysis.report(&s.prj, id).unwrap().rows[6][1], errors(&s).to_string());
     assert_eq!(counted(&s), errors(&s).to_string());
     // Nothing it reads changed since: the build of the next edit keeps the table.
     let (table, made) = (s.report(id).unwrap(), s.analysis.reports_computed());

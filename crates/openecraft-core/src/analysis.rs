@@ -70,10 +70,20 @@ pub struct Analysis {
     /// The project has changed since the analysis was built: its page and symbol numbers do not fit it any more, so
     /// [`Analysis::report`] computes no table and gives the last one. Set by a window while it draws.
     pub behind: bool,
+    /// The tables of [`Analysis::hold_report`].
+    held: Vec<Held>,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
     /// The connections and nets as external plugins get them, made when first asked for.
     pub(crate) sent: crate::report_queries::sent::Made,
+}
+
+/// A table of [`Analysis::hold_report`]: given while the language and the number `stamp` gives are those it was taken with.
+struct Held {
+    name: String,
+    table: Arc<Table>,
+    stamp: fn() -> u64,
+    with: (openecraft_i18n::Lang, u64),
 }
 
 /// Id of the next analysis built.
@@ -304,6 +314,7 @@ impl Analysis {
             report_db: kept_reports.share(),
             made: Vec::new(),
             behind: false,
+            held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
@@ -334,6 +345,7 @@ impl Analysis {
             report_db: ReportDb::default(),
             made: Vec::new(),
             behind: false,
+            held: Vec::new(),
             layout: Mutex::default(),
             sent: Default::default(),
         }
@@ -361,6 +373,7 @@ impl Analysis {
     pub fn set_reports(&mut self, reports: impl IntoIterator<Item = Report>) {
         self.reports = reports.into_iter().collect();
         self.made.clear();
+        self.held.clear();
         self.report_db.register(&self.reports);
     }
 
@@ -374,12 +387,25 @@ impl Analysis {
         if let Some((_, table)) = self.made.iter().find(|(name, _)| *name == r.name) {
             return Some(table.clone());
         }
+        if let Some(h) = self.held.iter().find(|h| h.name == r.name && h.with == (openecraft_i18n::lang(), (h.stamp)())) {
+            self.report_db.keep_last(id, &h.table);
+            return Some(h.table.clone());
+        }
         if self.behind {
             return self.report_db.last(id);
         }
         let table = crate::frame::with_column_offsets(prj, || self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())));
         self.report_db.keep_last(id, &table);
         Some(table)
+    }
+
+    /// Takes `table` as the one of report `id` for as long as this analysis is shown: made beside the window from
+    /// the project the analysis was built from. It is no longer given once the language or `stamp`, a number for the
+    /// settings of this computer, changed.
+    pub fn hold_report(&mut self, id: impl Into<ReportId>, table: Arc<Table>, stamp: fn() -> u64) {
+        let id = id.into();
+        self.held.retain(|h| h.name != id.as_str());
+        self.held.push(Held { name: id.as_str().to_string(), table, stamp, with: (openecraft_i18n::lang(), stamp()) });
     }
 
     /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the
