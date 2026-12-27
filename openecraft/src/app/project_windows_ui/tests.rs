@@ -84,6 +84,45 @@ fn closing_a_window_closes_its_project_unless_it_has_unsaved_changes() {
     assert_eq!(app.parked.len(), 1);
 }
 
+/// Whether its window was in front or not.
+#[test]
+fn a_window_closed_over_a_failed_save_as_comes_back_with_the_error() {
+    for front in [true, false] {
+        let (mut app, ctx) = app();
+        let dir = std::env::temp_dir().join(format!("openecraft-window-save-as-{front}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("plant").join("plant.oecproj");
+        openecraft_core::store::ProjectFolderStore::create(&file, &openecraft_core::sample::demo_project()).unwrap();
+        app.open_project_window(openecraft_core::projects::read_path(&file).unwrap().0, Some(file.display().to_string()));
+        let n = *app.projects.ids().last().unwrap();
+        app.activate(n);
+        // The job starts once something is in the folder.
+        let late = |work: Box<dyn FnOnce() + Send>| {
+            drop(std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                work();
+            }));
+        };
+        app.session.set_runner(Some(openecraft_jobs::Runner::new(late, || {})));
+        let copy = dir.join("copy").join("copy.oecproj");
+        assert!(app.session.save_as_beside(&copy.display().to_string()));
+        std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+        std::fs::write(copy.with_file_name("notes.txt"), b"theirs").unwrap();
+        if !front {
+            app.activate(MAIN);
+        }
+        app.shell.windows.remove(Pane::Project(n));
+        app.close_orphans(&ctx);
+        assert!(app.projects.ids().contains(&n) && app.shell.windows.of_project(n).is_some(), "{front}");
+        assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "{:?}", app.messages.last().map(|m| &m.text));
+        app.shell.windows.remove(Pane::Project(n));
+        app.close_orphans(&ctx);
+        assert_eq!(app.projects.ids(), [MAIN], "told once");
+        drop(app);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
 #[test]
 fn the_window_in_front_can_be_a_project_that_is_swapped_in_for_the_frame() {
     let (mut app, ctx) = app();

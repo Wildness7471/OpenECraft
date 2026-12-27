@@ -7,37 +7,58 @@ use std::path::Path;
 use std::sync::Condvar;
 use std::thread::ThreadId;
 
+/// How long a test waits at the gate: one that failed with the gate shut ends, too.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(20);
+
 /// A folder in memory whose changes by other threads than the window's (the folds) stop at the gate.
 #[derive(Debug)]
-struct Gated {
-    fs: Fs,
+pub(in crate::session) struct Gated {
+    pub(in crate::session) fs: Fs,
     window: ThreadId,
     gate: Mutex<Gate>,
     moved: Condvar,
 }
 
 #[derive(Debug, Default)]
-struct Gate {
+pub(in crate::session) struct Gate {
     /// So many changes of the folds pass; none: all.
-    pass: Option<usize>,
+    pub(in crate::session) pass: Option<usize>,
     /// A change waits at the gate.
     waiting: bool,
     /// Every change fails: of the folds (a full disk), or of everybody (the program was killed).
-    full: bool,
-    killed: bool,
+    pub(in crate::session) full: bool,
+    pub(in crate::session) killed: bool,
+    /// The next change of the folds fails.
+    pub(in crate::session) fail_once: bool,
+    /// Another program holds this file: it is not renamed.
+    pub(in crate::session) held: Option<PathBuf>,
+    /// The share: the manifest of a Save as gets its name, but the answer is lost; so many tries fail, as the share is
+    /// out of reach; the call does not return.
+    pub(in crate::session) unanswered: bool,
+    pub(in crate::session) unreachable: usize,
+    pub(in crate::session) frozen: bool,
+    /// A file read by a job does not come back; or it fails, as the share is out of reach, and is counted.
+    pub(in crate::session) stuck: bool,
+    pub(in crate::session) lost: Option<usize>,
+    /// This folder cannot be listed.
+    pub(in crate::session) unlisted: Option<PathBuf>,
 }
 
 impl Gated {
-    fn new(fs: Fs) -> Arc<Gated> {
+    pub(in crate::session) fn new(fs: Fs) -> Arc<Gated> {
         Arc::new(Gated { fs, window: std::thread::current().id(), gate: Mutex::default(), moved: Condvar::new() })
     }
 
-    fn set(&self, f: impl FnOnce(&mut Gate)) {
+    pub(in crate::session) fn set(&self, f: impl FnOnce(&mut Gate)) {
         f(&mut self.gate.lock().unwrap());
         self.moved.notify_all();
     }
 
-    fn open(&self) {
+    pub(in crate::session) fn reads_lost(&self) -> Option<usize> {
+        self.gate.lock().unwrap().lost
+    }
+
+    pub(in crate::session) fn open(&self) {
         self.set(|g| g.pass = None);
     }
 
@@ -47,13 +68,18 @@ impl Gated {
             while g.pass == Some(0) {
                 g.waiting = true;
                 self.moved.notify_all();
-                g = self.moved.wait(g).unwrap();
+                let (gate, waited) = self.moved.wait_timeout(g, PATIENCE).unwrap();
+                g = gate;
+                if waited.timed_out() && g.pass == Some(0) {
+                    eprintln!("the gate stayed shut for {PATIENCE:?}: the change fails");
+                    return Err(io::Error::new(io::ErrorKind::TimedOut, "the gate of the test stayed shut"));
+                }
             }
             g.waiting = false;
             if let Some(n) = &mut g.pass {
                 *n -= 1;
             }
-            if g.full {
+            if g.full || std::mem::take(&mut g.fail_once) {
                 return Err(io::Error::new(io::ErrorKind::StorageFull, "disk full"));
             }
         }
@@ -61,8 +87,10 @@ impl Gated {
     }
 
     /// Waits until the fold of `s` stops at the gate; whether it did, or was over before.
-    fn stopped(&self, s: &Session) -> bool {
+    pub(in crate::session) fn stopped(&self, s: &Session) -> bool {
+        let start = std::time::Instant::now();
         while !self.gate.lock().unwrap().waiting {
+            assert!(start.elapsed() < PATIENCE, "the job neither came to the gate nor ended in {PATIENCE:?}");
             if s.folding.as_ref().is_none_or(|f| f.job.is_over()) {
                 return false;
             }
@@ -74,6 +102,16 @@ impl Gated {
 
 impl FileSystem for Gated {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        // Poisoned by one of the tests.
+        let mut g = self.gate.lock().unwrap_or_else(|e| e.into_inner());
+        if g.stuck && std::thread::current().id() != self.window {
+            g = self.moved.wait_timeout_while(g, PATIENCE, |g| g.stuck).unwrap().0;
+        }
+        if let Some(n) = &mut g.lost {
+            *n += 1;
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        drop(g);
         self.fs.read(path)
     }
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -86,7 +124,23 @@ impl FileSystem for Gated {
     }
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
         self.pass()?;
-        self.fs.rename(from, to)
+        if self.gate.lock().unwrap().held.as_deref() == Some(from) {
+            return Err(io::Error::new(io::ErrorKind::PermissionDenied, "another program has the file"));
+        }
+        if !from.to_string_lossy().ends_with(openecraft_core::store::layout::SAVING) {
+            return self.fs.rename(from, to);
+        }
+        let mut g = self.moved.wait_timeout_while(self.gate.lock().unwrap(), PATIENCE, |g| g.frozen).unwrap().0;
+        if g.unreachable > 0 {
+            g.unreachable -= 1;
+            // The network name is no longer available.
+            return Err(if cfg!(windows) { io::Error::from_raw_os_error(64) } else { io::ErrorKind::TimedOut.into() });
+        }
+        self.fs.rename(from, to)?;
+        if std::mem::take(&mut g.unanswered) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
+        Ok(())
     }
     fn remove_file(&self, path: &Path) -> io::Result<()> {
         self.pass()?;
@@ -100,6 +154,9 @@ impl FileSystem for Gated {
         self.fs.create_dir_all(path)
     }
     fn list(&self, dir: &Path) -> io::Result<Vec<Entry>> {
+        if self.gate.lock().unwrap().unlisted.as_deref() == Some(dir) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
         self.fs.list(dir)
     }
     fn stat(&self, path: &Path) -> io::Result<Stat> {
@@ -120,11 +177,11 @@ impl FileSystem for Gated {
     }
 }
 
-fn threads() -> Runner {
+pub(in crate::session) fn threads() -> Runner {
     Runner::new(|work| drop(std::thread::spawn(work)), || {})
 }
 
-fn manifest() -> PathBuf {
+pub(in crate::session) fn manifest() -> PathBuf {
     PathBuf::from("/projects/plant/plant.oecproj")
 }
 
@@ -133,7 +190,7 @@ fn read(fs: &Fs) -> Project {
 }
 
 /// The folder opened with threads, folded at every commit.
-fn open(fs: Fs) -> Session {
+pub(in crate::session) fn open(fs: Fs) -> Session {
     let mut s = Session::new(Project::default(), None);
     s.replace_in(Some(fs.clone()), read(&fs), Some(manifest().display().to_string()), None);
     s.set_runner(Some(threads()));
@@ -141,23 +198,23 @@ fn open(fs: Fs) -> Session {
     s
 }
 
-fn gated() -> (Arc<Gated>, Session) {
+pub(in crate::session) fn gated() -> (Arc<Gated>, Session) {
     let gated = Gated::new(MemoryFs::shared());
     let fs: Fs = gated.clone();
     ProjectFolderStore::create_in(&fs, &manifest(), &demo_project()).unwrap();
     (gated, open(fs))
 }
 
-fn rename_page(s: &mut Session, index: usize, name: &str) {
+pub(in crate::session) fn rename_page(s: &mut Session, index: usize, name: &str) {
     let op = TypedOp::set(&s.prj, s.prj.pages[index].id, PropRef::PageName, Value::Text(name.into())).unwrap();
     s.edit_ops(Origin::Editor, "rename_page", vec![Op::Typed(op)]).unwrap();
 }
 
-fn names(prj: &Project) -> [&str; 2] {
+pub(in crate::session) fn names(prj: &Project) -> [&str; 2] {
     [&prj.pages[0].name, &prj.pages[1].name]
 }
 
-fn lines(fs: &dyn FileSystem) -> usize {
+pub(in crate::session) fn lines(fs: &dyn FileSystem) -> usize {
     journal::segments(fs, manifest().parent().unwrap()).unwrap().segments.iter().map(|s| s.lines.len()).sum()
 }
 
@@ -355,7 +412,7 @@ fn edits_that_keep_coming_beside_the_folds_all_reach_the_files() {
 }
 
 /// Folds only when asked: a save writes what waits.
-fn rarely(s: &mut Session) {
+pub(in crate::session) fn rarely(s: &mut Session) {
     s.set_fold_times(FoldTimes { idle: std::time::Duration::from_secs(3600), longest: std::time::Duration::from_secs(3600) });
 }
 

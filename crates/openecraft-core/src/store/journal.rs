@@ -518,7 +518,7 @@ const MAX_SKIPS: u32 = 100;
 
 /// An error of a file another program holds for a moment (a virus scanner, a sync client):
 /// the file was not opened, so nothing was written. Windows: a sharing or lock violation.
-pub(crate) fn held(e: &io::Error) -> bool {
+pub fn held(e: &io::Error) -> bool {
     matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ResourceBusy) || (cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33)))
 }
 

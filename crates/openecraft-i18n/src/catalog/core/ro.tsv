@@ -2292,6 +2292,7 @@ The first column must be Key	Prima coloană trebuie să fie Key
 The first value of a variable has to be a constant	Valoarea inițială a unei variabile trebuie să fie o constantă
 The folder {} already holds the project {}: a split project needs a folder of its own	Dosarul {} conține deja proiectul {}: un proiect divizat are nevoie de un dosar propriu
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Dosarul {} conține fișiere care nu aparțin niciunui proiect ({}): un proiect divizat are nevoie de un dosar propriu
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Dosarul {} conține fișierele unei salvări ca neterminate: goliți-l sau alegeți alt dosar
 The form of the report {} comes from standard {}, further down the list than {}	Formularul raportului {} provine din standardul {}, mai jos în listă decât {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularul raportului {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The format ended with an error	Formatul s-a încheiat cu o eroare

@@ -101,17 +101,32 @@ impl App {
     /// comes back instead, with a note.
     fn close_orphans(&mut self, ctx: &egui::Context) {
         let orphans = self.projects.orphans(&self.shell.windows);
+        // A Save as that is not over, or failed, is told in the window that comes back: whether it is over.
+        let mut copies = Vec::new();
         if !orphans.is_empty() {
             self.fold_projects();
+            // The one whose window was in front is not parked yet.
+            let parked = self.parked.iter_mut().map(|p| (p.project, &mut p.session));
+            for (project, session) in std::iter::once((self.current, &mut self.session)).chain(parked).filter(|(project, _)| orphans.contains(project)) {
+                let over = session.finish_save_as();
+                if !over || session.save_as_failed() {
+                    copies.push((project, over));
+                }
+            }
             self.tell_saves(ctx, true);
         }
         for n in orphans {
             self.activate(MAIN);
             let dirty = self.session_of(n).is_some_and(|s| s.leaves_unsaved());
-            if dirty {
+            let copy = copies.iter().find(|(project, _)| *project == n).map(|(_, over)| *over);
+            if dirty || copy.is_some() {
                 let name = self.project_label(n);
                 self.shell.windows.open(&mut self.dock, Pane::Project(n));
-                self.notify_warning(ctx, tr_fmt!("Save {} before closing its window.", name));
+                if copy == Some(false) {
+                    self.notify_warning(ctx, tr("The project is being saved."));
+                } else if dirty {
+                    self.notify_warning(ctx, tr_fmt!("Save {} before closing its window.", name));
+                }
             } else {
                 // The write of its open cache its last commits left due goes on without it.
                 if let Some(p) = self.parked.iter_mut().find(|p| p.project == n) {

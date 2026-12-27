@@ -2289,6 +2289,7 @@ The first column must be Key	İlk sütun Key olmalıdır
 The first value of a variable has to be a constant	Bir değişkenin başlangıç değeri sabit olmalıdır
 The folder {} already holds the project {}: a split project needs a folder of its own	{} klasörü zaten {} projesini içeriyor: bölünmüş bir proje kendi klasörüne ihtiyaç duyar
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	{} klasörü hiçbir projeye ait olmayan dosyalar içeriyor ({}): bölünmüş bir proje kendi klasörüne ihtiyaç duyar
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	{} klasörü tamamlanmamış bir farklı kaydetme işleminin dosyalarını içeriyor: klasörü boşaltın veya başka bir klasör seçin
 The form of the report {} comes from standard {}, further down the list than {}	{0} raporunun formu, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	{} raporunun formu {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The format ended with an error	Biçim bir hatayla sona erdi

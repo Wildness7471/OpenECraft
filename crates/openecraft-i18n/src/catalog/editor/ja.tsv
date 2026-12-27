@@ -3816,6 +3816,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} を部品データベースにインポートしました。ページはもう存在しません
 {} was not opened: the original could not be kept.	{} は開かれませんでした: 元のファイルを保持できませんでした。
 {} was taken there and is now {}.	{} はコピー先で使われていたため {} になりました。
+{} was written without what another program changed, and the project stays where it was: {}	{} は別のプログラムによる変更を含まずに書き込まれ、プロジェクトは元の場所のままです: {}
 {} windows	ウィンドウ {} 個
 {} wire pieces joined	{} 個の電線部分を結合しました
 {} wires changed	{} 本の電線を変更しました

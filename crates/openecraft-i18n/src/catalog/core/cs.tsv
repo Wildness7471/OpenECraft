@@ -2292,6 +2292,7 @@ The first column must be Key	První sloupec musí být Key
 The first value of a variable has to be a constant	Počáteční hodnota proměnné musí být konstanta
 The folder {} already holds the project {}: a split project needs a folder of its own	Složka {} již obsahuje projekt {}: rozdělený projekt potřebuje vlastní složku
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Složka {} obsahuje soubory, které nepatří k žádnému projektu ({}): rozdělený projekt potřebuje vlastní složku
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Složka {} obsahuje soubory nedokončeného uložení jako: vyprázdněte ji nebo vyberte jinou složku
 The form of the report {} comes from standard {}, further down the list than {}	Formulář výkazu {} pochází z normy {}, níže v seznamu než {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formulář výkazu {} pochází z normy {}: chcete-li změnit formulář projektu, odeberte jej z normy nebo odeberte normu ze seznamu
 The format ended with an error	Formát skončil chybou

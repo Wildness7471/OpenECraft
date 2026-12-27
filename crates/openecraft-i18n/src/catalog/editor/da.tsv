@@ -3937,6 +3937,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} blev importeret til artikeldatabasen; dens side findes ikke længere
 {} was not opened: the original could not be kept.	{} blev ikke åbnet: originalen kunne ikke gemmes.
 {} was taken there and is now {}.	{} var allerede brugt der og er nu {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} blev skrevet uden det, et andet program ændrede, og projektet bliver, hvor det var: {}
 {} windows	{} vinduer
 {} wire pieces joined	{} ledningsstykker sammenføjet
 {} wires changed	{} ledninger ændret

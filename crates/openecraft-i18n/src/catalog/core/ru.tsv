@@ -2291,6 +2291,7 @@ The first column must be Key	Первый столбец должен быть K
 The first value of a variable has to be a constant	Начальное значение переменной должно быть константой
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже содержит проект {}: разделённому проекту нужна собственная папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} содержит файлы, не относящиеся ни к одному проекту ({}): разделённому проекту нужна собственная папка
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Папка {} содержит файлы незавершённого сохранения как: очистите её или выберите другую папку
 The form of the report {} comes from standard {}, further down the list than {}	Форма отчёта {} взята из стандарта {}, ниже по списку, чем {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Форма отчёта {} взята из стандарта {}: чтобы изменить форму проекта, удалите её из стандарта или уберите стандарт из списка
 The format ended with an error	Формат завершился с ошибкой

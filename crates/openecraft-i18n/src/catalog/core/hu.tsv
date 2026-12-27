@@ -2290,6 +2290,7 @@ The first column must be Key	Az első oszlopnak Key-nek kell lennie
 The first value of a variable has to be a constant	A változó kezdőértékének konstansnak kell lennie
 The folder {} already holds the project {}: a split project needs a folder of its own	A(z) {} mappa már tartalmazza a(z) {} projektet: a felosztott projektnek saját mappa kell
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	A(z) {} mappa olyan fájlokat tartalmaz, amelyek egyik projekthez sem tartoznak ({}): a felosztott projektnek saját mappa kell
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	A(z) {} mappa egy be nem fejezett mentés másként fájljait tartalmazza: ürítse ki, vagy válasszon másik mappát
 The form of the report {} comes from standard {}, further down the list than {}	A(z) {} kimutatás űrlapja a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatás űrlapja a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The format ended with an error	A formátum hibával ért véget

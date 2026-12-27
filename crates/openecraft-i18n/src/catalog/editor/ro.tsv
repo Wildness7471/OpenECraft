@@ -3936,6 +3936,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} a fost importat în baza de date de articole; pagina sa nu mai există
 {} was not opened: the original could not be kept.	{} nu a fost deschis: originalul nu a putut fi păstrat.
 {} was taken there and is now {}.	{} era deja folosit acolo și acum este {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} a fost scris fără modificările altui program, iar proiectul rămâne unde era: {}
 {} windows	{} ferestre
 {} wire pieces joined	{} segmente de conductor unite
 {} wires changed	{} conductoare modificate

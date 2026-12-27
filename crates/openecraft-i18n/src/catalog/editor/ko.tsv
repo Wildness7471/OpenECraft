@@ -3811,6 +3811,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{}을(를) 부품 데이터베이스로 가져왔습니다. 해당 페이지는 더 이상 없습니다
 {} was not opened: the original could not be kept.	{}을(를) 열지 못했습니다: 원본을 보관할 수 없습니다.
 {} was taken there and is now {}.	{}은(는) 대상에서 이미 사용 중이어서 {}(으)로 바뀌었습니다.
+{} was written without what another program changed, and the project stays where it was: {}	{}은(는) 다른 프로그램이 변경한 내용 없이 기록되었으며 프로젝트는 원래 위치에 그대로 있습니다: {}
 {} windows	창 {}개
 {} wire pieces joined	전선 조각 {}개 결합됨
 {} wires changed	전선 {}개 변경됨

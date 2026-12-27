@@ -3950,6 +3950,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} parça veritabanına aktarıldı; sayfası artık yok
 {} was not opened: the original could not be kept.	{} açılmadı: orijinal saklanamadı.
 {} was taken there and is now {}.	{} orada zaten kullanılıyordu, artık {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} başka bir programın yaptığı değişiklikler olmadan yazıldı ve proje olduğu yerde kalıyor: {}
 {} windows	{} pencere
 {} wire pieces joined	{} tel parçası birleştirildi
 {} wires changed	{} tel değiştirildi

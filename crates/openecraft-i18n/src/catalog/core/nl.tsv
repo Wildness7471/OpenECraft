@@ -2295,6 +2295,7 @@ The first column must be Key	De eerste kolom moet Key zijn
 The first value of a variable has to be a constant	De beginwaarde van een variabele moet een constante zijn
 The folder {} already holds the project {}: a split project needs a folder of its own	De map {} bevat al het project {}: een gesplitst project heeft een eigen map nodig
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	De map {} bevat bestanden die bij geen project horen ({}): een gesplitst project heeft een eigen map nodig
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	De map {} bevat de bestanden van een Opslaan als dat niet is voltooid: maak de map leeg of kies een andere map
 The form of the report {} comes from standard {}, further down the list than {}	Het formulier van rapport {} komt uit norm {}, verder omlaag in de lijst dan {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het formulier van rapport {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The format ended with an error	Het formaat eindigde met een fout

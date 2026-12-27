@@ -2188,6 +2188,7 @@ The file {} is outside the folder that may be used	파일 {}은(는) 사용할 �
 The first column must be Key	첫 번째 열은 Key여야 합니다
 The first value of a variable has to be a constant	변수의 초기값은 상수여야 합니다
 The folder {} already holds the project {}: a split project needs a folder of its own	폴더 {}에 이미 프로젝트 {}이(가) 있습니다. 분할 프로젝트에는 전용 폴더가 필요합니다
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	폴더 {}에 완료되지 않은 다른 이름으로 저장의 파일이 있습니다. 폴더를 비우거나 다른 폴더를 선택하십시오
 The form of the report {} comes from standard {}, further down the list than {}	보고서 {}의 양식은 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 {}의 양식은 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The format ended with an error	형식이 오류로 종료되었습니다

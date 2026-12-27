@@ -2290,6 +2290,7 @@ The first column must be Key	Перший стовпець має бути Key
 The first value of a variable has to be a constant	Початкове значення змінної має бути константою
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже містить проєкт {}: розділеному проєкту потрібна власна папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} містить файли, що не належать до жодного проєкту ({}): розділеному проєкту потрібна власна папка
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Папка {} містить файли незавершеного збереження як: очистьте її або виберіть іншу папку
 The form of the report {} comes from standard {}, further down the list than {}	Форма звіту {} походить зі стандарту {}, нижче у списку, ніж {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Форма звіту {} походить зі стандарту {}: щоб змінити форму проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The format ended with an error	Формат завершився з помилкою

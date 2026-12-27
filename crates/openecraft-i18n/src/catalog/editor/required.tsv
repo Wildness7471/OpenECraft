@@ -5603,6 +5603,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the read was stopped to close the window.	{} wurde nicht geöffnet: das Lesen wurde angehalten, um das Fenster zu schließen.	{} n'a pas été ouvert : la lecture a été arrêtée pour fermer la fenêtre.	{} no se abrió: la lectura se detuvo para cerrar la ventana.
 {} was not read again; Save asks where to keep the project.	{} wurde nicht erneut gelesen; Speichern fragt, wo das Projekt abgelegt werden soll.	{} n'a pas été relu ; Enregistrer demande où conserver le projet.	{} no se volvió a leer; Guardar pregunta dónde guardar el proyecto.
 {} was taken there and is now {}.	{} war dort schon vergeben und heißt jetzt {}.	{} y était déjà pris et devient {}.	{} ya estaba en uso allí y ahora es {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} wurde ohne die Änderungen eines anderen Programms geschrieben, und das Projekt bleibt, wo es war: {}	{} a été écrit sans les modifications d'un autre programme, et le projet reste où il était : {}	{} se ha escrito sin lo que cambió otro programa, y el proyecto se queda donde estaba: {}
 {} windows	{} Fenster	{} fenêtres	{} ventanas
 {} wire pieces joined	{} Verbindungsstücke zusammengefasst	{} segments de fil fusionnés	{} tramos de cable unidos
 {} wires changed	{} Verbindungen geändert	{} fils modifiés	{} cables modificados

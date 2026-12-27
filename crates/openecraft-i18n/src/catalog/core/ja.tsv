@@ -2207,6 +2207,7 @@ The file {} is outside the folder that may be used	ファイル {} は使用で�
 The first column must be Key	最初の列は Key である必要があります
 The first value of a variable has to be a constant	変数の初期値は定数である必要があります
 The folder {} already holds the project {}: a split project needs a folder of its own	フォルダー {} には既にプロジェクト {} があります。分割プロジェクトには専用のフォルダーが必要です
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	フォルダー {} には完了しなかった別名保存のファイルがあります。空にするか、別のフォルダーを選択してください
 The form of the report {} comes from standard {}, further down the list than {}	レポート {} のフォームは規格 {} からのもので、リストで {} より下にあります
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート {} のフォームは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The format ended with an error	書式がエラーで終了しました

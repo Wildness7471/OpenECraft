@@ -1370,8 +1370,10 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         self.fold_projects();
-        self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
+        if !self.copies_done(ctx, close) {
+            return;
+        }
         let dirty = self.session.leaves_unsaved() || (close && self.parked.iter().any(|p| p.session.leaves_unsaved()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
@@ -1412,6 +1414,10 @@ impl App {
             Replace::Copy => self.remote.copy(),
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
+                // One the question about unsaved changes was asked over.
+                if !self.copies_done(ctx, true) {
+                    return;
+                }
                 self.activate(crate::projects::MAIN);
                 // The project, not a branch of it, is reopened at the next start.
                 if self.session.branch_name().is_some() {

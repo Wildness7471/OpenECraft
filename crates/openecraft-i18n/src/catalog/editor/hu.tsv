@@ -3944,6 +3944,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} bekerült az alkatrész-adatbázisba; az oldala már nem létezik
 {} was not opened: the original could not be kept.	{} nem nyílt meg: az eredetit nem sikerült megőrizni.
 {} was taken there and is now {}.	{} ott már foglalt volt, most {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} egy másik program módosításai nélkül lett kiírva, és a projekt a helyén marad: {}
 {} windows	{} ablak
 {} wire pieces joined	{} vezetékdarab egyesítve
 {} wires changed	{} vezeték módosítva

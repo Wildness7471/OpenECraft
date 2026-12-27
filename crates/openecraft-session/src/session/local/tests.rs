@@ -1495,6 +1495,33 @@ fn a_step_kept_while_the_share_failed_is_sent_to_the_next_host_that_did_not_read
     serve_until(&mut [&mut first, &mut third], |s| s[1].prj.pages[0].name == "Kept" && !s[0].dirty());
 }
 
+/// The folder of a Save as beside the window can be neither hosted nor joined when the project moves there, then another
+/// program hosts it.
+#[test]
+fn the_edits_made_during_a_save_as_reach_the_program_that_hosts_the_new_folder_first() {
+    let (dir, manifest) = project_folder("share-save-as");
+    let mut first = open_on_share(&manifest);
+    first.set_runner(Some(openecraft_jobs::Runner::new(|work| drop(std::thread::spawn(work)), || {})));
+    let copy = dir.join("copy").join("copy.oecproj");
+    // The project does not move yet.
+    first.serving = true;
+    assert!(first.save_as_beside(copy.to_str().unwrap()));
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Meanwhile".into());
+    first.commit(true);
+    first.wait_folded();
+    let sessions = copy.with_file_name(openecraft_core::store::local::SESSION_DIR);
+    _ = std::fs::remove_dir_all(&sessions);
+    std::fs::write(&sessions, b"").unwrap();
+    first.serving = false;
+    assert!(first.finish_save_as());
+    assert!(matches!(first.take_saved_as(), Some(Ok(_))) && first.unhosted.is_some());
+    std::fs::remove_file(&sessions).unwrap();
+    let mut third = open_on_share(&copy);
+    assert!(third.is_host() && third.prj.pages[0].name != "Meanwhile");
+    first.unhosted.as_mut().unwrap().at = 0;
+    serve_until(&mut [&mut first, &mut third], |s| s[0].follows_host() && s[1].prj.pages[0].name == "Meanwhile");
+}
+
 /// A step that sets the pages whole, the first one renamed to `name`: its line does not hold them.
 fn rename_whole(prj: &Project, name: &str) -> Txn {
     use openecraft_core::engine::FieldValue;

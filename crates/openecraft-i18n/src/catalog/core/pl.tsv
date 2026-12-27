@@ -2310,6 +2310,7 @@ The first column must be Key	Pierwsza kolumna musi być Key
 The first value of a variable has to be a constant	Wartość początkowa zmiennej musi być stałą
 The folder {} already holds the project {}: a split project needs a folder of its own	Folder {} zawiera już projekt {}: projekt podzielony wymaga własnego folderu
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Folder {} zawiera pliki, które nie należą do żadnego projektu ({}): projekt podzielony wymaga własnego folderu
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Folder {} zawiera pliki nieukończonego zapisu jako: opróżnij go lub wybierz inny folder
 The form of the report {} comes from standard {}, further down the list than {}	Formularz raportu {} pochodzi z normy {}, niżej na liście niż {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularz raportu {} pochodzi z normy {}: aby zmienić formularz projektu, usuń go z normy lub usuń normę z listy
 The format ended with an error	Format zakończył się błędem

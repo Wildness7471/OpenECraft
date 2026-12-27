@@ -330,6 +330,9 @@ fn unpacking_needs_an_empty_folder_and_safe_names() {
     std::fs::create_dir_all(&busy).unwrap();
     std::fs::write(busy.join("mine.txt"), "keep").unwrap();
     assert!(ProjectFolder::unpack(&bytes, &busy).unwrap_err().contains("not empty"));
+    // What a Save as left that the program did not live to finish.
+    std::fs::write(busy.join(format!("plant.oecproj{SAVING}")), b"{}").unwrap();
+    assert!(ProjectFolder::unpack(&bytes, &busy).unwrap_err().contains("did not finish"));
     assert_eq!(std::fs::read_to_string(busy.join("mine.txt")).unwrap(), "keep");
     for name in ["../evil.txt", "pages/../../evil.txt", "/evil.txt", "C:/evil.txt", "pages\\evil.json"] {
         let evil = zip_of(&[("Plant.oecproj", b"{}"), (name, b"x")]);

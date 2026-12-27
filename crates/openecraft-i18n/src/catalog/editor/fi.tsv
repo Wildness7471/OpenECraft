@@ -5047,6 +5047,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the read was stopped to close the window.	Kohdetta {} ei avattu: lukeminen pysäytettiin ikkunan sulkemiseksi.
 {} was not read again; Save asks where to keep the project.	Kohdetta {} ei luettu uudelleen; Tallenna kysyy, mihin projekti tallennetaan.
 {} was taken there and is now {}.	{} oli siellä jo käytössä ja on nyt {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} kirjoitettiin ilman toisen ohjelman muutoksia, ja projekti pysyy entisessä paikassaan: {}
 {} windows	{} ikkunaa
 {} wire pieces joined	{} johdonpalaa yhdistetty
 {} wires changed	{} johtoa muutettu

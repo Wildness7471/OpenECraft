@@ -2294,6 +2294,7 @@ The first column must be Key	La prima colonna deve essere Key
 The first value of a variable has to be a constant	Il valore iniziale di una variabile deve essere una costante
 The folder {} already holds the project {}: a split project needs a folder of its own	La cartella {} contiene già il progetto {}: un progetto suddiviso richiede una cartella propria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	La cartella {} contiene file che non appartengono a nessun progetto ({}): un progetto suddiviso richiede una cartella propria
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	La cartella {} contiene i file di un Salva come non terminato: svuotarla o scegliere un'altra cartella
 The form of the report {} comes from standard {}, further down the list than {}	Il modulo del report {} viene dalla norma {}, più in basso nell'elenco di {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il modulo del report {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The format ended with an error	Il formato è terminato con un errore

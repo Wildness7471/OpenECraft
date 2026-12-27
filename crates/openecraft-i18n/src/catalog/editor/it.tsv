@@ -3937,6 +3937,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} è stato importato nel database articoli; la sua pagina non esiste più
 {} was not opened: the original could not be kept.	{} non è stato aperto: non è stato possibile conservare l'originale.
 {} was taken there and is now {}.	{} era già in uso lì e ora è {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} è stato scritto senza le modifiche di un altro programma e il progetto resta dov'era: {}
 {} windows	{} finestre
 {} wire pieces joined	{} tratti di conduttore uniti
 {} wires changed	{} conduttori modificati

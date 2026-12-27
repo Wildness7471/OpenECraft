@@ -2181,6 +2181,7 @@ The file {} is outside the folder that may be used	文件 {} 位于允许使用�
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	文件夹 {} 中有未完成的另存为的文件：请清空该文件夹或选择其他文件夹
 The form of the report {} comes from standard {}, further down the list than {}	报表 {} 的表单来自标准 {}，在列表中位于 {} 之后
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表 {} 的表单来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The format ended with an error	格式以错误结束

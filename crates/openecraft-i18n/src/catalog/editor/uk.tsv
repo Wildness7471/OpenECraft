@@ -3936,6 +3936,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was imported into the parts database; its page no longer exists	{} імпортовано до бази даних виробів; його сторінки більше немає
 {} was not opened: the original could not be kept.	{} не відкрито: не вдалося зберегти оригінал.
 {} was taken there and is now {}.	{} там уже було зайнято, тепер це {}.
+{} was written without what another program changed, and the project stays where it was: {}	{} записано без змін, внесених іншою програмою, і проєкт залишається на попередньому місці: {}
 {} windows	Вікон: {}
 {} wire pieces joined	Об’єднано відрізків проводів: {}
 {} wires changed	Змінено проводів: {}

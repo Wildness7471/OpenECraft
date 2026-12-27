@@ -2832,6 +2832,7 @@ The folder holds no split project (.oecp file).	Kansiossa ei ole jaettua projekt
 The folder holds several split projects: choose the folder of one of them.	Kansiossa on useita jaettuja projekteja: valitse niistä yhden kansio.
 The folder {} already holds the project {}: a split project needs a folder of its own	Kansiossa {} on jo projekti {}: jaettu projekti tarvitsee oman kansion
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Kansiossa {} on tiedostoja, jotka eivät kuulu mihinkään projektiin ({}): jaettu projekti tarvitsee oman kansion
+The folder {} holds the files of a Save as that did not finish: empty it or choose another folder	Kansiossa {} on keskeytyneen Tallenna nimellä -toiminnon tiedostoja: tyhjennä se tai valitse toinen kansio
 The folder {} is not empty: a project folder needs a folder of its own	Kansio {} ei ole tyhjä: projektikansio tarvitsee oman kansion
 The form of the report {} comes from standard {}, further down the list than {}	Raportin {} lomake tulee standardista {}, listassa alempana kuin {}
 The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Raportin {} lomake tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
