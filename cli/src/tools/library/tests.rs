@@ -336,3 +336,18 @@ fn clean_history_lists_first_and_drops_the_days_before() {
         assert!(refused(&mut s, "clean_history", json!({ "before": wrong })).contains(wrong), "{wrong}");
     }
 }
+
+#[test]
+fn sync_library_reads_a_project_in_one_file() {
+    let (mut s, dir) = folder_session("library-sync-file");
+    let mut source = openecraft_core::model::Project::default();
+    source.symbols.push(openecraft_core::symlib::UserSymbol { key: "user:from-file".into(), name: "From file".into(), ..Default::default() });
+    let file = dir.parent().unwrap().join("single").join("source.oec");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, source.to_json()).unwrap();
+    let has = |s: &Session| s.project().unwrap().symbols.iter().any(|u| u.key == "user:from-file");
+    run(&mut s, "sync_library", json!({ "source": file.to_str().unwrap(), "dry_run": true })).unwrap();
+    assert!(!has(&s));
+    let out = run(&mut s, "sync_library", json!({ "source": file.to_str().unwrap(), "take": "symbol:user:from-file" })).unwrap();
+    assert!(has(&s), "{out}");
+}

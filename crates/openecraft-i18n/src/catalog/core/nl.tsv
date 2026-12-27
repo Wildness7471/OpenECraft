@@ -533,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Apparaatmodel {}: de symbo
 Device tag {} must not contain blanks or the separators ; | , :	Apparaatcode {} mag geen spaties of de scheidingstekens ; | , : bevatten
 Device tag {} must not contain the reserved character {}	Apparaataanduiding {} mag het gereserveerde teken {} niet bevatten
 Device tag {} must start with -, =, + or #	Apparaatcode {} moet beginnen met -, =, + of #
-Device {} already exists	Apparaat {} bestaat al
 Device {} does not exist	Apparaat {} bestaat niet
 Devices and connection points	Apparaten en aansluitpunten
 Devices by structure	Apparaten op structuur

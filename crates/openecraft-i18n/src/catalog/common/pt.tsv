@@ -191,6 +191,7 @@ Device tag	Identificador de dispositivo
 Device tag of the board (default: the next free one)	Identificador de dispositivo da placa (padrão: o próximo livre)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Dispositivo ao qual vai o condutor de aterramento da estrutura (barramento de aterramento ou de equipotencialização); vazio: nenhum
 Device {}	Dispositivo {}
+Device {} already exists	O dispositivo {} já existe
 Devices	Dispositivos
 Diameter (mm)	Diâmetro (mm)
 Dimensions	Dimensões

@@ -518,12 +518,29 @@ pub fn folder_of(fs: &dyn FileSystem, path: &Path) -> Result<std::path::PathBuf,
     Ok(dir)
 }
 
+/// The project of a source that is a project in one file (`.oec`), read only: its items have no
+/// history. `None` for a folder, and for a file in a folder with library items.
+fn project_file(fs: &dyn FileSystem, path: &Path) -> Option<Result<Project, String>> {
+    let single = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("oec")) && fs.stat(path).is_ok_and(|s| !s.is_dir);
+    if !single || folder_of(fs, path).is_ok() {
+        return None;
+    }
+    let text = fs.read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)));
+    Some(text.and_then(|bytes| Project::from_json(&String::from_utf8_lossy(&bytes))))
+}
+
 /// Both sides of a sync of the items of `standard` of the project `prj` (in the folder `folder`, none: not in one, no
 /// history) from `source` (a folder or a file in it): the source's folder, the project's side
 /// with its items as the project holds them now, and the source's side.
 pub fn sides(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path, standard: &str) -> Result<(std::path::PathBuf, Side, Side), String> {
-    let source_dir = folder_of(fs, source)?;
-    let theirs = side_of(fs, &source_dir, standard)?;
+    let (source_dir, theirs) = match project_file(fs, source) {
+        Some(file) => (source.to_path_buf(), our_side(fs, &file?, None, standard)?),
+        None => {
+            let dir = folder_of(fs, source)?;
+            let side = side_of(fs, &dir, standard)?;
+            (dir, side)
+        }
+    };
     // An empty side would read as if nothing were new: a wrong folder, or a project whose items are not in files yet.
     if !is_general(standard) && theirs.items.is_empty() && !theirs.history.items.values().flatten().any(|r| r.standard == standard) {
         return Err(tr_fmt!("{} holds no library items of the standard {} (no folder library/{})", source_dir.display(), standard, standard));

@@ -695,7 +695,6 @@ Device only	Vain laite
 Device tag {} must not contain blanks or the separators ; | , :	Tunnus {} ei saa sisältää välilyöntejä tai erottimia ; | , :
 Device tag {} must not contain the reserved character {}	Laitetunnus {} ei saa sisältää varattua merkkiä {}
 Device tag {} must start with -, =, + or #	Tunnuksen {} on alettava merkillä -, =, + tai #
-Device {} already exists	Laite {} on jo olemassa
 Device {} does not exist	Laitetta {} ei ole olemassa
 Device {} is protected: its parts cannot be changed and its functions cannot be deleted	Laite {} on suojattu: sen osia ei voi muuttaa eikä sen toimintoja voi poistaa
 Devices and connection points	Laitteet ja liitäntäpisteet

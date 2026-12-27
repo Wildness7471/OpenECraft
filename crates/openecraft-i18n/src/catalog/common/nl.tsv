@@ -191,6 +191,7 @@ Device tag	Apparaataanduiding
 Device tag of the board (default: the next free one)	Apparaataanduiding van de printplaat (standaard: de volgende vrije)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparaat waar de aardgeleider van de onderconstructie naartoe loopt (aard- of potentiaalvereffeningsrail); leeg: geen
 Device {}	Apparaat {}
+Device {} already exists	Apparaat {} bestaat al
 Devices	Apparaten
 Diameter (mm)	Diameter (mm)
 Dimensions	Afmetingen

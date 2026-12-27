@@ -533,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Modelul de dispozitiv {}: 
 Device tag {} must not contain blanks or the separators ; | , :	Marcajul {} nu poate conține spații sau separatorii ; | , :
 Device tag {} must not contain the reserved character {}	Marcajul echipamentului {} nu trebuie să conțină caracterul rezervat {}
 Device tag {} must start with -, =, + or #	Marcajul {} trebuie să înceapă cu -, =, + sau #
-Device {} already exists	Dispozitivul {} există deja
 Device {} does not exist	Dispozitivul {} nu există
 Devices and connection points	Dispozitive și puncte de conexiune
 Devices by structure	Dispozitive după structură

@@ -48,6 +48,7 @@ Converts a project to the current file format, or to another way of storing it: 
 Copies a workspace of a workspace file under a new name	Bir çalışma alanı dosyasındaki bir çalışma alanını yeni bir adla kopyalar
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Başka bir proje dosyasının sayfalarını yeni kimliklerle bu projeye, bu projenin standardında çizerek kopyalar: aynı adlı semboller, parçalar, çizim çerçeveleri, antetler, rapor şemaları ve katmanlar bu projeninkiler olarak kalır; yalnızca eksik olanlar kopyalanır. Yapıya göre seçilen pano yerleşimi ve bina sayfaları atlanır
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Projeleri bir klasöre kopyalar, projenin tamamını veya bir bölümünü (scope); files verilmezse açık proje kopyalanır
+Copies the devices and cables without their parts	Cihazları ve kabloları parçaları olmadan kopyalar
 Creates a new project (optionally the demo project) and saves it if a path is given	Yeni bir proje oluşturur (isteğe bağlı olarak demo projeyi) ve bir yol verilmişse kaydeder
 Creates or changes a catalog on the parts server (id, name, manufacturer, version, description)	Parça sunucusunda bir katalog oluşturur veya değiştirir (kimlik, ad, üretici, sürüm, açıklama)
 Creates or changes a user of the parts server (administrators only)	Parça sunucusunun bir kullanıcısını oluşturur veya değiştirir (yalnızca yöneticiler)
@@ -165,6 +166,7 @@ Name of the template (default: its template name, otherwise the project name)	Ş
 Name of the workspace	Çalışma alanı adı
 Names of the workspaces, separated by commas (default: all)	Virgülle ayrılmış çalışma alanı adları (varsayılan: tümü)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Yeni hesaplar bir yöneticinin onayını bekler (true) veya hemen oturum açar (false)
+New device tags for the copies as old=new, separated by ',', e.g. -K1=-K11,-Q2=-Q12	Kopyalar için yeni cihaz etiketleri, eski=yeni biçiminde ',' ile ayrılmış, örn. -K1=-K11,-Q2=-Q12
 New file name (save as)	Yeni dosya adı (farklı kaydet)
 No grant of {} found	{} için yetki ataması bulunamadı
 No importer named {} (importers: {})	{} adında içe aktarıcı yok (içe aktarıcılar: {})
@@ -359,6 +361,7 @@ user, workstation or company	user, workstation veya company
 {} is in the older file format {} and is not written: open it or save it with upgrade to write it in format {} (the original is kept beside it)	{} eski dosya biçimi {} içinde ve yazılmaz: {} biçiminde yazmak için upgrade ile açın veya kaydedin (orijinal yanında korunur)
 {} is in the older file format {}: pass upgrade to write over it in format {} (the original is kept beside it)	{} eski dosya biçimi {} içinde: {} biçiminde üzerine yazmak için upgrade verin (orijinal yanında korunur)
 {} is no file of a project folder or split project	{} bir proje klasörünün veya bölünmüş projenin dosyası değil
+{} is no pair of tags (old=new)	{} bir etiket çifti değil (eski=yeni)
 {} is no project folder or split project	{} bir proje klasörü veya bölünmüş proje değil
 {} is not a device of the circuit	{} devrenin bir cihazı değil
 {} of {} projects failed	{} / {} proje başarısız oldu

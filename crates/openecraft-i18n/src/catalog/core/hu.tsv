@@ -532,7 +532,6 @@ Device model {}: the symbols or the paths are missing	{} készülékmodell: hiá
 Device tag {} must not contain blanks or the separators ; | , :	A(z) {} azonosító nem tartalmazhat szóközt és ; | , : elválasztót
 Device tag {} must not contain the reserved character {}	A(z) {} eszközjelölés nem tartalmazhatja a(z) {} foglalt karaktert
 Device tag {} must start with -, =, + or #	A(z) {} azonosítónak -, =, + vagy # jellel kell kezdődnie
-Device {} already exists	A(z) {} készülék már létezik
 Device {} does not exist	A(z) {} készülék nem létezik
 Devices and connection points	Készülékek és csatlakozási pontok
 Devices by structure	Készülékek struktúra szerint

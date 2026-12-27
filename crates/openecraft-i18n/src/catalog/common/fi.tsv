@@ -208,6 +208,7 @@ Device tag	Laitetunnus
 Device tag of the board (default: the next free one)	Piirilevyn laitetunnus (oletus: seuraava vapaa)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Laite, johon telineen maadoitusjohdin kulkee (maadoitus- tai potentiaalintasauskisko); tyhjä: ei mitään
 Device {}	Laite {}
+Device {} already exists	Laite {} on jo olemassa
 Devices	Laitteet
 Diameter (mm)	Halkaisija (mm)
 Dimensions	Mitat

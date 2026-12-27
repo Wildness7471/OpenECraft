@@ -532,7 +532,6 @@ Device model {}: the symbols or the paths are missing	Модель пристр�
 Device tag {} must not contain blanks or the separators ; | , :	Позначення {} не повинно містити пробіли та роздільники ; | , :
 Device tag {} must not contain the reserved character {}	Позначення пристрою {} не повинно містити зарезервований знак {}
 Device tag {} must start with -, =, + or #	Позначення {} має починатися з -, =, + або #
-Device {} already exists	Пристрій {} вже існує
 Device {} does not exist	Пристрій {} не існує
 Devices and connection points	Пристрої та точки підключення
 Devices by structure	Пристрої за структурою

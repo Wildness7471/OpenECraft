@@ -185,6 +185,7 @@ Device description	设备描述
 Device tag	设备标识符
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	支架接地导体所连接的设备（接地母线或等电位连接母线）；空：无
 Device {}	设备 {}
+Device {} already exists	设备 {} 已存在
 Devices	设备
 Diameter (mm)	直径 (mm)
 Dimensions	尺寸

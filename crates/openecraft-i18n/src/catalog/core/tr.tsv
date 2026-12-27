@@ -534,7 +534,6 @@ Device model {}: the symbols or the paths are missing	Cihaz modeli {}: semboller
 Device tag {} must not contain blanks or the separators ; | , :	{} etiketi boşluk veya ; | , : ayırıcılarını içeremez
 Device tag {} must not contain the reserved character {}	Cihaz etiketi {} ayrılmış {} karakterini içeremez
 Device tag {} must start with -, =, + or #	{} etiketi -, =, + veya # ile başlamalıdır
-Device {} already exists	{} cihazı zaten var
 Device {} does not exist	Cihaz {} mevcut değil
 Devices and connection points	Cihazlar ve bağlantı noktaları
 Devices by structure	Yapıya göre cihazlar

@@ -191,6 +191,7 @@ Device tag	Identificator de dispozitiv
 Device tag of the board (default: the next free one)	Identificatorul de dispozitiv al plăcii (implicit: următorul liber)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Aparatul la care merge conductorul de împământare al structurii (bară de împământare sau de echipotențializare); gol: niciunul
 Device {}	Dispozitiv {}
+Device {} already exists	Dispozitivul {} există deja
 Devices	Dispozitive
 Diameter (mm)	Diametru (mm)
 Dimensions	Dimensiuni

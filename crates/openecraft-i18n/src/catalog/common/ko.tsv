@@ -185,6 +185,7 @@ Device description	장치 설명
 Device tag	장치 태그
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	가대의 접지 도체가 연결되는 장치 (접지 또는 등전위 본딩 부스바); 비어 있음: 없음
 Device {}	장치 {}
+Device {} already exists	장치 {}이(가) 이미 있습니다
 Devices	장치
 Diameter (mm)	직경(mm)
 Dimensions	치수

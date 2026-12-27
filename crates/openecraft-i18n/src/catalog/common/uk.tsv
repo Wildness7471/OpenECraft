@@ -191,6 +191,7 @@ Device tag	Позначення пристрою
 Device tag of the board (default: the next free one)	Позначення пристрою плати (за замовчуванням: наступне вільне)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Пристрій, до якого йде заземлювальний провідник конструкції (шина заземлення або вирівнювання потенціалів); порожньо: немає
 Device {}	Пристрій {}
+Device {} already exists	Пристрій {} вже існує
 Devices	Пристрої
 Diameter (mm)	Діаметр (мм)
 Dimensions	Розміри

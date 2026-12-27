@@ -533,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Model přístroje {}: chyb
 Device tag {} must not contain blanks or the separators ; | , :	Označení {} nesmí obsahovat mezery ani oddělovače ; | , :
 Device tag {} must not contain the reserved character {}	Označení přístroje {} nesmí obsahovat vyhrazený znak {}
 Device tag {} must start with -, =, + or #	Označení {} musí začínat znakem -, =, + nebo #
-Device {} already exists	Přístroj {} již existuje
 Device {} does not exist	Přístroj {} neexistuje
 Devices and connection points	Přístroje a přípojné body
 Devices by structure	Přístroje podle struktury

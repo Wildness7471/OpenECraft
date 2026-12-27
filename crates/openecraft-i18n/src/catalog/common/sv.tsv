@@ -191,6 +191,7 @@ Device tag	Apparatbeteckning
 Device tag of the board (default: the next free one)	Kretskortets apparatbeteckning (standard: nästa lediga)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Apparat som stativets jordledare går till (jordnings- eller potentialutjämningsskena); tom: ingen
 Device {}	Apparat {}
+Device {} already exists	Apparat {} finns redan
 Devices	Apparater
 Diameter (mm)	Diameter (mm)
 Dimensions	Mått

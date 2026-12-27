@@ -192,6 +192,7 @@ Device tag	Oznaczenie urządzenia
 Device tag of the board (default: the next free one)	Oznaczenie urządzenia płytki (domyślnie: następne wolne)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Urządzenie, do którego biegnie przewód uziemiający konstrukcji (szyna uziemiająca lub wyrównawcza); puste: brak
 Device {}	Urządzenie {}
+Device {} already exists	Urządzenie {} już istnieje
 Devices	Urządzenia
 Diameter (mm)	Średnica (mm)
 Dimensions	Wymiary

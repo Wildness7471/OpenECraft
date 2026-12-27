@@ -191,6 +191,7 @@ Device tag	Označení přístroje
 Device tag of the board (default: the next free one)	Označení přístroje desky (výchozí: další volné)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Zařízení, ke kterému vede uzemňovací vodič konstrukce (uzemňovací nebo ekvipotenciální přípojnice); prázdné: žádné
 Device {}	Přístroj {}
+Device {} already exists	Přístroj {} již existuje
 Devices	Přístroje
 Diameter (mm)	Průměr (mm)
 Dimensions	Rozměry

@@ -192,6 +192,7 @@ Device tag	Készülékazonosító
 Device tag of the board (default: the next free one)	A NYÁK készülékazonosítója (alapértelmezett: a következő szabad)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Eszköz, amelyhez a tartószerkezet földelővezetője fut (földelő- vagy potenciálkiegyenlítő sín); üres: nincs
 Device {}	{} készülék
+Device {} already exists	A(z) {} készülék már létezik
 Devices	Készülékek
 Diameter (mm)	Átmérő (mm)
 Dimensions	Méretek

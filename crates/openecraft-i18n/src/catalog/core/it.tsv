@@ -533,7 +533,6 @@ Device model {}: the symbols or the paths are missing	Modello di dispositivo {}:
 Device tag {} must not contain blanks or the separators ; | , :	La sigla {} non deve contenere spazi né i separatori ; | , :
 Device tag {} must not contain the reserved character {}	La sigla {} non deve contenere il carattere riservato {}
 Device tag {} must start with -, =, + or #	La sigla {} deve iniziare con -, =, + o #
-Device {} already exists	Il dispositivo {} esiste già
 Device {} does not exist	Il dispositivo {} non esiste
 Devices and connection points	Dispositivi e punti di connessione
 Devices by structure	Dispositivi per struttura

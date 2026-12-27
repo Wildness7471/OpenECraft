@@ -186,6 +186,7 @@ Device description	デバイス記述
 Device tag	デバイスタグ
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	架台の接地導体の接続先デバイス (接地ブスバーまたは等電位ボンディングブスバー)。空欄: なし
 Device {}	デバイス {}
+Device {} already exists	デバイス {} は既に存在します
 Devices	デバイス
 Diameter (mm)	直径 (mm)
 Dimensions	寸法

@@ -191,6 +191,7 @@ Device tag	Cihaz etiketi
 Device tag of the board (default: the next free one)	Kartın cihaz etiketi (varsayılan: bir sonraki boş etiket)
 Device the earthing conductor of the mounting runs to (earthing or equipotential bonding busbar); empty: none	Montaj sisteminin topraklama iletkeninin gittiği cihaz (topraklama veya eşpotansiyel barası); boş: yok
 Device {}	Cihaz {}
+Device {} already exists	{} cihazı zaten var
 Devices	Cihazlar
 Diameter (mm)	Çap (mm)
 Dimensions	Boyutlar

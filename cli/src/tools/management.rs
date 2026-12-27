@@ -190,6 +190,8 @@ pub static TOOLS: &[Tool] = &[
             optional("pages", Kind::Str, tr_const!("Page names, separated by ','")),
             optional("structure", Kind::Str, tr_const!("Pages whose structure starts with this, e.g. =A1+CAB1")),
             optional("after", Kind::Str, tr_const!("Page after which the copies are inserted (default: at the end)")),
+            optional("tag_map", Kind::Str, tr_const!("New device tags for the copies as old=new, separated by ',', e.g. -K1=-K11,-Q2=-Q12")),
+            optional("without_parts", Kind::Bool, tr_const!("Copies the devices and cables without their parts")),
         ],
         needs_project: true,
         run: copy_pages_from_project,
@@ -835,9 +837,45 @@ fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "name": r.name, "pages_removed": r.pages_removed, "pages_inserted": r.pages_inserted, "devices": r.devices, "parts": r.parts, "renumbered": r.renumbered }))
 }
 
+/// Gives the devices of `prj` the new tags of `map` (`old=new`, separated by commas), all at once,
+/// so that two devices can change places.
+fn map_tags(prj: &mut openecraft_core::model::Project, map: &str) -> Result<(), String> {
+    let tags = openecraft_core::structure::device_tags(prj);
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for item in map.split(',').map(str::trim).filter(|x| !x.is_empty()) {
+        // A tag can hold `=` itself (`=A1-K1==A2-K1`): the pair is the one whose old tag is a device.
+        let splits: Vec<(&str, &str)> = item.match_indices('=').map(|(at, _)| (item[..at].trim(), item[at + 1..].trim())).filter(|(old, new)| !old.is_empty() && !new.is_empty()).collect();
+        let pair = splits.iter().find(|(old, _)| tags.contains(*old)).or(splits.first());
+        let (old, new) = *pair.ok_or_else(|| tr_fmt!("{} is no pair of tags (old=new)", item))?;
+        openecraft_core::ops::check_tag(new)?;
+        pairs.push((old.into(), new.into()));
+    }
+    for (i, (old, new)) in pairs.iter().enumerate() {
+        if !tags.contains(old) {
+            return Err(tr_fmt!("No device {}", old));
+        }
+        let taken = tags.contains(new) && !pairs.iter().any(|(from, _)| from == new);
+        if taken || pairs[..i].iter().any(|(from, to)| from == old || to == new) {
+            return Err(tr_fmt!("Device {} already exists", new));
+        }
+    }
+    for (i, (old, _)) in pairs.iter().enumerate() {
+        openecraft_core::ops::rename_device(prj, old, &format!("{old}~{i}"));
+    }
+    for (i, (old, new)) in pairs.iter().enumerate() {
+        openecraft_core::ops::rename_device(prj, &format!("{old}~{i}"), new);
+    }
+    Ok(())
+}
+
 fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.req("path"));
-    let (from, _, _) = crate::session::read_project(path)?;
+    let (mut from, _, _) = crate::session::read_project(path)?;
+    map_tags(&mut from, a.str("tag_map").unwrap_or_default())?;
+    if a.flag("without_parts") {
+        from.devices.values_mut().for_each(|d| d.parts.clear());
+        from.cables.iter_mut().for_each(|c| c.part.clear());
+    }
     // Pages chosen by structure leave those of the panel layout and of buildings out; a
     // page named so is refused by copy_pages.
     let named = subproject::select_pages(&from, &page_list(a), "")?;
