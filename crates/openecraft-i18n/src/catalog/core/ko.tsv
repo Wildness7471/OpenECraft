@@ -2194,6 +2194,7 @@ The function definition needs a key and a name	기능 정의에는 키와 이름
 The function shown by {} is in an inactive option or outside this subproject	{}이(가) 표시하는 기능이 비활성 옵션에 있거나 이 하위 프로젝트 밖에 있습니다
 The function shown by {} is not in the project	{}이(가) 표시하는 기능이 프로젝트에 없습니다
 The glare from the windows at the seat with the most: DGP {}, {}	눈부심이 가장 심한 좌석의 창문 눈부심: DGP {}, {}
+The handle {} does not fit on the mounting point {}	기준점 {}은(는) 장착점 {}에 맞지 않습니다
 The illuminance outside is above 0	바깥 조도는 0보다 큽니다
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	가져오기 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The inputs of a view need names of their own	보기의 입력에는 고유한 이름이 필요합니다
@@ -2217,6 +2218,7 @@ The matching key {} cannot be computed for {}: {}	일치 키 {}을(를) {}에 �
 The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
 The middle of the device would not be on the rail	기기의 중심이 레일 위에 있지 않게 됩니다
 The middle of the furniture has to lie in the floor plan of {}	가구의 중심은 {}의 평면도 안에 있어야 합니다
+The middle of the item would not be on its support	항목의 중심이 지지물 위에 있지 않게 됩니다
 The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	종류 {}의 번호 체계는 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다

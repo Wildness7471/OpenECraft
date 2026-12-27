@@ -8,7 +8,7 @@ fn parents(items:&[PanelItem])->BTreeMap<u64,u64> {
 
 fn parent(items:&[PanelItem],item:&PanelItem)->Option<u64> {
     if item.mounted_on!=0 {return Some(item.mounted_on);}
-    if item.mounting_explicit {return None;}
+    if item.mounting_explicit || super::pairs::on_face_point(item) {return None;}
     let rails:Vec<_>=items.iter().filter(|rail|item.seated_on(rail)).collect();
     (rails.len()==1).then(||rails[0].id)
 }
@@ -79,8 +79,8 @@ pub fn carry_mounts(e:&mut Enclosure,before:&[PanelItem],explicit:&[u64]) {
             child.x+=delta[0];child.y+=delta[1];child.z+=delta[2];queue.push_back(child.id);
         }
     }
-    // An item moved along its rail leaves its mounting point.
-    super::pairs::release_moved(e,&explicit.into_iter().collect::<Vec<_>>());
+    // An item moved on its support leaves its mounting point.
+    super::pairs::release_carried(e,before,&explicit);
     super::capture_anchors(e,&seen.into_iter().collect::<Vec<_>>());
 }
 

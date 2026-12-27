@@ -2213,6 +2213,7 @@ The function definition needs a key and a name	機能定義にはキーと名前
 The function shown by {} is in an inactive option or outside this subproject	{} が示す機能は無効なオプション内、またはこのサブプロジェクトの外にあります
 The function shown by {} is not in the project	{} が示す機能はプロジェクトにありません
 The glare from the windows at the seat with the most: DGP {}, {}	最も条件の悪い席での窓からのグレア: DGP {}、{}
+The handle {} does not fit on the mounting point {}	基準点 {} は取付点 {} に取り付けできません
 The illuminance outside is above 0	屋外照度は0より大きい値です
 The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	インポートスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The inputs of a view need names of their own	ビューの入力にはそれぞれ固有の名前が必要です
@@ -2236,6 +2237,7 @@ The matching key {} cannot be computed for {}: {}	照合キー {} を {} につ�
 The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
 The middle of the device would not be on the rail	機器の中心がレール上になりません
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
+The middle of the item would not be on its support	部品の中心が取り付け先の上になりません
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	種類 {} の番号体系は規格 {} からのもので、リストで {} より下にあります
