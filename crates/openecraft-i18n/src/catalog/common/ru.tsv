@@ -408,6 +408,7 @@ Machine	Машина
 Macro	Макрос
 Macro name	Имя макроса
 Macro of the library (default: its only macro)	Макрос библиотеки (по умолчанию: её единственный макрос)
+Macros	Макросы
 Main	Главн.
 Main earthing busbar (device) it is connected to; empty: none	Главная заземляющая шина (устройство), к которой он подключён; пусто: нет
 Main earthing terminal	Главная заземляющая шина

@@ -412,6 +412,7 @@ Machine	Maszyna
 Macro	Makro
 Macro name	Nazwa makra
 Macro of the library (default: its only macro)	Makro z biblioteki (domyślnie: jej jedyne makro)
+Macros	Makra
 Main	Główny
 Main earthing busbar (device) it is connected to; empty: none	Główna szyna uziemiająca (urządzenie), do której jest podłączony; puste: brak
 Main earthing terminal	Główna szyna uziemiająca

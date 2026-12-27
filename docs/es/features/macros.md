@@ -131,6 +131,14 @@ comando `define_macro` (`macro`, con `parameters`, `combinations`, `bindings`, `
 macros; una selección guardada sobre una macro así conserva sus parámetros. OpenECraft 0.1.7
 y anteriores los pierden al guardar la biblioteca.
 
+El proyecto conserva cada macro con parámetros que usa, como elemento del tipo
+`component_class` de su biblioteca: en un ordenador sin la biblioteca de macros se pueden
+seguir actualizando y guardando las cajas, y `sync_library` toma una más reciente de
+otro proyecto. Cuando la biblioteca de macros tiene otra versión de una macro así, la caja
+figura como cambiada en la biblioteca; el puntero sobre ese texto muestra las diferencias, igual
+que `update_macro` con `dry_run` (`differences`), que no cambia nada. La actualización pone la
+versión nueva en el proyecto.
+
 Una caja de macro colocada conserva los valores indicados. Cuando la macro cambia, la
 actualización da a sus dispositivos el artículo y las propiedades enlazadas que resultan
 ahora, también en lugar de los cambiados a mano; una caja cuyos valores la macro ya no

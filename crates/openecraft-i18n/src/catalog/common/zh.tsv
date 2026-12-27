@@ -401,6 +401,7 @@ Machine	机器
 Macro	宏
 Macro name	宏名称
 Macro of the library (default: its only macro)	库中的宏（默认：库中仅有的宏）
+Macros	宏
 Main	主
 Main earthing busbar (device) it is connected to; empty: none	所连接的总接地母线（设备）；空：无
 Main earthing terminal	总接地端子

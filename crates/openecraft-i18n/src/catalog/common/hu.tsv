@@ -410,6 +410,7 @@ Machine	Gép
 Macro	Makró
 Macro name	Makrónév
 Macro of the library (default: its only macro)	A könyvtár makrója (alapértelmezés: egyetlen makrója)
+Macros	Makrók
 Main	Fő
 Main earthing busbar (device) it is connected to; empty: none	Fő földelősín (eszköz), amelyhez csatlakozik; üres: nincs
 Main earthing terminal	Fő földelősín

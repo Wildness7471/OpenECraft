@@ -2,6 +2,7 @@
 //! refuses the edits, asked of one state of the project ([`held::read_only`], [`SectionRights::read_only`]).
 
 use super::*;
+use crate::engine::PROJECT;
 use crate::macro_boxes;
 use crate::macros::MacroLibrary;
 
@@ -41,7 +42,7 @@ pub struct ReadOnly {
 }
 
 /// The fields of the project [`ReadOnly::whole`] tells about beside the inspection: they belong to no section.
-const WHOLE: [&str; 6] = ["harnesses", "layout", "parts", "plc", "potentials", "symbols"];
+const WHOLE: [&str; 7] = ["component_classes", "harnesses", "layout", "parts", "plc", "potentials", "symbols"];
 
 impl ReadOnly {
     /// Adds what `judge`, made of one state of the project as before and after, refuses.
@@ -236,6 +237,11 @@ impl ReadOnly {
         self.whole("symbols")
     }
 
+    /// Why the macros the project keeps may not change.
+    fn macros(&self) -> Option<&str> {
+        self.whole("component_classes")
+    }
+
     /// Why the inspection results may not change, whatever circuit they are of.
     pub fn inspection(&self) -> Option<&str> {
         self.whole("inspection")
@@ -260,7 +266,7 @@ impl ReadOnly {
     }
 
     /// Why the change from `was` to `now` is refused for what it reaches beside the pages: the rows of cables and devices, and
-    /// the harnesses, parts and symbols of the project.
+    /// the harnesses, parts, symbols and macros of the project.
     fn reached(&self, was: &Project, now: &Project) -> Option<&str> {
         fn changed<'a, T: PartialEq>(a: &'a ByDevice<T>, b: &'a ByDevice<T>) -> impl Iterator<Item = &'a String> {
             a.iter().filter(|(tag, row)| b.get(tag.as_str()) != Some(*row)).map(|(tag, _)| tag)
@@ -273,6 +279,7 @@ impl ReadOnly {
             .or_else(|| self.whole("harnesses").filter(|_| was.harnesses != now.harnesses))
             .or_else(|| self.parts().filter(|_| was.parts != now.parts))
             .or_else(|| self.library().filter(|_| was.symbols != now.symbols))
+            .or_else(|| self.macros().filter(|_| was.component_classes != now.component_classes))
     }
 
     /// The pages of `prj` on which nothing may be drawn: what a change of many pages leaves out.
@@ -353,7 +360,8 @@ pub fn kept_symbols(prj: &Project, key: &str, limits: &[impl std::ops::Deref<Tar
 
 /// The outdated macro boxes of the macro `name` (of every one without) that an update leaves out for `limits`: their ids, how
 /// many they are and why the first of them stays. An update draws the content of a box anew, which also changes the cores that end
-/// at its symbols and the harnesses of its wires: it is tried for each box the pages leave open.
+/// at its symbols and the harnesses of its wires: it is tried for each box the pages leave open. With [`PROJECT`] among the
+/// ids the macros the project keeps may not change either.
 pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits: &[impl std::ops::Deref<Target = ReadOnly>]) -> (BTreeSet<u64>, Option<(usize, String)>) {
     if limits.is_empty() {
         return Default::default();
@@ -361,13 +369,17 @@ pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits:
     let (mut ids, mut told) = (BTreeSet::new(), None);
     for (at, b) in macro_boxes::all(prj) {
         let page = &prj.pages[at];
-        if name.is_some_and(|n| b.name != n) || macro_boxes::state(lib, b) != macro_boxes::State::Outdated || !page.is_editable() {
+        if name.is_some_and(|n| b.name != n) || macro_boxes::state(prj, lib, b) != macro_boxes::State::Outdated || !page.is_editable() {
             continue;
         }
         let tried = || macro_boxes::updated(prj, lib, at, b).and_then(|now| limits.iter().find_map(|l| l.reached(prj, &now)));
         let Some(why) = limits.iter().find_map(|l| l.redraws(prj, page, &macro_boxes::live_items(page, b))).or_else(tried) else { continue };
         ids.insert(b.id);
         told.get_or_insert_with(|| (0, why.to_string())).0 += 1;
+    }
+    let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && lib.get(&k.name).is_some_and(|m| m != k);
+    if limits.iter().any(|l| l.macros().is_some()) && prj.component_classes.iter().any(|k| newer(k)) {
+        ids.insert(PROJECT);
     }
     (ids, told)
 }

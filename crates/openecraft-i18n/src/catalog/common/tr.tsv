@@ -408,6 +408,7 @@ Machine	Makine
 Macro	Makro
 Macro name	Makro adı
 Macro of the library (default: its only macro)	Kütüphanenin makrosu (varsayılan: tek makrosu)
+Macros	Makrolar
 Main	Ana
 Main earthing busbar (device) it is connected to; empty: none	Bağlı olduğu ana topraklama barası (cihaz); boş: yok
 Main earthing terminal	Ana topraklama barası

@@ -408,6 +408,7 @@ Machine	Machine
 Macro	Macro
 Macro name	Macronaam
 Macro of the library (default: its only macro)	Macro van de bibliotheek (standaard: de enige macro)
+Macros	Macro's
 Main	Hoofd
 Main earthing busbar (device) it is connected to; empty: none	Hoofdaardrail (apparaat) waarop hij is aangesloten; leeg: geen
 Main earthing terminal	Hoofdaardrail

@@ -408,6 +408,7 @@ Machine	Mașină
 Macro	Macro
 Macro name	Nume macro
 Macro of the library (default: its only macro)	Macro-ul bibliotecii (implicit: singurul ei macro)
+Macros	Macro-uri
 Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Bara principală de împământare (aparat) la care este conectată; gol: niciuna
 Main earthing terminal	Bornă principală de împământare

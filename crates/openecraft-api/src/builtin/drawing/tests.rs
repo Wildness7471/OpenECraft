@@ -3477,6 +3477,16 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
     }
     assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
     assert_eq!(*s.project().unwrap(), before);
+    // The project keeps the macro once; a dry run tells what a newer one changes and leaves the project alone.
+    assert_eq!(before.component_classes.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["Socket"]);
+    let newer = m.replace("SO-3U", "SO-3V");
+    let dry = run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap();
+    assert_eq!((dry["updated"].clone(), dry["differences"][0]["path"].clone()), (json!(2), json!("combinations[1].part")), "{dry}");
+    assert_eq!(*s.project().unwrap(), before);
+    let done = run(&mut s, "update_macro", json!({"macro": newer})).unwrap();
+    assert_eq!(done["differences"], dry["differences"]);
+    assert_eq!(s.project().unwrap().component_classes[0].combinations[1].part, "SO-3V");
+    assert_eq!(run(&mut s, "update_macro", json!({"macro": newer, "dry_run": true})).unwrap()["differences"], json!([]));
 }
 
 #[test]

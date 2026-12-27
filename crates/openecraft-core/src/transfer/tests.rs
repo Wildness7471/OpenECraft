@@ -755,6 +755,25 @@ fn cards_of_one_station_copied_one_after_the_other_join_one_station() {
 }
 
 #[test]
+fn a_macro_with_parameters_comes_along_with_its_box_unless_the_target_has_its_own() {
+    use crate::model::{macro_box::MacroBox, macros::Macro};
+    let (mut src, pages) = across_pages();
+    let item = src.pages[0].symbols[0].id;
+    let id = src.new_id();
+    src.pages[0].macro_boxes.push(MacroBox { id, name: "Motor".into(), items: vec![item], ..Default::default() });
+    let class = |text: &str| -> Macro { serde_json::from_value(serde_json::json!({"name": "Motor", "description": text, "parameters": [{"name": "power"}]})).unwrap() };
+    src.component_classes.push(class("source").into());
+    let mut to = Project::new_default();
+    let copied = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
+    assert_eq!((copied.macros, &to.component_classes), (vec!["Motor".to_string()], &src.component_classes));
+    let mut to = Project::new_default();
+    to.component_classes.push(class("own").into());
+    let copied = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
+    assert!(copied.macros.is_empty());
+    assert_eq!(to.component_classes[0].description, "own");
+}
+
+#[test]
 fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     use crate::model::macro_box::MacroBox;
     let (mut src, pages) = across_pages();

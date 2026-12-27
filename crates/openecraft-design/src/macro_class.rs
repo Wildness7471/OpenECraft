@@ -1,10 +1,10 @@
 //! Macros as component classes (roadmap 2.49, ADR 0017): a macro with parameters
 //! ([`Parameter`]) is inserted with values. They choose its drawing, reach the properties of its
 //! children through bindings and the inputs of its symbols by name, and have to be one of its
-//! combinations when it lists some, which also gives the part. [`Macro::placed`] makes the plain
+//! combinations when it lists some, which also gives the part. [`MacroClassExt::placed`] makes the plain
 //! items of it. A macro without any of these is inserted as it always was.
 
-use crate::macros::{fill, Macro, MacroVariant};
+use crate::macros::{fill, Macro, MacroExt, MacroVariant};
 use crate::model::macro_class::{Binding, Child, ChildKind, Children, Combination, Parameter, ParameterKind, Values};
 use crate::model::properties::{ObjectClass, PropDef, ValueMap};
 use crate::model::{DeviceData, Project, SymbolInst};
@@ -103,29 +103,39 @@ fn property(prj: &Project, m: &Macro, key: &str) -> Option<PropDef> {
     properties::valid_key(prj, key).cloned().or_else(|| m.properties.iter().find(|d| d.key == properties::split_key(key).0).cloned())
 }
 
-impl Macro {
-    /// Whether the macro has parameters, bindings or combinations; one without is inserted as its items are.
-    pub fn is_class(&self) -> bool {
-        !self.parameters.is_empty() || !self.bindings.is_empty() || !self.combinations.is_empty()
-    }
-
-    fn drawings(&self) -> impl Iterator<Item = Drawing<'_>> {
-        let own = Drawing { name: self.main_variant(), clip: &self.clip, page_description: &self.page_description, children: &self.children };
-        std::iter::once(own).chain(self.variants.iter().map(|v| Drawing { name: &v.name, clip: &v.clip, page_description: &v.page_description, children: &v.children }))
-    }
-
-    fn drawing(&self, name: &str) -> Option<Drawing<'_>> {
-        self.drawings().find(|d| d.name == name)
-    }
-
-    /// The binding that computes the variant.
-    fn variant_binding(&self) -> Option<&Binding> {
-        self.bindings.iter().find(|b| b.child.is_empty() && b.property == VARIANT)
-    }
-
+/// A macro with parameters inserted with values.
+pub trait MacroClassExt {
     /// The parameters that can be given: those of the macro and, for one with variants, the choice of
     /// its variant, unless a binding computes it or a placeholder of a macro without parameters has its name.
-    pub fn parameter_list(&self) -> Vec<Parameter> {
+    fn parameter_list(&self) -> Vec<Parameter>;
+
+    /// The names of the values to ask for when it is inserted, the variant left out: its parameters, then its
+    /// placeholders that are none.
+    fn value_names(&self) -> Vec<String>;
+
+    /// The values `given` with those that follow: from the one combination that has them, else from the
+    /// defaults. Blank values and names that are no parameters are passed over. Refused for a value the parameter
+    /// does not take, for values no combination has, and when a value is missing.
+    fn complete(&self, given: &Values) -> Result<Completed, String>;
+
+    /// The items of the macro with the values `given`: the drawing they choose with its placeholders filled in,
+    /// the inputs of its symbols and the properties of its bindings set, and the part of the combination.
+    fn placed(&self, prj: &Project, given: &Values) -> Result<Placed, String>;
+
+    /// The values `given` with those that follow from them, the part and the variant: what the placeholders of its
+    /// drawings, its panel layout and its planned devices take.
+    fn texts(&self, given: &Values) -> Result<Values, String>;
+
+    /// Gives every symbol of the drawings without a key one, made of its tag; those there are stay. A device of the
+    /// same tag in two variants gets the same key.
+    fn name_children(&mut self);
+
+    /// What is wrong with the parameters, combinations and bindings, whatever the values.
+    fn problems(&self, prj: &Project) -> Vec<String>;
+}
+
+impl MacroClassExt for Macro {
+    fn parameter_list(&self) -> Vec<Parameter> {
         let own = |p: &Parameter| p.name == VARIANT;
         if self.variants.is_empty() || self.variant_binding().is_some() || self.parameters.iter().any(own) || (!self.is_class() && self.placeholders().iter().any(|p| p == VARIANT)) {
             return self.parameters.clone();
@@ -134,19 +144,14 @@ impl Macro {
         std::iter::once(variant).chain(self.parameters.iter().cloned()).collect()
     }
 
-    /// The names of the values to ask for when it is inserted, the variant left out: its parameters, then its
-    /// placeholders that are none.
-    pub fn value_names(&self) -> Vec<String> {
+    fn value_names(&self) -> Vec<String> {
         let mut names: Vec<String> = self.parameters.iter().map(|p| p.name.clone()).filter(|n| n != VARIANT).collect();
         let more: Vec<String> = self.placeholders().into_iter().filter(|p| !names.contains(p) && !(self.is_class() && [VARIANT, PART].contains(&p.as_str()))).collect();
         names.extend(more);
         names
     }
 
-    /// The values `given` with those that follow: from the one combination that has them, else from the
-    /// defaults. Blank values and names that are no parameters are passed over. Refused for a value the parameter
-    /// does not take, for values no combination has, and when a value is missing.
-    pub fn complete(&self, given: &Values) -> Result<Completed, String> {
+    fn complete(&self, given: &Values) -> Result<Completed, String> {
         let parameters = self.parameter_list();
         let mut values = Values::new();
         for p in &parameters {
@@ -192,7 +197,146 @@ impl Macro {
         }
     }
 
+    fn placed(&self, prj: &Project, given: &Values) -> Result<Placed, String> {
+        if !self.is_class() {
+            return Ok(Placed { clip: self.resolve(given), page_description: fill(&self.page_description, given), variant: self.main_variant().into(), given: Vec::new() });
+        }
+        self.placed_class(prj, given).map_err(|e| tr_fmt!("Macro {}: {}", self.name, e))
+    }
+
+    fn texts(&self, given: &Values) -> Result<Values, String> {
+        if !self.is_class() {
+            return Ok(given.clone());
+        }
+        self.chosen(given).map(|(.., texts)| texts).map_err(|e| tr_fmt!("Macro {}: {}", self.name, e))
+    }
+
+    fn name_children(&mut self) {
+        let mut all: Vec<(&Clip, &mut Children)> = vec![(&self.clip, &mut self.children)];
+        all.extend(self.variants.iter_mut().map(|v| (&v.clip, &mut v.children)));
+        for (clip, children) in all {
+            let named: BTreeSet<u64> = children.values().filter(|c| c.kind == ChildKind::Symbol).map(|c| c.item).collect();
+            for s in clip.symbols.iter().filter(|s| !named.contains(&s.id)) {
+                let base = key_of(s);
+                let free = |key: &String| !children.contains_key(key);
+                let key = std::iter::once(base.clone()).chain((2..).map(|n| format!("{base}_{n}"))).find(free).unwrap_or(base);
+                children.insert(key, Child { kind: ChildKind::Symbol, item: s.id });
+            }
+        }
+    }
+
+    fn problems(&self, prj: &Project) -> Vec<String> {
+        if !self.is_class() {
+            return Vec::new();
+        }
+        let parameters = self.parameter_list();
+        let mut out = Vec::new();
+        for (i, p) in self.parameters.iter().enumerate() {
+            if !inputs::valid_name(&p.name) || p.name == PART {
+                out.push(tr_fmt!("{} is no name of a parameter: lowercase letters, digits and _, not part and not a word of the format language", p.name));
+            }
+            if self.parameters[..i].iter().any(|o| o.name == p.name) {
+                out.push(tr_fmt!("The parameter {} is there twice", p.name));
+            }
+            let free = Parameter { values: Vec::new(), ..p.clone() };
+            out.extend(p.values.iter().filter_map(|v| free.check(v).err()));
+            out.extend(p.default.as_ref().and_then(|v| p.check(v).err()));
+            if p.name == VARIANT {
+                let names = self.variant_names();
+                out.extend(p.values.iter().filter(|v| !names.contains(v)).map(|v| tr_fmt!("There is no variant {}", v)));
+            }
+        }
+        for (i, c) in self.combinations.iter().enumerate() {
+            for (name, value) in &c.values {
+                match parameters.iter().find(|p| p.name == *name) {
+                    Some(p) => out.extend(p.check(value).err()),
+                    None => out.push(tr_fmt!("{} is no parameter of the macro", name)),
+                }
+            }
+            if self.combinations[..i].iter().any(|o| fits(&parameters, o, &c.values)) {
+                out.push(tr_fmt!("Two combinations allow the same values: {}", listed(&c.values)));
+            }
+        }
+        for (i, b) in self.bindings.iter().enumerate() {
+            if self.bindings[..i].iter().any(|o| o.child == b.child && o.property == b.property) {
+                out.push(tr_fmt!("{} of {} is bound twice", b.property, b.child));
+            }
+            match format_lang::parse(&b.value) {
+                Err(e) => out.push(tr_fmt!("Expression {}: {}", b.value, e)),
+                Ok(expr) => out.extend(format_lang::names(&expr).into_iter().filter(|n| n != PART && !parameters.iter().any(|p| p.name == *n)).map(|n| tr_fmt!("{} is no parameter of the macro", n))),
+            }
+            if b.child.is_empty() {
+                if b.property != VARIANT {
+                    out.push(tr_fmt!("{} is no property a binding can write here", b.property));
+                }
+                continue;
+            }
+            let mut there = false;
+            for d in self.drawings() {
+                if let Some(child) = d.children.get(&b.child).filter(|c| exists(d.clip, **c)) {
+                    there = true;
+                    out.extend(self.target(prj, d.clip, *child, &b.property).err());
+                }
+            }
+            if !there {
+                out.push(tr_fmt!("The child {} of a binding is not there", b.child));
+            }
+        }
+        if self.combinations.iter().any(|c| !c.part.is_empty()) && !self.binds_part() && self.drawings().any(|d| sole_device(d.clip).is_none()) {
+            out.push(tr("The combinations have parts, but the macro has not exactly one device: bind part to the device that takes it").into());
+        }
+        self.missing_inputs(prj, &parameters, &mut out);
+        let mut seen = BTreeSet::new();
+        out.retain(|p| seen.insert(p.clone()));
+        out
+    }
+}
+
+/// The steps of [`MacroClassExt`].
+trait Steps {
+    fn drawings(&self) -> impl Iterator<Item = Drawing<'_>>;
+
+    fn drawing(&self, name: &str) -> Option<Drawing<'_>>;
+
+    /// The binding that computes the variant.
+    fn variant_binding(&self) -> Option<&Binding>;
+
     /// Why values no combination has are refused, with those there are.
+    fn no_combination(&self, values: &Values) -> String;
+
+    fn placed_class(&self, prj: &Project, given: &Values) -> Result<Placed, String>;
+
+    /// The completed values, the variant they choose and the texts of its placeholders.
+    fn chosen(&self, given: &Values) -> Result<(Completed, String, Values), String>;
+
+    /// Whether a binding gives a device its part.
+    fn binds_part(&self) -> bool;
+
+    /// What the binding of `property` of the child writes.
+    fn target(&self, prj: &Project, clip: &Clip, child: Child, key: &str) -> Result<Target, String>;
+
+    /// Leaves the data of the parts of the other combinations out of the clip, and brings that of the chosen one,
+    /// which may be kept with another drawing.
+    fn keep_parts(&self, prj: &Project, clip: &mut Clip);
+
+    /// The inputs of its symbols that no parameter, binding, saved value or default supplies.
+    fn missing_inputs(&self, prj: &Project, parameters: &[Parameter], out: &mut Vec<String>);
+}
+
+impl Steps for Macro {
+    fn drawings(&self) -> impl Iterator<Item = Drawing<'_>> {
+        let own = Drawing { name: self.main_variant(), clip: &self.clip, page_description: &self.page_description, children: &self.children };
+        std::iter::once(own).chain(self.variants.iter().map(|v| Drawing { name: &v.name, clip: &v.clip, page_description: &v.page_description, children: &v.children }))
+    }
+
+    fn drawing(&self, name: &str) -> Option<Drawing<'_>> {
+        self.drawings().find(|d| d.name == name)
+    }
+
+    fn variant_binding(&self) -> Option<&Binding> {
+        self.bindings.iter().find(|b| b.child.is_empty() && b.property == VARIANT)
+    }
+
     fn no_combination(&self, values: &Values) -> String {
         const SHOWN: usize = 6;
         let mut rows: Vec<String> = self.combinations.iter().take(SHOWN).map(|c| listed(&c.values)).collect();
@@ -202,30 +346,6 @@ impl Macro {
         tr_fmt!("No combination has {}. Possible: {}", listed(values), rows.join("; "))
     }
 
-    /// The items of the macro with the values `given`: the drawing they choose with its placeholders filled in,
-    /// the inputs of its symbols and the properties of its bindings set, and the part of the combination.
-    pub fn placed(&self, prj: &Project, given: &Values) -> Result<Placed, String> {
-        if !self.is_class() {
-            return Ok(Placed { clip: self.resolve(given), page_description: fill(&self.page_description, given), variant: self.main_variant().into(), given: Vec::new() });
-        }
-        self.placed_class(prj, given).map_err(|e| tr_fmt!("Macro {}: {}", self.name, e))
-    }
-
-    /// The values `given` with those that follow from them, the part and the variant: what the placeholders of its
-    /// drawings, its panel layout and its planned devices take.
-    pub fn texts(&self, given: &Values) -> Result<Values, String> {
-        if !self.is_class() {
-            return Ok(given.clone());
-        }
-        self.chosen(given).map(|(.., texts)| texts).map_err(|e| tr_fmt!("Macro {}: {}", self.name, e))
-    }
-
-    /// The drawing of the further representation type asked for ([`Macro::as_representation`]).
-    pub(crate) fn further(&self) -> Option<&Clip> {
-        self.representations.iter().find(|r| r.kind == self.shown).map(|r| &r.clip)
-    }
-
-    /// The completed values, the variant they choose and the texts of its placeholders.
     fn chosen(&self, given: &Values) -> Result<(Completed, String, Values), String> {
         let completed = self.complete(given)?;
         let variant = match self.variant_binding() {
@@ -296,12 +416,10 @@ impl Macro {
         Ok(Placed { clip, page_description: fill(drawing.page_description, &texts), variant, given: device_properties })
     }
 
-    /// Whether a binding gives a device its part.
     fn binds_part(&self) -> bool {
         self.bindings.iter().any(|b| b.property == PART)
     }
 
-    /// What the binding of `property` of the child writes.
     fn target(&self, prj: &Project, clip: &Clip, child: Child, key: &str) -> Result<Target, String> {
         let not_one = || tr_fmt!("{} is no property a binding can write here", key);
         if child.kind == ChildKind::Text {
@@ -330,8 +448,6 @@ impl Macro {
         }
     }
 
-    /// Leaves the data of the parts of the other combinations out of the clip, and brings that of the chosen one,
-    /// which may be kept with another drawing.
     fn keep_parts(&self, prj: &Project, clip: &mut Clip) {
         let mut used: BTreeSet<&str> = clip.devices.values().flat_map(|d| d.parts.iter().map(|p| p.number.as_str())).collect();
         used.extend(clip.device_part_additions.values().flatten().map(String::as_str));
@@ -346,99 +462,6 @@ impl Macro {
         }
     }
 
-    /// Brings the parts of `old`, a drawing of the macro, into the one that replaces it: the combinations it does not
-    /// show have theirs there.
-    pub(crate) fn bring_parts(&self, old: &Clip, clip: &mut Clip) {
-        if self.is_class() {
-            let more: Vec<_> = old.parts.iter().filter(|p| !clip.parts.iter().any(|q| q.number == p.number)).cloned().collect();
-            clip.parts.extend(more);
-        }
-    }
-
-    /// Gives every symbol of the drawings without a key one, made of its tag; those there are stay. A device of the
-    /// same tag in two variants gets the same key.
-    pub fn name_children(&mut self) {
-        let mut all: Vec<(&Clip, &mut Children)> = vec![(&self.clip, &mut self.children)];
-        all.extend(self.variants.iter_mut().map(|v| (&v.clip, &mut v.children)));
-        for (clip, children) in all {
-            let named: BTreeSet<u64> = children.values().filter(|c| c.kind == ChildKind::Symbol).map(|c| c.item).collect();
-            for s in clip.symbols.iter().filter(|s| !named.contains(&s.id)) {
-                let base = key_of(s);
-                let free = |key: &String| !children.contains_key(key);
-                let key = std::iter::once(base.clone()).chain((2..).map(|n| format!("{base}_{n}"))).find(free).unwrap_or(base);
-                children.insert(key, Child { kind: ChildKind::Symbol, item: s.id });
-            }
-        }
-    }
-
-    /// What is wrong with the parameters, combinations and bindings, whatever the values.
-    pub fn problems(&self, prj: &Project) -> Vec<String> {
-        if !self.is_class() {
-            return Vec::new();
-        }
-        let parameters = self.parameter_list();
-        let mut out = Vec::new();
-        for (i, p) in self.parameters.iter().enumerate() {
-            if !inputs::valid_name(&p.name) || p.name == PART {
-                out.push(tr_fmt!("{} is no name of a parameter: lowercase letters, digits and _, not part and not a word of the format language", p.name));
-            }
-            if self.parameters[..i].iter().any(|o| o.name == p.name) {
-                out.push(tr_fmt!("The parameter {} is there twice", p.name));
-            }
-            let free = Parameter { values: Vec::new(), ..p.clone() };
-            out.extend(p.values.iter().filter_map(|v| free.check(v).err()));
-            out.extend(p.default.as_ref().and_then(|v| p.check(v).err()));
-            if p.name == VARIANT {
-                let names = self.variant_names();
-                out.extend(p.values.iter().filter(|v| !names.contains(v)).map(|v| tr_fmt!("There is no variant {}", v)));
-            }
-        }
-        for (i, c) in self.combinations.iter().enumerate() {
-            for (name, value) in &c.values {
-                match parameters.iter().find(|p| p.name == *name) {
-                    Some(p) => out.extend(p.check(value).err()),
-                    None => out.push(tr_fmt!("{} is no parameter of the macro", name)),
-                }
-            }
-            if self.combinations[..i].iter().any(|o| fits(&parameters, o, &c.values)) {
-                out.push(tr_fmt!("Two combinations allow the same values: {}", listed(&c.values)));
-            }
-        }
-        for (i, b) in self.bindings.iter().enumerate() {
-            if self.bindings[..i].iter().any(|o| o.child == b.child && o.property == b.property) {
-                out.push(tr_fmt!("{} of {} is bound twice", b.property, b.child));
-            }
-            match format_lang::parse(&b.value) {
-                Err(e) => out.push(tr_fmt!("Expression {}: {}", b.value, e)),
-                Ok(expr) => out.extend(format_lang::names(&expr).into_iter().filter(|n| n != PART && !parameters.iter().any(|p| p.name == *n)).map(|n| tr_fmt!("{} is no parameter of the macro", n))),
-            }
-            if b.child.is_empty() {
-                if b.property != VARIANT {
-                    out.push(tr_fmt!("{} is no property a binding can write here", b.property));
-                }
-                continue;
-            }
-            let mut there = false;
-            for d in self.drawings() {
-                if let Some(child) = d.children.get(&b.child).filter(|c| exists(d.clip, **c)) {
-                    there = true;
-                    out.extend(self.target(prj, d.clip, *child, &b.property).err());
-                }
-            }
-            if !there {
-                out.push(tr_fmt!("The child {} of a binding is not there", b.child));
-            }
-        }
-        if self.combinations.iter().any(|c| !c.part.is_empty()) && !self.binds_part() && self.drawings().any(|d| sole_device(d.clip).is_none()) {
-            out.push(tr("The combinations have parts, but the macro has not exactly one device: bind part to the device that takes it").into());
-        }
-        self.missing_inputs(prj, &parameters, &mut out);
-        let mut seen = BTreeSet::new();
-        out.retain(|p| seen.insert(p.clone()));
-        out
-    }
-
-    /// The inputs of its symbols that no parameter, binding, saved value or default supplies.
     fn missing_inputs(&self, prj: &Project, parameters: &[Parameter], out: &mut Vec<String>) {
         for d in self.drawings() {
             for s in &d.clip.symbols {
@@ -452,6 +475,15 @@ impl Macro {
                 }
             }
         }
+    }
+}
+
+/// Brings the parts of `old`, a drawing of the macro, into the one that replaces it: the combinations it does not
+/// show have theirs there.
+pub(crate) fn bring_parts(m: &Macro, old: &Clip, clip: &mut Clip) {
+    if m.is_class() {
+        let more: Vec<_> = old.parts.iter().filter(|p| !clip.parts.iter().any(|q| q.number == p.number)).cloned().collect();
+        clip.parts.extend(more);
     }
 }
 
@@ -688,11 +720,9 @@ pub fn rematch(old: &Clip, children: &Children, new: &Clip) -> Children {
     out
 }
 
-impl MacroVariant {
-    /// The variant as a new drawing of the macro whose own is `clip` with `children`: what is drawn alike has its keys.
-    pub(crate) fn keyed(self, clip: &Clip, children: &Children) -> MacroVariant {
-        MacroVariant { children: rematch(clip, children, &self.clip), ..self }
-    }
+/// The variant as a new drawing of the macro whose own is `clip` with `children`: what is drawn alike has its keys.
+pub(crate) fn keyed(v: MacroVariant, clip: &Clip, children: &Children) -> MacroVariant {
+    MacroVariant { children: rematch(clip, children, &v.clip), ..v }
 }
 
 #[cfg(test)]

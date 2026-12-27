@@ -117,6 +117,13 @@ the configurator passes its values the same way; pre-planning takes the defaults
 library; saving a selection over such a macro keeps its parameters. OpenECraft 0.1.7 and
 older drop them when they save the library.
 
+The project keeps each macro with parameters it uses, as an item of the kind `component_class`
+of its library: on a computer without the macro library, *Update changed macros* and saving a
+box back still work, and `sync_library` takes a newer one from another project. When
+the macro library has another version of such a macro, the box is *changed in the library*;
+resting the pointer on that text lists the differences, and so does `update_macro` with
+`dry_run` (`differences`), which changes nothing. The update puts the new version into the project.
+
 A placed macro box keeps the values that were given. When the macro changes, *Update
 changed macros* gives its devices the part and the bound properties that follow now, also
 in place of ones changed by hand; a box whose values the macro no longer takes is left as

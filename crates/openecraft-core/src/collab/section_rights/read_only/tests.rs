@@ -597,6 +597,45 @@ fn an_update_of_macro_boxes_leaves_out_the_kept_ones() {
     }
 }
 
+/// The project with a macro with a parameter around each symbol of the pages 1 and 9, which it keeps, and those macros.
+fn with_parameters() -> (Project, crate::macros::MacroLibrary) {
+    use crate::macros::{from_selection, MacroKind, MacroLibrary};
+    let (mut prj, mut lib) = (wired(), MacroLibrary::default());
+    for page in [0, 2] {
+        for id in prj.pages[page].symbols.iter().map(|s| s.id).collect::<Vec<_>>() {
+            let mut m = from_selection(&prj.pages[page], &[id].into(), &format!("Box {id}"));
+            m.kind = MacroKind::Window;
+            m.parameters = serde_json::from_value(serde_json::json!([{ "name": "size", "default": "1" }])).unwrap();
+            crate::macro_boxes::record(&mut prj, page, &m, &Default::default(), &[id].into());
+            lib.upsert(m);
+        }
+    }
+    prj.sync_device_ids();
+    (prj, lib)
+}
+
+/// A branch may not change the macros the project keeps, which are data of the whole project.
+#[test]
+fn a_branch_leaves_the_macros_the_project_keeps() {
+    use crate::macro_boxes;
+    let (prj, mut lib) = with_parameters();
+    let update = |prj: &Project, lib: &crate::macros::MacroLibrary| {
+        let (kept, told) = kept_boxes(prj, lib, None, &[&held::read_only(prj)]);
+        let mut next = prj.clone();
+        let done = macro_boxes::update_except(&mut next, lib, None, &kept);
+        next.sync_device_ids();
+        assert_eq!(held::refused(prj, &next, "edit"), None);
+        (done.held, done.updated, told.map(|t| t.0), next.component_classes != prj.component_classes)
+    };
+    // A description changes no box.
+    lib.macros[0].description = "Newer".into();
+    assert_eq!(update(&prj, &lib), (0, 0, None, true));
+    assert_eq!(update(&on_branch(prj.clone()), &lib), (0, 0, None, false));
+    lib.macros[0].clip.symbols[0].rot = 1;
+    assert_eq!(update(&prj, &lib), (0, 1, None, true));
+    assert_eq!(update(&on_branch(prj), &lib), (1, 0, Some(1), false));
+}
+
 #[test]
 fn a_file_read_into_a_table_is_accepted_without_the_kept_cells() {
     let prj = on_branch(engineered());

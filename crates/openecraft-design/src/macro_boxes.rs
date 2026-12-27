@@ -4,8 +4,10 @@
 //! replaced by the new content at the same place); a box edited on the page can be
 //! saved back into the library.
 
+use crate::engine::PROJECT;
 use crate::geom::{p, R};
-use crate::macros::{Macro, MacroLibrary, MacroRepresentation};
+use crate::macro_class::MacroClassExt;
+use crate::macros::{Macro, MacroExt, MacroLibrary, MacroRepresentation};
 use crate::model::macro_class::Values;
 use crate::model::{Page, Project};
 use crate::ops::{self, Clip};
@@ -33,16 +35,16 @@ fn source(m: &Macro) -> u64 {
     hash(&serde_json::to_string(&whole).unwrap_or_default())
 }
 
-/// The macro of a box from the library (its variant and representation type if it has them).
-fn library_macro(lib: &MacroLibrary, b: &MacroBox) -> Option<Macro> {
-    let m = lib.get(&b.name)?;
+/// The macro of a box from the library, else the one the project keeps (its variant and representation type if it has them).
+fn library_macro(prj: &Project, lib: &MacroLibrary, b: &MacroBox) -> Option<Macro> {
+    let m = lib.get(&b.name).or_else(|| crate::macros::kept(prj, &b.name))?;
     let m = if b.variant.is_empty() { m.clone() } else { m.with_variant(&b.variant)? };
     if b.representation.is_empty() { Some(m) } else { m.as_representation(&b.representation) }
 }
 
 /// Places a window macro at `at` on a page, records the box and draws the automatic
 /// connections of its items ([`connect`]); returns the ids of the placed items. Refused for
-/// values the macro does not take ([`Macro::placed`]).
+/// values the macro does not take ([`MacroClassExt::placed`]).
 pub fn place(prj: &mut Project, page_i: usize, m: &Macro, values: &BTreeMap<String, String>, at: crate::geom::P) -> Result<BTreeSet<u64>, String> {
     let clip = m.placed(prj, values)?.clip;
     crate::macros::import_properties(prj, m, false);
@@ -68,11 +70,13 @@ pub fn connect(prj: &mut Project, page_i: usize, id: u64, m: &Macro, ids: &BTree
     n + if page { routing::apply_autoconnect(prj, page_i, ids) } else { 0 }
 }
 
-/// Records a box for items placed from a macro.
+/// Records a box for items placed from a macro, which the project keeps if it has parameters
+/// ([`crate::macros::keep`]).
 pub fn record(prj: &mut Project, page_i: usize, m: &Macro, values: &BTreeMap<String, String>, ids: &BTreeSet<u64>) -> u64 {
     let id = prj.new_id();
     let (variant, representation) = if m.is_class() { (&m.wanted, &m.shown) } else { (&m.variant, &m.representation) };
     prj.pages[page_i].macro_boxes.push(MacroBox { id, items: ids.iter().copied().collect(), name: m.name.clone(), variant: variant.clone(), representation: representation.clone(), values: given(m, values), source: source(m) });
+    crate::macros::keep(prj, m);
     id
 }
 
@@ -114,18 +118,18 @@ pub fn all(prj: &Project) -> Vec<(usize, &MacroBox)> {
     prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.macro_boxes.iter().map(move |b| (i, b))).collect()
 }
 
-/// State of a box against the library.
+/// State of a box against the library, and against the macro the project keeps where the library has none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
     Current,
     /// The macro changed in the library.
     Outdated,
-    /// The macro is not in the library.
+    /// The macro is neither in the library nor kept in the project.
     Missing,
 }
 
-pub fn state(lib: &MacroLibrary, b: &MacroBox) -> State {
-    match library_macro(lib, b) {
+pub fn state(prj: &Project, lib: &MacroLibrary, b: &MacroBox) -> State {
+    match library_macro(prj, lib, b) {
         None => State::Missing,
         Some(m) if source(&m) != b.source => State::Outdated,
         Some(_) => State::Current,
@@ -155,7 +159,8 @@ fn give_back<T: Clone>(rows: &mut crate::model::by_device::ByDevice<T>, from: &s
 }
 
 /// Replaces the items of every outdated box by the macro's new content (placeholders
-/// filled with the box's values) at the top left corner of its old area.
+/// filled with the box's values) at the top left corner of its old area. The project keeps the
+/// new macro if it has parameters.
 pub fn update(prj: &mut Project, lib: &MacroLibrary) -> Updated {
     update_macro(prj, lib, None)
 }
@@ -166,14 +171,15 @@ pub fn update_macro(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>) -
 }
 
 /// [`update_macro`] leaving the boxes `held` as they are (their ids, or those of whole pages: locked by another
-/// user of a shared project), counted in [`Updated::held`].
+/// user of a shared project), counted in [`Updated::held`]. With [`PROJECT`] among them the project does not take
+/// anew a macro whose boxes are all current.
 pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, held: &BTreeSet<u64>) -> Updated {
     let mut res = Updated::default();
     let todo: Vec<(usize, u64)> =
-        all(prj).into_iter().filter(|(_, b)| name.is_none_or(|n| b.name == n) && state(lib, b) != State::Current).map(|(i, b)| (i, b.id)).collect();
+        all(prj).into_iter().filter(|(_, b)| name.is_none_or(|n| b.name == n) && state(prj, lib, b) != State::Current).map(|(i, b)| (i, b.id)).collect();
     for (pi, id) in todo {
         let Some(b) = prj.pages[pi].macro_boxes.iter().find(|b| b.id == id).cloned() else { continue };
-        let Some(m) = library_macro(lib, &b) else {
+        let Some(m) = library_macro(prj, lib, &b) else {
             if !res.missing.contains(&b.name) {
                 res.missing.push(b.name.clone());
             }
@@ -198,6 +204,16 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             res.pages.push(prj.pages[pi].name.clone());
         }
     }
+    // The project also takes a macro whose boxes are all current: a page macro leaves none, and presets
+    // and descriptions change no box.
+    if held.contains(&PROJECT) {
+        return res;
+    }
+    for m in lib.macros.iter().filter(|m| name.is_none_or(|n| m.name == n) && crate::macros::kept(prj, &m.name).is_some()).collect::<Vec<_>>() {
+        if all(prj).iter().all(|(_, b)| b.name != m.name || state(prj, lib, b) == State::Current) {
+            crate::macros::keep(prj, m);
+        }
+    }
     res
 }
 
@@ -205,7 +221,7 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
 /// that refuses the values of the box.
 pub fn updated(prj: &Project, lib: &MacroLibrary, page: usize, b: &MacroBox) -> Option<Project> {
     let mut next = prj.clone();
-    update_box(&mut next, page, b, &library_macro(lib, b)?, &BTreeSet::new()).ok()?;
+    update_box(&mut next, page, b, &library_macro(prj, lib, b)?, &BTreeSet::new()).ok()?;
     Some(next)
 }
 
@@ -286,6 +302,11 @@ fn update_box(prj: &mut Project, pi: usize, b: &MacroBox, m: &Macro, held: &BTre
         x.items = ids.into_iter().chain(wires).collect();
         x.source = source(m);
     }
+    if m.is_class() {
+        crate::macros::keep(prj, m);
+    } else {
+        prj.component_classes.retain(|k| k.name != m.name);
+    }
     Ok(())
 }
 
@@ -303,6 +324,10 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
     crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
+    // The parameters of a macro this library does not have are those of the one the project keeps.
+    if let Some(kept) = crate::macros::kept(prj, &b.name).filter(|_| lib.get(&b.name).is_none()) {
+        lib.upsert(kept.clone());
+    }
     // The box shows the macro's own items, not those of a further type.
     let own = lib.get(&b.name).is_none_or(|old| b.representation.is_empty() || b.representation == old.representation_key());
     m.representation = b.representation.clone();
@@ -335,7 +360,11 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     } else {
         lib.upsert_variant(m, &variant);
     }
-    let source = library_macro(lib, &b).map_or(0, |m| source(&m));
+    let saved = library_macro(prj, lib, &b);
+    let source = saved.as_ref().map_or(0, source);
+    if let Some(m) = saved {
+        crate::macros::keep(prj, &m);
+    }
     if let Some(x) = prj.pages[page_i].macro_boxes.iter_mut().find(|x| x.id == id) {
         x.source = source;
     }

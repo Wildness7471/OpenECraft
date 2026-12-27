@@ -6,6 +6,7 @@
 
 use crate::index::Index;
 use crate::issue::{Issue, Severity};
+use crate::macro_class::MacroClassExt;
 use crate::macros::MacroLibrary;
 use crate::model::Project;
 use crate::structure::Dt;

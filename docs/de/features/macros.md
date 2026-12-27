@@ -133,6 +133,14 @@ Platzhaltern, und der Konfigurator gibt seine Werte ebenso weiter; die Vorplanun
 geöffnet wird; eine über ein solches Makro gespeicherte Auswahl behält seine Parameter.
 OpenECraft 0.1.7 und älter lassen sie beim Speichern der Bibliothek weg.
 
+Das Projekt behält jedes Makro mit Parametern, das es verwendet, als Element der Art
+`component_class` seiner Bibliothek: auch auf einem Rechner ohne die Makrobibliothek lassen
+sich Kästen aktualisieren und zurückspeichern, und `sync_library` übernimmt ein
+neueres aus einem anderen Projekt. Hat die Makrobibliothek eine andere Fassung eines solchen
+Makros, gilt der Kasten als in der Bibliothek geändert; der Mauszeiger auf diesem Text zeigt
+die Unterschiede, ebenso `update_macro` mit `dry_run` (`differences`), das nichts ändert. Die
+Aktualisierung übernimmt die neue Fassung in das Projekt.
+
 Ein platzierter Makrokasten behält die angegebenen Werte. Ändert sich das Makro, gibt die
 Aktualisierung seinen Betriebsmitteln den Artikel und die gebundenen Eigenschaften, die
 jetzt folgen, auch anstelle von Hand geänderter; ein Kasten, dessen Werte das Makro nicht

@@ -475,6 +475,7 @@ Macro name	Makroname	Nom de la macro	Nombre de la macro
 Macro of the library (default: its only macro)	Makro der Bibliothek (Standard: ihr einziges Makro)	Macro de la bibliothèque (par défaut : sa seule macro)	Macro de la biblioteca (por defecto: su única macro)
 Macro placeholder values by name	Makro-Platzhalterwerte nach Name	Valeurs des variables de macro par nom	Valores de marcadores de macro por nombre
 Macro {} has no panel layout representation	Makro {} hat keine Darstellungsart Montageplan	La macro {} n'a pas de représentation d'implantation	La macro {} no tiene representación de distribución de montaje
+Macros	Makros	Macros	Macros
 Main	Haupt	Principal	Principal
 Main earthing busbar (device) it is connected to; empty: none	Haupterdungsschiene (Gerät), an die er angeschlossen ist; leer: keine	Borne principale de terre (appareil) à laquelle elle est raccordée ; vide : aucune	Barra principal de tierra (equipo) a la que está conectado; vacío: ninguna
 Main earthing terminal	Haupterdungsschiene	Borne principale de terre	Borne principal de tierra
