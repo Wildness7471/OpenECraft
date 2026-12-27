@@ -661,6 +661,7 @@ Choose the symbol to draw instead. A double click replaces at once.	Valitse tila
 Choose the symbol to replace	Valitse korvattava symboli
 Chooses the pages whose structure starts with this	Valitsee sivut, joiden rakenne alkaa tällä
 Chosen: the item is removed from the project, as in the source	Valittu: kohde poistetaan projektista lähteen mukaisesti
+Chosen: the item is written into the target with its revisions	Valittu: kohde kirjoitetaan kohdekansioon revisioineen
 Chosen: the source's item replaces the project's (or is added)	Valittu: lähteen kohde korvaa projektin kohteen (tai lisätään)
 Chosen: the source's item replaces the project's; another item of the project has its key ({}) and must be taken or removed too	Valittu: lähteen kohde korvaa projektin kohteen; toisella projektin kohteella on sama avain ({}), ja myös se on otettava mukaan tai poistettava
 Circle	Ympyrä
@@ -1301,6 +1302,7 @@ Each point-to-point connection can belong to a harness	Jokainen pisteestä piste
 Each request can still be taken back with one undo or Restore	Jokaisen pyynnön voi edelleen perua yhdellä kumoamisella tai Palauta-toiminnolla
 Each side names only what a wire connects to the terminal there (device and connection point, cable and core) instead of every device of its potential	Kumpikin puoli ilmoittaa vain sen, minkä johdin kytkee riviliittimeen (laite ja liitäntäpiste, kaapeli ja johdin) kaikkien saman potentiaalin laitteiden sijaan
 Earlier in the order of the pages	Aiemmaksi sivujen järjestyksessä
+Earlier state of the target	Kohteen aiempi tila
 Earth electrodes	Maadoituselektrodit
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Rakennuksen maadoituselektrodit (perustus- ja rengasmaadoitus, asemapiirrokseen napsautetut maadoitussauvat) ja sen ukkossuojaus katoille napsautettuine ukkosenjohdatintankoineen
 Earth fault	Maasulku
@@ -2347,7 +2349,9 @@ New title block	Uusi otsikkotaulu
 New token	Uusi tokeni
 New zone	Uusi vyöhyke
 New, empty placement scheme	Uusi, tyhjä sijoitteluskeema
+Newer in the project	Uudempi projektissa
 Newer in the source	Uudempi lähteessä
+Newer in the target	Uudempi kohdekansiossa
 Newer version: {}	Uudempi versio: {}
 Next free contact numbers on this device	Laitteen seuraavat vapaat kosketinnumerot
 Next handle of the layout item being moved or placed	Siirrettävän tai sijoitettavan asennusosan seuraava tartuntapiste
@@ -2509,6 +2513,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Mikään projektissa ei viittaa näihin kohteisiin, mutta niitä käytetään käsin tai ne korvaavat sisäänrakennetun kohteen.
 Nothing is measured here	Tässä ei mitata mitään
 Nothing left in this list.	Tässä luettelossa ei ole enää mitään.
+Nothing to send: the target has every library item of the project as it is.	Ei lähetettävää: kohdekansiossa on projektin jokainen kirjastokohde sellaisenaan.
 Nothing to show	Ei näytettävää
 Nothing to show.	Ei näytettävää.
 Nothing to synchronize: the library of the project is up to date.	Ei synkronoitavaa: projektin kirjasto on ajan tasalla.
@@ -2562,6 +2567,7 @@ Only a join has separators	Vain joinilla on erottimia
 Only a project folder (.oecproj) has a project ID	Vain projektikansiolla (.oecproj) on projektitunnus
 Only devices on the current page	Vain nykyisen sivun laitteet
 Only frames no page uses can be deleted	Vain kehykset, joita mikään sivu ei käytä, voi poistaa
+Only in the project	Vain projektissa
 Only messages of the current page	Vain nykyisen sivun ilmoitukset
 Only on pages of these types (none ticked: on all)	Vain näiden tyyppien sivuilla (ei valintaa: kaikilla)
 Only parts whose function template provides the device's main function	Vain osat, joiden toimintomalli tarjoaa laitteen päätoiminnon
@@ -3150,6 +3156,7 @@ Remove {} library items	Poista {} kirjaston kohdetta
 Remove {} old marks	Poista {} vanhaa merkintää
 Removed in the project	Poistettu projektissa
 Removed in the source	Poistettu lähteessä
+Removed in the target	Poistettu kohdekansiossa
 Removes the definitions no page or device uses	Poistaa määritykset, joita mikään sivu tai laite ei käytä
 Removes the list of this kind: its items are looked up in the project's list again	Poistaa tämän lajin luettelon: sen kohteita haetaan taas projektin luettelosta
 Removes the mounting plane with everything mounted on it	Poistaa asennustason ja kaiken siihen asennetun
@@ -3498,6 +3505,7 @@ Semicircle	Puoliympyrä
 Semicolon	Puolipiste
 Send	Lähetä
 Send backward	Siirrä taaksepäin
+Send back…	Lähetä takaisin…
 Send to back	Vie taakse
 Sends the {} lines without a translation to {}; what it answers is marked as machine-made	Lähettää {} käännöstä vailla olevaa riviä palveluun {}; sen vastaus merkitään konekäännökseksi
 Separator	Erotin
@@ -3612,6 +3620,7 @@ Shows the fields the source changes in the item	Näyttää kentät, joita lähde
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Näyttää häikäisyluvun (UGR) tilojen oletetuilla istumapaikoilla, joissa ei ole tarkkailijoita, kunkin katsoessa siihen suuntaan, johon valaisimet häikäisevät eniten
 Shows the illuminance at the points of the calculation, lx	Näyttää valaistusvoimakkuuden laskennan pisteissä, lx
 Shows the illuminance on the working plane as bands of colour	Näyttää valaistusvoimakkuuden työtasolla väribandeina
+Shows the items of the project that are newer than in this folder, to send them there	Näyttää projektin kohteet, jotka ovat uudempia kuin tässä kansiossa, niiden lähettämiseksi sinne
 Shows the labels of the selection to place, turn and format them	Näyttää valinnan merkinnät niiden sijoittamista, kääntämistä ja muotoilua varten
 Shows the levels beside each other, in 3D as they stand	Näyttää kerrokset vierekkäin, 3D:ssä sellaisina kuin ne ovat
 Shows the lines of equal illuminance between the bands	Näyttää kaistojen välillä yhtä suuren valaistusvoimakkuuden viivat
@@ -3878,7 +3887,9 @@ Takes the point out of the route	Poistaa pisteen reitiltä
 Takes the rights of the role away, whatever other grants give	Poistaa roolin oikeudet riippumatta siitä, mitä muut myönnöt antavat
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Valitsee reitin, jonka paino on pienin: sen pituus ruudukon askelina, 1,2 mutkaa kohden ja 1,5 risteävää johdinta kohden. Pois: johtimet venyvät ja säilyttävät kulmansa.
 Takes the year of weather out of the project	Poistaa säävuoden projektista
+Target folder	Kohdekansio
 Target languages	Kohdekielet
+Target: {}	Kohdekansio: {}
 Task area on it	Tehtäväalue sen päällä
 Tell me of new releases, install them when I say so	Kerro uusista versioista, asenna ne, kun sanon
 Temperature rise at the roof against the middle (IEC/TR 60890)	Lämpötilan nousu katossa keskikohtaan verrattuna (IEC/TR 60890)
@@ -4023,6 +4034,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Asennustiedostossa {} on asetuksia, joita OpenECraft ei tunne: {}
 The item or its support was changed: choose the point again to put the item back on it	Osaa tai sen alustaa on muutettu: valitse piste uudelleen, niin osa palaa siihen
 The items are selected and moved together	Kohteet valitaan ja siirretään yhdessä
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Kohteet kirjoitetaan tähän kansioon kaikille sen käyttäjille. Kumoaminen ei peru niitä siellä.
 The items selected on the page go along with the request	Sivulla valitut kohteet lähetetään pyynnön mukana
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
 The labeling scheme comes from the standard {}: copy it to change it	Merkintäskeema tulee standardista {}: kopioi se muuttaaksesi sitä
@@ -4246,6 +4258,7 @@ The symbol is no longer in the library	Symboli ei ole enää kirjastossa
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Järjestelmä ei kerro, missä ikkunat ovat: kopioi sivu sen pikavalikosta › Kopioi projektiin.
 The tables the plugins show of the open project, up to date after every change	Taulukot, jotka laajennukset näyttävät avoimesta projektista, ajan tasalla jokaisen muutoksen jälkeen
 The target languages changed meanwhile	Kohdekielet ovat muuttuneet sillä välin
+The target's state is never overwritten: synchronize the item first	Kohdekansion tilaa ei koskaan korvata: synkronoi kohde ensin
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Riviliitinosissa ei ole mainittu päätypidikkeitä tai päätylevyjä (tekniset tiedot End bracket, End plate).
 The tessellation quality sets how finely the curved faces of STEP, IGES, Parasolid and SolidCraft models are divided into triangles; a model that would get too many is divided more coarsely. The unit is that of STEP files without a length unit and of STL and OBJ files. Only the largest body leaves out the parts of a model that do not touch its largest one. The up axis turns a model whose file points Z or X up so that its height lies along Y, as the 3D views have it. They apply to the 3D models of parts and the STEP models of enclosure packages (ZIP) read from now on.	Tessellointilaatu määrittää, kuinka tarkasti STEP-, IGES-, Parasolid- ja SolidCraft-mallien kaarevat pinnat jaetaan kolmioihin; malli, johon tulisi liikaa kolmioita, jaetaan karkeammin. Yksikkö koskee pituusyksiköttömiä STEP-tiedostoja sekä STL- ja OBJ-tiedostoja. Vain suurin kappale jättää pois mallin osat, jotka eivät kosketa sen suurinta kappaletta. Pystyakseli kääntää mallin, jonka tiedostossa Z tai X osoittaa ylös, siten että korkeus on Y-akselin suuntainen 3D-näkymien mukaisesti. Asetukset koskevat tästä lähtien luettavia osien 3D-malleja ja kotelopakettien (ZIP) STEP-malleja.
 The text has an error: correct it on the Text tab to edit its elements.	Tekstissä on virhe: korjaa se Teksti-välilehdellä muokataksesi sen elementtejä.
@@ -4955,6 +4968,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} items, {} %	{} kohdetta, {} %
 {} library items are the same on both sides.	{} kirjastokohdetta on samoja molemmin puolin.
 {} library items removed	{} kirjaston kohdetta poistettu
+{} library items sent	{} kirjastokohdetta lähetetty
 {} library items synchronized	{} kirjastokohdetta synkronoitu
 {} library items taken from the master library the project follows	{} kirjastokohdetta otettu projektin seuraamasta pääkirjastosta
 {} links created, {} function texts copied	{} linkkiä luotu, {} toimintotekstiä kopioitu

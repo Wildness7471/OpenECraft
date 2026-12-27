@@ -493,6 +493,7 @@ Choose the building.	Válassza ki az épületet.
 Choose the symbol to draw instead	Válassza ki a helyette rajzolandó szimbólumot
 Choose the symbol to replace	Válassza ki a cserélendő szimbólumot
 Chooses the pages whose structure starts with this	Kiválasztja azokat az oldalakat, amelyek struktúrája ezzel kezdődik
+Chosen: the item is written into the target with its revisions	Kiválasztva: az elem a revízióival együtt a célba íródik
 Circle	Kör
 Circuits of a generic manifold	Általános osztó körei
 Circuits of the schematic	A kapcsolási rajz áramkörei
@@ -980,6 +981,7 @@ Each example builds on the one before and shows more of the features.	Minden pé
 Each point-to-point connection can belong to a harness	Minden pont-pont összeköttetés tartozhat egy kábelköteghez
 Each request can still be taken back with one undo or Restore	Minden kérés továbbra is visszavonható egyetlen visszavonással vagy a Visszaállítással
 Earlier in the order of the pages	Előbbre az oldalak sorrendjében
+Earlier state of the target	A cél korábbi állapota
 Earth electrodes	Földelők
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Egy épület földelői (alap- és körföldelő, a helyszínrajzra kattintott rúdföldelők) és villámvédelme a tetőkre kattintott felfogórudakkal
 Earth fault	Földzárlat
@@ -1823,6 +1825,8 @@ New title block	Új szövegmező
 New token	Új token
 New zone	Új zóna
 New, empty placement scheme	Új, üres elhelyezési séma
+Newer in the project	Újabb a projektben
+Newer in the target	Újabb a célban
 Newer version: {}	Újabb verzió: {}
 Next free contact numbers on this device	A készülék következő szabad érintkezőszámai
 Next handle of the layout item being moved or placed	A mozgatott vagy elhelyezett elrendezési elem következő fogópontja
@@ -1945,6 +1949,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	A projektben semmi sem hivatkozik ezekre az elemekre, de kézzel használják őket, vagy beépített elemet helyettesítenek.
 Nothing is measured here	Itt nincs mérés
 Nothing left in this list.	Ebben a listában nem maradt semmi.
+Nothing to send: the target has every library item of the project as it is.	Nincs mit küldeni: a cél a projekt minden könyvtárelemét úgy tartalmazza, ahogy van.
 Nothing to show	Nincs megjeleníthető elem
 Nothing to show.	Nincs megjeleníthető elem.
 Number contacts automatically (13/14, 21/22 …)	Érintkezők automatikus számozása (13/14, 21/22 …)
@@ -1984,6 +1989,7 @@ Only a join has separators	Csak a join tartalmaz elválasztót
 Only a project folder (.oecproj) has a project ID	Csak projektmappának (.oecproj) van projektazonosítója
 Only devices on the current page	Csak az aktuális oldalon lévő készülékek
 Only frames no page uses can be deleted	Csak az egyetlen oldal által sem használt keretek törölhetők
+Only in the project	Csak a projektben
 Only messages of the current page	Csak az aktuális oldal üzenetei
 Only on pages of these types (none ticked: on all)	Csak ilyen típusú oldalakon (nincs bejelölve: mindegyiken)
 Only parts whose function template provides the device's main function	Csak olyan alkatrészek, amelyek funkciósablonja biztosítja a készülék főfunkcióját
@@ -2450,6 +2456,7 @@ Remove {}	{} eltávolítása
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eltávolítja a böngészőből: {}? Az ott tárolt másolat a benne végzett módosításokkal együtt törlődik; ez nem vonható vissza.
 Remove {} library items	{} könyvtári elem eltávolítása
 Remove {} old marks	{} régi jelölés eltávolítása
+Removed in the target	Eltávolítva a célban
 Removes the definitions no page or device uses	Eltávolítja azokat a definíciókat, amelyeket egyetlen oldal vagy készülék sem használ
 Removes the list of this kind: its items are looked up in the project's list again	Eltávolítja ennek a fajtának a listáját: elemeit újra a projekt listájában keresik
 Removes the mounting plane with everything mounted on it	Eltávolítja a szerelősíkot mindennel, ami rá van szerelve
@@ -2740,6 +2747,7 @@ Semicircle	Félkör
 Semicolon	Pontosvessző
 Send	Küldés
 Send backward	Hátrébb küldés
+Send back…	Visszaküldés…
 Send to back	Háttérbe küldés
 Separator	Leválasztó
 Separator text	Elválasztó szöveg
@@ -2828,6 +2836,7 @@ Shows the escape route in the lighting view	Megjeleníti a menekülési útvonal
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Megjeleníti a káprázási értéket (UGR) a megfigyelő nélküli helyiségek feltételezett üléseinél, mindegyik abba az irányba nézve, amelyben a lámpatestek a legjobban kápráztatnak
 Shows the illuminance at the points of the calculation, lx	Megjeleníti a megvilágítást a számítás pontjain, lx
 Shows the illuminance on the working plane as bands of colour	Megjeleníti a megvilágítást a munkasíkon színsávokként
+Shows the items of the project that are newer than in this folder, to send them there	Megmutatja a projekt azon elemeit, amelyek újabbak, mint ebben a mappában, hogy oda elküldhesse őket
 Shows the levels beside each other, in 3D as they stand	Megjeleníti a szinteket egymás mellett, 3D-ben úgy, ahogy állnak
 Shows the lines of equal illuminance between the bands	Megjeleníti az azonos megvilágítású vonalakat a sávok között
 Shows the next tab of the tabs the pane in use is one of	Megjeleníti a következő lapot azok közül a lapok közül, amelyekhez a használt panel tartozik
@@ -3033,7 +3042,9 @@ Takes the point out of the route	Kiveszi a pontot az útvonalból
 Takes the rights of the role away, whatever other grants give	Visszavonja a szerepkör jogosultságait, függetlenül attól, hogy más hozzárendelések mit adnak
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	A legkisebb súlyú utat választja: hossza rácslépésekben, töréspontonként 1,2 és keresztezett vezetékenként 1,5. Ki: a vezetékek megnyúlnak, és megtartják a sarkaikat.
 Takes the year of weather out of the project	Kiveszi az időjárási évet a projektből
+Target folder	Célmappa
 Target languages	Célnyelvek
+Target: {}	Cél: {}
 Task area on it	Látási feladat területe rajta
 Tell me of new releases, install them when I say so	Új verziók jelzése, telepítés csak kérésre
 Temperature rise at the roof against the middle (IEC/TR 60890)	Hőmérséklet-emelkedés a tetőnél a középhez képest (IEC/TR 60890)
@@ -3136,6 +3147,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	A(z) {} telepítési fájlban olyan beállítások vannak, amelyeket az OpenECraft nem ismer: {}
 The item or its support was changed: choose the point again to put the item back on it	Az elem vagy a hordozója megváltozott: válassza ki újra a pontot, hogy az elem visszakerüljön rá
 The items are selected and moved together	Az elemek kijelölése és mozgatása együtt történik
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Az elemek ebbe a mappába íródnak mindenki számára, aki használja. A visszavonás ott nem vonja vissza őket.
 The items selected on the page go along with the request	Az oldalon kijelölt elemek a kéréssel együtt mennek
 The key {} cannot be written in a format.	A(z) {} kulcs nem írható formátumba.
 The labeling scheme comes from the standard {}: copy it to change it	A feliratozási séma a(z) {} szabványból származik: a módosításhoz másolja le
@@ -3300,6 +3312,7 @@ The symbol is no longer in the library	A szimbólum már nincs a könyvtárban
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	A rendszer nem adja meg, hol vannak az ablakok: másolja az oldalt a helyi menüjéből › Másolás projektbe.
 The tables the plugins show of the open project, up to date after every change	A bővítmények által a megnyitott projektről mutatott táblázatok, minden módosítás után naprakészen
 The target languages changed meanwhile	A célnyelvek időközben megváltoztak
+The target's state is never overwritten: synchronize the item first	A cél állapota soha nem íródik felül: előbb szinkronizálja az elemet
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	A sorkapocs-alkatrészek nem adnak meg végbakot vagy zárófedelet (End bracket, End plate műszaki adat).
 The text has an error: correct it on the Text tab to edit its elements.	A szöveg hibás: javítsa a Szöveg lapon az elemei szerkesztéséhez.
 The time on the clocks of the place: drag it through the day	A hely óráin mért idő: húzza végig a napon
@@ -3881,6 +3894,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} elem kijelölve
 {} items, {} %	{} elem, {} %
 {} library items removed	{} könyvtári elem eltávolítva
+{} library items sent	{} könyvtárelem elküldve
 {} links created, {} function texts copied	{} kapcsolat létrehozva, {} funkciószöveg átmásolva
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, biztonsági lámpatest: sötét, amíg a hálózat megvan

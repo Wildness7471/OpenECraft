@@ -44,6 +44,25 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
 3. **Send back is the mirror rule.** `plan(master, project)`: only `source_newer` and `new` rows are written to the
    master folder, with the project's revisions copied into its `history/` as a sync copies them; `older_in_source`
    (the master is newer) is never overwritten. It writes another folder, so it is no undo step of the project.
+4. **PR 3 as built** (`store::library_send`). A new item is sent only when named: a project holds items that are of no
+   use to others, and no undo takes them out of the master. The tool lists unless `dry_run` is `false`. An item changed
+   on both sides is never written, also when named; taking the master's and changing the item again makes
+   it the newer one. The sender holds `journal/library.lock` in the master's folder and plans again under it. The master's save
+   journal is not used, since it belongs to the program that has the master open.
+5. **What a sync calls newer is not enough for the master**, which is everybody's and has no undo. Unasked an item goes only when
+   the steps of the histories, never their times, show that the project's state was made from the one the master has now:
+   the master's last revision has that state and none left it; every way back from the project's state leads there and
+   past none of the states it was made from (an undone sync, also with an edit after it); every line of the master the project does not know is a
+   step forward in the project's history too. A step back in the master is a decision there: `both_changed`. In any other
+   case the item goes only when named, with a warning (`uncertain`). The price: an edit undone and made again across
+   saves is asked for too. Nothing goes while the history or a folder of the master cannot be read whole. The same rule for a
+   sync, where an undo exists, is a follow-up.
+6. **No file of the master is lost on the way.** Every file is written beside its place first; an item goes into the file of
+   another only after that one has moved; for a swap the contents before stay in the folder (`*.kept.tmp`) until all are in
+   place, are put back on an error and named by the next send after a crash. That send also adds the history lines a
+   stopped one left out.
+7. **A master of another file format is refused.** Items have no format of their own, so programs that still read an older master would
+   take them for what they were in its format. Saving the master with this version raises it, by the choice of its owner.
 
 ## Pull requests
 
@@ -58,5 +77,5 @@ master (offered, or applied automatically), stay **pinned at its revision**, or 
 - **Older builds ignore pins.** A project opened in 0.1.6 or before syncs a pinned item like any other. Accepted:
   the pin is a choice of the current build, and history shows the take.
 - **A pin on a removed item** stays in `revision_pins` until unpinned; it pins nothing (the ID no longer matches).
-- **Send back writes outside the project** (PR 3): two projects sending back at once to a share race on the item
-  file; the history lines still tell which is newer at the next sync, and 3.26's folder lock closes it later.
+- **Send back writes outside the project** (PR 3): two projects sending back at once are kept apart by the lock file. A
+  program that has the master open and saves the same item in the moment between the comparison and the write is not.

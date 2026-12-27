@@ -77,6 +77,7 @@ Also properties without a value	Também propriedades sem valor
 Also remove entries the project no longer uses	Remover também as entradas que o projeto não usa mais
 Also renumber terminal strips, plugs and PLC cards	Renumerar também réguas de bornes, plugues e cartões de CLP
 Also renumber wires with a fixed number	Renumerar também fios com número fixo
+Also send every item the master library does not have	Enviar também cada item que a biblioteca mestre não tem
 Also the items of layers that are not printed	Também os itens de camadas que não são impressas
 Also what inactive project options switch off; these hits name their option	Também o que as opções de projeto inativas desativam; estes resultados indicam a sua opção
 Altitude of the site in m	Altitude do local em m
@@ -828,6 +829,7 @@ Name of the work area	Nome da área de trabalho
 Name or id; the tag for places	Nome ou ID; o identificador para posicionamentos
 Name placed by hand: X offset from the insertion point in mm	Nome posicionado manualmente: deslocamento X do ponto de inserção em mm
 Name placed by hand: Y offset from the insertion point in mm	Nome posicionado manualmente: deslocamento Y do ponto de inserção em mm
+Name the folder to send to: the project has no master library (set_library_master)	Informe a pasta para a qual enviar: o projeto não tem biblioteca mestre (set_library_master)
 Name, e.g. light blue	Nome, ex.: azul-claro
 Name, e.g. the location +M1	Nome, por exemplo, a localização +M1
 Name, parameters, formulas and page conditions of a project template	Nome, parâmetros, fórmulas e condições de página de um modelo de projeto
@@ -942,6 +944,7 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Apenas para este tipo de item de biblioteca (p. ex. plot_frame): general sozinho dá-lhe só General, uma ordem vazia devolve-o à lista do projeto
 Only lines without a translation into this language	Apenas linhas sem tradução para este idioma
 Only list the new tags, change nothing	Somente listar os novos identificadores, não alterar nada
+Only list what would be sent (default true); false sends it	Somente listar o que seria enviado (padrão true); false envia
 Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Somente medidores, funções genéricas e funções que transmitem o potencial declaram pares de pontos de conexão
 Only schematic, overview and graphics pages keep a grid size	Somente páginas de esquema, de visão geral e gráficas mantêm um tamanho de grade
 Only shows the package, no job is recorded	Somente mostra o pacote, nenhuma ordem é registrada
@@ -955,6 +958,7 @@ Only the pages of this work area (list_structure)	Apenas as páginas desta área
 Only the settings that come from this level: default, company, workstation, user or project	Só as configurações que vêm deste nível: default, company, workstation, user ou project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Somente os símbolos deste dispositivo ou as definições de cabo deste cabo (sua identificação)
 Only these identifying letters (separated by commas, e.g. K,Q)	Somente estas letras de identificação (separadas por vírgulas, por exemplo, K,Q)
+Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Somente estes itens, como <kind>:<key> separados por vírgulas (os nomes que a resposta lista). Um item marcado uncertain só é enviado se for indicado aqui: o histórico não mostra que o seu estado foi feito a partir do da biblioteca mestre, que o envio sobrescreve para todos
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Somente estes tipos, separados por vírgulas: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Somente estes tipos, separados por vírgulas: page, function_text, text, description
 Only these objects (ids of page items)	Somente estes objetos (IDs de itens de página)
@@ -1247,6 +1251,7 @@ Segments not to use, comma separated	Trechos a não usar, separados por vírgula
 Segments of the scheme: {}	Segmentos do esquema: {}
 Selective up to this short-circuit current in kA (0: not given)	Seletivo até esta corrente de curto-circuito em kA (0: não informado)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Seletividade e proteção back-up de pares de dispositivos a partir das tabelas dos fabricantes, por número de peça; adiciona, substitui ou remove uma entrada
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Envia itens de biblioteca do projeto com suas revisões para uma biblioteca mestre (outra pasta de projeto ou de biblioteca), o que desfazer não reverte: lista o que seria enviado, a menos que dry_run seja false. São enviados os itens mais recentes no projeto, um novo somente quando é nomeado ou com new. Um item mais recente na biblioteca mestre, alterado nos dois lados ou removido em um lado nunca é gravado e é listado com seu caso e as duas datas (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): sincronize primeiro (sync_library)
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Envia símbolos, textos, imagens e formas para trás dos outros do mesmo tipo
 Separator: semicolon, comma or tab	Separador: semicolon, comma ou tab
 Sequences of commands kept in the project, each a command of its own	Sequências de comandos guardadas no projeto, cada uma um comando próprio
@@ -1492,6 +1497,7 @@ The plugin program failed: {}	O programa do plug-in falhou: {}
 The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Os pontos de sua linha central na planta baixa da sala (x, z em mm), do início até a saída; sem: do meio da sala até sua porta
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	O potencial continua através dos polos (1 a 2, 3 a 4, N a N'): os fios seguintes recebem a sua cor e seção transversal; sem indicação, conforme o modelo de função
 The program as Structured Text	O programa como texto estruturado
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	A pasta de projeto (ou seu manifesto) ou de biblioteca para a qual enviar; padrão: a biblioteca mestre do projeto (set_library_master)
 The project has no check scheme {}, and it cannot be read as a file: {}	O projeto não tem o esquema de verificação {}, e ele não pode ser lido como arquivo: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	O projeto não tem códigos de letras: escolha um esquema ou defina os códigos das classes
 The project has no library item {} of the kind {}	O projeto não tem nenhum item de biblioteca {} do tipo {}
@@ -1509,6 +1515,7 @@ The scheme names columns the report does not have: {}	O esquema cita colunas que
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Os segmentos na sua ordem: objetos com uma chave key (um segmento points é comparado com os pontos de conexão do item), um nome exibido name (padrão: o do segmento fornecido com essa chave) e o passo step dos novos números (padrão 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A parcela da luz do dia que a sujeira deixa passar no vidro das janelas, acima de 0 até 1 (padrão 0,9)
 The share of the wire's length must be from 0 to 1	A fração do comprimento do fio deve estar entre 0 e 1
+The standard of the project whose items are sent, to its own master library; default: general	A norma do projeto cujos itens são enviados, para a biblioteca mestre dela; padrão: general
 The standard to copy it from (default: the one it resolves from)	A norma de onde copiar (padrão: aquela de onde é resolvido)
 The standard to copy it into	A norma para onde copiar
 The standard to remove it from	A norma de onde removê-lo
@@ -1757,6 +1764,7 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {} and {} are needed together	{} e {} são necessários juntos
 {} cannot be bayed to itself	{} não pode ser acoplado a si mesmo
 {} cannot be mounted on the {}	{} não pode ser montado em {}
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} não pode ser enviado ({}): o estado da biblioteca mestre nunca é sobrescrito. Sincronize primeiro (sync_library)
 {} cannot be translated: only the values of text properties can	{} não pode ser traduzido: somente os valores de propriedades de texto podem
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} não pode receber o valor de uma região: só propriedades de dispositivos, funções, bornes e pontos de conexão de CLP sem formato que permitem um valor por objeto podem
 {} exists already: pass merge to make both one identifier	{} já existe: informe merge para unir os dois em um único identificador
@@ -1772,6 +1780,7 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {} is ambiguous: use #id:pin	{} é ambíguo: use #id:pin
 {} is an enclosure already	{} já é um gabinete
 {} is no EPLAN variant of part {} and no symbol of the project	{} não é uma variante EPLAN da peça {} nem um símbolo do projeto
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} não é um item de biblioteca que difere da biblioteca mestre (os nomes são <kind>:<key>, como a simulação os lista)
 {} is not a connection point (TAG:PIN)	{} não é um ponto de conexão (TAG:PIN)
 {} is not a language of the project	{} não é um idioma do projeto
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} não é um código de mensagem como o mostrado por check (por exemplo, wires.3f9a1c)

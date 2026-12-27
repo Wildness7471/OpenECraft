@@ -68,6 +68,12 @@ impl Workspace for Tools<'_> {
         Ok(value)
     }
 
+    fn sender(&self) -> openecraft_core::store::history::Writer {
+        let mut writer = self.0.writer.beside();
+        writer.set_origin(openecraft_core::engine::Origin::Mcp);
+        writer
+    }
+
     fn folder(&self) -> Option<(openecraft_core::fsys::Fs, std::path::PathBuf)> {
         self.0.wait_folded();
         let manifest = self.0.file_name.as_deref().map(std::path::Path::new).filter(|f| openecraft_core::store::layout::is_manifest(f) && f.is_file())?;

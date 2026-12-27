@@ -492,6 +492,7 @@ Choose the building.	Vælg bygningen.
 Choose the symbol to draw instead	Vælg det symbol, der skal tegnes i stedet
 Choose the symbol to replace	Vælg det symbol, der skal erstattes
 Chooses the pages whose structure starts with this	Vælger de sider, hvis struktur begynder med dette
+Chosen: the item is written into the target with its revisions	Valgt: elementet skrives til målet med sine revisioner
 Circle	Cirkel
 Circuits of a generic manifold	Kredse i en generisk fordeler
 Circuits of the schematic	Kredse i diagrammet
@@ -977,6 +978,7 @@ Each example builds on the one before and shows more of the features.	Hvert ekse
 Each point-to-point connection can belong to a harness	Hver punkt-til-punkt-forbindelse kan høre til et ledningsnet
 Each request can still be taken back with one undo or Restore	Hver anmodning kan stadig tages tilbage med én fortrydelse eller Gendan
 Earlier in the order of the pages	Tidligere i sidernes rækkefølge
+Earlier state of the target	Tidligere tilstand af målet
 Earth electrodes	Jordelektroder
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	En bygnings jordelektroder (fundament- og ringjord, jordspyd klikket ind i situationsplanen) og dens lynbeskyttelse med fangstængerne klikket på tagene
 Earth fault	Jordslutning
@@ -1820,6 +1822,8 @@ New title block	Nyt tegningshoved
 New token	Nyt token
 New zone	Ny zone
 New, empty placement scheme	Nyt, tomt placeringsskema
+Newer in the project	Nyere i projektet
+Newer in the target	Nyere i målet
 Newer version: {}	Nyere version: {}
 Next free contact numbers on this device	Næste ledige kontaktnumre på denne enhed
 Next handle of the layout item being moved or placed	Næste grebspunkt for layoutelementet, der flyttes eller placeres
@@ -1940,6 +1944,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Intet i projektet henviser til disse elementer, men de bruges manuelt eller erstatter et indbygget element.
 Nothing is measured here	Her måles intet
 Nothing left in this list.	Der er intet tilbage i denne liste.
+Nothing to send: the target has every library item of the project as it is.	Intet at sende: målet har hvert bibliotekselement i projektet, som det er.
 Nothing to show	Intet at vise
 Nothing to show.	Intet at vise.
 Number contacts automatically (13/14, 21/22 …)	Nummerér kontakter automatisk (13/14, 21/22 …)
@@ -1979,6 +1984,7 @@ Only a join has separators	Kun en join har skilletegn
 Only a project folder (.oecproj) has a project ID	Kun en projektmappe (.oecproj) har et projekt-ID
 Only devices on the current page	Kun enheder på den aktuelle side
 Only frames no page uses can be deleted	Kun rammer, som ingen side bruger, kan slettes
+Only in the project	Kun i projektet
 Only messages of the current page	Kun meddelelser for den aktuelle side
 Only on pages of these types (none ticked: on all)	Kun på sider af disse typer (ingen markeret: på alle)
 Only parts whose function template provides the device's main function	Kun artikler, hvis funktionsskabelon leverer enhedens hovedfunktion
@@ -2445,6 +2451,7 @@ Remove {}	Fjern {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Fjern {} fra browseren? Kopien, der gemmes der, slettes med de ændringer, der er lavet i den; det kan ikke fortrydes.
 Remove {} library items	Fjern {} bibliotekselementer
 Remove {} old marks	Fjern {} gamle markeringer
+Removed in the target	Fjernet i målet
 Removes the definitions no page or device uses	Fjerner de definitioner, som ingen side eller enhed bruger
 Removes the list of this kind: its items are looked up in the project's list again	Fjerner listen for denne type: dens elementer søges igen i projektets liste
 Removes the mounting plane with everything mounted on it	Fjerner monteringsplanet med alt, hvad der er monteret på det
@@ -2735,6 +2742,7 @@ Semicircle	Halvcirkel
 Semicolon	Semikolon
 Send	Send
 Send backward	Flyt bagud
+Send back…	Send tilbage…
 Send to back	Placer bagerst
 Separator	Separator
 Separator text	Skilletekst
@@ -2823,6 +2831,7 @@ Shows the escape route in the lighting view	Viser flugtvejen i belysningsvisning
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Viser blændingsvurderingen (UGR) på de antagne siddepladser i rum uden observatører, hver med blik i den retning, hvor armaturerne blænder mest
 Shows the illuminance at the points of the calculation, lx	Viser belysningsstyrken i beregningspunkterne, lx
 Shows the illuminance on the working plane as bands of colour	Viser belysningsstyrken på arbejdsplanet som farvebånd
+Shows the items of the project that are newer than in this folder, to send them there	Viser de elementer i projektet, der er nyere end i denne mappe, så de kan sendes dertil
 Shows the levels beside each other, in 3D as they stand	Viser niveauerne ved siden af hinanden, i 3D som de står
 Shows the lines of equal illuminance between the bands	Viser linjerne med lige belysningsstyrke mellem båndene
 Shows the next tab of the tabs the pane in use is one of	Viser den næste fane af de faner, som det anvendte panel hører til
@@ -3028,7 +3037,9 @@ Takes the point out of the route	Fjerner punktet fra vejen
 Takes the rights of the role away, whatever other grants give	Fratager rollens rettigheder, uanset hvad andre tildelinger giver
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Vælger vejen med den laveste vægt: dens længde i gittertrin, 1,2 pr. knæk og 1,5 pr. krydset ledning. Fra: ledningerne strækkes og beholder deres hjørner.
 Takes the year of weather out of the project	Fjerner vejråret fra projektet
+Target folder	Målmappe
 Target languages	Målsprog
+Target: {}	Mål: {}
 Task area on it	Synsopgaveområde på det
 Tell me of new releases, install them when I say so	Fortæl mig om nye versioner, installer dem, når jeg siger til
 Temperature rise at the roof against the middle (IEC/TR 60890)	Temperaturstigning ved taget i forhold til midten (IEC/TR 60890)
@@ -3130,6 +3141,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Installationsfilen {} har indstillinger, som OpenECraft ikke kender: {}
 The item or its support was changed: choose the point again to put the item back on it	Elementet eller dets bærer er ændret: vælg punktet igen for at sætte elementet tilbage på det
 The items are selected and moved together	Elementerne markeres og flyttes samlet
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Elementerne skrives til denne mappe for alle, der bruger den. Fortryd tager dem ikke tilbage der.
 The items selected on the page go along with the request	De elementer, der er markeret på siden, følger med anmodningen
 The key {} cannot be written in a format.	Nøglen {} kan ikke skrives i et format.
 The labeling scheme comes from the standard {}: copy it to change it	Mærkningsskemaet kommer fra standarden {}: kopiér det for at ændre det
@@ -3295,6 +3307,7 @@ The symbol is no longer in the library	Symbolet er ikke længere i biblioteket
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Systemet oplyser ikke, hvor vinduerne er: kopiér siden med dens genvejsmenu › Kopiér til projekt.
 The tables the plugins show of the open project, up to date after every change	Tabellerne, som plugins viser for det åbne projekt, opdateret efter hver ændring
 The target languages changed meanwhile	Målsprogene er ændret i mellemtiden
+The target's state is never overwritten: synchronize the item first	Målets tilstand overskrives aldrig: synkroniser elementet først
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Klemmeartiklerne angiver ingen endeholdere eller endeplader (tekniske data End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	Teksten har en fejl: ret den på fanen Tekst for at redigere dens elementer.
 The time on the clocks of the place: drag it through the day	Klokkeslættet på stedets ure: træk det gennem dagen
@@ -3875,6 +3888,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} elementer markeret
 {} items, {} %	{} elementer, {} %
 {} library items removed	{} bibliotekselementer fjernet
+{} library items sent	{} bibliotekselementer sendt
 {} links created, {} function texts copied	{} tilknytninger oprettet, {} funktionstekster kopieret
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, et nødarmatur: mørkt, så længe nettet er der

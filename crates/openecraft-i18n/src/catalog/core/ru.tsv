@@ -131,6 +131,7 @@ An option cannot hide all pages	Опция не может скрыть все �
 Analog input module	Модуль аналоговых входов
 Analog output module	Модуль аналоговых выходов
 Analysis	Анализ
+Another program changed library items of the master library during the send: the contents before that are in {}	Другая программа изменила элементы главной библиотеки во время отправки: прежнее содержимое находится в {}
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Другая программа, в которой открыт проект, имеет в журнале операций изменения, которых ещё нет в файлах: они оставлены ей
 Another section here has this number	Другой раздел здесь уже имеет этот номер
 Antenna outlet	Антенная розетка
@@ -272,6 +273,7 @@ Cannot delete {}: {}	Не удалось удалить {}: {}
 Cannot read the DWG file: {}	Не удаётся прочитать файл DWG: {}
 Cannot read the position switch: {}	Не удаётся прочитать позиционный выключатель: {}
 Cannot read the simulation step: {}	Не удаётся прочитать шаг симуляции: {}
+Cannot remove {}: {}	Не удаётся удалить {}: {}
 Canteen, break room	Столовая, комната отдыха
 Capacitive sensor, 2-wire	Ёмкостный датчик, 2-проводный
 Capacitive sensor, 3-wire	Ёмкостный датчик, 3-проводный
@@ -1022,6 +1024,7 @@ Inverter, DC/DC converter, charge controller	Инвертор, преобраз�
 Is UTF-16: save the file as UTF-8	В кодировке UTF-16: сохраните файл в UTF-8
 Isolating and switching devices in the right places	Устройства отключения и коммутации в нужных местах
 It holds data of a newer version of OpenECraft: open the project again	Он содержит данные более новой версии OpenECraft: откройте проект снова
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Неизвестно, отправлен ли {}: папка не отвечает ({}). Это покажет следующая отправка
 Item	Элемент
 Item ID	ID позиции
 Item number {} has {} segments, the numbering scheme of its kind has {}	Номер элемента {} имеет {} сегментов, схема нумерации его вида имеет {}
@@ -1091,6 +1094,7 @@ Letters (A, B, C)	Буквы (A, B, C)
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	Буквы до IEC 81346: -K1 реле и контактор, -H1 сигнальная лампа, -V1 диод, -Y1 электромагнитный клапан
 Level sensor	Датчик уровня
 Level switch	Сигнализатор уровня
+Library items of the master library could not be put back: their former contents are in {}	Не удалось вернуть элементы главной библиотеки: их прежнее содержимое находится в {}
 Lifecycle state	Состояние жизненного цикла
 Light source	Источник света
 Lighting of the rooms (illuminance)	Освещение помещений (освещённость)
@@ -1394,7 +1398,13 @@ Not redone: {} changed {} since the undo	Не повторено: {} измен�
 Not undone: another program or user changed {} since this step	Не отменено: другая программа или другой пользователь изменили {} после этого шага
 Not undone: the project no longer holds what this step left	Не отменено: проект больше не содержит того, что оставил этот шаг
 Not undone: {} changed {} since this step	Не отменено: {} изменил {} после этого шага
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Ничего нельзя отправить: главную библиотеку не удаётся прочитать целиком, а недостающее может быть более новым состоянием ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Ничего нельзя отправить: главная библиотека {} имеет более старый формат файла, и старые программы, которые её ещё читают, прочитали бы элементы неверно. Сначала откройте и сохраните её в этой версии
+Nothing can be sent: the master library {} was written by a newer version	Ничего нельзя отправить: главная библиотека {} записана более новой версией
 Nothing required	Ничего не требуется
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Ничего не отправлено: другая программа тем временем изменила {} в основной библиотеке. Повторите попытку
+Nothing was sent: {} cannot be written ({})	Ничего не отправлено: не удаётся записать {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Ничего не отправлено: {} сейчас отправляет элементы в эту основную библиотеку ({}). Повторите попытку чуть позже
 Number of NC contacts	Число размыкающих контактов
 Number of NO contacts	Число замыкающих контактов
 Number of auxiliary functions	Число вспомогательных функций
@@ -1437,6 +1447,7 @@ Only devices are mounted on a rail	На рейку монтируются тол
 Only revisions that are not released can be submitted	Отправить можно только невыпущенные ревизии
 Only symbols of the symbol library can be scaled	Масштабировать можно только символы из библиотеки символов
 Only {}	Только {}
+Only {} of {} items were sent: {} cannot be written ({})	Отправлено только {} из {} элементов: не удаётся записать {} ({})
 Open	Открытые
 Open area	Открытая зона
 Open connection point {} ({})	Неподключённая точка подключения {} ({})
@@ -1990,6 +2001,7 @@ Selector switch SA (GB)	Переключатель SA (GB)
 Selector switch SA (GOST)	Переключатель SA (ГОСТ)
 Semiconductor components	Полупроводниковые компоненты
 Semiconductor contactor 3-pole	Полупроводниковый контактор 3-полюсный
+Sending stopped and the master library was changed: {} cannot be written ({})	Отправка остановлена, и главная библиотека изменена: не удаётся записать {} ({})
 Sensing distance	Расстояние срабатывания
 Sensing principle	Принцип обнаружения
 Sensor and measurement	Датчики и измерения
@@ -2334,6 +2346,7 @@ The middle of the device would not be on the rail	Середина устрой�
 The middle of the furniture has to lie in the floor plan of {}	Середина мебели должна лежать в плане {}
 The middle of the item would not be on its support	Середина элемента оказалась бы вне его опоры
 The middle of the task area has to lie in the floor plan of {}	Середина рабочей зоны должна лежать в плане {}
+The missing history of {} library items was added to the master library	Недостающая история элементов библиотеки ({}) добавлена в главную библиотеку
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	В списке цепей нет разъёмов (обозначения J, P, X, CN, TB): укажите компоненты, контакты которых являются подключениями платы
 The next free id is already in use	Следующий свободный идентификатор уже занят
@@ -2363,6 +2376,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Рамка листа {} взята из стандарта {}: чтобы изменить рамку проекта, удалите её из стандарта или уберите стандарт из списка
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Таблица стилей печати взята из стандарта {}: чтобы изменить таблицу проекта, удалите её из стандарта или уберите стандарт из списка
 The project cannot be written as files: {}	Проект нельзя записать в виде файлов: {}
+The project cannot send its library items to its own folder	Проект не может отправить свои элементы библиотеки в собственную папку
 The project does not open: {}	Проект не открывается: {}
 The project file {} is missing	Файл проекта {} отсутствует
 The project folder holds a backup of {}: {}	В папке проекта есть резервная копия от {}: {}
@@ -2664,6 +2678,7 @@ accepted	принят
 added	добавлено
 and {} more parts	и ещё {} изделий
 and {} more task areas	и ещё {} рабочих зон
+another sender took over the lock	другой отправитель перехватил блокировку
 auto: {} (cable {})	авто: {} (кабель {})
 auto: {} (connection class {})	авто: {} (класс соединения {})
 auto: {} (potential {})	авто: {} (потенциал {})
@@ -2788,6 +2803,9 @@ yellow	жёлтый
 {} cannot be changed	{} нельзя изменить
 {} cannot be removed	{} нельзя удалить
 {} cannot be renamed	{} нельзя переименовать
+{} cannot be sent: another item of the master library has its file {}	Не удаётся отправить {}: его файл {} занят другим элементом основной библиотеки
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	Не удаётся отправить {}: этот ключ есть у другого элемента основной библиотеки (отправьте и тот элемент или переименуйте этот)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	Не удаётся отправить {}: проект не хранит его в отдельном файле (его ключ или имя файла не уникальны)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Изменения журнала операций, противоречащие изменениям, внесённым тем временем в файлы: {}; файлы сохраняют свои значения
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Изменения журнала операций, которых ещё не было в файлах, применены повторно к файлам, которые тем временем изменила другая программа: {}
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Изменения целых полей в журнале операций нельзя применить повторно, журнал не содержит их значений: {}
@@ -2819,6 +2837,7 @@ yellow	жёлтый
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} содержит конфликт слияния git: две рабочие копии взяли один и тот же номер клиента. Прервите слияние (git merge --abort), выполните resolve_client_clash в копии одной из двух веток, сделайте коммит и выполните слияние снова (слияние, а не rebase: git pull --no-rebase); настройте драйвер слияния; выбор одной версии оставит дважды использованные ID
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} содержит неразрешённый конфликт слияния git: файл был объединён как текст. Возьмите одну версию файла (git checkout --ours или --theirs), затем настройте драйвер слияния для разделённых проектов (merge_project_file) перед повторным слиянием
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} содержит обе стороны конфликта слияния: разрешите конфликт в git, затем снова откройте проект
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} содержит прежнее содержимое {}, сохранённое прерванной отправкой: сравните их, затем удалите файл
 {} is a built-in function definition	{} – встроенное определение функции
 {} is a built-in property	{} – встроенное свойство
 {} is a built-in scheme	{} – встроенная схема
@@ -2910,6 +2929,7 @@ yellow	жёлтый
 {} unused device data records removed	Удалено неиспользуемых записей данных устройств: {}
 {} was changed by another program since it was read: open it again and repeat the changes	{} изменён другой программой после чтения: откройте его снова и повторите изменения
 {} was not applied: {}	{} не применён: {}
+{} was not sent: the master library has another state of it now	{} не отправлен: в основной библиотеке теперь другое его состояние
 {} wiring marks belong to wires that no longer exist	Отметки монтажа ({}) относятся к проводам, которых больше нет
 {} without device tag on page {}	{} без обозначения устройства на листе {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} невозможно проложить через его опорную точку {}: нет пути, который держит половину толщины от всего и изгибается с радиусом {} мм. Прокладывается без опорных точек; переместите опорную точку.
@@ -3073,6 +3093,7 @@ yellow	жёлтый
 {}: the further designation {} is not a reference designation	{}: дополнительное обозначение {} не является референсным обозначением
 {}: the further designation {} is the tag of another device	{}: дополнительное обозначение {} является обозначением другого устройства
 {}: the generator junction box {} of PV array {} does not exist	{}: генераторной соединительной коробки {} фотоэлектрического поля {} не существует
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: история не показывает, что состояние проекта получено из состояния в главной библиотеке ({}). Отправка перезапишет это состояние для всех
 {}: the labels of the two symbols differ	{}: метки двух символов различаются
 {}: the lightning protection has no earth electrode	{}: у молниезащиты нет заземлителя
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: у молниезащиты нет стен, вдоль которых она проходит: у здания нет помещений и крыш

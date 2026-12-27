@@ -272,6 +272,8 @@ pub struct Writer {
     pending: Vec<(Line, Option<Box<Line>>)>,
     /// What the take of a library sync leaves for the entries of the next save ([`Writer::note_sync`]).
     synced: Vec<Synced>,
+    /// The command of the entries of [`Writer::note_sync`].
+    pub(crate) sync_command: &'static str,
     notes: Vec<Note>,
     dropped: usize,
 }
@@ -312,6 +314,7 @@ impl Writer {
             bound: None,
             pending: Vec::new(),
             synced: Vec::new(),
+            sync_command: SYNC_COMMAND,
             notes: Vec::new(),
             dropped: 0,
         }
@@ -402,10 +405,16 @@ impl Writer {
     /// Gives this writer away for a fold beside the window and leaves one without lines of the
     /// same author in its place, until [`Writer::take_back`].
     pub fn lend(&mut self) -> Writer {
+        let rest = self.beside();
+        std::mem::replace(self, rest)
+    }
+
+    /// A writer without lines of the same front end and author, for another folder (`store::library_send`).
+    pub fn beside(&self) -> Writer {
         let mut rest = Writer::new(self.host, self.name.clone());
         (rest.record, rest.author, rest.client) = (self.record.clone(), self.author.clone(), self.client);
         (rest.wait, rest.now_ms) = (self.wait, self.now_ms);
-        std::mem::replace(self, rest)
+        rest
     }
 
     /// Puts the writer `lent` back ([`Writer::lend`]); the author set meanwhile stays.
@@ -482,7 +491,7 @@ impl Writer {
             self.named = false;
         }
         if !taken.is_empty() {
-            let line = self.line(SYNC_COMMAND.into(), taken);
+            let line = self.line(self.sync_command.into(), taken);
             self.pending.push((line, None));
             self.named = false;
         }

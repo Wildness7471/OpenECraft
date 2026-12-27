@@ -1691,8 +1691,26 @@ die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_libr
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
 
+`publish_library` (Kommandozeile, MCP und der Assistent des Editors) sendet Elemente in die andere Richtung, an die
+Stammbibliothek oder den Ordner `target`. Es listet auf, was gesendet würde, außer `dry_run` ist `false`, denn Rückgängig
+reicht nicht bis in diesen Ordner. Gesendet werden die im Projekt neueren Elemente (`newer`); eines, das die Stammbibliothek nicht
+hat (`new`), nur mit `items` (`<kind>:<key>`, durch Kommas getrennt: nur diese) oder `new`. Eines mit `uncertain` (Datum und Autor des Stands der
+Stammbibliothek) geht nur, wenn es genannt ist: Die Historien zeigen nicht, dass der Stand des Projekts aus dem jetzigen der Stammbibliothek
+entstanden ist, etwa nach einer rückgängig gemachten Synchronisierung, auch mit einer Änderung danach, oder wenn die Stammbibliothek
+keine Historie des Elements hat. Das Senden überschreibt diesen Stand für alle, und die Antwort warnt davor. Die anderen werden mit ihrem
+Fall aufgelistet und nie geschrieben, auch wenn sie genannt werden: `newer_in_master`, `both_changed`, `no_history`,
+`removed_in_master` und `removed_in_project`. Um ein auf beiden Seiten geändertes Element zu senden, übernehmen Sie das der
+Stammbibliothek mit `sync_library` und ändern das Element dann erneut, oder machen den Schritt rückgängig und nennen das Element: Das Element des Projekts folgt dann auf
+das der Stammbibliothek. Die Revisionen kommen in `history/` der Stammbibliothek, mit einem Eintrag `publish_library` im
+Namen des Absenders. Das Senden hält die Sperrdatei `journal/library.lock` im Ordner der Stammbibliothek und vergleicht unter ihr
+noch einmal: Senden zwei zugleich, wird der zweite an dem gemessen, was der erste gesendet hat. Nichts wird gesendet, solange die Historie oder die Bibliothek nicht vollständig lesbar ist oder wenn die Stammbibliothek ein
+Projekt eines anderen Dateiformats ist: Öffnen und speichern Sie sie zuerst mit dieser Version. Ein Element, das dort keinen Platz hat, wird mit dem Grund
+aufgelistet und hält die anderen nicht auf. Ein gesperrter Ordner, einer, der
+nicht geschrieben werden kann, und eine inzwischen geänderte Datei sind Fehler, und nichts wird geschrieben. Im Editor sendet ein
+Agent nur an die Stammbibliothek, die das Projekt nennt.
+
 Eine andere Norm als General hat eine eigene Stammbibliothek: `set_library_master`, `set_library_follow`,
-`sync_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
+`sync_library`, `publish_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
 fehlt). Ein Abgleich gilt für eine Norm: Er liest die Dateien in `library/<Norm>/` ihrer Stammbibliothek, kennt
 dieselben Fälle wie der von General und ändert weder die Liste noch die Anheftungen noch die Elemente einer
 anderen Norm. Seine Zeilen tragen `standard` und heißen `<Norm>:<Art>:<Schlüssel>` (`acme:title_block:Client`),

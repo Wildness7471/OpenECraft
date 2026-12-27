@@ -131,6 +131,7 @@ An option cannot hide all pages	En option kan ikke skjule alle sider
 Analog input module	Analogt indgangsmodul
 Analog output module	Analogt udgangsmodul
 Analysis	Analyse
+Another program changed library items of the master library during the send: the contents before that are in {}	Et andet program ændrede elementer i masterbiblioteket under afsendelsen: indholdet før det er i {}
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Et andet program, der har projektet åbent, har ændringer i operationsjournalen, som endnu ikke er i filerne: de overlades til det
 Another section here has this number	Et andet afsnit her har allerede dette nummer
 Antenna outlet	Antennestik
@@ -273,6 +274,7 @@ Cannot delete {}: {}	Kan ikke slette {}: {}
 Cannot read the DWG file: {}	Kan ikke læse DWG-filen: {}
 Cannot read the position switch: {}	Kan ikke læse positionsafbryderen: {}
 Cannot read the simulation step: {}	Kan ikke læse simuleringstrinnet: {}
+Cannot remove {}: {}	{} kan ikke fjernes: {}
 Canteen, break room	Kantine, pauserum
 Capacitive sensor, 2-wire	Kapacitiv sensor, 2-leder
 Capacitive sensor, 3-wire	Kapacitiv sensor, 3-leder
@@ -1023,6 +1025,7 @@ Inverter, DC/DC converter, charge controller	Inverter, DC/DC-konverter, laderegu
 Is UTF-16: save the file as UTF-8	Er UTF-16: gem filen som UTF-8
 Isolating and switching devices in the right places	Adskillelses- og koblingsudstyr de rigtige steder
 It holds data of a newer version of OpenECraft: open the project again	Den indeholder data fra en nyere version af OpenECraft: åbn projektet igen
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Det vides ikke, om {} blev sendt: mappen svarer ikke ({}). Næste afsendelse viser det
 Item	Element
 Item ID	Vare-id
 Item number {} has {} segments, the numbering scheme of its kind has {}	Elementnummer {} har {} segmenter, nummereringsskemaet for dets type har {}
@@ -1093,6 +1096,7 @@ Letters (A, B, C)	Bogstaver (A, B, C)
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	Bogstaver før IEC 81346: -K1 relæ og kontaktor, -H1 signallampe, -V1 diode, -Y1 magnetventil
 Level sensor	Niveausensor
 Level switch	Niveauafbryder
+Library items of the master library could not be put back: their former contents are in {}	Elementer i masterbiblioteket kunne ikke sættes tilbage: deres tidligere indhold er i {}
 Lifecycle state	Livscyklusstatus
 Light source	Lyskilde
 Lighting of the rooms (illuminance)	Rummenes belysning (belysningsstyrke)
@@ -1395,7 +1399,13 @@ Not redone: another program or user changed {} since the undo	Ikke gentaget: et 
 Not redone: {} changed {} since the undo	Ikke gentaget: {} har ændret {} siden fortrydelsen
 Not undone: another program or user changed {} since this step	Ikke fortrudt: et andet program eller en anden bruger har ændret {} siden dette trin
 Not undone: {} changed {} since this step	Ikke fortrudt: {} har ændret {} siden dette trin
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Intet kan sendes: masterbiblioteket kan ikke læses helt, og det, der mangler, kan være en nyere tilstand ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Intet kan sendes: masterbiblioteket {} har et ældre filformat, og ældre programmer, der stadig læser det, ville læse elementerne forkert. Åbn og gem det først med denne version
+Nothing can be sent: the master library {} was written by a newer version	Intet kan sendes: masterbiblioteket {} er skrevet af en nyere version
 Nothing required	Intet krævet
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Intet blev sendt: et andet program har imens ændret {} i hovedbiblioteket. Prøv igen
+Nothing was sent: {} cannot be written ({})	Intet blev sendt: {} kan ikke skrives ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Intet blev sendt: {} sender bibliotekselementer til dette hovedbibliotek lige nu ({}). Prøv igen om et øjeblik
 Number of NC contacts	Antal brydekontakter
 Number of NO contacts	Antal sluttekontakter
 Number of auxiliary functions	Antal hjælpefunktioner
@@ -1438,6 +1448,7 @@ Only devices are mounted on a rail	Kun apparater monteres på en skinne
 Only revisions that are not released can be submitted	Kun revisioner, der ikke er frigivet, kan sendes
 Only symbols of the symbol library can be scaled	Kun symboler i symbolbiblioteket kan skaleres
 Only {}	Kun {}
+Only {} of {} items were sent: {} cannot be written ({})	Kun {} af {} elementer blev sendt: {} kan ikke skrives ({})
 Open	Åben
 Open area	Antipanikområde
 Open connection point {} ({})	Åbent tilslutningspunkt {} ({})
@@ -1992,6 +2003,7 @@ Selector switch SA (GB)	Vælgerafbryder SA (GB)
 Selector switch SA (GOST)	Vælgerafbryder SA (GOST)
 Semiconductor components	Halvlederkomponenter
 Semiconductor contactor 3-pole	Halvlederkontaktor 3-polet
+Sending stopped and the master library was changed: {} cannot be written ({})	Afsendelsen stoppede, og masterbiblioteket blev ændret: {} kan ikke skrives ({})
 Sensing distance	Koblingsafstand
 Sensing principle	Registreringsprincip
 Sensor and measurement	Sensorer og måling
@@ -2336,6 +2348,7 @@ The middle of the device would not be on the rail	Midten af apparatet ville ikke
 The middle of the furniture has to lie in the floor plan of {}	Møblets midte skal ligge i plantegningen for {}
 The middle of the item would not be on its support	Midten af elementet ville ikke ligge på dets underlag
 The middle of the task area has to lie in the floor plan of {}	Synsopgaveområdets midte skal ligge i plantegningen for {}
+The missing history of {} library items was added to the master library	Den manglende historik for {} bibliotekselementer blev føjet til masterbiblioteket
 The netlist has no component {} with connected pins	Netlisten har ingen komponent {} med tilsluttede ben
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Netlisten har ingen stik (referencer J, P, X, CN, TB): angiv de komponenter, hvis ben er printkortets tilslutninger
 The next free id is already in use	Det næste ledige id er allerede i brug
@@ -2365,6 +2378,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Plotrammen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Plotstiltabellen kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The project cannot be written as files: {}	Projektet kan ikke skrives som filer: {}
+The project cannot send its library items to its own folder	Projektet kan ikke sende sine bibliotekselementer til sin egen mappe
 The project does not open: {}	Projektet kan ikke åbnes: {}
 The project file {} is missing	Projektfilen {} mangler
 The project folder holds a backup of {}: {}	Projektmappen indeholder en sikkerhedskopi fra {}: {}
@@ -2665,6 +2679,7 @@ accepted	accepteret
 added	tilføjet
 and {} more parts	og {} flere artikler
 and {} more task areas	og {} flere synsopgaveområder
+another sender took over the lock	en anden afsender overtog låsen
 auto: {} (cable {})	auto: {} (kabel {})
 auto: {} (connection class {})	auto: {} (forbindelsesklasse {})
 auto: {} (potential {})	auto: {} (potentiale {})
@@ -2789,6 +2804,9 @@ yellow	gul
 {} cannot be changed	{} kan ikke ændres
 {} cannot be removed	{} kan ikke fjernes
 {} cannot be renamed	{} kan ikke omdøbes
+{} cannot be sent: another item of the master library has its file {}	{} kan ikke sendes: et andet element i hovedbiblioteket har dets fil {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} kan ikke sendes: et andet element i hovedbiblioteket har denne nøgle (send også det element, eller omdøb dette)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} kan ikke sendes: projektet har det ikke i en fil for sig (dets nøgle eller filnavn er ikke entydigt)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} ændringer i operationsjournalen er i konflikt med ændringer, der i mellemtiden er foretaget i filerne: filerne beholder deres værdier
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} ændringer i operationsjournalen var endnu ikke i filerne: de er anvendt igen på de filer, som et andet program har ændret siden
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} ændringer af hele felter i operationsjournalen kan ikke anvendes igen: journalen indeholder ikke deres værdier
@@ -2821,6 +2839,7 @@ yellow	gul
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} indeholder en flettekonflikt fra git: to arbejdskopier tog det samme klientnummer. Afbryd fletningen (git merge --abort), kør resolve_client_clash i en kopi af en af de to grene, commit og flet igen (en fletning, ikke en rebase: git pull --no-rebase); opsæt flettedriveren; at tage én version ville beholde ID'er brugt to gange
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} indeholder en uløst flettekonflikt fra git: filen blev flettet som tekst. Tag én version af filen (git checkout --ours eller --theirs), og sæt derefter flettedriveren til opdelte projekter op (merge_project_file), før du fletter igen
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} indeholder begge sider af en flettekonflikt: løs konflikten i git, og åbn derefter projektet igen
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} indeholder det tidligere indhold af {}, gemt af en afbrudt afsendelse: sammenlign dem, og fjern derefter filen
 {} is a built-in function definition	{} er en indbygget funktionsdefinition
 {} is a built-in property	{} er en indbygget egenskab
 {} is a built-in scheme	{} er et indbygget skema
@@ -2913,6 +2932,7 @@ yellow	gul
 {} unused device data records removed	{} ubrugte enhedsdataposter fjernet
 {} was changed by another program since it was read: open it again and repeat the changes	{} er ændret af et andet program, siden det blev læst: åbn det igen, og gentag ændringerne
 {} was not applied: {}	{} blev ikke anvendt: {}
+{} was not sent: the master library has another state of it now	{} blev ikke sendt: hovedbiblioteket har nu en anden tilstand af det
 {} wiring marks belong to wires that no longer exist	{} ledningsføringsmarkeringer hører til ledninger, der ikke længere findes
 {} without device tag on page {}	{} uden enhedsmærkning på side {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} kan ikke føres gennem sit støttepunkt {}: ingen vej, der holder halvdelen af tykkelsen fri af alt og bøjer med radius {} mm. Den føres uden sine støttepunkter; flyt støttepunktet.
@@ -3076,6 +3096,7 @@ yellow	gul
 {}: the further designation {} is not a reference designation	{}: den yderligere betegnelse {} er ikke en referencebetegnelse
 {}: the further designation {} is the tag of another device	{}: den yderligere betegnelse {} er mærkningen af en anden enhed
 {}: the generator junction box {} of PV array {} does not exist	{}: generatortilslutningsboksen {} for solcellefelt {} findes ikke
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: historikken viser ikke, at projektets tilstand er lavet ud fra den i masterbiblioteket ({}). Afsendelsen overskriver den tilstand for alle
 {}: the labels of the two symbols differ	{}: de to symbolers etiketter er forskellige
 {}: the lightning protection has no earth electrode	{}: lynbeskyttelsen har ingen jordelektrode
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: lynbeskyttelsen har ingen vægge at løbe langs: bygningen har ingen rum eller tage

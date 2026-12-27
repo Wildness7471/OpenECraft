@@ -492,6 +492,7 @@ Choose the building.	Alegeți clădirea.
 Choose the symbol to draw instead	Alegeți simbolul care se desenează în loc
 Choose the symbol to replace	Alegeți simbolul de înlocuit
 Chooses the pages whose structure starts with this	Alege paginile a căror structură începe cu aceasta
+Chosen: the item is written into the target with its revisions	Ales: elementul este scris în destinație cu reviziile sale
 Circle	Cerc
 Circuits of a generic manifold	Circuitele unui distribuitor generic
 Circuits of the schematic	Circuitele schemei
@@ -977,6 +978,7 @@ Each example builds on the one before and shows more of the features.	Fiecare ex
 Each point-to-point connection can belong to a harness	Fiecare conexiune punct la punct poate aparține unui cablaj
 Each request can still be taken back with one undo or Restore	Fiecare cerere poate fi în continuare anulată cu o singură anulare sau cu Restaurare
 Earlier in the order of the pages	Mai devreme în ordinea paginilor
+Earlier state of the target	Stare anterioară a destinației
 Earth electrodes	Prize de pământ
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Prizele de pământ ale unei clădiri (de fundație și inelare, electrozi verticali plasați cu clic în planul de situație) și protecția ei contra trăsnetului cu tijele de captare plasate cu clic pe acoperișuri
 Earth fault	Punere la pământ
@@ -1820,6 +1822,8 @@ New title block	Indicator nou
 New token	Token nou
 New zone	Zonă nouă
 New, empty placement scheme	Schemă de plasare nouă, goală
+Newer in the project	Mai nou în proiect
+Newer in the target	Mai nou în destinație
 Newer version: {}	Versiune mai nouă: {}
 Next free contact numbers on this device	Următoarele numere de contact libere ale acestui dispozitiv
 Next handle of the layout item being moved or placed	Următorul punct de prindere al elementului de amplasare mutat sau plasat
@@ -1940,6 +1944,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nimic din proiect nu face referire la aceste elemente, dar sunt folosite manual sau înlocuiesc un element încorporat.
 Nothing is measured here	Aici nu se măsoară nimic
 Nothing left in this list.	Nu a mai rămas nimic în această listă.
+Nothing to send: the target has every library item of the project as it is.	Nimic de trimis: destinația are fiecare element de bibliotecă al proiectului așa cum este.
 Nothing to show	Nimic de afișat
 Nothing to show.	Nimic de afișat.
 Number contacts automatically (13/14, 21/22 …)	Numerotare automată a contactelor (13/14, 21/22 …)
@@ -1979,6 +1984,7 @@ Only a join has separators	Doar un join are separatori
 Only a project folder (.oecproj) has a project ID	Doar un dosar de proiect (.oecproj) are un ID de proiect
 Only devices on the current page	Numai dispozitivele de pe pagina curentă
 Only frames no page uses can be deleted	Pot fi șterse doar chenarele pe care nu le folosește nicio pagină
+Only in the project	Numai în proiect
 Only messages of the current page	Numai mesajele paginii curente
 Only on pages of these types (none ticked: on all)	Doar pe paginile acestor tipuri (niciunul bifat: pe toate)
 Only parts whose function template provides the device's main function	Doar articolele al căror șablon de funcție oferă funcția principală a dispozitivului
@@ -2445,6 +2451,7 @@ Remove {}	Elimină {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eliminați {} din browser? Copia păstrată acolo este ștearsă împreună cu modificările făcute în ea; acțiunea nu poate fi anulată.
 Remove {} library items	Elimină {} elemente de bibliotecă
 Remove {} old marks	Eliminare {} marcaje vechi
+Removed in the target	Eliminat în destinație
 Removes the definitions no page or device uses	Elimină definițiile pe care nu le folosește nicio pagină și niciun dispozitiv
 Removes the list of this kind: its items are looked up in the project's list again	Elimină lista acestui tip: elementele lui sunt căutate din nou în lista proiectului
 Removes the mounting plane with everything mounted on it	Elimină planul de montaj cu tot ce este montat pe el
@@ -2735,6 +2742,7 @@ Semicircle	Semicerc
 Semicolon	Punct și virgulă
 Send	Trimite
 Send backward	Trimite mai în spate
+Send back…	Trimite înapoi…
 Send to back	Trimite în spate
 Separator	Separator
 Separator text	Text separator
@@ -2823,6 +2831,7 @@ Shows the escape route in the lighting view	Afișează calea de evacuare în viz
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Afișează indicele de orbire (UGR) la locurile presupuse ale încăperilor fără observatori, fiecare privind în direcția în care corpurile de iluminat orbesc cel mai tare
 Shows the illuminance at the points of the calculation, lx	Afișează iluminarea în punctele calculului, lx
 Shows the illuminance on the working plane as bands of colour	Afișează iluminarea pe planul util sub formă de benzi de culoare
+Shows the items of the project that are newer than in this folder, to send them there	Arată elementele proiectului mai noi decât în acest folder, pentru a le trimite acolo
 Shows the levels beside each other, in 3D as they stand	Afișează nivelurile unul lângă altul, în 3D așa cum sunt dispuse
 Shows the lines of equal illuminance between the bands	Afișează liniile de iluminare egală dintre benzi
 Shows the next tab of the tabs the pane in use is one of	Afișează fila următoare dintre filele din care face parte panoul folosit
@@ -3028,7 +3037,9 @@ Takes the point out of the route	Elimină punctul de pe cale
 Takes the rights of the role away, whatever other grants give	Retrage drepturile rolului, indiferent de ce acordă alte atribuiri
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Alege drumul cu cea mai mică pondere: lungimea în pași de grilă, 1,2 pe cot și 1,5 pe fir încrucișat. Dezactivat: firele se întind și își păstrează colțurile.
 Takes the year of weather out of the project	Elimină anul meteorologic din proiect
+Target folder	Folder de destinație
 Target languages	Limbi țintă
+Target: {}	Destinație: {}
 Task area on it	Zonă de lucru pe el
 Tell me of new releases, install them when I say so	Anunță-mă de versiunile noi, instalează-le când decid eu
 Temperature rise at the roof against the middle (IEC/TR 60890)	Creșterea temperaturii la plafon față de mijloc (IEC/TR 60890)
@@ -3130,6 +3141,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Fișierul de instalare {} are setări pe care OpenECraft nu le cunoaște: {}
 The item or its support was changed: choose the point again to put the item back on it	Elementul sau suportul său a fost modificat: alegeți din nou punctul pentru a repune elementul pe el
 The items are selected and moved together	Elementele se selectează și se mută împreună
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Elementele sunt scrise în acest folder pentru toți cei care îl folosesc. Anularea nu le retrage de acolo.
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
 The labeling scheme comes from the standard {}: copy it to change it	Schema de marcare provine din standardul {}: copiați-o pentru a o modifica
@@ -3294,6 +3306,7 @@ The symbol is no longer in the library	Simbolul nu mai este în bibliotecă
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Sistemul nu spune unde sunt ferestrele: copiați pagina din meniul ei contextual › Copiere în proiect.
 The tables the plugins show of the open project, up to date after every change	Tabelele pe care pluginurile le arată despre proiectul deschis, actualizate după fiecare modificare
 The target languages changed meanwhile	Limbile țintă s-au schimbat între timp
+The target's state is never overwritten: synchronize the item first	Starea destinației nu este suprascrisă niciodată: sincronizați mai întâi elementul
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Articolele de bornă nu indică opritoare de capăt sau plăci de capăt (date tehnice End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	Textul are o eroare: corectați-o în fila Text pentru a-i edita elementele.
 The time on the clocks of the place: drag it through the day	Ora de pe ceasurile locului: trageți-o de-a lungul zilei
@@ -3874,6 +3887,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} elemente selectate
 {} items, {} %	{} elemente, {} %
 {} library items removed	{} elemente de bibliotecă eliminate
+{} library items sent	{} elemente de bibliotecă trimise
 {} links created, {} function texts copied	{} legături create, {} texte de funcție copiate
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, un corp de iluminat de siguranță: stins cât timp există rețeaua

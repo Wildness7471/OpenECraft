@@ -25,6 +25,7 @@ pub mod integrity;
 pub mod journal;
 pub mod layout;
 pub mod lease;
+pub mod library_send;
 pub mod library_sync;
 pub mod local;
 pub mod library_watch;

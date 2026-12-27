@@ -497,6 +497,7 @@ Choose the building.	Binayı seçin.
 Choose the symbol to draw instead	Yerine çizilecek sembolü seçin
 Choose the symbol to replace	Değiştirilecek sembolü seçin
 Chooses the pages whose structure starts with this	Yapısı bununla başlayan sayfaları seçer
+Chosen: the item is written into the target with its revisions	Seçildi: öğe, revizyonlarıyla birlikte hedefe yazılır
 Circle	Daire
 Circuits of a generic manifold	Genel bir kollektörün devreleri
 Circuits of the schematic	Şemanın devreleri
@@ -985,6 +986,7 @@ Each example builds on the one before and shows more of the features.	Her örnek
 Each point-to-point connection can belong to a harness	Her noktadan noktaya bağlantı bir kablo demetine ait olabilir
 Each request can still be taken back with one undo or Restore	Her istek yine de tek bir geri alma veya Geri yükle ile geri alınabilir
 Earlier in the order of the pages	Sayfa sırasında daha önce
+Earlier state of the target	Hedefin önceki durumu
 Earth electrodes	Topraklama elektrotları
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Bir binanın topraklama elektrotları (temel ve halka topraklama, vaziyet planına tıklanan kazıklar) ve çatılarına tıklanarak yerleştirilen paratoner çubuklarıyla yıldırımdan korunması
 Earth fault	Toprak arızası
@@ -1831,6 +1833,8 @@ New title block	Yeni antet
 New token	Yeni belirteç
 New zone	Yeni bölge
 New, empty placement scheme	Yeni, boş yerleştirme şeması
+Newer in the project	Projede daha yeni
+Newer in the target	Hedefte daha yeni
 Newer version: {}	Daha yeni sürüm: {}
 Next free contact numbers on this device	Bu cihazdaki sonraki boş kontak numaraları
 Next handle of the layout item being moved or placed	Taşınan veya yerleştirilen yerleşim öğesinin sonraki tutma noktası
@@ -1951,6 +1955,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Projede hiçbir şey bu öğelere başvurmuyor, ancak elle kullanılıyorlar veya yerleşik bir öğenin yerini alıyorlar.
 Nothing is measured here	Burada hiçbir şey ölçülmüyor
 Nothing left in this list.	Bu listede bir şey kalmadı.
+Nothing to send: the target has every library item of the project as it is.	Gönderilecek bir şey yok: hedefte projenin her kütüphane öğesi olduğu gibi var.
 Nothing to show	Gösterilecek bir şey yok
 Nothing to show.	Gösterilecek bir şey yok.
 Number contacts automatically (13/14, 21/22 …)	Kontakları otomatik numaralandır (13/14, 21/22 …)
@@ -1990,6 +1995,7 @@ Only a join has separators	Yalnızca join ayırıcı içerir
 Only a project folder (.oecproj) has a project ID	Yalnızca bir proje klasörünün (.oecproj) proje kimliği vardır
 Only devices on the current page	Yalnızca geçerli sayfadaki cihazlar
 Only frames no page uses can be deleted	Yalnızca hiçbir sayfanın kullanmadığı çerçeveler silinebilir
+Only in the project	Yalnızca projede
 Only messages of the current page	Yalnızca geçerli sayfanın mesajları
 Only on pages of these types (none ticked: on all)	Yalnızca bu türdeki sayfalarda (hiçbiri işaretli değil: tümünde)
 Only parts whose function template provides the device's main function	Yalnızca fonksiyon şablonu cihazın ana fonksiyonunu sağlayan parçalar
@@ -2458,6 +2464,7 @@ Remove {}	{} kaldır
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	{} tarayıcıdan kaldırılsın mı? Orada saklanan kopya, üzerinde yapılan değişikliklerle birlikte silinir; bu işlem geri alınamaz.
 Remove {} library items	{} kitaplık öğesini kaldır
 Remove {} old marks	{} eski işareti kaldır
+Removed in the target	Hedefte kaldırıldı
 Removes the definitions no page or device uses	Hiçbir sayfanın veya cihazın kullanmadığı tanımları kaldırır
 Removes the list of this kind: its items are looked up in the project's list again	Bu türün listesini kaldırır: öğeleri yeniden projenin listesinde aranır
 Removes the mounting plane with everything mounted on it	Montaj düzlemini üzerine monte edilen her şeyle birlikte kaldırır
@@ -2749,6 +2756,7 @@ Semicircle	Yarım daire
 Semicolon	Noktalı virgül
 Send	Gönder
 Send backward	Bir arkaya gönder
+Send back…	Geri gönder…
 Send to back	Arkaya gönder
 Separator	Ayırıcı
 Separator text	Ayırıcı metin
@@ -2837,6 +2845,7 @@ Shows the escape route in the lighting view	Kaçış yolunu aydınlatma görün�
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Gözlemcisi olmayan odaların varsayılan oturma yerlerinde kamaşma değerlendirmesini (UGR) gösterir; her biri armatürlerin en çok kamaştırdığı yöne bakar
 Shows the illuminance at the points of the calculation, lx	Hesaplama noktalarındaki aydınlık şiddetini gösterir, lx
 Shows the illuminance on the working plane as bands of colour	Çalışma düzlemindeki aydınlık şiddetini renk bantları olarak gösterir
+Shows the items of the project that are newer than in this folder, to send them there	Projenin bu klasördekinden daha yeni olan öğelerini, oraya göndermek için gösterir
 Shows the levels beside each other, in 3D as they stand	Seviyeleri yan yana, 3B olarak durdukları gibi gösterir
 Shows the lines of equal illuminance between the bands	Bantlar arasında eşit aydınlık şiddeti çizgilerini gösterir
 Shows the next tab of the tabs the pane in use is one of	Kullanılan panelin ait olduğu sekmelerin bir sonrakini gösterir
@@ -3042,7 +3051,9 @@ Takes the point out of the route	Noktayı yoldan çıkarır
 Takes the rights of the role away, whatever other grants give	Diğer atamalar ne verirse versin rolün haklarını geri alır
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	En düşük ağırlıklı yolu seçer: ızgara adımı cinsinden uzunluğu, büküm başına 1,2 ve kesişilen tel başına 1,5. Kapalı: teller uzar ve köşelerini korur.
 Takes the year of weather out of the project	Hava durumu yılını projeden çıkarır
+Target folder	Hedef klasör
 Target languages	Hedef diller
+Target: {}	Hedef: {}
 Task area on it	Üzerinde görev alanı
 Tell me of new releases, install them when I say so	Yeni sürümleri bildir, ben söyleyince yükle
 Temperature rise at the roof against the middle (IEC/TR 60890)	Tavandaki sıcaklık artışı, ortaya göre (IEC/TR 60890)
@@ -3145,6 +3156,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Kurulum dosyası {} OpenECraft'ın tanımadığı ayarlar içeriyor: {}
 The item or its support was changed: choose the point again to put the item back on it	Öğe veya taşıyıcısı değiştirildi: öğeyi yeniden üzerine koymak için noktayı tekrar seçin
 The items are selected and moved together	Öğeler birlikte seçilir ve taşınır
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Öğeler, bu klasörü kullanan herkes için buraya yazılır. Geri alma onları oradan geri almaz.
 The items selected on the page go along with the request	Sayfada seçili öğeler istekle birlikte gönderilir
 The key {} cannot be written in a format.	{} anahtarı bir biçimde yazılamaz.
 The labeling scheme comes from the standard {}: copy it to change it	Etiketleme şeması {} standardından geliyor: değiştirmek için kopyalayın
@@ -3311,6 +3323,7 @@ The symbol is no longer in the library	Sembol artık kütüphanede değil
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Sistem pencerelerin nerede olduğunu bildirmiyor: sayfayı sağ tık menüsünden › Projeye kopyala ile kopyalayın.
 The tables the plugins show of the open project, up to date after every change	Eklentilerin açık projeden gösterdiği tablolar, her değişiklikten sonra güncel
 The target languages changed meanwhile	Hedef diller bu arada değişti
+The target's state is never overwritten: synchronize the item first	Hedefin durumunun üzerine asla yazılmaz: önce öğeyi eşitleyin
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Klemens parçaları klemens stoperi veya uç kapağı belirtmiyor (End bracket, End plate teknik verileri).
 The text has an error: correct it on the Text tab to edit its elements.	Metinde bir hata var: öğelerini düzenlemek için Metin sekmesinde düzeltin.
 The time on the clocks of the place: drag it through the day	Yerin saatlerindeki zaman: gün boyunca sürükleyin
@@ -3893,6 +3906,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} öğe seçildi
 {} items, {} %	{} öğe, %{}
 {} library items removed	{} kitaplık öğesi kaldırıldı
+{} library items sent	{} kütüphane öğesi gönderildi
 {} links created, {} function texts copied	{} ilişki oluşturuldu, {} fonksiyon metni kopyalandı
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, bir acil armatür: şebeke varken karanlık

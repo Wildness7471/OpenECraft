@@ -49,6 +49,8 @@ pub struct Side {
     pub files: Files,
     /// The items kept at this side's revision ([`Case::Pinned`]), by kind and ID.
     pub pinned: BTreeSet<(String, String)>,
+    /// Why a folder of the library files could not be listed: its items are missing here.
+    pub unlisted: Option<String>,
 }
 
 impl Side {
@@ -379,7 +381,7 @@ pub fn apply(prj: &Project, ours: &Side, theirs: &Side, plan: &SyncPlan, chosen:
 }
 
 /// What the save that writes the take of `row` records.
-fn synced(ours: &Side, theirs: &Side, row: &Row) -> Synced {
+pub(super) fn synced(ours: &Side, theirs: &Side, row: &Row) -> Synced {
     let id = row.id().to_string();
     let known: BTreeSet<(&str, u64)> = ours.history.revisions(&row.kind, &id).iter().map(|r| (r.copy.as_str(), r.seq)).collect();
     let copied = row.source_id.as_ref().map(|sid| theirs.history.revisions(&row.kind, sid)).unwrap_or_default();
@@ -481,8 +483,15 @@ pub fn side_of(fs: &dyn FileSystem, dir: &Path, standard: &str) -> Result<Side, 
     storage::refuse_links(fs, dir, [format!("{}/{standard}", library::DIR).as_str()])?;
     // Only its own folder: a master is read once for each standard.
     let mut stack = vec![dir.join(library::DIR).join(standard)];
+    let mut unlisted = None;
     while let Some(at) = stack.pop() {
-        for entry in fs.list(&at).unwrap_or_default() {
+        let entries = fs.list(&at).unwrap_or_else(|e| {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                unlisted = Some(tr_fmt!("Cannot read {}: {}", at.display(), openecraft_i18n::io_error(&e)));
+            }
+            Vec::new()
+        });
+        for entry in entries {
             if entry.stat.is_dir {
                 stack.push(entry.path);
                 continue;
@@ -502,7 +511,7 @@ pub fn side_of(fs: &dyn FileSystem, dir: &Path, standard: &str) -> Result<Side, 
         }
     }
     let items = library::items_of(&files)?.items;
-    Ok(Side { standard: standard.into(), items, history: history::library(fs, dir), times, files, pinned: BTreeSet::new() })
+    Ok(Side { standard: standard.into(), items, history: history::library(fs, dir), times, files, pinned: BTreeSet::new(), unlisted })
 }
 
 /// The folder of a source given as a folder or as a file in it (a manifest).

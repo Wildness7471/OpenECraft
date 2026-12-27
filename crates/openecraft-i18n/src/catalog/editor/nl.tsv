@@ -492,6 +492,7 @@ Choose the building.	Kies het gebouw.
 Choose the symbol to draw instead	Kies het symbool dat in plaats daarvan wordt getekend
 Choose the symbol to replace	Kies het symbool dat wordt vervangen
 Chooses the pages whose structure starts with this	Kiest de pagina's waarvan de structuur hiermee begint
+Chosen: the item is written into the target with its revisions	Gekozen: het item wordt met zijn revisies naar het doel geschreven
 Circle	Cirkel
 Circuits of a generic manifold	Groepen van een generieke verdeler
 Circuits of the schematic	Stroomkringen van het schema
@@ -977,6 +978,7 @@ Each example builds on the one before and shows more of the features.	Elk voorbe
 Each point-to-point connection can belong to a harness	Elke punt-tot-puntverbinding kan bij een kabelboom horen
 Each request can still be taken back with one undo or Restore	Elke aanvraag kan nog steeds met één keer ongedaan maken of Herstellen worden teruggedraaid
 Earlier in the order of the pages	Eerder in de volgorde van de pagina's
+Earlier state of the target	Eerdere toestand van het doel
 Earth electrodes	Aardelektroden
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Aardelektroden van een gebouw (funderings- en ringaarde, aardpennen met een klik in de situatietekening) en zijn bliksembeveiliging met de opvangstaven die met een klik op de daken worden geplaatst
 Earth fault	Aardsluiting
@@ -1820,6 +1822,8 @@ New title block	Nieuw titelblok
 New token	Nieuw token
 New zone	Nieuwe zone
 New, empty placement scheme	Nieuw, leeg plaatsingsschema
+Newer in the project	Nieuwer in het project
+Newer in the target	Nieuwer in het doel
 Newer version: {}	Nieuwere versie: {}
 Next free contact numbers on this device	Volgende vrije contactnummers op dit apparaat
 Next handle of the layout item being moved or placed	Volgend grijppunt van het lay-outelement dat wordt verplaatst of geplaatst
@@ -1940,6 +1944,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Niets in het project verwijst naar deze items, maar ze worden met de hand gebruikt of vervangen een ingebouwd item.
 Nothing is measured here	Hier wordt niets gemeten
 Nothing left in this list.	Niets meer in deze lijst.
+Nothing to send: the target has every library item of the project as it is.	Niets te verzenden: het doel heeft elk bibliotheekitem van het project zoals het is.
 Nothing to show	Niets weer te geven
 Nothing to show.	Niets om weer te geven.
 Number contacts automatically (13/14, 21/22 …)	Contacten automatisch nummeren (13/14, 21/22 …)
@@ -1979,6 +1984,7 @@ Only a join has separators	Alleen een join heeft scheidingstekens
 Only a project folder (.oecproj) has a project ID	Alleen een projectmap (.oecproj) heeft een project-ID
 Only devices on the current page	Alleen apparaten op de huidige pagina
 Only frames no page uses can be deleted	Alleen kaders die door geen enkele pagina worden gebruikt, kunnen worden verwijderd
+Only in the project	Alleen in het project
 Only messages of the current page	Alleen meldingen van de huidige pagina
 Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze typen (geen aangevinkt: op alle)
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
@@ -2445,6 +2451,7 @@ Remove {}	{} verwijderen
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	{} uit de browser verwijderen? De kopie die daar wordt bewaard, wordt verwijderd met de wijzigingen erin; dit kan niet ongedaan worden gemaakt.
 Remove {} library items	{} bibliotheekitems verwijderen
 Remove {} old marks	{} oude markeringen verwijderen
+Removed in the target	Verwijderd in het doel
 Removes the definitions no page or device uses	Verwijdert de definities die door geen enkele pagina of geen enkel apparaat worden gebruikt
 Removes the list of this kind: its items are looked up in the project's list again	Verwijdert de lijst van deze soort: de items worden weer in de lijst van het project gezocht
 Removes the mounting plane with everything mounted on it	Verwijdert het montagevlak met alles wat erop gemonteerd is
@@ -2735,6 +2742,7 @@ Semicircle	Halve cirkel
 Semicolon	Puntkomma
 Send	Verzenden
 Send backward	Naar achteren
+Send back…	Terugzenden…
 Send to back	Naar achtergrond
 Separator	Afscheider
 Separator text	Scheidingstekst
@@ -2823,6 +2831,7 @@ Shows the escape route in the lighting view	Toont de vluchtroute in de verlichti
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Toont de verblindingswaarde (UGR) op de aangenomen zitplaatsen van de ruimtes zonder waarnemers, elk kijkend in de richting waarin de armaturen het meest verblinden
 Shows the illuminance at the points of the calculation, lx	Toont de verlichtingssterkte in de punten van de berekening, lx
 Shows the illuminance on the working plane as bands of colour	Toont de verlichtingssterkte op het werkvlak als kleurbanden
+Shows the items of the project that are newer than in this folder, to send them there	Toont de items van het project die nieuwer zijn dan in deze map, om ze daarheen te verzenden
 Shows the levels beside each other, in 3D as they stand	Toont de niveaus naast elkaar, in 3D zoals ze staan
 Shows the lines of equal illuminance between the bands	Toont de lijnen van gelijke verlichtingssterkte tussen de banden
 Shows the next tab of the tabs the pane in use is one of	Toont het volgende tabblad van de tabbladen waartoe het gebruikte paneel behoort
@@ -3028,7 +3037,9 @@ Takes the point out of the route	Haalt het punt uit de route
 Takes the rights of the role away, whatever other grants give	Ontneemt de rechten van de rol, ongeacht wat andere toekenningen geven
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Neemt de weg met het laagste gewicht: de lengte in rasterstappen, 1,2 per bocht en 1,5 per gekruiste draad. Uit: de draden rekken op en houden hun hoeken.
 Takes the year of weather out of the project	Haalt het weerjaar uit het project
+Target folder	Doelmap
 Target languages	Doeltalen
+Target: {}	Doel: {}
 Task area on it	Taakgebied erop
 Tell me of new releases, install them when I say so	Nieuwe versies melden, installeren wanneer ik dat zeg
 Temperature rise at the roof against the middle (IEC/TR 60890)	Temperatuurstijging bij het dak ten opzichte van het midden (IEC/TR 60890)
@@ -3130,6 +3141,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Het installatiebestand {} bevat instellingen die OpenECraft niet kent: {}
 The item or its support was changed: choose the point again to put the item back on it	Het element of zijn drager is gewijzigd: kies het punt opnieuw om het element er weer op te zetten
 The items are selected and moved together	De elementen worden samen geselecteerd en verplaatst
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	De items worden in deze map geschreven voor iedereen die haar gebruikt. Ongedaan maken neemt ze daar niet terug.
 The items selected on the page go along with the request	De op de pagina geselecteerde elementen gaan mee met de aanvraag
 The key {} cannot be written in a format.	De sleutel {} kan niet in een indeling worden geschreven.
 The labeling scheme comes from the standard {}: copy it to change it	Het markeringsschema komt uit norm {}: kopieer het om het te wijzigen
@@ -3295,6 +3307,7 @@ The symbol is no longer in the library	Het symbool staat niet meer in de bibliot
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Het systeem geeft niet door waar de vensters zijn: kopieer de pagina via haar contextmenu › Naar project kopiëren.
 The tables the plugins show of the open project, up to date after every change	De tabellen die de plug-ins van het geopende project tonen, actueel na elke wijziging
 The target languages changed meanwhile	De doeltalen zijn intussen gewijzigd
+The target's state is never overwritten: synchronize the item first	De toestand van het doel wordt nooit overschreven: synchroniseer het item eerst
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	De klemartikelen noemen geen eindsteunen of afdekplaten (technische gegevens End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	De tekst bevat een fout: corrigeer die op het tabblad Tekst om de elementen te bewerken.
 The time on the clocks of the place: drag it through the day	De tijd op de klokken van de plaats: sleep hem door de dag
@@ -3875,6 +3888,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} elementen geselecteerd
 {} items, {} %	{} elementen, {} %
 {} library items removed	{} bibliotheekitems verwijderd
+{} library items sent	{} bibliotheekitems verzonden
 {} links created, {} function texts copied	{} koppelingen gemaakt, {} functieteksten gekopieerd
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, een noodarmatuur: donker zolang het net er is

@@ -492,6 +492,7 @@ Choose the building.	Escolha o edifício.
 Choose the symbol to draw instead	Escolha o símbolo a desenhar no lugar
 Choose the symbol to replace	Escolha o símbolo a substituir
 Chooses the pages whose structure starts with this	Escolhe as páginas cuja estrutura começa com isto
+Chosen: the item is written into the target with its revisions	Escolhido: o item é gravado no destino com suas revisões
 Circle	Círculo
 Circuits of a generic manifold	Circuitos de um coletor genérico
 Circuits of the schematic	Circuitos do esquema
@@ -977,6 +978,7 @@ Each example builds on the one before and shows more of the features.	Cada exemp
 Each point-to-point connection can belong to a harness	Cada conexão ponto a ponto pode pertencer a um chicote
 Each request can still be taken back with one undo or Restore	Cada solicitação ainda pode ser desfeita com um desfazer ou Restaurar
 Earlier in the order of the pages	Antes na ordem das páginas
+Earlier state of the target	Estado anterior do destino
 Earth electrodes	Eletrodos de aterramento
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Eletrodos de aterramento de um edifício (de fundação e em anel, hastes colocadas com um clique na planta de situação) e a sua proteção contra descargas atmosféricas com os captores colocados com um clique nos telhados
 Earth fault	Falta à terra
@@ -1820,6 +1822,8 @@ New title block	Nova legenda
 New token	Novo token
 New zone	Nova zona
 New, empty placement scheme	Novo esquema de posicionamento vazio
+Newer in the project	Mais recente no projeto
+Newer in the target	Mais recente no destino
 Newer version: {}	Versão mais recente: {}
 Next free contact numbers on this device	Próximos números de contato livres neste dispositivo
 Next handle of the layout item being moved or placed	Próximo ponto de fixação do elemento de layout que é movido ou posicionado
@@ -1940,6 +1944,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nada no projeto se refere a estes itens, mas eles são usados manualmente ou substituem um item integrado.
 Nothing is measured here	Nada é medido aqui
 Nothing left in this list.	Não resta nada nesta lista.
+Nothing to send: the target has every library item of the project as it is.	Nada a enviar: o destino tem cada item de biblioteca do projeto como ele está.
 Nothing to show	Nada a exibir
 Nothing to show.	Nada a mostrar.
 Number contacts automatically (13/14, 21/22 …)	Numerar contatos automaticamente (13/14, 21/22 …)
@@ -1979,6 +1984,7 @@ Only a join has separators	Só um join tem separadores
 Only a project folder (.oecproj) has a project ID	Só uma pasta de projeto (.oecproj) tem um ID de projeto
 Only devices on the current page	Somente dispositivos na página atual
 Only frames no page uses can be deleted	Somente molduras que nenhuma página usa podem ser excluídas
+Only in the project	Somente no projeto
 Only messages of the current page	Somente mensagens da página atual
 Only on pages of these types (none ticked: on all)	Somente em páginas destes tipos (nenhum marcado: em todas)
 Only parts whose function template provides the device's main function	Apenas peças cujo modelo de função oferece a função principal do dispositivo
@@ -2445,6 +2451,7 @@ Remove {}	Remover {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Remover {} do navegador? A cópia guardada ali é excluída com as alterações feitas nela; isso não pode ser desfeito.
 Remove {} library items	Remover {} itens de biblioteca
 Remove {} old marks	Remover {} marcas antigas
+Removed in the target	Removido no destino
 Removes the definitions no page or device uses	Remove as definições que nenhuma página ou dispositivo usa
 Removes the list of this kind: its items are looked up in the project's list again	Remove a lista deste tipo: seus itens voltam a ser procurados na lista do projeto
 Removes the mounting plane with everything mounted on it	Remove o plano de montagem com tudo o que está montado nele
@@ -2735,6 +2742,7 @@ Semicircle	Semicírculo
 Semicolon	Ponto e vírgula
 Send	Enviar
 Send backward	Recuar
+Send back…	Devolver…
 Send to back	Enviar para trás
 Separator	Separador
 Separator text	Texto separador
@@ -2823,6 +2831,7 @@ Shows the escape route in the lighting view	Mostra a rota de fuga na vista de il
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Mostra o índice de ofuscamento (UGR) nos assentos presumidos das salas sem observadores, cada um olhando na direção em que as luminárias mais ofuscam
 Shows the illuminance at the points of the calculation, lx	Mostra a iluminância nos pontos do cálculo, lx
 Shows the illuminance on the working plane as bands of colour	Mostra a iluminância no plano de trabalho como faixas de cor
+Shows the items of the project that are newer than in this folder, to send them there	Mostra os itens do projeto mais recentes que nesta pasta, para enviá-los para lá
 Shows the levels beside each other, in 3D as they stand	Mostra os níveis lado a lado, em 3D como estão
 Shows the lines of equal illuminance between the bands	Mostra as linhas de igual iluminância entre as faixas
 Shows the next tab of the tabs the pane in use is one of	Mostra a próxima guia das guias das quais o painel em uso faz parte
@@ -3028,7 +3037,9 @@ Takes the point out of the route	Remove o ponto da rota
 Takes the rights of the role away, whatever other grants give	Retira os direitos da função, independentemente do que outras concessões deem
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Usa o caminho de menor peso: seu comprimento em passos de grade, 1,2 por curva e 1,5 por fio cruzado. Desligado: os fios se esticam e mantêm seus cantos.
 Takes the year of weather out of the project	Remove o ano de clima do projeto
+Target folder	Pasta de destino
 Target languages	Idiomas de destino
+Target: {}	Destino: {}
 Task area on it	Área de tarefa sobre ela
 Tell me of new releases, install them when I say so	Avisar-me de novas versões e instalá-las quando eu decidir
 Temperature rise at the roof against the middle (IEC/TR 60890)	Elevação de temperatura no teto em relação ao meio (IEC/TR 60890)
@@ -3130,6 +3141,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	O arquivo de instalação {} tem configurações que o OpenECraft não conhece: {}
 The item or its support was changed: choose the point again to put the item back on it	O elemento ou o seu suporte foi alterado: escolha o ponto de novo para recolocar o elemento nele
 The items are selected and moved together	Os itens são selecionados e movidos juntos
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Os itens são gravados nesta pasta para todos que a usam. Desfazer não os retira de lá.
 The items selected on the page go along with the request	Os itens selecionados na página acompanham a solicitação
 The key {} cannot be written in a format.	A chave {} não pode ser escrita em um formato.
 The labeling scheme comes from the standard {}: copy it to change it	O esquema de etiquetagem vem da norma {}: copie-o para alterá-lo
@@ -3295,6 +3307,7 @@ The symbol is no longer in the library	O símbolo não está mais na biblioteca
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	O sistema não informa onde estão as janelas: copie a página pelo menu de contexto dela › Copiar para projeto.
 The tables the plugins show of the open project, up to date after every change	As tabelas que os plug-ins mostram do projeto aberto, atualizadas após cada alteração
 The target languages changed meanwhile	Os idiomas de destino mudaram entretanto
+The target's state is never overwritten: synchronize the item first	O estado do destino nunca é sobrescrito: sincronize o item primeiro
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	As peças de borne não indicam suportes finais nem tampas finais (dados técnicos End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	O texto tem um erro: corrija-o na guia Texto para editar os elementos.
 The time on the clocks of the place: drag it through the day	A hora nos relógios do local: arraste-a ao longo do dia
@@ -3875,6 +3888,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} itens selecionados
 {} items, {} %	{} itens, {} %
 {} library items removed	{} itens de biblioteca removidos
+{} library items sent	{} itens de biblioteca enviados
 {} links created, {} function texts copied	{} vínculos criados, {} textos de função copiados
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, uma luminária de emergência: apagada enquanto há rede elétrica

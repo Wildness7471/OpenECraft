@@ -77,6 +77,7 @@ Also properties without a value	I vlastnosti bez hodnoty
 Also remove entries the project no longer uses	Odebrat i položky, které projekt již nepoužívá
 Also renumber terminal strips, plugs and PLC cards	Přečíslovat také svorkovnice, konektory a karty PLC
 Also renumber wires with a fixed number	Přečíslovat i vodiče s pevným číslem
+Also send every item the master library does not have	Odeslat i každou položku, kterou hlavní knihovna nemá
 Also the items of layers that are not printed	Také prvky vrstev, které se netisknou
 Also what inactive project options switch off; these hits name their option	Také to, co vypínají neaktivní projektové volby; tyto nálezy uvádějí svou volbu
 Altitude of the site in m	Nadmořská výška místa v m
@@ -828,6 +829,7 @@ Name of the work area	Název pracovní oblasti
 Name or id; the tag for places	Název nebo ID; u umístění označení
 Name placed by hand: X offset from the insertion point in mm	Název umístěný ručně: posun X od bodu vložení v mm
 Name placed by hand: Y offset from the insertion point in mm	Název umístěný ručně: posun Y od bodu vložení v mm
+Name the folder to send to: the project has no master library (set_library_master)	Uveďte složku, do které se má odeslat: projekt nemá hlavní knihovnu (set_library_master)
 Name, e.g. light blue	Název, např. světle modrá
 Name, e.g. the location +M1	Název, např. umístění +M1
 Name, parameters, formulas and page conditions of a project template	Název, parametry, vzorce a podmínky stránek šablony projektu
@@ -942,6 +944,7 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Jen pro tento druh položky knihovny (např. plot_frame): samotné general mu dá jen General, prázdné pořadí jej vrátí k seznamu projektu
 Only lines without a translation into this language	Jen řádky bez překladu do tohoto jazyka
 Only list the new tags, change nothing	Pouze vypsat nová označení, nic neměnit
+Only list what would be sent (default true); false sends it	Jen vypsat, co by se odeslalo (výchozí true); false to odešle
 Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Pouze měřicí přístroje, obecné funkce a funkce, které předávají potenciál, deklarují páry přípojných bodů
 Only schematic, overview and graphics pages keep a grid size	Velikost mřížky si ponechávají jen stránky schématu, přehledu a grafiky
 Only shows the package, no job is recorded	Pouze zobrazí balíček, zakázka se nezaznamená
@@ -955,6 +958,7 @@ Only the pages of this work area (list_structure)	Jen stránky této pracovní o
 Only the settings that come from this level: default, company, workstation, user or project	Jen nastavení z této úrovně: default, company, workstation, user nebo project
 Only the symbols of this device or the cable definitions of this cable (its tag)	Jen symboly tohoto zařízení nebo definice kabelu tohoto kabelu (jeho označení)
 Only these identifying letters (separated by commas, e.g. K,Q)	Pouze tato identifikační písmena (oddělená čárkami, např. K,Q)
+Only these items, as <kind>:<key> separated by commas (the names the answer lists). An item marked uncertain is sent only when named here: the history does not show that its state was made from the one in the master library, which sending overwrites for everyone	Jen tyto položky, jako <kind>:<key> oddělené čárkami (názvy, které vypisuje odpověď). Položka označená uncertain se odešle jen tehdy, je-li zde uvedena: historie neukazuje, že její stav vznikl ze stavu v hlavní knihovně, který odeslání všem přepíše
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Pouze tyto druhy, oddělené čárkami: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Pouze tyto druhy, oddělené čárkami: page, function_text, text, description
 Only these objects (ids of page items)	Jen tyto objekty (ID prvků stránky)
@@ -1247,6 +1251,7 @@ Segments not to use, comma separated	Úseky, které se nemají použít, odděle
 Segments of the scheme: {}	Segmenty schématu: {}
 Selective up to this short-circuit current in kA (0: not given)	Selektivní až do tohoto zkratového proudu v kA (0: neuvedeno)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivita a záložní ochrana dvojic přístrojů z tabulek výrobců podle čísla artiklu; přidá, nahradí nebo odebere položku
+Sends library items of the project with their revisions to a master library (another project folder or library folder), which undo does not take back: lists what would be sent unless dry_run is false. Sent are the items newer in the project, a new one only when it is named or with new. An item newer in the master, changed on both sides or removed on a side is never written and listed with its case and both dates (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): synchronize first (sync_library)	Odešle položky knihovny projektu s jejich revizemi do hlavní knihovny (jiné složky projektu nebo knihovny), což krok zpět nevrátí: vypíše, co by se odeslalo, pokud dry_run není false. Odesílají se položky novější v projektu, nová jen když je uvedena, nebo s new. Položka novější v hlavní knihovně, změněná na obou stranách nebo na jedné straně odebraná se nikdy nezapíše a vypíše se se svým případem a oběma daty (newer_in_master, both_changed, no_history, removed_in_master, removed_in_project): nejprve synchronizujte (sync_library)
 Sends symbols, texts, pictures and shapes to the back of the others of their kind	Přesune symboly, texty, obrázky a tvary za ostatní stejného druhu
 Separator: semicolon, comma or tab	Oddělovač: semicolon, comma nebo tab
 Sequences of commands kept in the project, each a command of its own	Posloupnosti příkazů uložené v projektu, každá je samostatným příkazem
@@ -1492,6 +1497,7 @@ The plugin program failed: {}	Program pluginu selhal: {}
 The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Body její osy v půdorysu místnosti (x, z v mm), od začátku k východu; bez zadání: od středu místnosti k jejím dveřím
 The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Potenciál prochází póly (1 do 2, 3 do 4, N do N'): vodiče za nimi přebírají jeho barvu a průřez; bez zadání podle šablony funkce
 The program as Structured Text	Program jako strukturovaný text
+The project folder (or its manifest) or library folder to send to; default: the master library of the project (set_library_master)	Složka projektu (nebo její manifest) nebo složka knihovny, do které se odesílá; výchozí: hlavní knihovna projektu (set_library_master)
 The project has no check scheme {}, and it cannot be read as a file: {}	Projekt nemá schéma kontroly {} a nelze ho přečíst jako soubor: {}
 The project has no letter codes: choose a scheme or set the codes of the classes	Projekt nemá písmenné kódy: zvolte systém nebo nastavte kódy tříd
 The project has no library item {} of the kind {}	Projekt nemá žádnou položku knihovny {} druhu {}
@@ -1509,6 +1515,7 @@ The scheme names columns the report does not have: {}	Schéma uvádí sloupce, k
 The segments in their order: objects with a key (a segment points is compared with the connection points of the item), a name shown for it (default: that of the shipped segment of the key) and the step of new numbers (default 1)	Segmenty v pořadí: objekty s klíčem key (segment points se porovnává s přípojnými body položky), zobrazovaným názvem name (výchozí: název dodaného segmentu s tímto klíčem) a krokem step nových čísel (výchozí 1)
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Podíl denního světla, který znečištění ponechá na skle oken, nad 0 až po 1 (výchozí 0,9)
 The share of the wire's length must be from 0 to 1	Podíl délky vodiče musí být od 0 do 1
+The standard of the project whose items are sent, to its own master library; default: general	Norma projektu, jejíž položky se odesílají, do její vlastní hlavní knihovny; výchozí: general
 The standard to copy it from (default: the one it resolves from)	Norma, ze které kopírovat (výchozí: ta, ze které se řeší)
 The standard to copy it into	Norma, do které kopírovat
 The standard to remove it from	Norma, ze které odebrat
@@ -1757,6 +1764,7 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {} and {} are needed together	{} a {} jsou potřeba společně
 {} cannot be bayed to itself	{} nelze připojit do řady samo k sobě
 {} cannot be mounted on the {}	{} nelze namontovat na {}
+{} cannot be sent ({}): the state of the master library is never overwritten. Synchronize first (sync_library)	{} nelze odeslat ({}): stav hlavní knihovny se nikdy nepřepíše. Nejprve synchronizujte (sync_library)
 {} cannot be translated: only the values of text properties can	{} nelze přeložit: přeložit lze jen hodnoty textových vlastností
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} nemůže převzít hodnotu oblasti: mohou to jen vlastnosti přístrojů, funkcí, svorek a přípojných bodů PLC bez formátu, které dovolují hodnotu pro objekt
 {} exists already: pass merge to make both one identifier	{} již existuje: zadejte merge pro sloučení obou do jednoho identifikátoru
@@ -1772,6 +1780,7 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {} is ambiguous: use #id:pin	{} je nejednoznačné: použijte #id:pin
 {} is an enclosure already	{} je již skříň
 {} is no EPLAN variant of part {} and no symbol of the project	{} není variantou EPLAN artiklu {} ani symbolem projektu
+{} is no library item that differs from the master library (names are <kind>:<key>, as the dry run lists them)	{} není položka knihovny, která se liší od hlavní knihovny (názvy jsou <kind>:<key>, jak je vypisuje zkušební běh)
 {} is not a connection point (TAG:PIN)	{} není přípojný bod (TAG:PIN)
 {} is not a language of the project	{} není jazykem projektu
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} není kód hlášení, jak jej zobrazuje check (např. wires.3f9a1c)

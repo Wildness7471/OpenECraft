@@ -492,6 +492,7 @@ Choose the building.	Выберите здание.
 Choose the symbol to draw instead	Выберите символ, который будет нарисован вместо него
 Choose the symbol to replace	Выберите заменяемый символ
 Chooses the pages whose structure starts with this	Выбирает листы, структура которых начинается с этого
+Chosen: the item is written into the target with its revisions	Выбрано: элемент записывается в целевую папку вместе со своими ревизиями
 Circle	Окружность
 Circuits of a generic manifold	Контуры типового распределителя
 Circuits of the schematic	Цепи схемы
@@ -976,6 +977,7 @@ Each example builds on the one before and shows more of the features.	Кажды
 Each point-to-point connection can belong to a harness	Каждое соединение «точка – точка» может входить в жгут
 Each request can still be taken back with one undo or Restore	Каждый запрос по-прежнему можно отменить одной отменой или кнопкой «Восстановить»
 Earlier in the order of the pages	Раньше в порядке листов
+Earlier state of the target	Прежнее состояние цели
 Earth electrodes	Заземлители
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Заземлители здания (фундаментный и кольцевой, вертикальные заземлители щелчком на ситуационном плане) и его молниезащита с молниеприёмными стержнями, установленными щелчком на крышах
 Earth fault	Замыкание на землю
@@ -1819,6 +1821,8 @@ New title block	Новая основная надпись
 New token	Новый маркер
 New zone	Новая зона
 New, empty placement scheme	Новая пустая схема размещения
+Newer in the project	Новее в проекте
+Newer in the target	Новее в целевой папке
 Newer version: {}	Более новая версия: {}
 Next free contact numbers on this device	Следующие свободные номера контактов на этом устройстве
 Next handle of the layout item being moved or placed	Следующая точка захвата перемещаемого или размещаемого элемента компоновки
@@ -1939,6 +1943,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ничто в проекте не ссылается на эти элементы, но они используются вручную или заменяют встроенный элемент.
 Nothing is measured here	Здесь ничего не измеряется
 Nothing left in this list.	В этом списке больше ничего нет.
+Nothing to send: the target has every library item of the project as it is.	Нечего отправлять: в целевой папке есть каждый элемент библиотеки проекта в его текущем виде.
 Nothing to show	Нет данных для отображения
 Nothing to show.	Нечего показать.
 Number contacts automatically (13/14, 21/22 …)	Нумеровать контакты автоматически (13/14, 21/22 …)
@@ -1978,6 +1983,7 @@ Only a join has separators	Разделители есть только у join
 Only a project folder (.oecproj) has a project ID	ID проекта есть только у папки проекта (.oecproj)
 Only devices on the current page	Только устройства на текущем листе
 Only frames no page uses can be deleted	Удалять можно только рамки, которые не используются ни одним листом
+Only in the project	Только в проекте
 Only messages of the current page	Только сообщения текущего листа
 Only on pages of these types (none ticked: on all)	Только на листах этих типов (ничего не отмечено: на всех)
 Only parts whose function template provides the device's main function	Только изделия, шаблон функций которых предоставляет главную функцию устройства
@@ -2444,6 +2450,7 @@ Remove {}	Удалить: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Удалить {} из браузера? Хранящаяся там копия будет удалена вместе с внесёнными в неё изменениями; это нельзя отменить.
 Remove {} library items	Удалить элементы библиотеки: {}
 Remove {} old marks	Удалить старые отметки ({})
+Removed in the target	Удалён в целевой папке
 Removes the definitions no page or device uses	Удаляет определения, которые не используются ни одним листом или устройством
 Removes the list of this kind: its items are looked up in the project's list again	Удаляет список этого вида: его элементы снова ищутся в списке проекта
 Removes the mounting plane with everything mounted on it	Удаляет монтажную плоскость со всем, что на ней смонтировано
@@ -2734,6 +2741,7 @@ Semicircle	Полуокружность
 Semicolon	Точка с запятой
 Send	Отправить
 Send backward	Переместить назад
+Send back…	Отправить обратно…
 Send to back	На задний план
 Separator	Сепаратор
 Separator text	Текст-разделитель
@@ -2822,6 +2830,7 @@ Shows the escape route in the lighting view	Показывает эвакуац�
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Показывает оценку блескости (UGR) на предполагаемых местах помещений без наблюдателей, каждое из которых смотрит в сторону, где светильники слепят сильнее всего
 Shows the illuminance at the points of the calculation, lx	Показывает освещённость в точках расчёта, lx
 Shows the illuminance on the working plane as bands of colour	Показывает освещённость на рабочей плоскости полосами цвета
+Shows the items of the project that are newer than in this folder, to send them there	Показывает элементы проекта, которые новее, чем в этой папке, чтобы отправить их туда
 Shows the levels beside each other, in 3D as they stand	Показывает уровни рядом, в 3D как они стоят
 Shows the lines of equal illuminance between the bands	Показывает линии равной освещённости между полосами
 Shows the next tab of the tabs the pane in use is one of	Показывает следующую вкладку из вкладок, к которым относится используемая панель
@@ -3027,7 +3036,9 @@ Takes the point out of the route	Убирает точку из пути
 Takes the rights of the role away, whatever other grants give	Отнимает права роли независимо от того, что дают другие назначения
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Выбирает путь с наименьшим весом: его длина в шагах сетки, 1,2 за изгиб и 1,5 за пересечённый провод. Выкл.: провода растягиваются и сохраняют свои углы.
 Takes the year of weather out of the project	Убирает год погоды из проекта
+Target folder	Целевая папка
 Target languages	Целевые языки
+Target: {}	Цель: {}
 Task area on it	Рабочая зона на нём
 Tell me of new releases, install them when I say so	Сообщать о новых версиях, устанавливать по моему решению
 Temperature rise at the roof against the middle (IEC/TR 60890)	Повышение температуры у крыши относительно середины (IEC/TR 60890)
@@ -3129,6 +3140,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Файл установки {} содержит настройки, которых OpenECraft не знает: {}
 The item or its support was changed: choose the point again to put the item back on it	Элемент или его опора изменены: выберите точку снова, чтобы вернуть на неё элемент
 The items are selected and moved together	Элементы выделяются и перемещаются вместе
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Элементы записываются в эту папку для всех, кто её использует. Отмена не убирает их оттуда.
 The items selected on the page go along with the request	Выделенные на листе элементы прилагаются к запросу
 The key {} cannot be written in a format.	Ключ {} нельзя записать в формате.
 The labeling scheme comes from the standard {}: copy it to change it	Схема маркировки взята из стандарта {}: чтобы изменить, скопируйте её
@@ -3294,6 +3306,7 @@ The symbol is no longer in the library	Символа больше нет в б�
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не сообщает, где находятся окна: скопируйте лист через его контекстное меню › Копировать в проект.
 The tables the plugins show of the open project, up to date after every change	Таблицы, которые плагины показывают по открытому проекту, актуальные после каждого изменения
 The target languages changed meanwhile	Целевые языки тем временем изменились
+The target's state is never overwritten: synchronize the item first	Состояние целевой папки никогда не перезаписывается: сначала синхронизируйте элемент
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	В изделиях клемм не указаны концевые держатели или концевые крышки (технические данные End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	В тексте ошибка: исправьте её на вкладке «Текст», чтобы изменить его элементы.
 The time on the clocks of the place: drag it through the day	Время по часам места: перетащите его по дню
@@ -3874,6 +3887,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	Выбрано элементов: {}
 {} items, {} %	Элементов: {}, {} %
 {} library items removed	Удалено элементов библиотеки: {}
+{} library items sent	Отправлено элементов библиотеки: {}
 {} links created, {} function texts copied	Создано связей: {}, скопировано текстов функций: {}
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, аварийный светильник: тёмный, пока есть сеть

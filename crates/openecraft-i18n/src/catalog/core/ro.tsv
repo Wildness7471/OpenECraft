@@ -131,6 +131,7 @@ An option cannot hide all pages	O opțiune nu poate ascunde toate paginile
 Analog input module	Modul de intrări analogice
 Analog output module	Modul de ieșiri analogice
 Analysis	Analiză
+Another program changed library items of the master library during the send: the contents before that are in {}	Alt program a modificat elemente ale bibliotecii principale în timpul trimiterii: conținutul anterior este în {}
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Un alt program care are proiectul deschis are modificări în jurnalul operațiilor care nu sunt încă în fișiere: îi sunt lăsate lui
 Another section here has this number	O altă secțiune de aici are deja acest număr
 Antenna outlet	Priză de antenă
@@ -273,6 +274,7 @@ Cannot delete {}: {}	{} nu poate fi șters: {}
 Cannot read the DWG file: {}	Fișierul DWG nu poate fi citit: {}
 Cannot read the position switch: {}	Limitatorul de cursă nu poate fi citit: {}
 Cannot read the simulation step: {}	Pasul de simulare nu poate fi citit: {}
+Cannot remove {}: {}	{} nu poate fi eliminat: {}
 Canteen, break room	Cantină, sală de pauză
 Capacitive sensor, 2-wire	Senzor capacitiv, 2 fire
 Capacitive sensor, 3-wire	Senzor capacitiv, 3 fire
@@ -1023,6 +1025,7 @@ Inverter, DC/DC converter, charge controller	Invertor, convertor c.c./c.c., regu
 Is UTF-16: save the file as UTF-8	Este în UTF-16: salvați fișierul ca UTF-8
 Isolating and switching devices in the right places	Dispozitive de separare și comutare în locurile potrivite
 It holds data of a newer version of OpenECraft: open the project again	Conține date ale unei versiuni mai noi de OpenECraft: deschideți din nou proiectul
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Nu se știe dacă {} a fost trimis: dosarul nu răspunde ({}). Următoarea trimitere o va arăta
 Item	Element
 Item ID	ID articol
 Item number {} has {} segments, the numbering scheme of its kind has {}	Numărul de element {} are {} segmente, schema de numerotare a tipului său are {}
@@ -1092,6 +1095,7 @@ Letters (A, B, C)	Litere (A, B, C)
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	Litere dinainte de IEC 81346: -K1 releu și contactor, -H1 lampă de semnalizare, -V1 diodă, -Y1 electrovalvă
 Level sensor	Senzor de nivel
 Level switch	Comutator de nivel
+Library items of the master library could not be put back: their former contents are in {}	Elemente ale bibliotecii principale nu au putut fi puse la loc: conținutul lor anterior este în {}
 Lifecycle state	Stare ciclu de viață
 Light source	Sursă de lumină
 Lighting of the rooms (illuminance)	Iluminatul încăperilor (iluminare)
@@ -1394,7 +1398,13 @@ Not redone: another program or user changed {} since the undo	Nu s-a refăcut: a
 Not redone: {} changed {} since the undo	Nu s-a refăcut: {} a modificat {} după anulare
 Not undone: another program or user changed {} since this step	Nu s-a anulat: alt program sau utilizator a modificat {} după acest pas
 Not undone: {} changed {} since this step	Nu s-a anulat: {} a modificat {} după acest pas
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Nu se poate trimite nimic: biblioteca principală nu poate fi citită în întregime, iar ce lipsește ar putea fi o stare mai nouă ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Nu se poate trimite nimic: biblioteca principală {} are un format de fișier mai vechi, iar programele mai vechi care încă o citesc ar citi greșit elementele. Deschideți-o și salvați-o întâi cu această versiune
+Nothing can be sent: the master library {} was written by a newer version	Nu se poate trimite nimic: biblioteca principală {} a fost scrisă de o versiune mai nouă
 Nothing required	Nimic necesar
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Nu s-a trimis nimic: între timp alt program a modificat {} în biblioteca principală. Încercați din nou
+Nothing was sent: {} cannot be written ({})	Nu s-a trimis nimic: {} nu poate fi scris ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Nu s-a trimis nimic: {} trimite chiar acum elemente în această bibliotecă principală ({}). Încercați din nou peste o clipă
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
 Number of auxiliary functions	Număr de funcții auxiliare
@@ -1437,6 +1447,7 @@ Only devices are mounted on a rail	Numai aparatele se montează pe o șină
 Only revisions that are not released can be submitted	Pot fi trimise doar reviziile care nu sunt aprobate
 Only symbols of the symbol library can be scaled	Doar simbolurile din biblioteca de simboluri pot fi scalate
 Only {}	Doar {}
+Only {} of {} items were sent: {} cannot be written ({})	S-au trimis doar {} din {} elemente: {} nu poate fi scris ({})
 Open	Deschis
 Open area	Zonă anti-panică
 Open connection point {} ({})	Punct de conexiune deschis {} ({})
@@ -1991,6 +2002,7 @@ Selector switch SA (GB)	Comutator selector SA (GB)
 Selector switch SA (GOST)	Comutator selector SA (GOST)
 Semiconductor components	Componente semiconductoare
 Semiconductor contactor 3-pole	Contactor semiconductor tripolar
+Sending stopped and the master library was changed: {} cannot be written ({})	Trimiterea s-a oprit și biblioteca principală a fost modificată: {} nu poate fi scris ({})
 Sensing distance	Distanță de detecție
 Sensing principle	Principiu de detecție
 Sensor and measurement	Senzori și măsurare
@@ -2335,6 +2347,7 @@ The middle of the device would not be on the rail	Mijlocul aparatului nu ar fi p
 The middle of the furniture has to lie in the floor plan of {}	Mijlocul mobilierului trebuie să se afle în planul lui {}
 The middle of the item would not be on its support	Mijlocul elementului nu ar fi pe suportul său
 The middle of the task area has to lie in the floor plan of {}	Mijlocul zonei de lucru trebuie să se afle în planul lui {}
+The missing history of {} library items was added to the master library	Istoricul lipsă al {} elemente de bibliotecă a fost adăugat în biblioteca principală
 The netlist has no component {} with connected pins	Lista de conexiuni nu are nicio componentă {} cu pini conectați
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Lista de conexiuni nu are conectori (referințe J, P, X, CN, TB): indicați componentele ai căror pini sunt conexiunile plăcii
 The next free id is already in use	Următorul ID liber este deja utilizat
@@ -2364,6 +2377,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Chenarul {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tabelul stilurilor de plotare provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The project cannot be written as files: {}	Proiectul nu poate fi scris ca fișiere: {}
+The project cannot send its library items to its own folder	Proiectul nu își poate trimite elementele de bibliotecă în propriul folder
 The project does not open: {}	Proiectul nu se deschide: {}
 The project file {} is missing	Fișierul de proiect {} lipsește
 The project folder holds a backup of {}: {}	Folderul proiectului conține o copie de rezervă din {}: {}
@@ -2665,6 +2679,7 @@ accepted	acceptat
 added	adăugat
 and {} more parts	și încă {} articole
 and {} more task areas	și încă {} zone de lucru
+another sender took over the lock	alt expeditor a preluat blocarea
 auto: {} (cable {})	auto: {} (cablu {})
 auto: {} (connection class {})	auto: {} (clasa de conexiune {})
 auto: {} (potential {})	auto: {} (potențial {})
@@ -2789,6 +2804,9 @@ yellow	galben
 {} cannot be changed	{} nu poate fi modificat
 {} cannot be removed	{} nu poate fi eliminat
 {} cannot be renamed	{} nu poate fi redenumit
+{} cannot be sent: another item of the master library has its file {}	{} nu poate fi trimis: alt element al bibliotecii principale are fișierul său {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} nu poate fi trimis: alt element al bibliotecii principale are această cheie (trimiteți și acel element sau redenumiți-l pe acesta)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} nu poate fi trimis: proiectul nu îl păstrează într-un fișier propriu (cheia sau numele fișierului nu este unic)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} modificări din jurnalul operațiilor sunt în conflict cu modificări făcute între timp în fișiere: fișierele își păstrează valorile
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} modificări din jurnalul operațiilor nu erau încă în fișiere: au fost aplicate din nou peste fișierele pe care un alt program le-a modificat între timp
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} modificări ale unor câmpuri întregi din jurnalul operațiilor nu pot fi aplicate din nou: jurnalul nu conține valorile lor
@@ -2820,6 +2838,7 @@ yellow	galben
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} conține un conflict de îmbinare git: două copii de lucru au luat același număr de client. Anulați îmbinarea (git merge --abort), rulați resolve_client_clash într-o copie a uneia dintre cele două ramuri, faceți commit și îmbinați din nou (o îmbinare, nu un rebase: git pull --no-rebase); configurați driverul de îmbinare; păstrarea unei singure versiuni ar lăsa ID-uri folosite de două ori
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} conține un conflict de îmbinare git nerezolvat: fișierul a fost îmbinat ca text. Luați o versiune a fișierului (git checkout --ours sau --theirs), apoi configurați driverul de îmbinare pentru proiecte divizate (merge_project_file) înainte de a îmbina din nou
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} conține ambele părți ale unui conflict de îmbinare: rezolvați conflictul în git, apoi redeschideți proiectul
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} conține conținutul anterior al {}, păstrat de o trimitere întreruptă: comparați-le, apoi eliminați fișierul
 {} is a built-in function definition	{} este o definiție de funcție integrată
 {} is a built-in property	{} este o proprietate integrată
 {} is a built-in scheme	{} este o schemă integrată
@@ -2911,6 +2930,7 @@ yellow	galben
 {} unused device data records removed	{} înregistrări neutilizate de date de dispozitiv eliminate
 {} was changed by another program since it was read: open it again and repeat the changes	{} a fost modificat de alt program de la citire: deschideți-l din nou și repetați modificările
 {} was not applied: {}	{} nu a fost aplicat: {}
+{} was not sent: the master library has another state of it now	{} nu a fost trimis: biblioteca principală are acum altă stare a sa
 {} wiring marks belong to wires that no longer exist	{} marcaje de cablare aparțin unor conductoare care nu mai există
 {} without device tag on page {}	{} fără identificator de dispozitiv pe pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} nu poate fi pozat prin punctul său de trecere {}: nicio cale care păstrează jumătate din grosime liberă de tot și se curbează cu raza de {} mm. Este pozat fără punctele de trecere; mutați punctul de trecere.
@@ -3074,6 +3094,7 @@ yellow	galben
 {}: the further designation {} is not a reference designation	{}: denumirea suplimentară {} nu este o denumire de referință
 {}: the further designation {} is the tag of another device	{}: denumirea suplimentară {} este identificatorul altui dispozitiv
 {}: the generator junction box {} of PV array {} does not exist	{}: cutia de joncțiune a generatorului {} a câmpului PV {} nu există
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: istoricul nu arată că starea proiectului provine din cea a bibliotecii principale ({}). Trimiterea suprascrie acea stare pentru toți
 {}: the labels of the two symbols differ	{}: etichetele celor două simboluri diferă
 {}: the lightning protection has no earth electrode	{}: protecția contra trăsnetului nu are priză de pământ
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: protecția contra trăsnetului nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri

@@ -131,6 +131,7 @@ An option cannot hide all pages	Un'opzione non può nascondere tutte le pagine
 Analog input module	Modulo di ingressi analogici
 Analog output module	Modulo di uscite analogiche
 Analysis	Analisi
+Another program changed library items of the master library during the send: the contents before that are in {}	Un altro programma ha modificato elementi della libreria master durante l'invio: i contenuti precedenti sono in {}
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Un altro programma che ha aperto il progetto ha modifiche nel giornale delle operazioni che non sono ancora nei file: vengono lasciate a esso
 Another section here has this number	Un'altra sezione qui ha già questo numero
 Antenna outlet	Presa d'antenna
@@ -273,6 +274,7 @@ Cannot delete {}: {}	Impossibile eliminare {}: {}
 Cannot read the DWG file: {}	Impossibile leggere il file DWG: {}
 Cannot read the position switch: {}	Impossibile leggere l'interruttore di posizione: {}
 Cannot read the simulation step: {}	Impossibile leggere il passo di simulazione: {}
+Cannot remove {}: {}	Impossibile rimuovere {}: {}
 Canteen, break room	Mensa, sala relax
 Capacitive sensor, 2-wire	Sensore capacitivo, 2 fili
 Capacitive sensor, 3-wire	Sensore capacitivo, 3 fili
@@ -1023,6 +1025,7 @@ Inverter, DC/DC converter, charge controller	Inverter, convertitore DC/DC, regol
 Is UTF-16: save the file as UTF-8	È in UTF-16: salva il file come UTF-8
 Isolating and switching devices in the right places	Dispositivi di sezionamento e comando nei punti giusti
 It holds data of a newer version of OpenECraft: open the project again	Contiene dati di una versione più recente di OpenECraft: riaprire il progetto
+It is not known whether {} was sent: the folder does not answer ({}). The next send tells	Non si sa se {} sia stato inviato: la cartella non risponde ({}). Lo dirà il prossimo invio
 Item	Elemento
 Item ID	ID elemento
 Item number {} has {} segments, the numbering scheme of its kind has {}	Il numero di elemento {} ha {} segmenti, lo schema di numerazione del suo tipo ne ha {}
@@ -1093,6 +1096,7 @@ Letters (A, B, C)	Lettere (A, B, C)
 Letters before IEC 81346: -K1 relay and contactor, -H1 signal lamp, -V1 diode, -Y1 solenoid valve	Lettere precedenti alla IEC 81346: -K1 relè e contattore, -H1 lampada di segnalazione, -V1 diodo, -Y1 elettrovalvola
 Level sensor	Sensore di livello
 Level switch	Interruttore di livello
+Library items of the master library could not be put back: their former contents are in {}	Non è stato possibile ripristinare elementi della libreria master: i loro contenuti precedenti sono in {}
 Lifecycle state	Stato del ciclo di vita
 Light source	Sorgente luminosa
 Lighting of the rooms (illuminance)	Illuminazione dei locali (illuminamento)
@@ -1396,7 +1400,13 @@ Not redone: {} changed {} since the undo	Non ripristinato: {} ha modificato {} d
 Not undone: another program or user changed {} since this step	Non annullato: un altro programma o utente ha modificato {} dopo questo passo
 Not undone: the project no longer holds what this step left	Non annullato: il progetto non contiene più ciò che questo passo ha lasciato
 Not undone: {} changed {} since this step	Non annullato: {} ha modificato {} dopo questo passo
+Nothing can be sent: the master library cannot be read whole, and what is missing could be a newer state ({})	Non si può inviare nulla: la libreria master non è leggibile per intero e ciò che manca potrebbe essere uno stato più recente ({})
+Nothing can be sent: the master library {} has an older file format, and older programs that still read it would misread the items. Open it with this version and save it first	Non si può inviare nulla: la libreria master {} ha un formato di file meno recente e i programmi meno recenti che ancora la leggono leggerebbero male gli elementi. Apritela e salvatela prima con questa versione
+Nothing can be sent: the master library {} was written by a newer version	Non si può inviare nulla: la libreria master {} è stata scritta da una versione più recente
 Nothing required	Nulla di richiesto
+Nothing was sent: another program changed {} in the master library meanwhile. Try again	Non è stato inviato nulla: nel frattempo un altro programma ha modificato {} nella libreria principale. Riprovare
+Nothing was sent: {} cannot be written ({})	Non è stato inviato nulla: impossibile scrivere {} ({})
+Nothing was sent: {} is sending library items to this master library right now ({}). Try again in a moment	Non è stato inviato nulla: {} sta inviando elementi a questa libreria principale proprio ora ({}). Riprovare tra un momento
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
 Number of auxiliary functions	Numero di funzioni ausiliarie
@@ -1439,6 +1449,7 @@ Only devices are mounted on a rail	Solo i dispositivi si montano su una guida
 Only revisions that are not released can be submitted	Possono essere inviate solo le revisioni non rilasciate
 Only symbols of the symbol library can be scaled	Solo i simboli della libreria dei simboli possono essere scalati
 Only {}	Solo {}
+Only {} of {} items were sent: {} cannot be written ({})	Sono stati inviati solo {} elementi su {}: impossibile scrivere {} ({})
 Open	Aperto
 Open area	Area antipanico
 Open connection point {} ({})	Punto di connessione aperto {} ({})
@@ -1993,6 +2004,7 @@ Selector switch SA (GB)	Selettore SA (GB)
 Selector switch SA (GOST)	Selettore SA (GOST)
 Semiconductor components	Componenti a semiconduttore
 Semiconductor contactor 3-pole	Contattore statico tripolare
+Sending stopped and the master library was changed: {} cannot be written ({})	L'invio si è interrotto e la libreria master è stata modificata: impossibile scrivere {} ({})
 Sensing distance	Distanza di commutazione
 Sensing principle	Principio di rilevamento
 Sensor and measurement	Sensori e misura
@@ -2339,6 +2351,7 @@ The middle of the device would not be on the rail	Il centro del dispositivo non 
 The middle of the furniture has to lie in the floor plan of {}	Il centro dell'arredo deve trovarsi nella pianta di {}
 The middle of the item would not be on its support	Il centro dell'elemento non sarebbe sul suo supporto
 The middle of the task area has to lie in the floor plan of {}	Il centro dell'area del compito visivo deve trovarsi nella pianta di {}
+The missing history of {} library items was added to the master library	La cronologia mancante di {} elementi di libreria è stata aggiunta alla libreria master
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	La netlist non ha connettori (riferimenti J, P, X, CN, TB): indicare i componenti i cui pin sono le connessioni della scheda
 The next free id is already in use	Il prossimo ID libero è già in uso
@@ -2368,6 +2381,7 @@ The plot boundary is no polygon: it crosses itself or has fewer than three corne
 The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La cornice di stampa {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La tabella degli stili di stampa viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The project cannot be written as files: {}	Il progetto non può essere scritto come file: {}
+The project cannot send its library items to its own folder	Il progetto non può inviare i suoi elementi di libreria alla propria cartella
 The project does not open: {}	Il progetto non si apre: {}
 The project file {} is missing	Il file di progetto {} è mancante
 The project folder holds a backup of {}: {}	La cartella del progetto contiene un backup del {}: {}
@@ -2669,6 +2683,7 @@ accepted	accettato
 added	aggiunto
 and {} more parts	e altri {} articoli
 and {} more task areas	e altre {} aree del compito visivo
+another sender took over the lock	un altro mittente ha preso il blocco
 auto: {} (cable {})	auto: {} (cavo {})
 auto: {} (connection class {})	auto: {} (classe di collegamento {})
 auto: {} (potential {})	auto: {} (potenziale {})
@@ -2793,6 +2808,9 @@ yellow	giallo
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
 {} cannot be renamed	{} non può essere rinominato
+{} cannot be sent: another item of the master library has its file {}	{} non può essere inviato: un altro elemento della libreria principale ha il suo file {}
+{} cannot be sent: another item of the master library has this key (send that item too, or rename this one)	{} non può essere inviato: un altro elemento della libreria principale ha questa chiave (inviare anche quell'elemento o rinominare questo)
+{} cannot be sent: the project keeps it in no file of its own (its key or file name is not unique)	{} non può essere inviato: il progetto non lo tiene in un file proprio (la sua chiave o il nome del file non è univoco)
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} modifiche del giornale delle operazioni sono in conflitto con modifiche apportate nel frattempo ai file: i file mantengono i loro valori
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} modifiche del giornale delle operazioni non erano ancora nei file: sono state riapplicate sui file che un altro programma ha modificato nel frattempo
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} modifiche di campi interi nel giornale delle operazioni non possono essere riapplicate: il giornale non contiene i loro valori
@@ -2825,6 +2843,7 @@ yellow	giallo
 {} holds a merge conflict of git: two working copies took the same client number. Abort the merge (git merge --abort), run resolve_client_clash in a copy of one of the two branches, commit and merge again (a merge, not a rebase: git pull --no-rebase); set up the merge driver; taking one version would keep ids used twice	{} contiene un conflitto di merge di git: due copie di lavoro hanno preso lo stesso numero client. Interrompere il merge (git merge --abort), eseguire resolve_client_clash in una copia di uno dei due rami, fare commit e ripetere il merge (un merge, non un rebase: git pull --no-rebase); configurare il driver di merge; tenere una sola versione lascerebbe ID usati due volte
 {} holds an unresolved merge conflict of git: the file was merged as text. Take one version of the file (git checkout --ours or --theirs), then set up the merge driver for split projects (merge_project_file) before merging again	{} contiene un conflitto di merge di git non risolto: il file è stato unito come testo. Prendere una versione del file (git checkout --ours o --theirs), quindi configurare il driver di merge per i progetti suddivisi (merge_project_file) prima di unire di nuovo
 {} holds both sides of a merge conflict: resolve the conflict in git, then open the project again	{} contiene entrambe le parti di un conflitto di merge: risolvi il conflitto in git, poi riapri il progetto
+{} holds the former content of {}, kept by a send that was stopped: compare them, then remove it	{} contiene il contenuto precedente di {}, conservato da un invio interrotto: confrontateli, poi rimuovete il file
 {} is a built-in function definition	{} è una definizione di funzione predefinita
 {} is a built-in property	{} è una proprietà predefinita
 {} is a built-in scheme	{} è uno schema predefinito
@@ -2917,6 +2936,7 @@ yellow	giallo
 {} unused device data records removed	{} record di dati dei dispositivi inutilizzati rimossi
 {} was changed by another program since it was read: open it again and repeat the changes	{} è stato modificato da un altro programma dopo la lettura: aprirlo di nuovo e ripetere le modifiche
 {} was not applied: {}	{} non è stato applicato: {}
+{} was not sent: the master library has another state of it now	{} non è stato inviato: la libreria principale ne ha ora un altro stato
 {} wiring marks belong to wires that no longer exist	{} contrassegni di cablatura appartengono a conduttori che non esistono più
 {} without device tag on page {}	{} senza sigla dispositivo a pagina {}
 {} {} cannot be routed through its control point {}: no way that keeps half its thickness clear of everything and bends with its radius of {} mm. It is laid without its control points; move the control point.	{} {} non può essere instradato attraverso il suo punto di passaggio {}: nessun percorso che tenga metà del suo spessore libero da tutto e curvi con il suo raggio di {} mm. Viene posato senza i suoi punti di passaggio; spostare il punto di passaggio.
@@ -3080,6 +3100,7 @@ yellow	giallo
 {}: the further designation {} is not a reference designation	{}: la designazione aggiuntiva {} non è una designazione di riferimento
 {}: the further designation {} is the tag of another device	{}: la designazione aggiuntiva {} è la sigla di un altro dispositivo
 {}: the generator junction box {} of PV array {} does not exist	{}: il quadro di campo {} del campo FV {} non esiste
+{}: the history does not show that the project's state was made from the one in the master library ({}). Sending it overwrites that state for everyone	{}: la cronologia non mostra che lo stato del progetto derivi da quello della libreria master ({}). L'invio sovrascrive quello stato per tutti
 {}: the labels of the two symbols differ	{}: le etichette dei due simboli sono diverse
 {}: the lightning protection has no earth electrode	{}: la protezione contro i fulmini non ha dispersore
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: la protezione contro i fulmini non ha muri da seguire: l'edificio non ha locali né tetti

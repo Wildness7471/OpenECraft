@@ -492,6 +492,7 @@ Choose the building.	Виберіть будівлю.
 Choose the symbol to draw instead	Виберіть символ, який буде намальовано замість нього
 Choose the symbol to replace	Виберіть символ, який буде замінено
 Chooses the pages whose structure starts with this	Вибирає сторінки, структура яких починається з цього
+Chosen: the item is written into the target with its revisions	Вибрано: елемент записується до цільової папки разом зі своїми ревізіями
 Circle	Коло
 Circuits of a generic manifold	Контури типового розподільника
 Circuits of the schematic	Кола схеми
@@ -976,6 +977,7 @@ Each example builds on the one before and shows more of the features.	Кожен
 Each point-to-point connection can belong to a harness	Кожне з’єднання «точка–точка» може належати до джгута
 Each request can still be taken back with one undo or Restore	Кожен запит і надалі можна скасувати одним скасуванням або кнопкою «Відновити»
 Earlier in the order of the pages	Раніше в порядку сторінок
+Earlier state of the target	Попередній стан цілі
 Earth electrodes	Заземлювачі
 Earth electrodes of a building (foundation and ring earth electrodes, earth rods clicked into the site plan) and its lightning protection with the air-termination rods clicked onto its roofs	Заземлювачі будівлі (фундаментний і кільцевий, вертикальні заземлювачі клацанням на ситуаційному плані) та її блискавкозахист із блискавкоприймальними стрижнями, встановленими клацанням на дахах
 Earth fault	Замикання на землю
@@ -1819,6 +1821,8 @@ New title block	Новий основний напис
 New token	Новий токен
 New zone	Нова зона
 New, empty placement scheme	Нова порожня схема розміщення
+Newer in the project	Новіший у проєкті
+Newer in the target	Новіший у цільовій папці
 Newer version: {}	Новіша версія: {}
 Next free contact numbers on this device	Наступні вільні номери контактів на цьому пристрої
 Next handle of the layout item being moved or placed	Наступна точка захоплення елемента компонування, який переміщують або розміщують
@@ -1939,6 +1943,7 @@ Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on th
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ніщо в проєкті не посилається на ці елементи, але вони використовуються вручну або замінюють вбудований елемент.
 Nothing is measured here	Тут нічого не вимірюється
 Nothing left in this list.	У цьому списку нічого не залишилося.
+Nothing to send: the target has every library item of the project as it is.	Немає чого надсилати: цільова папка має кожен елемент бібліотеки проєкту в його поточному вигляді.
 Nothing to show	Нічого показати
 Nothing to show.	Немає даних для показу.
 Number contacts automatically (13/14, 21/22 …)	Автоматично нумерувати контакти (13/14, 21/22 …)
@@ -1978,6 +1983,7 @@ Only a join has separators	Роздільники є лише в join
 Only a project folder (.oecproj) has a project ID	ID проєкту має лише папка проєкту (.oecproj)
 Only devices on the current page	Лише пристрої на поточній сторінці
 Only frames no page uses can be deleted	Видаляти можна лише рамки, які не використовує жодна сторінка
+Only in the project	Лише в проєкті
 Only messages of the current page	Лише повідомлення поточної сторінки
 Only on pages of these types (none ticked: on all)	Лише на сторінках цих типів (нічого не позначено: на всіх)
 Only parts whose function template provides the device's main function	Лише вироби, шаблон функцій яких надає головну функцію пристрою
@@ -2444,6 +2450,7 @@ Remove {}	Вилучити: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Вилучити {} з браузера? Копію, що там зберігається, буде видалено разом зі змінами в ній; це не можна скасувати.
 Remove {} library items	Вилучити елементи бібліотеки: {}
 Remove {} old marks	Вилучити старі позначки ({})
+Removed in the target	Видалено в цільовій папці
 Removes the definitions no page or device uses	Вилучає визначення, які не використовує жодна сторінка чи пристрій
 Removes the list of this kind: its items are looked up in the project's list again	Видаляє список цього виду: його елементи знову шукаються у списку проєкту
 Removes the mounting plane with everything mounted on it	Вилучає монтажну площину з усім, що на ній змонтовано
@@ -2734,6 +2741,7 @@ Semicircle	Півколо
 Semicolon	Крапка з комою
 Send	Надіслати
 Send backward	Перемістити назад
+Send back…	Надіслати назад…
 Send to back	На задній план
 Separator	Сепаратор
 Separator text	Текст-роздільник
@@ -2822,6 +2830,7 @@ Shows the escape route in the lighting view	Показує евакуаційн�
 Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Показує оцінку засліплення (UGR) на припущених місцях приміщень без спостерігачів, кожне з яких дивиться в тому напрямку, де світильники засліплюють найбільше
 Shows the illuminance at the points of the calculation, lx	Показує освітленість у точках розрахунку, lx
 Shows the illuminance on the working plane as bands of colour	Показує освітленість на робочій площині у вигляді кольорових смуг
+Shows the items of the project that are newer than in this folder, to send them there	Показує елементи проєкту, новіші, ніж у цій папці, щоб надіслати їх туди
 Shows the levels beside each other, in 3D as they stand	Показує рівні поряд, у 3D так, як вони стоять
 Shows the lines of equal illuminance between the bands	Показує лінії однакової освітленості між смугами
 Shows the next tab of the tabs the pane in use is one of	Показує наступну вкладку з вкладок, до яких належить панель, що використовується
@@ -3027,7 +3036,9 @@ Takes the point out of the route	Вилучає точку зі шляху
 Takes the rights of the role away, whatever other grants give	Позбавляє прав ролі незалежно від того, що надають інші призначення
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Обирає шлях із найменшою вагою: його довжина в кроках сітки, 1,2 за згин і 1,5 за перетнутий провід. Вимк.: проводи розтягуються та зберігають свої кути.
 Takes the year of weather out of the project	Вилучає рік погоди з проєкту
+Target folder	Цільова папка
 Target languages	Цільові мови
+Target: {}	Ціль: {}
 Task area on it	Зона зорової задачі на ньому
 Tell me of new releases, install them when I say so	Повідомляти про нові версії, встановлювати за моїм рішенням
 Temperature rise at the roof against the middle (IEC/TR 60890)	Підвищення температури під дахом відносно середини (IEC/TR 60890)
@@ -3129,6 +3140,7 @@ The installation file {} has a value of update_check OpenECraft does not know: {
 The installation file {} has settings OpenECraft does not know: {}	Файл інсталяції {} містить параметри, яких OpenECraft не знає: {}
 The item or its support was changed: choose the point again to put the item back on it	Елемент або його опору змінено: виберіть точку знову, щоб повернути на неї елемент
 The items are selected and moved together	Елементи вибираються й переміщуються разом
+The items are written into this folder for everyone who uses it. Undo does not take them back there.	Елементи записуються до цієї папки для всіх, хто її використовує. Скасування не прибирає їх звідти.
 The items selected on the page go along with the request	Виділені на сторінці елементи додаються до запиту
 The key {} cannot be written in a format.	Ключ {} не можна записати у форматі.
 The labeling scheme comes from the standard {}: copy it to change it	Схема маркування походить зі стандарту {}: скопіюйте її, щоб змінити
@@ -3294,6 +3306,7 @@ The symbol is no longer in the library	Символу більше немає в
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не повідомляє, де розташовані вікна: скопіюйте сторінку через її контекстне меню › Копіювати до проєкту.
 The tables the plugins show of the open project, up to date after every change	Таблиці, які плагіни показують для відкритого проєкту, актуальні після кожної зміни
 The target languages changed meanwhile	Цільові мови тим часом змінилися
+The target's state is never overwritten: synchronize the item first	Стан цільової папки ніколи не перезаписується: спершу синхронізуйте елемент
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Вироби клем не вказують кінцевих фіксаторів або кінцевих кришок (технічні дані End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	У тексті помилка: виправте її на вкладці «Текст», щоб змінити його елементи.
 The time on the clocks of the place: drag it through the day	Час за годинниками місця: перетягуйте його протягом дня
@@ -3874,6 +3887,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	Вибрано елементів: {}
 {} items, {} %	Елементів: {}, {} %
 {} library items removed	Вилучено елементів бібліотеки: {}
+{} library items sent	Надіслано елементів бібліотеки: {}
 {} links created, {} function texts copied	Створено зв’язків: {}, скопійовано текстів функцій: {}
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, аварійний світильник: темний, поки є мережа

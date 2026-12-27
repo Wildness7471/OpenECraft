@@ -1697,8 +1697,25 @@ elementos, de modo que una fijación sigue a un cambio de nombre); `list_library
 `revision_pins`. `unpin` también acepta un ID así como `key`: la fijación de un elemento que ya no
 existe no la encuentra ninguna clave.
 
+`publish_library` (línea de comandos, MCP y el asistente del editor) envía elementos en el otro sentido, a la biblioteca
+maestra o a la carpeta `target`. Lista lo que se enviaría salvo que `dry_run` sea `false`, pues deshacer no llega a esa carpeta.
+Se envían los elementos más recientes en el proyecto (`newer`); uno que la biblioteca maestra no tiene (`new`) solo con `items`
+(`<kind>:<key>`, separados por comas: solo estos) o `new`. Uno marcado `uncertain` (fecha y autor del estado de la
+biblioteca maestra) solo va si se nombra: los historiales no muestran que el estado del proyecto proceda del actual de la biblioteca
+maestra, por ejemplo tras deshacer una sincronización, también con un cambio posterior, o si esta no tiene historial del elemento.
+El envío sobrescribe ese estado para todos, y la respuesta avisa de ello. Los demás se listan con su caso y nunca se escriben, tampoco si se
+nombran: `newer_in_master`, `both_changed`, `no_history`, `removed_in_master` y `removed_in_project`. Para enviar un elemento
+cambiado en ambos lados, tome el de la biblioteca maestra con `sync_library` y luego cambie el elemento de nuevo, o deshaga ese paso y nombre el elemento: el
+elemento del proyecto sigue entonces al de la biblioteca maestra. Las revisiones van a `history/` de la biblioteca maestra, con una
+entrada `publish_library` a nombre del remitente. El envío mantiene el archivo de bloqueo `journal/library.lock` en la carpeta
+maestra y compara otra vez bajo él: si dos personas envían a la vez, la segunda se juzga por lo que envió la primera. No se envía nada mientras el historial o la biblioteca no se puedan leer por completo, ni si la biblioteca maestra es un
+proyecto de otro formato de archivo: ábrala y guárdela primero con esta versión. Un elemento sin sitio en ella se lista con el motivo
+y no retiene a los demás. Una carpeta
+bloqueada, una que no se puede escribir y un archivo cambiado mientras tanto son errores, y no se escribe nada. En el editor, un agente
+solo envía a la biblioteca maestra que nombra el proyecto.
+
 Una norma distinta de General tiene su propia biblioteca maestra: `set_library_master`, `set_library_follow`,
-`sync_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
+`sync_library`, `publish_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
 Una sincronización es de una sola norma: lee los archivos de `library/<norma>/` de su biblioteca maestra, conoce
 los mismos casos que la de General y no cambia ni la lista, ni las fijaciones, ni los elementos de otra norma. Sus
 filas llevan `standard` y se llaman `<norma>:<tipo>:<clave>` (`acme:title_block:Client`), también en `take`; los
