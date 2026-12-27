@@ -924,6 +924,7 @@ Drawings and images (DXF, DWG, SVG, PNG, JPEG)	図面と画像（DXF、DWG、SVG
 Drawn as a connection dot; the routing stays	接続点として描かれます。経路は保たれます
 Drawn form	描画フォーム
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	選択したシンボルの機能をもう一度描画します (例: 単線ページや概要ページ)。新しいシンボルはその機能のデータを表示します
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	ページと 3D ビューを OpenGL 3 / WebGL 2 で描画します。大きなページや部屋ではるかに高速です。オフ: プロセッサで描画します
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	選択したシンボル、テキスト、画像、図形を同じ種類の他のものの上に描画します
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	選択したシンボル、テキスト、画像、図形を同じ種類の他のものの下に描画します
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	テーブルの代わりに、端子とジャンパーを含む端子台、心線を含むケーブル、または工場向けの銅バーを図として描画します。フォームの列は使用されません
@@ -1210,6 +1211,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	図形線
 Graphic rectangle	図形四角形
 Graphical form	グラフィカルフォーム
+Graphics card	グラフィックカード
 Greatest distance of the conductor holders on the roof and on the walls	屋根と壁の導体支持金具の最大間隔
 Greatest distance of the posts along a table	架台に沿った杭の最大間隔
 Greatest distance of the roof hooks along a rail	レールに沿った屋根フックの最大間隔

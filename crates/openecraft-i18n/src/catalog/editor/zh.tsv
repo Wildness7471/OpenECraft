@@ -922,6 +922,7 @@ Drawings and images (DXF, DWG, SVG, PNG, JPEG)	图纸和图像（DXF、DWG、SVG
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	再次绘制所选符号的功能，例如在单线页或概览页上：新符号显示该功能的数据
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	使用 OpenGL 3 / WebGL 2 绘制页面和 3D 视图，对大型页面和房间快得多；关闭：由处理器绘制
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之上
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之下
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线、电缆及其芯线，或供车间使用的铜排，而不是绘制成表；不使用表格的列
@@ -1207,6 +1208,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	图形线
 Graphic rectangle	图形矩形
 Graphical form	图形表格
+Graphics card	显卡
 Greatest distance of the conductor holders on the roof and on the walls	屋顶和墙上导体支架的最大间距
 Greatest distance of the posts along a table	立柱沿支架的最大间距
 Greatest distance of the roof hooks along a rail	沿导轨的屋面挂钩最大间距

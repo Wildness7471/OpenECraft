@@ -693,6 +693,10 @@ fn open_in_tab(html: &str) -> Result<(), wasm_bindgen::JsValue> {
 /// browser has none.
 pub const OWN_TITLE_BAR: bool = cfg!(any(target_os = "windows", target_os = "linux"));
 
+/// The bytes of drawn pages a page editor keeps beside the page it shows (`openecraft_canvas::editor`):
+/// 64 MB, in the browser, also of phones and tablets, 16 MB.
+pub const KEPT_PAGES_BYTES: usize = if cfg!(target_arch = "wasm32") { 16 << 20 } else { 64 << 20 };
+
 /// Sets the title of the window (the browser tab on the web, where eframe does not).
 pub fn set_title(ctx: &egui::Context, title: &str) {
     #[cfg(target_arch = "wasm32")]

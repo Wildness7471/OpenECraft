@@ -922,6 +922,7 @@ Drawings and images (DXF, DWG, SVG, PNG, JPEG)	도면 및 이미지(DXF, DWG, SV
 Drawn as a connection dot; the routing stays	연결점으로 그려집니다. 경로는 유지됩니다
 Drawn form	그린 양식
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	선택한 심볼의 기능을 한 번 더 그립니다(예: 단선 또는 개요 페이지). 새 심볼은 해당 기능의 데이터를 표시합니다
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	페이지와 3D 보기를 OpenGL 3 / WebGL 2로 그립니다. 큰 페이지와 방에서 더 빠릅니다. 끄기: 프로세서가 그립니다
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	선택한 기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 위에 그립니다
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	선택한 기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 아래에 그립니다
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	표 대신 단자와 점퍼가 있는 단자대, 심선이 있는 케이블 또는 작업장용 동바를 그립니다. 양식의 열은 사용되지 않습니다
@@ -1208,6 +1209,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	그래픽 선
 Graphic rectangle	그래픽 사각형
 Graphical form	그래픽 양식
+Graphics card	그래픽 카드
 Greatest distance of the conductor holders on the roof and on the walls	지붕과 벽의 도체 지지대 최대 간격
 Greatest distance of the posts along a table	가대를 따라 말뚝의 최대 간격
 Greatest distance of the roof hooks along a rail	레일을 따른 지붕 후크의 최대 간격

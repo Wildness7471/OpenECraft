@@ -948,6 +948,7 @@ Drawn as a connection dot; the routing stays	Rysowany jako punkt połączenia; p
 Drawn form	Formularz rysowany
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Rysuje wybrane umieszczenia symbolu w całym projekcie innym symbolem w jednym kroku cofania, bez zaznaczania ich na stronach
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Rysuje funkcję zaznaczonego symbolu jeszcze raz, np. na stronie jednokreskowej lub przeglądowej: nowy symbol pokazuje jej dane
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Rysuje strony i widoki 3D za pomocą OpenGL 3 / WebGL 2, znacznie szybciej przy dużych stronach i pomieszczeniach; wył.: rysuje procesor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Rysuje zaznaczone symbole, teksty, obrazy i kształty nad innymi tego samego rodzaju
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Rysuje zaznaczone symbole, teksty, obrazy i kształty pod innymi tego samego rodzaju
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Rysuje listwę z zaciskami i mostkami, kable z ich żyłami lub szyny miedziane dla warsztatu zamiast tabeli; kolumny formularza nie są używane
@@ -1241,6 +1242,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linia graficzna
 Graphic rectangle	Prostokąt graficzny
 Graphical form	Formularz graficzny
+Graphics card	Karta graficzna
 Greatest distance of the conductor holders on the roof and on the walls	Największy odstęp uchwytów przewodu na dachu i na ścianach
 Greatest distance of the posts along a table	Największy odstęp słupów wzdłuż stołu
 Greatest distance of the roof hooks along a rail	Największy odstęp haków dachowych wzdłuż szyny

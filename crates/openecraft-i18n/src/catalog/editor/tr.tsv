@@ -955,6 +955,7 @@ Drawn as a connection dot; the routing stays	Bağlantı noktası olarak çizilir
 Drawn form	Çizilmiş form
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Bir sembolün seçilen yerleşimlerini tüm projede sayfalarda seçmeden tek bir geri alma adımında başka bir sembolle çizer
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Seçili sembolün fonksiyonunu bir kez daha çizer, örn. tek hatlı veya genel bakış sayfasında: yeni sembol onun verilerini gösterir
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Sayfaları ve 3B görünümleri OpenGL 3 / WebGL 2 ile çizer, büyük sayfalarda ve odalarda çok daha hızlıdır; kapalı: işlemci çizer
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Seçili sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin üzerine çizer
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Seçili sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin altına çizer
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tablo yerine şeridi klemensleri ve köprüleriyle, kabloları damarlarıyla veya bakır baraları atölye için çizer; formun sütunları kullanılmaz
@@ -1249,6 +1250,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafik çizgi
 Graphic rectangle	Grafik dikdörtgen
 Graphical form	Grafik form
+Graphics card	Ekran kartı
 Greatest distance of the conductor holders on the roof and on the walls	Çatıda ve duvarlarda iletken tutucularının en büyük aralığı
 Greatest distance of the posts along a table	Bir masa boyunca direklerin en büyük aralığı
 Greatest distance of the roof hooks along a rail	Bir ray boyunca çatı kancalarının en büyük aralığı

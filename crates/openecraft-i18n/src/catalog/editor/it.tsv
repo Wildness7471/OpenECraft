@@ -948,6 +948,7 @@ Drawn as a connection dot; the routing stays	Disegnato come punto di collegament
 Drawn form	Modulo disegnato
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Disegna i posizionamenti scelti di un simbolo in tutto il progetto con un altro simbolo in un unico passo di annullamento, senza selezionarli nelle pagine
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Disegna ancora una volta la funzione del simbolo selezionato, ad es. su una pagina unifilare o di panoramica: il nuovo simbolo ne mostra i dati
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Disegna le pagine e le viste 3D con OpenGL 3 / WebGL 2, molto più veloce per pagine e locali grandi; disattivato: disegna il processore
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Disegna i simboli, testi, immagini e forme selezionati sopra gli altri dello stesso tipo
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Disegna i simboli, testi, immagini e forme selezionati sotto gli altri dello stesso tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Disegna la morsettiera con i morsetti e i ponticelli, i cavi con le loro anime, o le barre di rame per l'officina, invece di una tabella; le colonne del modulo non vengono utilizzate
@@ -1241,6 +1242,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linea grafica
 Graphic rectangle	Rettangolo grafico
 Graphical form	Modulo grafico
+Graphics card	Scheda grafica
 Greatest distance of the conductor holders on the roof and on the walls	Distanza massima dei supporti del conduttore sul tetto e sui muri
 Greatest distance of the posts along a table	Distanza massima dei pali lungo un tavolo
 Greatest distance of the roof hooks along a rail	Distanza massima dei ganci da tetto lungo una guida

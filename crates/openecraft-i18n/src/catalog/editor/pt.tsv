@@ -948,6 +948,7 @@ Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o
 Drawn form	Formulário desenhado
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenha as colocações escolhidas de um símbolo em todo o projeto com outro símbolo em uma única etapa de desfazer, sem selecioná-las nas páginas
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Desenha a função do símbolo selecionado mais uma vez, p. ex. em uma página unifilar ou de visão geral: o novo símbolo mostra os dados dela
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Desenha as páginas e as vistas 3D com OpenGL 3 / WebGL 2, muito mais rápido em páginas e salas grandes; desligado: desenhado pelo processador
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sobre os outros do mesmo tipo
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sob os outros do mesmo tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
@@ -1241,6 +1242,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linha gráfica
 Graphic rectangle	Retângulo gráfico
 Graphical form	Formulário gráfico
+Graphics card	Placa gráfica
 Greatest distance of the conductor holders on the roof and on the walls	Maior distância dos suportes de condutor no telhado e nas paredes
 Greatest distance of the posts along a table	Maior distância das estacas ao longo de uma mesa
 Greatest distance of the roof hooks along a rail	Maior distância dos ganchos de telhado ao longo de um trilho

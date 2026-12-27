@@ -1260,8 +1260,8 @@ Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reiti
 Drawn form	Piirretty lomake
 Drawn with	Piirretty symbolilla
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Piirtää symbolin valitut sijoitukset koko projektissa toisella symbolilla yhdessä kumoamisvaiheessa valitsematta niitä sivuilla
-Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor	Piirtää keskusasettelun 3D-näkymän OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurille tiloille; pois: prosessoripiirto
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Piirtää valitun symbolin toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle: uusi symboli näyttää sen tiedot
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Piirtää sivut ja 3D-näkymät OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurilla sivuilla ja tiloilla; pois: prosessori piirtää
 Draws the selected symbols with another symbol: their data stay and their wires follow the connection points	Piirtää valitut symbolit toisella symbolilla: niiden tiedot säilyvät ja johtimet seuraavat liitäntäpisteitä
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten päälle
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
@@ -1642,6 +1642,7 @@ Graphic	Grafiikka
 Graphic line	Grafiikkaviiva
 Graphic rectangle	Grafiikkasuorakulmio
 Graphical form	Graafinen lomake
+Graphics card	Näytönohjain
 Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement	Grafiikka tarttuu 0,5 mm:n ja liitäntäpisteet 4 mm:n ruudukkoon; pois: vapaa sijoitus
 Greatest distance of the conductor holders on the roof and on the walls	Johdinpidikkeiden suurin väli katolla ja seinillä
 Greatest distance of the posts along a table	Paalujen suurin väli pöytää pitkin

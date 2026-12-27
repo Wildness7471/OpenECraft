@@ -948,6 +948,7 @@ Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; tr
 Drawn form	Formular desenat
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenează amplasările alese ale unui simbol în tot proiectul cu alt simbol într-un singur pas de anulare, fără a le selecta pe pagini
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Desenează încă o dată funcția simbolului selectat, de ex. pe o pagină monofilară sau de ansamblu: noul simbol afișează datele ei
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Desenează paginile și vederile 3D cu OpenGL 3 / WebGL 2, mult mai rapid pentru pagini și încăperi mari; oprit: desenează procesorul
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate peste celelalte de același fel
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate sub celelalte de același fel
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
@@ -1241,6 +1242,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Linie grafică
 Graphic rectangle	Dreptunghi grafic
 Graphical form	Formular grafic
+Graphics card	Placă grafică
 Greatest distance of the conductor holders on the roof and on the walls	Distanța maximă a suporturilor de conductor pe acoperiș și pe pereți
 Greatest distance of the posts along a table	Cea mai mare distanță a stâlpilor de-a lungul unei mese
 Greatest distance of the roof hooks along a rail	Distanța maximă a cârligelor de acoperiș de-a lungul unei șine

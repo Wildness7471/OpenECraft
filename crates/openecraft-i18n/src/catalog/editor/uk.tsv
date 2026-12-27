@@ -947,6 +947,7 @@ Drawn as a connection dot; the routing stays	Малюється як точка 
 Drawn form	Накреслена форма
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Малює вибрані розміщення символу в усьому проєкті іншим символом за один крок скасування, без виділення їх на сторінках
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Креслить функцію вибраного символу ще раз, наприклад на однолінійній або оглядовій сторінці: новий символ показує її дані
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Малює сторінки та 3D-вигляди за допомогою OpenGL 3 / WebGL 2, набагато швидше для великих сторінок і приміщень; вимк.: малює процесор
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Малює виділені символи, тексти, зображення та фігури поверх інших того ж виду
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Малює виділені символи, тексти, зображення та фігури під іншими того ж виду
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Відображає колодку з клемами та перемичками, кабелі з жилами або мідні шини для цеху замість таблиці; стовпці форми не використовуються
@@ -1240,6 +1241,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Графічна лінія
 Graphic rectangle	Графічний прямокутник
 Graphical form	Графічна форма
+Graphics card	Відеокарта
 Greatest distance of the conductor holders on the roof and on the walls	Найбільша відстань між тримачами провідника на даху та на стінах
 Greatest distance of the posts along a table	Найбільша відстань між стійками вздовж стола
 Greatest distance of the roof hooks along a rail	Найбільша відстань покрівельних гаків уздовж рейки

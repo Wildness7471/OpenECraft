@@ -948,6 +948,7 @@ Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de ro
 Drawn form	Getekend formulier
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Tekent gekozen plaatsingen van een symbool in het hele project met een ander symbool in één ongedaanmaakstap, zonder ze op de pagina's te selecteren
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Tekent de functie van het geselecteerde symbool nog een keer, bijv. op een eenlijnige of overzichtspagina: het nieuwe symbool toont de gegevens ervan
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Tekent de pagina's en de 3D-weergaven met OpenGL 3 / WebGL 2, veel sneller bij grote pagina's en ruimtes; uit: getekend door de processor
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen boven de andere van hun soort
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen onder de andere van hun soort
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
@@ -1241,6 +1242,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafische lijn
 Graphic rectangle	Grafische rechthoek
 Graphical form	Grafisch formulier
+Graphics card	Grafische kaart
 Greatest distance of the conductor holders on the roof and on the walls	Grootste afstand van de geleiderhouders op het dak en aan de muren
 Greatest distance of the posts along a table	Grootste afstand van de palen langs een tafel
 Greatest distance of the roof hooks along a rail	Grootste afstand van de dakhaken langs een rail

@@ -949,6 +949,7 @@ Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; a
 Drawn form	Rajzolt űrlap
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Egy szimbólum kiválasztott elhelyezéseit a teljes projektben egy másik szimbólummal rajzolja meg egyetlen visszavonási lépésben, anélkül hogy kijelölné őket az oldalakon
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Még egyszer megrajzolja a kijelölt szimbólum funkcióját, pl. egyvonalas vagy áttekintő oldalon: az új szimbólum a funkció adatait mutatja
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Az oldalakat és a 3D nézeteket OpenGL 3 / WebGL 2 segítségével rajzolja, nagy oldalaknál és helyiségeknél sokkal gyorsabban; ki: a processzor rajzol
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú fölé rajzolja
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú alá rajzolja
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
@@ -1244,6 +1245,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafikus vonal
 Graphic rectangle	Grafikus téglalap
 Graphical form	Grafikus űrlap
+Graphics card	Grafikus kártya
 Greatest distance of the conductor holders on the roof and on the walls	A vezetőtartók legnagyobb távolsága a tetőn és a falakon
 Greatest distance of the posts along a table	Az oszlopok legnagyobb távolsága egy asztal mentén
 Greatest distance of the roof hooks along a rail	A tetőkampók legnagyobb távolsága egy sín mentén

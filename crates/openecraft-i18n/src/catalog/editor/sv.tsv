@@ -948,6 +948,7 @@ Drawn as a connection dot; the routing stays	Ritas som en förbindelsepunkt; dra
 Drawn form	Ritat formulär
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Ritar valda placeringar av en symbol i hela projektet med en annan symbol i ett ångra-steg, utan att markera dem på sidorna
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Ritar den valda symbolens funktion en gång till, t.ex. på en enlinje- eller översiktssida: den nya symbolen visar funktionens data
+Draws the pages and the 3D views with OpenGL 3 / WebGL 2, much faster for large pages and rooms; off: drawn by the processor	Ritar sidorna och 3D-vyerna med OpenGL 3 / WebGL 2, mycket snabbare för stora sidor och rum; av: ritas av processorn
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Ritar de markerade symbolerna, texterna, bilderna och formerna ovanpå de andra av samma slag
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Ritar de markerade symbolerna, texterna, bilderna och formerna under de andra av samma slag
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Ritar plintraden med dess plintar och byglar, kablarna med deras ledare, eller kopparskenorna för verkstaden, i stället för en tabell; formulärets kolumner används inte
@@ -1241,6 +1242,7 @@ Goes to the next of all open panes: tabs behind others, floating panes, panes in
 Graphic line	Grafisk linje
 Graphic rectangle	Grafisk rektangel
 Graphical form	Grafiskt formulär
+Graphics card	Grafikkort
 Greatest distance of the conductor holders on the roof and on the walls	Största avstånd mellan ledarhållarna på taket och på väggarna
 Greatest distance of the posts along a table	Största avstånd mellan stolparna längs ett bord
 Greatest distance of the roof hooks along a rail	Största avstånd mellan takkrokarna längs en skena
