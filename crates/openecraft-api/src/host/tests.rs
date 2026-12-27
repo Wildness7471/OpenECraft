@@ -1036,6 +1036,41 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
 }
 
+/// A value that is not a number on a page stands in the way of no command, neither one that gives devices of that page
+/// another tag and id nor one that places a symbol, and undo gives back what was there.
+#[test]
+fn commands_work_in_a_project_with_a_value_that_is_not_a_number() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.normalize();
+    prj.sync_device_ids();
+    let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == "-Q1")).unwrap();
+    prj.pages[page].symbols.iter_mut().find(|s| s.tag == "-Q1").unwrap().pos.x = f32::NAN;
+    let name = openecraft_core::structure::page_full_name(&prj.pages[page]);
+    let of = |tag: &str| prj.pages[page].symbols.iter().find(|s| s.tag == tag).map(|s| s.id).unwrap();
+    let (odd, other) = (of("-Q1"), prj.pages[page].symbols.iter().find(|s| !s.tag.is_empty() && s.tag != "-Q1").unwrap().id);
+    let text = |prj: &Project| (prj.to_json(), prj.pages[page].symbols.iter().filter(|s| s.pos.x.is_nan()).count());
+    for (command, args) in [
+        ("rename_device", json!({ "tag": "-K1", "new_tag": "-K77" })),
+        ("rename_device", json!({ "tag": "-Q1", "new_tag": "-K79" })),
+        ("rename_symbol_device", json!({ "id": odd, "new_tag": "-K80" })),
+        ("rename_symbol_device", json!({ "id": other, "new_tag": "-K81" })),
+        ("renumber_devices", json!({ "start": 50 })),
+        ("place_symbol", json!({ "page": name, "symbol": "coil", "x": 40, "y": 40, "tag": "-K82" })),
+    ] {
+        let mut prj = prj.clone();
+        let mut h = History::new(&prj);
+        let before = text(&prj);
+        p.run_txn(p.command(command).unwrap(), &mut h, &mut prj, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap_or_else(|e| panic!("{command} {args}: {e}"));
+        assert_eq!(h.undo_steps(), 1, "{command} {args}");
+        let after = text(&prj);
+        assert_eq!(h.undo(&mut prj), None);
+        assert!(text(&prj) == before, "{command} {args}: undo");
+        assert_eq!(h.redo(&mut prj), None);
+        assert!(text(&prj) == after, "{command} {args}: redo");
+    }
+}
+
 /// A plugin with a ribbon button for its command, or for `command` when it has none of that name.
 struct Buttons(&'static str);
 

@@ -846,6 +846,17 @@ impl Page {
         matches!((self.disk.as_deref(), other.disk.as_deref()), (Some(a), Some(b)) if a.same_file(b) && a.failed().is_none() && b.failed().is_none())
     }
 
+    /// Whether one of the pages can stand for the other: the same, also in what `==` leaves out (the devices
+    /// and cables the holders are bound to, and where the drawing is).
+    pub(crate) fn interchangeable(&self, other: &Page) -> bool {
+        let same_place = match (self.disk.as_deref(), other.disk.as_deref()) {
+            (None, None) => true,
+            (Some(a), Some(b)) => std::ptr::eq(a, b),
+            _ => false,
+        };
+        same_place && self.same_refs(other) && super::shared_list::same(self, other)
+    }
+
     /// The same drawing: by the cell when both are the same file, else by content (the edits of
     /// a page whose file failed are in its fields, on either side).
     fn same_graphics(&self, other: &Page) -> bool {
