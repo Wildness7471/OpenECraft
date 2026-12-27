@@ -113,8 +113,8 @@ symboles du projet, dessine les symboles sélectionnés avec la copie et l'ouvre
 (`copy_symbol_to_project`) ; ils gardent la définition de fonction du symbole intégré, de sorte que les vérifications, les rapports et
 la simulation les traitent comme avant. Pour tous les placements à la fois, l'éditeur de symboles liste les symboles intégrés
 que les pages utilisent : **Copier dans le projet et modifier les N placements** les dessine tous avec une seule copie, en une
-seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées et sur des pages qu'un autre
-utilisateur détient restent inchangés.
+seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées, sur des pages qu'un autre
+utilisateur détient et sur des pages qu'une section de travail retient restent inchangés ; l'éditeur dit avant combien une section en retient.
 **Depuis un dessin ou une image…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
 demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
 d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,

@@ -3,6 +3,7 @@ use super::App;
 use crate::editor::Tool;
 use crate::io;
 pub(crate) use openecraft_panes::app::symbol_editor::*;
+use openecraft_panes::app::replace_symbol::Outside;
 
 impl App {
     /// Does what the Symbol editor pane asked.
@@ -23,8 +24,9 @@ impl App {
             self.notify(ctx, tr_fmt!("Click into the page to place {}", tr(name)));
         }
         if let Some((key, name)) = out.edit_builtin {
-            let held = self.pages_held_by_others();
-            self.symbol_step(ctx, Step::EditBuiltin { key, name, held });
+            let sections = self.sections();
+            let (held, outside) = (self.pages_left_out(&sections), Outside::of(&self.session.prj, &key, &sections));
+            self.symbol_step(ctx, Step::EditBuiltin { key, name, held, outside });
         }
         if let Some(key) = out.format {
             self.open_format(&key);

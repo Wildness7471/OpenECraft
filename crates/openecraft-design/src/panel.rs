@@ -986,6 +986,31 @@ pub fn device_size(prj: &Project, tag: &str) -> Option<DeviceSize> {
     Some(DeviceSize { tag: tag.into(), part: main.number.clone(), w, h: mh, d: strip_depth(&parts), from_part: true })
 }
 
+/// The items of terminal strip `tag` placed whole with the length `length` of its blocks: enclosure, index, and
+/// whether it stands on end.
+fn fitted(prj: &Project, tag: &str, length: f32) -> Vec<(usize, usize, bool)> {
+    let mut fits = Vec::new();
+    for (ei, e) in prj.layout.enclosures.iter().enumerate() {
+        for (k, it) in e.items.iter().enumerate() {
+            let whole = it.kind == ItemKind::Device && it.tag == tag && !it.single_part && it.terminal.is_empty();
+            if !whole || part_by_number(prj, &it.part).is_none_or(|p| !is_strip_part(&p)) {
+                continue;
+            }
+            let rotated = device_rotation(prj, it).is_quarter();
+            if ((if rotated { it.h } else { it.w }) - length).abs() < 0.05 {
+                fits.push((ei, k, rotated));
+            }
+        }
+    }
+    fits
+}
+
+/// Whether terminal strip `tag` is placed with the length of its blocks, which a new number of them changes
+/// ([`refit_strip`]).
+pub fn follows_blocks(prj: &Project, tag: &str) -> bool {
+    !fitted(prj, tag, crate::strips::strip_length(prj, tag)).is_empty()
+}
+
 /// Terminal strips placed whole whose length along the rail is `old` (mm, the length
 /// of their strip layout before a change) take the length of the layout now, so that
 /// the blocks keep their width when levels, spare terminals or the order change the
@@ -996,19 +1021,7 @@ pub fn refit_strip(prj: &mut Project, tag: &str, old: f32) -> usize {
     if new <= 0.0 || (new - old).abs() < 0.01 {
         return 0;
     }
-    let mut fits = Vec::new();
-    for (ei, e) in prj.layout.enclosures.iter().enumerate() {
-        for (k, it) in e.items.iter().enumerate() {
-            let whole = it.kind == ItemKind::Device && it.tag == tag && !it.single_part && it.terminal.is_empty();
-            if !whole || part_by_number(prj, &it.part).is_none_or(|p| !is_strip_part(&p)) {
-                continue;
-            }
-            let rotated = device_rotation(prj, it).is_quarter();
-            if ((if rotated { it.h } else { it.w }) - old).abs() < 0.05 {
-                fits.push((ei, k, rotated));
-            }
-        }
-    }
+    let fits = fitted(prj, tag, old);
     for &(ei, k, rotated) in &fits {
         let e = &mut prj.layout.enclosures[ei];
         let mut it = e.items[k].clone();

@@ -210,8 +210,16 @@ fn update_macro_boxes(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(name) = name.filter(|n| lib.get(n).is_none()) {
         return Err(tr_fmt!("No macro named {}", name));
     }
-    let r = edit_copy(s, "update_macro_boxes", |prj| Ok(openecraft_core::macro_boxes::update_macro(prj, &lib, name)))?;
-    Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages }))
+    let (r, left) = edit_copy(s, "update_macro_boxes", |prj| {
+        let limits = openecraft_core::collab::held::read_only(prj);
+        let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, name, &[&limits]);
+        Ok((openecraft_core::macro_boxes::update_except(prj, &lib, name, &kept), left))
+    })?;
+    let mut told = json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages, "kept_by_working_sections": r.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 fn read_library(path: &str) -> Result<MacroLibrary, String> {

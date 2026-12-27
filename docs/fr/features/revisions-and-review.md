@@ -186,7 +186,11 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
   tableau* dont quelque chose est retenu, avec les commandes et les cellules qui seraient refusées désactivées, et sur une branche
   ou avec des droits sur une section, les articles du projet et l'implantation de l'armoire en entier. *Remplir* et *Remplacer* dans
   le tableau et un remplacement de symboles dans tout le projet laissent de côté ce qui est retenu et disent avant combien et
-  pourquoi.
+  pourquoi ; de même un fichier CSV ou Excel lu dans un tableau, *Copier dans le projet et modifier les N placements* et une mise à
+  jour de boîtes de macro.
+- **Borniers, Connecteurs, API et Non placés** désactivent, avec la raison, ce qui serait refusé : les pontages et les réglages d'un
+  bornier, une borne ou une broche qui ne peut pas être déplacée, une carte, son octet de départ et ses points. Les potentiels, le
+  matériel automate et les symboles du projet sont en lecture seule en entier sur une branche et avec des droits sur une section.
 - **Les modifications du projet depuis** atteignent la branche avec *Reprendre les modifications du projet* : ce qui est hors de la
   section est repris tel quel, ce qui est dedans est fusionné. La branche garde ses objets et ceux qu'elle a créés. Ce que le projet
   a ajouté entre-temps à la section reste en lecture seule sur la branche, car le projet ne le retient pas, et les nouveaux objets

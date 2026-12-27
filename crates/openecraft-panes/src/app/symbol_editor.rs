@@ -18,7 +18,10 @@ use openecraft_core::symbol_inputs::Definition;
 use openecraft_core::symlib::{self, Hit, SymbolLibrary, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
 use crate::io::{FileSet, Purpose};
+use super::remote_ui::kept;
+use super::replace_symbol::Outside;
 use crate::session::Session;
+use openecraft_core::collab::ReadOnly;
 use openecraft_canvas::text_host::{Screen, TextHost};
 use openecraft_core::text_fields::{self, Format, TextField};
 use egui::{pos2, vec2, Key, PointerButton, Pos2, RichText, Sense, Stroke};
@@ -592,9 +595,9 @@ pub enum Step {
     Inputs { key: String, change: Definition },
     /// Copies the built-in symbol `key` into the project, named `name`, and draws every placement of it with the copy,
     /// so that a change of the copy shows on all of them (`edit_builtin_symbol`, `ops::copy_symbol_for_all`).
-    /// Placements on the pages `held` (ids: locked by other users of a shared project) are left as they are, as those
-    /// on released pages.
-    EditBuiltin { key: String, name: String, held: std::collections::BTreeSet<u64> },
+    /// Placements on the pages `held` (ids: locked by other users of a shared project, or kept by working sections:
+    /// `outside`) are left as they are, as those on released pages.
+    EditBuiltin { key: String, name: String, held: std::collections::BTreeSet<u64>, outside: Option<Outside> },
     /// Appends the graphics, connection points and bridges of a drawing to the symbol `key` (`import_dxf_symbol_append`).
     Append { key: String, parts: Box<openecraft_core::dxf_geometry::SymbolParts> },
 }
@@ -657,9 +660,9 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
             Ok(())
         })?,
         Step::Inputs { key, change } => super::edit_copy(session, "define_symbol_inputs", |prj| openecraft_core::symbol_inputs::define_symbol_inputs(prj, &key, &change))?,
-        Step::EditBuiltin { key, name, held } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
+        Step::EditBuiltin { key, name, held, outside } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
             let done = openecraft_core::ops::copy_symbol_for_all(prj, &key, &name, &held)?;
-            told = left_message(&done);
+            told = left_message(&done, outside.as_ref());
             shown = Some(done.key);
             Ok(())
         })?,
@@ -668,20 +671,23 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
 }
 
 /// What *Copy into project and edit all N placements* left drawn with the built-in symbol, if anything.
-pub fn left_message(done: &openecraft_core::ops::CopiedForAll) -> Option<String> {
+pub fn left_message(done: &openecraft_core::ops::CopiedForAll, outside: Option<&Outside>) -> Option<String> {
     let mut told = Vec::new();
     if done.locked > 0 {
         told.push(tr_fmt!("{} on released pages were left as they are", done.locked));
     }
-    if done.held > 0 {
-        told.push(tr_fmt!("{} on pages locked by other users were left as they are", done.held));
+    let locked = done.held.saturating_sub(outside.map_or(0, |o| o.count));
+    if locked > 0 {
+        told.push(tr_fmt!("{} on pages locked by other users were left as they are", locked));
     }
+    told.extend(outside.map(Outside::done));
     (!told.is_empty()).then(|| told.join("\n"))
 }
 
 /// The properties of the built-in symbol `def`, placed `count` times: read only, the copies the project has of it,
-/// *Copy into project and edit all N placements* and *Place in schematic*.
-pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::SymbolDef, count: usize) -> Option<Action> {
+/// *Copy into project and edit all N placements* and *Place in schematic*. `sections`: what working sections keep off the
+/// project; the placements there stay drawn with the built-in symbol, which is told before.
+pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::SymbolDef, count: usize, sections: &[Arc<ReadOnly>]) -> Option<Action> {
     let mut action = None;
     ui_kit::identity_header(ui, Icon::Symbol, tr(def.name), def.key, None, |_| ());
     crate::editor::symbol_icon(ui, prj, def.key, vec2(160.0, 120.0));
@@ -693,14 +699,18 @@ pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::Symbo
     }
     ui.separator();
     ui.horizontal_wrapped(|ui| {
-        let copy = icons::text_button(ui, Icon::SymbolEditor, tr_fmt!("Copy into project and edit all {} placements", count).as_str());
-        if copy.on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
+        let shut = kept(sections, |l| l.library());
+        let copy = ui.add_enabled_ui(shut.is_none(), |ui| icons::text_button(ui, Icon::SymbolEditor, tr_fmt!("Copy into project and edit all {} placements", count).as_str())).inner;
+        if copy.on_disabled_hover_text(shut.unwrap_or_default()).on_hover_text(tr("Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them")).clicked() {
             action = Some(Action::EditBuiltin(def.key.to_string(), String::new()));
         }
         if icons::text_button(ui, Icon::Markup, tr("Place in schematic")).clicked() {
             action = Some(Action::Place(def.key.to_string()));
         }
     });
+    if let Some(outside) = Outside::of(prj, def.key, sections) {
+        ui.weak(outside.label());
+    }
     action
 }
 
@@ -2012,7 +2022,7 @@ pub struct SymbolsOut {
 
 /// The Symbol editor pane. `drawing`: the choices of the last export as a drawing.
 #[allow(clippy::too_many_lines)]
-pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing: &mut DrawingExport, ui: &mut egui::Ui) -> SymbolsOut {
+pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing: &mut DrawingExport, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> SymbolsOut {
     let mut out = SymbolsOut::default();
     if se.drawing_ask.is_some() {
         out.told.extend(drawing_import_ask(session, se, ui.ctx()));
@@ -2034,6 +2044,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
     if builtin_sel.is_none() && se.sel.as_ref().map(|k| !prj.symbols.iter().any(|u| &u.key == k)).unwrap_or(true) {
         se.show_symbol(prj.symbols.first().map(|u| u.key.clone()));
     }
+    super::remote_ui::kept_note(ui, kept(sections, |l| l.library()));
     ui.scope(|ui| {
         // The properties sit in a side panel the user resizes (egui remembers its width); the canvas takes the
         // room that is left, in width and height.
@@ -2084,7 +2095,7 @@ pub fn symbol_editor_pane(session: &mut Session, se: &mut SymbolEditor, drawing:
             let (min, default, _) = PROPS_WIDTH;
             let max = props_max(ui.available_width(), ui.spacing().item_spacing.x);
             let panel = egui::Panel::right("symbol_editor_props").resizable(true).default_size(default).size_range(min..=max).show(ui, |ui| {
-                if let Some(a) = builtin_properties(ui, prj, def, counts.get(def.key).copied().unwrap_or(0)) {
+                if let Some(a) = builtin_properties(ui, prj, def, counts.get(def.key).copied().unwrap_or(0), sections) {
                     action = Some(a);
                 }
             });

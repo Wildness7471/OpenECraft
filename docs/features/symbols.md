@@ -96,7 +96,7 @@ symbols of the project, draws the selected symbols with the copy and opens it in
 (`copy_symbol_to_project`); they keep the function definition of the built-in symbol, so that checks, reports and
 the simulation treat them as before. For all placements at once, the symbol editor lists the built-in symbols the
 pages use: **Copy into project and edit all N placements** draws every one of them with one copy, one undo step
-(`copy_symbol_for_all`); placements on released pages and on pages another user holds stay as they are.
+(`copy_symbol_for_all`); placements on released pages, on pages another user holds and on pages that a working section keeps stay as they are; the editor says before how many a section keeps.
 **From drawing or image…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
 asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
 the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its

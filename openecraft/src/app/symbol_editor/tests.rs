@@ -10,7 +10,7 @@ const BOARD: &str = r#"<svg viewBox="0 0 20 10"><rect x="0" y="0" width="20" hei
 
 /// Draws the pane as the dock does.
 fn pane(app: &mut App, ui: &mut egui::Ui) {
-    let out = symbol_editor_pane(&mut app.session, &mut app.symed, &mut app.shell.drawing_export, ui);
+    let out = symbol_editor_pane(&mut app.session, &mut app.symed, &mut app.shell.drawing_export, &[], ui);
     app.symbols_asked(ui.ctx(), out);
 }
 
@@ -404,7 +404,7 @@ fn editing_a_built_in_symbol_puts_its_copy_in_the_place_of_all_its_placements() 
             pg.symbols.push(openecraft_core::model::SymbolInst { id, sym: "heater".into(), pins: vec!["1".into(), "2".into()], ..Default::default() });
         }
     });
-    one_step(&mut app, "edit_builtin_symbol", |app| app.symbol_step(&ctx, Step::EditBuiltin { key: "heater".into(), name: "Heater 1 kW".into(), held: Default::default() }));
+    one_step(&mut app, "edit_builtin_symbol", |app| app.symbol_step(&ctx, Step::EditBuiltin { key: "heater".into(), name: "Heater 1 kW".into(), held: Default::default(), outside: None }));
     let key = app.symed.sel.clone().unwrap();
     assert_eq!(app.session.prj.symbols.iter().find(|u| u.key == key).map(|u| (u.name.as_str(), u.based_on.as_str())), Some(("Heater 1 kW", "heater")));
     let pg = app.session.prj.pages.iter().find(|p| p.id == page).unwrap();
@@ -588,17 +588,17 @@ fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
     let ctx = egui::Context::default();
     let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
     let mut se = SymbolEditor::default();
-    let out = one_step(&mut session, "new_user_symbol", |s| click(&ctx, tr("New"), |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), ui)));
+    let out = one_step(&mut session, "new_user_symbol", |s| click(&ctx, tr("New"), |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), &[], ui)));
     assert!(out.told.is_empty() && out.open.is_none() && out.place.is_none());
     let key = session.prj.symbols.last().unwrap().key.clone();
     assert_eq!(se.sel.as_ref(), Some(&key));
     let (before, rev) = (project(&session), session.history.rev);
-    let out = click(&ctx, tr("Place in schematic"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), ui));
+    let out = click(&ctx, tr("Place in schematic"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), &[], ui));
     assert_eq!(out.place, Some(key.clone()));
-    let out = click(&ctx, tr("Import…"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), ui));
+    let out = click(&ctx, tr("Import…"), |ui| symbol_editor_pane(&mut session, &mut se, &mut Default::default(), &[], ui));
     assert_eq!(out.open, Some(Purpose::Symbols));
     assert_eq!((project(&session), session.history.rev), (before, rev), "the window places and imports");
-    one_step(&mut session, "remove_user_symbol", |s| click(&ctx, tr("Delete"), |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), ui)));
+    one_step(&mut session, "remove_user_symbol", |s| click(&ctx, tr("Delete"), |ui| symbol_editor_pane(s, &mut se, &mut Default::default(), &[], ui)));
     assert!(session.prj.symbols.iter().all(|u| u.key != key));
 }
 

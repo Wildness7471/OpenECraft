@@ -10,6 +10,13 @@ fn table(prj: &Project, kind: TableKind) -> Vec<Row> {
     rows(prj, &nl, &open, kind)
 }
 
+/// A replacement nothing keeps a cell from.
+#[allow(clippy::too_many_arguments)]
+fn replace(prj: &mut Project, open: &Netlist, kind: TableKind, rows: &[Row], column: usize, find: &str, with: &str, units: &ViewUnits) -> (usize, Vec<String>, crate::model::released::Refusal) {
+    let (done, refused) = super::replace(prj, open, kind, rows, column, find, with, units, &|_, _, _, _| None);
+    (done.changed, done.problems, refused)
+}
+
 #[test]
 fn devices_are_renamed_described_and_get_parts() {
     let mut prj = demo_project();
@@ -906,7 +913,7 @@ fn edited_workbook(prj: &Project, kind: TableKind, before: &[xlsx::Sheet], edit:
 
 fn import(prj: &mut Project, kind: TableKind, bytes: &[u8]) -> Result<(usize, Vec<String>), String> {
     let (nl, open) = nets(prj);
-    apply_file(prj, &nl, &open, kind, bytes)
+    apply_file(prj, &nl, &open, kind, bytes, &|_, _, _, _| None).map(|done| (done.changed, done.problems))
 }
 
 #[test]

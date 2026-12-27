@@ -32,7 +32,7 @@ página se guarda de vuelta en la biblioteca (comando `list_macro_boxes`, herram
 `update_macro_boxes`). El botón junto a una caja modificada actualiza cada colocación
 de esa macro sola; el comando `update_macro` (JSON de macro o de biblioteca, `name`) y
 `update_macro_boxes` con `name` hacen lo mismo en un paso de deshacer y responden con
-las páginas modificadas (`pages`). Cada colocación conserva sus identificadores y los
+las páginas modificadas (`pages`). Las cajas que retiene una sección de trabajo se quedan como están y se cuentan (`kept_by_working_sections`). Cada colocación conserva sus identificadores y los
 valores de sus marcadores de posición.
 
 **El panel Macros** (*Ver › Paneles › Datos maestros › Macros*) contiene la biblioteca

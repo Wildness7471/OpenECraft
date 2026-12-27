@@ -16,6 +16,26 @@ fn the_table_commands_make_typed_steps_that_undo() {
 }
 
 #[test]
+fn table_replace_leaves_out_what_a_working_section_keeps() {
+    use crate::builtin::testing::run;
+    use openecraft_core::model::SymbolInst;
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}};
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    *prj = openecraft_core::model::Project::default();
+    prj.pages[0].symbols = [(11, "-K1"), (12, "-K2")].map(|(id, tag)| SymbolInst { id, sym: "coil".into(), tag: tag.into(), ..Default::default() }).into();
+    prj.next_id = 100;
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Device, filter: "device.tag = \"-K2\"".into(), working_section: true, ..Default::default() });
+    prj.sync_device_ids();
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let done = run(&mut s, "table_replace", json!({ "table": "devices", "column": "Description", "replace": "Motor" })).unwrap();
+    assert_eq!((&done["changed"], &done["kept_by_working_sections"]), (&json!(1), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    assert!(!s.project_mut().unwrap().devices.get("-K2").is_some_and(|d| d.description == "Motor"));
+}
+
+#[test]
 fn find_shorts_names_the_wire_between_two_potentials() {
     use openecraft_core::geom::P;
     use openecraft_core::model::{Project, SymbolInst, Wire};

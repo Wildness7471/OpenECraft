@@ -3404,6 +3404,36 @@ fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() 
 }
 
 #[test]
+fn copy_symbol_for_all_and_update_macro_leave_out_what_a_working_section_keeps() {
+    use openecraft_core::macros::{self, MacroLibrary};
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}, model::macro_box::MacroBox};
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    *prj = two_coils();
+    let mut second = Page::new(prj.new_id(), "2", "", PageKind::Schematic);
+    second.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K2".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    prj.pages.push(second);
+    // An outdated box around the first coil of each page.
+    let mut lib = MacroLibrary::default();
+    lib.upsert(macros::from_selection(&prj.pages[0], &[prj.pages[0].symbols[0].id].into(), "Box"));
+    for page in 0..2 {
+        let (id, items) = (prj.new_id(), vec![prj.pages[page].symbols[0].id]);
+        prj.pages[page].macro_boxes.push(MacroBox { id, name: "Box".into(), items, source: 1, ..Default::default() });
+    }
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: "page.name = \"2\"".into(), working_section: true, ..Default::default() });
+    prj.sync_device_ids();
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let done = run(&mut s, "update_macro", json!({"macro": lib.to_json(), "name": "Box"})).unwrap();
+    assert_eq!((&done["updated"], &done["kept_by_working_sections"]), (&json!(1), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    let done = run(&mut s, "copy_symbol_for_all", json!({"symbol": "coil", "name": "Mine"})).unwrap();
+    assert_eq!((&done["drawn"], &done["kept_by_working_sections"]), (&json!(2), &json!(1)), "{done}");
+    assert!(done["kept_because"].as_str().unwrap().contains("Kept (sub)"), "{done}");
+    assert_eq!(s.project_mut().unwrap().pages[1].symbols[0].sym, "coil");
+}
+
+#[test]
 fn a_macro_with_parameters_is_defined_and_inserted() {
     let mut s = demo_session();
     let page = s.project().unwrap().pages[1].name.clone();

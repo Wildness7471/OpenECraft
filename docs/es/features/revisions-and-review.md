@@ -176,7 +176,12 @@ que se fusione la rama; ambos rechazan cualquier otro cambio e indican el motivo
 - **Las listas junto a las páginas** marcan lo mismo con 🔒 y el motivo: un dispositivo, un cable o una fila de *Editar en tabla* de
   los que algo está retenido, con los comandos y celdas que se rechazarían desactivados, y en una rama o con derechos sobre una
   sección, los artículos del proyecto y el diseño del armario en su conjunto. *Rellenar* y *Reemplazar* en la tabla y un
-  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué.
+  reemplazo de símbolos en todo el proyecto omiten lo retenido y dicen antes cuántos y por qué;
+  lo mismo un archivo CSV o Excel leído en una tabla, *Copiar en el proyecto y editar las N colocaciones* y una actualización de
+  cajas de macro.
+- **Regletas de bornes, Conectores, PLC y No colocados** desactivan, con el motivo, lo que se rechazaría: los puentes y ajustes de
+  una regleta, un borne o un pin que no se puede mover, una tarjeta, su byte inicial y sus puntos. Los potenciales, el hardware
+  PLC y los símbolos del proyecto son de solo lectura en su conjunto en una rama y con derechos sobre una sección.
 - **Los cambios del proyecto desde entonces** llegan a la rama con *Tomar los cambios del proyecto*: lo de fuera de la sección se toma
   tal como está, lo de dentro se fusiona. La rama conserva sus objetos y los que creó. Lo que el proyecto añadió entretanto a la
   sección queda de solo lectura en la rama, porque el proyecto no lo retiene, y los objetos nuevos siguen el filtro tal como lo

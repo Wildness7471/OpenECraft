@@ -28,8 +28,10 @@ impl App {
             _ => match openecraft_core::devdesc::import(text, crate::io::short_name(name)) {
                 Ok(list) => {
                     let n = list.len();
-                    plc_step(&mut self.session, "import_plc_descriptions", |hw, _| _ = hw.add_descriptions(list));
-                    self.notify(ctx, tr_fmt!("{} device descriptions imported", n));
+                    match plc_step(&mut self.session, "import_plc_descriptions", |hw, _| _ = hw.add_descriptions(list)) {
+                        Ok(()) => self.notify(ctx, tr_fmt!("{} device descriptions imported", n)),
+                        Err(e) => self.notify_error(ctx, e),
+                    }
                 }
                 Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
             },

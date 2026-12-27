@@ -88,7 +88,8 @@ impl Outside {
         format!("{}\n{}", tr_fmt!("{} on pages that working sections keep stay as they are", self.count), self.why)
     }
 
-    fn done(&self) -> String {
+    /// Told after it.
+    pub fn done(&self) -> String {
         format!("{}\n{}", tr_fmt!("{} on pages that working sections keep were left as they are", self.count), self.why)
     }
 }

@@ -33,7 +33,7 @@ Bibliothek zurückgespeichert (Befehl `list_macro_boxes`, Werkzeug `update_macro
 Die Schaltfläche neben einem geänderten Kasten aktualisiert jede Platzierung nur dieses
 Makros; der Befehl `update_macro` (Makro- oder Bibliotheks-JSON, `name`) und
 `update_macro_boxes` mit `name` tun dasselbe als ein Rückgängig-Schritt und antworten mit
-den geänderten Seiten (`pages`). Jede Platzierung behält ihre Betriebsmittelkennzeichen und
+den geänderten Seiten (`pages`). Kästen, die ein Arbeitsabschnitt behält, bleiben, wie sie sind, und werden gezählt (`kept_by_working_sections`). Jede Platzierung behält ihre Betriebsmittelkennzeichen und
 Platzhalterwerte.
 
 **Das Fenster Makros** (*Ansicht › Fenster › Stammdaten › Makros*) enthält die

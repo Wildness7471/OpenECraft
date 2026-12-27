@@ -186,7 +186,12 @@ Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede and
   *In Tabelle bearbeiten*, von denen etwas bleiben muss, wobei die Befehle und Zellen gesperrt sind, die abgelehnt würden, und auf
   einem Zweig oder mit Rechten an einem Abschnitt die Artikel des Projekts und den Schaltschrankaufbau als Ganzes. *Füllen* und
   *Ersetzen* in der Tabelle und ein Ersetzen von Symbolen im ganzen Projekt lassen aus, was bleiben muss, und nennen vorher Anzahl
-  und Grund.
+  und Grund; ebenso eine in eine Tabelle eingelesene CSV- oder Excel-Datei, *In das Projekt kopieren und alle N Platzierungen
+  bearbeiten* und eine Aktualisierung von Makrokästen.
+- **Klemmenleisten, Stecker, SPS und Nicht platziert** sperren mit dem Grund, was abgelehnt würde: die Brücken und Einstellungen einer
+  Leiste, eine Klemme oder einen Stift, die nicht verschoben werden dürfen, eine Karte, ihr Startbyte und ihre Punkte. Die
+  Potenziale, die SPS-Hardware und die Symbole des Projekts sind auf einem Zweig und mit Rechten an einem Abschnitt als Ganzes
+  schreibgeschützt.
 - **Änderungen des Projekts seitdem** erreichen den Zweig mit *Projektänderungen übernehmen*: Was außerhalb des Abschnitts liegt,
   wird übernommen, wie es ist, was darin liegt, wird zusammengeführt. Der Zweig behält seine Objekte und die, die er erzeugt hat.
   Was das Projekt dem Abschnitt inzwischen hinzugefügt hat, bleibt auf dem Zweig schreibgeschützt, weil das Projekt es nicht

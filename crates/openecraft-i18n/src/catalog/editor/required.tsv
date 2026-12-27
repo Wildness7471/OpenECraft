@@ -1989,6 +1989,7 @@ Import selected ({})	Ausgewählte importieren ({})	Importer la sélection ({})	I
 Import settings…	Einstellungen importieren…	Importer des paramètres…	Importar ajustes…
 Import symbol library…	Symbolbibliothek importieren…	Importer une bibliothèque de symboles…	Importar biblioteca de símbolos…
 Import symbol table…	Symboltabelle importieren…	Importer la table de symboles…	Importar tabla de símbolos…
+Import the other cells	Übrige Zellen importieren	Importer les autres cellules	Importar las demás celdas
 Import title block	Schriftfeld importieren	Importer un cartouche	Importar cajetín
 Import workspaces…	Arbeitsbereiche importieren…	Importer des espaces de travail…	Importar espacios de trabajo…
 Imported	Importiert	Importé	Importado
@@ -5450,6 +5451,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} cannot be read: {}	{} kann nicht gelesen werden: {}	{} ne peut pas être lu : {}	No se puede leer {}: {}
 {} cannot be repaired from its backup.	{} lässt sich aus seiner Sicherung nicht reparieren.	{} ne peut pas être réparé à partir de sa sauvegarde.	{} no se puede reparar a partir de su copia de seguridad.
 {} catalog parts added	{} Katalogartikel hinzugefügt	{} articles du catalogue ajoutés	{} artículos del catálogo añadidos
+{} cells are read only and stay as they are: {}	{} Zellen sind schreibgeschützt und bleiben unverändert: {}	{} cellules sont en lecture seule et restent inchangées : {}	{} celdas son de solo lectura y se quedan como están: {}
 {} cells changed	{} Zellen geändert	{} cellules modifiées	{} celdas cambiadas
 {} cells changed, {} problems: {}	{} Zellen geändert, {} Probleme: {}	{} cellules modifiées, {} problèmes : {}	{} celdas cambiadas, {} problemas: {}
 {} change requests added, {} updated	{} Änderungsanträge hinzugefügt, {} aktualisiert	{} demandes de modification ajoutées, {} mises à jour	{} solicitudes de cambio añadidas, {} actualizadas

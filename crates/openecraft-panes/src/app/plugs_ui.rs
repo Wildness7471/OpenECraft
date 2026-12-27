@@ -4,13 +4,17 @@
 
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
+use super::remote_ui::kept;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use crate::editor::{EguiDraw, Palette};
+use openecraft_core::collab::ReadOnly;
+use openecraft_core::model::Project;
 use openecraft_core::pinout::{self, Pinout, Side};
 use openecraft_core::plugs;
 use openecraft_core::symbols::PinKind;
 use egui::{pos2, vec2, RichText};
+use std::sync::Arc;
 
 #[derive(Default)]
 pub struct PlugsUi {
@@ -93,13 +97,32 @@ pub struct PlugsOut {
     pub error: Option<String>,
 }
 
-pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui: &mut egui::Ui) -> PlugsOut {
+/// Why the pins of a plug, whose rows are `rows`, may not be sorted, and why each may not be moved: a new place is written on
+/// the page of its symbols, and on those of pins without one. Nothing is asked without `sections`.
+fn kept_order(prj: &Project, rows: &[plugs::Row], sections: &[Arc<ReadOnly>]) -> (Option<String>, Vec<Option<String>>) {
+    if sections.is_empty() {
+        return Default::default();
+    }
+    let pins: Vec<((usize, usize), usize)> = rows.iter().enumerate().flat_map(|(i, r)| r.pins.iter().map(move |p| ((p.page, p.sym), i))).collect();
+    let (places, units): (Vec<_>, Vec<_>) = pins.into_iter().unzip();
+    let mut moves = vec![None; rows.len()];
+    for l in sections {
+        for (why, i) in l.moves(prj, &places, &units).into_iter().zip(&units).filter_map(|(why, i)| Some((why?, *i))) {
+            moves[i].get_or_insert_with(|| why.to_string());
+        }
+    }
+    (kept(sections, |l| l.sorts(prj, &places)).map(str::to_string), moves)
+}
+
+/// `sections`: what working sections keep off the project, with the reason.
+pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> PlugsOut {
     let tags = plugs::plug_tags(&session.prj);
     if !tags.contains(&st.plug) {
         st.plug = tags.first().cloned().unwrap_or_default();
     }
     let plug = st.plug.clone();
     let rows = plugs::rows(&session.prj, &plug, &session.analysis.netlist, &session.analysis.open);
+    let (no_sort, no_move) = kept_order(&session.prj, &rows, sections);
     let po = pinout::pinout(&session.prj, &plug, &session.analysis.netlist, &session.analysis.open, &session.analysis.connections);
     let capacity = plugs::capacity(&session.prj, &plug);
     let used = rows.iter().filter(|r| !r.pins.is_empty()).count();
@@ -119,7 +142,7 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                     }
                 });
                 ui.separator();
-                sort = ui.button(tr("Sort by designation")).clicked();
+                sort = ui.add_enabled(no_sort.is_none(), egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(no_sort.as_deref().unwrap_or_default()).clicked();
                 diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
             });
             ui.horizontal_wrapped(|ui| {
@@ -190,6 +213,10 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
                                 continue;
                             }
                             ui.horizontal(|ui| {
+                                if let Some(why) = no_move.get(i).and_then(Option::as_ref) {
+                                    ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
+                                    return;
+                                }
                                 if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
                                     moved = Some((i, true));
                                 }

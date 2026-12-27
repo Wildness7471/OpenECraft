@@ -1590,8 +1590,14 @@ fn rename_symbol_definition(prj: &mut Project, a: &Args) -> Result<Value, String
 fn copy_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let key = a.req("symbol");
     symbol_def(prj, key)?;
-    let done = ops::copy_symbol_for_all(prj, key, a.str("name").unwrap_or_default(), &BTreeSet::new())?;
-    Ok(json!({ "symbol": done.key, "drawn": done.drawn, "left_on_released_pages": done.locked }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let left = openecraft_core::collab::kept_symbols(prj, key, &[&limits]);
+    let done = ops::copy_symbol_for_all(prj, key, a.str("name").unwrap_or_default(), &limits.shut_pages(prj))?;
+    let mut told = json!({ "symbol": done.key, "drawn": done.drawn, "left_on_released_pages": done.locked, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -1870,8 +1876,14 @@ fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
     let name = lib.pick(a.str("name"), "")?.name;
-    let done = macro_boxes::update_macro(prj, &lib, Some(&name));
-    Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages }))
+    let limits = openecraft_core::collab::held::read_only(prj);
+    let (kept, left) = openecraft_core::collab::kept_boxes(prj, &lib, Some(&name), &[&limits]);
+    let done = macro_boxes::update_except(prj, &lib, Some(&name), &kept);
+    let mut told = json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages, "kept_by_working_sections": done.held });
+    if let Some((_, why)) = left {
+        told["kept_because"] = why.into();
+    }
+    Ok(told)
 }
 
 /// The list in the `items` array of the parameter `name`; its defaults and values may be numbers and booleans.

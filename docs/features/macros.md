@@ -25,7 +25,7 @@ macro changed in the library, a box edited on the page is saved back into the
 library (command `list_macro_boxes`, tool `update_macro_boxes`). The button beside a
 changed box updates every placement of that macro alone; the command `update_macro`
 (macro or library JSON, `name`) and `update_macro_boxes` with `name` do the same as one
-undo step and answer with the pages touched (`pages`). Each placement keeps its device
+undo step and answer with the pages touched (`pages`). Boxes that a working section keeps stay as they are and are counted (`kept_by_working_sections`). Each placement keeps its device
 tags and placeholder values.
 
 **The Macros pane** (*View › Panes › Master data › Macros*) holds the macro library.

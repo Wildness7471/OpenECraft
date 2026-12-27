@@ -110,8 +110,8 @@ símbolos del proyecto, dibuja los símbolos seleccionados con la copia y la abr
 (`copy_symbol_to_project`); conservan la definición de función del símbolo integrado, de modo que las comprobaciones, los informes y
 la simulación los tratan como antes. Para todas las colocaciones a la vez, el editor de símbolos lista los símbolos integrados
 que usan las páginas: **Copiar en el proyecto y editar las N colocaciones** las dibuja todas con una sola copia, en un solo paso
-de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas y en páginas que tiene otro usuario se quedan como
-están.
+de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas, en páginas que tiene otro usuario y en páginas que retiene una sección de trabajo se quedan como
+están; el editor dice antes cuántas retiene una sección.
 **Desde dibujo o imagen…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
 tamaño (escala, ancho o alto; las proporciones se conservan) y si se convierte en un símbolo nuevo, con el nombre del
 archivo, o se añade al abierto. Una imagen se convierte en una imagen, de 40 mm de ancho si no se cambia, un dibujo
