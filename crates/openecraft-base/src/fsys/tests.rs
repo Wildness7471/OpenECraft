@@ -660,7 +660,7 @@ fn only_old_temporary_files_of_a_save_are_cleaned_up() {
 #[test]
 fn a_saved_file_keeps_its_owner_and_group() {
     use std::os::unix::fs::{chown, MetadataExt};
-    let (dir, file) = user_file("native-save-owner");
+    let (dir, file) = user_file("native-save-kept-owner");
     // Only an administrator gives a file away.
     if chown(&file, Some(1001), Some(2000)).is_ok() {
         std::fs::set_permissions(&file, std::os::unix::fs::PermissionsExt::from_mode(0o660)).unwrap();
