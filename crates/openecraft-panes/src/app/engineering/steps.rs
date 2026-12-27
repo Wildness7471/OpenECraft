@@ -95,7 +95,7 @@ pub enum Open {
     Relabel { strip: String, page: usize, sym: usize, id: u64, label: String },
     /// The marking settings with what was typed (materials, the name of a scheme).
     Marking(Settings),
-    PlcPoint { point: plc::Point, address: String, symbolic: String, comment: String },
+    PlcPoint { point: Box<plc::Point>, address: String, symbolic: String, comment: String },
 }
 
 /// The commands of the terminal strip plugin the strip pane runs are there.

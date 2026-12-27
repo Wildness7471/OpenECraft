@@ -661,7 +661,7 @@ fn a_direction_without_templates_keeps_its_free_addresses() {
     use openecraft_core::model::devdesc::{DeviceDescription, ModuleKind};
     let mut prj = templates_card();
     prj.pages[0].symbols.clear();
-    prj.parts[0].functions.retain(|t| t.kind == FnKind::PlcInput);
+    prj.parts[0].functions.retain(|t| t.kind == openecraft_core::parts::FnKind::PlcInput);
     prj.parts[0].functions[0].signal_type = "DI".into();
     prj.plc.descriptions.push(DeviceDescription { id: "MIX".into(), kind: ModuleKind::DigitalMixed, inputs: 2, outputs: 2, ..Default::default() });
     prj.plc_cards.entry("-A3".into()).or_default().device = "MIX".into();

@@ -960,7 +960,7 @@ pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut Engi
         out.error = super::plc_ui::open_card(session, &card, data).err();
     }
     for (point, address, symbolic, comment) in edits {
-        out.notes.extend(steps::open_edit(session, Open::PlcPoint { point, address, symbolic, comment }).err());
+        out.notes.extend(steps::open_edit(session, Open::PlcPoint { point: Box::new(point), address, symbolic, comment }).err());
     }
     if readdress {
         out.step = Some(Step::Readdress(card));

@@ -190,7 +190,7 @@ fn the_scheme_clicks_run_the_commands_of_wiring() {
 fn plc_points_are_typed_and_the_card_readdressed_by_its_command() {
     let mut session = session();
     let point = plc::points(&session.prj, &openecraft_core::analysis::Analysis::build(&session.prj).netlist).into_iter().next().expect("a PLC point");
-    let typed = ["M", "Mo", "Motor"].map(|t| Open::PlcPoint { point: point.clone(), address: point.address.clone(), symbolic: point.symbolic.clone(), comment: t.into() });
+    let typed = ["M", "Mo", "Motor"].map(|t| Open::PlcPoint { point: Box::new(point.clone()), address: point.address.clone(), symbolic: point.symbolic.clone(), comment: t.into() });
     one_open_step(&mut session, typed.to_vec());
     let card = point.card.clone();
     let mut data = session.prj.plc_cards.get(&card).cloned().unwrap_or_default();
