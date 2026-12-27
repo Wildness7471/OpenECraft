@@ -18,17 +18,24 @@
 //! - `device_reads`: what [`connections`] reads of the device table, the parts of each device the panel
 //!   layout places part by part (the part a placed symbol selects places it); an edit of another device
 //!   or one that leaves them equal (its description, its values) stops there.
-//! - `conn_project`: the project the connections read, those pages and the rest, without the device table: they
-//!   read it for the places below only, so that no edit of a device row, a new or deleted one among them, reaches it.
+//! - `conn_project`: the project the queries of all connections read, those pages and the rest, without the device
+//!   table: they read it for the places below only, so that no edit of a device row, a new or deleted one among them,
+//!   reaches it. `conn_rest`: what the connections of a page read of the rest, without the cables, the terminal
+//!   strips and the enclosures.
 //! - `places` and `owner_places(page)`: where the panel layout has the devices of the connection points
 //!   ([`place_of`], the one read of the parts of a device), all of them and those of the nets a page owns.
 //! - `scan_paths`, `assigned`, `joints`: the drawn routes, the connections assigned to a harness and the terminals
-//!   joined without a wire (the jumpers of the strips, [`crate::strips::Joints`]), read by every net.
+//!   joined without a wire (the jumpers of the strips, [`crate::strips::Joints`]).
 //! - `net_owners`: the nets of each page that owns some, the first page a net runs over ([`owner`]).
-//! - `page_conns(page)`: [`net_connections`] of the nets the page owns, by the index of the net; reads the
-//!   places of their connection points only, so that a parts edit computes again the pages owning a net whose
-//!   device moved in the panel layout and no other.
-//! - `connections`: those of every page in the order of the nets, then the pre-planned ones ([`planned`]);
+//! - `page_nets(page)`: the nets the page owns with what their connections read of both netlists ([`Nets`]), by
+//!   their place among the nets of the page and without the names the netlist makes up (`N14`): those and the indexes
+//!   of the nets of all later pages shift when an edit splits or joins a net. `page_paths(page)`,
+//!   `page_joints(page)` and `page_cables(page)`: the drawn routes with the core rows, the joints and the cables of
+//!   these nets.
+//! - `page_conns(page)`: [`net_connections`] of these nets, by their place; reads the pages they run over, the
+//!   places of their connection points and the queries above only, so that an edit computes again the pages
+//!   owning a net it reached and no other. A net that needs more ([`Nets::whole`]) reads the whole project.
+//! - `connections`: those of every page in the order of the nets with the made up names, then the pre-planned ones ([`planned`]);
 //!   the cable and core of each from the core row that carries it ([`by_core_rows`]), as [`connections`] does.
 //!
 //! [`Netlist::build`] (every page scanned, nothing kept) stays beside it as the oracle of
@@ -37,7 +44,7 @@
 use super::*;
 use crate::changes::ChangeSet;
 use crate::model::by_device::{is_pending, ByDevice};
-use crate::model::DeviceData;
+use crate::model::{Cable, DeviceData};
 use std::collections::{BTreeMap, BTreeSet};
 use openecraft_query::{Db, Durability, Error, Key, Query};
 use std::collections::HashMap;
@@ -63,6 +70,11 @@ const PATHS: Query<(), paths::Paths> = Query { name: "scan_paths", run: scan_pat
 const ASSIGNED: Query<(), HashMap<ConnectionKey, String>> = Query { name: "assigned", run: assigned };
 const JOINTS: Query<(), crate::strips::Joints> = Query { name: "joints", run: joints };
 const OWNERS: Query<(), BTreeMap<u64, Vec<usize>>> = Query { name: "net_owners", run: net_owners };
+const CONN_REST: Query<(), Project> = Query { name: "conn_rest", run: conn_rest };
+const PAGE_NETS: Query<u64, Nets> = Query { name: "page_nets", run: page_nets };
+const PAGE_PATHS: Query<u64, paths::Paths> = Query { name: "page_paths", run: page_paths };
+const PAGE_JOINTS: Query<u64, crate::strips::Joints> = Query { name: "page_joints", run: page_joints };
+const PAGE_CABLES: Query<u64, Vec<Cable>> = Query { name: "page_cables", run: page_cables };
 const PAGE_CONNS: Query<u64, Vec<(usize, Vec<Connection>)>> = Query { name: "page_conns", run: page_conns };
 const CONNECTIONS: Query<(), Vec<Connection>> = Query { name: "connections", run: connections_query };
 
@@ -211,16 +223,17 @@ fn conn_project(db: &Db, (): ()) -> Result<Project, Error> {
 fn places(db: &Db, (): ()) -> Result<Vec<Vec<Place>>, Error> {
     let mut prj = Project::clone(&*db.get(&CONN_PROJECT, ())?);
     prj.devices = ByDevice::clone(&*db.get(&DEVICE_READS, ())?);
-    let pos = crate::panel::positions(&prj.layout);
+    let (pos, items) = (crate::panel::positions(&prj.layout), crate::panel::DeviceItems::new(&prj.layout));
     let tagged = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag());
-    Ok(prj.pages.iter().map(|pg| pg.symbols.iter().map(|s| if tagged(s) { place_of(&prj, &pos, s) } else { (usize::MAX, None) }).collect()).collect())
+    Ok(prj.pages.iter().map(|pg| pg.symbols.iter().map(|s| if tagged(s) { place_of(&prj, &pos, &items, s) } else { (usize::MAX, None) }).collect()).collect())
 }
 
 /// The places of the connection points of the nets `owner` owns, by page and symbol.
 fn owner_places(db: &Db, owner: u64) -> Result<HashMap<(usize, usize), Place>, Error> {
-    let owners = db.get(&OWNERS, ())?;
+    // The places are read by every page: a removed page of any kind takes the results by page index along.
+    let (owners, all) = (db.get(&OWNERS, ())?, db.get(&PLACES, ())?);
     let Some(nets) = owners.get(&owner) else { return Ok(HashMap::new()) };
-    let (open, all) = (db.get(&NETLIST, 0)?, db.get(&PLACES, ())?);
+    let open = db.get(&NETLIST, 0)?;
     Ok(nets.iter().flat_map(|&ni| &open.nets[ni].pins).map(|p| ((p.page, p.sym), all[p.page][p.sym])).collect())
 }
 
@@ -250,27 +263,142 @@ fn net_owners(db: &Db, (): ()) -> Result<BTreeMap<u64, Vec<usize>>, Error> {
     Ok(out)
 }
 
-/// The connections of the nets page `owner` owns, by the index of the net (those with none left out).
+/// The nets a page owns with what [`net_connections`] reads of the two netlists for them.
+#[derive(Clone, Default, PartialEq)]
+struct Nets {
+    /// The nets by their place among those of the page. A name the netlist made up is left out here and in `nl`.
+    open: Netlist,
+    /// The bridged nets of their connection points and wires, names only.
+    nl: Netlist,
+    /// The potential passed on to each net of `nl` without one of its own.
+    passed: HashMap<usize, Option<String>>,
+    /// The pages they run over.
+    pages: BTreeSet<usize>,
+    /// They read more of the project than those pages: a terminal on a block is keyed by the bottom
+    /// terminal of it, the cables of a page with a cable per connection are looked up on
+    /// every page; and an ID a page repeats (old files) names what another net has. The rest is empty then.
+    whole: bool,
+}
+
+/// `net` with its connection points and wires as they are, without a name the netlist made up.
+fn bare(net: &Net) -> Net {
+    Net { name: if net.named { net.name.clone() } else { String::new() }, ..net.clone() }
+}
+
+fn page_nets(db: &Db, owner: u64) -> Result<Nets, Error> {
+    let (prj, nl, open) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
+    let owners = db.get(&OWNERS, ())?;
+    let Some(owned) = owners.get(&owner) else { return Ok(Nets::default()) };
+    let symbol = |p: &PinRef| &prj.pages[p.page].symbols[p.sym];
+    let mut out = Nets::default();
+    let mut bridged: HashMap<usize, usize> = HashMap::new();
+    for (at, &ni) in owned.iter().enumerate() {
+        let net = &open.nets[ni];
+        let far = net.pins.iter().chain(&net.view_pins).any(|p| on_block(symbol(p)));
+        let repeated = net.wires.iter().any(|(_, id)| open.wire_net.get(id) != Some(&ni)) || net.pins.iter().any(|p| open.pin_net.get(&(symbol(p).id, p.pin)) != Some(&ni));
+        if far || repeated || per_connection(&prj, net) {
+            return Ok(Nets { whole: true, ..Nets::default() });
+        }
+        let mut local = |ni: usize| {
+            *bridged.entry(ni).or_insert_with(|| {
+                let net = &nl.nets[ni];
+                out.nl.nets.push(bare(&Net { pins: Vec::new(), view_pins: Vec::new(), wires: Vec::new(), ..net.clone() }));
+                let at = out.nl.nets.len() - 1;
+                if !net.named {
+                    out.passed.insert(at, crate::potentials::passed_potential(&prj, &nl, ni));
+                }
+                at
+            })
+        };
+        for (_, id) in &net.wires {
+            if let Some(&ni) = nl.wire_net.get(id) {
+                out.nl.wire_net.insert(*id, local(ni));
+            }
+            out.open.wire_net.insert(*id, at);
+        }
+        for p in &net.pins {
+            let key = (symbol(p).id, p.pin);
+            if let Some(&ni) = nl.pin_net.get(&key) {
+                out.nl.pin_net.insert(key, local(ni));
+            }
+        }
+        out.pages.extend(net.pins.iter().chain(&net.view_pins).map(|p| p.page).chain(net.wires.iter().map(|w| w.0)));
+        out.open.nets.push(bare(net));
+    }
+    Ok(out)
+}
+
+fn page_paths(db: &Db, owner: u64) -> Result<paths::Paths, Error> {
+    let (owners, paths) = (db.get(&OWNERS, ())?, db.get(&PATHS, ())?);
+    let nets = owners.get(&owner).map_or(&[][..], Vec::as_slice);
+    Ok(paths.of_nets(&*db.get(&CONN_PROJECT, ())?, &*db.get(&NETLIST, 0)?, nets))
+}
+
+fn page_joints(db: &Db, owner: u64) -> Result<crate::strips::Joints, Error> {
+    let (owners, joints) = (db.get(&OWNERS, ())?, db.get(&JOINTS, ())?);
+    let (prj, open) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 0)?);
+    let pins = owners.get(&owner).into_iter().flatten().flat_map(|&ni| open.nets[ni].pins.iter().copied());
+    Ok(joints.of_pins(&prj, pins))
+}
+
+/// The cables the wires of the nets of page `owner` and the core rows on them name.
+fn page_cables(db: &Db, owner: u64) -> Result<Vec<Cable>, Error> {
+    let (nets, paths, prj) = (db.get(&PAGE_NETS, owner)?, db.get(&PAGE_PATHS, owner)?, db.get(&CONN_PROJECT, ())?);
+    let mut tags: HashSet<&str> = paths.rows.values().map(|(cable, _)| cable.as_str()).collect();
+    for net in &nets.open.nets {
+        tags.extend(crate::wirenum::wires_of(&prj, net).iter().map(|w| w.cable.as_str()).filter(|tag| !tag.is_empty()));
+    }
+    Ok(prj.cables.iter().filter(|c| tags.contains(c.tag.as_str())).cloned().collect())
+}
+
+fn conn_rest(db: &Db, (): ()) -> Result<Project, Error> {
+    let mut rest = Project::clone(&*db.input::<(), Project>("rest", &())?);
+    rest.cables.clear();
+    rest.strips = ByDevice::new();
+    rest.layout.enclosures.clear();
+    Ok(rest)
+}
+
+/// The connections of the nets page `owner` owns, by their place among them (those with none left out). A name the
+/// netlist made up is empty in them ([`connections_query`] puts it in).
 fn page_conns(db: &Db, owner: u64) -> Result<Vec<(usize, Vec<Connection>)>, Error> {
     // Read by every page, owner or not, so that the database keeps the same results as one that saw this project only.
     let places = db.get(&OWNER_PLACES, owner)?;
-    let owners = db.get(&OWNERS, ())?;
-    let Some(nets) = owners.get(&owner) else { return Ok(Vec::new()) };
-    let (prj, nl, open) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
-    let (paths, assigned, joints) = (db.get(&PATHS, ())?, db.get(&ASSIGNED, ())?, db.get(&JOINTS, ())?);
+    let (nets, paths, cables, joints) = (db.get(&PAGE_NETS, owner)?, db.get(&PAGE_PATHS, owner)?, db.get(&PAGE_CABLES, owner)?, db.get(&PAGE_JOINTS, owner)?);
+    let (rest, assigned) = (db.get(&CONN_REST, ())?, db.get(&ASSIGNED, ())?);
+    if nets.whole {
+        let owners = db.get(&OWNERS, ())?;
+        let (prj, nl, open) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
+        return Ok(connections_on(&prj, &nl, &open, &owners[&owner], &assigned, &*db.get(&PATHS, ())?, &*db.get(&JOINTS, ())?, HashMap::new(), &places));
+    }
+    if nets.open.nets.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut prj = Project::clone(&*rest);
+    prj.cables.clone_from(&cables);
+    let list = db.input::<(), Pages>("pages", &())?;
+    let empty = Arc::new(Page::default());
+    prj.pages = list.iter().enumerate().map(|(pi, &(key, _))| if nets.pages.contains(&pi) { db.get(&PAGE_CONNECTIONS, (key, 1)) } else { Ok(empty.clone()) }).collect::<Result<_, Error>>()?;
+    let all: Vec<usize> = (0..nets.open.nets.len()).collect();
+    Ok(connections_on(&prj, &nets.nl, &nets.open, &all, &assigned, &paths, &joints, nets.passed.clone(), &places))
+}
+
+/// [`net_connections`] of the nets `nets` of `open`, by their place in `nets`.
+#[allow(clippy::too_many_arguments)]
+fn connections_on(prj: &Project, nl: &Netlist, open: &Netlist, nets: &[usize], assigned: &HashMap<ConnectionKey, String>, paths: &paths::Paths, joints: &crate::strips::Joints, mut passed: HashMap<usize, Option<String>>, places: &HashMap<(usize, usize), Place>) -> Vec<(usize, Vec<Connection>)> {
     let runs: BTreeSet<usize> = nets.iter().flat_map(|&ni| open.nets[ni].wires.iter().map(|w| w.0)).collect();
-    let (tees, points) = (junctions::Tees::of_pages(&prj, &runs), crate::model::connection::Index::new(&prj, runs.iter().copied()));
+    let (tees, points) = (junctions::Tees::of_pages(prj, &runs), crate::model::connection::Index::new(prj, runs.iter().copied()));
     let place = |p: PinRef| places[&(p.page, p.sym)];
-    let cx = Ctx { prj: &prj, nl: &nl, open: &open, assigned: &assigned, tees: &tees, paths: &paths, points: &points, joints: &joints, place: &place, rows: &paths.rows };
-    let (mut out, mut passed) = (Vec::new(), HashMap::new());
-    for &ni in nets {
+    let cx = Ctx { prj, nl, open, assigned, tees: &tees, paths, points: &points, joints, place: &place, rows: &paths.rows };
+    let mut out = Vec::new();
+    for (at, &ni) in nets.iter().enumerate() {
         let mut conns = Vec::new();
         net_connections(&cx, &open.nets[ni], &mut passed, &mut conns);
         if !conns.is_empty() {
-            out.push((ni, conns));
+            out.push((at, conns));
         }
     }
-    Ok(out)
+    out
 }
 
 fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
@@ -279,10 +407,19 @@ fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
     for pi in 0..pages.len() {
         held.push(db.get(&PAGE_CONNS, pi as u64)?);
     }
-    let mut nets: Vec<&(usize, Vec<Connection>)> = held.iter().flat_map(|h| h.iter()).collect();
+    let owners = db.get(&OWNERS, ())?;
+    let mut nets: Vec<(usize, &Vec<Connection>)> = held.iter().enumerate().flat_map(|(pi, h)| h.iter().map(move |(at, c)| (pi, *at, c))).map(|(pi, at, c)| (owners[&(pi as u64)][at], c)).collect();
     nets.sort_unstable_by_key(|(ni, _)| *ni);
-    let mut out: Vec<Connection> = nets.into_iter().flat_map(|(_, c)| c.iter().cloned()).collect();
     let (prj, nl, joints, assigned) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&JOINTS, ())?, db.get(&ASSIGNED, ())?);
+    let mut out: Vec<Connection> = nets.into_iter().flat_map(|(_, c)| c.iter().cloned()).collect();
+    for c in out.iter_mut().filter(|c| c.net.is_empty()) {
+        // The names the netlist made up.
+        let name = nl.pin_net.get(&c.key.ends()[0]).map(|&n| nl.nets[n].name.as_str()).unwrap_or_default();
+        c.net.push_str(name);
+        if c.potential.is_empty() {
+            c.potential.push_str(name);
+        }
+    }
     out.extend(planned(&prj, &nl, &joints, &assigned, &out));
     by_core_rows(&prj, &mut out);
     Ok(out)

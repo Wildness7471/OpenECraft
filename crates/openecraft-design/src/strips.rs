@@ -1309,6 +1309,27 @@ impl Joints {
         self.joints.is_empty()
     }
 
+    /// What these say about the connection points `pins` alone, numbered by the joints on them only.
+    pub fn of_pins(&self, prj: &Project, pins: impl Iterator<Item = PinRef>) -> Joints {
+        let mut out = Joints::default();
+        for p in pins {
+            if let Some(on) = self.of(prj, p) {
+                let s = &prj.pages[p.page].symbols[p.sym];
+                out.on.insert((s.tag.clone(), prj.terminal_key(s)), on.clone());
+            }
+        }
+        let used: std::collections::BTreeSet<usize> = out.on.values().flatten().copied().collect();
+        let used: Vec<usize> = used.into_iter().collect();
+        let of = |j: usize| used.iter().position(|&u| self.joints[u].1 == self.joints[j].1).unwrap_or_default();
+        out.joints = used.iter().map(|&j| (self.joints[j].0, of(j))).collect();
+        out.on.values_mut().flatten().for_each(|j| *j = used.binary_search(j).unwrap_or_default());
+        if out.joints.is_empty() && !self.is_empty() {
+            // Without any joint the wires are chained in another way ([`Reached`]).
+            out.joints.push((JumperKind::RAIL, 0));
+        }
+        out
+    }
+
     fn of(&self, prj: &Project, p: PinRef) -> Option<&Vec<usize>> {
         let s = &prj.pages[p.page].symbols[p.sym];
         if self.is_empty() || !is_terminal(prj, s) {

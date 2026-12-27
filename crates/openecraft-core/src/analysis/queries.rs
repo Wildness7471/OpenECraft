@@ -4,24 +4,28 @@
 //!
 //! Inputs: the connections, the project without pages, enclosures and what only one query
 //! or none reads (`rest`), the parts of the device table (`devices`), the terminal strips
-//! (`strips`), the symbols of each page without their geometry (`symbols`) and each
-//! enclosure (`enclosure`). On them:
+//! (`strips`), the cables (`cables`), the symbols of each page without their geometry
+//! (`symbols`) and each enclosure (`enclosure`). On them:
 //!
 //! - `stub(enclosure)`: what the other queries need of an enclosure they do not wire
 //!   (size, bay, plinth, which devices stand in it); moving an item leaves it equal.
 //! - `rows_at(enclosure)`: the parts and the strips of the devices that stand in it, so that an
 //!   edit of a device wires and weighs its enclosures only; `single_rows`: those of the devices
 //!   placed part by part, which the symbols select from.
+//! - `cable_parts`: the part of each cable, which a symbol of a cable placed part by part selects.
 //! - `placed`: the enclosures of both ends of every connection; `lineups`: the enclosures
-//!   standing side by side.
-//! - `wiring_of(k)`: the wires of the connections whose first end stands in line-up `k`
-//!   (the last one: those with an end that is not placed), the unit the code allows: wires
+//!   standing side by side; `groups`: the connections by line-up, by their first end.
+//! - `wire_conns(k)`: what the wiring reads of the connections whose first end stands in line-up `k`
+//!   (the last one: those with an end that is not placed), without their place among all connections and
+//!   the names of nets nothing looks up (`N14`), which shift with every net an edit splits or joins.
+//! - `wiring_of(k)`: the wires of these connections, the unit the code allows: wires
 //!   cross enclosures through the passages of a line-up only. It reads the enclosures of
 //!   the line-up and those the wires reach, so a move in another line-up does not run it.
 //!   `rerouted(k)` is its second pass, only run while a duct is overfull anywhere.
+//! - `tag_pages`, `wire_pages(k)`: the pages holding symbols of each device; those the wiring of line-up `k` reads.
 //! - `rules_of(k)`: the routing rules for the wires of line-up `k`, so that a rule wires its
 //!   line-up only.
-//! - `wiring`: the line-ups joined in the order of the connections ([`virtual_wiring`]).
+//! - `wiring`: the line-ups joined in the order of the connections, with the names of their nets ([`virtual_wiring`]).
 //! - `field_jobs`: the cables of the plant with their ends; `field_split`: the parts of the
 //!   route network that hang together, with their cables; `field_part(node)`: one of them,
 //!   by its smallest node; `field_routes(node)`: the routes and the fill in it. An edit of a
@@ -43,20 +47,20 @@ use crate::field::routes::{self, Job, Laid, Part, Split};
 use crate::field::{self, Field, Place, Plan};
 use crate::model::by_device::ByDevice;
 use crate::model::panel::{Enclosure, ItemKind, PanelItem};
-use crate::model::{DeviceData, Page, Project, StripData, SymbolInst};
+use crate::model::{Cable, DeviceData, Page, Project, StripData, SymbolInst};
 use crate::netlist::Connection;
 use crate::panel::{self, DuctContent, DuctFill, DuctRuns, OpenWire, RoutedWire, Weight, WireRules, Wired};
 use crate::production::Ends;
 use crate::revision::{PageChanges, Revision};
-use crate::routing3d::RouteRule;
+use crate::routing3d::{RouteRule, RuleTarget};
 use openecraft_query::{Db, Durability, Error, Query, KEEP_TURNS};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 /// The enclosures of both ends of a connection.
 type Placed = Vec<(Option<usize>, Option<usize>)>;
-/// The host project of a line-up with the indices and the connections of its wires.
-type Host = Option<(Project, Vec<usize>, Vec<Connection>)>;
+/// The connections of a line-up as its wiring reads them and the enclosures of their ends.
+type Wires = (Vec<Connection>, BTreeSet<usize>);
 /// The input of the connections: the `Arc` of the analysis.
 type Conns = Arc<Vec<Connection>>;
 /// The rows of some devices: their parts and their terminal strips.
@@ -66,7 +70,12 @@ const STUB: Query<u64, Enclosure> = Query { name: "enclosure_stub", run: stub };
 const ROWS_AT: Query<u64, Rows> = Query { name: "rows_at", run: rows_at };
 const SINGLE_ROWS: Query<(), Rows> = Query { name: "single_rows", run: single_rows };
 const PLACED: Query<(), Placed> = Query { name: "placed", run: placed };
+const CABLE_PARTS: Query<(), Vec<Cable>> = Query { name: "cable_parts", run: cable_parts };
 const LINEUPS: Query<(), Vec<Vec<usize>>> = Query { name: "lineups", run: lineups };
+const GROUPS: Query<(), Vec<Vec<usize>>> = Query { name: "groups", run: groups };
+const WIRE_CONNS: Query<u64, Wires> = Query { name: "wire_conns", run: wire_conns };
+const TAG_PAGES: Query<(), BTreeMap<String, BTreeSet<usize>>> = Query { name: "tag_pages", run: tag_pages };
+const WIRE_PAGES: Query<u64, BTreeSet<usize>> = Query { name: "wire_pages", run: wire_pages };
 const RULES_OF: Query<u64, Vec<RouteRule>> = Query { name: "rules_of", run: rules_of };
 const WIRING_OF: Query<u64, Raw> = Query { name: "wiring_of", run: wiring_of };
 const REROUTED: Query<u64, Vec<RoutedWire>> = Query { name: "rerouted", run: rerouted };
@@ -84,7 +93,7 @@ const PENDING: Query<u64, Vec<PageChanges>> = Query { name: "pending", run: pend
 const DUCT_FILL: Query<u64, Vec<DuctFill>> = Query { name: "duct_fill", run: duct_fill };
 const WEIGHT: Query<u64, Weight> = Query { name: "enclosure_weight", run: weight };
 
-/// The first pass of the wiring of one line-up and whether a duct is overfull in it.
+/// The first pass of the wiring of one line-up, its wires by their place in `wire_conns`, and whether a duct is overfull in it.
 #[derive(Clone, Debug, PartialEq)]
 struct Raw {
     wired: Wired,
@@ -94,7 +103,7 @@ struct Raw {
 /// The input of an enclosure.
 type Held = Arc<Enclosure>;
 
-/// The project without what the queries read through inputs of their own.
+/// The project without what the queries read through inputs of their own, but for the cables.
 fn bare(prj: &Project) -> Project {
     let mut rest = crate::netlist::queries::rest(prj);
     rest.layout.enclosures.clear();
@@ -110,9 +119,11 @@ fn count(db: &Db, name: &'static str) -> Result<usize, Error> {
 
 /// The project as a query reads it: the pages of `pages` with their symbols (the others
 /// empty), the enclosures of `real` as they are and the others as their stubs (`None`: no
-/// enclosure at all). No device has a row: a query that reads one adds it ([`add_rows`]).
+/// enclosure at all). No device has a row: a query that reads one adds it ([`add_rows`]). Of a cable
+/// there is its part ([`cable_parts`]): a query that reads more adds them ([`add_cables`]).
 fn project(db: &Db, pages: &BTreeSet<usize>, real: Option<&dyn Fn(usize) -> bool>) -> Result<Project, Error> {
     let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
+    prj.cables = Vec::clone(&*db.get(&CABLE_PARTS, ())?);
     let empty = Arc::new(Page::default());
     let page = |i: usize| if pages.contains(&i) { Ok(Arc::clone(&*db.input::<u64, Arc<Page>>("symbols", &(i as u64))?)) } else { Ok(empty.clone()) };
     prj.pages = (0..count(db, "pages")?).map(page).collect::<Result<_, Error>>()?;
@@ -127,6 +138,15 @@ fn project(db: &Db, pages: &BTreeSet<usize>, real: Option<&dyn Fn(usize) -> bool
 fn add_rows(prj: &mut Project, rows: &Rows) {
     prj.devices.put_all(&rows.0);
     prj.strips.put_all(&rows.1);
+}
+
+fn add_cables(db: &Db, prj: &mut Project) -> Result<(), Error> {
+    prj.cables = Vec::clone(&*db.input("cables", &())?);
+    Ok(())
+}
+
+fn cable_parts(db: &Db, (): ()) -> Result<Vec<Cable>, Error> {
+    Ok(db.input::<(), Vec<Cable>>("cables", &())?.iter().map(|c| Cable { tag: c.tag.clone(), part: c.part.clone(), ..Default::default() }).collect())
 }
 
 /// The rows of the devices `tags`.
@@ -163,12 +183,38 @@ fn pages_of(conns: &[Connection]) -> BTreeSet<usize> {
     conns.iter().flat_map(|c| [c.a.page, c.b.page]).collect()
 }
 
+fn tag_pages(db: &Db, (): ()) -> Result<BTreeMap<String, BTreeSet<usize>>, Error> {
+    let mut out: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
+    for i in 0..count(db, "pages")? {
+        for s in &db.input::<u64, Arc<Page>>("symbols", &(i as u64))?.symbols {
+            out.entry(s.tag.clone()).or_default().insert(i);
+        }
+    }
+    Ok(out)
+}
+
+/// The pages of the ends of `conns` and every other page of their devices: the terminals of a strip on
+/// any page place each other, and the bottom terminal of a block names those on it.
+fn device_pages(db: &Db, conns: &[Connection]) -> Result<BTreeSet<usize>, Error> {
+    let (mut pages, of) = (pages_of(conns), db.get(&TAG_PAGES, ())?);
+    for p in conns.iter().flat_map(|c| [c.a, c.b]) {
+        let page = db.input::<u64, Arc<Page>>("symbols", &(p.page as u64))?;
+        pages.extend(of.get(&page.symbols[p.sym].tag).into_iter().flatten());
+    }
+    Ok(pages)
+}
+
+fn wire_pages(db: &Db, k: u64) -> Result<BTreeSet<usize>, Error> {
+    device_pages(db, &db.get(&WIRE_CONNS, k)?.0)
+}
+
 fn placed(db: &Db, (): ()) -> Result<Placed, Error> {
     let conns = db.input::<(), Conns>("conns", &())?;
     let mut prj = project(db, &pages_of(&conns), Some(&|_| false))?;
     // Where a symbol is placed depends on its parts for a device placed part by part only (`panel::locate_symbol`).
     add_rows(&mut prj, &*db.get(&SINGLE_ROWS, ())?);
-    let at = |p: crate::netlist::PinRef| panel::locate_symbol(&prj, &prj.pages[p.page].symbols[p.sym]).map(|(ei, _)| ei);
+    let items = panel::DeviceItems::new(&prj.layout);
+    let at = |p: crate::netlist::PinRef| items.locate(&prj, &prj.pages[p.page].symbols[p.sym]).map(|(ei, _)| ei);
     Ok(conns.iter().map(|c| (at(c.a), at(c.b))).collect())
 }
 
@@ -180,16 +226,48 @@ fn lineups(db: &Db, (): ()) -> Result<Vec<Vec<usize>>, Error> {
     Ok(panel::lineups(&layout))
 }
 
-/// The line-up a connection belongs to: where its first end stands; the one past the
-/// last for a connection whose first end is not placed.
-fn group(lineups: &[Vec<usize>], first: Option<usize>) -> usize {
-    first.and_then(|e| lineups.iter().position(|l| l.contains(&e))).unwrap_or(lineups.len())
+/// The connections of each line-up, by their indices: those whose first end stands there; past the
+/// last line-up those whose first end is not placed.
+fn groups(db: &Db, (): ()) -> Result<Vec<Vec<usize>>, Error> {
+    let (lineups, placed) = (db.get(&LINEUPS, ())?, db.get(&PLACED, ())?);
+    let of: BTreeMap<usize, usize> = lineups.iter().enumerate().flat_map(|(k, l)| l.iter().map(move |&ei| (ei, k))).collect();
+    let mut out = vec![Vec::new(); lineups.len() + 1];
+    for (n, (first, _)) in placed.iter().enumerate() {
+        out[first.and_then(|ei| of.get(&ei).copied()).unwrap_or(lineups.len())].push(n);
+    }
+    Ok(out)
 }
 
-/// The connections of line-up `k`, by their indices.
-fn conns_of(db: &Db, k: usize) -> Result<Vec<usize>, Error> {
-    let (lineups, placed) = (db.get(&LINEUPS, ())?, db.get(&PLACED, ())?);
-    Ok((0..placed.len()).filter(|&n| group(&lineups, placed[n].0) == k).collect())
+/// The connections of line-up `k` with what [`panel::wire_connections`] reads of them: a name of a net
+/// is looked up among the potentials and those the routing rules name only, any other is left out.
+fn wire_conns(db: &Db, k: u64) -> Result<Wires, Error> {
+    let (groups, placed) = (db.get(&GROUPS, ())?, db.get(&PLACED, ())?);
+    let (conns, rest, rules) = (db.input::<(), Conns>("conns", &())?, db.input::<(), Project>("rest", &())?, db.input::<(), Vec<RouteRule>>("route_rules", &())?);
+    let ruled = rules.iter().filter_map(|r| if let RuleTarget::Potential(p) = &r.applies_to { Some(p.as_str()) } else { None });
+    let known: BTreeSet<&str> = rest.potentials.iter().map(|p| p.name.as_str()).chain(ruled).collect();
+    let read = |name: &String| if known.contains(name.as_str()) || known.contains("") { name.clone() } else { String::new() };
+    let at = groups.get(k as usize).map_or(&[][..], Vec::as_slice);
+    let sub = at.iter().map(|&n| {
+        let c = &conns[n];
+        Connection {
+            key: c.key,
+            net: read(&c.net),
+            potential: read(&c.potential),
+            a: c.a,
+            b: c.b,
+            color: c.color.clone(),
+            cross_section: c.cross_section.clone(),
+            wire_type: String::new(),
+            number: c.number.clone(),
+            cable: c.cable.clone(),
+            core: String::new(),
+            harness: String::new(),
+            joint: c.joint,
+            wires: Arc::new([]),
+            route_traced: false,
+        }
+    });
+    Ok((sub.collect(), at.iter().flat_map(|&n| [placed[n].0, placed[n].1]).flatten().collect()))
 }
 
 fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
@@ -197,9 +275,9 @@ fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
     if rules.is_empty() {
         return Ok(Vec::new());
     }
-    let conns = db.input::<(), Conns>("conns", &())?;
-    let sub: Vec<Connection> = conns_of(db, k as usize)?.into_iter().map(|n| conns[n].clone()).collect();
-    let prj = project(db, &pages_of(&sub), None)?;
+    let wires = db.get(&WIRE_CONNS, k)?;
+    let sub = &wires.0;
+    let prj = project(db, &*db.get(&WIRE_PAGES, k)?, None)?;
     let end = |p| crate::netlist::pin_designation(&prj, p);
     let wires: Vec<(String, String)> = sub.iter().map(|c| (end(c.a), end(c.b))).collect();
     let layout = crate::model::Layout { route_rules: (*rules).clone(), ..Default::default() };
@@ -208,41 +286,37 @@ fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
     Ok((0..rules.len()).filter(|&n| applies(n) || rules[n].lays()).map(|n| rules[n].clone()).collect())
 }
 
-/// The project as the wiring of line-up `k` reads it and the connections of the line-up
-/// (their indices); none without connections.
-fn lineup_host(db: &Db, k: u64) -> Result<Host, Error> {
-    let (lineups, placed) = (db.get(&LINEUPS, ())?, db.get(&PLACED, ())?);
-    let conns = db.input::<(), Conns>("conns", &())?;
-    let rules = db.get(&RULES_OF, k)?;
-    let k = k as usize;
-    let at = conns_of(db, k)?;
-    if at.is_empty() {
+/// The project as the wiring of line-up `k` reads it; none without connections.
+fn lineup_host(db: &Db, k: u64) -> Result<Option<Project>, Error> {
+    let (lineups, wires, rules) = (db.get(&LINEUPS, ())?, db.get(&WIRE_CONNS, k)?, db.get(&RULES_OF, k)?);
+    let (sub, ends) = &*wires;
+    if sub.is_empty() {
         return Ok(None);
     }
-    let sub: Vec<Connection> = at.iter().map(|&n| conns[n].clone()).collect();
+    let pages = db.get(&WIRE_PAGES, k)?;
+    let k = k as usize;
     let mut real: BTreeSet<usize> = lineups.get(k).into_iter().flatten().copied().collect();
     // The unplaced group wires nothing: its result does not depend on the enclosures.
     if k < lineups.len() {
-        real.extend(at.iter().flat_map(|&n| [placed[n].0, placed[n].1]).flatten());
+        real.extend(ends);
     }
-    let mut prj = project(db, &pages_of(&sub), Some(&|ei| real.contains(&ei)))?;
+    let mut prj = project(db, &pages, Some(&|ei| real.contains(&ei)))?;
     // Both ends of a wire stand in these enclosures: the rows of other devices place nothing here.
     for ei in &real {
         add_rows(&mut prj, &*db.get(&ROWS_AT, *ei as u64)?);
     }
     prj.layout.route_rules = (*rules).clone();
-    Ok(Some((prj, at, sub)))
+    Ok(Some(prj))
 }
 
 fn wiring_of(db: &Db, k: u64) -> Result<Raw, Error> {
-    let Some((prj, at, sub)) = lineup_host(db, k)? else {
+    let wires = db.get(&WIRE_CONNS, k)?;
+    let sub = &wires.0;
+    let Some(prj) = lineup_host(db, k)? else {
         return Ok(Raw { wired: Wired { routed: Vec::new(), ends: Vec::new(), routed_at: Vec::new(), open: Vec::new(), open_at: Vec::new() }, overfull: false });
     };
-    let mut wired = panel::wire_connections(&prj, &sub);
-    crate::routing3d::manual::follow_doors(&prj, &sub, &mut wired);
-    for n in wired.routed_at.iter_mut().chain(&mut wired.open_at) {
-        *n = at[*n];
-    }
+    let mut wired = panel::wire_connections(&prj, sub);
+    crate::routing3d::manual::follow_doors(&prj, sub, &mut wired);
     let overfull = panel::overfull(&prj, &wired.routed);
     if !overfull {
         crate::routing3d::manual::follow_ducts(&prj, &mut wired.routed, &wired.ends);
@@ -253,7 +327,7 @@ fn wiring_of(db: &Db, k: u64) -> Result<Raw, Error> {
 fn rerouted(db: &Db, k: u64) -> Result<Vec<RoutedWire>, Error> {
     let raw = db.get(&WIRING_OF, k)?;
     let mut routed = raw.wired.routed.clone();
-    if let Some((prj, ..)) = lineup_host(db, k)? {
+    if let Some(prj) = lineup_host(db, k)? {
         panel::reroute(&prj, &mut routed, &raw.wired.ends);
         crate::routing3d::manual::follow_ducts(&prj, &mut routed, &raw.wired.ends);
     }
@@ -261,24 +335,31 @@ fn rerouted(db: &Db, k: u64) -> Result<Vec<RoutedWire>, Error> {
 }
 
 fn wiring(db: &Db, (): ()) -> Result<(Vec<RoutedWire>, Vec<OpenWire>), Error> {
-    let groups = db.get(&LINEUPS, ())?.len() + 1;
-    let raws = (0..groups as u64).map(|k| db.get(&WIRING_OF, k)).collect::<Result<Vec<_>, _>>()?;
+    let (groups, conns) = (db.get(&GROUPS, ())?, db.input::<(), Conns>("conns", &())?);
+    let raws = (0..groups.len() as u64).map(|k| db.get(&WIRING_OF, k)).collect::<Result<Vec<_>, _>>()?;
     // A duct overfull anywhere sends every wire through the second pass, as in the legacy build.
     let forced = raws.iter().any(|r| r.overfull);
     let (mut routed, mut open) = (Vec::new(), Vec::new());
     for (k, raw) in raws.iter().enumerate() {
         let lists = if forced && !raw.wired.routed.is_empty() { (*db.get(&REROUTED, k as u64)?).clone() } else { raw.wired.routed.clone() };
-        routed.extend(raw.wired.routed_at.iter().copied().zip(lists));
-        open.extend(raw.wired.open_at.iter().copied().zip(raw.wired.open.iter().cloned()));
+        let at = |n: &usize| groups[k][*n];
+        routed.extend(raw.wired.routed_at.iter().map(at).zip(lists));
+        open.extend(raw.wired.open_at.iter().map(at).zip(raw.wired.open.iter().cloned()));
     }
     routed.sort_by_key(|(n, _)| *n);
     open.sort_by_key(|(n, _)| *n);
+    for (n, w) in &mut routed {
+        (w.net, w.potential) = (conns[*n].net.clone(), conns[*n].potential.clone());
+    }
+    for (n, w) in &mut open {
+        (w.net, w.potential) = (conns[*n].net.clone(), conns[*n].potential.clone());
+    }
     Ok((routed.into_iter().map(|(_, w)| w).collect(), open.into_iter().map(|(_, w)| w).collect()))
 }
 
 fn ends(db: &Db, (): ()) -> Result<Ends, Error> {
     let conns = db.input::<(), Conns>("conns", &())?;
-    let mut prj = project(db, &pages_of(&conns), None)?;
+    let mut prj = project(db, &device_pages(db, &conns)?, None)?;
     // The openings are those of the connection points of the parts of the devices (`panel::opening_depths`).
     if panel::has_openings(&prj) {
         all_rows(db, &mut prj)?;
@@ -299,6 +380,7 @@ fn field_jobs(db: &Db, (): ()) -> Result<Vec<Job>, Error> {
     let conns = db.input::<(), Conns>("conns", &())?;
     // Where the ends are placed depends on the layout alone (`field::place_of`): no device row is read.
     let mut prj = project(db, &pages_of(&conns), Some(&|_| true))?;
+    add_cables(db, &mut prj)?;
     prj.field.places = tags.iter().map(|t| Place { tag: t.clone(), ..Default::default() }).collect();
     Ok(routes::jobs(&prj, &conns))
 }
@@ -327,6 +409,7 @@ fn field_plan(db: &Db, (): ()) -> Result<Plan, Error> {
     let laid = split.parts.keys().map(|key| Ok((*key, db.get(&FIELD_ROUTES, *key)?))).collect::<Result<BTreeMap<_, _>, Error>>()?;
     // The problems read no page.
     let mut prj = project(db, &BTreeSet::new(), Some(&|_| true))?;
+    add_cables(db, &mut prj)?;
     prj.field = (*f).clone();
     Ok(field::joined(&prj, &jobs, &split, &laid))
 }
@@ -337,6 +420,7 @@ fn pending(db: &Db, i: u64) -> Result<Vec<PageChanges>, Error> {
         return Ok(Vec::new());
     }
     let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
+    add_cables(db, &mut prj)?;
     prj.revisions = (*revisions).clone();
     prj.pages = (0..count(db, "pages")?).map(|i| Ok(Arc::clone(&*db.input::<u64, Arc<Page>>("page", &(i as u64))?))).collect::<Result<_, Error>>()?;
     // The cores the wires show are read from the connections, only where a row of a cable carries one.
@@ -414,7 +498,9 @@ impl PanelQueries {
         }
         if changes.is_none_or(ChangeSet::beyond_devices) {
             self.db.set_input("strips", &(), prj.strips.clone(), low);
-            self.db.set_input("rest", &(), bare(prj), low);
+            let mut rest = bare(prj);
+            self.db.set_input("cables", &(), std::mem::take(&mut rest.cables), low);
+            self.db.set_input("rest", &(), rest, low);
             self.db.set_input("route_rules", &(), prj.layout.route_rules.clone(), low);
             self.db.set_input("field", &(), prj.field.clone(), low);
             self.db.set_input("revisions", &(), prj.revisions.clone(), low);

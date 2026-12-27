@@ -1090,35 +1090,58 @@ pub fn group_size(prj: &Project, tag: &str) -> Option<DeviceSize> {
 /// fluid device group (valve terminal, service unit), or – for an electrical device
 /// linked to a fluid device (solenoid coil) – where that fluid device is.
 pub fn locate<'a>(prj: &'a Project, tag: &str) -> Option<(usize, &'a PanelItem)> {
-    let direct = |t: &str| {
-        prj.layout.find_device(t).or_else(|| prj.fluid.groups.iter().find(|g| g.members.iter().any(|m| m == t)).and_then(|g| prj.layout.find_device(&g.tag)))
-    };
+    locate_by(prj, tag, &|t| prj.layout.find_device(t))
+}
+
+fn locate_by<'a>(prj: &'a Project, tag: &str, find: &dyn Fn(&str) -> Option<(usize, &'a PanelItem)>) -> Option<(usize, &'a PanelItem)> {
+    let direct = |t: &str| find(t).or_else(|| prj.fluid.groups.iter().find(|g| g.members.iter().any(|m| m == t)).and_then(|g| find(&g.tag)));
     direct(tag).or_else(|| crate::electrofluid::fluid_devices_of(prj, tag).into_iter().find_map(direct))
 }
 
 /// Resolve a terminal by its designation, with legacy whole-strip placement as a
 /// fallback. Ambiguous terminal positions never choose an arbitrary footprint; a strip
 /// placed whole more than once resolves to its first placement. A further placement is
-/// where its function is.
+/// where its function is. For many symbols: [`DeviceItems::locate`].
 pub fn locate_symbol<'a>(prj:&'a Project,s:&crate::model::SymbolInst)->Option<(usize,&'a PanelItem)> {
+    locate_symbol_by(prj,s,&|tag| device_items(&prj.layout).filter(|(_,it)|it.tag==tag).collect())
+}
+
+/// The device items of a layout with their enclosure, in their order.
+fn device_items(layout:&Layout)->impl Iterator<Item=(usize,&PanelItem)> {
+    layout.enclosures.iter().enumerate().flat_map(|(ei,e)|e.items.iter().map(move |it|(ei,it))).filter(|(_,it)|it.kind==ItemKind::Device)
+}
+
+/// The device items of a layout by their tag: finds the places of many symbols without a walk of the layout for each.
+pub struct DeviceItems<'a>(HashMap<&'a str,Vec<(usize,&'a PanelItem)>>);
+
+impl<'a> DeviceItems<'a> {
+    pub fn new(layout:&'a Layout)->Self {
+        let mut by_tag:HashMap<&str,Vec<(usize,&PanelItem)>>=HashMap::new();
+        for (ei,it) in device_items(layout) {by_tag.entry(it.tag.as_str()).or_default().push((ei,it));}
+        Self(by_tag)
+    }
+
+    /// [`locate_symbol`] in the layout of `prj`, the one these are the items of.
+    pub fn locate(&self,prj:&'a Project,s:&crate::model::SymbolInst)->Option<(usize,&'a PanelItem)> {
+        locate_symbol_by(prj,s,&|tag| self.0.get(tag).cloned().unwrap_or_default())
+    }
+}
+
+fn locate_symbol_by<'a>(prj:&'a Project,s:&crate::model::SymbolInst,items:&dyn Fn(&str)->Vec<(usize,&'a PanelItem)>)->Option<(usize,&'a PanelItem)> {
     let s = prj.function_of(s);
+    let all=items(&s.tag);
     if prj.symbol(&s.sym).is_none_or(|d|s.func(&d)!=crate::symbols::Func::Terminal) {
-        let all:Vec<_>=prj.layout.enclosures.iter().enumerate().flat_map(|(ei,e)|e.items.iter().map(move |it|(ei,it)))
-            .filter(|(_,it)|it.kind==ItemKind::Device && it.tag==s.tag).collect();
-        if !all.iter().any(|(_,it)|it.single_part) {return locate(prj,&s.tag);}
+        if !all.iter().any(|(_,it)|it.single_part) {return locate_by(prj,&s.tag,&|t|items(t).first().copied());}
         let selected=s.selected_part_number(prj);
         let matching:Vec<_>=all.iter().copied().filter(|(_,it)|selected.is_none_or(|part|part==it.part)).collect();
         return if matching.len()==1 {Some(matching[0])} else if all.len()==1 {Some(all[0])} else {None};
     }
-    let find=|label:&str| {
-        let mut matches=prj.layout.enclosures.iter().enumerate().flat_map(|(ei,e)|e.items.iter().map(move |it|(ei,it)))
-            .filter(|(_,it)|it.kind==ItemKind::Device && it.tag==s.tag && it.terminal==label);
-        let first=matches.next();if matches.next().is_some() {None} else {first}
-    };
-    let exact=prj.layout.enclosures.iter().flat_map(|e|&e.items).any(|it|it.kind==ItemKind::Device && it.tag==s.tag && it.terminal==s.label);
-    if exact {return find(&s.label);}
-    prj.layout.enclosures.iter().enumerate().flat_map(|(ei,e)|e.items.iter().map(move |it|(ei,it)))
-        .find(|(_,it)|it.kind==ItemKind::Device && it.tag==s.tag && it.terminal.is_empty())
+    let mut exact=all.iter().copied().filter(|(_,it)|it.terminal==s.label);
+    match (exact.next(),exact.next()) {
+        (None,_) => all.iter().copied().find(|(_,it)|it.terminal.is_empty()),
+        (Some(first),None) => Some(first),
+        _ => None,
+    }
 }
 
 /// Devices with parts that are not placed in any enclosure yet, and fluid device
@@ -2037,6 +2060,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
     let pos = positions(&prj.layout);
     let networks = Networks::new(&prj.layout);
     let rules = WireRules::new(&prj.layout);
+    let items = DeviceItems::new(&prj.layout);
     let by_hand = prj.layout.lays_by_hand();
     // The links of one device made already (a schematic may run through one twice).
     let mut linked: HashSet<(String, String)> = HashSet::new();
@@ -2056,7 +2080,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
         if sa.tag == sb.tag && (from == to || bridged || (!terminals && !linked.insert(pair()))) {
             continue;
         }
-        let (Some((ea, ia)), Some((eb, ib))) = (locate_symbol(prj, sa), locate_symbol(prj, sb)) else {
+        let (Some((ea, ia)), Some((eb, ib))) = (items.locate(prj, sa), items.locate(prj, sb)) else {
             open.push(OpenWire { from, to, net: c.net.clone(), potential: c.potential.clone(), number: c.number.clone(), reason: "device not placed" });
             open_at.push(n);
             continue;

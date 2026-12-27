@@ -64,7 +64,7 @@ fn unnamed_rows(prj:&Project)->Vec<(CoreName,ConnectionKey)> {
     out
 }
 
-#[derive(PartialEq)]
+#[derive(Clone, PartialEq)]
 struct Attachment {
     page: usize,
     point: P,
@@ -121,13 +121,32 @@ impl Paths {
                 }
             }
         }
-        let cores=unnamed_rows(prj);
-        let (mut rows,mut by_end)=(Rows::new(),HashMap::new());
-        for (i,(core,key)) in cores.iter().enumerate() {
-            rows.entry(*key).or_insert_with(||core.clone());
+        Self { nets,attachments,..Self::of_cores(unnamed_rows(prj)) }
+    }
+
+    /// What [`Paths::trace`] and the pairs read of these for the nets `nets` of `open` alone, by their place in `nets`.
+    pub fn of_nets(&self, prj: &Project, open: &Netlist, nets: &[usize]) -> Self {
+        let mut at: Vec<usize> = Vec::new();
+        if !self.cores.is_empty() {
+            let ends = nets.iter().flat_map(|&ni| &open.nets[ni].pins).map(|p| (prj.pages[p.page].symbols[p.sym].id, p.pin));
+            at = ends.filter_map(|end| self.by_end.get(&end)).flatten().copied().collect();
+            at.sort_unstable();
+            at.dedup();
+        }
+        let of = |i: usize| nets.get(i).copied();
+        let mut out = Self::of_cores(at.into_iter().map(|i| self.cores[i].clone()).collect());
+        out.nets = (0..nets.len()).filter_map(|i| Some((i, self.nets.get(&of(i)?)?.clone()))).collect();
+        out.attachments = (0..nets.len()).filter_map(|i| Some((i, self.attachments.get(&of(i)?)?.clone()))).collect();
+        out
+    }
+
+    fn of_cores(cores: Vec<(CoreName, ConnectionKey)>) -> Self {
+        let (mut rows, mut by_end) = (Rows::new(), HashMap::new());
+        for (i, (core, key)) in cores.iter().enumerate() {
+            rows.entry(*key).or_insert_with(|| core.clone());
             by_end.entry(key.ends()[0]).or_insert_with(Vec::new).push(i);
         }
-        Self { nets,attachments,rows,cores,by_end }
+        Self { nets: HashMap::new(), attachments: HashMap::new(), rows, cores, by_end }
     }
 
     /// The connections between connection points of `net` the core rows carry, with their cable

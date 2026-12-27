@@ -487,7 +487,76 @@ fn a_value_of_a_symbol_is_a_change_of_its_page_and_one_of_a_device_is_none() {
     assert!(q.changes(&prj) != before, "the page changed");
 }
 
-/// Rows, strips, cables, items, enclosures and pages changed at random, some steps taken back.
+/// A split net shifts the index and the made up name of the nets after it: the line-ups its connections do not reach
+/// are not wired again, nor any for a cable the wiring reads the part of only.
+#[test]
+fn a_symbol_off_its_wires_wires_its_line_up_only() {
+    let mut prj = crate::sample::layout_bench_project(150, crate::sample::BENCH_SEED);
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let line_ups = q.recomputed("wiring_of");
+    assert!(line_ups > 2, "{line_ups} line-ups");
+    let si = prj.pages[75].symbols.iter().position(|s| s.tag.starts_with("-P")).unwrap();
+    let before = conns_of(&prj);
+    for (what, dx) in [("off", 7.0), ("back", -7.0)] {
+        let ran = q.recomputed("wiring_of");
+        prj.pages[75].symbols[si].pos.x += dx;
+        assert_queries(&mut q, &prj, what);
+        assert_eq!(q.recomputed("wiring_of") - ran, 1, "{what}");
+        assert_eq!(conns_of(&prj) == before, what == "back");
+    }
+    let ran = ["wiring_of", "rows_at", "enclosure_weight"].map(|n| q.recomputed(n));
+    prj.cables[0].diameter += 1.0;
+    assert_queries(&mut q, &prj, "cable");
+    assert_eq!(["wiring_of", "rows_at", "enclosure_weight"].map(|n| q.recomputed(n)), ran, "cable");
+}
+
+/// Terminals of a wired strip on a page without a connection: they place the others in the strip, and one of them at the
+/// bottom of a block names the wired one on it.
+#[test]
+fn terminals_on_a_page_without_wires_count_in_the_wiring() {
+    let mut prj = example("building_services");
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let before = q.wiring(&prj, &conns_of(&prj)).0;
+    let end = before.iter().map(|w| w.to.split_once(':').unwrap().0.to_string()).find(|t| crate::strips::terminals(&prj, t).len() > 1).expect("a wire to a strip");
+    let ends: Vec<_> = conns_of(&prj).iter().flat_map(|c| [c.a, c.b]).collect();
+    let wired = ends.into_iter().find(|p| prj.pages[p.page].symbols[p.sym].tag == end).unwrap();
+    let mut page = Page::default();
+    (page.id, page.name, page.kind) = (prj.new_id(), "99".into(), crate::model::PageKind::Schematic);
+    for label in ["0", "00"] {
+        let mut s = prj.pages[wired.page].symbols[wired.sym].clone();
+        (s.id, s.label, s.pos.x) = (prj.new_id(), label.into(), 50.0 * label.len() as f32);
+        page.symbols.push(s);
+    }
+    let bottom = page.symbols[0].id;
+    prj.pages.push(page);
+    assert_queries(&mut q, &prj, "two terminals more");
+    assert!(q.wiring(&prj, &conns_of(&prj)).0 != before, "the strip is longer");
+    let s = &mut prj.pages[wired.page].symbols[wired.sym];
+    (s.block, s.level) = (bottom, Some(2));
+    assert_queries(&mut q, &prj, "on a block");
+    prj.pages.last_mut().unwrap().symbols.remove(0);
+    assert_queries(&mut q, &prj, "bottom terminal gone");
+}
+
+/// The wiring reads the potential of a connection where a rule or a potential of the project names it.
+#[test]
+fn a_rule_for_a_net_that_nothing_named_before_reaches_its_wires() {
+    let mut prj = crate::sample::layout_bench_project(60, crate::sample::BENCH_SEED);
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let conns = conns_of(&prj);
+    let name = q.wiring(&prj, &conns).0.iter().map(|w| w.potential.clone()).find(|p| !p.is_empty() && prj.potential(p).is_none()).expect("a wire of a net without a potential");
+    let ran = q.recomputed("wiring_of");
+    prj.layout.route_rules.push(RouteRule { applies_to: RuleTarget::Potential(name.clone()), ..Default::default() });
+    assert_queries(&mut q, &prj, "rule");
+    assert!(q.recomputed("wiring_of") > ran, "rule");
+    prj.potentials.push(crate::potentials::PotentialDef { name, ..Default::default() });
+    assert_queries(&mut q, &prj, "potential");
+}
+
+/// Rows, strips, cables, items, enclosures, pages, symbols and wires changed at random, some steps taken back.
 #[test]
 fn random_edits_give_what_the_legacy_functions_give() {
     for key in ["cabinet_lineup", "building_services", "electrical_room"] {
@@ -505,7 +574,7 @@ fn random_edits_give_what_the_legacy_functions_give() {
         let mut undo = prj.clone();
         for step in 0..24 {
             let mut after = prj.clone();
-            let kind = next(9);
+            let kind = next(12);
             match kind {
                 0 | 1 if !after.devices.is_empty() => {
                     let tag = if kind == 0 { tag.clone() } else { after.devices.keys().nth(next(after.devices.len())).unwrap().clone() };
@@ -523,7 +592,11 @@ fn random_edits_give_what_the_legacy_functions_give() {
                 }
                 3 if !after.cables.is_empty() => {
                     let i = next(after.cables.len());
-                    after.cables[i].diameter += 1.0;
+                    match next(3) {
+                        0 => after.cables[i].diameter += 1.0,
+                        1 => after.cables[i].cross_section = "2.5".into(),
+                        _ => after.cables[i].part = after.parts[next(prj.parts.len())].number.clone(),
+                    }
                 }
                 4 if after.pages.len() > 1 => {
                     after.pages.remove(next(prj.pages.len()));
@@ -532,6 +605,18 @@ fn random_edits_give_what_the_legacy_functions_give() {
                     after.layout.enclosures.remove(next(prj.layout.enclosures.len()));
                 }
                 6 | 7 => after = undo.clone(),
+                8 | 9 => {
+                    let pi = next(after.pages.len());
+                    if let Some(s) = after.pages[pi].symbols.get_mut(next(12)) {
+                        s.pos.x += 7.0;
+                    }
+                }
+                10 => {
+                    let pi = next(after.pages.len());
+                    if !after.pages[pi].wires.is_empty() {
+                        after.pages[pi].wires.remove(next(prj.pages[pi].wires.len()));
+                    }
+                }
                 _ => {
                     let ei = next(after.layout.enclosures.len());
                     if let Some(i) = after.layout.enclosures[ei].items.first_mut() {
@@ -540,7 +625,9 @@ fn random_edits_give_what_the_legacy_functions_give() {
                 }
             }
             undo = prj.clone();
-            assert_becomes(&mut q, &mut prj, after, &format!("{key}, step {step}, kind {kind}"));
+            if after != prj {
+                assert_becomes(&mut q, &mut prj, after, &format!("{key}, step {step}, kind {kind}"));
+            }
         }
     }
 }

@@ -315,12 +315,17 @@ pub fn potential_partner(prj: &Project, s: &SymbolInst, pin: usize) -> Option<us
 /// connection with cable cores takes only what is set on its wires (the cables define the
 /// rest); short circuits (`A / B`) take no potential. What a wire shows: [`net_values`].
 pub fn props_of(prj: &Project, nl: &Netlist, net: &Net) -> WireProps {
+    props_with(prj, nl, net, &mut HashMap::new())
+}
+
+/// [`props_of`]; `passed` keeps the passed potentials looked up.
+pub(crate) fn props_with(prj: &Project, nl: &Netlist, net: &Net, passed: &mut HashMap<usize, Option<String>>) -> WireProps {
     let wires = crate::wirenum::wires_of(prj, net);
     if wires.iter().any(|w| !w.cable.is_empty()) {
-        let (potential, passed) = potential_and_passed(prj, nl, net, &mut HashMap::new());
+        let (potential, passed) = potential_and_passed(prj, nl, net, passed);
         return WireProps { passed, ..manual_props(potential, wires.iter()) };
     }
-    connection_props(prj, nl, net, &wires, &mut HashMap::new())
+    connection_props(prj, nl, net, &wires, passed)
 }
 
 /// The values set on the first of `wires` that has one.
