@@ -59,6 +59,8 @@ impl Project {
         ids.extend(self.plc.ports.iter().map(|p| p.id).filter(|id| *id != 0));
         ids.extend(self.plc.stations.iter().flat_map(|s| &s.racks).map(|r| r.id).filter(|id| *id != 0));
         ids.extend(self.plc.configurations.iter().map(|c| c.id).filter(|id| *id != 0));
+        // Report blocks (roadmap 2.33).
+        ids.extend(self.report_blocks.iter().map(|b| b.id).filter(|id| *id != 0));
         ids
     }
 

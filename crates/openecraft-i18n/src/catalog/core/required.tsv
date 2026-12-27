@@ -2037,6 +2037,7 @@ Page order	Seitenreihenfolge	Ordre des pages	Orden de páginas
 Page property of the property database (by key)	Seiteneigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de page de la base de propriétés (par clé)	Propiedad de página de la base de propiedades (por clave)
 Page structure (=A1+CAB1)	Seitenstruktur (=A1+CAB1)	Structure de la page (=A1+CAB1)	Estructura de la página (=A1+CAB1)
 Page types	Seitentypen	Types de page	Tipos de página
+Page {} has fixed content	Die Seite {} hat einen festen Inhalt	La page {} a un contenu fixe	La página {} tiene un contenido fijo
 Page {} has no single-line symbols	Seite {} hat keine einpoligen Symbole	La page {} n'a pas de symboles unifilaires	La página {} no tiene símbolos unifilares
 Page {} has two PDM document links, the older one by its name is kept apart	Seite {} hat zwei PDM-Dokumentverknüpfungen, die ältere über ihren Namen wird getrennt aufbewahrt	La page {} a deux liens de document PDM, l'ancien par son nom est conservé à part	La página {} tiene dos vínculos de documento PDM, el antiguo por su nombre se guarda aparte
 Page {} is a fixed page output from another project	Seite {} ist eine feste Seite aus einem anderen Projekt	La page {} est une page figée issue d'un autre projet	La página {} es una página fija de otro proyecto
@@ -2395,6 +2396,7 @@ Replacement part number	Ersatzartikelnummer	Référence de remplacement	Número 
 Replacement table {} comes from standard {}, further down the list than {}	Ersetzungstabelle {} kommt aus der Norm {}, weiter unten in der Liste als {}	La table de remplacement {} vient de la norme {}, plus bas dans la liste que {}	La tabla de sustitución {} viene de la norma {}, más abajo en la lista que {}
 Replacement tables	Ersetzungstabellen	Tables de remplacement	Tablas de sustitución
 Report block {} is frozen	Der Auswertungsblock {} ist eingefroren	Le bloc de rapports {} est figé	El bloque de informes {} está congelado
+Report block {} is not frozen	Der Auswertungsblock {} ist nicht eingefroren	Le bloc de rapports {} n'est pas figé	El bloque de informes {} no está congelado
 Report block {} stays out of date: {}	Der Auswertungsblock {} bleibt veraltet: {}	Le bloc de rapports {} reste périmé : {}	El bloque de informes {} sigue desactualizado: {}
 Report definition {} comes from standard {}, further down the list than {}	Auswertungsdefinition {} kommt aus der Norm {}, weiter unten in der Liste als {}	La définition de rapport {} vient de la norme {}, plus bas dans la liste que {}	La definición de informe {} viene de la norma {}, más abajo en la lista que {}
 Report definitions	Auswertungsdefinitionen	Définitions de rapport	Definiciones de informe

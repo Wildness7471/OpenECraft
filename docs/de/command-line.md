@@ -940,6 +940,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Seiten, die sie erzeugt haben. Jeder Befehl ist ein Rückgängig-Schritt.
   `list_report_blocks` und `list_report_tree` sagen, welche Blöcke veraltet sind
   (`out_of_date`); `set_report_block --frozen true` hält die Seiten eines Blocks fest,
+  `detach_report_pages --name List` macht sie zu eigenständigen Seiten, und
+  `generate_report_blocks --out_of_date true` erzeugt nur die veralteten Blöcke, auch als
+  letzter Schritt eines Stapels.
   `--empty_page true` behält eine Seite ohne Zeilen für einen Bericht mit Seiten je Gruppe, der keine hat.
   `set_setting --key regenerate_report_blocks --value true` lässt sie am Ende jedes Stapels
   (`batch`, `run_code`, ein gespeichertes Skript, ein Projekt von `run_script`) neu erzeugen,

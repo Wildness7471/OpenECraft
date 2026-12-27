@@ -831,6 +831,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `delete_report_level` deletes the blocks of a level with the pages they generated.
   Each is one undo step. `list_report_blocks` and `list_report_tree` say which blocks are
   `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are,
+  `detach_report_pages --name List` makes these pages of their own, and
+  `generate_report_blocks --out_of_date true` generates only the blocks out of date, also
+  as the last step of a batch.
   `--empty_page true` keeps one page without rows for a report with pages per group that has none.
   `set_setting --key regenerate_report_blocks --value true` has them generated again at the
   end of each batch (`batch`, `run_code`, a stored script, a project of `run_script`), in

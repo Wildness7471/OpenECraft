@@ -3374,7 +3374,7 @@ impl Session {
         // Asked before they are written: taken back afterwards they would come again with the next analysis, and with an edit
         // still open its commit would take the edit back with them.
         if let Some(why) = self.following_refused(&next, COMMAND) {
-            let pages = |p: &Project, block: &str| report_pages(p, Some(block)).into_iter().map(|i| (p.pages[i].id, p.pages[i].report.as_ref().map(|r| r.groups.clone()))).collect::<Vec<_>>();
+            let pages = |p: &Project, block: &str| report_pages(p, Some(block)).into_iter().map(|i| (p.pages[i].id, p.pages[i].report.as_ref().map(|r| (r.group.clone(), r.first, r.rows, r.groups.clone())))).collect::<Vec<_>>();
             let reasons = next.report_blocks.iter().filter(|b| b.auto && pages(&self.prj, &b.name) != pages(&next, &b.name)).map(|b| stays_out_of_date(&b.name, &why)).collect();
             self.tell_pages_refused(COMMAND, reasons);
             return;

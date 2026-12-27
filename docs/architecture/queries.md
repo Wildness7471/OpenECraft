@@ -324,11 +324,15 @@ the scope (an object set, such as a structure level), options and a state.
 out-of-date flag (`report_blocks::out_of_date_blocks`; `Session::outdated_blocks` derives it once per analysis),
 regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The pages of a live block draw the current rows;
 only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
-(`ReportPart::held`). A block with pages for every group can keep a page for an empty result (`ReportBlock::empty_page`).
+(`ReportPart::held`); `report_blocks::detach_pages` makes them ordinary pages. A page is linked to its block by
+`ReportPart::block_id`; the name it holds beside it is what older builds and plugins read. A block with pages for every
+group can keep a page for an empty result (`ReportBlock::empty_page`); a block with several groups on one page can ask for
+a least number of rows of a group (`ReportBlock::group_rows`), and a page that ends early for it keeps its number of rows
+(`ReportPart::rows`), so that every row stays on one page until the next generation.
 A setting (`project.regenerate_report_blocks`, off by default) regenerates stale blocks at the end
 of a batch, in its undo step (`report_blocks::regenerate_outdated`): the command line right after it, the editor in a job
-once the analysis is there (`Session::regenerate_after_batch`), unless another change came first. Not built:
-several groups on one page, detaching the pages of a frozen block, and pages linked to their block by ID instead of by its name.
+once the analysis is there (`Session::regenerate_after_batch`), unless another change came first. Without the setting,
+`generate_report_blocks out_of_date` as the last step of a batch does it, and names the blocks a locked page keeps out of date.
 
 ## Future capabilities
 

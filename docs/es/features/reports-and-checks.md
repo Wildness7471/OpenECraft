@@ -123,8 +123,8 @@ sección de su planta); las páginas nuevas siguen a la página anterior.
 que un bloque de informes da a sus páginas lo sitúan en la estructura.
 `list_report_tree` lista los bloques como árbol por estos niveles (primero los niveles
 de función, `=A1` encima de `=A1.P2`, luego las ubicaciones, en el orden de la gestión
-de estructura) con sus páginas; las páginas fijas de otro proyecto se marcan `frozen`,
-las de un bloque que este proyecto no tiene se sitúan en el nivel de su propia
+de estructura) con sus páginas; las páginas fijas se marcan `frozen`,
+las de otro proyecto y las separadas se sitúan en el nivel de su propia
 estructura. `update_report_level` genera de nuevo las páginas de los bloques de un
 nivel y de los niveles inferiores (`--function A1`: `=A1` y `=A1.P2`, no `=A10`;
 `--location` lo acota, ninguno de los dos: todo el proyecto); los demás bloques
@@ -134,6 +134,13 @@ quita un bloque y conserva sus páginas); una página bloqueada o protegida lo i
 Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo árbol,
 un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
 para generar de nuevo sus bloques y para eliminarlos.
+
+**Páginas de un bloque de informes**: un bloque y sus páginas están unidos por un identificador
+oculto, así que se puede cambiar el nombre de un bloque, y otro tomar el antiguo, sin que una
+página cambie de bloque. Las páginas congeladas se quedan también
+sin filas, y un proyecto conserva su última página. *Filas mínimas de un grupo* (`group_rows=`)
+es para varios grupos en una página: un grupo que empezaría al pie de una página con menos filas
+empieza en la siguiente; un grupo más largo que una página continúa en las páginas que siguen.
 
 **Desactualizado y congelado**: un bloque de informes guarda un hash del informe del que se
 generaron sus páginas. Si el informe ha cambiado desde entonces, el panel muestra el bloque
@@ -146,6 +153,11 @@ antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las págin
 como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
 el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
 páginas no pueden seguirlo.
+`generate_report_blocks out_of_date=true` genera solo los bloques desactualizados y nombra los que
+deja porque una de sus páginas está bloqueada o protegida; como último paso de un lote actualiza
+los informes en el paso de deshacer del lote. *Separar las páginas* (`detach_report_pages name=`)
+convierte las páginas de un bloque congelado en páginas propias que conservan su contenido: el
+bloque no tiene ninguna hasta que se descongela y se genera.
 El ajuste *Generar de nuevo los bloques de informes desactualizados tras un lote*
 (`project.regenerate_report_blocks`, desactivado de forma predeterminada) lo hace al final de
 cada lote de comandos: `batch`, `run_code`, un script guardado y cada proyecto de `run_script`,

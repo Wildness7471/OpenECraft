@@ -605,6 +605,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         // A report block of the source is no block of the target.
         if let Some(r) = &mut page.report {
             r.block.clear();
+            r.block_id = 0;
             r.held = false;
             // The page ids its rows lead to are those of the source.
             if let Some(table) = r.frozen.as_mut().filter(|_| folders.is_some()) {
