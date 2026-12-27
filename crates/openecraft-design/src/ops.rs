@@ -1986,6 +1986,48 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
     Ok(prj.pages.remove(page))
 }
 
+/// Renames the enclosure or room `ei` with what refers to it by its name: its copper bars and
+/// manufacturing jobs, the rooms of installation plan pages and its place in the plant layout
+/// (unless a device has that tag). Refused when a released page names it.
+pub fn rename_enclosure(prj: &mut Project, ei: usize, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(tr("An enclosure needs a name").to_string());
+    }
+    let layout = &prj.layout;
+    if layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == name) || layout.buildings.iter().any(|b| b.name == name) {
+        return Err(tr_fmt!("{} exists already", name));
+    }
+    let old = layout.enclosures[ei].name.clone();
+    if old == name {
+        return Ok(());
+    }
+    if old.is_empty() || layout.enclosures.iter().enumerate().any(|(i, e)| i != ei && e.name == old) {
+        prj.layout.enclosures[ei].name = name.into();
+        return Ok(());
+    }
+    let shown: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].plan.rooms.contains(&old)).collect();
+    crate::placement_ops::released(prj, shown)?;
+    prj.layout.enclosures[ei].name = name.into();
+    let made = &mut prj.layout.manufacturing;
+    let named = made.bars.iter_mut().map(|b| &mut b.enclosure).chain(made.jobs.iter_mut().map(|j| &mut j.enclosure));
+    named.filter(|n| **n == old).for_each(|n| *n = name.into());
+    for room in prj.whole_pages_mut_if(|page| page.plan.rooms.contains(&old)).flat_map(|page| &mut page.plan.rooms) {
+        if *room == old {
+            *room = name.into();
+        }
+    }
+    if !crate::structure::device_tags(prj).contains(&old) {
+        use crate::structure::tag_fields::{visit, Kind};
+        visit(prj, &mut |kind, text| {
+            if matches!(kind, Kind::Place) && *text == old {
+                *text = name.into();
+            }
+        });
+    }
+    Ok(())
+}
+
 /// Adds a cable with the next free tag (`W`, or the code of cables in the project's
 /// letter codes) in `structure`. Returns its tag.
 pub fn add_cable(prj: &mut Project, structure: &str) -> String {

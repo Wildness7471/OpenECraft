@@ -13,7 +13,7 @@ use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::geom::p;
 use openecraft_core::model::Project;
 use openecraft_core::routing3d::manual;
-use openecraft_core::panel::{self, Align, AlignTo, Anchor, Enclosure, Face, Fastening, ItemGroup, PanelItem};
+use openecraft_core::panel::{self, Align, AlignTo, Anchor, Enclosure, Face, Fastening, ItemGroup, ItemKind, PanelItem};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -238,6 +238,39 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("fastening", Kind::Str, tr_const!("auto, tapped, through, rivet_nut, rivet, stud, clip or adhesive (rails: screwed or riveted)")),
         ],
         run: place_accessory,
+    },
+    CtxSpec {
+        name: "place_profile",
+        help: tr_const!("Places a mounting rail, a cable duct or a busbar system, as its part says, with a length on a face"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("part", Kind::Str, tr_const!("Part number of a mounting rail, cable duct or busbar system, e.g. GEN.RAIL-TS35-1M")),
+            param("x", Kind::Num, tr_const!("Left edge on the face in mm")),
+            param("y", Kind::Num, tr_const!("Top edge on the face in mm")),
+            param("length", Kind::Num, tr_const!("Length in mm")),
+            optional("vertical", Kind::Bool, tr_const!("Runs from top to bottom instead of from left to right")),
+            optional("face", Kind::Str, FACE),
+        ],
+        run: place_profile,
+    },
+    CtxSpec {
+        name: "delete_panel_items",
+        help: tr_const!("Deletes items of the panel layout; items mounted on them stay in place, and the devices go back to those to place"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("ids", Kind::Ids, IDS),
+            optional("with_mounted", Kind::Bool, tr_const!("Deletes the items mounted on them too")),
+        ],
+        run: delete_panel_items,
+    },
+    CtxSpec {
+        name: "rename_enclosure",
+        help: tr_const!("Renames an enclosure or room; its copper bars, manufacturing jobs, installation plan pages and place in the plant layout follow"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("new_name", Kind::Str, tr_const!("New name of the enclosure (location, e.g. +CAB2)")),
+        ],
+        run: |c, a| c.edit(|p| rename_enclosure(p, a)),
     },
     CtxSpec {
         name:"place_mounting_plate",
@@ -1054,6 +1087,51 @@ fn place_accessory(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn place_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let face = face_arg(&prj.layout.enclosures[ei], a, "face")?.unwrap_or_default();
+        let number = a.req("part").to_string();
+        let part = accessory_part(prj, &number)?;
+        let kinds = [ItemKind::Rail, ItemKind::Duct, ItemKind::Busbar];
+        let kind = kinds.into_iter().find(|k| panel::profile_subgroup(*k) == Some(part.subgroup.as_str()));
+        let kind = kind.ok_or_else(|| tr_fmt!("Part {} is not a mounting rail, cable duct or busbar system", number))?;
+        if !openecraft_core::parts::catalog().iter().any(|p| p.number == number) {
+            openecraft_core::parts::copy_with_bases(prj, &number, &|n| shipped_part(n).cloned());
+        }
+        let length = num_in(a, "length", 1.0, NO_MAX)?.unwrap_or(1.0);
+        let (x, y) = (a.num("x").unwrap_or(0.0), a.num("y").unwrap_or(0.0));
+        let (wide, deep) = panel::profile(prj, kind, &number);
+        let (w, h) = if bool_arg(a, "vertical") == Some(true) { (wide, length) } else { (length, wide) };
+        let item = PanelItem { id: prj.new_id(), kind, part: number, face, x, y, w, h, d: deep, ..Default::default() };
+        let answer = item_json(prj, &item);
+        prj.layout.enclosures[ei].items.push(item);
+        Ok(answer)
+    })
+}
+
+fn delete_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let mut ids = a.ids("ids");
+        let e = &mut prj.layout.enclosures[ei];
+        if let Some(id) = ids.iter().find(|id| e.item(**id).is_none()) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id)));
+        }
+        if bool_arg(a, "with_mounted") == Some(true) {
+            ids = panel::mounted_items(e, &ids);
+        }
+        Ok(json!({ "deleted": panel::remove_items(e, &ids) }))
+    })
+}
+
+fn rename_enclosure(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let ei = enclosure_index(prj, a.req("enclosure"))?;
+    openecraft_core::ops::rename_enclosure(prj, ei, a.req("new_name"))?;
+    let e = &prj.layout.enclosures[ei];
+    Ok(json!({ "id": e.id, "enclosure": e.name }))
+}
+
 fn place_mounting_plate(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei=enclosure_index(prj,a.req("enclosure"))?;
@@ -1193,13 +1271,35 @@ fn set_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// Whether the `rotation` given turns the item `id` by a quarter turn against how it lies, so that
+/// the area it covers turns with it. A size given in the same call counts as it is, and an
+/// area that already fits the turned part stays.
+fn quarter_turned(prj: &Project, ei: usize, id: u64, a: &Args) -> bool {
+    let to = a.int("rotation").and_then(|d| i32::try_from(d).ok()).and_then(panel::PanelRotation::from_degrees);
+    let (Some(to), Some(it)) = (to, prj.layout.enclosures[ei].item(id)) else { return false };
+    if a.num("width").is_some() || a.num("height").is_some() {
+        return false;
+    }
+    let fits = |part: &openecraft_core::parts::Part| {
+        part.size().is_some_and(|[w, h, _]| {
+            let (w, h) = if to.is_quarter() { (h, w) } else { (w, h) };
+            (it.w - w).abs() < 0.5 && (it.h - h).abs() < 0.5
+        })
+    };
+    panel::device_rotation(prj, it).is_quarter() != to.is_quarter() && !accessory_part(prj, &it.part).is_ok_and(|part| fits(&part))
+}
+
 /// [`set_panel_item`] in the enclosure `ei`.
 fn changed_item(prj: &mut Project, a: &Args, ei: usize) -> Result<Value, String> {
     let id = a.int("id").unwrap_or(0) as u64;
     let (face, fastening, ax, ay) = (face_arg(&prj.layout.enclosures[ei], a, "face")?, fastening_arg(a)?, align_arg(a, "anchor_x")?, align_arg(a, "anchor_y")?);
+    let turned = quarter_turned(prj, ei, id, a);
     let e = &mut prj.layout.enclosures[ei];
     let idx = e.items.iter().position(|i| i.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id)))?;
     let mut it = e.items[idx].clone();
+    if turned {
+        std::mem::swap(&mut it.w, &mut it.h);
+    }
     if a.flag("infer_rotation") && a.int("rotation").is_some() {
         return Err(tr("Choose explicit rotation or dimension inference").into());
     }
