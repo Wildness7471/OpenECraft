@@ -366,7 +366,7 @@ Legal and privacy	Informații legale și confidențialitate
 Legal notice	Informații legale
 Legal notice of the operator, disclaimer and privacy notice	Informații legale ale operatorului, declinarea răspunderii și notificarea de confidențialitate
 Length	Lungime
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Lungime în mm socotită pentru fire și furtunuri între canalele de cablu (0: ca în desen)
+Length counted for what runs along it, in mm (0: as drawn)	Lungime în mm socotită pentru tot ce trece pe ea (0: ca în desen)
 Letter-code class	Clasa codului de litere
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litere de la A la Z, alte coduri acceptate după | (QA|FC); gol: literele simbolurilor
 Level	Nivel
@@ -644,6 +644,7 @@ Power (kW)	Putere (kW)
 Power loss	Putere disipată
 Power supply unit	Sursă de alimentare
 Pre-planning	Preplanificare
+Preferred: the routing takes a longer way along it	Preferată: pozarea acceptă un traseu mai lung pe ea
 Press	Presă
 Previous page	Pagina anterioară
 Price	Preț

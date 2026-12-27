@@ -923,6 +923,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	接続の一方の端、例：-K1:13
 One end, e.g. -K1:A1	一方の端 (例: -K1:A1)
 One row per printed label instead of a count	数量の代わりに印刷するラベルごとに 1 行
+Only a cable duct can be closed or preferred	閉止または優先に設定できるのは配線ダクトだけです
 Only devices on these pages (names separated by commas)	これらのページのデバイスのみ (名前をカンマ区切りで指定)
 Only doors and windows open	開くのはドアと窓だけです
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	この種類のページのみ: schematic、cover、report、mounting、overview、graphic、document

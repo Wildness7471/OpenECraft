@@ -171,6 +171,9 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
 - A set length counts for cables routed in 3D too.
 - Done when: a wire from the plate to a device on the door runs in the ducts of both, as it does today; a closed duct is
   not used on either, and a path on the door joins two ducts there.
+- As built: a preferred duct or path counts half its length. The network of the mounting plate goes on by paths into the
+  ducts on mounting planes and side walls; the door has a network of its own up to the hinge. A rule reaches the first, not
+  yet the ducts and paths of the door.
 
 ### PR 3: Routing rules for one wire (M)
 

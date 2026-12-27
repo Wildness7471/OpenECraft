@@ -1,8 +1,9 @@
-//! The routing network of the mounting plate of an enclosure (roadmap 2.27): its cable
-//! ducts by themselves and the routing paths drawn between them, as a graph that is built
-//! once and searched for every wire and hose. Nothing of it is stored.
+//! The routing network of the mounting plate or the door of an enclosure (roadmap 2.27):
+//! its cable ducts by themselves and the routing paths drawn between them, as a graph that
+//! is built once and searched for every wire and hose. The paths lead on into the ducts on
+//! the mounting planes and the walls. Nothing of it is stored.
 
-use super::{closest_on_segment, direct_route, item_box, manhattan, DuctRun, Enclosure, EnclosureExt, Face, ItemKind, Layout, PanelItem, Route, WireEnd, DUCT_PROFILE};
+use super::{closest_on_segment, direct_route, door_bundle, face_point, item_box, manhattan, point_on_face, DuctRun, Enclosure, EnclosureExt, Face, ItemKind, Layout, PanelItem, Route, WireEnd, DUCT_PROFILE};
 use crate::geom::{p, P};
 use crate::model::potentials::PotentialKind;
 use crate::model::routing3d::{Class, RouteKind, RoutingPath};
@@ -14,6 +15,10 @@ use std::collections::HashMap;
 
 /// A routing path joins a cable duct or another path it comes this near to, mm.
 pub const JOIN: f32 = 5.0;
+
+/// The length of a preferred duct or path counts this many times in the search for the
+/// shortest way.
+pub const PREFERRED: f32 = 0.5;
 
 /// What is laid: it takes only the routing paths meant for it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,7 +63,7 @@ struct Along {
 /// What an edge runs along.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Way {
-    /// Over the plate: into a duct, from one duct or path to another.
+    /// Over the face: into a duct, from one duct or path to another.
     Across,
     Duct(usize),
     /// A path, and the duct this stretch of it runs along inside: it fills that duct.
@@ -72,14 +77,20 @@ struct Edge {
     way: Way,
 }
 
-/// The ducts and open routing paths of an enclosure as a graph.
+/// The open ducts and routing paths of a face of an enclosure as a graph.
 pub struct Network<'a> {
     enclosure: &'a Enclosure,
+    /// The mounting plate or the door: the ends of the wires lie on it.
+    face: Face,
+    /// The ducts on the face, then those on other faces that only paths lead to.
     ducts: Vec<&'a PanelItem>,
+    /// How many of `ducts` lie on the face: a wire leaves its device into one of these.
+    on_face: usize,
     paths: Vec<&'a RoutingPath>,
-    /// Points on the centre lines; the first two stand for the ends of a wire.
+    /// Points on the centre lines as seen on the face; the first two stand for the ends of
+    /// a wire.
     nodes: Vec<P>,
-    /// Height of the nodes of paths above the plate.
+    /// Height above the face of the nodes of paths and of the ducts on other faces.
     heights: Vec<Option<f32>>,
     edges: Vec<Vec<Edge>>,
     /// The nodes of each duct along its axis.
@@ -135,12 +146,35 @@ fn axis(duct: &PanelItem, q: P) -> f32 {
     if duct.horizontal() { q.x } else { q.y }
 }
 
+/// A point of the enclosure as seen on a face, and its height above it.
+fn seen_on(e: &Enclosure, face: Face, q: V3) -> (P, f32) {
+    if face == Face::Plate {
+        return e.over_plate(q);
+    }
+    let q = point_on_face(e, face, q);
+    (p(q[0], q[1]), q[2])
+}
+
 /// The stretch of `duct` from `a` to `b` along its axis, the lower end first.
 fn stretch(duct: &PanelItem, a: P, b: P) -> (f32, f32) {
     let (s, t) = duct.center_line();
     let (s, t) = (axis(duct, s), axis(duct, t));
     let (a, b) = (axis(duct, a), axis(duct, b));
     (a.min(b).max(s.min(t)), a.max(b).min(s.max(t)))
+}
+
+/// The part of the segment from `a` to `b` that runs along `duct` inside it, not across it only.
+fn runs_in(e: &Enclosure, duct: &PanelItem, a: V3, b: V3) -> Option<(f32, f32)> {
+    let (c0, c1) = duct.center_line();
+    let on = |t: f32| closest_on_segment(seen_on(e, duct.face, add(a, scale(sub(b, a), t))).0, c0, c1);
+    segment_in_box(a, b, item_box(e, duct)).filter(|&(t0, t1)| !on(t0).same(on(t1)))
+}
+
+/// The segment from `a` to `b` runs more along `duct` than across it.
+fn more_along(e: &Enclosure, duct: &PanelItem, a: V3, b: V3) -> bool {
+    let (a, b) = (seen_on(e, duct.face, a).0, seen_on(e, duct.face, b).0);
+    let (dx, dy) = ((b.x - a.x).abs(), (b.y - a.y).abs());
+    if duct.horizontal() { dx > dy } else { dy > dx }
 }
 
 /// The nodes of the way found in `parts`, with the way to each: from the end back to the start,
@@ -182,10 +216,20 @@ impl Way {
 }
 
 impl<'a> Network<'a> {
+    /// The network of the mounting plate.
     pub fn new(e: &'a Enclosure) -> Network<'a> {
-        let ducts: Vec<&PanelItem> = e.items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Plate).collect();
-        let paths = if ducts.is_empty() { Vec::new() } else { e.paths.iter().filter(|x| !x.closed && x.points.len() > 1).collect() };
-        let mut net = Network { enclosure: e, on_duct: vec![Vec::new(); ducts.len()], on_path: Vec::new(), ducts, paths, nodes: vec![P::default(); 2], heights: vec![None; 2], edges: vec![Vec::new(); 2] };
+        Network::of_face(e, Face::Plate)
+    }
+
+    /// The network of the mounting plate or the door.
+    pub fn of_face(e: &'a Enclosure, face: Face) -> Network<'a> {
+        let mut ducts: Vec<&PanelItem> = e.items.iter().filter(|i| i.is_open_duct() && i.face == face).collect();
+        let on_face = ducts.len();
+        let paths: Vec<&RoutingPath> = if ducts.is_empty() { Vec::new() } else { e.paths.iter().filter(|x| !x.closed && x.points.len() > 1).collect() };
+        if !paths.is_empty() && face == Face::Plate {
+            ducts.extend(e.items.iter().filter(|i| i.is_open_duct() && i.face != face && e.routes_in_ducts_of(i.face)));
+        }
+        let mut net = Network { enclosure: e, face, on_duct: vec![Vec::new(); ducts.len()], on_path: Vec::new(), ducts, on_face, paths, nodes: vec![P::default(); 2], heights: vec![None; 2], edges: vec![Vec::new(); 2] };
         for di in 0..net.ducts.len() {
             let (s, t) = net.ducts[di].center_line();
             net.duct_node(di, s);
@@ -196,9 +240,11 @@ impl<'a> Network<'a> {
         for di in 0..net.ducts.len() {
             let duct = net.ducts[di];
             let mut list = std::mem::take(&mut net.on_duct[di]);
-            list.sort_by(|&x, &y| axis(duct, net.nodes[x]).total_cmp(&axis(duct, net.nodes[y])));
-            for w in list.windows(2) {
-                net.edge(w[0], w[1], net.nodes[w[0]].dist(net.nodes[w[1]]), Way::Duct(di));
+            let on = |i: usize| net.on_duct_face(duct, i, net.nodes[i]);
+            list.sort_by(|&x, &y| axis(duct, on(x)).total_cmp(&axis(duct, on(y))));
+            let steps: Vec<f32> = list.windows(2).map(|w| on(w[0]).dist(on(w[1]))).collect();
+            for (w, len) in list.windows(2).zip(steps) {
+                net.edge(w[0], w[1], len, Way::Duct(di));
             }
             net.on_duct[di] = list;
         }
@@ -213,9 +259,25 @@ impl<'a> Network<'a> {
     }
 
     fn duct_node(&mut self, di: usize, q: P) -> usize {
-        let n = self.node(q, None);
+        let (duct, e) = (self.ducts[di], self.enclosure);
+        let n = if duct.face == self.face {
+            self.node(q, None)
+        } else {
+            let (seen, height) = seen_on(e, self.face, face_point(e, duct.face, [q.x, q.y, duct.z + duct.d / 2.0]));
+            self.node(seen, Some(height))
+        };
         self.on_duct[di].push(n);
         n
+    }
+
+    /// Where the node `i`, at `q` on the face of the network, lies on the face of `duct`.
+    fn on_duct_face(&self, duct: &PanelItem, i: usize, q: P) -> P {
+        if duct.face == self.face {
+            return q;
+        }
+        let height = self.heights.get(i).copied().flatten().unwrap_or(0.0);
+        let at = if self.face == Face::Plate { self.enclosure.plate_point(q, height) } else { face_point(self.enclosure, self.face, [q.x, q.y, height]) };
+        seen_on(self.enclosure, duct.face, at).0
     }
 
     fn edge(&mut self, a: usize, b: usize, len: f32, way: Way) {
@@ -223,10 +285,13 @@ impl<'a> Network<'a> {
         self.edges[b].push(Edge { to: a, len, way });
     }
 
-    /// Junctions between ducts (crossing, T or touching at the ends).
+    /// Junctions between ducts of one face (crossing, T or touching at the ends).
     fn join_ducts(&mut self) {
         for i in 0..self.ducts.len() {
             for j in i + 1..self.ducts.len() {
+                if self.ducts[i].face != self.ducts[j].face {
+                    continue;
+                }
                 let (ra, rb) = (self.ducts[i].rect().expand(1.0), self.ducts[j].rect().expand(1.0));
                 let overlap = ra.min.x <= rb.max.x && rb.min.x <= ra.max.x && ra.min.y <= rb.max.y && rb.min.y <= ra.max.y;
                 if !overlap {
@@ -254,10 +319,14 @@ impl<'a> Network<'a> {
     }
 
     /// The paths with their corners, joined where they lie in a duct (or beside it by less
-    /// than [`JOIN`]) and where they meet each other.
+    /// than [`JOIN`]) and where they meet each other. A path is cut where it runs along
+    /// in a closed duct, not where it crosses one.
     fn join_paths(&mut self) {
         let e = self.enclosure;
         let boxes: Vec<(V3, V3)> = self.ducts.iter().map(|d| item_box(e, d)).map(|(lo, hi)| (lo.map(|v| v - JOIN), hi.map(|v| v + JOIN))).collect();
+        let shut: Vec<&PanelItem> = e.items.iter().filter(|i| i.kind == ItemKind::Duct && i.closed && (i.face == self.face || e.routes_in_ducts_of(i.face))).collect();
+        // Of each path the stretches that run along a closed duct inside it.
+        let mut cut: Vec<Vec<(f32, f32)>> = vec![Vec::new(); self.paths.len()];
         // Of each path the stretches that run along a duct inside it, by their way along the path.
         let mut inside: Vec<Vec<(f32, f32, usize)>> = vec![Vec::new(); self.paths.len()];
         // Of each path its nodes with their way along it.
@@ -273,26 +342,34 @@ impl<'a> Network<'a> {
                 for (di, bx) in boxes.iter().enumerate() {
                     let Some((t0, t1)) = segment_in_box(s[0], s[1], *bx) else { continue };
                     let (c0, c1) = self.ducts[di].center_line();
-                    let flat = |q: V3| { let q = e.over_plate(q).0; [q.x, q.y, 0.0] };
+                    let face = self.ducts[di].face;
+                    let flat = |q: V3| { let q = seen_on(e, face, q).0; [q.x, q.y, 0.0] };
                     let (fa, fb) = (flat(s[0]), flat(s[1]));
                     let nearest = segments_closest(fa, sub(fb, fa), [c0.x, c0.y, 0.0], [c1.x - c0.x, c1.y - c0.y, 0.0]).0.clamp(t0, t1);
                     // Along the duct it can be left at either end of the stretch.
                     let mut joined: Vec<P> = Vec::new();
                     for t in [nearest, t0, t1] {
                         let q = add(a, scale(d, t));
-                        let on_duct = closest_on_segment(e.over_plate(q).0, c0, c1);
+                        let beside = seen_on(e, face, q).0;
+                        let on_duct = closest_on_segment(beside, c0, c1);
                         if joined.iter().any(|x| x.same(on_duct)) {
                             continue;
                         }
                         joined.push(on_duct);
                         let (np, nd) = (self.path_node(q), self.duct_node(di, on_duct));
                         stops[pi].push((starts[pi][k] + t * len, np));
-                        self.edge(np, nd, manhattan(self.nodes[np], on_duct), Way::Across);
+                        self.edge(np, nd, manhattan(beside, on_duct), Way::Across);
                     }
-                    let on = |t: f32| closest_on_segment(e.over_plate(add(a, scale(d, t))).0, c0, c1);
-                    if let Some((t0, t1)) = segment_in_box(s[0], s[1], item_box(e, self.ducts[di])).filter(|&(t0, t1)| !on(t0).same(on(t1))) {
+                    if let Some((t0, t1)) = runs_in(e, self.ducts[di], s[0], s[1]) {
                         inside[pi].push((starts[pi][k] + t0 * len, starts[pi][k] + t1 * len, di));
                     }
+                }
+                for (t0, t1) in shut.iter().filter(|x| more_along(e, x, s[0], s[1])).filter_map(|x| runs_in(e, x, s[0], s[1])) {
+                    for t in [t0, t1] {
+                        let end = self.path_node(add(a, scale(d, t)));
+                        stops[pi].push((starts[pi][k] + t * len, end));
+                    }
+                    cut[pi].push((starts[pi][k] + t0 * len, starts[pi][k] + t1 * len));
                 }
                 for pj in 0..pi {
                     for (l, o) in self.paths[pj].points.windows(2).enumerate() {
@@ -318,6 +395,9 @@ impl<'a> Network<'a> {
             list.sort_by(|x, y| x.0.total_cmp(&y.0));
             for w in list.windows(2) {
                 let middle = (w[0].0 + w[1].0) / 2.0;
+                if cut[pi].iter().any(|x| x.0 <= middle && middle <= x.1) {
+                    continue;
+                }
                 let duct = inside[pi].iter().find(|x| x.0 <= middle && middle <= x.1).map(|x| x.2);
                 self.edge(w[0].1, w[1].1, (w[1].0 - w[0].0) * factor, Way::Path(pi, duct));
             }
@@ -326,14 +406,15 @@ impl<'a> Network<'a> {
     }
 
     fn path_node(&mut self, q: V3) -> usize {
-        let (q, above) = self.enclosure.over_plate(q);
+        let (q, above) = seen_on(self.enclosure, self.face, q);
         self.node(q, Some(above))
     }
 
     /// The network as it is drawn: its stretches and its junctions (enclosure coordinates).
     pub fn drawn(&self) -> (Vec<Drawn>, Vec<V3>) {
         let mut depth: Vec<Option<f32>> = vec![None; self.nodes.len()];
-        for (di, on) in self.on_duct.iter().enumerate() {
+        // The nodes on a duct of another face have their height already.
+        for (di, on) in self.on_duct.iter().enumerate().filter(|(di, _)| self.ducts[*di].face == self.face) {
             let (lo, hi) = item_box(self.enclosure, self.ducts[di]);
             on.iter().for_each(|&n| depth[n] = Some((lo[2] + hi[2]) / 2.0));
         }
@@ -352,7 +433,7 @@ impl<'a> Network<'a> {
                         }
                     }),
                     _ if dist(ends[0], ends[1]) < 0.01 => {}
-                    Way::Duct(di) => lines.push(Drawn { object: self.ducts[di].id, path: false, ends, span: stretch(self.ducts[di], self.nodes[a], self.nodes[e.to]) }),
+                    Way::Duct(di) => lines.push(Drawn { object: self.ducts[di].id, path: false, ends, span: self.stretch(self.ducts[di], a, e.to, &|i| self.nodes[i]) }),
                     Way::Path(pi, _) => lines.push(Drawn { object: self.paths[pi].id, path: true, ends, span: (0.0, 0.0) }),
                 }
             }
@@ -380,15 +461,29 @@ impl<'a> Network<'a> {
     /// The shortest way from `from` to `to` for what is `carried` (`None`: through the
     /// ducts only), see [`super::route_weighted`].
     pub fn route(&self, from: WireEnd, to: WireEnd, carried: Option<Carried>, cost: &dyn Fn(u64, f32, f32) -> f32) -> Route {
-        self.search(from, to, carried, cost, &Steps::default()).unwrap_or_else(|| direct_route(self.enclosure, from, to))
+        self.search(from, to, carried, cost, &Steps::default()).map_or_else(|| self.direct(from, to), |r| r.0)
+    }
+
+    /// The way past the ducts (on the door the devices of the plate are not in the way).
+    fn direct(&self, from: WireEnd, to: WireEnd) -> Route {
+        if self.face == Face::Door { direct_route(&Enclosure::default(), from, to) } else { direct_route(self.enclosure, from, to) }
     }
 
     /// Like [`Network::route`], led by `steps`; `None` when they leave no way that there is
     /// without them. Each duct or path to take is run along once, [`JOIN`] at least, and not
     /// used just before or after that, so that a wire does not only dip into it.
     pub fn led(&self, from: WireEnd, to: WireEnd, carried: Option<Carried>, cost: &dyn Fn(u64, f32, f32) -> f32, steps: &Steps) -> Option<Route> {
+        self.led_cost(from, to, carried, cost, steps).map(|r| r.0)
+    }
+
+    /// [`Network::led`], with what the way counts in the search.
+    pub(super) fn led_cost(&self, from: WireEnd, to: WireEnd, carried: Option<Carried>, cost: &dyn Fn(u64, f32, f32) -> f32, steps: &Steps) -> Option<(Route, f32)> {
         match self.search(from, to, carried, cost, steps) {
-            None if steps.through.is_empty() => self.search(from, to, carried, cost, &Steps::default()).is_none().then(|| direct_route(self.enclosure, from, to)),
+            None if steps.through.is_empty() => self.search(from, to, carried, cost, &Steps::default()).is_none().then(|| {
+                let r = self.direct(from, to);
+                let length = r.plate_length;
+                (r, length)
+            }),
             r => r,
         }
     }
@@ -403,10 +498,10 @@ impl<'a> Network<'a> {
         duct.or_else(|| self.paths.iter().position(|x| x.id == id && carried.is_some_and(|c| c.may_use(x))).map(|pi| Way::Path(pi, None)))
     }
 
-    fn search(&self, from: WireEnd, to: WireEnd, carried: Option<Carried>, cost: &dyn Fn(u64, f32, f32) -> f32, steps: &Steps) -> Option<Route> {
+    fn search(&self, from: WireEnd, to: WireEnd, carried: Option<Carried>, cost: &dyn Fn(u64, f32, f32) -> f32, steps: &Steps) -> Option<(Route, f32)> {
         let through: Vec<Way> = steps.through.iter().map(|&id| self.way_of(id, carried)).collect::<Option<_>>()?;
         let shut = |di: usize| steps.avoid.contains(&self.ducts[di].id);
-        if (0..self.ducts.len()).all(shut) {
+        if (0..self.on_face).all(shut) {
             return None;
         }
         let base = self.nodes.len();
@@ -420,8 +515,7 @@ impl<'a> Network<'a> {
             own.entry(b).or_default().push(Edge { to: a, len, way });
         };
         for (end, w) in [(0usize, from), (1usize, to)] {
-            let all: Vec<(usize, P, f32)> = self
-                .ducts
+            let all: Vec<(usize, P, f32)> = self.ducts[..self.on_face]
                 .iter()
                 .enumerate()
                 .filter(|&(di, _)| !shut(di))
@@ -466,12 +560,18 @@ impl<'a> Network<'a> {
             Way::Path(pi, duct) => carried.is_some_and(|c| c.may_use(self.paths[pi])) && !steps.avoid.contains(&self.paths[pi].id) && !duct.is_some_and(shut),
         };
         let n = base + entries.len();
-        let weight = |u: usize, e: &Edge| match e.way {
-            Way::Duct(di) | Way::Path(_, Some(di)) => {
-                let (from, to) = stretch(self.ducts[di], pos(u), pos(e.to));
-                e.len * cost(self.ducts[di].id, from, to).max(1.0)
-            }
-            _ => e.len,
+        let weight = |u: usize, e: &Edge| {
+            let (duct, path) = match e.way {
+                Way::Across => (None, None),
+                Way::Duct(di) => (Some(self.ducts[di]), None),
+                Way::Path(pi, di) => (di.map(|di| self.ducts[di]), Some(self.paths[pi])),
+            };
+            let fill = duct.map_or(1.0, |d| {
+                let (from, to) = self.stretch(d, u, e.to, &pos);
+                cost(d.id, from, to).max(0.0)
+            });
+            let preferred = duct.is_some_and(|d| d.preferred) || path.is_some_and(|x| x.preferred);
+            e.len * fill * if preferred { PREFERRED } else { 1.0 }
         };
         let edges = |u: usize| {
             let fixed = self.edges.get(u).into_iter().flatten().filter(|e| open(e.way));
@@ -534,7 +634,12 @@ impl<'a> Network<'a> {
             return None;
         }
         let path = trace(&parts, &runs_along)?;
-        Some(self.laid(&path, &pos, end.real))
+        Some((self.laid(&path, &pos, end.real), end.weighted))
+    }
+
+    /// The stretch of `duct` between the nodes `a` and `b`, at the places `pos` gives.
+    fn stretch(&self, duct: &PanelItem, a: usize, b: usize, pos: &dyn Fn(usize) -> P) -> (f32, f32) {
+        stretch(duct, self.on_duct_face(duct, a, pos(a)), self.on_duct_face(duct, b, pos(b)))
     }
 
     /// The route along the nodes of `path`, each with the way to it, at the places `pos` gives.
@@ -542,7 +647,7 @@ impl<'a> Network<'a> {
         let mut runs: Vec<DuctRun> = Vec::new();
         for w in path.windows(2) {
             let (Way::Duct(di) | Way::Path(_, Some(di))) = w[1].1 else { continue };
-            let (from, to) = stretch(self.ducts[di], pos(w[0].0), pos(w[1].0));
+            let (from, to) = self.stretch(self.ducts[di], w[0].0, w[1].0, pos);
             let run = DuctRun { duct: self.ducts[di].id, from, to };
             match runs.last_mut() {
                 Some(last) if last.duct == run.duct && (last.to - run.from).abs() < 0.01 => last.to = run.to,
@@ -550,11 +655,12 @@ impl<'a> Network<'a> {
                 _ => runs.push(run),
             }
         }
+        let in_ducts = if self.face == Face::Door { self.enclosure.depth - door_bundle(self.enclosure, true) } else { DUCT_PROFILE.1 / 2.0 };
         let mut points: Vec<P> = Vec::new();
         let mut space: Vec<V3> = Vec::new();
         for &(i, way) in path {
             let q = pos(i);
-            let height = self.heights.get(i).copied().flatten().unwrap_or(DUCT_PROFILE.1 / 2.0);
+            let height = self.heights.get(i).copied().flatten().unwrap_or(in_ducts);
             if let (Some(&last), Some(&low)) = (points.last(), space.last()) {
                 // Orthogonal legs for the way into / out of the duct.
                 if !matches!(way, Way::Path(..)) && last.x != q.x && last.y != q.y {
@@ -580,15 +686,22 @@ impl<'a> Network<'a> {
 pub struct Networks<'a> {
     pub layout: &'a Layout,
     of: Vec<OnceCell<Network<'a>>>,
+    doors: Vec<OnceCell<Network<'a>>>,
 }
 
 impl<'a> Networks<'a> {
     pub fn new(layout: &'a Layout) -> Networks<'a> {
-        Networks { layout, of: layout.enclosures.iter().map(|_| OnceCell::new()).collect() }
+        let none = || layout.enclosures.iter().map(|_| OnceCell::new()).collect();
+        Networks { layout, of: none(), doors: none() }
     }
 
     pub fn of(&self, enclosure: usize) -> &Network<'a> {
         self.of[enclosure].get_or_init(|| Network::new(&self.layout.enclosures[enclosure]))
+    }
+
+    /// The network on the door of an enclosure.
+    pub fn door(&self, enclosure: usize) -> &Network<'a> {
+        self.doors[enclosure].get_or_init(|| Network::of_face(&self.layout.enclosures[enclosure], Face::Door))
     }
 }
 

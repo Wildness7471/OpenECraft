@@ -937,6 +937,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Bağlantının bir ucu, örn. -K1:13
 One end, e.g. -K1:A1	Bir uç, ör. -K1:A1
 One row per printed label instead of a count	Sayı yerine yazdırılan her etiket için bir satır
+Only a cable duct can be closed or preferred	Yalnızca bir kablo kanalı kapatılabilir veya tercihli yapılabilir
 Only devices on these pages (names separated by commas)	Yalnızca bu sayfalardaki cihazlar (adlar virgülle ayrılmış)
 Only doors and windows open	Yalnızca kapılar ve pencereler açılır
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Yalnızca bu türdeki sayfalar için: schematic, cover, report, mounting, overview, graphic veya document

@@ -935,6 +935,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Eén uiteinde van de verbinding, bijv. -K1:13
 One end, e.g. -K1:A1	Eén uiteinde, bijv. -K1:A1
 One row per printed label instead of a count	Eén rij per afgedrukt label in plaats van een aantal
+Only a cable duct can be closed or preferred	Alleen een kabelgoot kan worden afgesloten of de voorkeur krijgen
 Only devices on these pages (names separated by commas)	Alleen apparaten op deze pagina's (namen gescheiden door komma's)
 Only doors and windows open	Alleen deuren en ramen gaan open
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Alleen voor pagina's van dit type: schematic, cover, report, mounting, overview, graphic of document

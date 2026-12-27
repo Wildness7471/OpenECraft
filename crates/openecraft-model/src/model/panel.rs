@@ -1153,6 +1153,12 @@ pub struct PanelItem {
     /// while it is wired).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub uncovered: bool,
+    /// Cable ducts: nothing is routed through it ([`PanelItem::is_open_duct`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub closed: bool,
+    /// Cable ducts: the routing takes a longer way through it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub preferred: bool,
     /// Place and look of the item's label (the tag of a device, the cross-section and cut
     /// length of a rail, duct or busbar, the part number of an accessory) where the user set
     /// them; by default the drawing places and sizes it.
@@ -2061,6 +2067,11 @@ impl PanelItem {
         self.z = rail.z + rail.d - self.rail_mount.clip_on;
         self.seated_on_rail = true;
         self.mounted_on = rail.id;
+    }
+
+    /// A cable duct that wires, cables and hoses are routed through.
+    pub fn is_open_duct(&self) -> bool {
+        self.kind == ItemKind::Duct && !self.closed
     }
 
     pub fn horizontal(&self) -> bool {

@@ -434,13 +434,13 @@ pub fn on_plane(layout: &Layout, w: &RoutedWire) -> bool {
     panel::route_rules::on_plane(layout, w.items)
 }
 
-/// Wires and cables run freely through the enclosure: it has no cable duct to lay
+/// Wires and cables run freely through the enclosure: it has no open cable duct to lay
 /// them in (a cabinet: on its mounting plate; a room: on none of its faces), no routing
 /// path for them and is no rack with cable ways of its own. There they are tied into
 /// bundles where they run the same way, and in a cabinet they keep to its back and its
 /// sides ([`grid::Space::mark_loose`]).
 pub fn runs_freely(e: &panel::Enclosure) -> bool {
-    let duct = |i: &PanelItem| i.kind == ItemKind::Duct && e.routes_in_ducts_of(i.face);
+    let duct = |i: &PanelItem| i.is_open_duct() && e.routes_in_ducts_of(i.face);
     let path = |p: &RoutingPath| !p.closed && (p.kind.accepts(RouteKind::Wire) || p.kind.accepts(RouteKind::Cable));
     !e.items.iter().any(duct) && !e.paths.iter().any(path) && !panel::is_rack(e)
 }
@@ -1898,6 +1898,8 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         let aims = sheath::aims(&jobs, &job.key);
         let aims = [0, 1].map(|i| aims[i].filter(|_| !over_door::over_hinge(&job.ends[i])));
         let mut ways: Vec<(usize, Vec<V3>, f32, Vec<f32>)> = Vec::new();
+        // What the set lengths of the routing paths add, and what the bends in them take off.
+        let (mut set_length, mut set_bends) = (0.0, 0.0);
         let mut rerouted = false;
         let mut no_zone = false;
         let mut followed = false;
@@ -2099,6 +2101,11 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                 slot = space.narrowest_slot(&points).filter(|w| *w < job.diameter).or(slot);
             }
             let radii = grid::corner_radii(&points, tighter_bends.unwrap_or(radius));
+            if !known {
+                let (more, corners) = space.set_lengths(&points, &req);
+                set_length += more;
+                set_bends += corners.len() as f32 * rounded_off(radius, grid::bends(&points).1);
+            }
             ways.push((leg.lineup, points, free, radii));
         }
         // Control points in no line-up or room the route is searched through; a wire to
@@ -2173,7 +2180,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             item.bends += bends;
             item.free += if known { 0.0 } else { *free };
         }
-        length += through_walls;
+        length += through_walls + set_length + set_bends;
         // Tubes go on straight into the nozzles of their devices.
         if let (Some(tip), Some((_, points, _, radii))) = (job.ends[0].nozzle, ways.first_mut()) {
             length += dist(tip, points[0]);
@@ -2228,7 +2235,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             item.radii.extend(radii.iter().copied());
         }
         if let (Some(wi), false) = (job.wire, known) {
-            apply_to_wire(prj, &pos, &mut wiring[wi], &item.points, job.extra);
+            apply_to_wire(prj, &pos, &mut wiring[wi], &item.points, job.extra + set_length);
             item.length = wiring[wi].length;
             item.cut = (item.length / step).ceil() * step;
         }
@@ -2315,9 +2322,16 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
     Routing { items, bundles, branches, shields, paths, changes, problems, rerouted: Vec::new() }
 }
 
+/// How much shorter a way is for one of its corners rounded with the bend radius, between
+/// stretches of which the shortest is `shortest` long.
+fn rounded_off(radius: f32, shortest: f32) -> f32 {
+    radius.min(shortest / 2.0).max(0.0) * (2.0 - std::f32::consts::FRAC_PI_2)
+}
+
 /// Replaces the route of a wire by its 3D route: the stretches per enclosure as
 /// seen on the plates, the cable ducts it runs through, the cable passages, and its
-/// length (`extra`: from the connection points to the plate and the reserve).
+/// length (`extra`: from the connection points to the plate, the reserve and what the set
+/// lengths of routing paths add).
 fn apply_to_wire(prj: &Project, pos: &[V3], w: &mut RoutedWire, points: &[V3], extra: f32) {
     let encs = &prj.layout.enclosures;
     let enclosure_at = |q: V3| (0..encs.len()).find(|&k| q[0] >= pos[k][0] - 0.5 && q[0] <= pos[k][0] + encs[k].width + 0.5);

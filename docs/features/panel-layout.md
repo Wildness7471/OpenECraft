@@ -1275,14 +1275,21 @@ until they become invalid.
 A routing path or reservation selected in its list shows grips in the front view of the
 mounting plate: the corners of a path, the corners and edge middles of a reservation.
 
-A routing path joins the cable ducts of the mounting plate that it lies in or comes within
-5 mm of (in height too), and other paths it meets. Ducts and paths then form one network:
-the wires and hoses that run in ducts take a path from one duct to the next, where its kind
-and classes allow them, and wire lengths and duct fill follow every change. They still leave
-their devices into a duct, not into a path. A path can be *closed*: nothing is routed along
-it, cables in 3D included. A *set length* counts for the wires and hoses instead of the
-length drawn; cables routed in 3D keep the length drawn. The command `edit_routing_path`
-changes a path.
+A routing path joins the cable ducts that it lies in or comes within 5 mm of (in height
+too), and other paths it meets. Ducts and paths then form one network: the wires and hoses
+that run in ducts take a path from one duct to the next, where its kind and classes allow
+them, and wire lengths and duct fill follow every change. They still leave their devices
+into a duct, not into a path. Paths are drawn over the mounting plate, on the inside of the
+door, on the side walls and on the mounting planes. On the door a path joins the ducts of
+the door. A path that leads from a duct of the mounting plate to one on a side wall or a
+mounting plane takes the wires through that duct as well.
+
+A duct or a path can be *closed*: nothing is routed along it, cables in 3D included, and
+they keep out of a closed duct. A frozen route stays where it is until it is thawed. A duct
+or a path can be *preferred*: in the choice of the way it counts half its length, so the
+routing takes a longer way along it; the wire gets its real length. A *set length* of a path
+counts instead of the length drawn, for wires and hoses and for cables routed in 3D. The
+commands `edit_routing_path` and `set_panel_item` change paths and ducts.
 
 **Routing rules for a wire.** A rule leads a wire through chosen cable ducts and routing
 paths of the mounting plate, or round them. The rules are one ordered list in the project

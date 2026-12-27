@@ -935,6 +935,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Jeden konec spojení, např. -K1:13
 One end, e.g. -K1:A1	Jeden konec, např. -K1:A1
 One row per printed label instead of a count	Jeden řádek na každý vytištěný štítek místo počtu
+Only a cable duct can be closed or preferred	Uzavřít nebo upřednostnit lze jen kabelový kanál
 Only devices on these pages (names separated by commas)	Pouze přístroje na těchto stránkách (názvy oddělené čárkami)
 Only doors and windows open	Otevírají se jen dveře a okna
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Jen pro stránky tohoto typu: schematic, cover, report, mounting, overview, graphic nebo document

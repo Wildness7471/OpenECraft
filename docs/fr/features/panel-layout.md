@@ -1473,16 +1473,24 @@ Un chemin de routage ou une réservation sélectionné dans sa liste montre des 
 vue de face de la plaque de montage : les coins d'un chemin, les coins et milieux des bords
 d'une réservation.
 
-Un chemin de routage relie les goulottes de la plaque de montage dans lesquelles il se
-trouve ou dont il s'approche à moins de 5 mm (en hauteur aussi), et les autres chemins qu'il
-rencontre. Goulottes et chemins forment alors un seul réseau : les fils et les tuyaux qui
-passent dans les goulottes empruntent un chemin d'une goulotte à l'autre, là où son type et
-ses classes les admettent, et les longueurs de fils et le remplissage des goulottes suivent
-chaque modification. Ils quittent toujours leurs appareils vers une goulotte, pas vers un
-chemin. Un chemin peut être *bloqué* : rien n'y est routé, pas même les câbles en 3D. Une
-*longueur imposée* compte pour les fils et les tuyaux au lieu de la longueur dessinée ; les
-câbles routés en 3D gardent la longueur dessinée. La commande `edit_routing_path` modifie un
-chemin.
+Un chemin de routage relie les goulottes dans lesquelles il se trouve ou dont il s'approche
+à moins de 5 mm (en hauteur aussi), et les autres chemins qu'il rencontre. Goulottes et
+chemins forment alors un seul réseau : les fils et les tuyaux qui passent dans les goulottes
+empruntent un chemin d'une goulotte à l'autre, là où son type et ses classes les admettent,
+et les longueurs de fils et le remplissage des goulottes suivent chaque modification. Ils
+quittent toujours leurs appareils vers une goulotte, pas vers un chemin. Les chemins se
+dessinent au-dessus de la plaque de montage, à l'intérieur de la porte, sur les parois
+latérales et sur les plans de montage. Sur la porte, un chemin relie les goulottes de la
+porte. Un chemin qui mène d'une goulotte de la plaque de montage à une goulotte d'une paroi
+latérale ou d'un plan de montage fait aussi passer les fils par celle-ci.
+
+Une goulotte ou un chemin peut être *bloqué* : rien n'y est routé, pas même les câbles en
+3D, qui évitent une goulotte bloquée. Un tracé figé reste où il est jusqu'à ce qu'il soit
+libéré. Une goulotte ou un chemin peut être *préféré* : dans le choix du trajet, il compte
+pour la moitié de sa longueur, le routage accepte donc un trajet plus long pour
+l'emprunter ; le fil reçoit sa longueur réelle. Une *longueur imposée* d'un chemin compte au lieu de la
+longueur dessinée, pour les fils et les tuyaux comme pour les câbles routés en 3D. Les
+commandes `edit_routing_path` et `set_panel_item` modifient les chemins et les goulottes.
 
 **Règles de routage pour un fil.** Une règle guide un fil par des goulottes et chemins de
 routage choisis de la plaque de montage, ou les lui fait éviter. Les règles forment une

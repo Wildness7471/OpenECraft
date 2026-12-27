@@ -370,7 +370,7 @@ Legal and privacy	Informacje prawne i prywatność
 Legal notice	Nota prawna
 Legal notice of the operator, disclaimer and privacy notice	Nota prawna operatora, wyłączenie odpowiedzialności i informacja o ochronie prywatności
 Length	Długość
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Długość w mm liczona dla przewodów i węży między korytkami kablowymi (0: jak narysowano)
+Length counted for what runs along it, in mm (0: as drawn)	Długość w mm liczona dla wszystkiego, co nią biegnie (0: jak narysowano)
 Letter-code class	Klasa kodu literowego
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litery od A do Z, dalsze dopuszczalne kody po | (QA|FC); puste: litery symboli
 Level	Poziom
@@ -648,6 +648,7 @@ Power (kW)	Moc (kW)
 Power loss	Straty mocy
 Power supply unit	Zasilacz
 Pre-planning	Planowanie wstępne
+Preferred: the routing takes a longer way along it	Preferowana: prowadzenie wybiera nią nawet dłuższą drogę
 Press	Prasa
 Previous page	Poprzednia strona
 Price	Cena

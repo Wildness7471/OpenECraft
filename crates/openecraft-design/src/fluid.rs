@@ -182,15 +182,17 @@ pub fn route(prj: &Project, a: PinRef, b: PinRef) -> Option<TubeRoute> {
         return None;
     }
     let encs = &prj.layout.enclosures;
-    let (wa, la, _) = panel::wiring_end(&encs[ea], ia, None, prj.layout.routing.hinge_loop);
-    let (wb, lb, _) = panel::wiring_end(&encs[eb], ib, None, prj.layout.routing.hinge_loop);
+    let networks = panel::Networks::new(&prj.layout);
+    let carried = Some(panel::Carried::TUBE);
+    let end = |k: usize, it| panel::wiring_end_by(&encs[k], it, None, &[], prj.layout.routing.hinge_loop, 0.0, &|s, t| networks.door(k).route(panel::WireEnd::at(s), panel::WireEnd::at(t), carried, &|_, _, _| 1.0));
+    let ((wa, la, _), (wb, lb, _)) = (end(ea, ia), end(eb, ib));
     let bends = |r: &panel::Route| r.points.len().saturating_sub(2);
     let (plate, n, enclosure) = if ea == eb {
-        let r = panel::Network::new(&encs[ea]).route(wa, wb, Some(panel::Carried::TUBE), &|_, _, _| 1.0);
+        let r = networks.of(ea).route(wa, wb, carried, &|_, _, _| 1.0);
         (r.plate_length, bends(&r), encs[ea].name.clone())
     } else {
         let pos = panel::positions(&prj.layout);
-        let (r, legs) = panel::lineup::route_through(&panel::Networks::new(&prj.layout), &pos, (ea, wa), (eb, wb), Some(panel::Carried::TUBE), &Default::default()).ok()?;
+        let (r, legs) = panel::lineup::route_through(&networks, &pos, (ea, wa), (eb, wb), carried, &Default::default()).ok()?;
         let plate = r.plate_length + legs.iter().map(|l| l.route.plate_length + l.passage_length).sum::<f32>();
         let names: Vec<&str> = std::iter::once(ea).chain(legs.iter().map(|l| l.enclosure)).map(|k| encs[k].name.as_str()).collect();
         (plate, bends(&r) + legs.iter().map(|l| bends(&l.route) + 2).sum::<usize>(), names.join(" / "))

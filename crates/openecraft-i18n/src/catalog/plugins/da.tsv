@@ -935,6 +935,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Den ene ende af forbindelsen, f.eks. -K1:13
 One end, e.g. -K1:A1	Den ene ende, f.eks. -K1:A1
 One row per printed label instead of a count	Én række pr. udskrevet mærkat i stedet for et antal
+Only a cable duct can be closed or preferred	Kun en kabelkanal kan spærres eller foretrækkes
 Only devices on these pages (names separated by commas)	Kun enheder på disse sider (navne adskilt af kommaer)
 Only doors and windows open	Kun døre og vinduer åbner
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Kun for sider af denne type: schematic, cover, report, mounting, overview, graphic eller document

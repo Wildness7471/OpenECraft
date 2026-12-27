@@ -935,6 +935,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Один конец соединения, например -K1:13
 One end, e.g. -K1:A1	Один конец, например -K1:A1
 One row per printed label instead of a count	Одна строка на каждый печатаемый маркер вместо количества
+Only a cable duct can be closed or preferred	Закрыть или сделать предпочтительным можно только кабельный канал
 Only devices on these pages (names separated by commas)	Только устройства на этих листах (имена через запятую)
 Only doors and windows open	Открываются только двери и окна
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Только для листов этого типа: schematic, cover, report, mounting, overview, graphic или document

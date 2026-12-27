@@ -1519,6 +1519,7 @@ One end of the connection, e.g. -K1:13	Liitännän toinen pää, esim. -K1:13
 One end, e.g. -K1:A1	Ensimmäinen pää, esim. -K1:A1
 One pattern in mm, separated by spaces: above 0 a stroke, below 0 a gap, 0 a dot, e.g. 6 -1.2 0.4 -1.2	Yksi kuvio millimetreinä välilyönnein erotettuina: yli 0 on viiva, alle 0 on väli, 0 on piste, esim. 6 -1.2 0.4 -1.2
 One row per printed label instead of a count	Yksi rivi tulostettua merkintäkilpeä kohden määrän sijaan
+Only a cable duct can be closed or preferred	Vain johtokouru voidaan sulkea tai asettaa suosituksi
 Only a point of a polyline, polygon or spline can be removed, and two points of an open one and three of a closed one stay	Vain murtoviivan, monikulmion tai splinin piste voidaan poistaa; avoimeen jää vähintään kaksi ja suljettuun kolme pistettä
 Only arcs and sectors have a start and an end angle	Vain kaarilla ja sektoreilla on alku- ja loppukulma
 Only circuit breakers have a residual current release of their own	Vain johdonsuojakatkaisijoilla voi olla oma vikavirtalaukaisin

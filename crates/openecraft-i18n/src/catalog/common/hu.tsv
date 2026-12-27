@@ -368,7 +368,7 @@ Legal and privacy	Jogi információk és adatvédelem
 Legal notice	Impresszum
 Legal notice of the operator, disclaimer and privacy notice	Az üzemeltető impresszuma, felelősségkizárás és adatvédelmi tájékoztató
 Length	Hossz
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	A kábelcsatornák közötti vezetékeknél és tömlőknél számított hossz mm-ben (0: a rajz szerint)
+Length counted for what runs along it, in mm (0: as drawn)	A rajta haladó összes vezetéknél számított hossz mm-ben (0: a rajz szerint)
 Letter-code class	Betűkód-osztály
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Betűk A-tól Z-ig, további elfogadott kódok a | után (QA|FC); üres: a szimbólumok betűi
 Level	Szint
@@ -646,6 +646,7 @@ Power (kW)	Teljesítmény (kW)
 Power loss	Veszteségi teljesítmény
 Power supply unit	Tápegység
 Pre-planning	Előtervezés
+Preferred: the routing takes a longer way along it	Előnyben részesített: a nyomvonal hosszabb úton is ezen halad
 Press	Prés
 Previous page	Előző oldal
 Price	Ár

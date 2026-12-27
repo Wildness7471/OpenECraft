@@ -31,7 +31,7 @@ fn impossible_route_caching_is_explicit_and_round_trips() {
 fn an_impossible_ahead_search_is_not_repeated_after_fill_changes() {
     let prj=Project::default();let rules=RoutingRules::default();
     let mut space=grid::Space::build(&prj,&[],&[],&rules);
-    space.paths.push(grid::PathCells {enclosure:0,id:1,kind:PathKind::Any,classes:0,capacity:1.,used:2.,items:1,implied:false});
+    space.paths.push(grid::PathCells {enclosure:0,id:1,kind:PathKind::Any,classes:0,capacity:1.,used:2.,items:1,implied:false,preferred:false,stretch:1.,reach:0.,line:Vec::new()});
     let loads=vec![0.];
     assert!(!space.full_as(&loads,1.));
     let req=grid::Request {kind:RouteKind::Cable,class:Class::Signal,ignore:&[],avoid:&[],at:[[0.;3];2],leave:[[0.;3];2],out:[0.;2],straight:[0.;2],area:1.,turn:25.,half:1.};
@@ -838,4 +838,93 @@ fn a_wire_between_two_devices_on_one_item_is_laid_in_3d() {
     assert_eq!(w.items.0, w.items.1);
     assert!(!w.links_one_device() && wire_in_3d(&prj.layout, w));
     assert!(an.routing.item(&wire_key(w)).is_some_and(|i| i.wire == Some(k)));
+}
+
+/// Ids of the ducts anything runs through: the wires, the cables and tubes in 3D.
+fn ducts_used(prj: &Project, an: &Analysis) -> std::collections::BTreeSet<u64> {
+    let wires = an.wiring.iter().flat_map(|w| w.stretches().map(|s| s.1).chain(w.door_routes.0.iter()).chain(w.door_routes.1.iter()).flat_map(|r| &r.runs).map(|r| r.duct).collect::<Vec<_>>());
+    wires.chain(duct_contents(prj, &an.routing).iter().flat_map(|c| &c.runs).map(|r| r.duct)).collect()
+}
+
+#[test]
+fn a_closed_duct_is_not_used_on_the_plate_nor_on_the_door() {
+    let prj = demo_project();
+    let an = Analysis::build(&prj);
+    let e = &prj.layout.enclosures[0];
+    // As it does today: a wire from the plate to the door runs in the ducts of both.
+    let both = an.wiring.iter().any(|w| w.route.via_ducts && !w.on_door() && [&w.door_routes.0, &w.door_routes.1].into_iter().flatten().any(|r| r.via_ducts));
+    assert!(both);
+    let used = ducts_used(&prj, &an);
+    for face in [Face::Plate, Face::Door] {
+        assert!(e.items.iter().any(|i| i.kind == ItemKind::Duct && i.face == face && used.contains(&i.id)), "{face:?}");
+    }
+    for &id in &used {
+        let mut prj = prj.clone();
+        prj.layout.enclosures[0].items.iter_mut().filter(|i| i.id == id).for_each(|i| i.closed = true);
+        let an = Analysis::build(&prj);
+        assert!(!ducts_used(&prj, &an).contains(&id), "duct {id}");
+        assert!(!an.duct_fill.iter().any(|f| f.duct == id && f.total_wires > 0), "duct {id}");
+    }
+}
+
+#[test]
+fn a_path_on_the_door_joins_its_ducts_for_the_wires_of_the_door() {
+    let mut prj = demo_project();
+    let e = &mut prj.layout.enclosures[0];
+    // The ducts across the door no longer reach the one beside the hinge.
+    let mut across = Vec::new();
+    for i in e.items.iter_mut().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Door && i.horizontal()) {
+        (i.x, i.w) = (i.x + 60.0, i.w - 60.0);
+        across.push((i.id, i.x, i.y + i.h / 2.0));
+    }
+    let on_door = |prj: &Project| {
+        let an = Analysis::build(prj);
+        an.wiring.iter().filter(|w| !w.on_door()).flat_map(|w| [&w.door_routes.0, &w.door_routes.1]).flatten().filter(|r| r.via_ducts && r.runs.len() > 1).count()
+    };
+    assert_eq!(on_door(&prj), 0);
+    let ids: Vec<u64> = across.iter().map(|_| prj.new_id()).collect();
+    let e = &mut prj.layout.enclosures[0];
+    for (id, (_, x, y)) in ids.into_iter().zip(&across) {
+        let points = vec![panel::face_point(e, Face::Door, [x + 20.0, *y, 15.0]), panel::face_point(e, Face::Door, [50.0, *y, 15.0])];
+        e.paths.push(RoutingPath { id, points, width: 30.0, ..Default::default() });
+    }
+    assert!(on_door(&prj) > 0);
+    prj.layout.enclosures[0].paths.iter_mut().for_each(|x| x.closed = true);
+    assert_eq!(on_door(&prj), 0);
+}
+
+#[test]
+fn a_set_length_counts_for_a_cable_in_3d_and_survives_a_reload() {
+    let mut prj = demo_project();
+    let cable = |prj: &Project| Analysis::build(prj).routing.items.iter().find(|i| i.key == "-W1").cloned().unwrap();
+    let (a, b) = cable(&prj).points.windows(2).map(|s| (s[0], s[1])).max_by(|x, y| dist(x.0, x.1).total_cmp(&dist(y.0, y.1))).unwrap();
+    let id = prj.new_id();
+    prj.layout.enclosures[0].paths.push(RoutingPath { id, points: vec![a, b], width: 40.0, ..Default::default() });
+    let drawn = cable(&prj);
+    prj.layout.enclosures[0].paths[0].length = dist(a, b) + 60.0;
+    let set = cable(&prj);
+    assert_eq!(set.points, drawn.points);
+    assert!((set.length - drawn.length - 60.0).abs() < 1.5 * prj.layout.routing.grid, "{} {}", set.length, drawn.length);
+    let e = &mut prj.layout.enclosures[0];
+    e.paths[0].preferred = true;
+    let duct = e.items.iter_mut().find(|i| i.kind == ItemKind::Duct).unwrap();
+    (duct.closed, duct.preferred) = (true, true);
+    let back = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(back.layout.enclosures[0].paths, prj.layout.enclosures[0].paths);
+    assert_eq!(back.layout.enclosures[0].items, prj.layout.enclosures[0].items);
+}
+
+#[test]
+fn a_frozen_cable_stays_in_a_duct_closed_later() {
+    let mut prj = (openecraft_core::sample::EXAMPLES.iter().find(|x| x.key == "cabinet_lineup").unwrap().build)();
+    let an = Analysis::build(&prj);
+    let content = duct_contents(&prj, &an.routing);
+    let duct = content[0].runs[0].duct;
+    freeze(&mut prj, &an.routing, &[]);
+    prj.layout.enclosures[content[0].enclosure].items.iter_mut().filter(|i| i.id == duct).for_each(|i| i.closed = true);
+    let still = Analysis::build(&prj);
+    assert!(duct_contents(&prj, &still.routing).iter().any(|c| c.runs.iter().any(|r| r.duct == duct)));
+    prj.layout.frozen.clear();
+    let thawed = Analysis::build(&prj);
+    assert!(duct_contents(&prj, &thawed.routing).iter().all(|c| c.runs.iter().all(|r| r.duct != duct)));
 }

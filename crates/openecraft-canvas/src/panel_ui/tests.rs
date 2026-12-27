@@ -314,6 +314,26 @@ fn door_sides_have_their_own_tools() {
 }
 
 #[test]
+fn a_routing_path_is_drawn_on_the_inside_of_the_door() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut ui = PanelUi { face: Face::Door, ..Default::default() };
+    assert!(!ui.tool_allowed(&Tool::RoutingPath));
+    ui.door_inside = true;
+    assert!(ui.tool_allowed(&Tool::RoutingPath) && !ui.tool_allowed(&Tool::Reservation));
+    ui.path_points = vec![p(100.0, 200.0), p(100.0, 400.0)];
+    let id = ui.add_routing_path(&mut prj, 0);
+    let e = &prj.layout.enclosures[0];
+    let z = e.depth - ui.path_height;
+    assert_eq!(e.paths.iter().find(|x| x.id == id).unwrap().points, [[100.0, 200.0, z], [100.0, 400.0, z]]);
+    // Corners clicked on one face are none of another one.
+    ui.path_points = vec![p(100.0, 200.0)];
+    ui.show_face(Face::Door, true);
+    assert_eq!(ui.path_points.len(), 1);
+    ui.show_face(Face::Plate, false);
+    assert!(ui.path_points.is_empty());
+}
+
+#[test]
 fn chosen_profile_parts_are_kept_per_kind_and_door() {
     let mut ui = PanelUi::default();
     ui.choose_profile_part(ItemKind::Duct, "GEN.DUCT-60X80");

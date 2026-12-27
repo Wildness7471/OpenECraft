@@ -359,7 +359,7 @@ Legal and privacy	법적 고지 및 개인정보 보호
 Legal notice	법적 고지
 Legal notice of the operator, disclaimer and privacy notice	운영자의 법적 고지, 면책 조항 및 개인정보 처리방침
 Length	길이
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	배선 덕트 사이의 전선과 호스에 적용되는 길이(mm, 0: 그린 대로)
+Length counted for what runs along it, in mm (0: as drawn)	이 경로를 지나는 모든 것에 적용되는 길이(mm, 0: 그린 대로)
 Letter-code class	문자 코드 클래스
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A부터 Z까지의 문자, 추가로 허용되는 코드는 | 뒤에(QA|FC). 비우면: 기호의 문자
 Level	레벨
@@ -637,6 +637,7 @@ Power (kW)	전력(kW)
 Power loss	전력 손실
 Power supply unit	전원 장치
 Pre-planning	사전 계획
+Preferred: the routing takes a longer way along it	우선: 더 길어지더라도 이 경로를 따라 배선함
 Press	프레스
 Previous page	이전 페이지
 Price	가격

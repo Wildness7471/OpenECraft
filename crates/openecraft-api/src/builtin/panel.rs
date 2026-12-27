@@ -331,6 +331,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("owner_device",Kind::Str,tr_const!("Material owner device tag")),
             optional("bom_excluded",Kind::Bool,tr_const!("Exclude from bill of materials")),
             optional("cover",Kind::Bool,tr_const!("Panel of a field grid: with its plastic cover (false: taken off)")),
+            optional("closed", Kind::Bool, tr_const!("Closed: nothing is routed along it")),
+            optional("preferred", Kind::Bool, tr_const!("Preferred: the routing takes a longer way along it")),
         ],
         run: set_panel_item,
     },
@@ -492,7 +494,7 @@ pub(super) fn device_place(prj: &Project, a: &Args) -> Result<(usize, Face), Str
     Ok((ei, face))
 }
 
-fn face_arg(e: &Enclosure, a: &Args, name: &str) -> Result<Option<Face>, String> {
+pub(super) fn face_arg(e: &Enclosure, a: &Args, name: &str) -> Result<Option<Face>, String> {
     let face = |f: &str| Face::from_key(f).or_else(|| panel::plane_face_from_key(e, f));
     a.str(name).map(|f| face(f).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", f)))).transpose()
 }
@@ -653,6 +655,7 @@ pub(super) fn item_json(prj: &Project, it: &PanelItem) -> Value {
         "mounted_on":it.mounted_on,"mounting_explicit":it.mounting_explicit,"rail_mount_override":it.rail_mount_override,"rail_mount":it.rail_mount,"rail_vertical":it.rail_vertical,
         "handle":it.pair.handle,"receiver":it.pair.receiver,
         "uncovered":it.uncovered,
+        "closed":it.closed,"preferred":it.preferred,
     })
 }
 
@@ -1212,6 +1215,12 @@ fn changed_item(prj: &mut Project, a: &Args, ei: usize) -> Result<Value, String>
     if let Some(tag)=a.str("owner_device") {it.set_owner_device(tag);}
     if let Some(excluded)=bool_arg(a,"bom_excluded") {it.bom_excluded=excluded;}
     if let Some(cover)=bool_arg(a,"cover") {it.uncovered = !cover;}
+    let (closed, preferred) = (bool_arg(a, "closed"), bool_arg(a, "preferred"));
+    if (closed.is_some() || preferred.is_some()) && it.kind != panel::ItemKind::Duct {
+        return Err(tr("Only a cable duct can be closed or preferred").into());
+    }
+    it.closed = closed.unwrap_or(it.closed);
+    it.preferred = preferred.unwrap_or(it.preferred);
     if let Some(parent)=a.int("mounted_on") {
         if parent<0 || !panel::can_mount(e,id,parent as u64) {return Err(tr("Invalid mounting parent").into());}
         it.mounted_on=parent as u64;

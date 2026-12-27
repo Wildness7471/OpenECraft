@@ -1437,15 +1437,23 @@ Ein in seiner Liste ausgewählter Verlegeweg oder eine Reservierung zeigt in der
 der Montageplatte Griffe: die Ecken eines Weges, die Ecken und Kantenmitten einer
 Reservierung.
 
-Ein Verlegeweg verbindet die Kabelkanäle der Montageplatte, in denen er liegt oder denen er
-auf 5 mm nahe kommt (auch in der Höhe), und andere Wege, auf die er trifft. Kanäle und Wege
-bilden dann ein Netz: Die Drähte und Schläuche, die in Kanälen laufen, nehmen einen Weg von
-einem Kanal zum nächsten, wo seine Art und seine Klassen sie zulassen, und Drahtlängen und
-Kanalfüllung folgen jeder Änderung. Ihre Betriebsmittel verlassen sie weiterhin in einen
-Kanal, nicht in einen Weg. Ein Weg kann *gesperrt* werden: Nichts wird darin verlegt, auch
-keine Kabel in 3D. Eine *vorgegebene Länge* zählt für die Drähte und Schläuche anstelle der
-gezeichneten; in 3D verlegte Kabel behalten die gezeichnete Länge. Der Befehl
-`edit_routing_path` ändert einen Weg.
+Ein Verlegeweg verbindet die Kabelkanäle, in denen er liegt oder denen er auf 5 mm nahe
+kommt (auch in der Höhe), und andere Wege, auf die er trifft. Kanäle und Wege bilden dann
+ein Netz: Die Drähte und Schläuche, die in Kanälen laufen, nehmen einen Weg von einem Kanal
+zum nächsten, wo seine Art und seine Klassen sie zulassen, und Drahtlängen und Kanalfüllung
+folgen jeder Änderung. Ihre Betriebsmittel verlassen sie weiterhin in einen Kanal, nicht in
+einen Weg. Wege werden über der Montageplatte, auf der Innenseite der Tür, auf den
+Seitenwänden und auf den Montageebenen gezeichnet. Auf der Tür verbindet ein Weg die Kanäle
+der Tür. Ein Weg, der von einem Kanal der Montageplatte zu einem auf einer Seitenwand oder
+einer Montageebene führt, leitet die Drähte auch durch diesen Kanal.
+
+Ein Kanal oder ein Weg kann *gesperrt* werden: Nichts wird darin verlegt, auch keine Kabel
+in 3D, und sie meiden einen gesperrten Kanal. Ein eingefrorener Verlauf bleibt, wo er ist,
+bis er freigegeben wird. Ein Kanal oder ein Weg kann *bevorzugt* werden: Bei der Wahl des
+Wegs zählt er die Hälfte seiner Länge, die Verlegung nimmt also einen längeren Weg darin in
+Kauf; der Draht erhält seine wirkliche Länge. Eine *vorgegebene Länge* eines Wegs zählt
+anstelle der gezeichneten, für Drähte und Schläuche und für in 3D verlegte Kabel. Die
+Befehle `edit_routing_path` und `set_panel_item` ändern Wege und Kanäle.
 
 **Verlegeregeln für einen Draht.** Eine Regel führt einen Draht durch gewählte Kabelkanäle
 und Verlegewege der Montageplatte oder um sie herum. Die Regeln sind eine geordnete Liste im

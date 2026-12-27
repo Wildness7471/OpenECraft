@@ -56,6 +56,7 @@ impl PanelUi {
             let e = &prj.layout.enclosures[ei];
             self.selection = pick.items.iter().filter(|i| i.0 == ei && e.item(i.1).is_some()).map(|i| i.1).collect();
             if let Some(it) = e.item(first).filter(|it| self.view != View::ThreeD && it.face != self.face) {
+                self.path_points.clear();
                 self.face = it.face;
                 self.fit_pending = true;
             }

@@ -69,6 +69,28 @@ fn rules_paths_and_reservations() {
 }
 
 #[test]
+fn ways_are_closed_and_preferred_and_paths_lie_on_the_door() {
+    let mut s = demo();
+    let added = run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "face": "door", "points": [[100, 200], [100, 400]], "height": 20 })).unwrap();
+    let id = added["id"].as_u64().unwrap();
+    let depth = s.project().unwrap().layout.enclosures[0].depth;
+    assert_eq!(added["points"], json!([[100.0, 200.0, depth - 20.0], [100.0, 400.0, depth - 20.0]]));
+    // The height given on the door again, the corners kept.
+    let set = run(&mut s, "edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "face": "door", "height": 30, "preferred": true })).unwrap();
+    assert_eq!((set["points"][1].clone(), set["preferred"].as_bool()), (json!([100.0, 400.0, depth - 30.0]), Some(true)));
+    assert!(run(&mut s, "add_routing_path", json!({ "enclosure": "+CAB1", "face": "nowhere", "points": [[1, 1], [2, 2]] })).unwrap_err().contains("Unknown face"));
+    let list = run(&mut s, "list_routing", json!({})).unwrap();
+    assert_eq!(list["paths"][0]["preferred"], true);
+    let item = |s: &Session, duct: bool| s.project().unwrap().layout.enclosures[0].items.iter().find(|i| (i.kind == panel::ItemKind::Duct) == duct).unwrap().id;
+    let (duct, other) = (item(&s, true), item(&s, false));
+    let r = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": true, "preferred": true })).unwrap();
+    assert_eq!((r["closed"].as_bool(), r["preferred"].as_bool()), (Some(true), Some(true)));
+    let r = run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": false })).unwrap();
+    assert_eq!((r["closed"].as_bool(), r["preferred"].as_bool()), (Some(false), Some(true)));
+    assert!(run(&mut s, "set_panel_item", json!({ "enclosure": "+CAB1", "id": other, "closed": true })).unwrap_err().contains("cable duct"));
+}
+
+#[test]
 fn routing_list_freezing_and_shields() {
     let mut s = demo();
     let list = run(&mut s, "list_routing", json!({ "kind": "cable" })).unwrap();
@@ -171,7 +193,9 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("installation_zones", json!({ "name": "ZX", "kind": "above_floor", "from": 600, "to": 800 }));
     c.step("add_routing_path", json!({ "enclosure": "+CAB1", "points": [[300, 50], [300, 700]], "kind": "cables", "classes": "signal, control", "width": 40 }));
     let id = c.prj.layout.enclosures[0].paths[0].id;
-    c.step("edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "closed": true, "width": 60 }));
+    c.step("edit_routing_path", json!({ "enclosure": "+CAB1", "id": id, "closed": true, "width": 60, "preferred": true }));
+    let duct = c.prj.layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Duct).unwrap().id;
+    c.step("set_panel_item", json!({ "enclosure": "+CAB1", "id": duct, "closed": true, "preferred": true }));
     c.step("add_routing_reservation", json!({ "enclosure": "+CAB1", "x": 300, "y": 600, "w": 200, "h": 100, "mode": "power" }));
     let id = c.prepare("list_routing", json!({}))["paths"][0]["id"].as_u64().unwrap();
     c.step("remove_routing_object", json!({ "enclosure": "+CAB1", "id": id }));
@@ -842,6 +866,20 @@ fn a_rule_leads_a_wire_and_a_deleted_duct_is_reported() {
         assert_eq!(read.layout, c.prj.layout);
         assert_eq!(runs(&Analysis::build(&read), &key), (way.clone(), longer));
     }
+
+    // Closed: no rule leads through it, and it is told.
+    let enclosure = c.prj.layout.enclosures[0].name.clone();
+    c.step("set_panel_item", json!({ "enclosure": enclosure, "id": duct, "closed": true }));
+    assert!(!runs(&Analysis::build(&c.prj), &key).0.contains(&duct));
+    let told = problems(&c.prj);
+    assert!(told.len() == 1 && told[0].ends_with("is closed, step 1 is skipped"), "{told:?}");
+    // The same for a rule of all wires.
+    let mut all = c.prj.clone();
+    all.layout.route_rules[0].applies_to = RuleTarget::Wires;
+    let told = problems(&all);
+    assert!(told.len() == 1 && told[0].ends_with("is closed, step 1 is skipped"), "{told:?}");
+    c.step("set_panel_item", json!({ "enclosure": enclosure, "id": duct, "closed": false }));
+    assert_eq!(runs(&Analysis::build(&c.prj), &key), (way.clone(), longer));
 
     c.prj.layout.enclosures[0].items.retain(|i| i.id != duct);
     let gone = Analysis::build(&c.prj);

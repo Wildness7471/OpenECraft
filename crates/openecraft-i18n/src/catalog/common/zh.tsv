@@ -359,7 +359,7 @@ Legal and privacy	法定信息与隐私
 Legal notice	法定信息
 Legal notice of the operator, disclaimer and privacy notice	运营者的法定信息、免责声明和隐私声明
 Length	长度
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	线槽之间的导线和软管所计的长度，单位 mm（0：按绘制）
+Length counted for what runs along it, in mm (0: as drawn)	沿此路径布设的所有线缆所计的长度，单位 mm（0：按绘制）
 Letter-code class	字母代码类别
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
@@ -637,6 +637,7 @@ Power (kW)	功率 (kW)
 Power loss	功率损耗
 Power supply unit	电源
 Pre-planning	预规划
+Preferred: the routing takes a longer way along it	优先：即使路线更长也沿此路径布线
 Press	压力机
 Previous page	上一页
 Price	价格

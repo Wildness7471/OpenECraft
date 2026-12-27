@@ -935,6 +935,7 @@ On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined 
 One end of the connection, e.g. -K1:13	Un'estremità della connessione, ad es. -K1:13
 One end, e.g. -K1:A1	Un'estremità, ad es. -K1:A1
 One row per printed label instead of a count	Una riga per ogni etichetta stampata invece di un conteggio
+Only a cable duct can be closed or preferred	Solo una canalina può essere bloccata o preferita
 Only devices on these pages (names separated by commas)	Solo i dispositivi su queste pagine (nomi separati da virgole)
 Only doors and windows open	Solo porte e finestre si aprono
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Solo per pagine di questo tipo: schematic, cover, report, mounting, overview, graphic o document

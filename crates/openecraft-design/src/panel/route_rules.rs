@@ -454,10 +454,11 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
             let Some((_, by)) = w.ruled.skipped.iter().find(|(x, _)| x.rule == r.id && x.index == index) else { continue };
             let e = &layout.enclosures[ei];
             let path = e.paths.iter().find(|x| x.id == s.object);
+            let closed = path.map_or_else(|| e.item(s.object).is_some_and(|i| i.closed), |x| x.closed);
             let issue = match (by.and_then(|id| number.get(&id)), s.take, path) {
                 (Some(higher), ..) => crate::issue!(Severity::Info, None, "Routing rule {}: step {} is overruled by routing rule {}", n, step, higher),
                 (_, Take::Avoid, _) => crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} finds no way that avoids the {}, step {} is skipped", n, label, name, step),
-                (_, _, Some(x)) if x.closed => crate::issue!(Severity::Warning, None, "Routing rule {}: the {} is closed, step {} is skipped", n, name, step),
+                _ if closed => crate::issue!(Severity::Warning, None, "Routing rule {}: the {} is closed, step {} is skipped", n, name, step),
                 (_, _, Some(x)) if !x.kind.accepts(RouteKind::Wire) || !(x.classes.is_empty() || x.classes.contains(&class_of_net(prj, &w.net))) => {
                     crate::issue!(Severity::Warning, None, "Routing rule {}: the {} does not admit the wire {}, step {} is skipped", n, name, label, step)
                 }
@@ -585,13 +586,14 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
             continue;
         };
         let path = layout.enclosures[ei].paths.iter().find(|x| x.id == s.object);
+        let closed = path.map_or_else(|| layout.enclosures[ei].item(s.object).is_some_and(|i| i.closed), |x| x.closed);
         let mut reasons: Vec<(Why, Vec<String>)> = Vec::new();
         for (label, kind, class, ruled) in &led {
             let Some((_, by)) = ruled.skipped.iter().find(|(x, _)| x.rule == r.id && x.index == index) else { continue };
             let why = match (by.and_then(|id| number.get(&id)), s.take, path) {
                 (Some(&higher), ..) => Why::Overruled(higher),
                 (_, Take::Avoid, _) => Why::Avoid,
-                (_, _, Some(x)) if x.closed => Why::Closed,
+                _ if closed => Why::Closed,
                 (_, _, Some(x)) if !x.kind.accepts(*kind) || !(x.classes.is_empty() || x.classes.contains(class)) => Why::Refused,
                 _ => Why::NoWay,
             };
@@ -624,7 +626,7 @@ pub(super) fn can_be_led(layout: &Layout, cable: &str, enclosures: (usize, usize
 /// A wire between these enclosures and items is laid from connection point to connection point
 /// (`routing3d::between_points`).
 pub fn runs_between_points(layout: &Layout, enclosures: (usize, usize), items: (u64, u64)) -> bool {
-    let open = |k: usize| layout.enclosures.get(k).is_some_and(|e| e.is_room() || !e.items.iter().any(|i| i.kind == ItemKind::Duct && i.face == Face::Plate));
+    let open = |k: usize| layout.enclosures.get(k).is_some_and(|e| e.is_room() || !e.items.iter().any(|i| i.is_open_duct() && i.face == Face::Plate));
     open(enclosures.0) || open(enclosures.1) || on_plane(layout, items)
 }
 

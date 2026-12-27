@@ -366,7 +366,7 @@ Legal and privacy	Aviso legal e privacidade
 Legal notice	Aviso legal
 Legal notice of the operator, disclaimer and privacy notice	Aviso legal do operador, isenção de responsabilidade e aviso de privacidade
 Length	Comprimento
-Length counted for wires and hoses between cable ducts, in mm (0: as drawn)	Comprimento em mm contado para fios e mangueiras entre canaletas (0: como desenhado)
+Length counted for what runs along it, in mm (0: as drawn)	Comprimento em mm contado para tudo o que passa por ele (0: como desenhado)
 Letter-code class	Classe do código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letras de A a Z, outros códigos aceitos após | (QA|FC); vazio: as letras dos símbolos
 Level	Nível
@@ -644,6 +644,7 @@ Power (kW)	Potência (kW)
 Power loss	Perda de potência
 Power supply unit	Fonte de alimentação
 Pre-planning	Pré-planejamento
+Preferred: the routing takes a longer way along it	Preferido: o roteamento aceita um trajeto mais longo por ele
 Press	Prensa
 Previous page	Página anterior
 Price	Preço

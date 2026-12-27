@@ -3,7 +3,7 @@
 //! production, and how they are laid in rooms (surface- or flush-mounted, the
 //! installation zones).
 
-use openecraft_core::panel::{self, EnclosureExt};
+use openecraft_core::panel::{self, Enclosure, EnclosureExt, Face};
 use crate::builtin::common::{enclosure_index, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry};
@@ -130,6 +130,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("classes", Kind::Str, tr_const!("Allowed classes, comma separated: power, control, signal, fluid (default all)")),
             optional("reserve", Kind::Num, tr_const!("Share of the capacity kept free in percent")),
             optional("name", Kind::Str, tr_const!("Name")),
+            optional("face", Kind::Str, super::panel::FACE),
         ],
         run: add_routing_path,
     },
@@ -147,7 +148,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("reserve", Kind::Num, tr_const!("Share of the capacity kept free in percent")),
             optional("name", Kind::Str, tr_const!("Name")),
             optional("closed", Kind::Bool, tr_const!("Closed: nothing is routed along it")),
-            optional("length", Kind::Num, tr_const!("Length counted for wires and hoses between cable ducts, in mm (0: as drawn)")),
+            optional("length", Kind::Num, tr_const!("Length counted for what runs along it, in mm (0: as drawn)")),
+            optional("preferred", Kind::Bool, tr_const!("Preferred: the routing takes a longer way along it")),
+            optional("face", Kind::Str, super::panel::FACE),
         ],
         run: edit_routing_path,
     },
@@ -634,6 +637,25 @@ fn kind_arg(a: &Args) -> Result<Option<PathKind>, String> {
     a.str("kind").map(|k| PathKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown path kind: {}", k)))).transpose()
 }
 
+/// The face the points of a routing path are given on: the mounting plate by default.
+fn path_face(e: &Enclosure, a: &Args) -> Result<Face, String> {
+    Ok(super::panel::face_arg(e, a, "face")?.unwrap_or(Face::Plate))
+}
+
+/// Where the point `x`, `y` of the face, `z` above it, lies in the enclosure.
+fn from_face(e: &Enclosure, face: Face, [x, y, z]: [f32; 3]) -> [f32; 3] {
+    if face == Face::Plate { e.plate_point(openecraft_core::geom::p(x, y), z) } else { panel::face_point(e, face, [x, y, z]) }
+}
+
+/// The inverse of [`from_face`].
+fn onto_face(e: &Enclosure, face: Face, q: [f32; 3]) -> [f32; 3] {
+    if face != Face::Plate {
+        return panel::point_on_face(e, face, q);
+    }
+    let (at, above) = e.over_plate(q);
+    [at.x, at.y, above]
+}
+
 fn add_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
@@ -641,7 +663,8 @@ fn add_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let classes = classes_arg(a)?;
         let height = a.num("height").unwrap_or(50.0);
         let e = &prj.layout.enclosures[ei];
-        let points: Vec<[f32; 3]> = a.points("points").into_iter().map(|[x, y]| e.plate_point(openecraft_core::geom::p(x, y), height)).collect();
+        let face = path_face(e, a)?;
+        let points: Vec<[f32; 3]> = a.points("points").into_iter().map(|[x, y]| from_face(e, face, [x, y, height])).collect();
         if points.len() < 2 {
             return Err(tr_fmt!("A routing path needs {} points at least", 2));
         }
@@ -666,14 +689,18 @@ fn edit_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             if path.face.is_some() {
                 return Err(tr("A pipe run keeps its corners: remove it and add it anew").into());
             }
+            let face = path_face(e, a)?;
             if a.value("points").is_some() {
                 if corners.len() < 2 {
                     return Err(tr_fmt!("A routing path needs {} points at least", 2));
                 }
-                let height = height.unwrap_or_else(|| path.points.first().map_or(50.0, |q| e.over_plate(*q).1));
-                path.points = corners.into_iter().map(|[x, y]| e.plate_point(openecraft_core::geom::p(x, y), height)).collect();
+                let height = height.unwrap_or_else(|| path.points.first().map_or(50.0, |q| onto_face(e, face, *q)[2]));
+                path.points = corners.into_iter().map(|[x, y]| from_face(e, face, [x, y, height])).collect();
             } else if let Some(height) = height {
-                path.points.iter_mut().for_each(|q| *q = e.plate_point(e.over_plate(*q).0, height));
+                path.points.iter_mut().for_each(|q| {
+                    let [x, y, _] = onto_face(e, face, *q);
+                    *q = from_face(e, face, [x, y, height]);
+                });
             }
         }
         path.width = num_in(a, "width", 1.0, NO_MAX)?.unwrap_or(path.width);
@@ -687,6 +714,9 @@ fn edit_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(closed) = a.value("closed").and_then(Value::as_bool) {
             path.closed = closed;
+        }
+        if let Some(preferred) = a.value("preferred").and_then(Value::as_bool) {
+            path.preferred = preferred;
         }
         path.length = num_in(a, "length", 0.0, NO_MAX)?.unwrap_or(path.length);
         let out = serde_json::to_value(&path).unwrap_or(Value::Null);
@@ -785,7 +815,8 @@ fn list_routing(prj: &Project, a: &Args) -> Result<Value, String> {
         .iter()
         .map(|s| json!({ "cable": s.cable, "bus": s.bus, "ends": s.ends.iter().map(|e| json!({ "at": e.tag, "termination": e.termination.text() })).collect::<Vec<_>>() }))
         .collect();
-    let paths: Vec<Value> = r.paths.iter().map(|p| json!({ "enclosure": name(p.enclosure), "id": p.path, "closed": prj.layout.enclosures.get(p.enclosure).is_some_and(|e| e.paths.iter().any(|x| x.id == p.path && x.closed)), "items": p.items, "area_mm2": p.area.round(), "capacity_mm2": p.capacity.round() })).collect();
+    let is = |p: &openecraft_core::routing3d::PathUse, on: fn(&RoutingPath) -> bool| prj.layout.enclosures.get(p.enclosure).is_some_and(|e| e.paths.iter().any(|x| x.id == p.path && on(x)));
+    let paths: Vec<Value> = r.paths.iter().map(|p| json!({ "enclosure": name(p.enclosure), "id": p.path, "closed": is(p, |x| x.closed), "preferred": is(p, |x| x.preferred), "items": p.items, "area_mm2": p.area.round(), "capacity_mm2": p.capacity.round() })).collect();
     let changes: Vec<Value> = r.changes.iter().map(|c| json!({ "key": c.key, "label": c.label, "frozen_mm": c.before.round(), "now_mm": c.after.map(f32::round) })).collect();
     let problems: Vec<&str> = r.problems.iter().map(|p| p.message.as_str()).collect();
     Ok(json!({ "items": items, "bundles": bundles, "branches": branches, "shields": shields, "paths": paths, "frozen": prj.layout.frozen.len(), "changes": changes, "problems": problems }))

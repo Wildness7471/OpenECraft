@@ -108,6 +108,19 @@ fn the_higher_rule_wins_and_the_others_hold() {
 }
 
 #[test]
+fn a_rule_goes_before_a_preferred_duct_but_not_through_a_closed_one() {
+    let mut e = frame();
+    let way = |e: &Enclosure, steps: &Steps| Network::new(e).led(WireEnd::at(p(280.0, 80.0)), WireEnd::at(p(280.0, 560.0)), Some(WIRE), &|_, _, _| 1.0, steps);
+    assert_eq!(ducts(&way(&e, &Steps::default()).unwrap()), [1, 3, 2]);
+    e.items[3].preferred = true;
+    assert_eq!(ducts(&way(&e, &Steps::default()).unwrap()), [1, 4, 2]);
+    assert_eq!(ducts(&way(&e, &steps(&[3], &[])).unwrap()), [1, 3, 2]);
+    assert_eq!(ducts(&way(&e, &steps(&[], &[4])).unwrap()), [1, 3, 2]);
+    e.items[2].closed = true;
+    assert!(way(&e, &steps(&[3], &[])).is_none());
+}
+
+#[test]
 fn a_rule_holds_for_the_wire_either_way_round() {
     let rules = [rule(11, "-X1:1|-K1:2", &[(Take::Through, 1), (Take::Through, 2)])];
     let layout = Layout { route_rules: rules.to_vec(), ..Default::default() };

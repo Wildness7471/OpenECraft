@@ -190,8 +190,10 @@ pub struct RoutingPath {
     /// Nothing is routed along it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub closed: bool,
-    /// Length for the wires and hoses it leads from cable duct to cable duct, mm; 0: as
-    /// drawn.
+    /// The routing takes a longer way along it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub preferred: bool,
+    /// Length counted for what runs along it, mm; 0: as drawn.
     #[serde(skip_serializing_if = "is_zero")]
     pub length: f32,
 }

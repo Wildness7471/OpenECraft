@@ -9,7 +9,7 @@ use openecraft_core::panel::EnclosureExt;
 use super::{PanelUi, PATH_COLOR, RESERVE_COLOR, wire_highlight};
 use openecraft_core::geom::{p, P};
 use openecraft_core::model::Project;
-use openecraft_core::panel::{self, Face};
+use openecraft_core::panel::{self, Enclosure, Face};
 use openecraft_core::parts::vec3::{add, dist, norm, sub};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::routing3d::{self, Class, Laying, PathKind, ReserveMode, Reservation, RouteKind, RoutingPath, ShieldEnds, ZoneKind};
@@ -673,8 +673,8 @@ impl PanelUi {
     pub(super) fn add_routing_path(&mut self, prj: &mut Project, ei: usize) -> u64 {
         let id = prj.new_id();
         let e = &mut prj.layout.enclosures[ei];
-        let height = self.path_height;
-        let points = self.path_points.drain(..).map(|q| e.plate_point(q, height)).collect();
+        let (face, height) = (self.face, self.path_height);
+        let points = self.path_points.drain(..).map(|q| if face == Face::Plate { e.plate_point(q, height) } else { panel::face_point(e, face, [q.x, q.y, height]) }).collect();
         let name = format!("P{}", e.paths.len() + 1);
         e.paths.push(RoutingPath { id, name, kind: self.path_kind, points, width: self.path_width, ..Default::default() });
         id
@@ -712,8 +712,17 @@ impl PanelUi {
             painter.rect_stroke(rect, 0.0, Stroke::new(if selected { 2.5 } else { 1.0 }, color), egui::StrokeKind::Inside);
             painter.text(rect.left_top() + egui::vec2(4.0, 4.0), egui::Align2::LEFT_TOP, &r.name, egui::FontId::proportional(11.0), color);
         }
-        for path in &e.paths {
-            let pts: Vec<Pos2> = path.points.iter().map(|q| plate(*q)).collect();
+        self.draw_routing_paths(painter, e, to_screen);
+    }
+
+    /// The routing paths of a cabinet on the face shown: all of them over the mounting
+    /// plate, on the door, the walls and the mounting planes those that run nearer to
+    /// that face than to the plate.
+    pub(super) fn draw_routing_paths(&self, painter: &egui::Painter, e: &Enclosure, to_screen: &dyn Fn(P) -> Pos2) {
+        let on_face = |q: [f32; 3]| panel::point_on_face(e, self.face, q);
+        let here = |q: &[f32; 3]| self.face == Face::Plate || (0.0..e.over_plate(*q).1).contains(&on_face(*q)[2]);
+        for path in e.paths.iter().filter(|x| x.points.iter().all(here)) {
+            let pts: Vec<Pos2> = path.points.iter().map(|q| if self.face == Face::Plate { e.over_plate(*q).0 } else { p(on_face(*q)[0], on_face(*q)[1]) }).map(to_screen).collect();
             let selected = self.selected_object == Some(path.id);
             let width = (path.width * self.zoom).max(2.0);
             painter.add(Shape::line(pts.clone(), Stroke::new(width, PATH_COLOR.gamma_multiply(if selected { 0.45 } else { 0.25 }))));
@@ -1543,7 +1552,9 @@ impl PanelUi {
                     ui.label(tr("Height above the plate"));
                     let mut z = path.points.first().map(|q| q[2] - plate_z).unwrap_or(0.0);
                     if ui.add(egui::DragValue::new(&mut z).speed(1.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
-                        path.points.iter_mut().for_each(|q| q[2] = plate_z + z);
+                        // One on a wall has points at several heights: it is moved, not flattened.
+                        let by = plate_z + z - path.points.first().map_or(plate_z + z, |q| q[2]);
+                        path.points.iter_mut().for_each(|q| q[2] += by);
                     }
                     ui.end_row();
                     ui.label(tr("Reserve"));
@@ -1568,13 +1579,14 @@ impl PanelUi {
                     ui.label(tr("Length"));
                     ui.label(format!("{:.0} mm", path.length()));
                     ui.end_row();
-                    if path.face.is_none() {
-                        ui.label(tr("Set length"));
-                        ui.add(egui::DragValue::new(&mut path.length).speed(1.0).range(0.0..=100_000.0).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("Length counted for wires and hoses between cable ducts, in mm (0: as drawn)"));
-                        ui.end_row();
-                    }
+                    ui.label(tr("Set length"));
+                    ui.add(egui::DragValue::new(&mut path.length).speed(1.0).range(0.0..=100_000.0).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("Length counted for what runs along it, in mm (0: as drawn)"));
+                    ui.end_row();
                     ui.label("");
                     ui.checkbox(&mut path.closed, tr("Closed: nothing is routed along it"));
+                    ui.end_row();
+                    ui.label("");
+                    ui.checkbox(&mut path.preferred, tr("Preferred: the routing takes a longer way along it"));
                     ui.end_row();
                 });
             }

@@ -287,6 +287,22 @@ fn what_follows_a_wire_that_stays_on_the_door_has_room_beside_it() {
 }
 
 #[test]
+fn a_cable_runs_through_no_closed_duct_on_the_door() {
+    let mut prj = with_cable("-K1", "-P1");
+    let used = |prj: &Project| -> Vec<u64> {
+        let an = Analysis::build(prj);
+        let it = an.routing.item(CABLE).unwrap();
+        assert!(it.routed(), "{:?}", it.status);
+        it.ends.iter().filter_map(|e| e.door.as_ref()).flat_map(|d| &d.route.runs).map(|r| r.duct).collect()
+    };
+    let before = used(&prj);
+    assert!(!before.is_empty());
+    prj.layout.enclosures[0].items.iter_mut().filter(|i| before.contains(&i.id)).for_each(|i| i.closed = true);
+    let after = used(&prj);
+    assert!(before.iter().all(|id| !after.contains(id)), "{before:?} {after:?}");
+}
+
+#[test]
 fn a_cable_is_stripped_on_the_door() {
     let mut prj = with_cable("-K1", "-P1");
     let an = Analysis::build(&prj);
