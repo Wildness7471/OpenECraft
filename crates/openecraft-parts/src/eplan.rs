@@ -80,6 +80,45 @@ pub fn language_text(value: &str) -> String {
     entries.first().map(|(_, t)| t.clone()).unwrap_or_else(|| value.trim().to_string())
 }
 
+/// The texts of multi-language `values`, joined line by line, per language, by the
+/// language alone (`de` of `de_DE`), as the project languages are written; none when all say what
+/// the part says already (`shown`). A value without a language takes part as it is.
+fn language_texts(values: &[&str], shown: &str) -> BTreeMap<String, String> {
+    let code = |l: &str| l[..2].to_ascii_lowercase();
+    let entries: Vec<Vec<(String, String)>> = values.iter().map(|v| language_entries(v).into_iter().filter(|(l, t)| !t.is_empty() && !l.contains('?')).collect()).collect();
+    let mut out = BTreeMap::new();
+    for lang in entries.iter().flatten().map(|(l, _)| code(l)) {
+        let own = |(value, of): (&&str, &Vec<(String, String)>)| of.iter().find(|(l, _)| code(l) == lang).map_or_else(|| language_text(value), |(_, t)| t.clone());
+        let text = values.iter().zip(&entries).map(own).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n");
+        out.insert(lang, text);
+    }
+    if out.values().all(|t| t == shown) {
+        out.clear();
+    }
+    out
+}
+
+/// The code EPLAN writes for the language `lang` of a project (`de_DE` for `de`).
+fn eplan_language(lang: &str) -> String {
+    let (primary, region) = lang.split_once(['-', '_']).unwrap_or((lang, ""));
+    let region = match (region.len(), primary) {
+        (2, _) => region,
+        (_, "en") => "US",
+        (_, "zh") => "CN",
+        (_, "ja") => "JP",
+        (_, "ko") => "KR",
+        (_, "cs") => "CZ",
+        (_, "da") => "DK",
+        (_, "sv") => "SE",
+        (_, "uk") => "UA",
+        (_, "el") => "GR",
+        (_, "sl") => "SI",
+        (_, "et") => "EE",
+        _ => primary,
+    };
+    format!("{}_{}", primary.to_ascii_lowercase(), region.to_ascii_uppercase())
+}
+
 fn attr<'a>(el: &'a Element, name: &str) -> Option<&'a str> {
     el.attributes.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str()).filter(|v| !v.trim().is_empty())
 }
@@ -475,6 +514,9 @@ fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>
     part.description = text("P_ARTICLE_DESCR1");
     let more: Vec<String> = ["P_ARTICLE_DESCR2", "P_ARTICLE_DESCR3", "P_ARTICLE_NOTE"].iter().map(|n| text(n)).filter(|t| !t.is_empty()).collect();
     part.note = more.join("\n");
+    let values = |names: &[&str]| names.iter().filter_map(|n| get(n)).collect::<Vec<_>>();
+    part.descriptions = language_texts(&values(&["P_ARTICLE_DESCR1"]), &part.description);
+    part.notes = language_texts(&values(&["P_ARTICLE_DESCR2", "P_ARTICLE_DESCR3", "P_ARTICLE_NOTE"]), &part.note);
     part.identifier = text("P_ARTICLE_ERPNR");
     part.price = num(get("P_ARTICLE_SALESPRICE_1").or_else(|| get("P_ARTICLE_PURCHASEPRICE_1")));
     part.price_unit = num(get("P_ARTICLE_PRICEUNIT")).max(0.0) as u32;
@@ -872,6 +914,13 @@ fn esc(s: &str) -> String {
 fn attributes(p: &Part) -> Vec<(String, String)> {
     let c = productgroups::classify(p);
     let lang = |t: &str| if t.is_empty() { String::new() } else { format!("en_US@{t};") };
+    // The text of the part goes out as English, as before, unless it has an English one besides.
+    let texts = |t: &str, more: &BTreeMap<String, String>| {
+        let more: Vec<(String, &String)> = more.iter().filter(|(_, t)| !t.trim().is_empty()).map(|(l, t)| (eplan_language(l), t)).filter(|(l, _)| is_language(l)).collect();
+        let first = if more.iter().any(|(l, _)| l.starts_with("en")) { if more.iter().any(|(l, m)| l.starts_with("en") && *m == t) { String::new() } else { format!("??_??@{t};") } } else { lang(t) };
+        let first = if t.is_empty() { String::new() } else { first };
+        first + &more.iter().map(|(l, t)| format!("{l}@{t};")).collect::<String>()
+    };
     let n = |v: f32| if v == 0.0 { String::new() } else { format!("{v}") };
     let attrs = [
         ("P_ARTICLE_PARTNR", p.number.clone()),
@@ -879,8 +928,8 @@ fn attributes(p: &Part) -> Vec<(String, String)> {
         ("P_ARTICLE_ORDERNR", p.order_number.clone()),
         ("P_ARTICLE_MANUFACTURER", p.manufacturer.clone()),
         ("P_ARTICLE_SUPPLIER", p.supplier.clone()),
-        ("P_ARTICLE_DESCR1", lang(&p.description)),
-        ("P_ARTICLE_NOTE", lang(&p.note)),
+        ("P_ARTICLE_DESCR1", texts(&p.description, &p.descriptions)),
+        ("P_ARTICLE_NOTE", texts(&p.note, &p.notes)),
         ("P_ARTICLE_ERPNR", p.identifier.clone()),
         ("P_ARTICLE_SALESPRICE_1", n(p.price)),
         ("P_ARTICLE_PRICEUNIT", if p.price_unit > 0 { p.price_unit.to_string() } else { String::new() }),

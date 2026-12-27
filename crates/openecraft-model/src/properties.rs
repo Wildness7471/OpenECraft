@@ -2561,9 +2561,10 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| project_part(prj, number)).into_iter().collect(),
         _ => Vec::new(),
     };
+    let own = matches!(key, "part.description" | "part.note" | "part.price" | "part.currency" | "part.price_unit");
     // An accessory list is shown by its name, not by its key (roadmap F13.4).
-    let shown = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
-    let values: Vec<String> = parts.iter().map(|p| if key == "part.accessories" { p.accessories.iter().map(shown).collect::<Vec<_>>().join(", ") } else { part_field(p, key) }).collect();
+    let listed = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
+    let values: Vec<String> = parts.into_iter().map(|p| if own { crate::parts::shown(prj, p) } else { p }).map(|p| if key == "part.accessories" { p.accessories.iter().map(listed).collect::<Vec<_>>().join(", ") } else { part_field(&p, key) }).collect();
     join(values.iter().map(String::as_str).collect())
 }
 
@@ -2603,6 +2604,13 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.drive_device_type" => p.drive_device_type.clone(),
         _ => String::new(),
     }
+}
+
+/// The price of the parts of a device in the currency of the project; none when one of them has no
+/// price in the chosen currency: a sum without it would be a wrong price.
+fn device_price(prj: &Project, parts: Vec<(std::borrow::Cow<crate::parts::Part>, u32)>) -> Option<f64> {
+    let price = |(p, n)| Some(crate::parts::shown(prj, p)).filter(|p| !crate::parts::price_missing(prj, p)).map(|p| p.total_price(n as f32) as f64);
+    parts.into_iter().map(price).sum()
 }
 
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
@@ -2703,7 +2711,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "device.manufacturers" => join(parts.iter().map(|(p, _)| p.manufacturer.as_str()).collect()),
                 "device.suppliers" => join(parts.iter().map(|(p, _)| p.supplier.as_str()).collect()),
                 "device.part_count" => dev.map(|d| d.parts.iter().map(|r| r.count).sum::<u32>().to_string()).unwrap_or_else(|| "0".into()),
-                "device.price" => num(parts.iter().map(|(p, n)| p.total_price(*n as f32) as f64).sum()),
+                "device.price" => device_price(prj, parts).map(num).unwrap_or_default(),
                 "device.total_weight" => num(parts.iter().map(|(p, n)| (p.weight * *n as f32) as f64).sum()),
                 _ => return None,
             })

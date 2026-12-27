@@ -203,7 +203,7 @@ pub fn export(prj: &Project, an: &Analysis) -> String {
         let part = (!number.is_empty()).then(|| crate::parts::find_part(prj, None, number)).flatten();
         let part = part.as_deref();
         let description = device.map(|d| d.description.trim()).unwrap_or_default();
-        let of_part = part.map(|p| p.description.trim()).unwrap_or_default();
+        let of_part = part.map(|p| p.description_in(&prj.languages.source).trim()).unwrap_or_default();
         let symbol = symbols.get(tag).map(|s| s.0).unwrap_or_default();
         let value = [part.map(|p| p.type_number.trim()).unwrap_or_default(), number, description, of_part, symbol].into_iter().find(|v| !v.is_empty()).unwrap_or_default();
         let _ = write!(out, "\n    (comp (ref {})\n      (value {})\n      (footprint \"\")\n      (description {})", quote(tag), quote(value), quote(description));

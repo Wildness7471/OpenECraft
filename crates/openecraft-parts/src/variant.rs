@@ -21,10 +21,22 @@ use std::borrow::Cow;
 /// version that knows no variants in a file refuses 2 in a project folder instead of losing them.
 pub const FILE_FORMAT: u32 = 2;
 /// The fields a variant never takes from its base: absent in its entry they are at their default.
-pub const OWN: &[&str] = &["revision", "modified", "portal_id"];
+pub const OWN: &[&str] = &["revision", "modified", "portal_id", "variant_rule"];
 /// The fields that are files beside the part file of a parts folder; an entry names one only to say
 /// that the variant has none (`null`).
 pub const BESIDE: &[&str] = &["picture", "model_3d"];
+
+/// The fields that go with the field `key`: a variant that names one of them has a value of its own
+/// for `key` too, so that it never shows a translation or a list price of its base beside a
+/// description or a price of its own.
+pub fn follows(key: &str) -> &'static [&'static str] {
+    match key {
+        "descriptions" => &["description"],
+        "notes" => &["note"],
+        "prices" => &["price", "currency"],
+        _ => &[],
+    }
+}
 
 /// A part file as it is written: the part and its variants by their entries.
 #[derive(Clone, Debug, Default)]
@@ -72,8 +84,8 @@ impl PartRecord {
     /// The variant of the entry `entry`, whole: the one place that puts one together.
     pub fn expand(&self, entry: &Map<String, Value>) -> Result<Part, String> {
         let mut fields = self.item.clone();
-        for key in OWN {
-            fields.remove(*key);
+        for key in OWN.iter().copied().chain(["descriptions", "notes", "prices"].into_iter().filter(|k| follows(k).iter().any(|f| entry.contains_key(*f)))) {
+            fields.remove(key);
         }
         for (key, value) in entry {
             match value {
@@ -163,9 +175,11 @@ pub fn follow(old: &Part, new: &Part, variant: &Part, own: &dyn Fn(&str) -> bool
         _ => Map::new(),
     };
     let (before, after, mut mine) = (fields(old), fields(new), fields(variant));
+    let was = mine.clone();
     let keys: std::collections::BTreeSet<&String> = before.keys().chain(after.keys()).collect();
     for key in keys {
-        let fixed = ["number", "variant_of", "variant"].contains(&key.as_str()) || OWN.contains(&key.as_str()) || own(key);
+        let fixed = ["number", "variant_of", "variant"].contains(&key.as_str()) || OWN.contains(&key.as_str()) || own(key)
+            || follows(key).iter().any(|f| own(f) || was.get(*f) != before.get(*f));
         if fixed || mine.get(key) != before.get(key) {
             continue;
         }
@@ -276,6 +290,8 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         supplier,
         description,
         note,
+        descriptions,
+        notes,
         top_group,
         group,
         subgroup,
@@ -283,6 +299,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         price,
         currency,
         price_unit,
+        prices,
         pack_quantity,
         quantity_unit,
         voltage,
@@ -321,6 +338,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         successor,
         variant_of,
         variant,
+        variant_rule,
         attachments,
         revision,
         modified,
@@ -336,6 +354,8 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         supplier: pick(supplier, &base.supplier, &d.supplier),
         description: pick(description, &base.description, &d.description),
         note: pick(note, &base.note, &d.note),
+        descriptions: if *description == d.description { pick(descriptions, &base.descriptions, &d.descriptions) } else { descriptions.clone() },
+        notes: if *note == d.note { pick(notes, &base.notes, &d.notes) } else { notes.clone() },
         top_group: pick(top_group, &base.top_group, &d.top_group),
         group: pick(group, &base.group, &d.group),
         subgroup: pick(subgroup, &base.subgroup, &d.subgroup),
@@ -343,6 +363,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         price: pick(price, &base.price, &d.price),
         currency: pick(currency, &base.currency, &d.currency),
         price_unit: pick(price_unit, &base.price_unit, &d.price_unit),
+        prices: if (price, currency) == (&d.price, &d.currency) { pick(prices, &base.prices, &d.prices) } else { prices.clone() },
         pack_quantity: pick(pack_quantity, &base.pack_quantity, &d.pack_quantity),
         quantity_unit: pick(quantity_unit, &base.quantity_unit, &d.quantity_unit),
         voltage: pick(voltage, &base.voltage, &d.voltage),
@@ -381,6 +402,7 @@ pub fn merge(base: &Part, own_part: &Part) -> Part {
         successor: pick(successor, &base.successor, &d.successor),
         variant_of: variant_of.clone(),
         variant: variant.clone(),
+        variant_rule: variant_rule.clone(),
         attachments: pick(attachments, &base.attachments, &d.attachments),
         revision: *revision,
         modified: *modified,

@@ -193,7 +193,7 @@ pub fn pinout(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist, connectio
         .collect();
     Pinout {
         plug: plug.to_string(),
-        parts: parts.iter().map(|p| (p.number.clone(), p.description.clone(), p.tech_value("Gender").unwrap_or_default().to_string())).collect(),
+        parts: parts.iter().map(|p| (p.number.clone(), p.description_in(&prj.languages.source).to_string(), p.tech_value("Gender").unwrap_or_default().to_string())).collect(),
         layout,
         face: connector::face(&pl, pitch),
         coding: parts.iter().find_map(|p| p.tech_value("Coding")).unwrap_or_default().to_string(),

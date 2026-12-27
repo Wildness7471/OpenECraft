@@ -893,6 +893,7 @@ The part number must not be empty	部品番号は空にできません
 The plugin Project management is switched off	プラグイン プロジェクト管理はオフです
 The plugin Sheets is switched off	プラグイン シートはオフです
 The plugin of the lighting calculation is switched off	照明計算のプラグインがオフになっています
+The price refers to this many units	価格はこの数量に対するものです
 The project changed: the simulation starts at rest again	プロジェクトが変更されました: シミュレーションは初期状態から再開します
 The project has no circuits fed from the mains	プロジェクトに電源から給電される回路がありません
 The project has no collected file {}	取り込んだファイル {} はプロジェクトにありません

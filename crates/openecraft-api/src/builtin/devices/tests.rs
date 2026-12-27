@@ -904,6 +904,88 @@ fn a_24_channel_knx_actuator_spans_pages_as_one_device_and_is_counted_once() {
     assert_eq!(run(&mut s, "unpaired_functions", json!({ "tag": "-K5" })).unwrap(), json!([{ "id": extra }]));
 }
 
+/// Roadmap 4.4: a base with two variants chosen by the location of the device.
+fn ruled() -> Session {
+    use openecraft_core::parts::Part;
+    let mut s = new_session();
+    let variant = |n: &str, rule: &str| Part { number: n.into(), variant_of: "T.K".into(), variant: n.into(), variant_rule: rule.into(), ..Default::default() };
+    let prj = s.project_mut().unwrap();
+    prj.parts.extend([Part { number: "T.K".into(), description: "Contactor".into(), price: 5.0, ..Default::default() }, variant("T.K-A", "device.location = \"A1\""), variant("T.K-B", "device.location = \"B1\""), variant("T.K-H", "")]);
+    for (tag, x) in [("+A1-K1", 10.0), ("+C1-K2", 50.0)] {
+        let id = prj.new_id();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), tag: tag.into(), pos: openecraft_core::geom::p(x, 50.0), ..Default::default() });
+    }
+    s
+}
+
+fn main_of(s: &Session, tag: &str) -> String {
+    s.project().unwrap().devices[tag].parts[0].number.clone()
+}
+
+#[test]
+fn selecting_a_base_takes_the_variant_whose_rule_holds() {
+    let mut s = ruled();
+    let r = run(&mut s, "select_part", json!({ "tag": "+A1-K1", "part": "T.K" })).unwrap();
+    assert_eq!((r["part"].as_str(), main_of(&s, "+A1-K1").as_str()), (Some("T.K-A"), "T.K-A"));
+    run(&mut s, "select_part", json!({ "tag": "+C1-K2", "part": "T.K" })).unwrap();
+    assert_eq!(main_of(&s, "+C1-K2"), "T.K", "no rule holds");
+    run(&mut s, "select_part", json!({ "tag": "+C1-K2", "part": "T.K-B" })).unwrap();
+    assert_eq!(main_of(&s, "+C1-K2"), "T.K-B", "a variant that was asked for itself");
+    // Two rules that hold, and one that cannot be read, are refused with the variants named.
+    run(&mut s, "set_part_data", json!({ "part": "T.K-B", "variant_rule": "device.location = \"A1\"" })).unwrap();
+    let e = run(&mut s, "select_part", json!({ "tag": "+A1-K1", "part": "T.K" })).unwrap_err();
+    assert!(e.contains("T.K-A") && e.contains("T.K-B"), "{e}");
+    assert!(run(&mut s, "set_part_data", json!({ "part": "T.K-B", "variant_rule": "device.location = " })).is_err());
+    assert!(run(&mut s, "set_part_data", json!({ "part": "T.K", "variant_rule": "true" })).is_err(), "no variant");
+}
+
+#[test]
+fn select_variants_follows_the_rules_and_keeps_what_was_chosen_by_hand() {
+    let mut s = ruled();
+    for (tag, part) in [("+A1-K1", "T.K-B"), ("+C1-K2", "T.K-H")] {
+        run(&mut s, "select_part", json!({ "tag": tag, "part": part })).unwrap();
+    }
+    let id = s.project().unwrap().devices["+A1-K1"].parts[0].id;
+    let r = run(&mut s, "select_variants", json!({})).unwrap();
+    assert_eq!(r, json!({ "changed": [{ "tag": "+A1-K1", "old": "T.K-B", "part": "T.K-A" }], "problems": [] }));
+    assert_eq!((main_of(&s, "+A1-K1").as_str(), main_of(&s, "+C1-K2").as_str()), ("T.K-A", "T.K-H"));
+    assert_eq!(s.project().unwrap().devices["+A1-K1"].parts[0].id, id);
+    // Its rule holds no longer: the base again.
+    run(&mut s, "set_part_data", json!({ "part": "T.K-A", "variant_rule": "false" })).unwrap();
+    run(&mut s, "select_variants", json!({ "tag": "+A1-K1" })).unwrap();
+    assert_eq!(main_of(&s, "+A1-K1"), "T.K");
+}
+
+#[test]
+fn part_data_is_set_per_language_and_currency() {
+    let mut s = ruled();
+    run(&mut s, "set_part_data", json!({ "part": "T.K", "language": "DE", "description": "Schütz", "currency": "chf", "price": 6.5, "price_unit": 10 })).unwrap();
+    let prj = s.project_mut().unwrap();
+    let p = prj.parts.iter().find(|p| p.number == "T.K").unwrap();
+    assert_eq!((p.description.as_str(), p.description_in("de"), p.price), ("Contactor", "Schütz", 5.0));
+    assert_eq!(p.price_in("CHF").map(|l| (l.price, l.price_unit)), Some((6.5, 10)));
+    prj.languages.source = "de".into();
+    prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), "CHF".into());
+    let shown = openecraft_core::parts::shown_part(prj, "T.K").unwrap();
+    assert_eq!((shown.description.as_str(), shown.price, shown.currency.as_str()), ("Schütz", 6.5, "CHF"));
+    assert!(run(&mut s, "set_part_data", json!({ "part": "T.K", "currency": "USD", "price_unit": 5 })).is_err());
+    run(&mut s, "set_part_data", json!({ "part": "T.K", "language": "de", "description": "", "currency": "CHF", "price": 0 })).unwrap();
+    let p = s.project().unwrap().parts.iter().find(|p| p.number == "T.K").unwrap();
+    assert!(p.descriptions.is_empty() && p.prices.is_empty());
+}
+
+#[test]
+fn the_part_data_commands_undo() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, mut prj) = setup();
+    let row = prj.devices["-K1"].parts[0].clone();
+    let base = prj.parts.iter().find(|q| q.number == row.number).unwrap().clone();
+    prj.parts.push(openecraft_core::parts::Part { number: "T.V".into(), variant_of: base.number.clone(), variant: "V".into(), variant_rule: "true".into(), ..base });
+    step(&p, &prj, "set_part_data", json!({ "part": row.number, "language": "de", "description": "Schütz" }), true, &[]);
+    let after = step(&p, &prj, "select_variants", json!({ "tag": "-K1" }), true, &[]);
+    assert_eq!(after.devices["-K1"].parts[0].number, "T.V");
+}
+
 /// Roadmap F13.4: a placed part brings its required accessories in the same undo step and names the optional ones;
 /// a shared list is made and edited by commands.
 #[test]

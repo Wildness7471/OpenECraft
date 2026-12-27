@@ -121,6 +121,25 @@ used, so a large database opens quickly.
   The EPLAN XML export writes a part and its variants as one `<part>` with its `<variant>`s,
   with their accessory positions, so that imported parts read back as they were; a variant
   whose base is not in the export is a `<part>` of its own.
+- **Variants chosen by rule**: *Variant rule* of a variant (tab *Data portal*) says when it is the
+  one to take, as an expression of the format language read at the device
+  (`device.location = "A1"`). Selecting or assigning the base part to a device takes the variant
+  whose rule holds, or the base part when none does; when the rules of several hold, the selection
+  is refused and names them. `select_variants` (command line / MCP) follows the rules again after
+  the project changed; a variant without a rule was chosen by hand and stays. The base part and its variants
+  with a rule come into the project together. CSV column `Variant rule`.
+- **Texts per language**: description and note can have a text for every language (tab *General*,
+  *Other languages*). Reports, the bill of materials and exports show that of the source language
+  of the project, an output in another language that of its language; without one the description
+  and the note of the part stand for it. EPLAN XML and EDZ files bring and keep all their
+  languages. CSV columns `Descriptions` and `Notes` (a JSON object by language code).
+- **Prices in several currencies**: besides its price a part can have one for every further
+  currency, each with its own price unit (tab *Prices / other*, *Further prices*). The project setting
+  `project.part_currency` (*Currency of the part prices* in the settings) chooses the one that
+  reports, the bill of materials and exports show; without it each part shows its own. Prices are
+  never converted: a part without a price in the chosen currency shows `?`, and so do the sums it
+  is part of. CSV column `Prices` (a JSON object by currency). On the command line / MCP
+  `set_part_data` sets the texts, the prices and the variant rule of a part of the project.
 - **Typed mounting data** per part (tab *Mounting*): clearances (top, bottom, left,
   right, front, EMC, service space), mounting holes with thread, door, front and face cutouts
   (several per part, each round or rectangular with its centre from the middle of the

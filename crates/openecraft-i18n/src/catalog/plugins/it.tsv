@@ -1771,6 +1771,7 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {} has no enclosure bayed to its right side	{} non ha alcun armadio affiancato sul lato destro
 {} has no enclosure system; give one	{} non ha un sistema di armadi; indicane uno
 {} has no mounting plane {}	{} non ha alcun piano di montaggio {}
+{} has no price in {}	{} non ha un prezzo in {}
 {} has no window to the sky	{} non ha finestre verso il cielo
 {} is a built-in frame; give the frame a new name	{} è una cornice integrata; assegna alla cornice un nuovo nome
 {} is a built-in title block; give the title block a new name	{} è un cartiglio integrato; assegna un nuovo nome al cartiglio

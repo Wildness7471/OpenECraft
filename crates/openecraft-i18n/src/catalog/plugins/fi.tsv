@@ -2846,6 +2846,7 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {} has no enclosure system; give one	Kohteella {} ei ole kotelojärjestelmää; anna sellainen
 {} has no mounting plane {}	Kohteessa {} ei ole asennustasoa {}
 {} has no open function template	Kohteella {} ei ole avointa toimintomallia
+{} has no price in {}	{}: ei hintaa valuutassa {}
 {} has no such building entry	Kohteella {} ei ole tällaista rakennusläpivientiä
 {} has no window to the sky	{} ei ole ikkunaa taivaalle
 {} is a built-in frame; give the frame a new name	{} on sisäinen kehys; anna kehykselle uusi nimi

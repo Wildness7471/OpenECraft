@@ -903,6 +903,7 @@ The part number must not be empty	Номер изделия не может бы
 The plugin Project management is switched off	Плагин «Управление проектами» отключён
 The plugin Sheets is switched off	Плагин «Оформление листов» отключён
 The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
+The price refers to this many units	Цена относится к этому количеству единиц
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The project has no collected file {}	В проекте нет собранного файла {}

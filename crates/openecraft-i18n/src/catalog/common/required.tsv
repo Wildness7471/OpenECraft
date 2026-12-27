@@ -1034,6 +1034,7 @@ The part number must not be empty	Die Artikelnummer darf nicht leer sein	Le num�
 The plugin Project management is switched off	Das Plugin Projektverwaltung ist ausgeschaltet	Le plugin Gestion de projets est désactivé	El plugin Gestión de proyectos está desactivado
 The plugin Sheets is switched off	Das Plugin Blätter ist ausgeschaltet	Le plugin Feuilles est désactivé	El plugin Hojas está desactivado
 The plugin of the lighting calculation is switched off	Das Plugin der Beleuchtungsberechnung ist ausgeschaltet	Le plugin du calcul d'éclairage est désactivé	El plugin del cálculo de iluminación está desactivado
+The price refers to this many units	Der Preis bezieht sich auf diese Anzahl Einheiten	Le prix se rapporte à ce nombre d'unités	El precio se refiere a esta cantidad de unidades
 The project changed: the simulation starts at rest again	Das Projekt wurde geändert: Die Simulation beginnt wieder im Ruhezustand	Le projet a changé : la simulation reprend au repos	El proyecto ha cambiado: la simulación vuelve a empezar en reposo
 The project has no circuits fed from the mains	Das Projekt hat keine aus dem Netz gespeisten Stromkreise	Le projet n'a aucun circuit alimenté par le réseau	El proyecto no tiene circuitos alimentados desde la red
 The project has no collected file {}	Das Projekt hat keine gesammelte Datei {}	Le projet n'a pas de fichier collecté {}	El proyecto no tiene ningún archivo recopilado {}
@@ -1150,6 +1151,7 @@ Warning	Warnung	Avertissement	Advertencia
 Warnings	Warnungen	Avertissements	Advertencias
 Weather file (EPW)	Wetterdatei (EPW)	Fichier météo (EPW)	Archivo meteorológico (EPW)
 Weight	Gewicht	Poids	Peso
+When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself	Wann die Variante zu nehmen ist: ein Ausdruck der Formatsprache, am Gerät gelesen (z. B. device.location = \"A1\"); leer: nur wenn sie selbst gewählt wird	Quand la variante est celle à prendre : une expression du langage de format lue sur l'appareil (p. ex. device.location = \"A1\") ; vide : seulement si elle est choisie elle-même	Cuándo se toma la variante: una expresión del lenguaje de formato leída en el dispositivo (p. ej. device.location = \"A1\"); vacía: solo cuando se elige ella misma
 Why the message is accepted	Warum die Meldung akzeptiert ist	Pourquoi le message est accepté	Por qué se acepta el mensaje
 Width	Breite	Largeur	Ancho
 Width and height must be greater than 0	Breite und Höhe müssen größer als 0 sein	La largeur et la hauteur doivent être supérieures à 0	El ancho y la altura deben ser mayores que 0

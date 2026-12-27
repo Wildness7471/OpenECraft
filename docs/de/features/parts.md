@@ -136,6 +136,28 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   seinen `<variant>`, mit ihren Zubehörpositionen, sodass importierte Artikel so
   zurückgelesen werden, wie sie waren; eine Variante, deren Basisartikel nicht im Export ist,
   ist ein eigener `<part>`.
+- **Varianten nach Regel**: Die *Variantenregel* einer Variante (Registerkarte *Data Portal*) sagt,
+  wann sie zu nehmen ist, als Ausdruck der Formatsprache, der am Gerät gelesen wird
+  (`device.location = "A1"`). Wird der Basisartikel für ein Gerät gewählt oder ihm zugewiesen, wird
+  die Variante genommen, deren Regel zutrifft, oder der Basisartikel, wenn keine zutrifft; treffen
+  die Regeln mehrerer zu, wird die Auswahl abgelehnt und nennt sie. `select_variants`
+  (Kommandozeile / MCP) folgt den Regeln erneut, nachdem sich das Projekt geändert hat; eine
+  Variante ohne Regel wurde von Hand gewählt und bleibt. Der Basisartikel und seine Varianten mit
+  Regel kommen gemeinsam in das Projekt. CSV-Spalte `Variant rule`.
+- **Texte je Sprache**: Beschreibung und Hinweis können für jede Sprache einen Text haben
+  (Registerkarte *Allgemein*, *Weitere Sprachen*). Auswertungen, die Stückliste und Exporte zeigen
+  den der Quellsprache des Projekts, eine Ausgabe in einer anderen Sprache den ihrer Sprache; ohne
+  einen stehen Beschreibung und Hinweis des Artikels dafür. EPLAN-XML- und EDZ-Dateien bringen und
+  behalten alle ihre Sprachen. CSV-Spalten `Descriptions` und `Notes` (ein JSON-Objekt nach
+  Sprachcode).
+- **Preise in mehreren Währungen**: Neben seinem Preis kann ein Artikel für jede weitere Währung
+  einen haben, jeweils mit eigener Preiseinheit (Registerkarte *Preise / Sonstiges*, *Weitere Preise*).
+  Die Projekteinstellung `project.part_currency` (*Währung der Artikelpreise* in den Einstellungen)
+  wählt den, den Auswertungen, die Stückliste und Exporte zeigen; ohne sie zeigt jeder Artikel
+  seinen eigenen. Preise werden nie umgerechnet: Ein Artikel ohne Preis in der gewählten Währung
+  zeigt `?`, ebenso die Summen, zu denen er gehört. CSV-Spalte `Prices` (ein JSON-Objekt nach
+  Währung). Auf der Kommandozeile / MCP setzt `set_part_data` die Texte, die Preise und die
+  Variantenregel eines Projektartikels.
 - **Typisierte Montagedaten** je Artikel (Registerkarte *Montage*): Abstände (oben, unten,
   links, rechts, vorne, EMV, Serviceraum), Befestigungsbohrungen mit Gewinde, Tür-, Front- und
   Flächenausschnitte (mehrere je Artikel, jeder rund oder rechteckig mit seiner Mitte ab

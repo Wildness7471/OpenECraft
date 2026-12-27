@@ -1087,6 +1087,14 @@ lists them as `accessories`; `add_accessories` adds those a device still lacks; 
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
 
+`select_part` and `assign_part` of a base part take its variant whose `variant_rule` holds at the
+device (roadmap 4.4); `part` of the answer of `select_part` is the part taken. `select_variants` follows the rules
+again for one `tag` or every device and lists `changed` (`tag`, `old`, `part`) and `problems`.
+`set_part_data` sets the `description` and `note` of a part of the project per `language`, its `price` and
+`price_unit` per `currency` and its `variant_rule`. The part data has them as `descriptions`, `notes`
+(by language code) and `prices` (by currency, each `price` and `price_unit`) beside `description`, `note` and
+`price`; the setting `project.part_currency` chooses the currency reports and exports show.
+
 `place_part` and `assign_part` add the required accessories of a part the device did not have, and
 list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
 `select_part`). A shared accessory list is a part record with `accessory_list` (`choice`: one of its

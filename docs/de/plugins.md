@@ -1138,6 +1138,15 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
 
+`select_part` und `assign_part` eines Basisartikels nehmen seine Variante, deren `variant_rule` am
+Gerät zutrifft (Roadmap 4.4); `part` der Antwort von `select_part` ist der genommene Artikel. `select_variants`
+folgt den Regeln erneut für ein `tag` oder jedes Gerät und listet `changed` (`tag`, `old`, `part`) und
+`problems`. `set_part_data` setzt `description` und `note` eines Projektartikels je `language`, seinen
+`price` und `price_unit` je `currency` und seine `variant_rule`. Die Artikeldaten haben sie als
+`descriptions`, `notes` (nach Sprachcode) und `prices` (nach Währung, je `price` und `price_unit`) neben
+`description`, `note` und `price`; die Einstellung `project.part_currency` wählt die Währung, die Auswertungen und
+Exporte zeigen.
+
 `place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
 noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
 `offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein

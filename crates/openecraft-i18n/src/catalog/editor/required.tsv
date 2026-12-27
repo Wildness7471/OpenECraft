@@ -3077,6 +3077,7 @@ Part of the device by position	Artikel des Betriebsmittels nach Position	Article
 Part of the page designation only (=A1+CAB1&EFS/3): devices do not inherit it. Switching it off removes its codes	Nur Teil der Seitenkennzeichnung (=A1+CAB1&EFS/3): Betriebsmittel erben sie nicht. Ausschalten entfernt ihre Codes	Seulement partie de la désignation de page (=A1+CAB1&EFS/3) : les appareils n'en héritent pas. Le désactiver supprime ses codes	Solo parte de la designación de página (=A1+CAB1&EFS/3): los dispositivos no lo heredan. Desactivarlo elimina sus códigos
 Part of the profile: generic types or parts from the parts store	Artikel des Profils: generische Typen oder Artikel aus dem Artikelstamm	Article du profilé : types génériques ou articles de la base d'articles	Artículo del perfil: tipos genéricos o artículos de la base de artículos
 Part of this function	Artikel dieser Funktion	Article de cette fonction	Artículo de esta función
+Part prices	Artikelpreise	Prix des articles	Precios de los artículos
 Part row {}	Artikelzeile {}	Ligne d'article {}	Fila de artículo {}
 Part selection from the parts database	Artikelauswahl aus der Artikeldatenbank	Sélection d'article dans la base d'articles	Selección de artículo de la base de datos de artículos
 Part selection – {}	Artikelauswahl – {}	Sélection d'article – {}	Selección de artículo – {}
@@ -3592,6 +3593,7 @@ Report designer	Auswertungsdesigner	Concepteur de rapports	Diseñador de informe
 Report name (page heading)	Name der Auswertung (Seitenüberschrift)	Nom du rapport (titre de la page)	Nombre del informe (título de la página)
 Report page	Berichtsseite	Page de rapport	Página de informe
 Report with all harness wires	Bericht mit allen Kabelbaum-Leitungen	Rapport avec tous les fils du faisceau	Informe con todos los hilos del mazo
+Reports, the bill of materials and exports take the prices from the list of this currency; empty: each part in its own. Prices are never converted: a part without a price in this currency is shown with ?.	Auswertungen, die Stückliste und Exporte nehmen die Preise aus der Liste dieser Währung; leer: jeder Artikel in seiner eigenen. Preise werden nie umgerechnet: Ein Artikel ohne Preis in dieser Währung wird mit ? gezeigt.	Les rapports, la nomenclature et les exports prennent les prix de la liste de cette devise ; vide : chaque article dans la sienne. Les prix ne sont jamais convertis : un article sans prix dans cette devise est affiché avec ?.	Los informes, la lista de materiales y las exportaciones toman los precios de la lista de esta moneda; vacío: cada artículo en la suya. Los precios nunca se convierten: un artículo sin precio en esta moneda se muestra con ?.
 Representation	Darstellung	Représentation	Representación
 Representation {} added to macro {}	Darstellungsart {} zum Makro {} hinzugefügt	Type de représentation {} ajouté à la macro {}	Tipo de representación {} añadido a la macro {}
 Representation {} of macro {} replaced	Darstellungsart {} des Makros {} ersetzt	Type de représentation {} de la macro {} remplacé	Tipo de representación {} de la macro {} reemplazado

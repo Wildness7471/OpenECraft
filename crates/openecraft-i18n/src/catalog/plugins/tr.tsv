@@ -1795,6 +1795,7 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} has no enclosure bayed to its right side	{} panosunun sağ tarafına yan yana bağlı pano yok
 {} has no enclosure system; give one	{} için pano sistemi yok; bir tane belirtin
 {} has no mounting plane {}	{} içinde {} montaj düzlemi yok
+{} has no price in {}	{} için {} cinsinden fiyat yok
 {} has no window to the sky	{} öğesinin gökyüzüne bakan penceresi yok
 {} is a built-in frame; give the frame a new name	{} yerleşik bir çerçevedir; çerçeveye yeni bir ad verin
 {} is a built-in title block; give the title block a new name	{} yerleşik bir antettir; antede yeni bir ad verin

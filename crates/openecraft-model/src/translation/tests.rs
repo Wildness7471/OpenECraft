@@ -327,3 +327,16 @@ fn the_system_dictionary_gives_the_numbers_of_a_group_it_has() {
     assert_eq!(prj.languages.lookup("Motor 1", "de").as_deref(), Some("Hauptantrieb"));
     assert_eq!(missing_words(&prj, "de")[0].places.len(), 2);
 }
+
+/// Roadmap 4.4: an output in another language takes the texts the parts have in it.
+#[test]
+fn the_parts_of_a_translated_project_show_their_own_texts() {
+    use crate::parts::Part;
+    let part = |number: &str, texts: &[(&str, &str)]| Part { number: number.into(), description: "Contactor".into(), descriptions: texts.iter().map(|(l, t)| (l.to_string(), t.to_string())).collect(), ..Default::default() };
+    let mut prj = Project::default();
+    prj.languages.source = "de".into();
+    prj.parts = vec![part("A", &[("de", "Schütz"), ("fr", "Contacteur")]), part("B", &[("de", "Schütz")]), part("C", &[])];
+    let shown = |prj: &Project| ["A", "B", "C"].map(|n| crate::parts::shown_part(prj, n).unwrap().description.clone());
+    assert_eq!(shown(&prj), ["Schütz", "Schütz", "Contactor"]);
+    assert_eq!(shown(&translated(&prj, "fr")), ["Contacteur", "Schütz", "Contactor"], "without one that of the source language");
+}

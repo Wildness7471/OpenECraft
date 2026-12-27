@@ -451,6 +451,7 @@ Cross-section {} carries {} A, less than the {} A of {}	A(z) {} keresztmetszet {
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	A(z) {}. lapon lévő kereszteződés nem illik a vezetékeihez: mind a négy irányban vezeték kell, és nem lehet ott csatlakozási pont
 Cubic metre per hour	Köbméter óránként
 Cubic metre per second	Köbméter másodpercenként
+Currency of the part prices	A cikkárak pénzneme
 Current capacity (A)	Áramterhelhetőség (A)
 Current consumption	Áramfelvétel
 Current of the mains and delta contactor	A hálózati és a delta mágneskapcsoló árama

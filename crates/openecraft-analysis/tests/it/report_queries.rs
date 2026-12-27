@@ -1370,3 +1370,38 @@ fn the_reports_kept_as_functions_are_kept_by_what_they_do_not_read_and_follow_wh
         same_as_the_function(&prj, &an, &reports, &[k], "its edited example");
     }
 }
+
+/// Roadmap 4.4: a report that reads the parts, alone or with the rest of the project, follows the language and the
+/// currency chosen for the project.
+#[test]
+fn a_report_of_the_parts_follows_the_language_and_the_currency() {
+    use openecraft_core::parts::{shown_part, ListPrice, Part};
+    use openecraft_core::table::Table;
+    let rows = |prj: &Project| Table { rows: shown_part(prj, "T.K").map(|p| vec![p.description.clone(), p.price.to_string()]).into_iter().collect(), ..Default::default() };
+    let mut prj = example("conveyor");
+    prj.parts.push(Part { number: "T.K".into(), description: "Contactor".into(), descriptions: [("de".to_string(), "Schütz".to_string())].into(), price: 5.0, prices: [("CHF".to_string(), ListPrice { price: 6.5, price_unit: 1 })].into(), ..Default::default() });
+    prj.languages.source = "en".into();
+    let report = |name: &str, area: Area| Report {
+        name: name.into(),
+        title: openecraft_core::params::Text::Borrowed("Parts"),
+        keywords: Vec::new(),
+        run: Arc::new(move |prj, _| Ok(rows(prj))),
+        reads: Some(Arc::new(move |rd| Ok(rows(&rd.view(&[area]))))),
+        areas: vec![area],
+        stamp: None,
+        key: None,
+    };
+    let reports = [report("of_parts", Area::Parts), report("of_rest", Area::Rest)];
+    let mut cache = QueryDb::default();
+    let mut expect = |prj: &Project, row: [&str; 2]| {
+        let an = analysis(prj, &mut cache, &reports);
+        for name in ["of_parts", "of_rest"] {
+            assert_eq!(an.report(prj, ReportId::new(name)).unwrap().rows, [row], "{name}");
+        }
+    };
+    expect(&prj, ["Contactor", "5"]);
+    prj.info.properties.insert(openecraft_core::settings::PART_CURRENCY.into(), "CHF".into());
+    expect(&prj, ["Contactor", "6.5"]);
+    prj.languages.source = "de".into();
+    expect(&prj, ["Schütz", "6.5"]);
+}

@@ -892,6 +892,7 @@ The part number must not be empty	部件编号不能为空
 The plugin Project management is switched off	项目管理插件已关闭
 The plugin Sheets is switched off	插件图纸已关闭
 The plugin of the lighting calculation is switched off	照明计算的插件已关闭
+The price refers to this many units	价格对应的单位数量
 The project changed: the simulation starts at rest again	项目已更改：仿真重新从初始状态开始
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The project has no collected file {}	项目中没有已收集的文件 {}

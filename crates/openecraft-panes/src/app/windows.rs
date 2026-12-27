@@ -478,6 +478,7 @@ pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, 
     }
     edit_copy(session, "assign_part", |prj| {
         let had: Vec<u64> = prj.devices.get(tag).map(|d| d.parts.iter().map(|r| r.id).collect()).unwrap_or_default();
+        let number = &openecraft_core::variant_rules::by_rule(prj, Some(db), tag, number)?;
         parts::assign_part(prj, db, tag, number, 1)?;
         // Lists first: an accessory chosen that came with one is there already.
         let (lists, single): (Vec<&String>, Vec<&String>) = accessories.iter().partition(|a| parts::find_part(prj, Some(db), a).is_some_and(|p| p.is_accessory_list()));

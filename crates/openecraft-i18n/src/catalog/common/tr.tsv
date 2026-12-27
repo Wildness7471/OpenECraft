@@ -903,6 +903,7 @@ The part number must not be empty	Parça numarası boş olamaz
 The plugin Project management is switched off	Proje yönetimi eklentisi kapalı
 The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
+The price refers to this many units	Fiyat bu sayıda birim için geçerlidir
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The project has no collected file {}	Projede toplanan {} dosyası yok

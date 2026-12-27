@@ -1771,6 +1771,7 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} has no enclosure bayed to its right side	Aan de rechterzijde van {} is geen behuizing gekoppeld
 {} has no enclosure system; give one	{} heeft geen behuizingssysteem; geef er een op
 {} has no mounting plane {}	{} heeft geen montagevlak {}
+{} has no price in {}	{} heeft geen prijs in {}
 {} has no window to the sky	{} heeft geen raam naar de hemel
 {} is a built-in frame; give the frame a new name	{} is een ingebouwd kader; geef het kader een nieuwe naam
 {} is a built-in title block; give the title block a new name	{} is een ingebouwd titelblok; geef het titelblok een nieuwe naam

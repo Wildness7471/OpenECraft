@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Tværsnittet {} kan bær
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Krydsningen på side {} passer ikke til sine ledere: den kræver en leder i alle fire retninger og intet tilslutningspunkt der
 Cubic metre per hour	Kubikmeter pr. time
 Cubic metre per second	Kubikmeter pr. sekund
+Currency of the part prices	Valuta for artikelpriserne
 Current capacity (A)	Strømbelastningsevne (A)
 Current consumption	Strømforbrug
 Current of the mains and delta contactor	Strøm for net- og trekantkontaktoren

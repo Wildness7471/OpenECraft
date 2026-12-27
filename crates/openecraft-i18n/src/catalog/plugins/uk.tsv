@@ -1770,6 +1770,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {} has no enclosure bayed to its right side	До {} праворуч не приєднано жодного корпусу
 {} has no enclosure system; give one	{} не має системи корпусів; укажіть її
 {} has no mounting plane {}	{} не має монтажної площини {}
+{} has no price in {}	{} не має ціни в {}
 {} has no window to the sky	{} не має вікна, що виходить на небо
 {} is a built-in frame; give the frame a new name	{} – вбудована рамка; дайте рамці нову назву
 {} is a built-in title block; give the title block a new name	{} — вбудований основний напис; дайте напису нову назву

@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	A seção transversal {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	O cruzamento na página {} não corresponde aos seus fios: precisa de um fio nas quatro direções e nenhum ponto de conexão ali
 Cubic metre per hour	Metro cúbico por hora
 Cubic metre per second	Metro cúbico por segundo
+Currency of the part prices	Moeda dos preços dos artigos
 Current capacity (A)	Capacidade de corrente (A)
 Current consumption	Consumo de corrente
 Current of the mains and delta contactor	Corrente do contator de rede e de triângulo

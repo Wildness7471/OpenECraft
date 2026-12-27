@@ -1770,6 +1770,7 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {} has no enclosure bayed to its right side	{} jobb oldalához nincs szekrény sorolva
 {} has no enclosure system; give one	{} nem rendelkezik szekrényrendszerrel; adjon meg egyet
 {} has no mounting plane {}	{} nem tartalmaz {} szerelősíkot
+{} has no price in {}	{}: nincs ár ebben: {}
 {} has no window to the sky	A(z) {} nem rendelkezik égre néző ablakkal
 {} is a built-in frame; give the frame a new name	{} beépített keret; adjon a keretnek új nevet
 {} is a built-in title block; give the title block a new name	{} beépített szövegmező; adjon új nevet a szövegmezőnek

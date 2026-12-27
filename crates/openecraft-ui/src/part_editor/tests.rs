@@ -306,6 +306,27 @@ fn an_stl_file_is_read_in_the_unit_and_with_the_up_axis_of_the_import_settings()
     assert_eq!(read(openecraft_step::ImportOptions { up: UpAxis::Z, ..Default::default() }), [1.0, 3.0, 2.0]);
 }
 
+/// Roadmap 4.4: a typed currency becomes one row when the field is left, not one per letter.
+#[test]
+fn a_typed_currency_adds_a_price() {
+    let ctx = egui::Context::default();
+    let mut part = Part { currency: "EUR".into(), price_unit: 10, ..Default::default() };
+    let at = egui::pos2(10.0, 10.0);
+    let press = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let enter = egui::Event::Key { key: egui::Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    for (i, events) in [vec![], vec![egui::Event::PointerMoved(at), press(true)], vec![press(false)], vec![egui::Event::Text("us".into())], vec![egui::Event::Text("d".into())], vec![enter], vec![]].into_iter().enumerate() {
+        assert_eq!(part.prices.len(), usize::from(i > 5), "frame {i}");
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(400.0, 300.0))), events, ..Default::default() };
+        ctx.run_ui(input, |ui| {
+            egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| further_prices(ui, &mut part));
+        })
+        .textures_delta
+        .clear();
+    }
+    assert_eq!(part.prices.get("USD"), Some(&openecraft_parts::ListPrice { price: 0.0, price_unit: 10 }));
+    assert_eq!(part.price_in("USD"), None, "not priced until a price is typed");
+}
+
 #[test]
 fn a_collected_datasheet_is_a_link_of_the_summary_in_the_editor_only() {
     let part = Part { number: "P1".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };

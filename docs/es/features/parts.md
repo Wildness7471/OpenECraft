@@ -142,6 +142,27 @@ rápido.
   sus `<variant>`, con sus posiciones de accesorios, de modo que los artículos importados se
   vuelven a leer tal como eran; una variante cuyo artículo base no está en la exportación es
   un `<part>` propio.
+- **Variantes elegidas por regla**: la *Regla de variante* de una variante (pestaña *Portal de
+  datos*) dice cuándo se toma, como expresión del lenguaje de formato leída en el dispositivo
+  (`device.location = "A1"`). Al elegir o asignar el artículo base a un dispositivo se toma la
+  variante cuya regla se cumple, o el artículo base si no se cumple ninguna; cuando se cumplen las
+  reglas de varias, la selección se rechaza y las nombra. `select_variants` (línea de comandos /
+  MCP) vuelve a seguir las reglas tras un cambio del proyecto; una variante sin regla se eligió a
+  mano y se queda. El artículo base y sus variantes con regla entran juntos en el proyecto. Columna
+  CSV `Variant rule`.
+- **Textos por idioma**: la descripción y la nota pueden tener un texto para cada idioma (pestaña
+  *General*, *Otros idiomas*). Los informes, la lista de materiales y las exportaciones muestran el
+  del idioma de origen del proyecto, una salida en otro idioma el de su idioma; si no lo hay, valen
+  la descripción y la nota del artículo. Los archivos XML de EPLAN y EDZ traen y conservan todos sus
+  idiomas. Columnas CSV `Descriptions` y `Notes` (un objeto JSON por código de idioma).
+- **Precios en varias monedas**: además de su precio, un artículo puede tener uno para cada otra
+  moneda, cada uno con su propia unidad de precio (pestaña *Precios / otros*, *Otros precios*). El ajuste
+  del proyecto `project.part_currency` (*Moneda de los precios de los artículos* en los ajustes)
+  elige el que muestran los informes, la lista de materiales y las exportaciones; sin él, cada
+  artículo muestra el suyo. Los precios nunca se convierten: un artículo sin precio en la moneda
+  elegida muestra `?`, igual que las sumas de las que forma parte. Columna CSV `Prices` (un objeto
+  JSON por moneda). En la línea de comandos / MCP, `set_part_data` define los textos, los precios y
+  la regla de variante de un artículo del proyecto.
 - **Datos de montaje tipificados** por artículo (pestaña *Montaje*): distancias (arriba,
   abajo, izquierda, derecha, frente, CEM, espacio de servicio), taladros de montaje con
   rosca, recortes de puerta, frontales y de cara (varios por artículo, cada uno redondo o

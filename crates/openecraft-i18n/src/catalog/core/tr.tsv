@@ -453,6 +453,7 @@ Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı
 Cubic metre per hour	Saatte metreküp
 Cubic metre per second	Saniyede metreküp
+Currency of the part prices	Parça fiyatlarının para birimi
 Current capacity (A)	Akım taşıma kapasitesi (A)
 Current consumption	Akım tüketimi
 Current of the mains and delta contactor	Şebeke ve üçgen kontaktörünün akımı

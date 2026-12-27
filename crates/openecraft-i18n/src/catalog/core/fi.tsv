@@ -600,6 +600,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Poikkipinta-ala {0} kest
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sivun {} risteys ei sovi johtimiinsa: se tarvitsee johtimen kaikkiin neljään suuntaan eikä liitäntäpistettä siinä
 Cubic metre per hour	Kuutiometri tunnissa
 Cubic metre per second	Kuutiometri sekunnissa
+Currency of the part prices	Osien hintojen valuutta
 Current capacity (A)	Virrankestoisuus (A)
 Current consumption	Virrankulutus
 Current of the mains and delta contactor	Verkko- ja kolmiokontaktorin virta

@@ -140,6 +140,27 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: select_part,
     },
     CtxSpec {
+        name: "select_variants",
+        help: tr_const!("Gives the parts of the devices the variants whose rules hold now, the base part where none does; a variant without a rule was chosen by hand and stays"),
+        params: &[optional("tag", Kind::Str, tr_const!("Device tag (default: every device)"))],
+        run: select_variants,
+    },
+    CtxSpec {
+        name: "set_part_data",
+        help: tr_const!("Sets the texts of a part of the project per language, its price per currency and the rule that selects it as a variant (only the given values) and shows them; prices are never converted"),
+        params: &[
+            param("part", Kind::Str, tr_const!("Part number")),
+            optional("language", Kind::Str, tr_const!("Language code of description and note (default: the text of every language without its own)")),
+            optional("description", Kind::Str, tr_const!("Description; empty removes that of the language")),
+            optional("note", Kind::Str, tr_const!("Note; empty removes that of the language")),
+            optional("currency", Kind::Str, tr_const!("Currency of the price (default: that of the part)")),
+            optional("price", Kind::Num, tr_const!("Price; 0 removes that of the currency")),
+            optional("price_unit", Kind::Int, tr_const!("The price refers to this many units")),
+            optional("variant_rule", Kind::Str, tr_const!("When the variant is the one to take: an expression of the format language read at the device (e.g. device.location = \"A1\"); empty: only when it is chosen itself")),
+        ],
+        run: set_part_data,
+    },
+    CtxSpec {
         name: "add_accessories",
         help: tr_const!("Adds the required accessories the parts of a device lack, each as an accessory of the part that requires it"),
         params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
@@ -515,6 +536,63 @@ fn add_accessories(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn select_variants(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tags = match a.str("tag").map(str::trim) {
+            Some(tag) => {
+                check_device(prj, tag)?;
+                vec![tag.to_string()]
+            }
+            None => prj.devices.keys().cloned().collect(),
+        };
+        let required = !openecraft_core::settings::get_bool(prj, openecraft_core::settings::SKIP_REQUIRED_ACCESSORIES);
+        let done = openecraft_core::variant_rules::select_variants(prj, &accessory_db(), &tags, required);
+        let changed: Vec<Value> = done.changed.iter().map(|(tag, old, new)| json!({ "tag": tag, "old": old, "part": new })).collect();
+        Ok(json!({ "changed": changed, "problems": done.problems }))
+    })
+}
+
+fn set_part_data(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let number = a.req("part").trim();
+    let language = a.str("language").map(|l| openecraft_core::translation::normalize_code(l).ok_or_else(|| tr_fmt!("Not a language code: {}", l))).transpose()?;
+    let price = num_in(a, "price", 0.0, 1e7)?;
+    let unit = int_in(a, "price_unit", 1, 100_000)?;
+    ctx.edit(|prj| {
+        if !prj.parts.iter().any(|p| p.number == number) {
+            return Err(unknown_part(Some(prj), number, None));
+        }
+        let p = parts::part_to_edit(prj, number).expect("checked above");
+        for (text, own, by_language) in [(a.str("description"), &mut p.description, &mut p.descriptions), (a.str("note"), &mut p.note, &mut p.notes)] {
+            match (text.map(str::trim), &language) {
+                (Some(""), Some(l)) => _ = by_language.remove(l),
+                (Some(t), Some(l)) => _ = by_language.insert(l.clone(), t.to_string()),
+                (Some(t), None) => *own = t.to_string(),
+                (None, _) => {}
+            }
+        }
+        let currency = a.str("currency").map(|c| c.trim().to_uppercase()).filter(|c| !c.is_empty()).unwrap_or_else(|| p.currency.clone());
+        if let Some(price) = price {
+            p.set_price_in(&currency, price);
+        }
+        if let Some(unit) = unit {
+            if !p.set_price_unit_in(&currency, unit as u32) {
+                return Err(tr_fmt!("{} has no price in {}", number, currency));
+            }
+        }
+        if let Some(rule) = a.str("variant_rule").map(str::trim) {
+            if p.variant_of.is_empty() {
+                return Err(tr_fmt!("{} is no variant of another part", number));
+            }
+            openecraft_core::block_format::check_syntax(rule).or_else(|e| if rule.is_empty() { Ok(()) } else { Err(e) })?;
+            p.variant_rule = rule.to_string();
+        }
+        Ok(json!({
+            "part": number, "description": p.description, "descriptions": p.descriptions, "note": p.note, "notes": p.notes,
+            "currency": p.currency, "price": p.price, "price_unit": p.price_unit, "prices": p.prices, "variant_rule": p.variant_rule,
+        }))
+    })
+}
+
 fn select_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let (tag, number) = (a.req("tag").trim(), a.req("part").trim());
@@ -525,6 +603,8 @@ fn select_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     let required = parts::adds_required_accessories(prj);
     let had = row_ids(prj, tag);
+    // The variant whose rule holds in place of the part asked for.
+    let number = &openecraft_core::variant_rules::by_rule(prj, Some(&db), tag, number)?;
     let parts::Selection { pairing, replaced } = parts::select_part(prj, &db, tag, number, required)?;
     // The required accessories the selection added (roadmap 2.22).
     let accessories = accessories_added(prj, tag, &had);
@@ -897,6 +977,7 @@ pub fn assign_part(prj: &mut Project, found: Vec<parts::Part>, a: &Args) -> Resu
     if a.flag("replace") {
         prj.devices.entry(tag.to_string()).or_default().parts.clear();
     }
+    let number = &openecraft_core::variant_rules::by_rule(prj, Some(&db), tag, number)?;
     let had = row_ids(prj, tag);
     parts::assign_part(prj, &db, tag, number, count)?;
     let assigned: Vec<Value> = prj.devices[tag].parts.iter().map(|r| json!({ "number": r.number, "count": r.count })).collect();

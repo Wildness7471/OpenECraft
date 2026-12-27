@@ -458,6 +458,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Przekrój {} przenosi {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Skrzyżowanie na stronie {} nie pasuje do swoich przewodów: potrzebuje przewodu we wszystkich czterech kierunkach i braku punktu przyłączenia w tym miejscu
 Cubic metre per hour	Metr sześcienny na godzinę
 Cubic metre per second	Metr sześcienny na sekundę
+Currency of the part prices	Waluta cen artykułów
 Current capacity (A)	Obciążalność prądowa (A)
 Current consumption	Pobór prądu
 Current of the mains and delta contactor	Prąd stycznika sieciowego i stycznika trójkąta

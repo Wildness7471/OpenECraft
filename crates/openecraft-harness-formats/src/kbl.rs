@@ -148,7 +148,7 @@ fn find_part<'a>(prj: &'a Project, number: &str) -> Option<std::borrow::Cow<'a, 
 fn part_fields(x: X, prj: &Project, number: &str, fallback: &str) -> X {
     let p = find_part(prj, number);
     let p = p.as_deref();
-    let description = p.map(|p| p.description.as_str()).filter(|d| !d.is_empty()).unwrap_or(fallback);
+    let description = p.map(|p| p.description_in(&prj.languages.source)).filter(|d| !d.is_empty()).unwrap_or(fallback);
     let x = x
         .k(t("Part_number", number))
         .k(t("Company_name", p.map(|p| p.manufacturer.as_str()).unwrap_or("")))

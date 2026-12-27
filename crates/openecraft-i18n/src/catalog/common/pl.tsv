@@ -907,6 +907,7 @@ The part number must not be empty	Numer artykułu nie może być pusty
 The plugin Project management is switched off	Wtyczka Zarządzanie projektami jest wyłączona
 The plugin Sheets is switched off	Wtyczka Arkusze jest wyłączona
 The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświetlenia jest wyłączona
+The price refers to this many units	Cena odnosi się do tej liczby jednostek
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The project has no collected file {}	Projekt nie ma zebranego pliku {}

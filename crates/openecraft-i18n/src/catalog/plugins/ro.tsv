@@ -1770,6 +1770,7 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {} has no enclosure bayed to its right side	{} nu are nicio carcasă alăturată în partea dreaptă
 {} has no enclosure system; give one	{} nu are sistem de carcase; indicați unul
 {} has no mounting plane {}	{} nu are niciun plan de montaj {}
+{} has no price in {}	{} nu are preț în {}
 {} has no window to the sky	{} nu are nicio fereastră către cer
 {} is a built-in frame; give the frame a new name	{} este un chenar integrat; dați chenarului un nume nou
 {} is a built-in title block; give the title block a new name	{} este un cartuș încorporat; dați cartușului un nume nou

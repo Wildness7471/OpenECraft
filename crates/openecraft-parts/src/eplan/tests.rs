@@ -75,7 +75,7 @@ fn round_trip_through_eplan_xml() {
     let mut parts = from_eplan_xml(SAMPLE).unwrap();
     parts[1].accessory = true;
     let xml = to_eplan_xml(&parts);
-    assert!(xml.contains("P_ARTICLE_DESCR1=\"en_US@Power contactor;\""));
+    assert!(xml.contains("P_ARTICLE_DESCR1=\"de_DE@Leistungsschütz;en_US@Power contactor;\""), "{xml}");
     assert!(xml.contains("P_ARTICLE_PRODUCTTOPGROUP=\"1\""));
     let back = from_eplan_xml(&xml).unwrap();
     assert_eq!(back.len(), parts.len());
@@ -617,6 +617,24 @@ fn part_variants_are_written_as_the_variants_of_one_part() {
         assert_eq!((&b.variant_of, &b.variant, &b.voltage, b.weight, &b.accessories), (&p.variant_of, &p.variant, &p.voltage, p.weight, &p.accessories), "{}", p.number);
     }
     assert!(!find("ACME.LOST").is_variant(), "its part is not in the export");
+}
+
+/// Roadmap 4.4: a part keeps every language of its texts.
+#[test]
+fn the_texts_of_every_language_are_read_and_written() {
+    let xml = r#"<partsmanagement><part P_ARTICLE_PARTNR="A" P_ARTICLE_DESCR1="de_DE@Schütz;en_US@Contactor;??_??@K;"
+        P_ARTICLE_DESCR2="de_DE@Zeile 2;en_US@Line 2;" P_ARTICLE_NOTE="de_DE@Notiz;"/>
+        <part P_ARTICLE_PARTNR="B" P_ARTICLE_DESCR1="de_DE@Schütz;"/><part P_ARTICLE_PARTNR="C" P_ARTICLE_DESCR1="Plain"/></partsmanagement>"#;
+    let parts = from_eplan_xml(xml).unwrap();
+    assert_eq!((parts[0].description.as_str(), parts[0].description_in("de"), parts[0].description_in("fr")), ("Contactor", "Schütz", "Contactor"));
+    assert_eq!((parts[0].note_in("en"), parts[0].note_in("de")), ("Line 2\nNotiz", "Zeile 2\nNotiz"));
+    assert!(parts[1].descriptions.is_empty() && parts[2].descriptions.is_empty(), "one text needs no list");
+    let mut own = parts[0].clone();
+    own.description = "K1".into();
+    own.descriptions.insert("ja".into(), "J".into());
+    let written = to_eplan_xml(&[own]);
+    assert!(written.contains("P_ARTICLE_DESCR1=\"??_??@K1;de_DE@Schütz;en_US@Contactor;ja_JP@J;\""), "{written}");
+    assert_eq!(from_eplan_xml(&written).unwrap()[0].descriptions.len(), 3);
 }
 
 #[test]

@@ -432,7 +432,7 @@ fn rack_elevation(prj: &Project) -> Table {
                 let Some(it) = e.item(id) else { continue };
                 let units = if n > 1 { format!("{} – {}", first + n - 1, first) } else { first.to_string() };
                 let units = if rear { tr_fmt!("{} (rear)", units) } else { units };
-                let desc = panel::part_by_number(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
+                let desc = openecraft_core::parts::shown_part(prj, &it.part).map(|p| p.description.clone()).unwrap_or_default();
                 t.push(vec![e.name.clone(), units, it.tag.clone(), it.part.clone(), desc, format!("{:.0}", it.d)], None);
             }
             let used: u32 = taken.iter().map(|o| o.1).sum();
@@ -675,7 +675,7 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
         for (i, r) in refs.into_iter().enumerate() {
             let part = r.and_then(|r| openecraft_core::parts::find_part(prj, None, &r.number));
             let number = r.map(|r| if r.count > 1 { format!("{}× {}", r.count, r.number) } else { r.number.clone() }).unwrap_or_default();
-            let part_desc = part.as_ref().map(|p| p.description.clone()).unwrap_or_default();
+            let part_desc = part.as_ref().map(|p| p.description_in(&prj.languages.source).to_string()).unwrap_or_default();
             let mut row = if i == 0 {
                 vec![tag.clone(), name.clone(), ftext.replace('\n', " "), loc_str(prj, loc.page, loc.pos), dev.auxs.len().to_string(), number]
             } else {
@@ -841,20 +841,24 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
     // Totals per currency: prices in different currencies are never added up.
     let mut sums: BTreeMap<String, (f32, bool)> = BTreeMap::new();
     for (i, (part, BomGroup { qty, used: tags, components })) in groups.iter().enumerate() {
-        let pd = openecraft_core::parts::find_part(prj, None, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
+        let pd = openecraft_core::parts::shown_part(prj, part).map(std::borrow::Cow::into_owned).unwrap_or_else(|| Part {
             description: "(part not in project – synchronize parts)".into(),
+            currency: Some(openecraft_core::parts::currency(prj)).filter(|c| !c.is_empty()).unwrap_or(Part::default().currency),
             ..Default::default()
         });
         let total = pd.total_price(*qty);
-        let unknown = unknown_lengths.contains(part);
+        let unknown_length = unknown_lengths.contains(part);
+        // No price in the currency chosen for the project: the sum is not known either.
+        let unpriced = openecraft_core::parts::price_missing(prj, &pd);
+        let unknown = unknown_length || unpriced;
         if total != 0.0 || unknown {
             let s = sums.entry(pd.currency.clone()).or_default();
             // The totals as the lines show them, so that the column adds up to the sum.
             s.0 += (total * 100.0).round() / 100.0;
             s.1 |= unknown;
         }
-        let uncertain = |value: String, zero: bool| if !unknown { value } else if zero { "?".into() } else { format!("{value} + ?") };
-        let unit_price = if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
+        let uncertain = |value: String, zero: bool| if !unknown_length { value } else if zero { "?".into() } else { format!("{value} + ?") };
+        let unit_price = if unpriced { "?".into() } else if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
         let cells = part_cells(&pd);
         t.push(
             [vec![
@@ -867,14 +871,14 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
                 pd.description,
                 tags.join(", "),
                 format!("{unit_price} {}", pd.currency),
-                uncertain(format!("{total:.2}"), *qty == 0.0),
+                if unpriced { "?".into() } else { uncertain(format!("{total:.2}"), *qty == 0.0) },
             ], cells].concat(),
             None,
         );
         // Components of an assembly below it, included in its price.
         let first_cut = components.len() + 1;
         for (k, (sub, n)) in components.iter().enumerate() {
-            let sd = openecraft_core::parts::find_part(prj, None, sub).map(std::borrow::Cow::into_owned).unwrap_or_default();
+            let sd = openecraft_core::parts::shown_part(prj, sub).map(std::borrow::Cow::into_owned).unwrap_or_default();
             let cells = part_cells(&sd);
             t.push(
                 [vec![

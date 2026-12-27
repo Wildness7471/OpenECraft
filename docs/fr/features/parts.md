@@ -143,6 +143,28 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   `<variant>`, avec leurs positions d'accessoires, de sorte que les articles importés se
   relisent tels qu'ils étaient ; une variante dont l'article de base n'est pas dans l'export
   est un `<part>` à part.
+- **Variantes choisies par règle** : la *Règle de variante* d'une variante (onglet *Portail de
+  données*) dit quand elle est celle à prendre, comme expression du langage de format lue sur
+  l'appareil (`device.location = "A1"`). Choisir ou affecter l'article de base à un appareil prend
+  la variante dont la règle s'applique, ou l'article de base si aucune ne s'applique ; quand les
+  règles de plusieurs s'appliquent, la sélection est refusée et les nomme. `select_variants` (ligne
+  de commande / MCP) suit à nouveau les règles après une modification du projet ; une variante sans
+  règle a été choisie à la main et reste. L'article de base et ses variantes avec règle entrent
+  ensemble dans le projet. Colonne CSV `Variant rule`.
+- **Textes par langue** : la description et la remarque peuvent avoir un texte pour chaque langue
+  (onglet *Général*, *Autres langues*). Les rapports, la nomenclature et les exports montrent celui
+  de la langue source du projet, une sortie dans une autre langue celui de sa langue ; sinon la
+  description et la remarque de l'article en tiennent lieu. Les fichiers XML EPLAN et EDZ apportent
+  et gardent toutes leurs langues. Colonnes CSV `Descriptions` et `Notes` (un objet JSON par code
+  de langue).
+- **Prix en plusieurs devises** : outre son prix, un article peut en avoir un pour chaque autre
+  devise, chacun avec sa propre unité de prix (onglet *Prix / divers*, *Autres prix*). Le réglage du
+  projet `project.part_currency` (*Devise des prix des articles* dans les paramètres) choisit celui
+  que montrent les rapports, la nomenclature et les exports ; sans lui, chaque article montre le
+  sien. Les prix ne sont jamais convertis : un article sans prix dans la devise choisie montre `?`,
+  de même que les sommes dont il fait partie. Colonne CSV `Prices` (un objet JSON par devise). En
+  ligne de commande / MCP, `set_part_data` définit les textes, les prix et la règle de variante d'un
+  article du projet.
 - **Données de montage typées** par article (onglet *Montage*) : distances (haut, bas,
   gauche, droite, avant, CEM, espace de service), trous de fixation avec filetage,
   découpes de porte, frontales et de face (plusieurs par article, chacune ronde ou rectangulaire

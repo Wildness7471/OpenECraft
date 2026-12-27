@@ -288,6 +288,8 @@ pub fn translated(prj: &Project, lang: &str) -> Project {
     if lang != prj.languages.source {
         let langs = prj.languages.clone();
         visit(&mut out, &mut |t, _| *t = langs.translate(t, lang));
+        // A part has its own texts per language (roadmap 4.4); one without this language shows that of the source.
+        out.parts.iter_mut().for_each(|p| p.take_language(lang, &langs.source));
     }
     out
 }

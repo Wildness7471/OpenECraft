@@ -452,6 +452,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Průřez {} snese {} A, 
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Křížení na straně {} neodpovídá svým vodičům: potřebuje vodič ve všech čtyřech směrech a žádný připojovací bod v místě
 Cubic metre per hour	Metr krychlový za hodinu
 Cubic metre per second	Metr krychlový za sekundu
+Currency of the part prices	Měna cen artiklů
 Current capacity (A)	Proudová zatížitelnost (A)
 Current consumption	Odběr proudu
 Current of the mains and delta contactor	Proud síťového a trojúhelníkového stykače

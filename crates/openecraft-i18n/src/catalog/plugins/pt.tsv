@@ -1771,6 +1771,7 @@ z of the foot of the rod in the floor plan of the building, mm	z do pé da haste
 {} has no enclosure bayed to its right side	{} não tem gabinete acoplado ao seu lado direito
 {} has no enclosure system; give one	{} não tem sistema de gabinete; informe um
 {} has no mounting plane {}	{} não tem nenhum plano de montagem {}
+{} has no price in {}	{} não tem preço em {}
 {} has no window to the sky	{} não tem janela para o céu
 {} is a built-in frame; give the frame a new name	{} é uma moldura integrada; dê um novo nome à moldura
 {} is a built-in title block; give the title block a new name	{} é um selo integrado; dê um novo nome ao selo

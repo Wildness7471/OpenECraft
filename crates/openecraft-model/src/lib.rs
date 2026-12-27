@@ -44,4 +44,5 @@ pub mod text;
 pub mod text_sizes;
 pub mod translation;
 pub mod us;
+pub mod variant_rules;
 pub mod working_copy;

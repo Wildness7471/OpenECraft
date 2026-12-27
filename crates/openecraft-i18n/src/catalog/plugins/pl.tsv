@@ -1774,6 +1774,7 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {} has no enclosure bayed to its right side	{} nie ma obudowy szeregowanej z prawej strony
 {} has no enclosure system; give one	{} nie ma systemu obudów; podaj go
 {} has no mounting plane {}	{} nie ma płaszczyzny montażowej {}
+{} has no price in {}	{} nie ma ceny w {}
 {} has no window to the sky	{} nie ma okna skierowanego na niebo
 {} is a built-in frame; give the frame a new name	{} jest ramką wbudowaną; nadaj ramce nową nazwę
 {} is a built-in title block; give the title block a new name	{} jest wbudowaną tabliczką rysunkową; nadaj tabliczce nową nazwę

@@ -451,6 +451,7 @@ Cross-section {} carries {} A, less than the {} A of {}	Сечение {} выд
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Пересечение на странице {} не соответствует своим проводам: нужен провод во всех четырёх направлениях и никакой точки подключения там
 Cubic metre per hour	Кубический метр в час
 Cubic metre per second	Кубический метр в секунду
+Currency of the part prices	Валюта цен изделий
 Current capacity (A)	Допустимый ток (A)
 Current consumption	Потребляемый ток
 Current of the mains and delta contactor	Ток сетевого контактора и контактора треугольника

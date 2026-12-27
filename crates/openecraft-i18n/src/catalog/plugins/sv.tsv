@@ -1771,6 +1771,7 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammanbyggd på sin högra sida
 {} has no enclosure system; give one	{} har inget kapslingssystem; ange ett
 {} has no mounting plane {}	{} har inget monteringsplan {}
+{} has no price in {}	{} har inget pris i {}
 {} has no window to the sky	{} har inget fönster mot himlen
 {} is a built-in frame; give the frame a new name	{} är en inbyggd ram; ge ramen ett nytt namn
 {} is a built-in title block; give the title block a new name	{} är en inbyggd namnruta; ge namnrutan ett nytt namn

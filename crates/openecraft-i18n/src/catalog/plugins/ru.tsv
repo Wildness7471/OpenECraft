@@ -1770,6 +1770,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} has no enclosure bayed to its right side	К {} справа не пристыкован ни один шкаф
 {} has no enclosure system; give one	У {} нет системы корпусов; укажите её
 {} has no mounting plane {}	У {} нет монтажной плоскости {}
+{} has no price in {}	{} не имеет цены в {}
 {} has no window to the sky	У {} нет окна на небо
 {} is a built-in frame; give the frame a new name	{} – встроенная рамка; задайте рамке новое имя
 {} is a built-in title block; give the title block a new name	{} — встроенная основная надпись; дайте надписи новое имя

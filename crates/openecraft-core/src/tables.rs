@@ -393,7 +393,8 @@ pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Conne
             }
         }
         TableKind::Parts => {
-            for part in &prj.parts {
+            for stored in &prj.parts {
+                let part = crate::parts::shown(prj, std::borrow::Cow::Borrowed(stored));
                 let used = prj.devices.values().filter(|d| d.parts.iter().any(|r| r.number == part.number)).count();
                 out.push(Row {
                     key: part.number.clone(),
@@ -768,16 +769,23 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             return Ok(if column == 0 { set_text(&mut pg.name, value) } else { set_text(&mut pg.description, value) });
         }
         TableKind::Parts => {
-            let Some(part) = prj.parts.iter_mut().find(|p| p.number == key) else { return Err(tr_fmt!("No part {}", key)) };
+            let (lang, currency) = (prj.languages.source.clone(), crate::parts::currency(prj));
+            let Some(part) = crate::parts::part_to_edit(prj, key) else { return Err(tr_fmt!("No part {}", key)) };
             return Ok(match column {
-                1 => set_text(&mut part.description, value),
+                // In the language and the currency the table shows (roadmap 4.4).
+                1 => {
+                    let changed = part.description_in(&lang) != value;
+                    part.set_description_in(&lang, value);
+                    changed
+                }
                 2 => set_text(&mut part.manufacturer, value),
                 3 => set_text(&mut part.supplier, value),
                 4 => set_text(&mut part.order_number, value),
                 5 => {
                     let v = number(value)?;
-                    let changed = (part.price - v).abs() > f32::EPSILON;
-                    part.price = v;
+                    let currency = if currency.is_empty() { part.currency.clone() } else { currency };
+                    let changed = (part.price_in(&currency).unwrap_or_default().price - v).abs() > f32::EPSILON;
+                    part.set_price_in(&currency, v);
                     changed
                 }
                 // Rated voltage and current as the sizing reads them ("400 V AC", "16 A").
