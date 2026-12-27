@@ -727,7 +727,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
     ("object_history", &["compare", "engine", "fsys", "model", "revision", "store"]),
     ("merge_check", &["allocation", "engine", "model", "netlist", "ops", "placements", "storage", "store", "structure", "wirenum"]),
-    ("projects", &["archive", "fsys", "index", "issue", "model", "properties", "storage", "store", "verify"]),
+    ("projects", &["archive", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
     ("project_wizard", &["geom", "grid", "model", "panel", "parts", "potentials", "sample", "sections", "sizing", "structure"]),
@@ -2165,4 +2165,93 @@ fn the_guard_of_switched_off_content_finds_every_way_to_it() {
     for code in ["let switched_off = command.is_none();", "if switched_off {", "self.switched_off_hint()", "prj.pages.iter()"] {
         assert!(!reads_switched_off(code), "{code}");
     }
+}
+
+/// Releases and safety sign-offs stay with a person because every way of changing a project asks one gate
+/// (`openecraft_core::signoff`). A new caller that puts steps or states into a project belongs here, with how many of its
+/// calls there are and how it asks the gate or why it need not.
+#[test]
+fn every_way_of_changing_a_project_asks_the_gate_of_the_sign_offs() {
+    const WAYS: [(&str, usize, &str); 10] = [
+        ("cli/src/session.rs", 5, "edit_typed asks `settle_step`; the others take what the files or the journal of the project say, its working copy or its ID"),
+        ("cli/src/session/hosting.rs", 2, "a step of another program of this computer, which asked the gate before it sent it; what the journal and the files hold"),
+        ("crates/openecraft-api/src/host.rs", 2, "a command and a batch ask `settle_step`"),
+        ("crates/openecraft-model/src/engine.rs", 1, "the engine itself"),
+        ("crates/openecraft-model/src/history.rs", 3, "the undo history itself"),
+        ("crates/openecraft-remote/src/remote.rs", 3, "states of the project server, whose steps asked the gate where they were made"),
+        ("crates/openecraft-session/src/session.rs", 9, "commit_checked asks `settle_step`; the pages of report blocks follow a step; the others take what the files or a server say, the working copy or the ID"),
+        ("crates/openecraft-session/src/session/local.rs", 3, "states of the program that has the project open, whose steps asked the gate where they were made"),
+        ("openecraft/src/app/files.rs", 1, "the files of the project another program changed"),
+        ("openecraft/src/app/remote_ui.rs", 1, "the next object ID of the project server"),
+    ];
+    let mut found: std::collections::BTreeMap<String, usize> = Default::default();
+    for p in all_rust_files().into_iter().filter(|p| !is_test_file(p)) {
+        let n = std::fs::read_to_string(&p).unwrap().lines().filter(|l| changes_a_project(&code_of(l))).count();
+        if n > 0 {
+            found.insert(display(&p), n);
+        }
+    }
+    let listed: std::collections::BTreeMap<String, usize> = WAYS.iter().map(|(file, n, _)| (file.to_string(), *n)).collect();
+    assert_eq!(found, listed, "a way of changing a project asks `openecraft_core::signoff::settle_step` before its step is made and is listed here, with the number of its calls and the reason");
+}
+
+/// Whether a line of code puts a step or a state into a project and its undo history.
+fn changes_a_project(code: &str) -> bool {
+    const CALLS: [&str; 9] = [".track_ops(", ".try_track_ops(", "history.rebase(", "h.rebase(", "self.rebase(", ".rebase_over(", "ession.sync(", ".sync_others(", "ession.take_over("];
+    CALLS.iter().any(|c| code.contains(c)) || code.contains("self.sync(all)") || code.contains("self.sync(|_|")
+}
+
+#[test]
+fn the_guard_of_the_sign_offs_finds_the_calls() {
+    for code in ["h.track_ops(&next, ops, command)", "self.history.try_track_ops(&self.prj, ops, command)", "session.sync(|p| p.clone());", "history.rebase_over(prj, &after, &after, None);"] {
+        assert!(changes_a_project(code), "{code}");
+    }
+    for code in ["label.rebase(&w, target.a, target.b);", "nets.sync(&prj);", "pub fn track_ops(&mut self)"] {
+        assert!(!changes_a_project(code), "{code}");
+    }
+}
+
+/// What a program writes into a project file or a setting beside the steps of a session: each place says why no sign-off is
+/// completed there. A new one compares the project before and after (`signoff::settle_file`).
+#[test]
+fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
+    const PLACES: [(&str, usize, &str); 20] = [
+        ("cli/src/session.rs", 4, "the open project saved as it is: its steps asked the gate, and `may_replace` which file an agent may write over"),
+        ("cli/src/session/hosting.rs", 1, "a file of the tests"),
+        ("cli/src/tools.rs", 1, "`write_output`: the output of tools, never over a project"),
+        ("cli/src/tools/collected_files.rs", 1, "a new file, never over one that exists"),
+        ("cli/src/tools/config.rs", 1, "a setting of the computer; the name a person signs with is refused (`signoff::persons_setting`)"),
+        ("cli/src/tools/files.rs", 5, "damaged files of a folder from its own backup and history, for an agent only as last saved; the schemas of the files"),
+        ("cli/src/tools/library.rs", 1, "the file of a symbol in a library folder"),
+        ("cli/src/tools/management.rs", 15, "batch_project_properties asks `settle_file`; merge_project_file is refused to agents; the others write a project as it is, copied, converted or reorganized, or the part taken out of it, an agent to a new file only"),
+        ("cli/src/tools/reports.rs", 1, "output_reports asks `settle_file`"),
+        ("cli/src/tools/sheets.rs", 2, "a title block, through `write_output`"),
+        ("cli/src/tools/vault.rs", 2, "a file of the vault, for an agent a new one only; the open project sent to the vault as it is"),
+        ("cli/src/tools/workspaces.rs", 7, "the window layouts, never over a project"),
+        ("crates/openecraft-api/src/builtin/routing/hand_laid.rs", 1, "a file of the tests"),
+        ("crates/openecraft-api/src/install.rs", 2, "the files of a plugin"),
+        ("crates/openecraft-assistant/src/program.rs", 1, "the settings of an agent program"),
+        ("crates/openecraft-git/src/conflicts.rs", 3, "the side a person chose for a file in conflict, in the Git pane"),
+        ("crates/openecraft-git/src/merge_check.rs", 1, "compares two states, writes nothing"),
+        ("crates/openecraft-git/src/run.rs", 1, "the input of git in a scratch folder"),
+        ("crates/openecraft-git/src/setup.rs", 1, "the hook of a repository"),
+        ("crates/openecraft-git/src/sync.rs", 1, "a scratch copy of the index of git"),
+    ];
+    let mut found: std::collections::BTreeMap<String, usize> = Default::default();
+    for dir in ["cli/src", "crates/openecraft-api/src", "crates/openecraft-assistant/src", "crates/openecraft-git/src"] {
+        for p in rust_files(&root().join(dir)).into_iter().filter(|p| !is_test_file(p) && !p.ends_with("testing.rs") && !p.ends_with("stand_in.rs")) {
+            let n = std::fs::read_to_string(&p).unwrap().lines().filter(|l| writes_a_project_file(&code_of(l))).count();
+            if n > 0 {
+                found.insert(display(&p), n);
+            }
+        }
+    }
+    let listed: std::collections::BTreeMap<String, usize> = PLACES.iter().map(|(file, n, _)| (file.to_string(), *n)).collect();
+    assert_eq!(found, listed, "a program that writes a project file asks `openecraft_core::signoff::settle_file` with the project before and after, or is listed here with the reason");
+}
+
+/// Whether a line of code writes a project file, or makes its content, or writes a setting of the computer.
+fn writes_a_project_file(code: &str) -> bool {
+    const CALLS: [&str; 16] = ["fs::write(", " write(", "write_atomic(", "save_file(", "FolderStore::create", "FolderStore::save_to(", ".checked_json()", "write_copy(", "copy_into(", "layout::reorganize(", "merge_file(", "repair::plan(", ".apply_on_disk(", ".apply_to_file(", "output_to_file(", "places::set_setting_level("];
+    !code.contains("fn ") && CALLS.iter().any(|c| code.contains(c))
 }

@@ -526,7 +526,7 @@ fn detach(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn file(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (id, path) = (a.req("id"), a.req("path"));
     let data = s.server.file(id)?;
-    std::fs::write(path, &data).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    super::write_output(path, &data)?;
     Ok(json!({ "path": path, "bytes": data.len() }))
 }
 
@@ -1262,7 +1262,7 @@ fn export(s: &mut Session, a: &Args) -> Result<Value, String> {
     };
     match a.str("path") {
         Some(path) => {
-            std::fs::write(path, &csv).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+            super::write_output(path, &csv)?;
             Ok(json!({ "path": path, "bytes": csv.len() }))
         }
         None => Ok(Value::String(csv)),

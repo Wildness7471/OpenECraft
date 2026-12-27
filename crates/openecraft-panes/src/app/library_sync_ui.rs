@@ -41,6 +41,8 @@ pub struct SyncDialog {
     pub update_placements: bool,
     /// The row whose diff is shown, with its fields ([`library_sync::item_diff`]; none: not at hand).
     pub shown: Option<(String, Option<Vec<Field>>)>,
+    /// Its items are taken without asking ([`follow`]).
+    unasked: bool,
 }
 
 impl SyncDialog {
@@ -60,7 +62,7 @@ impl SyncDialog {
         let mut plan = library_sync::plan(&ours, &theirs);
         library_sync::ask_for_used(&session.prj, &ours, &theirs, &mut plan, &standards::moved);
         let chosen = plan.rows.iter().filter(|r| r.case.takeable()).map(|r| (r.name(), proposed(r))).collect();
-        let mut dialog = SyncDialog { fs, folder, source, plan, ours, theirs, chosen, made: writes(session), update_placements: true, shown: None };
+        let mut dialog = SyncDialog { fs, folder, source, plan, ours, theirs, chosen, made: writes(session), update_placements: true, shown: None, unasked: false };
         let first = dialog.rows().find(|r| r.case == Case::SourceNewer).map(Row::name);
         dialog.show(first.as_deref());
         dialog
@@ -163,10 +165,18 @@ impl SyncDialog {
         if in_folder {
             session.note_sync(notes);
         }
-        if let Err(e) = super::edit_copy(session, openecraft_api::builtin::library::SYNC.name, |prj| {
-            *prj = next;
-            Ok(())
-        }) {
+        let command = openecraft_api::builtin::library::SYNC.name;
+        let taken = if self.unasked {
+            // Nobody chose these items: not a person's step (`signoff::Way::Files`).
+            let ops = openecraft_core::engine::diff(&session.prj, &next).into_iter().map(openecraft_core::engine::Op::Typed).collect();
+            session.edit_ops(openecraft_core::engine::Origin::Import, command, ops).map_err(|e| e.to_string())
+        } else {
+            super::edit_copy(session, command, |prj| {
+                *prj = next;
+                Ok(())
+            })
+        };
+        if let Err(e) = taken {
             if in_folder {
                 session.note_sync(Vec::new());
             }
@@ -189,7 +199,9 @@ pub fn follow(fs: Fs, session: &mut Session, source: &Path, standard: &str) -> R
             *c = r.followed();
         }
     }
+    d.unasked = true;
     let n = d.apply(session)?;
+    d.unasked = false;
     if n == 0 {
         d.reset();
         return Ok((0, d));

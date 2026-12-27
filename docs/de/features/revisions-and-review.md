@@ -52,6 +52,49 @@ anderen Grund gesperrt und werden so nie entsperrt. In der Befehlszeile und in M
 Befehl, der das Projekt ändert, den Parameter `start_revision` für dieses Ja; ohne ihn nennt die
 Ablehnung die Seiten und den Parameter.
 
+## Programme und KI-Agenten
+
+Freigaben und sicherheitsrelevante Abnahmen bleiben einer Person vorbehalten. Ein Skript, ein Plugin oder ein KI-Agent
+bereitet sie vor und wird abgelehnt, wenn ein Schritt eine abschließen würde, gleich mit welchem Befehl:
+
+- eine Revision freigeben, eine freigegebene ändern oder löschen, Genehmigungen und Genehmiger;
+- eine Meldung einer Sicherheitsprüfung akzeptieren (Sicherheitsfunktionen, Kurzschluss, Bemessungswerte der
+  Sammelschienen und der Schaltgerätekombination);
+- Prüfer, die Antworten OK und Nicht OK, die Grenzwerte und die Unterschrift des Prüfprotokolls sowie jede Änderung
+  eines unterschriebenen Protokolls;
+- einen Schutz aufheben und freigegebene Seiten entsperren, ohne die nächste Revision zu starten;
+- Messwerte, für die ein Prüfer einsteht, und wer eine Seite oder das Projekt im Schriftfeld genehmigt hat;
+- einen Zweig übernehmen, der etwas davon mitbringt.
+
+Ein Programm kann die nächste Revision als Entwurf starten, wenn eine freigegeben ist, Messwerte eintragen und eine Änderung der
+Prüfeinstellungen oder das Akzeptieren einer Meldung mit `suggest_check_change` vorschlagen. Eine Person bestätigt oder verwirft
+den Vorschlag in den *Prüfeinstellungen*.
+
+*Prüfeinstellungen › Programme und KI-Agenten* legt fest, was Programme an den Prüfeinstellungen ändern dürfen: alles (der
+Standard), für die Sicherheitsprüfungen, einen niedrigeren geforderten Performance Level oder eine entfernte Sicherheitsfunktion und die Regelsätze nur
+Vorschläge, oder nur Vorschläge. Senkt ein Programm einen solchen Level, zählen die akzeptierten Meldungen dieser Sicherheitsfunktion wieder. Ein Programm kann diese Einstellung nicht
+ändern. Jede Änderung eines Programms wird mit Datum, Programm und vorherigem Wert aufgezeichnet; der Bereich *Revisionen* listet die
+seit der letzten Freigabe neben der Schaltfläche zum Freigeben auf und zeigt immer die geltende Einstellung. Sie wird im Projekt gespeichert; eine ältere
+Version von OpenECraft, die das Projekt speichert, setzt sie auf den Standard zurück.
+
+Vor einer Freigabe sieht eine Person, welche Sicherheitsprüfungen jetzt ausgeschaltet oder herabgestuft sind, mit der Zahl ihrer
+Meldungen, gleich wer sie wann geändert hat: im Bereich *Revisionen*, in der Frage, die die nächste Revision startet, und in der
+Frage am Terminal. Eine ausgeschaltete Prüfung bleibt nach der Freigabe ausgeschaltet und wird vor der nächsten wieder genannt.
+
+Die Einstellung gilt nicht für die Daten, mit denen die Sicherheitsprüfungen arbeiten: die Einspeisung, die Kanäle einer
+Sicherheitsfunktion, die angegebenen Bemessungswerte eines Schaltschranks. Ein Programm darf sie immer eintragen; jede Änderung
+wird aufgezeichnet und mit den anderen aufgelistet. Änderungen der Artikeldaten (etwa des Schaltvermögens) werden nicht aufgezeichnet. Ergibt das Projekt später andere Ergebnisse oder Grenzwerte als bei der
+Unterschrift eines Prüfprotokolls, zeigt das Protokoll die Unterschrift als *Veraltet*.
+
+Bevor ein Zweig zusammengeführt wird, listet der Bereich *Projektzweige* die Freigaben und Abnahmen auf, die er mitbringt, mit Namen und
+Datum. Welches Programm sie geschrieben hat, ist nicht erkennbar. Über MCP überschreibt ein Agent auch kein anderes vorhandenes Projekt und repariert einen Projektordner nur mit Dateien im zuletzt gespeicherten Stand: Eine frühere Kopie würde zurückbringen, was eine Person seitdem geändert hat. Ein KI-Agent mit einer Shell kann git oder `merge_project_file` selbst ausführen; die Ablehnung gilt nur für MCP. Ein Prüfschema, dessen Datei ein anderes Programm ändert, wird bei
+geöffnetem Projekt übernommen und aufgezeichnet; eines, das bei geschlossenem Projekt geändert wurde, nennt der Bereich *Revisionen*.
+Eine Masterbibliothek, der das Projekt folgt, wird ebenso aufgezeichnet.
+
+Eine Bearbeitung im Editor gilt als die einer Person, außer ein Plugin oder ein gespeichertes Skript hat sie gemacht. Die
+Frage am Terminal schützt vor Versehen und gewöhnlichen Agenten, nicht vor jemandem mit einem eigenen Terminal. Das Programm
+erkennt auch nicht, wer die Maus steuert oder eine Projektdatei außerhalb geändert hat.
+
 ## Freigabeablauf
 
 Sind Genehmiger festgelegt (*Projektdaten › Revisionen… ›

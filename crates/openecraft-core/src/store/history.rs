@@ -802,6 +802,17 @@ impl LibraryHistory {
     }
 }
 
+/// The check schemes of `prj` in the project folder `dir` that no line of its history knows as they are: written by another
+/// program. `unsaved`: the folder lacks changes of the project, so that nothing is told.
+pub fn schemes_changed_outside(fs: &dyn FileSystem, dir: &Path, prj: &crate::model::Project, unsaved: bool) -> Vec<String> {
+    if prj.check_settings.schemes.is_empty() && prj.standards.libraries.values().all(|l| l.check_scheme.is_empty()) {
+        return Vec::new();
+    }
+    let history = LibraryHistory { unsaved, ..library(fs, dir) };
+    let Ok(items) = crate::storage::library::items(prj) else { return Vec::new() };
+    items.items.iter().filter(|i| i.kind == "check_scheme" && history.of(i).outside).map(|i| i.key.clone()).collect()
+}
+
 /// Reads the library entries of every segment of the history of the folder `dir`,
 /// de-duplicated by (`copy`, `seq`) and item, the revisions of each item in their order ([`order`]).
 /// A line that does not read is counted in [`LibraryHistory::damaged`], one of a newer

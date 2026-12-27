@@ -40,6 +40,8 @@ mod drawn;
 pub use drawn::{hold_drawings, Adopted, FolderGraphics};
 
 pub const EXT: &str = "oecproj";
+/// The names at the top of a project folder and of a split project that hold the project; everything else there is the user's.
+pub const OWN: [&str; 17] = [INDEX_FILE, "pages", "data", DOCUMENTS, "files", MODELS, LIBRARY, snapshots::DIR, "history", "journal", "index", ".cache", ".save", ".session", BACKUP, ".gitattributes", ".gitignore"];
 pub(crate) const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
 /// What the name of the manifest ends with while a Save as writes its folder.

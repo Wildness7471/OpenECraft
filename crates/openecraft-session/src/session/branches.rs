@@ -390,6 +390,14 @@ impl Session {
         Ok(true)
     }
 
+    /// The releases and sign-offs a merge of the branch `name` would bring, with who made them; none when it stops on
+    /// conflicts, which come first.
+    pub fn merge_brings(&self, name: &str, take: &BTreeMap<String, Side>) -> Vec<String> {
+        let Ok(merged) = self.read_branch(name).map_err(|_| ()).and_then(|b| b.merge(&self.prj.project, take).map_err(|_| ())) else { return Vec::new() };
+        let ops: Vec<_> = openecraft_core::engine::diff(&self.prj, &merged).into_iter().map(openecraft_core::engine::Op::Typed).collect();
+        openecraft_core::signoff::brought(&self.prj, &merged, &ops)
+    }
+
     /// Merges the branch `name` into the project as one undo step. Conflicts refuse it unless `take` names a side for
     /// every file with conflicts; a branch merged before is refused unless `again` (also after an undo of the merge).
     pub fn merge_branch(&mut self, name: &str, take: &BTreeMap<String, Side>, again: bool) -> Result<(), Vec<Conflict>> {

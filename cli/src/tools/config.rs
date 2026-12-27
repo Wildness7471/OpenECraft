@@ -145,12 +145,17 @@ pub static TOOLS: &[Tool] = &[
 
 fn export_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
-    std::fs::write(path, openecraft_core::settings_scheme::export(s.project()?)).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    super::write_output(path, openecraft_core::settings_scheme::export(s.project()?))?;
     Ok(json!({ "path": path }))
 }
 
 fn set_setting_level(s: &mut Session, a: &Args) -> Result<Value, String> {
     let level = openecraft_core::settings::SettingLevel::parse(a.req("level"))?;
+    // The name a person signs with is theirs to set.
+    let person = s.origin == openecraft_core::engine::Origin::Cli && s.plugins.ask_sign_off.is_some();
+    if openecraft_core::signoff::persons_setting(a.req("key")) && !person {
+        return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("The name of the person of this computer, who signs with it, is set by that person: in the settings of the editor or at a terminal").to_string()));
+    }
     let path = openecraft_client::places::set_setting_level(level, a.req("key"), a.req("value"))?;
     s.follow_undo_steps();
     s.follow_author();
@@ -185,7 +190,7 @@ fn import_plot_styles(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 fn export_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
-    std::fs::write(path, openecraft_core::checks::scheme_json(s.project()?)).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    super::write_output(path, openecraft_core::checks::scheme_json(s.project()?))?;
     Ok(json!({ "path": path }))
 }
 
@@ -229,7 +234,7 @@ fn read_library(path: &str) -> Result<MacroLibrary, String> {
 
 fn write_library(path: &str, lib: &MacroLibrary) -> Result<(), String> {
     let json = serde_json::to_string_pretty(lib).unwrap_or_default();
-    std::fs::write(path, json).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))
+    super::write_output(path, json)
 }
 
 fn kind_name(m: &Macro) -> &'static str {

@@ -778,6 +778,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nomme sont déverrouillées) et la commande s'exécute de nouveau, en une étape d'annulation. Sans
   lui, la commande est refusée avec les noms des pages et le paramètre. Les pages qu'un sous-projet
   détient ne sont jamais déverrouillées.
+- Les diffusions et les validations de sécurité reviennent à une personne ([programmes et agents IA](features/revisions-and-review.md#programmes-et-agents-ia)).
+  Dans un terminal, la ligne de commande montre ce que la commande achèverait et ne l'exécute qu'après la saisie de `yes` ; une signature et un message accepté portent le nom de vos paramètres, quoi que disent les arguments, tandis qu'un vérificateur ou un testeur reste tel qu'indiqué. Sans
+  terminal (un script, un tube, une exécution planifiée) et dans MCP, la commande est refusée avec le type d'erreur `refused`. Cela vaut
+  aussi pour `start_revision` dans un projet sans révision diffusée, qui en diffuserait d'abord une.
 - Les paramètres renommés depuis des versions antérieures sont encore acceptés sous leurs
   anciens noms : `rename_device` `old` / `new` (désormais `tag` / `new_tag`), `rename` de
   `set_potential`, `set_fluid_group` et `set_pct_loop` (désormais `new_name`),

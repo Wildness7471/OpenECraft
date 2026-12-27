@@ -57,6 +57,9 @@ pub fn as_template(prj: &Project) -> Project {
     t.preplanning.segments.clear();
     t.subprojects = Default::default();
     t.check_settings.accepted.clear();
+    t.check_settings.suggestions.clear();
+    // The record is of the project it was made in; a safety check that is off is shown with every release.
+    t.check_settings.agent_changes.clear();
     for pg in t.pages.iter_mut().filter(|pg| pg.locked) {
         pg.locked = false;
     }

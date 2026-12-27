@@ -6,6 +6,7 @@ use crate::session::{Session, Upgrade};
 use crate::{args, mcp, parts_server, tools, vault};
 use openecraft_i18n::{tr, tr_fmt, Lang};
 use serde_json::json;
+use std::io::IsTerminal;
 
 /// Tools that only make sense in an MCP session, which keeps the project in memory.
 const SESSION_ONLY: [&str; 2] = ["undo", "redo"];
@@ -44,6 +45,10 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     trust(&inv.options, |k| std::env::var(k).ok())?;
     let mut session = Session::new(parts_server::Server::from_options(&inv.options));
     session.vault = vault::Vault::from_env();
+    // The MCP server talks on these streams, and an agent is never asked for a sign-off.
+    if command != "mcp" && std::io::stdin().is_terminal() && std::io::stderr().is_terminal() {
+        session.plugins.ask_sign_off = Some(ask_sign_off);
+    }
     session.plugins_dir = openecraft_client::places::plugins_dir();
     session.plugin_folders = openecraft_api::env_dirs();
     session.trusted_plugins = openecraft_client::places::trusted_plugins_file();
@@ -162,6 +167,18 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             })
         }
     }
+}
+
+/// Asks at the terminal whether the person completes what the command would complete (`openecraft_core::signoff`).
+fn ask_sign_off(reason: &str) -> bool {
+    eprintln!("{reason}\n{}", tr("Are you a person and do you want to do this yourself now? Type yes:"));
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line).is_ok() && confirms(&line)
+}
+
+/// The whole word: no key pressed by mistake signs anything.
+fn confirms(line: &str) -> bool {
+    line.trim().eq_ignore_ascii_case("yes")
 }
 
 /// `plugin install <source>` and the like: the words after `plugin` as the tool `plugin_install` and its first parameter.

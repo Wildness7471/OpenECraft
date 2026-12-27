@@ -807,6 +807,7 @@ fn protected_pages_functions_and_devices_refuse_changes_until_their_protection_i
     let (p, prj) = crate::builtin::step_testing::setup();
     let mut work = prj.clone();
     let mut h = openecraft_core::history::History::new(&work);
+    h.program.person = "Kim".into();
     let go = |work: &mut Project, h: &mut openecraft_core::history::History, name: &str, args: Value| {
         p.run_txn(p.command(name).unwrap(), h, work, openecraft_core::engine::Origin::Cli, true, args.as_object().unwrap())
     };

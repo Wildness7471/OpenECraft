@@ -379,6 +379,7 @@ An input or output stays as it is set until it is let go, also with a click on i
 An interruption point can have its own in its property Cross reference text	Ein Unterbrechungspunkt kann einen eigenen in seiner Eigenschaft Querverweistext haben	Un point d'interruption peut avoir le sien dans sa propriété Texte du renvoi	Un punto de interrupción puede tener el suyo en su propiedad Texto de la referencia cruzada
 An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Ein Element kommt aus der ersten Norm, die es hat, bis hinunter zu General. Ziehen Sie eine Norm, um die Liste umzuordnen.	Un élément vient de la première norme qui le contient, jusqu'à General. Faites glisser une norme pour réordonner la liste.	Un elemento se toma de la primera norma que lo tiene, hasta General. Arrastre una norma para reordenar la lista.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Eine alte Zeichnung als Grafik auf einer neuen Schaltplanseite (Linien, Bögen, Texte, Blöcke)	Un ancien dessin comme graphique sur une nouvelle page de schéma (lignes, arcs, textes, blocs)	Un dibujo antiguo como gráfico en una nueva página de esquema (líneas, arcos, textos, bloques)
+An older version of OpenECraft that saved the project resets this to the default	Eine ältere Version von OpenECraft, die das Projekt gespeichert hat, setzt dies auf den Standard zurück	Une version plus ancienne d'OpenECraft qui a enregistré le projet remet ce réglage à sa valeur par défaut	Una versión anterior de OpenECraft que guardó el proyecto restablece esto al valor predeterminado
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Ein offener Elektro-CAE-Editor im Sinne von EPLAN Electric P8.	Un éditeur CAO électrique ouvert dans l'esprit d'EPLAN Electric P8.	Un editor CAE eléctrico abierto al estilo de EPLAN Electric P8.
 Analysing the project	Das Projekt wird analysiert	Analyse du projet	Analizando el proyecto
 Anew at every corner	An jeder Ecke neu	À nouveau à chaque coin	De nuevo en cada esquina
@@ -631,6 +632,8 @@ Centre on horizontal axis	Auf waagerechter Achse zentrieren	Centrer selon un axe
 Centre on vertical axis	Auf senkrechter Achse zentrieren	Centrer selon un axe vertical	Centrar en el eje vertical
 Centred docked texts	Zentrierte angedockte Texte	Textes ancrés centrés	Textos acoplados centrados
 Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
+Change everything; each change is recorded	Alles ändern; jede Änderung wird aufgezeichnet	Tout modifier ; chaque modification est enregistrée	Cambiar todo; cada cambio queda registrado
+Change nothing, only suggest	Nichts ändern, nur vorschlagen	Ne rien modifier, seulement proposer	No cambiar nada, solo proponer
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
 Change requests	Änderungsanträge	Demandes de modification	Solicitudes de cambio
@@ -651,6 +654,7 @@ Changed since wired: was {} · {} · {}	Seit dem Verdrahten geändert: war {} ·
 Changes	Änderungen	Modifications	Cambios
 Changes and review	Änderungen und Prüfung	Modifications et revue	Cambios y revisión
 Changes in the history: {}	Änderungen im Verlauf: {}	Modifications dans l'historique : {}	Cambios en el historial: {}
+Changes made by programs ({})	Änderungen durch Programme ({})	Modifications faites par des programmes ({})	Cambios hechos por programas ({})
 Changes not saved on the project server yet	Änderungen noch nicht auf dem Projektserver gespeichert	Modifications pas encore enregistrées sur le serveur de projets	Cambios aún no guardados en el servidor de proyectos
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Änderungen noch nicht auf dem Projektserver gespeichert: Abgeschlossene Änderungen werden innerhalb von {} s automatisch gespeichert	Modifications pas encore enregistrées sur le serveur de projets : les modifications terminées sont enregistrées automatiquement dans les {} s	Cambios aún no guardados en el servidor de proyectos: los cambios terminados se guardan automáticamente en un plazo de {} s
 Changes not saved on the project server: save them when the server answers again.	Änderungen nicht auf dem Projektserver gespeichert: Speichern Sie sie, sobald der Server wieder antwortet.	Modifications non enregistrées sur le serveur de projets : enregistrez-les lorsque le serveur répond à nouveau.	Cambios no guardados en el servidor de proyectos: guárdelos cuando el servidor vuelva a responder.
@@ -685,6 +689,7 @@ Check only the accepted messages	Nur die akzeptierten Meldungen prüfen	Vérifie
 Check part of the project	Teil des Projekts prüfen	Vérifier une partie du projet	Comprobar parte del proyecto
 Check scheme (JSON)	Prüfschema (JSON)	Schéma de vérification (JSON)	Esquema de comprobación (JSON)
 Check scheme taken over	Prüfschema übernommen	Schéma de vérification repris	Esquema de comprobación aplicado
+Check settings changed by programs and AI agents since the last release: {}	Seit der letzten Freigabe von Programmen und KI-Agenten geänderte Prüfeinstellungen: {}	Réglages de vérification modifiés par des programmes et des agents IA depuis la dernière diffusion : {}	Ajustes de comprobación cambiados por programas y agentes de IA desde la última liberación: {}
 Check settings: checks, message levels, accepted messages	Prüfeinstellungen: Prüfungen, Meldungsstufen, akzeptierte Meldungen	Réglages de vérification : vérifications, niveaux des messages, messages acceptés	Ajustes de comprobación: comprobaciones, niveles de mensajes, mensajes aceptados
 Check settings…	Prüfeinstellungen…	Réglages de vérification…	Ajustes de comprobación…
 Check shown	Angezeigte anhaken	Cocher les affichés	Marcar los mostrados
@@ -947,6 +952,7 @@ Concrete base	Betonsockel	Socle béton	Base de hormigón
 Condition (OPTION=value & …)	Bedingung (OPTION=Wert & …)	Condition (OPTION=valeur & …)	Condición (OPCIÓN=valor & …)
 Conductive frame	Leitfähiges Gestell	Bâti conducteur	Bastidor conductor
 Conductors in the colours of IEC 60445	Leiter in den Farben nach IEC 60445	Conducteurs aux couleurs de la CEI 60445	Conductores en los colores de IEC 60445
+Confirm the suggestion	Vorschlag bestätigen	Confirmer la proposition	Confirmar la propuesta
 Conflicts	Konflikte	Conflits	Conflictos
 Conflicts of the operation journal	Konflikte des Operationsjournals	Conflits du journal des transactions	Conflictos del diario de operaciones
 Conflicts without a side: {}	Konflikte ohne gewählte Seite: {}	Conflits sans côté choisi : {}	Conflictos sin lado elegido: {}
@@ -1052,6 +1058,7 @@ Could not save the sign-in preference on this device.	Anmeldeeinstellung konnte 
 Counted as 0 kg, no part: {}	Mit 0 kg gezählt, ohne Artikel: {}	Comptés pour 0 kg, sans article : {}	Contados como 0 kg, sin artículo: {}
 Counted as 0 kg, no weight: {}	Mit 0 kg gezählt, ohne Gewicht: {}	Comptées pour 0 kg, sans poids : {}	Contadas como 0 kg, sin peso: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
+Counting the findings of the safety checks	Meldungen der Sicherheitsprüfungen werden gezählt	Comptage des messages des vérifications de sécurité	Recuento de los mensajes de las comprobaciones de seguridad
 Country	Land	Pays	País
 Cover sheet, overview, graphics, report, mounting layout or a page template	Deckblatt, Übersicht, Grafik, Bericht, Montageaufbau oder eine Seitenvorlage	Page de garde, vue d'ensemble, graphique, rapport, implantation ou modèle de page	Portada, vista general, gráficos, informe, montaje o una plantilla de página
 Covers	Überdeckt	Couvre	Cubre
@@ -1288,6 +1295,7 @@ Discard the branch {} with its changes? This cannot be undone.	Den Zweig {} mit 
 Discard the changes made since text mode began	Änderungen seit Beginn des Textmodus verwerfen	Abandonner les modifications faites depuis le début du mode texte	Descartar los cambios hechos desde que empezó el modo de texto
 Disconnection of distribution circuits	Abschaltung von Verteilerstromkreisen	Coupure des circuits de distribution	Desconexión de circuitos de distribución
 Disconnection of final circuits	Abschaltung von Endstromkreisen	Coupure des circuits terminaux	Desconexión de circuitos finales
+Dismiss the suggestion	Vorschlag verwerfen	Rejeter la proposition	Descartar la propuesta
 Display unit; values are stored in SI	Anzeigeeinheit; die Werte werden in SI gespeichert	Unité d'affichage ; les valeurs sont enregistrées en SI	Unidad de visualización; los valores se guardan en SI
 Distance	Abstand	Distance	Distancia
 Distance from devices, rails and busbars	Abstand zu Geräten, Schienen und Sammelschienen	Distance aux appareils, rails et jeux de barres	Distancia a aparatos, carriles y barras colectoras
@@ -2384,6 +2392,7 @@ Merge again	Erneut zusammenführen	Fusionner de nouveau	Fusionar de nuevo
 Merge all the same	Trotzdem zusammenführen	Fusionner quand même	Fusionar de todos modos
 Merge devices	Betriebsmittel zusammenführen	Fusionner les appareils	Unir equipos
 Merge into	Zusammenführen in	Fusionner dans	Fusionar en
+Merge with these sign-offs	Mit diesen Abnahmen zusammenführen	Fusionner avec ces validations	Fusionar con estas aprobaciones
 Merged with the parts already known: {}	Mit bereits bekannten Artikeln zusammengeführt: {}	Fusionnés avec les articles déjà connus : {}	Combinados con los artículos ya conocidos: {}
 Merging	Merge läuft	Fusion en cours	Fusionando
 Messages ({})	Meldungen ({})	Messages ({})	Mensajes ({})
@@ -2846,6 +2855,7 @@ Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement le
 Only on pages of these types (none ticked: on all)	Nur auf Seiten dieser Typen (keiner angehakt: auf allen)	Uniquement sur les pages de ces types (aucun coché : sur toutes)	Solo en páginas de estos tipos (ninguno marcado: en todas)
 Only parts whose function template provides the device's main function	Nur Artikel, deren Funktionsvorlage die Hauptfunktion des Betriebsmittels bietet	Uniquement les articles dont le modèle de fonction fournit la fonction principale de l'appareil	Solo artículos cuya plantilla de función ofrece la función principal del dispositivo
 Only rows that pass all filters are shown	Nur Zeilen, die alle Filter erfüllen, werden angezeigt	Seules les lignes qui passent tous les filtres sont affichées	Solo se muestran las filas que cumplen todos los filtros
+Only suggest changes of safety checks and rule sets	Änderungen von Sicherheitsprüfungen und Regelsätzen nur vorschlagen	Seulement proposer les modifications des vérifications de sécurité et des jeux de règles	Solo proponer cambios de comprobaciones de seguridad y conjuntos de reglas
 Only the devices wired directly (with cable and core)	Nur direkt verdrahtete Betriebsmittel (mit Kabel und Ader)	Seulement les appareils câblés directement (avec câble et conducteur)	Solo los dispositivos cableados directamente (con cable y conductor)
 Only the largest body	Nur der größte Körper	Seulement le plus grand corps	Solo el cuerpo más grande
 Only when filled	Nur wenn gefüllt	Uniquement si rempli	Solo si está lleno
@@ -2952,7 +2962,6 @@ Other values ({})	Weitere Werte ({})	Autres valeurs ({})	Otros valores ({})
 Otherwise along its way from entry to entry	Sonst entlang ihres Wegs von Einführung zu Einführung	Sinon le long de son tracé d'entrée à entrée	Si no, a lo largo de su recorrido de entrada a entrada
 Otherwise characters beyond ASCII are written as codes, which programs read from AutoCAD 2004 on	Sonst werden Zeichen außerhalb von ASCII als Codes geschrieben, die Programme ab AutoCAD 2004 lesen	Sinon, les caractères hors ASCII sont écrits sous forme de codes, que les programmes lisent à partir d'AutoCAD 2004	De lo contrario, los caracteres fuera de ASCII se escriben como códigos, que los programas leen a partir de AutoCAD 2004
 Otherwise from the plant layout, or next to the other line-ups	Sonst aus dem Anlagenlayout oder neben den anderen Anreihungen	Sinon d'après le plan d'installation, ou à côté des autres juxtapositions	Si no, según el plano de la instalación o junto a las demás alineaciones
-Out of date	Veraltet	Périmé	Desactualizado
 Out since {} (pages locked)	Ausgelagert seit {} (Seiten gesperrt)	Extrait depuis le {} (pages verrouillées)	Extraído desde {} (páginas bloqueadas)
 Outer diameter (e.g. 8 mm) or DN	Außendurchmesser (z. B. 8 mm) oder DN	Diamètre extérieur (p. ex. 8 mm) ou DN	Diámetro exterior (p. ej. 8 mm) o DN
 Outer walls	Außenwände	Murs extérieurs	Paredes exteriores
@@ -3263,6 +3272,8 @@ Profile name	Profilname	Nom du profil	Nombre del perfil
 Profiles	Profile	Profils	Perfiles
 Program	Programm	Programme	Programa
 Program of the AI agent	Programm des KI-Agenten	Programme de l'agent IA	Programa del agente de IA
+Programs and AI agents	Programme und KI-Agenten	Programmes et agents IA	Programas y agentes de IA
+Programs and AI agents and the check settings: {}	Programme und KI-Agenten und die Prüfeinstellungen: {}	Programmes et agents IA et les réglages de vérification : {}	Programas y agentes de IA y los ajustes de comprobación: {}
 Programs in your own git settings (git config --global) are used	Programme in Ihren eigenen git-Einstellungen (git config --global) werden verwendet	Les programmes de vos propres réglages git (git config --global) sont utilisés	Los programas de sus propios ajustes de git (git config --global) sí se usan
 Project (newer)	Projekt (neuer)	Projet (plus récent)	Proyecto (más reciente)
 Project access	Projektzugriff	Accès au projet	Acceso al proyecto
@@ -3449,6 +3460,8 @@ Released pages in it keep their names	Freigegebene Seiten darin behalten ihren N
 Released pages keep their name.	Freigegebene Seiten behalten ihren Namen.	Les pages validées gardent leur nom.	Las páginas liberadas conservan su nombre.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Freigegebene Revisionen, Zwischenstände, Kommentare, Markierungen, Freigaben und Änderungsanträge der Vorlage. Ohne sie beginnt die Kopie als neues Projekt.	Révisions validées, points de contrôle, commentaires, annotations, approbations et demandes de modification de l'original. Sans eux, la copie commence comme un nouveau projet.	Revisiones liberadas, puntos de control, comentarios, marcas, aprobaciones y solicitudes de cambio del original. Sin ellos, la copia empieza como proyecto nuevo.
 Releases all locks; the project stays open as a local copy	Gibt alle Sperren frei; das Projekt bleibt als lokale Kopie geöffnet	Libère tous les verrous ; le projet reste ouvert en copie locale	Libera todos los bloqueos; el proyecto sigue abierto como copia local
+Releases or sign-offs were taken over, check who made them: {}	Freigaben oder Abnahmen wurden übernommen, prüfen Sie, wer sie gemacht hat: {}	Des diffusions ou des validations ont été reprises, vérifiez qui les a faites : {}	Se incorporaron liberaciones o aprobaciones, compruebe quién las hizo: {}
+Releases, safety findings and the signature of the inspection report are left to a person with every choice.	Freigaben, Sicherheitsmeldungen und die Unterschrift des Prüfprotokolls bleiben bei jeder Wahl einer Person vorbehalten.	Les diffusions, les messages de sécurité et la signature du rapport de vérification reviennent à une personne quel que soit le choix.	Las liberaciones, los mensajes de seguridad y la firma del informe de inspección corresponden a una persona con cualquier opción.
 Releasing…	Freigeben…	Libération…	Liberando…
 Reload	Neu laden	Recharger	Recargar
 Reload from…	Neu laden aus…	Recharger depuis…	Recargar desde…
@@ -3707,6 +3720,7 @@ Run the simulation to watch the inputs, outputs and variables of the PLC and to 
 Rung {}	Sprosse {}	Barreau {}	Peldaño {}
 Runs through {} points	Läuft durch {} Punkte	Passe par {} points	Pasa por {} puntos
 SVG drawing	SVG-Zeichnung	Dessin SVG	Dibujo SVG
+Safety check	Sicherheitsprüfung	Vérification de sécurité	Comprobación de seguridad
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Sicherheitsfunktionen nach ISO 13849-1: jedes Teilsystem (Eingang, Logik, Ausgang) mit den Betriebsmitteln eines Kanals, seiner Kategorie, dem Diagnosedeckungsgrad und den Schaltspielen pro Jahr. Betriebsmittel zählen mit PL / PFHd, MTTFd oder B10d ihrer Artikel.	Fonctions de sécurité de l'ISO 13849-1 : chaque sous-système (entrée, logique, sortie) avec les appareils d'un canal, sa catégorie, sa couverture de diagnostic et ses manœuvres par an. Les appareils comptent avec le PL / PFHd, le MTTFd ou le B10d de leurs articles.	Funciones de seguridad de ISO 13849-1: cada subsistema (entrada, lógica, salida) con los equipos de un canal, su categoría, cobertura de diagnóstico y maniobras por año. Los equipos cuentan con el PL / PFHd, MTTFd o B10d de sus artículos.
 Same on both sides	Auf beiden Seiten gleich	Identique des deux côtés	Igual en ambos lados
 Same wire number on both sides	Dieselbe Leitungsnummer auf beiden Seiten	Même numéro de fil des deux côtés	Mismo número de hilo a ambos lados
@@ -3923,7 +3937,6 @@ Shortest profile	Kürzestes Profil	Profilé le plus court	Perfil más corto
 Show	Anzeigen	Afficher	Mostrar
 Show a branch first	Zeigen Sie zuerst einen Zweig an	Affichez d'abord une branche	Muestre primero una rama
 Show a row of buttons for the view settings at the top of the 3D view	Eine Reihe von Schaltflächen für die Ansichtseinstellungen oben in der 3D-Ansicht zeigen	Afficher une rangée de boutons pour les réglages d'affichage en haut de la vue 3D	Mostrar una fila de botones para los ajustes de vista en la parte superior de la vista 3D
-Show accepted messages again when their text changes	Akzeptierte Meldungen wieder zeigen, wenn sich ihr Text ändert	Afficher de nouveau les messages acceptés quand leur texte change	Volver a mostrar los mensajes aceptados cuando cambia su texto
 Show all duct covers	Alle Deckel einblenden	Afficher tous les couvercles de goulotte	Mostrar todas las tapas de canaleta
 Show all enclosures side by side at their places in the room	Alle Gehäuse nebeneinander an ihrem Platz im Raum zeigen	Afficher toutes les armoires côte à côte à leur place dans la salle	Mostrar todos los armarios uno al lado del otro en su lugar en la sala
 Show and equip this face	Diese Fläche zeigen und bestücken	Afficher et équiper cette face	Mostrar y equipar esta cara
@@ -4199,6 +4212,7 @@ Subproject {} inserted: {} pages replaced by {}	Teilprojekt {} eingefügt: {} Se
 Subprojects	Teilprojekte	Sous-projets	Subproyectos
 Subsystem {}	Teilsystem {}	Sous-système {}	Subsistema {}
 Suggested texts	Vorgeschlagene Texte	Textes suggérés	Textos sugeridos
+Suggestions ({})	Vorschläge ({})	Propositions ({})	Propuestas ({})
 Sum of the prices	Summe der Preise	Somme des prix	Suma de los precios
 Sums the column in a row below the last row of the report	Summiert die Spalte in einer Zeile unter der letzten Zeile der Auswertung	Additionne la colonne dans une ligne sous la dernière ligne du rapport	Suma la columna en una fila bajo la última fila del informe
 Sun	Sonne	Soleil	Sol
@@ -4360,6 +4374,7 @@ The block is not generated again and its pages keep the content they show now	De
 The branch at GitHub that gets the changes	Der Zweig bei GitHub, der die Änderungen bekommt	La branche chez GitHub qui reçoit les modifications	La rama en GitHub que recibe los cambios
 The branch has the pull request #{} already, and no other one was made	Der Zweig hat schon den Pull Request #{}, und es wurde kein weiterer erstellt	La branche a déjà la pull request n° {}, et aucune autre n'a été créée	La rama ya tiene el pull request n.º {}, y no se creó otro
 The branch {} and the project changed the same values	Der Zweig {} und das Projekt haben dieselben Werte geändert	La branche {} et le projet ont modifié les mêmes valeurs	La rama {} y el proyecto cambiaron los mismos valores
+The branch {} brings releases or sign-offs. Another program may have written its files: check who made them	Der Zweig {} bringt Freigaben oder Abnahmen mit. Ein anderes Programm kann seine Dateien geschrieben haben: Prüfen Sie, wer sie gemacht hat	La branche {} apporte des diffusions ou des validations. Un autre programme a pu écrire ses fichiers : vérifiez qui les a faites	La rama {} trae liberaciones o aprobaciones. Otro programa puede haber escrito sus archivos: compruebe quién las hizo
 The branch {} has no pull request yet. A new one goes to {}	Der Zweig {} hat noch keinen Pull Request. Ein neuer geht an {}	La branche {} n'a pas encore de pull request. Une nouvelle va à {}	La rama {} aún no tiene pull request. Uno nuevo va a {}
 The branch {} has the changes of the project	Der Zweig {} hat die Änderungen des Projekts	La branche {} a les modifications du projet	La rama {} tiene los cambios del proyecto
 The branch {} holds the working section {}	Der Zweig {} hält den Arbeitsabschnitt {}	La branche {} retient la section de travail {}	La rama {} retiene la sección de trabajo {}
@@ -4452,6 +4467,7 @@ The file is imported as a whole: the rows show what changes.	Die Datei wird als 
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Die Datei hat keines der Formate, aus denen Artikel gelesen werden: CSV, JSON, BMEcat, EPLAN-XML, EDZ oder das ZIP-Paket eines Gehäusekonfigurators.	Le fichier n'est dans aucun des formats lus pour les articles : CSV, JSON, BMEcat, XML EPLAN, EDZ ou le paquet ZIP d'un configurateur d'enveloppes.	El archivo no tiene ninguno de los formatos de los que se leen artículos: CSV, JSON, BMEcat, XML de EPLAN, EDZ o el paquete ZIP de un configurador de envolventes.
 The files are being read	Die Dateien werden gelesen	Les fichiers sont en cours de lecture	Se están leyendo los archivos
 The files' values were kept	Die Werte der Dateien wurden beibehalten	Les valeurs des fichiers ont été conservées	Se conservaron los valores de los archivos
+The finding is not among the messages shown: check the project again	Die Meldung ist nicht unter den gezeigten: Prüfen Sie das Projekt erneut	Le message n'est pas parmi ceux affichés : vérifiez le projet de nouveau	El mensaje no está entre los mostrados: compruebe el proyecto de nuevo
 The first hour	Die erste Stunde	La première heure	La primera hora
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Die erste Hauptfunktion und Gerätebox, keine Liste aller; die Hilfskontakte einer Hauptfunktion werden immer aufgeführt	La première fonction principale et boîte d'appareil, pas une liste de toutes ; les contacts auxiliaires d'une fonction principale sont toujours listés	La primera función principal y caja de dispositivo, no una lista de todas; los contactos auxiliares de una función principal se listan siempre
 The folder and its files stay where they are	Der Ordner und seine Dateien bleiben, wo sie sind	Le dossier et ses fichiers restent où ils sont	La carpeta y sus archivos se quedan donde están
@@ -4644,6 +4660,7 @@ The project folder could not be written: {}	Der Projektordner konnte nicht gesch
 The project folder has a new project ID	Der Projektordner hat eine neue Projekt-ID	Le dossier de projet a un nouvel ID de projet	La carpeta del proyecto tiene un nuevo ID de proyecto
 The project folder is being reorganised	Der Projektordner wird gerade reorganisiert	Le dossier de projet est en cours de réorganisation	La carpeta del proyecto se está reorganizando
 The project folder is being reorganised: your changes are kept and written when that is done	Der Projektordner wird gerade reorganisiert: Ihre Änderungen bleiben erhalten und werden danach geschrieben	Le dossier de projet est en cours de réorganisation : vos modifications sont conservées et seront écrites ensuite	La carpeta del proyecto se está reorganizando: sus cambios se conservan y se escribirán después
+The project gives other verdicts or limits than when the report was signed: check it and sign again	Das Projekt ergibt andere Ergebnisse oder Grenzwerte als bei der Unterschrift des Protokolls: Prüfen Sie es und unterschreiben Sie erneut	Le projet donne d'autres verdicts ou limites que lors de la signature du rapport : vérifiez-le et signez de nouveau	El proyecto da otros veredictos o límites que al firmar el informe: compruébelo y fírmelo de nuevo
 The project has changes that are not committed, and the other branch would replace them. Commit them first, or create a new branch, which takes them along	Das Projekt hat Änderungen, die nicht committet sind, und der andere Zweig würde sie ersetzen. Committen Sie sie zuerst, oder erzeugen Sie einen neuen Zweig, der sie mitnimmt	Le projet a des modifications sans commit, et l'autre branche les remplacerait. Faites-en d'abord le commit, ou créez une nouvelle branche, qui les emporte	El proyecto tiene cambios sin commit, y la otra rama los reemplazaría. Haga primero su commit, o cree una rama nueva, que se los lleva
 The project has no changes that the branch {} lacks	Das Projekt hat keine Änderungen, die dem Zweig {} fehlen	Le projet n'a aucune modification qui manque à la branche {}	El proyecto no tiene cambios que le falten a la rama {}
 The project has no reference drawings	Das Projekt hat keine Referenzzeichnungen	Le projet n'a pas de dessins de référence	El proyecto no tiene dibujos de referencia
@@ -5457,6 +5474,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} change requests added, {} updated	{} Änderungsanträge hinzugefügt, {} aktualisiert	{} demandes de modification ajoutées, {} mises à jour	{} solicitudes de cambio añadidas, {} actualizadas
 {} changed since mounted · {} problems	{} seit Montage geändert · {} Probleme	{} modifiés depuis le montage · {} problèmes	{} modificados desde el montaje · {} problemas
 {} changed since wired · {} problems	{} seit dem Verdrahten geändert · {} Probleme	{} modifiés depuis le câblage · {} problèmes	{} modificados desde el cableado · {} problemas
+{} changes	{} Änderungen	{} modifications	{} cambios
 {} checked	{} angehakt	{} cochés	{} marcados
 {} checks	{} Prüfungen	{} vérifications	{} comprobaciones
 {} circuits, {} of {} module spaces, {} % free	{} Stromkreise, {} von {} Teilungseinheiten, {} % frei	{} circuits, {} de {} modules, {} % libres	{} circuitos, {} de {} módulos, {} % libres
@@ -5681,6 +5699,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} stay because their use cannot be judged	{} bleiben, weil sich ihre Verwendung nicht beurteilen lässt	{} restent, car leur utilisation ne peut pas être jugée	{} se quedan porque su uso no se puede juzgar
 {} stopped with an error: {}	{} mit einem Fehler abgebrochen: {}	{} interrompu par une erreur : {}	{} se detuvo con un error: {}
 {} structure identifiers added	{} Strukturkennzeichen hinzugefügt	{} identificateurs de structure ajoutés	{} identificadores de estructura añadidos
+{} suggestions wait in the check settings	{} Vorschläge warten in den Prüfeinstellungen	{} propositions attendent dans les réglages de vérification	{} propuestas esperan en los ajustes de comprobación
 {} symbol definitions taken from the EPLAN master data	{} Symboldefinitionen aus den EPLAN-Stammdaten übernommen	{} définitions de symboles reprises des données de base EPLAN	{} definiciones de símbolos tomadas de los datos maestros de EPLAN
 {} symbols added, {} replaced	{} Symbole hinzugefügt, {} ersetzt	{} symboles ajoutés, {} remplacés	{} símbolos añadidos, {} reemplazados
 {} symbols and {} wires generated on page {}	{} Symbole und {} Verbindungen auf Seite {} erzeugt	{} symboles et {} liaisons générés sur la page {}	{} símbolos y {} conexiones generados en la página {}

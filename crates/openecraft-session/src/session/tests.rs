@@ -944,7 +944,7 @@ fn edit_commits_one_named_undo_step_from_its_origin() {
     assert_eq!(s.history.undo_steps(), 1);
     let entry = s.history.log().entries().last().unwrap();
     assert_eq!((entry.txn.origin, entry.txn.command.as_str()), (Origin::Mcp, "rename_project"));
-    assert_eq!(s.history.origin, Origin::default(), "the origin of later steps is as before");
+    assert_eq!(s.history.origin, Origin::Editor, "the origin of later steps is as before");
     s.undo();
     assert_eq!(s.prj.info.name, Project::default().info.name);
 }

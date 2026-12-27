@@ -474,6 +474,36 @@ fn an_update_asks_for_a_side_and_changes_nothing_until_then() {
     assert_eq!(s.prj.pages[0].description, "Branch");
 }
 
+/// The files of a branch may be written by another program: a person who merges it is told what it signs.
+#[test]
+fn a_merge_tells_the_sign_offs_the_branch_brings() {
+    let mut s = folder("merge-signed");
+    s.create_branch("b").unwrap();
+    s.enter_branch("b").unwrap();
+    s.prj.test_edit().inspection.header.signed_by = "Anna".into();
+    s.commit(true);
+    s.leave_branch().unwrap();
+    s.take_notes();
+    s.merge_branch("b", &BTreeMap::new(), false).unwrap();
+    assert_eq!(s.prj.inspection.header.signed_by, "Anna");
+    let notes = s.take_notes();
+    assert!(notes.iter().any(|n| n.contains("inspection report")), "{notes:?}");
+}
+
+/// A change of a signed report takes the signature away, which is told.
+#[test]
+fn a_signature_cleared_by_an_edit_is_told() {
+    let mut s = folder("signature-cleared");
+    s.prj.test_edit().inspection.header.signed_by = "Anna".into();
+    s.commit(true);
+    s.take_notes();
+    openecraft_core::inspection::set_header_all(&mut s.prj.test_edit(), [("ze", "0.3")]).unwrap();
+    s.commit(true);
+    assert!(s.prj.inspection.header.signed_by.is_empty());
+    let notes = s.take_notes();
+    assert!(notes.iter().any(|n| n.contains("Anna")), "{notes:?}");
+}
+
 /// The branch "b" of a folder behind a gate, shown, with threads for its writes.
 fn beside() -> (Arc<Gated>, Session) {
     let (gated, mut s) = gated();

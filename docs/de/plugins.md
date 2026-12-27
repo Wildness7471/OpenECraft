@@ -670,6 +670,12 @@ und das Projekt bleibt, wie es war, im Editor, in der Kommandozeile und in MCP g
 Funktion, außer `export`. Prüfvermerke und Prüfergebnisse brauchen `review` oder ein Recht zum Bearbeiten, und eine
 Revision zu beginnen, freizugeben oder zu entfernen (auch mit `start_revision`) braucht `release`.
 
+Gleich welche Rechte gelten: Ein Schritt eines Plugins schließt keine Freigabe und keine sicherheitsrelevante Abnahme ab, auch wenn eine Person den Befehl im
+Editor startet ([Programme und KI-Agenten](features/revisions-and-review.md#programme-und-ki-agenten)): Er wird mit der Fehlerart
+`refused` abgelehnt, und was er an den Prüfeinstellungen ändert, wird unter der ID des Plugins aufgezeichnet. Der Host liest die Operationen
+des Schritts (`openecraft_core::signoff`), ein Plugin deklariert dafür nichts. `agents`, `agent_changes` und `suggestions` von
+`check_settings` im Projekt schreibt der Host.
+
 `graphics` eines Befehls, einer Prüfung, eines Berichts, eines Exports oder eines Prompts von `describe` ist `false`
 für einen, der keine Zeichnung liest (`document`, `shapes`, `dimensions`, `images` und `ref_drawings` einer Seite):
 seine Anfragen erhalten `project` dann in der Engineering-Form, jede Seite ohne diese fünf Felder, auch die Seiten von

@@ -13,10 +13,12 @@ pub struct ClientId(pub u64);
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Origin {
-    #[default]
+    /// A person's edit, which the sign-offs rely on (`openecraft_core::signoff`): never the default, a way in that says
+    /// nothing is a program's.
     Editor,
     Cli,
     Mcp,
+    #[default]
     Plugin,
     Import,
 }

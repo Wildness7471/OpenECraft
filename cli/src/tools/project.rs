@@ -141,6 +141,10 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(path) = a.str("path").filter(|p| std::path::Path::new(p).exists() && !a.flag("overwrite")) {
         return Err(tr_fmt!("{} exists already: pass overwrite to replace it", path));
     }
+    if let Some(path) = a.str("path") {
+        // With the extension it gets below.
+        s.may_replace_other(std::path::Path::new(&new_file(path)))?;
+    }
     let mut prj = if a.flag("demo") {
         sample::demo_project()
     } else if let Some(key) = a.str("example") {
@@ -175,12 +179,15 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     s.replace(prj, None);
     if let Some(path) = a.str("path") {
-        // A new project is a project folder unless the name asks for a file (a project
-        // extension or `.json`); a dot in a name is no extension.
-        let path = if path.to_lowercase().ends_with(".json") { path.to_string() } else { openecraft_core::projects::with_ext(path, openecraft_core::store::layout::EXT) };
-        s.save(Some(&path))?;
+        s.save(Some(&new_file(path)))?;
     }
     summary(s)
+}
+
+/// The file of a new project named `path`: a project folder unless the name asks for a file (a project extension or `.json`);
+/// a dot in a name is no extension.
+fn new_file(path: &str) -> String {
+    if path.to_lowercase().ends_with(".json") { path.to_string() } else { openecraft_core::projects::with_ext(path, openecraft_core::store::layout::EXT) }
 }
 
 fn list_examples(_: &mut Session, _: &Args) -> Result<Value, String> {

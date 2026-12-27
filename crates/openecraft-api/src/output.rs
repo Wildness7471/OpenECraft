@@ -347,6 +347,9 @@ pub const PREVIEW_LIMIT: usize = 1000;
 pub fn preview_batch(plugins: &Plugins, prj: &Project, batch: &crate::Batch, origin: openecraft_core::engine::Origin, sync_ids: bool) -> Result<Value, String> {
     let mut copy = prj.clone();
     let mut history = openecraft_core::history::History::new(&copy);
+    // A preview completes nothing: nobody is asked for a sign-off, the step says that it needs one.
+    let mut plugins = plugins.clone();
+    plugins.ask_sign_off = None;
     let (results, _) = plugins.run_batch(batch, &mut history, &mut copy, origin, sync_ids, false)?;
     let mut out = batch_json(results);
     out["dry_run"] = json!(true);

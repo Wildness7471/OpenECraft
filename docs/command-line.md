@@ -694,6 +694,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   keeps what the released pages look like, as a draft; only the pages the refusal names are
   unlocked) and the command runs again, one undo step. Without it the command is refused with
   the names of the pages and the parameter. Pages a subproject holds are never unlocked.
+- Releases and safety sign-offs are left to a person ([programs and AI agents](features/revisions-and-review.md#programs-and-ai-agents)).
+  At a terminal the command line shows what the command would complete and runs it only after you type `yes`; a signature and an accepted finding carry the name of your settings, whatever the parameters say, while an inspector or a tester stays as given. Without a terminal
+  (a script, a pipe, a scheduled run) and in MCP the command is refused with the error kind `refused`. This includes
+  `start_revision` in a project without a released revision, which would release one first.
 - Parameters renamed since earlier versions are still taken under their old names:
   `rename_device` `old` / `new` (now `tag` / `new_tag`), `rename` of `set_potential`,
   `set_fluid_group` and `set_pct_loop` (now `new_name`), `replace_text` `text` / `with`

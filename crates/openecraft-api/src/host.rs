@@ -10,6 +10,7 @@ use openecraft_core::forms::ViewDef;
 use openecraft_core::history::{BatchMark, History};
 use openecraft_core::model::scripts::{Script, COMMAND_PREFIX};
 use openecraft_core::model::Project;
+use openecraft_core::signoff;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::collab::{self, FunctionRight, ProjectRight, Right, Rights};
 use openecraft_core::ext::{CheckQueries, ReportSourceFn};
@@ -224,6 +225,7 @@ impl<'a> DynamicBatch<'a> {
     /// hold for it as for a command.
     pub fn step_change(&mut self, plugins: &Plugins, name: &str, f: impl FnOnce(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
         plugins.may_use(name, crate::Effect::Change)?;
+        self.history.program.today = self.history.program.today.or(plugins.today);
         let before = self.prj.clone();
         let state = self.history.state();
         let result = f(self.prj);
@@ -243,10 +245,14 @@ impl<'a> DynamicBatch<'a> {
             *self.prj = before;
             return Err(reason);
         }
-        let ops: Vec<_> = openecraft_core::engine::diff(self.history.committed(), self.prj)
+        let mut ops: Vec<_> = openecraft_core::engine::diff(self.history.committed(), self.prj)
             .into_iter()
             .map(openecraft_core::engine::Op::Typed)
             .collect();
+        if let Err(reason) = signoff::settle_step(self.history, self.prj, &mut ops, self.origin, None, plugins.ask(&|p, key| plugins.finding(p, key)), signoff::Way::Step) {
+            *self.prj = before;
+            return Err(reason);
+        }
         if !ops.is_empty() {
             let own = std::mem::replace(&mut self.history.origin, self.origin);
             let done = self.history.track_ops(self.prj, ops, name);
@@ -293,6 +299,9 @@ pub struct Plugins {
     reserved: Vec<String>,
     /// Today's date for a revision a command starts (`start_revision`); the front end sets it, this crate reads no clock.
     pub today: Option<fn() -> String>,
+    /// Asks the person at the terminal whether to complete a sign-off (`openecraft_core::signoff`): set by a command line
+    /// with a terminal only.
+    pub ask_sign_off: Option<fn(&str) -> bool>,
     /// The device models of the enabled plugins, for the built-in simulation.
     models: crate::builtin::simulation::Models,
     /// The reports of the enabled plugins, for the built-in report blocks.
@@ -614,6 +623,22 @@ impl Plugins {
             }
         }
         Some(out)
+    }
+
+    /// The question of the sign-offs, where the front end has a terminal.
+    pub fn ask<'a>(&self, finding: &'a dyn Fn(&Project, &str) -> Option<Issue>) -> Option<signoff::Ask<'a>> {
+        self.ask_sign_off.map(|confirm| signoff::Ask { confirm, finding })
+    }
+
+    /// The finding with the key `key` in `prj` as it is: its check runs now, whatever the check settings say.
+    pub fn finding(&self, prj: &Project, key: &str) -> Option<Issue> {
+        finding_of(self.checks(), prj, key)
+    }
+
+    /// The external plugin `command` is of.
+    fn external_of(&self, command: &Command) -> Option<&str> {
+        let of = |l: &&Loaded| l.origin != Origin::BuiltIn && l.registry.commands.iter().any(|c| c.name == command.name);
+        self.loaded.iter().find(of).map(|l| l.info.id.as_str())
     }
 
     /// Whether `command` runs the program of an external plugin, itself or in a step of its script.
@@ -1017,7 +1042,13 @@ impl Plugins {
         add_symbols(prj, &symbols);
         let result = (command.run)(prj, &Args(&args)).and_then(|v| match self.rights.refused(&before, prj) {
             Some(reason) => Err(reason),
-            None => Ok(v),
+            // Nobody says who runs it, so it counts as a program.
+            None => {
+                let date = self.today.map(|today| today()).unwrap_or_default();
+                // Without a history there are no ops yet: those of what it did.
+                let mut ops = openecraft_core::engine::diff(&before, prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
+                signoff::settle(&before, prj, &mut ops, &signoff::Maker { origin: EngineOrigin::Cli, code: self.external_of(command), name: "program", date: &date, person: "terminal", ask: self.ask(&|p, key| self.finding(p, key)), outside: &[] }, signoff::Way::Step).map(|()| v)
+            }
         });
         if result.is_err() {
             *prj = before;
@@ -1051,6 +1082,7 @@ impl Plugins {
         error_kind::clear();
         params::check(&command.params, &args)?;
         self.allowed(command)?;
+        history.program.today = history.program.today.or(self.today);
         // The commands of a stored script are steps of one transaction, each run as if it were called alone.
         if command.script.is_some() {
             // An earlier step of a batch, or another change since it was chosen, may have replaced or deleted it: what runs
@@ -1098,7 +1130,7 @@ impl Plugins {
                 run = Self::attempt(command, history, prj, sync_ids, &args, &symbols, Some((&refusal.pages, &date)));
             }
         }
-        let (result, ops, fixups) = run;
+        let (result, mut ops, fixups) = run;
         // A step that changes a protected object or device is taken back (roadmap 2.36).
         // A command with a context has its fixups in its ops already; a plain one is looked at after its fixups too.
         // A command with a context is also asked whether it makes a message set to prevent errors (F15.2); a plain one after its fixups.
@@ -1120,6 +1152,19 @@ impl Plugins {
             }
             r => r.map(|(v, _)| v),
         };
+        // Releases and safety sign-offs stay with a person, whichever command it is; what a program changes of the check
+        // settings is recorded in its step. A plain command has its ops at the end.
+        let result = result.and_then(|v| {
+            let Some(made) = &mut ops else { return Ok(v) };
+            if let Err(reason) = signoff::settle_step(history, prj, made, origin, self.external_of(command), self.ask(&|p, key| self.finding(p, key)), signoff::Way::Step) {
+                if before.is_none() {
+                    let undo: Vec<_> = made.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
+                    prj.apply_step(&undo).map_err(|e| e.to_string())?;
+                }
+                return Err(reason);
+            }
+            Ok(crate::builtin::check_settings::settled(prj, v))
+        });
         let mut value = match result {
             Ok(v) => v,
             Err(e) => {
@@ -1173,7 +1218,22 @@ impl Plugins {
         }
         // A plain command (`Registry::command`) changed the project in place: its step is the typed ops of what it did with
         // its fixups (`engine::diff`; where old files repeat ids, the pages are set whole, as on a copy).
-        let ops = ops.unwrap_or_else(|| openecraft_core::engine::diff(history.committed(), prj).into_iter().map(openecraft_core::engine::Op::Typed).collect());
+        let ops = match ops {
+            Some(ops) => ops,
+            None => {
+                let mut ops = openecraft_core::engine::diff(history.committed(), prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
+                if let Err(reason) = signoff::settle_step(history, prj, &mut ops, origin, self.external_of(command), self.ask(&|p, key| self.finding(p, key)), signoff::Way::Step) {
+                    if let Some(before) = before {
+                        *prj = before;
+                    }
+                    return Err(reason);
+                }
+                ops
+            }
+        };
+        if let (Some(map), Some(told)) = (value.as_object_mut(), signoff::signature_cleared(history.committed(), prj, &ops)) {
+            map.insert("signature_cleared".into(), told.into());
+        }
         let undo: Vec<_> = ops.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
         let own = std::mem::replace(&mut history.origin, origin);
         history.operation = command.operation.as_ref().map(|o| openecraft_core::engine::Operation { kind: o.key.clone(), params: args.clone() });
@@ -1404,6 +1464,13 @@ impl Plugins {
     pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks_in(queries, self.checks(), prj, an)
     }
+}
+
+/// [`Plugins::finding`] of these checks.
+pub fn finding_of<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project, key: &str) -> Option<Issue> {
+    let check = checks.into_iter().find(|c| c.name == accepted_check(key))?;
+    let found = openecraft_core::frame::with_column_offsets(prj, || (check.run)(prj, &Analysis::build(prj))).ok()?;
+    found.into_iter().map(|i| Issue { check: check.name.clone(), ..i }).find(|i| i.finding_key() == key || i.former_key().as_deref() == Some(key))
 }
 
 /// Adds symbols of plugins to the library of the project, which keeps its manual order. Without any the library stays

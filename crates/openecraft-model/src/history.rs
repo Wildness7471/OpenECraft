@@ -19,6 +19,18 @@ pub struct BatchMark {
     ids: Vec<u64>,
 }
 
+/// The program that makes the steps no person makes, as the record of its changes names it, and its clock.
+#[derive(Clone, Debug, Default)]
+pub struct Program {
+    /// Empty: only the front end is known.
+    pub name: String,
+    /// The person of this computer by its settings, who signs what they confirm at the terminal.
+    pub person: String,
+    pub today: Option<fn() -> String>,
+    /// Check schemes changed outside the program, which who releases at the terminal is told.
+    pub outside: Vec<String>,
+}
+
 pub struct History {
     /// Owns the committed project, the steps and the log.
     engine: Engine,
@@ -39,6 +51,8 @@ pub struct History {
     pub origin: Origin,
     /// Set while the commands an event handler answered, or those of a stored script, run.
     pub cause: Option<crate::engine::Cause>,
+    /// Who makes the steps that are no person's.
+    pub program: Program,
     /// Set while a step of an operation kind of a plugin is recorded.
     pub operation: Option<crate::engine::Operation>,
     /// Set while steps are made that no event handler here answers (`Txn::told_only`).
@@ -77,6 +91,7 @@ impl History {
             client: ClientId::default(),
             origin: Origin::default(),
             cause: None,
+            program: Program::default(),
             operation: None,
             told_only: false,
             sent: String::new(),

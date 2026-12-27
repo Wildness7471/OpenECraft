@@ -757,6 +757,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nombra el rechazo) y el comando se ejecuta de nuevo, en un paso de deshacer. Sin él, el comando se
   rechaza con los nombres de las páginas y el parámetro. Las páginas que retiene un subproyecto no se
   desbloquean nunca.
+- Las liberaciones y las aprobaciones de seguridad corresponden a una persona ([programas y agentes de IA](features/revisions-and-review.md#programas-y-agentes-de-ia)).
+  En un terminal, la línea de comandos muestra lo que el comando completaría y solo lo ejecuta después de escribir `yes`; una firma y un mensaje aceptado llevan el nombre de sus ajustes, digan lo que digan los parámetros, mientras que un inspector o quien ensaya queda como se indicó. Sin
+  terminal (un script, una tubería, una ejecución programada) y en MCP, el comando se rechaza con el tipo de error `refused`. Vale también
+  para `start_revision` en un proyecto sin revisión liberada, que antes liberaría una.
 - Los parámetros renombrados desde versiones anteriores se siguen aceptando con sus nombres
   antiguos: `rename_device` `old` / `new` (ahora `tag` / `new_tag`), `rename` de
   `set_potential`, `set_fluid_group` y `set_pct_loop` (ahora `new_name`), `replace_text`

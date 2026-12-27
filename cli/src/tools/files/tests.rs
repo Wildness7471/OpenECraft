@@ -623,6 +623,44 @@ fn repair_project_takes_a_damaged_page_from_the_backup() {
     assert_eq!(std::fs::read(kept.join("pages").join("3.json")).unwrap(), good[..good.len() / 2]);
 }
 
+/// The backup is of an earlier hour: an agent takes from it only what comes back as last saved, a person the rest too.
+#[test]
+fn an_agent_repairs_no_earlier_state_of_a_project() {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::model::checks::AgentPolicy;
+    let dir = demo_folder("files-repair-agent");
+    let (manifest, index, page) = (dir.join("demo.oecproj"), dir.join("project.json"), dir.join("pages").join("3.json"));
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": manifest })).unwrap();
+    // The first save takes the backup, then a person changes the setting.
+    run(&mut s, "set_page", json!({ "page": "2", "function": "OTHER" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    s.origin = Origin::Editor;
+    s.edit("", |p| p.check_settings.agents = AgentPolicy::None).unwrap();
+    s.save(None).unwrap();
+    let (good, saved) = (std::fs::read(&page).unwrap(), std::fs::read(&index).unwrap());
+    let damaged = &saved[..saved.len() / 2];
+    let call = |origin: Origin, apply: bool| {
+        let mut s = session();
+        s.origin = origin;
+        run(&mut s, "repair_project", json!({ "path": dir, "apply": apply }))
+    };
+    // With the history of the day it comes back as last saved, and so does a page nobody changed.
+    for (file, content) in [(&index, &saved), (&page, &good)] {
+        std::fs::write(file, b"{").unwrap();
+        assert_eq!(call(Origin::Mcp, true).unwrap()["files"][0]["as_saved"], json!(true));
+        assert!(std::fs::read(file).unwrap() == *content);
+    }
+    // Without it the backup alone is left, whose setting is that of the morning.
+    std::fs::write(&index, damaged).unwrap();
+    std::fs::remove_dir_all(dir.join("history")).unwrap();
+    assert_eq!(call(Origin::Mcp, false).unwrap()["files"][0]["as_saved"], json!(false));
+    let e = call(Origin::Mcp, true).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::Refused, "{e}");
+    assert_eq!(std::fs::read(&index).unwrap(), damaged, "nothing is written");
+    call(Origin::Cli, true).unwrap();
+}
+
 /// A repair of the project the session has open reads it again: the next change keeps what another program wrote.
 #[test]
 fn repair_project_of_the_open_project_reads_it_again() {

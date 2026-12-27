@@ -122,7 +122,7 @@ fn title_block_to_file(s: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         dwg::title_block_dxf_2004(&form.items, &pictures, guides, exporters::dxf_style(a))?.into_bytes()
     };
-    let write = |file: &std::path::Path, bytes: &[u8]| std::fs::write(file, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", file.display(), openecraft_i18n::io_error(&e)));
+    let write = |file: &std::path::Path, bytes: &[u8]| super::write_output(file, bytes);
     for picture in &pictures {
         write(&path.with_file_name(&picture.name), &picture.bytes)?;
     }
@@ -156,7 +156,7 @@ fn export_document(s: &mut Session, a: &Args) -> Result<Value, String> {
     let doc = pg.graphics().document().ok_or_else(|| tr_fmt!("Page {} has no embedded document", pg.name))?;
     let bytes = doc.bytes()?;
     let path = a.req("path");
-    std::fs::write(path, &bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    super::write_output(path, &bytes)?;
     Ok(json!({ "path": path, "name": doc.name, "bytes": bytes.len() }))
 }
 

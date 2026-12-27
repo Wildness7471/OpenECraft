@@ -347,6 +347,41 @@ fn the_hover_tells_the_acceptance_of_a_message() {
     assert!(acceptance_text(&settings, &found).unwrap().ends_with("it said: A device without a part (before)"));
 }
 
+fn fix(command: &str, args: serde_json::Value) -> Step {
+    Step::Fix { command: command.into(), args, check: "placements".into() }
+}
+
+/// A plugin that finds something and offers what no program may do as its quick fix.
+struct Offers;
+
+impl openecraft_api::Plugin for Offers {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "offers".into(), name: "Offers".into(), version: "1".into(), description: "".into() }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        reg.check("offers_check", "Offers", |_, _| Ok(Vec::new()));
+        Ok(())
+    }
+}
+
+/// The plugin chose the command and its values: the click does not make them the person's.
+#[test]
+fn the_quick_fix_of_a_plugin_is_a_step_of_the_plugin() {
+    let mut p = plugins();
+    p.add(&Offers, openecraft_api::Origin::External("offers".into())).unwrap();
+    let mut s = session();
+    let before = project(&s);
+    let of = |check: &str, command: &str, args: serde_json::Value| Step::Fix { command: command.into(), args, check: check.into() };
+    let sign = serde_json::json!({ "header": { "signed_by": "Anna" } });
+    assert!(check_step(&mut s, &p, of("offers_check", "inspection_report", sign.clone())).is_err());
+    assert_eq!(project(&s), before);
+    check_step(&mut s, &p, of("offers_check", "set_check", serde_json::json!({ "name": "safety", "enabled": false }))).unwrap();
+    assert!(s.prj.check_settings.agent_changes.iter().all(|c| c.by == "offers") && !s.prj.check_settings.agent_changes.is_empty());
+    assert!(s.history.cause.is_none());
+    check_step(&mut s, &p, of("safety", "inspection_report", sign)).unwrap();
+}
+
 #[test]
 fn the_quick_fix_of_a_message_runs_its_command_as_one_step() {
     let mut prj = openecraft_core::sample::demo_project();
@@ -358,7 +393,7 @@ fn the_quick_fix_of_a_message_runs_its_command_as_one_step() {
     let second = openecraft_core::model::SymbolInst { id: prj.new_id(), pos: openecraft_core::geom::p(380.0, 60.0), ..contact.clone() };
     prj.pages[other].symbols.push(second.clone());
     let mut session = Session::new(prj, None);
-    one_step_of_any_name(&mut session, |s| step(s, Step::Fix("link_placement".into(), serde_json::json!({ "id": second.id, "function": contact.id }))).unwrap());
+    one_step_of_any_name(&mut session, |s| step(s, fix("link_placement", serde_json::json!({ "id": second.id, "function": contact.id }))).unwrap());
     assert_eq!(session.prj.function_id(second.id), Ok(contact.id));
-    assert!(step(&mut session, Step::Fix("no_such_command".into(), serde_json::json!({}))).is_err());
+    assert!(step(&mut session, fix("no_such_command", serde_json::json!({}))).is_err());
 }

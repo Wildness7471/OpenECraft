@@ -253,6 +253,8 @@ fn following_the_master_takes_its_newer_items_as_one_step_and_keeps_the_rest() {
 
     let (n, left) = follow(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
     assert_eq!(n, 1, "only x");
+    // Nobody chose them: the step is not a person's.
+    assert_eq!(o.history.log().entries().last().map(|e| e.txn.origin), Some(openecraft_core::engine::Origin::Import));
     assert_eq!((name(&o.prj, "user:x"), name(&o.prj, "user:z"), name(&o.prj, "user:w"), name(&o.prj, "user:y")), (Some("X master".into()), Some("Z project".into()), Some("user:w".into()), None));
     // What is left is offered: the new item, the newer project copy and the pinned one.
     let cases: BTreeMap<&str, Case> = left.rows().map(|r| (r.key.as_str(), r.case)).collect();
@@ -262,6 +264,41 @@ fn following_the_master_takes_its_newer_items_as_one_step_and_keeps_the_rest() {
     assert_eq!(follow(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap().0, 0);
     o.undo();
     assert_eq!(o.prj.symbols, before.symbols);
+    drop(o);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A master the project follows is taken by itself, so what it changes of the checks is recorded.
+#[test]
+fn a_followed_check_scheme_that_switches_a_safety_check_off_is_recorded() {
+    use openecraft_core::model::checks::CheckScheme;
+    let scheme = |on: bool| {
+        let mut s = CheckScheme { id: "plant".into(), name: "Plant".into(), ..Default::default() };
+        s.change("safety", |e| e.enabled = on);
+        s
+    };
+    let (original, copy, dir) = pair("follow-scheme");
+    let set = |s: &mut Session, on: bool| {
+        super::super::edit_copy(s, "import_check_scheme", |p| {
+            p.check_settings.schemes.retain(|x| x.id != "plant");
+            p.check_settings.schemes.push(scheme(on));
+            Ok(())
+        })
+        .unwrap();
+        s.fold_now();
+    };
+    let mut o = open(&original, || 1_000_000);
+    set(&mut o, true);
+    let mut c = open(&copy, || 1_500_000);
+    let mut take = SyncDialog::read(openecraft_core::fsys::native(), &mut c, &original, GENERAL).unwrap();
+    take.choose("check_scheme:Plant", true);
+    take.apply(&mut c).unwrap();
+    set(&mut c, false);
+    drop(c);
+    let (n, _) = follow(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
+    assert_eq!(n, 1);
+    let changes = &o.prj.check_settings.agent_changes;
+    assert!(changes.iter().any(|c| c.name.starts_with("safety") && c.after == "off" && c.safety && c.by == "library files"), "{changes:?}");
     drop(o);
     let _ = std::fs::remove_dir_all(dir);
 }
