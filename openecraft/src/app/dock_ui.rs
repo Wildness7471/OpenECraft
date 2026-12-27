@@ -796,6 +796,10 @@ impl App {
                 }
             }
             T::PropertyDatabase => {
+                if self.properties_ui.project != self.current {
+                    // The preview of the gallery is of an object of the other project.
+                    self.properties_ui.gallery = None;
+                }
                 self.properties_ui.project = self.current;
                 let out = super::properties_ui::property_db_pane(&mut self.session, &self.plugins, &mut self.properties_ui, ui);
                 let ctx = ui.ctx().clone();
