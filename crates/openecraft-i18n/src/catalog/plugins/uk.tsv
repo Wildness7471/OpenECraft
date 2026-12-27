@@ -283,7 +283,6 @@ Deletes a configurator rule	Видаляє правило конфігурато
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Видаляє пристрій з усього проєкту: його функції на всіх сторінках, його місця в компонуванні шафи та його дані пристрою
 Deletes a fluid device group	Видаляє групу гідропневматичних пристроїв
 Deletes a motion of the simulation	Видаляє рух симуляції
-Deletes a page	Видаляє сторінку
 Deletes a page template of the project	Видаляє шаблон сторінки проєкту
 Deletes a plot frame of the project that no page uses	Видаляє рамку аркуша проєкту, яку не використовує жодна сторінка
 Deletes a potential definition	Видаляє визначення потенціалу

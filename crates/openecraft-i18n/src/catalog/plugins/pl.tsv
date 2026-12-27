@@ -284,7 +284,6 @@ Deletes a configurator rule	Usuwa regułę konfiguratora
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Usuwa urządzenie z całego projektu: jego funkcje na wszystkich stronach, jego miejsca w układzie szafy i jego dane urządzenia
 Deletes a fluid device group	Usuwa grupę urządzeń płynowych
 Deletes a motion of the simulation	Usuwa ruch symulacji
-Deletes a page	Usuwa stronę
 Deletes a page template of the project	Usuwa szablon strony projektu
 Deletes a plot frame of the project that no page uses	Usuwa ramkę rysunku projektu, której nie używa żadna strona
 Deletes a potential definition	Usuwa definicję potencjału

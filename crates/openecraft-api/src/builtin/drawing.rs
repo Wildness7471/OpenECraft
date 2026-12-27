@@ -231,6 +231,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             ROTATION,
             MIRROR,
             TAG,
+            optional("untagged", Kind::Bool, tr_const!("Places the symbol without a tag, e.g. on a single-line or overview page: it makes no device")),
             LABEL,
             FUNCTION_TEXT,
             PINS,
@@ -1342,6 +1343,10 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
+    let untagged = a.flag("untagged");
+    if untagged && tag.is_some() {
+        return Err(tr("Give a tag or untagged, not both").to_string());
+    }
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
@@ -1350,6 +1355,9 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];
         }
         sym.set_tag(tag);
+    }
+    if untagged {
+        sym.set_tag("");
     }
     let terminal = def.func == Func::Terminal;
     apply_symbol_params(&mut sym, a)?;
@@ -1620,7 +1628,14 @@ fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {
     let definitions:Vec<openecraft_core::symlib::UserSymbol>=serde_json::from_value(items.clone()).map_err(|e|e.to_string())?;
     if definitions.iter().any(|d|d.key.trim().is_empty()) {return Err(tr("A symbol definition needs a key").into());}
     let before=prj.symbols.len();let keys=ops::merge_symbol_definitions(prj,&definitions);
-    Ok(json!({"keys":keys,"added":prj.symbols.len()-before}))
+    let mut out=json!({"keys":keys,"added":prj.symbols.len()-before});
+    // Added symbols whose name the list of symbols shows already.
+    let same:Vec<Value>=prj.symbols.iter().enumerate().skip(before).filter_map(|(i,u)| {
+        let others:Vec<&str>=prj.symbols[..i].iter().filter(|o|!u.name.is_empty() && o.name==u.name).map(|o|o.key.as_str()).collect();
+        (!others.is_empty()).then(||json!({"key":u.key,"name":u.name,"others":others}))
+    }).collect();
+    if !same.is_empty() {out["same_name"]=json!(same);}
+    Ok(out)
 }
 
 fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String> {

@@ -284,7 +284,6 @@ Deletes a configurator rule	Verwijdert een configuratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Verwijdert een apparaat uit het hele project: zijn functies op alle pagina's, zijn plaatsen in de kastindeling en zijn apparaatgegevens
 Deletes a fluid device group	Verwijdert een vloeistoftechnische apparaatgroep
 Deletes a motion of the simulation	Verwijdert een beweging van de simulatie
-Deletes a page	Verwijdert een pagina
 Deletes a page template of the project	Verwijdert een paginasjabloon van het project
 Deletes a plot frame of the project that no page uses	Verwijdert een plotkader van het project dat door geen enkele pagina wordt gebruikt
 Deletes a potential definition	Verwijdert een potentiaaldefinitie

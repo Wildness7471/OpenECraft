@@ -284,7 +284,6 @@ Deletes a configurator rule	Tar bort en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Tar bort en enhet från hela projektet: dess funktioner på alla sidor, dess platser i skåplayouten och dess enhetsdata
 Deletes a fluid device group	Tar bort en fluidapparatgrupp
 Deletes a motion of the simulation	Tar bort en rörelse i simuleringen
-Deletes a page	Tar bort en sida
 Deletes a page template of the project	Tar bort en sidmall i projektet
 Deletes a plot frame of the project that no page uses	Tar bort en ritningsram i projektet som ingen sida använder
 Deletes a potential definition	Tar bort en potentialdefinition

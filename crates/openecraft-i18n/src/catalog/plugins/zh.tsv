@@ -279,7 +279,6 @@ Deletes a configurator rule	删除配置器规则
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	从整个项目中删除一个设备：它在所有页面上的功能、在柜体布局中的位置以及设备数据
 Deletes a fluid device group	删除流体设备组
 Deletes a motion of the simulation	删除仿真的运动
-Deletes a page	删除页
 Deletes a page template of the project	删除项目的页模板
 Deletes a plot frame of the project that no page uses	删除项目中没有页使用的图框
 Deletes a potential definition	删除电位定义

@@ -279,7 +279,6 @@ Deletes a configurator rule	컨피규레이터 규칙을 삭제합니다
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	장치를 전체 프로젝트에서 삭제합니다: 모든 페이지의 기능, 패널 레이아웃의 위치, 장치 데이터
 Deletes a fluid device group	유체 장치 그룹을 삭제합니다
 Deletes a motion of the simulation	시뮬레이션의 모션을 삭제합니다
-Deletes a page	페이지를 삭제합니다
 Deletes a page template of the project	프로젝트의 페이지 템플릿을 삭제합니다
 Deletes a plot frame of the project that no page uses	어떤 페이지도 사용하지 않는 프로젝트의 플롯 프레임을 삭제합니다
 Deletes a potential definition	전위 정의를 삭제합니다

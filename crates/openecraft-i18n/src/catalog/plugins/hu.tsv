@@ -283,7 +283,6 @@ Deletes a configurator rule	Töröl egy konfigurátorszabályt
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Töröl egy eszközt az egész projektből: funkcióit minden oldalon, helyeit a szekrényelrendezésben és eszközadatait
 Deletes a fluid device group	Töröl egy fluid-készülékcsoportot
 Deletes a motion of the simulation	Törli a szimuláció egy mozgását
-Deletes a page	Töröl egy oldalt
 Deletes a page template of the project	Töröl egy oldalsablont a projektből
 Deletes a plot frame of the project that no page uses	Töröl a projektből egy olyan rajzkeretet, amelyet egyetlen oldal sem használ
 Deletes a potential definition	Töröl egy potenciáldefiníciót

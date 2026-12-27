@@ -284,7 +284,6 @@ Deletes a configurator rule	Odstraní pravidlo konfigurátoru
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Odstraní zařízení z celého projektu: jeho funkce na všech stránkách, jeho místa v rozvržení rozvaděče a jeho data zařízení
 Deletes a fluid device group	Odstraní skupinu tekutinových přístrojů
 Deletes a motion of the simulation	Odstraní pohyb simulace
-Deletes a page	Odstraní stránku
 Deletes a page template of the project	Odstraní šablonu stránky projektu
 Deletes a plot frame of the project that no page uses	Odstraní rámeček výkresu projektu, který nepoužívá žádná stránka
 Deletes a potential definition	Odstraní definici potenciálu

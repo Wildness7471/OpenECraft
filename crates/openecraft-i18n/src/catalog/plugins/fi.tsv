@@ -449,7 +449,6 @@ Deletes a configurator rule	Poistaa konfiguraattorin säännön
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Poistaa laitteen koko projektista: sen toiminnot kaikilla sivuilla, sen paikat keskuksen asettelussa ja sen laitetiedot
 Deletes a fluid device group	Poistaa fluidilaiteryhmän
 Deletes a motion of the simulation	Poistaa simulaation liikkeen
-Deletes a page	Poistaa sivun
 Deletes a page section; its pages and subsections go to the section above	Poistaa sivuosion; sen sivut ja alaosiot siirtyvät yläosioon
 Deletes a page template of the project	Poistaa projektin sivumallin
 Deletes a plot frame of the project that no page uses	Poistaa projektin piirustuskehyksen, jota mikään sivu ei käytä

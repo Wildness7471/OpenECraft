@@ -279,7 +279,6 @@ Deletes a configurator rule	コンフィギュレータールールを削除し�
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	デバイスをプロジェクト全体から削除します：すべてのページ上の機能、盤レイアウトでの位置、デバイスデータ
 Deletes a fluid device group	流体デバイスグループを削除します
 Deletes a motion of the simulation	シミュレーションのモーションを削除します
-Deletes a page	ページを削除します
 Deletes a page template of the project	プロジェクトのページテンプレートを削除します
 Deletes a plot frame of the project that no page uses	どのページでも使用されていないプロジェクトの図枠を削除します
 Deletes a potential definition	電位定義を削除します

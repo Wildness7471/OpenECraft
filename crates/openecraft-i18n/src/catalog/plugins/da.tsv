@@ -284,7 +284,6 @@ Deletes a configurator rule	Sletter en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Sletter en enhed fra hele projektet: dens funktioner på alle sider, dens pladser i skabslayoutet og dens enhedsdata
 Deletes a fluid device group	Sletter en fluidenhedsgruppe
 Deletes a motion of the simulation	Sletter en bevægelse i simuleringen
-Deletes a page	Sletter en side
 Deletes a page template of the project	Sletter en sideskabelon i projektet
 Deletes a plot frame of the project that no page uses	Sletter en plotramme i projektet, som ingen side bruger
 Deletes a potential definition	Sletter en potentialedefinition

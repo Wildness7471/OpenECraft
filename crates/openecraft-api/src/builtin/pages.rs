@@ -183,7 +183,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "delete_page",
-        help: tr_const!("Deletes a page"),
+        help: tr_const!("Deletes a page; with the first page of a report also the pages the report continues on"),
         params: &[PAGE],
         run: delete_page,
     },
@@ -831,8 +831,41 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if out_in_subproject(prj, i).is_some() {
         return Err(openecraft_core::model::released::Refusal::of(prj, [prj.pages[i].id]).refuse());
     }
-    let pg = ctx.edit(|p| ops::delete_page(p, i).map_err(|e| tr(e).to_string()))?;
-    Ok(json!({ "deleted": pg.name }))
+    let more = continuation(prj, i);
+    if let Some(id) = more.iter().find(|id| prj.pages.iter().position(|p| p.id == **id).is_some_and(|k| out_in_subproject(prj, k).is_some())) {
+        return Err(openecraft_core::model::released::Refusal::of(prj, [*id]).refuse());
+    }
+    let (page, continued) = ctx.edit(|p| {
+        let delete = |p: &mut Project, k: usize| ops::delete_page(p, k).map_err(|e| tr(e).to_string());
+        let mut names = Vec::new();
+        for id in &more {
+            if let Some(k) = p.pages.iter().position(|page| page.id == *id) {
+                names.push(delete(p, k)?.name);
+            }
+        }
+        let i = page_index(p, a.req("page"))?;
+        let page = delete(p, i)?;
+        // A block that follows the project would make its pages again.
+        if let Some(block) = page.report.as_ref().filter(|r| r.is_of(&r.block)).map(|r| r.block.clone()) {
+            if !p.pages.iter().any(|page| page.report.as_ref().is_some_and(|r| r.is_of(&block))) {
+                p.report_blocks.retain(|b| b.name != block || !b.auto);
+            }
+        }
+        Ok::<_, String>((page, names))
+    })?;
+    let mut out = json!({ "deleted": page.name });
+    if !continued.is_empty() {
+        out["continuation_pages"] = json!(continued);
+    }
+    Ok(out)
+}
+
+/// The ids of the pages the report of page `i` continues on, when it is the first of them. Pages output from
+/// another project belong to no block here.
+fn continuation(prj: &Project, i: usize) -> Vec<u64> {
+    let Some(first) = prj.pages[i].report.as_ref().filter(|r| r.is_of(&r.block) && r.first == 0) else { return Vec::new() };
+    let follows = |r: &openecraft_core::report_blocks::ReportPart| r.is_of(&first.block) && r.group == first.group && r.first > 0;
+    prj.pages.iter().filter(|page| page.report.as_ref().is_some_and(follows)).map(|page| page.id).collect()
 }
 
 fn page_type_json(t: &page_types::PageType) -> Value {
