@@ -61,6 +61,9 @@ pub struct Analysis {
     report_db: ReportDb,
     /// The tables [`Analysis::make_report`] made, given before the queries, which hold those of later analyses.
     made: Vec<(String, Arc<Table>)>,
+    /// The project has changed since the analysis was built: its page and symbol numbers do not fit it any more, so
+    /// [`Analysis::report`] computes no table and gives the last one. Set by a window while it draws.
+    pub behind: bool,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
 }
@@ -139,6 +142,11 @@ impl QueryDb {
     /// and the profile of the session.
     pub fn recomputed(&self, name: &str) -> usize {
         self.queries.recomputed(name) + self.index.recomputed(name) + self.panels.recomputed(name)
+    }
+
+    /// Another project comes: a report page of it does not show the last table of the one before ([`Analysis::behind`]).
+    pub fn forget_last_tables(&mut self) {
+        self.reports.forget_last();
     }
 
     /// How many report tables were computed (not counting kept ones).
@@ -286,6 +294,7 @@ impl Analysis {
             reports: Vec::new(),
             report_db: kept_reports.share(),
             made: Vec::new(),
+            behind: false,
             layout: Mutex::default(),
         }
     }
@@ -313,6 +322,7 @@ impl Analysis {
             reports: self.reports.clone(),
             report_db: ReportDb::default(),
             made: Vec::new(),
+            behind: false,
             layout: Mutex::default(),
         }
     }
@@ -332,14 +342,19 @@ impl Analysis {
     /// The table of a report: generated on the first call (from the project the
     /// analysis was built from) and kept, also for the analyses built next with the
     /// same [`QueryDb`] while what the report reads stays as it is ([`crate::report_queries`]).
-    /// `None` for a report that is not registered.
+    /// `None` for a report that is not registered, or that has no table yet while the analysis is [`Analysis::behind`].
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
         if let Some((_, table)) = self.made.iter().find(|(name, _)| *name == r.name) {
             return Some(table.clone());
         }
-        crate::frame::with_column_offsets(prj, || Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default()))))
+        if self.behind {
+            return self.report_db.last(id);
+        }
+        let table = crate::frame::with_column_offsets(prj, || self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())));
+        self.report_db.keep_last(id, &table);
+        Some(table)
     }
 
     /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the

@@ -1028,6 +1028,7 @@ impl Session {
         self.writer.replace(writer);
         // Agreed for the project before.
         self.raise = Raise::default();
+        self.cache.forget_last_tables();
         // A new project: no drawings of a folder before.
         self.attach(None, None, Vec::new());
         self.page = first_schematic(&self.prj);
