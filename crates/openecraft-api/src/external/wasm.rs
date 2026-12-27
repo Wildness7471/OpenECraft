@@ -3,7 +3,7 @@
 //! the project it declares as `capabilities`, and its checks, reports and report steps say what they read, so that their
 //! results are kept while that stays.
 
-use super::{decode, project_areas, Description, EventDesc, Transport, REMOVAL_TIMEOUT};
+use super::{declared_areas, decode, Description, EventDesc, Transport, REMOVAL_TIMEOUT};
 use crate::{coded, Check, Effect, ErrorKind, Reads, Registry, Report};
 use openecraft_core::ext::cancel;
 use openecraft_core::report_queries::Reader;
@@ -208,9 +208,9 @@ impl Guest {
 /// Refuses the entry `name` when it does not say what it reads.
 fn reads(name: &Value, reads: &Value) -> Result<(), String> {
     let names: Vec<String> = serde_json::from_value(reads.clone()).unwrap_or_default();
-    match project_areas(&names) {
+    match declared_areas(&names) {
         Some(_) => Ok(()),
-        None => Err(tr_fmt!("'{}' of a WASM plugin must say in 'reads' what it reads: {}", name.as_str().unwrap_or_default(), "layout, parts, pages, rest")),
+        None => Err(tr_fmt!("'{}' of a WASM plugin must say in 'reads' what it reads: {}", name.as_str().unwrap_or_default(), "layout, parts, pages, rest, connections, nets")),
     }
 }
 
@@ -229,8 +229,8 @@ fn message(e: &Error, limits: &Limits) -> String {
     }
 }
 
-/// Has the entries of a WASM plugin get only what they declared also where they run outside the queries (a check of some
-/// pages, a run that keeps nothing), so that both give the same.
+/// Has the entries of a WASM plugin get only what they declared also where they run outside the queries (a run that keeps
+/// nothing), so that both give the same. A check of some pages sends no more itself.
 pub(super) fn narrow(reg: &mut Registry) {
     reg.checks.iter_mut().for_each(narrow_check);
     reg.reports.iter_mut().for_each(narrow_report);
@@ -248,10 +248,6 @@ fn narrow_check(c: &mut Check) {
     let Reads::Declared(d) = &c.reads else { return };
     let declared = d.run.clone();
     c.run = Arc::new(move |prj, an| declared(&Reader::plain(prj, an)));
-    if let Some(some) = c.pages.take() {
-        let areas = d.areas.clone();
-        c.pages = Some(Arc::new(move |prj, an, pages| some(&Reader::plain(prj, an).view(&areas), an, pages)));
-    }
 }
 
 fn narrow_report(r: &mut Report) {

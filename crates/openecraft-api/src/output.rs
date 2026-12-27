@@ -678,7 +678,13 @@ fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &m
 
 /// The areas a code step declares, by the names of the external protocol (lower case); None: it reads everything.
 pub fn step_reads(s: &crate::ReportStep) -> Option<Value> {
-    s.reads.as_ref().map(|r| r.areas.iter().map(|a| format!("{a:?}").to_lowercase()).collect())
+    use openecraft_core::report_queries::Area;
+    let name = |a: &Area| match a {
+        Area::SentConnections => "connections".to_string(),
+        Area::SentNets => "nets".to_string(),
+        a => format!("{a:?}").to_lowercase(),
+    };
+    s.reads.as_ref().map(|r| r.areas.iter().map(name).collect())
 }
 
 fn list_views(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {

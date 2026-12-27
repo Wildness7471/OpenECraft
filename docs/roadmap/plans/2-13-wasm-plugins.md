@@ -5,6 +5,8 @@ Roadmap item [2.13](../phase-2-object-model.md#2-13) (M, needs 2.4 and 2.12), ti
 [automation.md](../../architecture/automation.md#extension-tiers) and [queries.md](../../architecture/queries.md).
 Issue #1598, Computer D. Cited code is `master` at `fbac5b05c`.
 
+**State:** PR 1 to PR 4 are built; PR 5 waits for 2.11.
+
 ## Done-when
 
 A WASM plugin runs as an incremental query, cannot reach files or network, and a test shows the sandbox refusing both.
@@ -164,7 +166,9 @@ page has no plugin folder; it is kept in the browser's storage. Process plugins 
 4. **PR 4 (M). Analyses.** `connections` and `nets` as names in `reads`, for WASM and process plugins: the results of the
    analysis are sent, so that a plugin does not derive them from the pages. *Done when:* a WASM check that reads
    `connections` only is not asked after a symbol was moved without changing a connection, and is after a wire was
-   deleted.
+   deleted. Built: the rows have the names of their ends, which the analysis keeps as places in the project, so they are
+   areas of their own (`Area::SentConnections`, `Area::SentNets`), compared as they are sent
+   (`openecraft_core::report_queries::sent`). Compared by the analysis, a renamed device would leave a kept result.
 5. **PR 5 (S, after 2.11, #1574). Kept across sessions.** The results of WASM checks in the results cache, with the hash
    of the module and the declared parts in the key. *Done when:* a reopened project asks the plugin nothing, and a changed
    module makes the results out of date.

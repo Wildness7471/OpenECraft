@@ -17,7 +17,7 @@ use crate::trust::{may_change, Abilities, Archive, ArchiveFiles, Judge, Signatur
 use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
 use crate::{Info, Plugin, API_VERSION};
 use openecraft_core::model::{graphics_apart, Project};
-use openecraft_core::report_queries::Area;
+use openecraft_core::report_queries::{Area, Reader};
 use openecraft_core::issue::{Fix, Issue, IssueText, Severity};
 use openecraft_i18n::tr_fmt;
 use serde::Deserialize;
@@ -424,8 +424,8 @@ struct ReportDesc {
     title: String,
     #[serde(default)]
     keywords: Vec<String>,
-    /// The parts of the project the report reads (`layout`, `parts`, `pages`, `rest`); without them, or with a
-    /// name the host does not know, it reads everything.
+    /// The parts of the project (`layout`, `parts`, `pages`, `rest`) and of its analysis (`connections`, `nets`) the
+    /// report reads; without them, or with a name the host does not know, it reads everything.
     #[serde(default)]
     reads: Vec<String>,
 }
@@ -434,14 +434,21 @@ struct ReportDesc {
 /// default for an entry without the field (`plugin.json`).
 fn add_report(reg: &mut Registry, transport: &Transport, r: ReportDesc, graphics: bool) {
     let (t, name, g) = (transport.clone(), r.name.clone(), r.graphics.unwrap_or(graphics));
-    reg.report(r.name.clone(), text(r.title, &r.name), move |prj, _| report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(prj, g)? }))?, prj.pages.len()))
-        .keywords(r.keywords);
+    let areas = declared_areas(&r.reads).unwrap_or_default();
+    reg.report(r.name.clone(), text(r.title, &r.name), move |prj, an| {
+        let mut request = json!({ "method": "report", "name": name, "project": project_value(prj, g)? });
+        add_analysis(&mut request, &Reader::plain(prj, an), &areas);
+        report_table(ask(&t, request)?, prj.pages.len())
+    })
+    .keywords(r.keywords);
     // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
-    if let Some(areas) = project_areas(&r.reads) {
+    if let Some(areas) = declared_areas(&r.reads) {
         let (t, name, declared) = (transport.clone(), r.name.clone(), areas.clone());
         reg.reads(&areas, None, move |rd| {
             let view = rd.view(&declared);
-            report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(&view, g)? }))?, view.pages.len())
+            let mut request = json!({ "method": "report", "name": name, "project": project_value(&view, g)? });
+            let pages = view.pages.len().max(add_analysis(&mut request, rd, &declared));
+            report_table(ask(&t, request)?, pages)
         });
     }
 }
@@ -465,8 +472,8 @@ fn project_reports(transport: &Transport, prj: &Project, graphics: bool) -> Vec<
     reg.reports
 }
 
-/// The areas of `names`, when every one is a part of the project the host sends.
-fn project_areas(names: &[String]) -> Option<Vec<Area>> {
+/// The areas of `names`, when every one is a part of the project or of its analysis the host sends.
+fn declared_areas(names: &[String]) -> Option<Vec<Area>> {
     if names.is_empty() {
         return None;
     }
@@ -477,9 +484,28 @@ fn project_areas(names: &[String]) -> Option<Vec<Area>> {
             "parts" => Some(Area::Parts),
             "pages" => Some(Area::Pages),
             "rest" => Some(Area::Rest),
+            "connections" => Some(Area::SentConnections),
+            "nets" => Some(Area::SentNets),
             _ => None,
         })
         .collect()
+}
+
+/// Adds what `areas` name of the analysis to a request (`analysis`); a request without such an area stays as it was.
+/// Returns the number of pages these rows name: a target may lead there although the entry reads no pages.
+fn add_analysis(request: &mut Value, rd: &Reader, areas: &[Area]) -> usize {
+    let mut pages = 0;
+    if areas.contains(&Area::SentConnections) {
+        let rows = rd.sent_connections();
+        pages = rows.iter().flat_map(|c| [c.from.page, c.to.page].into_iter().chain(c.wires.iter().map(|w| w.page))).map(|p| p + 1).fold(pages, usize::max);
+        request["analysis"]["connections"] = json!(rows);
+    }
+    if areas.contains(&Area::SentNets) {
+        let rows = rd.sent_nets();
+        pages = rows.iter().flat_map(|n| n.points.iter().map(|p| p.page).chain(n.wires.iter().map(|w| w.page))).map(|p| p + 1).fold(pages, usize::max);
+        request["analysis"]["nets"] = json!(rows);
+    }
+    pages
 }
 
 /// The table of a `report` answer; a target on a page the project does not have leads nowhere.
@@ -850,6 +876,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "library_standards",
     "connection_source_target",
     "plot_frame_numbering",
+    "analysis_reads",
 ];
 
 /// Sends a request; `{"error": …}` becomes an error, of the kind its optional `code` names
@@ -987,14 +1014,19 @@ fn table_targets(table: &Table) -> Vec<Value> {
 }
 
 /// The answer of the plugin to `report_step` for the table of a definition, sent with `prj`: the whole project or a
-/// view of it, which may hold none of its `pages`; `graphics` as of [`project_value`].
-fn ask_step(t: &Transport, name: &str, table: &Table, (prj, graphics): (&Project, bool), pages: usize) -> Result<Table, String> {
+/// view of it, which may hold none of its pages; `graphics` as of [`project_value`], `analysis` as of [`add_analysis`]. A
+/// target may lead to the pages sent and to those the table or the analysis names: to count the pages of the project
+/// would read them, and a definition that is only a step declares what the step does.
+fn ask_step(t: &Transport, name: &str, table: &Table, (prj, graphics): (&Project, bool), analysis: Option<(&Reader, &[Area])>) -> Result<Table, String> {
     let headers: Vec<&str> = table.headers.iter().map(crate::params::text).collect();
-    let request = json!({
+    let mut request = json!({
         "method": "report_step", "name": name, "headers": headers, "rows": table.rows, "targets": table_targets(table),
         "widths": table.widths, "sum_rows": table.sum_rows, "not_summed": table.not_summed,
         "tag_columns": table.tag_columns, "device_link_columns": table.device_link_columns, "project": project_value(prj, graphics)?
     });
+    let named = table.targets.iter().flatten().map(|(page, _)| page + 1).max().unwrap_or_default();
+    let read = analysis.map_or(0, |(rd, areas)| add_analysis(&mut request, rd, areas));
+    let pages = prj.pages.len().max(named).max(read);
     step_table(table, ask(t, request)?, pages)
 }
 
@@ -1076,26 +1108,40 @@ impl Plugin for External {
         }
         for c in desc.checks {
             let (t, name, g) = (self.transport.clone(), c.name.clone(), graphics(c.graphics));
-            reg.check(c.name.clone(), text(c.title, &c.name), move |prj, _| check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj, g)? }))?, prj.pages.len()))
-                .scope(c.scope)
-                .check_trade(&c.trade);
+            let declared = declared_areas(&c.reads);
+            let areas = declared.clone().unwrap_or_default();
+            reg.check(c.name.clone(), text(c.title, &c.name), move |prj, an| {
+                let mut request = json!({ "method": "check", "name": name, "project": project_value(prj, g)? });
+                add_analysis(&mut request, &Reader::plain(prj, an), &areas);
+                check_issues(ask(&t, request)?, prj.pages.len())
+            })
+            .scope(c.scope)
+            .check_trade(&c.trade);
             if let Some(explanation) = c.explanation.filter(|e| !e.trim().is_empty()) {
                 reg.explain(explanation);
             }
             if c.pages {
                 let (t, name) = (self.transport.clone(), c.name.clone());
-                reg.check_pages(move |prj, _, pages| {
-                    let found = check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj, g)?, "pages": pages }))?, prj.pages.len())?;
+                let (areas, sandbox) = (declared.clone().unwrap_or_default(), self.abilities != Abilities::Everything);
+                reg.check_pages(move |prj, an, pages| {
+                    let rd = Reader::plain(prj, an);
+                    // A module gets no more than it declared here either ([`wasm::narrow`]).
+                    let view = sandbox.then(|| rd.view(&areas));
+                    let mut request = json!({ "method": "check", "name": name, "project": project_value(view.as_ref().unwrap_or(prj), g)?, "pages": pages });
+                    add_analysis(&mut request, &rd, &areas);
+                    let found = check_issues(ask(&t, request)?, prj.pages.len())?;
                     // Only what lies on the pages asked about.
                     Ok(found.into_iter().filter(|i| i.target.is_some_and(|t| pages.contains(&t.0))).collect())
                 });
             }
             // Declared reads: the plugin gets the project with only those areas, and the issues are kept while they stay.
-            if let Some(areas) = project_areas(&c.reads) {
+            if let Some(areas) = declared {
                 let (t, name, declared) = (self.transport.clone(), c.name.clone(), areas.clone());
                 reg.check_reads(&areas, move |rd| {
                     let view = rd.view(&declared);
-                    check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(&view, g)? }))?, view.pages.len())
+                    let mut request = json!({ "method": "check", "name": name, "project": project_value(&view, g)? });
+                    let pages = view.pages.len().max(add_analysis(&mut request, rd, &declared));
+                    check_issues(ask(&t, request)?, pages)
                 });
             }
         }
@@ -1109,16 +1155,14 @@ impl Plugin for External {
         for s in desc.report_steps {
             let (t, name, g) = (self.transport.clone(), s.name.clone(), self.graphics);
             // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
-            if let Some(areas) = project_areas(&s.reads) {
+            if let Some(areas) = declared_areas(&s.reads) {
                 let declared = areas.clone();
                 reg.report_step_reads(s.name.clone(), text(s.title, &s.name), &areas, move |rd, table| {
                     let view = rd.view(&declared);
-                    // The pages a target may lead to; the definition reads them, so the step need not.
-                    let pages = rd.project(&[Area::Pages]).pages.len();
-                    ask_step(&t, &name, &table, (&view, g), pages)
+                    ask_step(&t, &name, &table, (&view, g), Some((rd, &declared[..])))
                 });
             } else {
-                reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| ask_step(&t, &name, &table, (prj, g), prj.pages.len()));
+                reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| ask_step(&t, &name, &table, (prj, g), None));
             }
         }
         for e in desc.exporters {

@@ -1729,3 +1729,170 @@ fn every_kind_of_extension_is_open_to_external_plugins() {
         assert!(docs.contains(&format!("`{key}`")) || docs.contains(&format!("\"{key}\"")), "{key} is missing in docs/plugins.md");
     }
 }
+
+/// A plugin with a check, a report and a step that read `reads`. The check points at the first page and at one the
+/// project does not have. Records the requests.
+fn analyst(reads: &'static [&'static str], log: Arc<Mutex<Vec<Value>>>) -> Plugins {
+    let info = Info { id: "analyst".into(), name: Text::Owned("Analyst".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    let plugin = External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            log.lock().unwrap().push(req.clone());
+            let entry = json!([{ "name": "wiring_seen", "reads": reads }]);
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({ "checks": entry, "reports": entry, "report_steps": entry }),
+                "check" => json!({ "issues": [{ "message": "seen", "page": 0 }, { "message": "nowhere", "page": 100_000 }] }),
+                "report" => json!({ "headers": ["Count"], "rows": [["1"]], "targets": [{ "page": 0 }] }),
+                "report_step" => {
+                    // A row for the last page the connections name, and one for a page the project does not have.
+                    let rows = req["analysis"]["connections"].as_array().into_iter().flatten();
+                    let last = rows.filter_map(|c| c["to"]["page"].as_u64()).max();
+                    json!({ "headers": ["Count"], "rows": [["1"], ["2"]], "targets": [last.map(|page| json!({ "page": page })), { "page": 100_000 }] })
+                }
+                _ => json!({}),
+            })
+        }),
+    );
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin, Origin::External("analyst".into())).unwrap();
+    p
+}
+
+/// Adds a symbol without a wire, away from all others (the sample has none): its page and index. Its place changes
+/// neither the connections nor the nets.
+pub(super) fn loose_symbol(prj: &mut Project) -> (usize, usize) {
+    use openecraft_core::analysis::QueryDb;
+    let end = QueryDb::default().analyse(prj).connections[0].a;
+    let mut loose = prj.pages[end.page].symbols[end.sym].clone();
+    loose.id = prj.new_id();
+    loose.tag = "-Z999".into();
+    (loose.pos.x, loose.pos.y) = (10_003.0, 10_007.0);
+    prj.pages[end.page].symbols.push(loose);
+    let at = (end.page, prj.pages[end.page].symbols.len() - 1);
+    let mut moved = prj.clone();
+    moved.pages[at.0].symbols[at.1].pos.x += 1.0;
+    let (an, now) = (QueryDb::default().analyse(prj), QueryDb::default().analyse(&moved));
+    assert!(now.connections == an.connections && now.netlist.nets == an.netlist.nets, "the symbol is on no net");
+    at
+}
+
+/// Plan 2.13, PR 4: what a plugin reads of the analysis is sent, and only a change of it asks again.
+#[test]
+fn a_plugin_that_reads_connections_or_nets_is_asked_again_only_when_they_change() {
+    use openecraft_core::analysis::QueryDb;
+    for (reads, key) in [(&["connections"][..], "connections"), (&["nets"][..], "nets")] {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let p = analyst(reads, log.clone());
+        let check = p.checks().find(|c| c.name == "wiring_seen").unwrap().clone();
+        let (mut prj, mut cache) = (demo_project(), QueryDb::default());
+        let (page, sym) = loose_symbol(&mut prj);
+        let mut ask = |prj: &Project| {
+            let an = cache.analyse(prj);
+            let issues = cache.checks_mut().issues(&check, prj, &an).unwrap();
+            assert!(cache.checks_mut().undeclared().is_empty(), "{:?}", cache.checks_mut().undeclared());
+            let log = log.lock().unwrap();
+            let asked: Vec<&Value> = log.iter().filter(|r| r["method"] == "check").collect();
+            (issues, asked.len(), asked.last().unwrap()["analysis"].clone(), asked.last().unwrap()["project"].clone())
+        };
+        let (issues, asked, analysis, project) = ask(&prj);
+        assert_eq!(asked, 1);
+        assert_eq!(analysis.as_object().unwrap().keys().collect::<Vec<_>>(), [key], "no more than it declared");
+        assert!(!analysis[key].as_array().unwrap().is_empty());
+        let symbols: usize = project["pages"].as_array().into_iter().flatten().map(|p| p["symbols"].as_array().map_or(0, Vec::len)).sum();
+        assert_eq!(symbols, 0, "the pages are not sent");
+        assert_eq!(issues.iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, 0)), None], "a page the rows name, and none the project does not have");
+
+        // A symbol moved without a change of the wiring, and what neither shows.
+        prj.pages[page].symbols[sym].pos.x += 1.0;
+        prj.info.name = "Other plant".into();
+        prj.pages[0].name.push_str(" (new)");
+        assert_eq!(ask(&prj).1, 1, "{key}: kept after an edit that changes none");
+
+        // A renamed device keeps its places in the analysis, but not the names sent.
+        let an = QueryDb::default().analyse(&prj);
+        let end = an.connections.iter().map(|c| c.a).find(|a| !prj.pages[a.page].symbols[a.sym].tag.is_empty()).unwrap();
+        prj.pages[end.page].symbols[end.sym].tag = "-K987".into();
+        let (_, asked, analysis, _) = ask(&prj);
+        assert_eq!(asked, 2, "{key}: asked again after a device was renamed");
+        assert!(analysis[key].to_string().contains("\"-K987\""));
+
+        let drawn = an.connections.iter().find(|c| !c.wires.is_empty()).unwrap();
+        for (page, id) in drawn.wires.iter() {
+            prj.pages[*page].wires.retain(|w| w.id != *id);
+        }
+        assert_eq!(ask(&prj).1, 3, "{key}: asked again after a wire was deleted");
+    }
+}
+
+/// A definition that is only a step declares what the step reads: counting the pages for the targets is no read of them.
+#[test]
+fn a_definition_of_one_step_that_reads_connections_is_kept_until_they_change() {
+    use openecraft_core::analysis::QueryDb;
+    use openecraft_core::model::ReportId;
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let p = analyst(&["connections"], log.clone());
+    let mut prj = demo_project();
+    prj.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "wired".into(), code: "wiring_seen".into(), ..Default::default() });
+    assert!(prj.forms.report_defs.last().unwrap().is_step());
+    let (page, sym) = loose_symbol(&mut prj);
+    let mut cache = QueryDb::default();
+    let mut table = |prj: &Project| {
+        let mut an = cache.analyse(prj);
+        an.set_reports(p.reports_of(prj));
+        let table = an.report(prj, ReportId::new("wired")).unwrap();
+        assert!(an.reports_undeclared().is_empty(), "{:?}", an.reports_undeclared());
+        (table, log.lock().unwrap().iter().filter(|r| r["method"] == "report_step").count())
+    };
+    let an = QueryDb::default().analyse(&prj);
+    let last = an.connections.iter().map(|c| c.b.page).max().unwrap();
+    assert!(last > 0, "a page beyond the one an empty project has");
+    let (first, asked) = table(&prj);
+    assert_eq!((first.targets.clone(), asked), (vec![Some((last, 0)), None], 1));
+
+    prj.pages[page].symbols[sym].pos.x += 1.0;
+    let (kept, asked) = table(&prj);
+    assert!(Arc::ptr_eq(&first, &kept) && asked == 1, "kept after an edit that changes no connection");
+    for (page, id) in an.connections.iter().find(|c| !c.wires.is_empty()).unwrap().wires.iter() {
+        prj.pages[*page].wires.retain(|w| w.id != *id);
+    }
+    assert_eq!(table(&prj).1, 2);
+}
+
+#[test]
+fn the_analysis_is_sent_to_reports_steps_and_runs_outside_the_queries_and_only_when_declared() {
+    use openecraft_core::analysis::QueryDb;
+    use openecraft_core::report_queries::{Area, Reader};
+    let prj = demo_project();
+    let an = QueryDb::default().analyse(&prj);
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let p = analyst(&["parts", "connections", "nets"], log.clone());
+    let last = || log.lock().unwrap().last().unwrap().clone();
+    let full = |req: &Value| {
+        assert_eq!(req["analysis"]["connections"].as_array().unwrap().len(), an.connections.len(), "{}", req["method"]);
+        assert_eq!(req["analysis"]["nets"].as_array().unwrap().len(), an.netlist.nets.len(), "{}", req["method"]);
+    };
+    let step = plugin_steps(&p).next().unwrap().clone();
+    assert_eq!(step.reads.as_ref().unwrap().areas, [Area::Parts, Area::SentConnections, Area::SentNets]);
+    assert_eq!(crate::output::step_reads(&step), Some(json!(["parts", "connections", "nets"])), "by the names of the protocol");
+
+    let report = p.report("wiring_seen").unwrap();
+    let table = report.reads.as_ref().unwrap()(&Reader::plain(&prj, &an)).unwrap();
+    assert_eq!(table.targets, [Some((0, 0))]);
+    full(&last());
+    (report.run)(&prj, &an).unwrap();
+    full(&last());
+    // A program gets the whole project outside the queries, as without the analysis.
+    assert_eq!(last()["project"]["pages"].as_array().unwrap().len(), prj.pages.len());
+    (p.checks().find(|c| c.name == "wiring_seen").unwrap().run)(&prj, &an).unwrap();
+    full(&last());
+
+    let first = last()["analysis"]["connections"][0].clone();
+    let c = &an.connections[0];
+    let from = &prj.pages[c.a.page].symbols[c.a.sym];
+    assert_eq!((&first["key"], &first["potential"]), (&json!(c.key.to_string()), &json!(c.potential)));
+    assert_eq!(first["from"], json!({ "page": c.a.page, "symbol": from.id, "pin": c.a.pin, "device": from.tag, "designation": openecraft_core::netlist::pin_designation(&prj, c.a) }));
+
+    let p = analyst(&["parts"], log.clone());
+    (p.report("wiring_seen").unwrap().run)(&prj, &an).unwrap();
+    assert!(last().get("analysis").is_none(), "a plugin that names neither gets the request as before");
+}

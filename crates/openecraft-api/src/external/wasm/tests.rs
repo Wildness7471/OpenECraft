@@ -423,3 +423,43 @@ fn a_deletion_does_not_wait_for_a_check_that_runs() {
     drop(running);
     assert!(guest.ask(&json!({ "method": "before_removal" })).is_ok());
 }
+
+/// The done-when of plan 2.13, PR 4.
+#[test]
+fn a_module_that_reads_connections_alone_is_asked_after_a_wire_was_deleted_and_not_after_a_symbol_was_moved() {
+    let answer = json!({ "checks": [{ "name": "wired", "reads": ["connections"], "pages": true }], "issues": [{ "message": "seen", "page": 0 }] });
+    let module = guest(&fixed("", "", &answer), Budget::default(), vec![Capability::ReadProject]).unwrap();
+    let log: Arc<Mutex<Vec<Value>>> = Default::default();
+    let sent = log.clone();
+    let transport: Transport = Arc::new(move |request: &Value| {
+        sent.lock().unwrap().push(request.clone());
+        module(request)
+    });
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin("wired", transport), Origin::External("wired".into())).unwrap();
+    let check = p.checks().find(|c| c.name == "wired").unwrap().clone();
+    let (mut prj, mut cache) = (demo_project(), QueryDb::default());
+    let (page, sym) = super::super::tests::loose_symbol(&mut prj);
+    let mut ask = |prj: &Project| {
+        let an = cache.analyse(prj);
+        assert_eq!(cache.checks_mut().issues(&check, prj, &an).unwrap().len(), 1);
+        asked(&log, "check")
+    };
+    assert_eq!(ask(&prj), 1);
+    prj.pages[page].symbols[sym].pos.x += 1.0;
+    assert_eq!(ask(&prj), 1);
+    let an = QueryDb::default().analyse(&prj);
+    for (page, id) in an.connections.iter().find(|c| !c.wires.is_empty()).unwrap().wires.iter() {
+        prj.pages[*page].wires.retain(|w| w.id != *id);
+    }
+    assert_eq!(ask(&prj), 2);
+
+    // A check of some pages gets the names too, and still nothing it did not declare.
+    let an = QueryDb::default().analyse(&prj);
+    check.pages.as_ref().unwrap()(&prj, &an, &[0]).unwrap();
+    let request = log.lock().unwrap().last().unwrap().clone();
+    assert_eq!(request["pages"], json!([0]));
+    assert_eq!(request["analysis"]["connections"].as_array().unwrap().len(), an.connections.len());
+    let symbols: usize = request["project"]["pages"].as_array().into_iter().flatten().map(|p| p["symbols"].as_array().map_or(0, Vec::len)).sum();
+    assert_eq!(symbols, 0);
+}

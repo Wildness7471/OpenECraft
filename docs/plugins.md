@@ -152,7 +152,7 @@ Reports that depend on the project come from `reg.report_source(|prj, _steps| �
 
 A report definition can end in a code step (`ReportDef::code`): `reg.report_step(name, title, |prj, an, table| …)` gets the table of the definition and gives the table shown, for what formats cannot express (diagrams, calculations). The report source of `project_reports` gets the steps of all enabled plugins (`reg.report_source(|prj, steps| …)`), so a step of any plugin serves the definitions of every project; a definition that names a step no enabled plugin has, or whose step fails, gives a table that says so (`Table::failed`: its report blocks keep their pages), never the table without the step. A row with more values than there are columns is refused, a shorter one is filled up. `list_report_steps` lists the steps. An external plugin declares them with `report_steps` in its answer to `describe` and answers the request `report_step`.
 
-A step registered with `reg.report_step` reads everything, so the definition naming it is computed again for every analysis. `reg.report_step_reads(name, title, &[Area::…], |rd, table| …)` declares what the step reads: it gets the table and a `Reader` of those areas (`Layout`, `Parts`, `Pages`, `Rest`, `Netlist`, `Open`, `Connections`, `Index`, `Ends`, `Forms`, `Template`, `Info`, `Printing`, `Routing`, `Field`, `Wiring`, `OpenWires`, `DuctFill`, `Issues`), and the definition's table is kept while the areas of the definition, those of the step and the definition stay as they are. Each registration of a step is another for the queries, so a plugin loaded again never serves a table of its step before. `list_report_steps` gives the areas of such a step as `reads`. An external plugin declares them with `reads` of a step in `report_steps` (`layout`, `parts`, `pages`, `rest`, as for reports): the request `report_step` then carries the project with only those areas; without `reads`, or with a name the host does not know, the step reads everything. A definition with a step and nothing else (no columns, formats or total row) lists no objects: the step makes the whole table, and only the areas of the step are read. The built-in reports that formats do not give run this way; their functions are steps by the names of the reports (`short_circuit`, `cable_diagram`), which the definitions of a project can name too.
+A step registered with `reg.report_step` reads everything, so the definition naming it is computed again for every analysis. `reg.report_step_reads(name, title, &[Area::…], |rd, table| …)` declares what the step reads: it gets the table and a `Reader` of those areas (`Layout`, `Parts`, `Pages`, `Rest`, `Netlist`, `Open`, `Connections`, `Index`, `Ends`, `Forms`, `Template`, `Info`, `Printing`, `Routing`, `Field`, `Wiring`, `OpenWires`, `DuctFill`, `Issues`), and the definition's table is kept while the areas of the definition, those of the step and the definition stay as they are. Each registration of a step is another for the queries, so a plugin loaded again never serves a table of its step before. `list_report_steps` gives the areas of such a step as `reads`. An external plugin declares them with `reads` of a step in `report_steps` (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`, as for reports): the request `report_step` then carries the project with only those areas; without `reads`, or with a name the host does not know, the step reads everything. A definition with a step and nothing else (no columns, formats or total row) lists no objects: the step makes the whole table, and only the areas of the step are read. The built-in reports that formats do not give run this way; their functions are steps by the names of the reports (`short_circuit`, `cable_diagram`), which the definitions of a project can name too.
 
 The tables of the reports are queries (`openecraft_core::report_queries`): kept while the
 project and the language are as they were. A report added with `reg.report(…)` reads
@@ -173,7 +173,8 @@ change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Temp
 reports and checks alike. `Area::Issues` is for reports only: the issues are there after the checks ran, so a report that reads them is asked again when they change. A read of an area a check did not declare is named by
 `CheckQueries::undeclared`. A registry
 entry is the unit of the query; no front end keeps its own cache beside it. A report of an external plugin declares its reads with `reads` in its entry of `describe`: a list of
-`layout`, `parts`, `pages` and `rest`. The `report` request then carries the project with only those
+`layout`, `parts`, `pages` and `rest`, or of the analysis
+`connections` and `nets` ([Connections and nets in requests](#connections-and-nets-in-requests)). The `report` request then carries the project with only those
 areas, and the table is kept while they stay; without `reads`, or with a name the host does not
 know, the report reads everything. An external plugin has no `stamp`. A check of an external plugin
 declares its reads the same way, with `reads` in its entry of `describe`: the `check` request then
@@ -861,7 +862,7 @@ A plugin can also be a WebAssembly module, which runs in a sandbox: it reaches n
 
 A plugin that describes an entry without the capability it needs is not loaded, nor is one with a capability the host does not know. A file to import is the one the user chose and needs no capability.
 
-- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`): the plugin gets only those parts of the project, and its result is kept until one of them, the language or the plugin changes.
+- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`, `connections`, `nets`): the plugin gets only those parts of the project and of its analysis, and its result is kept until one of them, the language or the plugin changes.
 - **Limits:** a module of 16 MB, 3 GB of memory and 250 billion steps per request (counted, not timed: the result is the same on every computer), 30 billion for an event and 20 billion for `before_removal`. The sample reads a project of 5,000 pages with all drawings in 110 billion steps and 2 GB, without them in 24 billion and 0.4 GB. A request that reaches a limit fails with a message that names it and is not run again while it stays the same. Checks end when their run is cancelled, `before_removal` after 2 seconds.
 - **Not available:** `plc_gateways` and the `interval` of events.
 - The web editor loads WASM plugins only, from a file (Manage plugins › Load WASM plugin…): a ZIP archive with `plugin.json` and the module. It keeps them in the browser, and their checks run in a worker of the page. The desktop editor loads such a file too. Before it loads a plugin that is unsigned, or signed with a key nobody confirmed, the editor names its author, its signature and what it may do, and asks whether you trust it; its card names them too. A plugin you trusted is kept and not asked about again, another version of it is. An archive whose signature does not match its files is refused. A kept plugin that does not load any more stays kept until you remove it.
@@ -1663,6 +1664,41 @@ The check is asked once per step, with the ids of everything the step deletes by
 ### Page types
 
 Every page has a page type, a library item (kind `page_type`) that decides how the page behaves: `list_page_types` lists the built-in types (one per page kind: `schematic`, `cover`, `report`, `mounting`, `drilling`, `overview`, `graphic`, `document`, `installation_plan`, `model_view`) and those of the project with `key`, `name`, `base`, `flags` (`analysed`, `autoconnect`, `report`, `graphic`, `planning`, `topology`), `origin` and `document_kind`. `define_page_type` (`key`, `name`, `base`, `flags`, `remove`) adds or changes a type of the project based on a built-in one (a new type starts with the flags of its base; a type with the key of a built-in one takes its place; a change that the pages of the type could not take is refused); `set_page_type` (`page`, `type`) gives a page a type based on the built-in type of its kind and refuses a graphic type for a page with functions. The netlist, the device index, the cross references and the numbering take only the pages of an `analysed` type; on other schematic and overview pages only the single-line and overview symbols belong to their devices. The additions are backwards compatible; `API_VERSION` is unchanged.
+
+### Connections and nets in requests
+
+Hosts advertising `analysis_reads` know two more names in `reads`: `connections` and `nets`. The requests `check`,
+`report` and `report_step` of such an entry carry the results of the analysis in `analysis`, so that a plugin does not
+derive them from the pages:
+
+```json
+{ "method": "check", "name": "loose_ends", "project": { },
+  "analysis": {
+    "connections": [{
+      "key": "12:0-34:1",
+      "from": { "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" },
+      "to": { "page": 0, "symbol": 34, "pin": 1, "device": "-X1", "designation": "-X1:3" },
+      "net": "L1", "potential": "L1", "number": "17", "color": "BK", "cross_section": "1.5", "wire_type": "",
+      "cable": "", "core": "", "harness": "", "joint": "", "route_traced": true,
+      "wires": [{ "page": 0, "id": 56 }] }],
+    "nets": [{
+      "name": "L1", "named": true, "fluid": false, "mixed": false,
+      "points": [{ "page": 0, "symbol": 12, "pin": 0, "device": "-K1", "designation": "-K1:A1" }],
+      "wires": [{ "page": 0, "id": 56 }] }] } }
+```
+
+`connections` are the point-to-point connections, `nets` the nets with terminals bridged. A `page` is the index of the
+page, as in the answers of a plugin (`list_connections` gives the ID instead), and `symbol` serves as their `item`: an entry
+that reads no pages can point there too. `joint` is the code of the jumper that joins the ends, empty for a wire. A net
+that is not `named` has a generated name (`N14`), which changes with the nets before it. Hoses and pipes are not in
+`connections`; `nets` has them with `fluid`.
+
+The result is kept until one of the rows sent changes: renaming a device or deleting a wire asks the plugin again,
+moving a symbol without a change of the wiring does not. A page inserted before others changes the indices and asks
+again. `analysis` has only what the entry names and is missing without it. It is missing too when `reads` has another
+name the host does not know: the entry then gets the whole project, so a missing `analysis` does not mean that there are
+no connections. A host without
+`analysis_reads` sends such a plugin the whole project and no `analysis`, and refuses a WASM plugin with these names.
 
 ### Source and target of connections
 
