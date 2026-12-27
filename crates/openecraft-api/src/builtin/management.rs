@@ -319,6 +319,17 @@ fn other_state(prj: &Project, a: &Args, param: &str) -> Result<(String, Arc<Proj
     }
 }
 
+/// [`other_state`] with the last released revision when the arguments name none.
+pub(crate) fn earlier_state(prj: &Project, a: &Args) -> Result<(String, Arc<Project>), String> {
+    use openecraft_core::{compare, revision};
+    let named = a.value("other").is_some_and(|v| !v.is_null()) || a.str("revision").is_some_and(|r| !r.trim().is_empty());
+    if named {
+        return other_state(prj, a, "other");
+    }
+    let last = revision::last_released_index(prj).and_then(|i| Some((prj.revisions[i].name.clone(), compare::at_revision(prj, i)?)));
+    last.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr("No revision is released yet").to_string()))
+}
+
 pub(crate) fn changes_json(prj: &Project, other: &Project, changes: &[ObjectChange]) -> Value {
     list_json(prj, other, changes, true)
 }

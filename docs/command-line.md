@@ -343,6 +343,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   undone, `check` still accepts the history, and `project_history` names the day in
   `cleaned_before`. The revisions of the library items stay. A history that `check` warns of
   is not cleaned.
+- **Deleted objects of a project folder:** `list_deletions` lists the objects that a revision
+  or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
+  project (`--other @file`) has and the project no longer has: each with its ID, name and page,
+  and with the time (UTC), author, client, session, front end and command of its deletion from
+  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  the object went without a deletion of its own, as when a model option is switched off, or
+  a later step replaced the project or all objects of the kind. They are also `null` for a
+  terminal strip, plug or PLC card that was removed while its device stays. A deleted page
+  stands for what was on it: its items are not listed. `pages_only` is `true` for a revision
+  that keeps only its pages (a draft, one in review or one released by an old version): deleted
+  devices, cables, harnesses and enclosures are then not listed. Parts, potentials and connection classes have no ID and are left out. The editor's MCP
+  endpoint offers it too.
 - **Project maintenance:** `compress_project` lists what the project no longer uses:
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
   entries of texts that are gone, property arrangements nothing takes and property values
@@ -610,7 +622,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   replays its journal, so nothing is lost. A one-shot run of the command line never hosts:
   it writes the files before it ends. An `open_project` or a `save_project` elsewhere that fails keeps the folder hosted. A `save_project` onto a project folder another program has open is refused. The tools that read or write the files of the folder it
   hosts (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
-  `reorganize_project`, `file_schemas`, `project_history`, `library_history`) write them first. Files another program changed meanwhile (a hand
+  `reorganize_project`, `file_schemas`, `project_history`, `list_deletions`, `library_history`) write them first. Files another program changed meanwhile (a hand
   edit, a checkout of git) are kept: the server reads the project again with them, makes its
   own changes on it again (where both changed one value, the file keeps its value) and says
   so in the answer of the tool or on stderr. A request that waits longer than 60 s for the

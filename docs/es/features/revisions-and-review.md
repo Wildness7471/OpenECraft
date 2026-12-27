@@ -94,6 +94,10 @@ puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto 
 emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
 `list_comparison_schemes` lista los que puede nombrar `scheme`.
 
+En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
+el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
+tiene, y cuándo.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en

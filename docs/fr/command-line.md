@@ -375,6 +375,21 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   peuvent plus être interrogées ni annulées, `check` accepte toujours l'historique, et
   `project_history` nomme le jour dans `cleaned_before`. Les révisions des éléments de
   bibliothèque restent. Un historique que `check` signale n'est pas nettoyé.
+- **Objets supprimés d'un dossier de projet :** `list_deletions` liste les objets qu'une
+  révision ou un point de contrôle (`--revision B1`, sinon la dernière révision diffusée) ou une
+  copie antérieure du projet (`--other @file`) possède et que le projet n'a plus : chacun avec
+  son ID, son nom et sa page, et avec l'heure (UTC), l'auteur, le client, la session,
+  l'interface et la commande de sa suppression d'après `history/`. Ces valeurs sont `null`
+  quand l'historique ne les nomme pas : la ligne a été nettoyée, l'objet a disparu sans
+  suppression propre, par exemple quand une option de modèle est désactivée, ou une étape
+  ultérieure a remplacé le projet ou tous les objets du type. Elles sont aussi `null` pour un
+  bornier, un connecteur ou une carte API retiré alors que son appareil reste. Une page
+  supprimée vaut pour tout ce qu'elle portait : ses éléments ne sont pas listés. `pages_only`
+  vaut `true` pour une révision qui ne garde que ses pages (un brouillon, une révision en
+  revue ou diffusée par une ancienne version) : les appareils, câbles, faisceaux et
+  enveloppes supprimés ne sont alors pas listés. Les articles, les
+  potentiels et les classes de liaison n'ont pas d'ID et sont omis. Le point d'accès MCP de
+  l'éditeur le propose aussi.
 - **Maintenance du projet :** `compress_project` liste ce que le projet n'utilise plus :
   articles que rien ne nomme, identifiants de structure et codes de page que rien
   n'utilise, entrées du dictionnaire de textes disparus, dispositions des propriétés que
@@ -680,7 +695,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ligne de commande n'est jamais hôte : elle écrit les fichiers avant de se terminer.
   Un `open_project` ou un `save_project` ailleurs qui échoue le laisse hôte du dossier. Un `save_project` sur un dossier de projet qu'un autre programme a ouvert est refusé. Les outils qui lisent ou écrivent les fichiers du dossier dont il est l'hôte (`show_file`,
   `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
-  `reorganize_project`, `file_schemas`, `project_history`, `library_history`) les écrivent d'abord. Les fichiers qu'un autre programme a modifiés
+  `reorganize_project`, `file_schemas`, `project_history`, `list_deletions`, `library_history`) les écrivent d'abord. Les fichiers qu'un autre programme a modifiés
   entre-temps (une modification à la main, un checkout de git) sont conservés : le serveur
   relit le projet avec eux, y refait ses propres modifications (si les deux ont modifié une
   valeur, le fichier garde la sienne) et le signale dans la réponse de l'outil ou sur stderr. Une

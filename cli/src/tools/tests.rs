@@ -74,7 +74,8 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 166: `git_status` reads the repository of a project folder and its files on disk (roadmap 3.29);
     // 167: `branch_update` writes `branches/` of a project folder like the other branch tools (roadmap 2.39);
     // 168 and 169: `collect_referenced_files` reads the files links name from the disk, `export_collected_file` writes one (roadmap 3.23).
-    assert!(all().count() <= 169, "the project commands are plugin commands: {}", all().count());
+    // 170: `list_deletions` reads the history segments of a project folder on disk (roadmap 2.25).
+    assert!(all().count() <= 170, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]

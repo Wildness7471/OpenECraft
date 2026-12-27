@@ -150,6 +150,71 @@ fn a_line_is_found_by_its_text_and_names_a_few_changes() {
     assert_eq!(found.entries[0].segment, "12/2026-12-03-a1b2.jsonl");
 }
 
+/// Roadmap 2.25 PR 3: the comparison names who deleted what it misses.
+#[test]
+fn a_deletion_is_told_with_its_author_and_time() {
+    use crate::model::Cable;
+    let fs = MemoryFs::default();
+    let lines = [
+        line(1, vec![TypedOp::Create { at: at(PROJECT), object: Object::Page(Box::new(page_of(10, 11))) }]),
+        line(2, vec![TypedOp::Delete { at: at(20), object: Object::Symbol(Box::new(symbol(21, "-K2"))) }]),
+        line(3, vec![TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page(20, Vec::new()))) }, id_of("-K9", Some(99), None)]),
+    ];
+    keep(&fs, dir(), &lines).unwrap();
+    let found = deletions(&fs, dir(), [(20, "Page"), (21, "Symbol"), (99, "Device"), (11, "Symbol"), (12345, "Symbol")]);
+    let ids: Vec<u64> = found.found.keys().copied().collect();
+    // The page, the symbol deleted before it and the device; 11 is there and nothing knows 12345.
+    assert_eq!((ids, found.cleaned.clone()), (vec![20, 21, 99], None));
+    let page = &found.found[&20];
+    assert_eq!((page.author.as_str(), page.command.as_str(), page.client.as_str(), page.front_end), ("Ann", "edit", "12", Origin::Editor));
+    assert!(found.found[&21].time < page.time, "each with its own line");
+
+    // What lies on a deleted page goes with it, a cable by the list without it.
+    let cables = |ids: &[u64]| std::sync::Arc::new(FieldValue::cables(ids.iter().map(|id| Cable { id: *id, ..Default::default() }).collect()));
+    let whole = TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(30, 31))) };
+    let fs = MemoryFs::default();
+    let lines = [
+        line(1, vec![whole]),
+        line(2, vec![TypedOp::SetField { before: cables(&[40, 41]), after: cables(&[41, 42]) }]),
+        // Taken back by undo, so another way than a line made it go in the end.
+        line(3, vec![TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(50, 51))) }]),
+        line(4, vec![TypedOp::Create { at: at(PROJECT), object: Object::Page(Box::new(page_of(50, 51))) }]),
+    ];
+    keep(&fs, dir(), &lines).unwrap();
+    let found = deletions(&fs, dir(), [(30, "Page"), (31, "Symbol"), (40, "Cable"), (41, "Cable"), (42, "Cable"), (50, "Page"), (51, "Symbol")]);
+    assert_eq!(found.found.keys().copied().collect::<Vec<_>>(), [30, 31, 40]);
+    assert_eq!(deletions(&MemoryFs::default(), dir(), [(30, "Page")]), Deletions::default());
+}
+
+/// A line without its values may have put an object back or taken it away: nobody is named for a deletion before it.
+#[test]
+fn nobody_is_named_for_a_deletion_before_a_line_without_values() {
+    use crate::model::Cable;
+    let cables = |ids: &[u64]| std::sync::Arc::new(FieldValue::cables(ids.iter().map(|id| Cable { id: *id, ..Default::default() }).collect()));
+    let told = |other: LineOp, last: bool| -> Vec<u64> {
+        let (deleted, without) = if last { (1, 2) } else { (2, 1) };
+        let page = TypedOp::Delete { at: at(PROJECT), object: Object::Page(Box::new(page_of(30, 31))) };
+        let gone = line(deleted, vec![page, id_of("-K9", Some(99), None), TypedOp::SetField { before: cables(&[40]), after: cables(&[]) }]);
+        let mut whole = line(without, Vec::new());
+        whole.ops = vec![other];
+        let fs = MemoryFs::default();
+        keep(&fs, dir(), &if last { [gone, whole] } else { [whole, gone] }).unwrap();
+        deletions(&fs, dir(), [(30, "Page"), (31, "Symbol"), (40, "Cable"), (99, "Device")]).found.into_keys().collect()
+    };
+    let fields = |name: &str| LineOp::Fields(vec![name.into()]);
+    assert_eq!(told(fields("pages"), true), [40, 99]);
+    assert_eq!(told(fields("devices"), true), [30, 31, 40]);
+    assert_eq!(told(fields("names"), true), [30, 31, 40]);
+    assert_eq!(told(fields("cables"), true), [30, 31, 99]);
+    assert_eq!(told(fields("wire_colors"), true), [30, 31, 40, 99]);
+    assert!(told(LineOp::ReplaceProject, true).is_empty());
+    assert_eq!(told(LineOp::ReplaceProject, false), [30, 31, 40, 99], "deleted after it");
+}
+
+fn page_of(id: u64, symbol_id: u64) -> Page {
+    page(id, vec![symbol(symbol_id, "-K1")])
+}
+
 #[test]
 fn a_clean_up_is_named_with_the_lines_that_stay() {
     let fs = MemoryFs::default();

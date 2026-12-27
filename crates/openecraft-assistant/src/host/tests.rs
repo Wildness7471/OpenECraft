@@ -174,6 +174,10 @@ fn the_editor_host_offers_the_library_tools_with_a_folder_and_answers_as_the_sha
     let operations = host.call("project_history", &args(json!({ "limit": 5 }))).unwrap();
     let query = openecraft_core::store::journal_history::Query { limit: 5, ..Default::default() };
     assert_eq!(operations, openecraft_core::store::journal_history::query(&*fs, &dir, &query));
+    assert!(names.contains(&"list_deletions".to_string()));
+    assert_eq!(host.effect("list_deletions", &args(json!({}))), Some(Effect::Read));
+    let deleted = host.call("list_deletions", &args(json!({ "other": serde_json::to_value(&prj).unwrap() }))).unwrap();
+    assert_eq!(deleted["deleted"], json!([]), "{deleted}");
     let source = company.parent().unwrap().display().to_string();
     let dry = host.call("sync_library", &args(json!({ "source": source, "dry_run": true }))).unwrap();
     assert_eq!(dry, library_sync::sync(&*fs, &prj, Some(&dir), Path::new(&source), true, &[]).unwrap().answer);

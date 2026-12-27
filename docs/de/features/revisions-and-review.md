@@ -98,6 +98,10 @@ enthalten kann: `set_comparison_scheme` legt je Objektart die Zuordnungsschlüss
 Reihe nach versucht) und die verglichenen Eigenschaften fest oder entfernt ein Schema;
 `list_comparison_schemes` listet die, die `scheme` nennen kann.
 
+Bei einem Projekt in einem Projektordner nennt `list_deletions` (Befehlszeile, MCP) aus dem
+Verlauf des Ordners, wer die Objekte gelöscht hat, die eine Revision oder ein Zwischenstand noch
+hat, und wann.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in
