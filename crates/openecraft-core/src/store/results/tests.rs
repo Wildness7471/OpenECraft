@@ -70,6 +70,22 @@ fn a_damaged_or_foreign_cache_is_a_miss() {
     assert_eq!(place.read(), results(), "written anew");
 }
 
+/// A cache longer than the limit is not read, whoever wrote it, and none is written.
+#[test]
+fn a_cache_over_the_limit_is_neither_read_nor_written() {
+    let fs = folder();
+    let mut place = place(&fs, "me", "build");
+    assert_eq!(place.write(|| Some(results())).run(&|| false), Ok(true));
+    let written = fs.read(&path(&place)).unwrap();
+    place.limit = written.len() as u64;
+    assert_eq!(place.read(), results());
+    place.limit -= 1;
+    assert_eq!(place.read(), Results::new());
+    let longer = Results::from([("a".to_string(), vec![0; written.len()])]);
+    assert_eq!(place.write(|| Some(longer)).run(&|| false), Ok(false));
+    assert_eq!(fs.read(&path(&place)).unwrap(), written, "the one before stays");
+}
+
 /// The write of the results and that of the open cache of one folder do not stop each other; a
 /// newer write of the results stops the one before.
 #[test]

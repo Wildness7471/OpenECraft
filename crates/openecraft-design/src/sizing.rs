@@ -17,7 +17,7 @@ use crate::potentials::props_of;
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, Severity};
 use crate::symbols::{ContactKind, Func};
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 
 /// Current-carrying capacity (A) per cross-section (mm²), IEC 60204-1 table 6, B2.
 const AMPACITY: [(f32, f32); 14] = [
@@ -350,6 +350,8 @@ fn protected_at_end(prj: &Project, net: &crate::netlist::Net, tag: &str, turned:
 pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
     let mut out = Vec::new();
     let turned = fed_at_even(prj, nl);
+    // The cross-section of each net and what it carries: many devices protect the same nets.
+    let mut sized: HashMap<usize, (String, Option<f32>)> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
             if !is_protective(prj, s) || s.tag.is_empty() {
@@ -363,11 +365,15 @@ pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
                     if !checked.insert(on) {
                         continue;
                     }
-                    let cs = cross_section_of(prj, nl, &open.nets[on]);
-                    let Some(iz) = crate::production::cross_section_mm2(&cs).and_then(|a| capacity(prj, a)) else { continue };
-                    let at_end = protected_at_end(prj, &open.nets[on], &s.tag, &turned).is_some_and(|r| r <= iz + 0.01);
-                    if iz + 0.01 < rated && !at_end {
-                        out.push(Overload { device: s.tag.clone(), rated, cross_section: cs, ampacity: iz, target: (*wp, *wid) });
+                    let (cs, iz) = sized.entry(on).or_insert_with(|| {
+                        let cs = cross_section_of(prj, nl, &open.nets[on]);
+                        let iz = crate::production::cross_section_mm2(&cs).and_then(|a| capacity(prj, a));
+                        (cs, iz)
+                    });
+                    let Some(iz) = *iz else { continue };
+                    let at_end = || protected_at_end(prj, &open.nets[on], &s.tag, &turned).is_some_and(|r| r <= iz + 0.01);
+                    if iz + 0.01 < rated && !at_end() {
+                        out.push(Overload { device: s.tag.clone(), rated, cross_section: cs.clone(), ampacity: iz, target: (*wp, *wid) });
                     }
                 }
             }

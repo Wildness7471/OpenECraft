@@ -43,6 +43,21 @@ fn no_property_of_a_device_walks_the_project_while_its_symbols_are_kept() {
 }
 
 #[test]
+fn the_functions_of_a_device_are_found_on_its_pages_while_its_symbols_are_kept() {
+    let mut prj = project();
+    prj.parts[0].functions = vec![crate::parts::FunctionTemplate::new(crate::parts::FnKind::Coil, "A1 A2"), crate::parts::FunctionTemplate::new(crate::parts::FnKind::No, "13 14")];
+    let read = || {
+        let before = WALKS.with(|n| n.get());
+        let read: Vec<_> = ["-K1", "-K2", "-K9"].iter().map(|tag| (crate::parts::placed_functions(&prj, tag), crate::parts::pair_templates(&prj, None, tag))).collect();
+        (read, WALKS.with(|n| n.get()) - before)
+    };
+    let (plain, walks) = read();
+    assert!(walks > 0 && plain[0].0.len() == 2 && !plain[0].1.open.is_empty());
+    let _kept = keep_device_symbols(&prj);
+    assert_eq!(read(), (plain, 0));
+}
+
+#[test]
 fn no_channel_of_a_plc_card_walks_the_project_while_its_symbols_are_kept() {
     use crate::model::plc_hw::{bindings, ChannelBinding};
     let mut prj = project();

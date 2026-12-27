@@ -1546,8 +1546,13 @@ open does not compute them again:
 - **Findings of the built-in checks** (`Check::stored`), before the settings of the checks apply, by the whole project
   with its drawings and revisions. Checks follow nets, parts and texts across pages, so no part of the project is
   known to be all a check read; any change runs the checks again. Stored are the list of `openecraft_analysis::checks`,
-  the panel layout check and the lighting checks. The checks of the simulation are not (they read the models plugins
-  register), and that of an external plugin never is: its code may read anything.
+  the panel layout check and the lighting checks. Those of the simulation read the device models too, which plugins may
+  add: their findings are stored while all models are those of the build, and neither taken nor kept while a plugin
+  gives one (`Check::stored_while`). Those of an external plugin never are: its code may read anything.
+- A cache of more than 256 MB is neither read nor written (`results::LIMIT`): the file may come with the folder, and its
+  hash can only be checked once it is in memory.
+- Two programs with the folder open write one file per user; the last write stays. Each takes from it only what is
+  named by its own project, so it can miss results but never show those of the other.
 - The session takes results when it opens a project (`openecraft_session`, module `results`). They become results of
   the query databases as if they had been computed, so an edit afterwards recomputes what it would have.
 - The session writes results after the open, and after edits when the project is closed or another replaces it
@@ -1557,11 +1562,31 @@ open does not compute them again:
   the checks again. A session keeps nothing more until its next open once the settings, the system dictionary or the
   language changed, or another program changed a drawing: its queries may hold findings from before.
 
-Measured with the generated 2,000-page project (release build, a shared machine), from the project read to its
-analysis and findings: 84 s without the results, 4.8 s with them, and 87 s with one page changed, whose scan is then the
-only one made but every check runs. The cache file has 9 MB. Most of the checks is the readability check; the page
-scans are 0.6 to 0.8 s of the analysis, hashing the project takes 0.1 to 0.2 s. Building the page index takes 0.15 s, about what hashing the pages costs, so it is not stored. Not stored
-yet: the connections, the wiring and the 3D routing.
+What a reopen costs, measured with the two generated 2,000-page projects (release build, a busy shared machine, so
+rough). `scale` repeats the demo project, so that a potential runs over every page; `bench` has 25,000 devices:
+
+| From the project read to its analysis and findings | `scale` | `bench` |
+| --- | --- | --- |
+| Without results | 37 s | 10 s |
+| Unchanged | 2.1 s | 4.1 s |
+| One symbol on one page moved by another program: its page is scanned, every check runs | 36 s | 8.6 s |
+
+The checks one after the other on one thread take 49 s in `scale` (77 s before the change of 2026-12-26) and 14 s in `bench`
+(50 s). They were slow because the readability check numbered every potential, and searched the functions of every
+coil, again for each page; both are read once now (63 s to 34 s and 34 s to 2.2 s). The cable sizing check of `bench` worked out
+the cross-section of a net again for each device protecting it (7.5 s to 4 s). What is left of it in `scale` are the
+cross references: with every other point of the same name shown, each interruption point names 2,000 others or more. The
+cache file has 9 to 10 MB.
+
+Not stored, with the reason:
+
+- **Findings after a change.** A name for the findings of a page needs all the drawing of a page reads, and it may read
+  any part of the project. A name for the findings of a check by the areas it declares would need a stable hash of
+  each area and spare little: the checks that do not read the pages take 1 to 2 s of the times above.
+- **The connections, the wiring and the 3D routing** (0.3 s, 0.1 s and 0.1 s in `scale`): they are built again. They matter
+  for a project of many enclosures, and the routing depends on the project without its pages, the language, the
+  connections to lay and the wiring, which its name would have to hold.
+- **The page index**: building it takes 0.15 s, about what hashing the pages costs.
 
 ### The open cache (plan 3.27 PR 2 to 4)
 

@@ -84,6 +84,8 @@ pub struct CheckQueries {
 struct Kept {
     /// Those of an earlier run of the same project, taken instead of running the check.
     known: BTreeMap<String, Vec<Issue>>,
+    /// [`Check::storable`] of the checks before this run.
+    storable: BTreeMap<String, u64>,
     /// Those of this run.
     found: BTreeMap<String, Vec<Issue>>,
 }
@@ -102,13 +104,14 @@ impl CheckQueries {
     /// [`CheckQueries::take_found`]. The caller knows that `known` was found in the same project,
     /// language, settings and build: [`CheckQueries::take_found`] ends it before another is checked.
     pub fn adopt(&mut self, known: BTreeMap<String, Vec<Issue>>) {
-        self.kept = Some(Kept { known, found: BTreeMap::new() });
+        self.kept = Some(Kept { known, ..Default::default() });
     }
 
     /// Notes what the checks that may be stored found in a run after [`CheckQueries::adopt`].
     pub fn note<'a>(&mut self, found: impl IntoIterator<Item = (&'a Check, &'a Vec<Issue>)>) {
         if let Some(kept) = &mut self.kept {
-            kept.found.extend(found.into_iter().filter(|(c, _)| c.stored).map(|(c, issues)| (c.name.clone(), issues.clone())));
+            let Kept { storable, found: kept, .. } = kept;
+            kept.extend(found.into_iter().filter(|(c, _)| c.storable().is_some_and(|now| storable.get(&c.name) == Some(&now))).map(|(c, issues)| (c.name.clone(), issues.clone())));
         }
     }
 
@@ -123,6 +126,9 @@ impl CheckQueries {
         self.runs += 1;
         let mut areas: Vec<Area> = Vec::new();
         for c in checks {
+            if let (Some(kept), Some(now)) = (&mut self.kept, c.storable()) {
+                kept.storable.insert(c.name.clone(), now);
+            }
             let Reads::Declared(d) = &c.reads else { continue };
             for a in &d.areas {
                 if !areas.contains(a) {
@@ -138,8 +144,8 @@ impl CheckQueries {
     /// [`CheckQueries::prepare`] for it; `None` for a check that reads everything (or when the
     /// run was cancelled) and whose findings are not known ([`CheckQueries::adopt`]): the caller runs it.
     pub fn ask(&self, check: &Check, prj: &Project, an: &Analysis) -> Option<Vec<Issue>> {
-        let known = self.kept.as_ref().filter(|_| check.stored).and_then(|kept| kept.known.get(&check.name));
-        let Reads::Declared(d) = &check.reads else { return known.cloned() };
+        let known = || self.kept.as_ref().filter(|_| check.storable().is_some()).and_then(|kept| kept.known.get(&check.name));
+        let Reads::Declared(d) = &check.reads else { return known().cloned() };
         let mut db = self.dbs.get(&check.name)?.lock().ok()?;
         db.set_input("lang", &(), openecraft_i18n::lang().code().to_string(), Durability::High);
         db.set_input("check_fn", &(), FnIn(d.clone()), Durability::High);
@@ -148,7 +154,9 @@ impl CheckQueries {
             db.set_input("check_slice", &(), slice(prj), Durability::Low);
         }
         self.areas.set(&mut db, &d.areas);
-        if let Some(known) = known {
+        // After the slice is read: what `stored_while` numbers may change on another thread, and a slice of before
+        // is another one at the next run.
+        if let Some(known) = known() {
             // Kept from edit to edit while what it declared stays equal, as if it had run.
             let mut reads = vec![Key::new("lang", &()), Key::new("check_fn", &())];
             if d.slice.is_some() {

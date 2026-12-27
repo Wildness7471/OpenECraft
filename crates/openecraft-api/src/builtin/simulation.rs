@@ -31,6 +31,8 @@ pub type Models = Arc<RwLock<ModelSet>>;
 pub struct ModelSet {
     pub generation: u64,
     pub list: Vec<Model>,
+    /// A plugin that is not built in gave some of them.
+    pub foreign: bool,
     pub plc_backends: Vec<PlcBackend>,
     /// The PLCs outside the simulation `simulate` may link (`*`: all): the command line's; the editor runs those
     /// beside its window instead, never in a command.
@@ -67,6 +69,11 @@ fn models_stamp(models: &Models) -> u64 {
     models.read().map_or(0, |m| m.generation)
 }
 
+/// [`models_stamp`] while the models are those of this build.
+fn builtin_models(models: &Models) -> Option<u64> {
+    models.read().ok().filter(|m| !m.foreign).map(|m| m.generation)
+}
+
 /// A report of the simulation: a table of the project, its netlist and the models. It declares that it reads the
 /// pages and the rest of the project, the netlist and the models ([`models_stamp`]), so its table is kept until
 /// one of them changes.
@@ -78,13 +85,17 @@ fn report(reg: &mut Registry, models: &Models, name: &str, title: &'static str, 
     reg.reads(&[Area::Pages, Area::Rest, Area::Netlist], Some(Arc::new(move || models_stamp(&stamp))), move |rd| Ok(table(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m))));
 }
 
-/// A check of the simulation: it declares what [`report`] declares.
+/// A check of the simulation: it declares what [`report`] declares. Its findings are stored while no plugin
+/// adds a model.
 fn check(reg: &mut Registry, models: &Models, name: &str, title: &'static str, issues: fn(&Project, &Netlist, &[Model]) -> Vec<Issue>) {
     use openecraft_core::report_queries::Area;
     let (m, stamp) = (models.clone(), models.clone());
     let mut check = Check::reading(name, title, &[Area::Pages, Area::Rest, Area::Netlist], move |rd| Ok(issues(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m)))).comparing(move |_| models_stamp(&stamp));
     let m = models.clone();
     check.run = Arc::new(move |prj, an| Ok(issues(prj, &an.netlist, &current(&m))));
+    let m = models.clone();
+    check.stored = true;
+    check.stored_while = Some(Arc::new(move || builtin_models(&m)));
     reg.checks.push(check);
 }
 

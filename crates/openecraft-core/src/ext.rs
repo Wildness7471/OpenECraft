@@ -217,7 +217,14 @@ pub struct Check {
     /// project, its analysis, the settings and the dictionary of this computer and the language:
     /// a built-in one. Never that of an external plugin, whose code may change or read anything.
     pub stored: bool,
+    /// For a stored check that reads something else too (the device models of the simulation): the number of
+    /// what it reads now while that is the build's own, none while it is not. Findings are taken only while there is
+    /// one, and kept only when it was the same before and after the run.
+    pub stored_while: Option<Arc<StoredWhileFn>>,
 }
+
+/// [`Check::stored_while`].
+pub type StoredWhileFn = dyn Fn() -> Option<u64> + Send + Sync;
 
 /// What a check run covers (roadmap F15.3): the whole project, pages, or objects on
 /// pages (a selection, the objects of a function); the front ends turn a structure node
@@ -342,6 +349,12 @@ impl PartialEq for Slice {
 }
 
 impl Check {
+    /// Whether its findings may be taken from the project folder and kept there now, as a number of what
+    /// they are made with ([`Check::stored_while`]).
+    pub(crate) fn storable(&self) -> Option<u64> {
+        self.stored.then(|| self.stored_while.as_ref().map_or(Some(0), |now| now())).flatten()
+    }
+
     /// A check that reads `read` of the project and nothing else: `run` gets only that.
     pub fn declared<V: PartialEq + Send + Sync + 'static>(name: &str, title: impl Into<Text>, read: impl Fn(&Project) -> V + Send + Sync + 'static, run: impl Fn(&V) -> Vec<Issue> + Send + Sync + 'static) -> Check {
         let (read, run) = (Arc::new(read), Arc::new(run));
@@ -355,6 +368,7 @@ impl Check {
             explanation: None,
             trade: String::new(),
             stored: false,
+            stored_while: None,
             reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))) }),
         }
     }
@@ -372,6 +386,7 @@ impl Check {
             explanation: None,
             trade: String::new(),
             stored: false,
+            stored_while: None,
             reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run }),
         }
     }
@@ -896,7 +911,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, trade: String::new(), stored: false });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, trade: String::new(), stored: false, stored_while: None });
         self
     }
 

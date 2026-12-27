@@ -126,6 +126,9 @@ pub struct Opts {
     /// Wires in their own inks, without the colours of their potentials (which are worked
     /// out on the whole project).
     pub plain_wires: bool,
+    /// The numbers of the connections of the page (`wirenum::numbers_drawn_by_page`), for what draws all pages; none:
+    /// found for the page, which reads every page a potential on it runs over.
+    pub numbers: Option<std::sync::Arc<wirenum::NumbersDrawn>>,
     /// Leave out the cross references: those of tag blocks and fields, of interruption
     /// points and the contact images.
     pub hide_cross_references: bool,
@@ -325,7 +328,7 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
         let links: Vec<(usize, Option<Ink>)> = if ink == Ink::Selected { Vec::new() } else { bent.iter().filter(|b| b.junction == ji).map(|b| (b.link, b.ink)).collect() };
         draw_junction_with(d, prj, page, j, ink, &links);
     }
-    draw_wire_labels(d, prj, (nets, open), page_i, core_text, !opts.screen);
+    draw_wire_labels(d, prj, (nets, open), page_i, core_text, opts.numbers.as_deref(), !opts.screen);
     d.item(None);
     let structured = !structure::page_structure(page).is_empty() || structure::has_givers(page);
     for s in &page.symbols {
@@ -1483,15 +1486,20 @@ fn cabled_wires<'a>(page: &'a Page, pi: usize, cores: &netlist::WireCores<'a>) -
 /// Wire numbers (once per connection, or per wire when numbered per wire, and page,
 /// on its longest wire) and cable cores (a stroke across the wire, the core and once
 /// per page the cable tag).
-fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, (labels, cores): CoreTexts<'_>, export: bool) {
+fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, (labels, cores): CoreTexts<'_>, numbers: Option<&wirenum::NumbersDrawn>, export: bool) {
     let page = &prj.pages[page_i];
     wire_labels::draw(d, prj, (nets, open), page_i, export);
-    let on_page: Vec<_> = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page_i)).collect();
-    let points = crate::conndef::Index::new(prj, on_page.iter().flat_map(|n| n.wires.iter().map(|w| w.0)));
-    for net in on_page.into_iter().flat_map(|n| wirenum::units_of(prj, n)) {
-        let Some(w) = wirenum::label_wire(page, page_i, &net) else { continue };
+    let own;
+    let numbers = match numbers {
+        Some(n) => n,
+        None => {
+            own = wirenum::numbers_drawn(prj, open, page_i);
+            &own
+        }
+    };
+    for (id, number) in numbers {
+        let Some(w) = page.wires.iter().find(|w| w.id == *id) else { continue };
         d.item(Some(w.id));
-        let number = wirenum::number_in(prj, &points, &net);
         if !number.is_empty() {
             // The number goes into the middle of the longer part of the wire beside
             // the cable stroke, clear of the ends with the connection point
@@ -1515,7 +1523,7 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
             } else {
                 core / 2.0 - 0.07
             };
-            wire_text(d, w, t.clamp(0.0, 1.0), &number, false, Ink::Text);
+            wire_text(d, w, t.clamp(0.0, 1.0), number, false, Ink::Text);
         }
     }
     for (w, cable, ..) in cabled_wires(page, page_i, cores) {

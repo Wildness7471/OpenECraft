@@ -441,6 +441,7 @@ impl Plugins {
     fn share(&self) {
         if let Ok(mut models) = self.models.write() {
             models.set(self.device_models().cloned().collect());
+            models.foreign = self.loaded.iter().any(|l| l.enabled && l.origin != Origin::BuiltIn && !l.registry.device_models.is_empty());
             models.plc_backends = self.plc_backends().cloned().collect();
         }
         if let Ok(mut reports) = self.reports.write() {

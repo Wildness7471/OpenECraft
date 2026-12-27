@@ -613,8 +613,8 @@ type PlacedRow<'a> = (&'a str, FnKind, Vec<String>, u64, Option<usize>);
 
 fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>)->Vec<PlacedRow<'a>> {
     let mut v=Vec::new();
-    for pg in &prj.pages {
-        for s in pg.symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
+    for pi in prj.device_pages(tag) {
+        for s in prj.pages[pi].symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
             if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
             if let Some(k) = placed_kind(prj, &s.sym) {
                 v.push((s.tag.as_str(),k, s.pins.clone(), s.id, None));
@@ -715,8 +715,8 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>) -> HashMap<&'a str
     #[cfg(test)]
     WALKS.with(|n| n.set(n.get() + 1));
     let mut at: HashMap<(&str, u64), SymbolPlace> = HashMap::new();
-    for (pi, pg) in prj.pages.iter().enumerate() {
-        for s in pg.symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
+    for pi in prj.device_pages(only) {
+        for s in prj.pages[pi].symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
             let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));

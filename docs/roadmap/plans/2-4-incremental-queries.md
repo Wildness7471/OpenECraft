@@ -255,8 +255,12 @@ from the cached page results. Tests: reopening an unchanged 2,000-page project c
 of a session and written by it and, after edits, by the close ([storage.md](../../architecture/storage.md#the-results-cache-roadmap-211)). Different from the plan:
 the findings are not kept per page, since even the local checks read across pages (the readability check places the
 wire numbers of nets that span pages), and a changed part therefore runs every check again; the index entries
-are not kept, since hashing a page costs what building its entries does. Open: findings by the areas a check declares (a
-stable hash of each area), the connections, wiring and routing, and the command line, which does not use the cache.
+are not kept, since hashing a page costs what building its entries does. Since 2026-12-26 the readability and cable
+sizing checks, which were most of the time of an open after a change, read each potential and device once instead of
+once per page, and the findings of the simulation are kept with the built-in device models. Open, with the numbers in
+storage.md: the findings after a change (naming them by the areas a check declares would spare 1 to 2 s of 14 to 49 s, so
+it is not worth a stable hash of each area until more checks read less than all pages), the connections, wiring and
+routing, and the command line, which does not use the cache.
 
 **PR E7 (S to M). Memory and eviction.** Size accounting per query name; results of pages not shown are dropped after
 a number of revisions (they are recomputable) and inputs of removed pages are evicted (done in #763:

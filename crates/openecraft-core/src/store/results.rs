@@ -19,6 +19,10 @@ use std::path::{Path, PathBuf};
 
 const MAGIC: &[u8; 8] = b"OECRSLT\0";
 
+/// The most a results cache may take, in bytes: about ten times that of a project of 5,000 pages. A longer one is
+/// neither read nor written.
+const LIMIT: u64 = 256 << 20;
+
 /// Results by name.
 pub type Results = BTreeMap<String, Vec<u8>>;
 
@@ -28,11 +32,12 @@ pub struct Place {
     fs: Fs,
     dir: PathBuf,
     ctx: Context,
+    limit: u64,
 }
 
 impl Place {
     pub(super) fn new(fs: Fs, dir: &Path, ctx: Context) -> Place {
-        Place { fs, dir: dir.to_path_buf(), ctx }
+        Place { fs, dir: dir.to_path_buf(), ctx, limit: LIMIT }
     }
 
     /// The cache file in the project folder.
@@ -42,6 +47,12 @@ impl Place {
 
     /// The results kept; none from a cache that does not fit.
     pub fn read(&self) -> Results {
+        // The file is of whoever the folder came from: not read into memory before its hash can be checked.
+        let len = self.fs.stat(&self.dir.join(self.file())).map_or(0, |s| s.len);
+        if len > self.limit {
+            cache::log(&self.dir, &format!("no results: {len} bytes"));
+            return Results::new();
+        }
         match cache::read_container(&*self.fs, &self.dir, &self.ctx, FOLDER_LAYOUT, &self.file(), MAGIC) {
             Ok(read) => read.parts.into_iter().map(|(name, at)| (name, read.bytes[at].to_vec())).collect(),
             Err(why) => {
@@ -60,12 +71,17 @@ impl Place {
             if stop() {
                 return Err(cache::STOPPED.into());
             }
-            let Some(results) = results() else { return Ok(false) };
+            let Some(results) = results().filter(|r| size(r) <= place.limit) else { return Ok(false) };
             let parts: Vec<(&str, &[u8])> = results.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())).collect();
             cache::write_container(&*place.fs, &place.dir, &place.ctx, FOLDER_LAYOUT, &place.file(), MAGIC, CODEC, &parts, stop)?;
             Ok(true)
         })
     }
+}
+
+/// The bytes `results` take in the file, with some for the entry of each in its header.
+fn size(results: &Results) -> u64 {
+    results.iter().map(|(name, bytes)| (name.len() + bytes.len() + 32) as u64).sum()
 }
 
 /// The names of what the queries read of a project, by content: equal keys, equal inputs.

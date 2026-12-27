@@ -260,3 +260,129 @@ fn the_samples_reopen_with_the_findings_of_a_full_run() {
     }
     assert!(found > 0);
 }
+
+/// What git or another program does to the files between two opens is found by the content of the project: a page
+/// changed is scanned alone, and one changed back is not taken from a cache that holds the other state.
+#[test]
+fn a_page_changed_in_the_files_by_another_program_is_scanned_again() {
+    let folder = Folder::new();
+    let load = || ProjectFolderStore::open_in(&folder.fs, Path::new(MANIFEST)).unwrap().load().unwrap().project;
+    // Another program, without the caches: it writes the files only.
+    let change = |edit: &dyn Fn(&mut Project)| {
+        let mut store = ProjectFolderStore::open_in(&folder.fs, Path::new(MANIFEST)).unwrap();
+        let mut prj = store.load().unwrap().project;
+        edit(&mut prj);
+        store.save(&prj).unwrap();
+    };
+    folder.open(&load());
+    assert_eq!(folder.open(&load()).scanned, 0);
+    let page = load().pages.iter().position(|p| !p.wires.is_empty()).unwrap();
+    let wire = load().pages[page].wires.last().unwrap().clone();
+    change(&|prj| drop(prj.pages[page].wires.pop()));
+    assert_eq!(counts(&folder.open(&load())), (2, CHECKS, true));
+    change(&|prj| prj.pages[page].wires.push(wire.clone()));
+    assert_eq!(counts(&folder.open(&load())), (2, CHECKS, true), "the cache holds the state between");
+    assert_eq!(counts(&folder.open(&load())), (0, 1, false));
+}
+
+/// Two programs with the folder open, each with a state of its own: the last write is the cache, and
+/// each takes from it what is of its own state only.
+#[test]
+fn two_programs_never_take_the_results_of_each_other() {
+    let (folder, one) = (Folder::new(), demo_project());
+    let mut two = one.clone();
+    let page = two.pages.iter().position(|p| two.analysed(p) && !p.wires.is_empty()).unwrap();
+    two.pages[page].wires.pop();
+    two.parts[0].description.push_str(" (two)");
+    folder.open(&one);
+    for prj in [&two, &one, &two] {
+        assert_eq!(counts(&folder.open(prj)), (2, CHECKS, true));
+    }
+    // Both began on the same cache and write one after the other.
+    let (mut a, mut b) = (QueryDb::default(), QueryDb::default());
+    let (first, second) = (adopt(folder.place("build"), &one, &mut a).unwrap(), adopt(folder.place("build"), &two, &mut b).unwrap());
+    let run = |prj: &Project, cache: &mut QueryDb| crate::session::analyse(prj, cache, None, Vec::new(), |p, a, q| openecraft_api::run_checks_in(q, &folder.checks, p, a), &|_| {});
+    run(&one, &mut a);
+    run(&two, &mut b);
+    assert!(second.keep(&mut b).is_none(), "the cache is of the second");
+    assert_eq!(first.keep(&mut a).unwrap().run(&|| false), Ok(true));
+    assert_eq!(counts(&folder.open(&one)), (0, 1, false));
+    assert_eq!(counts(&folder.open(&two)), (2, CHECKS, true));
+}
+
+/// After any edit the results are those of a build without the cache ([`Folder::open_in`] compares), with
+/// the built-in checks and the results of the state before in the cache.
+#[test]
+fn random_edits_between_opens_give_the_results_of_a_full_run() {
+    let mut folder = Folder::new();
+    folder.checks = openecraft_api::Plugins::new(Vec::<String>::new()).checks().cloned().collect();
+    let mut prj = demo_project();
+    folder.open(&prj);
+    let mut state = 0x9e37_79b9_u64;
+    let mut random = |n: usize| {
+        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (state >> 33) as usize % n.max(1)
+    };
+    for round in 0..16 {
+        let drawn: Vec<usize> = (0..prj.pages.len()).filter(|i| prj.analysed(&prj.pages[*i]) && !prj.pages[*i].wires.is_empty() && !prj.pages[*i].symbols.is_empty()).collect();
+        let page = drawn[random(drawn.len())];
+        let (wire, symbol, part) = (random(prj.pages[page].wires.len()), random(prj.pages[page].symbols.len()), random(prj.parts.len()));
+        let edited_page = round % 8 < 4;
+        match round % 8 {
+            0 => drop(prj.pages[page].wires.remove(wire)),
+            1 => prj.pages[page].symbols[symbol].pos.x += 5.0,
+            2 => prj.pages[page].symbols[symbol].tag.push('9'),
+            3 => drop(prj.pages[page].symbols.remove(symbol)),
+            4 => drop(prj.parts.remove(part)),
+            5 => prj.electrical.conditions.ambient += 5.0,
+            6 => {
+                let tag = prj.devices.keys().nth(symbol).unwrap().clone();
+                prj.devices.remove(tag.as_str());
+            }
+            _ => prj.xref.hide_contact_image ^= true,
+        }
+        let open = folder.open(&prj);
+        assert!(open.wrote && if edited_page { open.scanned > 0 } else { open.scanned == 0 }, "round {round}: {}", open.scanned);
+        assert_eq!((folder.open(&prj).scanned, folder.open(&prj).wrote), (0, false), "round {round}");
+    }
+}
+
+/// The checks of the simulation read the device models of the plugins: their findings are kept while those are the
+/// built-in ones, and neither taken nor kept while a plugin gives one.
+#[test]
+fn the_findings_of_the_simulation_are_kept_with_the_built_in_models_only() {
+    use openecraft_api::{Info, Origin, Plugin, Plugins, Registry};
+    use openecraft_core::simulation::models::Model;
+    struct Silent;
+    impl Plugin for Silent {
+        fn info(&self) -> Info {
+            Info { id: "silent".into(), name: "Silent".into(), version: String::new(), description: "".into() }
+        }
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            reg.device_model(Model::new("silent", "Silent", |_, _, _| None));
+            Ok(())
+        }
+    }
+    let (mut folder, mut prj) = (Folder::new(), demo_project());
+    // Something is found with the built-in models: no device of this name.
+    prj.simulation.motions.push(openecraft_core::model::simulation::Motion { name: "M".into(), forward: vec!["-NONE".into()], ..Default::default() });
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    let simulation = |plugins: &Plugins| plugins.checks().filter(|c| c.name.starts_with("simulation_")).cloned().collect::<Vec<Check>>();
+    let kept = |folder: &Folder| folder.place("build").read().keys().filter(|name| name.contains("/simulation_")).count();
+    folder.checks = simulation(&plugins);
+    assert_eq!(folder.checks.len(), 3);
+    let mut first = folder.open(&prj);
+    assert_eq!((first.cache.checks_mut().recomputed(), kept(&folder)), (3, 3));
+    assert_eq!(folder.open(&prj).cache.checks_mut().recomputed(), 0);
+    plugins.add(&Silent, Origin::External("silent".into())).unwrap();
+    folder.checks = simulation(&plugins);
+    let mut other = folder.open(&prj);
+    assert_eq!((other.cache.checks_mut().recomputed(), kept(&folder)), (3, 3), "not taken, and nothing new to write");
+    prj.info.name.push('x');
+    assert_eq!(folder.open(&prj).cache.checks_mut().recomputed(), 3);
+    // Without the plugin the models are those of the build again: what was found with its model was not kept.
+    plugins.set_enabled("silent", false);
+    folder.checks = simulation(&plugins);
+    assert_eq!(folder.open(&prj).cache.checks_mut().recomputed(), 3);
+    assert_eq!(folder.open(&prj).cache.checks_mut().recomputed(), 0);
+}
