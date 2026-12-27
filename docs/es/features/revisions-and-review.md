@@ -233,6 +233,9 @@ hacer sobre los archivos recibidos. *Push* nunca reemplaza commits de otros: cua
 ofrece el pull. El primer push de una rama define su rama upstream, y con varios remotos usted elige uno. git inicia sesión como
 en el resto de este equipo (asistente de credenciales, agente SSH); nada pregunta en un terminal, y *Cancelar* termina un
 servidor que no responde.
+Si un repositorio aún no tiene remoto, cree uno vacío en GitHub o en otro servidor, escriba su dirección en el panel y haga clic
+en *Añadir el remoto*. *Cambiar la dirección* la corrige mientras no se haya enviado ni obtenido nada; después use
+`git remote set-url`.
 
 Una fusión con conflictos sigue en curso: el panel lista los archivos, que conservan por ahora el lado de su rama, y sus cambios
 se conservan sin escribirse en los archivos. Para cada valor que cambiaron los dos lados muestra el objeto, la propiedad, el

@@ -289,3 +289,20 @@ fn a_long_list_of_objects_makes_a_short_first_line() {
     found.others = found.status.files.keys().cloned().collect();
     assert_eq!(proposal(&found, "P"), "");
 }
+
+/// Commit to git right after an edit: the edit is there to commit, and what is typed goes into the message.
+#[test]
+fn the_commit_command_takes_the_edit_before_it_and_the_keys() {
+    let Some(mut p) = pane("commit-at-once") else { return };
+    allow(&mut p);
+    assert!(p.shows("Nothing changed since the last commit"));
+    describe(&mut p, 1, "Edited");
+    p.st.show_commit();
+    assert!(p.shows("Commit"));
+    p.frame(vec![egui::Event::Text("My words ".into())], true, "");
+    assert!(p.st.commit.message.contains("My words "), "{}", p.st.commit.message);
+    // Without a change the focus is not kept for a message that comes later.
+    p.click("Commit");
+    p.st.show_commit();
+    assert!(p.shows("Nothing changed since the last commit") && !p.st.commit.focus);
+}

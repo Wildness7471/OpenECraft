@@ -190,8 +190,9 @@ impl GitUi {
     /// Shows the commit with the focus in its message.
     pub fn show_commit(&mut self) {
         self.commit.focus = true;
-        // The page pictures take the place of the commit.
-        self.pictures.open = false;
+        // The edits of the last seconds are to be committed too.
+        self.at = None;
+        self.show_parts();
     }
 
     /// Does what the user asked for in the part of the commit.
@@ -283,9 +284,10 @@ pub(super) fn elsewhere(left: &mut BTreeMap<PathBuf, Parts>, ui: &mut egui::Ui, 
     }
 }
 
-/// The part of the pane: what became of the last commit, and the next one.
-pub(super) fn part(found: &Found, st: &mut CommitUi, ui: &mut egui::Ui) -> Option<Act> {
-    let focus = std::mem::take(&mut st.focus);
+/// The part of the pane: what became of the last commit, and the next one; `read`: `found` is of now.
+pub(super) fn part(found: &Found, st: &mut CommitUi, read: bool, ui: &mut egui::Ui) -> Option<Act> {
+    // Kept until the message can be there.
+    let focus = read && std::mem::take(&mut st.focus);
     match &st.result {
         Some(Ok(done)) => {
             ui.colored_label(crate::style::ok(), tr_fmt!("Committed as {}", done.commit));

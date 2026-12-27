@@ -248,6 +248,9 @@ wiederholt. *Push* ersetzt nie Commits anderer: Hat das Remote welche, die Ihnen
 erste Push eines Zweigs legt seinen Upstream-Branch fest, und bei mehreren Remotes wählen Sie eines. git meldet sich an wie
 sonst auf diesem Computer (Credential Helper, SSH-Agent); nichts fragt in einem Terminal, und *Abbrechen* beendet einen
 Server, der nicht antwortet.
+Hat ein Repository noch kein Remote, legen Sie bei GitHub oder auf einem anderen Server ein leeres an, geben Sie dessen Adresse
+im Fenster ein und klicken Sie auf *Remote hinzufügen*. *Adresse ändern* berichtigt sie, bis etwas gepusht oder geholt wurde;
+danach hilft `git remote set-url`.
 
 Ein Merge mit Konflikten bleibt im Gang: Das Fenster listet die Dateien, die vorerst die Seite Ihres Zweigs behalten, und Ihre
 Änderungen werden aufbewahrt, aber nicht in die Dateien geschrieben. Für jeden Wert, den beide

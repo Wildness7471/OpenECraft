@@ -245,6 +245,9 @@ ne remplace jamais les commits des autres : quand le dépôt distant en a qui vo
 push d'une branche définit sa branche amont, et avec plusieurs dépôts distants vous en choisissez un. git se connecte comme
 ailleurs sur cet ordinateur (assistant d'identification, agent SSH) ; rien ne demande dans un terminal, et *Annuler* arrête un
 serveur qui ne répond pas.
+Quand un dépôt n'a pas encore de dépôt distant, créez-en un vide sur GitHub ou un autre serveur, saisissez son adresse dans le
+volet et cliquez sur *Ajouter le dépôt distant*. *Modifier l’adresse* la corrige tant que rien n'a été envoyé ni récupéré ;
+ensuite, utilisez `git remote set-url`.
 
 Une fusion avec des conflits reste en cours : le volet liste les fichiers, qui gardent pour l'instant le côté de votre branche,
 et vos modifications sont gardées sans être écrites dans les fichiers. Pour chaque valeur que les deux

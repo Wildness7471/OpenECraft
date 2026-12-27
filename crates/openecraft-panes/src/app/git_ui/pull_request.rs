@@ -80,6 +80,7 @@ impl GitUi {
     /// Shows the pull request.
     pub fn show_pull_request(&mut self) {
         self.pull.show = true;
+        self.show_parts();
     }
 
     /// Does what the user asked for in the part of the pull request.

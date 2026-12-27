@@ -91,7 +91,7 @@ impl Pane {
     }
 
     /// Draws the pane, with a window that has the focus or not; where `text` is.
-    fn frame(&mut self, events: Vec<egui::Event>, focused: bool, text: &str) -> (GitOut, Vec<egui::Pos2>) {
+    pub(super) fn frame(&mut self, events: Vec<egui::Event>, focused: bool, text: &str) -> (GitOut, Vec<egui::Pos2>) {
         let mut input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
         input.viewports.entry(egui::ViewportId::ROOT).or_default().focused = Some(focused);
         let mut out = GitOut::default();
@@ -349,4 +349,24 @@ fn a_session_that_follows_a_host_lists_what_the_host_wrote() {
     until(&mut p, &mut host, "the note again", &|p| p.st.written.1);
     host.fold_now();
     until(&mut p, &mut host, "the fold of the host", &|p| listed(p, second));
+}
+
+/// Each command of the editor shows its part, also when the history or the page pictures are open.
+#[test]
+fn the_commands_close_the_history_and_the_pictures() {
+    let mut p = Pane::new("commands");
+    if !p.commit() {
+        return;
+    }
+    p.edit(|prj| prj.pages[1].description = "Edited".into());
+    for show in [GitUi::show_commit, GitUi::show_sync, GitUi::show_branches, GitUi::show_pull_request] {
+        p.click("History");
+        assert!(p.st.history.open && !p.shows("Commit"));
+        show(&mut p.st);
+        assert!(!p.st.history.open && p.shows("Commit"));
+        p.st.pictures.open = true;
+        assert!(!p.shows("Commit"));
+        show(&mut p.st);
+        assert!(p.shows("Commit"));
+    }
 }

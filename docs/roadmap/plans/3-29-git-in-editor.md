@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 9 are built without the last test. The test of the done-when is open.
+**State:** done. PR 1 to PR 9 are built, with the test of the done-when.
 
 ## Goal and done-when
 
@@ -394,9 +394,24 @@ As built, the history:
   editor when *History* is opened, and follows them only with *Take the selection*. Over the page pictures the button
   *History* closes these: a history opened before is there as it was.
 
-Left of PR 9:
+As built, the test of the done-when (`openecraft/src/app/git_ui/tests.rs`):
 
-- **The test of the done-when**, which has all it needs since PR 8.
+- `a_project_goes_from_the_set_up_to_the_pull_request` uses the whole editor by clicks and keys: set-up, edit, commit, push, branch,
+  a refused push, the pull with a conflict in one property, its side, the push and the pull request. A second editor, at a computer
+  with client numbers of its own, clones the repository and changes the same property. After each step git and the project are checked.
+- `a_clone_is_opened_and_worked_on` goes from the address in the dialog to the open project, its set-up, a commit and a push.
+- Each runs itself again as a process with git settings and a home folder of its own. ssh leads to a bare repository on disk, and
+  `stand_in` answers for `gh`. git runs the test program as the merge driver, which merges as `merge_project_file` does; the built
+  command line as the driver has its own test (`cli/tests/git_merge.rs`).
+- The way had a gap: a new repository got its first remote in a terminal only. The pane now takes the address and adds the remote
+  `origin` (`sync::set_remote`), with the rules for the address of a clone. A wrong address can be changed there while nothing was
+  pushed to it or fetched from it. Another remote, or another address after that, is left to git.
+- The commands of the editor for a part of the pane close the history and the page pictures, which take the place of the parts.
+- *Commit to git* right after an edit showed the state from before it, and the message did not get the focus. The command now reads
+  the state again, and the focus waits until the message is there.
+- After a finished merge or a pull the pane showed a change nobody had made: the files read again have client 0, and the next save
+  under the client number of the computer removed `data/next_id.json`, the counter of client 0. A changeset now leaves that file
+  (`Changeset::assemble`), as the merge of a project branch does.
 
 ## Known limits
 

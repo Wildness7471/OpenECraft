@@ -295,7 +295,7 @@ fn no_network_and_no_command_of_an_address() {
 
 #[test]
 fn a_push_goes_to_the_branch_of_the_same_name() {
-    let of = |names: &[&str], upstream: Option<(&str, &str)>, push: Option<&str>| Remotes { names: names.iter().map(|n| n.to_string()).collect(), upstream: upstream.map(|(r, b)| (r.into(), b.into())), push: push.map(Into::into) };
+    let of = |names: &[&str], upstream: Option<(&str, &str)>, push: Option<&str>| Remotes { names: names.iter().map(|n| n.to_string()).collect(), upstream: upstream.map(|(r, b)| (r.into(), b.into())), push: push.map(Into::into), unused: false };
     let go = |remote: &str, new| Ok((remote.to_string(), new));
     assert_eq!(of(&["origin"], Some(("origin", "refs/heads/a/b")), None).target("a/b", None), go("origin", false));
     assert_eq!(of(&["origin"], None, None).target("a", None), go("origin", true));
@@ -364,6 +364,16 @@ impl Shared {
     fn state(&self) -> Option<(u64, u64)> {
         status(&self.dir("mine")).unwrap().ahead_behind
     }
+}
+
+#[test]
+fn a_remote_in_use_keeps_its_address() {
+    let Some(shared) = Shared::new("sync-address-used") else { return };
+    let before = shared.git("mine", &["remote", "get-url", "origin"]);
+    let address = Address::parse("https://example.com/plant.git").ok().unwrap();
+    let change = |order: &Order| set_remote(order, &address, true);
+    assert!(with(&shared.dir("mine"), &shared.entry, change).unwrap_err().contains("meanwhile"));
+    assert_eq!(shared.git("mine", &["remote", "get-url", "origin"]), before);
 }
 
 #[test]

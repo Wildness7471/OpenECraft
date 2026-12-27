@@ -17,7 +17,7 @@ const WAIT: Duration = Duration::from_millis(250);
 /// An address git may clone from.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Address {
-    text: String,
+    pub(crate) text: String,
     /// The transports git may use for it, whatever its settings make of it.
     transports: &'static str,
 }

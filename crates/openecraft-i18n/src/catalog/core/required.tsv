@@ -2697,6 +2697,7 @@ Solenoid valve coil	Magnetventilspule	Bobine d'électrovanne	Bobina de electrov�
 Solenoid valve coil SV (JIS)	Magnetventilspule SV (JIS)	Bobine d'électrovanne SV (JIS)	Bobina de electroválvula SV (JIS)
 Solenoid valve coil YA (GOST)	Magnetventilspule YA (GOST)	Bobine d'électrovanne YA (GOST)	Bobina de electroválvula YA (GOST)
 Solenoid valve coil YV (GB)	Magnetventilspule YV (GB)	Bobine d'électrovanne YV (GB)	Bobina de electroválvula YV (GB)
+Something was pushed to the remote or fetched from it meanwhile: change its address with git	Inzwischen wurde etwas zum Remote gepusht oder von ihm geholt: Ändern Sie seine Adresse mit git	Entre-temps, quelque chose a été poussé vers le dépôt distant ou récupéré depuis celui-ci : modifiez son adresse avec git	Entretanto se envió algo al remoto o se obtuvo de él: cambie su dirección con git
 Sort code	Sortierkennung	Code de tri	Código de orden
 Sound level	Schallpegel	Niveau sonore	Nivel sonoro
 Source {}	Quelle {}	Source {}	Fuente {}

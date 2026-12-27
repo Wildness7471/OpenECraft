@@ -339,19 +339,65 @@ fn a_fetch_that_hangs_is_cancelled() {
 }
 
 #[test]
-fn without_a_remote_the_pane_says_how_to_add_one() {
+fn without_a_remote_the_pane_offers_to_add_one() {
     let p = Pane::new("sync-none");
     if !p.commit() {
         return;
     }
     let mut p = p;
-    assert!(p.shows("The repository has no remote, which is the place its commits are shared at. Add one with: git remote add origin <address>"));
+    assert!(p.shows("The repository has no remote, which is the place its commits are shared at: add one first"));
     p.git(&["remote", "add", "origin", "../shared.git"]);
     p.git(&["remote", "add", "fork", "../fork.git"]);
     p.click("Refresh");
     assert!(p.shows("Choose a remote"));
     p.click("Push");
     assert!(p.st.sync.result.is_none(), "nothing is guessed");
+}
+
+/// The address of a new repository is all a push needs; one with a sign-in or that starts a program is not kept.
+#[test]
+fn the_first_remote_is_added_from_the_pane() {
+    let Some(mut p) = pane("sync-add") else { return };
+    p.git(&["remote", "remove", "origin"]);
+    p.click("Refresh");
+    let button = "Add the remote";
+    p.click(button);
+    assert!(p.st.sync.result.is_none(), "without an address there is nothing to add");
+    for (typed, left) in [("https://me:secret@example.com/plant.git", "https://example.com/plant.git"), ("ext::sh -c touch% ran", "ext::sh -c touch% ran")] {
+        p.st.sync.address = typed.into();
+        p.click(button);
+        assert!(matches!(p.st.sync.result, Some(Err(_))) && p.st.sync.address == left);
+        assert_eq!(git_in(&p.folder(), &["remote"]), "");
+    }
+    p.st.sync.address = "https://example.com/plant.git".into();
+    p.click(button);
+    assert_eq!(git_in(&p.folder(), &["remote", "get-url", "origin"]), "https://example.com/plant.git");
+    assert!(p.shows("The remote was added: push the branch to share its commits there") && p.shows("Push") && !p.shows(button));
+}
+
+/// A typing error in the address of the first remote: the push fails, and the address can be put right until one went.
+#[test]
+fn a_wrong_address_of_the_first_remote_is_changed_in_the_pane() {
+    let Some(mut p) = pane("sync-change") else { return };
+    p.git(&["remote", "set-url", "origin", "../shraed.git"]);
+    allow(&mut p);
+    p.click("Refresh");
+    p.click("Push");
+    assert!(matches!(p.st.sync.result, Some(Err(_))));
+    let button = "Change the address";
+    p.st.sync.address = "https://me:secret@example.com/plant.git".into();
+    p.click(button);
+    assert!(matches!(p.st.sync.result, Some(Err(_))));
+    assert_eq!(git_in(&p.folder(), &["remote", "get-url", "origin"]), "../shraed.git");
+    p.click(button);
+    assert_eq!(git_in(&p.folder(), &["remote", "get-url", "origin"]), "https://example.com/plant.git");
+    assert!(p.shows("The address of the remote was changed: push the branch to share its commits there"));
+    // Once a push went there the address is left to git.
+    p.git(&["remote", "set-url", "origin", "../shared.git"]);
+    allow(&mut p);
+    p.click("Push");
+    assert!(p.shows("Pushed to origin"), "{:?}", p.st.sync.result);
+    assert!(!p.shows(button));
 }
 
 /// A job that reorganises the folder, and another window that hosts it: no pull here, and the reason is told.

@@ -399,6 +399,12 @@ impl GitUi {
         self.comparing = Some(self.runner().start(tr("Reading the git repository"), read));
     }
 
+    /// Shows the parts of the pane whose place the page pictures and the history take.
+    fn show_parts(&mut self) {
+        self.pictures.open = false;
+        self.history = history::HistoryUi::default();
+    }
+
     /// Starts the set-up of the repository.
     fn start_set_up(&mut self) {
         let (Some(file), Some(program)) = (&self.of, self.program.clone()) else { return };
@@ -518,7 +524,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
             sync_act = sync::part(found, &mut st.sync, session.files_held(), idle && !st.branches.busy() && !st.trees.busy(), ui);
             pull_act = pull_request::part(found, &mut st.pull, st.sync.chosen(), st.at.is_some() && st.job.is_none(), idle && !st.sync.busy() && !st.branches.busy() && !st.trees.busy(), ui);
             ui.separator();
-            act = commit::part(found, &mut st.commit, ui);
+            act = commit::part(found, &mut st.commit, st.at.is_some() && st.job.is_none(), ui);
             ui.separator();
             list(found, &mut st.commit, session, ui, &mut out, &mut compare);
         }

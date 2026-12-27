@@ -226,6 +226,20 @@ fn changes_between_match_the_split_files() {
     assert!(set.pages.len() == 1 && set.removed.is_empty());
 }
 
+/// Files read again give client 0, as after a merge of git, and the session goes on with its number: the counter file of
+/// client 0 is no removal of its own, which git would show as a change nobody made.
+#[test]
+fn a_working_copy_leaves_the_counter_file_of_client_0() {
+    let files = demo_project();
+    let mut own = files.clone();
+    (own.client, own.next_id) = (7, 1);
+    assert!(!storage::split(&own).unwrap().contains_key(storage::NEXT_ID_FILE));
+    assert!(Changeset::between(Some(&files), &own).unwrap().removed.is_empty());
+    let mut store = MemoryStore::new(&files).unwrap();
+    store.commit(&store.changes(Some(&files), &own, false).unwrap()).unwrap();
+    assert!(store.read_file(storage::NEXT_ID_FILE).unwrap().is_some());
+}
+
 #[test]
 fn example_projects_commit_and_reload() {
     for example in EXAMPLES {
