@@ -380,15 +380,29 @@ fn colored_lines_of_the_frame_are_not_wires() {
     assert_ne!(ink_layer(Ink::Color([1, 2, 3])), ink_layer(Ink::Wire));
 }
 
-/// Needs veraPDF on the PATH (https://verapdf.org): `cargo test -p openecraft-core -- --ignored pdfa_passes_verapdf`.
+/// Every example project, the output modes, a paper format and an attached document are valid PDF/A-3b. Needs veraPDF
+/// on the PATH (https://verapdf.org): `cargo test -p openecraft-pdf -- --ignored pdfa_passes_verapdf`.
 #[test]
 #[ignore]
 fn pdfa_passes_verapdf() {
-    let path = std::env::temp_dir().join("openecraft-pdfa-check.pdf");
-    std::fs::write(&path, export(&demo_project(), Options { pdfa: true, layers: true, ..Default::default() })).unwrap();
-    let out = std::process::Command::new("verapdf").args(["--flavour", "3b", "--format", "text"]).arg(&path).output().expect("verapdf on the PATH");
+    let dir = std::env::temp_dir().join(format!("openecraft-pdfa-check-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let pdfa = Options { pdfa: true, layers: true, ..Default::default() };
+    let mut files: Vec<(String, String)> = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), export(&(e.build)(), pdfa))).collect();
+    files.push(("without layers".into(), export(&demo_project(), Options { layers: false, ..pdfa })));
+    files.push(("grey".into(), export(&demo_project(), Options { output: OutputMode::Grey, ..pdfa })));
+    files.push(("black".into(), export(&demo_project(), Options { output: OutputMode::BlackWhite, ..pdfa })));
+    files.push(("document".into(), with_document(true)));
+    for (name, pdf) in &files {
+        std::fs::write(dir.join(format!("{name}.pdf")), pdf).unwrap();
+    }
+    // The command of veraPDF is a batch file on Windows.
+    let program = if cfg!(windows) { "verapdf.bat" } else { "verapdf" };
+    let out = std::process::Command::new(program).args(["--flavour", "3b", "--format", "text", "--verbose"]).arg(&dir).output().expect("verapdf on the PATH");
     let report = String::from_utf8_lossy(&out.stdout);
-    assert!(report.starts_with("PASS"), "{report}");
+    let passed = report.lines().filter(|l| l.starts_with("PASS")).count();
+    assert_eq!((passed, report.contains("FAIL")), (files.len(), false), "{report}");
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 // What other modules of openecraft-core show in a PDF.
