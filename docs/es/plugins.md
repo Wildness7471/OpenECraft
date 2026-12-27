@@ -1127,6 +1127,16 @@ los lista en `accessories`; `add_accessories` añade los que aún le faltan a un
 la comprobación `required_accessories` informa de un artículo sin alguno de ellos.
 `replace_part` y `replace_device_part` añaden del mismo modo los del nuevo artículo.
 
+`place_part` y `assign_part` añaden los accesorios obligatorios de un artículo que el dispositivo no
+tenía, y listan los añadidos en `accessories` y los que aún se pueden elegir en `offered_accessories`
+(también `select_part`). Una lista de accesorios compartida es un registro de artículo con
+`accessory_list` (`choice`: hay que elegir uno de sus accesorios cuando la lista es obligatoria,
+`complete`: todos vienen con el artículo): su `number` es la clave a la que remiten los `accessories` y
+`required_accessories` de los artículos, su `description` el nombre, sus `components` los accesorios con
+sus cantidades. `list_accessory_lists` da las listas, `set_accessory_list` crea o cambia una,
+`set_part_accessory` y `remove_part_accessory` editan los accesorios de un artículo del proyecto, y
+`add_accessory` con la clave de una lista añade todos sus accesorios.
+
 Una función conserva la plantilla de funciones con la que se emparejó: `template` de su
 símbolo, el número de la plantilla entre las plantillas de los artículos del dispositivo (desde
 1; 0 o ausente es ninguna). El emparejamiento la toma antes que las designaciones de puntos de

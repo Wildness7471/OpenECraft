@@ -176,6 +176,7 @@ Add user	Felhasználó hozzáadása
 Add view	Nézet hozzáadása
 Added to both ends of the length for the cut length (insertion depth)	A vágási hosszhoz a hossz mindkét végén hozzáadódik (bedugási mélység)
 Added to each cable end in the enclosure	A szekrényben minden kábelvéghez hozzáadódik
+Added to the device with the part	A cikkel együtt kerül a készülékhez
 Added {} to Vault	{} hozzáadva a Vaulthoz
 Additional power loss	További veszteségi teljesítmény
 Address scheme	Címséma
@@ -2506,6 +2507,7 @@ Representation {} added to macro {}	A(z) {} ábrázolás hozzáadva a(z) {} makr
 Representation {} of macro {} replaced	A(z) {1} makró {0} ábrázolása lecserélve
 Requester	Kérelmező
 Required in the surroundings	Előírt a környezetben
+Required: it comes with the part	Kötelező: a cikkel együtt kerül be
 Reservation	Foglalás
 Reservations	Foglalások
 Reserve per cable end	Ráhagyás kábelvégenként
@@ -3524,6 +3526,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Az oszlopok minden oldalon újrakezdődnek-e, vagy folytatódnak a projekt vagy ugyanazon struktúra oldalain
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Amíg egy eszköz pontra vár: írja be mm-ben x y-ként a bázisponttól, @dx dy vagy @hossz<szög alakban az utolsó ponttól, vagy !x y-ként a lapon; kattintásként hat
 Who created the project on the project server and when; not the drawing author below	Ki és mikor hozta létre a projektet a projektszerveren; nem a lenti rajz szerzője
+Whole accessory list: {}	Teljes tartozéklista: {}
 Whole building	Egész épület
 Whole line-up	Teljes sor
 Whole words	Csak teljes szavak

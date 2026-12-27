@@ -121,6 +121,7 @@ Ammeter, reactive current	Ampérmetr, jalový proud
 Ampere	Ampér
 Ampere-hour meter	Elektroměr ampérhodin
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID klienta {}, který nemá soubor {} (počet ID tohoto klienta v souborech: {})
+An accessory list needs a name	Seznam příslušenství musí mít název
 An address expected instead of {}	Místo {} se očekává adresa
 An enclosure or panel item shows a tag other than the name of its device	Skříň nebo prvek rozváděče zobrazuje jiné označení než název svého přístroje
 An escape route has at least two points	Úniková cesta má alespoň dva body
@@ -2249,6 +2250,7 @@ The PLC has no input or output {}	PLC nemá vstup ani výstup {}
 The SolidCraft design has no bodies	Návrh SolidCraft neobsahuje žádná tělesa
 The SolidCraft design is damaged	Návrh SolidCraft je poškozený
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Návrh SolidCraft byl uložen bez svého modelu: uložte ho v SolidCraft s mezipamětí modelu
+The accessory list {} is empty	Seznam příslušenství {} je prázdný
 The answer is OK, Not OK or Not applicable, not {}	Odpověď je OK, Nevyhovuje nebo Nehodí se, ne {}
 The archive contains no project	Archiv neobsahuje žádný projekt
 The archive has no manifest	Archiv nemá manifest

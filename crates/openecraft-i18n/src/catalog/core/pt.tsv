@@ -121,6 +121,7 @@ Ammeter, reactive current	Amperímetro, corrente reativa
 Ampere	Ampère
 Ampere-hour meter	Medidor de ampère-hora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Um ID do cliente {}, que não tem o arquivo {} ({} IDs deste cliente nos arquivos)
+An accessory list needs a name	Uma lista de acessórios precisa de um nome
 An address expected instead of {}	Um endereço é esperado em vez de {}
 An enclosure or panel item shows a tag other than the name of its device	Um gabinete ou item do painel mostra um identificador diferente do nome do seu dispositivo
 An escape route has at least two points	Uma rota de fuga tem pelo menos dois pontos
@@ -2251,6 +2252,7 @@ The PLC has no input or output {}	O CLP não tem nenhuma entrada ou saída {}
 The SolidCraft design has no bodies	O projeto do SolidCraft não tem corpos
 The SolidCraft design is damaged	O projeto do SolidCraft está danificado
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	O projeto do SolidCraft foi salvo sem o seu modelo: salve-o no SolidCraft com o cache do modelo
+The accessory list {} is empty	A lista de acessórios {} está vazia
 The answer is OK, Not OK or Not applicable, not {}	A resposta é OK, Não OK ou Não aplicável, não {}
 The archive contains no project	O arquivo compactado não contém nenhum projeto
 The archive has no manifest	O arquivo compactado não tem manifesto

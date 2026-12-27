@@ -175,6 +175,7 @@ Add user	Додати користувача
 Add view	Додати вигляд
 Added to both ends of the length for the cut length (insertion depth)	Додається до обох кінців довжини для довжини відрізання (глибина вставлення)
 Added to each cable end in the enclosure	Додається до кожного кінця кабелю в корпусі
+Added to the device with the part	Додається до пристрою разом з виробом
 Added {} to Vault	{} додано до Vault
 Additional power loss	Додаткові втрати потужності
 Address scheme	Схема адресації
@@ -2500,6 +2501,7 @@ Representation {} added to macro {}	Подання {} додано до макр
 Representation {} of macro {} replaced	Подання {} макросу {} замінено
 Requester	Ініціатор
 Required in the surroundings	Потрібно в навколишній зоні
+Required: it comes with the part	Обов'язково: додається разом з виробом
 Reservation	Резервування
 Reservations	Резервування
 Reserve per cable end	Запас на кінець кабелю
@@ -3518,6 +3520,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Чи починаються стовпці заново на кожній сторінці, чи продовжуються сторінками проєкту або тієї самої структури
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Поки інструмент чекає на точку: введіть її в мм як x y від базової точки, @dx dy або @довжина<кут від останньої точки чи !x y на сторінці; діє як клацання
 Who created the project on the project server and when; not the drawing author below	Хто і коли створив проєкт на сервері проєктів; це не автор креслення нижче
+Whole accessory list: {}	Увесь список приладдя: {}
 Whole building	Уся будівля
 Whole line-up	Увесь ряд
 Whole words	Цілі слова

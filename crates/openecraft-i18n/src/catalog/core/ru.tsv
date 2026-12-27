@@ -121,6 +121,7 @@ Ammeter, reactive current	Амперметр реактивного тока
 Ampere	Ампер
 Ampere-hour meter	Счётчик ампер-часов
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клиента {}, у которого нет файла {} (число ID этого клиента в файлах: {})
+An accessory list needs a name	Списку принадлежностей нужно имя
 An address expected instead of {}	Вместо {} ожидается адрес
 An enclosure or panel item shows a tag other than the name of its device	Корпус или элемент компоновки показывает обозначение, отличное от имени своего устройства
 An escape route has at least two points	У эвакуационного пути должно быть не менее двух точек
@@ -2248,6 +2249,7 @@ The PLC has no input or output {}	У ПЛК нет входа или выход�
 The SolidCraft design has no bodies	В проекте SolidCraft нет тел
 The SolidCraft design is damaged	Проект SolidCraft повреждён
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Проект SolidCraft сохранён без модели: сохраните его в SolidCraft с кэшем модели
+The accessory list {} is empty	Список принадлежностей {} пуст
 The answer is OK, Not OK or Not applicable, not {}	Ответ: OK, Не OK или Не применимо, а не {}
 The archive contains no project	Архив не содержит проекта
 The archive has no manifest	В архиве нет манифеста

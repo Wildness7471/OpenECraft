@@ -175,6 +175,7 @@ Add user	Lägg till användare
 Add view	Lägg till vy
 Added to both ends of the length for the cut length (insertion depth)	Läggs till i båda ändar av längden för kaplängden (insticksdjup)
 Added to each cable end in the enclosure	Läggs till varje kabelände i kapslingen
+Added to the device with the part	Läggs till i apparaten med artikeln
 Added {} to Vault	{} tillagd i Vault
 Additional power loss	Ytterligare effektförlust
 Address scheme	Adresschema
@@ -2501,6 +2502,7 @@ Representation {} added to macro {}	Representation {} tillagd i makro {}
 Representation {} of macro {} replaced	Representation {} av makro {} ersatt
 Requester	Beställare
 Required in the surroundings	Krävs i omgivningen
+Required: it comes with the part	Krävs: följer med artikeln
 Reservation	Reservation
 Reservations	Reservationer
 Reserve per cable end	Tillägg per kabelände
@@ -3519,6 +3521,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Om kolumnerna börjar om på varje sida eller fortsätter över projektets sidor eller sidorna i samma struktur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Medan ett verktyg väntar på en punkt: skriv den i mm som x y från baspunkten, @dx dy eller @längd<vinkel från senaste punkten, eller !x y på sidan; fungerar som ett klick
 Who created the project on the project server and when; not the drawing author below	Vem som skapade projektet på projektservern och när; inte ritningens författare nedan
+Whole accessory list: {}	Hela tillbehörslistan: {}
 Whole building	Hela byggnaden
 Whole line-up	Hela raden
 Whole words	Hela ord

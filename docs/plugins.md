@@ -1078,6 +1078,16 @@ lists them as `accessories`; `add_accessories` adds those a device still lacks; 
 `required_accessories` reports a part without one. `replace_part` and `replace_device_part`
 add those of the new part in the same way.
 
+`place_part` and `assign_part` add the required accessories of a part the device did not have, and
+list the ones added in `accessories` and those still to choose in `offered_accessories` (so does
+`select_part`). A shared accessory list is a part record with `accessory_list` (`choice`: one of its
+accessories has to be chosen when the list is required, `complete`: all of them come with the part):
+its `number` is the key the `accessories` and `required_accessories` of parts refer to, its
+`description` the name, its `components` the accessories with their quantities. `list_accessory_lists`
+gives the lists, `set_accessory_list` makes or changes one, `set_part_accessory` and
+`remove_part_accessory` edit the accessories of a project part, and `add_accessory` with the key of a
+list adds all its accessories.
+
 A function keeps the function template it was paired with: `template` of its symbol, the
 template's number among the templates of the device's parts (from 1; 0 or missing is none).
 The pairing takes it before the connection point designations, and `select_part` sets it on

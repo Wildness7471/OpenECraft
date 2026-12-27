@@ -185,6 +185,7 @@ Ammeter, reactive current	Virtamittari, loisvirta
 Ampere	Ampeeri
 Ampere-hour meter	Ampeerituntimittari
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Asiakkaan {} tunnus, jolla ei ole tiedostoa {} (tämän asiakkaan tunnuksia tiedostoissa: {} kpl)
+An accessory list needs a name	Lisävarusteluettelo tarvitsee nimen
 An address expected instead of {}	Odotetaan osoitetta eikä {}
 An enclosure or panel item shows a tag other than the name of its device	Kotelo tai asennusosa näyttää muun tunnuksen kuin laitteensa nimen
 An escape route has at least two points	Poistumisreitillä on vähintään kaksi pistettä
@@ -2748,6 +2749,7 @@ The SolidCraft design has no bodies	SolidCraft-mallissa ei ole kappaleita
 The SolidCraft design is damaged	SolidCraft-malli on vaurioitunut
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	SolidCraft-malli on tallennettu ilman laskettua mallia: tallenna se SolidCraftissa mallivälimuistin kanssa
 The Visio file contains no pages	Visio-tiedosto ei sisällä sivuja
+The accessory list {} is empty	Lisävarusteluettelo {} on tyhjä
 The address {} is out of range	Osoite {} on sallitun alueen ulkopuolella
 The answer is OK, Not OK or Not applicable, not {}	Vastaus on OK, Ei OK tai Ei sovellu, ei {}
 The archive contains no project	Arkisto ei sisällä projektia

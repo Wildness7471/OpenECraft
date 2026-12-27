@@ -121,6 +121,7 @@ Ammeter, reactive current	Amperomierz, prąd bierny
 Ampere	Amper
 Ampere-hour meter	Licznik amperogodzin
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID klienta {}, który nie ma pliku {} (ID tego klienta w plikach: {})
+An accessory list needs a name	Lista akcesoriów musi mieć nazwę
 An address expected instead of {}	Oczekiwano adresu zamiast {}
 An enclosure or panel item shows a tag other than the name of its device	Obudowa lub element zabudowy pokazuje oznaczenie inne niż nazwa jego urządzenia
 An escape route has at least two points	Droga ewakuacyjna ma co najmniej dwa punkty
@@ -2267,6 +2268,7 @@ The PLC has no input or output {}	PLC nie ma wejścia ani wyjścia {}
 The SolidCraft design has no bodies	Projekt SolidCraft nie zawiera brył
 The SolidCraft design is damaged	Projekt SolidCraft jest uszkodzony
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Projekt SolidCraft zapisano bez modelu: zapisz go w SolidCraft z pamięcią podręczną modelu
+The accessory list {} is empty	Lista akcesoriów {} jest pusta
 The answer is OK, Not OK or Not applicable, not {}	Odpowiedź to OK, Nie OK lub Nie dotyczy, nie {}
 The archive contains no project	Archiwum nie zawiera projektu
 The archive has no manifest	Archiwum nie ma manifestu

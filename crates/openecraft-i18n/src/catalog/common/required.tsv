@@ -25,6 +25,7 @@ Above	Oberhalb	Au-dessus	Arriba
 Above {} V: no SELV or PELV	Über {} V: keine SELV oder PELV	Au-delà de {} V : ni TBTS ni TBTP	Por encima de {} V: ni MBTS ni MBTP
 Access token	Zugriffstoken	Jeton d'accès	Token de acceso
 Accessories	Zubehör	Accessoires	Accesorios
+Accessories several parts share: the parts refer to the list, it is edited once	Zubehör, das mehrere Artikel teilen: die Artikel verweisen auf die Liste, sie wird einmal bearbeitet	Accessoires partagés par plusieurs articles : les articles renvoient à la liste, modifiée une seule fois	Accesorios que comparten varios artículos: los artículos remiten a la lista, que se edita una sola vez
 Accessory	Zubehör	Accessoire	Accesorio
 Actuated	Betätigt	Actionné	Accionado
 Actuator	Stellantrieb	Actionneur	Actuador
@@ -40,6 +41,7 @@ Advanced	Erweitert	Avancé	Avanzado
 Aluminium	Aluminium	Aluminium	Aluminio
 Ambient temperature	Umgebungstemperatur	Température ambiante	Temperatura ambiente
 Angle	Winkel	Angle	Ángulo
+Another accessory list has the name {}	Eine andere Zubehörliste hat den Namen {}	Une autre liste d'accessoires porte le nom {}	Otra lista de accesorios tiene el nombre {}
 Applies to	Gilt für	S'applique à	Se aplica a
 Apply	Übernehmen	Appliquer	Aplicar
 Approve	Genehmigen	Approuver	Aprobar
@@ -529,6 +531,7 @@ Name of the working section (snake_case)	Name des Arbeitsabschnitts (snake_case)
 Names changed because the target does not accept them: {}	Namen geändert, weil das Ziel sie nicht annimmt: {}	Noms modifiés parce que la cible ne les accepte pas : {}	Nombres cambiados porque el destino no los acepta: {}
 Net	Netz	Réseau	Red
 Never	Nie	Jamais	Nunca
+New accessory list	Neue Zubehörliste	Nouvelle liste d'accessoires	Nueva lista de accesorios
 New group	Neue Gruppe	Nouveau groupe	Nuevo grupo
 New installation	Neuanlage	Installation neuve	Instalación nueva
 New name	Neuer Name	Nouveau nom	Nuevo nombre
@@ -540,6 +543,7 @@ No	Nein	Non	No
 No PLC is linked to the simulation	Mit der Simulation ist keine SPS verbunden	Aucun automate n'est relié à la simulation	No hay ningún PLC conectado a la simulación
 No PLC named {}	Keine SPS namens {}	Aucun automate nommé {}	Ningún PLC llamado {}
 No Vault item matches a part of the project	Kein Vault-Element passt zu einem Artikel des Projekts	Aucun élément Vault ne correspond à un article du projet	Ningún elemento de Vault coincide con un artículo del proyecto
+No accessory list {}	Keine Zubehörliste {}	Aucune liste d'accessoires {}	No existe la lista de accesorios {}
 No building named {}	Kein Gebäude namens {}	Aucun bâtiment nommé {}	Ningún edificio llamado {}
 No cable {}	Kein Kabel {}	Aucun câble {}	No hay manguera {}
 No circuit {}	Kein Stromkreis {}	Aucun circuit {}	Ningún circuito {}

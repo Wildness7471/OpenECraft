@@ -1667,6 +1667,14 @@ fn a_part_without_its_required_accessory_is_reported() {
     let aux = openecraft_core::model::PartRef { number: "ZZ.AUX".into(), id: prj.new_id(), role: PartRole::Accessory, accessory_of: id, ..Default::default() };
     prj.devices.entry("-ZZ-K1".into()).or_default().parts.push(aux);
     assert!(report(&prj).is_empty());
+    // Of a list to choose from any one, reported by the name of the list (roadmap F13.4).
+    let mut list = openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts");
+    list.components.push(openecraft_core::parts::Component { number: "ZZ.OTHER".into(), quantity: 1.0 });
+    prj.parts.push(list);
+    prj.parts.iter_mut().find(|p| p.number == "ZZ.K").unwrap().required_accessories = vec!["LIST.1".into()];
+    assert_eq!(report(&prj), ["-ZZ-K1: part ZZ.K lacks an accessory of the list Contacts"]);
+    prj.parts.last_mut().unwrap().components.push(openecraft_core::parts::Component { number: "ZZ.AUX".into(), quantity: 1.0 });
+    assert!(report(&prj).is_empty());
 }
 
 /// Roadmap 2.22 PR 4: every part on the way of an assembly that contains itself is reported; a

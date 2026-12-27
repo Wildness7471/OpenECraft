@@ -273,6 +273,7 @@ Add user	Benutzer hinzufügen	Ajouter un utilisateur	Añadir usuario
 Add view	Ansicht hinzufügen	Ajouter une vue	Añadir vista
 Added to both ends of the length for the cut length (insertion depth)	Wird für die Schnittlänge an beiden Enden zur Länge addiert (Einstecktiefe)	Ajoutée aux deux extrémités pour la longueur de coupe (profondeur d'insertion)	Se suma a ambos extremos para la longitud de corte (profundidad de inserción)
 Added to each cable end in the enclosure	Wird jedem Kabelende im Schrank hinzugefügt	Ajoutée à chaque extrémité de câble dans l'armoire	Se añade a cada extremo de manguera en el armario
+Added to the device with the part	Wird dem Gerät mit dem Artikel hinzugefügt	Ajouté à l'appareil avec l'article	Se añade al equipo con el artículo
 Added {} symbols. {} variants have unresolved graphics or functions.	{} Symbole hinzugefügt. {} Varianten enthalten ungeklärte Grafiken oder Funktionen.	{} symboles ajoutés. {} variantes contiennent des graphiques ou fonctions non résolus.	{} símbolos añadidos. {} variantes contienen gráficos o funciones sin resolver.
 Added {} to Vault	{} zu Vault hinzugefügt	{} ajouté à Vault	{} añadido a Vault
 Adding the remote	Remote wird hinzugefügt	Ajout du dépôt distant	Añadiendo el remoto
@@ -3558,6 +3559,7 @@ Representations	Darstellungsarten	Représentations	Representaciones
 Request to join	Beitrittsanfrage	Demande d'adhésion	Solicitud de unión
 Requester	Antragsteller	Demandeur	Solicitante
 Required in the surroundings	Gefordert im Umgebungsbereich	Requis dans la zone environnante	Requerido en el área circundante
+Required: it comes with the part	Erforderlich: es kommt mit dem Artikel	Obligatoire : il vient avec l'article	Obligatorio: viene con el artículo
 Reservation	Reservierung	Réservation	Reserva
 Reservations	Reservierungen	Réservations	Reservas
 Reserve per cable end	Zugabe je Kabelende	Réserve par extrémité de câble	Reserva por extremo de cable
@@ -5061,6 +5063,7 @@ Which columns of the file hold the device tag, the ID and the fields, and what h
 While a route is laid by hand the next stretches run straight at any angle instead of in right angles, otherwise the stretch to the control point selected does	Beim Verlegen von Hand laufen die nächsten Teilstücke gerade in beliebigem Winkel statt rechtwinklig, sonst das Teilstück zum gewählten Stützpunkt	Pendant la pose à la main, les tronçons suivants vont droit sous un angle quelconque au lieu d'être à angle droit, sinon c'est le tronçon jusqu'au point de passage sélectionné	Mientras se tiende a mano, los tramos siguientes van rectos en cualquier ángulo en vez de en ángulos rectos; si no, lo hace el tramo hasta el punto de paso seleccionado
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Während ein Werkzeug auf einen Punkt wartet: in mm als x y vom Basispunkt, @dx dy oder @Länge<Winkel vom letzten Punkt oder !x y auf der Seite eingeben; wirkt wie ein Klick	Pendant qu'un outil attend un point : saisissez-le en mm, x y depuis le point de base, @dx dy ou @longueur<angle depuis le dernier point, ou !x y sur la page ; agit comme un clic	Mientras una herramienta espera un punto: escríbalo en mm como x y desde el punto base, @dx dy o @longitud<ángulo desde el último punto, o !x y en la página; actúa como un clic
 Who created the project on the project server and when; not the drawing author below	Wer das Projekt wann auf dem Projektserver angelegt hat; nicht der Ersteller der Zeichnung unten	Qui a créé le projet sur le serveur de projets et quand ; pas l'auteur du dessin ci-dessous	Quién creó el proyecto en el servidor de proyectos y cuándo; no el autor del dibujo de abajo
+Whole accessory list: {}	Ganze Zubehörliste: {}	Liste d'accessoires entière : {}	Lista de accesorios completa: {}
 Whole building	Ganzes Gebäude	Bâtiment entier	Edificio completo
 Whole line-up	Ganze Anreihung	Juxtaposition entière	Fila completa
 Whole project	Ganzes Projekt	Projet entier	Todo el proyecto
@@ -5619,6 +5622,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} pins used	{} Stifte belegt	{} broches utilisées	{} pines usados
 {} placed as {}	{} als {} platziert	{} placé comme {}	{} colocado como {}
 {} placed in {}	{} in {} platziert	{} placé dans {}	{} colocado en {}
+{} placed; {} more accessories fit its parts: choose them in the properties, tab Parts	{} platziert; {} weitere Zubehörteile passen zu seinen Artikeln: in den Eigenschaften, Registerkarte Artikel, wählen	{} placé ; {} autres accessoires conviennent à ses articles : choisissez-les dans les propriétés, onglet Articles	{} colocado; {} accesorios más son compatibles con sus artículos: elíjalos en las propiedades, pestaña Artículos
 {} placement problems (red) – see Check	{} Platzierungsprobleme (rot) – siehe Prüfung	{} problèmes de placement (en rouge) – voir Contrôle	{} problemas de colocación (en rojo) – ver Revisión
 {} plastic covers fitted	{} Kunststoffabdeckungen angebracht	{} capots plastiques posés	{} cubiertas de plástico colocadas
 {} plastic covers taken off	{} Kunststoffabdeckungen abgenommen	{} capots plastiques retirés	{} cubiertas de plástico quitadas

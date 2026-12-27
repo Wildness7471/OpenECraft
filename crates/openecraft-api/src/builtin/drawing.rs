@@ -339,7 +339,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "place_part",
-        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)"),
+        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to with its required accessories; lists the accessories still to choose (project parts and the example catalog)"),
         params: &[
             PAGE,
             param("part", Kind::Str, tr_const!("Part number, e.g. GEN.LMP-GN-24")),
@@ -1986,7 +1986,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let mut out = symbol_json(prj, &prj.symbol_table(), &sym);
     out["part"] = json!(number);
     prj.pages[i].symbols.push(sym);
+    let device = prj.pages[i].symbols.last().map(|s| s.tag.clone()).unwrap_or_default();
+    let had = super::devices::row_ids(prj, &device);
     parts::assign_placed_function_part(prj, &db, i, id, &number);
+    out["accessories"] = json!(super::devices::accessories_added(prj, &device, &had));
+    out["offered_accessories"] = json!(super::devices::offered(prj, &db, &device));
     let cut = routing::insert_into_wires(prj, i, &BTreeSet::from([id]));
     if cut > 0 {
         out["wires_cut"] = json!(cut);

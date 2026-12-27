@@ -121,6 +121,7 @@ Ammeter, reactive current	Амперметр, реактивний струм
 Ampere	Ампер
 Ampere-hour meter	Лічильник ампер-годин
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клієнта {}, у якого немає файлу {} (кількість ID цього клієнта у файлах: {})
+An accessory list needs a name	Списку приладдя потрібна назва
 An address expected instead of {}	Замість {} очікується адреса
 An enclosure or panel item shows a tag other than the name of its device	Корпус або елемент компонування показує позначення, відмінне від імені свого пристрою
 An escape route has at least two points	Евакуаційний шлях має щонайменше дві точки
@@ -2247,6 +2248,7 @@ The PLC has no input or output {}	ПЛК не має входу або вихо�
 The SolidCraft design has no bodies	У проєкті SolidCraft немає тіл
 The SolidCraft design is damaged	Проєкт SolidCraft пошкоджено
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Проєкт SolidCraft збережено без моделі: збережіть його в SolidCraft з кешем моделі
+The accessory list {} is empty	Список приладдя {} порожній
 The answer is OK, Not OK or Not applicable, not {}	Відповідь: OK, Не OK або Не застосовується, а не {}
 The archive contains no project	Архів не містить проєкту
 The archive has no manifest	Архів не має маніфесту

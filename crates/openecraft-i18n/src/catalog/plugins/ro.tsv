@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Adaugă un text pe o pagină
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Adaugă în dicționar toate rândurile textelor proiectului, opțional eliminând intrările care nu mai sunt folosite
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Adaugă un accesoriu la un capăt de cablu: presetupă, presetupă CEM, conector, detensionare, clemă de ecran, tub flexibil de protecție, manșon de capăt, marcaj
-Adds an accessory to a device; it must fit one of the device's parts	Adaugă un accesoriu la un aparat; trebuie să se potrivească cu unul dintre articolele aparatului
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Adaugă o tijă de captare pe acoperișurile unei clădiri, legată de conductoarele ei de captare; clădirea primește o protecție contra trăsnetului de clasa III dacă nu are
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Adaugă o priză de pământ unei clădiri: o priză de pământ de fundație în placa celui mai de jos nivel de-a lungul pereților exteriori în ochiuri, o priză de pământ inelară în sol în jurul pereților sau un electrod vertical; materialul ei intră în lista de materiale
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Adaugă o carcasă: dintr-un sistem, într-una dintre dimensiunile sale (sau o dimensiune personalizată), sau dintr-un articol de carcasă
@@ -1012,7 +1011,6 @@ Parameter {} does not go with {}	Parametrul {} nu se folosește împreună cu {}
 Parameters of the prompt	Parametrii promptului
 Part lifecycle	Ciclul de viață al articolului
 Part number of a luminaire for the ceiling	Numărul articolului unui corp de iluminat de tavan
-Part number of the accessory	Numărul de articol al accesoriului
 Part number of the base	Numărul de articol al bazei
 Part number of the cable	Numărul de articol al cablului
 Part number of the carrier (per metre)	Numărul de articol al suportului de cabluri (pe metru)
@@ -1048,7 +1046,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Plasează un colț: acolo două fire se întâlnesc în unghi drept, iar punctele de conexiune aflate în fața brațelor sale sunt cablate la el
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Plasează o piesă T direcționată unde se întâlnesc trei fire: indică aparatul de la care pornesc cele două fire ale conexiunii (sursa) și ordinea țintelor lor, în locul ordinii din schemă
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Plasează o încrucișare direcționată unde două fire se încrucișează: le leagă, iar fiecare capăt al liniei sale este cablat întâi drept înainte, apoi spre un braț transversal
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Plasează un articol pe o pagină: simbolul funcției sale principale cu denumirile punctelor de conexiune, ca dispozitiv nou căruia i se atribuie articolul (articolele proiectului și catalogul exemplu)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Plasează un simbol pe o pagină ca funcție de sine stătătoare; place_function desenează încă o dată una existentă. Fără identificator se folosește următorul liber; contactele auxiliare primesc următoarele numere de contact libere ale dispozitivului lor
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Plasează o carcasă (+CAB1), un dispozitiv (-M1) sau un loc al mașinii (+M1) la un nod al rețelei de trasee
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Plasează un accesoriu de carcasă (ventilator, filtru, presetupă, lampă, mâner, bară PE) pe o față

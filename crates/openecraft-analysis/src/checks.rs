@@ -786,10 +786,14 @@ fn check_required_accessories(prj: &Project, idx: &Index) -> Vec<Issue> {
     }
     let mut issues = Vec::new();
     for (tag, data) in &prj.devices {
-        for (of, number) in openecraft_core::parts::missing_required_accessories(prj, None, tag) {
+        for openecraft_core::parts::MissingAccessory { of, number, choose, .. } in openecraft_core::parts::missing_required_accessories(prj, None, tag) {
             let part = data.parts.iter().find(|r| r.id == of).map_or("", |r| r.number.as_str());
             let target = idx.devices.get(tag.as_str()).and_then(|d| d.mains.first().or(d.auxs.first()).or(d.others.first())).map(|l| (l.page, l.sym_id));
-            issues.push(openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks its required accessory {}", tag, part, number).discriminated(format!("{part} {number}")));
+            let issue = match openecraft_core::parts::project_part(prj, &number).filter(|_| choose) {
+                Some(list) => openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks an accessory of the list {}", tag, part, list.description),
+                None => openecraft_core::issue!(Severity::Warning, target, "{}: part {} lacks its required accessory {}", tag, part, number),
+            };
+            issues.push(issue.discriminated(format!("{part} {number}")));
         }
     }
     issues

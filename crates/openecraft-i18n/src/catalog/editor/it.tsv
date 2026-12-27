@@ -175,6 +175,7 @@ Add user	Aggiungi utente
 Add view	Aggiungi vista
 Added to both ends of the length for the cut length (insertion depth)	Aggiunta a entrambe le estremità della lunghezza per ottenere la lunghezza di taglio (profondità di inserimento)
 Added to each cable end in the enclosure	Aggiunta a ogni estremità del cavo nell'armadio
+Added to the device with the part	Aggiunto al dispositivo con l'articolo
 Added {} to Vault	{} aggiunto a Vault
 Additional power loss	Potenza dissipata aggiuntiva
 Address scheme	Schema di indirizzamento
@@ -2501,6 +2502,7 @@ Representation {} added to macro {}	Rappresentazione {} aggiunta alla macro {}
 Representation {} of macro {} replaced	Rappresentazione {} della macro {} sostituita
 Requester	Richiedente
 Required in the surroundings	Richiesto nell'area circostante
+Required: it comes with the part	Obbligatorio: arriva con l'articolo
 Reservation	Spazio riservato
 Reservations	Spazi riservati
 Reserve per cable end	Riserva per estremità del cavo
@@ -3519,6 +3521,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Se le colonne ricominciano a ogni pagina o proseguono sulle pagine del progetto o della stessa struttura
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Mentre uno strumento attende un punto: digitarlo in mm come x y dal punto base, @dx dy o @lunghezza<angolo dall'ultimo punto, oppure !x y sulla pagina; agisce come un clic
 Who created the project on the project server and when; not the drawing author below	Chi ha creato il progetto sul server di progetto e quando; non è l'autore del disegno qui sotto
+Whole accessory list: {}	Elenco accessori intero: {}
 Whole building	Edificio intero
 Whole line-up	Intera fila
 Whole words	Parole intere

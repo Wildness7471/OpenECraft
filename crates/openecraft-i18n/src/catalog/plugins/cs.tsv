@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Přidá text na stránku
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Přidá do slovníku všechny řádky textů projektu, volitelně odebere již nepoužívané položky
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Přidá příslušenství ke konci kabelu: vývodka, vývodka EMC, konektor, odlehčení tahu, stínicí svorka, ochranná hadice, dutinka, popisovač
-Adds an accessory to a device; it must fit one of the device's parts	Přidá příslušenství k přístroji; musí se hodit k jednomu z dílů přístroje
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Přidá jímací tyč na střechy budovy, spojenou s jejími jímacími vedeními; budova dostane ochranu před bleskem třídy III, pokud žádnou nemá
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Přidá budově zemnič: základový zemnič v základové desce nejnižšího podlaží podél obvodových zdí v okách, obvodový zemnič v zemi kolem zdí nebo tyčový zemnič; jeho materiál jde do kusovníku
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Přidá skříň: ze systému v jedné z jeho velikostí (nebo ve vlastní velikosti), nebo z artiklu skříně
@@ -1013,7 +1012,6 @@ Parameter {} does not go with {}	Parametr {} nelze použít spolu s {}
 Parameters of the prompt	Parametry promptu
 Part lifecycle	Životní cyklus artiklu
 Part number of a luminaire for the ceiling	Číslo artiklu stropního svítidla
-Part number of the accessory	Číslo dílu příslušenství
 Part number of the base	Číslo artiklu základní desky
 Part number of the cable	Číslo dílu kabelu
 Part number of the carrier (per metre)	Číslo artiklu nosné konstrukce (na metr)
@@ -1049,7 +1047,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Umístí roh: stýkají se tam dva vodiče v pravém úhlu a připojovací body naproti jeho ramenům se k němu připojí
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Umístí směrovaný T-kus, kde se stýkají tři vodiče: určuje přístroj, od něhož vycházejí dva vodiče spojení (zdroj), a pořadí jejich cílů namísto pořadí ve schématu
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Umístí směrované křížení, kde se kříží dva vodiče: spojí je a každý konec jeho čáry je zapojen nejprve rovně a pak k jednomu rameni napříč
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Umístí artikl na stránku: symbol jeho hlavní funkce s označením přípojných bodů, jako nový přístroj, kterému je artikl přiřazen (artikly projektu a ukázkový katalog)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Umístí symbol na stránku jako samostatnou funkci; place_function nakreslí existující funkci ještě jednou. Bez označení se použije další volné; pomocné kontakty dostanou další volná čísla kontaktů svého přístroje
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Umístí skříň (+CAB1), přístroj (-M1) nebo umístění stroje (+M1) do uzlu sítě tras v poli
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Umístí příslušenství skříně (ventilátor, filtr, kabelovou vývodku, svítidlo, rukojeť, přípojnici PE) na plochu

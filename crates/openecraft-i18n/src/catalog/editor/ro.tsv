@@ -175,6 +175,7 @@ Add user	Adăugare utilizator
 Add view	Adaugă vedere
 Added to both ends of the length for the cut length (insertion depth)	Se adaugă la ambele capete ale lungimii pentru lungimea de tăiere (adâncime de inserție)
 Added to each cable end in the enclosure	Se adaugă la fiecare capăt de cablu din carcasă
+Added to the device with the part	Adăugat la aparat împreună cu articolul
 Added {} to Vault	{} a fost adăugat în Vault
 Additional power loss	Putere disipată suplimentară
 Address scheme	Schemă de adresare
@@ -2501,6 +2502,7 @@ Representation {} added to macro {}	Reprezentarea {} a fost adăugată la macrou
 Representation {} of macro {} replaced	Reprezentarea {} a macroului {} a fost înlocuită
 Requester	Solicitant
 Required in the surroundings	Necesar în zona înconjurătoare
+Required: it comes with the part	Obligatoriu: vine cu articolul
 Reservation	Rezervare
 Reservations	Rezervări
 Reserve per cable end	Rezervă pe capăt de cablu
@@ -3518,6 +3520,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Dacă coloanele reîncep pe fiecare pagină sau continuă pe paginile proiectului sau ale aceleiași structuri
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Cât timp un instrument așteaptă un punct: tastați-l în mm ca x y de la punctul de bază, @dx dy sau @lungime<unghi de la ultimul punct, ori !x y pe pagină; acționează ca un clic
 Who created the project on the project server and when; not the drawing author below	Cine a creat proiectul pe serverul de proiecte și când; nu autorul desenului de mai jos
+Whole accessory list: {}	Întreaga listă de accesorii: {}
 Whole building	Întreaga clădire
 Whole line-up	Tot rândul
 Whole words	Cuvinte întregi

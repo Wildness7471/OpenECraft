@@ -47,7 +47,6 @@ Adds a task area to a room: a rectangle at a height where the light is calculate
 Adds a text to a page	Voegt een tekst toe aan een pagina
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Voegt alle regels van de projectteksten toe aan het woordenboek en verwijdert optioneel items die niet meer worden gebruikt
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Voegt toebehoren toe aan een kabeleinde: wartel, EMC-wartel, connector, trekontlasting, afschermklem, beschermslang, adereindhuls, markering
-Adds an accessory to a device; it must fit one of the device's parts	Voegt toebehoren toe aan een apparaat; het moet op een van de artikelen van het apparaat passen
 Adds an air-termination rod on the roofs of a building, joined to its air-termination conductors; the building gets a lightning protection system of class III if it has none	Voegt een opvangstaaf op de daken van een gebouw toe, verbonden met de opvanggeleiders; het gebouw krijgt een bliksembeveiliging van klasse III als het er geen heeft
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Voegt een aardelektrode aan een gebouw toe: een funderingsaarde in de vloerplaat van het laagste niveau langs de buitenmuren in mazen, een ringaarde in de grond rond de muren of een aardpen; het materiaal gaat naar de stuklijst
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Voegt een behuizing toe: van een systeem in een van de formaten (of een aangepast formaat), of uit een behuizingsartikel
@@ -1013,7 +1012,6 @@ Parameter {} does not go with {}	Parameter {} gaat niet samen met {}
 Parameters of the prompt	Parameters van de prompt
 Part lifecycle	Levenscyclus van artikelen
 Part number of a luminaire for the ceiling	Artikelnummer van een armatuur voor het plafond
-Part number of the accessory	Artikelnummer van het toebehoren
 Part number of the base	Artikelnummer van de basis
 Part number of the cable	Artikelnummer van de kabel
 Part number of the carrier (per metre)	Artikelnummer van de kabeldrager (per meter)
@@ -1049,7 +1047,6 @@ Places a connection definition point on a wire; the connection takes its number,
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Plaatst een hoek: daar komen twee draden in een rechte hoek samen, en aansluitpunten tegenover zijn armen worden ermee verbonden
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Plaatst een gericht T-stuk waar drie draden samenkomen: het benoemt het apparaat waar de twee draden van de verbinding beginnen (de bron) en de volgorde van hun doelen, in plaats van de schemavolgorde
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Plaatst een gerichte kruising waar twee draden kruisen: hij verbindt ze, en elk uiteinde van zijn lijn wordt eerst rechtdoor en dan naar een dwarse arm bedraad
-Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to (project parts and the example catalog)	Plaatst een artikel op een pagina: het symbool van de hoofdfunctie met de aansluitaanduidingen, als nieuw apparaat waaraan het artikel wordt toegewezen (projectartikelen en voorbeeldcatalogus)
 Places a symbol on a page as a function of its own; place_function draws an existing one once more. Without a tag the next free one is used; auxiliary contacts get the next free contact numbers of their device	Plaatst een symbool op een pagina als eigen functie; place_function tekent een bestaande functie nog een keer. Zonder aanduiding wordt de volgende vrije gebruikt; hulpcontacten krijgen de volgende vrije contactnummers van hun apparaat
 Places an enclosure (+CAB1), a device (-M1) or a machine location (+M1) at a node of the field route network	Plaatst een behuizing (+CAB1), een apparaat (-M1) of een machineplaats (+M1) bij een knooppunt van het tracénetwerk
 Places an enclosure accessory (fan, filter, cable gland, light, handle, PE bar) on a face	Plaatst een behuizingstoebehoren (ventilator, filter, kabelwartel, lamp, handgreep, PE-rail) op een vlak

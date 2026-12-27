@@ -2561,7 +2561,9 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| project_part(prj, number)).into_iter().collect(),
         _ => Vec::new(),
     };
-    let values: Vec<String> = parts.iter().map(|p| part_field(p, key)).collect();
+    // An accessory list is shown by its name, not by its key (roadmap F13.4).
+    let shown = |n: &String| find_part(prj, n).filter(|l| l.is_accessory_list()).map_or_else(|| n.clone(), |l| l.description.clone());
+    let values: Vec<String> = parts.iter().map(|p| if key == "part.accessories" { p.accessories.iter().map(shown).collect::<Vec<_>>().join(", ") } else { part_field(p, key) }).collect();
     join(values.iter().map(String::as_str).collect())
 }
 

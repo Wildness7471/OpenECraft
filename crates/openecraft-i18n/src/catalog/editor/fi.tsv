@@ -256,6 +256,7 @@ Add user	Lisää käyttäjä
 Add view	Lisää näkymä
 Added to both ends of the length for the cut length (insertion depth)	Lisätään pituuden molempiin päihin katkaisupituutta varten (työntösyvyys)
 Added to each cable end in the enclosure	Lisätään jokaiseen kaapelin päähän kotelossa
+Added to the device with the part	Lisätään laitteeseen artikkelin mukana
 Added {} symbols. {} variants have unresolved graphics or functions.	Lisättiin {} symbolia. {} muunnelmassa on selvittämättömiä grafiikoita tai toimintoja.
 Added {} to Vault	{} lisättiin Vaultiin
 Additional power loss	Lisähäviöteho
@@ -3223,6 +3224,7 @@ Representation {} of macro {} replaced	Makron {1} esitystapa {0} korvattu
 Representations	Esitystavat
 Requester	Pyytäjä
 Required in the surroundings	Vaadittu ympäristössä
+Required: it comes with the part	Pakollinen: tulee artikkelin mukana
 Reservation	Varaus
 Reservations	Varaukset
 Reserve per cable end	Varapituus kaapelin päätä kohden
@@ -4527,6 +4529,7 @@ Whether the columns start again on every page or continue over the pages of the 
 Which columns of the file hold the device tag, the ID and the fields, and what happens to devices the file no longer names	Mitkä tiedoston sarakkeet sisältävät laitetunnuksen, tunnisteen ja kentät, ja mitä tapahtuu laitteille, joita tiedosto ei enää mainitse
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Kun työkalu odottaa pistettä: kirjoita se millimetreinä x y peruspisteestä, @dx dy tai @pituus<kulma viimeisestä pisteestä tai !x y sivulla; toimii kuin napsautus
 Who created the project on the project server and when; not the drawing author below	Kuka loi projektin projektipalvelimelle ja milloin; ei alla oleva piirustuksen tekijä
+Whole accessory list: {}	Koko lisävarusteluettelo: {}
 Whole building	Koko rakennus
 Whole line-up	Koko rivi
 Whole words	Kokonaiset sanat

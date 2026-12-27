@@ -1133,6 +1133,16 @@ les liste dans `accessories` ; `add_accessories` ajoute ceux qui manquent encore
 appareil ; la vérification `required_accessories` signale un article sans l'un d'eux.
 `replace_part` et `replace_device_part` ajoutent de même ceux du nouvel article.
 
+`place_part` et `assign_part` ajoutent les accessoires obligatoires d'un article que l'appareil
+n'avait pas, et listent ceux ajoutés dans `accessories` et ceux encore à choisir dans
+`offered_accessories` (`select_part` aussi). Une liste d'accessoires partagée est un enregistrement
+d'article avec `accessory_list` (`choice` : un de ses accessoires doit être choisi quand la liste est
+obligatoire, `complete` : tous viennent avec l'article) : son `number` est la clé à laquelle renvoient
+les `accessories` et `required_accessories` des articles, sa `description` le nom, ses `components` les
+accessoires avec leurs quantités. `list_accessory_lists` donne les listes, `set_accessory_list` en crée
+ou en modifie une, `set_part_accessory` et `remove_part_accessory` modifient les accessoires d'un
+article du projet, et `add_accessory` avec la clé d'une liste ajoute tous ses accessoires.
+
 Une fonction garde le modèle de fonctions auquel elle a été associée : `template` de son
 symbole, le numéro du modèle parmi les modèles des articles de l'appareil (à partir de 1 ; 0 ou
 absent signifie aucun). L'association le prend avant les désignations de points de connexion,

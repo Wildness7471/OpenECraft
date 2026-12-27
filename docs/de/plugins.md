@@ -1129,6 +1129,17 @@ seiner Hauptzeile fehlen, als ihre Zubehörzeilen hinzu, außer die Einstellung
 `required_accessories` meldet einen Artikel ohne eines davon. `replace_part` und
 `replace_device_part` fügen die des neuen Artikels ebenso hinzu.
 
+`place_part` und `assign_part` fügen das erforderliche Zubehör eines Artikels hinzu, den das Gerät
+noch nicht hatte, und geben das hinzugefügte als `accessories` und das noch wählbare als
+`offered_accessories` aus (ebenso `select_part`). Eine gemeinsame Zubehörliste ist ein
+Artikeldatensatz mit `accessory_list` (`choice`: eines ihrer Zubehörteile muss gewählt werden, wenn
+die Liste erforderlich ist, `complete`: alle kommen mit dem Artikel): Ihre `number` ist der Schlüssel,
+auf den `accessories` und `required_accessories` der Artikel verweisen, ihre `description` der Name,
+ihre `components` das Zubehör mit den Mengen. `list_accessory_lists` gibt die Listen aus,
+`set_accessory_list` legt eine an oder ändert sie, `set_part_accessory` und `remove_part_accessory`
+bearbeiten das Zubehör eines Projektartikels, und `add_accessory` mit dem Schlüssel einer Liste fügt
+ihr gesamtes Zubehör hinzu.
+
 Eine Funktion behält die Funktionsschablone, mit der sie gepaart wurde: `template` ihres
 Symbols, die Nummer der Schablone unter den Schablonen der Artikel des Geräts (ab 1; 0 oder
 fehlend heißt keine). Die Paarung nimmt sie vor den Anschlussbezeichnungen, und `select_part`

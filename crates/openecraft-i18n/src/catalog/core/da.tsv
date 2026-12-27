@@ -121,6 +121,7 @@ Ammeter, reactive current	Amperemeter, reaktiv strøm
 Ampere	Ampere
 Ampere-hour meter	Amperetimetæller
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Et ID for klient {}, som ikke har filen {} ({} ID'er for denne klient i filerne)
+An accessory list needs a name	En tilbehørsliste skal have et navn
 An address expected instead of {}	Der forventes en adresse i stedet for {}
 An enclosure or panel item shows a tag other than the name of its device	En kapsling eller et layoutelement viser en anden betegnelse end navnet på sin enhed
 An escape route has at least two points	En flugtvej har mindst to punkter
@@ -2250,6 +2251,7 @@ The PLC has no input or output {}	PLC'en har ingen indgang eller udgang {}
 The SolidCraft design has no bodies	SolidCraft-designet har ingen legemer
 The SolidCraft design is damaged	SolidCraft-designet er beskadiget
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	SolidCraft-designet blev gemt uden sin model: gem det i SolidCraft med modelcachen
+The accessory list {} is empty	Tilbehørslisten {} er tom
 The answer is OK, Not OK or Not applicable, not {}	Svaret er OK, Ikke OK eller Ikke relevant, ikke {}
 The archive contains no project	Arkivet indeholder intet projekt
 The archive has no manifest	Arkivet har intet manifest

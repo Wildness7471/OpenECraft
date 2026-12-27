@@ -2432,3 +2432,14 @@ fn a_grouped_row_lists_its_values_with_their_links() {
     assert_eq!(cell.rich.text(), t.rows[i][1]);
     assert!(cell.targets.len() > 1);
 }
+
+/// Roadmap F13.4: an accessory list is stored among the parts, but a report about the parts does not list it.
+#[test]
+fn a_report_of_the_parts_leaves_out_the_accessory_lists() {
+    let mut prj = demo_project();
+    let def = ReportDef { root: ReportRoot::Part, columns: vec![col("Part", "part.number", 1.0)], ..ReportDef::default() };
+    let before = run(&prj, &Analysis::build(&prj), &def).unwrap().rows;
+    assert_eq!(before.len(), prj.parts.len());
+    prj.parts.push(openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts"));
+    assert_eq!(run(&prj, &Analysis::build(&prj), &def).unwrap().rows, before);
+}

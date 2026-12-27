@@ -1103,7 +1103,7 @@ impl PropertiesState<'_> {
                         if !choices.is_empty() {
                             egui::ComboBox::from_id_salt("devacc").selected_text(tr("➕ Add accessory")).width(200.0).show_ui(ui, |ui| {
                                 for (acc, main) in &choices {
-                                    let text = format!("{}  ({})", acc.number, acc.description);
+                                    let text = if acc.is_accessory_list() { tr_fmt!("Whole accessory list: {}", acc.description) } else { format!("{}  ({})", acc.number, acc.description) };
                                     if ui.selectable_label(false, text).on_hover_text(tr_fmt!("Fits {}", main)).clicked() {
                                         add_accessory = Some(acc.number.clone());
                                     }
