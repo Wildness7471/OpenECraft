@@ -335,17 +335,18 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
     let ctx = Ctx { tees, port_comp, ports_of, pins_of };
     let mut out = Traced::default();
     let mut seen: HashSet<(PinRef, PinRef)> = HashSet::new();
-    let mut push = |out: &mut Traced, a: PinRef, b: PinRef| {
+    let mut push = |found: &mut Vec<([PinRef; 2], bool)>, a: PinRef, b: PinRef, handed: bool| {
         if a != b && seen.insert(if (a.page, a.sym, a.pin) <= (b.page, b.sym, b.pin) { (a, b) } else { (b, a) }) {
-            out.pairs.push([a, b]);
+            found.push(([a, b], handed));
         }
     };
-    for (k, (_, j)) in tees.iter().enumerate() {
-        for (from, to) in j.links() {
+    let mut found = Vec::new();
+    for k in 0..tees.len() {
+        for (from, to) in ctx.links(k) {
             let sources = ctx.beyond(k, from, &mut vec![k]);
-            for &b in &ctx.beyond(k, to, &mut vec![k]) {
-                for &a in &sources {
-                    push(&mut out, a, b);
+            for &(b, to_handed) in &ctx.beyond(k, to, &mut vec![k]) {
+                for &(a, from_handed) in &sources {
+                    push(&mut found, a, b, ctx.sourceless(k) || to_handed || from_handed);
                 }
             }
         }
@@ -355,9 +356,23 @@ pub fn trace(prj: &Project, net: &Net, tees: &[(usize, &Junction)]) -> Traced {
     comps.sort_by_key(|pins| (pins[0].page, pins[0].sym, pins[0].pin));
     for pins in comps {
         for pair in pins.windows(2) {
-            push(&mut out, pair[0], pair[1]);
+            push(&mut found, pair[0], pair[1], false);
         }
     }
+    // A pair over a symbol without a source is only a wire when nothing else joins
+    // its devices: two groups of devices need one wire between them.
+    let mut joined = Uf { parent: Vec::new() };
+    let mut group: HashMap<PinRef, usize> = HashMap::new();
+    let mut join = |[a, b]: [PinRef; 2]| {
+        let (a, b) = (*group.entry(a).or_insert_with(|| joined.add()), *group.entry(b).or_insert_with(|| joined.add()));
+        let apart = joined.find(a) != joined.find(b);
+        joined.union(a, b);
+        apart
+    };
+    for &(pair, _) in found.iter().filter(|(_, handed)| !handed) {
+        join(pair);
+    }
+    out.pairs = found.into_iter().filter(|&(pair, handed)| !handed || join(pair)).map(|(pair, _)| pair).collect();
     let devices: HashSet<PinRef> = out.pairs.iter().flatten().copied().collect();
     out.loop_ = out.pairs.len() + 1 > devices.len();
     out
@@ -371,13 +386,56 @@ struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    /// The links of symbol `k` between the arms that lead to a device. An arm without
+    /// one hands its place over to the first arm linked with it, so that a T-junction
+    /// whose source is a wire end still joins its two targets.
+    fn links(&self, k: usize) -> Vec<(TeeDir, TeeDir)> {
+        let j = self.tees[k].1;
+        let mut links = j.links();
+        for arm in j.arms().into_iter().filter(|&arm| !self.reaches_device(k, arm)) {
+            let ends: Vec<TeeDir> = links.iter().filter_map(|&(a, b)| if a == arm { Some(b) } else if b == arm { Some(a) } else { None }).collect();
+            links.retain(|&(a, b)| a != arm && b != arm);
+            if let Some((&first, others)) = ends.split_first() {
+                links.extend(others.iter().map(|&end| (first, end)));
+            }
+        }
+        links
+    }
+
+    /// Whether the arm several links of symbol `k` meet at leads to no device.
+    fn sourceless(&self, k: usize) -> bool {
+        let j = self.tees[k].1;
+        let links = j.links();
+        j.arms().into_iter().any(|arm| links.iter().filter(|&&(a, b)| a == arm || b == arm).count() > 1 && !self.reaches_device(k, arm))
+    }
+
+    /// Whether a device lies on the wires beyond arm `arm` of symbol `k`, over any
+    /// arms of the other symbols.
+    fn reaches_device(&self, k: usize, arm: TeeDir) -> bool {
+        let mut stack: Vec<usize> = self.port_comp.get(&(k, arm)).copied().into_iter().collect();
+        let mut visited = HashSet::new();
+        while let Some(c) = stack.pop() {
+            if !visited.insert(c) {
+                continue;
+            }
+            if self.pins_of.get(&c).is_some_and(|pins| !pins.is_empty()) {
+                return true;
+            }
+            for &(k2, _) in self.ports_of.get(&c).into_iter().flatten().filter(|(k2, _)| *k2 != k) {
+                stack.extend(self.tees[k2].1.arms().into_iter().filter_map(|a| self.port_comp.get(&(k2, a)).copied()));
+            }
+        }
+        false
+    }
+
     /// The devices the wire of arm `arm` of symbol `k` leads to: the first connection
     /// point on it, or what the symbols it reaches hand on: the devices of the arms
-    /// linked with the arm the wire comes in at.
-    fn beyond(&self, k: usize, arm: TeeDir, path: &mut Vec<usize>) -> Vec<PinRef> {
+    /// linked with the arm the wire comes in at. The flag tells that the way there
+    /// leads over a symbol without a source.
+    fn beyond(&self, k: usize, arm: TeeDir, path: &mut Vec<usize>) -> Vec<(PinRef, bool)> {
         let Some(&c) = self.port_comp.get(&(k, arm)) else { return Vec::new() };
         if let Some(pins) = self.pins_of.get(&c).filter(|p| !p.is_empty()) {
-            return vec![pins[0]];
+            return vec![(pins[0], false)];
         }
         let mut out = Vec::new();
         for &(k2, arm2) in self.ports_of.get(&c).into_iter().flatten() {
@@ -385,12 +443,10 @@ impl Ctx<'_> {
                 continue;
             }
             path.push(k2);
-            for (a, b) in self.tees[k2].1.links() {
-                if a == arm2 {
-                    out.extend(self.beyond(k2, b, path));
-                } else if b == arm2 {
-                    out.extend(self.beyond(k2, a, path));
-                }
+            let handed = self.sourceless(k2);
+            for (a, b) in self.links(k2) {
+                let on = if a == arm2 { b } else if b == arm2 { a } else { continue };
+                out.extend(self.beyond(k2, on, path).into_iter().map(|(pin, over)| (pin, over || handed)));
             }
             path.pop();
         }

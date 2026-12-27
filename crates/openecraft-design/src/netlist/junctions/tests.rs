@@ -317,6 +317,75 @@ fn sources_facing_each_other_wire_a_loop_that_is_reported() {
 }
 
 #[test]
+fn a_junction_whose_source_is_a_wire_end_joins_its_targets() {
+    for (gone, variant, left) in [("-K3", 3, ["-K1:A1", "-K2:A1"]), ("-K3", 4, ["-K1:A1", "-K2:A1"]), ("-K1", 1, ["-K2:A1", "-K3:A1"]), ("-K2", 2, ["-K1:A1", "-K3:A1"])] {
+        let mut prj = three_devices();
+        prj.pages[0].symbols.retain(|s| s.tag != gone);
+        tee(&mut prj, 0, p(100.0, 60.0), TeeDir::Down, variant);
+        let got: BTreeSet<String> = pairs(&prj).into_iter().flat_map(|(a, b)| [a, b]).collect();
+        assert_eq!(pairs(&prj).len(), 1, "variant {variant} without {gone}");
+        assert_eq!(got, left.map(String::from).into(), "variant {variant} without {gone}");
+        assert!(problems(&prj, &Netlist::build(&prj, false)).is_empty());
+    }
+}
+
+#[test]
+fn a_junction_whose_source_is_a_potential_joins_its_targets() {
+    let mut prj = three_devices();
+    prj.pages[0].symbols.retain(|s| s.tag != "-K3");
+    let pin = crate::symbols::builtin("pot_l1").unwrap().pins[0].pos;
+    sym(&mut prj, 0, "pot_l1", p(100.0 - pin.x, 86.0 - pin.y), "", "L1");
+    tee(&mut prj, 0, p(100.0, 60.0), TeeDir::Down, 3);
+    let open = Netlist::build(&prj, false);
+    assert!(open.nets.iter().any(|n| n.pins.len() == 3), "the potential is on the net of both devices");
+    let got = pairs(&prj);
+    assert_eq!(got.len(), 1);
+    assert_eq!(BTreeSet::from([got[0].0.as_str(), got[0].1.as_str()]), BTreeSet::from(["-K1:A1", "-K2:A1"]));
+}
+
+#[test]
+fn a_junction_without_a_source_hands_its_other_target_on() {
+    // -K3 starts the first junction, which reaches the second one at a target: its
+    // source is a wire end, so the wire from -K3 goes on to -K5.
+    let mut prj = two_junctions(3, 1);
+    prj.pages[0].symbols.retain(|s| s.tag != "-K4");
+    let got: BTreeSet<(String, String)> = pairs(&prj).into_iter().collect();
+    assert_eq!(got, BTreeSet::from([pair("-K3:A1", "-K1:A1"), pair("-K3:A1", "-K5:A1")]));
+}
+
+#[test]
+fn a_junction_without_a_source_joins_two_groups_with_one_wire() {
+    // The sources of the outer junctions face each other over the middle one, whose
+    // own source is a wire end: four devices need three wires, not one for each pair.
+    let mut prj = Project::default();
+    for (tag, x, y) in [("-K1", 60.0, 70.0), ("-K2", 100.0, 90.0), ("-K3", 180.0, 90.0), ("-K4", 220.0, 70.0)] {
+        sym(&mut prj, 0, "coil", p(x, y), tag, "");
+    }
+    for (a, b) in [
+        (p(60.0, 60.0), p(60.0, 66.0)),
+        (p(60.0, 60.0), p(100.0, 60.0)),
+        (p(100.0, 60.0), p(100.0, 86.0)),
+        (p(100.0, 60.0), p(140.0, 60.0)),
+        (p(140.0, 60.0), p(140.0, 40.0)),
+        (p(140.0, 60.0), p(180.0, 60.0)),
+        (p(180.0, 60.0), p(180.0, 86.0)),
+        (p(180.0, 60.0), p(220.0, 60.0)),
+        (p(220.0, 60.0), p(220.0, 66.0)),
+    ] {
+        wire(&mut prj, 0, a, b);
+    }
+    tee(&mut prj, 0, p(100.0, 60.0), TeeDir::Down, 2);
+    tee(&mut prj, 0, p(140.0, 60.0), TeeDir::Up, 3);
+    tee(&mut prj, 0, p(180.0, 60.0), TeeDir::Down, 1);
+    let got = pairs(&prj);
+    assert_eq!(got.len(), 3, "{got:?}");
+    let devices: BTreeSet<&str> = got.iter().flat_map(|(a, b)| [a.as_str(), b.as_str()]).collect();
+    assert_eq!(devices, BTreeSet::from(["-K1:A1", "-K2:A1", "-K3:A1", "-K4:A1"]));
+    let msgs: Vec<String> = problems(&prj, &Netlist::build(&prj, false)).into_iter().map(|i| i.message()).collect();
+    assert!(msgs.iter().all(|m| !m.contains("in a loop")), "{msgs:?}");
+}
+
+#[test]
 fn an_arrow_inside_a_wire_carries_its_connection_over_a_junction() {
     // The arrow lies at the end of the wire (y 86) and in its middle (y 72).
     for (y, explicit, joined) in [(86.0, true, true), (72.0, true, true), (72.0, false, false)] {
