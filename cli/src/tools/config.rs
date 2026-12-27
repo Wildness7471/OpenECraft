@@ -160,8 +160,13 @@ fn set_setting_level(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let left_out = openecraft_core::settings_scheme::left_out(s.project()?, &text);
     let taken = edit_copy(s, "import_settings", |prj| openecraft_core::settings_scheme::apply(prj, &text))?;
-    Ok(json!({ "taken": taken }))
+    let mut answer = json!({ "taken": taken });
+    if let Some(why) = left_out {
+        answer["left_out"] = json!(why);
+    }
+    Ok(answer)
 }
 
 fn import_plot_styles(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -193,8 +198,8 @@ fn import_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
             Some(name) => openecraft_core::checks::import_scheme(prj, name, &text)?,
             None => openecraft_core::checks::apply_scheme(prj, &text)?,
         }
-        let cs = &prj.check_settings;
-        Ok(json!({ "scheme": cs.active().map(|x| x.name.as_str()).unwrap_or_default(), "scheme_id": cs.scheme_id, "disabled": cs.disabled_checks(), "levels": cs.message_levels().len() }))
+        let cs = prj.checks();
+        Ok(json!({ "scheme": cs.scheme.map(|x| x.name.as_str()).unwrap_or_default(), "scheme_id": cs.settings.scheme_id, "disabled": cs.disabled_checks(), "levels": cs.message_levels().len() }))
     })
 }
 

@@ -191,6 +191,19 @@ fn the_style_and_the_revision_the_changes_are_marked_since_are_chosen_in_one_ste
     assert_eq!(session.prj.revision_style().name, "");
 }
 
+/// The pane lists the styles of every standard: one General does not have is chosen too.
+#[test]
+fn a_style_only_a_standard_has_is_chosen() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let style = openecraft_core::model::revision_style::RevisionStyle { name: "Client".into(), ..Default::default() };
+    prj.standards.order = vec!["acme".into()];
+    prj.standards.libraries.entry("acme".into()).or_default().revision_style.push(style);
+    let mut session = Session::new(prj, None);
+    let mut st = RevisionsUi::default();
+    assert_eq!(one_step(&mut session, &mut st, "tester", Step::Style("Client".into())), None);
+    assert_eq!(session.prj.revision_style().name, "Client");
+}
+
 #[test]
 fn the_numbering_scheme_is_chosen_in_one_step_and_a_typed_index_off_its_sequence_is_warned_about_once() {
     use openecraft_core::model::revision_index::{Element, IndexScheme};

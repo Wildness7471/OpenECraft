@@ -3,9 +3,11 @@
 //! within an object kind). A facade over `properties`, which keeps the text API and
 //! the values; `docs/roadmap/plans/2-6-schema-registry.md`.
 
+use crate::model::forms::FormItem;
 use crate::model::properties::{ObjectClass, PropDef, PropId, Values};
 use crate::model::Project;
 use crate::properties::{self, check_user_key, split_key};
+use crate::symbols::{BlockRow, Prim};
 use openecraft_i18n::tr_fmt;
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -98,7 +100,8 @@ pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
 
 /// Gives a user defined property a new key. Its id stays and so do its values and
 /// the property texts placed on pages; the formats of block properties and report
-/// and view definitions that read it name it anew. Returns the number of values moved.
+/// and view definitions that read it name it anew, as do the property arrangements, title blocks,
+/// plot frames and page templates of the project and of all its standards. Returns the number of values moved.
 pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, String> {
     let Some(old) = Schema::of(prj).by_id(id).filter(|d| !d.builtin).map(|d| d.key.clone()) else {
         return Err(tr_fmt!("No user defined property {}", id.0));
@@ -130,6 +133,11 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         prj.property_db.properties[i].format = f;
     }
     let reports = report_formats(prj, id);
+    // A placeholder may say the short name (`forms::placeholder`): that stops with the rename.
+    let short = short_name(&old).to_string();
+    let by_short = |class| Schema::of(prj).by_short_name(class, &short).ok().flatten();
+    let own_short = !prj.info.properties.contains_key(&short) && properties::valid_key(prj, &short).is_none();
+    let own_short = own_short && by_short(ObjectClass::Project).or_else(|| by_short(ObjectClass::Page)).is_some_and(|d| d.id == id);
     if let Some(d) = prj.property_db.properties.iter_mut().find(|d| d.id == id) {
         d.key = new_key.into();
     }
@@ -151,16 +159,9 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             return Err(e);
         }
     };
-    let moved = |k: &str| -> Option<String> { (split_key(k).0 == old).then(|| format!("{new_key}{}", &k[old.len()..])) };
+    let names = NewKey { old: &old, new: new_key, short: own_short.then_some(short.as_str()) };
     let mut n = 0;
-    let mut values = |v: &mut Values| {
-        for k in v.keys().filter(|k| moved(k).is_some()).cloned().collect::<Vec<_>>() {
-            if let (Some(val), Some(to)) = (v.remove(&k), moved(&k)) {
-                v.insert(to, val);
-                n += 1;
-            }
-        }
-    };
+    let mut values = |v: &mut Values| n += names.values(v);
     values(&mut prj.info.properties);
     prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut values));
     prj.each_symbol_mut(&mut |s| s.values.edit(&mut values));
@@ -169,13 +170,8 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     prj.property_db.functions.iter_mut().for_each(|f| values(&mut f.defaults));
     values(&mut prj.property_db.project_defaults);
     prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| values(&mut r.values));
-    let rekey = |pp: &mut crate::model::PlacedProp| {
-        if let Some(k) = moved(&pp.key) {
-            pp.key = k;
-        }
-    };
-    prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(rekey));
-    prj.property_db.schemes.iter_mut().flat_map(|s| s.entries.iter_mut()).for_each(rekey);
+    prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(|pp| names.placed(pp)));
+    rename_in_items(prj, names);
     for (i, f) in renamed {
         prj.property_db.properties[i].format = f;
     }
@@ -190,6 +186,117 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         }
     }
     Ok(n)
+}
+
+/// The new key of a property that is renamed, for everything that names the old one.
+#[derive(Clone, Copy)]
+struct NewKey<'a> {
+    old: &'a str,
+    new: &'a str,
+    /// The short name, when it means this property in a placeholder.
+    short: Option<&'a str>,
+}
+
+impl NewKey<'_> {
+    /// The new form of the key `k`, with its index; none for the key of another property.
+    fn moved(self, k: &str) -> Option<String> {
+        (split_key(k).0 == self.old).then(|| format!("{}{}", self.new, &k[self.old.len()..]))
+    }
+
+    /// Moves the values of the property and returns their number.
+    fn values(self, v: &mut Values) -> usize {
+        let keys: Vec<String> = v.keys().filter(|k| self.moved(k).is_some()).cloned().collect();
+        for k in &keys {
+            if let (Some(val), Some(to)) = (v.remove(k), self.moved(k)) {
+                v.insert(to, val);
+            }
+        }
+        keys.len()
+    }
+
+    fn placed(self, pp: &mut crate::model::PlacedProp) {
+        if let Some(k) = self.moved(&pp.key) {
+            pp.key = k;
+        }
+    }
+
+    /// A text with the placeholders of the property named anew; none when nothing changes.
+    fn filled(self, text: &str) -> Option<String> {
+        with_placeholders(text, &|key| self.moved(key).or_else(|| (self.short == Some(key)).then(|| self.new.to_string())))
+    }
+}
+
+/// [`rename`] in the items of the project and of every standard, also of one no list names.
+fn rename_in_items(prj: &mut Project, names: NewKey) {
+    let moved = |k: &str| names.moved(k);
+    let rekeyed = |v: &mut Values| names.values(v);
+    let rekey = |pp: &mut crate::model::PlacedProp| names.placed(pp);
+    let refilled = |text: &mut String| {
+        if let Some(t) = names.filled(text) {
+            *text = t;
+        }
+    };
+    let libraries = &mut prj.standards.libraries;
+    let schemes = prj.property_db.schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.property_scheme.iter_mut()));
+    schemes.flat_map(|s| s.entries.iter_mut()).for_each(rekey);
+    let title_blocks = prj.forms.title_blocks.iter_mut().chain(libraries.values_mut().flat_map(|l| l.title_block.iter_mut()));
+    for item in title_blocks.flat_map(|b| b.items.iter_mut()) {
+        if let FormItem::Text { text, .. } | FormItem::Qr { text, .. } = item {
+            refilled(text);
+        }
+    }
+    let frames = prj.forms.frames.iter_mut().chain(libraries.values_mut().flat_map(|l| l.plot_frame.iter_mut()));
+    for prim in frames.flat_map(|f| f.artwork.iter_mut()) {
+        match prim {
+            Prim::Text { text, .. } => refilled(text),
+            Prim::PropertyBlock(block) => block.rows.iter_mut().for_each(|row| {
+                if let BlockRow::Property(key) = row {
+                    if let Some(k) = moved(key) {
+                        *key = k;
+                    }
+                }
+            }),
+            _ => {}
+        }
+    }
+    for t in prj.page_templates.iter_mut().chain(libraries.values_mut().flat_map(|l| l.page_template.iter_mut())) {
+        rekeyed(&mut t.values);
+        let content = &mut t.content;
+        for s in &mut content.symbols {
+            s.values.edit(rekeyed);
+            s.props.iter_mut().for_each(rekey);
+        }
+        content.devices.values_mut().for_each(|d| _ = rekeyed(&mut d.values));
+        content.cables.iter_mut().for_each(|c| _ = rekeyed(&mut c.values));
+        content.regions.iter_mut().for_each(|r| _ = rekeyed(&mut r.values));
+        content.texts.iter_mut().for_each(|x| refilled(&mut x.text));
+    }
+}
+
+/// `text` with the property of every placeholder `{prop:key}` that `named` gives another name; none when nothing
+/// changes. `{{` and `}}` stand for a brace, as where the placeholders are filled.
+fn with_placeholders(text: &str, named: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let mut out = String::new();
+    let mut changed = false;
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        let end = (c == '{' && !rest.starts_with("{{")).then(|| rest.find('}')).flatten();
+        let to = end.and_then(|end| named(rest[1..end].trim().strip_prefix("prop:")?));
+        let taken = match (end, to) {
+            (Some(end), Some(to)) => {
+                out.push_str(&format!("{{prop:{to}}}"));
+                changed = true;
+                rest = &rest[end + 1..];
+                continue;
+            }
+            (Some(end), None) => end + 1,
+            _ if rest.starts_with("{{") || rest.starts_with("}}") => 2,
+            _ => c.len_utf8(),
+        };
+        out.push_str(&rest[..taken]);
+        rest = &rest[taken..];
+    }
+    changed.then_some(out)
 }
 
 /// A report definition of the project or of one of its standards, or a view definition of the project, by its index.

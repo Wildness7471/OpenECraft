@@ -66,7 +66,7 @@ fn the_list_pins_and_items_of_standards_are_commands() {
     // Refused: General anywhere but last, kinds a standard cannot hold yet, unknown kinds,
     // names that are no folder names, the items of General, items that are nowhere.
     assert!(run(&mut s, "set_standards", json!({ "order": "acme, general, nfpa" })).unwrap_err().contains("General"));
-    for kind in ["part", "dictionary", "property_scheme", "property"] {
+    for kind in ["part", "dictionary", "layer", "property"] {
         let refused = run(&mut s, "copy_library_item", json!({ "kind": kind, "key": "x", "standard": "iec" })).unwrap_err();
         assert!(refused.contains("plot_frame"), "{kind}: {refused}");
         assert!(run(&mut s, "set_standards", json!({ "order": "iec", "kind": kind })).is_err(), "{kind}");
@@ -457,7 +457,9 @@ fn the_kinds_a_standard_can_and_cannot_hold_are_listed_with_the_reason() {
     assert!(shown["general_only"]["reason"].as_str().unwrap().contains("plant"));
     let refused = run(&mut s, "set_standards", json!({ "order": "acme", "kind": "part" })).unwrap_err();
     assert!(refused.contains("belong to the plant") && !refused.contains("yet"), "{refused}");
-    assert!(run(&mut s, "set_standards", json!({ "order": "acme", "kind": "check_scheme" })).unwrap_err().contains("yet"));
+    for kind in ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme"] {
+        assert!(can.contains(&json!(kind)), "{kind}");
+    }
 }
 
 fn changed_of(answer: &Value, kind: &str) -> Vec<Value> {
@@ -519,6 +521,62 @@ fn a_replacement_table_of_a_standard_is_not_edited_in_general_and_not_lost() {
     run(&mut s, "define_property", property).unwrap();
     let refused = run(&mut s, "remove_library_item", json!({ "kind": "table", "key": "colours", "standard": "acme" })).unwrap_err();
     assert!(refused.contains("colours") && refused.contains("user.shown"), "{refused}");
+}
+
+#[test]
+fn a_symbol_is_placed_by_the_arrangement_of_the_first_standard_and_back() {
+    use openecraft_core::props;
+    let mut s = demo_session();
+    let id = s.project().unwrap().pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|x| !x.tag.is_empty()).unwrap().id;
+    let place = json!({ "id": id, "key": "device.rated_power" });
+    run(&mut s, "place_property", place).unwrap();
+    run(&mut s, "save_property_scheme", json!({ "name": "Client", "id": id })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "property_scheme", "key": "Client", "standard": "acme" })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "" })).unwrap();
+    s.project_mut().unwrap().standards.libraries.get_mut("acme").unwrap().property_scheme[0].entries.iter_mut().for_each(|e| e.size = 9.0);
+    let placed = |s: &Session| s.project().unwrap().pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == id).unwrap().clone();
+    let before = placed(&s);
+    let done = run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    assert!(done["changed"].as_array().unwrap().iter().any(|c| c["kind"] == "property_scheme" && c["to"] == "acme"), "{}", done["changed"]);
+    let theirs = placed(&s);
+    assert_eq!(theirs.scheme, before.scheme, "the reference stays");
+    assert!(theirs.props.iter().all(|p| p.size == 9.0));
+    // A sync that brings another arrangement of the standard places them again too.
+    let now = s.project().unwrap().clone();
+    let mut synced = now.clone();
+    synced.standards.libraries.get_mut("acme").unwrap().property_scheme[0].entries.iter_mut().for_each(|e| e.size = 7.0);
+    super::sync_changes(&now, &mut synced).unwrap();
+    let symbol = synced.pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == id).unwrap();
+    assert!(!symbol.props.is_empty() && symbol.props.iter().all(|p| p.size == 7.0) && symbol.scheme == before.scheme);
+    let e = run(&mut s, "rename_property_scheme", json!({ "name": "Client", "new_name": "Ours" })).unwrap_err();
+    assert!(e.contains("acme"), "{e}");
+    // Only the standard has it: it cannot be taken off the list while symbols use it.
+    let own = s.project().unwrap().property_db.schemes.clone();
+    s.project_mut().unwrap().property_db.schemes.clear();
+    s.project_mut().unwrap().pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == id).for_each(|x| x.scheme = "Client".into());
+    assert!(run(&mut s, "set_standards", json!({ "order": "" })).unwrap_err().contains("Client"));
+    s.project_mut().unwrap().property_db.schemes = own;
+    s.project_mut().unwrap().pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == id).for_each(|x| x.scheme = before.scheme.clone());
+    run(&mut s, "set_standards", json!({ "order": "" })).unwrap();
+    assert_eq!(placed(&s), before, "and back");
+    assert!(props::scheme(s.project().unwrap(), "Client").is_some());
+}
+
+#[test]
+fn a_chosen_revision_style_and_index_scheme_are_not_lost() {
+    let mut s = demo_session();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    let elements = json!([{ "kind": "counter", "width": 2 }]);
+    let library = s.project_mut().unwrap().standards.libraries.entry("acme".into()).or_default();
+    library.revision_style.push(serde_json::from_value(json!({ "name": "Red" })).unwrap());
+    library.revision_index_scheme.push(serde_json::from_value(json!({ "name": "Two digits", "elements": elements })).unwrap());
+    let marking = run(&mut s, "set_revision_marking", json!({ "style": "Red" })).unwrap();
+    assert_eq!((&marking["style"], &marking["styles"]), (&json!("Red"), &json!(["Red"])));
+    let e = run(&mut s, "remove_library_item", json!({ "kind": "revision_style", "key": "Red", "standard": "acme" })).unwrap_err();
+    assert!(e.contains("Red"), "{e}");
+    let e = run(&mut s, "set_revision_index_scheme", json!({ "name": "Two digits", "remove": true })).unwrap_err();
+    assert!(e.contains("acme"), "{e}");
 }
 
 #[test]
@@ -585,4 +643,144 @@ fn an_item_of_a_standard_is_pinned_at_its_revision() {
     let mut unpin = args;
     unpin["unpin"] = json!(true);
     assert_eq!(run(&mut s, "pin_library_revision", unpin).unwrap()["revision_pins"], json!({}));
+}
+
+const BY_ID: [&str; 4] = ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme"];
+
+/// A session whose standards acme and beta (acme first) both hold an item `A` of every kind chosen by ID, General none,
+/// with acme's chosen: for the project, at the symbol the ID names and as the default of a symbol variant.
+fn chosen_by_id() -> (Session, u64) {
+    let mut s = demo_session();
+    run(&mut s, "set_standards", json!({ "order": "acme, beta" })).unwrap();
+    let prj = s.project_mut().unwrap();
+    for standard in ["acme", "beta"] {
+        let library = prj.standards.libraries.entry(standard.into()).or_default();
+        for kind in BY_ID {
+            let item = if kind == "revision_index_scheme" { json!({ "name": "A", "elements": [{ "kind": "counter", "width": 2 }] }) } else { json!({ "name": "A" }) };
+            library.put(kind, "A", Some(item)).unwrap();
+        }
+    }
+    let id = |prj: &Project, kind: &str| prj.id_of_key(kind, "A").unwrap();
+    prj.check_settings.scheme_id = id(prj, "check_scheme");
+    prj.revision_marking.style = id(prj, "revision_style");
+    prj.revision_marking.index_scheme = id(prj, "revision_index_scheme");
+    let arrangement = id(prj, "property_scheme");
+    prj.property_db.symbol_schemes.insert("coil".into(), arrangement.clone());
+    let symbol = prj.pages.iter_mut().filter(|p| p.is_editable()).flat_map(|p| p.symbols.iter_mut()).find(|x| !x.tag.is_empty()).unwrap();
+    symbol.scheme = arrangement;
+    let symbol = symbol.id;
+    (s, symbol)
+}
+
+/// The references of [`chosen_by_id`], in the order of [`BY_ID`], then the default of the symbol variant.
+fn references_of(prj: &Project, symbol: u64) -> [String; 5] {
+    let placed = prj.pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == symbol).unwrap().scheme.clone();
+    let marking = &prj.revision_marking;
+    [placed, prj.check_settings.scheme_id.clone(), marking.style.clone(), marking.index_scheme.clone(), prj.property_db.symbol_schemes["coil"].clone()]
+}
+
+#[test]
+fn a_choice_by_id_goes_along_when_the_item_goes_and_another_standard_has_its_name() {
+    let (mut s, symbol) = chosen_by_id();
+    for kind in BY_ID {
+        run(&mut s, "remove_library_item", json!({ "kind": kind, "key": "A", "standard": "acme" })).unwrap();
+    }
+    let prj = s.project().unwrap();
+    let theirs = |kind: &str| prj.standard_library_id("beta", kind, "A");
+    let [a, b, c, d] = BY_ID.map(theirs);
+    assert_eq!(references_of(prj, symbol), [a.clone(), b, c, d, a]);
+    assert_eq!(prj.checks().scheme.map(|x| x.name.as_str()), Some("A"));
+    // The last one with the name is refused, for every kind.
+    for kind in BY_ID {
+        let e = run(&mut s, "remove_library_item", json!({ "kind": kind, "key": "A", "standard": "beta" })).unwrap_err();
+        assert!(e.contains(" A "), "{kind}: {e}");
+    }
+}
+
+#[test]
+fn a_sync_that_takes_a_chosen_item_away_moves_the_choice_too() {
+    let (s, symbol) = chosen_by_id();
+    let now = s.project().unwrap();
+    let mut synced = now.clone();
+    BY_ID.iter().for_each(|kind| synced.standards.libraries.get_mut("acme").unwrap().put(kind, "A", None).unwrap());
+    super::sync_changes(now, &mut synced).unwrap();
+    let [a, b, c, d] = BY_ID.map(|kind| now.standard_library_id("beta", kind, "A"));
+    assert_eq!(references_of(&synced, symbol), [a.clone(), b, c, d, a]);
+}
+
+#[test]
+fn a_released_page_keeps_the_arrangement_its_symbols_were_placed_by() {
+    let (mut s, symbol) = chosen_by_id();
+    let page = s.project_mut().unwrap().pages.iter_mut().find(|p| p.symbols.iter().any(|x| x.id == symbol)).map(|p| {
+        p.locked = true;
+        p.name.clone()
+    });
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "remove_library_item", json!({ "kind": "property_scheme", "key": "A", "standard": "acme" })).unwrap_err();
+    assert!(e.contains(&page.unwrap()), "{e}");
+    assert_eq!(references_of(s.project().unwrap(), symbol), references_of(&before, symbol));
+    assert_eq!(s.project().unwrap().standards, before.standards);
+}
+
+#[test]
+fn a_released_page_an_option_switched_off_keeps_its_arrangement_too() {
+    use openecraft_core::options;
+    let (mut s, symbol) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    let at = prj.pages.iter().position(|p| p.symbols.iter().any(|x| x.id == symbol)).unwrap();
+    let (page, name) = (prj.pages[at].id, prj.pages[at].name.clone());
+    options::define(prj, "Spare", "", "").unwrap();
+    options::assign(prj, "Spare", &[page]).unwrap();
+    prj.pages[at].locked = true;
+    options::set_active(prj, "Spare", false).unwrap();
+    assert!(prj.pages.iter().all(|p| p.id != page), "switched off");
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "remove_library_item", json!({ "kind": "property_scheme", "key": "A", "standard": "acme" })).unwrap_err();
+    assert!(e.contains(&name), "{e}");
+    assert_eq!(s.project().unwrap().model_options, before.model_options);
+}
+
+#[test]
+fn a_check_scheme_of_a_standard_off_the_list_is_not_found_by_its_id() {
+    let (mut s, _) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    let id = prj.standard_library_id("acme", "check_scheme", "A");
+    assert_eq!(prj.find_check_scheme(&id).as_deref(), Some("A"));
+    prj.standards.order.clear();
+    assert_eq!(prj.find_check_scheme(&id), None);
+}
+
+#[test]
+fn a_sync_takes_a_chosen_item_under_its_new_name() {
+    use openecraft_core::fsys::{Fs, MemoryFs};
+    use openecraft_core::store::layout::ProjectFolderStore;
+    let (mut s, symbol) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    prj.standards.libraries.remove("beta");
+    prj.standards.masters.insert("acme".into(), "/mem/acme-names".into());
+    // The master renamed all four, each with the ID it had.
+    let mut company = Project::default();
+    company.standards.order = vec!["acme".into()];
+    company.standards.libraries.insert("acme".into(), prj.standards.libraries["acme"].clone());
+    for kind in BY_ID {
+        let library = company.standards.libraries.get_mut("acme").unwrap();
+        let mut item = library.shelf().item(kind, "A").unwrap().unwrap();
+        item["name"] = json!("B");
+        library.put(kind, "A", None).unwrap();
+        library.put(kind, "B", Some(item)).unwrap();
+        company.standards.ids.entry("acme".into()).or_default().entry(kind.into()).or_default().insert("B".into(), prj.standard_library_id("acme", kind, "A"));
+    }
+    let fs: Fs = MemoryFs::shared();
+    ProjectFolderStore::create_in(&fs, std::path::Path::new("/mem/acme-names/Company.oecproj"), &company).unwrap();
+    let prj = s.project().unwrap();
+    let args = json!({ "standard": "acme", "take": BY_ID.map(|kind| format!("acme:{kind}:B")).join(",") });
+    let done = crate::builtin::library::sync(&*fs, prj, None, &Args(args.as_object().unwrap())).unwrap();
+    let next = done.taken.unwrap().0;
+    assert_eq!(references_of(&next, symbol), references_of(prj, symbol), "the references hold the ID, which stays");
+    for (kind, id) in BY_ID.iter().zip(references_of(&next, symbol)) {
+        assert_eq!(next.key_of_id(kind, &id).as_deref(), Some("B"), "{kind}");
+    }
+    assert_eq!(next.checks().scheme.map(|x| x.name.as_str()), Some("B"));
+    // Nothing the project uses comes from another standard, so the sync need not ask.
+    assert!(super::moved(prj, &next).iter().all(|m| !BY_ID.contains(&m.kind.as_str())));
 }

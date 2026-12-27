@@ -398,12 +398,7 @@ pub fn revisions_step(session: &mut Session, st: &mut RevisionsUi, user: &str, s
                 if session.prj.workflow.active() { tr_fmt!("Draft of revision {} created", name) } else { tr_fmt!("Revision {} created", name) }
             }))
         }
-        Step::Style(name) => super::edit_copy(session, "set_revision_marking", |prj| {
-            let id = if name.is_empty() { String::new() } else { prj.library_id(openecraft_core::model::revision_style::KIND, &name) };
-            prj.choose_revision_style(&id)
-        })
-        .err()
-        .map(Err),
+        Step::Style(name) => super::edit_copy(session, "set_revision_marking", |prj| revision::set_marking(prj, Some(&name), None)).err().map(Err),
         Step::IndexScheme(name) => {
             let result = super::edit_copy(session, "revision_index", |prj| revision::set_index_scheme(prj, &name));
             // The form suggests the index of the scheme now.
@@ -494,7 +489,7 @@ fn marking_choice(prj: &openecraft_core::model::Project, ui: &mut egui::Ui) -> O
             if ui.selectable_label(style.is_empty(), tr("Built-in style")).clicked() && !style.is_empty() {
                 step = Some(Step::Style(String::new()));
             }
-            for s in prj.revision_marking.styles.iter().filter(|s| !s.name.is_empty()) {
+            for s in prj.resolved_items("revision_style", |s| s.revision_style.as_slice()).into_iter().filter(|s| !s.name.is_empty()) {
                 if ui.selectable_label(s.name == style, &s.name).clicked() && s.name != style {
                     step = Some(Step::Style(s.name.clone()));
                 }
@@ -531,7 +526,7 @@ fn marking_choice(prj: &openecraft_core::model::Project, ui: &mut egui::Ui) -> O
             if ui.selectable_label(chosen.is_empty(), tr("Built-in counting")).on_hover_text(tr("A, B, ... Z, AA or 01, 02, ...")).clicked() && !chosen.is_empty() {
                 step = Some(Step::IndexScheme(String::new()));
             }
-            for s in prj.revision_marking.index_schemes.iter().filter(|s| !s.name.is_empty() && s.check().is_ok()) {
+            for s in prj.resolved_items("revision_index_scheme", |s| s.revision_index_scheme.as_slice()).into_iter().filter(|s| !s.name.is_empty() && s.check().is_ok()) {
                 if ui.selectable_label(s.name == chosen, &s.name).clicked() && s.name != chosen {
                     step = Some(Step::IndexScheme(s.name.clone()));
                 }

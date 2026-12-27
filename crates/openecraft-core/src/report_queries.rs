@@ -89,8 +89,8 @@ fn rest(prj: &Project) -> Project {
     r.info = Default::default();
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
-    // The standards hold items of the forms left out here too.
-    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme"]);
+    // The standards hold items of the kinds left out here too.
+    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition", "numbering_scheme", "check_scheme", "revision_style", "revision_index_scheme"]);
     r.report_blocks.clear();
     r.revisions.clear();
     r.review = Default::default();
@@ -203,6 +203,8 @@ impl<'a> Reader<'a> {
                 Area::Printing => {
                     (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone());
                     view.revision_marking = self.prj.revision_marking.clone();
+                    // The revision style and the numbering of the index may come from a standard.
+                    view.standards = self.prj.standards.clone();
                 }
                 Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends | Area::Routing | Area::Field | Area::Wiring | Area::OpenWires | Area::DuctFill | Area::Issues => {}
             }
@@ -384,7 +386,7 @@ struct Copies {
 }
 
 /// What [`Area::Printing`] holds: the layers, the default layers, the revisions and their marking.
-type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking);
+type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>, RevisionMarking, Standards);
 
 /// Takes a new copy when `same` says the held one is not what the project has now; true when it did.
 fn keep<V>(held: &mut Option<Arc<V>>, same: impl FnOnce(&V) -> bool, now: impl FnOnce() -> V) -> bool {
@@ -448,8 +450,8 @@ impl Areas {
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
                 Area::Printing => keep(
                     &mut c.printing,
-                    |(l, d, r, m)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking,
-                    || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone(), prj.revision_marking.clone()),
+                    |(l, d, r, m, s)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions && *m == prj.revision_marking && *s == prj.standards,
+                    || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone(), prj.revision_marking.clone(), prj.standards.clone()),
                 ),
                 Area::Routing => keep(&mut c.routing, |v| *v == an.routing, || an.routing.clone()),
                 Area::Field => keep(&mut c.field, |v| *v == an.field, || an.field.clone()),
