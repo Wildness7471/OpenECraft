@@ -413,6 +413,7 @@ Fix the errors	Åtgärda felen
 Fixes the errors of the project check one after the other	Åtgärdar felen från projektkontrollen ett i taget
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Flaggor åtskilda med kommatecken: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Platta tak och markmonterat: riktning som modulerna vetter mot i grader, moturs sett ovanifrån (0: mot +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	För en symbol: nyckeln till den medföljande symbol som den ritas i stället för, t.ex. coil; båda behöver samma anslutningspunkter
 Forgets the manual order of the pins of a plug: they follow their designations	Glömmer den manuella ordningen för stiften i ett kontaktdon: de följer sina beteckningar
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formulär: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (plint- och kabelscheman som ritningar), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Format för enhetens namn, ett uttryck i formatspråket: letter, n (räknare, ensam eller som pad(n, width)), page, column och row sammanfogade med &; standard är projektets beteckningsformat (device_tags), annars letter & n
@@ -935,6 +936,7 @@ One end of the connection, e.g. -K1:13	Ena änden av förbindelsen, t.ex. -K1:13
 One end, e.g. -K1:A1	En ände, t.ex. -K1:A1
 One row per printed label instead of a count	En rad per utskriven etikett i stället för ett antal
 Only a cable duct can be closed or preferred	Endast en kabelkanal kan spärras eller föredras
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Bara en symbol kan kopieras under en annan nyckel, en medföljande symbols: {}
 Only devices on these pages (names separated by commas)	Endast apparater på de här sidorna (namn åtskilda med kommatecken)
 Only doors and windows open	Endast dörrar och fönster öppnas
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Endast för sidor av denna typ: schematic, cover, report, mounting, overview, graphic eller document
@@ -1518,6 +1520,8 @@ The standard {} has no {} {}	Standarden {} har inget {} {}
 The standard {} is not in the list of {}: {}	Standarden {} finns inte i listan för {}: {}
 The standard; empty takes the pin back	Standarden; tomt tar bort fästningen
 The straight line of a crossing: vertical or horizontal (default vertical)	En korsnings raka linje: vertical eller horizontal (standard vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbolen {} används av sidorna {}: efter denna ändring skulle ingen standard i projektet ha den
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbolen {} i standarden {} följer med programmet: kopiera den till projektet (copy_symbol_to_project), ändra kopian och kopiera den till standarden med as = {}
 The text height must be at least 0.5 mm	Texthöjden måste vara minst 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Texten som skrivits i varje inmatning i vyn, efter dess namn, t.ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Tiden för en rörelse måste ligga mellan 0,01 och 3600 s

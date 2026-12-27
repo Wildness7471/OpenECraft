@@ -2195,6 +2195,9 @@ Switchgear assembly {}	Quadro {}
 Switching frequency	Frequenza di manovra
 Switching output	Uscita di commutazione
 Symbol {} belongs to no device: it is no placement of a function	Il simbolo {} non appartiene a nessun dispositivo: non è un posizionamento di una funzione
+Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ	Il simbolo {} della norma {} ha una funzione diversa da quello fornito che sostituisce: le reti delle sue pagine possono essere diverse
+Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it	Il simbolo {} della norma {} ha punti di connessione diversi da quello fornito che sostituisce: alcuni fili potrebbero non raggiungerlo più
+Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ	Il simbolo {} della norma {} unisce i suoi punti di connessione in modo diverso da quello fornito che sostituisce: le reti delle sue pagine possono essere diverse
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Simboli come linee e testi singoli invece di blocchi con le sigle dei dispositivi e i punti di connessione come attributi
 Symbols {} and {} have the same item number {}	I simboli {} e {} hanno lo stesso numero di elemento {}
 Syntax error in the formula at {}	Errore di sintassi nella formula in corrispondenza di {}
@@ -2262,6 +2265,7 @@ The board has no outline on the layer Edge.Cuts	La scheda non ha un contorno sul
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Gli armadi affiancati nel loro locale: pianta a L, parete interna, porta e finestra, gli armadi al loro posto, una guida con una presa su una parete, una lampada di emergenza a parete e una passerella portacavi sotto il soffitto.
 The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
 The change would change what {} stands for in another element	La modifica cambierebbe ciò che {} rappresenta in un altro elemento
+The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di controllo scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The codes set class by class for this project; a project template passes them on	I codici impostati classe per classe per questo progetto; un modello di progetto li trasmette
 The comment does not end	Il commento non termina
 The comparison scheme {} has more than one rule for the kind {}	Lo schema di confronto {} ha più di una regola per il tipo {}
@@ -2337,6 +2341,7 @@ The middle of the task area has to lie in the floor plan of {}	Il centro dell'ar
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	La netlist non ha connettori (riferimenti J, P, X, CN, TB): indicare i componenti i cui pin sono le connessioni della scheda
 The next free id is already in use	Il prossimo ID libero è già in uso
+The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di numerazione scelto per l'indice di revisione non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The numbering scheme of the kind {} comes from standard {}, further down the list than {}	Lo schema di numerazione del tipo {} viene dalla norma {}, più in basso nell'elenco di {}
 The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di numerazione del tipo {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The operation journal cannot be written ({}): {}	Impossibile scrivere il giornale delle operazioni ({}): {}
@@ -2393,6 +2398,7 @@ The result of a format needs at least one part	Il risultato di un formato richie
 The revision is already released	La revisione è già rilasciata
 The revision is not approved	La revisione non è approvata
 The revision is not in review	La revisione non è in riesame
+The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo stile di revisione scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Il locale dell'affiancamento con le sue pompe: motori delle pompe alimentati tramite pressacavi nei tetti degli armadi, una pompa e un serbatoio a pavimento, valvole a sfera e un manometro a parete e le tubazioni DN25 del circuito dell'acqua instradate in 3D lungo un percorso tubazioni a parete.
 The scale must be greater than 0	La scala deve essere maggiore di 0
 The scheme needs a name	Lo schema richiede un nome
@@ -2402,6 +2408,8 @@ The subproject needs a name	Il sottoprogetto richiede un nome
 The symbol has no connection points.	Il simbolo non ha punti di connessione.
 The symbol has no inputs	Il simbolo non ha ingressi
 The symbol has no name.	Il simbolo non ha un nome.
+The symbol {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il simbolo {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
+The symbol {} would have other connection points than the one it replaces: missing {}; new {}. Give both the same designations and positions	Il simbolo {} avrebbe punti di connessione diversi da quello che sostituisce: mancanti {}; nuovi {}. Assegna a entrambi le stesse designazioni e posizioni
 The time of day is 0 to 24 hours	L'ora del giorno va da 0 a 24 ore
 The time zone is -12 to 14 hours from UTC	Il fuso orario va da -12 a 14 ore rispetto a UTC
 The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il cartiglio {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
@@ -2895,6 +2903,7 @@ yellow	giallo
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} fogli sono piante con {} locali, {} porte e {} apparecchi
 {} single part assignments converted to part lists	{} assegnazioni di singoli articoli convertite in elenchi di articoli
 {} stands outside the plot boundary	{} si trova fuori dal confine del lotto
+{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} simboli o impostazioni predefinite di simboli indicano una disposizione delle proprietà che non è più in nessuna norma del progetto: assegnane un'altra o ripristina il suo file
 {} symbols, {} wires, {} texts / graphics	{} simboli, {} conduttori, {} testi / grafiche
 {} takes a colour written #rrggbb, not {}	{} accetta un colore scritto #rrggbb, non {}
 {} takes a number	{} accetta un numero

@@ -413,6 +413,7 @@ Fix the errors	Correggi gli errori
 Fixes the errors of the project check one after the other	Corregge gli errori della verifica del progetto uno dopo l'altro
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Indicatori separati da virgole: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Tetti piani e campi a terra: direzione verso cui sono rivolti i moduli in gradi, in senso antiorario visto dall'alto (0: verso +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	Per un simbolo: la chiave del simbolo fornito al posto del quale viene disegnato, ad es. coil; entrambi devono avere gli stessi punti di connessione
 Forgets the manual order of the pins of a plug: they follow their designations	Dimentica l'ordine manuale dei pin di un connettore: seguono le loro designazioni
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Modulo: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (schemi di morsettiere e cavi come disegni), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Formato del nome del dispositivo, un'espressione del linguaggio di formato: letter, n (contatore, da solo o come pad(n, width)), page, column e row uniti con &; predefinito il formato di sigla del progetto (device_tags), altrimenti letter & n
@@ -935,6 +936,7 @@ One end of the connection, e.g. -K1:13	Un'estremità della connessione, ad es. -
 One end, e.g. -K1:A1	Un'estremità, ad es. -K1:A1
 One row per printed label instead of a count	Una riga per ogni etichetta stampata invece di un conteggio
 Only a cable duct can be closed or preferred	Solo una canalina può essere bloccata o preferita
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Solo un simbolo può essere copiato sotto un'altra chiave, quella di un simbolo fornito: {}
 Only devices on these pages (names separated by commas)	Solo i dispositivi su queste pagine (nomi separati da virgole)
 Only doors and windows open	Solo porte e finestre si aprono
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Solo per pagine di questo tipo: schematic, cover, report, mounting, overview, graphic o document
@@ -1518,6 +1520,8 @@ The standard {} has no {} {}	La norma {} non ha {} {}
 The standard {} is not in the list of {}: {}	La norma {} non è nell'elenco di {}: {}
 The standard; empty takes the pin back	La norma; vuoto toglie il fissaggio
 The straight line of a crossing: vertical or horizontal (default vertical)	La linea dritta di un incrocio: vertical o horizontal (predefinito vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Il simbolo {} è usato dalle pagine {}: dopo questa modifica nessuna norma del progetto lo avrebbe
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Il simbolo {} della norma {} è fornito con il programma: copialo nel progetto (copy_symbol_to_project), modifica la copia e copiala nella norma con as = {}
 The text height must be at least 0.5 mm	L'altezza del testo deve essere di almeno 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Il testo digitato in ogni input della vista, per nome, ad es. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Il tempo di un movimento deve essere compreso tra 0,01 e 3600 s

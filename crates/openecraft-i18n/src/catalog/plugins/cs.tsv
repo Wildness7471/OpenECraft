@@ -413,6 +413,7 @@ Fix the errors	Opravit chyby
 Fixes the errors of the project check one after the other	Opraví chyby kontroly projektu jednu po druhé
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Příznaky oddělené čárkami: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Ploché střechy a pozemní pole: směr, kterým moduly hledí, ve stupních, proti směru hodinových ručiček při pohledu shora (0: směrem k +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	U symbolu: klíč dodávaného symbolu, místo kterého se kreslí, např. coil; oba potřebují stejné připojovací body
 Forgets the manual order of the pins of a plug: they follow their designations	Zapomene ruční pořadí pinů konektoru: řídí se jejich označením
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formulář: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (schémata svorek a kabelů jako výkresy), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Formát názvu zařízení, výraz jazyka formátů: letter, n (čítač, samostatně nebo jako pad(n, width)), page, column a row spojené znakem &; výchozí je formát označení projektu (device_tags), jinak letter & n
@@ -935,6 +936,7 @@ One end of the connection, e.g. -K1:13	Jeden konec spojení, např. -K1:13
 One end, e.g. -K1:A1	Jeden konec, např. -K1:A1
 One row per printed label instead of a count	Jeden řádek na každý vytištěný štítek místo počtu
 Only a cable duct can be closed or preferred	Uzavřít nebo upřednostnit lze jen kabelový kanál
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Pod jiným klíčem, klíčem dodávaného symbolu, lze kopírovat jen symbol: {}
 Only devices on these pages (names separated by commas)	Pouze přístroje na těchto stránkách (názvy oddělené čárkami)
 Only doors and windows open	Otevírají se jen dveře a okna
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Jen pro stránky tohoto typu: schematic, cover, report, mounting, overview, graphic nebo document
@@ -1518,6 +1520,8 @@ The standard {} has no {} {}	Norma {} nemá {} {}
 The standard {} is not in the list of {}: {}	Norma {} není v seznamu {}: {}
 The standard; empty takes the pin back	Norma; prázdné zruší připnutí
 The straight line of a crossing: vertical or horizontal (default vertical)	Přímá čára křížení: vertical nebo horizontal (výchozí vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbol {} používají stránky {}: po této změně by jej neměla žádná norma projektu
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbol {} normy {} se dodává s programem: zkopírujte jej do projektu (copy_symbol_to_project), upravte kopii a zkopírujte ji do normy s as = {}
 The text height must be at least 0.5 mm	Výška textu musí být alespoň 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Text zadaný do každého vstupu pohledu podle jeho názvu, např. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Doba pohybu musí být mezi 0,01 a 3600 s

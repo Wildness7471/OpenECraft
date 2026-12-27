@@ -412,6 +412,7 @@ Fix the errors	Hibák javítása
 Fixes the errors of the project check one after the other	Egymás után kijavítja a projektellenőrzés hibáit
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Vesszővel elválasztott jelzők: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Lapostetők és szabadföldi mezők: az irány, amerre a modulok néznek, fokban, felülről nézve az óramutató járásával ellentétesen (0: +z felé)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	Szimbólumnál: annak a programmal szállított szimbólumnak a kulcsa, amely helyett rajzolódik, pl. coil; mindkettőnek azonos csatlakozási pontok kellenek
 Forgets the manual order of the pins of a plug: they follow their designations	Elfelejti a csatlakozódugó lábainak kézi sorrendjét: a megnevezésük szerint következnek
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Űrlap: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (sorkapocs- és kábeltervek rajzként), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Az eszköznév formátuma, a formátumnyelv kifejezése: letter, n (számláló, önmagában vagy pad(n, width) alakban), page, column és row & jellel összefűzve; alapértelmezés a projekt jelölésformátuma (device_tags), különben letter & n
@@ -934,6 +935,7 @@ One end of the connection, e.g. -K1:13	A kapcsolat egyik vége, pl. -K1:13
 One end, e.g. -K1:A1	Az egyik vég, pl. -K1:A1
 One row per printed label instead of a count	Nyomtatott címkénként egy sor darabszám helyett
 Only a cable duct can be closed or preferred	Csak kábelcsatorna zárható le vagy részesíthető előnyben
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Más kulccsal, egy a programmal szállított szimbóluméval, csak szimbólum másolható: {}
 Only devices on these pages (names separated by commas)	Csak az ezeken az oldalakon lévő készülékek (nevek vesszővel elválasztva)
 Only doors and windows open	Csak ajtók és ablakok nyílnak
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Csak ilyen típusú oldalakhoz: schematic, cover, report, mounting, overview, graphic vagy document
@@ -1517,6 +1519,8 @@ The standard {} has no {} {}	A(z) {} szabványban nincs {} {}
 The standard {} is not in the list of {}: {}	A(z) {} szabvány nincs a(z) {} listájában: {}
 The standard; empty takes the pin back	A szabvány; üres esetén megszűnik a rögzítés
 The straight line of a crossing: vertical or horizontal (default vertical)	A kereszteződés egyenes vonala: vertical vagy horizontal (alapértelmezés vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	A(z) {} szimbólumot a(z) {} oldalak használják: e módosítás után a projekt egyik szabványában sem lenne meg
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	A(z) {} szimbólum a(z) {} szabványban a programmal érkezik: másolja a projektbe (copy_symbol_to_project), módosítsa a másolatot, és másolja azt a szabványba ezzel: as = {}
 The text height must be at least 0.5 mm	A szövegmagasságnak legalább 0,5 mm-nek kell lennie
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	A nézet egyes beviteleibe írt szöveg a bevitel neve szerint, pl. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	A mozgás ideje 0,01 és 3600 s között legyen

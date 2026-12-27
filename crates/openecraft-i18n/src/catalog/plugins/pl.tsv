@@ -413,6 +413,7 @@ Fix the errors	Napraw błędy
 Fixes the errors of the project check one after the other	Naprawia błędy kontroli projektu jeden po drugim
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Flagi oddzielone przecinkami: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Dachy płaskie i pola naziemne: kierunek, w którym zwrócone są moduły, w stopniach, przeciwnie do ruchu wskazówek zegara patrząc z góry (0: w stronę +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	Dla symbolu: klucz dostarczonego symbolu, zamiast którego jest rysowany, np. coil; oba muszą mieć te same punkty przyłączeniowe
 Forgets the manual order of the pins of a plug: they follow their designations	Zapomina ręczną kolejność pinów wtyku: są ułożone według oznaczeń
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formularz: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (schematy zacisków i kabli jako rysunki), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Format nazwy urządzenia, wyrażenie języka formatów: letter, n (licznik, sam lub jako pad(n, width)), page, column i row połączone znakiem &; domyślnie format oznaczeń projektu (device_tags), w przeciwnym razie letter & n
@@ -936,6 +937,7 @@ One end of the connection, e.g. -K1:13	Jeden koniec połączenia, np. -K1:13
 One end, e.g. -K1:A1	Jeden koniec, np. -K1:A1
 One row per printed label instead of a count	Jeden wiersz na drukowaną etykietę zamiast liczby
 Only a cable duct can be closed or preferred	Tylko kanał kablowy można zamknąć lub oznaczyć jako preferowane
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Pod innym kluczem, kluczem dostarczonego symbolu, można skopiować tylko symbol: {}
 Only devices on these pages (names separated by commas)	Tylko urządzenia na tych stronach (nazwy rozdzielone przecinkami)
 Only doors and windows open	Otwierają się tylko drzwi i okna
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Tylko dla stron tego typu: schematic, cover, report, mounting, overview, graphic lub document
@@ -1519,6 +1521,8 @@ The standard {} has no {} {}	Norma {} nie ma {} {}
 The standard {} is not in the list of {}: {}	Normy {} nie ma na liście {}: {}
 The standard; empty takes the pin back	Norma; puste cofa przypięcie
 The straight line of a crossing: vertical or horizontal (default vertical)	Linia prosta skrzyżowania: vertical lub horizontal (domyślnie vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbol {} jest używany przez strony {}: po tej zmianie żadna norma projektu by go nie miała
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbol {} normy {} jest dostarczany z programem: skopiuj go do projektu (copy_symbol_to_project), zmień kopię i skopiuj ją do normy z as = {}
 The text height must be at least 0.5 mm	Wysokość tekstu musi wynosić co najmniej 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Tekst wpisany w każde pole widoku, według nazwy pola, np. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Czas ruchu musi mieścić się w zakresie od 0,01 do 3600 s

@@ -408,6 +408,7 @@ Fix the errors	오류 수정
 Fixes the errors of the project check one after the other	프로젝트 검사의 오류를 차례로 수정합니다
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	쉼표로 구분한 플래그: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	평지붕과 지상형: 모듈이 향하는 방향 (도), 위에서 보아 반시계 방향 (0: +z 방향)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	심볼의 경우: 대신 그려질 기본 제공 심볼의 키(예: coil). 둘 다 같은 연결점이 필요합니다
 Forgets the manual order of the pins of a plug: they follow their designations	플러그 핀의 수동 순서를 지웁니다. 핀은 명칭 순서를 따릅니다
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	양식: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic(단자 및 케이블 다이어그램을 도면으로), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	장치 이름의 형식, 형식 언어의 식: letter, n(카운터, 단독 또는 pad(n, width)), page, column 및 row를 &로 연결; 기본값은 프로젝트의 태그 형식(device_tags), 없으면 letter & n
@@ -922,6 +923,7 @@ One end of the connection, e.g. -K1:13	연결의 한쪽 끝, 예: -K1:13
 One end, e.g. -K1:A1	한쪽 끝(예: -K1:A1)
 One row per printed label instead of a count	개수 대신 인쇄된 라벨당 한 행
 Only a cable duct can be closed or preferred	케이블 덕트만 닫거나 우선으로 지정할 수 있습니다
+Only a symbol can be copied under another key, that of a shipped symbol: {}	다른 키(기본 제공 심볼의 키)로 복사할 수 있는 것은 심볼뿐입니다: {}
 Only devices on these pages (names separated by commas)	이 페이지의 장치만(이름은 쉼표로 구분)
 Only doors and windows open	문과 창만 열립니다
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	이 유형의 페이지만: schematic, cover, report, mounting, overview, graphic 또는 document
@@ -1496,6 +1498,8 @@ The standard {} has no {} {}	표준 {}에 {} {}이(가) 없습니다
 The standard {} is not in the list of {}: {}	표준 {}은(는) {}의 목록에 없습니다: {}
 The standard; empty takes the pin back	표준. 비우면 고정을 해제합니다
 The straight line of a crossing: vertical or horizontal (default vertical)	교차의 직선: vertical 또는 horizontal (기본 vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	심볼 {}은(는) 페이지 {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어느 표준에도 없게 됩니다
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	심볼 {}(표준 {})은(는) 프로그램과 함께 제공됩니다. 프로젝트로 복사하고(copy_symbol_to_project) 복사본을 변경한 다음 as = {}로 표준에 복사하십시오
 The text height must be at least 0.5 mm	텍스트 높이는 0.5 mm 이상이어야 합니다
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	보기의 각 입력에 입력한 텍스트 (입력 이름별), 예: {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	모션 시간은 0.01에서 3600 s 사이여야 합니다

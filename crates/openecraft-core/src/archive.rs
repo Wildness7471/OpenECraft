@@ -38,8 +38,8 @@ pub const ARCHIVE_EXT: &str = "oecz";
 /// (folder layout 24), which version 16 would read without them; 18 the stored scripts
 /// (folder layout 25), which version 17 would read without them; 19 the numbering schemes of the library items
 /// (folder layout 28), which version 18 would read without them; 20 the items of the standards other than General
-/// (folder layout 29), which version 19 would read without them; 21 the comparison schemes (folder layout 30), which
-/// version 20 would read without them.
+/// (folder layout 29), which version 19 would read without them; 21 the comparison schemes and the symbols of those
+/// standards (folder layout 30), which version 20 would read without them.
 pub const ARCHIVE_VERSION: u32 = 21;
 /// The first version of the archives of a project folder.
 pub const FOLDER_ARCHIVE: u32 = 3;

@@ -240,7 +240,7 @@ fn symbols_are_listed_pinned_and_resolved_through_the_standards() {
     let shown = run(&mut s, "set_standards", json!({ "order": "nfpa", "kind": "symbol" })).unwrap();
     assert_eq!(shown["kinds"], json!({ "symbol": ["nfpa", "general"] }));
     let resolved = run(&mut s, "resolve_library_item", json!({ "kind": "symbol", "key": "coil" })).unwrap();
-    assert_eq!((resolved["standard"].clone(), resolved["in"].clone()), (json!("nfpa"), json!(["iec", "nfpa"])));
+    assert_eq!((resolved["standard"].clone(), resolved["in"].clone()), (json!("nfpa"), json!(["nfpa", "iec"])));
     assert_eq!(run(&mut s, "resolve_library_item", json!({ "kind": "symbol", "key": "term" })).unwrap()["standard"], "iec");
     // An IEC symbol in a project of NFPA is named by the check.
     let prj = s.project().unwrap();
@@ -643,6 +643,70 @@ fn an_item_of_a_standard_is_pinned_at_its_revision() {
     let mut unpin = args;
     unpin["unpin"] = json!(true);
     assert_eq!(run(&mut s, "pin_library_revision", unpin).unwrap()["revision_pins"], json!({}));
+}
+
+/// Gives the project a symbol of its own that is a copy of the shipped `key`; its key.
+fn own_symbol(s: &mut Session, key: &str) -> String {
+    let prj = s.project_mut().unwrap();
+    let copy = openecraft_core::symlib::from_def(openecraft_core::symbols::builtin(key).unwrap(), &prj.symbols);
+    let own = copy.key.clone();
+    prj.symbols.push(copy);
+    own
+}
+
+#[test]
+fn a_symbol_of_a_standard_is_drawn_on_every_page_and_its_wires_stay() {
+    use openecraft_core::netlist::Netlist;
+    let mut s = demo_session();
+    let key = "coil";
+    let placing = |s: &Session| -> Vec<String> { s.project().unwrap().pages.iter().filter(|p| p.symbols.iter().any(|x| x.library_key() == "coil")).map(|p| p.name.clone()).collect() };
+    let pages = placing(&s);
+    assert!(!pages.is_empty(), "the demo places coils");
+    let nets = |s: &Session| Netlist::build(s.project().unwrap(), true).nets.len();
+    let before = nets(&s);
+    let own = own_symbol(&mut s, key);
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    // Drawn otherwise than the shipped one.
+    s.project_mut().unwrap().symbols.iter_mut().filter(|u| u.key == own).for_each(|u| u.prims.truncate(1));
+    let done = run(&mut s, "copy_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme", "as": key })).unwrap();
+    assert_eq!((&done["key"], &done["standard"]), (&json!(key), &json!("acme")));
+    let changed = changed_of(&done, "symbol");
+    assert_eq!(changed.len(), 1, "{done}");
+    assert_eq!((&changed[0]["key"], &changed[0]["pages"]), (&json!(key), &json!(pages)));
+    assert_eq!(s.project().unwrap().symbol(key).unwrap().prims.len(), 1);
+    assert_eq!(nets(&s), before, "the wires stay connected");
+    assert!(done.get("symbol_differences").is_none(), "another drawing alone: {done}");
+    // One that joins its points inside is taken, and the answer says that the nets can differ.
+    s.project_mut().unwrap().symbols.iter_mut().filter(|u| u.key == own).for_each(|u| u.bridges = vec![(0, 1)]);
+    let told = json!([{ "key": key, "standard": "acme", "differs": ["connections"] }]);
+    let done = run(&mut s, "copy_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme", "as": key })).unwrap();
+    assert_eq!(done["symbol_differences"], told);
+    assert_eq!(run(&mut s, "set_standards", json!({ "order": "acme, iec" })).unwrap()["symbol_differences"], told);
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    // Moved connection points are refused and nothing changes.
+    s.project_mut().unwrap().symbols.iter_mut().filter(|u| u.key == own).for_each(|u| u.pins[0].pos.x += 5.0);
+    let kept = s.project().unwrap().clone();
+    let e = run(&mut s, "copy_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme", "as": key })).unwrap_err();
+    assert!(e.contains(key), "{e}");
+    assert!(*s.project().unwrap() == kept);
+    // Only the key of a shipped symbol can be taken, and only by a symbol.
+    assert!(run(&mut s, "copy_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme", "as": "nowhere" })).unwrap_err().contains("nowhere"));
+    run(&mut s, "remove_library_item", json!({ "kind": "symbol", "key": key, "standard": "acme" })).unwrap();
+    assert!(s.project().unwrap().symbol(key).unwrap().prims.len() > 1, "and back");
+    assert_eq!(placing(&s), pages);
+}
+
+#[test]
+fn a_symbol_only_a_standard_has_is_not_lost_while_pages_place_it() {
+    let mut s = demo_session();
+    let own = own_symbol(&mut s, "coil");
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme" })).unwrap();
+    s.project_mut().unwrap().symbols.retain(|u| u.key != own);
+    run(&mut s, "place_symbol", json!({ "page": "2", "symbol": own, "x": 380, "y": 240 })).unwrap();
+    let page = s.project().unwrap().pages.iter().find(|p| p.symbols.iter().any(|x| x.sym == own)).unwrap().name.clone();
+    let e = run(&mut s, "remove_library_item", json!({ "kind": "symbol", "key": own, "standard": "acme" })).unwrap_err();
+    assert!(e.contains(&own) && e.contains(&page), "{e}");
 }
 
 const BY_ID: [&str; 4] = ["property_scheme", "check_scheme", "revision_style", "revision_index_scheme"];

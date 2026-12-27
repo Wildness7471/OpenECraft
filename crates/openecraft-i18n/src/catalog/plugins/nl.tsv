@@ -413,6 +413,7 @@ Fix the errors	Fouten verhelpen
 Fixes the errors of the project check one after the other	Verhelpt de fouten van de projectcontrole een voor een
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Kenmerken gescheiden door komma's: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Platte daken en vrijstaand: richting waarin de modules wijzen in graden, tegen de klok in van bovenaf gezien (0: naar +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	Voor een symbool: de sleutel van het meegeleverde symbool in plaats waarvan het wordt getekend, bijv. coil; beide moeten dezelfde aansluitpunten hebben
 Forgets the manual order of the pins of a plug: they follow their designations	Vergeet de handmatige volgorde van de pinnen van een stekker: ze volgen hun aanduidingen
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formulier: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (klem- en kabelschema's als tekening), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Formaat van de apparaatnaam, een expressie van de formaattaal: letter, n (teller, alleen of als pad(n, width)), page, column en row verbonden met &; standaard het aanduidingsformaat van het project (device_tags), anders letter & n
@@ -935,6 +936,7 @@ One end of the connection, e.g. -K1:13	Eén uiteinde van de verbinding, bijv. -K
 One end, e.g. -K1:A1	Eén uiteinde, bijv. -K1:A1
 One row per printed label instead of a count	Eén rij per afgedrukt label in plaats van een aantal
 Only a cable duct can be closed or preferred	Alleen een kabelgoot kan worden afgesloten of de voorkeur krijgen
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Alleen een symbool kan onder een andere sleutel worden gekopieerd, die van een meegeleverd symbool: {}
 Only devices on these pages (names separated by commas)	Alleen apparaten op deze pagina's (namen gescheiden door komma's)
 Only doors and windows open	Alleen deuren en ramen gaan open
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Alleen voor pagina's van dit type: schematic, cover, report, mounting, overview, graphic of document
@@ -1518,6 +1520,8 @@ The standard {} has no {} {}	Norm {} heeft geen {} {}
 The standard {} is not in the list of {}: {}	Norm {} staat niet in de lijst van {}: {}
 The standard; empty takes the pin back	De norm; leeg haalt het vastzetten terug
 The straight line of a crossing: vertical or horizontal (default vertical)	De rechte lijn van een kruising: vertical of horizontal (standaard vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Symbool {} wordt gebruikt door de pagina's {}: na deze wijziging zou geen norm van het project het hebben
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Symbool {} van norm {} wordt met het programma meegeleverd: kopieer het naar het project (copy_symbol_to_project), wijzig de kopie en kopieer die naar de norm met as = {}
 The text height must be at least 0.5 mm	De teksthoogte moet minstens 0,5 mm zijn
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	De tekst die in elke invoer van de weergave is getypt, op naam, bijv. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	De tijd van een beweging moet tussen 0,01 en 3600 s liggen

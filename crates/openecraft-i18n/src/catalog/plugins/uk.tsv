@@ -412,6 +412,7 @@ Fix the errors	Виправити помилки
 Fixes the errors of the project check one after the other	Виправляє помилки перевірки проєкту одну за одною
 Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology	Ознаки через кому: analysed, autoconnect, report, graphic, planning, topology
 Flat roofs and freestanding: direction the modules face in degrees, counter-clockwise seen from above (0: towards +z)	Пласкі дахи й наземні поля: напрямок, куди звернені модулі, у градусах, проти годинникової стрілки, якщо дивитися згори (0: до +z)
+For a symbol: the key of the shipped symbol it is drawn in place of, e.g. coil; both need the same connection points	Для символу: ключ символу з комплекту, замість якого він малюється, напр. coil; обидва повинні мати однакові точки підключення
 Forgets the manual order of the pins of a plug: they follow their designations	Забуває ручний порядок контактів штекера: вони йдуть за своїми позначеннями
 Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Форма: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (схеми клем і кабелів як креслення), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Format of the device name, an expression of the format language: letter, n (counter, alone or as pad(n, width)), page, column and row joined with &; default the project's tag format (device_tags), else letter & n	Формат імені пристрою, вираз мови форматів: letter, n (лічильник, окремо або як pad(n, width)), page, column і row, з'єднані знаком &; за замовчуванням формат позначень проєкту (device_tags), інакше letter & n
@@ -934,6 +935,7 @@ One end of the connection, e.g. -K1:13	Один кінець з'єднання, 
 One end, e.g. -K1:A1	Один кінець, напр. -K1:A1
 One row per printed label instead of a count	Один рядок на кожну надруковану мітку замість кількості
 Only a cable duct can be closed or preferred	Закрити або зробити пріоритетним можна лише кабельний канал
+Only a symbol can be copied under another key, that of a shipped symbol: {}	Під іншим ключем, ключем символу з комплекту, можна скопіювати лише символ: {}
 Only devices on these pages (names separated by commas)	Лише пристрої на цих сторінках (назви через кому)
 Only doors and windows open	Відчиняються лише двері та вікна
 Only for pages of this type: schematic, cover, report, mounting, overview, graphic or document	Лише для сторінок цього типу: schematic, cover, report, mounting, overview, graphic або document
@@ -1517,6 +1519,8 @@ The standard {} has no {} {}	Стандарт {} не має {} {}
 The standard {} is not in the list of {}: {}	Стандарту {} немає у списку {}: {}
 The standard; empty takes the pin back	Стандарт; порожньо знімає закріплення
 The straight line of a crossing: vertical or horizontal (default vertical)	Пряма лінія перехрестя: vertical або horizontal (типово vertical)
+The symbol {} is used by the pages {}: after this change no standard of the project would have it	Символ {} використовують сторінки {}: після цієї зміни його не мав би жоден стандарт проєкту
+The symbol {} of the standard {} is shipped with the program: copy it into the project (copy_symbol_to_project), change the copy and copy that into the standard with as = {}	Символ {} стандарту {} постачається з програмою: скопіюйте його до проєкту (copy_symbol_to_project), змініть копію та скопіюйте її до стандарту з as = {}
 The text height must be at least 0.5 mm	Висота тексту має бути щонайменше 0,5 мм
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введений у кожне поле введення подання, за назвою поля, наприклад {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Час руху має бути від 0,01 до 3600 s

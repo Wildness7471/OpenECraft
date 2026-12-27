@@ -313,7 +313,7 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
         sym: def.key.into(), label: def.default_label.into(),
         pins: def.pins.iter().map(|x| x.label.to_string()).collect(), ..Default::default()
     };
-    if let Some(u) = prj.symbols.iter().find(|u| u.key == def.key) {
+    if let Some(u) = crate::symlib::project_symbol(prj, def.key) {
         s.function_text.clone_from(&u.default_function_text);
         s.values = u.default_values.clone().into();
     }
@@ -870,7 +870,8 @@ pub fn replace_symbol_for_all(prj: &mut Project, key: &str, new: &str, held: &BT
 fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Option<&str>) -> Result<String, String> {
     // The functions keep what they are: the built-in definition the symbol stood for is assigned to them, the copy
     // stands for none.
-    let builtin = !prj.symbols.iter().any(|u| u.key == key);
+    // Also one a standard of the project holds in place of the built-in symbol, whose key it has.
+    let builtin = !key.starts_with(crate::symlib::PREFIX);
     let own: Vec<(u64, String)> = placed
         .iter()
         .filter_map(|(page, id)| prj.pages.get(*page)?.symbols.iter().find(|s| s.id == *id))
@@ -878,9 +879,12 @@ fn copy_and_draw(prj: &mut Project, key: &str, placed: &[(usize, u64)], name: Op
         .map(|s| (s.id, crate::functions::default_for_symbol(prj, key).key.clone()))
         .filter(|(_, d)| d != "fn.generic")
         .collect();
-    let mut copy = match prj.symbols.iter().find(|u| u.key == key) {
+    let mut copy = match crate::symlib::project_symbol(prj, key) {
         Some(u) => {
             let mut copy = u.clone();
+            if builtin {
+                copy.based_on = key.to_string();
+            }
             copy.name = format!("{} (copy)", u.name);
             copy.sort_key.clear();
             copy
@@ -1398,7 +1402,8 @@ pub fn merge_symbol_definitions(prj:&mut Project,definitions:&[crate::symlib::Us
         let mut incoming = definition.clone();
         let mut suffix = 0;
         loop {
-            match prj.symbols.iter().find(|s| s.key == incoming.key) {
+            // Also one the project draws from a standard: it is not added to General again.
+            match prj.symbols.iter().find(|s| s.key == incoming.key).or_else(|| crate::symlib::project_symbol(prj, &incoming.key)) {
                 Some(existing) => {
                     incoming.sort_key.clone_from(&existing.sort_key);
                     if *existing == incoming {

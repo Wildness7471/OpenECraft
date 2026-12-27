@@ -141,7 +141,12 @@ pub fn builtin() -> Vec<Check> {
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
-        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj)), |(standards, used)| check_standards(&Project { standards: standards.clone(), ..Project::default() }, used)),
+        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), lost_choices(prj), openecraft_core::symlib::other_than_shipped(prj)), |(standards, used, lost, symbols)| {
+            let mut found = check_lost_choices(lost);
+            found.extend(check_own_symbols(symbols, used));
+            found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
+            found
+        }),
         Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), |prj| (openecraft_core::item_numbers::schemes(prj), openecraft_core::item_numbers::stored(prj)), |(schemes, found)| openecraft_core::item_numbers::problems(schemes, found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
         reading("symbol_inputs", tr_const!("Inputs of symbols"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::symbol_inputs::problems(prj)).explained(tr_const!("A symbol draws by its inputs, such as the number of outlets of a socket. A placed symbol gives an input no value although it has no default, or a value the input does not take, or a condition of the symbol does not work. Everything that depends on it is drawn, so that no connection point goes missing. Fix: set the value in the properties of the placed symbol, or correct the input or condition in the symbol editor.")),
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
@@ -426,6 +431,54 @@ fn quoted(text: &str) -> String {
     } else {
         format!("\"{line}\"")
     }
+}
+
+/// The kinds of what the project chose by library ID and no standard finds any more, each with the number of
+/// references: its file was deleted, or a merge took it away. Such a choice no longer applies.
+fn lost_choices(prj: &Project) -> Vec<(&'static str, usize)> {
+    let lost = |r: &str| !r.is_empty() && openecraft_core::props::scheme(prj, r).is_none();
+    let placed: usize = prj.scheme_usage().into_iter().filter(|(r, _)| lost(r)).map(|(_, n)| n).sum();
+    let defaults = prj.property_db.symbol_schemes.values().chain(prj.property_db.functions.iter().map(|d| &d.scheme)).filter(|r| lost(r)).count();
+    let marking = &prj.revision_marking;
+    let chosen = [
+        ("property_scheme", placed + defaults),
+        ("check_scheme", usize::from(!prj.check_settings.scheme_id.is_empty() && prj.checks().scheme.is_none())),
+        ("revision_style", usize::from(!marking.style.is_empty() && prj.revision_style_by_id(&marking.style).is_none())),
+        ("revision_index_scheme", usize::from(!marking.index_scheme.is_empty() && prj.revision_index_scheme_by_id(&marking.index_scheme).is_none())),
+    ];
+    chosen.into_iter().filter(|(_, n)| *n > 0).collect()
+}
+
+/// The warnings about them ([`lost_choices`]).
+fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
+    use openecraft_core::issue;
+    lost.iter()
+        .map(|(kind, n)| match *kind {
+            "check_scheme" => issue!(Severity::Warning, None, "The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            "revision_style" => issue!(Severity::Warning, None, "The revision style chosen is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            "revision_index_scheme" => issue!(Severity::Warning, None, "The numbering scheme chosen for the revision index is in no standard of the project any more and does not apply: choose another one, or restore its file"),
+            _ => issue!(Severity::Warning, None, "{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file", n),
+        })
+        .collect()
+}
+
+/// The placed symbols (`used`) that a standard draws in place of a shipped one and that differ from it in more than the
+/// drawing. The commands refuse other points; a file changed by hand or a merge brings them all the same.
+fn check_own_symbols(symbols: &[openecraft_core::symlib::OtherThanShipped], used: &std::collections::BTreeSet<(&'static str, String)>) -> Vec<Issue> {
+    use openecraft_core::issue;
+    let mut out = Vec::new();
+    for d in symbols.iter().filter(|d| used.contains(&("symbol", d.key.clone()))) {
+        if d.points {
+            out.push(issue!(Severity::Warning, None, "Symbol {} of the standard {} has other connection points than the shipped one it replaces: wires may no longer reach it", d.key, d.standard));
+        }
+        if d.function {
+            out.push(issue!(Severity::Info, None, "Symbol {} of the standard {} has another function than the shipped one it replaces: the nets of its pages may differ", d.key, d.standard));
+        }
+        if d.connections {
+            out.push(issue!(Severity::Info, None, "Symbol {} of the standard {} joins its connection points in another way than the shipped one it replaces: the nets of its pages may differ", d.key, d.standard));
+        }
+    }
+    out
 }
 
 /// Library items the project uses (`used`) taken from a standard further down the list than

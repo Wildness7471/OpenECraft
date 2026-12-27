@@ -2508,7 +2508,8 @@ pub fn files_of(manifest: &Path) -> Result<Files, String> {
 /// (split layout 9, roadmap 2.2b PR 5d), and the records of plugins (roadmap 2.47); 27 the rows of the tables by device in group files by the
 /// ids of their devices (split layout 10, plan 3.25 PR 5); 28 the library files of the numbering schemes of the
 /// library items (roadmap 3.7); 29 those of the items of the standards other than General, whose folders the manifest
-/// names (roadmap 3.6 PR 3); 30 the library files of the comparison schemes (roadmap 2.25). A save or
+/// names (roadmap 3.6 PR 3); 30 the library files of the comparison schemes (roadmap 2.25) and the symbols of those
+/// standards (roadmap 3.6 PR 8). A save or
 /// commit of an older folder raises it and writes every file: the versions before do not take
 /// the files of this one.
 pub const FOLDER_LAYOUT: u32 = 30;

@@ -192,6 +192,28 @@ fn a_changed_symbol_library_scans_every_page_again() {
 }
 
 #[test]
+fn a_changed_symbol_of_a_standard_scans_every_page_again() {
+    use openecraft_core::symlib::{from_def, UserSymbol};
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut q = NetQueries::default();
+    assert_same(&prj, &mut q, "before");
+    let shipped = legacy(&prj);
+    // A coil of the company that joins its two points: the nets on both sides become one.
+    let coil = UserSymbol { key: "coil".into(), bridges: vec![(0, 1)], ..from_def(openecraft_core::symbols::builtin("coil").unwrap(), &[]) };
+    prj.standards.order = vec!["acme".into()];
+    prj.standards.libraries.entry("acme".into()).or_default().symbol.push(coil);
+    assert!(legacy(&prj).0 != shipped.0, "the coil changes the nets");
+    assert_same(&prj, &mut q, "a symbol of a standard");
+    prj.standards.libraries.get_mut("acme").unwrap().symbol[0].bridges.clear();
+    assert_same(&prj, &mut q, "the symbol changed");
+    prj.standards.libraries.get_mut("acme").unwrap().symbol[0].bridges.push((0, 1));
+    assert_same(&prj, &mut q, "and back");
+    prj.standards.order.clear();
+    assert_same(&prj, &mut q, "taken off the list");
+    assert!(queried(&mut q, &prj).0 == shipped.0);
+}
+
+#[test]
 fn a_project_without_its_pages_is_the_project_with_none() {
     let prj = openecraft_core::sample::demo_project();
     let mut bare = prj.clone();
