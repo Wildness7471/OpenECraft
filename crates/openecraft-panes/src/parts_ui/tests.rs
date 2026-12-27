@@ -209,3 +209,35 @@ fn the_confirmation_of_a_bulk_delete_is_drawn_in_the_pane() {
     let at = at.expect("confirmation shown");
     assert!(pane.contains(at), "{at:?} outside {pane:?}");
 }
+
+#[test]
+fn a_collected_datasheet_opens_for_a_part_of_the_project_and_not_for_one_of_the_database() {
+    let (mut prj, mut db) = (demo_project(), PartsDb::default());
+    let part = Part { number: "TEST.SHEET".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };
+    prj.parts.push(part.clone());
+    let ctx = egui::Context::default();
+    openecraft_ui::links::offer(&ctx, 0);
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1400., 900.));
+    let input = || egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+    let drawn = |out: egui::FullOutput, text: &str| {
+        let at = text_at(&out.shapes, text);
+        out.drop_without_applying_deltas();
+        at.is_some()
+    };
+    let in_manager = |source: Source, db: &mut PartsDb, prj: &mut Project| {
+        let mut parts_ui = PartsUi { source, selected: Some(part.number.clone()), ..Default::default() };
+        parts_ui.editor.tab = PartTab::Links;
+        (0..3).map(|_| drawn(ctx.run_ui(input(), |ui| _ = parts_ui.manager(ui, db, prj, None)), "Open datasheet")).last().unwrap()
+    };
+    let in_selection = |db: &PartsDb, prj: &Project| {
+        let mut parts_ui = PartsUi::default();
+        parts_ui.select_for("-K1");
+        parts_ui.sel_part = Some(part.number.clone());
+        (0..3).map(|_| drawn(ctx.run_ui(input(), |ui| _ = parts_ui.selector(&ui.ctx().clone(), db, prj)), "Links")).last().unwrap()
+    };
+    assert!(in_manager(Source::Project, &mut db, &mut prj) && in_selection(&db, &prj));
+    // Transferred to the database it names a file of the project it came from, not of the one in front.
+    assert!(parts::transfer_project_to_db(&prj, &mut db) > 0 && db.get(&part.number).is_some());
+    assert!(!in_manager(Source::Database, &mut db, &mut prj) && !in_selection(&db, &prj));
+    assert!(in_manager(Source::Project, &mut db, &mut prj));
+}

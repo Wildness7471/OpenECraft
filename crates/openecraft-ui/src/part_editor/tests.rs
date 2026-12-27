@@ -305,3 +305,22 @@ fn an_stl_file_is_read_in_the_unit_and_with_the_up_axis_of_the_import_settings()
     assert_eq!(read(openecraft_step::ImportOptions { unit: ModelUnit::Centimetre, ..Default::default() }), [10.0, 20.0, 30.0]);
     assert_eq!(read(openecraft_step::ImportOptions { up: UpAxis::Z, ..Default::default() }), [1.0, 3.0, 2.0]);
 }
+
+#[test]
+fn a_collected_datasheet_is_a_link_of_the_summary_in_the_editor_only() {
+    let part = Part { number: "P1".into(), datasheet: "document:manual.pdf".into(), ..Default::default() };
+    let ctx = egui::Context::default();
+    let height = |ctx: &egui::Context| {
+        let mut height = 0.0;
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            part_summary(ui, &part);
+            height = ui.min_rect().height();
+        })
+        .textures_delta
+        .clear();
+        height
+    };
+    let without = height(&ctx);
+    crate::links::offer(&ctx, 0);
+    assert!(height(&ctx) > without);
+}

@@ -1100,7 +1100,7 @@ pub struct CanvasOutput {
     /// Click with the select tool on an item drawn faint, where nothing in effect is: it belongs to an
     /// inactive option.
     pub faint_item: Option<u64>,
-    /// Hyperlink of a text the user Ctrl-clicked.
+    /// Hyperlink of a text the user Ctrl-clicked, one that `openecraft_ui::links` opens.
     pub open_url: Option<String>,
     /// Cross reference the user Ctrl-clicked: the page it leads to and the item to
     /// show there (0: the page only).
@@ -3674,7 +3674,7 @@ impl Editor {
             if let Some(w) = world {
                 let hit = self.hit_for_action(prj, page_i, w);
                 if let (true, Some(link)) = (self.gestures.held(Role::OpenLink, mods), hit.and_then(|id| prj.pages[page_i].texts.iter().find(|t| t.id == id)).map(|t| t.link.trim().to_string()).filter(|l| !l.is_empty())) {
-                    if openecraft_parts::api::is_web_link(&link) {
+                    if openecraft_ui::links::opens(ui.ctx(), &link) {
                         out.open_url = Some(link);
                     } else {
                         out.message = Some(tr("Only web and e-mail addresses (http, https, mailto) are links").to_string());

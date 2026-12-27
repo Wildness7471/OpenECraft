@@ -902,12 +902,21 @@ whose use the project records (`JUDGED`); items used by hand (`BY_HAND`: page te
 view definitions, report forms, import schemes, export profiles) and those in place of a built-in one stay and are named.
 What a revision shows stays and is listed, and the items of the other standards are not touched. Not built yet: the
 filter by structure and the planning data of compress, synchronising (3.4), the
-journal fold and the history entry (3.26); the editor's window offers all four.
+journal fold and the history entry (3.26); the editor's window offers all five.
 Collected files (#1799): a plain file put into `documents/` would be in no archive or copy, and a save may remove it. So
 the project holds them, `Project::collected_files` (`openecraft_core::collected_files`), written to `documents/` by
 their hash like every embedded document, and a link names one: `document:<name>`, read through that list, also where
 there is no folder. The tool `collect_referenced_files` reads the disk, the command `embed_referenced_files` changes the
-project. The editor does not offer it yet.
+project. In the editor it is *Find linked files* of Project maintenance (#2029): the files are looked for and read in
+jobs beside the window, the list has their size and what is missing, and the ticked ones are taken by the step of the
+same command, one undo step. That step runs in the window without handling the content: the thread of the journal makes
+the line with it into text. Files outside the project folder, on another computer or over 20 MB are not ticked, and at
+most 150 MB are taken at once, as the project keeps its files in memory and a guest or a project server gets them in one
+message. A link `document:<name>` opens wherever a web link does (`openecraft_ui::links`, which asks the application for
+the file): as a read-only copy in a new temporary folder for documents and pictures, and saved through the file dialog
+for every other type, since a project may come from somebody else. It needs the right to export. A path is never opened,
+nor is the link of a part of the parts database or a parts server, which was written in another project
+(`links::without_project`).
 
 ## Backups and integrity
 

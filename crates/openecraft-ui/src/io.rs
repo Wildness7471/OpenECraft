@@ -716,6 +716,57 @@ fn open_command(file: &str) -> (&'static str, Vec<String>) {
     }
 }
 
+/// The types a copy of a file from a project is opened as: documents and pictures, no program, no script and no
+/// document with macros. A project may come from somebody else.
+const SHOWN: [&str; 14] = ["pdf", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "txt", "log", "docx", "xlsx", "pptx"];
+
+/// Whether [`open_as_copy`] opens a file of this name; any other is only saved.
+pub fn opens_copy(name: &str) -> bool {
+    has_file_system() && name.rsplit_once('.').is_some_and(|(_, ext)| SHOWN.iter().any(|s| s.eq_ignore_ascii_case(ext)))
+}
+
+/// `name` as the name of a file in the folder it is written to, whatever the project says: without a folder, a drive or
+/// a character file systems or people read otherwise.
+pub fn plain_file_name(name: &str) -> String {
+    let name = name.rsplit(['/', '\\']).next().unwrap_or_default();
+    let plain: Vec<char> = name.chars().map(|c| if c.is_alphanumeric() || " -_.()".contains(c) { c } else { '_' }).collect();
+    // The end has the extension.
+    let plain: String = plain[plain.len().saturating_sub(100)..].iter().collect();
+    let plain = plain.trim_matches([' ', '.']);
+    if plain.is_empty() { "file".into() } else { plain.into() }
+}
+
+/// Writes a copy of a file into a new folder of the temporary files, for reading only. The system clears that folder.
+#[cfg(not(target_arch = "wasm32"))]
+fn write_copy(name: &str, content: &[u8]) -> std::io::Result<std::path::PathBuf> {
+    let folder = std::env::temp_dir().join(format!("openecraft-{:016x}{:016x}", random(), random()));
+    // Fails when it is there: nobody else has prepared it. Nor can other users of the computer read it.
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut std::fs::DirBuilder::new(), 0o700).create(&folder)?;
+    #[cfg(not(unix))]
+    std::fs::create_dir(&folder)?;
+    // With words before it, a name such as `nul.pdf` is no device.
+    let path = folder.join(format!("copy of {}", plain_file_name(name)));
+    std::fs::write(&path, content)?;
+    let mut rights = std::fs::metadata(&path)?.permissions();
+    rights.set_readonly(true);
+    std::fs::set_permissions(&path, rights)?;
+    Ok(path)
+}
+
+/// Opens a copy of a file with the program the system has for its type; only one of [`opens_copy`].
+pub fn open_as_copy(name: &str, content: &[u8]) -> Result<(), String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    if opens_copy(name) {
+        let failed = |e: std::io::Error| openecraft_i18n::io_error(&e);
+        let path = write_copy(name, content).map_err(failed)?;
+        let (program, args) = open_command(&path.to_string_lossy());
+        return std::process::Command::new(program).args(args).spawn().map(|_| ()).map_err(failed);
+    }
+    let _ = content;
+    Err(openecraft_i18n::tr_fmt!("Files like {} are not opened from a project", name))
+}
+
 #[cfg(target_arch = "wasm32")]
 fn open_in_tab(html: &str) -> Result<(), wasm_bindgen::JsValue> {
     let parts = js_sys::Array::new();

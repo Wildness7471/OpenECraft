@@ -1028,7 +1028,7 @@ impl App {
             self.open_properties(&ctx);
         }
         if let Some(url) = out.open_url {
-            ctx.open_url(egui::OpenUrl::new_tab(url));
+            openecraft_ui::links::open(&ctx, &url);
         }
         if let Some((page, id)) = out.goto {
             self.goto(page, id);

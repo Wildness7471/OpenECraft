@@ -468,7 +468,10 @@ Zeilenumbruch bei einer festgelegten Breite, einem Breitenfaktor der Buchstaben 
 Engschrift; so gezeichnet auf dem Bildschirm und in den SVG-, PDF- und DXF- /
 DWG-Exporten), fett / kursiv / unterstrichen, einer Umrandung und einem deckenden
 Hintergrund sowie einem Hyperlink
-(Strg + Klick öffnet ihn; anklickbar im PDF- und SVG-Export). Ein Doppelklick auf einen
+(Strg + Klick öffnet ihn; anklickbar im PDF- und SVG-Export). Eine mit einem Pfad
+genannte Datei ist kein Link, der sich öffnet; *Projektdaten › Projektpflege › Verlinkte
+Dateien suchen* übernimmt solche Dateien ins Projekt, und der Link öffnet dann eine Kopie
+der Datei (ein Typ, der etwas ausführen kann, wird nur gespeichert). Ein Doppelklick auf einen
 freien Text bearbeitet ihn auf der Seite: Eingabe oder ein Klick daneben übernimmt den Text
 (ein Rückgängig-Schritt), Umschalt + Eingabe bricht die Zeile um, Esc lässt ihn, wie er war.
 **Sondertexte** zeigen

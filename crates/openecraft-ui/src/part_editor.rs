@@ -814,9 +814,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             egui::Grid::new("pl").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 text_row(ui, tr("Datasheet (URL)"), &mut part.datasheet);
             });
-            if openecraft_parts::api::is_web_link(&part.datasheet) {
-                ui.hyperlink_to(tr("Open datasheet"), part.datasheet.trim());
-            }
+            crate::links::link(ui, tr("Open datasheet"), &part.datasheet);
             ui.add_space(6.0);
             links_editor(ui, "plinks", &mut part.links);
         }
@@ -1906,8 +1904,8 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
                 }
                 ui.add(crate::ui_kit::text_field(ui, &mut l.title, 150.0).hint_text(tr(l.kind.title())));
                 ui.horizontal(|ui| {
-                    if l.is_web() {
-                        ui.hyperlink_to("🔗", l.url.trim()).on_hover_text(tr("Open in the browser"));
+                    if let Some(r) = crate::links::link(ui, "🔗", &l.url) {
+                        r.on_hover_text(if l.is_web() { tr("Open in the browser") } else { tr("Open link") });
                     } else if !l.url.trim().is_empty() {
                         ui.colored_label(ui.visuals().warn_fg_color, "⚠").on_hover_text(tr("Only web and e-mail addresses (http, https, mailto) are links"));
                     }
@@ -1934,13 +1932,14 @@ pub fn links_editor(ui: &mut egui::Ui, id: &str, links: &mut Vec<PartLink>) {
     }
 }
 
-/// Links to open in the browser: kind, then the name or the site of each.
+/// Links to open: kind, then the name or the site of each.
 pub fn links_list(ui: &mut egui::Ui, links: &[PartLink]) {
-    for l in links.iter().filter(|l| l.is_web()) {
+    let ctx = ui.ctx().clone();
+    for l in links.iter().filter(|l| crate::links::opens(&ctx, &l.url)) {
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(tr(l.kind.title())).weak());
             let text = if l.title.trim().is_empty() { l.site().to_string() } else { l.title.trim().to_string() };
-            ui.hyperlink_to(text, l.url.trim()).on_hover_text(l.url.trim());
+            crate::links::link(ui, &text, &l.url).map(|r| r.on_hover_text(l.url.trim()));
             if let Some(archive) = l.archive().filter(|u| openecraft_parts::is_http_url(u)) {
                 ui.hyperlink_to(tr("Archived copy"), archive).on_hover_text(archive);
             }
@@ -1988,7 +1987,7 @@ pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
             }
         });
         let links = p.all_links();
-        if links.iter().any(PartLink::is_web) {
+        if links.iter().any(|l| crate::links::opens(ui.ctx(), &l.url)) {
             ui.add_space(4.0);
             ui.strong(tr("Links"));
             links_list(ui, &links);

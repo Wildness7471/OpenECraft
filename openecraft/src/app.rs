@@ -54,6 +54,7 @@ mod insert_center_ui;
 mod layout_panes;
 mod navigator;
 mod maintenance_ui;
+mod collected_files_ui;
 mod repair_ui;
 mod numbering_ui;
 mod properties_panel;
@@ -2293,6 +2294,7 @@ impl eframe::App for App {
         }
         self.follow_focused_window(&ctx);
         self.follow_front_window(&ctx);
+        openecraft_ui::links::offer(&ctx, self.current);
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         self.take_opens(&ctx, dropped);
         self.poll_browser_projects(&ctx);
@@ -2397,6 +2399,7 @@ impl eframe::App for App {
         self.cross_select_frame();
         self.session.index = idx;
         self.windows(&ctx);
+        self.open_collected_links(&ctx);
         self.probe_repaint(&ctx);
 
         let can_commit = self.commit_frame(&ctx);

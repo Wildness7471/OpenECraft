@@ -1747,6 +1747,31 @@ fn ctrl_click_on_a_cross_reference_leads_to_the_counterpart() {
 }
 
 #[test]
+fn ctrl_click_opens_a_collected_file_where_the_application_has_the_project_and_a_path_never() {
+    let mut prj = Project::default();
+    prj.pages[0].texts.push(TextItem { id: 7, text: "Manual of the drive".into(), pos: p(100.0, 100.0), link: "document:manual.pdf".into(), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let bounds = openecraft_core::text::bounds(&prj.pages[0].texts[0], "Manual of the drive");
+    let at = ed.w2s(SCREEN, bounds.center());
+    let press = |ed: &mut Editor, prj: &mut Project| {
+        let modifiers = Modifiers::COMMAND | Modifiers::CTRL;
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerMoved(at)], modifiers);
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers }], modifiers);
+        let out = frame_with(ed, &ctx, prj, 0, vec![Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers }], modifiers);
+        frame_with(ed, &ctx, prj, 0, vec![Event::PointerMoved(at + vec2(300.0, 0.0))], Modifiers::default());
+        (out.open_url, out.message.is_some())
+    };
+    assert_eq!(press(&mut ed, &mut prj), (None, true), "the website has no project to open it from");
+    openecraft_ui::links::offer(&ctx, 0);
+    assert_eq!(press(&mut ed, &mut prj), (Some("document:manual.pdf".into()), false));
+    prj.pages[0].texts[0].link = "C:/tools/setup.exe".into();
+    assert_eq!(press(&mut ed, &mut prj), (None, true));
+}
+
+#[test]
 fn every_reference_of_a_multiple_interruption_point_leads_to_its_own_page() {
     let mut prj = Project::default();
     for name in ["2", "3", "4", "5"] {

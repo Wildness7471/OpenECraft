@@ -67,6 +67,7 @@ EPLAN product groups	EPLAN-Produktgruppen	Groupes de produits EPLAN	Grupos de pr
 Expected result (optional)	Erwartetes Ergebnis (optional)	Résultat attendu (facultatif)	Resultado esperado (opcional)
 FLOOR	BODEN	SOL	SUELO
 Faces	Flächen	Faces	Caras
+Files like {} are not opened from a project	Dateien wie {} werden nicht aus einem Projekt geöffnet	Les fichiers comme {} ne sont pas ouverts depuis un projet	Los archivos como {} no se abren desde un proyecto
 Filter (number, type, manufacturer, text …)	Filter (Nummer, Typ, Hersteller, Text …)	Filtre (numéro, type, fabricant, texte …)	Filtro (número, tipo, fabricante, texto …)
 Filter criteria	Filterkriterien	Critères de filtre	Criterios de filtro
 Fits these parts	Passt zu diesen Artikeln	Compatible avec ces articles	Compatible con estos artículos

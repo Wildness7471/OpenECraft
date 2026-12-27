@@ -4080,6 +4080,7 @@ yellow	gelb	jaune	amarillo
 {} is there already: choose another name	{} gibt es bereits: Wählen Sie einen anderen Namen	{} existe déjà : choisissez un autre nom	{} ya existe: elija otro nombre
 {} is there twice	{} ist doppelt vorhanden	{} est présent deux fois	{} aparece dos veces
 {} is too large for an address	{} ist für eine Adresse zu groß	{} est trop grand pour une adresse	{} es demasiado grande para una dirección
+{} is too large to be taken with the others	{} ist zu groß, um mit den anderen übernommen zu werden	{} est trop volumineux pour être repris avec les autres	{} es demasiado grande para incorporarse con los demás
 {} is used already	{} ist schon vergeben	{} est déjà utilisé	{} ya está en uso
 {} is used before it is defined	{} wird verwendet, bevor es definiert ist	{} est utilisé avant d'être défini	{} se usa antes de definirse
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} behält seine Struktur: seine Hauptfunktionen liegen in verschiedenen Strukturkästen oder Regionen ({})	{} garde sa structure : ses fonctions principales se trouvent dans des cadres de structure ou des régions différents ({})	{} conserva su estructura: sus funciones principales están en recuadros de estructura o regiones distintos ({})
