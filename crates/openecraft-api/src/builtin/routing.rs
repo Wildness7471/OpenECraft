@@ -397,6 +397,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_cable,
     },
     CtxSpec {
+        name: "delete_cable",
+        help: tr_const!("Deletes a cable; its wires stay and lose cable and core"),
+        params: &[
+            param("cable", Kind::Str, tr_const!("Cable tag")),
+            optional("id", Kind::Int, tr_const!("Id of the cable, for cables that share the tag (old files)")),
+        ],
+        run: delete_cable,
+    },
+    CtxSpec {
         name: "list_cable_cores",
         help: tr_const!("Lists the cores of a cable with their ids, the connections they carry, spare marks and shields"),
         params: &[param("cable", Kind::Str, tr_const!("Cable tag"))],
@@ -1713,6 +1722,9 @@ fn add_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if !tag.is_empty() {
             prj.cables[index].tag = tag.into();
         }
+        // What nobody gave stays unknown.
+        prj.cables[index].cores.clear();
+        prj.cables[index].cross_section.clear();
         if let Some(number) = a.str("part") {
             let part = cable_part(prj, number)?;
             openecraft_core::ops::apply_project_cable_part(prj, index, &part);
@@ -1727,7 +1739,31 @@ fn set_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let tag = a.req("cable");
         let index = prj.cables.iter().position(|c| c.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", tag)))?;
         edit_cable(prj, index, a)?;
-        Ok(cable_json(prj, &prj.cables[index]))
+        let mut answer = cable_json(prj, &prj.cables[index]);
+        if a.str("cores").is_some() {
+            let left = prj.cables[index].drop_removed_core_rows();
+            if !left.is_empty() {
+                answer["removed_cores_in_use"] = json!(left);
+            }
+        }
+        Ok(answer)
+    })
+}
+
+fn delete_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tag = a.req("cable");
+        let index = match a.int("id") {
+            Some(id) => prj.cables.iter().position(|c| i64::try_from(c.id) == Ok(id) && c.tag == tag),
+            None => prj.cables.iter().position(|c| c.tag == tag),
+        }
+        .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", tag)))?;
+        let before = prj.pages.clone();
+        let wires = before.iter().flat_map(|page| &page.wires).filter(|w| w.cable == tag).count();
+        let cable = openecraft_core::ops::remove_cable(prj, index);
+        let changed: Vec<usize> = (0..before.len()).filter(|i| prj.pages[*i] != before[*i]).collect();
+        openecraft_core::placement_ops::released(prj, changed)?;
+        Ok(json!({ "deleted": cable.tag, "id": cable.id, "wires_released": wires }))
     })
 }
 

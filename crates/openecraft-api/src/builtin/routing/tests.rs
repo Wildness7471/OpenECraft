@@ -241,6 +241,7 @@ fn the_routing_commands_make_typed_steps_that_undo() {
     c.step("select_line", json!({ "cable": "-W5", "parts": "GEN.CBL-5G2.5" }));
     let bare = c.prepare("list_connections", json!({})).as_array().unwrap().iter().find(|x| x["cable"] == "" && x["from"]["symbol"] != x["to"]["symbol"]).unwrap()["key"].clone();
     c.step("generate_lines", json!({ "connections": bare }));
+    c.step("delete_cable", json!({ "cable": "-W5" }));
     c.covers(CTX_COMMANDS);
 }
 
@@ -1395,4 +1396,41 @@ fn a_further_stretch_beside_another_route_by_command() {
     assert!(out["follows"] == json!(lead) && out.get("further").is_none(), "{out}");
     let c = s.project().unwrap().layout.control(first).unwrap();
     assert!(c.then.is_empty() && c.follow.as_deref() == Some(lead), "{c:?}");
+}
+
+#[test]
+fn a_new_cable_has_only_the_data_given() {
+    let mut s = new_session();
+    let bare = run(&mut s, "add_cable", json!({ "tag": "-W5" })).unwrap();
+    assert_eq!((bare["cores"].as_str(), bare["cross_section"].as_str()), (Some(""), Some("")));
+    let part = run(&mut s, "add_cable", json!({ "part": "GEN.CBL-4G1.5" })).unwrap();
+    assert!(!part["cores"].as_str().unwrap().is_empty() && part["cross_section"].as_str().unwrap().contains("1.5"), "{part}");
+    let given = run(&mut s, "add_cable", json!({ "cores": "1 2", "cross_section": "0.75 mm²" })).unwrap();
+    assert_eq!((given["cores"].as_str(), given["cross_section"].as_str()), (Some("1 2"), Some("0.75 mm²")));
+}
+
+#[test]
+fn removed_cores_take_their_rows_along() {
+    let mut s = new_session();
+    run(&mut s, "add_cable", json!({ "tag": "-W5", "cores": "1 2 3 4 5" })).unwrap();
+    for core in ["2", "4", "5"] {
+        run(&mut s, "set_core_values", json!({ "cable": "-W5", "core": core, "cross_section": "2.5 mm²" })).unwrap();
+    }
+    let answer = run(&mut s, "set_cable", json!({ "cable": "-W5", "cores": "1 2 3" })).unwrap();
+    assert!(answer.get("removed_cores_in_use").is_none(), "{answer}");
+    let rows = |s: &Session| s.project().unwrap().cable("-W5").unwrap().core_rows.iter().map(|r| r.name.clone()).collect::<Vec<_>>();
+    assert_eq!(rows(&s), ["2"]);
+}
+
+#[test]
+fn a_deleted_cable_leaves_its_wires() {
+    let mut s = demo();
+    let wires = |s: &Session| s.project().unwrap().pages.iter().flat_map(|p| &p.wires).filter(|w| w.cable == "-W1").count();
+    let (carried, all) = (wires(&s), s.project().unwrap().pages.iter().map(|p| p.wires.len()).sum::<usize>());
+    assert!(carried > 0);
+    let answer = run(&mut s, "delete_cable", json!({ "cable": "-W1" })).unwrap();
+    assert_eq!((answer["deleted"].as_str(), answer["wires_released"].as_u64()), (Some("-W1"), Some(carried as u64)));
+    assert_eq!((wires(&s), s.project().unwrap().pages.iter().map(|p| p.wires.len()).sum::<usize>()), (0, all));
+    assert!(s.project().unwrap().cable("-W1").is_none());
+    assert!(run(&mut s, "delete_cable", json!({ "cable": "-W1" })).unwrap_err().contains("-W1"));
 }

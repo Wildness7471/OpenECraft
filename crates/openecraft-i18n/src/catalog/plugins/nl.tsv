@@ -278,6 +278,7 @@ Defines a user property or changes it	Definieert een gebruikerseigenschap of wij
 Defines all identifiers in use and / or removes the definitions nobody uses	Definieert alle gebruikte aanduidingen en / of verwijdert de definities die niemand gebruikt
 Definition to start from	Uitgangsdefinitie
 Deletes a PCT loop of the pre-planning	Verwijdert een PCT-lus van de voorplanning
+Deletes a cable; its wires stay and lose cable and core	Verwijdert een kabel; de draden blijven en verliezen kabel en ader
 Deletes a configurator option	Verwijdert een configuratoroptie
 Deletes a configurator rule	Verwijdert een configuratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Verwijdert een apparaat uit het hele project: zijn functies op alle pagina's, zijn plaatsen in de kastindeling en zijn apparaatgegevens

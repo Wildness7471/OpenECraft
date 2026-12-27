@@ -278,6 +278,7 @@ Defines a user property or changes it	Definuje uživatelskou vlastnost nebo ji z
 Defines all identifiers in use and / or removes the definitions nobody uses	Definuje všechny použité identifikátory a / nebo odebere definice, které nikdo nepoužívá
 Definition to start from	Výchozí definice
 Deletes a PCT loop of the pre-planning	Odstraní smyčku MaR předběžného návrhu
+Deletes a cable; its wires stay and lose cable and core	Odstraní kabel; jeho vodiče zůstanou a ztratí kabel i žílu
 Deletes a configurator option	Odstraní volbu konfigurátoru
 Deletes a configurator rule	Odstraní pravidlo konfigurátoru
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Odstraní zařízení z celého projektu: jeho funkce na všech stránkách, jeho místa v rozvržení rozvaděče a jeho data zařízení

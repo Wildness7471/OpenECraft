@@ -279,6 +279,7 @@ Defines a user property or changes it	Bir kullanıcı özelliği tanımlar veya 
 Defines all identifiers in use and / or removes the definitions nobody uses	Kullanılan tüm tanımlayıcıları tanımlar ve / veya kimsenin kullanmadığı tanımları kaldırır
 Definition to start from	Başlangıç tanımı
 Deletes a PCT loop of the pre-planning	Ön planlamanın bir PCT döngüsünü siler
+Deletes a cable; its wires stay and lose cable and core	Bir kabloyu siler; telleri kalır, kablo ve damar bilgileri silinir
 Deletes a configurator option	Bir yapılandırıcı seçeneğini siler
 Deletes a configurator rule	Bir yapılandırıcı kuralını siler
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Bir cihazı tüm projeden siler: tüm sayfalardaki fonksiyonlarını, pano yerleşimindeki yerlerini ve cihaz verilerini

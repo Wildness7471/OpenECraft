@@ -278,6 +278,7 @@ Defines a user property or changes it	Define uma propriedade do usuário ou a al
 Defines all identifiers in use and / or removes the definitions nobody uses	Define todos os identificadores em uso e / ou remove as definições que ninguém usa
 Definition to start from	Definição de partida
 Deletes a PCT loop of the pre-planning	Exclui uma malha de instrumentação do pré-planejamento
+Deletes a cable; its wires stay and lose cable and core	Exclui um cabo; seus fios permanecem e perdem cabo e condutor
 Deletes a configurator option	Exclui uma opção do configurador
 Deletes a configurator rule	Exclui uma regra do configurador
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Exclui um dispositivo de todo o projeto: suas funções em todas as páginas, suas posições no layout do painel e seus dados de dispositivo

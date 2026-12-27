@@ -278,6 +278,7 @@ Defines a user property or changes it	Definisce una proprietà utente o la modif
 Defines all identifiers in use and / or removes the definitions nobody uses	Definisce tutti gli identificatori in uso e / o rimuove le definizioni non utilizzate
 Definition to start from	Definizione di partenza
 Deletes a PCT loop of the pre-planning	Elimina un loop PCT della preprogettazione
+Deletes a cable; its wires stay and lose cable and core	Elimina un cavo; i suoi fili restano e perdono cavo e conduttore
 Deletes a configurator option	Elimina un'opzione del configuratore
 Deletes a configurator rule	Elimina una regola del configuratore
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Elimina un dispositivo dall'intero progetto: le sue funzioni su tutte le pagine, le sue posizioni nel layout del quadro e i suoi dati dispositivo

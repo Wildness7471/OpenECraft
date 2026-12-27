@@ -278,6 +278,7 @@ Defines a user property or changes it	Definerer en brugeregenskab eller ændrer 
 Defines all identifiers in use and / or removes the definitions nobody uses	Definerer alle brugte betegnelser og / eller fjerner de definitioner, som ingen bruger
 Definition to start from	Definition, der tages udgangspunkt i
 Deletes a PCT loop of the pre-planning	Sletter en PCT-sløjfe i forplanlægningen
+Deletes a cable; its wires stay and lose cable and core	Sletter et kabel; dets ledninger bliver og mister kabel og leder
 Deletes a configurator option	Sletter en konfiguratorindstilling
 Deletes a configurator rule	Sletter en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Sletter en enhed fra hele projektet: dens funktioner på alle sider, dens pladser i skabslayoutet og dens enhedsdata

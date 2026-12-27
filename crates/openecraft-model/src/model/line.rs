@@ -154,6 +154,15 @@ impl Cable {
         }
     }
 
+    /// Removes the rows of cores that are no longer designations of the cable. A row that carries
+    /// a connection or belongs to a group shield stays; returns the names of those.
+    pub fn drop_removed_core_rows(&mut self) -> Vec<String> {
+        let names = self.core_list();
+        let shielded: Vec<u64> = self.shields.iter().flat_map(|s| s.cores.iter().copied()).collect();
+        self.core_rows.retain(|r| names.contains(&r.name) || r.connection.is_some() || shielded.contains(&r.id));
+        self.core_rows.iter().filter(|r| !names.contains(&r.name)).map(|r| r.name.clone()).collect()
+    }
+
     /// The core that carries `key`.
     pub fn core_of(&self, key: ConnectionKey) -> Option<&Core> {
         self.core_rows.iter().find(|c| c.connection == Some(key))

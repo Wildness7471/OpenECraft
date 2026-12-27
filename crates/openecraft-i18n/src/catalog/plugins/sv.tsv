@@ -278,6 +278,7 @@ Defines a user property or changes it	Definierar en användaregenskap eller änd
 Defines all identifiers in use and / or removes the definitions nobody uses	Definierar alla använda beteckningar och / eller tar bort de definitioner som ingen använder
 Definition to start from	Utgångsdefinition
 Deletes a PCT loop of the pre-planning	Tar bort en instrumentslinga i förprojekteringen
+Deletes a cable; its wires stay and lose cable and core	Tar bort en kabel; dess ledningar finns kvar utan kabel och ledare
 Deletes a configurator option	Tar bort ett konfiguratoralternativ
 Deletes a configurator rule	Tar bort en konfiguratorregel
 Deletes a device from the whole project: its functions on all pages, its places in the panel layout and its device data	Tar bort en enhet från hela projektet: dess funktioner på alla sidor, dess platser i skåplayouten och dess enhetsdata
