@@ -3170,3 +3170,17 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }
+
+#[test]
+fn a_legend_plate_is_as_wide_as_its_drawn_text() {
+    let mut prj = Project::default();
+    let text = "MAIN AMMETER WWWW";
+    prj.devices.entry("-P99".into()).or_default().values.insert("device.legend".into(), text.into());
+    let mut e = Enclosure::default();
+    e.items.push(PanelItem { id: 1, kind: ItemKind::Device, face: Face::Door, tag: "-P99".into(), x: 300.0, y: 300.0, w: 29.0, h: 29.0, ..Default::default() });
+    let mut d = Rec::default();
+    draw_legend_plates(&mut d, &prj, &e, Face::Door, p(0.0, 0.0), 0.1);
+    let (a, b) = d.rects[0];
+    let drawn = crate::text::drawn_width(text, LEGEND_TEXT, false);
+    assert!((b.x - a.x).abs() > drawn + 1.0, "{} for a text of {drawn}", (b.x - a.x).abs());
+}

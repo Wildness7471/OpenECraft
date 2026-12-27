@@ -392,6 +392,27 @@ fn item_cutouts(part: Option<&Part>, it: &PanelItem) -> Vec<PlacedCutout> {
     }
 }
 
+/// How much larger an accessory was made than its part (width, height of the front view):
+/// its cutout grows and shrinks with it.
+fn accessory_scale(part: Option<&Part>, it: &PanelItem) -> [f32; 2] {
+    let Some([w, h, _]) = part.and_then(|p| p.size()).filter(|[w, h, _]| it.kind == ItemKind::Accessory && *w > 0.0 && *h > 0.0) else {
+        return [1.0, 1.0];
+    };
+    let (iw, ih) = if crate::panel::item_rotation(it, h).is_quarter() { (it.h, it.w) } else { (it.w, it.h) };
+    let factor = |is: f32, was: f32| if is <= 0.0 || (is - was).abs() < 0.5 { 1.0 } else { is / was };
+    [factor(iw, w), factor(ih, h)]
+}
+
+/// The cutout `c` in a front `sx` times as wide and `sy` times as high; a round one stays
+/// round and within the smaller of both.
+fn scaled(c: &PlacedCutout, [sx, sy]: [f32; 2]) -> PlacedCutout {
+    let shape = match c.shape {
+        Cutout::Round { d } => Cutout::Round { d: d * sx.min(sy) },
+        Cutout::Rect { w, h } => Cutout::Rect { w: w * sx, h: h * sy },
+    };
+    PlacedCutout { shape, offset: [c.offset[0] * sx, c.offset[1] * sy], ..*c }
+}
+
 /// The cutouts in the door in front of a device on the mounting plate: the front cutouts
 /// of its part (typed, otherwise `Front cutout` of the technical data), none for most.
 /// Not its door cutouts: those are its cutout when it is mounted in the door.
@@ -421,7 +442,8 @@ pub fn openings(e: &Enclosure, parts: &[Part], face: Face) -> Vec<Opening> {
             continue;
         }
         let part = parts.iter().chain(crate::parts::catalog()).find(|p| p.number == it.part);
-        v.extend(item_cutouts(part, it).iter().map(|c| place_cutout(it, part, c)));
+        let scale = accessory_scale(part, it);
+        v.extend(item_cutouts(part, it).iter().map(|c| place_cutout(it, part, &scaled(c, scale))));
     }
     // An assembly has no door.
     if face == Face::Door && e.faces().contains(&Face::Door) {

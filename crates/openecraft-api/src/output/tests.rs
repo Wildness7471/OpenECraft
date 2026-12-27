@@ -473,3 +473,12 @@ fn what_leaves_the_project_needs_the_right_to_export() {
     assert!(call(&plugins, "report", json!({ "kind": "device_list" })).0.is_ok(), "reading a report is no export");
     assert!(export_content(&plugins, None, &demo_project(), &Args(&args(json!({ "format": "pdf" }))), None).is_err());
 }
+
+#[test]
+fn the_page_of_an_export_of_several_pages_counts() {
+    let mut prj = demo_project();
+    let mut export = |page: &str| run("export", Some(&mut prj), json!({ "format": "pdf", "page": page }), &mut NoFiles).map(|v| v.as_str().unwrap().matches("/Type /Page ").count());
+    let one = export("1").unwrap();
+    assert!(one >= 1 && export("1, 2").unwrap() == 2 * one, "{one}");
+    assert!(export("no such page").unwrap_err().contains("no such page"));
+}

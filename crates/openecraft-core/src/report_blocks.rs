@@ -873,6 +873,8 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
     let order = if prj.pages.iter().any(mine) { block_groups(prj, an, &b) } else { Vec::new() };
     let rank = |p: &Page| key_of(p).map(|(g, first)| (g.map_or(0, |g| order.iter().position(|o| *o == g).unwrap_or(order.len())), first));
     let first_page = (0..prj.pages.len()).filter(|&i| mine(&prj.pages[i])).min_by_key(|&i| (rank(&prj.pages[i]), i));
+    // New pages look like the first one.
+    let look = first_page.map(|i| (prj.pages[i].frame.clone(), prj.pages[i].title_block.clone())).unwrap_or_default();
     let section = match sections::get(prj, b.section) {
         Some(s) => Some(s.id),
         None => first_page.map(|i| sections::of_page(prj, i)),
@@ -926,11 +928,14 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
                 None => crate::ops::next_page_name(prj, at),
             },
         };
-        let description = describe(&key.0);
+        // The page before it with the same rows says what they are, also in the words of the user.
+        let same = before.filter(|&i| prj.pages[i].report.as_ref().is_some_and(|r| r.group == key.0));
+        let description = same.map_or_else(|| describe(&key.0), |i| prj.pages[i].description.clone());
         let id = prj.new_id();
         let mut page = Page::new(id, &name, &description, PageKind::Report(b.kind));
         page.function = b.function.clone();
         page.location = b.location.clone();
+        (page.frame, page.title_block) = look.clone();
         page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: page_groups(&b, &key.0).to_string(), ..Default::default() });
         let i = crate::ops::insert_page(prj, at, page);
         prj.page_number_given(i);

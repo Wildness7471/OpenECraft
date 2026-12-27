@@ -586,6 +586,24 @@ fn a_report_is_not_kept_from_an_interim_routing() {
     assert_eq!(output, wanted);
 }
 
+#[test]
+fn continued_pages_look_like_the_first() {
+    let mut prj = demo_project();
+    let pi = report_page(&mut prj, ReportKind::ConnectionList);
+    let page = &mut prj.pages[pi];
+    (page.description, page.frame, page.title_block) = ("Bağlantı listesi".into(), "A3 own".into(), "Own block".into());
+    page.report.get_or_insert_with(Default::default).scheme = "Short".into();
+    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::ConnectionList.into(), form: ReportForm { rows: 3, ..Default::default() } });
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let name = continue_page(&mut prj, &an, pi, false).unwrap();
+    let pages = report_pages(&prj, Some(&name));
+    assert!(pages.len() > 1);
+    for i in pages {
+        let page = &prj.pages[i];
+        assert_eq!((page.description.as_str(), page.frame.as_str(), page.title_block.as_str()), ("Bağlantı listesi", "A3 own", "Own block"), "{}", page.name);
+    }
+}
+
 /// A device list of two rows per page for each name, generated.
 fn short_lists(names: &[&str]) -> Project {
     let mut prj = demo_project();

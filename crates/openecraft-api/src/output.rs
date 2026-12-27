@@ -950,8 +950,11 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
         None => Map::new(),
     };
     let charset = args.remove(interchange::CHARSET);
-    if let Some(page) = a.str("page").filter(|_| takes("page")) {
-        args.insert("page".into(), page.into());
+    if let Some(page) = a.str("page") {
+        // An export of several pages takes names and ranges.
+        if let Some(name) = ["page", "pages"].into_iter().find(|n| takes(n)) {
+            args.insert(name.into(), page.into());
+        }
     }
     if let Some(section) = a.str("working_section").filter(|s| !s.trim().is_empty()) {
         if !takes("working_section") {
