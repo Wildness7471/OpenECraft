@@ -359,9 +359,11 @@ fn placed(e: &PlacedProp, r: P) -> PlacedProp {
 }
 
 /// Places a scheme again at a symbol that uses it ([`apply_scheme`]), keeping the texts changed
-/// at the symbol (`local`): they take the place of the scheme's entries of their key.
+/// at the symbol (`local`): they take the place of the scheme's entries of their key. With one of them all texts of its key
+/// stay and are marked, so that none is lost.
 pub fn place_again(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: &str) {
-    let local: Vec<PlacedProp> = s.props.iter().filter(|pp| pp.local).cloned().collect();
+    let kept = |pp: &&PlacedProp| s.props.iter().any(|q| q.local && q.key == pp.key);
+    let local: Vec<PlacedProp> = s.props.iter().filter(kept).map(|pp| PlacedProp { local: true, ..pp.clone() }).collect();
     apply_scheme(symbols, s, scheme, id);
     let mut props: Vec<PlacedProp> = Vec::new();
     for pp in std::mem::take(&mut s.props) {
