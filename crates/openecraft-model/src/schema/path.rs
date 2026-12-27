@@ -269,6 +269,8 @@ pub enum Node {
     /// The channel `channel` (a position in the channels of the symbol) of the PLC module with this id, whose symbol has all of
     /// them, with the few of [`CHANNEL_PROPERTIES`].
     Channel { symbol: u64, channel: usize },
+    /// The card of a PLC station with this device tag, with the few of [`CARD_PROPERTIES`].
+    Card { device: String },
 }
 
 impl Node {
@@ -276,7 +278,7 @@ impl Node {
     pub fn object(&self, prj: &Project) -> Option<Object> {
         match self {
             Node::Object(o) => Some(o.clone()),
-            Node::Pin { .. } | Node::Channel { .. } => None,
+            Node::Pin { .. } | Node::Channel { .. } | Node::Card { .. } => None,
             Node::PartReference { device, index } => {
                 let number = prj.devices.get(device).and_then(|d| d.parts.get(*index)).map(|r| r.number.clone());
                 Some(Object::Part(number.unwrap_or_default()))
@@ -299,9 +301,10 @@ pub struct Hopped {
 /// the other ends of its wires, through junctions), what its signal leads to (`signal_target`: the same, but
 /// through terminals, plugs and interruption points, also on other pages), the parts of a device or of the device of
 /// a function, one per part reference (`device_parts`), the channels of a PLC module whose symbol
-/// has all of them (`channels`), the function of a connection point
+/// has all of them (`channels`), the cards of the station a CPU or bus coupler heads, in the order of
+/// their racks, or at a card the head of its station (`station_cards`), the function of a connection point
 /// (`function`), the page of a function (`page`) and the project (`project`).
-pub const HOPS: &[&str] = &["part", "device", "device_functions", "connection_points", "target", "signal_target", "device_parts", "channels", "function", "page", "project"];
+pub const HOPS: &[&str] = &["part", "device", "device_functions", "connection_points", "target", "signal_target", "device_parts", "channels", "station_cards", "function", "page", "project"];
 
 /// The properties a connection point has: its designation, its number (the position of its
 /// pin), its kind (`PE`, `N` or `L` by its designation, empty for any other), its stable id
@@ -317,19 +320,23 @@ pub const REFERENCE_PROPERTIES: &[&str] = &["quantity"];
 /// the values entered at it.
 pub const CHANNEL_PROPERTIES: &[&str] = &["name", "number", "kind", "address", "symbol", "comment", "data_type"];
 
+/// What a card of a PLC station has: the number of its rack, its slot and its description.
+pub const CARD_PROPERTIES: &[&str] = &["rack", "slot", "description"];
+
 /// Whether `name` is read at the elements of the set `hop` themselves, where no definition of the schema stands for it.
 pub fn is_element_property(hop: &str, name: &str) -> bool {
     match hop {
         "connection_points" => PIN_PROPERTIES.contains(&name) || crate::points::kind(name).is_some(),
         "device_parts" => REFERENCE_PROPERTIES.contains(&name),
         "channels" => CHANNEL_PROPERTIES.contains(&name),
+        "station_cards" => CARD_PROPERTIES.contains(&name),
         _ => false,
     }
 }
 
 /// The relations that lead to a set. `device_functions` is not called `functions`: that is
 /// the built-in property `device.functions` (the number of functions), which stays what it is.
-pub const SET_HOPS: &[&str] = &["device_functions", "connection_points", "target", "signal_target", "device_parts", "channels"];
+pub const SET_HOPS: &[&str] = &["device_functions", "connection_points", "target", "signal_target", "device_parts", "channels", "station_cards"];
 
 /// The classes of the objects a hop leads to (none for a connection point).
 pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
@@ -340,7 +347,7 @@ pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
         "device_functions" | "function" | "target" | "signal_target" => vec![Function, Terminal, PlcPoint, Part],
         "page" => vec![Page],
         "project" => vec![Project],
-        "connection_points" | "channels" => Vec::new(),
+        "connection_points" | "channels" | "station_cards" => Vec::new(),
         _ => return None,
     })
 }
@@ -544,6 +551,25 @@ fn channels_of(prj: &Project, tag: &str, only: Option<u64>) -> Vec<Node> {
     placed.into_iter().map(|(pi, si, channel)| (prj.pages[pi].symbols[si].id, channel)).filter(|(id, _)| only.is_none_or(|o| o == *id)).map(|(symbol, channel)| Node::Channel { symbol, channel }).collect()
 }
 
+/// The cards of the station the device `tag` heads, at a card the head of its station.
+fn cards_of(prj: &Project, tag: &str) -> Vec<Node> {
+    prj.station_modules(tag).into_iter().map(|t| Node::Card { device: t.to_string() }).collect()
+}
+
+/// A property of a card of a station ([`CARD_PROPERTIES`]).
+fn card_value(prj: &Project, tag: &str, name: &str) -> Option<PropValue> {
+    if !CARD_PROPERTIES.contains(&name) {
+        return None;
+    }
+    // The head of a station may have no card of its own.
+    let Some(card) = prj.plc_cards.get(tag) else { return Some(PropValue::None) };
+    Some(PropValue::Text(match name {
+        "rack" => prj.plc.card_rack(card).to_string(),
+        "slot" => card.slot.clone(),
+        _ => card.description.clone(),
+    }))
+}
+
 /// A property of a channel ([`CHANNEL_PROPERTIES`]).
 fn channel_value(prj: &Project, symbol: u64, channel: usize, name: &str) -> Option<PropValue> {
     use crate::model::plc_hw::bindings;
@@ -584,6 +610,8 @@ pub fn hop(prj: &Project, node: &Node, name: &str) -> Option<Hopped> {
         },
         (Node::Object(Object::Function(id)), "connection_points") => many(pins_of(prj, *id)),
         (Node::Object(Object::Device(tag)), "device_parts") => many(parts_of(prj, tag)),
+        (Node::Object(Object::Device(tag)), "station_cards") => many(cards_of(prj, tag)),
+        (Node::Object(Object::Function(id)), "station_cards") => many(properties::find_symbol(prj, *id).map(|(_, s)| cards_of(prj, &s.tag)).unwrap_or_default()),
         (Node::Object(Object::Device(tag)), "channels") => many(channels_of(prj, tag, None)),
         (Node::Object(Object::Function(id)), "channels") => many(properties::find_symbol(prj, *id).map(|(_, s)| channels_of(prj, &s.tag, Some(*id))).unwrap_or_default()),
         (Node::Object(Object::Function(id)), "device_parts") => many(properties::find_symbol(prj, *id).map(|(_, s)| parts_of(prj, &s.tag)).unwrap_or_default()),
@@ -600,6 +628,11 @@ pub fn hop(prj: &Project, node: &Node, name: &str) -> Option<Hopped> {
         (Node::Pin { symbol, .. } | Node::Channel { symbol, .. }, "function") => one(Node::Object(Object::Function(*symbol))),
         (Node::Pin { symbol, .. } | Node::Channel { symbol, .. }, "device") => one(Node::Object(Hop::Device.apply(prj, &Object::Function(*symbol)))),
         (Node::Pin { symbol, .. } | Node::Channel { symbol, .. }, "page") => Some(Hopped { nodes: page_of(prj, *symbol), set: false }),
+        (Node::Card { device }, "device") => one(Node::Object(Object::Device(device.clone()))),
+        (Node::Card { device }, "function" | "page") => {
+            let drawn = function_symbols(prj, device).into_iter().next();
+            if name == "function" { Some(Hopped { nodes: drawn.into_iter().collect(), set: false }) } else { hop(prj, &Node::Object(Object::Device(device.clone())), name) }
+        }
         (Node::Pin { symbol, pin }, "target") => many(targets(prj, *symbol, *pin)),
         (Node::Pin { symbol, pin }, "signal_target") => many(signal_targets(prj, *symbol, *pin)),
         _ => None,
@@ -612,6 +645,7 @@ pub fn element_value(prj: &Project, node: &Node, name: &str) -> Option<PropValue
         Node::Object(_) => None,
         Node::Pin { symbol, pin } => pin_value(prj, *symbol, *pin, name),
         Node::Channel { symbol, channel } => channel_value(prj, *symbol, *channel, name),
+        Node::Card { device } => card_value(prj, device, name),
         Node::PartReference { device, index } if name == "quantity" => {
             prj.devices.get(device).and_then(|d| d.parts.get(*index)).map(|r| PropValue::Int(i64::from(r.quantity())))
         }
@@ -663,6 +697,7 @@ pub fn node_reference(prj: &Project, node: &Node) -> String {
         Node::Pin { symbol, pin } => format!("pin:{symbol}:{pin}"),
         Node::PartReference { device, index } => format!("part_reference:{index}:{device}"),
         Node::Channel { symbol, channel } => format!("channel:{symbol}:{channel}"),
+        Node::Card { device } => format!("station_card:{device}"),
     }
 }
 

@@ -247,6 +247,38 @@ fn all_entries_are_placed_at_once_and_again_only_what_is_missing() {
     assert_eq!(props::lists_at(&prj, pi, &s).len(), 1);
 }
 
+/// A CPU `-A1` whose station has two racks: `-A3` and `-A2` on the first, `-A4`, which is drawn nowhere, on the second.
+fn racks() -> Project {
+    use openecraft_core::model::{plc_hw::{Rack, Station}, PlcCard, SymbolInst};
+    let mut prj = Project::default();
+    for (id, tag) in [(1010, "-A1"), (1012, "-A2"), (1013, "-A3")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: tag.into(), pos: openecraft_core::geom::p(id as f32 / 10.0, 80.0), ..Default::default() });
+    }
+    let rack = |id, number: &str| Rack { id, number: number.into(), ..Default::default() };
+    prj.plc.stations.push(Station { id: 50, name: "PLC1".into(), tag: "-A1".into(), racks: vec![rack(61, "0"), rack(60, "1")], ..Default::default() });
+    for (tag, rack, slot, description) in [("-A2", 61, "10", "DI 8"), ("-A3", 61, "9", "DO 8"), ("-A4", 60, "1", "AI 4")] {
+        prj.plc_cards.insert(tag.into(), PlcCard { station: 50, rack, slot: slot.into(), description: description.into(), ..Default::default() });
+    }
+    prj
+}
+
+#[test]
+fn a_cpu_lists_the_cards_of_its_station() {
+    let mut prj = racks();
+    define(&mut prj, list("user.cards", ObjectClass::Device, "each c in station_cards\nrack: c.rack\nslot: c.slot\ncard: link(c.device.tag, c)\ntext: c.description")).unwrap();
+    let cpu = Object::Device("-A1".into());
+    let d = properties::def(&prj, "user.cards").unwrap();
+    assert_eq!(lists::entries(&prj, &cpu, d).unwrap().len(), 3);
+    let row = |n: usize| ["rack", "slot", "card", "text"].map(|part| get(&prj, &cpu, &format!("user.cards[{n}].{part}")));
+    assert_eq!([row(1), row(2), row(3)], [["0", "9", "-A3", "DO 8"], ["0", "10", "-A2", "DI 8"], ["1", "1", "-A4", "AI 4"]]);
+    assert!(block_format::parts(&prj, &cpu, "user.cards[1].card").is_some_and(|r| !r.is_empty()));
+    let text = |o: &Object, f: &str| block_format::evaluate_text(&prj, o, f).unwrap().value.text();
+    assert_eq!(text(&Object::Function(1010), "count(station_cards)"), "3");
+    assert_eq!(text(&cpu, "station_cards[slot = \"10\"].device.tag"), "-A2");
+    assert_eq!(text(&Object::Device("-A2".into()), "station_cards.device.tag"), "-A1", "a card leads to the head of its station");
+    assert_eq!(text(&Object::Device("-X1".into()), "count(station_cards)"), "0");
+}
+
 #[test]
 fn a_position_is_as_short_as_a_cross_reference_on_the_page_that_shows_it() {
     let (mut prj, a1) = with_io();

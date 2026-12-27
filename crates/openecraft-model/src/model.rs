@@ -81,6 +81,7 @@ pub mod grid;
 pub mod integration;
 pub mod field;
 pub mod plc_hw;
+mod station_cards;
 pub mod devdesc;
 pub mod symlib;
 pub mod forms;

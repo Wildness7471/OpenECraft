@@ -436,7 +436,7 @@ fn key(v: &Value) -> String {
 fn element_place(prj: &Project, element: &Node) -> Target {
     match element {
         Node::Pin { symbol: id, .. } | Node::Channel { symbol: id, .. } | Node::Object(Object::Function(id)) => find_symbol(prj, *id).map(|(page, s)| (page, s.id)),
-        Node::Object(Object::Device(tag)) => device_place(prj, tag),
+        Node::Object(Object::Device(tag)) | Node::Card { device: tag } => device_place(prj, tag),
         Node::Object(Object::Page(id)) => prj.pages.iter().position(|p| p.id == *id).map(|i| (i, 0)),
         Node::Object(_) | Node::PartReference { .. } => None,
     }

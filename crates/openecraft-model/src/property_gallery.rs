@@ -95,6 +95,20 @@ const ENTRIES: &[Entry] = &[
         "each channel in channels\nname:     channel.name\naddress:  channel.address\nsymbol:   channel.symbol\ncomment:  channel.comment",
     ),
     shipped(
+        "plc_card_list",
+        tr_const!("PLC card list"),
+        tr_const!("The cards of the station of a CPU or bus coupler: rack, slot, linked tag, description and linked location of each"),
+        ObjectClass::Device,
+        "each card in station_cards\nrack:         card.rack\nslot:         card.slot\ncard:         link(card.device.tag, card)\ndescription:  coalesce(card.description, card.function.function_text)\nlocation:     link(card.function.short_position, card)",
+    ),
+    shipped(
+        "plc_card_cpu",
+        tr_const!("CPU of the card"),
+        tr_const!("The CPU or bus coupler of the station a PLC card is in, with its linked location"),
+        ObjectClass::Function,
+        "\"CPU  \" & link(station_cards.device.tag & \"  \" & station_cards.function.short_position, station_cards)",
+    ),
+    shipped(
         "device_function_list",
         tr_const!("Functions of a device"),
         tr_const!("Each function of a device, such as the contacts of a relay, with its connection points and linked location"),

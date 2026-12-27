@@ -239,6 +239,10 @@ or no format can give it.
 The channels of a PLC module whose symbol has all of them are the set `channels`, with `name`, `number`, `kind`
 (`input`, `output`), `address`, `symbol`, `comment` and `data_type`; a free channel keeps its place in it.
 
+The cards of a PLC station are the set `station_cards` of its CPU or bus coupler, rack by rack in the order of the rack
+tables, with `rack`, `slot` and `description`; `device`, `function` and `page` lead on from each. At a card the set is
+the head of its station.
+
 **Where a format is defined.** In a library, in the project, per function category, on the symbol or on the object
 itself; the most specific one wins, at the levels the property's override field allows. Defining a format once and
 changing it for one object is therefore a normal edit, not a copy of the property. An object can carry several indexed block properties, each with its own
