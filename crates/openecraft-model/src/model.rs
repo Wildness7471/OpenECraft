@@ -2702,6 +2702,9 @@ pub struct StripData {
     /// of the strip carry one number (`wirenum::units`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub same_number: bool,
+    /// The lower side of the terminals is the external one in the reports instead of the upper side.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub external_below: bool,
 }
 
 /// Rank of designation `label` in the manual order `order` of a strip or a plug: a listed

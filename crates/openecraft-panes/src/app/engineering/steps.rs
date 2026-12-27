@@ -65,6 +65,8 @@ pub enum Step {
     PeRail { strip: String, on: bool },
     /// The wires on both sides of a terminal get one wire number (feed-through terminals), or not.
     SameNumber { strip: String, on: bool },
+    /// The external side of the terminals is the lower one, or the upper one.
+    ExternalBelow { strip: String, on: bool },
     JumperKind { strip: String, jumper: u32, kind: JumperKind },
     RenumberJumpers(String),
     /// A terminal (by its designation) moved before another one (none: to the end).
@@ -275,6 +277,10 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
         Step::SameNumber { strip, on } => {
             terminals(plugins)?;
             run_named(session, plugins, "set_strip", json!({ "strip": strip, "same_number": on })).map(|_| None)
+        }
+        Step::ExternalBelow { strip, on } => {
+            terminals(plugins)?;
+            run_named(session, plugins, "set_strip", json!({ "strip": strip, "external_side": if on { "bottom" } else { "top" } })).map(|_| None)
         }
         Step::JumperKind { strip, jumper, kind } => {
             terminals(plugins)?;

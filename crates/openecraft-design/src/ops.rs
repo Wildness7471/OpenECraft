@@ -1476,6 +1476,7 @@ fn paste_strip(prj: &mut Project, tag: &str, data: &StripData, ids: impl Fn(u64)
     if new {
         strip.spares = data.spares;
         strip.manual_accessories = data.manual_accessories;
+        strip.external_below = data.external_below;
     }
     // A jumper begun on one terminal is shown by its place in the strip, not the number of the clip.
     strip.links.extend(crate::model::jumper_links::remapped(&data.links, ids).into_iter().map(|l| crate::model::JumperLink { number: 0, ..l }));

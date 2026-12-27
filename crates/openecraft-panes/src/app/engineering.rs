@@ -695,6 +695,15 @@ pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut Engineerin
                 {
                     out.steps.push(Step::SameNumber { strip: strip.clone(), on: same });
                 }
+                let mut below = data.external_below;
+                if ui
+                    .add_enabled(commands, egui::Checkbox::new(&mut below, tr("External side at the bottom")))
+                    .on_hover_text(tr("The lower side of the terminals is the external one in the terminal diagram and the terminal connections, e.g. for a strip between the devices above and the field below"))
+                    .on_disabled_hover_text(&off)
+                    .changed()
+                {
+                    out.steps.push(Step::ExternalBelow { strip: strip.clone(), on: below });
+                }
             });
         });
         openecraft_ui::ui_kit::card(ui, |ui| {

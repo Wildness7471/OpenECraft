@@ -55,6 +55,8 @@ fn the_strip_clicks_run_the_commands_of_the_terminal_strips() {
     assert_eq!(session.prj.strips["-X1"].pe_rail, !rail);
     one_step(&mut session, "set_strip", |s| step(s, Step::SameNumber { strip: "-X1".into(), on: true })).unwrap();
     assert!(session.prj.strips["-X1"].same_number);
+    one_step(&mut session, "set_strip", |s| step(s, Step::ExternalBelow { strip: "-X1".into(), on: true })).unwrap();
+    assert!(session.prj.strips["-X1"].external_below);
     for key in ["1", "2"] {
         strips::set_jumper(&mut session.prj.test_edit(), "-X1", key, 3);
     }
