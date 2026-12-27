@@ -584,7 +584,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("settings", &["history", "model", "properties", "representation", "text_height"]),
     ("text_sizes", &["forms", "model", "options", "settings", "symbols", "text_height"]),
     ("block_format", &["format_lang", "model", "properties", "schema"]),
-    ("schema", &["block_format", "model", "points", "properties", "units"]),
+    // symbols: what a signal passes through (`signal_target`, #1813)
+    ("schema", &["block_format", "model", "points", "properties", "symbols", "units"]),
     ("property_gallery", &["block_format", "format_lang", "model", "properties", "schema"]),
     // block_format, format_lang, placements, text_height: the parts of a property text, where they are drawn and
     // where their links lead (`props::parts`, #1813)
