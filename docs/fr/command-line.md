@@ -37,8 +37,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   leurs identifiants cachés est une étape d'annulation à part : `undo` juste après `save_project` n'annule que ces identifiants. Une archive donnée
   comme `--project` reste inchangée : enregistrez le projet comme fichier de projet
   (`save_project --path <file>.oec`) ou convertissez l'archive (`convert_project`).
-- **Lots :** `batch` exécute des commandes des plugins l'une après l'autre comme une seule
-  modification, données comme `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'` :
+- **Lots :** `batch` exécute des commandes des plugins, `add_page` et `set_project_info` (sans fichier
+  de logo) l'une après l'autre comme une seule modification, données dans un fichier JSON avec
+  `--script` ou comme `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'` :
   une seule étape d'annulation, et ce qui suit une modification (les pages de rapport qui suivent le
   projet, les fichiers d'un dossier de projet, dans l'éditeur l'analyse et le dessin) suit une fois,
   après la dernière commande. Si une commande échoue, tout le lot est annulé et l'erreur indique

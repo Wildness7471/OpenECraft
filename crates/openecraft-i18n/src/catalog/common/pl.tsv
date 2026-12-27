@@ -889,6 +889,7 @@ Texts	Teksty
 The PLC plugin is switched off	Wtyczka PLC jest wyłączona
 The change could not be made an undo step and was not made	Zmiana nie mogła zostać krokiem cofania i nie została wykonana
 The changes are listed as files only: {}	Zmiany są wymienione tylko jako pliki: {}
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Polecenia w kolejności: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The doors shown closed (otherwise they are left out and the inside shows)	Drzwi pokazane jako zamknięte (w przeciwnym razie są pomijane i widać wnętrze)
 The first {} of {} rows	Pierwsze {} z {} wierszy
 The freestanding PV array {} stands outside the plot boundary	Naziemne pole PV {} stoi poza granicą działki

@@ -37,7 +37,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   identificadores ocultos es un paso para deshacer propio: `undo` justo después de `save_project` solo revierte esos identificadores. Un archivo comprimido
   indicado como `--project` no se modifica: guarde el proyecto como archivo de proyecto
   (`save_project --path <file>.oec`) o convierta el archivo comprimido (`convert_project`).
-- **Lotes:** `batch` ejecuta comandos de los plugins uno tras otro como un solo cambio, dados
+- **Lotes:** `batch` ejecuta comandos de los plugins, `add_page` y `set_project_info` (sin archivo de
+  logotipo) uno tras otro como un solo cambio, dados en un archivo JSON con `--script` o
   como `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: un solo paso de deshacer,
   y lo que sigue a un cambio (las páginas de informe que siguen al proyecto, los archivos de una
   carpeta de proyecto, en el editor el análisis y el dibujo) sigue una vez, tras el último comando.

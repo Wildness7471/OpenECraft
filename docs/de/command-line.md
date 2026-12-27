@@ -38,7 +38,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--project` angegebenes Archiv bleibt unverändert: Speichern Sie das Projekt als
   Projektdatei (`save_project --path <file>.oec`) oder wandeln Sie das Archiv um
   (`convert_project`).
-- **Stapel:** `batch` führt Befehle der Plugins nacheinander als eine Änderung aus, angegeben
+- **Stapel:** `batch` führt Befehle der Plugins, `add_page` und `set_project_info` (ohne Logodatei)
+  nacheinander als eine Änderung aus, angegeben in einer JSON-Datei mit `--script` oder
   als `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: ein Rückgängig-Schritt,
   und was einer Änderung folgt (Auswertungsseiten, die dem Projekt folgen, die Dateien eines
   Projektordners, im Editor die Auswertung und die Zeichnung), folgt einmal, nach dem letzten

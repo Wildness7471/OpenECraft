@@ -37,7 +37,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   an undo step of its own: `undo` right after `save_project` takes back only those ids. An archive given as `--project` stays
   unchanged: save the project as a project file (`save_project --path <file>.oec`) or
   convert the archive (`convert_project`).
-- **Batches:** `batch` runs commands of the plugins one after another as one change, given
+- **Batches:** `batch` runs commands of the plugins, `add_page` and `set_project_info` (without
+  a logo file) one after another as one change, given in a JSON file with `--script` or
   as `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: one undo step, and what
   follows a change (report pages that follow the project, the files of a project folder, in
   the editor the analysis and the drawing) follows once, after the last command. When a
