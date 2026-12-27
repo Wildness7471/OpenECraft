@@ -159,6 +159,7 @@ A number once given is not given again	Kerran annettua numeroa ei anneta uudelle
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Numeroitu osio, joka sisältää sivuja kuin kansio; sivujen nimet alkavat sen numerolla (2.3.1)
 A page for every level that has none yet	Sivu jokaiselle kerrokselle, jolla ei vielä ole sivua
 A page with the installation plan of this level for printing and the PDF export	Sivu, jolla on tämän kerroksen asennussuunnitelma tulostusta ja PDF-vientiä varten
+A page without rows while no group has any	Sivu ilman rivejä, kun missään ryhmässä ei ole rivejä
 A picture kept in the form, e.g. the company logo	Lomakkeeseen tallennettu kuva, esim. yrityksen logo
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profiili yhdistää neutraalit kentät tietyn järjestelmän sarakkeiden nimiin (esim. MATNR ERP-numerolle SAP:ssa). Ilman määritystä tunnistetaan yleiset englannin- ja saksankieliset nimet.
 A profile needs a name that no other profile has	Profiililla on oltava nimi, jota millään toisella profiililla ei ole
@@ -4558,6 +4559,7 @@ Withdraw	Peru
 Without a reference point the plant is measured from its origin, north towards the rear.	Ilman vertailupistettä laitos mitataan origostaan, pohjoinen taaksepäin.
 Without approvers a new revision is released directly.	Ilman hyväksyjiä uusi revisio vapautetaan suoraan.
 Without bus system	Ilman väyläjärjestelmää
+Without it, a report with no rows has no page. A block without groups always has one.	Ilman sitä raportilla, jossa ei ole rivejä, ei ole sivua. Lohkolla ilman ryhmiä on aina sivu.
 Without picture	Ilman kuvaa
 Without power loss data: {}	Ilman häviötehotietoja: {}
 Without them the values stay in the project but the properties are not defined. The setting is under Settings > Further project settings.	Ilman niitä arvot säilyvät projektissa, mutta ominaisuuksia ei ole määritetty. Asetus löytyy kohdasta Asetukset > Muut projektin asetukset.

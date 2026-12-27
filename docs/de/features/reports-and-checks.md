@@ -147,7 +147,10 @@ veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
 (`set_report_block name= frozen=true`) hält die Seiten eines Blocks fest, wie sie jetzt sind:
 Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
 wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
-Seiten nicht folgen können.
+Seiten nicht folgen können. Mit Seiten für jede Gruppe hat ein Bericht ohne Zeilen keine Seite,
+außer der Block behält eine (*Eine Seite ohne Zeilen, solange keine Gruppe welche hat*,
+`set_report_block name= empty_page=true`): Diese Seite behält Identität, Namen und Platz, wenn die
+erste Gruppe kommt und wenn die letzte entfällt; nur ihre Beschreibung wird jedes Mal neu geschrieben.
 
 ## Formulare
 

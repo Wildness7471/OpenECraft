@@ -102,6 +102,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	Нова версія показується в рядку стану; Встановити оновлення завантажує та встановлює її.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Нумерований розділ, що містить сторінки як тека; імена сторінок починаються з його номера (2.3.1)
 A page for every level that has none yet	Сторінка для кожного рівня, який її ще не має
+A page without rows while no group has any	Сторінка без рядків, поки в жодній групі їх немає
 A picture kept in the form, e.g. the company logo	Зображення, збережене у формі, наприклад логотип компанії
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Профіль зіставляє нейтральні поля з назвами стовпців певної системи (напр. MATNR для номера ERP у SAP). Без зіставлення розпізнаються поширені англійські та німецькі назви.
 A profile needs a name that no other profile has	Профілю потрібна назва, якої немає в жодного іншого профілю
@@ -3537,6 +3538,7 @@ Withdraw	Відкликати
 Without a reference point the plant is measured from its origin, north towards the rear.	Без опорної точки установка вимірюється від початку координат, північ — назад.
 Without approvers a new revision is released directly.	Без погоджувачів нова ревізія затверджується одразу.
 Without bus system	Без шинної системи
+Without it, a report with no rows has no page. A block without groups always has one.	Без неї звіт без рядків не має сторінки. Блок без груп завжди має одну.
 Without picture	Без зображення
 Without power loss data: {}	Без даних про втрати потужності: {}
 Work area	Робоча область

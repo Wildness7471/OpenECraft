@@ -144,7 +144,11 @@ pages dessinent les lignes dans leur état actuel même quand le bloc est périm
 sauts de page sont les anciens. *Figé* (`set_report_block name= frozen=true`) garde les pages
 d'un bloc telles qu'elles sont maintenant : elles ne changent plus avec le projet et aucune
 commande ne les génère à nouveau, jusqu'à ce que le bloc soit libéré. Un bloc qui suit le
-projet n'est périmé que si ses pages ne peuvent pas suivre.
+projet n'est périmé que si ses pages ne peuvent pas suivre. Avec des pages pour chaque groupe, un
+rapport sans lignes n'a pas de page, sauf si le bloc en garde une (*Une page sans lignes tant
+qu'aucun groupe n'en a*, `set_report_block name= empty_page=true`) : cette page garde son identité,
+son nom et sa place quand le premier groupe arrive et quand le dernier disparaît ; seule sa
+description est écrite à nouveau chaque fois.
 
 ## Formulaires
 

@@ -103,6 +103,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	Az új verzió megjelenik az állapotsorban; a Frissítés telepítése letölti és telepíti.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Számozott szakasz, amely mappaként tartalmazza az oldalakat; az oldalnevek a számával kezdődnek (2.3.1)
 A page for every level that has none yet	Egy oldal minden olyan szinthez, amelynek még nincs
+A page without rows while no group has any	Egy oldal sorok nélkül, amíg egyik csoportnak sincs sora
 A picture kept in the form, e.g. the company logo	Az űrlapban tárolt kép, pl. a cég logója
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	A profil a semleges mezőket egy adott rendszer oszlopneveihez rendeli (pl. MATNR az ERP-számhoz SAP-ban). Hozzárendelés nélkül a szokásos angol és német nevek felismerésre kerülnek.
 A profile needs a name that no other profile has	A profilnak olyan névre van szüksége, amilyen más profilnak nincs
@@ -3543,6 +3544,7 @@ Withdraw	Visszavonás
 Without a reference point the plant is measured from its origin, north towards the rear.	Referenciapont nélkül a létesítményt az origójától mérik, észak hátrafelé.
 Without approvers a new revision is released directly.	Jóváhagyók nélkül az új revízió közvetlenül kiadásra kerül.
 Without bus system	Buszrendszer nélkül
+Without it, a report with no rows has no page. A block without groups always has one.	Enélkül a sorok nélküli jelentésnek nincs oldala. A csoportok nélküli blokknak mindig van.
 Without picture	Kép nélkül
 Without power loss data: {}	Veszteségi teljesítmény adata nélkül: {}
 Work area	Munkaterület

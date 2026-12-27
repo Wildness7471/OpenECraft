@@ -3109,21 +3109,22 @@ impl Session {
     /// edit is pending, otherwise kept open for the commit of that edit.
     fn follow_report_blocks(&mut self) {
         // Read first: the project is copied only when a block gets pages, not after every edit (roadmap 1.2).
-        if !openecraft_core::report_blocks::outdated(&self.prj, &self.analysis) {
+        let open = !self.prj.open.is_empty() || self.prj.writes() != self.committed_writes;
+        if !openecraft_core::report_blocks::outdated_beside(&self.prj, &self.analysis, open) {
             return;
         }
         openecraft_core::engine::stats::cloned_project();
         let mut next = Project::clone(&self.prj);
         // A write is counted only for pages added or removed: one that changes nothing would hold back
         // the checks in a worker until a commit ([`Session::check_request`]).
-        if openecraft_core::report_blocks::follow(&mut next, &self.analysis) == 0 {
+        if openecraft_core::report_blocks::follow_beside(&mut next, &self.analysis, open) == 0 {
             return;
         }
         let ops: Vec<Op> = openecraft_core::engine::diff(&self.prj, &next).into_iter().map(Op::Typed).collect();
         if ops.is_empty() {
             return;
         }
-        if !self.prj.open.is_empty() || self.prj.writes() != self.committed_writes {
+        if open {
             _ = self.apply_ops(ops);
             return;
         }

@@ -65,6 +65,7 @@ impl Plugin for ReportBlocks {
                 optional("kind", Kind::Str, tr_const!("Report, e.g. terminal_diagram, terminal_lineup, cable_connections (required for a new block)")),
                 optional("scheme", Kind::Str, tr_const!("Report scheme; empty: the form of the report")),
                 optional("per_group", Kind::Bool, tr_const!("New pages for every value of the group column (default true)")),
+                optional("empty_page", Kind::Bool, tr_const!("With pages for every group: one page without rows while no group has any (default false)")),
                 optional("groups", Kind::Str, tr_const!("Groups to generate, wildcards allowed (-X*, -W1); empty: all")),
                 optional("function", Kind::Str, tr_const!("Function (=) of the generated pages")),
                 optional("location", Kind::Str, tr_const!("Location (+) of the generated pages")),
@@ -326,6 +327,7 @@ pub fn block_json(prj: &openecraft_core::model::Project, b: &ReportBlock) -> Val
         "kind": b.kind.as_str(),
         "scheme": b.scheme,
         "per_group": b.per_group,
+        "empty_page": b.empty_page,
         "groups": b.groups,
         "function": b.function,
         "location": b.location,
@@ -381,6 +383,9 @@ fn set_report_block(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value,
         }
         if a.value("per_group").is_some() {
             b.per_group = a.flag("per_group");
+        }
+        if a.value("empty_page").is_some() {
+            b.empty_page = a.flag("empty_page");
         }
         for (field, value) in [("groups", &mut b.groups), ("function", &mut b.function), ("location", &mut b.location)] {
             if let Some(v) = a.str(field) {

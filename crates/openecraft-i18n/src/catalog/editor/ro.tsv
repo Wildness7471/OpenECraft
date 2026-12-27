@@ -102,6 +102,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	O versiune nouă apare în bara de stare; Instalează actualizarea o descarcă și o instalează.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	O secțiune numerotată care conține pagini ca un director; numele paginilor încep cu numărul ei (2.3.1)
 A page for every level that has none yet	O pagină pentru fiecare nivel care nu are încă una
+A page without rows while no group has any	O pagină fără rânduri cât timp nicio grupă nu are
 A picture kept in the form, e.g. the company logo	O imagine păstrată în formular, de ex. sigla firmei
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Un profil mapează câmpurile neutre la numele de coloane ale unui anumit sistem (de ex. MATNR pentru numărul ERP în SAP). Fără mapare, sunt recunoscute numele uzuale în engleză și germană.
 A profile needs a name that no other profile has	Un profil are nevoie de un nume pe care nu îl are niciun alt profil
@@ -3537,6 +3538,7 @@ Withdraw	Retragere
 Without a reference point the plant is measured from its origin, north towards the rear.	Fără punct de referință, instalația se măsoară din origine, nordul spre spate.
 Without approvers a new revision is released directly.	Fără avizatori, o revizie nouă este aprobată direct.
 Without bus system	Fără sistem de magistrală
+Without it, a report with no rows has no page. A block without groups always has one.	Fără ea, un raport fără rânduri nu are pagină. Un bloc fără grupe are întotdeauna una.
 Without picture	Fără imagine
 Without power loss data: {}	Fără date de putere disipată: {}
 Work area	Zonă de lucru

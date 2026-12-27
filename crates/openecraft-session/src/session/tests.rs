@@ -1941,6 +1941,42 @@ fn the_table_of_a_plugin_on_the_page_shown_is_made_beside_the_window() {
     assert!(!calls.is_empty() && calls.iter().all(|(t, _)| *t != here), "{calls:?}");
 }
 
+/// The groups of an empty page are typed while the analysis of the edit before is built.
+#[test]
+fn an_analysis_that_ends_while_groups_are_typed_leaves_them() {
+    use openecraft_core::report_blocks::{generate_all_with, ReportBlock};
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Slow(Calls::default()), openecraft_api::Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let kind = ReportId::new("slow_names");
+    prj.report_blocks.push(ReportBlock { name: "Names".into(), kind, auto: true, empty_page: true, groups: "-Y*".into(), ..Default::default() });
+    let reports = plugins.reports_of(&prj);
+    assert_eq!(generate_all_with(&mut prj, reports), Ok(1));
+    let mut s = Session::new(prj, None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let page = s.prj.pages.iter().position(|p| p.kind == PageKind::Report(kind)).unwrap();
+    let groups = |s: &Session| s.prj.pages[page].report.as_ref().unwrap().groups.clone();
+    let (runner, queue) = queued();
+    s.set_runner(Some(runner));
+    s.threaded = false;
+    rename(&mut s, "Edited");
+    s.refresh(&plugins, false);
+    assert!(!s.analysis_current(), "it is being built");
+    let mut next = Project::clone(&s.prj);
+    next.pages[page].report.as_mut().unwrap().groups = "-Y*, -Z".into();
+    let ops = openecraft_core::engine::diff(&s.prj, &next);
+    s.apply_typed(ops).unwrap();
+    settle(&mut s, &plugins, &queue);
+    assert!(s.analysis_current() && s.has_open_ops());
+    assert_eq!(groups(&s), "-Y*, -Z", "what is typed stays");
+    // Committed without going to the block, the page follows its block again.
+    assert!(s.commit(true));
+    s.refresh(&plugins, false);
+    settle(&mut s, &plugins, &queue);
+    assert_eq!(groups(&s), "-Y*");
+}
+
 #[test]
 fn the_table_of_a_definition_on_the_page_shown_is_made_beside_the_window() {
     use openecraft_core::forms::{ReportColumn, ReportDef};

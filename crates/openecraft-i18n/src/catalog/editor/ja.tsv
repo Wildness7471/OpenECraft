@@ -101,6 +101,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	新しいリリースはステータス バーに表示されます。更新をインストール でダウンロードしてインストールします。
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	フォルダーのようにページを含む番号付きセクション。ページ名はその番号で始まります (2.3.1)
 A page for every level that has none yet	まだページがないレベルごとに 1 ページ
+A page without rows while no group has any	どのグループにも行がない間、行のないページ
 A picture kept in the form, e.g. the company logo	フォームに保存される画像（例: 会社のロゴ）
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	プロファイルは、ニュートラルフィールドを特定のシステムの列名に対応付けます (例: SAP の ERP 番号には MATNR)。マッピングがない場合は、一般的な英語名とドイツ語名が認識されます。
 A profile needs a name that no other profile has	プロファイルには、他のプロファイルにない名前が必要です
@@ -3435,6 +3436,7 @@ Withdraw	取り下げ
 Without a reference point the plant is measured from its origin, north towards the rear.	基準点がない場合、設備は原点から測定され、北は後方です。
 Without approvers a new revision is released directly.	承認者がいない場合、新しいリビジョンは直接リリースされます。
 Without bus system	バスシステムなし
+Without it, a report with no rows has no page. A block without groups always has one.	これがないと、行のないレポートにはページがありません。グループなしのブロックには常に 1 ページあります。
 Without picture	画像がない場合
 Without power loss data: {}	損失電力データなし: {}
 Work area	作業領域

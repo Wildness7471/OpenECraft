@@ -102,6 +102,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	En ny version vises på statuslinjen; Installer opdatering henter og installerer den.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Et nummereret afsnit, der indeholder sider som en mappe; sidenavnene begynder med dets nummer (2.3.1)
 A page for every level that has none yet	En side for hver etage, der endnu ikke har en
+A page without rows while no group has any	En side uden rækker, så længe ingen gruppe har nogen
 A picture kept in the form, e.g. the company logo	Et billede, der gemmes i formularen, f.eks. firmalogoet
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil knytter de neutrale felter til kolonnenavnene i et bestemt system (f.eks. MATNR for ERP-nummeret i SAP). Uden en tilknytning genkendes almindelige engelske og tyske navne.
 A profile needs a name that no other profile has	En profil skal have et navn, som ingen anden profil har
@@ -3538,6 +3539,7 @@ Withdraw	Træk tilbage
 Without a reference point the plant is measured from its origin, north towards the rear.	Uden referencepunkt måles anlægget fra sit origo, nord bagud.
 Without approvers a new revision is released directly.	Uden godkendere frigives en ny revision direkte.
 Without bus system	Uden bussystem
+Without it, a report with no rows has no page. A block without groups always has one.	Uden den har en rapport uden rækker ingen side. En blok uden grupper har altid en.
 Without picture	Uden billede
 Without power loss data: {}	Uden data for effekttab: {}
 Work area	Arbejdsområde

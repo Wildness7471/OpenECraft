@@ -101,6 +101,7 @@ A new release is downloaded in the background and replaces this installation; it
 A new release is shown in the status bar; Install update downloads and installs it.	새 릴리스는 상태 표시줄에 표시됩니다. 업데이트 설치를 누르면 다운로드하여 설치합니다.
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	폴더처럼 페이지를 담는 번호 매긴 구역입니다. 페이지 이름은 그 번호로 시작합니다 (2.3.1)
 A page for every level that has none yet	아직 페이지가 없는 층마다 한 페이지
+A page without rows while no group has any	어느 그룹에도 행이 없는 동안 행 없는 페이지
 A picture kept in the form, e.g. the company logo	양식에 저장되는 이미지(예: 회사 로고)
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	프로필은 중립 필드를 특정 시스템의 열 이름에 매핑합니다(예: SAP에서 ERP 번호의 MATNR). 매핑이 없으면 일반적인 영어 및 독일어 이름이 인식됩니다.
 A profile needs a name that no other profile has	프로필에는 다른 프로필에 없는 이름이 필요합니다
@@ -3431,6 +3432,7 @@ Withdraw	철회
 Without a reference point the plant is measured from its origin, north towards the rear.	기준점이 없으면 설비는 원점에서 측정되며 북쪽은 뒤쪽입니다.
 Without approvers a new revision is released directly.	승인자가 없으면 새 개정이 바로 릴리스됩니다.
 Without bus system	버스 시스템 없음
+Without it, a report with no rows has no page. A block without groups always has one.	이 옵션이 없으면 행이 없는 보고서에는 페이지가 없습니다. 그룹이 없는 블록에는 항상 페이지가 있습니다.
 Without picture	이미지가 없을 때
 Without power loss data: {}	전력 손실 데이터 없음: {}
 Work area	작업 영역

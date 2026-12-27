@@ -598,6 +598,11 @@ fn report_blocks_and_schemes_are_set_and_generated_in_typed_steps_that_undo() {
     let all = step(&p, &both, "generate_report_blocks", json!({}), true, &[]);
     assert_eq!(pages_of(&all, "Cables").len(), 2);
     assert!(!pages_of(&all, "Devices").is_empty());
+    // No group matches: no page, or an empty one where the block asks for it.
+    let none = step(&p, &block, "set_report_block", json!({ "name": "Cables", "groups": "-Z*", "empty_page": true }), true, &[]);
+    assert!(none.report_blocks[0].empty_page && !block.report_blocks[0].empty_page);
+    let empty = step(&p, &none, "generate_report_blocks", json!({ "name": "Cables" }), true, &[]);
+    assert_eq!(pages_of(&empty, "Cables").len(), 1);
     // Another report: its schemes are not those of the one before.
     let changed = step(&p, &block, "set_report_block", json!({ "name": "Cables", "kind": "device_list" }), true, &[]);
     assert_eq!(changed.report_blocks[0].scheme, "");

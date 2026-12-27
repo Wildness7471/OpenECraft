@@ -179,6 +179,9 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                             ui.checkbox(&mut b.per_group, tr("New pages for every group (strip, plug, cable, device …)"));
                             ui.end_row();
                             ui.label("");
+                            ui.add_enabled(b.per_group, egui::Checkbox::new(&mut b.empty_page, tr("A page without rows while no group has any"))).on_hover_text(tr("Without it, a report with no rows has no page. A block without groups always has one."));
+                            ui.end_row();
+                            ui.label("");
                             let mut auto = b.auto;
                             if ui.add_enabled(!b.frozen, egui::Checkbox::new(&mut auto, tr("Follows the project: pages added and removed with the rows"))).changed() {
                                 action = Some(Action::Follow(i, auto));

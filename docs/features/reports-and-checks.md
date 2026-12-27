@@ -129,6 +129,10 @@ while the block is out of date; the page breaks are the old ones. *Frozen*
 (`set_report_block name= frozen=true`) keeps the pages of a block as they are now: they no
 longer change with the project and no command generates them again, until the block is
 unfrozen. A block that follows the project is only out of date when its pages cannot follow.
+With pages for every group, a report without rows has no page, unless the block keeps one
+(*A page without rows while no group has any*, `set_report_block name= empty_page=true`):
+that page keeps its identity, name and place when the first group comes and when the last one
+goes; only its description is written again each time.
 
 ## Forms
 

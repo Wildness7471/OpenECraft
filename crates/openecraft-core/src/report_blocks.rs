@@ -569,7 +569,21 @@ pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock)
         let n = table.rows.iter().filter(|r| r.get(gc) == Some(&g)).count();
         out.extend(chunks(n).map(|f| (Some(g.clone()), f)));
     }
+    if out.is_empty() && block.empty_page {
+        out.push((None, 0));
+    }
     out
+}
+
+/// The groups a page of block `b` for `group` is limited to: a page of all groups shows those the block takes.
+fn page_groups<'a>(b: &'a ReportBlock, group: &Option<String>) -> &'a str {
+    if b.per_group && group.is_some() { "" } else { &b.groups }
+}
+
+/// A page of all groups in block `b` with pages for every group ([`ReportBlock::empty_page`]) is limited to groups the
+/// block no longer takes: neither its place nor its rows tell.
+fn other_groups(prj: &Project, b: &ReportBlock) -> bool {
+    b.per_group && prj.pages.iter().filter_map(|p| p.report.as_ref()).any(|r| r.is_of(&b.name) && r.group.is_none() && r.groups != b.groups)
 }
 
 /// Removes the pages that `mine` selects and returns where they were and their names.
@@ -624,7 +638,7 @@ fn out_of_date(prj: &Project, an: &Analysis, b: &ReportBlock) -> Option<bool> {
     // Without the catalog of its language the texts of the report would be English: its hash tells nothing then.
     let readable = b.result.split_once(':').and_then(|(code, _)| openecraft_i18n::Lang::from_code(code)).is_none_or(openecraft_i18n::loaded);
     let changed = !b.auto && !b.result.is_empty() && readable && result(prj, an, b).is_some_and(|now| now != b.result);
-    Some(changed || have != block_pages_of(prj, Some(&table), b).len())
+    Some(changed || have != block_pages_of(prj, Some(&table), b).len() || other_groups(prj, b))
 }
 
 /// Whether each report block is out of date (derived, nothing is stored; none: its report is not there). `analyse`
@@ -700,7 +714,7 @@ pub fn set_frozen(prj: &mut Project, an: &Analysis, block: usize, frozen: bool) 
     }
     let mut routed = (frozen && an.routes_pending).then(|| complete(prj, an));
     // A block that follows the project may have the pages of an interim routing.
-    if frozen && !fits(prj, routed.as_ref().unwrap_or(an), &b) {
+    if frozen && !fits(prj, routed.as_ref().unwrap_or(an), &b, false) {
         generate_pages(prj, routed.as_ref().unwrap_or(an), block)?;
         routed = Some(complete(prj, an));
     }
@@ -849,7 +863,7 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
         let mut page = Page::new(id, &name, &description, PageKind::Report(b.kind));
         page.function = b.function.clone();
         page.location = b.location.clone();
-        page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: if b.per_group { String::new() } else { b.groups.clone() }, ..Default::default() });
+        page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: page_groups(&b, &key.0).to_string(), ..Default::default() });
         let i = crate::ops::insert_page(prj, at, page);
         prj.page_number_given(i);
         // The first page of the block in a section that has no pages yet.
@@ -868,12 +882,11 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
     }
     // The kept pages take the block's report, scheme and groups.
     let kind = PageKind::Report(b.kind);
-    let groups = if b.per_group { "" } else { &b.groups };
-    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || r.groups != groups));
+    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || r.groups != page_groups(&b, &r.group)));
     for p in prj.pages.iter_mut().filter(other) {
         let Some(r) = p.report.as_mut() else { continue };
         r.scheme = b.scheme.clone();
-        r.groups = groups.to_string();
+        r.groups = page_groups(&b, &r.group).to_string();
         if p.kind != kind {
             p.kind = kind;
             p.description = describe(&r.group);
@@ -889,6 +902,12 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
 /// one the editor holds anyway, so that this costs no analysis of its own). Returns the
 /// number of blocks generated.
 pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
+    follow_beside(prj, an, false)
+}
+
+/// [`follow`] where an edit may be `open`: the groups of a page may be typed at this moment then, so that a page with
+/// other groups than its block is left until the edit is committed.
+pub fn follow_beside(prj: &mut Project, an: &Analysis, open: bool) -> usize {
     if !follows(prj) {
         return 0;
     }
@@ -896,7 +915,7 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
     let mut n = 0;
     for i in 0..prj.report_blocks.len() {
         let b = prj.report_blocks[i].clone();
-        if !fits(prj, an, &b) && generate_pages(prj, an, i).is_ok() {
+        if !fits(prj, an, &b, open) && generate_pages(prj, an, i).is_ok() {
             n += 1;
         }
     }
@@ -906,11 +925,16 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
 /// [`follow`] would generate a block again: one that follows the project no longer fits its rows. It only reads the
 /// project, so that a caller copies the project for [`follow`] only when there is something to do.
 pub fn outdated(prj: &Project, an: &Analysis) -> bool {
+    outdated_beside(prj, an, false)
+}
+
+/// [`outdated`] for [`follow_beside`].
+pub fn outdated_beside(prj: &Project, an: &Analysis, open: bool) -> bool {
     if !follows(prj) {
         return false;
     }
     tables_first(prj, an, |b| b.auto);
-    prj.report_blocks.iter().any(|b| !fits(prj, an, b))
+    prj.report_blocks.iter().any(|b| !fits(prj, an, b, open))
 }
 
 /// Whether a block follows the project; none does on a branch limited to a working section, which leaves the report pages
@@ -919,8 +943,9 @@ fn follows(prj: &Project) -> bool {
     prj.branch_limit().is_none() && prj.report_blocks.iter().any(|b| b.auto)
 }
 
-/// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
-fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
+/// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows
+/// (and, with no edit `open`, its groups).
+fn fits(prj: &Project, an: &Analysis, b: &ReportBlock, open: bool) -> bool {
     if !b.auto || b.frozen || !available(prj, an, b.kind) {
         return true;
     }
@@ -928,7 +953,7 @@ fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
     let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.is_of(&b.name)).map(|r| (r.group.clone(), r.first)).collect();
     want.sort();
     have.sort();
-    want == have
+    want == have && (open || !other_groups(prj, b))
 }
 
 /// Makes the tables of the blocks `which` takes before the first block changes the pages: a table is of the

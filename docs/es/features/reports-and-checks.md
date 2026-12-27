@@ -145,7 +145,10 @@ estado actual también cuando el bloque está desactualizado; solo los saltos de
 antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las páginas de un bloque
 como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
 el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
-páginas no pueden seguirlo.
+páginas no pueden seguirlo. Con páginas para cada grupo, un informe sin filas no tiene página, salvo
+que el bloque conserve una (*Una página sin filas mientras ningún grupo tenga*,
+`set_report_block name= empty_page=true`): esa página conserva su identidad, nombre y lugar cuando
+llega el primer grupo y cuando desaparece el último; solo su descripción se escribe de nuevo cada vez.
 
 ## Formularios
 
