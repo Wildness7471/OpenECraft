@@ -117,6 +117,7 @@ A cable that leaves an enclosure and finds no free gland gets one of its size: i
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Ein geänderter Kennbuchstabe macht das Schema zum eigenen des Projekts; eine Projektvorlage gibt es weiter. Betriebsmittel behalten ihre Kennzeichen, bis sie umbenannt werden.	Un code modifié fait du schéma celui du projet ; un modèle de projet le transmet. Les appareils gardent leur repère jusqu'à ce qu'ils soient renommés.	Un código cambiado convierte el esquema en el propio del proyecto; una plantilla de proyecto lo transmite. Los dispositivos conservan su identificador hasta que se renombran.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Ein Zwischenstand hält das ganze Projekt (Seiten, Geräte, Artikel, Einstellungen), ohne eine Revision freizugeben. Die Freigabe einer Revision hält es auch.	Un point de contrôle garde tout le projet (pages, appareils, articles, paramètres) sans diffuser de révision. La diffusion d'une révision le garde aussi.	Un punto de control guarda todo el proyecto (páginas, dispositivos, artículos, ajustes) sin liberar una revisión. Liberar una revisión también lo guarda.
 A cherry-pick is under way	Ein Cherry-Pick ist im Gang	Un cherry-pick est en cours	Hay un cherry-pick en curso
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Ein Vergleichsschema ordnet die Objekte von Projekten ohne gemeinsame Geschichte nach Namen und Eigenschaften zu. Dann lässt sich nichts übernehmen.	Un schéma de comparaison associe les objets de projets sans historique commun par leurs noms et leurs propriétés. Rien ne peut alors être repris.	Un esquema de comparación empareja los objetos de proyectos sin historia común por sus nombres y propiedades. Entonces no se puede adoptar nada.
 A computer asks to join {} as editor.	Ein Computer möchte {} als Bearbeiter beitreten.	Un ordinateur demande à rejoindre {} comme éditeur.	Un equipo pide unirse a {} como editor.
 A computer asks to join {} as reader.	Ein Computer möchte {} als Leser beitreten.	Un ordinateur demande à rejoindre {} comme lecteur.	Un equipo pide unirse a {} como lector.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Ein als Quelle oder Ziel festgelegter Anschluss ist dieses Ende jeder seiner Verbindungen, unabhängig von der Projekteinstellung	Un point de connexion défini comme source ou cible est cette extrémité de chacune de ses liaisons, quelle que soit l'option du projet	Un punto de conexión fijado como origen o destino es ese extremo de cada una de sus conexiones, diga lo que diga la opción del proyecto
@@ -931,6 +932,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Compare with the last commit	Mit dem letzten Commit vergleichen	Comparer avec le dernier commit	Comparar con el último commit
 Comparing the pages	Die Seiten werden verglichen	Comparaison des pages	Comparando las páginas
 Comparing the project	Projekt wird verglichen	Comparaison du projet	Comparando el proyecto
+Comparison scheme {}	Vergleichsschema {}	Schéma de comparaison {}	Esquema de comparación {}
 Compartments: {}	Abteile: {}	Compartiments : {}	Compartimentos: {}
 Complete harness data for machines and tools	Vollständige Kabelbaumdaten für Maschinen und Werkzeuge	Données complètes du faisceau pour machines et outils	Datos completos del mazo para máquinas y herramientas
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Vollständiges Kennzeichen: {}\nFehlende Aspekte werden von der Seite (=Funktion +Ort) oder dem Strukturkasten übernommen, in dem das Symbol liegt.	Repère complet : {}\nLes aspects manquants sont repris de la page (=fonction +emplacement) ou du cadre de structure dans lequel se trouve le symbole.	Designación completa: {}\nLos aspectos que faltan se toman de la página (=función +ubicación) o del recuadro de estructura en el que está el símbolo.
@@ -1926,6 +1928,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Wie dick die Außenwände des Raums sind: so tief sind die Öffnungen seiner Fenster und verdecken einen Teil des Himmels	L'épaisseur des murs extérieurs de la salle : les ouvertures de ses fenêtres ont cette profondeur et cachent une partie du ciel	El grosor de las paredes exteriores de la sala: los huecos de sus ventanas tienen esa profundidad y ocultan parte del cielo
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Wie Leitungen über die gekreuzten Leitungen springen, wie T-Verbindungen markiert werden, welches Ende einer Verbindung ihre Quelle ist und ob verschobene Elemente ihre Verbindungen neu verlegen	Comment les fils sautent par-dessus les fils qu'ils croisent, comment les jonctions en T sont marquées, quelle extrémité d'une liaison est sa source et si les éléments déplacés retracent leurs connexions	Cómo saltan los cables sobre los cables que cruzan, cómo se marcan las uniones en T, qué extremo de una conexión es su origen y si los elementos movidos vuelven a trazar sus conexiones
 I/O points	E/A-Punkte	Points d'E/S	Puntos de E/S
+ID (states of one project)	ID (Stände eines Projekts)	ID (états d'un même projet)	ID (estados de un mismo proyecto)
 ID of another system {}	ID eines anderen Systems {}	ID d'un autre système {}	ID de otro sistema {}
 ID of the other system	ID des anderen Systems	ID de l'autre système	ID del otro sistema
 ID {}	ID {}	ID {}	ID {}
@@ -2738,6 +2741,7 @@ Not met before.	Bisher nicht bekannt.	Jamais rencontré auparavant.	No conocido 
 Not on a page	Nicht auf einer Seite	Pas sur une page	No está en una página
 Not on a page: shows it in its pane	Nicht auf einer Seite: zeigt es in seinem Bereich	Pas sur une page : l'affiche dans son volet	No está en una página: lo muestra en su panel
 Not on a wire	Nicht auf einer Verbindung	Pas sur un fil	No está sobre un cable
+Not paired, the matching key is not unique ({})	Nicht zugeordnet, der Zuordnungsschlüssel ist nicht eindeutig ({})	Non associés, la clé d'association n'est pas unique ({})	No emparejados, la clave de emparejamiento no es única ({})
 Not placed	Nicht platziert	Non placé	No colocado
 Not saved yet	Noch nicht gespeichert	Pas encore enregistré	Aún no guardado
 Not saved, locked or changed by another user	Nicht gespeichert, von einem anderen Benutzer gesperrt oder geändert	Non enregistré, verrouillé ou modifié par un autre utilisateur	No guardado, bloqueado o modificado por otro usuario
@@ -3017,6 +3021,8 @@ Pages sorted by designation	Seiten nach Kennzeichnung sortiert	Pages triées par
 Pages that look different, are new or were removed: {}	Seiten, die anders aussehen, neu sind oder entfernt wurden: {}	Pages dont l'aspect diffère, nouvelles ou supprimées : {}	Páginas que se ven distintas, son nuevas o se eliminaron: {}
 Pages, panel layout and plans	Seiten, Schaltschrankaufbau und Pläne	Pages, implantation d'armoire et plans	Páginas, diseño del armario y planos
 Pages: {}	Seiten: {}	Pages : {}	Páginas: {}
+Pair objects by	Objekte zuordnen nach	Associer les objets par	Emparejar objetos por
+Paired objects: {}	Zugeordnete Objekte: {}	Objets associés : {}	Objetos emparejados: {}
 Pairs in schematic order (1-2, 3-4 …)	Paare in Schaltplanreihenfolge (1-2, 3-4 …)	Paires dans l'ordre du schéma (1-2, 3-4 …)	Pares en el orden del esquema (1-2, 3-4 …)
 Pan the 3D view	3D-Ansicht verschieben	Déplacer la vue 3D	Desplazar la vista 3D
 Pan the page, the panel layout and the plans	Seite, Schaltschrankaufbau und Pläne verschieben	Déplacer la vue de la page, de l'implantation d'armoire et des plans	Desplazar la página, el diseño del armario y los planos
@@ -4368,6 +4374,7 @@ The commit checked out here is not in the pull request yet	Der hier ausgecheckte
 The commit of {} is still running	Der Commit von {} läuft noch	Le commit de {} est encore en cours	El commit de {} todavía está en curso
 The commit was not looked up	Der Commit wurde nicht gesucht	Le commit n'a pas été recherché	No se buscó el commit
 The comparison failed: {}	Der Vergleich ist fehlgeschlagen: {}	La comparaison a échoué : {}	La comparación falló: {}
+The comparison scheme {} is not there any more	Das Vergleichsschema {} gibt es nicht mehr	Le schéma de comparaison {} n'existe plus	El esquema de comparación {} ya no existe
 The comparison was stopped.	Der Vergleich wurde abgebrochen.	La comparaison a été interrompue.	La comparación se detuvo.
 The connection runs from {} to {} now	Die Verbindung läuft jetzt von {} nach {}	La liaison va maintenant de {} à {}	La conexión va ahora de {} a {}
 The control points of all wires, cables and tubes snap to these lines, the same on all faces of an enclosure; 0: none	Auf diesen Linien rasten die Stützpunkte aller Leitungen, Kabel und Schläuche ein, auf allen Flächen eines Gehäuses auf denselben; 0: keins	Les points de passage de tous les fils, câbles et tubes s'accrochent à ces lignes, les mêmes sur toutes les faces d'une enveloppe ; 0 : aucune	Los puntos de paso de todos los hilos, cables y tubos se ajustan a estas líneas, las mismas en todas las caras de una envolvente; 0: ninguna
@@ -4474,6 +4481,7 @@ The linked file is not found; the embedded copy is drawn	Die verknüpfte Datei w
 The list changed since it was shown	Die Liste hat sich geändert, seit sie angezeigt wurde	La liste a changé depuis son affichage	La lista cambió desde que se mostró
 The list changed since it was shown. Try again.	Die Liste hat sich seit der Anzeige geändert. Versuchen Sie es erneut.	La liste a changé depuis son affichage. Réessayez.	La lista cambió desde que se mostró. Inténtelo de nuevo.
 The list changed since it was shown; nothing was changed.	Die Liste hat sich seit der Anzeige geändert; es wurde nichts geändert.	La liste a changé depuis son affichage ; rien n'a été modifié.	La lista cambió desde que se mostró; no se cambió nada.
+The list is not complete.	Die Liste ist nicht vollständig.	La liste n'est pas complète.	La lista no está completa.
 The list of known computers cannot be read: {}	Die Liste der bekannten Computer kann nicht gelesen werden: {}	La liste des ordinateurs connus ne peut pas être lue : {}	No se puede leer la lista de equipos conocidos: {}
 The local recovery copy is of {}: your latest changes are not in it yet	Die lokale Wiederherstellungskopie ist von {}: Ihre letzten Änderungen sind noch nicht darin	La copie de récupération locale date de {} : vos dernières modifications n'y figurent pas encore	La copia de recuperación local es de {}: sus últimos cambios aún no están en ella
 The lock was refused	Die Sperre wurde abgelehnt	Le verrou a été refusé	El bloqueo fue rechazado
@@ -5669,6 +5677,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} {} of building {}	{} {} von Gebäude {}	{} {} du bâtiment {}	{} {} del edificio {}
 {} {} on page {}	{} {} auf Seite {}	{} {} sur la page {}	{} {} en la página {}
 {} {} runs beside {}: {} mm	{} {} verläuft neben {}: {} mm	{} {} passe à côté de {} : {} mm	{} {} pasa junto a {}: {} mm
+{} {}: here {}; there {}	{} {}: hier {}; dort {}	{} {} : ici {} ; là-bas {}	{} {}: aquí {}; allí {}
 {} {}: {} instead of {}	{} {}: {} statt {}	{} {} : {} au lieu de {}	{} {}: {} en lugar de {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} statt {}, in den Auswertungsblöcken {}	{} {} : {} au lieu de {}, dans les blocs de rapport {}	{} {}: {} en lugar de {}, en los bloques de informe {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} statt {}, auf den Seiten {}	{} {} : {} au lieu de {}, sur les pages {}	{} {}: {} en lugar de {}, en las páginas {}

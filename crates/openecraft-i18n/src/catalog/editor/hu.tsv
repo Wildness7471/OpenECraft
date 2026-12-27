@@ -73,6 +73,7 @@ A cable of the bus type for every connection without cable	Bustípusú kábel mi
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	A szekrényből kilépő kábel, amely nem talál szabad tömszelencét, a méretének megfelelőt kap: a tetőbe a helyiségben lévő készülékhez, a fenékbe a terephez vagy a falon függő szekrénynél
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	A módosított kód a sémát a projekt saját sémájává teszi; a projektsablon továbbadja. Az eszközök megtartják a jelölésüket, amíg át nem nevezik őket.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Az ellenőrzőpont a teljes projektet megőrzi (oldalak, készülékek, alkatrészek, beállítások) revízió kiadása nélkül. Egy revízió kiadása is megőrzi.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Az összehasonlítási séma a közös előzmény nélküli projektek objektumait név és tulajdonságok szerint párosítja. Ilyenkor semmi sem vehető át.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	A forrásként vagy célként beállított csatlakozási pont minden kapcsolatának az a vége, bármit mond a projekt beállítása
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	A forrásként vagy célként beállított csatlakozási pont élvez elsőbbséget; a Forrás és cél felcserélése egy vezetéken megfordít egy kapcsolatot.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Szállítószalag: motor közvetlen indítása vezérlőáramkörrel és PLC-be- és kimenetekkel.
@@ -615,6 +616,7 @@ Compare	Összehasonlítás
 Compare and checkpoints	Összehasonlítás és ellenőrzőpontok
 Compare with	Összehasonlítás ezzel
 Compare with a revision, a checkpoint or another project file and take differences over	Összehasonlítás egy revízióval, ellenőrzőponttal vagy másik projektfájllal, és a különbségek átvétele
+Comparison scheme {}	Összehasonlítási séma: {}
 Compartments: {}	Rekeszek: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Teljes azonosító: {}\nAz itt hiányzó aspektusok az oldalról (=funkció +szerelési hely) vagy abból a struktúrakeretből származnak, amelyben a szimbólum van.
 Concrete base	Betontalp
@@ -1327,6 +1329,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Milyen vastagok a helyiség külső falai: ablakainak nyílásai ilyen mélyek, és eltakarják az ég egy részét
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hogyan ugorják át a vezetékek az általuk keresztezett vezetékeket, hogyan jelölik a T-csatlakozásokat, a kapcsolat melyik vége a forrása, és újravezetik-e az áthelyezett elemek a kapcsolataikat
 I/O points	I/O pontok
+ID (states of one project)	Azonosító (egy projekt állapotai)
 IP / bus address	IP- / buszcím
 ISO 639-1 language code	ISO 639-1 szerinti nyelvkód
 Identifiers	Azonosítók
@@ -1923,6 +1926,7 @@ Not in the project parts – synchronize in parts management	Nincs a projekt alk
 Not known until the project is checked again	Nem ismert, amíg a projektet újra nem ellenőrzik
 Not led through its control points: see the messages	Nem halad át a támpontjain: lásd az üzeneteket
 Not on a wire	Nincs vezetéken
+Not paired, the matching key is not unique ({})	Nincs párosítva, a kulcs nem egyértelmű ({})
 Not placed	Nincs elhelyezve
 Not saved yet	Még nincs mentve
 Not saved, locked or changed by another user	Nincs mentve, egy másik felhasználó zárolta vagy módosította
@@ -2132,6 +2136,8 @@ Pages of the panel layout and of buildings stay in their project	A szekrényelre
 Pages of the selected block	A kijelölt blokk oldalai
 Pages sorted by designation	Oldalak jelölés szerint rendezve
 Pages, panel layout and plans	Oldalak, szekrényelrendezés és tervek
+Pair objects by	Objektumok párosítása
+Paired objects: {}	Párosított objektumok: {}
 Pairs in schematic order (1-2, 3-4 …)	Párok a kapcsolási rajz sorrendjében (1-2, 3-4 …)
 Pan the 3D view	A 3D nézet mozgatása
 Pan the page, the panel layout and the plans	Az oldal, a szekrényelrendezés és a tervek mozgatása
@@ -3069,6 +3075,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	Az oszlop készülékazonosítókat tartalmaz
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Az összes bővítmény parancsai bővítményenként, kereséssel; a csillag a Bővítmények lapra tűzi a parancsot
 The comment or markup is no longer in the project	A megjegyzés vagy a jelölés már nincs a projektben
+The comparison scheme {} is not there any more	A(z) {} összehasonlítási séma már nem létezik
 The connection runs from {} to {} now	A kapcsolat most innen: {}, ide: {}
 The coordinates start from the page origin again	A koordináták ismét a lap origójától indulnak
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	A másolat a projektszerveren mentett állapotból készül. Azok a módosítások, amelyeket más felhasználók még nem mentettek, nem részei. A munkamenetek, zárolások és hozzáférési jogok nem másolódnak; az eredeti változatlan marad.
@@ -3137,6 +3144,7 @@ The linked file is not found; the embedded copy is drawn	A kapcsolt fájl nem ta
 The list changed since it was shown	A lista megváltozott a megjelenítése óta
 The list changed since it was shown. Try again.	A lista megváltozott a megjelenítés óta. Próbálja újra.
 The list changed since it was shown; nothing was changed.	A lista megváltozott a megjelenítés óta; semmi sem változott.
+The list is not complete.	A lista nem teljes.
 The local recovery copy is of {}: your latest changes are not in it yet	A helyi helyreállítási másolat {} időpontú: a legutóbbi módosításai még nincsenek benne
 The lock was refused	A zárolást elutasították
 The logo is fitted into this area keeping its aspect ratio	A logó a méretarány megtartásával illeszkedik erre a területre
@@ -3979,6 +3987,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} vezeték, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} áthalad a támpontjain: {} mm
 {} {} of building {}	{} {}, {} épület
+{} {}: here {}; there {}	{} {}: itt {}; ott {}
 {} {}: {} instead of {}	{} {}: {} ehelyett: {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} ehelyett: {}, ezekben a jelentésblokkokban: {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} ehelyett: {}, ezeken az oldalakon: {}

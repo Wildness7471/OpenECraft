@@ -73,6 +73,7 @@ A cable of the bus type for every connection without cable	Et kabel af bustypen 
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Et kabel, der forlader et skab og ikke finder nogen ledig forskruning, får en i sin størrelse: i taget for en enhed i rummet, i bunden for feltet eller et skab, der hænger på væggen
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	En ændret kode gør skemaet til projektets eget; en projektskabelon giver det videre. Komponenter beholder deres mærkning, indtil de omdøbes.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Et kontrolpunkt gemmer hele projektet (sider, enheder, artikler, indstillinger) uden at frigive en revision. Når en revision frigives, gemmes det også.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Et sammenligningsskema parrer objekter i projekter uden fælles historik efter navne og egenskaber. Så kan intet overtages.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Et tilslutningspunkt, der er sat som kilde eller mål, er den ende af hver af sine forbindelser, uanset projektets indstilling
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Et tilslutningspunkt, der er sat som kilde eller mål, vinder; Byt kilde og mål på en leder vender én forbindelse.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Et transportbånd: direkte start af en motor med styrekreds og PLC-ind- og udgange.
@@ -614,6 +615,7 @@ Compare	Sammenlign
 Compare and checkpoints	Sammenligning og kontrolpunkter
 Compare with	Sammenlign med
 Compare with a revision, a checkpoint or another project file and take differences over	Sammenlign med en revision, et kontrolpunkt eller en anden projektfil, og overtag forskelle
+Comparison scheme {}	Sammenligningsskema {}
 Compartments: {}	Rum: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fuldstændig mærkning: {}\nAspekter, der mangler her, overtages fra siden (=funktion +placering) eller fra den strukturboks, symbolet ligger i.
 Concrete base	Betonfod
@@ -1324,6 +1326,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hvor tykke rummets ydervægge er: åbningerne til dets vinduer er lige så dybe og skjuler en del af himlen
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hvordan ledninger springer over de ledninger, de krydser, hvordan T-forbindelser markeres, hvilken ende af en forbindelse der er dens kilde, og om flyttede elementer får deres forbindelser trukket på ny
 I/O points	I/O-punkter
+ID (states of one project)	ID (tilstande af ét projekt)
 IP / bus address	IP- / busadresse
 ISO 639-1 language code	Sprogkode efter ISO 639-1
 Identifiers	Betegnelser
@@ -1918,6 +1921,7 @@ Not in the project parts – synchronize in parts management	Ikke i projektets a
 Not known until the project is checked again	Ikke kendt, før projektet kontrolleres igen
 Not led through its control points: see the messages	Ikke ført gennem sine støttepunkter: se meddelelserne
 Not on a wire	Ikke på en ledning
+Not paired, the matching key is not unique ({})	Ikke parret, nøglen er ikke entydig ({})
 Not placed	Ikke placeret
 Not saved yet	Ikke gemt endnu
 Not saved, locked or changed by another user	Ikke gemt, låst eller ændret af en anden bruger
@@ -2127,6 +2131,8 @@ Pages of the panel layout and of buildings stay in their project	Sider med tavle
 Pages of the selected block	Siderne i den valgte blok
 Pages sorted by designation	Sider sorteret efter betegnelse
 Pages, panel layout and plans	Sider, tavlelayout og planer
+Pair objects by	Par objekter efter
+Paired objects: {}	Parrede objekter: {}
 Pairs in schematic order (1-2, 3-4 …)	Par i diagramrækkefølge (1-2, 3-4 …)
 Pan the 3D view	Panorer 3D-visningen
 Pan the page, the panel layout and the plans	Panorer siden, tavlelayoutet og planerne
@@ -3063,6 +3069,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	Kolonnen indeholder enhedsmærkninger
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Kommandoerne fra alle plugins efter plugin, med søgning; stjernen fastgør en kommando til fanen Plugins
 The comment or markup is no longer in the project	Kommentaren eller markeringen er ikke længere i projektet
+The comparison scheme {} is not there any more	Sammenligningsskemaet {} findes ikke længere
 The connection runs from {} to {} now	Forbindelsen går nu fra {} til {}
 The coordinates start from the page origin again	Koordinaterne regnes igen fra sidens origo
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopien oprettes ud fra den tilstand, der er gemt på projektserveren. Ændringer, som andre brugere endnu ikke har gemt, er ikke med. Sessioner, låse og adgangsrettigheder kopieres ikke; originalen forbliver, som den er.
@@ -3131,6 +3138,7 @@ The linked file is not found; the embedded copy is drawn	Den tilknyttede fil fin
 The list changed since it was shown	Listen er ændret, siden den blev vist
 The list changed since it was shown. Try again.	Listen er ændret, siden den blev vist. Prøv igen.
 The list changed since it was shown; nothing was changed.	Listen er ændret, siden den blev vist; intet er ændret.
+The list is not complete.	Listen er ikke komplet.
 The local recovery copy is of {}: your latest changes are not in it yet	Den lokale gendannelseskopi er fra {}: dine seneste ændringer er endnu ikke med i den
 The lock was refused	Låsen blev afvist
 The logo is fitted into this area keeping its aspect ratio	Logoet tilpasses dette område med bevaret billedformat
@@ -3972,6 +3980,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} ledninger, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} føres gennem sine støttepunkter: {} mm
 {} {} of building {}	{} {} i bygning {}
+{} {}: here {}; there {}	{} {}: her {}; der {}
 {} {}: {} instead of {}	{} {}: {} i stedet for {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} i stedet for {}, i rapportblokkene {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} i stedet for {}, på siderne {}

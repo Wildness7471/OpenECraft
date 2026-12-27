@@ -73,6 +73,7 @@ A cable of the bus type for every connection without cable	Um cabo do tipo do ba
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Um cabo que sai de um invólucro e não encontra prensa-cabo livre recebe um do seu tamanho: no teto para um dispositivo na sala, no fundo para o campo ou um invólucro pendurado na parede
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Um código alterado torna o esquema o próprio do projeto; um modelo de projeto o transmite. Os dispositivos mantêm a sua identificação até serem renomeados.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Um ponto de verificação guarda o projeto inteiro (páginas, dispositivos, peças, configurações) sem liberar uma revisão. A liberação de uma revisão também o guarda.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Um esquema de comparação associa os objetos de projetos sem histórico comum pelos nomes e propriedades. Nesse caso, nada pode ser adotado.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Um ponto de conexão definido como origem ou destino é essa extremidade de cada uma das suas conexões, seja qual for a opção do projeto
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Um ponto de conexão definido como origem ou destino prevalece; Trocar origem e destino num fio inverte uma conexão.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Uma esteira transportadora: partida direta de um motor com circuito de comando e entradas e saídas de CLP.
@@ -614,6 +615,7 @@ Compare	Comparar
 Compare and checkpoints	Comparação e pontos de verificação
 Compare with	Comparar com
 Compare with a revision, a checkpoint or another project file and take differences over	Comparar com uma revisão, um ponto de verificação ou outro arquivo de projeto e aplicar as diferenças
+Comparison scheme {}	Esquema de comparação {}
 Compartments: {}	Compartimentos: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Identificador completo: {}\nOs aspectos ausentes aqui são obtidos da página (=função +localização) ou da caixa de estrutura em que o símbolo está.
 Concrete base	Base de concreto
@@ -1324,6 +1326,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Qual a espessura das paredes externas da sala: as aberturas de suas janelas têm a mesma profundidade e ocultam parte do céu
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Como os fios saltam sobre os fios que cruzam, como as junções em T são marcadas, qual extremidade de uma conexão é sua origem e se os itens movidos retraçam suas conexões
 I/O points	Pontos de E/S
+ID (states of one project)	ID (estados de um projeto)
 IP / bus address	Endereço IP / de barramento
 ISO 639-1 language code	Código de idioma ISO 639-1
 Identifiers	Identificadores
@@ -1918,6 +1921,7 @@ Not in the project parts – synchronize in parts management	Não está nas peç
 Not known until the project is checked again	Desconhecido até o projeto ser verificado novamente
 Not led through its control points: see the messages	Não passa pelos seus pontos de passagem: veja as mensagens
 Not on a wire	Não está em um fio
+Not paired, the matching key is not unique ({})	Não associados, a chave não é única ({})
 Not placed	Não posicionado
 Not saved yet	Ainda não salvo
 Not saved, locked or changed by another user	Não salvo, bloqueado ou alterado por outro usuário
@@ -2127,6 +2131,8 @@ Pages of the panel layout and of buildings stay in their project	As páginas do 
 Pages of the selected block	Páginas do bloco selecionado
 Pages sorted by designation	Páginas ordenadas por designação
 Pages, panel layout and plans	Páginas, layout do painel e plantas
+Pair objects by	Associar objetos por
+Paired objects: {}	Objetos associados: {}
 Pairs in schematic order (1-2, 3-4 …)	Pares na ordem do esquema elétrico (1-2, 3-4 …)
 Pan the 3D view	Mover a vista 3D
 Pan the page, the panel layout and the plans	Mover a vista da página, do layout do painel e das plantas
@@ -3063,6 +3069,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	A coluna contém identificadores de dispositivo
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Os comandos de todos os plug-ins por plug-in, com pesquisa; a estrela fixa um comando na guia Plug-ins
 The comment or markup is no longer in the project	O comentário ou a marcação não está mais no projeto
+The comparison scheme {} is not there any more	O esquema de comparação {} já não existe
 The connection runs from {} to {} now	A conexão vai agora de {} para {}
 The coordinates start from the page origin again	As coordenadas voltam a partir da origem da página
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	A cópia é criada a partir do estado salvo no servidor de projetos. As alterações que outros usuários ainda não salvaram não fazem parte dela. Sessões, bloqueios e direitos de acesso não são copiados; o original permanece como está.
@@ -3131,6 +3138,7 @@ The linked file is not found; the embedded copy is drawn	O arquivo vinculado nã
 The list changed since it was shown	A lista mudou desde que foi exibida
 The list changed since it was shown. Try again.	A lista mudou desde que foi exibida. Tente novamente.
 The list changed since it was shown; nothing was changed.	A lista mudou desde que foi exibida; nada foi alterado.
+The list is not complete.	A lista não está completa.
 The local recovery copy is of {}: your latest changes are not in it yet	A cópia de recuperação local é de {}: as suas últimas alterações ainda não estão nela
 The lock was refused	O bloqueio foi recusado
 The logo is fitted into this area keeping its aspect ratio	O logotipo é ajustado a esta área mantendo a proporção
@@ -3972,6 +3980,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} fios, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} passa pelos seus pontos de passagem: {} mm
 {} {} of building {}	{} {} do edifício {}
+{} {}: here {}; there {}	{} {}: aqui {}; lá {}
 {} {}: {} instead of {}	{} {}: {} em vez de {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} em vez de {}, nos blocos de relatório {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} em vez de {}, nas páginas {}

@@ -72,6 +72,7 @@ A cable of the bus type for every connection without cable	为每个没有电缆
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	离开机柜且找不到空闲密封接头的电缆会获得一个与其尺寸相符的密封接头：房间内的设备装在顶部，现场设备或挂墙机柜装在底部
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	更改代码后，方案成为项目自己的方案；项目模板会将其传递下去。设备在重命名之前保留其标签。
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	检查点保存整个项目（页、设备、部件、设置），而不发布修订。发布修订时也会保存。
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	比较方案按名称和属性为没有共同历史的项目配对对象。此时无法采用任何内容。
 A connection point set as source or target is that end of each of its connections, whatever the project option says	设为来源或目标的连接点在其每个连接中都是该端，与项目选项无关
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	设为来源或目标的连接点优先；在导线上交换来源和目标会将一个连接反转。
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	一条输送带：带控制电路和 PLC 输入输出的电机直接启动。
@@ -597,6 +598,7 @@ Compare	比较
 Compare and checkpoints	比较和检查点
 Compare with	比较对象
 Compare with a revision, a checkpoint or another project file and take differences over	与修订、检查点或其他项目文件进行比较，并采用差异
+Comparison scheme {}	比较方案 {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	完整标识符：{}\n此处缺少的结构部分取自页 (=功能 +位置) 或符号所在的结构框。
 Concrete base	混凝土底座
 Condition (OPTION=value & …)	条件（OPTION=值 & …）
@@ -1290,6 +1292,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	房间外墙的厚度：其窗的洞口同样深，并遮挡一部分天空
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	导线如何跳过所交叉的导线、T 形连接如何标记、连接的哪一端为来源，以及移动的项目是否重新布线其连接
 I/O points	I/O 点
+ID (states of one project)	ID（同一项目的状态）
 IP / bus address	IP / 总线地址
 ISO 639-1 language code	ISO 639-1 语言代码
 Identifiers	标识符
@@ -1860,6 +1863,7 @@ Not in the project parts – synchronize in parts management	不在项目部件�
 Not known until the project is checked again	在再次检查项目之前未知
 Not led through its control points: see the messages	未经过其控制点：请查看消息
 Not on a wire	不在导线上
+Not paired, the matching key is not unique ({})	未配对，键有重复（{}）
 Not placed	未放置
 Not saved yet	尚未保存
 Not saved, locked or changed by another user	未保存，已被其他用户锁定或更改
@@ -2064,6 +2068,8 @@ Pages of the panel layout and of buildings stay in their project	安装板布局
 Pages of the selected block	所选块的页
 Pages sorted by designation	已按标识排序的页
 Pages, panel layout and plans	页面、安装板布局和平面图
+Pair objects by	对象配对方式
+Paired objects: {}	已配对的对象：{}
 Pairs in schematic order (1-2, 3-4 …)	按原理图顺序成对（1-2、3-4 …）
 Pan the 3D view	平移 3D 视图
 Pan the page, the panel layout and the plans	平移页面、安装板布局和平面图
@@ -2968,6 +2974,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	该列包含设备标识符
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	按插件列出所有插件的命令并可搜索；点击星标可将命令固定到插件选项卡
 The comment or markup is no longer in the project	批注或标记已不在项目中
+The comparison scheme {} is not there any more	比较方案 {} 已不存在
 The connection runs from {} to {} now	连接现在从 {} 到 {}
 The coordinates start from the page origin again	坐标重新从页面原点开始
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	副本根据项目服务器上保存的状态创建。其他用户尚未保存的更改不包含在内。会话、锁定和访问权限不会被复制；原项目保持不变。
@@ -3033,6 +3040,7 @@ The linked file is not found; the embedded copy is drawn	找不到关联文件�
 The list changed since it was shown	列表在显示后已更改
 The list changed since it was shown. Try again.	列表在显示后已更改。请重试。
 The list changed since it was shown; nothing was changed.	列表自显示以来已更改；未做任何更改。
+The list is not complete.	列表不完整。
 The local recovery copy is of {}: your latest changes are not in it yet	本地恢复副本的时间为 {}：尚不包含您最新的更改
 The lock was refused	锁定被拒绝
 The logo is fitted into this area keeping its aspect ratio	标志按原比例缩放到此区域中
@@ -3845,6 +3853,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} 条导线，{} – {} mm
 {} {} is led through its control points: {} mm	{} {} 经过其控制点：{} mm
 {} {} of building {}	建筑物 {2} 的{0} {1}
+{} {}: here {}; there {}	{} {}：此处 {}；对方 {}
 {} {}: {} instead of {}	{} {}：{} 代替 {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}：{} 代替 {}，报表块 {}
 {} {}: {} instead of {}, on the pages {}	{} {}：{} 代替 {}，页面 {}

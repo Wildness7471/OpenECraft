@@ -73,6 +73,7 @@ A cable of the bus type for every connection without cable	Een kabel van het bus
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Een kabel die een kast verlaat en geen vrije wartel vindt, krijgt er een van zijn maat: in het dak voor een apparaat in de ruimte, in de bodem voor het veld of een aan de wand hangende kast
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Een gewijzigde code maakt het schema tot het eigen schema van het project; een projectsjabloon geeft het door. Apparaten behouden hun aanduiding tot ze worden hernoemd.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Een controlepunt bewaart het hele project (pagina's, apparaten, artikelen, instellingen) zonder een revisie vrij te geven. Bij het vrijgeven van een revisie wordt het ook bewaard.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Een vergelijkingsschema koppelt de objecten van projecten zonder gemeenschappelijke geschiedenis op naam en eigenschappen. Er kan dan niets worden overgenomen.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Een aansluitpunt dat als bron of doel is ingesteld, is dat uiteinde van elk van zijn verbindingen, wat de projectoptie ook zegt
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Een aansluitpunt dat als bron of doel is ingesteld wint; Bron en doel verwisselen op een draad keert één verbinding om.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Een transportband: directe start van een motor met stuurstroomkring en PLC-in- en -uitgangen.
@@ -614,6 +615,7 @@ Compare	Vergelijken
 Compare and checkpoints	Vergelijken en controlepunten
 Compare with	Vergelijken met
 Compare with a revision, a checkpoint or another project file and take differences over	Vergelijken met een revisie, een controlepunt of een ander projectbestand en verschillen overnemen
+Comparison scheme {}	Vergelijkingsschema {}
 Compartments: {}	Compartimenten: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Volledige aanduiding: {}\nAspecten die hier ontbreken, worden overgenomen van de pagina (=functie +locatie) of van het structuurkader waarin het symbool ligt.
 Concrete base	Betonvoet
@@ -1324,6 +1326,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hoe dik de buitenwanden van de ruimte zijn: de openingen van de ramen zijn even diep en verbergen een deel van de hemel
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hoe draden over de gekruiste draden springen, hoe T-verbindingen gemarkeerd worden, welk einde van een verbinding de bron is en of verplaatste elementen hun verbindingen opnieuw leggen
 I/O points	I/O-punten
+ID (states of one project)	ID (standen van één project)
 IP / bus address	IP- / busadres
 ISO 639-1 language code	Taalcode volgens ISO 639-1
 Identifiers	Aanduidingen
@@ -1918,6 +1921,7 @@ Not in the project parts – synchronize in parts management	Niet in de projecta
 Not known until the project is checked again	Onbekend tot het project opnieuw wordt gecontroleerd
 Not led through its control points: see the messages	Niet via zijn steunpunten gelegd: zie de meldingen
 Not on a wire	Niet op een draad
+Not paired, the matching key is not unique ({})	Niet gekoppeld, de sleutel is niet uniek ({})
 Not placed	Niet geplaatst
 Not saved yet	Nog niet opgeslagen
 Not saved, locked or changed by another user	Niet opgeslagen, vergrendeld of gewijzigd door een andere gebruiker
@@ -2127,6 +2131,8 @@ Pages of the panel layout and of buildings stay in their project	Pagina's van de
 Pages of the selected block	Pagina's van het geselecteerde blok
 Pages sorted by designation	Pagina's gesorteerd op aanduiding
 Pages, panel layout and plans	Pagina's, kastlay-out en plattegronden
+Pair objects by	Objecten koppelen op
+Paired objects: {}	Gekoppelde objecten: {}
 Pairs in schematic order (1-2, 3-4 …)	Paren in schemavolgorde (1-2, 3-4 …)
 Pan the 3D view	De 3D-weergave verschuiven
 Pan the page, the panel layout and the plans	Pagina, kastlay-out en plattegronden verschuiven
@@ -3063,6 +3069,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	De kolom bevat apparaataanduidingen
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	De opdrachten van alle plugins per plugin, met zoeken; de ster zet een opdracht vast op het tabblad Plugins
 The comment or markup is no longer in the project	De opmerking of markering staat niet meer in het project
+The comparison scheme {} is not there any more	Het vergelijkingsschema {} bestaat niet meer
 The connection runs from {} to {} now	De verbinding loopt nu van {} naar {}
 The coordinates start from the page origin again	De coördinaten beginnen weer bij de oorsprong van de pagina
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	De kopie wordt gemaakt van de toestand die op de projectserver is opgeslagen. Wijzigingen die andere gebruikers nog niet hebben opgeslagen, horen er niet bij. Sessies, vergrendelingen en toegangsrechten worden niet gekopieerd; het origineel blijft zoals het is.
@@ -3131,6 +3138,7 @@ The linked file is not found; the embedded copy is drawn	Het gekoppelde bestand 
 The list changed since it was shown	De lijst is gewijzigd sinds hij werd getoond
 The list changed since it was shown. Try again.	De lijst is gewijzigd sinds hij werd getoond. Probeer het opnieuw.
 The list changed since it was shown; nothing was changed.	De lijst is gewijzigd sinds hij werd getoond; er is niets gewijzigd.
+The list is not complete.	De lijst is niet volledig.
 The local recovery copy is of {}: your latest changes are not in it yet	De lokale herstelkopie is van {}: uw laatste wijzigingen staan er nog niet in
 The lock was refused	De vergrendeling is geweigerd
 The logo is fitted into this area keeping its aspect ratio	Het logo wordt met behoud van de beeldverhouding in dit gebied ingepast
@@ -3972,6 +3980,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} draden, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} loopt via zijn steunpunten: {} mm
 {} {} of building {}	{} {} van gebouw {}
+{} {}: here {}; there {}	{} {}: hier {}; daar {}
 {} {}: {} instead of {}	{} {}: {} in plaats van {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} in plaats van {}, in de rapportblokken {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} in plaats van {}, op de pagina's {}

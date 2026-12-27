@@ -73,6 +73,7 @@ A cable of the bus type for every connection without cable	Кабель шинн
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Кабель, выходящий из шкафа и не находящий свободного ввода, получает ввод своего размера: в крыше для устройства в помещении, в днище для поля или шкафа, висящего на стене
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Изменённый код делает систему собственной системой проекта; шаблон проекта передаёт её дальше. Устройства сохраняют обозначения, пока их не переименуют.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Контрольная точка хранит весь проект (листы, устройства, изделия, настройки) без выпуска ревизии. Выпуск ревизии тоже его сохраняет.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Схема сравнения сопоставляет объекты проектов без общей истории по именам и свойствам. Перенести изменения при этом нельзя.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Точка подключения, заданная как источник или цель, является этим концом каждого из своих соединений независимо от параметра проекта
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Точка подключения, заданная как источник или цель, имеет приоритет; Поменять источник и цель на проводе разворачивает одно соединение.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Конвейер: прямой пуск двигателя с цепью управления и входами и выходами ПЛК.
@@ -613,6 +614,7 @@ Compare	Сравнить
 Compare and checkpoints	Сравнение и контрольные точки
 Compare with	Сравнить с
 Compare with a revision, a checkpoint or another project file and take differences over	Сравнить с ревизией, контрольной точкой или другим файлом проекта и принять различия
+Comparison scheme {}	Схема сравнения {}
 Compartments: {}	Отсеки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Полное обозначение: {}\nНедостающие аспекты берутся из листа (=функц. назначение +место установки) или из рамки структуры, в которой лежит символ.
 Concrete base	Бетонное основание
@@ -1323,6 +1325,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Какой толщины наружные стены помещения: проёмы его окон так же глубоки и скрывают часть неба
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Как провода перескакивают через пересекаемые провода, как обозначаются T-соединения, какой конец соединения является его источником и прокладываются ли соединения перемещённых элементов заново
 I/O points	Точки ввода-вывода
+ID (states of one project)	ID (состояния одного проекта)
 IP / bus address	IP-адрес / адрес на шине
 ISO 639-1 language code	Код языка по ISO 639-1
 Identifiers	Идентификаторы
@@ -1917,6 +1920,7 @@ Not in the project parts – synchronize in parts management	Нет в изде�
 Not known until the project is checked again	Неизвестно, пока проект не будет проверен снова
 Not led through its control points: see the messages	Не проходит через свои опорные точки: см. сообщения
 Not on a wire	Не на проводе
+Not paired, the matching key is not unique ({})	Не сопоставлено, ключ не уникален ({})
 Not placed	Не размещено
 Not saved yet	Ещё не сохранено
 Not saved, locked or changed by another user	Не сохранено, заблокировано или изменено другим пользователем
@@ -2126,6 +2130,8 @@ Pages of the panel layout and of buildings stay in their project	Листы ко
 Pages of the selected block	Листы выбранного блока
 Pages sorted by designation	Листы отсортированы по обозначению
 Pages, panel layout and plans	Страницы, компоновка шкафа и планы
+Pair objects by	Сопоставлять объекты по
+Paired objects: {}	Сопоставлено объектов: {}
 Pairs in schematic order (1-2, 3-4 …)	Пары в порядке схемы (1-2, 3-4 …)
 Pan the 3D view	Сдвигать 3D-вид
 Pan the page, the panel layout and the plans	Сдвигать страницу, компоновку шкафа и планы
@@ -3062,6 +3068,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	Столбец содержит обозначения устройств
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Команды всех плагинов по плагинам, с поиском; звёздочка закрепляет команду на вкладке «Плагины»
 The comment or markup is no longer in the project	Комментария или пометки больше нет в проекте
+The comparison scheme {} is not there any more	Схемы сравнения {} больше нет
 The connection runs from {} to {} now	Соединение теперь идёт от {} к {}
 The coordinates start from the page origin again	Координаты снова отсчитываются от начала страницы
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копия создаётся из состояния, сохранённого на сервере проектов. Изменения, которые другие пользователи ещё не сохранили, в неё не входят. Сеансы, блокировки и права доступа не копируются; оригинал остаётся как есть.
@@ -3130,6 +3137,7 @@ The linked file is not found; the embedded copy is drawn	Связанный фа
 The list changed since it was shown	Список изменился с момента показа
 The list changed since it was shown. Try again.	Список изменился с момента показа. Повторите попытку.
 The list changed since it was shown; nothing was changed.	Список изменился с момента показа; ничего не изменено.
+The list is not complete.	Список неполный.
 The local recovery copy is of {}: your latest changes are not in it yet	Локальная копия восстановления от {}: ваших последних изменений в ней ещё нет
 The lock was refused	Блокировка отклонена
 The logo is fitted into this area keeping its aspect ratio	Логотип вписывается в эту область с сохранением пропорций
@@ -3971,6 +3979,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	Проводов: {}, {} – {} мм
 {} {} is led through its control points: {} mm	{} {} проходит через свои опорные точки: {} мм
 {} {} of building {}	{} {} здания {}
+{} {}: here {}; there {}	{} {}: здесь {}; там {}
 {} {}: {} instead of {}	{} {}: {} вместо {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} вместо {}, в блоках отчётов {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} вместо {}, на страницах {}

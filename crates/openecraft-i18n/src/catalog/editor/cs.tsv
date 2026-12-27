@@ -73,6 +73,7 @@ A cable of the bus type for every connection without cable	Kabel typu sběrnice 
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Kabel, který opouští skříň a nenajde volnou vývodku, dostane vývodku své velikosti: ve stropě pro přístroj v místnosti, ve dně pro pole nebo skříň zavěšenou na stěně
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Změněný kód udělá ze systému vlastní systém projektu; šablona projektu jej předává dál. Přístroje si ponechají označení, dokud se nepřejmenují.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Kontrolní bod uchovává celý projekt (stránky, přístroje, artikly, nastavení) bez uvolnění revize. Uvolnění revize ho uchovává také.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Schéma porovnání páruje objekty projektů bez společné historie podle názvů a vlastností. Nic pak nelze převzít.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Připojovací bod nastavený jako zdroj nebo cíl je tímto koncem každého ze svých spojení bez ohledu na volbu projektu
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Připojovací bod nastavený jako zdroj nebo cíl má přednost; Prohodit zdroj a cíl na vodiči obrátí jedno spojení.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Dopravník: přímé spouštění motoru s řídicím obvodem a vstupy a výstupy PLC.
@@ -614,6 +615,7 @@ Compare	Porovnat
 Compare and checkpoints	Porovnání a kontrolní body
 Compare with	Porovnat s
 Compare with a revision, a checkpoint or another project file and take differences over	Porovnat s revizí, kontrolním bodem nebo jiným souborem projektu a převzít rozdíly
+Comparison scheme {}	Schéma porovnání {}
 Compartments: {}	Oddíly: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Úplné označení: {}\nChybějící aspekty se převezmou ze stránky (=funkce +umístění) nebo z rámečku struktury, ve kterém symbol leží.
 Concrete base	Betonový podstavec
@@ -1324,6 +1326,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Jak tlusté jsou vnější stěny místnosti: otvory jejích oken jsou stejně hluboké a zakrývají část oblohy
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Jak vodiče přeskakují křížené vodiče, jak se značí spojení T, který konec spojení je jeho zdrojem a zda přesunuté prvky vedou svá spojení znovu
 I/O points	Body V/V
+ID (states of one project)	ID (stavy jednoho projektu)
 IP / bus address	Adresa IP / sběrnice
 ISO 639-1 language code	Kód jazyka podle ISO 639-1
 Identifiers	Identifikátory
@@ -1918,6 +1921,7 @@ Not in the project parts – synchronize in parts management	Není mezi artikly 
 Not known until the project is checked again	Není známo, dokud nebude projekt znovu zkontrolován
 Not led through its control points: see the messages	Nevede přes své průchozí body: viz zprávy
 Not on a wire	Neleží na vodiči
+Not paired, the matching key is not unique ({})	Nespárováno, párovací klíč není jednoznačný ({})
 Not placed	Neumístěno
 Not saved yet	Ještě neuloženo
 Not saved, locked or changed by another user	Neuloženo, uzamčeno nebo změněno jiným uživatelem
@@ -2127,6 +2131,8 @@ Pages of the panel layout and of buildings stay in their project	Stránky rozvr�
 Pages of the selected block	Stránky vybraného bloku
 Pages sorted by designation	Stránky seřazené podle označení
 Pages, panel layout and plans	Stránky, rozvržení rozváděče a plány
+Pair objects by	Párovat objekty podle
+Paired objects: {}	Spárované objekty: {}
 Pairs in schematic order (1-2, 3-4 …)	Dvojice v pořadí schématu (1-2, 3-4 …)
 Pan the 3D view	Posouvat 3D pohled
 Pan the page, the panel layout and the plans	Posouvat stránku, rozvržení rozváděče a plány
@@ -3063,6 +3069,7 @@ The checks keep the distances between classes and let classes overlap as set in 
 The column holds device tags	Sloupec obsahuje označení přístrojů
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Příkazy všech pluginů podle pluginu, s vyhledáváním; hvězdička připne příkaz na kartu Pluginy
 The comment or markup is no longer in the project	Komentář nebo značka už v projektu není
+The comparison scheme {} is not there any more	Schéma porovnání {} už neexistuje
 The connection runs from {} to {} now	Spojení nyní vede z {} do {}
 The coordinates start from the page origin again	Souřadnice opět začínají od počátku stránky
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopie vzniká ze stavu uloženého na projektovém serveru. Změny, které ostatní uživatelé ještě neuložili, do ní nepatří. Relace, zámky a přístupová práva se nekopírují; originál zůstává, jak je.
@@ -3131,6 +3138,7 @@ The linked file is not found; the embedded copy is drawn	Propojený soubor nebyl
 The list changed since it was shown	Seznam se změnil od jeho zobrazení
 The list changed since it was shown. Try again.	Seznam se od zobrazení změnil. Zkuste to znovu.
 The list changed since it was shown; nothing was changed.	Seznam se od zobrazení změnil; nic nebylo změněno.
+The list is not complete.	Seznam není úplný.
 The local recovery copy is of {}: your latest changes are not in it yet	Místní obnovovací kopie je z {}: vaše poslední změny v ní ještě nejsou
 The lock was refused	Zámek byl odmítnut
 The logo is fitted into this area keeping its aspect ratio	Logo se vepíše do této oblasti se zachováním poměru stran
@@ -3972,6 +3980,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	Vodiče: {}, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} vede přes své průchozí body: {} mm
 {} {} of building {}	{} {} budovy {}
+{} {}: here {}; there {}	{} {}: zde {}; tam {}
 {} {}: {} instead of {}	{} {}: {} místo {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} místo {}, v blocích sestav {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} místo {}, na stránkách {}

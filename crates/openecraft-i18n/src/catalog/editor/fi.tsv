@@ -115,6 +115,7 @@ A cable of the bus type for every connection without cable	Väylätyypin kaapeli
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Kotelosta lähtevä kaapeli, joka ei löydä vapaata läpivientiä, saa kokoisensa läpiviennin: kattoon huoneessa olevalle laitteelle, pohjaan kentälle tai seinällä riippuvalle kotelolle
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Muutettu tunnus tekee skeemasta projektin oman; projektimalli välittää sen eteenpäin. Laitteet säilyttävät tunnuksensa, kunnes ne nimetään uudelleen.
 A checkpoint keeps the whole project (pages, devices, parts, settings) without releasing a revision. Releasing a revision keeps it too.	Tarkistuspiste säilyttää koko projektin (sivut, laitteet, osat, asetukset) vapauttamatta revisiota. Revision vapauttaminen säilyttää sen myös.
+A comparison scheme pairs the objects of projects without a common history by their names and properties. Nothing can be taken over then.	Vertailukaavio yhdistää kohteet projekteissa, joilla ei ole yhteistä historiaa, nimien ja ominaisuuksien perusteella. Silloin mitään ei voi siirtää.
 A connection point set as source or target is that end of each of its connections, whatever the project option says	Lähteeksi tai kohteeksi asetettu liitäntäpiste on kunkin liitäntänsä se pää projektin asetuksesta riippumatta
 A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Lähteeksi tai kohteeksi asetettu liitäntäpiste voittaa; Vaihda lähde ja kohde johtimessa kääntää yhden liitännän.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Kuljetin: moottorin suora käynnistys ohjauspiirillä sekä logiikan tuloilla ja lähdöillä.
@@ -834,6 +835,7 @@ Compare and checkpoints	Vertailu ja tarkistuspisteet
 Compare with	Vertaa kohteeseen
 Compare with a revision, a checkpoint or another project file and take differences over	Vertaa revisioon, tarkistuspisteeseen tai toiseen projektitiedostoon ja ota erot käyttöön
 Comparing the project	Verrataan projektia
+Comparison scheme {}	Vertailukaavio {}
 Compartments: {}	Osastot: {}
 Complete harness data for machines and tools	Täydelliset johtosarjatiedot koneille ja työkaluille
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Täydellinen tunnus: {}\nTästä puuttuvat aspektit otetaan sivulta (=toiminto +sijainti) tai rakennelaatikosta, jossa symboli on.
@@ -1745,6 +1747,7 @@ How the wire is terminated at this end; by default as chosen for the connection 
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Kuinka paksut tilan ulkoseinät ovat: sen ikkunoiden aukot ovat yhtä syvät ja peittävät osan taivaasta
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Miten johtimet hyppäävät risteämiensä johtimien yli, miten T-liitokset merkitään, mikä yhteyden pää on sen lähde ja reititetäänkö siirrettyjen kohteiden yhteydet uudelleen
 I/O points	I/O-pisteet
+ID (states of one project)	Tunnus (saman projektin tilat)
 ID of the other system	Toisen järjestelmän tunniste
 ID {}	ID {}
 IEC 60529, e.g. IP54	IEC 60529, esim. IP54
@@ -2484,6 +2487,7 @@ Not led through its control points: see the messages	Ei kulje ohjauspisteidensä
 Not on a page	Ei sivulla
 Not on a page: shows it in its pane	Ei sivulla: näytetään omassa ruudussaan
 Not on a wire	Ei johdolla
+Not paired, the matching key is not unique ({})	Ei yhdistetty, avain ei ole yksiselitteinen ({})
 Not placed	Ei sijoitettu
 Not saved yet	Ei vielä tallennettu
 Not saved, locked or changed by another user	Ei tallennettu, toinen käyttäjä on lukinnut tai muuttanut
@@ -2739,6 +2743,8 @@ Pages of the selected block	Valitun lohkon sivut
 Pages sorted by designation	Sivut lajiteltu tunnuksen mukaan
 Pages, panel layout and plans	Sivut, kaappiasennus ja piirrokset
 Pages: {}	Sivut: {}
+Pair objects by	Yhdistä kohteet
+Paired objects: {}	Yhdistetyt kohteet: {}
 Pairs in schematic order (1-2, 3-4 …)	Parit piirikaavion järjestyksessä (1-2, 3-4 …)
 Pan the 3D view	Panoroi 3D-näkymää
 Pan the page, the panel layout and the plans	Panoroi sivua, kaappiasennusta ja piirroksia
@@ -3940,6 +3946,7 @@ The column holds device tags	Sarake sisältää laitetunnuksia
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Kaikkien laajennusten komennot laajennuksittain, haulla; tähti kiinnittää komennon Laajennukset-välilehdelle
 The comment or markup is no longer in the project	Kommentti tai merkintä ei ole enää projektissa
 The comparison failed: {}	Vertailu epäonnistui: {}
+The comparison scheme {} is not there any more	Vertailukaaviota {} ei enää ole
 The comparison was stopped.	Vertailu pysäytettiin.
 The connection runs from {} to {} now	Liitäntä kulkee nyt kohteesta {} kohteeseen {}
 The conversion cannot be applied, the column is not imported: {}	Muunnosta ei voi käyttää, saraketta ei tuoda: {}
@@ -4031,6 +4038,7 @@ The linked file is not found; the embedded copy is drawn	Linkitettyä tiedostoa 
 The list changed since it was shown	Luettelo on muuttunut sen näyttämisen jälkeen
 The list changed since it was shown. Try again.	Luettelo on muuttunut näyttämisen jälkeen. Yritä uudelleen.
 The list changed since it was shown; nothing was changed.	Luettelo on muuttunut näyttämisen jälkeen; mitään ei muutettu.
+The list is not complete.	Luettelo ei ole täydellinen.
 The local recovery copy is of {}: your latest changes are not in it yet	Paikallinen palautuskopio on ajalta {}: viimeisimmät muutoksesi eivät ole vielä siinä
 The lock was refused	Lukitus evättiin
 The logo is fitted into this area keeping its aspect ratio	Logo sovitetaan tälle alueelle kuvasuhde säilyttäen
@@ -5080,6 +5088,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} wires, {} – {} mm	{} johtoa, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} kulkee ohjauspisteidensä kautta: {} mm
 {} {} of building {}	{} {}, rakennus {}
+{} {}: here {}; there {}	{} {}: täällä {}; siellä {}
 {} {}: {} instead of {}	{} {}: {} eikä {}
 {} {}: {} instead of {}, in the report blocks {}	{} {}: {} eikä {}, raporttilohkoissa {}
 {} {}: {} instead of {}, on the pages {}	{} {}: {} eikä {}, sivuilla {}
