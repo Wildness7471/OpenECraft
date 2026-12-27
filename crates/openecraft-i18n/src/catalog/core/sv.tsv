@@ -222,7 +222,6 @@ Buried	Markförlagd
 Bus address	Bussadress
 Bus connection to {}: the station does not exist	Bussanslutning till {}: stationen finns inte
 Bus connection {} - {}: cable {} does not exist	Bussanslutning {} - {}: kabel {} finns inte
-Bus coupler	Busskopplare
 Busbar machine	Skenbearbetningsmaskin
 Busbar ratings	Märkdata för samlingsskenor
 Busbar system	Samlingsskenesystem
@@ -234,7 +233,6 @@ By device	Efter apparat
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
-CPU	CPU
 Cable bridge	Kabelbrygga
 Cable connection diagram	Kabelanslutningsschema
 Cable definition on page {} refers to the unknown cable {}	Kabeldefinitionen på sida {} hänvisar till den okända kabeln {}
@@ -1687,7 +1685,6 @@ Power module	Kraftmodul
 Power per area (W/m²)	Effekt per yta (W/m²)
 Power supplies, transformers	Nätaggregat, transformatorer
 Power supplies, transformers and batteries	Nätaggregat, transformatorer och batterier
-Power supply	Matning
 Power supply AC/DC	Nätaggregat AC/DC
 Power supply and transformers	Strömförsörjning och transformatorer
 Power supply load budget	Lastbudget för nätaggregat

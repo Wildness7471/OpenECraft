@@ -207,7 +207,6 @@ Buried	地中埋設
 Bus address	バスアドレス
 Bus connection to {}: the station does not exist	{} へのバス接続: ステーションが存在しません
 Bus connection {} - {}: cable {} does not exist	バス接続 {} - {}: ケーブル {} が存在しません
-Bus coupler	バスカプラー
 Busbar machine	ブスバー加工機
 Busbar system	ブスバーシステム
 Buzzer	ブザー
@@ -217,7 +216,6 @@ By device	デバイス順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
 CH (Switzerland)	CH (スイス)
-CPU	CPU
 Cable connection diagram	ケーブル接続図
 Cable definition on page {} refers to the unknown cable {}	ページ {} のケーブル定義が不明なケーブル {} を参照しています
 Cable definition {} on page {} crosses no wire	ページ {} のケーブル定義 {} がどの電線とも交差していません
@@ -1620,7 +1618,6 @@ Power module	電源モジュール
 Power per area (W/m²)	面積あたりの電力 (W/m²)
 Power supplies, transformers	電源装置、変圧器
 Power supplies, transformers and batteries	電源装置、変圧器、バッテリー
-Power supply	電源供給
 Power supply AC/DC	電源 AC/DC
 Power supply and transformers	電源と変圧器
 Power supply load budget	電源装置の負荷バジェット

@@ -344,7 +344,6 @@ Bus address	Busadresse	Adresse bus	Dirección de bus
 Bus connection to {}: the station does not exist	Busverbindung zu {}: Die Station existiert nicht	Liaison bus vers {} : la station n'existe pas	Conexión de bus a {}: la estación no existe
 Bus connection {} - {}: a bus port was deleted	Busverbindung {} - {}: Ein Busport wurde gelöscht	Liaison bus {} - {} : un port de bus a été supprimé	Conexión de bus {} - {}: se eliminó un puerto de bus
 Bus connection {} - {}: cable {} does not exist	Busverbindung {} - {}: Kabel {} existiert nicht	Liaison bus {} - {} : le câble {} n'existe pas	Conexión de bus {} - {}: el cable {} no existe
-Bus coupler	Buskoppler	Coupleur de bus	Acoplador de bus
 Bus current (mA)	Busstrom (mA)	Courant de bus (mA)	Corriente de bus (mA)
 Bus port {} exists more than once	Busport {} gibt es mehrfach	Le port de bus {} existe plusieurs fois	El puerto de bus {} existe más de una vez
 Bus port {}: bus system {} does not exist	Busport {}: Bussystem {} existiert nicht	Port de bus {} : le système de bus {} n'existe pas	Puerto de bus {}: el sistema de bus {} no existe
@@ -374,7 +373,6 @@ B{}: {}° edgewise to the upper edge, R {} mm, at {} mm	B{}: {}° hochkant zur o
 B{}: {}° up, R {} mm, at {} mm	B{}: {}° nach oben, R {} mm, bei {} mm	B{} : {}° vers le haut, R {} mm, à {} mm	B{}: {}° hacia arriba, R {} mm, a {} mm
 CEE socket outlet, three-phase	CEE-Steckdose, Drehstrom	Prise CEE triphasée	Toma CEE trifásica
 CH (Switzerland)	CH (Schweiz)	CH (Suisse)	CH (Suiza)
-CPU	CPU	CPU	CPU
 CPU name {} is used by {} and {}	CPU-Name {} wird von {} und {} verwendet	Le nom de CPU {} est utilisé par {} et {}	El nombre de CPU {} lo usan {} y {}
 CPU of the card	CPU der Karte	CPU de la carte	CPU de la tarjeta
 Cable bridge	Kabelbrücke	Passerelle de câbles	Puente de cables
@@ -2217,7 +2215,6 @@ Power module	Powermodul	Module d'alimentation	Módulo de potencia
 Power per area (W/m²)	Leistung je Fläche (W/m²)	Puissance par surface (W/m²)	Potencia por superficie (W/m²)
 Power supplies, transformers	Netzteile, Transformatoren	Alimentations, transformateurs	Fuentes de alimentación, transformadores
 Power supplies, transformers and batteries	Netzteile, Transformatoren und Batterien	Alimentations, transformateurs et batteries	Fuentes de alimentación, transformadores y baterías
-Power supply	Einspeisung	Alimentation	Alimentación
 Power supply (mA)	Spannungsversorgung (mA)	Alimentation (mA)	Fuente de alimentación (mA)
 Power supply AC/DC	Netzteil AC/DC	Alimentation AC/DC	Fuente de alimentación AC/DC
 Power supply and transformers	Stromversorgung und Transformatoren	Alimentation et transformateurs	Alimentación y transformadores

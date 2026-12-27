@@ -419,7 +419,6 @@ Calculation	Obliczenia
 Calculations	Obliczenia
 Calling {}…	Wywoływanie {}…
 Cancel / select tool / clear selection	Anuluj / wybierz narzędzie / wyczyść zaznaczenie
-Card	Karta
 Cards without station: {}	Karty bez stacji: {}
 Cell temperatures of the strings	Temperatury ogniw łańcuchów
 Centre	Środek
@@ -2851,7 +2850,6 @@ Skip this version	Pomiń tę wersję
 Sky	Niebo
 Slat distance	Odstęp lamel
 Slat width	Szerokość lamel
-Slot	Szczelina
 Slot depth	Głębokość bruzdy
 Slots	Gniazda
 Smallest	Najmniejsza
@@ -2903,7 +2901,6 @@ Start of a move: Keep connections the other way round	Początek przesuwania: Zac
 Start of the arc	Początek łuku
 Start point	Punkt początkowy
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Uruchamia symulację projektu w stanie spoczynku, a użyte ponownie kończy ją; dopóki działa, nie można edytować stron
-Station	Stacja
 Stations and racks	Stacje i kasety
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stacje dla CPU i sprzęgieł magistrali, systemy magistral, gniazda, adresy początkowe, adresy punktów, adresy IP i topologia liniowa
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stacje, moduły, adresy, podsieci i komentarze zmiennych z narzędzia PLC

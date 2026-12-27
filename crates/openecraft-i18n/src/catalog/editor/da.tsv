@@ -419,7 +419,6 @@ Calculation	Beregning
 Calculations	Beregninger
 Calling {}…	Kalder {}…
 Cancel / select tool / clear selection	Annuller / vælg værktøj / ryd markering
-Card	Kort
 Cards without station: {}	Kort uden station: {}
 Cell temperatures of the strings	Celletemperaturer for strengene
 Centre	Midte
@@ -2850,7 +2849,6 @@ Skip this version	Spring denne version over
 Sky	Himmel
 Slat distance	Lamelafstand
 Slat width	Lamelbredde
-Slot	Slot
 Slot depth	Rilledybde
 Slots	Slots
 Smallest	Mindste
@@ -2902,7 +2900,6 @@ Start of a move: Keep connections the other way round	Start af en flytning: Beva
 Start of the arc	Buens start
 Start point	Startpunkt
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Starter simuleringen af projektet i hvile, en gang til afslutter den; mens den kører, kan siderne ikke redigeres
-Station	Station
 Stations and racks	Stationer og racks
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stationer for CPU'er og buskoblere, bussystemer, slots, startadresser, punktadresser, IP-adresser og en linjetopologi
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stationer, moduler, adresser, undernet og variabelkommentarer fra et PLC-værktøj

@@ -559,7 +559,6 @@ Calling {}…	Kutsutaan: {}…
 Cancel / select tool / clear selection	Peruuta / valitse työkalu / tyhjennä valinta
 Cancelling	Peruutetaan
 Cannot keep the backup {}: {}	Varmuuskopiota {} ei voida säilyttää: {}
-Card	Kortti
 Cards without station: {}	Kortit ilman asemaa: {}
 Case	Tapaus
 Cavity plug	Sokeatulppa
@@ -3658,7 +3657,6 @@ Skip this version	Ohita tämä versio
 Sky	Taivas
 Slat distance	Lamellien väli
 Slat width	Lamellien leveys
-Slot	Ura
 Slot depth	Uran syvyys
 Slots	Korttipaikat
 Smallest	Pienin
@@ -3732,7 +3730,6 @@ Starts a new empty parts database in a parts folder of its own, e.g. after impor
 Starts a project in a window of its own beside the open ones; the panes follow the window in front	Aloittaa projektin omassa ikkunassaan avointen projektien rinnalla; ruudut seuraavat etualalla olevaa ikkunaa
 Starts the program to see that it is installed	Käynnistää ohjelman tarkistaakseen, että se on asennettu
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Käynnistää projektin simulaation lepotilasta, uudelleen valittuna lopettaa sen; kun se on käynnissä, sivuja ei voi muokata
-Station	Asema
 Stations and racks	Asemat ja telineet
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Asemat CPU:ille ja väyläliittimille, väyläjärjestelmät, korttipaikat, aloitusosoitteet, pisteiden osoitteet, IP-osoitteet ja linjatopologia
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Asemat, moduulit, osoitteet, aliverkot ja muuttujien kommentit PLC-työkalusta

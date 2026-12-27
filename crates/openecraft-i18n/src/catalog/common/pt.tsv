@@ -60,8 +60,10 @@ Building	Edifício
 Buildings	Edifícios
 Built-in scheme: copy it to change it.	Esquema integrado: copie-o para alterá-lo.
 Bundles	Feixes
+Bus coupler	Acoplador de barramento
 Busbar	Barramento
 Busbar holder	Suporte de barramento
+CPU	CPU
 Cable	Cabo
 Cable clamp rail	Trilho de fixação de cabos
 Cable core	Veia do cabo
@@ -77,6 +79,7 @@ Cannot read {}: {}	Não é possível ler {}: {}
 Cannot run git: {}	Não é possível executar o git: {}
 Cannot start {}: {}	Não é possível iniciar {}: {}
 Cannot write {}: {}	Não é possível gravar {}: {}
+Card	Cartão
 Catalog	Catálogo
 Catalog id	ID do catálogo
 Category	Categoria
@@ -644,6 +647,7 @@ Potentials	Potenciais
 Power	Potência
 Power (kW)	Potência (kW)
 Power loss	Perda de potência
+Power supply	Alimentação
 Power supply unit	Fonte de alimentação
 Pre-planning	Pré-planejamento
 Preferred: the routing takes a longer way along it	Preferido: o roteamento aceita um trajeto mais longo por ele
@@ -748,6 +752,7 @@ Rework	Retrabalho
 Right	Direita
 Right side	Lado direito
 Role	Função
+Roles	Funções
 Roof	Teto
 Room	Sala
 Room (location, e.g. +ROOM1); without: every room	Sala (localização, p. ex. +ROOM1); sem: todas as salas
@@ -818,6 +823,7 @@ Single-line diagram	Diagrama unifilar
 Site	Terreno
 Site plan	Planta de situação
 Size	Tamanho
+Slot	Ranhura
 Smallest illuminance	Menor iluminância
 Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
@@ -831,6 +837,7 @@ Standards	Normas
 Start	Início
 Started	Iniciado
 State	Estado
+Station	Estação
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	A etapa {} do lote ({}) falhou, o lote foi desfeito: {}
 Stop	Desligar

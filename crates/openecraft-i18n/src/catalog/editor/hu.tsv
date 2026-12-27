@@ -420,7 +420,6 @@ Calculation	Számítás
 Calculations	Számítások
 Calling {}…	{} hívása…
 Cancel / select tool / clear selection	Mégse / eszköz kiválasztása / kijelölés megszüntetése
-Card	Kártya
 Cards without station: {}	Állomás nélküli kártyák: {}
 Cell temperatures of the strings	A stringek cellahőmérsékletei
 Centre	Közép
@@ -2855,7 +2854,6 @@ Skip this version	Verzió kihagyása
 Sky	Ég
 Slat distance	Lamellatávolság
 Slat width	Lamellaszélesség
-Slot	Hasíték
 Slot depth	Horonymélység
 Slots	Slotok
 Smallest	Legkisebb
@@ -2907,7 +2905,6 @@ Start of a move: Keep connections the other way round	Mozgatás kezdete: Kapcsol
 Start of the arc	Az ív kezdete
 Start point	Kezdőpont
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Nyugalmi állapotból elindítja a projekt szimulációját, ismételten pedig befejezi; amíg fut, az oldalak nem szerkeszthetők
-Station	Állomás
 Stations and racks	Állomások és modultartók
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Állomások a CPU-khoz és buszcsatolókhoz, buszrendszerek, slotok, kezdőcímek, pontcímek, IP-címek és vonali topológia
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Állomások, modulok, címek, alhálózatok és változómegjegyzések egy PLC-eszközből

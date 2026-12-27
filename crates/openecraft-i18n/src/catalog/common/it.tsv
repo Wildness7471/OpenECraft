@@ -60,8 +60,10 @@ Building	Edificio
 Buildings	Edifici
 Built-in scheme: copy it to change it.	Schema predefinito: copialo per modificarlo.
 Bundles	Fasci
+Bus coupler	Accoppiatore bus
 Busbar	Sbarra
 Busbar holder	Supporto per sbarre
+CPU	CPU
 Cable	Cavo
 Cable clamp rail	Barra fermacavi
 Cable core	Anima del cavo
@@ -77,6 +79,7 @@ Cannot read {}: {}	Impossibile leggere {}: {}
 Cannot run git: {}	Impossibile eseguire git: {}
 Cannot start {}: {}	Impossibile avviare {}: {}
 Cannot write {}: {}	Impossibile scrivere {}: {}
+Card	Scheda
 Catalog	Catalogo
 Catalog id	ID catalogo
 Category	Categoria
@@ -644,6 +647,7 @@ Potentials	Potenziali
 Power	Potenza
 Power (kW)	Potenza (kW)
 Power loss	Potenza dissipata
+Power supply	Alimentazione
 Power supply unit	Alimentatore
 Pre-planning	Preprogettazione
 Preferred: the routing takes a longer way along it	Preferito: il percorso accetta un tragitto più lungo per passarvi
@@ -748,6 +752,7 @@ Rework	Rilavorazione
 Right	Destra
 Right side	Lato destro
 Role	Ruolo
+Roles	Ruoli
 Roof	Tetto
 Room	Locale
 Room (location, e.g. +ROOM1); without: every room	Locale (ubicazione, ad es. +ROOM1); senza: ogni locale
@@ -818,6 +823,7 @@ Single-line diagram	Schema unifilare
 Site	Lotto
 Site plan	Planimetria
 Size	Dimensione
+Slot	Asola
 Smallest illuminance	Illuminamento minimo
 Socket side	Lato femmina
 Solenoid not linked	Bobina non collegata
@@ -831,6 +837,7 @@ Standards	Norme
 Start	Inizio
 Started	Avviato
 State	Stato
+Station	Stazione
 Status	Stato
 Step {} of the batch ({}) failed, the batch was taken back: {}	Il passo {} del lotto ({}) non è riuscito, il lotto è stato annullato: {}
 Stop	Arresto

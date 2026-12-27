@@ -222,7 +222,6 @@ Buried	Nedgravet
 Bus address	Busadresse
 Bus connection to {}: the station does not exist	Busforbindelse til {}: Stationen findes ikke
 Bus connection {} - {}: cable {} does not exist	Busforbindelse {} - {}: Kablet {} findes ikke
-Bus coupler	Buskobler
 Busbar machine	Skinnebearbejdningsmaskine
 Busbar ratings	Mærkeværdier for samleskinner
 Busbar system	Samleskinnesystem
@@ -234,7 +233,6 @@ By device	Efter enhed
 By position (top left first)	Efter position (øverst til venstre først)
 By wire number	Efter ledningsnummer
 CH (Switzerland)	CH (Schweiz)
-CPU	CPU
 Cable bridge	Kabelbro
 Cable connection diagram	Kabeltilslutningsdiagram
 Cable definition on page {} refers to the unknown cable {}	Kabeldefinitionen på side {} henviser til det ukendte kabel {}
@@ -1687,7 +1685,6 @@ Power module	Strømforsyningsmodul
 Power per area (W/m²)	Effekt pr. areal (W/m²)
 Power supplies, transformers	Strømforsyninger, transformere
 Power supplies, transformers and batteries	Strømforsyninger, transformere og batterier
-Power supply	Strømforsyning
 Power supply AC/DC	Strømforsyning AC/DC
 Power supply and transformers	Strømforsyning og transformere
 Power supply load budget	Belastningsbudget for strømforsyninger

@@ -222,7 +222,6 @@ Buried	Îngropat
 Bus address	Adresă de magistrală
 Bus connection to {}: the station does not exist	Conexiune de magistrală la {}: stația nu există
 Bus connection {} - {}: cable {} does not exist	Conexiunea de magistrală {} - {}: cablul {} nu există
-Bus coupler	Cuplor de magistrală
 Busbar machine	Mașină de prelucrare a barelor
 Busbar ratings	Valori nominale ale barelor colectoare
 Busbar system	Sistem de bare colectoare
@@ -234,7 +233,6 @@ By device	După dispozitiv
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
 CH (Switzerland)	CH (Elveția)
-CPU	CPU
 Cable bridge	Pod de cabluri
 Cable connection diagram	Schemă de conectare a cablurilor
 Cable definition on page {} refers to the unknown cable {}	Definirea de cablu de pe pagina {} face referire la cablul necunoscut {}
@@ -1686,7 +1684,6 @@ Power module	Modul de alimentare
 Power per area (W/m²)	Putere pe suprafață (W/m²)
 Power supplies, transformers	Surse de alimentare, transformatoare
 Power supplies, transformers and batteries	Surse de alimentare, transformatoare și baterii
-Power supply	Alimentare
 Power supply AC/DC	Sursă de alimentare c.a./c.c.
 Power supply and transformers	Alimentare cu energie și transformatoare
 Power supply load budget	Bilanțul de sarcină al surselor de alimentare

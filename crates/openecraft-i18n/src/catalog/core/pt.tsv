@@ -222,7 +222,6 @@ Buried	Enterrado
 Bus address	Endereço de barramento
 Bus connection to {}: the station does not exist	Conexão de barramento para {}: a estação não existe
 Bus connection {} - {}: cable {} does not exist	Conexão de barramento {} - {}: o cabo {} não existe
-Bus coupler	Acoplador de barramento
 Busbar machine	Máquina de processamento de barramentos
 Busbar ratings	Valores nominais dos barramentos
 Busbar system	Sistema de barramentos
@@ -234,7 +233,6 @@ By device	Por dispositivo
 By position (top left first)	Por posição (superior esquerdo primeiro)
 By wire number	Por número do fio
 CH (Switzerland)	CH (Suíça)
-CPU	CPU
 Cable bridge	Ponte de cabos
 Cable connection diagram	Diagrama de conexões de cabos
 Cable definition on page {} refers to the unknown cable {}	A definição de cabo na página {} se refere ao cabo desconhecido {}
@@ -1688,7 +1686,6 @@ Power module	Módulo de alimentação
 Power per area (W/m²)	Potência por área (W/m²)
 Power supplies, transformers	Fontes de alimentação, transformadores
 Power supplies, transformers and batteries	Fontes de alimentação, transformadores e baterias
-Power supply	Alimentação
 Power supply AC/DC	Fonte de alimentação CA/CC
 Power supply and transformers	Alimentação e transformadores
 Power supply load budget	Balanço de carga das fontes de alimentação

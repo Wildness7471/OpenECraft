@@ -223,7 +223,6 @@ Buried	W ziemi
 Bus address	Adres magistrali
 Bus connection to {}: the station does not exist	Połączenie magistrali z {}: stacja nie istnieje
 Bus connection {} - {}: cable {} does not exist	Połączenie magistrali {} - {}: kabel {} nie istnieje
-Bus coupler	Sprzęgło magistrali
 Busbar bridge	Mostek szynowy
 Busbar machine	Maszyna do obróbki szyn
 Busbar ratings	Wartości znamionowe szyn zbiorczych
@@ -236,7 +235,6 @@ By device	Według urządzenia
 By position (top left first)	Według położenia (od lewego górnego)
 By wire number	Według numeru przewodu
 CH (Switzerland)	CH (Szwajcaria)
-CPU	CPU
 Cable bridge	Most kablowy
 Cable connection diagram	Schemat podłączeń kabli
 Cable definition on page {} refers to the unknown cable {}	Definicja kabla na stronie {} odwołuje się do nieznanego kabla {}
@@ -1699,7 +1697,6 @@ Power module	Moduł zasilania
 Power per area (W/m²)	Moc na powierzchnię (W/m²)
 Power supplies, transformers	Zasilacze, transformatory
 Power supplies, transformers and batteries	Zasilacze, transformatory i akumulatory
-Power supply	Zasilanie
 Power supply AC/DC	Zasilacz AC/DC
 Power supply and transformers	Zasilanie i transformatory
 Power supply load budget	Bilans obciążenia zasilaczy

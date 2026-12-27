@@ -221,7 +221,6 @@ Buried	В земле
 Bus address	Адрес на шине
 Bus connection to {}: the station does not exist	Шинное соединение с {}: станция не существует
 Bus connection {} - {}: cable {} does not exist	Шинное соединение {} - {}: кабель {} не существует
-Bus coupler	Шинный соединитель
 Busbar machine	Станок для обработки шин
 Busbar ratings	Номинальные параметры сборных шин
 Busbar system	Система сборных шин
@@ -233,7 +232,6 @@ By device	По устройству
 By position (top left first)	По положению (сначала левый верхний)
 By wire number	По номеру провода
 CH (Switzerland)	CH (Швейцария)
-CPU	CPU
 Cable bridge	Кабельная эстакада
 Cable connection diagram	Схема подключения кабелей
 Cable definition on page {} refers to the unknown cable {}	Определение кабеля на листе {} ссылается на неизвестный кабель {}
@@ -1685,7 +1683,6 @@ Power module	Модуль питания
 Power per area (W/m²)	Мощность на площадь (W/m²)
 Power supplies, transformers	Блоки питания, трансформаторы
 Power supplies, transformers and batteries	Блоки питания, трансформаторы и батареи
-Power supply	Электропитание
 Power supply AC/DC	Блок питания AC/DC
 Power supply and transformers	Электропитание и трансформаторы
 Power supply load budget	Баланс нагрузки блоков питания

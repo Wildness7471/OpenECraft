@@ -77,8 +77,11 @@ Building entry	Hauseinführung	Entrée de bâtiment	Entrada al edificio
 Buildings	Gebäude	Bâtiments	Edificios
 Built-in scheme: copy it to change it.	Mitgeliefertes Schema: zum Ändern kopieren.	Schéma intégré : copiez-le pour le modifier.	Esquema integrado: cópielo para cambiarlo.
 Bundles	Bündel	Faisceaux	Haces
+Bus coupler	Buskoppler	Coupleur de bus	Acoplador de bus
+Bus distributor	Busverteiler	Répartiteur de bus	Distribuidor de bus
 Busbar	Sammelschiene	Barre de cuivre	Pletina
 Busbar holder	Sammelschienenhalter	Support de jeu de barres	Soporte de barras
+CPU	CPU	CPU	CPU
 Cabinet	Schrank	Armoire	Armario
 Cable	Kabel	Câble	Cable
 Cable clamp rail	Kabelabfangschiene	Rail de fixation des câbles	Riel de sujeción de cables
@@ -96,6 +99,8 @@ Cannot read {}: {}	{} kann nicht gelesen werden: {}	Impossible de lire {} : {}	N
 Cannot run git: {}	git kann nicht ausgeführt werden: {}	Impossible d'exécuter git : {}	No se puede ejecutar git: {}
 Cannot start {}: {}	{} kann nicht gestartet werden: {}	Impossible de démarrer {} : {}	No se puede iniciar {}: {}
 Cannot write {}: {}	{} kann nicht geschrieben werden: {}	Impossible d'écrire {} : {}	No se puede escribir {}: {}
+Card	Karte	Carte	Tarjeta
+Card name	Kartenname	Nom de la carte	Nombre de la tarjeta
 Catalog	Katalog	Catalogue	Catálogo
 Catalog id	Katalog-ID	Identifiant du catalogue	ID del catálogo
 Category	Kategorie	Catégorie	Categoría
@@ -630,11 +635,13 @@ Number of down conductors (0: as many as the class needs for the walls)	Zahl der
 Number of slots (0: no limit)	Anzahl der Steckplätze (0: unbegrenzt)	Nombre d'emplacements (0 : sans limite)	Número de ranuras (0: sin límite)
 Number the sections 1, 2, 3 … on every level first	Zuerst die Abschnitte auf jeder Ebene mit 1, 2, 3 … nummerieren	Numéroter d'abord les sections 1, 2, 3 … à chaque niveau	Numerar primero las secciones 1, 2, 3 … en cada nivel
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Nummeriert die Betriebsmittelkennzeichen je Struktur und Kennbuchstabe in Schaltplanreihenfolge (Seite, Spalte, von oben nach unten)	Numérote les repères d'appareils par structure et lettre repère dans l'ordre du schéma (page, colonne, de haut en bas)	Numera las identificaciones de dispositivos por estructura y letra de código en el orden del esquema (página, columna, de arriba abajo)
+Numbers the slots of the cards of a rack in the order of its table	Nummeriert die Steckplätze der Karten eines Baugruppenträgers in der Reihenfolge seiner Tabelle	Numérote les emplacements des cartes d'un châssis dans l'ordre de son tableau	Numera las ranuras de las tarjetas de un bastidor en el orden de su tabla
 OK	OK	OK	OK
 Object	Objekt	Objet	Objeto
 Off	Aus	Désactivé	Desactivado
 Older versions of OpenECraft, also those of colleagues, cannot open the upgraded project.	Ältere Versionen von OpenECraft, auch die von Kollegen, können das konvertierte Projekt nicht öffnen.	Les versions antérieures d'OpenECraft, y compris celles de vos collègues, ne peuvent pas ouvrir le projet converti.	Las versiones anteriores de OpenECraft, también las de sus compañeros, no pueden abrir el proyecto convertido.
 On	Ein	Activé	Activado
+On the head station	Auf der Kopfstation	Sur la station de tête	En la estación de cabecera
 Only rows containing this text	Nur Zeilen mit diesem Text	Seulement les lignes contenant ce texte	Solo filas que contienen este texto
 Only web and e-mail addresses (http, https, mailto) are links	Nur Web- und E-Mail-Adressen (http, https, mailto) sind Links	Seules les adresses web et e-mail (http, https, mailto) sont des liens	Solo las direcciones web y de correo (http, https, mailto) son enlaces
 Open the dialogs again that were open at exit in the reopened project	Im wieder geöffneten Projekt die beim Beenden offenen Dialoge wieder öffnen	Rouvrir dans le projet rouvert les boîtes de dialogue ouvertes à la fermeture	Volver a abrir en el proyecto reabierto los diálogos abiertos al salir
@@ -737,6 +744,7 @@ Potentials	Potenziale	Potentiels	Potenciales
 Power	Leistung	Puissance	Potencia
 Power (kW)	Leistung (kW)	Puissance (kW)	Potencia (kW)
 Power loss	Verlustleistung	Puissance dissipée	Potencia disipada
+Power supply	Einspeisung	Alimentation	Alimentación
 Power supply unit	Netzteil	Bloc d'alimentation	Fuente de alimentación
 Pre-planning	Vorplanung	Préplanification	Preplanificación
 Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1	Pfad des Vorplanungssegments, das statt einer Seite die geplanten Betriebsmittel des Makros erhält, z. B. Anlage/Bereich 1	Chemin du segment de préplanification qui reçoit les appareils planifiés de la macro au lieu d'une page, p. ex. Usine/Zone 1	Ruta del segmento de preplanificación que recibe los equipos planificados de la macro en lugar de una página, p. ej. Planta/Área 1
@@ -847,6 +855,7 @@ Rework	Nacharbeit	Reprise	Retrabajo
 Right	Rechts	Droite	Derecha
 Right side	Rechte Seite	Côté droit	Lado derecho
 Role	Rolle	Rôle	Rol
+Roles	Rollen	Rôles	Roles
 Roof	Dach	Toit	Techo
 Room	Raum	Salle	Sala
 Room (location, e.g. +ROOM1); without: every room	Raum (Ort, z. B. +ROOM1); ohne: jeder Raum	Salle (emplacement, p. ex. +ROOM1) ; sans : toutes les salles	Sala (ubicación, p. ej. +ROOM1); sin ella: todas las salas
@@ -864,6 +873,8 @@ Rule set	Regelwerk	Jeu de règles	Conjunto de reglas
 SELV	SELV	TBTS	MBTS
 SELV, PELV and separation	SELV, PELV und Schutztrennung	TBTS, TBTP et séparation	MBTS, MBTP y separación
 Safety function	Sicherheitsfunktion	Fonction de sécurité	Función de seguridad
+Safety source address	Sicherheitsquelladresse	Adresse source de sécurité	Dirección de origen de seguridad
+Safety target address	Sicherheitszieladresse	Adresse cible de sécurité	Dirección de destino de seguridad
 Save	Speichern	Enregistrer	Guardar
 Save the open project first	Zuerst das geöffnete Projekt speichern	Enregistrez d'abord le projet ouvert	Guarde primero el proyecto abierto
 Save the project first: its folder does not have the last changes	Speichern Sie zuerst das Projekt: Sein Ordner hat die letzten Änderungen nicht	Enregistrez d'abord le projet : son dossier n'a pas les dernières modifications	Guarde primero el proyecto: su carpeta no tiene los últimos cambios
@@ -924,6 +935,7 @@ Single-line diagram	Übersichtsschaltplan	Schéma unifilaire	Esquema unifilar
 Site	Grundstück	Terrain	Parcela
 Site plan	Lageplan	Plan de masse	Plano de situación
 Size	Größe	Taille	Tamaño
+Slot	Schlitz	Fente	Ranura
 Smallest illuminance	Kleinste Beleuchtungsstärke	Éclairement minimal	Iluminancia mínima
 Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
@@ -938,6 +950,7 @@ Start	Start	Départ	Inicio
 Started	Begonnen	Commencé	Iniciado
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Startet die nächste Revision, wenn die Änderung freigegebene Seiten ändern würde: Sie werden entsperrt, und die Revision behält ihren jetzigen Stand	Démarre la révision suivante quand la modification changerait des pages libérées : elles sont déverrouillées et la révision garde leur état actuel	Inicia la revisión siguiente cuando el cambio modificaría páginas liberadas: se desbloquean y la revisión conserva su aspecto actual
 State	Zustand	État	Estado
+Station	Station	Station	Estación
 Status	Status	État	Estado
 Step {} of the batch ({}) failed, the batch was taken back: {}	Schritt {} des Stapels ({}) ist fehlgeschlagen, der Stapel wurde zurückgenommen: {}	L'étape {} du lot ({}) a échoué, le lot a été annulé : {}	El paso {} del lote ({}) falló, se revirtió el lote: {}
 Stop	Aus	Arrêt	Paro
@@ -1049,6 +1062,7 @@ Total weight	Gesamtgewicht	Poids total	Peso total
 Transformer	Transformator	Transformateur	Transformador
 Tutorial	Tutorial	Tutoriel	Tutorial
 Type	Typ	Type	Tipo
+Type designation	Typbezeichnung	Désignation de type	Designación de tipo
 Type number	Typnummer	Numéro de type	Número de tipo
 UGR	UGR	UGR	UGR
 UGR {}	UGR {}	UGR {}	UGR {}

@@ -419,7 +419,6 @@ Calculation	Расчёт
 Calculations	Расчёты
 Calling {}…	Вызов {}…
 Cancel / select tool / clear selection	Отмена / выбрать инструмент / снять выделение
-Card	Плата
 Cards without station: {}	Платы без станции: {}
 Cell temperatures of the strings	Температуры элементов цепочек
 Centre	По центру
@@ -2849,7 +2848,6 @@ Skip this version	Пропустить эту версию
 Sky	Небо
 Slat distance	Расстояние между ламелями
 Slat width	Ширина ламелей
-Slot	Паз
 Slot depth	Глубина штробы
 Slots	Слоты
 Smallest	Наименьшее
@@ -2901,7 +2899,6 @@ Start of a move: Keep connections the other way round	Начало переме�
 Start of the arc	Начало дуги
 Start point	Начальная точка
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Запускает симуляцию проекта из состояния покоя, повторный вызов завершает её; пока она идёт, листы нельзя редактировать
-Station	Станция
 Stations and racks	Станции и стойки
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Станции для CPU и шинных соединителей, шинные системы, слоты, начальные адреса, адреса точек, IP-адреса и линейная топология
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Станции, модули, адреса, подсети и комментарии тегов из средства ПЛК

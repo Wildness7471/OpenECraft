@@ -409,7 +409,6 @@ Calculation	計算
 Calculations	計算
 Calling {}…	{} を呼び出し中…
 Cancel / select tool / clear selection	キャンセル / ツールの選択 / 選択の解除
-Card	カード
 Cards without station: {}	ステーションのないカード: {}
 Cell temperatures of the strings	ストリングのセル温度
 Centre	中央
@@ -2767,7 +2766,6 @@ Skip this version	このバージョンをスキップ
 Sky	空
 Slat distance	スラット間隔
 Slat width	スラット幅
-Slot	長穴
 Slot depth	溝の深さ
 Slots	スロット
 Smallest	最小
@@ -2816,7 +2814,6 @@ Start at	開始番号
 Start byte	開始バイト
 Start of a move: Keep connections the other way round	移動の開始時：接続を保持を逆にする
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	プロジェクトのシミュレーションを初期状態から開始します。もう一度実行すると終了します。実行中はページを編集できません
-Station	ステーション
 Stations and racks	ステーションとラック
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	CPU とバスカプラーのステーション、バスシステム、スロット、開始アドレス、ポイントアドレス、IP アドレス、ライントポロジー
 Stations, modules, addresses, subnets and tag comments from a PLC tool	PLC ツールからのステーション、モジュール、アドレス、サブネット、タグコメント

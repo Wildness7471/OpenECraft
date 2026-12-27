@@ -205,7 +205,6 @@ Buried	直埋
 Bus address	总线地址
 Bus connection to {}: the station does not exist	到 {} 的总线连接：该站不存在
 Bus connection {} - {}: cable {} does not exist	总线连接 {} - {}：电缆 {} 不存在
-Bus coupler	总线耦合器
 Busbar machine	母线加工机
 Busbar ratings	母线额定值
 Busbar system	母线系统
@@ -215,7 +214,6 @@ By cross-section (thickest first)	按截面积（最粗优先）
 By device	按设备
 By position (top left first)	按位置（左上优先）
 By wire number	按线号
-CPU	CPU
 Cable connection diagram	电缆连接图
 Cable definition on page {} refers to the unknown cable {}	页 {} 上的电缆定义引用了未知电缆 {}
 Cable definition {} on page {} crosses no wire	页 {1} 上的电缆定义 {0} 未穿过任何导线
@@ -1595,7 +1593,6 @@ Power module	电源模块
 Power per area (W/m²)	单位面积功率 (W/m²)
 Power supplies, transformers	电源、变压器
 Power supplies, transformers and batteries	电源、变压器和电池
-Power supply	供电
 Power supply AC/DC	电源 AC/DC
 Power supply and transformers	电源和变压器
 Power supply load budget	电源装置负载预算

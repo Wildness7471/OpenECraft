@@ -587,6 +587,7 @@ Byte order mark	Byte-Order-Mark	Marque d'ordre des octets	Marca de orden de byte
 CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-Programme zeigen einen Kasten anstelle eines Bildes, OpenECraft liest das Bild wieder ein	Les logiciels de CAO affichent un cadre à la place d'une image, OpenECraft relit l'image	Los programas CAD muestran un recuadro en lugar de una imagen, OpenECraft vuelve a leer la imagen
 CAD programs show the pictures and can move them	CAD-Programme zeigen die Bilder und können sie verschieben	Les logiciels de CAO affichent les images et peuvent les déplacer	Los programas CAD muestran las imágenes y pueden moverlas
 CCF	CCF	CCF	CCF
+CPU name	CPU-Name	Nom de la CPU	Nombre de la CPU
 CSV or Excel	CSV oder Excel	CSV ou Excel	CSV o Excel
 CSV or JSON from another system; known numbers are updated	CSV oder JSON aus einem anderen System; bekannte Nummern werden aktualisiert	CSV ou JSON d'un autre système ; les numéros connus sont mis à jour	CSV o JSON de otro sistema; los números conocidos se actualizan
 Cabinet system	Schranksystem	Système d'armoire	Sistema de armario
@@ -614,7 +615,6 @@ Calling {}…	Ruft {} auf…	Appel de {}…	Llamando a {}…
 Cancel / select tool / clear selection	Abbrechen / Werkzeug wählen / Auswahl aufheben	Annuler / choisir l'outil / effacer la sélection	Cancelar / seleccionar herramienta / borrar selección
 Cancelling	Wird abgebrochen	Annulation en cours	Cancelando
 Cannot keep the backup {}: {}	Die Sicherung {} kann nicht angelegt werden: {}	Impossible de conserver la sauvegarde {} : {}	No se puede conservar la copia de seguridad {}: {}
-Card	Karte	Carte	Tarjeta
 Cards without station: {}	Karten ohne Station: {}	Cartes sans station : {}	Tarjetas sin estación: {}
 Case	Fall	Cas	Caso
 Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
@@ -1635,6 +1635,7 @@ Finishing the sign-in changes on this device…	Änderungen an der Anmeldung auf
 First of the list	Erste der Liste	Première de la liste	Primera de la lista
 First row	Erste Zeile	Première ligne	Primera fila
 First rung	Erste Sprosse	Premier barreau	Primer peldaño
+First slot	Erster Steckplatz	Premier emplacement	Primera ranura
 First value	Erster Wert	Première valeur	Primer valor
 Fit all plastic covers	Alle Kunststoffabdeckungen anbringen	Poser tous les capots plastiques	Colocar todas las cubiertas de plástico
 Fit into the drawing area	In den Zeichenbereich einpassen	Ajuster à la zone de dessin	Ajustar al área de dibujo
@@ -2010,10 +2011,12 @@ Include manually set numbers	Manuell gesetzte Nummern einbeziehen	Inclure les nu
 Incoming point	Ankommender Punkt	Point entrant	Punto entrante
 Increment	Schrittweite	Incrément	Incremento
 Index	Index	Indice	Índice
+Index in file	Index in der Datei	Index dans le fichier	Índice en el archivo
 Index numbering	Indexnummerierung	Numérotation de l'indice	Numeración del índice
 Indices	Indizes	Indices	Índices
 Initial verification (IEC 60364-6, DIN VDE 0100-600): filled in from the schematic, the results entered here	Erstprüfung (IEC 60364-6, DIN VDE 0100-600): aus dem Schaltplan ausgefüllt, die Ergebnisse hier eingetragen	Vérification initiale (IEC 60364-6, DIN VDE 0100-600) : remplie à partir du schéma, les résultats saisis ici	Verificación inicial (IEC 60364-6, DIN VDE 0100-600): rellenada a partir del esquema, los resultados introducidos aquí
 Inner walls	Innenwände	Murs intérieurs	Paredes interiores
+Input bits	Eingangsbits	Bits d'entrée	Bits de entrada
 Input bytes	Eingangsbytes	Octets d'entrée	Bytes de entrada
 Input of the PLC	Eingang der SPS	Entrée de l'automate	Entrada del PLC
 Inputs	Eingänge	Entrées	Entradas
@@ -2599,6 +2602,7 @@ No cable passage to {}: wires to it are not routed	Keine Kabeldurchführung zu {
 No cables defined.	Keine Kabel definiert.	Aucun câble défini.	No hay cables definidos.
 No cables yet – Connections › Cables	Noch keine Kabel – Verbindungen › Kabel	Pas encore de câbles – Liaisons › Câbles	Aún no hay cables – Conexiones › Cables
 No cables yet. Draw a cable definition across wires or add a cable.	Noch keine Kabel. Eine Kabeldefinition über Verbindungen zeichnen oder ein Kabel anlegen.	Pas encore de câbles. Tracer une définition de câble à travers des fils ou ajouter un câble.	Aún no hay mangueras. Trace una definición de manguera a través de cables o añada una manguera.
+No cards on this rack.	Keine Karten auf diesem Baugruppenträger.	Aucune carte sur ce châssis.	No hay tarjetas en este bastidor.
 No category	Keine Kategorie	Aucune catégorie	Sin categoría
 No change requests yet.	Noch keine Änderungsanträge.	Pas encore de demandes de modification.	Aún no hay solicitudes de cambio.
 No changes since revision {}.	Keine Änderungen seit Revision {}.	Aucune modification depuis la révision {}.	No hay cambios desde la revisión {}.
@@ -2764,6 +2768,7 @@ Number of objects	Anzahl der Objekte	Nombre d'objets	Número de objetos
 Number of points	Anzahl der Punkte	Nombre de points	Número de puntos
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
 Number the rows as rungs	Zeilen als Sprossen nummerieren	Numéroter les lignes comme barreaux	Numerar las filas como peldaños
+Number the slots	Steckplätze nummerieren	Numéroter les emplacements	Numerar las ranuras
 Number wires	Leitungen nummerieren	Numéroter les fils	Numerar hilos
 Number within the section if the target is in the same section	Nummer im Abschnitt, wenn das Ziel im selben Abschnitt liegt	Numéro dans la section si la cible est dans la même section	Número dentro de la sección si el destino está en la misma sección
 Numbering	Nummerierung	Numérotation	Numeración
@@ -2930,6 +2935,7 @@ Outgoing point	Abgehender Punkt	Point sortant	Punto saliente
 Outlets	Dosen	Prises	Tomas
 Outlets, switches, heating	Dosen, Schalter, Heizung	Prises, interrupteurs, chauffage	Tomas, interruptores, calefacción
 Outlines	Konturen	Contours	Contornos
+Output bits	Ausgangsbits	Bits de sortie	Bits de salida
 Output bytes	Ausgangsbytes	Octets de sortie	Bytes de salida
 Output failed: {}	Ausgabe fehlgeschlagen: {}	Échec de la sortie : {}	La emisión ha fallado: {}
 Output of the PLC	Ausgang der SPS	Sortie de l'automate	Salida del PLC
@@ -2958,6 +2964,7 @@ PCT loops (pre-planning)	PLT-Stellen (Vorplanung)	Boucles CCP (pré-étude)	Lazo
 PDF with comments	PDF mit Kommentaren	PDF avec commentaires	PDF con comentarios
 PDF {}	PDF {}	PDF {}	PDF {}
 PE over the mounting rail	PE über die Tragschiene	PE par le rail de montage	PE por el carril de montaje
+PLC box	SPS-Kasten	Boîte API	Caja PLC
 PLC hardware and bus topology	SPS-Hardware und Bustopologie	Matériel automate et topologie de bus	Hardware PLC y topología de bus
 PLC hardware of {} imported	SPS-Hardware aus {} importiert	Matériel API de {} importé	Hardware del PLC de {} importado
 PLC overview	SPS-Übersicht	Vue d'ensemble API	Resumen PLC
@@ -3329,6 +3336,7 @@ Quick guide	Kurzanleitung	Guide rapide	Guía rápida
 Quick guide, tutorial and shortcuts; F1 opens the help of the pane in use	Kurzanleitung, Tutorial und Tastenkürzel; F1 öffnet die Hilfe des verwendeten Bereichs	Guide rapide, tutoriel et raccourcis ; F1 ouvre l'aide du volet utilisé	Guía rápida, tutorial y atajos; F1 abre la ayuda del panel en uso
 Quit	Beenden	Quitter	Salir
 R/X of the supply	R/X der Einspeisung	R/X de l'alimentation	R/X de la alimentación
+Rack table	Baugruppenträgertabelle	Tableau du châssis	Tabla del bastidor
 Radius	Radius	Rayon	Radio
 Rail clip, left or top edge	Schienenrastung, linke oder obere Kante	Clip de rail, bord gauche ou supérieur	Clip de carril, borde izquierdo o superior
 Rail clip, middle	Schienenrastung, Mitte	Clip de rail, milieu	Clip de carril, centro
@@ -4022,7 +4030,6 @@ Slanted	Schräg	En biais	Inclinado
 Slanted stretch	Schräges Teilstück	Tronçon en biais	Tramo inclinado
 Slat distance	Lamellenabstand	Écartement des lames	Separación de las lamas
 Slat width	Lamellenbreite	Largeur des lames	Anchura de las lamas
-Slot	Schlitz	Fente	Ranura
 Slot depth	Einschlitztiefe	Profondeur de saignée	Profundidad de roza
 Slots	Steckplätze	Emplacements	Slots
 Smallest	Kleinste	Minimum	Mínima
@@ -4098,7 +4105,6 @@ Starts a new empty parts database in a parts folder of its own, e.g. after impor
 Starts a project in a window of its own beside the open ones; the panes follow the window in front	Beginnt ein Projekt in einem eigenen Fenster neben den offenen; die Bereiche folgen dem vorderen Fenster	Démarre un projet dans sa propre fenêtre à côté de ceux qui sont ouverts ; les volets suivent la fenêtre au premier plan	Inicia un proyecto en una ventana propia junto a los abiertos; los paneles siguen a la ventana en primer plano
 Starts the program to see that it is installed	Startet das Programm, um zu prüfen, ob es installiert ist	Lance le programme pour vérifier qu'il est installé	Inicia el programa para comprobar que está instalado
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Startet die Simulation des Projekts im Ruhezustand, erneut beendet sie; solange sie läuft, können die Seiten nicht bearbeitet werden	Démarre la simulation du projet au repos, une nouvelle fois la termine ; tant qu'elle tourne, les pages ne peuvent pas être modifiées	Inicia la simulación del proyecto en reposo, de nuevo la termina; mientras está en marcha no se pueden editar las páginas
-Station	Station	Station	Estación
 Stations and racks	Stationen und Baugruppenträger	Stations et châssis	Estaciones y bastidores
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stationen für CPUs und Buskoppler, Bussysteme, Steckplätze, Anfangsadressen, Adressen der Punkte, IP-Adressen und eine Linientopologie	Stations pour CPU et coupleurs de bus, systèmes de bus, emplacements, adresses de début, adresses des points, adresses IP et une topologie en ligne	Estaciones para CPU y acopladores de bus, sistemas de bus, slots, direcciones iniciales, direcciones de los puntos, direcciones IP y una topología en línea
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stationen, Baugruppen, Adressen, Subnetze und Variablenkommentare aus einem SPS-Werkzeug	Stations, modules, adresses, sous-réseaux et commentaires de variables depuis un outil automate	Estaciones, módulos, direcciones, subredes y comentarios de variables desde una herramienta PLC
@@ -4135,6 +4141,7 @@ Structure (IEC 81346)	Struktur (IEC 81346)	Structure (CEI 81346)	Estructura (IEC
 Structure (function / location)…	Struktur (Funktion / Ort)…	Structure (fonction / emplacement)…	Estructura (función / ubicación)…
 Structure box	Strukturkasten	Cadre de structure	Recuadro de estructura
 Structure box: draw a rectangle around an area whose devices take other function (=) or location (+) identifiers than the page	Strukturkasten: ein Rechteck um einen Bereich ziehen, dessen Betriebsmittel andere Funktions- (=) oder Ortskennzeichen (+) als die Seite erhalten	Cadre de structure : tracer un rectangle autour d'une zone dont les appareils prennent d'autres identifiants de fonction (=) ou d'emplacement (+) que la page	Recuadro de estructura: trace un rectángulo alrededor de una zona cuyos dispositivos toman otros identificadores de función (=) o ubicación (+) que la página
+Structure data	Strukturdaten	Données de structure	Datos de estructura
 Structure identifier {}	Strukturkennzeichen {}	Identifiant de structure {}	Identificador de estructura {}
 Structure identifiers (IEC 81346), templates and work areas	Strukturkennzeichen (IEC 81346), Vorlagen und Arbeitsbereiche	Identificateurs de structure (CEI 81346), modèles et zones de travail	Identificadores de estructura (IEC 81346), plantillas y áreas de trabajo
 Structure identifiers nothing uses ({})	Strukturkennzeichen, die nichts verwendet ({})	Identifiants de structure que rien n'utilise ({})	Identificadores de estructura que nada usa ({})
@@ -4145,6 +4152,9 @@ Structure of the target page	Struktur der Zielseite	Structure de la page cible	E
 Structured Text (IEC 61131-3): the inputs and outputs of the PLC by their name or address, timers, counters and edges declared between VAR and END_VAR.	Strukturierter Text (IEC 61131-3): die Ein- und Ausgänge der SPS über Namen oder Adresse, Zeiten, Zähler und Flanken werden zwischen VAR und END_VAR deklariert.	Texte structuré (CEI 61131-3) : les entrées et sorties de l'automate par leur nom ou leur adresse, les temporisations, compteurs et fronts déclarés entre VAR et END_VAR.	Texto estructurado (IEC 61131-3): las entradas y salidas del PLC por su nombre o dirección, los temporizadores, contadores y flancos declarados entre VAR y END_VAR.
 Style	Stil	Style	Estilo
 Sub-segment	Untersegment	Sous-segment	Subsegmento
+Subdevice	Untergerät	Sous-appareil	Subdispositivo
+Subdevice {}	Untergerät {}	Sous-appareil {}	Subdispositivo {}
+Subdevices	Untergeräte	Sous-appareils	Subdispositivos
 Submit again	Erneut einreichen	Soumettre à nouveau	Enviar de nuevo
 Submit for review	Zur Prüfung einreichen	Soumettre à vérification	Enviar a revisión
 Subnet	Subnetz	Sous-réseau	Subred

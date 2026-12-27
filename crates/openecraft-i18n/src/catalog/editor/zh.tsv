@@ -407,7 +407,6 @@ Calculation	计算
 Calculations	计算
 Calling {}…	正在调用 {}…
 Cancel / select tool / clear selection	取消 / 选择工具 / 清除所选内容
-Card	卡件
 Cards without station: {}	没有站的卡件：{}
 Cell temperatures of the strings	组串的电池温度
 Centre	中心
@@ -2761,7 +2760,6 @@ Skip this version	跳过此版本
 Sky	天空
 Slat distance	叶片间距
 Slat width	叶片宽度
-Slot	槽
 Slot depth	开槽深度
 Slots	插槽
 Smallest	最小值
@@ -2810,7 +2808,6 @@ Start at	起始值
 Start byte	起始字节
 Start of a move: Keep connections the other way round	开始移动时：保持连接反向
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	从初始状态启动项目的仿真，再次单击则结束仿真；仿真运行期间无法编辑页
-Station	站
 Stations and racks	站和机架
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	CPU 和总线耦合器的站、总线系统、插槽、起始地址、点地址、IP 地址和线形拓扑
 Stations, modules, addresses, subnets and tag comments from a PLC tool	来自 PLC 工具的站、模块、地址、子网和变量注释

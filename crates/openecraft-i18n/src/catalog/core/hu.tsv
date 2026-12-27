@@ -221,7 +221,6 @@ Buried	Földbe fektetett
 Bus address	Buszcím
 Bus connection to {}: the station does not exist	Buszkapcsolat ehhez: {}: az állomás nem létezik
 Bus connection {} - {}: cable {} does not exist	{} - {} buszkapcsolat: a(z) {} kábel nem létezik
-Bus coupler	Buszcsatoló
 Busbar machine	Sínmegmunkáló gép
 Busbar ratings	Gyűjtősínek névleges értékei
 Busbar system	Gyűjtősínrendszer
@@ -233,7 +232,6 @@ By device	Készülék szerint
 By position (top left first)	Pozíció szerint (először bal felül)
 By wire number	Vezetékszám szerint
 CH (Switzerland)	CH (Svájc)
-CPU	CPU
 Cable bridge	Kábelhíd
 Cable connection diagram	Kábelbekötési terv
 Cable definition on page {} refers to the unknown cable {}	A(z) {}. oldalon lévő kábeldefiníció az ismeretlen {} kábelre hivatkozik
@@ -1684,7 +1682,6 @@ Power module	Tápmodul
 Power per area (W/m²)	Teljesítmény területenként (W/m²)
 Power supplies, transformers	Tápegységek, transzformátorok
 Power supplies, transformers and batteries	Tápegységek, transzformátorok és akkumulátorok
-Power supply	Betáplálás
 Power supply AC/DC	Tápegység AC/DC
 Power supply and transformers	Tápellátás és transzformátorok
 Power supply load budget	Tápegységek terhelési mérlege

@@ -222,7 +222,6 @@ Buried	Uloženo v zemi
 Bus address	Adresa na sběrnici
 Bus connection to {}: the station does not exist	Sběrnicové spojení k {}: stanice neexistuje
 Bus connection {} - {}: cable {} does not exist	Sběrnicové spojení {} - {}: kabel {} neexistuje
-Bus coupler	Sběrnicový modul
 Busbar machine	Stroj na zpracování přípojnic
 Busbar ratings	Jmenovité hodnoty přípojnic
 Busbar system	Přípojnicový systém
@@ -234,7 +233,6 @@ By device	Podle přístroje
 By position (top left first)	Podle polohy (nejdříve vlevo nahoře)
 By wire number	Podle čísla vodiče
 CH (Switzerland)	CH (Švýcarsko)
-CPU	CPU
 Cable bridge	Kabelový most
 Cable connection diagram	Schéma připojení kabelu
 Cable definition on page {} refers to the unknown cable {}	Definice kabelu na stránce {} odkazuje na neznámý kabel {}
@@ -1686,7 +1684,6 @@ Power module	Napájecí modul
 Power per area (W/m²)	Příkon na plochu (W/m²)
 Power supplies, transformers	Napájecí zdroje, transformátory
 Power supplies, transformers and batteries	Napájecí zdroje, transformátory a baterie
-Power supply	Napájení
 Power supply AC/DC	Napájecí zdroj AC/DC
 Power supply and transformers	Napájení a transformátory
 Power supply load budget	Bilance zatížení napájecích zdrojů

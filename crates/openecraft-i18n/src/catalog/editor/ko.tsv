@@ -408,7 +408,6 @@ Calculation	계산
 Calculations	계산
 Calling {}…	{} 호출 중…
 Cancel / select tool / clear selection	취소 / 도구 선택 / 선택 해제
-Card	카드
 Cards without station: {}	스테이션 없는 카드: {}
 Cell temperatures of the strings	스트링의 셀 온도
 Centre	중앙
@@ -2764,7 +2763,6 @@ Skip this version	이 버전 생략
 Sky	하늘
 Slat distance	슬랫 간격
 Slat width	슬랫 너비
-Slot	슬롯
 Slot depth	홈 깊이
 Slots	슬롯
 Smallest	최소
@@ -2813,7 +2811,6 @@ Start at	시작 값
 Start byte	시작 바이트
 Start of a move: Keep connections the other way round	이동 시작 시: 연결 유지를 반대로
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	프로젝트의 시뮬레이션을 초기 상태에서 시작합니다. 다시 실행하면 종료합니다. 실행 중에는 페이지를 편집할 수 없습니다
-Station	스테이션
 Stations and racks	스테이션 및 랙
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	CPU와 버스 커플러용 스테이션, 버스 시스템, 슬롯, 시작 주소, 점 주소, IP 주소 및 라인 토폴로지
 Stations, modules, addresses, subnets and tag comments from a PLC tool	PLC 도구의 스테이션, 모듈, 주소, 서브넷 및 태그 주석

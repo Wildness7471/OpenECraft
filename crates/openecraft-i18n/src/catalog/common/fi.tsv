@@ -71,8 +71,10 @@ Building entry	Taloliittymän sisäänvienti
 Buildings	Rakennukset
 Built-in scheme: copy it to change it.	Sisäinen skeema: kopioi se muuttaaksesi sitä.
 Bundles	Niput
+Bus coupler	Väyläliitin
 Busbar	Kokoojakisko
 Busbar holder	Kokoojakiskon pidike
+CPU	CPU
 Cabinet	Keskuskaappi
 Cable	Kaapeli
 Cable clamp rail	Kaapelinkiinnityskisko
@@ -90,6 +92,7 @@ Cannot read {}: {}	Ei voi lukea kohdetta {}: {}
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
 Cannot write {}: {}	Ei voi kirjoittaa kohdetta {}: {}
+Card	Kortti
 Catalog	Luettelo
 Catalog id	Luettelon ID
 Category	Luokka
@@ -714,6 +717,7 @@ Potentials	Potentiaalit
 Power	Teho
 Power (kW)	Teho (kW)
 Power loss	Häviöteho
+Power supply	Sähkönsyöttö
 Power supply unit	Virtalähde
 Pre-planning	Esisuunnittelu
 Preferred: the routing takes a longer way along it	Suosittu: reititys kulkee sitä pitkin, vaikka matka olisi pidempi
@@ -822,6 +826,7 @@ Rework	Jälkityö
 Right	Oikea
 Right side	Oikea puoli
 Role	Rooli
+Roles	Roolit
 Roof	Katto
 Room	Tila
 Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1); ilman: jokainen tila
@@ -896,6 +901,7 @@ Single-line diagram	Yksinapainen kaavio
 Site	Tontti
 Site plan	Asemapiirros
 Size	Koko
+Slot	Ura
 Smallest illuminance	Pienin valaistusvoimakkuus
 Socket side	Holkkipuoli
 Solenoid not linked	Magneettikelaa ei linkitetty
@@ -910,6 +916,7 @@ Start	Aloitus
 Started	Aloitettu
 Starts the next revision when the change would edit released pages: they are unlocked and the revision keeps what they look like now	Aloittaa uuden revision, jos muutos muokkaisi hyväksyttyjä sivuja: niiden lukitus avataan ja revisio säilyttää nykyisen tilan
 State	Tila
+Station	Asema
 Status	Tila
 Step {} of the batch ({}) failed, the batch was taken back: {}	Erän vaihe {} ({}) epäonnistui, erä peruttiin: {}
 Stop	Seis

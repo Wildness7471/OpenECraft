@@ -222,7 +222,6 @@ Buried	Ondergronds
 Bus address	Busadres
 Bus connection to {}: the station does not exist	Busverbinding met {}: het station bestaat niet
 Bus connection {} - {}: cable {} does not exist	Busverbinding {} - {}: kabel {} bestaat niet
-Bus coupler	Buskoppelaar
 Busbar machine	Railbewerkingsmachine
 Busbar ratings	Nominale waarden van de rails
 Busbar system	Stroomrailsysteem
@@ -234,7 +233,6 @@ By device	Per apparaat
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
 CH (Switzerland)	CH (Zwitserland)
-CPU	CPU
 Cable bridge	Kabelbrug
 Cable connection diagram	Kabelaansluitschema
 Cable definition on page {} refers to the unknown cable {}	Kabeldefinitie op pagina {} verwijst naar de onbekende kabel {}
@@ -1689,7 +1687,6 @@ Power module	Voedingsmodule
 Power per area (W/m²)	Vermogen per oppervlak (W/m²)
 Power supplies, transformers	Voedingen, transformatoren
 Power supplies, transformers and batteries	Voedingen, transformatoren en batterijen
-Power supply	Voeding
 Power supply AC/DC	Voeding AC/DC
 Power supply and transformers	Voeding en transformatoren
 Power supply load budget	Belastingsbudget van de voedingen

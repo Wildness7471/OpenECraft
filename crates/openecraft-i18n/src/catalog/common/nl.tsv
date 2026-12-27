@@ -60,8 +60,10 @@ Building	Gebouw
 Buildings	Gebouwen
 Built-in scheme: copy it to change it.	Ingebouwd schema: kopieer het om het te wijzigen.
 Bundles	Bundels
+Bus coupler	Buskoppelaar
 Busbar	Stroomrail
 Busbar holder	Stroomrailhouder
+CPU	CPU
 Cable	Kabel
 Cable clamp rail	Kabelopvangrail
 Cable core	Kabelader
@@ -77,6 +79,7 @@ Cannot read {}: {}	Kan {} niet lezen: {}
 Cannot run git: {}	Kan git niet uitvoeren: {}
 Cannot start {}: {}	Kan {} niet starten: {}
 Cannot write {}: {}	Kan {} niet schrijven: {}
+Card	Kaart
 Catalog	Catalogus
 Catalog id	Catalogus-ID
 Category	Categorie
@@ -644,6 +647,7 @@ Potentials	Potentialen
 Power	Vermogen
 Power (kW)	Vermogen (kW)
 Power loss	Vermogensverlies
+Power supply	Voeding
 Power supply unit	Voeding
 Pre-planning	Voorplanning
 Preferred: the routing takes a longer way along it	Voorkeur: de routering neemt er een langere weg voor
@@ -748,6 +752,7 @@ Rework	Nabewerking
 Right	Rechts
 Right side	Rechterzijde
 Role	Rol
+Roles	Rollen
 Roof	Dak
 Room	Ruimte
 Room (location, e.g. +ROOM1); without: every room	Ruimte (locatie, bijv. +ROOM1); zonder: elke ruimte
@@ -818,6 +823,7 @@ Single-line diagram	Eenlijnschema
 Site	Terrein
 Site plan	Situatietekening
 Size	Grootte
+Slot	Sleuf
 Smallest illuminance	Kleinste verlichtingssterkte
 Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
@@ -831,6 +837,7 @@ Standards	Normen
 Start	Begin
 Started	Gestart
 State	Status
+Station	Station
 Status	Status
 Step {} of the batch ({}) failed, the batch was taken back: {}	Stap {} van de batch ({}) is mislukt, de batch is teruggedraaid: {}
 Stop	Stop

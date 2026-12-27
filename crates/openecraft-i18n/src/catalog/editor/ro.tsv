@@ -419,7 +419,6 @@ Calculation	Calcul
 Calculations	Calcule
 Calling {}…	Se apelează {}…
 Cancel / select tool / clear selection	Anulare / selectare instrument / golire selecție
-Card	Card
 Cards without station: {}	Carduri fără stație: {}
 Cell temperatures of the strings	Temperaturile celulelor șirurilor
 Centre	Centru
@@ -2850,7 +2849,6 @@ Skip this version	Omite această versiune
 Sky	Cer
 Slat distance	Distanța dintre lamele
 Slat width	Lățimea lamelelor
-Slot	Fantă
 Slot depth	Adâncimea șlițului
 Slots	Sloturi
 Smallest	Cea mai mică
@@ -2902,7 +2900,6 @@ Start of a move: Keep connections the other way round	Începutul unei mutări: P
 Start of the arc	Începutul arcului
 Start point	Punct de început
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Pornește simularea proiectului din repaus, iar la o nouă apăsare o încheie; cât timp rulează, paginile nu pot fi editate
-Station	Stație
 Stations and racks	Stații și rack-uri
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stații pentru CPU-uri și cuploare de magistrală, sisteme de magistrală, sloturi, adrese de start, adrese de puncte, adrese IP și o topologie liniară
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stații, module, adrese, subrețele și comentarii ale variabilelor dintr-un instrument PLC

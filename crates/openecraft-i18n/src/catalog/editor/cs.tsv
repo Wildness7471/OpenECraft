@@ -419,7 +419,6 @@ Calculation	Výpočet
 Calculations	Výpočty
 Calling {}…	Volání {}…
 Cancel / select tool / clear selection	Zrušit / vybrat nástroj / zrušit výběr
-Card	Karta
 Cards without station: {}	Karty bez stanice: {}
 Cell temperatures of the strings	Teploty článků stringů
 Centre	Střed
@@ -2850,7 +2849,6 @@ Skip this version	Přeskočit tuto verzi
 Sky	Obloha
 Slat distance	Vzdálenost lamel
 Slat width	Šířka lamel
-Slot	Drážka
 Slot depth	Hloubka drážky
 Slots	Sloty
 Smallest	Nejmenší
@@ -2902,7 +2900,6 @@ Start of a move: Keep connections the other way round	Začátek přesunu: Zachov
 Start of the arc	Začátek oblouku
 Start point	Počáteční bod
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Spustí simulaci projektu v klidu, opětovným použitím ji ukončí; dokud běží, nelze stránky upravovat
-Station	Stanice
 Stations and racks	Stanice a nosné rámy
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stanice pro CPU a sběrnicové moduly, sběrnicové systémy, sloty, počáteční adresy, adresy bodů, adresy IP a liniová topologie
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stanice, moduly, adresy, podsítě a komentáře proměnných z nástroje PLC

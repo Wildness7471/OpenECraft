@@ -419,7 +419,6 @@ Calculation	Berekening
 Calculations	Berekeningen
 Calling {}…	{} wordt aangeroepen…
 Cancel / select tool / clear selection	Annuleren / gereedschap kiezen / selectie opheffen
-Card	Kaart
 Cards without station: {}	Kaarten zonder station: {}
 Cell temperatures of the strings	Celtemperaturen van de strings
 Centre	Midden
@@ -2850,7 +2849,6 @@ Skip this version	Deze versie overslaan
 Sky	Hemel
 Slat distance	Lamelafstand
 Slat width	Lamelbreedte
-Slot	Sleuf
 Slot depth	Sleufdiepte
 Slots	Slots
 Smallest	Kleinste
@@ -2902,7 +2900,6 @@ Start of a move: Keep connections the other way round	Begin van een verplaatsing
 Start of the arc	Begin van de boog
 Start point	Beginpunt
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Start de simulatie van het project in rust, nogmaals beëindigt deze; zolang de simulatie loopt, kunnen de pagina's niet worden bewerkt
-Station	Station
 Stations and racks	Stations en racks
 Stations for CPUs and bus couplers, bus systems, slots, start addresses, point addresses, IP addresses and a line topology	Stations voor CPU's en buskoppelaars, bussystemen, slots, startadressen, adressen van de punten, IP-adressen en een lijntopologie
 Stations, modules, addresses, subnets and tag comments from a PLC tool	Stations, modules, adressen, subnetten en variabelecommentaren uit een PLC-tool
