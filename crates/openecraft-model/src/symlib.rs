@@ -10,7 +10,7 @@
 //! large as all others.
 
 use openecraft_i18n::{tr, tr_fmt};
-use crate::geom::{dist_to_segment, p, P, R, GRID};
+use crate::geom::{dist_to_segment, inside_polygon, p, P, R, GRID};
 use crate::model::standards::{Standards, GENERAL};
 use crate::model::Project;
 use crate::symbols::{self, Anchor, Category, FieldKind, Func, PinDef, Prim, SymbolDef, SymbolRef, SymbolDomain};
@@ -795,7 +795,7 @@ pub enum Hit {
 pub fn prim_distance(prim: &Prim, q: P) -> f32 {
     match prim {
         Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => {
-            if inside(corners, q) { 0.0 } else {
+            if inside_polygon(corners, q) { 0.0 } else {
                 (0..4).map(|i| dist_to_segment(q, corners[i], corners[(i + 1) % 4])).fold(f32::INFINITY, f32::min)
             }
         }
@@ -804,7 +804,7 @@ pub fn prim_distance(prim: &Prim, q: P) -> f32 {
             let mut d = pts.windows(2).map(|s| dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min);
             if *closed && pts.len() > 2 {
                 d = d.min(dist_to_segment(q, pts[pts.len() - 1], pts[0]));
-                if *fill && inside(pts, q) {
+                if *fill && inside_polygon(pts, q) {
                     d = 0.0;
                 }
             }
@@ -885,19 +885,6 @@ fn text_distance(pos: P, text: &str, size: f32, factor: f32, anchor: Anchor, q: 
     let dx = (x0 - q.x).max(q.x - (x0 + w)).max(0.0);
     let dy = ((q.y - pos.y).abs() - size * 0.6).max(0.0);
     (dx * dx + dy * dy).sqrt()
-}
-
-fn inside(pts: &[P], q: P) -> bool {
-    let mut c = false;
-    let mut j = pts.len() - 1;
-    for i in 0..pts.len() {
-        let (a, b) = (pts[i], pts[j]);
-        if (a.y > q.y) != (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x {
-            c = !c;
-        }
-        j = i;
-    }
-    c
 }
 
 /// Pins first (they are small), then the nearest graphic within `tol`.

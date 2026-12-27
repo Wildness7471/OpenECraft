@@ -10,7 +10,7 @@ use openecraft_canvas::panel_ui::{has_site, PanelUi, View};
 use openecraft_core::params::{cli_words, CliWord};
 use openecraft_core::parts::PartsDb;
 use openecraft_core::geom::P;
-use openecraft_core::sample;
+use openecraft_core::sample::{self, plain_title};
 use openecraft_core::simulation::probe::Reading;
 use openecraft_core::simulation::scenario;
 use openecraft_i18n::{tr, tr_const, tr_fmt, Lang};
@@ -559,16 +559,6 @@ impl Studio {
         };
         self.repaint();
         result.unwrap_or_else(|e| json!({ "error": e }))
-    }
-}
-
-/// The title of an example without its number in the gallery of the editor
-/// ("4 · Conveyor …"): the page shows the examples as chips, not as a numbered list.
-pub fn plain_title(title: &str) -> &str {
-    let rest = title.trim_start_matches(|c: char| c.is_ascii_digit());
-    match rest.len() < title.len() {
-        true => rest.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '·' | '.' | ':' | '-' | '–')),
-        false => title,
     }
 }
 

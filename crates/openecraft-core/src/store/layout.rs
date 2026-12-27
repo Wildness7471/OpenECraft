@@ -3075,20 +3075,14 @@ impl ProjectFolderStore {
         self.folder.changed_since_fold()
     }
 
-    /// The write of the open cache of the folder as the commits left it
-    /// ([`ProjectFolder::refresh_cache`]), for `cache::submit` or to run at once.
-    pub fn cache_write(&self) -> Option<cache::Write> {
-        self.folder.refresh_cache()
-    }
-
-    /// What gives the write of [`ProjectFolderStore::cache_write`] later, without reading the
+    /// What gives the write of [`ProjectFolder::refresh_cache`] later, without reading the
     /// manifest again: kept by a session for the close.
     pub fn cache_refresh(&self) -> CacheRefresh {
         CacheRefresh(self.folder.clone())
     }
 
     /// Where the results of the analysis of the project are kept in the folder
-    /// ([`super::results`]); none where [`ProjectFolderStore::cache_write`] has none.
+    /// ([`super::results`]); none where the folder has no open cache.
     pub fn results(&self) -> Option<super::results::Place> {
         Some(super::results::Place::new(self.folder.fs.clone(), self.folder.dir(), self.folder.cache_context()?))
     }
@@ -3158,15 +3152,6 @@ impl ProjectStore for ProjectFolderStore {
     // shortcut: loads the whole project for one page, until pages are read on demand (roadmap 3.3)
     fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
         Ok(self.load()?.project.pages.into_iter().find(|pg| pg.id == id))
-    }
-    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
-        let (hash, path) = storage::embedded_path(ext, bytes);
-        if self.get_file(&hash)?.is_none() {
-            let mut set = Changeset::default();
-            set.files.insert(path, bytes.to_vec());
-            self.commit(&set)?;
-        }
-        Ok(hash)
     }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         let prefix = format!("{hash}.");

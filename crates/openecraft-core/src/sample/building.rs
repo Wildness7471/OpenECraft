@@ -84,8 +84,8 @@ pub(super) fn project() -> Project {
     let layout = crate::sections::add(&mut prj, 0, "Panel layout");
     let reports = crate::sections::add(&mut prj, 0, "Reports");
 
-    sec_page(&mut prj, general, "1", "Cover sheet", PageKind::Cover, "", "");
-    sec_page(&mut prj, general, "2", "Table of contents", PageKind::Report(ReportKind::TableOfContents.into()), "", "");
+    section_page(&mut prj, general, "1", "Cover sheet", PageKind::Cover, "", "");
+    section_page(&mut prj, general, "2", "Table of contents", PageKind::Report(ReportKind::TableOfContents.into()), "", "");
     power::single_line(&mut prj, general);
     power::house_connection(&mut prj, house);
     power::earthing(&mut prj, house);
@@ -118,7 +118,7 @@ pub(super) fn project() -> Project {
         ("9", "Hose list", ReportKind::HoseList),
         ("10", "19-inch rack elevation", ReportKind::RackElevation),
     ] {
-        sec_page(&mut prj, reports, n, desc, PageKind::Report(kind.into()), "", "");
+        section_page(&mut prj, reports, n, desc, PageKind::Report(kind.into()), "", "");
     }
 
     let db = server_parts();
@@ -349,17 +349,6 @@ const COUNTED: &[(&str, &str, u32)] = &[
     ("=ESS+ACD-X2", "GEN.TB-N-2.5", 2),
     ("=ESS+ACD-X2", "GEN.TB-PE-2.5", 2),
 ];
-
-/// A page of a section with its structure; the name starts with the section number.
-fn sec_page(prj: &mut Project, section: u64, n: &str, desc: &str, kind: PageKind, function: &str, location: &str) -> usize {
-    let name = format!("{}.{n}", crate::sections::full_number(prj, section));
-    let i = add_page(prj, &name, desc, kind);
-    let page = &mut prj.pages[i];
-    page.section = section;
-    page.function = function.into();
-    page.location = location.into();
-    i
-}
 
 impl Pg<'_> {
     /// Wire carrying core `core` of cable `cable`.

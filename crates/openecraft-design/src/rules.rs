@@ -10,18 +10,12 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::electrical::net_kind;
 use crate::model::*;
+use crate::parts::cabinet::number;
 use crate::netlist::{pin_designation, Connection, Netlist};
 use crate::potentials::PotentialKind;
 use crate::issue::{Issue, Severity};
 use std::collections::{BTreeMap, BTreeSet};
 pub use crate::model::rules::{Check, Condition, Level, LimitOverrides, Limits, Op, RuleSet, Scope};
-
-/// First number of a text ("1.5 mm²" → 1.5).
-fn number(text: &str) -> Option<f32> {
-    let start = text.find(|c: char| c.is_ascii_digit())?;
-    let num: String = text[start..].chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
-    num.replace(',', ".").parse().ok()
-}
 
 /// Built-in rule libraries.
 pub fn library() -> Vec<RuleSet> {

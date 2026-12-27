@@ -5,7 +5,7 @@
 
 use super::{TemplateDefinition, TemplateFormula, TemplateParameter};
 use crate::model::*;
-use crate::sample::{add_page, number_wires, Pg};
+use crate::sample::{add_page, control_rails, number_wires, Pg};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
 /// Setting ranges of the motor protection switches of the built-in catalog: upper
@@ -144,13 +144,6 @@ fn power_wires(g: &mut Pg, x: &[f32], from_y: f32) {
         w.color = "BK".into();
         w.cross_section = "{CROSS_SECTION} mm²".into();
     }
-}
-
-/// Rails of the control circuit.
-fn control_rails(g: &mut Pg) {
-    // The cross reference of +24V above its name: the circuits drop from the rail.
-    g.sym("intr", 20.0, 24.0, 1, "", "+24V", "").xref_at(0.0, -5.0).w(20.0, 24.0, 400.0, 24.0);
-    g.sym("intr", 20.0, 236.0, 1, "", "0V", "").w(20.0, 236.0, 400.0, 236.0);
 }
 
 /// Parts of the motor feeder that every starter has.

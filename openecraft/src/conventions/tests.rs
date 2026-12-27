@@ -1783,6 +1783,28 @@ fn the_workspace_has_no_sqlite_project_store() {
     }
 }
 
+/// The version of a dependency several crates take is in `[workspace.dependencies]` of the root manifest only:
+/// a crate names it with `{ workspace = true }`.
+#[test]
+fn shared_dependencies_have_their_version_once() {
+    let manifest = std::fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    let shared: Vec<&str> = manifest.split("[workspace.dependencies]").nth(1).unwrap().lines().take_while(|l| !l.starts_with('[')).filter_map(|l| l.split_once(" = ").map(|(name, _)| name)).collect();
+    assert!(shared.len() > 30, "{shared:?}");
+    // The JavaScript engine of code mode takes an older `getrandom`.
+    let other_version = [("crates/openecraft-codemode/Cargo.toml", "getrandom")];
+    let mut problems = Vec::new();
+    for src in source_dirs() {
+        let path = src.parent().unwrap().join("Cargo.toml");
+        for line in std::fs::read_to_string(&path).unwrap().lines() {
+            let Some((name, value)) = line.split_once(" = ") else { continue };
+            if shared.contains(&name) && !value.contains("workspace = true") && !other_version.contains(&(display(&path).as_str(), name)) {
+                problems.push(format!("{}: {line}", display(&path)));
+            }
+        }
+    }
+    assert!(problems.is_empty(), "take the version from the workspace:\n{}", problems.join("\n"));
+}
+
 /// A manifest line outside comments that names `rusqlite` or `libsqlite3-sys`.
 fn sqlite_dependency(line: &str) -> bool {
     let code = line.split('#').next().unwrap_or_default();

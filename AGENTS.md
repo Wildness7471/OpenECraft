@@ -67,6 +67,8 @@ and the plan (`docs/roadmap/`). `docs/archive/` holds finished plans: do not rea
 - API types and request paths of the parts server live in `openecraft_parts::api`, the requests in
   `openecraft-client`; change server and client together. The same holds for the project server with
   `openecraft_core::collab`, which also holds the merge and lock rules of shared projects.
+- A dependency several crates take has its version in `[workspace.dependencies]` of the root
+  `Cargo.toml`; a crate names it with `{ workspace = true }` and the features only it needs.
 - New crates are added to `[workspace] members` in the root `Cargo.toml`; the
   convention, glyph and catalog tests read that list, so their rules apply to every member.
 

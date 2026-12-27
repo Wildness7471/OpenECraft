@@ -147,10 +147,6 @@ fn the_exports_are_shown_in_groups() {
 
 #[test]
 fn the_examples_are_shown_without_their_numbers() {
-    assert_eq!(plain_title("4 · Conveyor with PLC"), "Conveyor with PLC");
-    assert_eq!(plain_title("16. Office building"), "Office building");
-    assert_eq!(plain_title("3D models"), "D models", "a number is taken off; no title of an example starts like this");
-    assert_eq!(plain_title("Conveyor 2"), "Conveyor 2");
     let mut s = studio();
     for lang in Lang::ALL {
         openecraft_i18n::with_lang(lang, || {

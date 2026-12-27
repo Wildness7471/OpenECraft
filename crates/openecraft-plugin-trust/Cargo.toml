@@ -8,9 +8,9 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 openecraft-api = { path = "../openecraft-api" }
 openecraft-i18n = { path = "../openecraft-i18n" }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-base64 = "0.22"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+base64 = { workspace = true }
 # In pure Rust, so that it builds for the browser with the editor; the version of `openecraft-core`.
-ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize"] }
-sha2 = "0.10"
+ed25519-dalek = { workspace = true }
+sha2 = { workspace = true }

@@ -347,7 +347,15 @@ pub trait ProjectStore {
     /// The page with this id, if the store has it.
     fn read_page(&self, id: u64) -> Result<Option<Page>, String>;
     /// Stores an embedded file; returns its hash (SHA-256, hex).
-    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String>;
+    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
+        let (hash, path) = storage::embedded_path(ext, bytes);
+        if self.get_file(&hash)?.is_none() {
+            let mut set = Changeset::default();
+            set.files.insert(path, bytes.to_vec());
+            self.commit(&set)?;
+        }
+        Ok(hash)
+    }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String>;
     /// The content of a stored file by its path in the split format.
     fn read_file(&self, path: &str) -> Result<Option<Vec<u8>>, String>;
@@ -636,15 +644,6 @@ impl ProjectStore for FolderStore {
     // shortcut: reads the whole project for one page, as the project folder does
     fn read_page(&self, id: u64) -> Result<Option<Page>, String> {
         Ok(self.peek()?.project.pages.into_iter().find(|pg| pg.id == id))
-    }
-    fn put_file(&mut self, ext: &str, bytes: &[u8]) -> Result<String, String> {
-        let (hash, path) = storage::embedded_path(ext, bytes);
-        if self.get_file(&hash)?.is_none() {
-            let mut set = Changeset::default();
-            set.files.insert(path, bytes.to_vec());
-            self.commit(&set)?;
-        }
-        Ok(hash)
     }
     fn get_file(&self, hash: &str) -> Result<Option<Vec<u8>>, String> {
         let prefix = format!("{}{hash}.", storage::EMBEDDED);

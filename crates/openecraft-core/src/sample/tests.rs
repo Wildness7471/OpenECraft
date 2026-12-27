@@ -642,3 +642,12 @@ fn office_lighting_example_has_the_sun_of_a_morning_in_march() {
     assert!(notes[2].starts_with("The glare from the windows at the seat with the most: DGP 0.") && notes[2].ends_with(", imperceptible"), "{notes:?}");
     assert_eq!(crate::lighting::report::moment_notes(&prj, room("+MR1")).len(), 2);
 }
+
+#[test]
+fn the_title_of_an_example_is_shown_without_its_number() {
+    assert_eq!(plain_title("4 · Conveyor with PLC"), "Conveyor with PLC");
+    assert_eq!(plain_title("16. Office building"), "Office building");
+    assert_eq!(plain_title("3D models"), "D models", "a number is taken off; no title of an example starts like this");
+    assert_eq!(plain_title("Conveyor 2"), "Conveyor 2");
+    assert_eq!(plain_title("Conveyor"), "Conveyor");
+}

@@ -10,4 +10,4 @@ license = "MIT OR Apache-2.0"
 wasmi = { version = "2.0.6", default-features = false, features = ["std", "stable", "validate", "auto-dispatch", "deterministic"] }
 
 [dev-dependencies]
-wat = "1"
+wat = { workspace = true }

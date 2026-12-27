@@ -8,8 +8,8 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 boa_engine = { version = "0.21", default-features = false }
 openecraft-base = { path = "../openecraft-base" }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # Not called here: turns on the browser's random source for the version `rand` of Boa uses.

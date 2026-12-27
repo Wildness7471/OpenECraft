@@ -17,7 +17,7 @@ cadmpeg-ir = "0.6"
 monstertruck-meshing = "0.4"
 monstertruck-topology = "0.4"
 monstertruck-modeling = "0.4"
-parasolid-core = "0.3.7"
+parasolid-core = { workspace = true }
 
 [dev-dependencies]
 openecraft-formats = { path = "../openecraft-formats" }

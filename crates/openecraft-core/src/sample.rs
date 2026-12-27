@@ -3,6 +3,7 @@
 
 use crate::geom::{p, P};
 use crate::model::*;
+use crate::panel::{self, ItemKind};
 use crate::parts::PartsDb;
 use openecraft_i18n::tr_const;
 
@@ -189,6 +190,16 @@ fn synced(mut prj: Project) -> Project {
     prj
 }
 
+/// The title of an example without its number in the gallery of the editor
+/// ("4 · Conveyor …"): the page shows the examples as chips, not as a numbered list.
+pub fn plain_title(title: &str) -> &str {
+    let rest = title.trim_start_matches(|c: char| c.is_ascii_digit());
+    match rest.len() < title.len() {
+        true => rest.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '·' | '.' | ':' | '-' | '–')),
+        false => title,
+    }
+}
+
 /// The example project of a name of [`EXAMPLES`].
 pub fn example(key: &str) -> Option<Project> {
     EXAMPLES.iter().find(|e| e.key == key).map(|e| (e.build)())
@@ -332,6 +343,42 @@ pub(crate) fn add_page(prj: &mut Project, name: &str, desc: &str, kind: PageKind
     let id = prj.new_id();
     prj.pages.push(Page::new(id, name, desc, kind));
     prj.pages.len() - 1
+}
+
+/// A page of a section with its structure; the name starts with the section number.
+fn section_page(prj: &mut Project, section: u64, n: &str, desc: &str, kind: PageKind, function: &str, location: &str) -> usize {
+    let name = format!("{}.{n}", crate::sections::full_number(prj, section));
+    let i = add_page(prj, &name, desc, kind);
+    let page = &mut prj.pages[i];
+    page.section = section;
+    page.function = function.into();
+    page.location = location.into();
+    i
+}
+
+/// A duct, rail or busbar of enclosure `enc` from `a` to `b`; its id.
+fn profile(prj: &mut Project, enc: usize, kind: ItemKind, part: &str, a: (f32, f32), b: (f32, f32)) -> u64 {
+    let item = panel::new_profile(prj, kind, part, p(a.0, a.1), p(b.0, b.1));
+    let id = item.id;
+    prj.layout.enclosures[enc].items.push(item);
+    id
+}
+
+/// Devices side by side from `x` on the rail at height `rail_y`.
+fn on_rail(prj: &mut Project, enc: usize, rail_y: f32, x: f32, tags: &[&str]) {
+    let mut x = x;
+    for tag in tags {
+        let (w, h) = panel::device_size(prj, tag).map(|d| (d.w, d.h)).unwrap_or((40.0, 40.0));
+        panel::place_device(prj, enc, tag, p(x, rail_y - h / 2.0));
+        x += panel::snap(w + 10.0);
+    }
+}
+
+/// The +24V and 0V rails of a control circuit page.
+pub(crate) fn control_rails(g: &mut Pg) {
+    // The cross reference of +24V above its name: the circuits drop from the rail.
+    g.sym("intr", 20.0, 24.0, 1, "", "+24V", "").xref_at(0.0, -5.0).w(20.0, 24.0, 400.0, 24.0);
+    g.sym("intr", 20.0, 236.0, 1, "", "0V", "").w(20.0, 236.0, 400.0, 236.0);
 }
 
 pub fn demo_project() -> Project {

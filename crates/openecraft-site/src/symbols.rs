@@ -207,7 +207,8 @@ fn card(def: &SymbolDef, place: Place) -> String {
     )
 }
 
-fn actions(place: Place) -> String {
+/// The buttons to the demo and the editor at the head of a page.
+pub(crate) fn actions(place: Place) -> String {
     format!(
         "<a class=\"button primary\" href=\"{}\">{}</a><a class=\"button\" data-link=\"editor\" href=\"#\">{}</a>",
         place.to("#studio"),

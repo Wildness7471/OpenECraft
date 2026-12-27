@@ -1,7 +1,7 @@
 //! Graphics of drawing pages: layers, outlines of shapes, dimensions and images.
 //! Electrical items (symbols, wires) are on no layer.
 
-use crate::geom::{dist_to_segment, p, P, R};
+use crate::geom::{dist_to_segment, inside_polygon, p, P, R};
 use crate::model::options::Item;
 use crate::model::*;
 pub use crate::model::graphics::{DefaultLayers, Layer, LineType, LineTypeDef, Projection};
@@ -672,18 +672,6 @@ pub fn shape_bounds(s: &Shape) -> R {
     r
 }
 
-fn inside(pts: &[P], q: P) -> bool {
-    let mut odd = false;
-    let n = pts.len();
-    for i in 0..n {
-        let (a, b) = (pts[i], pts[(i + n - 1) % n]);
-        if (a.y > q.y) != (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x {
-            odd = !odd;
-        }
-    }
-    odd
-}
-
 pub fn shape_hit(s: &Shape, q: P, tol: f32) -> bool {
     let (pts, is_closed) = outline(s);
     let edge = |i: usize| (pts[i], pts[(i + 1) % pts.len()]);
@@ -691,7 +679,7 @@ pub fn shape_hit(s: &Shape, q: P, tol: f32) -> bool {
     (0..edges).any(|i| {
         let (a, b) = edge(i);
         dist_to_segment(q, a, b) <= tol
-    }) || (s.fill && is_closed && inside(&pts, q))
+    }) || (s.fill && is_closed && inside_polygon(&pts, q))
 }
 
 // ---------------------------------------------------------------- arrow ends

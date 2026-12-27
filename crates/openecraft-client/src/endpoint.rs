@@ -26,11 +26,8 @@ impl Endpoint {
         api::url(&self.url, path)
     }
 
-    fn authorized(&self, mut req: ehttp::Request) -> ehttp::Request {
-        if !self.token.trim().is_empty() {
-            req.headers.insert("Authorization", format!("Bearer {}", self.token.trim()));
-        }
-        req
+    fn authorized(&self, req: ehttp::Request) -> ehttp::Request {
+        with_token(req, &self.token)
     }
 
     fn json<T: serde::Serialize + ?Sized>(&self, method: ehttp::Method, path: &str, body: &T) -> ehttp::Request {
@@ -268,6 +265,15 @@ impl Endpoint {
 /// Bodies from this size on are sent once the server has asked for them
 /// (`Expect: 100-continue`); smaller ones fit into the buffers of the connection.
 const ASK_FIRST: usize = 64 * 1024;
+
+/// `req` with the sign-in `token` of a server; unchanged without one.
+pub(crate) fn with_token(mut req: ehttp::Request, token: &str) -> ehttp::Request {
+    let token = token.trim();
+    if !token.is_empty() {
+        req.headers.insert("Authorization", format!("Bearer {token}"));
+    }
+    req
+}
 
 /// Sets the content type. `Headers::insert` would add a second one next to the
 /// `text/plain` ehttp sets for requests with a body, and the server uses the first.
