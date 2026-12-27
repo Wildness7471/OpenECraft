@@ -59,6 +59,36 @@ dispositivo nuevo con sus propios puntos. Comandos: `add_device_box`,
 `update_device_box`, `add_device_connections` (varios a una distancia, con designaciones
 dadas o numeradas en serie), `update_device_connection`, `list_device_boxes`.
 
+Una caja no tiene que ser un rectángulo: *Insertar › Caja de dispositivo con esquinas* dibuja su
+contorno esquina a esquina (doble clic, Intro o clic derecho lo completa), en la cuadrícula. Los
+puntos en cualquiera de sus bordes le pertenecen y salen del borde, lo que está en un entrante del
+contorno queda fuera de la caja, y las conexiones pueden pasar por el entrante. Una caja
+seleccionada tiene un tirador en cada esquina: los puntos de los dos bordes que se mueven van al
+lugar libre de la cuadrícula más cercano en ellos, sus hilos los siguen. Un punto cuyo borde no
+tiene tal lugar, o un contorno con otras esquinas, deja el punto donde estaba: conserva su
+dispositivo y muestra su identificador. Se rechaza un contorno que se cruza a sí mismo o no
+encierra superficie. Girar una caja gira su contorno, reflejarla lo deja como está, igual que con
+una caja rectangular. La línea de comandos y MCP toman las esquinas como `outline` de
+`add_device_box` y `update_device_box`.
+
+Un punto de conexión se puede introducir con su dispositivo: `-A1:L` en su campo *Pertenece al dispositivo*,
+o como designación de `add_device_connections` y `update_device_connection`, lo asigna al
+dispositivo `-A1` con la designación `L`. Los primeros dos puntos terminan el identificador, salvo
+que exista un dispositivo cuyo identificador contenga dos puntos. Un texto sin identificador de
+dispositivo antes de los dos puntos (`+24V:1`) sigue siendo una designación.
+
+*Textos a la escala de la página* en las propiedades de una caja (`scale_texts`) dibuja su
+identificador, su texto de función y sus demás textos a la escala de la página en las páginas de
+esquema: a 1 : 2 la mitad de grandes. En las demás páginas, y en las cajas de proyectos
+anteriores, conservan su tamaño. La comprobación de legibilidad mide los textos tal como se
+dibujan y notifica los que quedan demasiado pequeños.
+
+Una caja dentro de otra es un dispositivo propio. *Anidado en -A1* en sus propiedades (`nested`)
+antepone el identificador de la caja más pequeña que la rodea al propio, `-X1` pasa a ser
+`-A1-X1`, y lo quita de nuevo; el dispositivo se renombra en todas partes, con los dispositivos
+anidados en él. Renombrar o mover después la caja exterior deja el identificador interior como
+está.
+
 Una caja también puede continuar un dispositivo colocado en otro lugar: dele el
 identificador del dispositivo y elija su *Rol* en las propiedades (`role` de
 `add_device_box` y `update_device_box`). Una *Extensión* añade puntos de conexión al

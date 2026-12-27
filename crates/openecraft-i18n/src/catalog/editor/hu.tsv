@@ -817,6 +817,7 @@ Deselect	Kijelölés megszüntetése
 Designation side	Megnevezés oldala
 Designations separated by blanks; empty: those of the symbol	Szóközzel elválasztott megnevezések; üres: a szimbólum megnevezései
 Destination: each end shows the connection point at the other end	Cél: mindkét vég a másik végen lévő csatlakozási pontot mutatja
+Device box with corners	Eszközdoboz sarkokkal
 Device description (GSDML, ESI)	Eszközleírás (GSDML, ESI)
 Device descriptions	Eszközleírások
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET- (GSDML) és EtherCAT- (ESI) eszközök eszközleírásai
@@ -1755,6 +1756,7 @@ Names as its author	Szerzőjeként megadva
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nevek: letter (azonosító betűk), n (számláló), page, column és row (ahová az eszköz kerül), & jellel összefűzve; pad_digits(page, 2) a 9. oldalt 09-ként írja. n nélkül egy második eszköz ugyanazon a helyen .2-t kap.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nevek: letter (azonosító betűk), n (számláló), page, column és row (a fő funkció helye), & jellel összefűzve
 Navigators	Navigátorok
+Nested in {}	Beágyazva ebbe: {}
 Neutral exchange file…	Semleges cserefájl…
 New	Új
 New barrier	Új védőburkolat
@@ -3052,6 +3054,7 @@ Test joints	Mérési csatlakozók
 Text contrast	Szövegkontraszt
 Text offset	Szöveg eltolása
 Text size	Szövegméret
+Texts in the page scale	Szövegek az oldal méretarányában
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Az EPLAN Data Portal csak alkatrészek keresését és olvasását kínálja: alkatrészeinek hozzáadásához nyissa meg az adatportál ablakát.
 The EPLAN master data could not be read: {}	Az EPLAN-törzsadatok nem olvashatók: {}
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A beszúrási központ szimbólumokat, makrókat, készülékeket és el nem helyezett funkciókat talál; a kedvencek és a legutóbb használtak kerülnek előre.

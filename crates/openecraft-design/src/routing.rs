@@ -101,7 +101,9 @@ fn unobstructed(symbols: &Symbols, page: &Page, all: &[(u64, P, P)], a: P, b: P,
         // Axis aligned segment against the box.
         let seg = R::from_points(a, b);
         let overlaps = seg.min.x <= r.max.x && seg.max.x >= r.min.x && seg.min.y <= r.max.y && seg.max.y >= r.min.y;
-        if overlaps || r.contains(mid) {
+        // The notch of a device box is free.
+        let in_notch = || s.page_outline().is_some_and(|polygon| !region::Region { polygon, ..Default::default() }.touches(seg));
+        if (overlaps || r.contains(mid)) && !in_notch() {
             return false;
         }
     }
@@ -1182,17 +1184,17 @@ pub fn search(symbols: &Symbols, page: &Page, area: R, a: P, b: P, costs: Costs)
         return None;
     }
     let all = pins(symbols, page);
-    let boxes: Vec<R> = page
+    let boxes: Vec<(R, Option<Vec<P>>)> = page
         .symbols
         .iter()
-        .filter_map(|s| symbols.get(&s.sym).filter(|d| s.func(d) != Func::Graphic).map(|d| s.bounds(&d)))
+        .filter_map(|s| symbols.get(&s.sym).filter(|d| s.func(d) != Func::Graphic).map(|d| (s.bounds(&d), s.page_outline())))
         .collect();
     let blocked = |c: (i32, i32)| {
         if c == start || c == goal {
             return false;
         }
         let q = at(c);
-        boxes.iter().any(|r| r.contains(q))
+        boxes.iter().any(|(r, outline)| r.contains(q) && outline.as_ref().is_none_or(|o| region::contains(o, q)))
             || all.iter().any(|(_, o, _)| o.same(q))
             || page.wires.iter().any(|w| w.a.same(q) || w.b.same(q))
     };

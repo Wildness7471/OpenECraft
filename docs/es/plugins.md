@@ -813,6 +813,9 @@ conexión dibujados y las comprobaciones de extremos abiertos usan las mismas re
 `device_box_roles` añade `SymbolInst.box_role` a las cajas de dispositivo: `extension` añade puntos de conexión al
 dispositivo del identificador de la caja, `view` muestra puntos de conexión que ya tiene y los conecta entre
 páginas por dispositivo y designación; el valor por defecto `device` se omite en el archivo.
+`device_box_outline` añade a las cajas de dispositivo `SymbolInst.outline` (esquinas `{"x", "y"}` relativas a
+`pos`, antes del giro; vacío para un rectángulo, si no `size` es la extensión) y `SymbolInst.scale_texts` (sus
+textos a la escala de la página, solo en páginas de esquema); ambos se omiten en el archivo con su valor por defecto.
 Una instancia de interrupción puede almacenar `function.connection_scope` en sus `values`.
 Los puntos se conectan y se referencian de forma cruzada solo con otros del mismo ámbito y
 la misma etiqueta; un ámbito vacío mantiene el comportamiento existente en todo el

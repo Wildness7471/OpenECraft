@@ -332,11 +332,11 @@ Connection class (empty = none): colour, cross-section and wire type where none 
 Connection point (empty: all pins of the device)	Liitäntäpiste (tyhjä: kaikki laitteen nastat)
 Connection point TAG:PIN, e.g. -K1:A1	Liitäntäpiste TUNNUS:NASTA, esim. -K1:A1
 Connection point designation or number (1, 2, …)	Liitäntäpisteen merkintä tai numero (1, 2, …)
-Connection point designation, e.g. +24V	Liitäntäpisteen tunnus, esim. +24V
+Connection point designation, e.g. +24V, or with its device, e.g. -A1:L	Liitäntäpisteen tunnus, esim. +24V, tai laitteensa kanssa, esim. -A1:L
 Connection point designations separated by commas or blanks	Liitäntäpisteiden merkinnät pilkuilla tai välilyönneillä erotettuina
 Connection point designations to show, comma separated	Näytettävät liitäntäpisteiden tunnukset pilkuin erotettuina
 Connection point designations, comma separated, e.g. 13,14	Liitäntäpisteiden merkinnät pilkuin erotettuina, esim. 13,14
-Connection point designations, comma separated, e.g. L,N,PE (default: the next numbers)	Liitäntäpisteiden tunnukset pilkuin erotettuina, esim. L,N,PE (oletus: seuraavat numerot)
+Connection point designations, comma separated, e.g. L,N,PE, or with their device, e.g. -A1:L,-A1:N (default: the next numbers)	Liitäntäpisteiden tunnukset pilkuin erotettuina, esim. L,N,PE, tai laitteensa kanssa, esim. -A1:L,-A1:N (oletus: seuraavat numerot)
 Connection point, e.g. -K1:13, or a device, e.g. -K1 (all its connection points)	Liitäntäpiste, esim. -K1:13, tai laite, esim. -K1 (kaikki sen liitäntäpisteet)
 Connection point: its designation, or #id for its stable id	Liitäntäpiste: sen tunnus tai #id sen pysyvälle tunnisteelle
 Connection points as name:x,y separated by semicolons, in mm from the top left corner, y downwards	Liitäntäpisteet muodossa nimi:x,y puolipistein erotettuina, mm vasemmasta yläkulmasta, y alaspäin

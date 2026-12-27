@@ -881,11 +881,11 @@ type References<'a> = &'a dyn Fn(&str) -> Option<Vec<references::Reference>>;
 type Resolve<'a> = (&'a dyn Fn(&str) -> Shown, References<'a>, Pictures<'a>, Option<&'a crate::structure::notation::Notation>);
 
 fn draw_symbol_resolved(d: &mut dyn Draw, def: &SymbolDef, s: &SymbolInst, ink: Ink, resolve: Resolve) {
-    // A device box drawn to its size.
+    // A device box drawn to its size or its outline.
     if let Some(sz) = s.size {
-        let c = [p(0.0, 0.0), p(sz.x, 0.0), sz, p(0.0, sz.y)].map(|q| s.pos + q.transform(s.rot, false));
-        for i in 0..4 {
-            d.line(c[i], c[(i + 1) % 4], SYMBOL_W, ink, true);
+        let c = s.page_outline().unwrap_or_else(|| [p(0.0, 0.0), p(sz.x, 0.0), sz, p(0.0, sz.y)].map(|q| s.pos + q.transform(s.rot, false)).to_vec());
+        for i in 0..c.len() {
+            d.line(c[i], c[(i + 1) % c.len()], SYMBOL_W, ink, true);
         }
         return;
     }
@@ -1557,13 +1557,14 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
 }
 
 fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp) {
+    let size = pp.size * s.text_factor(&prj.pages[page_i]);
     for (i, r) in references::shown(prj, idx, page_i, def, s).iter().enumerate() {
         let shown = if pp.name && i == 0 { format!("{}: {}", tr("Cross references"), r.text) } else { r.text.clone() };
-        let q = s.pos + pp.offset + p(0., i as f32 * pp.size * 1.35);
-        d.text(q, &shown, pp.size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
+        let q = s.pos + pp.offset + p(0., i as f32 * size * 1.35);
+        d.text(q, &shown, size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
         if let Some(page) = r.page {
             d.link_symbol(r.sym_id);
-            link_text(d, q, &shown, pp.size, pp.anchor, page);
+            link_text(d, q, &shown, size, pp.anchor, page);
         }
     }
 }
@@ -1710,7 +1711,10 @@ fn tag_block_origin(def: &SymbolDef, s: &SymbolInst, sizes: &[f32], side: TagSid
     match (s.tag_offset, side) {
         (Some(o), _) => (s.pos.x + o.x, s.pos.y + o.y, Anchor::Left),
         // Inside the top left corner of a device box, clear of the points on its outline.
-        (None, _) if crate::device_boxes::is_box(s) => (bounds.min.x + 1.5, bounds.min.y + 1.5, Anchor::Left),
+        (None, _) if crate::device_boxes::is_box(s) => {
+            let at = s.page_outline().map_or(bounds.min + p(1.5, 1.5), |polygon| crate::model::region::Region { polygon, ..Default::default() }.label_pos() + p(0.5, 0.5));
+            (at.x, at.y, Anchor::Left)
+        }
         (None, TagSide::Left) => (bounds.min.x - 1.2, bounds.center().y - total / 2.0, Anchor::Right),
         (None, TagSide::Right) => (bounds.max.x + 1.2, bounds.center().y - total / 2.0, Anchor::Left),
         (None, TagSide::Above) => (bounds.center().x, bounds.min.y - 1.0 - total, Anchor::Center),
@@ -1791,6 +1795,15 @@ fn tag_field_boxes(def: &SymbolDef, s: &SymbolInst) -> Vec<R> {
 /// clear of them and of wires, else it stays. Blocks placed by hand stay where they
 /// are.
 fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
+    let (mut lines, side) = tag_block_lines(prj, idx, page_i, def, s);
+    // Only the texts of a device box have a factor, and its block stands inside it on any side.
+    let factor = s.text_factor(&prj.pages[page_i]);
+    lines.iter_mut().for_each(|l| l.size *= factor);
+    (lines, side)
+}
+
+/// [`tag_block_layout`] before the scale of the page.
+fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
     let mut lines: Vec<TagLine> = if def.has_function_text_field() { Vec::new() } else { prj.function_of(s).function_text.lines().map(|l| TagLine::text(l.to_string(), 2.0, "FUNCTION_TEXT")).collect() };
     lines.extend(references::in_tag_block(prj, idx, page_i, def, s).into_iter().map(|r| TagLine { text: r.text, size: 2.0, reference: true, target: r.page.map(|page| (page, r.sym_id)), field: None }));
     let tag = (!s.tag.is_empty() && !hides_tag(prj, page_i, def, s) && !def.has_tag_field()).then(|| TagLine::text(prj.structures.notation.show(&structure::relative_at(&prj.pages[page_i], s.pos, &s.tag)), TAG_SIZE, "TAG"));
@@ -1986,14 +1999,15 @@ pub fn props_bounds(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&S
         .map(|(pp, pl)| match pl {
             Some(pl) => pl.bounds,
             None => {
-                let w = 3.0 * pp.size * text::LETTER;
+                let size = pp.size * s.text_factor(&prj.pages[page_i]);
+                let w = 3.0 * size * text::LETTER;
                 let q = s.pos + pp.offset;
                 let x0 = match pp.anchor {
                     Anchor::Left => q.x,
                     Anchor::Center => q.x - w / 2.0,
                     Anchor::Right => q.x - w,
                 };
-                R::from_points(p(x0, q.y - pp.size * 0.7), p(x0 + w, q.y + pp.size * 0.7))
+                R::from_points(p(x0, q.y - size * 0.7), p(x0 + w, q.y + size * 0.7))
             }
         })
         .collect()

@@ -824,6 +824,7 @@ Deselect	Seçimi kaldır
 Designation side	Tanım tarafı
 Designations separated by blanks; empty: those of the symbol	Boşlukla ayrılmış tanımlamalar; boş: sembolünkiler
 Destination: each end shows the connection point at the other end	Hedef: her uç, diğer uçtaki bağlantı noktasını gösterir
+Device box with corners	Köşeli cihaz kutusu
 Device description (GSDML, ESI)	Cihaz tanımı (GSDML, ESI)
 Device descriptions	Cihaz tanımları
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET (GSDML) ve EtherCAT (ESI) cihazlarının cihaz tanımları
@@ -1763,6 +1764,7 @@ Names as its author	Yazarı olarak belirttiği
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Adlar: letter (tanım harfleri), n (sayaç), page, column ve row (cihazın yerleştirildiği yer), & ile birleştirilir; pad_digits(page, 2) sayfa 9'u 09 olarak yazar. n olmadan aynı yerdeki ikinci cihaz .2 alır.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Adlar: letter (tanım harfleri), n (sayaç), page, column ve row (ana işlevin bulunduğu yer), & ile birleştirilir
 Navigators	Gezginler
+Nested in {}	{} içinde
 Neutral exchange file…	Nötr değişim dosyası…
 New	Yeni
 New barrier	Yeni bariyer
@@ -3062,6 +3064,7 @@ Text contrast	Metin kontrastı
 Text offset	Metin kaydırması
 Text size	Metin boyutu
 Texts in UTF-8 (AutoCAD 2007)	UTF-8 metinler (AutoCAD 2007)
+Texts in the page scale	Metinler sayfa ölçeğinde
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal yalnızca parça arama ve okuma sunar: parçalarını eklemek için veri portalı penceresini açın.
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Ekleme merkezi sembolleri, makroları, cihazları ve yerleştirilmemiş fonksiyonları bulur; favoriler ve son kullanılanlar önce gelir.
 The PLC runs: {} cycles of {} ms	PLC çalışıyor: {1} ms'lik {0} çevrim

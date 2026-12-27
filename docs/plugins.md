@@ -789,6 +789,9 @@ contacts. Junction dots and open-end checks use the same rules.
 `device_box_roles` adds `SymbolInst.box_role` to device boxes: `extension` adds connection points to
 the device of the box's tag, `view` shows connection points it already has and connects them across
 pages by device and designation; the default `device` is left out of the file.
+`device_box_outline` adds `SymbolInst.outline` (corners `{"x", "y"}` relative to `pos`, before the
+rotation; empty for a rectangle, else `size` is the extent) and `SymbolInst.scale_texts` (its texts in the
+scale of the page, on schematic pages only) to device boxes; both are left out of the file at their default.
 An interruption instance can store `function.connection_scope` in its `values`.
 Points connect and cross-reference only others with the same scope and label;
 an empty scope retains the existing project-wide behavior. The label stays the

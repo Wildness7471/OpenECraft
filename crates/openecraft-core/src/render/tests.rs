@@ -3174,6 +3174,48 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
 }
 
 #[test]
+fn a_device_box_with_corners_is_drawn_along_its_outline_with_its_tag_inside() {
+    let mut prj = Project::default();
+    // The notch is at the top left: the tag may not stand at the corner of the extent.
+    let outline = [p(80.0, 40.0), p(120.0, 40.0), p(120.0, 100.0), p(40.0, 100.0), p(40.0, 68.0), p(80.0, 68.0)];
+    crate::device_boxes::add_outline_box(&mut prj, 0, &outline, "-A1", "").unwrap();
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    for i in 0..6 {
+        assert!(d.line_positions.contains(&(outline[i], outline[(i + 1) % 6])), "edge {i}");
+    }
+    assert!(!d.line_positions.contains(&(p(40.0, 40.0), p(120.0, 40.0))));
+    let tag = d.texts.iter().find(|t| t.1 == "-A1").unwrap();
+    assert!(crate::model::region::contains(&outline, tag.0), "{tag:?}");
+    let dxf = crate::dxf::pages_dxf_with(&prj, &an, &[0], false);
+    assert!(dxf.contains("-A1"));
+    let svg = crate::svg::page_svg_with(&prj, &an, 0);
+    assert!(svg.contains(">-A1</text>"));
+}
+
+#[test]
+fn a_device_box_scales_its_texts_with_the_page_on_schematic_pages_only() {
+    use crate::model::PageKind;
+    let mut prj = Project::default();
+    let id = crate::device_boxes::add_box(&mut prj, 0, p(40.0, 40.0), p(120.0, 100.0), "-A1", "Control module").unwrap();
+    crate::device_boxes::place_point(&mut prj, 0, p(60.0, 40.0), 0, "", "L").unwrap();
+    let size = |prj: &Project, text: &str| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, 0, &Opts::default());
+        d.texts.iter().find(|t| t.1 == text).unwrap_or_else(|| panic!("{text}")).2
+    };
+    let (tag, text, pin) = (size(&prj, "-A1"), size(&prj, "Control module"), size(&prj, "L"));
+    prj.pages[0].scale = 2.0;
+    assert_eq!(size(&prj, "-A1"), tag, "a box of an older file keeps its texts");
+    crate::device_boxes::set_scale_texts(&mut prj, 0, id, true).unwrap();
+    assert_eq!((size(&prj, "-A1"), size(&prj, "Control module"), size(&prj, "L")), (tag / 2.0, text / 2.0, pin));
+    prj.pages[0].kind = PageKind::Graphic;
+    assert_eq!(size(&prj, "-A1"), tag, "a page that is no schematic keeps the size");
+}
+
+#[test]
 fn a_legend_plate_is_as_wide_as_its_drawn_text() {
     let mut prj = Project::default();
     let text = "MAIN AMMETER WWWW";

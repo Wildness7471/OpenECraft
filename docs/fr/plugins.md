@@ -821,6 +821,9 @@ et les contrôles d'extrémités ouvertes utilisent les mêmes règles.
 `device_box_roles` ajoute `SymbolInst.box_role` aux boîtes d'appareil : `extension` ajoute des points de raccordement à
 l'appareil du repère de la boîte, `view` montre des points de raccordement qu'il a déjà et les relie d'une
 page à l'autre par appareil et désignation ; la valeur par défaut `device` est omise du fichier.
+`device_box_outline` ajoute aux boîtes d'appareil `SymbolInst.outline` (coins `{"x", "y"}` relatifs à `pos`,
+avant la rotation ; vide pour un rectangle, sinon `size` est l'étendue) et `SymbolInst.scale_texts` (ses textes à
+l'échelle de la page, sur les pages de schéma seulement) ; tous deux sont omis du fichier à leur valeur par défaut.
 Une instance d'interruption peut stocker `function.connection_scope` dans ses `values`.
 Les points ne se relient et ne se renvoient qu'à d'autres de même portée et de même
 libellé ; une portée vide conserve le comportement existant à l'échelle du projet. Le

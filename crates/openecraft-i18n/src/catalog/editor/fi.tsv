@@ -1099,6 +1099,7 @@ Deselect	Poista valinta
 Designation side	Merkinnän puoli
 Designations separated by blanks; empty: those of the symbol	Tunnukset välilyönnein erotettuina; tyhjä: symbolin tunnukset
 Destination: each end shows the connection point at the other end	Kohde: kumpikin pää näyttää toisen pään liitäntäpisteen
+Device box with corners	Laitelaatikko kulmilla
 Device box: draw a box of any size as a device (power supply, measuring instrument, control module)	Laitelaatikko: piirrä minkä tahansa kokoinen laatikko laitteeksi (teholähde, mittalaite, ohjausyksikkö)
 Device connection point: placed on a device box it is a connection of its device, numbered on	Laitteen liitäntäpiste: laitelaatikkoon sijoitettuna se on laitteen liitäntä, numeroituna eteenpäin
 Device description (GSDML, ESI)	Laitekuvaus (GSDML, ESI)
@@ -2265,6 +2266,7 @@ Names as its author	Ilmoittaa tekijäkseen
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (mihin laite sijoitetaan), yhdistettynä merkillä &; pad_digits(page, 2) kirjoittaa sivun 9 muodossa 09. Ilman n:ää toinen laite samassa paikassa saa .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Nimet: letter (tunnuskirjaimet), n (laskuri), page, column ja row (missä päätoiminto on), yhdistettynä merkillä &
 Navigators	Navigaattorit
+Nested in {}	Sisäkkäin laitteessa {}
 Network system	Jakelujärjestelmä
 Neutral exchange file…	Neutraali siirtotiedosto…
 New	Uusi
@@ -3904,6 +3906,7 @@ Text mode works in the front view of an enclosure and in the floor plan of a roo
 Text mode: click a symbol or a wire to frame its texts, click a text to drag, turn or format it · Ctrl+click adds · Tab steps through the texts · Esc or {} ends text mode	Tekstitila: napsauta symbolia tai johdinta kehystääksesi sen tekstit, napsauta tekstiä vetääksesi, kääntääksesi tai muotoillaksesi sitä · Ctrl+napsautus lisää · Tab käy tekstit läpi · Esc tai {} lopettaa tekstitilan
 Text offset	Tekstin siirtymä
 Text size	Tekstin koko
+Texts in the page scale	Tekstit sivun mittakaavassa
 That of the symbol	Symbolin oma
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal tarjoaa vain osien haun ja lukemisen: avaa dataportaalin ikkuna lisätäksesi sen osia.
 The EPLAN master data could not be read: {}	EPLAN-perustietoja ei voitu lukea: {}

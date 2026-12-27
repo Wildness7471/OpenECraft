@@ -816,6 +816,9 @@ Verbindungspunkte und Prüfungen offener Enden verwenden dieselben Regeln.
 `device_box_roles` fügt Geräteboxen `SymbolInst.box_role` hinzu: `extension` fügt dem
 Betriebsmittel des Kennzeichens der Box Anschlusspunkte hinzu, `view` zeigt Anschlusspunkte, die es schon hat, und verbindet sie über
 Seiten hinweg nach Betriebsmittel und Bezeichnung; der Standard `device` wird in der Datei ausgelassen.
+`device_box_outline` fügt Geräteboxen `SymbolInst.outline` (Ecken `{"x", "y"}` relativ zu `pos`, vor der
+Drehung; leer bei einem Rechteck, sonst ist `size` die Ausdehnung) und `SymbolInst.scale_texts` (ihre Texte im
+Maßstab der Seite, nur auf Schaltplanseiten) hinzu; beide werden bei ihrem Standard in der Datei ausgelassen.
 Eine Instanz eines Unterbrechungspunkts kann `function.connection_scope` in ihren
 `values` speichern. Punkte verbinden und querverweisen nur andere mit demselben
 Geltungsbereich und derselben Beschriftung; ein leerer Geltungsbereich behält das

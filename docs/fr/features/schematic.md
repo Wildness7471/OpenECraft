@@ -60,6 +60,36 @@ points. Commandes : `add_device_box`, `update_device_box`,
 `add_device_connections` (plusieurs à une distance donnée, désignations données ou
 numérotées à la suite), `update_device_connection`, `list_device_boxes`.
 
+Une boîte n'est pas forcément un rectangle : *Insertion › Boîte d'appareil à coins* dessine son
+contour coin par coin (double-clic, Entrée ou clic droit l'achève), sur la grille. Les points sur
+chacun de ses bords lui appartiennent et partent du bord, ce qui se trouve dans un renfoncement
+du contour est hors de la boîte, et les liaisons peuvent passer par le renfoncement. Une boîte
+sélectionnée a une poignée à chaque coin : les points des deux bords qui bougent vont à la place
+libre de la grille la plus proche sur ceux-ci, leurs fils suivent. Un point dont le bord n'a pas
+de telle place, ou un contour avec d'autres coins, laisse le point où il était : il garde son
+appareil et en montre le repère. Un contour qui se croise lui-même ou n'entoure aucune surface est
+refusé. Tourner une boîte tourne son contour, la mettre en miroir le laisse tel quel, comme pour
+une boîte rectangulaire. La ligne de commande et MCP prennent les coins comme `outline` de
+`add_device_box` et `update_device_box`.
+
+Un point de connexion peut être saisi avec son appareil : `-A1:L` dans son champ
+*Appartient à l'appareil*, ou
+comme désignation de `add_device_connections` et `update_device_connection`, l'affecte à
+l'appareil `-A1` avec la désignation `L`. Le premier deux-points termine le repère, sauf s'il
+existe un appareil dont le repère contient un deux-points. Un texte sans repère d'appareil devant
+le deux-points (`+24V:1`) reste une désignation.
+
+*Textes à l'échelle de la page* dans les propriétés d'une boîte (`scale_texts`) dessine son
+repère, son texte de fonction et ses autres textes à l'échelle de la page sur les pages de
+schéma : à 1 : 2 deux fois plus petits. Sur les autres pages, et pour les boîtes des projets plus
+anciens, ils gardent leur taille. La vérification de lisibilité mesure les textes tels qu'ils
+sont dessinés et signale ceux qui deviennent trop petits.
+
+Une boîte dans une autre est un appareil à part entière. *Imbriqué dans -A1* dans ses propriétés
+(`nested`) place le repère de la plus petite boîte qui l'entoure devant le sien, `-X1` devient
+`-A1-X1`, et le retire à nouveau ; l'appareil est renommé partout, avec les appareils qui y sont
+imbriqués. Renommer ou déplacer ensuite la boîte extérieure laisse le repère intérieur tel quel.
+
 Une boîte peut aussi prolonger un appareil placé ailleurs : donnez-lui le repère de
 l'appareil et choisissez son *Rôle* dans les propriétés (`role` de `add_device_box` et
 `update_device_box`). Une *Extension* ajoute des points de connexion à l'appareil, pour

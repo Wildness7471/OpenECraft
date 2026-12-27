@@ -517,6 +517,7 @@ impl PanelQueries {
                 .map(|s| {
                     let mut s = s.clone();
                     (s.pos, s.rot, s.mirror, s.size, s.label_place, s.xref_place) = (Default::default(), 0, false, None, None, None);
+                    s.outline.clear();
                     s
                 })
                 .collect();

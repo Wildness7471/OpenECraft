@@ -191,6 +191,7 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
         let (bridged, apart) = (inert(&scan, &nl, pi), inert(&scan_open, &open, pi));
         for s in page.symbols.iter_mut().filter(|s| bridged.contains(&s.id) && apart.contains(&s.id)) {
             (s.pos, s.rot, s.mirror, s.size) = (crate::geom::p(0.0, 0.0), 0, false, None);
+            s.outline.clear();
         }
     }
     Ok(page)

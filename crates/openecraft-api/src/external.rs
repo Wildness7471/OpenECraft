@@ -836,6 +836,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "wire_hide_labels",
     "scoped_connections",
     "device_box_roles",
+    "device_box_outline",
     "product_designation_fields",
     "function_text_fields",
     "function_part_selection",

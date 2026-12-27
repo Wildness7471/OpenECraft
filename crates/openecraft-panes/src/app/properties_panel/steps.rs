@@ -176,6 +176,10 @@ pub enum BoxEdit {
     /// The connection points a pin view shows.
     Pins(Vec<String>),
     Resize(R),
+    /// Its texts in the scale of the page.
+    ScaleTexts(bool),
+    /// The tag of the box around it before its own.
+    Nested(bool),
 }
 
 /// A page as the pane drew it: its position and its id. Old files repeat page ids, so an edit
@@ -409,6 +413,8 @@ impl Open {
                     BoxEdit::Tag(tag) => device_boxes::set_tag(prj, pi, id, &tag),
                     BoxEdit::Pins(pins) => device_boxes::show_pins(prj, pi, id, &pins)?,
                     BoxEdit::Resize(to) => device_boxes::resize(prj, pi, id, to)?,
+                    BoxEdit::ScaleTexts(on) => device_boxes::set_scale_texts(prj, pi, id, on)?,
+                    BoxEdit::Nested(nested) => device_boxes::nest(prj, pi, id, nested)?,
                 }
             }
             Open::PointBox { page, id, device_box } => {

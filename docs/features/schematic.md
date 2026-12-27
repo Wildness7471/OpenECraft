@@ -54,6 +54,33 @@ new device with their own points. Commands: `add_device_box`, `update_device_box
 `add_device_connections` (several at a distance, designations given or numbered on),
 `update_device_connection`, `list_device_boxes`.
 
+A box need not be a rectangle: *Insert › Device box with corners* draws its outline corner by
+corner (double click, Enter or right click ends it), on the grid. Points on any of its edges
+belong to it and lead away from the edge, what lies in a notch of the outline is outside the
+box, and connections may be routed through the notch. A selected box has a grip at every
+corner: the points on the two edges that move go to the nearest free place of the grid on
+them, their wires follow. A point whose edge has no such place, or an outline with other
+corners, leaves the point where it was: it keeps its device and shows its tag. An outline
+that crosses itself or holds no area is refused. Turning a box turns its outline, mirroring
+leaves it as it is, as with a rectangular box. Command line and MCP take the corners as
+`outline` of `add_device_box` and `update_device_box`.
+
+A connection point can be entered with its device: `-A1:L` in its *Belongs to device* field, or as a
+designation of `add_device_connections` and `update_device_connection`, gives it to the
+device `-A1` with the designation `L`. The first colon ends the tag, unless a device whose
+tag holds a colon exists. Text without a device tag before the colon (`+24V:1`) stays a
+designation.
+
+*Texts in the page scale* in the properties of a box (`scale_texts`) draws its tag, function
+text and other texts in the scale of the page on schematic pages: at 1 : 2 half as large. On
+other pages, and for the boxes of older projects, they keep their size. The readability check
+measures the texts as they are drawn and reports those that get too small.
+
+A box inside another one is a device of its own. *Nested in -A1* in its properties (`nested`)
+puts the tag of the smallest box around it before its own, `-X1` becomes `-A1-X1`, and takes
+it away again; the device is renamed everywhere, with the devices nested in it. Renaming or
+moving the outer box later leaves the inner tag as it is.
+
 A box can also continue a device placed elsewhere: give it the device's tag and choose
 its *Role* in the properties (`role` of `add_device_box` and `update_device_box`). An
 *Extension* adds connection points to the device, for a device too large for one box or

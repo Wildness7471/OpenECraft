@@ -362,7 +362,9 @@ fn a_device_box_is_edited_by_id_in_open_edits() {
     let (page, id) = (PageRef::of(&session.prj, page), answer["id"].as_u64().unwrap());
     let r = device_boxes::rect(&session.prj, session.prj.pages[page.index].symbols.iter().find(|s| s.id == id).unwrap()).unwrap();
     one_open(&mut session, Open::DeviceBox { page, id, edit: BoxEdit::Resize(R::from_points(r.min, r.min + openecraft_core::geom::p(60.0, 30.0))) });
+    one_open(&mut session, Open::DeviceBox { page, id, edit: BoxEdit::ScaleTexts(true) });
     refused(&mut session, |s| open_edit(s, Open::DeviceBox { page, id: 999_999, edit: BoxEdit::Resize(r) }));
+    refused(&mut session, |s| open_edit(s, Open::DeviceBox { page, id, edit: BoxEdit::Nested(true) }));
 }
 
 #[test]
