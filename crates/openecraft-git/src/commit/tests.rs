@@ -400,6 +400,8 @@ fn a_failed_signature_loses_nothing() {
     describe(&repo, &entry, "Edited");
     let head = repo.git(&["rev-parse", "HEAD"]);
     repo.git(&["config", "commit.gpgsign", "true"]);
+    // The settings of the user may name another format, which has a program of its own.
+    repo.git(&["config", "gpg.format", "openpgp"]);
     repo.git(&["config", "gpg.program", "no-such-program"]);
     let before = repo.files();
     assert!(try_commit(&repo, &entry, "work", &[], &|| false).unwrap_err().contains("no-such-program"));

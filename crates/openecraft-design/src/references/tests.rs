@@ -5,6 +5,8 @@ use crate::symlib::UserSymbol;
 use crate::symbols::{Anchor, BlockAlign, ContactKind, FieldKind, PropertyBlock};
 
 fn circuit() -> Project {
+    // Else done by the first index, which a test may not have built yet.
+    install();
     let mut prj = Project::default();
     prj.symbols.extend([
         UserSymbol { key: "user:main".into(), func: Func::Main { mirror: false }, ..Default::default() },

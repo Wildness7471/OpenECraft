@@ -18,7 +18,10 @@ fn pane(tag: &str) -> Option<(Pane, StandIn, String)> {
     let ssh = p.folder().with_file_name("ssh.sh");
     std::fs::write(&ssh, format!("#!/bin/sh\ncase \"$*\" in *upload-pack*) what=upload-pack ;; *) what=receive-pack ;; esac\ngit $what '{}'\n", bare.display().to_string().replace('\\', "/"))).unwrap();
     p.git(&["config", "core.sshCommand", &format!("sh '{}'", ssh.display().to_string().replace('\\', "/"))]);
-    p.git(&["remote", "add", "origin", "git@github.com:acme/plant.git"]);
+    let address = "git@github.com:acme/plant.git";
+    p.git(&["remote", "add", "origin", address]);
+    // The longest address wins: one the settings of the user have for GitHub is not taken.
+    p.git(&["config", &format!("url.{address}.insteadOf"), address]);
     p.git(&["switch", "-q", "-c", "feat"]);
     openecraft_git::foreign::foreign(&p.folder(), None).unwrap().allow(&mut p.st.answers);
     gh.answer("GET repos/acme/plant", r#"{"full_name":"acme/plant","default_branch":"main","fork":false}"#);
