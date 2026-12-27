@@ -1207,6 +1207,14 @@ macro's own items; a mounting layout or a segment refuses it. The answer's
 with a type added from items of a page (`ids`), panel items of a mounting layout or the
 planned devices of a `segment`, without changing the project.
 
+A macro with parameters takes them in `values` too, as strings, numbers or booleans, and
+`preset` names one of its value sets. Values that no combination of the macro has fail
+before any edit, as do names it does not know. `define_macro` gives a macro its
+`parameters`, `combinations`, `bindings`, `presets` and the keys of its `children`, checks
+them and returns the macro; without any of them it lists what the macro has.
+A further representation type of a macro with parameters takes their values in its
+placeholders and in the inputs of its symbols; its bindings reach only its own drawings.
+
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
 host as well as any separate verification CLI before accepting circuits containing

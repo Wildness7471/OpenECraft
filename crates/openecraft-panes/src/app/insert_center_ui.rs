@@ -79,8 +79,9 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
                 done = if !missing.is_empty() {
                     Done::Missing(missing)
                 } else if m.kind == MacroKind::Page {
-                    Done::Page(macros::insert_page(prj, after, &m, &values))
+                    Done::Page(macros::insert_page(prj, after, &m, &values)?)
                 } else {
+                    m.placed(prj, &values)?;
                     Done::Window
                 };
                 Ok(())
@@ -101,7 +102,7 @@ pub fn insert_center_step(session: &mut Session, step: Step) -> Result<Done, Str
                 if accept {
                     macros::accept_properties(prj, &m);
                 }
-                at = macros::insert_page(prj, after, &m, &values);
+                at = macros::insert_page(prj, after, &m, &values)?;
                 Ok(())
             })?;
             Ok(Done::Page(at))

@@ -29,7 +29,7 @@ fn placed_macros_are_recorded_and_updated_from_the_library() {
     let (mut prj, mut lib) = setup();
     let pi = prj.pages.len() - 1;
     let m = lib.get("Unit").unwrap().clone();
-    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0));
+    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     assert_eq!(ids.len(), 2);
     let b = prj.pages[pi].macro_boxes[0].clone();
     assert_eq!(b.items.len(), 2);
@@ -56,7 +56,7 @@ fn boxes_edited_on_the_page_are_saved_back() {
     let (mut prj, mut lib) = setup();
     let pi = prj.pages.len() - 1;
     let m = lib.get("Unit").unwrap().clone();
-    place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0));
+    place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let b = prj.pages[pi].macro_boxes[0].clone();
     let sym = b.items.iter().find(|i| prj.pages[pi].symbols.iter().any(|s| s.id == **i)).copied().unwrap();
     prj.pages[pi].symbols.iter_mut().find(|s| s.id == sym).unwrap().function_text = "Edited".into();
@@ -70,7 +70,7 @@ fn missing_macros_locked_pages_and_empty_boxes() {
     let (mut prj, lib) = setup();
     let pi = prj.pages.len() - 1;
     let m = lib.get("Unit").unwrap().clone();
-    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0));
+    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let empty = MacroLibrary::default();
     assert_eq!(state(&empty, &prj.pages[pi].macro_boxes[0]), State::Missing);
     assert_eq!(update(&mut prj, &empty).missing, vec!["Unit".to_string()]);
@@ -92,7 +92,7 @@ fn boxes_on_pages_held_by_another_user_are_left_and_counted() {
     let (mut prj, lib) = setup();
     let pi = prj.pages.len() - 1;
     let m = lib.get("Unit").unwrap().clone();
-    place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0));
+    place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let mut other = lib.clone();
     let mut changed = m.clone();
     changed.clip.texts.push(openecraft_core::model::TextItem { id: 1, text: "X".into(), size: 3.0, ..Default::default() });
@@ -111,9 +111,9 @@ fn renamed_devices_keep_their_tags_when_updated() {
     let (mut prj, mut lib) = setup();
     let pi = prj.pages.len() - 1;
     let m = lib.get("Unit").unwrap().clone();
-    place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0));
+    place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     // The second copy gets a new tag: the macro's tag is taken.
-    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 150.0));
+    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 150.0)).unwrap();
     let tag_of = |prj: &Project, ids: &[u64]| prj.pages[pi].symbols.iter().find(|s| ids.contains(&s.id)).map(|s| s.tag.clone()).unwrap();
     let second: Vec<u64> = ids.into_iter().collect();
     let renamed = tag_of(&prj, &second);
@@ -138,7 +138,7 @@ fn updates_keep_the_content_in_place() {
     prj.pages.push(openecraft_core::model::Page::new(id, "99", "Macro test", openecraft_core::model::PageKind::Schematic));
     let mut lib = MacroLibrary { macros: vec![m.clone()] };
     let pi = prj.pages.len() - 1;
-    place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     let before = prj.pages[pi].symbols[0].pos;
     let symbol = prj.pages[pi].symbols[0].id;
     prj.pages[pi].moved_lines.push(openecraft_core::model::MovedLine { symbol, point: 1, ..Default::default() });
@@ -169,7 +169,7 @@ fn wireless() -> (Project, Macro) {
 #[test]
 fn automatic_connections_of_a_macro_belong_to_its_box() {
     let (mut prj, m) = wireless();
-    let ids = place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0));
+    let ids = place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     // Only the macro's own pins are connected, not the one facing the page's item.
     let wires = prj.pages[0].wires.clone();
     assert_eq!(wires.len(), 1);
@@ -194,7 +194,7 @@ fn automatic_connections_of_a_macro_belong_to_its_box() {
 fn boxes_with_automatic_connections_are_updated_and_saved_with_their_wires() {
     let (mut prj, m) = wireless();
     let mut lib = MacroLibrary { macros: vec![m.clone()] };
-    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     // The library moves the left facing pin: the old wire goes, the new one is the box's.
     let mut moved = m.clone();
     moved.clip.symbols[1].pos = p(60.0, 0.0);
@@ -212,7 +212,7 @@ fn boxes_with_automatic_connections_are_updated_and_saved_with_their_wires() {
     assert_eq!(saved.clip.wires.len(), 1);
     let id = prj.new_id();
     prj.pages.push(openecraft_core::model::Page::new(id, "2", "Copy", openecraft_core::model::PageKind::Schematic));
-    place(&mut prj, 1, &saved, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, 1, &saved, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     assert_eq!(prj.pages[1].wires.len(), 1, "no second wire beside the saved one");
 }
 
@@ -223,7 +223,7 @@ fn a_cable_core_follows_the_symbols_of_an_updated_box() {
     let (mut prj, mut lib) = setup();
     let pi = prj.pages.len() - 1;
     let m = lib.get("Unit").unwrap().clone();
-    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0));
+    let ids = place(&mut prj, pi, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let sym = prj.pages[pi].symbols.iter().find(|s| ids.contains(&s.id) && !s.tag.is_empty()).unwrap().id;
     let other = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| !ids.contains(&s.id)).unwrap().id;
     let row = prj.new_id();
@@ -250,7 +250,7 @@ fn an_updated_box_keeps_its_device_and_the_numbers() {
     prj.pages[0].symbols.push(coil(900, p(20.0, 20.0)));
     let mut m = from_selection(&prj.pages[0], &BTreeSet::from([900]), "Relay");
     let mut lib = MacroLibrary { macros: vec![m.clone()] };
-    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     assert_eq!(prj.next_tag("", "K"), "-K3");
     let origin = m.clip.symbols[0].pos;
     m.clip.symbols.push(SymbolInst { id: 901, sym: "no".into(), pos: origin + p(40.0, 0.0), ..coil(901, origin) });
@@ -273,7 +273,7 @@ fn an_updated_box_with_device_data_leaves_no_device_behind() {
     let mut m = from_selection(&prj.pages[0], &BTreeSet::from([900]), "Relay");
     m.clip.include_project_data(&prj);
     let mut lib = MacroLibrary { macros: vec![m.clone()] };
-    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     prj.devices.get_mut("-K2").unwrap().description = "Mine".into();
     m.clip.texts.push(openecraft_core::model::TextItem { id: 1, pos: m.clip.bounds().min, text: "NEW".into(), size: 3.0, ..Default::default() });
     lib.upsert(m);
@@ -296,7 +296,7 @@ fn a_box_of_a_further_representation_type_is_updated_from_that_type() {
     lib.upsert(m.clone());
     let placed = m.for_page(&prj.pages[pi]);
     assert_eq!(placed.representation_key(), "single_line");
-    place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     assert_eq!(prj.pages[pi].texts.len(), 1);
     let b = prj.pages[pi].macro_boxes[0].clone();
     assert_eq!((b.representation.as_str(), state(&lib, &b)), ("single_line", State::Current));
@@ -325,7 +325,7 @@ fn a_box_of_a_further_representation_type_is_saved_back_to_that_type() {
     m.set_representation(MacroRepresentation { kind: "single_line".into(), clip: single, ..Default::default() }).unwrap();
     lib.upsert(m.clone());
     let placed = m.for_page(&prj.pages[pi]);
-    place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0));
+    place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0)).unwrap();
     prj.pages[pi].texts[0].text = "EDITED".into();
     let b = prj.pages[pi].macro_boxes[0].id;
     save_to_library(&mut prj, pi, b, &mut lib).unwrap();
@@ -335,7 +335,7 @@ fn a_box_of_a_further_representation_type_is_saved_back_to_that_type() {
     assert_eq!(saved.representations[0].clip.texts[0].text, "EDITED");
     assert_eq!(state(&lib, &prj.pages[pi].macro_boxes[0]), State::Current);
     // A box of the macro's own items leaves the further type.
-    place(&mut prj, pi - 1, &m, &BTreeMap::new(), p(50.0, 50.0));
+    place(&mut prj, pi - 1, &m, &BTreeMap::new(), p(50.0, 50.0)).unwrap();
     let b = prj.pages[pi - 1].macro_boxes[0].id;
     save_to_library(&mut prj, pi - 1, b, &mut lib).unwrap();
     assert_eq!(lib.get("Unit").unwrap().representations[0].clip.texts[0].text, "EDITED");

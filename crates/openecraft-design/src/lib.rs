@@ -2,7 +2,7 @@
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
 use openecraft_base::{charset, geom, issue, parallel, raster, table, units, wallscan};
-use openecraft_model::{changes, devdesc, document, engine, frame, functions, graphics, model, parts, placements, properties, representation, sections, settings, structure, symbols, symlib, text};
+use openecraft_model::{changes, devdesc, document, engine, frame, functions, graphics, model, parts, placements, properties, representation, schema, sections, settings, structure, symbols, symlib, text};
 
 pub mod bill;
 pub mod cabledef;
@@ -23,6 +23,7 @@ pub mod lighting;
 pub mod line;
 pub mod loads;
 pub mod macro_boxes;
+pub mod macro_class;
 pub mod macros;
 pub mod manufacturing;
 pub mod netlist;

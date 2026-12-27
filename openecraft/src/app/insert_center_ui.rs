@@ -55,8 +55,15 @@ impl App {
                             Some(page) => m.for_page(page),
                             None => m,
                         };
+                        let placed = match m.placed(&self.session.prj, &values) {
+                            Ok(placed) => placed,
+                            Err(e) => {
+                                self.notify_warning(ctx, e);
+                                return;
+                            }
+                        };
                         self.set_tool(Tool::Insert);
-                        self.editor.insert = Some(m.resolve(&values));
+                        self.editor.insert = Some(placed.clip);
                         self.editor.insert_macro = Some((m, values));
                     }
                 }

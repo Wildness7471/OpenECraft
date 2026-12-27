@@ -97,6 +97,47 @@ die Seite als Makro mit demselben Namen, um sie in der genannten Variante zu ers
 Auf der Kommandozeile nimmt `insert_library_macro` ein `segment` statt einer `page`, und
 `list_macros` nennt die Darstellungsarten jedes Makros (`representations`).
 
+**Parameter**: ein Makro kann für eine ganze Familie von Komponenten stehen. Es hat dann
+Parameter, die beim Einfügen gewählt werden, und die Kombinationen ihrer Werte, die es
+gibt, jede mit ihrem Artikel. Eine Steckdose mit einem Auslass, oder mit drei und USB:
+
+```json
+{
+  "parameters": [
+    {"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]},
+    {"name": "usb", "kind": "bool", "default": "false"}
+  ],
+  "combinations": [
+    {"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"},
+    {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}
+  ],
+  "bindings": [
+    {"child": "x1", "property": "function.function_text", "value": "if(usb, \"With USB\", \"\")"}
+  ]
+}
+```
+
+Die Werte erreichen das Makro auf drei Wegen. Ein Symboleingang mit dem Namen eines
+Parameters nimmt dessen Wert an, `outlets` zeichnet also die Auslässe des Symbols. Eine
+Bindung schreibt eine Eigenschaft eines Symbols oder Texts (`child`, sein Schlüssel) mit
+einem Ausdruck über die Parameter: `input.<name>`, `part`, `text` oder einen Schlüssel der
+Eigenschaftsliste; ohne `child` wählt `variant` die Zeichnung. Der Artikel der Kombination
+geht an das Betriebsmittel des Makros.
+
+Werte ohne Kombination werden mit den vorhandenen abgelehnt, und ein Wert, den nur eine
+Kombination offen lässt, folgt: drei Auslässe bringen USB mit. Ein Wertesatz des Makros ist
+eine Voreinstellung. Die Felder unter *Einfügen mit* zeigen die Parameter vor den
+Platzhaltern, und der Konfigurator gibt seine Werte ebenso weiter; die Vorplanung nimmt die Vorgaben. Der Befehl
+`define_macro` (`macro`, mit `parameters`, `combinations`, `bindings`, `presets` und
+`children`) prüft alles und gibt das Makro als JSON zurück, das als Makrobibliothek
+geöffnet wird; eine über ein solches Makro gespeicherte Auswahl behält seine Parameter.
+OpenECraft 0.1.7 und älter lassen sie beim Speichern der Bibliothek weg.
+
+Ein platzierter Makrokasten behält die angegebenen Werte. Ändert sich das Makro, gibt die
+Aktualisierung seinen Betriebsmitteln den Artikel und die gebundenen Eigenschaften, die
+jetzt folgen, auch anstelle von Hand geänderter; ein Kasten, dessen Werte das Makro nicht
+mehr annimmt, bleibt unverändert und wird genannt.
+
 ## Konfigurator
 
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.

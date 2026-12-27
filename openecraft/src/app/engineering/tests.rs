@@ -224,3 +224,25 @@ fn the_macros_pane_runs_without_the_app_and_gives_back_what_the_window_does() {
     assert!(out.save.is_none() && out.action.is_none());
     assert!(lib.macros.is_empty() && st.macro_sel.is_none());
 }
+
+#[test]
+fn a_macro_with_parameters_is_armed_with_the_values_of_the_list_or_refused() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    let mut m: Macro = serde_json::from_value(serde_json::json!({
+        "name": "Socket",
+        "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}]},
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1"}, {"name": "usb", "kind": "bool", "default": "false"}],
+        "combinations": [{"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"}, {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}]
+    }))
+    .unwrap();
+    m.name_children();
+    app.macro_lib.macros = vec![m];
+    app.eng.macro_values.insert("outlets".into(), "2".into());
+    app.insert_listed_macro(&ctx, 0);
+    assert!(app.editor.insert.is_none());
+    app.eng.macro_values.insert("outlets".into(), "3".into());
+    app.insert_listed_macro(&ctx, 0);
+    assert_eq!(app.editor.insert.as_ref().unwrap().symbols[0].sym, "inst_socket_outlet?outlets=3&usb=true");
+}

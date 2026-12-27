@@ -356,7 +356,7 @@ fn a_clip_and_a_macro_bind_by_text_in_another_project() {
     other.normalize();
     let before = other.structures.segment(Aspect::Function, "A1").unwrap().id;
     let m = lib.get("Pump page").unwrap().clone();
-    let at = openecraft_core::macros::insert_page(&mut other, 0, &m, &Default::default());
+    let at = openecraft_core::macros::insert_page(&mut other, 0, &m, &Default::default()).unwrap();
     other.normalize();
     let pg = &other.pages[at];
     assert_eq!((pg.function.as_str(), pg.location.as_str()), ("A1.P3.M", "CAB1.L"));

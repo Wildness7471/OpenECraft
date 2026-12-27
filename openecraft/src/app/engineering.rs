@@ -75,7 +75,13 @@ impl App {
             Some(page) => m.for_page(page),
             None => m,
         };
-        self.editor.insert = Some(m.resolve(&self.eng.macro_values));
+        match m.placed(&self.session.prj, &self.eng.macro_values) {
+            Ok(placed) => self.editor.insert = Some(placed.clip),
+            Err(e) => {
+                self.notify_warning(ctx, e);
+                return;
+            }
+        }
         self.editor.insert_macro = Some((m, self.eng.macro_values.clone()));
         self.editor.set_tool(Tool::Insert);
         self.set_workspace(super::Workspace::Schematic);

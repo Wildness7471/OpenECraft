@@ -135,7 +135,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
-            optional("values", Kind::Object, tr_const!("Macro placeholder values by name")),
+            optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+            optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
         ],
@@ -161,6 +162,21 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("description", Kind::Str, tr_const!("Description (page macros: default the page description)")),
         ],
         run: |c, a| make_macro(c.project(), a),
+    },
+    CtxSpec {
+        name: "define_macro",
+        help: tr_const!("Returns a macro with parameters, the bindings that carry them to its symbols and texts, the combinations of values it allows with their parts, and presets; what is not given stays. A parameter with the name of a symbol input sets it. Without a change it lists them with the keys of its symbols"),
+        params: &[
+            param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
+            optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            optional("parameters", Kind::Object, tr_const!("All parameters in an items array: name, kind (bool, number, text or part), default and values, the values it takes")),
+            optional("combinations", Kind::Object, tr_const!("All allowed combinations in an items array: values by parameter, and part")),
+            optional("bindings", Kind::Object, tr_const!("All bindings in an items array: child (key of a symbol or text; empty: the macro), property (input.<name>, part, text, variant or a property key) and value, an expression over the parameters")),
+            optional("presets", Kind::Object, tr_const!("All value sets in an items array: name and values")),
+            optional("children", Kind::Object, tr_const!("Keys of symbols and texts of a variant: key to id; null removes the key")),
+            optional("variant", Kind::Str, tr_const!("Variant of the children (default: the first)")),
+        ],
+        run: |c, a| define_macro(c.project(), a),
     },
     CtxSpec {
         name: "set_macro_representation",
@@ -1656,36 +1672,57 @@ pub fn import_eplan_symbol_definitions(prj: &mut Project, a: &Args) -> Result<Va
 
 pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
-    let m = lib.pick(a.str("name"), a.str("variant").unwrap_or_default())?;
-    let values: std::collections::BTreeMap<String, String> = match a.value("values") {
-        Some(values)=>serde_json::from_value(values.clone()).map_err(|error|error.to_string())?,
-        None=>std::collections::BTreeMap::new(),
+    let whole = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
+    let mut values = match a.str("preset").map(str::trim).filter(|p| !p.is_empty()) {
+        Some(name) => whole.value_sets.iter().find(|v| v.name == name).ok_or_else(|| tr_fmt!("Macro {} has no value set {}", whole.name, name))?.values.clone(),
+        None => Default::default(),
     };
+    let parameters = whole.parameter_list();
+    for (name, value) in a.value("values").and_then(Value::as_object).into_iter().flatten() {
+        // A parameter takes numbers and booleans as they are, a placeholder texts alone.
+        let text = if whole.parameters.iter().any(|p| p.name == *name) { input_text(value)?.unwrap_or_default() } else { serde_json::from_value(value.clone()).map_err(|e| e.to_string())? };
+        values.insert(name.clone(), text);
+    }
+    let mut variant = a.str("variant").unwrap_or_default().trim().to_string();
+    if whole.is_class() {
+        let known = |name: &String| parameters.iter().any(|p| p.name == *name) || std::iter::once(whole.main_variant()).chain(whole.variants.iter().map(|v| v.name.as_str())).any(|v| whole.drawn(v).is_some_and(|m| m.placeholders().contains(name)));
+        if let Some(name) = values.keys().find(|name| !known(name)) {
+            return Err(tr_fmt!("{} is no parameter of the macro", name));
+        }
+    } else if !parameters.is_empty() {
+        // The choice of the variant, the only parameter of a macro that has none of its own.
+        if let Some(chosen) = values.remove("variant").filter(|_| variant.is_empty()) {
+            variant = chosen;
+        }
+    }
+    let m = lib.pick(Some(&whole.name), &variant)?;
     let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
     let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
         (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
-        (None, Some(segment)) => return plan_macro(prj, &m, &values, segment),
+        (None, Some(segment)) => return plan_macro(prj, &m, &m.texts(&values)?, segment),
         (Some(page), None) => page,
     };
     if m.kind != MacroKind::Page {
         if let PageKind::Mounting(enclosure) = prj.pages[page_index(prj, page)?].kind {
-            return place_panel_macro(prj, &m, &values, enclosure, at);
+            return place_panel_macro(prj, &m, &m.texts(&values)?, enclosure, at);
         }
     }
     openecraft_core::macros::import_properties(prj, &m, false);
     if m.kind == MacroKind::Page {
         let definitions = m.clip.symbol_defs.len();
         let after = page_index(prj, page)?;
-        let at = macros::insert_page(prj, after, &m, &values);
-        return Ok(json!({ "page": prj.pages[at].name, "variant": m.main_variant(), "symbol_definitions": definitions }));
+        let variant = m.placed(prj, &values)?.variant;
+        let at = macros::insert_page(prj, after, &m, &values)?;
+        return Ok(json!({ "page": prj.pages[at].name, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
     let m = m.for_page(&prj.pages[page]);
-    let definitions = m.clip.symbol_defs.len();
-    let ids = ops::paste(prj, page, &m.resolve(&values), at);
+    let placed = m.placed(prj, &values)?;
+    let definitions = placed.clip.symbol_defs.len();
+    let ids = ops::paste(prj, page, &placed.clip, at);
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
     let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
-    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
+    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": placed.variant, "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
 }
 
 /// The panel layout of a macro placed into the enclosure (id) a mounting layout shows.
@@ -1764,7 +1801,91 @@ fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let lib = MacroLibrary::from_json(a.req("macro"))?;
     let name = lib.pick(a.str("name"), "")?.name;
     let done = macro_boxes::update_macro(prj, &lib, Some(&name));
-    Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "pages": done.pages }))
+    Ok(json!({ "macro": name, "updated": done.updated, "locked": done.locked, "refused": done.refused, "pages": done.pages }))
+}
+
+/// The list in the `items` array of the parameter `name`; its defaults and values may be numbers and booleans.
+fn macro_items<T: serde::de::DeserializeOwned>(a: &Args, name: &str) -> Result<Option<Vec<T>>, String> {
+    let Some(given) = a.value(name) else { return Ok(None) };
+    let mut items = given.get("items").filter(|v| v.is_array()).ok_or_else(|| tr_fmt!("{} needs an items array", name))?.clone();
+    for item in items.as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut) {
+        for key in ["default", "value"] {
+            if let Some(value) = item.get_mut(key) {
+                *value = json!(input_text(value)?);
+            }
+        }
+        match item.get_mut("values") {
+            Some(Value::Array(list)) => {
+                for value in list {
+                    *value = json!(input_text(value)?.unwrap_or_default());
+                }
+            }
+            Some(Value::Object(by_name)) => {
+                for value in by_name.values_mut() {
+                    *value = json!(input_text(value)?.unwrap_or_default());
+                }
+            }
+            _ => {}
+        }
+    }
+    serde_json::from_value(items).map(Some).map_err(|e| e.to_string())
+}
+
+fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::model::macro_class::{Child, ChildKind};
+    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    let mut m = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
+    if let Some(list) = macro_items(a, "parameters")? {
+        m.parameters = list;
+    }
+    if let Some(list) = macro_items(a, "combinations")? {
+        m.combinations = list;
+    }
+    if let Some(list) = macro_items(a, "bindings")? {
+        m.bindings = list;
+    }
+    if let Some(list) = macro_items(a, "presets")? {
+        m.value_sets = list;
+    }
+    let wanted = a.str("variant").map(str::trim).filter(|v| !v.is_empty() && *v != m.main_variant()).map(str::to_string);
+    let (clip, children) = match wanted {
+        None => (&m.clip, &mut m.children),
+        Some(name) => m.variants.iter_mut().find(|v| v.name == name).map(|v| (&v.clip, &mut v.children)).ok_or_else(|| tr_fmt!("There is no variant {}", name))?,
+    };
+    for (key, id) in a.value("children").and_then(Value::as_object).into_iter().flatten() {
+        // The item has one key: a new one takes the place of the one it was given.
+        let Some(item) = id.as_u64() else {
+            children.remove(key);
+            continue;
+        };
+        let kind = if clip.symbols.iter().any(|s| s.id == item) {
+            ChildKind::Symbol
+        } else if clip.texts.iter().any(|t| t.id == item) {
+            ChildKind::Text
+        } else {
+            return Err(tr_fmt!("The macro has no symbol or text with id {}", item));
+        };
+        let child = Child { kind, item };
+        children.retain(|_, c| *c != child);
+        children.insert(key.clone(), child);
+    }
+    m.name_children();
+    let problems = m.problems(prj);
+    if !problems.is_empty() {
+        return Err(problems.join("\n"));
+    }
+    let children: Vec<Value> = std::iter::once((m.main_variant(), &m.clip, &m.children))
+        .chain(m.variants.iter().map(|v| (v.name.as_str(), &v.clip, &v.children)))
+        .flat_map(|(variant, clip, children)| {
+            children.iter().map(move |(key, c)| {
+                let symbol = clip.symbols.iter().find(|s| c.kind == ChildKind::Symbol && s.id == c.item);
+                let text = clip.texts.iter().find(|t| c.kind == ChildKind::Text && t.id == c.item);
+                json!({ "variant": variant, "key": key, "id": c.item, "symbol": symbol.map(|s| &s.sym), "tag": symbol.map(|s| &s.tag), "text": text.map(|t| &t.text) })
+            })
+        })
+        .collect();
+    let presets: Vec<&str> = m.value_sets.iter().map(|v| v.name.as_str()).collect();
+    Ok(json!({ "parameters": m.parameter_list(), "combinations": m.combinations, "bindings": m.bindings, "presets": presets, "children": children, "placeholders": m.placeholders(), "macro": m }))
 }
 
 fn make_macro(prj: &Project, a: &Args) -> Result<Value, String> {

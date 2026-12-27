@@ -109,6 +109,21 @@ fn pages_are_generated_from_page_macros() {
 }
 
 #[test]
+fn a_page_macro_that_does_not_take_the_values_is_told() {
+    let mut prj = demo_project();
+    let mut m = from_page(&prj.pages[1], "Motor DOL");
+    m.kind = MacroKind::Page;
+    m.parameters.push(crate::model::macro_class::Parameter { name: "size".into(), ..Default::default() });
+    let lib = MacroLibrary { macros: vec![m] };
+    let seg = add_segment(&mut prj, 0, "Plant");
+    segment_mut(&mut prj, seg).unwrap().devices.push(PlannedDevice { macro_name: "Motor DOL".into(), ..device("-M50", 3.0) });
+    let before = prj.clone();
+    let (new, missing) = generate(&mut prj, seg, &lib);
+    assert!(new.is_empty() && missing.len() == 1 && missing[0].contains("Motor DOL") && missing[0].contains("size"), "{missing:?}");
+    assert_eq!(prj, before);
+}
+
+#[test]
 fn segments_of_a_missing_parent_are_listed_once() {
     let mut prj = demo_project();
     add_segment(&mut prj, 4242, "A");

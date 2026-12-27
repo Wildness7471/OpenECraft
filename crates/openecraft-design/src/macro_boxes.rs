@@ -6,16 +6,31 @@
 
 use crate::geom::{p, R};
 use crate::macros::{Macro, MacroLibrary, MacroRepresentation};
+use crate::model::macro_class::Values;
 use crate::model::{Page, Project};
 use crate::ops::{self, Clip};
 use crate::routing;
+use crate::symlib::library_key;
 pub use crate::model::macro_box::MacroBox;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// FNV-1a fingerprint of a macro's content (its clip as JSON).
 pub fn fingerprint(clip: &Clip) -> u64 {
-    let json = serde_json::to_string(clip).unwrap_or_default();
+    hash(&serde_json::to_string(clip).unwrap_or_default())
+}
+
+fn hash(json: &str) -> u64 {
     json.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+}
+
+/// The fingerprint of what a box of `m` depends on: its items and, for one with parameters,
+/// those too with all its variants and the drawing of the further type asked for.
+fn source(m: &Macro) -> u64 {
+    if !m.is_class() {
+        return fingerprint(&m.clip);
+    }
+    let whole = (&m.clip, &m.variant, &m.variants, &m.parameters, &m.bindings, &m.combinations, &m.children, m.further());
+    hash(&serde_json::to_string(&whole).unwrap_or_default())
 }
 
 /// The macro of a box from the library (its variant and representation type if it has them).
@@ -26,13 +41,15 @@ fn library_macro(lib: &MacroLibrary, b: &MacroBox) -> Option<Macro> {
 }
 
 /// Places a window macro at `at` on a page, records the box and draws the automatic
-/// connections of its items ([`connect`]); returns the ids of the placed items.
-pub fn place(prj: &mut Project, page_i: usize, m: &Macro, values: &BTreeMap<String, String>, at: crate::geom::P) -> BTreeSet<u64> {
+/// connections of its items ([`connect`]); returns the ids of the placed items. Refused for
+/// values the macro does not take ([`Macro::placed`]).
+pub fn place(prj: &mut Project, page_i: usize, m: &Macro, values: &BTreeMap<String, String>, at: crate::geom::P) -> Result<BTreeSet<u64>, String> {
+    let clip = m.placed(prj, values)?.clip;
     crate::macros::import_properties(prj, m, false);
-    let ids = ops::paste(prj, page_i, &m.resolve(values), at);
+    let ids = ops::paste(prj, page_i, &clip, at);
     let id = record(prj, page_i, m, values, &ids);
     connect(prj, page_i, id, m, &ids, false);
-    ids
+    Ok(ids)
 }
 
 /// Draws the automatic connections between the items `ids` placed from `m` when it has
@@ -54,9 +71,20 @@ pub fn connect(prj: &mut Project, page_i: usize, id: u64, m: &Macro, ids: &BTree
 /// Records a box for items placed from a macro.
 pub fn record(prj: &mut Project, page_i: usize, m: &Macro, values: &BTreeMap<String, String>, ids: &BTreeSet<u64>) -> u64 {
     let id = prj.new_id();
-    let b = MacroBox { id, name: m.name.clone(), variant: m.variant.clone(), representation: m.representation.clone(), values: values.clone(), items: ids.iter().copied().collect(), source: fingerprint(&m.clip) };
-    prj.pages[page_i].macro_boxes.push(b);
+    let (variant, representation) = if m.is_class() { (&m.wanted, &m.shown) } else { (&m.variant, &m.representation) };
+    prj.pages[page_i].macro_boxes.push(MacroBox { id, items: ids.iter().copied().collect(), name: m.name.clone(), variant: variant.clone(), representation: representation.clone(), values: given(m, values), source: source(m) });
     id
+}
+
+/// What a box of `m` keeps of `values`: of a macro with parameters the values given, not those that follow; a blank
+/// parameter is none given. A blank placeholder stays, or its name would be shown.
+fn given(m: &Macro, values: &Values) -> Values {
+    let mut values = values.clone();
+    if m.is_class() {
+        let parameters = m.parameter_list();
+        values.retain(|k, v| !v.trim().is_empty() || !parameters.iter().any(|p| p.name == *k));
+    }
+    values
 }
 
 /// Items of a box that still exist.
@@ -99,7 +127,7 @@ pub enum State {
 pub fn state(lib: &MacroLibrary, b: &MacroBox) -> State {
     match library_macro(lib, b) {
         None => State::Missing,
-        Some(m) if fingerprint(&m.clip) != b.source => State::Outdated,
+        Some(m) if source(&m) != b.source => State::Outdated,
         Some(_) => State::Current,
     }
 }
@@ -113,6 +141,8 @@ pub struct Updated {
     /// Boxes on pages another user of a shared project has locked (not changed).
     pub held: usize,
     pub missing: Vec<String>,
+    /// Why boxes were left as they are: their macro does not take their values any more.
+    pub refused: Vec<String>,
     /// Names of the pages whose boxes were updated, in page order.
     pub pages: Vec<String>,
 }
@@ -157,7 +187,16 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             res.held += 1;
             continue;
         }
-        let clip = m.resolve(&b.values);
+        let content = match m.placed(prj, &b.values) {
+            Ok(content) => content,
+            Err(e) => {
+                if !res.refused.contains(&e) {
+                    res.refused.push(e);
+                }
+                continue;
+            }
+        };
+        let clip = &content.clip;
         let old = live_items(&prj.pages[pi], &b);
         // Measured like paste places a clip (insertion points, not drawn extents), or
         // every update would move the content.
@@ -170,12 +209,14 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
         ops::delete(&mut prj.pages[pi], &old);
         let numbering = prj.numbering.clone();
         let known: BTreeSet<String> = prj.unplaced_tags().map(String::from).collect();
-        let ids = ops::paste(prj, pi, &clip, at);
+        let ids = ops::paste(prj, pi, clip, at);
         let mut new = std::collections::BTreeMap::new();
         let mut back = BTreeMap::new();
+        // The values of a macro with parameters change the inputs of its symbols, which stay the same ones.
+        let same = |a: &str, b: &str| a == b || (m.is_class() && library_key(a) == library_key(b));
         for s in prj.pages[pi].symbols.iter_mut().filter(|s| ids.contains(&s.id) && !s.tag.is_empty()) {
             let rel = s.pos - at;
-            if let Some((_, _, tag, old)) = old_tags.iter().find(|(sym, q, ..)| *sym == s.sym && (q.x - rel.x).abs() < 1.0 && (q.y - rel.y).abs() < 1.0) {
+            if let Some((_, _, tag, old)) = old_tags.iter().find(|(sym, q, ..)| same(sym, &s.sym) && (q.x - rel.x).abs() < 1.0 && (q.y - rel.y).abs() < 1.0) {
                 back.entry(s.tag.clone()).or_insert_with(|| tag.clone());
                 s.set_tag(tag.clone());
                 new.insert(*old, s.id);
@@ -204,6 +245,7 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             }
             prj.sync_device_ids();
         }
+        crate::macro_class::update_devices(prj, pi, &ids, at, &content, held);
         prj.drop_unused_tags(numbering);
         // An auxiliary function stays one beside the main function of its device outside the box.
         let mains: std::collections::BTreeSet<String> = if auxiliary.is_empty() {
@@ -225,7 +267,7 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
         let wires = if m.autoconnect { routing::apply_autoconnect_to(prj, pi, &ids, Some(&ids)) } else { Vec::new() };
         if let Some(x) = prj.pages[pi].macro_boxes.iter_mut().find(|x| x.id == id) {
             x.items = ids.into_iter().chain(wires).collect();
-            x.source = fingerprint(&m.clip);
+            x.source = source(&m);
         }
         res.updated += 1;
         if !res.pages.contains(&prj.pages[pi].name) {
@@ -235,9 +277,10 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
     res
 }
 
-/// Saves the items of a box back into the library as the box's macro (its variant, or its
-/// further representation type, if it has one); placeholder values of the box are not turned
-/// back into placeholders.
+/// Saves the items of a box back into the library as the box's macro (its variant, for a macro
+/// with parameters the one its values choose, or its further representation type, if it has one);
+/// the other variants and types and the parameters stay. Placeholder values of the box are not
+/// turned back into placeholders.
 pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut MacroLibrary) -> Result<(), String> {
     let b = prj.pages[page_i].macro_boxes.iter().find(|b| b.id == id).cloned().ok_or_else(|| openecraft_i18n::tr("Unknown macro box").to_string())?;
     let items = live_items(&prj.pages[page_i], &b);
@@ -248,39 +291,39 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
     crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
-    let source = fingerprint(&m.clip);
     // The box shows the macro's own items, not those of a further type.
     let own = lib.get(&b.name).is_none_or(|old| b.representation.is_empty() || b.representation == old.representation_key());
     m.representation = b.representation.clone();
+    let mut variant = b.variant.clone();
     if let Some(old) = lib.get(&b.name) {
-        m.category = old.category.clone();
-        m.description = old.description.clone();
-        m.value_sets = old.value_sets.clone();
+        if old.is_class() {
+            // Its symbols with inputs and its devices are needed wherever it is inserted.
+            m.clip.include_project_data(prj);
+            if own {
+                variant = old.with_variant(&b.variant).unwrap_or_else(|| old.clone()).placed(prj, &b.values)?.variant;
+            }
+        } else if variant.is_empty() {
+            variant = old.main_variant().to_string();
+        }
+        m.description = old.drawn(&variant).map_or_else(|| old.description.clone(), |v| v.description);
         m.autoconnect = old.autoconnect;
-        m.representation = old.representation.clone();
-        m.representations = old.representations.clone();
-        m.variant = old.variant.clone();
-        m.variants = old.variants.clone();
-        // The definitions the further types and variants use stay.
-        let further = !old.representations.is_empty() || !old.variants.is_empty();
-        for d in &old.properties {
-            if further && !m.properties.iter().any(|e| e.key == d.key) {
-                m.properties.push(d.clone());
+    }
+    if let Some(mut changed) = lib.get(&b.name).filter(|_| !own).cloned() {
+        // Only the drawing of its type changes, not the macro's own.
+        for d in m.properties {
+            match changed.properties.iter_mut().find(|e| e.key == d.key) {
+                Some(e) => *e = d,
+                None => changed.properties.push(d),
             }
         }
-    }
-    if !own {
-        // Only the drawing of its type changes, not the macro's own.
-        if let Some(mut changed) = lib.get(&b.name).cloned() {
-            changed.properties = m.properties;
-            changed.set_representation(MacroRepresentation { kind: b.representation.clone(), clip: m.clip, ..Default::default() })?;
-            lib.upsert(changed);
-        }
-    } else if b.variant.is_empty() {
+        changed.set_representation(MacroRepresentation { kind: b.representation.clone(), clip: m.clip, ..Default::default() })?;
+        lib.upsert(changed);
+    } else if variant.is_empty() {
         lib.upsert(m);
     } else {
-        lib.upsert_variant(m, &b.variant);
+        lib.upsert_variant(m, &variant);
     }
+    let source = library_macro(lib, &b).map_or(0, |m| source(&m));
     if let Some(x) = prj.pages[page_i].macro_boxes.iter_mut().find(|x| x.id == id) {
         x.source = source;
     }

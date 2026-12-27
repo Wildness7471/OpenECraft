@@ -42,6 +42,7 @@ pub mod checks;
 pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
+pub mod macro_class;
 pub mod plugs;
 pub mod terminal_blocks;
 pub mod terminal_order;

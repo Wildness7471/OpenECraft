@@ -76,7 +76,7 @@ fn the_pages_of_plans_macros_and_kept_option_content_are_marked() {
 
     let mut prj = demo_project();
     let m = openecraft_core::macros::from_page(&prj.pages[1], "m");
-    let at = openecraft_core::macros::insert_page(&mut prj, 1, &m, &Default::default());
+    let at = openecraft_core::macros::insert_page(&mut prj, 1, &m, &Default::default()).unwrap();
     assert_eq!(marked(&prj), named(&prj, &[at]));
 
     // A kept page comes back beside another state of itself: it gets a free name.

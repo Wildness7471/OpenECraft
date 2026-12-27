@@ -290,8 +290,15 @@ pub fn generate(prj: &mut Project, seg: u64, lib: &MacroLibrary) -> (Vec<String>
         .into_iter()
         .map(|(k, v)| (k.to_string(), v))
         .collect();
+        // Checked first: nothing of a macro that does not take the values comes into the project.
+        if let Err(e) = m.placed(prj, &values) {
+            if !missing.contains(&e) {
+                missing.push(e);
+            }
+            continue;
+        }
         crate::macros::import_properties(prj, &m, false);
-        let at = crate::macros::append_page(prj, &m, &values);
+        let Ok(at) = crate::macros::append_page(prj, &m, &values) else { continue };
         let (function, location) = structure(prj, s);
         let pg = &mut prj.pages[at];
         if !function.is_empty() {

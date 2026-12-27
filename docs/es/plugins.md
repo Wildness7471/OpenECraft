@@ -1279,6 +1279,16 @@ respuesta nombra el tipo colocado. `set_macro_representation` devuelve la macro 
 tipo añadido a partir de elementos de una página (`ids`), elementos de una distribución
 de montaje o los equipos planificados de un `segment`, sin cambiar el proyecto.
 
+Una macro con parámetros los toma también en `values`, como cadenas, números o booleanos, y
+`preset` nombra uno de sus conjuntos de valores. Los valores que ninguna combinación de la
+macro tiene fallan antes de cualquier edición, igual que los nombres que no conoce.
+`define_macro` da a una macro sus `parameters`, `combinations`, `bindings`, `presets` y las
+claves de sus `children`, los comprueba y devuelve la macro; sin ninguno de ellos lista lo
+que la macro tiene.
+Otro tipo de representación de una macro con parámetros toma sus valores en sus marcadores
+de posición y en las entradas de sus símbolos; sus enlaces solo llegan a sus propios
+dibujos.
+
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
 importadores deben comprobar el anfitrión en ejecución además de cualquier CLI de

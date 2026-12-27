@@ -148,7 +148,7 @@ fn page_macros_create_a_page() {
     m.page_description = "Control {NAME}".into();
     assert_eq!(m.kind, MacroKind::Page);
     let pages = prj.pages.len();
-    let at = insert_page(&mut prj, 3, &m, &BTreeMap::from([("NAME".into(), "pump".into())]));
+    let at = insert_page(&mut prj, 3, &m, &BTreeMap::from([("NAME".into(), "pump".into())])).unwrap();
     assert_eq!((at, prj.pages.len()), (4, pages + 1));
     let new = &prj.pages[at];
     assert_eq!((new.description.as_str(), new.function.as_str(), new.name.as_str()), ("Control pump", "CONV", "9"));
@@ -171,25 +171,25 @@ fn a_page_macro_with_a_single_line_drawing_becomes_an_overview_page_after_one() 
     let single = m.representations[0].clip.symbols.len();
     assert_ne!(single, m.clip.symbols.len());
     prj.pages[0].kind = PageKind::Overview;
-    let at = insert_page(&mut prj, 0, &m, &BTreeMap::new());
+    let at = insert_page(&mut prj, 0, &m, &BTreeMap::new()).unwrap();
     assert_eq!((prj.pages[at].kind, prj.pages[at].symbols.len()), (PageKind::Overview, single));
     // After a schematic page the macro's own multi-line drawing makes a schematic page.
     let last = prj.pages.len() - 1;
     prj.pages[last].kind = PageKind::Schematic;
-    let at = insert_page(&mut prj, last, &m, &BTreeMap::new());
+    let at = insert_page(&mut prj, last, &m, &BTreeMap::new()).unwrap();
     assert_eq!((prj.pages[at].kind, prj.pages[at].symbols.len()), (PageKind::Schematic, m.clip.symbols.len()));
     // A macro whose own drawing is single-line makes an overview page after any page.
     let own = Macro { representation: SINGLE_LINE.into(), representations: Vec::new(), ..m.clone() };
-    let at = insert_page(&mut prj, at, &own, &BTreeMap::new());
+    let at = insert_page(&mut prj, at, &own, &BTreeMap::new()).unwrap();
     assert_eq!(prj.pages[at].kind, PageKind::Overview);
     // Without a single-line drawing a page macro stays a schematic page after an overview page.
     let plain = from_page(&prj.pages[2], "Plain");
-    let at = insert_page(&mut prj, 0, &plain, &BTreeMap::new());
+    let at = insert_page(&mut prj, 0, &plain, &BTreeMap::new()).unwrap();
     assert_eq!(prj.pages[at].kind, PageKind::Schematic);
     // A generated page goes behind the last page and stays a schematic page, also after an overview page.
     let last = prj.pages.len() - 1;
     prj.pages[last].kind = PageKind::Overview;
-    let at = append_page(&mut prj, &m, &BTreeMap::new());
+    let at = append_page(&mut prj, &m, &BTreeMap::new()).unwrap();
     assert_eq!((at, prj.pages[at].kind, prj.pages[at].symbols.len()), (last + 1, PageKind::Schematic, m.clip.symbols.len()));
 }
 

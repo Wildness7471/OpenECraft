@@ -116,7 +116,8 @@ pub static TOOLS: &[Tool] = &[
             optional("segment", Kind::Str, tr_const!("Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
-            optional("values", Kind::Object, tr_const!("Macro placeholder values by name")),
+            optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+            optional("preset", Kind::Str, tr_const!("Value set of the macro; values given too come first")),
             optional("x", Kind::Num, tr_const!("X position in mm (window macros)")),
             optional("y", Kind::Num, tr_const!("Y position in mm, downwards (window macros)")),
         ],
@@ -205,7 +206,7 @@ fn update_macro_boxes(s: &mut Session, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("No macro named {}", name));
     }
     let r = edit_copy(s, "update_macro_boxes", |prj| Ok(openecraft_core::macro_boxes::update_macro(prj, &lib, name)))?;
-    Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "pages": r.pages }))
+    Ok(json!({ "updated": r.updated, "locked": r.locked, "macros_not_found": r.missing, "refused": r.refused, "pages": r.pages }))
 }
 
 fn read_library(path: &str) -> Result<MacroLibrary, String> {
@@ -264,6 +265,7 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
                 "variants": m.variant_names(),
                 "representations": m.representation_keys(),
                 "placeholders": m.placeholders(),
+                "parameters": m.parameters,
                 "value_sets": m.value_sets.iter().map(|v| v.name.as_str()).collect::<Vec<_>>(),
                 "symbols": m.clip.symbols.len(),
                 "wires": m.clip.wires.len(),

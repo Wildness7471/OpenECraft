@@ -69,7 +69,14 @@ impl App {
         if m.kind == MacroKind::Page {
             return false;
         }
-        match (m.panel(values), self.session.prj.layout.enclosures.iter().position(|e| e.id == enclosure)) {
+        let values = match m.texts(values) {
+            Ok(values) => values,
+            Err(e) => {
+                self.notify_warning(ctx, e);
+                return true;
+            }
+        };
+        match (m.panel(&values), self.session.prj.layout.enclosures.iter().position(|e| e.id == enclosure)) {
             (None, _) => self.notify_warning(ctx, tr_fmt!("Macro {} has no panel layout representation", m.name)),
             (_, None) => self.notify_warning(ctx, tr("The mounting layout shows no enclosure")),
             (Some(pm), Some(ei)) => {

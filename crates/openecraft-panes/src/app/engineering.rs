@@ -207,7 +207,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
             if m.with_variant(variant).is_none() {
                 variant.clear();
             }
-            let shown = m.with_variant(variant).unwrap_or_else(|| m.clone());
+            let shown = m.drawn(variant).unwrap_or_else(|| m.clone());
             egui::ScrollArea::vertical().id_salt("macrodetail").auto_shrink([false, false]).show(ui, |ui| {
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
@@ -252,24 +252,26 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 card(ui, |ui| {
                     clip_preview(ui, &session.prj, &shown.clip, vec2(ui.available_width().clamp(180.0, 420.0), 200.0));
                 });
-                let placeholders = shown.placeholders();
-                if !placeholders.is_empty() {
+                let names_of_values = shown.value_names();
+                let label = |name: &String| if m.parameters.iter().any(|p| p.name == *name) { name.clone() } else { format!("{{{name}}}") };
+                let labels: Vec<(&String, String)> = names_of_values.iter().map(|n| (n, label(n))).collect();
+                if !labels.is_empty() {
                     ui.add_space(6.0);
                     card(ui, |ui| {
                         card_header(ui, tr("Value sets"));
                         let mut remove = None;
                         egui::ScrollArea::horizontal().id_salt("valuesets_h").auto_shrink([false, true]).show(ui, |ui| {
-                            egui::Grid::new("valuesets").striped(true).num_columns(placeholders.len() + 2).show(ui, |ui| {
+                            egui::Grid::new("valuesets").striped(true).num_columns(labels.len() + 2).show(ui, |ui| {
                                 ui.label(RichText::new(tr("Name")).strong());
-                                for ph in &placeholders {
-                                    ui.label(RichText::new(format!("{{{ph}}}")).strong());
+                                for (_, label) in &labels {
+                                    ui.label(RichText::new(label).strong());
                                 }
                                 ui.label("");
                                 ui.end_row();
                                 for (vi, vs) in m.value_sets.iter_mut().enumerate() {
                                     ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
-                                    for ph in &placeholders {
-                                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.clone()).or_default()));
+                                    for (ph, _) in &labels {
+                                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.to_string()).or_default()));
                                     }
                                     if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                                         remove = Some(vi);
@@ -299,9 +301,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                             });
                         });
                         egui::Grid::new("insertvalues").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                            for ph in &placeholders {
-                                ui.label(format!("{{{ph}}}"));
-                                ui.text_edit_singleline(values.entry(ph.clone()).or_default());
+                            for (ph, label) in &labels {
+                                ui.label(label);
+                                ui.text_edit_singleline(values.entry(ph.to_string()).or_default());
                                 ui.end_row();
                             }
                         });

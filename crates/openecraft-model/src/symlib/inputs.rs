@@ -130,7 +130,7 @@ impl SymbolInput {
     }
 
     /// The value a condition reads for `text`.
-    fn value(&self, text: &str) -> Result<Value, String> {
+    pub fn value(&self, text: &str) -> Result<Value, String> {
         let text = self.check(text)?;
         Ok(match self.kind {
             InputKind::Bool => Value::Bool(text == "true"),

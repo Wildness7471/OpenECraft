@@ -96,6 +96,48 @@ variante indiquée.
 En ligne de commande, `insert_library_macro` prend un `segment` au lieu d'une `page`, et
 `list_macros` indique les types de représentation de chaque macro (`representations`).
 
+**Paramètres** : une macro peut représenter toute une famille de composants. Elle a alors
+des paramètres, choisis à l'insertion, et les combinaisons de leurs valeurs qui existent,
+chacune avec son article. Une prise à un socle, ou à trois avec USB :
+
+```json
+{
+  "parameters": [
+    {"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]},
+    {"name": "usb", "kind": "bool", "default": "false"}
+  ],
+  "combinations": [
+    {"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"},
+    {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}
+  ],
+  "bindings": [
+    {"child": "x1", "property": "function.function_text", "value": "if(usb, \"With USB\", \"\")"}
+  ]
+}
+```
+
+Les valeurs atteignent la macro de trois façons. Une entrée de symbole du nom d'un
+paramètre prend sa valeur : `outlets` dessine donc les socles du symbole. Une liaison écrit
+une propriété d'un symbole ou d'un texte (`child`, sa clé) avec une expression sur les
+paramètres : `input.<name>`, `part`, `text` ou une clé de la liste des propriétés ; sans
+`child`, `variant` choisit le dessin. L'article de la combinaison va à l'appareil de la
+macro.
+
+Des valeurs sans combinaison sont refusées avec celles qui existent, et une valeur qu'une
+seule combinaison laisse ouverte suit : trois socles amènent l'USB. Un jeu de valeurs de la
+macro est un préréglage. Les champs sous *Insérer avec* montrent les paramètres avant les
+espaces réservés, et le configurateur passe ses valeurs de la
+même façon ; la préplanification prend les valeurs par défaut. La commande `define_macro` (`macro`, avec `parameters`, `combinations`,
+`bindings`, `presets` et `children`) vérifie le tout et renvoie la macro en JSON, à ouvrir
+comme bibliothèque de macros ; une sélection enregistrée sur une telle macro garde ses
+paramètres. OpenECraft 0.1.7 et les versions antérieures les perdent en enregistrant la
+bibliothèque.
+
+Une boîte de macro placée garde les valeurs données. Quand la macro change, la mise à jour
+donne à ses appareils l'article et les propriétés liées qui en découlent maintenant, aussi
+à la place de ceux modifiés à la main ; une boîte dont la macro n'accepte plus les valeurs
+reste telle quelle et est nommée.
+
 ## Configurateur
 
 **Configurateur** (*Données de projet › Configurateur…*) : des options avec leurs choix

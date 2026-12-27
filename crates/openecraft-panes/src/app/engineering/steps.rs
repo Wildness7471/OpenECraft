@@ -229,6 +229,9 @@ pub fn engineering_step(session: &mut Session, plugins: &Plugins, parts_db: &Par
             if done.held > 0 {
                 msg = format!("{msg}\n{}", tr_fmt!("{} on pages locked by other users were left as they are", done.held));
             }
+            for reason in &done.refused {
+                msg = format!("{msg}\n{reason}");
+            }
             Ok(Some(msg))
         }
         // The library takes the macro once the box was read; a page that may not change (protected) keeps its box as

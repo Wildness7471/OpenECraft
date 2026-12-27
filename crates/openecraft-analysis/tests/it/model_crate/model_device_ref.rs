@@ -264,7 +264,7 @@ fn a_macro_inserted_from_another_project_binds_to_the_devices_of_this_one() {
     let (_, other) = clip_of_other_project();
     let page = other.pages.iter().find(|p| p.symbols.iter().any(|s| !s.tag.is_empty())).unwrap();
     let m = openecraft_core::macros::from_page(page, "m");
-    let at = openecraft_core::macros::insert_page(&mut prj, 0, &m, &Default::default());
+    let at = openecraft_core::macros::insert_page(&mut prj, 0, &m, &Default::default()).unwrap();
     prj.sync_device_ids();
     assert!(prj.refs_agree().0);
     let bound = prj.pages[at].symbols.iter().filter(|s| !s.tag.is_empty()).all(|s| s.device.id() == prj.names.get(s.tag.as_str()).copied() && s.device.id().is_some());
@@ -607,7 +607,7 @@ fn a_macro_inserted_from_another_project_binds_the_cable_holders_to_the_cables_o
     let mut prj = sample::demo_project();
     let (_, other) = cabled_clip();
     let m = openecraft_core::macros::from_page(&other.pages[with_wires(&other)], "m");
-    let at = openecraft_core::macros::insert_page(&mut prj, 0, &m, &Default::default());
+    let at = openecraft_core::macros::insert_page(&mut prj, 0, &m, &Default::default()).unwrap();
     prj.sync_device_ids();
     assert!(all_agree(&prj));
     for w in prj.pages[at].wires.iter().filter(|w| !w.cable.is_empty()) {

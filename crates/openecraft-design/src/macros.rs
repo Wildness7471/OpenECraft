@@ -6,6 +6,7 @@
 
 use crate::ops::ClipExt;
 use openecraft_i18n::tr_fmt;
+use crate::model::macro_class::{Binding, Children, Combination, Parameter};
 use crate::model::*;
 use crate::ops::{self, Clip};
 use serde::{Deserialize, Serialize};
@@ -34,6 +35,9 @@ pub struct MacroVariant {
     pub description: String,
     pub clip: Clip,
     pub page_description: String,
+    /// The items its bindings and the other variants know by key ([`crate::macro_class`]).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub children: Children,
 }
 
 /// Name of the variant a macro holds in its own items when none is given.
@@ -216,7 +220,26 @@ pub struct Macro {
     pub clip: Clip,
     /// Page macros: description of the inserted page.
     pub page_description: String,
+    /// Named values for its placeholders and parameters: the presets of the macro.
     pub value_sets: Vec<ValueSet>,
+    /// What can be chosen when it is inserted ([`crate::macro_class`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub parameters: Vec<Parameter>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub bindings: Vec<Binding>,
+    /// The values that can be inserted together; empty: all.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub combinations: Vec<Combination>,
+    /// The items of `clip` its bindings and the other variants know by key.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub children: Children,
+    /// The variant asked for of a macro with parameters ([`Macro::with_variant`]).
+    #[serde(skip)]
+    pub wanted: String,
+    /// The further representation type asked for of a macro with parameters
+    /// ([`Macro::as_representation`]).
+    #[serde(skip)]
+    pub shown: String,
     /// Name of the variant held in `clip` (empty: [`FIRST_VARIANT`]).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub variant: String,
@@ -473,9 +496,10 @@ impl Macro {
         set.into_iter().collect()
     }
 
-    /// Key of the representation type of the macro's own items.
+    /// Key of the representation type of the macro's own items, or of the one asked for
+    /// ([`Macro::as_representation`]).
     pub fn representation_key(&self) -> &str {
-        if self.representation.is_empty() { MULTI_LINE } else { &self.representation }
+        if !self.shown.is_empty() { &self.shown } else if self.representation.is_empty() { MULTI_LINE } else { &self.representation }
     }
 
     /// The representation types the macro holds, its own first.
@@ -484,12 +508,16 @@ impl Macro {
     }
 
     /// The macro drawing the representation type `key` on a page: its own items or those of
-    /// the further type; `None` if it holds no items of a page of that type.
+    /// the further type; `None` if it holds no items of a page of that type. A macro with
+    /// parameters stays whole and is placed as that type ([`Macro::placed`]).
     pub fn as_representation(&self, key: &str) -> Option<Macro> {
         if key == self.representation_key() {
             return Some(self.clone());
         }
         let r = self.representations.iter().find(|r| r.kind == key && !r.clip.is_empty())?;
+        if self.is_class() {
+            return Some(Macro { shown: key.to_string(), ..self.clone() });
+        }
         Some(Macro { clip: r.clip.clone(), representation: key.to_string(), ..self.clone() })
     }
 
@@ -533,8 +561,8 @@ impl Macro {
             return Err(tr_fmt!("The representation {} holds nothing", r.kind));
         }
         if r.kind == self.representation_key() {
-            self.clip = r.clip;
-            return Ok(true);
+            let (own, page) = (self.main_variant().to_string(), self.page_description.clone());
+            return Ok(self.set_variant(&own, String::new(), r.clip, page));
         }
         let had = self.representations.iter().any(|x| x.kind == r.kind);
         self.representations.retain(|x| x.kind != r.kind);
@@ -576,8 +604,19 @@ impl Macro {
     }
 
     /// The macro as variant `name` (its items, page and variant description); `None`
-    /// if there is no such variant. An empty name is the macro's own variant.
+    /// if there is no such variant. An empty name is the macro's own variant. A macro with
+    /// parameters stays whole and takes the variant when no value names one
+    /// ([`Macro::placed`]); an empty name leaves it open.
     pub fn with_variant(&self, name: &str) -> Option<Macro> {
+        if self.is_class() {
+            let there = name.is_empty() || self.variant_names().iter().any(|v| v == name);
+            return there.then(|| Macro { wanted: name.to_string(), ..self.clone() });
+        }
+        self.drawn(name)
+    }
+
+    /// The macro with the items, page and description of its variant `name` alone, to show or insert them.
+    pub fn drawn(&self, name: &str) -> Option<Macro> {
         if name.is_empty() || name == self.main_variant() {
             return Some(Macro { variants: Vec::new(), ..self.clone() });
         }
@@ -587,27 +626,35 @@ impl Macro {
             page_description: v.page_description.clone(),
             description: if v.description.is_empty() { self.description.clone() } else { v.description.clone() },
             variant: v.name.clone(),
+            children: v.children.clone(),
             variants: Vec::new(),
             ..self.clone()
         })
     }
 
-    /// Sets the items of a variant (adds it if new). Returns whether it existed.
-    pub fn set_variant(&mut self, name: &str, description: String, clip: Clip, page_description: String) -> bool {
+    /// Sets the items of a variant (adds it if new); the keys of its children go to the new items
+    /// ([`crate::macro_class::rematch`]). Returns whether it existed.
+    pub fn set_variant(&mut self, name: &str, description: String, mut clip: Clip, page_description: String) -> bool {
+        if let Some(old) = self.drawn(name) {
+            self.bring_parts(&old.clip, &mut clip);
+        }
         if name == self.main_variant() {
+            self.children = crate::macro_class::rematch(&self.clip, &self.children, &clip);
             self.clip = clip;
             self.page_description = page_description;
             return true;
         }
         match self.variants.iter_mut().find(|v| v.name == name) {
             Some(v) => {
+                v.children = crate::macro_class::rematch(&v.clip, &v.children, &clip);
                 v.clip = clip;
                 v.page_description = page_description;
                 v.description = description;
                 true
             }
             None => {
-                self.variants.push(MacroVariant { name: name.to_string(), description, clip, page_description });
+                let v = MacroVariant { name: name.to_string(), description, clip, page_description, ..Default::default() };
+                self.variants.push(v.keyed(&self.clip, &self.children));
                 self.variants.sort_by(|a, b| natural_cmp(&a.name, &b.name));
                 false
             }
@@ -751,33 +798,38 @@ pub fn capture(prj: &Project, page_i: usize, items: Option<&BTreeSet<u64>>, name
 /// Inserts a page macro as a new schematic page after page `after`, in the structure
 /// of the macro's page. Its single-line drawing, inserted after an overview page or
 /// as the macro's own type, becomes an overview page (roadmap 4.2). Returns the index
-/// of the new page.
-pub fn insert_page(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>) -> usize {
+/// of the new page; refused for values the macro does not take ([`Macro::placed`]).
+pub fn insert_page(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>) -> Result<usize, String> {
     let after_overview = prj.pages.get(after).is_some_and(|p| p.kind == PageKind::Overview);
     insert_drawing(prj, after, m, values, after_overview)
 }
 
 /// Adds a page macro as a new last page, for pages that are generated: whatever page is the last
 /// one now, the macro's own type decides the kind of the new one. Returns its index.
-pub fn append_page(prj: &mut Project, m: &Macro, values: &BTreeMap<String, String>) -> usize {
+pub fn append_page(prj: &mut Project, m: &Macro, values: &BTreeMap<String, String>) -> Result<usize, String> {
     let last = prj.pages.len().saturating_sub(1);
     insert_drawing(prj, last, m, values, false)
 }
 
 /// [`insert_page`] with the single-line drawing of the macro if it has one and `overview` asks for it.
-fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, overview: bool) -> usize {
+fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>, overview: bool) -> Result<usize, String> {
     let single = (overview || m.representation_key() == SINGLE_LINE).then(|| m.as_representation(SINGLE_LINE)).flatten();
     let kind = if single.is_some() { PageKind::Overview } else { PageKind::Schematic };
     let m = single.as_ref().unwrap_or(m);
-    let clip = m.resolve(values);
+    let crate::macro_class::Placed { clip, page_description, .. } = m.placed(prj, values)?;
+    Ok(insert_clip_page(prj, after, &clip, &page_description, kind))
+}
+
+/// [`insert_page`] with the items `clip` as they are, on a page of the kind `kind`.
+pub fn insert_clip_page(prj: &mut Project, after: usize, clip: &Clip, page_description: &str, kind: PageKind) -> usize {
     let at = (after + 1).min(prj.pages.len());
     let id = prj.new_id();
-    let mut page = Page::new(id, &ops::next_page_name(prj, at), &fill(&m.page_description, values), kind);
+    let mut page = Page::new(id, &ops::next_page_name(prj, at), page_description, kind);
     clip.structure().apply_to(&mut page);
     ops::insert_page(prj, at, page);
     prj.page_number_given(at);
     // Items keep their position on the page.
     let origin = clip.bounds().min;
-    ops::paste(prj, at, &clip, origin);
+    ops::paste(prj, at, clip, origin);
     at
 }

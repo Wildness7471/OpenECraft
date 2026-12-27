@@ -462,7 +462,7 @@ fn insert_page(project: &mut Project, after: usize, variant: &ema::Variant, key:
         objects.push(device.map_or("", |d| d.object.as_str()));
         symbol.set_tag("");
     }
-    let at = macros::insert_page(project, after, &page, &BTreeMap::new());
+    let at = macros::insert_clip_page(project, after, &page.resolve(&BTreeMap::new()), &page.page_description, crate::model::PageKind::Schematic);
     // The tag of a function has the structure texts of the box its place lies in (the
     // page itself names none), then its designation.
     let page = &mut project.pages[at];

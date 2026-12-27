@@ -3088,7 +3088,7 @@ fn updating_a_macro_changes_every_placement_and_lists_the_pages_touched() {
     let motor = macros::from_selection(&prj.pages[src], &one, "Motor");
     let other = macros::Macro { name: "Other".into(), ..motor.clone() };
     for (i, m) in [(free[0], &motor), (free[1], &motor), (free[2], &other)] {
-        macro_boxes::place(&mut prj, i, m, &Default::default(), p(300.0, 200.0));
+        macro_boxes::place(&mut prj, i, m, &Default::default(), p(300.0, 200.0)).unwrap();
     }
     let tags = |prj: &Project, i: usize| -> Vec<String> {
         let b = &prj.pages[i].macro_boxes[0];
@@ -3380,4 +3380,50 @@ fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() 
     assert!(run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": plain})).unwrap_err().contains("pre-planning"));
     assert!(run(&mut s, "insert_macro", json!({"page": schematic, "segment": "Plant", "macro": m})).is_err());
     assert!(run(&mut s, "insert_macro", json!({"macro": m})).is_err());
+}
+
+#[test]
+fn a_macro_with_parameters_is_defined_and_inserted() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let plain = json!({
+        "name": "Socket",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}],
+            "texts": [{"id": 4, "text": "{ROOM}", "size": 2.5}]
+        }
+    });
+    let shown = run(&mut s, "define_macro", json!({"macro": plain.to_string()})).unwrap();
+    assert_eq!((shown["children"][0]["key"].as_str(), shown["parameters"].as_array().map(Vec::len)), (Some("x90"), Some(0)));
+    let change = json!({
+        "macro": plain.to_string(),
+        "parameters": {"items": [{"name": "outlets", "kind": "number", "default": 1, "values": [1, 3]}, {"name": "usb", "kind": "bool", "default": false}]},
+        "combinations": {"items": [{"values": {"outlets": 1, "usb": false}, "part": "SO-1"}, {"values": {"outlets": 3, "usb": true}, "part": "SO-3U"}]},
+        "bindings": {"items": [{"child": "note", "property": "text", "value": "outlets & \"x\""}]},
+        "presets": {"items": [{"name": "Triple with USB", "values": {"outlets": 3}}]}
+    });
+    // The binding needs its child.
+    assert!(run(&mut s, "define_macro", change.clone()).unwrap_err().contains("note"));
+    let mut change = change;
+    change["children"] = json!({"note": 4});
+    let before = s.project().unwrap().clone();
+    let made = run(&mut s, "define_macro", change).unwrap();
+    assert_eq!(*s.project().unwrap(), before);
+    assert_eq!(made["presets"], json!(["Triple with USB"]));
+    let m = made["macro"].to_string();
+
+    let part = |s: &Session, ids: &Value| {
+        let sym = s.project().unwrap().pages[1].symbols.iter().find(|x| ids.as_array().unwrap().contains(&json!(x.id))).unwrap().clone();
+        (sym.sym, s.project().unwrap().devices[&sym.tag].parts[0].number.clone())
+    };
+    let single = run(&mut s, "insert_macro", json!({"page": page, "macro": m, "x": 40, "y": 40})).unwrap();
+    assert_eq!(part(&s, &single["ids"]), ("inst_socket_outlet?outlets=1&usb=false".to_string(), "SO-1".to_string()));
+    let triple = run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Triple with USB", "x": 80, "y": 40})).unwrap();
+    assert_eq!(part(&s, &triple["ids"]), ("inst_socket_outlet?outlets=3&usb=true".to_string(), "SO-3U".to_string()));
+    let before = s.project().unwrap().clone();
+    for (values, told) in [(json!({"outlets": 3, "usb": false}), "usb=false"), (json!({"colour": "red"}), "colour")] {
+        assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "values": values})).unwrap_err().contains(told));
+    }
+    assert!(run(&mut s, "insert_macro", json!({"page": page, "macro": m, "preset": "Quad"})).unwrap_err().contains("Quad"));
+    assert_eq!(*s.project().unwrap(), before);
 }

@@ -96,6 +96,46 @@ la página como macro con el mismo nombre para reemplazarlo en la variante que i
 En la línea de comandos `insert_library_macro` toma un `segment` en lugar de una `page`, y
 `list_macros` indica los tipos de representación de cada macro (`representations`).
 
+**Parámetros**: una macro puede representar toda una familia de componentes. Tiene entonces
+parámetros, que se eligen al insertarla, y las combinaciones de sus valores que existen,
+cada una con su artículo. Una toma de corriente con una salida, o con tres y USB:
+
+```json
+{
+  "parameters": [
+    {"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]},
+    {"name": "usb", "kind": "bool", "default": "false"}
+  ],
+  "combinations": [
+    {"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"},
+    {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}
+  ],
+  "bindings": [
+    {"child": "x1", "property": "function.function_text", "value": "if(usb, \"With USB\", \"\")"}
+  ]
+}
+```
+
+Los valores llegan a la macro de tres maneras. Una entrada de símbolo con el nombre de un
+parámetro toma su valor: `outlets` dibuja así las salidas del símbolo. Un enlace escribe una
+propiedad de un símbolo o texto (`child`, su clave) con una expresión sobre los parámetros:
+`input.<name>`, `part`, `text` o una clave de la lista de propiedades; sin `child`,
+`variant` elige el dibujo. El artículo de la combinación va al dispositivo de la macro.
+
+Los valores sin combinación se rechazan con los que hay, y un valor que una sola combinación
+deja abierto se deduce: tres salidas traen USB. Un conjunto de valores de la macro es un
+preajuste. Los campos bajo *Insertar con* muestran los parámetros antes de los marcadores de
+posición, y el configurador pasa sus valores del mismo modo; la planificación previa toma los predeterminados. El
+comando `define_macro` (`macro`, con `parameters`, `combinations`, `bindings`, `presets` y
+`children`) lo comprueba todo y devuelve la macro en JSON, para abrirla como biblioteca de
+macros; una selección guardada sobre una macro así conserva sus parámetros. OpenECraft 0.1.7
+y anteriores los pierden al guardar la biblioteca.
+
+Una caja de macro colocada conserva los valores indicados. Cuando la macro cambia, la
+actualización da a sus dispositivos el artículo y las propiedades enlazadas que resultan
+ahora, también en lugar de los cambiados a mano; una caja cuyos valores la macro ya no
+acepta queda como está y se nombra.
+
 ## Configurador
 
 **Configurador** (*Datos de proyecto › Configurador…*): opciones con sus elecciones

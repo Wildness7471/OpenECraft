@@ -358,7 +358,7 @@ fn macro_boxes_are_listed() {
     let sel: std::collections::BTreeSet<u64> = [prj.pages[1].symbols[0].id].into();
     let m = openecraft_core::macros::from_selection(&prj.pages[1], &sel, "One");
     let values = [("NAME".to_string(), "X".to_string())].into();
-    openecraft_core::macro_boxes::place(&mut prj, 1, &m, &values, openecraft_core::geom::p(200.0, 150.0));
+    openecraft_core::macro_boxes::place(&mut prj, 1, &m, &values, openecraft_core::geom::p(200.0, 150.0)).unwrap();
     let list = p.run(p.command("list_macro_boxes").unwrap(), &mut prj, &Map::new()).unwrap();
     assert_eq!(list[0]["macro"], "One");
     assert_eq!(list[0]["items"], 1);
