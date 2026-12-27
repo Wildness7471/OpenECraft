@@ -642,7 +642,7 @@ type PlacedRow<'a> = (&'a str, FnKind, Vec<String>, u64, Option<usize>);
 fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usize]>)->Vec<PlacedRow<'a>> {
     let mut v=Vec::new();
     for pi in prj.device_pages(tag,on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
+        for (_,s) in crate::model::lookup::tagged(prj,pi,tag).into_iter().filter(|(_,s)|!s.is_placement()) {
             if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
             if let Some(k) = placed_kind(prj, &s.sym) {
                 v.push((s.tag.as_str(),k, s.pins.clone(), s.id, None));
@@ -749,7 +749,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [us
     WALKS.with(|n| n.set(n.get() + 1));
     let mut at: HashMap<(&str, u64), SymbolPlace> = HashMap::new();
     for pi in prj.device_pages(only, on) {
-        for s in prj.pages[pi].symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
+        for (_, s) in crate::model::lookup::tagged(prj, pi, only).into_iter().filter(|(_, s)| !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
             let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
             at.entry((s.tag.as_str(), s.id)).or_insert((pi, s.pos.x, s.pos.y, points, s.template));

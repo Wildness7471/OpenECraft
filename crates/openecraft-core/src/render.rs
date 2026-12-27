@@ -312,11 +312,12 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
     let style = &prj.wire_settings;
     // A directed T-junction replaces the dot where it fits its wires.
     let directed: Vec<P> = page.junctions.iter().filter(|j| !j.dot && !j.is_corner() && netlist::junctions::fits(prj, page, j)).map(|j| j.pos).collect();
-    for j in dots {
+    let arms = netlist::junctions::arms_at(page, &dots);
+    for (j, arms) in dots.into_iter().zip(arms) {
         if directed.iter().any(|q| q.same(j)) {
             continue;
         }
-        if let Some(r) = jumps::dot_radius(page, j, style.tee) {
+        if let Some(r) = jumps::dot_radius(arms.as_deref(), style.tee) {
             d.circle(j, r, 0.0, Ink::Wire, true);
         }
     }
@@ -1515,8 +1516,9 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
             &own
         }
     };
+    let on = crate::model::lookup::of(prj, page_i);
     for (id, number) in numbers {
-        let Some(w) = page.wires.iter().find(|w| w.id == *id) else { continue };
+        let Some(w) = on.wire(*id) else { continue };
         d.item(Some(w.id));
         if !number.is_empty() {
             // The number goes into the middle of the longer part of the wire beside
@@ -1752,19 +1754,10 @@ fn lines_box(x: f32, y: f32, anchor: Anchor, lines: &[TagLine]) -> R {
     R::from_points(p(x0, y), p(x0 + w, y + h))
 }
 
-/// The other symbols near `s` on its page with their definitions and areas.
-fn neighbours<'a>(prj: &'a Project, page_i: usize, s: &SymbolInst) -> Vec<(&'a SymbolInst, crate::symbols::SymbolRef, R)> {
-    let symbols = prj.symbol_table();
-    prj.pages[page_i]
-        .symbols
-        .iter()
-        .filter(|o| o.id != s.id && (o.pos.x - s.pos.x).abs() < 60.0 && (o.pos.y - s.pos.y).abs() < 60.0)
-        .filter_map(|o| {
-            let d = symbols.get(&o.sym)?;
-            let r = o.bounds(&d);
-            Some((o, d, r))
-        })
-        .collect()
+/// The other symbols near `s` on its page whose area overlaps `r`.
+fn neighbours<'a>(page: &crate::model::lookup::Lookup<'a>, s: &SymbolInst, r: &R) -> impl Iterator<Item = &'a SymbolInst> {
+    let (id, pos) = (s.id, s.pos);
+    page.symbols_in(r).map(|(o, _)| o).filter(move |o| o.id != id && (o.pos.x - pos.x).abs() < 60.0 && (o.pos.y - pos.y).abs() < 60.0)
 }
 
 /// Areas of the device tag written by the fields of the symbol (outside its bounds,
@@ -1812,7 +1805,7 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
         lines.splice(0..0, tag);
         return (lines, usual);
     }
-    let near = neighbours(prj, page_i, s);
+    let page = crate::model::lookup::of(prj, page_i);
     let place = |lines: &[TagLine], side: TagSide| {
         let (x, y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
         lines_box(x, y, anchor, lines)
@@ -1822,15 +1815,18 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
         let r = place(&lines, usual);
         let is_terminal = |d: &SymbolDef| matches!(d.func, Func::Terminal);
         let before = (s.rot.is_multiple_of(2) && !is_terminal(def))
-            .then(|| near.iter().find(|(o, od, ob)| o.tag == s.tag && o.rot == s.rot && (o.pos.y - s.pos.y).abs() < 0.1 && o.pos.x < s.pos.x && od.show_tag && !is_terminal(od) && r.overlaps(ob)))
+            .then(|| {
+                let same = neighbours(&page, s, &r).filter(|o| o.tag == s.tag && o.rot == s.rot && (o.pos.y - s.pos.y).abs() < 0.1 && o.pos.x < s.pos.x);
+                same.filter_map(|o| Some((o, prj.symbol(&o.sym)?))).find(|(_, od)| od.show_tag && !is_terminal(od))
+            })
             .flatten();
-        if let Some((o, od, _)) = before {
+        if let Some((o, od)) = before {
             lines.remove(0);
             // The cross references that function shows too; another kind of function
             // (a main contact beside an auxiliary one) keeps its own, so does one set
             // to show them always.
             if references::display(prj, s) != references::Display::Always {
-                let shown = references::in_tag_block(prj, idx, page_i, od, o);
+                let shown = references::in_tag_block(prj, idx, page_i, &od, o);
                 // Two placements may stand in the same column: only the same one is shown already.
                 let own = |l: &TagLine| l.target.filter(|&(page, id)| references::joins_placement(prj, s, page, id));
                 lines.retain(|l| !l.reference || !shown.iter().any(|r| r.text == l.text && own(l).is_none_or(|(_, id)| id == r.sym_id)));
@@ -1838,17 +1834,16 @@ fn tag_block_lines(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s
         }
     }
     let fields = tag_field_boxes(def, s);
-    let hits_symbol = |r: &R| near.iter().any(|(_, _, ob)| r.overlaps(ob)) || fields.iter().any(|f| r.overlaps(f));
+    let hits_symbol = |r: &R| neighbours(&page, s, r).next().is_some() || fields.iter().any(|f| r.overlaps(f));
     if lines.is_empty() || !hits_symbol(&place(&lines, usual)) {
         return (lines, usual);
     }
-    let wires = &prj.pages[page_i].wires;
     let side = TagSide::order(s)[1..]
         .iter()
         .copied()
         .find(|side| {
             let r = place(&lines, *side);
-            !hits_symbol(&r) && !wires.iter().any(|w| w.sheet_segments().any(|(a,b)| r.crosses(a,b)))
+            !hits_symbol(&r) && !page.wires_near(&r).any(|w| w.sheet_segments().any(|(a,b)| r.crosses(a,b)))
         })
         .unwrap_or(usual);
     (lines, side)

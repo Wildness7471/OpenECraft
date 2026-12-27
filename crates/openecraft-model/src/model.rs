@@ -32,6 +32,7 @@ pub mod process;
 pub mod options;
 pub mod page_templates;
 pub mod shared_list;
+pub mod lookup;
 pub mod page_types;
 pub mod records;
 pub mod numbering_schemes;

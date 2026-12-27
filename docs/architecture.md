@@ -719,7 +719,9 @@ tessellated meshes) and the rebuilds of the font atlas. It draws the page from t
 editor does, whose bytes, draw calls and texts laid out it takes from `SceneStats`; `OEC_GPU_PAGES=0` measures the
 painter. A fifth scenario turns through 120 pages and back and prints the memory of the pages kept. The target is 16 ms per frame (60 fps) and no geometry
 uploaded while panning; the limits are a few times what a desktop measured with the retained scene, for the slower
-runners of CI, except those of the drag, which records the page in every frame and keeps the limits of the painter.
+runners of CI, except those of the drag, which records the page in every frame. A page is recorded in about one look at its items: what a
+symbol or wire needs of those around it comes from the lookup of the page (`openecraft-model` `model/lookup.rs`: by place, ID and
+tag), kept until the page or the symbol definitions change.
 The time of the graphics card is not measured: runners have none; the frame statistics of
 the editor (`frame_stats`) are to show it, from timer queries, for a run by hand (a later step of 1.4). The `bench`
 job of CI runs the 1,000-page page, `bench.yml` all three nightly. The picture tests of the same plan draw pages
