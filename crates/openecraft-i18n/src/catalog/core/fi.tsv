@@ -3700,6 +3700,7 @@ yellow	keltainen
 {} structure identifiers of pages and structure boxes saved as row ids	{} sivujen ja rakennelaatikoiden rakennetunnusta tallennettu rivi-ID:inä
 {} structure identifiers of report blocks and pre-planning saved as row ids	{} raporttilohkojen ja esisuunnittelun rakennetunnusta tallennettu rivi-ID:inä
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolia tai symbolien oletusta viittaa ominaisuusasetteluun, jota ei ole enää missään projektin standardissa: määritä toinen tai palauta sen tiedosto
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symbolia näyttää muita tekstejä kuin niiden ominaisuusasettelu {} sijoittaa: sijoita se uudelleen kaikkiin sitä käyttäviin symboleihin; symbolissa muutetut tekstit säilyvät
 {} symbols, {} wires, {} texts / graphics	{} symbolia, {} johtoa, {} tekstiä / grafiikkaa
 {} takes a colour written #rrggbb, not {}	{} hyväksyy värin muodossa #rrggbb, ei {}
 {} takes a number	{} ottaa luvun

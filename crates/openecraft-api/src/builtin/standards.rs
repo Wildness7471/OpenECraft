@@ -248,13 +248,24 @@ struct Chosen {
     held: String,
     /// The key it stood for.
     key: String,
-    by_id: bool,
+    /// The ID of its item, also where the reference holds the name.
+    id: Option<String>,
 }
 
 impl Chosen {
     /// The key the reference stands for in `prj`: that of the item with its ID, which a rename keeps, else the one it had.
     fn key_in(&self, prj: &Project) -> String {
-        self.by_id.then(|| prj.key_of_id(self.kind, &self.held)).flatten().unwrap_or_else(|| self.key.clone())
+        self.id.as_deref().and_then(|id| prj.key_of_id(self.kind, id)).unwrap_or_else(|| self.key.clone())
+    }
+
+    /// The ID the reference has to hold in `prj` to find its item: that of the item its key is found as when its own is
+    /// gone, and the ID in place of the name when a sync renamed the item. None when it can stay.
+    fn heir(&self, prj: &Project) -> Option<String> {
+        match self.id.as_deref() {
+            Some(id) if id == self.held => prj.key_of_id(self.kind, id).is_none().then(|| prj.id_of_key(self.kind, &self.key)).flatten(),
+            Some(id) => prj.key_of_id(self.kind, id).filter(|key| *key != self.key).map(|_| id.to_string()),
+            None => None,
+        }
     }
 }
 
@@ -269,7 +280,13 @@ fn chosen(prj: &Project) -> Vec<Chosen> {
     let marking = &prj.revision_marking;
     let single = [("check_scheme", &prj.check_settings.scheme_id), ("revision_style", &marking.style), ("revision_index_scheme", &marking.index_scheme)];
     let single = single.into_iter().filter_map(|(kind, id)| prj.key_of_id(kind, id).map(|key| (kind, id.as_str(), key)));
-    arrangements.chain(single).map(|(kind, held, key)| Chosen { kind, held: held.to_string(), key, by_id: prj.key_of_id(kind, held).is_some() }).collect()
+    arrangements
+        .chain(single)
+        .map(|(kind, held, key)| {
+            let id = if prj.key_of_id(kind, held).is_some() { Some(held.to_string()) } else { prj.id_of_key(kind, &key) };
+            Chosen { kind, held: held.to_string(), key, id }
+        })
+        .collect()
 }
 
 impl Before {
@@ -375,7 +392,17 @@ fn changes(prj: &Project, before: &Before) -> Result<Value, String> {
         let released = Refusal::of(prj, pages.iter().map(|&i| prj.pages[i].id)).names;
         json!({ "kind": kind, "key": key, "from": from, "to": to, "pages": names, "released": released, "report_blocks": blocks })
     });
-    let whole = whole.iter().filter(|(b, a)| b.item != a.item).map(|(b, a)| json!({ "kind": b.kind, "key": a.key, "from": b.standard, "to": a.standard, "pages": [], "released": [], "report_blocks": [] }));
+    // The pages with symbols of an arrangement: the released ones keep the texts they have.
+    let placing = |key: &str| -> Vec<&Page> {
+        let held: BTreeSet<&str> = before.chosen.iter().filter(|(c, _)| c.kind == "property_scheme" && c.key_in(prj) == key).map(|(c, _)| c.held.as_str()).collect();
+        prj.pages.iter().filter(|p| p.symbols.iter().any(|s| held.contains(s.scheme.as_str()))).collect()
+    };
+    let whole = whole.iter().filter(|(b, a)| b.item != a.item).map(|(b, a)| {
+        let pages = if b.kind == "property_scheme" { placing(&a.key) } else { Vec::new() };
+        let names: Vec<&str> = pages.iter().map(|p| p.name.as_str()).collect();
+        let released = Refusal::of(prj, pages.iter().map(|p| p.id)).names;
+        json!({ "kind": b.kind, "key": a.key, "from": b.standard, "to": a.standard, "pages": names, "released": released, "report_blocks": [] })
+    });
     Ok(Value::Array(list.chain(whole).collect()))
 }
 
@@ -413,11 +440,10 @@ pub fn moved(before: &Project, after: &Project) -> Vec<Moved> {
     out
 }
 
-/// The references by library ID whose item the change took away get the ID of the item their key is found as now, so that
-/// none is left without an item; [`changes`] refused those with none. A released page would change with its symbols: refused.
+/// The references by library ID whose item the change took away get the ID of the item their key is found as now, and those
+/// that hold the name of an item a sync renamed its ID, so that none is left without an item; [`changes`] refused those with none. A released page would change with its symbols: refused.
 fn follow(prj: &mut Project, before: &Before) -> Result<(), String> {
-    let gone = before.chosen.iter().map(|(c, _)| c).filter(|c| c.by_id && prj.key_of_id(c.kind, &c.held).is_none());
-    let heirs: BTreeMap<(&str, &str), String> = gone.filter_map(|c| Some(((c.kind, c.held.as_str()), prj.id_of_key(c.kind, &c.key)?))).collect();
+    let heirs: BTreeMap<(&str, &str), String> = before.chosen.iter().filter_map(|(c, _)| Some(((c.kind, c.held.as_str()), c.heir(prj)?))).collect();
     let heir = |kind: &str, held: &str| heirs.get(&(kind, held)).cloned();
     if heirs.is_empty() {
         return Ok(());

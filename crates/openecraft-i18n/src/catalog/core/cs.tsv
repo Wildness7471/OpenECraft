@@ -2901,6 +2901,7 @@ yellow	žlutá
 {} single part assignments converted to part lists	{} jednotlivých přiřazení artiklů převedeno na seznamy artiklů
 {} stands outside the plot boundary	{} stojí mimo hranici pozemku
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Symboly nebo výchozí hodnoty symbolů ({}) uvádějí uspořádání vlastností, které už není v žádné normě projektu: přiřaďte jiné, nebo obnovte jeho soubor
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Symboly ({}) zobrazují jiné texty, než umísťuje jejich uspořádání vlastností {}: umístěte ho znovu u všech symbolů, které ho používají; texty změněné u symbolu zůstanou zachovány
 {} symbols, {} wires, {} texts / graphics	Symboly: {}, vodiče: {}, texty / grafika: {}
 {} takes a colour written #rrggbb, not {}	{} přijímá barvu zapsanou jako #rrggbb, ne {}
 {} takes a number	{} přijímá číslo

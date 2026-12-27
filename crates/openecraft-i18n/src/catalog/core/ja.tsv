@@ -2789,6 +2789,7 @@ yellow	黄
 {} single part assignments converted to part lists	単一の部品割り当て {} 件を部品リストに変換しました
 {} stands outside the plot boundary	{} が敷地境界の外にあります
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} 個のシンボルまたはシンボルの既定値が、プロジェクトのどの規格にもなくなったプロパティ配置を参照しています。別のものを割り当てるか、ファイルを復元してください
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} 個のシンボルが、プロパティ配置 {} で配置されるものとは異なるテキストを表示しています。使用しているすべてのシンボルに再配置してください。シンボルで変更したテキストは保持されます
 {} symbols, {} wires, {} texts / graphics	シンボル {} 個、電線 {} 本、テキスト / 図形 {} 個
 {} takes a colour written #rrggbb, not {}	{} は #rrggbb 形式の色を受け取ります。{} ではありません
 {} takes a number from {} to {}	{} は {} から {} までの数値を取ります

@@ -540,6 +540,8 @@ fn a_symbol_is_placed_by_the_arrangement_of_the_first_standard_and_back() {
     let done = run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
     assert!(done["changed"].as_array().unwrap().iter().any(|c| c["kind"] == "property_scheme" && c["to"] == "acme"), "{}", done["changed"]);
     let theirs = placed(&s);
+    let told = done["changed"].as_array().unwrap().iter().find(|c| c["kind"] == "property_scheme").unwrap();
+    assert!(told["pages"].as_array().unwrap().len() == 1 && told["released"] == json!([]), "{told}");
     assert_eq!(theirs.scheme, before.scheme, "the reference stays");
     assert!(theirs.props.iter().all(|p| p.size == 9.0));
     // A sync that brings another arrangement of the standard places them again too.
@@ -847,4 +849,123 @@ fn a_sync_takes_a_chosen_item_under_its_new_name() {
     assert_eq!(next.checks().scheme.map(|x| x.name.as_str()), Some("B"));
     // Nothing the project uses comes from another standard, so the sync need not ask.
     assert!(super::moved(prj, &next).iter().all(|m| !BY_ID.contains(&m.kind.as_str())));
+}
+
+/// `main` after `edit` of a branch of `start` was merged into it.
+fn merged(start: &Project, main: Project, edit: impl FnOnce(&mut Project)) -> Project {
+    let mut start = start.clone();
+    let mut branch = openecraft_core::branch::Branch::fork("b", &start, 0);
+    branch.leave_ids(&mut start);
+    let mut head = branch.head(&start).unwrap();
+    edit(&mut head);
+    branch.record(&head);
+    let mut main = main;
+    branch.leave_ids(&mut main);
+    branch.merge(&main, &BTreeMap::new()).unwrap_or_else(|c| panic!("{c:?}"))
+}
+
+#[test]
+fn a_choice_made_on_a_branch_goes_along_when_the_project_took_the_item_away() {
+    let (mut s, symbol) = chosen_by_id();
+    let chosen = s.project().unwrap().clone();
+    let prj = s.project_mut().unwrap();
+    let held = ["acme", "beta"].map(|standard| prj.standards.libraries[standard].check_scheme.len());
+    assert_eq!(held, [1, 1]);
+    prj.check_settings.scheme_id.clear();
+    prj.revision_marking.style.clear();
+    prj.revision_marking.index_scheme.clear();
+    prj.property_db.symbol_schemes.remove("coil");
+    prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == symbol).for_each(|x| x.scheme.clear());
+    let start = prj.clone();
+    let choose = |head: &mut Project| {
+        head.check_settings.scheme_id = chosen.check_settings.scheme_id.clone();
+        head.revision_marking = chosen.revision_marking.clone();
+        head.property_db.symbol_schemes = chosen.property_db.symbol_schemes.clone();
+        let id = chosen.property_db.symbol_schemes["coil"].clone();
+        head.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == symbol).for_each(|x| x.scheme = id.clone());
+    };
+    let without = |standards: &[&str]| {
+        let mut main = start.clone();
+        for standard in standards {
+            BY_ID.iter().for_each(|kind| main.standards.libraries.get_mut(*standard).unwrap().put(kind, "A", None).unwrap());
+        }
+        main
+    };
+    let after = merged(&start, without(&["acme"]), choose);
+    let [a, b, c, d] = BY_ID.map(|kind| start.standard_library_id("beta", kind, "A"));
+    assert_eq!(references_of(&after, symbol), [a.clone(), b, c, d, a]);
+    assert_eq!(after.checks().scheme.map(|x| x.name.as_str()), Some("A"), "what it switches off stays off");
+    // No standard has them any more: the merge keeps the references and the check names all four.
+    let lost = merged(&start, without(&["acme", "beta"]), choose);
+    assert_eq!(references_of(&lost, symbol), references_of(&chosen, symbol));
+    *s.project_mut().unwrap() = lost;
+    assert_eq!(standards_issues(&s).iter().filter(|i| i.message().contains("in no standard of the project any more")).count(), 4);
+}
+
+#[test]
+fn symbols_placed_on_a_branch_take_the_arrangement_of_the_projects_new_list() {
+    use openecraft_core::props;
+    let mut s = demo_session();
+    let id = s.project().unwrap().pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|x| !x.tag.is_empty()).unwrap().id;
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power" })).unwrap();
+    run(&mut s, "save_property_scheme", json!({ "name": "Client", "id": id })).unwrap();
+    let prj = s.project_mut().unwrap();
+    let mut theirs = prj.property_db.schemes.iter().find(|x| x.name == "Client").unwrap().clone();
+    theirs.entries.iter_mut().for_each(|e| e.size = 9.0);
+    prj.standards.libraries.entry("acme".into()).or_default().property_scheme.push(theirs);
+    let start = prj.clone();
+    let other = start.pages.iter().filter(|p| p.is_editable()).flat_map(|p| &p.symbols).find(|x| !x.tag.is_empty() && x.id != id && x.scheme.is_empty()).unwrap().id;
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    let main = s.project().unwrap().clone();
+    let mut after = merged(&start, main.clone(), |head| assert_eq!(props::apply_to(head, "Client", &[other]), Ok(1)));
+    let symbol = |prj: &Project, id: u64| prj.pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == id).unwrap().clone();
+    let placed = symbol(&after, other);
+    assert!(!placed.props.is_empty() && placed.props.iter().all(|p| p.size == 9.0), "{:?}", placed.props);
+    assert_eq!(symbol(&after, id), symbol(&main, id), "what the project placed stays");
+    assert!(props::placed_otherwise(&after).is_empty());
+
+    // As a merge of the files by git leaves it: the old text.
+    let told = |prj: &Project| {
+        let mut s = demo_session();
+        *s.project_mut().unwrap() = prj.clone();
+        standards_issues(&s).iter().filter(|i| i.message().contains("Client")).map(|i| i.message()).collect::<Vec<_>>()
+    };
+    after.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == other).for_each(|x| x.props.iter_mut().for_each(|p| p.size = 3.0));
+    assert!(matches!(&told(&after)[..], [m] if m.starts_with("1 symbols")), "{:?}", told(&after));
+    // A released page keeps its texts: nobody could answer that report.
+    let mut released = after.clone();
+    released.pages.iter_mut().filter(|p| p.symbols.iter().any(|x| x.id == other)).for_each(|p| p.locked = true);
+    assert!(told(&released).is_empty());
+    // A text changed at the symbol is meant.
+    after.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == other).for_each(|x| x.props.iter_mut().for_each(|p| p.local = true));
+    assert!(told(&after).is_empty());
+}
+
+#[test]
+fn an_answer_names_the_released_pages_that_keep_the_texts_of_the_former_arrangement() {
+    let (mut s, symbol) = chosen_by_id();
+    let prj = s.project_mut().unwrap();
+    let theirs = &mut prj.standards.libraries.get_mut("beta").unwrap().property_scheme[0];
+    theirs.entries.push(openecraft_core::model::PlacedProp { key: "device.description".into(), ..Default::default() });
+    let page = prj.pages.iter_mut().find(|p| p.symbols.iter().any(|x| x.id == symbol)).unwrap();
+    page.locked = true;
+    let name = page.name.clone();
+    let done = run(&mut s, "set_standards", json!({ "order": "beta, acme" })).unwrap();
+    let told = done["changed"].as_array().unwrap().iter().find(|c| c["kind"] == "property_scheme").unwrap();
+    assert_eq!((&told["pages"], &told["released"]), (&json!([name]), &json!([name])));
+}
+
+#[test]
+fn a_sync_that_renames_an_arrangement_named_by_text_gives_the_reference_its_id() {
+    let (s, symbol) = chosen_by_id();
+    let mut now = s.project().unwrap().clone();
+    now.standards.libraries.remove("beta");
+    let id = now.standard_library_id("acme", "property_scheme", "A");
+    now.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).filter(|x| x.id == symbol).for_each(|x| x.scheme = "A".into());
+    let mut synced = now.clone();
+    synced.standards.libraries.get_mut("acme").unwrap().property_scheme[0].name = "B".into();
+    synced.standards.ids.entry("acme".into()).or_default().entry("property_scheme".into()).or_default().insert("B".into(), id.clone());
+    super::sync_changes(&now, &mut synced).unwrap();
+    assert_eq!(references_of(&synced, symbol)[0], id);
+    assert_eq!(openecraft_core::props::scheme(&synced, &id).map(|x| x.name.as_str()), Some("B"));
 }

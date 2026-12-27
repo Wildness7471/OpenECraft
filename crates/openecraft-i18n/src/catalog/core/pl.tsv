@@ -2920,6 +2920,7 @@ yellow	żółty
 {} single part assignments converted to part lists	Przekonwertowano pojedyncze przypisania artykułów na listy artykułów: {}
 {} stands outside the plot boundary	{} stoi poza granicą działki
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	Symbole lub ustawienia domyślne symboli ({}) wskazują układ właściwości, którego nie ma już w żadnej normie projektu: przypisz inny lub przywróć jego plik
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	Symbole ({}) pokazują inne teksty niż te, które umieszcza ich układ właściwości {}: umieść go ponownie przy wszystkich symbolach, które go używają; teksty zmienione przy symbolu zostaną zachowane
 {} symbols, {} wires, {} texts / graphics	Symbole: {}, przewody: {}, teksty / grafiki: {}
 {} takes a colour written #rrggbb, not {}	{} przyjmuje kolor zapisany jako #rrggbb, a nie {}
 {} takes a number	{} przyjmuje liczbę

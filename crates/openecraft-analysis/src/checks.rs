@@ -141,9 +141,10 @@ pub fn builtin() -> Vec<Check> {
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
-        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), lost_choices(prj), openecraft_core::symlib::other_than_shipped(prj)), |(standards, used, lost, symbols)| {
+        Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj), lost_choices(prj), openecraft_core::symlib::other_than_shipped(prj), openecraft_core::props::placed_otherwise(prj)), |(standards, used, lost, symbols, placed)| {
             let mut found = check_lost_choices(lost);
             found.extend(check_own_symbols(symbols, used));
+            found.extend(check_placed_otherwise(placed));
             found.extend(check_standards(&Project { standards: standards.clone(), ..Project::default() }, used));
             found
         }),
@@ -460,6 +461,13 @@ fn check_lost_choices(lost: &[(&'static str, usize)]) -> Vec<Issue> {
             _ => issue!(Severity::Warning, None, "{} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file", n),
         })
         .collect()
+}
+
+/// The symbols whose texts are not those of their arrangement ([`openecraft_core::props::placed_otherwise`]).
+fn check_placed_otherwise(placed: &std::collections::BTreeMap<String, usize>) -> Vec<Issue> {
+    use openecraft_core::issue;
+    let named = |(name, n): (&String, &usize)| issue!(Severity::Info, None, "{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol", n, name);
+    placed.iter().map(named).collect()
 }
 
 /// The placed symbols (`used`) that a standard draws in place of a shipped one and that differ from it in more than the

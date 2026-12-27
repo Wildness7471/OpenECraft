@@ -2904,6 +2904,7 @@ yellow	amarelo
 {} single part assignments converted to part lists	{} atribuições de peça individuais convertidas em listas de peças
 {} stands outside the plot boundary	{} está fora do limite do terreno
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} símbolos ou predefinições de símbolos indicam uma disposição de propriedades que já não está em nenhuma norma do projeto: atribua outra ou restaure o seu ficheiro
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} símbolos mostram textos diferentes dos que a sua disposição de propriedades {} coloca: posicione-a novamente em todos os símbolos que a utilizam; os textos alterados num símbolo mantêm-se
 {} symbols, {} wires, {} texts / graphics	{} símbolos, {} fios, {} textos / gráficos
 {} takes a colour written #rrggbb, not {}	{} aceita uma cor escrita #rrggbb, não {}
 {} takes a number	{} aceita um número

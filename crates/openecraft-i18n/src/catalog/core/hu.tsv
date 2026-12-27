@@ -2898,6 +2898,7 @@ yellow	sárga
 {} single part assignments converted to part lists	{} egyedi alkatrész-hozzárendelés alkatrészlistává alakítva
 {} stands outside the plot boundary	{} a telekhatáron kívül áll
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} szimbólum vagy szimbólum-alapérték olyan tulajdonságelrendezést nevez meg, amely már a projekt egyik szabványában sincs meg: rendeljen hozzá másikat, vagy állítsa vissza a fájlját
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} szimbólum más szövegeket mutat, mint amelyeket a tulajdonságelrendezése ({}) elhelyez: helyezze el újra minden azt használó szimbólumon; a szimbólumon módosított szövegek megmaradnak
 {} symbols, {} wires, {} texts / graphics	{} szimbólum, {} vezeték, {} szöveg / grafika
 {} takes a colour written #rrggbb, not {}	{} #rrggbb formában írt színt fogad el, nem {}
 {} takes a number	{} számot fogad

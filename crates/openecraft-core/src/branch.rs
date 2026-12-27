@@ -16,6 +16,7 @@ use crate::engine::{diff, FieldValue, TypedOp};
 use crate::fsys::{self, Fs};
 use crate::model::device_ref::point_tag;
 use crate::model::Project;
+use crate::props;
 use crate::storage::{self, Files};
 use crate::structure::tag_fields::{visit, Kind};
 use openecraft_i18n::{io_error, tr, tr_fmt};
@@ -217,6 +218,7 @@ impl Branch {
         merged.go_on_as(&main.working_copy());
         self.leave_ids(&mut merged);
         check(&self.base, main, &head, &merged).map_err(fail)?;
+        props::settle_choices(&mut merged, [main, &head]);
         if self.limit().is_some() {
             held::release(&mut merged.subprojects, &self.name);
         }

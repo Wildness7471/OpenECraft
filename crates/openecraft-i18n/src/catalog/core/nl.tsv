@@ -2905,6 +2905,7 @@ yellow	geel
 {} single part assignments converted to part lists	{} afzonderlijke artikeltoewijzingen omgezet in artikellijsten
 {} stands outside the plot boundary	{} staat buiten de perceelgrens
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symbolen of standaardwaarden van symbolen noemen een eigenschappenindeling die in geen enkele norm van het project meer staat: wijs een andere toe of herstel het bestand
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symbolen tonen andere teksten dan hun eigenschappenindeling {} plaatst: plaats deze opnieuw bij alle symbolen die haar gebruiken; bij een symbool gewijzigde teksten blijven behouden
 {} symbols, {} wires, {} texts / graphics	{} symbolen, {} draden, {} teksten / grafieken
 {} takes a colour written #rrggbb, not {}	{} neemt een kleur geschreven als #rrggbb, niet {}
 {} takes a number	{} neemt een getal

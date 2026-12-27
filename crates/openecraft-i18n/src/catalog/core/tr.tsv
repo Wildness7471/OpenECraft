@@ -2902,6 +2902,7 @@ yellow	sarı
 {} single part assignments converted to part lists	{} tekil parça ataması parça listelerine dönüştürüldü
 {} stands outside the plot boundary	{} arsa sınırının dışında
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} sembol veya sembol varsayılanı, artık projenin hiçbir standardında olmayan bir özellik düzenini gösteriyor: başka birini atayın veya dosyasını geri yükleyin
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} sembol, özellik düzeni {} tarafından yerleştirilenlerden farklı metinler gösteriyor: bunu kullanan tüm sembollere yeniden yerleştirin; sembolde değiştirilen metinler korunur
 {} symbols, {} wires, {} texts / graphics	{} sembol, {} tel, {} metin / grafik
 {} takes a colour written #rrggbb, not {}	{} #rrggbb biçiminde bir renk alır, {} değil
 {} takes a number	{} bir sayı alır

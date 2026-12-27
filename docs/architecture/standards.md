@@ -44,9 +44,13 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   key, which is resolved, and `Project::id_of_key` gives a reference General's ID while General has the item, so that it
   outlives a standard taken off the list. When a command of the standards or a sync takes the item away, a reference to it
   gets the ID of the item its key is found as then (`follow` in the plugin `standards`), and a rename keeps the ID. One that no
-  standard finds any more, as after a file deleted by hand, is reported by the check `standards` (`Project::lost_choices`). The check settings are read with the scheme that applies (`Project::checks`) and
+  standard finds any more, as after a file deleted by hand, is reported by the check `standards` (`lost_choices` in `checks.rs`). The check settings are read with the scheme that applies (`Project::checks`) and
   changed through `Project::check_settings_mut`, which refuses a scheme of another standard. The texts an arrangement
-  places are kept at the symbols, so the commands of the standards place them again (`props::reapply`).
+  places are kept at the symbols, so the commands of the standards place them again (`props::reapply`). The merge of a branch does both, too
+  (`props::settle_choices`); released pages and a merge of the files by git keep what they have, and the check
+  names the arrangements that place other texts than their symbols show on pages that can change (`props::placed_otherwise`). Deleting General's item
+  with its own command also takes the choice of it and its pin to General away, even when another standard has an item of
+  that name; `remove_library_item` moves the choice to that item instead.
   A pin holds for every use of its key, not yet per placed object. A change of the list or a removal from a
   standard that would leave a page without the plot frame, title block, report scheme or report definition it
   uses is refused, naming the pages; the commands answer with the items that change, their pages, which of these are

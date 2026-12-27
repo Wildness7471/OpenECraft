@@ -2902,6 +2902,7 @@ yellow	gul
 {} single part assignments converted to part lists	{} enkelte artikeltildelinger konverteret til artikellister
 {} stands outside the plot boundary	{} står uden for grundgrænsen
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	{} symboler eller standardvalg for symboler angiver en egenskabsplacering, der ikke længere findes i nogen standard i projektet: tildel en anden, eller gendan dens fil
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	{} symboler viser andre tekster end dem, deres egenskabsplacering {} placerer: placer den igen ved alle symboler, der bruger den; tekster, der er ændret ved et symbol, bevares
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledninger, {} tekster / grafik
 {} takes a colour written #rrggbb, not {}	{} tager en farve skrevet #rrggbb, ikke {}
 {} takes a number	{} tager et tal

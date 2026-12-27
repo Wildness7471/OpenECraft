@@ -2770,6 +2770,7 @@ yellow	노랑
 {} single part assignments converted to part lists	단일 부품 할당 {}개를 부품 목록으로 변환했습니다
 {} stands outside the plot boundary	{}이(가) 부지 경계 밖에 있습니다
 {} symbols or defaults of symbols name a property arrangement that is in no standard of the project any more: assign another one, or restore its file	심볼 또는 심볼 기본값 {}개가 더 이상 프로젝트의 어느 표준에도 없는 속성 배치를 가리킵니다. 다른 것을 지정하거나 파일을 복원하십시오
+{} symbols show other texts than their property arrangement {} places: place it again at all symbols using it, which keeps texts changed at a symbol	심볼 {}개가 속성 배치 {}에서 배치하는 것과 다른 텍스트를 표시합니다. 이를 사용하는 모든 심볼에 다시 배치하십시오. 심볼에서 변경한 텍스트는 유지됩니다
 {} symbols, {} wires, {} texts / graphics	심볼 {}개, 전선 {}개, 텍스트 / 그래픽 {}개
 {} takes a colour written #rrggbb, not {}	{}은(는) #rrggbb 형식의 색을 받습니다. {}이(가) 아닙니다
 {} takes a number from {} to {}	{}에는 {}부터 {}까지의 숫자가 필요합니다
