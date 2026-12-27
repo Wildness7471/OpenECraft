@@ -420,6 +420,7 @@ Calculation	Számítás
 Calculations	Számítások
 Calling {}…	{} hívása…
 Cancel / select tool / clear selection	Mégse / eszköz kiválasztása / kijelölés megszüntetése
+Cannot be recovered	Nem állítható helyre
 Cards without station: {}	Állomás nélküli kártyák: {}
 Cell temperatures of the strings	A stringek cellahőmérsékletei
 Centre	Közép
@@ -1036,6 +1037,7 @@ Evenness	Legnagyobb a legkisebbhez
 Every change of the assistant is an undo step of its own	Az asszisztens minden módosítása külön visszavonási lépés
 Every command of the editor and of the plugins by name	A szerkesztő és a bővítmények minden parancsa név szerint
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Minden összeköttetés egyetlen számot kap az összes vezetékére; egy sorkapocs két oldala külön összeköttetés.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	A javítás minden fájlt, amelyet módosít, először a projektmappa mellé másol. Az összes többi fájl változatlan marad.
 Every item of the scope that meets the conditions must meet the requirement.	A hatókör minden olyan elemének, amely megfelel a feltételeknek, teljesítenie kell a követelményt.
 Every library item that can be judged is used.	Minden megítélhető könyvtári elem használatban van.
 Every project without a value of its own takes this one	Minden saját érték nélküli projekt ezt veszi át
@@ -2457,7 +2459,9 @@ Renumber contact	Érintkező újraszámozása
 Renumber pages	Oldalak újraszámozása
 Renumber pages…	Oldalak újraszámozása…
 Reopen last project	Utolsó projekt újbóli megnyitása
+Repair project folder	Projektmappa javítása
 Repair {} findings	{} eltérés javítása
+Repairing the project folder	A projektmappa javítása folyamatban
 Repeat	Ismétlés
 Replace	Csere
 Replace all	Az összes cseréje
@@ -2508,6 +2512,10 @@ Reset to standard	Visszaállítás alapértékre
 Restart and update	Újraindítás és frissítés
 Restore	Visszaállítás
 Restore down	Előző méret
+Restored as it was last saved	Helyreállítva az utolsó mentés szerint
+Restored without the changes of the other side of the merge: the copy has both sides	Helyreállítva az egyesítés másik oldalának módosításai nélkül: a másolat mindkét oldalt tartalmazza
+Restored, but later changes are missing	Helyreállítva, de későbbi módosítások hiányoznak
+Restored; whether later changes are missing is not known	Helyreállítva; nem ismert, hogy hiányoznak-e későbbi módosítások
 Resulting: {} · {} · {} · {} m	Eredmény: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Egy korábbi állapot eredményei: a projekt az utolsó ellenőrzés óta megváltozott
 Results of the project check	A projekt ellenőrzésének eredményei
@@ -3064,6 +3072,7 @@ The comment or markup is no longer in the project	A megjegyzés vagy a jelölés
 The connection runs from {} to {} now	A kapcsolat most innen: {}, ide: {}
 The coordinates start from the page origin again	A koordináták ismét a lap origójától indulnak
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	A másolat a projektszerveren mentett állapotból készül. Azok a módosítások, amelyeket más felhasználók még nem mentettek, nem részei. A munkamenetek, zárolások és hozzáférési jogok nem másolódnak; az eredeti változatlan marad.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Az utolsó munkamenet másolata olyan módosításokat tartalmazhat, amelyek a javított mappából hiányoznak: nyitva marad, a javított projekt pedig saját ablakban nyílik meg.
 The crossed wires get free cores of the cable in order	A keresztezett vezetékek sorban megkapják a kábel szabad ereit
 The current page belongs to option {}.	Az aktuális oldal a(z) {} opcióhoz tartozik.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	A legsötétebb pont az útvonal felényi széles sávjának szélein: a fele annak, amit a középvonal kér
@@ -3229,6 +3238,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	A sín vagy szerelőtalp; tartozékai a kampók, szorítók és ballaszt
 The recalculation keeps frozen routes as long as they are still possible	Az újraszámítás megtartja a rögzített nyomvonalakat, amíg lehetséges
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Az előző munkamenet helyreállítási másolata nem nyitható meg; megmarad, amíg a megnyitott projekt meg nem változik.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	A javítás a sérült fájlokat a biztonsági mentésből ({}) veszi, és újra végrehajtja az előzményekben azóta megőrzött módosításokat:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	A(z) Csatornák és sínek összesítője (szálak) jelentés a gyűjtősínrendszerek sínjeit is felsorolja
 The report as tables and report pages	A jegyzőkönyv táblázatként és kimutatásoldalakként
 The report block has changed	A kimutatásblokk megváltozott
@@ -3307,6 +3317,7 @@ They stay kept and are tried again at the next start.	Megmaradnak, és a követk
 Thickness	Vastagság
 Thinner air needs more air flow	A ritkább levegőhöz nagyobb légáram szükséges
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Ez a rajz nem exportált szövegmező. Először exportáljon egyet DXF vagy DWG formátumban, helyezze el benne a sajátját egy CAD-programban, majd importálja azt a fájlt.
+This editor has the project open: close it, then try again	A projekt ebben a szerkesztőben meg van nyitva: zárja be, majd próbálja újra
 This format is saved when the property is saved in the property database.	Ez a formátum akkor kerül mentésre, amikor a tulajdonságot a tulajdonság-adatbázisban menti.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Ez a grafikus illesztőprogram a rendszer címsora nélküli ablakot az egérmutatóhoz képest eltolva rajzolja: az OpenECraft megtartja
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ezt a telepítést a csomagkezelője vagy kézzel lehet frissíteni: az OpenECraft csak jelzi az új verziót.
@@ -3477,6 +3488,7 @@ Web at cutouts	Anyaghíd a kivágásoknál
 Web between holes	Anyaghíd a furatok között
 Welcome page	Kezdőlap
 Welcome to OpenECraft	Üdvözli az OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Ami nem állítható helyre, az ezután hiányzik a projektből; ami megmaradt belőle, az a másolatokban marad.
 What is new	Újdonságok
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Ami a szekrényelrendezésben vagy a 3D nézetben ki van jelölve, a kapcsolási rajz saját lapján: egy készülék fő funkciója, egy összeköttetés vezetékei, egy kábel erei
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Ami a kapcsolási rajzon ki van jelölve, az a szekrényelrendezésben és a 3D nézetben is ki lesz jelölve, és fordítva: készülékek, sorkapcsok, vezetékek és kábelek
@@ -3769,6 +3781,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	{0} kábelátvezetés ehhez: {1}
 {} cables	{} kábel
 {} cables, {} %	{} kábel, {} %
+{} cannot be repaired from its backup.	{} nem javítható a biztonsági mentéséből.
 {} catalog parts added	{} katalógusalkatrész hozzáadva
 {} cells changed	{} cella módosítva
 {} cells changed, {} problems: {}	{} cella módosítva, {} probléma: {}
@@ -3793,6 +3806,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	A(z) {} fájlt nem sikerült alkatrészként importálni.
 {} could not be imported.	{} importálása nem sikerült.
 {} could not be removed from the browser: {}	{} eltávolítása a böngészőből nem sikerült: {}
+{} could not be repaired.	{} javítása nem sikerült.
 {} details	{} részlet
 {} device descriptions imported	{} eszközleírás importálva
 {} devices	{} készülék
@@ -3954,6 +3968,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} időközben módosult a projektszerveren. A beírt adatok megmaradnak; hozza létre újra a másolatot a jelenleg mentett állapot másolásához.
 {} was imported into the parts database; its page no longer exists	{} bekerült az alkatrész-adatbázisba; az oldala már nem létezik
 {} was not opened: the original could not be kept.	{} nem nyílt meg: az eredetit nem sikerült megőrizni.
+{} was repaired. The files as they were: {}	{} kijavítva. Az eredeti fájlok: {}
 {} was taken there and is now {}.	{} ott már foglalt volt, most {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} egy másik program módosításai nélkül lett kiírva, és a projekt a helyén marad: {}
 {} windows	{} ablak

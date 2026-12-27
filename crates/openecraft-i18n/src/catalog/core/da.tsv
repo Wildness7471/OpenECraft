@@ -2776,6 +2776,7 @@ yellow	gul
 {} (rear)	{} (bag)
 {} (routed)	{} (ført)
 {} (set on another wire of this connection)	{} (angivet på en anden ledning i denne forbindelse)
+{} (the files as they were: {})	{} (filerne, som de var: {})
 {} (unused)	{} (ubrugt)
 {} ({}) is not connected to the equipotential bonding	{} ({}) er ikke tilsluttet potentialudligningen
 {} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} og {} er begge en klemrække, et stik eller et PLC-kort og kan ikke lægges sammen

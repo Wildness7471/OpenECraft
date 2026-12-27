@@ -419,6 +419,7 @@ Calculation	Beregning
 Calculations	Beregninger
 Calling {}…	Kalder {}…
 Cancel / select tool / clear selection	Annuller / vælg værktøj / ryd markering
+Cannot be recovered	Kan ikke gendannes
 Cards without station: {}	Kort uden station: {}
 Cell temperatures of the strings	Celletemperaturer for strengene
 Centre	Midte
@@ -1033,6 +1034,7 @@ Evenness	Største over mindste
 Every change of the assistant is an undo step of its own	Hver ændring fra assistenten er sit eget fortryd-trin
 Every command of the editor and of the plugins by name	Alle kommandoer i editoren og i plugins efter navn
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Hver forbindelse får ét nummer for alle sine ledninger; de to sider af en klemme er separate forbindelser.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Hver fil, som reparationen ændrer, kopieres først ved siden af projektmappen. Alle andre filer forbliver, som de er.
 Every item of the scope that meets the conditions must meet the requirement.	Hvert element i omfanget, der opfylder betingelserne, skal opfylde kravet.
 Every library item that can be judged is used.	Alle bibliotekselementer, der kan vurderes, bruges.
 Every project without a value of its own takes this one	Hvert projekt uden egen værdi tager denne
@@ -2452,7 +2454,9 @@ Renumber contact	Omnummerér kontakt
 Renumber pages	Omnummerér sider
 Renumber pages…	Omnummerér sider…
 Reopen last project	Genåbn seneste projekt
+Repair project folder	Reparer projektmappen
 Repair {} findings	Reparér {} fund
+Repairing the project folder	Reparerer projektmappen
 Repeat	Gentag
 Replace	Erstat
 Replace all	Erstat alle
@@ -2503,6 +2507,10 @@ Reset to standard	Nulstil til standard
 Restart and update	Genstart og opdater
 Restore	Gendan
 Restore down	Gendan
+Restored as it was last saved	Gendannet, som den sidst blev gemt
+Restored without the changes of the other side of the merge: the copy has both sides	Gendannet uden ændringerne fra den anden side af fletningen: kopien har begge sider
+Restored, but later changes are missing	Gendannet, men senere ændringer mangler
+Restored; whether later changes are missing is not known	Gendannet; det vides ikke, om senere ændringer mangler
 Resulting: {} · {} · {} · {} m	Resultat: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Resultater fra en tidligere tilstand: projektet er ændret siden sidste kontrol
 Results of the project check	Resultater af projektkontrollen
@@ -3058,6 +3066,7 @@ The comment or markup is no longer in the project	Kommentaren eller markeringen 
 The connection runs from {} to {} now	Forbindelsen går nu fra {} til {}
 The coordinates start from the page origin again	Koordinaterne regnes igen fra sidens origo
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopien oprettes ud fra den tilstand, der er gemt på projektserveren. Ændringer, som andre brugere endnu ikke har gemt, er ikke med. Sessioner, låse og adgangsrettigheder kopieres ikke; originalen forbliver, som den er.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopien fra den sidste session kan indeholde ændringer, som mangler i den reparerede mappe: den forbliver åben, og det reparerede projekt åbnes i sit eget vindue.
 The crossed wires get free cores of the cable in order	De krydsede ledninger får kablets ledige ledere i rækkefølge
 The current page belongs to option {}.	Den aktuelle side tilhører option {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Det mørkeste punkt på kanterne af båndet, der er halvt så bredt som vejen: halvdelen af det, midterlinjen kræver
@@ -3224,6 +3233,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Skinnen eller monteringsfoden; dens tilbehør er kroge, klemmer og ballast
 The recalculation keeps frozen routes as long as they are still possible	Genberegningen bevarer fastlåste føringer, så længe de stadig er mulige
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Gendannelseskopien fra den sidste session kunne ikke åbnes; den bevares, indtil det åbne projekt ændres.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Reparationen tager de beskadigede filer fra sikkerhedskopien fra {} og udfører de senere ændringer i historikken igen:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Rapporten Summer for kabelkanaler og skinner (stænger) medtager også skinnerne i samleskinnesystemerne
 The report as tables and report pages	Rapporten som tabeller og rapportsider
 The report block has changed	Rapportblokken er ændret
@@ -3302,6 +3312,7 @@ They stay kept and are tried again at the next start.	De forbliver gemt og prøv
 Thickness	Tykkelse
 Thinner air needs more air flow	Tyndere luft kræver større luftstrøm
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Denne tegning er ikke et eksporteret tegningshoved. Eksportér først et som DXF eller DWG, indsæt dit eget i det med et CAD-program, og importér den fil.
+This editor has the project open: close it, then try again	Denne editor har projektet åbent: luk det, og prøv igen
 This format is saved when the property is saved in the property database.	Dette format gemmes, når egenskaben gemmes i egenskabsdatabasen.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Denne grafikdriver tegner et vindue uden systemets titellinje forskudt i forhold til musemarkøren: OpenECraft beholder den
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Denne installation opdateres af dens pakkehåndtering eller manuelt: OpenECraft giver kun besked om en ny version.
@@ -3472,6 +3483,7 @@ Web at cutouts	Materiale ved udskæringer
 Web between holes	Materiale mellem huller
 Welcome page	Startside
 Welcome to OpenECraft	Velkommen til OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Det, der ikke kan gendannes, mangler derefter i projektet; det, der er tilbage af det, bliver i kopierne.
 What is new	Nyheder
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Det, der er markeret i tavlelayoutet eller 3D-visningen, på dets side i diagrammet: en enheds hovedfunktion, en forbindelses ledninger, et kabels ledere
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Det, der er markeret i diagrammet, markeres også i tavlelayoutet og 3D-visningen, og omvendt: enheder, klemmer, ledninger og kabler
@@ -3763,6 +3775,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	{} kabelgennemføringer til {}
 {} cables	{} kabler
 {} cables, {} %	{} kabler, {} %
+{} cannot be repaired from its backup.	{} kan ikke repareres ud fra sin sikkerhedskopi.
 {} catalog parts added	{} katalogartikler tilføjet
 {} cells changed	{} celler ændret
 {} cells changed, {} problems: {}	{} celler ændret, {} problemer: {}
@@ -3787,6 +3800,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	{} kunne ikke importeres som artikler.
 {} could not be imported.	{} kunne ikke importeres.
 {} could not be removed from the browser: {}	{} kunne ikke fjernes fra browseren: {}
+{} could not be repaired.	{} kunne ikke repareres.
 {} details	{} detaljer
 {} device descriptions imported	{} enhedsbeskrivelser importeret
 {} devices	{} enheder
@@ -3947,6 +3961,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} er i mellemtiden ændret på projektserveren. Dine indtastninger bevares; opret kopien igen for at kopiere den aktuelt gemte tilstand.
 {} was imported into the parts database; its page no longer exists	{} blev importeret til artikeldatabasen; dens side findes ikke længere
 {} was not opened: the original could not be kept.	{} blev ikke åbnet: originalen kunne ikke gemmes.
+{} was repaired. The files as they were: {}	{} blev repareret. Filerne, som de var: {}
 {} was taken there and is now {}.	{} var allerede brugt der og er nu {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} blev skrevet uden det, et andet program ændrede, og projektet bliver, hvor det var: {}
 {} windows	{} vinduer

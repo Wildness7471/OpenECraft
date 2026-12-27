@@ -3473,6 +3473,7 @@ yellow	keltainen
 {} (rear)	{} (takana)
 {} (routed)	{} (reititetty)
 {} (set on another wire of this connection)	{} (asetettu tämän yhteyden toiseen johtoon)
+{} (the files as they were: {})	{} (tiedostot sellaisina kuin ne olivat: {})
 {} (unused)	{} (käyttämätön)
 {} ({}) is not connected to the equipotential bonding	{} ({}) ei ole liitetty potentiaalintasaukseen
 {} ({}): Cu {} x {} mm, {} pieces, developed length {} mm	{} ({}): Cu {} x {} mm, {} kpl, oikaistu pituus {} mm

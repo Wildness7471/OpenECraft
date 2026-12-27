@@ -355,7 +355,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Änderungen, die `history/` aus der Zeit nach der Sicherung enthält, werden erneut ausgeführt
   (`source`: `backup`, `history` oder `lost`). `as_saved` sagt, ob die reparierte Datei die
   zuletzt von OpenECraft geschriebene ist (`false`: spätere Änderungen fehlen; `null`: nicht
-  bekannt), und `notes` nennt, was sich nicht wiederherstellen ließ. `--apply` kopiert die
+  bekannt), `half_merged`, dass die Datei beide Seiten eines Merge enthielt, von denen die
+  reparierte nur die dieses Ordners hat (die Kopie hat beide), und `notes` nennt, was sich nicht wiederherstellen ließ. `--apply` kopiert die
   beschädigten Dateien neben den Ordner (`<folder>.damaged-<date>.bak`) und schreibt die
   reparierten; jede andere Datei bleibt, wie sie ist, auch wenn sie neuer als die Sicherung
   ist. Nur die Zeichnung einer verlorenen Seite kommt zu den Kopien, und der Index nennt diese

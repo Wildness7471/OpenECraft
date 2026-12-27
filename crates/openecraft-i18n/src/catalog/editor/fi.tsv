@@ -558,6 +558,7 @@ Calculations	Laskelmat
 Calling {}…	Kutsutaan: {}…
 Cancel / select tool / clear selection	Peruuta / valitse työkalu / tyhjennä valinta
 Cancelling	Peruutetaan
+Cannot be recovered	Ei palautettavissa
 Cannot keep the backup {}: {}	Varmuuskopiota {} ei voida säilyttää: {}
 Cards without station: {}	Kortit ilman asemaa: {}
 Case	Tapaus
@@ -1376,6 +1377,7 @@ Evenness	Tasaisuus
 Every change of the assistant is an undo step of its own	Jokainen avustajan muutos on oma kumoamisvaiheensa
 Every command of the editor and of the plugins by name	Editorin ja laajennusten kaikki komennot nimen mukaan
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Jokainen yhteys saa yhden numeron kaikille johdoilleen; riviliittimen kaksi puolta ovat erillisiä yhteyksiä.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Jokainen tiedosto, jota korjaus muuttaa, kopioidaan ensin projektikansion viereen. Kaikki muut tiedostot säilyvät ennallaan.
 Every group on pages of its own	Jokainen ryhmä omille sivuilleen
 Every item of the scope that meets the conditions must meet the requirement.	Jokaisen alueen kohteen, joka täyttää ehdot, on täytettävä vaatimus.
 Every library item that can be judged is used.	Kaikki arvioitavissa olevat kirjaston kohteet ovat käytössä.
@@ -3166,7 +3168,9 @@ Renumber contact	Numeroi kosketin uudelleen
 Renumber pages	Numeroi sivut uudelleen
 Renumber pages…	Numeroi sivut uudelleen…
 Reopen last project	Avaa viimeisin projekti uudelleen
+Repair project folder	Korjaa projektikansio
 Repair {} findings	Korjaa {} havaintoa
+Repairing the project folder	Korjataan projektikansiota
 Repeat	Toista
 Replace	Korvaa
 Replace all	Korvaa kaikki
@@ -3231,6 +3235,10 @@ Residual current release (RCBO)	Vikavirtalaukaisin (RCBO)
 Restart and update	Käynnistä uudelleen ja päivitä
 Restore	Palauta
 Restore down	Palauta
+Restored as it was last saved	Palautettu sellaisena kuin se viimeksi tallennettiin
+Restored without the changes of the other side of the merge: the copy has both sides	Palautettu ilman yhdistämisen toisen puolen muutoksia: kopiossa ovat molemmat puolet
+Restored, but later changes are missing	Palautettu, mutta myöhempiä muutoksia puuttuu
+Restored; whether later changes are missing is not known	Palautettu; ei tiedetä, puuttuuko myöhempiä muutoksia
 Resulting: {} · {} · {} · {} m	Tulos: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Aiemman tilan tulokset: projekti on muuttunut viimeisen tarkistuksen jälkeen
 Results of the project check	Projektin tarkistuksen tulokset
@@ -3937,6 +3945,7 @@ The connection runs from {} to {} now	Liitäntä kulkee nyt kohteesta {} kohtees
 The conversion cannot be applied, the column is not imported: {}	Muunnosta ei voi käyttää, saraketta ei tuoda: {}
 The coordinates start from the page origin again	Koordinaatit alkavat taas sivun origosta
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopio luodaan projektipalvelimelle tallennetusta tilasta. Muutokset, joita muut käyttäjät eivät ole vielä tallentaneet, eivät kuulu siihen. Istuntoja, lukituksia ja käyttöoikeuksia ei kopioida; alkuperäinen säilyy ennallaan.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Viime istunnon kopiossa voi olla muutoksia, jotka puuttuvat korjatusta kansiosta: se pysyy avoinna, ja korjattu projekti avautuu omaan ikkunaansa.
 The cover sheet has its own layout now	Kansilehdellä on nyt oma asettelunsa
 The crossed wires get free cores of the cable in order	Ristityt johdot saavat kaapelin vapaat johtimet järjestyksessä
 The current page belongs to option {}.	Nykyinen sivu kuuluu vaihtoehtoon {}.
@@ -4160,6 +4169,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Kisko tai kiinnitysjalka; sen lisävarusteita ovat koukut, puristimet ja painolasti
 The recalculation keeps frozen routes as long as they are still possible	Uudelleenlaskenta säilyttää lukitut reitit niin kauan kuin ne ovat mahdollisia
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Edellisen istunnon palautuskopiota ei voitu avata; se säilytetään, kunnes avoin projekti muuttuu.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Korjaus ottaa vaurioituneet tiedostot varmuuskopiosta ({}) ja tekee historiaan sen jälkeen tallennetut muutokset uudelleen:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportti Kourujen ja kiskojen summat (tangot) luettelee myös kokoojakiskojärjestelmien kiskot
 The report as tables and report pages	Raportti taulukkoina ja raporttisivuina
 The report block has changed	Raporttilohko on muuttunut
@@ -4263,6 +4273,7 @@ Thinner air needs more air flow	Ohuempi ilma vaatii suuremman ilmavirran
 This cannot be undone.	Tätä ei voi kumota.
 This change would edit the released pages {}.	Tämä muutos muokkaisi julkaistuja sivuja {}.
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Tämä piirustus ei ole viety otsikkotaulu. Vie ensin otsikkotaulu DXF- tai DWG-muodossa, sijoita omasi siihen CAD-ohjelmalla ja tuo se tiedosto.
+This editor has the project open: close it, then try again	Projekti on avoinna tässä editorissa: sulje se ja yritä uudelleen
 This format is saved when the property is saved in the property database.	Tämä muoto tallennetaan, kun ominaisuus tallennetaan ominaisuustietokantaan.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Tämä näytönohjaimen ajuri piirtää ikkunan ilman järjestelmän otsikkopalkkia siirrettynä hiiren osoittimeen nähden: OpenECraft pitää sen
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Tämä asennus päivitetään paketinhallinnalla tai käsin: OpenECraft vain ilmoittaa uudesta versiosta.
@@ -4478,6 +4489,7 @@ Web at cutouts	Kannas aukkojen kohdalla
 Web between holes	Kannas reikien välissä
 Welcome page	Aloitussivu
 Welcome to OpenECraft	Tervetuloa OpenECraftiin
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Se, mitä ei voi palauttaa, puuttuu sen jälkeen projektista; se, mitä siitä on jäljellä, säilyy kopioissa.
 What is new	Uutta
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Kaappiasennuksessa tai 3D-näkymässä valittu kaavion sivullaan: laitteen päätoiminto, liitännän johdot, kaapelin johtimet
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Kaaviossa valittu valitaan myös kaappiasennuksessa ja 3D-näkymässä, ja päinvastoin: laitteet, riviliittimet, johdot ja kaapelit
@@ -4830,6 +4842,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} cables, {} %	{} kaapelia, {} %
 {} cancelled	{} peruutettu
 {} cannot be read: {}	Kohdetta {} ei voida lukea: {}
+{} cannot be repaired from its backup.	Kohdetta {} ei voi korjata sen varmuuskopiosta.
 {} catalog parts added	{} luettelo-osaa lisätty
 {} cells changed	{} solua muutettu
 {} cells changed, {} problems: {}	{} solua muutettu, {} ongelmaa: {}
@@ -4858,6 +4871,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} could not be imported.	Kohdetta {} ei voitu tuoda.
 {} could not be opened as an OpenECraft project.	Kohdetta {} ei voitu avata OpenECraft-projektina.
 {} could not be removed from the browser: {}	{}: poistaminen selaimesta epäonnistui: {}
+{} could not be repaired.	Kohdetta {} ei voitu korjata.
 {} details	{} tiedot
 {} device descriptions imported	{} laitekuvausta tuotu
 {} devices	{} laitetta
@@ -5055,6 +5069,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} was not opened: the original could not be kept.	Tiedostoa {} ei avattu: alkuperäistä ei voitu säilyttää.
 {} was not opened: the read was stopped to close the window.	Kohdetta {} ei avattu: lukeminen pysäytettiin ikkunan sulkemiseksi.
 {} was not read again; Save asks where to keep the project.	Kohdetta {} ei luettu uudelleen; Tallenna kysyy, mihin projekti tallennetaan.
+{} was repaired. The files as they were: {}	{} korjattiin. Tiedostot sellaisina kuin ne olivat: {}
 {} was taken there and is now {}.	{} oli siellä jo käytössä ja on nyt {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} kirjoitettiin ilman toisen ohjelman muutoksia, ja projekti pysyy entisessä paikassaan: {}
 {} windows	{} ikkunaa

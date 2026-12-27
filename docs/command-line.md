@@ -321,7 +321,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   conflict of git is taken from `backup.oecz`, with the changes `history/` holds from after
   the backup made again (`source`: `backup`, `history` or `lost`). `as_saved` tells whether
   the repaired file is the one OpenECraft wrote last (`false`: later changes are missing;
-  `null`: not known), and `notes` names what could not be recovered. `--apply` copies the
+  `null`: not known), `half_merged` that the file held
+  both sides of a merge, of which the repaired one has only that of this folder (the copy has both), and `notes` names what could not be recovered. `--apply` copies the
   damaged files beside the folder (`<folder>.damaged-<date>.bak`) and writes the repaired
   ones; every other file stays as it is, also when it is newer than the backup. Only the
   drawing of a lost page moves to the copies, and the index no longer names that page. Without a

@@ -972,7 +972,12 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   files it changes to `<folder>.damaged-<date>.bak` beside the folder, then writes the repaired ones and the record as one
   step of the save journal `store::fold`, and opens the project. Refused: no backup, a damaged one, one of another project
   ID or of another file layout that cannot be converted, a folder a running program has open. Limits: a folder still in an
-  older file layout gets the state of the backup without the later changes; the editor does not offer the repair yet.
+  older file layout gets the state of the backup without the later changes. The editor offers the repair when a folder
+  does not open (`app/repair_ui.rs`): it plans in a job, lists the files with what becomes of each, the notes and where the
+  copies go, and applies only when agreed; a folder another program has open is named as such and planned again on demand.
+  The copy of the last session, detached from the folder that did not open, is written into the folder again after a repair
+  that brought everything back, as at every start; otherwise, or when it had no unsaved changes and was edited since (it may be
+  older than the folder), it stays open and the repaired project opens in a window of its own.
 - **Pull requests of a project repository:** built (3.17b, second half; not yet tried in a run on GitHub):
   `setup_git --workflow` writes the template
   `crates/openecraft-git/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the

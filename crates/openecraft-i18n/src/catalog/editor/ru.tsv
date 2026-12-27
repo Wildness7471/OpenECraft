@@ -419,6 +419,7 @@ Calculation	Расчёт
 Calculations	Расчёты
 Calling {}…	Вызов {}…
 Cancel / select tool / clear selection	Отмена / выбрать инструмент / снять выделение
+Cannot be recovered	Невозможно восстановить
 Cards without station: {}	Платы без станции: {}
 Cell temperatures of the strings	Температуры элементов цепочек
 Centre	По центру
@@ -1032,6 +1033,7 @@ Evenness	Равномерность
 Every change of the assistant is an undo step of its own	Каждое изменение помощника – отдельный шаг отмены
 Every command of the editor and of the plugins by name	Любая команда редактора и плагинов по имени
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Каждое соединение получает один номер для всех своих проводов; две стороны клеммы – это отдельные соединения.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Каждый файл, который изменяется при исправлении, сначала копируется рядом с папкой проекта. Все остальные файлы остаются без изменений.
 Every item of the scope that meets the conditions must meet the requirement.	Каждый элемент области применения, удовлетворяющий условиям, должен удовлетворять требованию.
 Every library item that can be judged is used.	Все элементы библиотеки, которые можно оценить, используются.
 Every project without a value of its own takes this one	Каждый проект без собственного значения берёт это
@@ -2451,7 +2453,9 @@ Renumber contact	Перенумеровать контакт
 Renumber pages	Перенумеровать листы
 Renumber pages…	Перенумеровать листы…
 Reopen last project	Открыть последний проект снова
+Repair project folder	Исправить папку проекта
 Repair {} findings	Исправить замечания ({})
+Repairing the project folder	Исправление папки проекта
 Repeat	Повторить
 Replace	Заменить
 Replace all	Заменить все
@@ -2502,6 +2506,10 @@ Reset to standard	Сбросить к стандартным
 Restart and update	Перезапустить и обновить
 Restore	Восстановить
 Restore down	Восстановить
+Restored as it was last saved	Восстановлено в последнем сохранённом виде
+Restored without the changes of the other side of the merge: the copy has both sides	Восстановлено без изменений другой стороны слияния: в копии есть обе стороны
+Restored, but later changes are missing	Восстановлено, но более поздние изменения отсутствуют
+Restored; whether later changes are missing is not known	Восстановлено; неизвестно, отсутствуют ли более поздние изменения
 Resulting: {} · {} · {} · {} m	Итог: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результаты более раннего состояния: проект изменился после последней проверки
 Results of the project check	Результаты проверки проекта
@@ -3057,6 +3065,7 @@ The comment or markup is no longer in the project	Комментария или 
 The connection runs from {} to {} now	Соединение теперь идёт от {} к {}
 The coordinates start from the page origin again	Координаты снова отсчитываются от начала страницы
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копия создаётся из состояния, сохранённого на сервере проектов. Изменения, которые другие пользователи ещё не сохранили, в неё не входят. Сеансы, блокировки и права доступа не копируются; оригинал остаётся как есть.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Копия последнего сеанса может содержать изменения, которых нет в исправленной папке: она остаётся открытой, а исправленный проект откроется в отдельном окне.
 The crossed wires get free cores of the cable in order	Пересекаемые провода по порядку получают свободные жилы кабеля
 The current page belongs to option {}.	Текущий лист относится к опции {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Самая тёмная точка на краях полосы вдвое уже пути: половина того, что требует осевая линия
@@ -3223,6 +3232,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Рейка или монтажное основание; его принадлежности — крюки, зажимы и балласт
 The recalculation keeps frozen routes as long as they are still possible	При пересчёте зафиксированные трассы сохраняются, пока это возможно
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Не удалось открыть копию восстановления последнего сеанса; она сохраняется, пока открытый проект не изменится.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	При исправлении повреждённые файлы берутся из резервной копии от {}, а более поздние изменения из истории выполняются снова:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Отчёт «Итоги по каналам и рейкам (хлысты)» также перечисляет шины систем сборных шин
 The report as tables and report pages	Протокол в виде таблиц и страниц отчётов
 The report block has changed	Блок отчёта изменился
@@ -3301,6 +3311,7 @@ They stay kept and are tried again at the next start.	Они остаются с
 Thickness	Толщина
 Thinner air needs more air flow	Разреженный воздух требует большего расхода воздуха
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Этот чертёж не является экспортированной основной надписью. Сначала экспортируйте её в DXF или DWG, вставьте туда свою в программе САПР и импортируйте этот файл.
+This editor has the project open: close it, then try again	Проект открыт в этом редакторе: закройте его и повторите попытку
 This format is saved when the property is saved in the property database.	Этот формат сохраняется, когда свойство сохраняется в базе данных свойств.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Этот графический драйвер рисует окно без системного заголовка со смещением относительно указателя мыши: OpenECraft оставляет заголовок
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Эта установка обновляется менеджером пакетов или вручную: OpenECraft только сообщает о новой версии.
@@ -3471,6 +3482,7 @@ Web at cutouts	Перемычка у вырезов
 Web between holes	Перемычка между отверстиями
 Welcome page	Начальная страница
 Welcome to OpenECraft	Добро пожаловать в OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	То, что невозможно восстановить, затем будет отсутствовать в проекте; то, что от него осталось, хранится в копиях.
 What is new	Что нового
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Выбранное в компоновке шкафа или в 3D-виде на его странице схемы: главная функция устройства, провода соединения, жилы кабеля
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Выбранное на схеме выбирается и в компоновке шкафа и в 3D-виде, и наоборот: устройства, клеммы, провода и кабели
@@ -3762,6 +3774,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	Кабельных проходов к {1}: {0}
 {} cables	Кабелей: {}
 {} cables, {} %	Кабелей: {}, {} %
+{} cannot be repaired from its backup.	{} невозможно восстановить из резервной копии.
 {} catalog parts added	Добавлено изделий каталога: {}
 {} cells changed	Изменено ячеек: {}
 {} cells changed, {} problems: {}	Изменено ячеек: {}, проблем: {}: {}
@@ -3786,6 +3799,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	Не удалось импортировать {} как изделия.
 {} could not be imported.	Не удалось импортировать {}.
 {} could not be removed from the browser: {}	Не удалось удалить {} из браузера: {}
+{} could not be repaired.	Не удалось исправить {}.
 {} details	{} – подробности
 {} device descriptions imported	Импортировано описаний устройств: {}
 {} devices	Устройства: {}
@@ -3946,6 +3960,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	Тем временем {} был изменён на сервере проектов. Введённое вами сохранено; создайте копию ещё раз, чтобы скопировать текущее сохранённое состояние.
 {} was imported into the parts database; its page no longer exists	{} импортировано в базу данных изделий; его страница больше не существует
 {} was not opened: the original could not be kept.	{} не открыт: не удалось сохранить оригинал.
+{} was repaired. The files as they were: {}	{}: исправлено. Файлы в прежнем виде: {}
 {} was taken there and is now {}.	{} там уже было занято и теперь называется {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} записан без изменений, внесённых другой программой, и проект остаётся на прежнем месте: {}
 {} windows	Окон: {}

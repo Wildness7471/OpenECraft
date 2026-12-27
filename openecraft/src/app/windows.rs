@@ -162,10 +162,15 @@ impl App {
     }
 
     pub(super) fn windows(&mut self, ctx: &egui::Context) {
+        let asked = self.project_asked();
         self.discard_window(ctx);
         self.upgrade_window(ctx);
         self.text_heights_window(ctx);
         self.raised_window(ctx);
+        // One question at a time: Escape answers one of them.
+        if !asked {
+            self.repair_window(ctx);
+        }
         self.join_request_window(ctx);
         self.confirm_host_window(ctx);
         self.known_computers_window(ctx);

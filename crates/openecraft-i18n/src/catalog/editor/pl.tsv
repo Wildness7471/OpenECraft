@@ -419,6 +419,7 @@ Calculation	Obliczenia
 Calculations	Obliczenia
 Calling {}…	Wywoływanie {}…
 Cancel / select tool / clear selection	Anuluj / wybierz narzędzie / wyczyść zaznaczenie
+Cannot be recovered	Nie można odzyskać
 Cards without station: {}	Karty bez stacji: {}
 Cell temperatures of the strings	Temperatury ogniw łańcuchów
 Centre	Środek
@@ -1033,6 +1034,7 @@ Evenness	Stosunek największej do najmniejszej
 Every change of the assistant is an undo step of its own	Każda zmiana asystenta to osobny krok cofania
 Every command of the editor and of the plugins by name	Każde polecenie edytora i wtyczek według nazwy
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Każde połączenie otrzymuje jeden numer dla wszystkich swoich przewodów; dwie strony zacisku są oddzielnymi połączeniami.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Każdy plik zmieniany przez naprawę jest najpierw kopiowany obok folderu projektu. Wszystkie inne pliki pozostają bez zmian.
 Every item of the scope that meets the conditions must meet the requirement.	Każdy element zakresu, który spełnia warunki, musi spełniać wymaganie.
 Every library item that can be judged is used.	Każdy element biblioteki, który można ocenić, jest używany.
 Every project without a value of its own takes this one	Każdy projekt bez własnej wartości przyjmuje tę
@@ -2453,7 +2455,9 @@ Renumber contact	Przenumeruj styk
 Renumber pages	Przenumeruj strony
 Renumber pages…	Przenumeruj strony…
 Reopen last project	Otwórz ponownie ostatni projekt
+Repair project folder	Napraw folder projektu
 Repair {} findings	Napraw usterki ({})
+Repairing the project folder	Naprawianie folderu projektu
 Repeat	Powtórz
 Replace	Zastąp
 Replace all	Zamień wszystko
@@ -2504,6 +2508,10 @@ Reset to standard	Przywróć standard
 Restart and update	Uruchom ponownie i zaktualizuj
 Restore	Przywróć
 Restore down	Przywróć
+Restored as it was last saved	Przywrócono w ostatnio zapisanym stanie
+Restored without the changes of the other side of the merge: the copy has both sides	Przywrócono bez zmian drugiej strony scalania: kopia zawiera obie strony
+Restored, but later changes are missing	Przywrócono, ale brakuje późniejszych zmian
+Restored; whether later changes are missing is not known	Przywrócono; nie wiadomo, czy brakuje późniejszych zmian
 Resulting: {} · {} · {} · {} m	Wynik: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Wyniki wcześniejszego stanu: projekt zmienił się od ostatniego sprawdzenia
 Results of the project check	Wyniki kontroli projektu
@@ -3059,6 +3067,7 @@ The comment or markup is no longer in the project	Komentarza lub oznaczenia nie 
 The connection runs from {} to {} now	Połączenie biegnie teraz od {} do {}
 The coordinates start from the page origin again	Współrzędne znów zaczynają się od początku strony
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopia powstaje ze stanu zapisanego na serwerze projektów. Zmiany, których inni użytkownicy jeszcze nie zapisali, nie są jej częścią. Sesje, blokady i prawa dostępu nie są kopiowane; oryginał pozostaje bez zmian.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Kopia z ostatniej sesji może zawierać zmiany, których brakuje w naprawionym folderze: pozostaje otwarta, a naprawiony projekt otwiera się we własnym oknie.
 The crossed wires get free cores of the cable in order	Przecięte przewody otrzymują kolejno wolne żyły kabla
 The current page belongs to option {}.	Bieżąca strona należy do opcji {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Najciemniejszy punkt na krawędziach pasa o połowę węższego niż droga: połowa tego, czego wymaga oś
@@ -3225,6 +3234,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Szyna lub podstawa montażowa; jej akcesoria to haki, zaciski i balast
 The recalculation keeps frozen routes as long as they are still possible	Ponowne obliczanie zachowuje zamrożone trasy, dopóki są one możliwe
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Nie można otworzyć kopii odzyskiwania z ostatniej sesji; jest zachowana, dopóki otwarty projekt się nie zmieni.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Naprawa pobiera uszkodzone pliki z kopii zapasowej z {} i ponownie wykonuje późniejsze zmiany zachowane w historii:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raport Sumy kanałów i szyn (sztangi) wymienia też szyny systemów szyn zbiorczych
 The report as tables and report pages	Protokół jako tabele i strony raportów
 The report block has changed	Blok raportu uległ zmianie
@@ -3303,6 +3313,7 @@ They stay kept and are tried again at the next start.	Pozostają zachowane, a pr
 Thickness	Grubość
 Thinner air needs more air flow	Rozrzedzone powietrze wymaga większego przepływu powietrza
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Ten rysunek nie jest wyeksportowaną tabliczką rysunkową. Najpierw wyeksportuj tabliczkę jako DXF lub DWG, wstaw do niej własną w programie CAD i zaimportuj ten plik.
+This editor has the project open: close it, then try again	Ten edytor ma otwarty projekt: zamknij go, a następnie spróbuj ponownie
 This format is saved when the property is saved in the property database.	Ten format jest zapisywany, gdy właściwość zostanie zapisana w bazie danych właściwości.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Ten sterownik graficzny rysuje okno bez paska tytułu systemu przesunięte względem wskaźnika myszy: OpenECraft go zachowuje
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ta instalacja jest aktualizowana przez menedżer pakietów lub ręcznie: OpenECraft tylko informuje o nowej wersji.
@@ -3474,6 +3485,7 @@ Web at cutouts	Mostek przy wycięciach
 Web between holes	Mostek między otworami
 Welcome page	Strona startowa
 Welcome to OpenECraft	Witamy w OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Tego, czego nie można odzyskać, będzie potem brakować w projekcie; to, co z tego zostało, pozostaje w kopiach.
 What is new	Co nowego
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	To, co jest zaznaczone w zabudowie szafy lub w widoku 3D, na jego stronie schematu: funkcja główna urządzenia, przewody połączenia, żyły kabla
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	To, co jest zaznaczone na schemacie, jest zaznaczane także w zabudowie szafy i w widoku 3D, i odwrotnie: urządzenia, zaciski, przewody i kable
@@ -3768,6 +3780,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	Przepusty kablowe do {1}: {0}
 {} cables	Kable: {}
 {} cables, {} %	Kable: {}, {} %
+{} cannot be repaired from its backup.	Nie można naprawić {} z kopii zapasowej.
 {} catalog parts added	Dodano artykuły katalogowe: {}
 {} cells changed	Zmienione komórki: {}
 {} cells changed, {} problems: {}	Zmienione komórki: {}, problemy: {}: {}
@@ -3792,6 +3805,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	{} nie udało się zaimportować jako artykułów.
 {} could not be imported.	Nie udało się zaimportować {}.
 {} could not be removed from the browser: {}	Nie udało się usunąć {} z przeglądarki: {}
+{} could not be repaired.	Nie udało się naprawić {}.
 {} details	Szczegóły: {}
 {} device descriptions imported	Zaimportowano opisy urządzeń: {}
 {} devices	Urządzenia: {}
@@ -3952,6 +3966,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	W międzyczasie {} zmieniono na serwerze projektów. Twoje wpisy zostały zachowane; utwórz kopię ponownie, aby skopiować aktualnie zapisany stan.
 {} was imported into the parts database; its page no longer exists	{} zaimportowano do bazy danych artykułów; jego strona już nie istnieje
 {} was not opened: the original could not be kept.	Nie otwarto {}: nie udało się zachować oryginału.
+{} was repaired. The files as they were: {}	Naprawiono {}. Pliki w poprzednim stanie: {}
 {} was taken there and is now {}.	{} było tam już zajęte i teraz to {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} zapisano bez zmian wprowadzonych przez inny program, a projekt pozostaje tam, gdzie był: {}
 {} windows	Okna: {}

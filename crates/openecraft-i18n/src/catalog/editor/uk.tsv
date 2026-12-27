@@ -419,6 +419,7 @@ Calculation	Розрахунок
 Calculations	Розрахунки
 Calling {}…	Виклик {}…
 Cancel / select tool / clear selection	Скасувати / вибрати інструмент / зняти виділення
+Cannot be recovered	Неможливо відновити
 Cards without station: {}	Плати без станції: {}
 Cell temperatures of the strings	Температури елементів ланцюжків
 Centre	Центр
@@ -1032,6 +1033,7 @@ Evenness	Найбільше до найменшого
 Every change of the assistant is an undo step of its own	Кожна зміна помічника – окремий крок скасування
 Every command of the editor and of the plugins by name	Будь-яка команда редактора та плагінів за назвою
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Кожне з’єднання отримує один номер для всіх своїх проводів; дві сторони клеми – окремі з’єднання.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Кожен файл, який змінює виправлення, спочатку копіюється поруч із папкою проєкту. Усі інші файли залишаються без змін.
 Every item of the scope that meets the conditions must meet the requirement.	Кожен елемент області, що відповідає умовам, має відповідати вимозі.
 Every library item that can be judged is used.	Усі елементи бібліотеки, які можна оцінити, використовуються.
 Every project without a value of its own takes this one	Кожен проєкт без власного значення бере це
@@ -2451,7 +2453,9 @@ Renumber contact	Перенумерувати контакт
 Renumber pages	Перенумерувати сторінки
 Renumber pages…	Перенумерувати сторінки…
 Reopen last project	Знову відкрити останній проєкт
+Repair project folder	Виправити папку проєкту
 Repair {} findings	Виправити результати ({})
+Repairing the project folder	Виправлення папки проєкту
 Repeat	Повторити
 Replace	Замінити
 Replace all	Замінити все
@@ -2502,6 +2506,10 @@ Reset to standard	Скинути до стандартних
 Restart and update	Перезапустити й оновити
 Restore	Відновити
 Restore down	Відновити
+Restored as it was last saved	Відновлено в останньому збереженому вигляді
+Restored without the changes of the other side of the merge: the copy has both sides	Відновлено без змін іншої сторони злиття: у копії є обидві сторони
+Restored, but later changes are missing	Відновлено, але пізніших змін бракує
+Restored; whether later changes are missing is not known	Відновлено; невідомо, чи бракує пізніших змін
 Resulting: {} · {} · {} · {} m	Результат: {} · {} · {} · {} м
 Results of an earlier state: the project changed since it was last checked	Результати попереднього стану: проєкт змінився після останньої перевірки
 Results of the project check	Результати перевірки проєкту
@@ -3057,6 +3065,7 @@ The comment or markup is no longer in the project	Коментаря або по
 The connection runs from {} to {} now	З'єднання тепер іде від {} до {}
 The coordinates start from the page origin again	Координати знову відраховуються від початку сторінки
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копія створюється зі стану, збереженого на сервері проєктів. Зміни, які інші користувачі ще не зберегли, до неї не входять. Сеанси, блокування та права доступу не копіюються; оригінал лишається як є.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	Копія останнього сеансу може містити зміни, яких немає у виправленій папці: вона залишається відкритою, а виправлений проєкт відкриється в окремому вікні.
 The crossed wires get free cores of the cable in order	Перетнуті проводи по черзі отримують вільні жили кабелю
 The current page belongs to option {}.	Поточна сторінка належить до опції {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Найтемніша точка на краях смуги, вдвічі вужчої за шлях: половина того, чого вимагає осьова лінія
@@ -3223,6 +3232,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Рейка або монтажна основа; її приладдя — гаки, затискачі та баласт
 The recalculation keeps frozen routes as long as they are still possible	Під час перерахунку зафіксовані траси зберігаються, доки це можливо
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Не вдалося відкрити копію відновлення останнього сеансу; вона зберігається, доки відкритий проєкт не зміниться.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	Під час виправлення пошкоджені файли беруться з резервної копії від {}, а пізніші зміни з історії виконуються знову:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Звіт «Підсумки каналів і рейок (хлисти)» також наводить шини систем збірних шин
 The report as tables and report pages	Протокол у вигляді таблиць і сторінок звітів
 The report block has changed	Блок звітів змінився
@@ -3301,6 +3311,7 @@ They stay kept and are tried again at the next start.	Вони залишают�
 Thickness	Товщина
 Thinner air needs more air flow	Розріджене повітря потребує більшої витрати повітря
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Це креслення не є експортованим основним написом. Спочатку експортуйте його в DXF або DWG, вставте туди свій у програмі САПР та імпортуйте цей файл.
+This editor has the project open: close it, then try again	Проєкт відкрито в цьому редакторі: закрийте його та повторіть спробу
 This format is saved when the property is saved in the property database.	Цей формат зберігається, коли властивість зберігається в базі даних властивостей.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Цей графічний драйвер малює вікно без системного заголовка зі зміщенням відносно вказівника миші: OpenECraft залишає заголовок
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ця інсталяція оновлюється менеджером пакетів або вручну: OpenECraft лише повідомляє про нову версію.
@@ -3471,6 +3482,7 @@ Web at cutouts	Перемичка біля вирізів
 Web between holes	Перемичка між отворами
 Welcome page	Початкова сторінка
 Welcome to OpenECraft	Ласкаво просимо до OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Того, що неможливо відновити, потім бракуватиме в проєкті; те, що від нього лишилося, зберігається в копіях.
 What is new	Що нового
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Вибране в компонуванні шафи або в 3D-виді на його сторінці схеми: головна функція пристрою, проводи з'єднання, жили кабелю
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Вибране на схемі вибирається й у компонуванні шафи та в 3D-виді, і навпаки: пристрої, клеми, проводи та кабелі
@@ -3762,6 +3774,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	Кабельних проходів до {}: {}
 {} cables	Кабелів: {}
 {} cables, {} %	Кабелів: {}, {} %
+{} cannot be repaired from its backup.	{} неможливо відновити з резервної копії.
 {} catalog parts added	Додано виробів каталогу: {}
 {} cells changed	Змінено клітинок: {}
 {} cells changed, {} problems: {}	Змінено клітинок: {}, проблем: {}: {}
@@ -3786,6 +3799,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	Не вдалося імпортувати {} як вироби.
 {} could not be imported.	Не вдалося імпортувати {}.
 {} could not be removed from the browser: {}	Не вдалося вилучити {} з браузера: {}
+{} could not be repaired.	Не вдалося виправити {}.
 {} details	{} – подробиці
 {} device descriptions imported	Імпортовано описів пристроїв: {}
 {} devices	Пристрої: {}
@@ -3946,6 +3960,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	Тим часом {} було змінено на сервері проєктів. Введене вами збережено; створіть копію ще раз, щоб скопіювати поточний збережений стан.
 {} was imported into the parts database; its page no longer exists	{} імпортовано до бази даних виробів; його сторінки більше немає
 {} was not opened: the original could not be kept.	{} не відкрито: не вдалося зберегти оригінал.
+{} was repaired. The files as they were: {}	{}: виправлено. Файли в попередньому вигляді: {}
 {} was taken there and is now {}.	{} там уже було зайнято, тепер це {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} записано без змін, внесених іншою програмою, і проєкт залишається на попередньому місці: {}
 {} windows	Вікон: {}

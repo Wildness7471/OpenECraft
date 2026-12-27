@@ -1104,7 +1104,7 @@ impl App {
             return;
         }
         // A question waits for its answer: the action it is about stays.
-        if self.discard.pending().is_some() || self.upgrade.pending().is_some() || !self.raised.is_empty() {
+        if self.project_asked() || self.repairs.first().is_some_and(super::repair_ui::Repair::asks) {
             return self.notify_error(ctx, tr("Answer the open question first, then drop the project again"));
         }
         let plugins = &self.plugins;
@@ -1658,6 +1658,7 @@ impl App {
     /// read again ([`App::reopen_folder`]) is not opened over it, so that the later choice
     /// of the start (File › Start, the project server, a share link) wins.
     pub(super) fn forget_reopen(&mut self) {
+        self.forget_reopened_repair();
         if self.reading.as_ref().is_some_and(|r| matches!(r.then, AfterReading::Reopened { .. })) {
             self.reading = None;
         }
@@ -1792,7 +1793,10 @@ impl App {
                 let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded_name)));
                 self.ask_upgrade(ctx, Upgrade { name: loaded_name.clone(), conv, keep, question: String::new(), note, handle, open, decline: |_| {} });
             }
-            Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded_name)), e),
+            Err(e) => {
+                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded_name)), e.clone());
+                self.offer_repair(ctx, loaded_name, e, &AfterReading::Loaded { handle, bytes, new_window, target });
+            }
         }
     }
 

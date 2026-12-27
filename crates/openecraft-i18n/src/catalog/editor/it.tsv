@@ -419,6 +419,7 @@ Calculation	Calcolo
 Calculations	Calcoli
 Calling {}…	Chiamata di {}…
 Cancel / select tool / clear selection	Annulla / seleziona strumento / cancella selezione
+Cannot be recovered	Non recuperabile
 Cards without station: {}	Schede senza stazione: {}
 Cell temperatures of the strings	Temperature di cella delle stringhe
 Centre	Centro
@@ -1033,6 +1034,7 @@ Evenness	Massimo su minimo
 Every change of the assistant is an undo step of its own	Ogni modifica dell'assistente è un passaggio di annullamento a sé
 Every command of the editor and of the plugins by name	Tutti i comandi dell'editor e dei plugin per nome
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Ogni collegamento riceve un numero per tutti i suoi conduttori; i due lati di un morsetto sono collegamenti separati.
+Every file the repair changes is copied beside the project folder first. All other files stay as they are.	Ogni file modificato dalla riparazione viene prima copiato accanto alla cartella del progetto. Tutti gli altri file restano come sono.
 Every item of the scope that meets the conditions must meet the requirement.	Ogni elemento dell'ambito che soddisfa le condizioni deve soddisfare il requisito.
 Every library item that can be judged is used.	Ogni elemento di libreria che si può valutare è usato.
 Every project without a value of its own takes this one	Ogni progetto senza un valore proprio usa questo
@@ -2452,7 +2454,9 @@ Renumber contact	Rinumera contatto
 Renumber pages	Rinumera pagine
 Renumber pages…	Rinumera pagine…
 Reopen last project	Riapri l'ultimo progetto
+Repair project folder	Ripara la cartella del progetto
 Repair {} findings	Ripara {} risultati
+Repairing the project folder	Riparazione della cartella del progetto
 Repeat	Ripeti
 Replace	Sostituisci
 Replace all	Sostituisci tutto
@@ -2503,6 +2507,10 @@ Reset to standard	Ripristina standard
 Restart and update	Riavvia e aggiorna
 Restore	Ripristina
 Restore down	Ripristina
+Restored as it was last saved	Ripristinato come salvato l'ultima volta
+Restored without the changes of the other side of the merge: the copy has both sides	Ripristinato senza le modifiche dell'altro lato dell'unione: la copia contiene entrambi i lati
+Restored, but later changes are missing	Ripristinato, ma mancano modifiche successive
+Restored; whether later changes are missing is not known	Ripristinato; non è noto se manchino modifiche successive
 Resulting: {} · {} · {} · {} m	Risultato: {} · {} · {} · {} m
 Results of an earlier state: the project changed since it was last checked	Risultati di uno stato precedente: il progetto è cambiato dall'ultima verifica
 Results of the project check	Risultati della verifica del progetto
@@ -3058,6 +3066,7 @@ The comment or markup is no longer in the project	Il commento o la marcatura non
 The connection runs from {} to {} now	Ora la connessione va da {} a {}
 The coordinates start from the page origin again	Le coordinate ripartono dall'origine della pagina
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	La copia viene creata dallo stato salvato sul server di progetto. Le modifiche che altri utenti non hanno ancora salvato non ne fanno parte. Sessioni, blocchi e diritti di accesso non vengono copiati; l'originale resta com'è.
+The copy of the last session may hold changes the repaired folder lacks: it stays open, and the repaired project opens in a window of its own.	La copia dell'ultima sessione può contenere modifiche che mancano nella cartella riparata: resta aperta e il progetto riparato si apre in una finestra propria.
 The crossed wires get free cores of the cable in order	I conduttori attraversati ricevono in ordine le anime libere del cavo
 The current page belongs to option {}.	La pagina corrente appartiene all'opzione {}.
 The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Il punto più buio sui bordi della fascia larga la metà del percorso: la metà di ciò che richiede l'asse
@@ -3224,6 +3233,7 @@ The properties were changed on the project server meanwhile. Reload shows them; 
 The rail or mounting base; its accessories are the hooks, clamps and ballast	La guida o la base di montaggio; i suoi accessori sono ganci, morsetti e zavorra
 The recalculation keeps frozen routes as long as they are still possible	Il ricalcolo mantiene i percorsi congelati finché sono ancora possibili
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Impossibile aprire la copia di ripristino dell'ultima sessione; viene conservata finché il progetto aperto non cambia.
+The repair takes the damaged files from the backup of {} and makes the changes kept in the history after it again:	La riparazione prende i file danneggiati dal backup del {} e ripete le modifiche successive conservate nella cronologia:
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Il report Totali canaline e guide (barre) elenca anche le sbarre dei sistemi di sbarre
 The report as tables and report pages	Il rapporto come tabelle e pagine di report
 The report block has changed	Il blocco di report è cambiato
@@ -3302,6 +3312,7 @@ They stay kept and are tried again at the next start.	Restano conservati e si ri
 Thickness	Spessore
 Thinner air needs more air flow	L'aria più rarefatta richiede una maggiore portata d'aria
 This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Questo disegno non è un cartiglio esportato. Esportarne prima uno come DXF o DWG, inserirvi il proprio con un programma CAD e importare quel file.
+This editor has the project open: close it, then try again	Questo editor ha il progetto aperto: chiuderlo, quindi riprovare
 This format is saved when the property is saved in the property database.	Questo formato viene salvato quando la proprietà viene salvata nel database delle proprietà.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Questo driver grafico disegna una finestra senza la barra del titolo del sistema spostata rispetto al puntatore del mouse: OpenECraft la mantiene
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Questa installazione viene aggiornata dal suo gestore di pacchetti o a mano: OpenECraft segnala solo una nuova versione.
@@ -3472,6 +3483,7 @@ Web at cutouts	Nervatura alle forature
 Web between holes	Nervatura tra i fori
 Welcome page	Pagina iniziale
 Welcome to OpenECraft	Benvenuto in OpenECraft
+What cannot be recovered is missing from the project afterwards; what is left of it stays in the copies.	Ciò che non è recuperabile mancherà poi nel progetto; quello che ne resta rimane nelle copie.
 What is new	Novità
 What is selected in the panel layout or the 3D view on its page of the schematic: the main function of a device, the wires of a connection, the cores of a cable	Ciò che è selezionato nel layout del quadro o nella vista 3D, sulla sua pagina dello schema: la funzione principale di un dispositivo, i conduttori di una connessione, le anime di un cavo
 What is selected in the schematic is selected in the panel layout and the 3D view too, and the other way round: devices, terminals, wires and cables	Ciò che è selezionato nello schema viene selezionato anche nel layout del quadro e nella vista 3D, e viceversa: dispositivi, morsetti, conduttori e cavi
@@ -3763,6 +3775,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} cable passages to {}	{} passaggi cavi verso {}
 {} cables	{} cavi
 {} cables, {} %	{} cavi, {} %
+{} cannot be repaired from its backup.	{} non può essere riparato dal suo backup.
 {} catalog parts added	{} articoli di catalogo aggiunti
 {} cells changed	{} celle modificate
 {} cells changed, {} problems: {}	{} celle modificate, {} problemi: {}
@@ -3787,6 +3800,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} could not be imported as parts.	Non è stato possibile importare {} come articoli.
 {} could not be imported.	Impossibile importare {}.
 {} could not be removed from the browser: {}	Impossibile rimuovere {} dal browser: {}
+{} could not be repaired.	Impossibile riparare {}.
 {} details	{} dettagli
 {} device descriptions imported	{} descrizioni dispositivo importate
 {} devices	{} dispositivi
@@ -3947,6 +3961,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	Nel frattempo {} è stato modificato sul server di progetto. I tuoi inserimenti sono conservati; crea di nuovo la copia per copiare lo stato salvato attuale.
 {} was imported into the parts database; its page no longer exists	{} è stato importato nel database articoli; la sua pagina non esiste più
 {} was not opened: the original could not be kept.	{} non è stato aperto: non è stato possibile conservare l'originale.
+{} was repaired. The files as they were: {}	{} è stato riparato. I file com'erano: {}
 {} was taken there and is now {}.	{} era già in uso lì e ora è {}.
 {} was written without what another program changed, and the project stays where it was: {}	{} è stato scritto senza le modifiche di un altro programma e il progetto resta dov'era: {}
 {} windows	{} finestre

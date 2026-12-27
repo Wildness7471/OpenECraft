@@ -346,7 +346,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fusión de git se toma de `backup.oecz`, y se vuelven a hacer los cambios posteriores a la
   copia de seguridad que contiene `history/` (`source`: `backup`, `history` o `lost`).
   `as_saved` indica si el archivo reparado es el último que escribió OpenECraft (`false`:
-  faltan cambios posteriores; `null`: no se sabe), y `notes` nombra lo que no se pudo
+  faltan cambios posteriores; `null`: no se sabe), `half_merged` que el archivo tenía los
+  dos lados de una fusión, de los que el reparado solo tiene el de esta carpeta (la copia tiene ambos), y `notes` nombra lo que no se pudo
   recuperar. `--apply` copia los archivos dañados junto a la carpeta
   (`<folder>.damaged-<date>.bak`) y escribe los reparados; los demás archivos se quedan como
   están, también si son más recientes que la copia. Solo el dibujo de una página perdida pasa a
