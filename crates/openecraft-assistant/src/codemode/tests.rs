@@ -95,13 +95,16 @@ fn worker_job_runs_code_mode_for_browser_remote_jobs() {
 }
 
 #[test]
-fn a_program_cannot_admit_anyone_to_a_shared_folder_or_merge_a_branch() {
+fn a_program_cannot_admit_anyone_merge_a_branch_or_manage_plugins() {
     let plugins = test_plugins();
     let mut prj = Project::default();
     let mut history = History::new(&prj);
     let mut batch = DynamicBatch::begin(&mut history, &mut prj, openecraft_core::engine::Origin::Mcp, true, false);
     let mut allow_all = |_: &Project, _name: &str, _args: &mut Map<String, Value>| Ok(());
-    let barred = ["share_approve", "share_deny", "share_confirm_host", "branch_merge", "branch_update"];
+    let barred = [
+        "share_approve", "share_deny", "share_confirm_host", "branch_merge", "branch_update", "plugin_install", "plugin_list", "plugin_update",
+        "plugin_uninstall", "plugin_trust", "plugin_key", "plugin_sign",
+    ];
     let offer = Offer::new(barred.map(String::from).to_vec());
     let mut bridge = CheckedBatchBridge { plugins: &plugins, offer: &offer, batch: &mut batch, read_only: false, extra_check: &mut allow_all };
     for name in barred {

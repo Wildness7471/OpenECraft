@@ -38,6 +38,14 @@ pub const FORBIDDEN_COMMANDS: &[&str] = &[
     "branch_merge",
     // Its conflicts are such a decision too.
     "branch_update",
+    // Which programs of others run on this computer.
+    "plugin_install",
+    "plugin_list",
+    "plugin_update",
+    "plugin_uninstall",
+    "plugin_trust",
+    "plugin_key",
+    "plugin_sign",
 ];
 
 /// Returns `true` when `name` is barred from being called inside a `run_code` program.
