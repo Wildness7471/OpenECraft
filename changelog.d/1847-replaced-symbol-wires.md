@@ -1,0 +1,1 @@
+- Exchanging a symbol keeps its wires square, and at the connection points of the same designation when both symbols have the same ones in another order (#1847)

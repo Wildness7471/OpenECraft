@@ -85,3 +85,37 @@ fn an_older_clip_brings_the_shields_of_its_cables() {
     assert_eq!((cable.is_shielded(), cable.shield_ends().key(), cable.shields.len()), (true, "first", 1));
     assert!(cable.extra.get("shielded").is_none());
 }
+
+/// A symbol `user:a` with the points 1 (left) and 2 (right), each on a wire from above, and the symbol
+/// `user:b` with `pins` to exchange it for.
+fn two_wired_points(pins: [(f32, &str); 2]) -> Project {
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    for (key, pins) in [("user:a", [(0.0, "1"), (8.0, "2")]), ("user:b", pins)] {
+        let pins = pins.map(|(x, label)| UserPin { pos: pt(x, -8.0), label: label.into(), ..Default::default() });
+        prj.symbols.push(UserSymbol { key: key.into(), pins: pins.into(), ..Default::default() });
+    }
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:a".into(), pos: pt(100.0, 100.0), tag: "-A1".into(), pins: vec!["1".into(), "2".into()], ..Default::default() });
+    for (id, x) in [(2, 100.0), (3, 108.0)] {
+        prj.pages[0].wires.push(Wire { id, a: pt(x, 64.0), b: pt(x, 92.0), ..Default::default() });
+    }
+    prj.fix_next_id();
+    prj
+}
+
+#[test]
+fn a_replaced_symbol_keeps_its_wires_at_the_points_of_the_same_designation() {
+    let mut prj = two_wired_points([(8.0, "2"), (0.0, "1")]);
+    // Designations of its own go with the points they were given to.
+    prj.pages[0].symbols[0].pins = vec!["13".into(), "14".into()];
+    let wires = prj.pages[0].wires.clone();
+    replace_symbol(&mut prj, 0, 1, "user:b").unwrap();
+    assert_eq!(prj.pages[0].wires, wires, "the points lie where they were");
+    let s = &prj.pages[0].symbols[0];
+    assert_eq!((s.pins.clone(), s.point_id(0), s.point_id(1)), (vec!["14".to_string(), "13".to_string()], 2, 1));
+
+    // Other designations: the points follow in their order.
+    let mut prj = two_wired_points([(8.0, "3"), (0.0, "1")]);
+    replace_symbol(&mut prj, 0, 1, "user:b").unwrap();
+    assert_eq!(prj.pages[0].symbols[0].pins, ["1", "2"]);
+}

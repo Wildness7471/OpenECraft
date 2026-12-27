@@ -9,7 +9,7 @@ use crate::symlib::Symbols;
 use crate::symbols::Func;
 use crate::model::*;
 use std::cmp::Reverse;
-use std::collections::{BTreeSet, BinaryHeap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap, HashSet};
 
 /// Points closer than this touch.
 const TOUCH: f32 = 0.01;
@@ -1011,6 +1011,30 @@ fn place_lines(page: &mut Page, before: &Before, split: &HashMap<u64, Vec<u64>>)
     }
 }
 
+/// [`ops::replace_symbol`] with the wires at the symbol kept square.
+pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Result<Vec<(u32, String)>, String> {
+    let before = prj.pages.get(page).map(|pg| Before::of(pg, &BTreeSet::from([id])));
+    let dropped = ops::replace_symbol(prj, page, id, key)?;
+    if let Some(before) = before {
+        square_wires(prj, page, &before);
+    }
+    Ok(dropped)
+}
+
+/// [`ops::replace_symbol_for_all`] with the wires at the symbols kept square.
+pub fn replace_symbol_for_all(prj: &mut Project, key: &str, new: &str, held: &BTreeSet<u64>) -> Result<ops::ReplacedForAll, String> {
+    let mut placed: BTreeMap<usize, BTreeSet<u64>> = BTreeMap::new();
+    for (page, id) in ops::of_symbol_type(prj, key, held).placed {
+        placed.entry(page).or_default().insert(id);
+    }
+    let before: Vec<(usize, Before)> = placed.iter().map(|(page, ids)| (*page, Before::of(&prj.pages[*page], ids))).collect();
+    let done = ops::replace_symbol_for_all(prj, key, new, held)?;
+    for (page, before) in &before {
+        square_wires(prj, *page, before);
+    }
+    Ok(done)
+}
+
 /// Squares the wires that a move left diagonal; `before` holds the page as it was.
 /// A wire keeps its direction: its far end slides along the wire at that end when
 /// this connects nothing new (an open end, a corner, or a junction on a run of wires
@@ -1316,3 +1340,6 @@ fn merge_collinear_where(symbols: &Symbols, page: &mut Page, pick: impl Fn(&Wire
     crate::model::connection::join_numbers(&mut page.conn_defs, &removed.iter().map(|r| joined_into(&removed, r.1)).collect());
     removed
 }
+
+#[cfg(test)]
+mod tests;

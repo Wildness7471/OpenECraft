@@ -1548,7 +1548,7 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let key = a.req("symbol");
     symbol_def(prj, key)?;
     let new = symbol_def(prj, a.req("replacement"))?.key;
-    let done = ops::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
+    let done = routing::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
     Ok(json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated }))
 }
 
@@ -1996,7 +1996,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         false => None,
     };
     let dropped = match a.str("symbol") {
-        Some(key) => ops::replace_symbol(prj, i, id, key)?,
+        Some(key) => routing::replace_symbol(prj, i, id, key)?,
         None => Vec::new(),
     };
     // A terminal whose key is refused is left as it was; one with a level of its own moves
