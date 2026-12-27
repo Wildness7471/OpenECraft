@@ -119,15 +119,18 @@ impl Numbering {
 
     /// Files the counters kept under the text of a structure (`=A1-K{n}`, as written before) under the ids of its rows
     /// (`@=12-K{n}`) where every level has one, keeping the further of two that meet. Changes nothing when all are.
-    pub fn key_by_ids(&mut self, structures: &Structures) {
+    pub fn key_by_ids(&mut self, structures: &Structures) -> bool {
+        let mut any = false;
         for scopes in self.counters.values_mut() {
             let moved: Vec<(String, String)> = scopes.keys().filter_map(|s| scope_by_ids(structures, s).map(|k| (s.clone(), k))).collect();
+            any |= !moved.is_empty();
             for (old, new) in moved {
                 let Some(next) = scopes.remove(&old) else { continue };
                 let n = scopes.entry(new).or_insert(next);
                 *n = (*n).max(next);
             }
         }
+        any
     }
 
     /// The ids of the structure rows the counters are kept under: the rows stay while a counter names them, so that
