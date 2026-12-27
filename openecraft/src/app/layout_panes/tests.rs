@@ -262,7 +262,7 @@ fn the_assistants_mark_what_is_clicked_without_the_app_and_give_back_refusals() 
 #[test]
 fn a_drag_onto_a_mounting_point_is_one_step() {
     use openecraft_core::panel::{pairs, Enclosure, ItemKind, PanelItem};
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let mut prj = openecraft_core::model::Project::default();
     let rail = PanelItem { id: 101, kind: ItemKind::Rail, x: 100.0, y: 200.0, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
     let device = PanelItem { id: 102, kind: ItemKind::Device, tag: "-K1".into(), x: 300.0, y: 500.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
