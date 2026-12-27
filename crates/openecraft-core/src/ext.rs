@@ -215,7 +215,8 @@ pub struct Check {
     /// The findings may be kept in the project folder and taken at the next open of the same
     /// project (roadmap 2.11, `store::results`). Only for a check known to read nothing but the
     /// project, its analysis, the settings and the dictionary of this computer and the language:
-    /// a built-in one. Never that of an external plugin, whose code may change or read anything.
+    /// a built-in one. Never that of an external plugin, whose code may change or read anything; one of a
+    /// module in the sandbox is kept by [`Declared::content`] instead.
     pub stored: bool,
     /// For a stored check that reads something else too (the device models of the simulation): the number of
     /// what it reads now while that is the build's own, none while it is not. Findings are taken only while there is
@@ -323,7 +324,15 @@ pub struct Declared {
     /// the reader (`Reader::slice`, inside this crate only): finer than the areas.
     pub slice: Option<Arc<SliceFn>>,
     pub run: Arc<DeclaredFn>,
+    /// Names everything `run` makes its issues of, by content: equal names, equal issues, in every session with the
+    /// same language and settings. The findings are then kept in the project folder by that name (roadmap 2.13), so
+    /// that a check of the same content is not run again. None: not known now. Only for code that can read nothing
+    /// else: a module in the sandbox, named with its hash.
+    pub content: Option<Arc<ContentFn>>,
 }
+
+/// [`Declared::content`].
+pub type ContentFn = dyn Fn(&Reader) -> Option<String> + Send + Sync;
 
 /// The part of the project a declared check reads, compared by value.
 #[derive(Clone)]
@@ -369,7 +378,7 @@ impl Check {
             trade: String::new(),
             stored: false,
             stored_while: None,
-            reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))) }),
+            reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))), content: None }),
         }
     }
 
@@ -387,7 +396,7 @@ impl Check {
             trade: String::new(),
             stored: false,
             stored_while: None,
-            reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run }),
+            reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run, content: None }),
         }
     }
 
@@ -928,7 +937,16 @@ impl Registry {
     /// this a check added with [`Registry::check`] reads everything. (The reports have [`Registry::reads`].)
     pub fn check_reads(&mut self, areas: &[Area], reads: impl Fn(&Reader) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
-            c.reads = Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run: Arc::new(reads) });
+            c.reads = Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run: Arc::new(reads), content: None });
+        }
+        self
+    }
+
+    /// Lets the findings of the check added last, which declares its reads ([`Registry::check_reads`]), be kept in the
+    /// project folder by what `content` names ([`Declared::content`]).
+    pub fn check_content(&mut self, content: impl Fn(&Reader) -> Option<String> + Send + Sync + 'static) -> &mut Self {
+        if let Some(Check { reads: Reads::Declared(d), .. }) = self.checks.last_mut() {
+            d.content = Some(Arc::new(content));
         }
         self
     }
@@ -1245,7 +1263,7 @@ impl Registry {
 
 pub mod cancel;
 mod queries;
-pub use queries::CheckQueries;
+pub use queries::{CheckQueries, Findings};
 
 #[cfg(test)]
 mod tests;

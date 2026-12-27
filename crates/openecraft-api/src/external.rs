@@ -508,6 +508,14 @@ fn add_analysis(request: &mut Value, rd: &Reader, areas: &[Area]) -> usize {
     pages
 }
 
+/// The name of what the check `name` of the module with the hash `module` gets of `rd`: all its issues depend on besides
+/// the language and the settings, which the wire numbers sent may follow.
+fn sent_key(module: &str, name: &str, rd: &Reader, areas: &[Area], graphics: bool) -> Option<String> {
+    let connections = areas.contains(&Area::SentConnections).then(|| rd.sent_connections());
+    let nets = areas.contains(&Area::SentNets).then(|| rd.sent_nets());
+    openecraft_core::store::results::content_key(&rd.view(areas), graphics, &(module, name, graphics, connections, nets))
+}
+
 /// The table of a `report` answer; a target on a page the project does not have leads nowhere.
 fn report_table(answer: Value, pages: usize) -> Result<Table, String> {
     #[derive(Deserialize)]
@@ -652,11 +660,14 @@ pub struct External {
     pub(crate) run: Vec<String>,
     /// In a sandbox its entries never get more of the project than they declared.
     pub(crate) abilities: Abilities,
+    /// The hash of its module, for one in the sandbox: with the requests it is all its answers depend on, so the findings
+    /// of its checks can be kept in the project folder. None for a program, which may read anything.
+    module: Option<String>,
 }
 
 impl External {
     pub fn new(info: Info, transport: Transport) -> External {
-        External { info, transport, graphics: true, dir: PathBuf::from("."), unchanged: may_change(), run: Vec::new(), abilities: Abilities::Everything }
+        External { info, transport, graphics: true, dir: PathBuf::from("."), unchanged: may_change(), run: Vec::new(), abilities: Abilities::Everything, module: None }
     }
 
     /// The plugin in folder `dir`, whose programs start only while `unchanged` says so.
@@ -665,10 +676,10 @@ impl External {
         let abilities = m.abilities();
         if let Some(file) = &m.wasm {
             let read = |file: &str| std::fs::read(dir.join(file)).map_err(|e| tr_fmt!("Cannot read {}: {}", file, openecraft_i18n::io_error(&e)));
-            let transport = wasm::transport(&read, file, &m.run, &m.capabilities).map_err(|e| in_manifest(dir, &e))?;
+            let (transport, module) = wasm::transport(&read, file, &m.run, &m.capabilities).map_err(|e| in_manifest(dir, &e))?;
             // The module is in memory from here on: what was read is what the gate judged.
             unchanged()?;
-            return Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), unchanged, abilities, ..External::new(m.info, transport) });
+            return Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), unchanged, abilities, module: Some(module), ..External::new(m.info, transport) });
         }
         let transport = process(dir.to_path_buf(), m.run.clone(), TIMEOUT, unchanged.clone());
         Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), unchanged, run: m.run, ..External::new(m.info, transport) })
@@ -707,9 +718,9 @@ impl External {
     pub(crate) fn from_archive(name: &str, bytes: Vec<u8>, judge: Judge) -> Result<(External, Archive), String> {
         let (m, archive, signature) = Self::read_archive(name, &bytes, judge)?;
         let file = m.wasm.clone().unwrap_or_default();
-        let transport = wasm::transport(&|file| archived_file(&archive, file), &file, &m.run, &m.capabilities)?;
+        let (transport, module) = wasm::transport(&|file| archived_file(&archive, file), &file, &m.run, &m.capabilities)?;
         let abilities = m.abilities();
-        let plugin = External { graphics: m.graphics, abilities, ..External::new(m.info, transport) };
+        let plugin = External { graphics: m.graphics, abilities, module: Some(module), ..External::new(m.info, transport) };
         Ok((plugin, Archive { bytes, author: m.author, signature, abilities }))
     }
 }
@@ -1162,6 +1173,10 @@ impl Plugin for External {
                     let pages = view.pages.len().max(add_analysis(&mut request, rd, &declared));
                     check_issues(ask(&t, request)?, pages)
                 });
+                if let Some(module) = self.module.clone() {
+                    let name = c.name.clone();
+                    reg.check_content(move |rd| sent_key(&module, &name, rd, &areas, g));
+                }
             }
         }
         for r in desc.reports {

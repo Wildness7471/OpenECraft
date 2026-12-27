@@ -4550,6 +4550,69 @@ fn a_project_reopened_after_an_edited_session_takes_the_results_of_its_close() {
     }
 }
 
+/// A plugin whose check reads the pages with their drawings and names their content, as one in the sandbox
+/// does; it counts its runs.
+struct Pages(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+impl openecraft_api::Plugin for Pages {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "drawn_shapes".into(), name: "Drawn shapes".into(), version: "1".into(), description: "".into() }
+    }
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        use openecraft_core::report_queries::Area;
+        let runs = self.0.clone();
+        reg.check("drawn_shapes", "Drawn shapes", |_, _| Ok(Vec::new()))
+            .check_reads(&[Area::Pages], move |rd| {
+                runs.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let shapes: usize = rd.view(&[Area::Pages]).pages.iter().map(|p| p.graphics().shapes().len()).sum();
+                Ok(vec![Issue::plain(openecraft_core::issue::Severity::Info, format!("{shapes} shapes"), None)])
+            })
+            .check_content(|rd| openecraft_core::store::results::content_key(&rd.view(&[Area::Pages]), true, &"pages"));
+        Ok(())
+    }
+}
+
+/// Roadmap 2.13: the first open after a session that edited a drawing asks a plugin in the sandbox nothing.
+#[test]
+fn a_reopened_project_asks_a_sandboxed_plugin_nothing_after_an_edited_session() {
+    use openecraft_core::store::cache::Context;
+    use std::sync::atomic::Ordering;
+    let runs = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let mut plugins = Plugins::new(Vec::<String>::new());
+    plugins.add(&Pages(runs.clone()), openecraft_api::Origin::External("drawn_shapes".into())).unwrap();
+    let (dir, manifest) = project_folder("results-content");
+    let ran = || runs.swap(0, Ordering::Relaxed);
+    let found = |s: &Session| s.analysis.issues.iter().find(|i| i.check == "drawn_shapes").unwrap().message().to_string();
+    layout::with_open_cache(Context::new(b"the session's user", "session build"), || {
+        let mut s = open_folder(&manifest);
+        checked(&mut s, &plugins);
+        assert!(ran() > 0);
+        let before = found(&s);
+        let page = s.prj.pages.iter().position(|p| !p.wires.is_empty()).unwrap();
+        let id = s.prj.test_edit().new_id();
+        s.prj.test_edit().pages[page].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+        s.commit(true);
+        checked(&mut s, &plugins);
+        assert!(ran() > 0, "a drawing it reads changed");
+        let after = found(&s);
+        assert_ne!(after, before);
+        assert_eq!(s.closing_cache_write().unwrap().run(&|| false), Ok(true));
+        drop(s);
+
+        let mut again = open_folder(&manifest);
+        again.wait_opened(&plugins);
+        assert_eq!((ran(), found(&again)), (0, after));
+        // A part is not among what it reads: every built-in check runs again, this one does not.
+        again.prj.test_edit().parts.pop();
+        again.commit(true);
+        drop(again);
+        let mut third = open_folder(&manifest);
+        third.wait_opened(&plugins);
+        assert_eq!(ran(), 0);
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// What the checks found on an edit not committed, or beside other settings, is not kept.
 #[test]
 fn findings_of_an_open_edit_or_of_other_settings_are_not_kept_at_the_close() {

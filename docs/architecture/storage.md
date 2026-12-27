@@ -1617,7 +1617,13 @@ open does not compute them again:
   known to be all a check read; any change runs the checks again. Stored are the list of `openecraft_analysis::checks`,
   the panel layout check and the lighting checks. Those of the simulation read the device models too, which plugins may
   add: their findings are stored while all models are those of the build, and neither taken nor kept while a plugin
-  gives one (`Check::stored_while`). Those of an external plugin never are: its code may read anything.
+  gives one (`Check::stored_while`). Those of a plugin that is a program never are: its code may read anything.
+- **Findings of the checks of WASM plugins** (`Declared::content`, `results::content_key`), by the hash of the module, the
+  check and the content of what it declared to read, as it is sent. A module in the sandbox can read nothing else, so a
+  change of something else asks it nothing, and another module takes nothing of the one before. A drawing counts by the
+  hash its graphics file has or will have, so that one edited in memory is found again from its file; one read from a file changed since the open makes
+  nothing to keep. An embedded file counts by its name, its hash: in a damaged folder, one altered in place is not
+  noticed. A check that failed or was ended is asked again. Over the limit below, these findings are left out first.
 - A cache of more than 256 MB is neither read nor written (`results::LIMIT`): the file may come with the folder, and its
   hash can only be checked once it is in memory.
 - Two programs with the folder open write one file per user; the last write stays. Each takes from it only what is
