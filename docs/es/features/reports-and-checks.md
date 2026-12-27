@@ -330,6 +330,15 @@ potenciales, números de borne / direcciones de PLC duplicados, dispositivos sin
 artículo, más hilos en un punto de conexión de los que admite su borna o hilos demasiado
 finos o demasiado gruesos para ella (comprobación *Cables en los puntos de conexión*,
 según los datos de puntos de conexión de los artículos, p. ej. de archivos EDZ).
+Un **cortocircuito** es una red cuyos símbolos de potencial y puntos de interrupción son,
+según sus definiciones, potenciales de distinta tensión: dos fases, una fase o DC + y N,
+PE o DC -, dos tensiones continuas. N, PE y DC - pueden compartir una red (un conductor
+PEN, 0V unido a PE), igual que dos nombres de la misma fase o tensión continua. Dos
+símbolos de potencial con otros nombres también son un cortocircuito si las definiciones
+no dicen si son el mismo; los puntos de interrupción no lo son. Los símbolos de potencial
+de una red que a menudo se unen por error dan una **advertencia**: N con PE o con DC -,
+dos conductores neutros, dos fuentes de corriente continua. No la hay para N y PE si la
+red tiene un conductor PEN, ni para DC - de varias fuentes unidos a PE.
 **Gestión de mensajes** (en el espíritu de los esquemas de comprobación de EPLAN): cada
 mensaje tiene un código por tipo (`wires.3f9a1c`, el mismo en todos los idiomas) y una
 huella por aparición. Haga clic derecho en un mensaje del panel Mensajes para aceptarlo

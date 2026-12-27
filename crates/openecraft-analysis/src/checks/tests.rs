@@ -1826,3 +1826,102 @@ fn a_record_that_names_a_deleted_object_is_reported() {
     assert_eq!(issues.len(), 1);
     assert!(issues[0].message().contains("Measuring point"), "{}", issues[0].message());
 }
+
+/// The messages of the errors of the checks with these names.
+fn errors_of(prj: &Project, names: &[&str]) -> Vec<String> {
+    let an = openecraft_core::analysis::Analysis::build(prj);
+    let checks = builtin().into_iter().filter(|c| names.contains(&c.name.as_str()));
+    checks.flat_map(|c| (c.run)(prj, &an).unwrap()).filter(|i| i.severity == Severity::Error).map(|i| i.message()).collect()
+}
+
+#[test]
+fn a_wire_between_the_interruption_points_of_two_potentials_is_a_short_circuit() {
+    let joined = |a: (&str, &str), b: (&str, &str)| {
+        let mut k = openecraft_core::testkit::Kit::new();
+        let (a, b) = (k.sym(a.0, 100.0, 100.0, "", a.1), k.sym(b.0, 140.0, 100.0, "", b.1));
+        k.wire((a, ""), (b, ""));
+        k.prj
+    };
+    let prj = joined(("intr", "+24V"), ("intr", "0V"));
+    assert_eq!(errors_of(&prj, &["devices"]), ["Short circuit between potentials +24V / 0V"]);
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let list = crate::reports::table(&prj, &an, openecraft_core::model::ReportKind::PotentialList);
+    assert_eq!(list.rows.iter().map(|r| r[0].as_str()).collect::<Vec<_>>(), ["+24V / 0V"]);
+    assert_eq!(errors_of(&joined(("pot_24", ""), ("pot_0v", "")), &["devices"]), ["Short circuit between potentials +24V / 0V"]);
+    assert!(errors_of(&joined(("intr", "START"), ("intr", "STOP")), &["devices"]).is_empty());
+    assert!(errors_of(&joined(("pot_0v", ""), ("pot_pe", "")), &["devices"]).is_empty());
+}
+
+#[test]
+fn n_joined_with_pe_is_a_warning() {
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (n, pe) = (k.sym("pot_n", 100.0, 100.0, "", "N"), k.sym("pot_pe", 140.0, 100.0, "", "PE"));
+    k.wire((n, ""), (pe, ""));
+    let an = openecraft_core::analysis::Analysis::build(&k.prj);
+    let check = builtin().into_iter().find(|c| c.name == "devices").unwrap();
+    let found: Vec<_> = (check.run)(&k.prj, &an).unwrap().into_iter().filter(|i| i.message().contains("are joined")).map(|i| (i.severity, i.message())).collect();
+    assert_eq!(found, [(Severity::Warning, "The potentials N and PE are joined: check that this is intended".to_string())]);
+}
+
+#[test]
+fn a_short_circuit_of_two_phases_adds_no_cross_section_errors() {
+    use openecraft_core::parts::FnKind;
+    let mut k = openecraft_core::testkit::Kit::new();
+    let (l1, l2) = (k.sym("pot_l1", 60.0, 24.0, "", ""), k.sym("pot_l2", 60.0, 40.0, "", ""));
+    let q1 = k.sym("mps3", 100.0, 80.0, "-Q1", "");
+    let m1 = k.sym("motor3", 100.0, 120.0, "-M1", "");
+    k.wire((l1, ""), (q1, "1"));
+    k.wire((l2, ""), (q1, "3"));
+    let load = k.wire((q1, "2"), (m1, "U1"));
+    k.wire((q1, "4"), (m1, "V1"));
+    k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "10 A".into());
+    assert!(errors_of(&k.prj, &["devices", "cable_sizing"]).is_empty());
+    k.wire((l1, ""), (l2, ""));
+    assert_eq!(errors_of(&k.prj, &["devices", "cable_sizing"]), ["Short circuit between potentials L1 / L2"]);
+    // A cross-section set on the wire is still checked.
+    k.prj.pages[0].wires.iter_mut().find(|w| w.id == load).unwrap().cross_section = "0.75 mm²".into();
+    let errors = errors_of(&k.prj, &["cable_sizing"]);
+    assert!(errors.len() == 1 && errors[0].starts_with("Cross-section 0.75 mm² carries "), "{errors:?}");
+}
+
+fn define_potential(prj: &mut Project, name: &str, kind: openecraft_core::model::potentials::PotentialKind, voltage: &str) {
+    prj.potentials.push(openecraft_core::model::potentials::PotentialDef { name: name.into(), kind, voltage: voltage.into(), ..Default::default() });
+}
+
+#[test]
+fn the_default_cross_section_of_a_common_net_is_checked() {
+    use openecraft_core::parts::FnKind;
+    let mut k = openecraft_core::testkit::Kit::new();
+    define_potential(&mut k.prj, "2L1", openecraft_core::model::potentials::PotentialKind::L, "400 V AC");
+    let (a, b) = (k.sym("pot_l1", 60.0, 24.0, "", "L1"), k.sym("pot_l1", 60.0, 40.0, "", "2L1"));
+    let q1 = k.sym("mps3", 100.0, 80.0, "-Q1", "");
+    let m1 = k.sym("motor3", 100.0, 120.0, "-M1", "");
+    k.wire((a, ""), (q1, "1"));
+    k.wire((a, ""), (b, ""));
+    k.wire((q1, "2"), (m1, "U1"));
+    k.part("-Q1", FnKind::MotorProtection, "1 2 3 4 5 6", |p| p.current = "10 A".into());
+    let errors = errors_of(&k.prj, &["devices", "cable_sizing"]);
+    assert!(errors.len() == 1 && errors[0].starts_with("Cross-section 0.75 mm² carries "), "{errors:?}");
+}
+
+#[test]
+fn the_colour_of_a_common_net_is_checked_where_its_potentials_tell_it() {
+    use openecraft_core::model::potentials::PotentialKind;
+    let errors = |a: &str, b: &str, color: &str| {
+        let mut k = openecraft_core::testkit::Kit::new();
+        define_potential(&mut k.prj, "PEN", PotentialKind::Pe, "");
+        define_potential(&mut k.prj, "0V_T2", PotentialKind::DcMinus, "24 V DC");
+        let (a, b) = (k.sym("pot_pe", 60.0, 40.0, "", a), k.sym("pot_pe", 100.0, 40.0, "", b));
+        let w = k.wire((a, ""), (b, ""));
+        k.prj.pages[0].wires.iter_mut().find(|x| x.id == w).unwrap().color = color.into();
+        errors_of(&k.prj, &["devices", "potentials"])
+    };
+    assert_eq!(errors("PE", "PEN", "BK"), ["Protective conductor PE / PEN with wire colour BK (must be GNYE)"]);
+    assert!(errors("PE", "PEN", "GNYE").is_empty());
+    assert!(errors("PE", "PEN", "").is_empty());
+    assert_eq!(errors("0V", "0V_T2", "GNYE"), ["Wire colour GNYE is reserved for protective conductors (0V / 0V_T2)"]);
+    // The blue wires of an earthed 0V and of an N on PE are no protective conductors.
+    for (a, b, color) in [("0V", "PE", "BU"), ("0V", "PE", "GNYE"), ("N", "PE", "BU"), ("N", "PE", "GNYE")] {
+        assert!(errors(a, b, color).is_empty(), "{a} {b} {color}");
+    }
+}

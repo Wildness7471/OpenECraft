@@ -13,7 +13,7 @@ pub use crate::units::{check_rating, parse_current, parse_voltage};
 use crate::netlist::{Connection, Netlist, PinRef};
 use crate::functions::kind_of;
 use crate::parts::{FnKind, Part};
-use crate::potentials::props_of;
+use crate::potentials::{joined_net, props_of, short_between, Source};
 use crate::ratings::{keep_symbols, main_part, OwnRatings};
 pub use crate::functions::{declared_partner, primary_partner};
 use crate::issue::{Issue, Severity};
@@ -243,7 +243,7 @@ pub fn partner_pin(s: &SymbolInst, pin: usize) -> Option<usize> {
 /// at the side that faces the supply.
 pub fn fed_at_even(prj: &Project, nl: &Netlist) -> BTreeSet<u64> {
     let phase = |name: &str| crate::potentials::net_kind(prj, name) == crate::model::potentials::PotentialKind::L;
-    let mut queue: VecDeque<usize> = nl.nets.iter().enumerate().filter(|(_, n)| n.named && phase(&n.name)).map(|(i, _)| i).collect();
+    let mut queue: VecDeque<usize> = nl.nets.iter().enumerate().filter(|(_, n)| n.named && phase(crate::potentials::common_name(prj, n).unwrap_or(&n.name))).map(|(i, _)| i).collect();
     let mut seen: BTreeSet<usize> = queue.iter().copied().collect();
     let (mut entered, mut out) = (BTreeSet::new(), BTreeSet::new());
     while let Some(n) = queue.pop_front() {
@@ -320,6 +320,10 @@ pub struct Overload {
 /// from their cable.
 fn cross_section_of(prj: &Project, nl: &Netlist, net: &crate::netlist::Net) -> String {
     let props = props_of(prj, nl, net);
+    // A short circuit has no definition; the default is not what its wires are made with.
+    if props.cross_section_source == Source::Default && joined_net(nl, &props.potential).is_some_and(|n| short_between(prj, n).is_some()) {
+        return String::new();
+    }
     if !props.cross_section.is_empty() {
         return props.cross_section;
     }

@@ -331,6 +331,16 @@ potentiels, numéros de borne / adresses API en double, appareils sans article, 
 fils à un point de connexion que sa borne n'en accepte ou fils trop fins ou trop gros
 pour lui (vérification *Fils aux points de connexion*, d'après les données de points de
 connexion des articles, par exemple issues de fichiers EDZ).
+Un **court-circuit** est un réseau dont les symboles de potentiel et les points
+d'interruption sont, d'après leurs définitions, des potentiels de tension différente :
+deux phases, une phase ou DC + et N, PE ou DC -, deux tensions continues. N, PE et DC -
+peuvent partager un réseau (un conducteur PEN, 0V relié à PE), de même que deux noms de
+la même phase ou tension continue. Deux symboles de potentiel d'autres noms sont aussi un
+court-circuit si les définitions ne disent pas s'ils sont le même, des points
+d'interruption n'en sont pas un. Des symboles de potentiel d'un réseau souvent reliés par
+erreur donnent un **avertissement** : N avec PE ou avec DC -, deux conducteurs neutres,
+deux alimentations continues. Il n'y en a pas pour N et PE si un conducteur PEN est sur le
+réseau, ni pour les DC - de plusieurs alimentations reliés à PE.
 **Gestion des messages** (dans l'esprit des schémas de vérification d'EPLAN) : chaque
 message a un code par type (`wires.3f9a1c`, le même dans chaque langue) et une empreinte
 par occurrence. Cliquez avec le bouton droit sur un message dans le panneau Messages pour

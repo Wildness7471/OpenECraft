@@ -540,10 +540,11 @@ impl DerivedRows {
             .into_iter()
             .map(|net| {
                 let (pins, pages) = crate::reports::potential_cells(prj, net);
-                let defined = prj.potential(&net.name);
+                let name = crate::reports::potential_name(prj, net);
+                let defined = prj.potential(&name);
                 let def = defined.cloned().unwrap_or_default();
                 let values = vec![
-                    text_value(&net.name),
+                    text_value(&name),
                     Value::Bool(net.named),
                     text_value(defined.map(|d| d.kind.title()).unwrap_or_default()),
                     // The names of the variants are what the file has.

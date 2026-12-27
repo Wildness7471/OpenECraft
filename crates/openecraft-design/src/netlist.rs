@@ -20,7 +20,7 @@ use crate::device_boxes;
 use crate::model::{MovedLine, Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
 use crate::symbols::{Func, SymbolDef};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::Hash;
 use std::sync::Arc;
 
@@ -53,6 +53,10 @@ pub struct Net {
     pub name: String,
     /// True if the name comes from a potential or interruption point.
     pub named: bool,
+    /// Every name drawn on the net, sorted; true: at a potential symbol, false: only at
+    /// interruption points. [`Net::name`] keeps one of the latter; whether the names are a
+    /// short circuit tells [`crate::potentials::short_between`].
+    pub labels: Vec<(String, bool)>,
     pub pins: Vec<PinRef>,
     /// Connection points shown again on pin views: electrically the points they show,
     /// not connection points of the net of their own.
@@ -597,32 +601,29 @@ impl Netlist {
             net.mixed = net.fluid && electric.get(ni).copied().unwrap_or(false);
         }
         // Names: potentials win over interruption points. Two different potentials in
-        // one net stay visible as "A / B" (short circuit).
-        let mut pots: HashMap<usize, Vec<String>> = HashMap::new();
-        let mut ints: HashMap<usize, Vec<String>> = HashMap::new();
+        // one net stay visible as "A / B".
+        let mut labels: HashMap<usize, BTreeMap<String, bool>> = HashMap::new();
         for (name, node) in &named {
             let r = uf.find(*node);
             if let Some(&ni) = root_net.get(&r) {
                 match name.split_once(':') {
-                    Some(("pot", n)) => pots.entry(ni).or_default().push(n.to_string()),
+                    Some(("pot", n)) => {
+                        labels.entry(ni).or_default().insert(n.to_string(), true);
+                    }
                     Some((_, n)) => {
                         let label = n.strip_prefix('\0').and_then(|n| n.split_once('\0')).map_or(n, |(_, label)| label);
-                        ints.entry(ni).or_default().push(label.to_string());
+                        labels.entry(ni).or_default().entry(label.to_string()).or_insert(false);
                     }
                     None => {}
                 }
             }
         }
         for (ni, net) in nl.nets.iter_mut().enumerate() {
-            if let Some(v) = pots.get_mut(&ni) {
-                v.sort();
-                net.name = v.join(" / ");
-                net.named = true;
-            } else if let Some(v) = ints.get_mut(&ni) {
-                v.sort();
-                net.name = v[0].clone();
-                net.named = true;
-            }
+            let Some(v) = labels.remove(&ni) else { continue };
+            net.labels = v.into_iter().collect();
+            let pots: Vec<&str> = net.labels.iter().filter(|l| l.1).map(|l| l.0.as_str()).collect();
+            net.name = if pots.is_empty() { net.labels[0].0.clone() } else { pots.join(" / ") };
+            net.named = true;
         }
         let (mut counter, mut fluid) = (0, 0);
         for net in &mut nl.nets {
