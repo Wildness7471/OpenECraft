@@ -12,7 +12,7 @@ use openecraft_core::ops::{self, PlaceCtx};
 use openecraft_core::parts::{FunctionTemplate, Part, PartRef};
 use openecraft_core::analysis::Analysis;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) -> u64 {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) -> u64 {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -34,7 +34,7 @@ fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
 }
 
 /// +24V → pin pair -X10:1 → coil -K1 at x = 100.
-fn pair_circuit(prj: &mut Project) -> (u64, u64) {
+pub(crate) fn pair_circuit(prj: &mut Project) -> (u64, u64) {
     sym(prj, "pot_24", 100.0, 76.0, "", "+24V");
     let w1 = wire(prj, 100.0, 80.0, 100.0, 96.0);
     sym(prj, "plug_pair", 100.0, 100.0, "-X10", "1");
@@ -43,11 +43,11 @@ fn pair_circuit(prj: &mut Project) -> (u64, u64) {
     (w1, w2)
 }
 
-fn plug_part(number: &str, pins: usize) -> Part {
+pub(crate) fn plug_part(number: &str, pins: usize) -> Part {
     Part { number: number.into(), functions: (1..=pins).map(|i| FunctionTemplate::new(FnKind::PlugPin, &i.to_string())).collect(), ..Default::default() }
 }
 
-fn assign(prj: &mut Project, tag: &str, part: Part) {
+pub(crate) fn assign(prj: &mut Project, tag: &str, part: Part) {
     prj.devices.entry(tag.into()).or_default().parts.push(PartRef { number: part.number.clone(), count: 1, total:false, ..Default::default() });
     prj.parts.push(part);
 }

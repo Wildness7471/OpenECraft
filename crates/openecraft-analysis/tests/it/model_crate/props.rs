@@ -212,7 +212,7 @@ fn id(prj: &Project, name: &str) -> String {
     prj.library_id(KIND, name)
 }
 
-fn arrangement(name: &str) -> Scheme {
+pub(crate) fn arrangement(name: &str) -> Scheme {
     Scheme {
         name: name.into(),
         entries: vec![PlacedProp { key: "device.description".into(), offset: p(1.0, 2.0), ..Default::default() }],

@@ -8,7 +8,7 @@ use openecraft_core::symbols::Func;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use openecraft_core::sample::demo_project;
 
-fn nl(prj: &Project) -> Netlist {
+pub(crate) fn nl(prj: &Project) -> Netlist {
     Netlist::build(prj, true)
 }
 
@@ -198,7 +198,7 @@ fn readdressing_keeps_the_addresses_of_analog_points() {
 }
 
 /// Places `key` like a click in the editor: on `card`, or on a new card.
-fn place(prj: &mut Project, key: &str, card: Option<&str>) -> SymbolInst {
+pub(crate) fn place(prj: &mut Project, key: &str, card: Option<&str>) -> SymbolInst {
     let mut ctx = openecraft_core::ops::PlaceCtx::default();
     if let Some(card) = card {
         ctx.last_plc.insert(key.into(), card.into());

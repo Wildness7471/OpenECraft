@@ -154,7 +154,7 @@ fn format_digits_step_and_skipped_kinds() {
 
 /// -K1:A1 looped over -K2:A1 to -K3:A1, with -K4:A1 on a T-junction of the first
 /// wire.
-fn looped() -> Project {
+pub(crate) fn looped() -> Project {
     use openecraft_core::geom::p;
     let mut prj = Project::default();
     let page = &mut prj.pages[0];

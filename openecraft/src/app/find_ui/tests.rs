@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{last_step, project};
 // uses of the module
 use crate::dock::{LeftTab, Pane, ToolPane};
 use crate::session::Session;
@@ -37,18 +38,10 @@ fn hits_without_a_page_lead_to_their_pane() {
     assert_eq!(pane_of(Kind::Text), None);
 }
 
-fn project(session: &Session) -> openecraft_core::model::Project {
-    openecraft_core::model::Project::clone(&session.prj)
-}
-
 /// A query for the description of the first page that has one, whole and in its case.
 fn page_query(session: &Session) -> Query {
     let text = session.prj.pages.iter().map(|p| p.description.clone()).find(|d| !d.trim().is_empty()).expect("a page description");
     Query { text, case_sensitive: true, kinds: vec![Kind::Page], ..Default::default() }
-}
-
-fn last_command(session: &Session) -> String {
-    session.history.log().entries().last().unwrap().txn.command.clone()
 }
 
 #[test]
@@ -80,7 +73,7 @@ fn replacing_everywhere_is_one_named_step_with_exact_undo_and_redo() {
     assert_ne!(after, before);
     assert_eq!(n, before.pages.iter().filter(|p| !p.locked && p.description == query.text).count());
     assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(last_command(&session), "replace_all");
+    assert_eq!(last_step(&session), "replace_all");
     session.undo();
     assert_eq!(project(&session), before);
     session.redo();

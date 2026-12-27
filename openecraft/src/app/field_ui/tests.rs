@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 use super::super::{App, test_steps::click};
 // uses of the module
 use openecraft_core::field::{Accessory, AccessoryKind, Bond, BondKind, Node, Outline, Place, Segment, SegmentKind};
@@ -149,10 +150,6 @@ fn plant() -> (Session, [u64; 6]) {
     prj.field.bonds = vec![Bond { id: bond, a: "MET".into(), b: "+M1".into(), cross_section: "6".into(), ..Default::default() }];
     prj.field.accessories = vec![Accessory { id: accessory, cable: "-W1".into(), count: 2, ..Default::default() }];
     (Session::new(prj, None), [ids[0], ids[1], ids[2], ids[3], ids[4], ids[5]])
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
 }
 
 /// Runs `step`, checks that it wrote one undo step that takes the project back exactly, and redoes it.

@@ -1,4 +1,5 @@
 use super::*;
+use super::super::tests::{errors, one_named_step, snapshot};
 // uses of the module
 
 #[test]
@@ -344,30 +345,6 @@ fn app_with(prj: Project) -> (App, egui::Context) {
     app.session = crate::session::Session::new(prj, None);
     app.closed = false;
     (app, ctx)
-}
-
-fn snapshot(app: &App) -> Project {
-    Project::clone(&app.session.prj)
-}
-
-fn errors(app: &App) -> Vec<String> {
-    app.messages.iter().filter(|m| m.level == crate::style::Level::Error).map(|m| m.text.clone()).collect()
-}
-
-/// Checks that `f` changed the project as one undo step named `command` whose undo and redo are exact.
-fn one_named_step(app: &mut App, command: &str, f: impl FnOnce(&mut App)) {
-    let (before, rev) = (snapshot(app), app.session.history.rev);
-    app.messages.clear();
-    f(app);
-    assert_eq!(errors(app), Vec::<String>::new(), "{command}");
-    let after = snapshot(app);
-    assert_ne!(after, before, "{command} changed nothing");
-    assert_eq!(app.session.history.rev, rev + 1, "{command}: one undo step");
-    assert_eq!(app.session.history.log().entries().last().unwrap().txn.command, command);
-    app.session.undo();
-    assert_eq!(snapshot(app), before, "{command}: undo");
-    app.session.redo();
-    assert_eq!(snapshot(app), after, "{command}: redo");
 }
 
 /// Checks that `f` told an error and changed nothing, not even by a step.

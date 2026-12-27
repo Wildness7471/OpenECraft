@@ -7,6 +7,7 @@ use openecraft_core::electrical::{Coordination, Earthing, Supply};
 use openecraft_core::model::*;
 use openecraft_core::parts::FnKind;
 use openecraft_core::issue::Severity;
+use crate::design_crate::shortcircuit::chain;
 
 /// L1 → -F1 → cable -W1 (one core) → heater -E1.
 fn feeder(protection: (FnKind, &str, &str), cross_section: &str, length: f32) -> Kit {
@@ -32,29 +33,6 @@ fn faults_of(k: &Kit) -> Vec<Fault> {
 
 fn messages(k: &Kit) -> Vec<String> {
     openecraft_analysis::checked_analysis(&k.prj).issues.into_iter().map(|i| i.message()).collect()
-}
-
-/// L1 → -F0 → cable -W0 → -F1 → cable -W1 → heater -E1.
-fn chain(w0: f32, w1: f32) -> Kit {
-    let mut k = Kit::new();
-    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
-    let f0 = k.sym("cb1", 100.0, 40.0, "-F0", "");
-    let f1 = k.sym("cb1", 100.0, 70.0, "-F1", "");
-    let e1 = k.sym("heater", 100.0, 100.0, "-E1", "");
-    k.wire((l1, ""), (f0, "1"));
-    k.core((f0, "2"), (f1, "1"), "-W0", "1");
-    k.core((f1, "2"), (e1, "1"), "-W1", "1");
-    k.cable("-W0", "1 2 GNYE", "10 mm²", w0);
-    k.cable("-W1", "1 2 GNYE", "2.5 mm²", w1);
-    k.part("-F0", FnKind::Breaker1, "1 2", |p| {
-        p.current = "63 A".into();
-        p.tech_data = "Characteristic: C\nBreaking capacity: 10 kA".into();
-    });
-    k.part("-F1", FnKind::Breaker1, "1 2", |p| {
-        p.current = "16 A".into();
-        p.tech_data = "Characteristic: C\nBreaking capacity: 6 kA".into();
-    });
-    k
 }
 
 #[test]

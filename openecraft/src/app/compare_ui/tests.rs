@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{one_step_of_any_name, project};
 // uses of the module
 use crate::session::Session;
 use openecraft_core::compare::changes::Kind;
@@ -32,24 +33,6 @@ fn the_pane_diffs_the_session_with_its_source_without_writing() {
     assert_eq!(session.history.rev, rev);
 }
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let (before, rev) = (project(session), session.history.rev);
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
-
 fn add(name: &str) -> Step {
     Step::AddCheckpoint { name: name.into(), date: "2026-12-07".into(), author: "tester".into(), description: "first".into() }
 }
@@ -75,13 +58,13 @@ fn a_checkpoint_is_created_and_deleted_in_one_step_each() {
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let mut st = CompareUi::default();
     (st.checkpoint_name, st.checkpoint_description) = ("B1".into(), "first".into());
-    let notice = one_step(&mut session, |s| compare_step(s, &mut st, add("B1"))).unwrap();
+    let notice = one_step_of_any_name(&mut session, |s| compare_step(s, &mut st, add("B1"))).unwrap();
     assert_eq!(notice, Some(tr_fmt!("Checkpoint {} created", "B1")));
     let b = &session.prj.revisions[0];
     assert_eq!((b.name.as_str(), b.date.as_str(), b.author.as_str(), b.description.as_str()), ("B1", "2026-12-07", "tester", "first"));
     assert_eq!(b.state, openecraft_core::revision::State::Checkpoint);
     assert!(st.checkpoint_name.is_empty() && st.checkpoint_description.is_empty());
-    one_step(&mut session, |s| compare_step(s, &mut st, Step::DeleteCheckpoint(0, "B1".into(), "2026-12-07".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| compare_step(s, &mut st, Step::DeleteCheckpoint(0, "B1".into(), "2026-12-07".into()))).unwrap();
     assert!(session.prj.revisions.is_empty());
 }
 
@@ -113,7 +96,7 @@ fn taking_differences_over_is_one_step_with_the_message_of_the_take_over() {
     st.checked.insert(items[0].clone());
     let n = items.len();
     let rev = st.diff_rev;
-    let notice = one_step(&mut session, |s| compare_step(s, &mut st, Step::TakeOver(rev, items))).unwrap();
+    let notice = one_step_of_any_name(&mut session, |s| compare_step(s, &mut st, Step::TakeOver(rev, items))).unwrap();
     assert_eq!(notice, Some(tr_fmt!("{} differences taken over", n)));
     assert!(st.checked.is_empty());
     assert!(session.prj.pages.iter().all(|p| p.id != page.id));

@@ -1,14 +1,22 @@
 #![allow(unused_imports)]
 use openecraft_core::loads::*;
 // uses of the module
-use openecraft_core::electrical::{circuits, mains, value_with_unit};
-use openecraft_core::model::*;
-use openecraft_core::netlist::Netlist;
-use openecraft_core::parts::{kind_of_symbol, FnKind, Part};
-use openecraft_core::potentials::PotentialKind;
-use openecraft_core::issue::{Issue, Severity};
-use openecraft_core::sizing::{device_parts, is_protective, parse_current, parse_voltage, passes_current};
-use openecraft_core::symbols::Func;
+use openecraft_core::electrical::{circuits, mains, value_with_unit};
+
+use openecraft_core::model::*;
+
+use openecraft_core::netlist::Netlist;
+
+use openecraft_core::parts::{kind_of_symbol, FnKind, Part};
+
+use openecraft_core::potentials::PotentialKind;
+
+use openecraft_core::issue::{Issue, Severity};
+
+use openecraft_core::sizing::{device_parts, is_protective, parse_current, parse_voltage, passes_current};
+
+use openecraft_core::symbols::Func;
+
 use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::testkit::Kit;
 
@@ -23,7 +31,7 @@ fn powers_and_diversity() {
 }
 
 /// L1 L2 L3 → -Q1 → motor -M1 (1.9 A); L1 → -F1 → heater -E1 (1 kW) → N.
-fn machine(heater: &str) -> Kit {
+pub(crate) fn machine(heater: &str) -> Kit {
     let mut k = Kit::new();
     let pots: Vec<u64> = ["L1", "L2", "L3"].iter().enumerate().map(|(i, l)| k.sym(&format!("pot_{}", l.to_lowercase()), 100.0 + 8.0 * i as f32, 20.0, "", l)).collect();
     let q1 = k.sym("mps3", 100.0, 40.0, "-Q1", "");

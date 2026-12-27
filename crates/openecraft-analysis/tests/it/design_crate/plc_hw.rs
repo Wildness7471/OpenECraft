@@ -35,7 +35,7 @@ fn addresses(prj: &Project) -> Vec<(String, String)> {
     openecraft_core::plc::points(prj, &Netlist::build(prj, true)).into_iter().map(|p| (p.card, p.address)).collect()
 }
 
-fn messages(prj: &Project) -> Vec<String> {
+pub(crate) fn messages(prj: &Project) -> Vec<String> {
     problems(prj).into_iter().map(|i| i.message()).collect()
 }
 
@@ -169,7 +169,7 @@ fn renaming_stations_and_devices() {
 }
 
 /// Controller and two remote I/O stations on one bus system of `kind`.
-fn line(kind: BusKind) -> Project {
+pub(crate) fn line(kind: BusKind) -> Project {
     let mut prj = demo_project();
     let bus = prj.new_id();
     prj.plc.networks.push(BusSystem { id: bus, name: "NET".into(), kind, subnet: String::new() });

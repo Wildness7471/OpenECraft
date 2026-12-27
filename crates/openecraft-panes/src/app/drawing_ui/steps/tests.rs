@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_steps::{one_step, project};
 // uses of the module
 use openecraft_core::sample;
 
@@ -8,30 +9,6 @@ fn plugins() -> Plugins {
 
 fn session() -> Session {
     Session::new(sample::demo_project(), None)
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-fn last_command(session: &Session) -> String {
-    session.history.log().entries().last().expect("a step").txn.command.clone()
-}
-
-/// Runs `f`, checks that it wrote one undo step named `name` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, name: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "{name} changed the project");
-    assert_eq!(session.history.rev, rev + 1, "{name}: one undo step");
-    assert_eq!(last_command(session), name);
-    session.undo();
-    assert_eq!(project(session), before, "{name}: undo");
-    session.redo();
-    assert_eq!(project(session), after, "{name}: redo");
-    r
 }
 
 /// Runs `step`, which must fail and leave the project, the history and the open edit as they were.

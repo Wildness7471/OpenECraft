@@ -1,13 +1,10 @@
 use super::*;
+use super::super::test_steps::{one_step, project, refused};
 use openecraft_core::{options, verify};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use serde_json::json;
 use super::super::plugins_ui;
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
 
 fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
@@ -15,26 +12,6 @@ fn plugins() -> Plugins {
 
 fn session() -> Session {
     Session::new(openecraft_core::sample::demo_project(), None)
-}
-
-fn last_name(session: &Session) -> String {
-    session.history.log().entries().last().map(|e| e.txn.command.clone()).unwrap_or_default()
-}
-
-/// Runs `f`, checks that it wrote one undo step named `name` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, name: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "{name} changed the project");
-    assert_eq!(session.history.rev, rev + 1, "{name}: one undo step");
-    assert_eq!(last_name(session), name);
-    session.undo();
-    assert_eq!(project(session), before, "{name}: undo");
-    session.redo();
-    assert_eq!(project(session), after, "{name}: redo");
-    r
 }
 
 fn step(session: &mut Session, step: Step) -> Result<Done, String> {
@@ -45,16 +22,6 @@ fn step(session: &mut Session, step: Step) -> Result<Done, String> {
 fn pane(app: &mut App, ui: &mut egui::Ui) {
     let out = projects_pane(&mut app.session, &app.plugins, &mut app.projects_ui, &mut app.editor.selection, ui);
     app.projects_asked(ui.ctx(), out);
-}
-
-/// Checks that `f` is refused and leaves the project and its history as they were.
-fn refused<R: std::fmt::Debug>(session: &mut Session, f: impl FnOnce(&mut Session) -> Result<R, String>) -> String {
-    let (before, rev) = (project(session), session.history.rev);
-    let e = f(session).unwrap_err();
-    assert_eq!(project(session), before);
-    assert_eq!(session.history.rev, rev);
-    assert!(!session.has_open_ops());
-    e
 }
 
 fn page_ids(session: &Session) -> Vec<u64> {

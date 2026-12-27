@@ -1,8 +1,8 @@
 use openecraft_analysis::checks;
-use openecraft_core::geom::p;
 use openecraft_core::model::*;
 use openecraft_core::parts::{Part, PartRef};
 use openecraft_core::props::*;
+use crate::model_crate::props::arrangement;
 
 fn project() -> Project {
     let mut prj = Project::default();
@@ -13,16 +13,6 @@ fn project() -> Project {
     );
     prj.pages[0].symbols.push(SymbolInst { id: 50, sym: "coil".into(), tag: "-K1".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
     prj
-}
-
-fn arrangement(name: &str) -> Scheme {
-    Scheme {
-        name: name.into(),
-        entries: vec![PlacedProp { key: "device.description".into(), offset: p(1.0, 2.0), ..Default::default() }],
-        pin_labels: Some(ArrangedText { size: 3.0, ..Default::default() }),
-        contact_image: Some(ArrangedText { offset: p(5.0, 0.0), text: PropText { bold: true, ..Default::default() }, ..Default::default() }),
-        ..Default::default()
-    }
 }
 
 #[test]

@@ -16,7 +16,7 @@ use std::collections::{BTreeSet, HashMap};
 
 /// The electrical room example: room +ER1 with the line-up +CAB1, whose -F2 (10 A)
 /// feeds a service socket.
-fn room() -> (Project, usize) {
+pub(crate) fn room() -> (Project, usize) {
     let prj = openecraft_core::sample::example("electrical_room").unwrap();
     let ri = prj.layout.enclosures.iter().position(|e| e.is_room() && e.name.ends_with("ER1")).unwrap();
     (prj, ri)
@@ -31,7 +31,7 @@ fn inside(prj: &Project, ri: usize, fx: f32, fz: f32) -> [f32; 2] {
 }
 
 /// A point of the plant `off` mm in front of the middle of wall `n` of the room.
-fn before_wall(prj: &Project, ri: usize, n: u16, off: f32) -> [f32; 2] {
+pub(crate) fn before_wall(prj: &Project, ri: usize, n: u16, off: f32) -> [f32; 2] {
     let e = &prj.layout.enclosures[ri];
     let w = panel::side(e, Face::Wall(n)).unwrap();
     let mid = [(w.a[0] + w.b[0]) / 2.0 + w.normal[0] * off, (w.a[1] + w.b[1]) / 2.0 + w.normal[1] * off];
@@ -109,7 +109,7 @@ fn schematic(prj: &Project) -> Vec<Circuit> {
 }
 
 /// The protective device of the service socket of the electrical room.
-fn f2(prj: &Project) -> String {
+pub(crate) fn f2(prj: &Project) -> String {
     breakers(prj, &Netlist::build(prj, true)).into_iter().find(|b| b.tag.ends_with("-F2")).unwrap().tag
 }
 

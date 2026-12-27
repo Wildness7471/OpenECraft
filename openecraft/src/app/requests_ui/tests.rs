@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{one_step, project};
 // uses of the module
 use crate::session::Session;
 use openecraft_core::engine::Origin;
@@ -24,30 +25,6 @@ fn the_pane_shows_a_request_without_writing_or_asking_the_app() {
     assert!(!out.import && out.export.is_none() && out.jump.is_none() && out.review.is_none());
     assert_eq!(session.history.rev, rev);
     assert_eq!(session.prj.review.request(id).unwrap().title, "Move the pump");
-}
-
-fn project(session: &Session) -> openecraft_core::model::Project {
-    openecraft_core::model::Project::clone(&session.prj)
-}
-
-fn last_command(session: &Session) -> String {
-    session.history.log().entries().last().unwrap().txn.command.clone()
-}
-
-/// Runs `f`, checks that it wrote one undo step named `command` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, command: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(last_command(session), command);
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
 }
 
 #[test]

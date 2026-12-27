@@ -1,22 +1,32 @@
 #![allow(unused_imports)]
 use openecraft_core::sizing::*;
 // uses of the module
-use openecraft_core::electrical::ConditionsExt;
-use openecraft_i18n::tr_fmt;
-use openecraft_core::model::*;
-use openecraft_core::units::{check_rating, parse_current, parse_voltage};
-use openecraft_core::netlist::{Connection, Netlist, PinRef};
-use openecraft_core::parts::{kind_of_symbol, FnKind, Part};
-use openecraft_core::potentials::props_of;
-use openecraft_core::issue::{Issue, Severity};
-use openecraft_core::symbols::{ContactKind, Func};
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use openecraft_core::electrical::ConditionsExt;
+
+use openecraft_i18n::tr_fmt;
+
+use openecraft_core::model::*;
+
+use openecraft_core::units::{check_rating, parse_current, parse_voltage};
+
+use openecraft_core::netlist::{Connection, Netlist, PinRef};
+
+use openecraft_core::parts::{kind_of_symbol, FnKind, Part};
+
+use openecraft_core::potentials::props_of;
+
+use openecraft_core::issue::{Issue, Severity};
+
+use openecraft_core::symbols::{ContactKind, Func};
+
+use std::collections::{BTreeSet, HashSet, VecDeque};
+
 use openecraft_core::model::rules::VOLTAGE_DROP_LIMIT;
 use openecraft_core::geom::p;
 use openecraft_core::parts::{FunctionTemplate, PartRef};
 use openecraft_core::analysis::Analysis;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -30,13 +40,13 @@ fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     });
 }
 
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
+pub(crate) fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), cross_section: cs.into(), ..Default::default() });
     id
 }
 
-fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
+pub(crate) fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
     let part = Part {
         number: number.into(),
         current: current.into(),
@@ -49,7 +59,7 @@ fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, 
 }
 
 /// L1 → -F1 (1/2) → -K1 main contact (1/2) → lamp -P1.
-fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
+pub(crate) fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
     let mut prj = Project::default();
     sym(&mut prj, "pot_l1", 100.0, 76.0, "", "L1");
     wire(&mut prj, 100.0, 80.0, 100.0, 96.0, "2.5 mm²");

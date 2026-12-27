@@ -1,57 +1,10 @@
 use openecraft_core::sizing::*;
-use openecraft_core::geom::p;
-use openecraft_core::parts::{FunctionTemplate, PartRef};
 
 use openecraft_core::model::*;
 use openecraft_core::netlist::Netlist;
-use openecraft_core::parts::{FnKind, Part};
+use openecraft_core::parts::FnKind;
 use openecraft_core::issue::Severity;
-
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
-    let def = prj.symbol(key).unwrap();
-    let id = prj.new_id();
-    prj.pages[0].symbols.push(SymbolInst {
-        id,
-        sym: key.into(),
-        pos: p(x, y),
-        tag: tag.into(),
-        label: label.into(),
-        pins: def.pins.iter().map(|x| x.label.to_string()).collect(),
-        ..Default::default()
-    });
-}
-
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32, cs: &str) -> u64 {
-    let id = prj.new_id();
-    prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), cross_section: cs.into(), ..Default::default() });
-    id
-}
-
-fn assign(prj: &mut Project, tag: &str, number: &str, kind: FnKind, pins: &str, current: &str, voltage: &str) {
-    let part = Part {
-        number: number.into(),
-        current: current.into(),
-        voltage: voltage.into(),
-        functions: vec![FunctionTemplate::new(kind, pins)],
-        ..Default::default()
-    };
-    prj.devices.entry(tag.into()).or_default().parts.push(PartRef { number: number.into(), count: 1, total:false, ..Default::default() });
-    prj.parts.push(part);
-}
-
-/// L1 → -F1 (1/2) → -K1 main contact (1/2) → lamp -P1.
-fn circuit(cs_feed: &str, cs_load: &str, breaker: &str) -> (Project, u64, u64) {
-    let mut prj = Project::default();
-    sym(&mut prj, "pot_l1", 100.0, 76.0, "", "L1");
-    wire(&mut prj, 100.0, 80.0, 100.0, 96.0, "2.5 mm²");
-    sym(&mut prj, "cb1", 100.0, 100.0, "-F1", "");
-    let feed = wire(&mut prj, 100.0, 104.0, 100.0, 116.0, cs_feed);
-    sym(&mut prj, "main1", 100.0, 120.0, "-K1", "");
-    let load = wire(&mut prj, 100.0, 124.0, 100.0, 136.0, cs_load);
-    sym(&mut prj, "lamp", 100.0, 140.0, "-P1", "");
-    assign(&mut prj, "-F1", "ACME.MCB", FnKind::Breaker1, "1 2", breaker, "");
-    (prj, feed, load)
-}
+use crate::design_crate::sizing::{assign, circuit, sym, wire};
 
 #[test]
 fn voltage_drop_of_a_motor_cable() {

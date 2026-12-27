@@ -1,29 +1,10 @@
 use super::*;
+use super::super::test_steps::{one_step_of_any_name, project};
 use openecraft_core::model::checks::Level;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::checks::Accepted;
-use openecraft_core::model::Project;
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
 
 fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
@@ -86,7 +67,7 @@ fn every_click_is_one_step() {
         accept(false),
     ];
     for click in clicks {
-        one_step(&mut session, |s| step(s, click)).unwrap();
+        one_step_of_any_name(&mut session, |s| step(s, click)).unwrap();
     }
     let s = &session.prj.check_settings;
     assert_eq!(s.disabled_checks(), ["wires"]);
@@ -145,7 +126,7 @@ fn the_messages_no_longer_reported_are_taken_back_in_one_step() {
     other.check = "wires".into();
     step(&mut session, accept(true)).unwrap();
     step(&mut session, Step::Accept { issue: other.clone(), on: true, note: String::new(), user: String::new(), date: String::new() }).unwrap();
-    one_step(&mut session, |s| step(s, Step::RemoveStale(vec![issue().finding_key()]))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::RemoveStale(vec![issue().finding_key()]))).unwrap();
     let ids: Vec<&str> = session.prj.check_settings.accepted.iter().map(|a| a.id.as_str()).collect();
     assert_eq!(ids, [other.finding_key()]);
 }
@@ -169,7 +150,7 @@ fn the_commands_with_the_check_settings_plugin_switched_off_are_refused_and_chan
 fn importing_a_check_scheme_is_one_step_and_a_bad_file_changes_nothing() {
     let mut session = session();
     let scheme = r#"{ "disabled": ["wires"], "levels": { "devices.3f9a1c": "Off" } }"#;
-    one_step(&mut session, |s| step(s, Step::ApplyScheme(scheme.into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::ApplyScheme(scheme.into()))).unwrap();
     assert_eq!(session.prj.check_settings.disabled_checks(), ["wires"]);
     assert_eq!(session.prj.check_settings.level("devices.3f9a1c"), Some(Level::Off));
     let (before, rev) = (project(&session), session.history.rev);
@@ -188,10 +169,10 @@ fn entries_a_scheme_holds_with_codes_the_commands_refuse_are_removed_by_their_st
     open_check_settings(&mut session, settings).unwrap();
     session.commit(true);
     for code in ["Wires.3F9A1C", " wires.3f9a1c", "my-check"] {
-        one_step(&mut session, |s| step(s, Step::RemoveLevel(code.into()))).unwrap();
+        one_step_of_any_name(&mut session, |s| step(s, Step::RemoveLevel(code.into()))).unwrap();
     }
     assert!(session.prj.check_settings.message_levels().is_empty());
-    one_step(&mut session, |s| step(s, Step::Unaccept(" odd id".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::Unaccept(" odd id".into()))).unwrap();
     assert!(session.prj.check_settings.accepted.is_empty());
 }
 
@@ -210,10 +191,10 @@ fn with_schemes() -> Session {
 fn choosing_a_check_scheme_in_the_pane_is_one_step_that_undoes() {
     let mut session = with_schemes();
     assert_eq!(schemes(&session.prj.check_settings), (vec!["strict".to_string(), "loose".to_string()], String::new()));
-    one_step(&mut session, |s| step(s, Step::UseScheme("strict".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::UseScheme("strict".into()))).unwrap();
     assert_eq!(schemes(&session.prj.check_settings).1, "strict");
     assert!(!session.prj.check_settings.is_enabled("cables"));
-    one_step(&mut session, |s| step(s, Step::UseScheme(String::new()))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::UseScheme(String::new()))).unwrap();
     assert!(session.prj.check_settings.is_enabled("cables"));
     assert!(step(&mut session, Step::UseScheme("missing".into())).is_err());
     let mut off = plugins();
@@ -377,7 +358,7 @@ fn the_quick_fix_of_a_message_runs_its_command_as_one_step() {
     let second = openecraft_core::model::SymbolInst { id: prj.new_id(), pos: openecraft_core::geom::p(380.0, 60.0), ..contact.clone() };
     prj.pages[other].symbols.push(second.clone());
     let mut session = Session::new(prj, None);
-    one_step(&mut session, |s| step(s, Step::Fix("link_placement".into(), serde_json::json!({ "id": second.id, "function": contact.id }))).unwrap());
+    one_step_of_any_name(&mut session, |s| step(s, Step::Fix("link_placement".into(), serde_json::json!({ "id": second.id, "function": contact.id }))).unwrap());
     assert_eq!(session.prj.function_id(second.id), Ok(contact.id));
     assert!(step(&mut session, Step::Fix("no_such_command".into(), serde_json::json!({}))).is_err());
 }

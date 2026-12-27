@@ -1,10 +1,10 @@
 use super::*;
+use super::super::test_steps::{last_step, one_step, project};
 // uses of the module
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::harness::topology;
 use openecraft_core::harness::{self, End, Fixing, Harness, Protection};
-use openecraft_core::model::Project;
 
 fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
@@ -14,37 +14,12 @@ fn session() -> Session {
     Session::new(openecraft_core::sample::demo_project(), None)
 }
 
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
 fn pane_context() -> egui::Context {
     egui::Context::default()
 }
 
 fn input() -> egui::RawInput {
     egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }
-}
-
-/// The name of the last undo step.
-fn last_step(session: &Session) -> String {
-    session.history.log().entries().last().unwrap().txn.command.clone()
-}
-
-/// Runs `f`, checks that it wrote one undo step named `name` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, name: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(last_step(session), name);
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
 }
 
 fn step(session: &mut Session, step: Step) -> Result<Option<String>, String> {

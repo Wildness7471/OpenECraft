@@ -234,7 +234,7 @@ fn jumper_kinds() {
 }
 
 /// -X1:1 three times: levels 1, 2 and 3 of one block, the levels set on the symbols.
-fn stacked() -> Project {
+pub(crate) fn stacked() -> Project {
     let mut prj = demo_project();
     let first = terminals(&prj, "-X1")[0].clone();
     for (dx, level) in [(200.0, 2), (240.0, 3)] {
@@ -278,7 +278,7 @@ fn the_level_of_a_symbol_is_saved_and_older_projects_are_unchanged() {
 
 /// Gives the symbol of terminal `label` of -X1 the level `level` and adds copies of it
 /// on the levels `more`.
-fn on_levels(prj: &mut Project, label: &str, level: Option<u8>, more: &[u8]) {
+pub(crate) fn on_levels(prj: &mut Project, label: &str, level: Option<u8>, more: &[u8]) {
     let t = terminals(prj, "-X1").into_iter().find(|t| t.label == label).unwrap();
     prj.pages[t.page].symbols[t.sym].level = level;
     for (k, &l) in more.iter().enumerate() {
@@ -291,7 +291,7 @@ fn on_levels(prj: &mut Project, label: &str, level: Option<u8>, more: &[u8]) {
     }
 }
 
-fn blocks(prj: &Project) -> Vec<Vec<String>> {
+pub(crate) fn blocks(prj: &Project) -> Vec<Vec<String>> {
     strip_layout(prj, "-X1")
         .iter()
         .filter(|e| matches!(e.kind, ElementKind::Terminal(_)))

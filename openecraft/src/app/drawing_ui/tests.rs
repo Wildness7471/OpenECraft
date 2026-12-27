@@ -1,18 +1,12 @@
 use super::super::LeftTab;
 use super::*;
+use super::super::tests::opened_demo;
 use openecraft_core::engine::Object;
 use openecraft_core::index::Index;
 use openecraft_panes::app::drawing_ui::steps::drawing_step;
 use openecraft_panes::app::properties_panel::PropertiesState;
 
 // App level: what drawing the panes does to the project.
-
-fn app() -> (egui::Context, App) {
-    let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.replace_project(openecraft_core::sample::demo_project(), None);
-    (ctx, app)
-}
 
 fn frame(ctx: &egui::Context, app: &mut App, mut f: impl FnMut(&mut App, &mut egui::Ui)) {
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 900.))), ..Default::default() }, |ui| f(app, ui)).drop_without_applying_deltas();
@@ -62,7 +56,7 @@ fn with_objects(app: &mut App) -> (u64, u64, u64) {
 
 #[test]
 fn drawing_the_properties_twice_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (point, line, text) = with_objects(&mut app);
     let (pi, si) = app.session.prj.pages.iter().enumerate().find_map(|(p, pg)| (!pg.symbols.is_empty()).then_some((p, 0))).unwrap();
     app.session.page = pi;
@@ -91,7 +85,7 @@ fn drawing_the_properties_twice_writes_nothing() {
 
 #[test]
 fn a_run_of_steps_stops_at_the_first_that_fails_and_shows_why() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let tags = app.session.prj.all_tags();
     let (rev, shown) = (app.session.history.rev, app.messages.len());
     let steps = vec![Step::RenameDevice("-NOT-THERE".into(), "-Q98".into()), Step::AddLayer];
@@ -108,7 +102,7 @@ fn a_run_of_steps_stops_at_the_first_that_fails_and_shows_why() {
 
 #[test]
 fn what_a_cable_definition_assigned_is_shown_as_a_message() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (_, line, _) = with_objects(&mut app);
     let page = app.session.prj.pages.iter().position(|pg| pg.cable_defs.iter().any(|c| c.id == line)).unwrap();
     let shown = app.messages.len();
@@ -161,7 +155,7 @@ fn page_of(app: &App, id: u64) -> usize {
 
 #[test]
 fn drawing_every_kind_of_graphic_and_every_placement_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let ids = with_graphics(&mut app);
     // Properties, pin labels and a contact image placed at the symbols of the page.
     let page = app.session.page;
@@ -195,7 +189,7 @@ fn drawing_every_kind_of_graphic_and_every_placement_writes_nothing() {
 
 #[test]
 fn drawing_the_interruption_points_of_an_example_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let project = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.build)()).find(|p| p.pages.iter().any(|pg| pg.symbols.iter().any(|s| s.sym == "intr"))).expect("an example with interruption points");
     app.replace_project(project, None);
     let before = Project::clone(&app.session.prj);
@@ -216,7 +210,7 @@ fn drawing_the_interruption_points_of_an_example_writes_nothing() {
 
 #[test]
 fn a_structure_box_and_a_junction_are_edited_as_one_step_when_the_gesture_ends() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let ids = with_graphics(&mut app);
     let page = app.session.page;
     let start = Project::clone(&app.session.prj);
@@ -249,7 +243,7 @@ fn a_structure_box_and_a_junction_are_edited_as_one_step_when_the_gesture_ends()
 fn a_typed_region_value_left_without_the_panel_is_dropped_not_stored_later() {
     use openecraft_core::model::properties::{ObjectClass, PropDef};
     use openecraft_core::model::region::Region;
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let page = app.session.page;
     let id = 987_654_000;
     super::super::edit_copy(&mut app.session, "add_region", |prj| {
@@ -276,7 +270,7 @@ fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
     let dwg = openecraft_dwg::dwg::from_dxf(dxf).unwrap();
     let loaded = |name: &str, bytes: &[u8]| Loaded { purpose: crate::io::Purpose::InsertDrawing, name: name.into(), bytes: bytes.to_vec(), folder: None, handle: None };
     for (name, bytes) in [("plan.dxf", dxf.as_bytes()), ("plan.dwg", &dwg)] {
-        let (ctx, mut app) = app();
+        let (ctx, mut app) = opened_demo();
         app.session.page = 1;
         let (before, rev) = (Project::clone(&app.session.prj), app.session.history.rev);
         app.file_loaded(&ctx, loaded(name, bytes));
@@ -302,7 +296,7 @@ fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
         assert_eq!(app.session.prj.layers, before.layers, "{name}: undo takes the layer back too");
         assert_eq!(app.session.prj.pages[1].graphics().shapes(), before.pages[1].graphics().shapes());
     }
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     app.file_loaded(&ctx, loaded("plan.dxf", b"no drawing"));
     assert!(app.drawing_insert.is_none());
 }

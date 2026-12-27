@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use openecraft_i18n::tr;
 use super::super::App;
@@ -156,10 +157,6 @@ fn the_pane_edits_the_hardware_with_the_plugin_switched_off() {
     assert!(app.session.prj.plc.connections.is_empty());
     app.session.undo();
     assert_eq!(app.session.prj.plc, hw);
-}
-
-fn project(session: &crate::session::Session) -> openecraft_core::model::Project {
-    openecraft_core::model::Project::clone(&session.prj)
 }
 
 /// A project with a PLC configured: the cards of the stations and their settings.

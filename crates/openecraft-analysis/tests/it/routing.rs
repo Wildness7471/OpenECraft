@@ -2,44 +2,8 @@ use openecraft_analysis::checks;
 use openecraft_core::geom::{p, P};
 use openecraft_core::model::*;
 use openecraft_core::routing::*;
-use openecraft_core::symlib::Symbols;
 use std::collections::BTreeSet;
-
-/// A three pole main contact with a wire up from each upper and down from each lower
-/// connection point.
-fn contact_with_wires() -> (Project, u64) {
-    let mut prj = Project::default();
-    let id = sym(&mut prj, "main3", p(100.0, 100.0));
-    let symbols = prj.symbol_table();
-    for q in symbol_pins(&prj, &symbols, id) {
-        let wid = prj.new_id();
-        let far = p(q.x, if q.y < 100.0 { q.y - 16.0 } else { q.y + 16.0 });
-        prj.pages[0].wires.push(Wire { id: wid, a: far, b: q, ..Default::default() });
-    }
-    (prj, id)
-}
-
-fn symbol_pins(prj: &Project, symbols: &Symbols, id: u64) -> Vec<P> {
-    let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
-    let def = symbols.get(&s.sym).unwrap();
-    (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect()
-}
-
-fn all_attached(prj: &Project, id: u64) -> bool {
-    symbol_pins(prj, &prj.symbol_table(), id).iter().all(|q| prj.pages[0].wires.iter().any(|w| w.a.same(*q) || w.b.same(*q)))
-}
-
-fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
-    let id = prj.new_id();
-    prj.pages[0].symbols.push(SymbolInst { id, sym: key.into(), pos, ..Default::default() });
-    id
-}
-
-fn wire(prj: &mut Project, a: P, b: P) -> u64 {
-    let id = prj.new_id();
-    prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
-    id
-}
+use crate::design_crate::routing::{all_attached, contact_with_wires, sym, symbol_pins, wire};
 
 #[test]
 fn a_move_reconnects_the_lines_or_lists_a_warning_per_line_by_the_setting() {

@@ -1,13 +1,20 @@
 #![allow(unused_imports)]
 use openecraft_core::routing3d::controls::*;
 // uses of the module
-use openecraft_core::routing3d::grid::{self, Request, Space, Way, PASSED};
-use openecraft_core::routing3d::{Routing, RouteKind, RoutingRules};
-use openecraft_core::model::routing3d::{ControlPoint, RouteControl};
-use openecraft_core::model::Project;
-use openecraft_core::panel;
-use openecraft_core::parts::vec3::{add, dist, scale, sub, V3};
-use openecraft_i18n::tr_fmt;
+use openecraft_core::routing3d::grid::{self, Request, Space, Way, PASSED};
+
+use openecraft_core::routing3d::{Routing, RouteKind, RoutingRules};
+
+use openecraft_core::model::routing3d::{ControlPoint, RouteControl};
+
+use openecraft_core::model::Project;
+
+use openecraft_core::panel;
+
+use openecraft_core::parts::vec3::{add, dist, scale, sub, V3};
+
+use openecraft_i18n::tr_fmt;
+
 use std::collections::HashMap;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::Severity;
@@ -25,7 +32,7 @@ fn with_control() -> (Project, V3) {
 }
 
 /// The errors of the analysis about control points.
-fn control_errors(an: &Analysis) -> Vec<String> {
+pub(crate) fn control_errors(an: &Analysis) -> Vec<String> {
     an.issues.iter().filter(|i| i.severity == Severity::Error && i.message().contains("control point")).map(|i| i.message()).collect()
 }
 
@@ -100,7 +107,7 @@ fn editing_control_points_checks_the_route_and_numbers() {
 
 /// A wire of the demo laid along the cable ducts (not to the door) and the middle of
 /// the longest stretch of its route there.
-fn duct_wire(an: &Analysis) -> (String, V3) {
+pub(crate) fn duct_wire(an: &Analysis) -> (String, V3) {
     let it = an
         .routing
         .items

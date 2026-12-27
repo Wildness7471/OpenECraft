@@ -1,21 +1,7 @@
 use openecraft_core::index::*;
-use openecraft_core::geom::p;
-use openecraft_core::model::{Page, SymbolInst};
 
-use openecraft_core::model::{InterruptionMode, PageKind, Project};
-
-/// Four interruption points named `A` on two pages, and a coil on page 2.
-fn project() -> Project {
-    let mut prj = Project::default();
-    let id = prj.new_id();
-    prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
-    prj.pages[1].function = "A2".into();
-    for (page, x) in [(0, 300.0), (0, 60.0), (1, 60.0), (1, 200.0)] {
-        let id = prj.new_id();
-        prj.pages[page].symbols.push(SymbolInst { id, sym: "intr".into(), pos: p(x, 100.0), label: "A".into(), ..Default::default() });
-    }
-    prj
-}
+use openecraft_core::model::{InterruptionMode, Project};
+use crate::design_crate::index::project;
 
 fn targets(prj: &Project, idx: &Index, page: usize, n: usize) -> Vec<String> {
     let me = prj.pages[page].symbols[n].id;

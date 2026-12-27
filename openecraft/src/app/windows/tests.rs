@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 
 #[test]
@@ -33,10 +34,6 @@ use crate::session::Session;
 use openecraft_core::model::forms::Picture;
 use openecraft_panes::app::report_page_ui::{self, ReportAction};
 use openecraft_core::model::report_blocks::ReportPart;
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
 
 fn plugins() -> openecraft_api::Plugins {
     openecraft_api::Plugins::new(Vec::<String>::new())

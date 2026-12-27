@@ -407,7 +407,7 @@ fn a_new_desktop_project_is_saved_as_a_project_folder() {
 }
 
 /// The editor with the demo project open.
-fn demo_app() -> (App, egui::Context) {
+pub(super) fn demo_app() -> (App, egui::Context) {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
@@ -1245,4 +1245,36 @@ fn no_dialogs_open_over_the_demo_in_place_of_a_stored_copy_that_could_not_be_rea
     eframe::App::save(&mut refused, &mut storage);
     let shell: ShellState = serde_json::from_str(&storage.get_string(UI_KEY).unwrap()).unwrap();
     assert_eq!(shell.open_dialogs, [Kept::RenumberPages.key()]);
+}
+
+/// The editor with the demo project opened as a file is.
+pub(super) fn opened_demo() -> (egui::Context, App) {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    (ctx, app)
+}
+
+pub(super) fn snapshot(app: &App) -> Project {
+    Project::clone(&app.session.prj)
+}
+
+pub(super) fn errors(app: &App) -> Vec<String> {
+    app.messages.iter().filter(|m| m.level == crate::style::Level::Error).map(|m| m.text.clone()).collect()
+}
+
+/// Checks that `f` changed the project as one undo step named `command` whose undo and redo are exact.
+pub(super) fn one_named_step(app: &mut App, command: &str, f: impl FnOnce(&mut App)) {
+    let (before, rev) = (snapshot(app), app.session.history.rev);
+    app.messages.clear();
+    f(app);
+    assert_eq!(errors(app), Vec::<String>::new(), "{command}");
+    let after = snapshot(app);
+    assert_ne!(after, before, "{command} changed nothing");
+    assert_eq!(app.session.history.rev, rev + 1, "{command}: one undo step");
+    assert_eq!(app.session.history.log().entries().last().unwrap().txn.command, command);
+    app.session.undo();
+    assert_eq!(snapshot(app), before, "{command}: undo");
+    app.session.redo();
+    assert_eq!(snapshot(app), after, "{command}: redo");
 }

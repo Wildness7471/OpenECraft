@@ -2585,6 +2585,6 @@ fn ordered_page_tabs(prj: &Project, opened: &[u64]) -> Vec<u64> {
 }
 
 #[cfg(test)]
-mod test_steps;
+use openecraft_panes::test_steps;
 #[cfg(test)]
 mod tests;

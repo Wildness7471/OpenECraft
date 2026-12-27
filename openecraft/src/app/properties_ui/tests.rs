@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use crate::session::Session;
 use openecraft_api::Plugins;
@@ -58,10 +59,6 @@ fn session() -> Session {
 
 fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
 }
 
 fn command(session: &Session) -> String {

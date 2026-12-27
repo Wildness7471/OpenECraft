@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use crate::session::Session;
 use openecraft_core::model::revision_style::MarkerLook;
@@ -21,10 +22,6 @@ fn the_pane_fills_the_new_revision_form_without_writing() {
     assert!(out.notice.is_none() && out.jump.is_none() && !out.overview);
     assert_eq!(st.name, revision::next_name(&session.prj));
     assert_eq!(session.history.rev, rev);
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
 }
 
 /// The demo, and the demo as an old file has it, with the page ids 0.

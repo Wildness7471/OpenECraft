@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use openecraft_panes::app::settings_ui::Section;
 use crate::gestures::MouseAction;
@@ -240,10 +241,6 @@ fn origin_text_names_the_level() {
         assert_eq!(origin_text(SettingLevel::User), "From: User");
         assert_eq!(origin_text(SettingLevel::Default), "From: Program default");
     });
-}
-
-fn project(session: &crate::session::Session) -> openecraft_core::model::Project {
-    openecraft_core::model::Project::clone(&session.prj)
 }
 
 #[test]

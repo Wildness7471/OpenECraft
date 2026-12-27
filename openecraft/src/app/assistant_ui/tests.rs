@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use super::super::App;
 use openecraft_core::sample::demo_project;
@@ -6,10 +7,6 @@ use serde_json::json;
 
 fn args(v: Value) -> Map<String, Value> {
     v.as_object().unwrap().clone()
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
 }
 
 /// Calls the tool `name` of the editor's assistant on `session`; whether it changed the project as the host tells.

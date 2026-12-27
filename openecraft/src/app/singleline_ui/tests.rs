@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{no_step, one_step, project};
 // uses of the module
 use crate::session::Session;
 
@@ -44,34 +45,6 @@ fn single_line_project() -> Project {
     prj
 }
 
-fn project_of(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote the one undo step `name` that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, name: &str, f: impl FnOnce(&mut Session) -> R) -> R {
-    let (before, rev) = (project_of(session), session.history.rev);
-    let r = f(session);
-    let after = project_of(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(session.history.log().entries().last().map(|e| e.txn.command.as_str()), Some(name));
-    session.undo();
-    assert_eq!(project_of(session), before);
-    session.redo();
-    assert_eq!(project_of(session), after);
-    r
-}
-
-/// Runs `f`, checks that nothing changed and no step was recorded.
-fn no_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let (before, rev) = (project_of(session), session.history.rev);
-    let r = f(session);
-    assert_eq!(project_of(session), before);
-    assert_eq!(session.history.rev, rev);
-    r
-}
-
 fn draw(session: &mut Session, st: &mut SingleLineUi) {
     let ctx = egui::Context::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
@@ -83,11 +56,11 @@ fn draw(session: &mut Session, st: &mut SingleLineUi) {
 #[test]
 fn drawing_the_pane_twice_writes_nothing() {
     let mut session = Session::new(single_line_project(), None);
-    let (before, rev, writes) = (project_of(&session), session.history.rev, session.prj.writes());
+    let (before, rev, writes) = (project(&session), session.history.rev, session.prj.writes());
     let mut st = SingleLineUi::default();
     draw(&mut session, &mut st);
     draw(&mut session, &mut st);
-    assert_eq!(project_of(&session), before);
+    assert_eq!(project(&session), before);
     assert_eq!((session.history.rev, session.prj.writes()), (rev, writes));
 }
 

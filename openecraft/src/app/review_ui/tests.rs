@@ -1,27 +1,9 @@
 use super::*;
+use super::super::test_steps::{one_step_of_any_name, project};
 use openecraft_core::review::{Hit, Status};
 use crate::session::Session;
 use openecraft_core::geom::p;
 use openecraft_core::model::Project;
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
 
 fn session() -> Session {
     Session::new(openecraft_core::sample::demo_project(), None)
@@ -81,8 +63,8 @@ fn drawing_the_pane_writes_nothing() {
 #[test]
 fn every_click_is_one_step_with_exact_undo_and_redo() {
     let mut session = session();
-    let comment = one_step(&mut session, add_comment);
-    let markup = one_step(&mut session, |s| add_markup(s, MarkupKind::Text, "a"));
+    let comment = one_step_of_any_name(&mut session, add_comment);
+    let markup = one_step_of_any_name(&mut session, |s| add_markup(s, MarkupKind::Text, "a"));
     let request = session.edit(openecraft_core::engine::Origin::Editor, "add_request", |prj| review::add_request(prj, "Change", "nils", "2026-12-07"));
     let clicks = vec![
         Step::Status(comment, Status::Resolved),
@@ -96,7 +78,7 @@ fn every_click_is_one_step_with_exact_undo_and_redo() {
         Step::DeleteComment(comment),
     ];
     for click in clicks {
-        one_step(&mut session, |s| review_step(s, click)).unwrap();
+        one_step_of_any_name(&mut session, |s| review_step(s, click)).unwrap();
     }
     let r = &session.prj.review;
     assert!(r.live_comments().next().is_none() && r.live_markups().next().is_none());
@@ -187,12 +169,12 @@ fn a_repeated_id_in_an_old_file_is_addressed_by_its_row() {
     session.edit(openecraft_core::engine::Origin::Editor, "twin", |prj| prj.review.comments.push(twin));
     let id = session.prj.review.comments[0].id;
     let second = Target::Comment { id, row: 1 };
-    one_step(&mut session, |s| review_step(s, Step::Status(second, Status::Rejected))).unwrap();
+    one_step_of_any_name(&mut session, |s| review_step(s, Step::Status(second, Status::Rejected))).unwrap();
     assert_eq!((session.prj.review.comments[0].status, session.prj.review.comments[1].status), (Status::Open, Status::Rejected));
     open_text(&mut session, second, "typed").unwrap();
     assert!(session.commit(true));
     assert_eq!((session.prj.review.comments[0].text.as_str(), session.prj.review.comments[1].text.as_str()), ("", "typed"));
-    one_step(&mut session, |s| review_step(s, Step::DeleteComment(second))).unwrap();
+    one_step_of_any_name(&mut session, |s| review_step(s, Step::DeleteComment(second))).unwrap();
     assert_eq!(session.prj.review.live_comments().count(), 1);
 }
 

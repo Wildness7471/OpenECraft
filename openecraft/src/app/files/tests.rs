@@ -1,4 +1,5 @@
 use super::*;
+use super::super::tests::{errors, one_named_step, snapshot};
 use openecraft_core::store::ProjectStore;
 // uses of the module
 
@@ -567,32 +568,8 @@ fn only_the_load_of_a_dropped_file_replaces_the_project_it_was_dropped_onto() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-fn snapshot(app: &App) -> Project {
-    Project::clone(&app.session.prj)
-}
-
 fn file(purpose: Purpose, name: &str, bytes: impl Into<Vec<u8>>) -> Loaded {
     Loaded { purpose, name: name.into(), bytes: bytes.into(), folder: None, handle: None }
-}
-
-fn errors(app: &App) -> Vec<String> {
-    app.messages.iter().filter(|m| m.level == crate::style::Level::Error).map(|m| m.text.clone()).collect()
-}
-
-/// Checks that `f` changed the project as one undo step named `command` whose undo and redo are exact.
-fn one_named_step(app: &mut App, command: &str, f: impl FnOnce(&mut App)) {
-    let (before, rev) = (snapshot(app), app.session.history.rev);
-    app.messages.clear();
-    f(app);
-    assert_eq!(errors(app), Vec::<String>::new(), "{command}");
-    let after = snapshot(app);
-    assert_ne!(after, before, "{command} changed nothing");
-    assert_eq!(app.session.history.rev, rev + 1, "{command}: one undo step");
-    assert_eq!(app.session.history.log().entries().last().unwrap().txn.command, command);
-    app.session.undo();
-    assert_eq!(snapshot(app), before, "{command}: undo");
-    app.session.redo();
-    assert_eq!(snapshot(app), after, "{command}: redo");
 }
 
 /// Checks that `f` reported an error and changed nothing, not even by a step.

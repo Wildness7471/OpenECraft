@@ -261,7 +261,7 @@ fn a_wire_in_the_ducts_follows_another_one_through_its_ducts() {
 
 #[test]
 fn a_hose_in_a_room_is_led_over_its_wall() {
-    let (mut prj, r, _) = crate::routing3d_room::pump_room();
+    let (mut prj, r, _) = crate::design_crate::routing3d_room::pump_room();
     let an = Analysis::build(&prj);
     let key = an.routing.items.iter().find(|i| i.kind == RouteKind::Tube && !i.key.contains("-QM1")).unwrap().key.clone();
     let on = |x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[r].id, at: [x, y, 0.0], on: Some(Surface::Face(Face::Wall(1))), slant: false, joint: None };

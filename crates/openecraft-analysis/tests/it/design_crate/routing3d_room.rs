@@ -1,12 +1,18 @@
 #![allow(unused_imports)]
 use openecraft_core::routing3d::room::*;
 // uses of the module
-use openecraft_core::routing3d::grid::Space;
-use openecraft_core::routing3d::{entries, End, Glands, RoutingRules};
-use openecraft_core::model::Project;
-use openecraft_core::panel::{self, Face, PanelItem, SitePose};
-use openecraft_core::parts::vec3::{add, manhattan, norm, sub, V3};
-use openecraft_i18n::tr;
+use openecraft_core::routing3d::grid::Space;
+
+use openecraft_core::routing3d::{entries, End, Glands, RoutingRules};
+
+use openecraft_core::model::Project;
+
+use openecraft_core::panel::{self, Face, PanelItem, SitePose};
+
+use openecraft_core::parts::vec3::{add, manhattan, norm, sub, V3};
+
+use openecraft_i18n::tr;
+
 use std::collections::{HashMap, VecDeque};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::geom::p;
@@ -20,7 +26,7 @@ use openecraft_core::testkit::Kit;
 /// its rear wall at x 500. Ball valve -QM1 in the cabinet, -QM2 and -QM3 on the right
 /// wall; hoses -QM1:2 – -QM2:1 and -QM2:2 – -QM3:1. Returns the project, the room and
 /// the cabinet.
-fn pump_room() -> (Project, usize, usize) {
+pub(crate) fn pump_room() -> (Project, usize, usize) {
     let mut k = Kit::new();
     let q1 = k.sym("fl_shutoff", 100.0, 40.0, "-QM1", "");
     let q2 = k.sym("fl_shutoff", 100.0, 80.0, "-QM2", "");
@@ -47,11 +53,11 @@ fn pump_room() -> (Project, usize, usize) {
     (prj, r, c)
 }
 
-fn with_roof_gland(prj: &mut Project, c: usize) -> u64 {
+pub(crate) fn with_roof_gland(prj: &mut Project, c: usize) -> u64 {
     panel::place_accessory(prj, c, "GEN.GLAND-M25", Face::Roof, p(282.0, 107.0)).unwrap()
 }
 
-fn tube<'a>(an: &'a Analysis, tag: &str) -> &'a RoutedItem {
+pub(crate) fn tube<'a>(an: &'a Analysis, tag: &str) -> &'a RoutedItem {
     an.routing.items.iter().find(|i| i.kind == RouteKind::Tube && i.key.contains(tag)).unwrap_or_else(|| panic!("hose at {tag}"))
 }
 
@@ -111,7 +117,7 @@ fn a_cabinet_hanging_on_the_wall_is_left_through_its_bottom() {
     assert!(!room_side(&prj, c, Face::Bottom) && room_side(&prj, c, Face::Roof));
 }
 
-fn grid_length(points: &[V3]) -> f32 {
+pub(crate) fn grid_length(points: &[V3]) -> f32 {
     openecraft_core::routing3d::grid::length(points)
 }
 

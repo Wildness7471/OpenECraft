@@ -1,13 +1,20 @@
 #![allow(unused_imports)]
 use openecraft_core::shortcircuit::*;
 // uses of the module
-use openecraft_i18n::tr;
-use openecraft_core::electrical::{circuits, Circuit, Coordination, Earthing, Supply};
-use openecraft_core::model::*;
-use openecraft_core::netlist::{Connection, Netlist};
-use openecraft_core::parts::FnKind;
-use openecraft_core::protection::{Protection, NO_TRIP};
-use openecraft_core::issue::{Issue, Severity};
+use openecraft_i18n::tr;
+
+use openecraft_core::electrical::{circuits, Circuit, Coordination, Earthing, Supply};
+
+use openecraft_core::model::*;
+
+use openecraft_core::netlist::{Connection, Netlist};
+
+use openecraft_core::parts::FnKind;
+
+use openecraft_core::protection::{Protection, NO_TRIP};
+
+use openecraft_core::issue::{Issue, Severity};
+
 use std::collections::{BTreeMap, BTreeSet};
 use openecraft_core::parts::Part;
 use openecraft_core::analysis::Analysis;
@@ -67,7 +74,7 @@ fn disconnection_times_by_voltage() {
 }
 
 /// L1 → -F0 → cable -W0 → -F1 → cable -W1 → heater -E1.
-fn chain(w0: f32, w1: f32) -> Kit {
+pub(crate) fn chain(w0: f32, w1: f32) -> Kit {
     let mut k = Kit::new();
     let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
     let f0 = k.sym("cb1", 100.0, 40.0, "-F0", "");

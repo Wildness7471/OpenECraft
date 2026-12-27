@@ -4,10 +4,10 @@ use openecraft_core::issue::Severity;
 use openecraft_core::sample::demo_project;
 
 use openecraft_core::routing3d::grid::{self};
-use openecraft_core::routing3d::RouteKind;
 use openecraft_core::model::routing3d::ControlPoint;
 use openecraft_core::model::Project;
 use openecraft_core::parts::vec3::{dist, V3};
+use crate::design_crate::routing3d_controls::{control_errors, duct_wire};
 
 /// The demo with a control point on its cable -W1 where it runs along the bottom duct.
 fn with_control() -> (Project, V3) {
@@ -18,26 +18,6 @@ fn with_control() -> (Project, V3) {
     assert!(w1.points.windows(2).any(|s| grid::dist_to_segment(q, s[0], s[1]) < 1.0), "{:?}", w1.points);
     assert_eq!(add_control(&mut prj, &an.routing, "-W1", [150.0, 690.0, 40.0]).unwrap(), 0);
     (prj, q)
-}
-
-/// The errors of the analysis about control points.
-fn control_errors(an: &Analysis) -> Vec<String> {
-    an.issues.iter().filter(|i| i.severity == Severity::Error && i.message().contains("control point")).map(|i| i.message()).collect()
-}
-
-/// A wire of the demo laid along the cable ducts (not to the door) and the middle of
-/// the longest stretch of its route there.
-fn duct_wire(an: &Analysis) -> (String, V3) {
-    let it = an
-        .routing
-        .items
-        .iter()
-        .filter(|i| i.kind == RouteKind::Wire && i.routed())
-        .filter(|i| i.wire.is_some_and(|wi| an.wiring[wi].door == (None, None) && !openecraft_core::routing3d::wire_in_3d(&demo_project().layout, &an.wiring[wi])))
-        .max_by(|a, b| a.length.total_cmp(&b.length))
-        .expect("a wire in the ducts");
-    let s = it.points.windows(2).max_by(|a, b| dist(a[0], a[1]).total_cmp(&dist(b[0], b[1]))).unwrap();
-    (it.key.clone(), [(s[0][0] + s[1][0]) / 2.0, (s[0][1] + s[1][1]) / 2.0, (s[0][2] + s[1][2]) / 2.0])
 }
 
 #[test]

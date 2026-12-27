@@ -1,25 +1,8 @@
 use openecraft_core::plc_hw::*;
-use openecraft_core::sample::demo_project;
 
 pub use openecraft_core::devdesc::BusKind;
 use openecraft_core::model::*;
-
-fn messages(prj: &Project) -> Vec<String> {
-    problems(prj).into_iter().map(|i| i.message()).collect()
-}
-
-/// Controller and two remote I/O stations on one bus system of `kind`.
-fn line(kind: BusKind) -> Project {
-    let mut prj = demo_project();
-    let bus = prj.new_id();
-    prj.plc.networks.push(BusSystem { id: bus, name: "NET".into(), kind, subnet: String::new() });
-    prj.plc.stations.push(Station { name: "CPU".into(), tag: "-A0".into(), bus, ..Default::default() });
-    for n in ["ET1", "ET2"] {
-        prj.plc.stations.push(Station { name: n.into(), kind: StationKind::IoDevice, controller_name: "CPU".into(), bus, ..Default::default() });
-    }
-    prj.upgrade_plc_ids();
-    prj
-}
+use crate::design_crate::plc_hw::{line, messages};
 
 #[test]
 fn bus_cables_are_created_and_checked() {

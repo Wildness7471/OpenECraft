@@ -1,28 +1,9 @@
 use super::*;
+use super::super::test_steps::{one_step_of_any_name, project};
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::model::Project;
 use openecraft_integration::integration::Profile;
 use serde_json::Value;
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
 
 fn plugins() -> Plugins {
     Plugins::new(Vec::<String>::new())
@@ -86,12 +67,12 @@ fn drawing_the_pane_writes_nothing_and_needs_no_app() {
 #[test]
 fn every_click_is_one_step() {
     let mut session = session();
-    one_step(&mut session, |s| step(s, Step::AddProfile(" SAP ".into(), "erp"))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::AddProfile(" SAP ".into(), "erp"))).unwrap();
     assert_eq!(session.prj.integration.profiles, [profile("SAP")]);
-    one_step(&mut session, |s| step(s, Step::AddProfile("Other".into(), "pdm"))).unwrap();
-    one_step(&mut session, |s| step(s, Step::RemoveProfile(0, "SAP".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::AddProfile("Other".into(), "pdm"))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::RemoveProfile(0, "SAP".into()))).unwrap();
     assert_eq!(session.prj.integration.profiles.len(), 1);
-    let text = one_step(&mut session, |s| step(s, Step::Export(pdm(), "2026-12-07".into()))).unwrap();
+    let text = one_step_of_any_name(&mut session, |s| step(s, Step::Export(pdm(), "2026-12-07".into()))).unwrap();
     let Done::Text(text) = text else { panic!("the text of the file") };
     assert!(text.contains("documents"));
     assert_eq!(session.prj.integration.log.len(), 1);
@@ -119,7 +100,7 @@ fn a_profile_with_an_odd_name_of_an_old_file_is_removed_by_its_row() {
     let mut prj = project(&session);
     prj.integration.profiles = vec![profile(" SAP"), profile(" SAP")];
     session = Session::new(prj, None);
-    one_step(&mut session, |s| step(s, Step::RemoveProfile(1, " SAP".into()))).unwrap();
+    one_step_of_any_name(&mut session, |s| step(s, Step::RemoveProfile(1, " SAP".into()))).unwrap();
     assert_eq!(session.prj.integration.profiles, [profile(" SAP")]);
 }
 
@@ -169,7 +150,7 @@ fn an_import_is_one_step() {
     session.analysis_now(&plugins());
     let preview = integration::import(&session.prj, &session.analysis, pdm(), &text, &Default::default()).unwrap();
     assert_eq!(preview.changes.len(), 1, "{:?}", preview.changes);
-    let n = one_step(&mut session, |s| step(s, Step::Apply(pdm(), preview.changes.clone(), "2026-12-07".into()))).unwrap();
+    let n = one_step_of_any_name(&mut session, |s| step(s, Step::Apply(pdm(), preview.changes.clone(), "2026-12-07".into()))).unwrap();
     assert_eq!(n, Done::Count(1));
     assert_eq!(session.prj.integration.project.number, "DOC-100");
     assert_eq!(session.prj.integration.log.last().map(|e| e.count), Some(1));

@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::{no_step, one_step_of_any_name, project};
 use crate::session::Session;
 use openecraft_core::macros::{self, Macro};
 use openecraft_core::parts::Part;
@@ -55,34 +56,6 @@ fn scrolling_preserves_widget_identity_and_row_pitch() {
     for pair in after.windows(2) {
         assert!((pair[1].2 - pair[0].2 - 29.0).abs() < 0.1);
     }
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
-}
-
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
-fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let before = project(session);
-    let rev = session.history.rev;
-    let r = f(session);
-    let after = project(session);
-    assert_ne!(after, before, "the step changed the project");
-    assert_eq!(session.history.rev, rev + 1, "one undo step");
-    session.undo();
-    assert_eq!(project(session), before);
-    session.redo();
-    assert_eq!(project(session), after);
-    r
-}
-
-/// Runs `f` and checks that it changed nothing and wrote no undo step.
-fn no_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    let (before, rev) = (project(session), session.history.rev);
-    let r = f(session);
-    assert_eq!(project(session), before);
-    assert_eq!(session.history.rev, rev);
-    r
 }
 
 fn session() -> Session {
@@ -153,7 +126,7 @@ fn drawing_the_pane_writes_nothing() {
 fn a_page_macro_is_one_step_and_a_new_page() {
     let mut s = session();
     let (m, pages) = (page_macro(&s), s.prj.pages.len());
-    let done = one_step(&mut s, |s| insert_center_step(s, Step::Macro(1, m, BTreeMap::new()))).unwrap();
+    let done = one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::Macro(1, m, BTreeMap::new()))).unwrap();
     assert!(matches!(done, Done::Page(2)));
     assert_eq!(s.prj.pages.len(), pages + 1);
 }
@@ -170,12 +143,12 @@ fn a_macro_takes_its_definitions_over_as_the_project_says() {
     assert_eq!(missing.len(), 1);
     assert_eq!(definitions(&s), 0);
     let mut s = session_with(AcceptProperties::Always);
-    assert!(matches!(one_step(&mut s, run), Ok(Done::Window)));
+    assert!(matches!(one_step_of_any_name(&mut s, run), Ok(Done::Window)));
     assert_eq!(definitions(&s), 1);
     // A page macro with definitions: the definitions and the page are one step.
     let mut s = session_with(AcceptProperties::Always);
     let m = with_definition(page_macro(&s));
-    let done = one_step(&mut s, |s| insert_center_step(s, Step::Macro(0, m, BTreeMap::new()))).unwrap();
+    let done = one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::Macro(0, m, BTreeMap::new()))).unwrap();
     assert!(matches!(done, Done::Page(1)));
     assert_eq!(definitions(&s), 1);
 }
@@ -185,7 +158,7 @@ fn a_page_macro_after_the_question_is_one_step_and_a_window_macro_is_refused() {
     let mut s = session();
     let m = page_macro(&s);
     let values = BTreeMap::from([("NAME".to_string(), "pump".to_string())]);
-    let done = one_step(&mut s, |s| insert_center_step(s, Step::InsertPage(0, m, values, false))).unwrap();
+    let done = one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::InsertPage(0, m, values, false))).unwrap();
     assert!(matches!(done, Done::Page(1)));
     let window = window_macro(&s);
     let error = no_step(&mut s, |s| insert_center_step(s, Step::InsertPage(0, window.clone(), BTreeMap::new(), true)));
@@ -198,13 +171,13 @@ fn the_symbols_of_a_part_come_in_as_one_step_and_only_once() {
     let (part, variants) = card();
     let key = variants[0].symbol.key.clone();
     assert!(s.prj.symbol(&key).is_none());
-    one_step(&mut s, |s| insert_center_step(s, Step::Install(variants))).unwrap();
+    one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::Install(variants))).unwrap();
     assert!(s.prj.symbol(&key).is_some());
     let (_, again) = card();
     no_step(&mut s, |s| insert_center_step(s, Step::Install(again))).unwrap();
 
     let mut s = session();
-    let Ok(Done::Symbol(Some((symbol, pins)))) = one_step(&mut s, |s| insert_center_step(s, Step::PartSymbol(Box::new(part.clone()), None))) else { panic!("the symbol of the part") };
+    let Ok(Done::Symbol(Some((symbol, pins)))) = one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::PartSymbol(Box::new(part.clone()), None))) else { panic!("the symbol of the part") };
     assert_eq!(symbol, key);
     assert_eq!(pins, ["GND", "1"]);
     let Ok(Done::Symbol(Some((again, _)))) = no_step(&mut s, |s| insert_center_step(s, Step::PartSymbol(Box::new(part), None))) else { panic!("the symbol is there") };
@@ -219,17 +192,17 @@ fn taking_the_definitions_over_after_the_question_is_one_step_with_the_page() {
     let mut s = session_with(AcceptProperties::Ask);
     let m = with_definition(page_macro(&s));
     assert!(matches!(no_step(&mut s, |s| insert_center_step(s, Step::Macro(0, m.clone(), BTreeMap::new()))), Ok(Done::Missing(_))));
-    let done = one_step(&mut s, |s| insert_center_step(s, Step::InsertPage(0, m.clone(), BTreeMap::new(), true))).unwrap();
+    let done = one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::InsertPage(0, m.clone(), BTreeMap::new(), true))).unwrap();
     assert!(matches!(done, Done::Page(1)));
     assert_eq!(definitions(&s), 1);
     // The answer no leaves them out.
     let mut s = session_with(AcceptProperties::Ask);
-    one_step(&mut s, |s| insert_center_step(s, Step::InsertPage(0, m, BTreeMap::new(), false))).unwrap();
+    one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::InsertPage(0, m, BTreeMap::new(), false))).unwrap();
     assert_eq!(definitions(&s), 0);
     // A window macro: the definitions alone are one step.
     let mut s = session_with(AcceptProperties::Ask);
     let w = with_definition(window_macro(&s));
-    one_step(&mut s, |s| insert_center_step(s, Step::TakeProperties(w))).unwrap();
+    one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::TakeProperties(w))).unwrap();
     assert_eq!(definitions(&s), 1);
 }
 
@@ -239,7 +212,7 @@ fn a_part_whose_symbol_the_project_has_needs_no_step() {
     let mut s = session();
     assert_eq!(ema::part_symbol_ready(&s.prj, &part, None), ema::Ready::NeedsInstall);
     assert_eq!(ema::part_symbol_ready(&s.prj, &Part::default(), None), ema::Ready::Symbol(None));
-    let Ok(Done::Symbol(Some(found))) = one_step(&mut s, |s| insert_center_step(s, Step::PartSymbol(Box::new(part.clone()), None))) else { panic!("installed") };
+    let Ok(Done::Symbol(Some(found))) = one_step_of_any_name(&mut s, |s| insert_center_step(s, Step::PartSymbol(Box::new(part.clone()), None))) else { panic!("installed") };
     assert_eq!(ema::part_symbol_ready(&s.prj, &part, None), ema::Ready::Symbol(Some(found)));
     drop(variants);
 }

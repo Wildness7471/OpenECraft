@@ -1,13 +1,7 @@
 use super::*;
+use super::super::tests::opened_demo;
 // uses of the module
 use super::super::test_steps::project;
-
-fn app() -> (egui::Context, App) {
-    let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.replace_project(openecraft_core::sample::demo_project(), None);
-    (ctx, app)
-}
 
 fn draw(ctx: &egui::Context, app: &mut App, events: Vec<egui::Event>, f: impl FnMut(&mut App, &mut egui::Ui)) {
     let mut f = f;
@@ -40,7 +34,7 @@ fn all_views(app: &mut App, ui: &mut egui::Ui) {
 
 #[test]
 fn drawing_the_layout_views_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
     let before = project(&app.session);
     // The pointer moves over the views: frames that may edit, compared with a fresh copy.
@@ -55,7 +49,7 @@ fn drawing_the_layout_views_writes_nothing() {
 #[test]
 fn a_frame_without_input_neither_copies_nor_compares_the_project() {
     use openecraft_core::engine::stats;
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     draw(&ctx, &mut app, Vec::new(), all_views);
     stats::reset();
     for _ in 0..3 {
@@ -102,7 +96,7 @@ fn a_frame_without_input_neither_copies_nor_compares_the_project() {
 #[test]
 fn a_click_in_an_open_popup_outside_the_views_compares_them() {
     use openecraft_core::engine::stats;
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     draw(&ctx, &mut app, Vec::new(), all_views);
     let at = egui::pos2(1250., 300.);
     let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
@@ -121,7 +115,7 @@ fn a_click_in_an_open_popup_outside_the_views_compares_them() {
 #[test]
 fn what_the_ribbon_asks_of_a_route_is_an_edit_with_the_pointer_outside_the_view() {
     use openecraft_core::model::routing3d::{ControlPoint, RouteControl};
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let mut prj = openecraft_core::sample::demo_project();
     let point = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [100.0, 100.0, 50.0], ..Default::default() };
     let id = prj.new_id();
@@ -138,7 +132,7 @@ fn what_the_ribbon_asks_of_a_route_is_an_edit_with_the_pointer_outside_the_view(
 
 #[test]
 fn a_change_of_a_view_stays_open_and_is_one_step_when_the_gesture_ends() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     let before = project(&app.session);
     let rev = app.session.history.rev;
     let rooms = before.layout.enclosures.len();
@@ -162,7 +156,7 @@ fn a_change_of_a_view_stays_open_and_is_one_step_when_the_gesture_ends() {
 
 #[test]
 fn a_refused_change_on_the_copy_changes_nothing() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     let (before, rev, writes) = (project(&app.session), app.session.history.rev, app.session.prj.writes());
     let error = super::super::open_copy(&mut app.session, |prj| {
         prj.layout.enclosures.clear();
@@ -177,7 +171,7 @@ fn a_refused_change_on_the_copy_changes_nothing() {
 /// an edit still goes in.
 #[test]
 fn a_nan_in_the_project_is_no_change_and_edits_still_go_in() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     let mut prj = openecraft_core::sample::demo_project();
     prj.parts.push(openecraft_core::parts::Part { number: "NAN.WIDTH".into(), width: f32::NAN, ..Default::default() });
     app.replace_project(prj, None);

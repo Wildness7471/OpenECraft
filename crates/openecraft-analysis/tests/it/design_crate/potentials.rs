@@ -8,7 +8,7 @@ use openecraft_core::model::potentials::{PotentialDef, PotentialKind, Preset, Wi
 use openecraft_core::geom::p;
 use openecraft_core::analysis::Analysis;
 
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
+pub(crate) fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     let def = prj.symbol(key).unwrap();
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst {
@@ -22,19 +22,19 @@ fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
     });
 }
 
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
+pub(crate) fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), ..Default::default() });
     id
 }
 
-fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
+pub(crate) fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
     prj.pages[0].wires.iter_mut().find(|w| w.id == id).unwrap()
 }
 
 /// `name` potential at (100, 100) with a wire down to a terminal -X1:1 and a wire
 /// from the terminal on to (100, 140); returns (wire to the terminal, wire behind it).
-fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
+pub(crate) fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
     sym(prj, key, 100.0, 96.0, "", name);
     let w1 = wire(prj, 100.0, 100.0, 100.0, 116.0);
     sym(prj, "term", 100.0, 120.0, "-X1", "1");

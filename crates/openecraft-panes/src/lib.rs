@@ -24,3 +24,5 @@ pub mod autosave;
 pub mod parts_folders;
 pub mod browser_projects;
 pub mod shutdown;
+#[cfg(any(test, feature = "test-support"))]
+pub mod test_steps;

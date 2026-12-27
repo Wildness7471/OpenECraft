@@ -34,7 +34,7 @@ fn cross_references_name_the_document_kind_of_the_target_page() {
 }
 
 /// Four interruption points named `A` on two pages, and a coil on page 2.
-fn project() -> Project {
+pub(crate) fn project() -> Project {
     let mut prj = Project::default();
     let id = prj.new_id();
     prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));

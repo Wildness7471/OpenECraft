@@ -1,4 +1,5 @@
 use super::*;
+use super::super::test_steps::project;
 // uses of the module
 use crate::session::Session;
 use openecraft_core::tables::TableKind;
@@ -111,10 +112,6 @@ fn a_refused_cell_or_a_row_that_is_gone_changes_nothing_and_makes_no_step() {
     let rows = openecraft_core::tables::rows_in(&session.prj, &session.analysis.netlist, &session.analysis.open, TableKind::Devices, &units);
     assert_eq!(tables_step(&mut session, TableKind::Devices, &units, Step::Replace { rows, column: 2, find: "no such text".into(), replace: "x".into() }).unwrap().0, 0);
     assert_eq!((snapshot(&session), session.history.rev, session.prj.writes()), (before, rev, writes));
-}
-
-fn project(session: &Session) -> Project {
-    Project::clone(&session.prj)
 }
 
 /// The CSV of the device table of the demo with the description of -K1 changed.

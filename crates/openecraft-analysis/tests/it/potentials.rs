@@ -1,42 +1,8 @@
 use openecraft_core::potentials::*;
-use openecraft_core::geom::p;
 use openecraft_core::issue::Severity;
 
 use openecraft_core::model::*;
-
-fn sym(prj: &mut Project, key: &str, x: f32, y: f32, tag: &str, label: &str) {
-    let def = prj.symbol(key).unwrap();
-    let id = prj.new_id();
-    prj.pages[0].symbols.push(SymbolInst {
-        id,
-        sym: key.into(),
-        pos: p(x, y),
-        tag: tag.into(),
-        label: label.into(),
-        pins: def.pins.iter().map(|x| x.label.to_string()).collect(),
-        ..Default::default()
-    });
-}
-
-fn wire(prj: &mut Project, x1: f32, y1: f32, x2: f32, y2: f32) -> u64 {
-    let id = prj.new_id();
-    prj.pages[0].wires.push(Wire { id, a: p(x1, y1), b: p(x2, y2), ..Default::default() });
-    id
-}
-
-fn wire_mut(prj: &mut Project, id: u64) -> &mut Wire {
-    prj.pages[0].wires.iter_mut().find(|w| w.id == id).unwrap()
-}
-
-/// `name` potential at (100, 100) with a wire down to a terminal -X1:1 and a wire
-/// from the terminal on to (100, 140); returns (wire to the terminal, wire behind it).
-fn feed(prj: &mut Project, key: &str, name: &str) -> (u64, u64) {
-    sym(prj, key, 100.0, 96.0, "", name);
-    let w1 = wire(prj, 100.0, 100.0, 100.0, 116.0);
-    sym(prj, "term", 100.0, 120.0, "-X1", "1");
-    let w2 = wire(prj, 100.0, 124.0, 100.0, 140.0);
-    (w1, w2)
-}
+use crate::design_crate::potentials::{feed, sym, wire, wire_mut};
 
 fn messages(prj: &Project) -> Vec<(Severity, String)> {
     openecraft_analysis::checked_analysis(prj).issues.into_iter().map(|i| (i.severity, i.message())).collect()

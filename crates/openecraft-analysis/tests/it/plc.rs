@@ -2,24 +2,7 @@ use openecraft_core::plc::*;
 use openecraft_core::sample::demo_project;
 
 use openecraft_core::model::*;
-use openecraft_core::netlist::Netlist;
-
-fn nl(prj: &Project) -> Netlist {
-    Netlist::build(prj, true)
-}
-
-/// Places `key` like a click in the editor: on `card`, or on a new card.
-fn place(prj: &mut Project, key: &str, card: Option<&str>) -> SymbolInst {
-    let mut ctx = openecraft_core::ops::PlaceCtx::default();
-    if let Some(card) = card {
-        ctx.last_plc.insert(key.into(), card.into());
-    }
-    let def = prj.symbol(key).unwrap();
-    let x = 40.0 + 20.0 * prj.pages[0].symbols.len() as f32;
-    let s = openecraft_core::ops::new_symbol(prj, 0, &ctx, &def, openecraft_core::geom::p(x, 100.0), 0, false);
-    prj.pages[0].symbols.push(s.clone());
-    s
-}
+use crate::design_crate::plc::{nl, place};
 
 #[test]
 fn addresses_used_on_two_cards_are_reported() {

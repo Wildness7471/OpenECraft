@@ -1,15 +1,9 @@
 use super::*;
+use super::super::tests::opened_demo;
 // uses of the module
 use openecraft_i18n::tr;
 use super::super::App;
 use openecraft_core::rules::{self, RuleSet};
-
-fn app() -> (egui::Context, App) {
-    let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.replace_project(openecraft_core::sample::demo_project(), None);
-    (ctx, app)
-}
 
 fn act(app: &mut App, a: Action) {
     electrical_action(&mut app.session, &mut app.electrical_ui, a);
@@ -26,7 +20,7 @@ fn draw(ctx: &egui::Context, app: &mut App, tab: Tab) {
 
 #[test]
 fn the_pane_writes_one_undo_step_per_action() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     let start = app.session.prj.electrical.clone();
     // Typing over several frames: the edit stays open until the commit.
     for v in [401.0, 402.0] {
@@ -72,7 +66,7 @@ fn the_pane_writes_one_undo_step_per_action() {
 
 #[test]
 fn an_action_on_a_missing_item_writes_nothing() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     let rev = app.session.history.rev;
     for a in [Action::RemoveCoordination(99), Action::RemoveSafety(99), Action::AddSubsystem(99), Action::RemoveSubsystem(99, 0), Action::RemoveRuleSet(99), Action::RuleSetActive(99, false), Action::AddCheck(99), Action::RemoveCheck(99, 0), Action::AddCondition(99, 0), Action::RemoveCondition(99, 0, 0)] {
         act(&mut app, a);
@@ -82,7 +76,7 @@ fn an_action_on_a_missing_item_writes_nothing() {
 
 #[test]
 fn switching_a_rule_set_is_a_named_step_like_a_library() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     act(&mut app, Action::AddRuleSet);
     assert!(app.session.prj.electrical.rule_sets[0].active);
     act(&mut app, Action::RuleSetActive(0, false));
@@ -94,7 +88,7 @@ fn switching_a_rule_set_is_a_named_step_like_a_library() {
 
 #[test]
 fn imported_rule_sets_are_one_step_and_replace_those_of_their_name() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     act(&mut app, Action::AddRuleSet);
     let before = app.session.prj.electrical.clone();
     let name = before.rule_sets[0].name.clone();
@@ -109,7 +103,7 @@ fn imported_rule_sets_are_one_step_and_replace_those_of_their_name() {
 
 #[test]
 fn the_pane_works_with_the_plugin_switched_off() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     app.plugins.set_enabled("electrical", false);
     act(&mut app, Action::AddSafety);
     assert_eq!(app.session.prj.electrical.safety.len(), 1);
@@ -117,7 +111,7 @@ fn the_pane_works_with_the_plugin_switched_off() {
 
 #[test]
 fn showing_the_pane_writes_nothing() {
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     act(&mut app, Action::AddSafety);
     act(&mut app, Action::AddCoordination);
     act(&mut app, Action::AddRuleSet);
@@ -149,7 +143,7 @@ fn a_limit_switched_off_stays_while_shown() {
 #[test]
 fn undo_from_the_ribbon_drops_an_open_edit_of_a_fresh_project() {
     use crate::commands::Cmd;
-    let (ctx, mut app) = app();
+    let (ctx, mut app) = opened_demo();
     assert!(!app.session.history.can_undo());
     let start = app.session.prj.electrical.clone();
     let mut el = start.clone();
@@ -169,7 +163,7 @@ fn undo_from_the_ribbon_drops_an_open_edit_of_a_fresh_project() {
 
 #[test]
 fn a_rule_set_added_after_a_removal_gets_a_name_of_its_own_and_the_others_keep_their_ids() {
-    let (_, mut app) = app();
+    let (_, mut app) = opened_demo();
     let n = app.session.prj.electrical.rule_sets.len();
     act(&mut app, Action::AddRuleSet);
     act(&mut app, Action::AddRuleSet);

@@ -21,7 +21,7 @@ use std::collections::{BTreeSet, BinaryHeap, HashMap};
 
 /// A three pole main contact with a wire up from each upper and down from each lower
 /// connection point.
-fn contact_with_wires() -> (Project, u64) {
+pub(crate) fn contact_with_wires() -> (Project, u64) {
     let mut prj = Project::default();
     let id = sym(&mut prj, "main3", p(100.0, 100.0));
     let symbols = prj.symbol_table();
@@ -33,13 +33,13 @@ fn contact_with_wires() -> (Project, u64) {
     (prj, id)
 }
 
-fn symbol_pins(prj: &Project, symbols: &Symbols, id: u64) -> Vec<P> {
+pub(crate) fn symbol_pins(prj: &Project, symbols: &Symbols, id: u64) -> Vec<P> {
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
     let def = symbols.get(&s.sym).unwrap();
     (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect()
 }
 
-fn all_attached(prj: &Project, id: u64) -> bool {
+pub(crate) fn all_attached(prj: &Project, id: u64) -> bool {
     symbol_pins(prj, &prj.symbol_table(), id).iter().all(|q| prj.pages[0].wires.iter().any(|w| w.a.same(*q) || w.b.same(*q)))
 }
 
@@ -148,7 +148,7 @@ fn explicit_imported_port_directions_drive_new_automatic_wires_after_reopen() {
     }
 }
 
-fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
+pub(crate) fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
     let id = prj.new_id();
     prj.pages[0].symbols.push(SymbolInst { id, sym: key.into(), pos, ..Default::default() });
     id
@@ -285,7 +285,7 @@ fn junctions_are_not_merged() {
     assert_eq!(merge_collinear(&Symbols::default(), &mut page), 0);
 }
 
-fn wire(prj: &mut Project, a: P, b: P) -> u64 {
+pub(crate) fn wire(prj: &mut Project, a: P, b: P) -> u64 {
     let id = prj.new_id();
     prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
     id

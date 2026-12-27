@@ -3,6 +3,7 @@ use openecraft_core::sample::demo_project;
 
 use openecraft_core::model::*;
 use openecraft_core::netlist::{pin_designation, Netlist};
+use crate::design_crate::strips::{blocks, on_levels, stacked};
 
 fn jumper(prj: &mut Project, number: u32, labels: &[&str]) {
     for l in labels {
@@ -19,44 +20,6 @@ fn two_levels(levels: u8) -> Project {
     let p = prj.parts.iter_mut().find(|p| p.number == "GEN.TB-2.5").unwrap();
     p.tech_data.push_str(&format!("\nLevels: {levels}"));
     prj
-}
-
-/// -X1:1 three times: levels 1, 2 and 3 of one block, the levels set on the symbols.
-fn stacked() -> Project {
-    let mut prj = demo_project();
-    let first = terminals(&prj, "-X1")[0].clone();
-    for (dx, level) in [(200.0, 2), (240.0, 3)] {
-        let id = prj.new_id();
-        let mut sym = prj.pages[first.page].symbols[first.sym].clone();
-        sym.id = id;
-        sym.pos.x += dx;
-        sym.level = Some(level);
-        prj.pages[first.page].symbols.push(sym);
-    }
-    prj
-}
-
-/// Gives the symbol of terminal `label` of -X1 the level `level` and adds copies of it
-/// on the levels `more`.
-fn on_levels(prj: &mut Project, label: &str, level: Option<u8>, more: &[u8]) {
-    let t = terminals(prj, "-X1").into_iter().find(|t| t.label == label).unwrap();
-    prj.pages[t.page].symbols[t.sym].level = level;
-    for (k, &l) in more.iter().enumerate() {
-        let id = prj.new_id();
-        let mut sym = prj.pages[t.page].symbols[t.sym].clone();
-        sym.id = id;
-        sym.pos.x += 200.0 + 40.0 * k as f32;
-        sym.level = Some(l).filter(|l| *l > 1);
-        prj.pages[t.page].symbols.push(sym);
-    }
-}
-
-fn blocks(prj: &Project) -> Vec<Vec<String>> {
-    strip_layout(prj, "-X1")
-        .iter()
-        .filter(|e| matches!(e.kind, ElementKind::Terminal(_)))
-        .map(|e| e.designations().into_iter().map(String::from).collect())
-        .collect()
 }
 
 #[test]
