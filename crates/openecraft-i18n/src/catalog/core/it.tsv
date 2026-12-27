@@ -2965,6 +2965,7 @@ yellow	giallo
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: le forature di {} e {} su {} sono troppo vicine ({} mm di nervatura, almeno {} mm)
 {}: designation '{}' used more than once	{}: designazione '{}' usata più volte
 {}: device tag without device name	{}: sigla dispositivo senza nome dispositivo
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: disegnato come dispositivo di protezione, ma nessuno dei suoi articoli lo è con una corrente nominale, i calcoli di protezione lo escludono
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: il dispersore {} non ha muri da seguire: l'edificio non ha locali né tetti
 {}: earth rod {} stands inside the walls of the building	{}: il picchetto {} è all'interno dei muri dell'edificio
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: la corrente di guasto {} A in {} non provoca l'interruzione entro {} s (richiesti {} A)
@@ -3071,6 +3072,8 @@ yellow	giallo
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: la protezione contro i fulmini non ha muri da seguire: l'edificio non ha locali né tetti
 {}: the module {} of PV array {} has no electrical data	{}: il modulo {} del campo fotovoltaico {} non ha dati elettrici
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: le coppie attraversate dalla corrente non corrispondono ai punti di connessione della sua definizione di funzione, i calcoli si fermano lì
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: la corrente nominale \"{}\" impostata per il dispositivo non è un numero maggiore di 0, i calcoli usano quella del suo articolo
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: la potenza nominale \"{}\" impostata per il dispositivo non è un numero maggiore di 0, i calcoli usano quella del suo articolo
 {}: the representation type {} is not active in this project	{}: il tipo di rappresentazione {} non è attivo in questo progetto
 {}: the station has no port {}	{}: la stazione non ha la porta {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: le stringhe del campo fotovoltaico {} collegano {} moduli, il campo ne ha {}

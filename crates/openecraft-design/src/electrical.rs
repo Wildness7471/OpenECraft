@@ -225,6 +225,7 @@ pub fn feeds(prj: &Project, nl: &Netlist) -> Vec<Feed> {
 
 /// The protective devices fed from the mains with their circuits, in schematic order.
 pub fn circuits(prj: &Project, nl: &Netlist) -> Vec<Circuit> {
+    let _symbols = crate::ratings::keep_symbols(prj);
     let (mut kept, mut protections) = (Vec::new(), Vec::new());
     for f in gather(prj, nl) {
         if let Some(p) = crate::protection::of_device(prj, &f.device) {

@@ -2961,6 +2961,7 @@ yellow	жёлтый
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: вырезы {} и {} на {} расположены слишком близко (перемычка {} мм, требуется не менее {} мм)
 {}: designation '{}' used more than once	{}: обозначение '{}' используется более одного раза
 {}: device tag without device name	{}: обозначение устройства без имени устройства
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: изображено как защитное устройство, но ни одно из его изделий не является таким с номинальным током, расчёты защиты его пропускают
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: у заземлителя {} нет стен, вдоль которых он проходит: у здания нет помещений и крыш
 {}: earth rod {} stands inside the walls of the building	{}: вертикальный заземлитель {} стоит внутри стен здания
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: ток замыкания {} A на {} не отключается в течение {} s (требуется {} A)
@@ -3067,6 +3068,8 @@ yellow	жёлтый
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: у молниезащиты нет стен, вдоль которых она проходит: у здания нет помещений и крыш
 {}: the module {} of PV array {} has no electrical data	{}: у модуля {} фотоэлектрического поля {} нет электрических данных
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: пары, через которые проходит ток, не соответствуют точкам подключения его определения функции, расчёты останавливаются там
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номинальный ток \"{}\", заданный для устройства, не является числом больше 0, расчёты берут ток его изделия
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: номинальная мощность \"{}\", заданная для устройства, не является числом больше 0, расчёты берут мощность его изделия
 {}: the representation type {} is not active in this project	{}: тип представления {} не активен в этом проекте
 {}: the station has no port {}	{}: у станции нет порта {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: цепочки фотоэлектрического поля {} соединяют {} модулей, в поле {}

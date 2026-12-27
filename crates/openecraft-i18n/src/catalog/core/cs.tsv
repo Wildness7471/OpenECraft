@@ -2962,6 +2962,7 @@ yellow	žlutá
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: výřezy {} a {} na {} jsou příliš blízko ({} mm můstek, alespoň {} mm)
 {}: designation '{}' used more than once	{}: označení '{}' použito vícekrát
 {}: device tag without device name	{}: označení přístroje bez názvu přístroje
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: nakresleno jako ochranný přístroj, ale žádný z jeho artiklů jím není se jmenovitým proudem, výpočty ochrany jej vynechávají
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: zemnič {} nemá zdi, podél kterých by vedl: budova nemá místnosti ani střechy
 {}: earth rod {} stands inside the walls of the building	{}: tyčový zemnič {} stojí uvnitř zdí budovy
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: poruchový proud {} A na {} neodpojí do {} s (potřeba {} A)
@@ -3068,6 +3069,8 @@ yellow	žlutá
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: ochrana před bleskem nemá zdi, podél kterých by vedla: budova nemá místnosti ani střechy
 {}: the module {} of PV array {} has no electrical data	{}: modul {} FV pole {} nemá elektrická data
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: páry, kterými prochází proud, neodpovídají přípojným bodům jeho definice funkce, výpočty tam končí
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý proud \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou proud jeho artiklu
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: jmenovitý výkon \"{}\" nastavený u přístroje není číslo větší než 0, výpočty berou výkon jeho artiklu
 {}: the representation type {} is not active in this project	{}: typ zobrazení {} není v tomto projektu aktivní
 {}: the station has no port {}	{}: stanice nemá port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: stringy FV pole {} spojují {} modulů, pole má {}

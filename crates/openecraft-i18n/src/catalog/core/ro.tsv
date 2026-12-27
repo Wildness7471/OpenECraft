@@ -2962,6 +2962,7 @@ yellow	galben
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: decupajele {} și {} pe {} sunt prea apropiate (punte de material de {} mm, cel puțin {} mm)
 {}: designation '{}' used more than once	{}: denumirea '{}' este folosită de mai multe ori
 {}: device tag without device name	{}: identificator de dispozitiv fără nume de dispozitiv
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: desenat ca aparat de protecție, dar niciunul dintre articolele sale nu este unul cu un curent nominal, calculele de protecție îl omit
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: priza de pământ {} nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: earth rod {} stands inside the walls of the building	{}: electrodul vertical {} stă în interiorul pereților clădirii
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: curentul de defect {} A la {} nu deconectează în {} s (necesită {} A)
@@ -3068,6 +3069,8 @@ yellow	galben
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: protecția contra trăsnetului nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: the module {} of PV array {} has no electrical data	{}: modulul {} al câmpului fotovoltaic {} nu are date electrice
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: perechile prin care trece curentul nu se potrivesc cu punctele de conexiune ale definiției sale de funcție, calculele se opresc acolo
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: curentul nominal \"{}\" setat pentru aparat nu este un număr mai mare decât 0, calculele îl iau pe cel al articolului
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: puterea nominală \"{}\" setată pentru aparat nu este un număr mai mare decât 0, calculele o iau pe cea a articolului
 {}: the representation type {} is not active in this project	{}: tipul de reprezentare {} nu este activ în acest proiect
 {}: the station has no port {}	{}: stația nu are portul {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: șirurile câmpului fotovoltaic {} conectează {} module, câmpul are {}

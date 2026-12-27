@@ -2963,6 +2963,7 @@ yellow	gul
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: udskæringer for {} og {} på {} er for tæt på hinanden ({} mm materiale, mindst {} mm)
 {}: designation '{}' used more than once	{}: Betegnelsen '{}' bruges mere end én gang
 {}: device tag without device name	{}: enhedsmærkning uden enhedsnavn
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: Tegnet som beskyttelsesapparat, men ingen af dets artikler er et med en mærkestrøm, beskyttelsesberegningerne udelader det
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: jordelektrode {} har ingen vægge at løbe langs: bygningen har ingen rum eller tage
 {}: earth rod {} stands inside the walls of the building	{}: jordspyd {} står inden for bygningens vægge
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: Fejlstrømmen {} A ved {} udkobler ikke inden for {} s (kræver {} A)
@@ -3069,6 +3070,8 @@ yellow	gul
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: lynbeskyttelsen har ingen vægge at løbe langs: bygningen har ingen rum eller tage
 {}: the module {} of PV array {} has no electrical data	{}: modulet {} i solcelleanlæg {} har ingen elektriske data
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: parrene, som strømmen løber igennem, passer ikke til tilslutningspunkterne i dens funktionsdefinition, beregningerne stopper der
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: Mærkestrømmen \"{}\" angivet for apparatet er ikke et tal over 0, beregningerne bruger artiklens
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: Mærkeeffekten \"{}\" angivet for apparatet er ikke et tal over 0, beregningerne bruger artiklens
 {}: the representation type {} is not active in this project	{}: repræsentationstypen {} er ikke aktiv i dette projekt
 {}: the station has no port {}	{}: Stationen har ingen port {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: strengene i solcelleanlæg {} forbinder {} moduler, anlægget har {}

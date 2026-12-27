@@ -2848,6 +2848,7 @@ yellow	黄
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{0}: {3} 上の {1} と {2} の切り欠きが近すぎます (残し幅 {4} mm、最小 {5} mm)
 {}: designation '{}' used more than once	{}: 名称 '{}' が複数回使用されています
 {}: device tag without device name	{}: デバイス名のないデバイスタグ
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: 保護機器として描かれていますが、定格電流のある保護機器の部品がないため、保護の計算に含まれません
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}：接地極 {} には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: earth rod {} stands inside the walls of the building	{}：接地棒 {} は建物の壁の内側にあります
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}: {1} での故障電流 {2} A では {3} s 以内に遮断されません ({4} A が必要)
@@ -2949,6 +2950,8 @@ yellow	黄
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}：雷保護には沿うべき壁がありません。建物に部屋も屋根もありません
 {}: the module {} of PV array {} has no electrical data	{0}：PVアレイ {2} のモジュール {1} には電気データがありません
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: 電流が通過するペアが機能定義の接続ポイントに合わないため、計算はそこで止まります
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 機器に設定された定格電流 \"{}\" は 0 より大きい数値ではありません。計算では部品の値を使用します
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: 機器に設定された定格電力 \"{}\" は 0 より大きい数値ではありません。計算では部品の値を使用します
 {}: the representation type {} is not active in this project	{}: 表現タイプ {} はこのプロジェクトで有効になっていません
 {}: the station has no port {}	{}: ステーションにポート {} がありません
 {}: the strings of PV array {} connect {} modules, the array has {}	{}：PVアレイ {} のストリングは {} 枚のモジュールを接続していますが、アレイには {} 枚です

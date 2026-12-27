@@ -3796,6 +3796,7 @@ yellow	keltainen
 {}: device box extends or shows a device that is not placed	{}: laitelaatikko laajentaa tai näyttää laitteen, jota ei ole sijoitettu
 {}: device box shows connection point '{}' that the device does not have	{}: laitelaatikko näyttää liitäntäpisteen '{}', jota laitteella ei ole
 {}: device tag without device name	{}: laitetunnus ilman laitteen nimeä
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: piirretty suojalaitteeksi, mutta mikään sen osista ei ole suojalaite, jolla on nimellisvirta, suojauslaskelmat jättävät sen pois
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: maadoituselektrodilla {} ei ole seiniä, joita seurata: rakennuksessa ei ole huoneita eikä kattoja
 {}: earth rod {} stands inside the walls of the building	{}: maadoitussauva {} on rakennuksen seinien sisäpuolella
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: vikavirta {} A kohdassa {} ei katkaise {} sekunnin kuluessa (tarvitaan {} A)
@@ -3934,6 +3935,8 @@ yellow	keltainen
 {}: the module {} of PV array {} has no electrical data	{0}: aurinkopaneelikentän {2} moduulilla {1} ei ole sähkötietoja
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: parit, joiden läpi virta kulkee, eivät sovi sen funktiomäärittelyn liitäntäpisteisiin, laskelmat päättyvät siihen
 {}: the rated conditional short-circuit current holds with a short-circuit protective device, but none is at or upstream of the incoming terminals	{}: ehdollinen mitoitusoikosulkuvirta pätee oikosulkusuojalaitteen kanssa, mutta syöttöliittimissä tai niitä ennen ei ole sellaista
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: laitteelle asetettu nimellisvirta \"{}\" ei ole lukua 0 suurempi luku, laskelmat käyttävät sen osan arvoa
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: laitteelle asetettu nimellisteho \"{}\" ei ole lukua 0 suurempi luku, laskelmat käyttävät sen osan arvoa
 {}: the representation type {} is not active in this project	{}: esitystyyppi {} ei ole käytössä tässä projektissa
 {}: the station has no port {}	{}: asemalla ei ole porttia {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: aurinkopaneelikentän {} paneeliketjut kytkevät {} moduulia, kentässä on {}

@@ -2966,6 +2966,7 @@ yellow	geel
 {}: cutouts of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: uitsparingen van {} en {} op {} liggen te dicht bij elkaar ({} mm brug, minimaal {} mm)
 {}: designation '{}' used more than once	{}: benaming '{}' meer dan eens gebruikt
 {}: device tag without device name	{}: apparaataanduiding zonder apparaatnaam
+{}: drawn as a protective device, but none of its parts is one with a rated current, the protection calculations leave it out	{}: getekend als beveiligingsapparaat, maar geen van zijn artikelen is er een met een nominale stroom, de beveiligingsberekeningen laten het weg
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: aardelektrode {} heeft geen muren om langs te lopen: het gebouw heeft geen ruimten of daken
 {}: earth rod {} stands inside the walls of the building	{}: aardpen {} staat binnen de muren van het gebouw
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: foutstroom {} A bij {} schakelt niet binnen {} s uit (vereist {} A)
@@ -3072,6 +3073,8 @@ yellow	geel
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: de bliksembeveiliging heeft geen muren om langs te lopen: het gebouw heeft geen ruimten of daken
 {}: the module {} of PV array {} has no electrical data	{}: de module {} van PV-veld {} heeft geen elektrische gegevens
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: de paren waar de stroom doorheen gaat passen niet bij de aansluitpunten van zijn functiedefinitie, de berekeningen stoppen daar
+{}: the rated current \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: de voor het apparaat ingestelde nominale stroom \"{}\" is geen getal boven 0, de berekeningen nemen die van het artikel
+{}: the rated power \"{}\" set for the device is no number above 0, the calculations take that of its part	{}: het voor het apparaat ingestelde nominale vermogen \"{}\" is geen getal boven 0, de berekeningen nemen dat van het artikel
 {}: the representation type {} is not active in this project	{}: het weergavetype {} is niet actief in dit project
 {}: the station has no port {}	{}: het station heeft geen poort {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: de strings van PV-veld {} verbinden {} modules, het veld heeft er {}

@@ -1639,7 +1639,7 @@ pub(crate) fn device_pages(prj: &Project, only: Option<&str>) -> Vec<usize> {
 }
 
 /// The symbols of a device in the order of the project, without further placements of its functions.
-pub(crate) fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
+pub fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolInst> {
     if let Some(mut places) = kept_symbols(prj, |k| k.places.get(tag).cloned().unwrap_or_default()) {
         places.sort_unstable();
         return places.into_iter().map(|(pi, i)| &prj.pages[pi].symbols[i]).collect();
