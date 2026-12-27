@@ -601,6 +601,8 @@ fn content_that_does_not_reach_its_file_is_kept_under_a_name_people_find() {
         let error = save_with(&file, b"new", |_, _| Err(ErrorKind::PermissionDenied.into()), rename_held).unwrap_err().to_string();
         assert!(error.contains(&format!("Plant.oec.unsaved-copy-{n}")), "{error}");
     }
+    // Windows lets nobody read a locked file.
+    drop(held);
     assert_eq!(std::fs::read(&file).unwrap(), b"old");
     let copies = unsaved_copies(&file);
     assert_eq!(copies, [dir.join("Plant.oec.unsaved-copy-1"), dir.join("Plant.oec.unsaved-copy-2")]);
@@ -612,7 +614,6 @@ fn content_that_does_not_reach_its_file_is_kept_under_a_name_people_find() {
         let mode = std::fs::metadata(&file).unwrap().permissions().mode();
         assert_eq!(std::fs::metadata(&copies[0]).unwrap().permissions().mode() & 0o777, 0o600 | mode & 0o070);
     }
-    drop(held);
     _ = std::fs::remove_dir_all(dir);
 }
 
