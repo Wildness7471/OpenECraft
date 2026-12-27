@@ -83,6 +83,11 @@ system gave both, then by name, tag, designation and number. Objects that cannot
 are listed as ambiguous, not as added or removed. The check findings are still recognized by the
 ids: between such projects `verify_incoming` lists almost all of them as new.
 
+A project can keep comparison schemes of its own, as library items that a standard can hold too:
+`set_comparison_scheme` sets for each kind of object the matching keys (formats, tried in order)
+and the properties compared, or removes a scheme; `list_comparison_schemes` lists those that can
+be named in `scheme`.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in

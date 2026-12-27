@@ -187,8 +187,8 @@ impl Project {
     /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
     /// labeling scheme, a report definition, a check scheme, a view definition, a revision style, an
     /// import scheme, an export profile and a numbering scheme of the revision index by its name; a
-    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 28] {
+    /// segment definition by its key, a stored script by its name, a numbering scheme by the kind it numbers, a comparison scheme by its name.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 29] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -222,6 +222,7 @@ impl Project {
             ("segment_definition", names(&self.preplanning.definitions, |d| &d.key)),
             ("script", names(&self.scripts, |s| &s.name)),
             ("numbering_scheme", names(&self.numbering_schemes, |s| &s.kind)),
+            ("comparison_scheme", names(&self.comparison_schemes, |s| &s.name)),
         ]
     }
 
@@ -264,7 +265,7 @@ impl Project {
     /// derived ID; a check scheme's item has the scheme's own ID.
     /// The items of the standards other than General get and keep theirs alike (`Standards::ids`).
     pub fn sync_library_ids(&mut self, before: &Project) {
-        let borrowed = |keys: [(&'static str, Vec<&str>); 28]| keys.map(|(kind, keys)| (kind, keys.iter().map(|key| Cow::Owned(key.to_string())).collect())).to_vec();
+        let borrowed = |keys: [(&'static str, Vec<&str>); crate::model::standards::KINDS.len()]| keys.map(|(kind, keys)| (kind, keys.iter().map(|key| Cow::Owned(key.to_string())).collect())).to_vec();
         // The ID of every item by standard, kind and key, and whether it is the one derived from that key.
         let mut found: Vec<Found> = Vec::new();
         // A check scheme holds its ID (#1126): its library item has that one.

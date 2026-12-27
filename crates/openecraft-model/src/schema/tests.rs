@@ -220,6 +220,37 @@ fn rename_follows_into_the_formats_of_view_definitions() {
 }
 
 #[test]
+fn rename_follows_into_the_comparison_schemes() {
+    use crate::model::comparison::{Compared, ComparisonScheme, KindRule, MatchKey};
+    let mut prj = project();
+    define(&mut prj, user("user.asset_code", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.asset_code").unwrap().id;
+    let key = |format: &str| MatchKey { format: format.into(), within: false };
+    let device = KindRule {
+        kind: Compared::Device,
+        keys: vec![key("device.tag"), key("\"user.asset_code \" & user.asset_code"), key("asset_code & device.tag")],
+        properties: vec!["device.tag".into(), "user.asset_code".into(), "user.asset_code[2]".into(), "user.asset_code_other".into()],
+        added_removed: true,
+    };
+    let scheme = ComparisonScheme { name: "assets".into(), kinds: vec![ComparisonScheme::standard().kinds[0].clone(), device], settings: true };
+    prj.comparison_schemes = vec![ComparisonScheme::standard(), scheme.clone()];
+    // The same scheme in two standards, one that no list names.
+    prj.standards.order = vec!["acme".into()];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.entry(standard.into()).or_default().comparison_scheme = vec![scheme.clone()];
+    }
+    rename(&mut prj, id, "user.asset_no").unwrap();
+    assert_eq!(prj.comparison_schemes[0], ComparisonScheme::standard());
+    let renamed = &prj.comparison_schemes[1];
+    assert_eq!(renamed.kinds[0], scheme.kinds[0]);
+    assert_eq!(renamed.kinds[1].keys, [key("device.tag"), key("\"user.asset_code \" & user.asset_no"), key("asset_no & device.tag")]);
+    assert_eq!(renamed.kinds[1].properties, ["device.tag", "user.asset_no", "user.asset_no[2]", "user.asset_code_other"]);
+    for standard in ["acme", "other"] {
+        assert_eq!(&prj.standards.libraries[standard].comparison_scheme[0], renamed, "{standard}");
+    }
+}
+
+#[test]
 fn rename_follows_into_the_set_of_a_report_definition_and_the_formats_at_its_elements() {
     use crate::model::forms::{ReportColumn, ReportDef, ReportRoot};
     let mut prj = project();

@@ -79,6 +79,7 @@ pub fn rest(prj: &Project) -> Project {
     r.sections.clear();
     r.scripts.clear();
     r.numbering_schemes.clear();
+    r.comparison_schemes.clear();
     r.collected_files.clear();
     r.forms = Default::default();
     r.report_blocks.clear();

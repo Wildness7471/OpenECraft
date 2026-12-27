@@ -101,7 +101,7 @@ pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
 /// Gives a user defined property a new key. Its id stays and so do its values and
 /// the property texts placed on pages; the formats of block properties and report
 /// and view definitions that read it name it anew, as do the property arrangements, title blocks,
-/// plot frames and page templates of the project and of all its standards. Returns the number of values moved.
+/// plot frames, page templates and comparison schemes of the project and of all its standards. Returns the number of values moved.
 pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, String> {
     let Some(old) = Schema::of(prj).by_id(id).filter(|d| !d.builtin).map(|d| d.key.clone()) else {
         return Err(tr_fmt!("No user defined property {}", id.0));
@@ -180,6 +180,13 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
             Defined::Report(0, r) => prj.forms.report_defs[r].formats_mut().nth(i),
             Defined::Report(shelf, r) => prj.standards.libraries.values_mut().nth(shelf - 1).and_then(|l| l.report_definition[r].formats_mut().nth(i)),
             Defined::View(v) => prj.forms.view_defs[v].formats_mut().nth(i),
+            Defined::Scheme(shelf, s, rule) => {
+                let schemes = match shelf {
+                    0 => Some(&mut prj.comparison_schemes),
+                    _ => prj.standards.libraries.values_mut().nth(shelf - 1).map(|l| &mut l.comparison_scheme),
+                };
+                schemes.map(|all| &mut all[s].kinds[rule].keys[i].format)
+            }
         };
         if let Some(f) = format {
             *f = text;
@@ -271,6 +278,12 @@ fn rename_in_items(prj: &mut Project, names: NewKey) {
         content.regions.iter_mut().for_each(|r| _ = rekeyed(&mut r.values));
         content.texts.iter_mut().for_each(|x| refilled(&mut x.text));
     }
+    let comparisons = prj.comparison_schemes.iter_mut().chain(libraries.values_mut().flat_map(|l| l.comparison_scheme.iter_mut()));
+    for p in comparisons.flat_map(|s| s.kinds.iter_mut()).flat_map(|r| r.properties.iter_mut()) {
+        if let Some(k) = moved(p) {
+            *p = k;
+        }
+    }
 }
 
 /// `text` with the property of every placeholder `{prop:key}` that `named` gives another name; none when nothing
@@ -299,24 +312,31 @@ fn with_placeholders(text: &str, named: &dyn Fn(&str) -> Option<String>) -> Opti
     changed.then_some(out)
 }
 
-/// A report definition of the project or of one of its standards, or a view definition of the project, by its index.
+/// A report definition of the project or of one of its standards, a view definition of the project, or a rule of a
+/// comparison scheme of the project or of one of its standards, by its index.
 #[derive(Clone, Copy)]
 enum Defined {
     /// Of which of [`Project::shelves`] (0: General), and which of its definitions.
     Report(usize, usize),
     View(usize),
+    /// Of which shelf, which of its comparison schemes and which rule of it.
+    Scheme(usize, usize, usize),
 }
 
 impl Defined {
-    fn root(self, prj: &Project) -> &crate::model::forms::ReportRoot {
+    /// The classes its formats read.
+    fn classes(self, prj: &Project) -> Vec<ObjectClass> {
+        use crate::block_format::{classes_of, root_classes};
+        let shelf = |n: usize| prj.shelves().nth(n).expect("a shelf of the project");
         match self {
-            Defined::Report(shelf, r) => &prj.shelves().nth(shelf).expect("a shelf of the project").report_definition[r].root,
-            Defined::View(v) => &prj.forms.view_defs[v].root,
+            Defined::Report(n, r) => root_classes(&shelf(n).report_definition[r].root),
+            Defined::View(v) => root_classes(&prj.forms.view_defs[v].root),
+            Defined::Scheme(n, s, rule) => classes_of(&PropDef { class: shelf(n).comparison_scheme[s].kinds[rule].kind.class(), ..Default::default() }),
         }
     }
 }
 
-/// The formats of the report definitions, those of the standards too, and the view definitions that read the property `id`: the definition, the index
+/// The formats of the report definitions and the comparison schemes, those of the standards too, and of the view definitions that read the property `id`: the definition, the index
 /// of the format in it, the place its text begins in the format bound ([`ReportDef::at_object`]), and a property
 /// of the name of the definition that has this format.
 ///
@@ -325,9 +345,14 @@ fn report_formats(prj: &Project, id: PropId) -> Vec<(Defined, usize, usize, Prop
     let defs = prj.shelves().enumerate().flat_map(|(shelf, s)| s.report_definition.iter().enumerate().map(move |(r, def)| (Defined::Report(shelf, r), def)));
     let reports = defs.map(|(at, def)| (at, &def.name, def.formats().enumerate().map(|(i, text)| def.at_object(i, text)).collect::<Vec<_>>()));
     let views = prj.forms.view_defs.iter().enumerate().map(|(v, def)| (Defined::View(v), &def.name, def.formats().map(|text| (text.clone(), 0)).collect()));
+    let schemes = prj.shelves().enumerate().flat_map(|(shelf, s)| s.comparison_scheme.iter().enumerate().map(move |(i, scheme)| (shelf, i, scheme)));
+    let keys = schemes.flat_map(|(shelf, i, scheme)| {
+        let rules = scheme.kinds.iter().enumerate();
+        rules.map(move |(r, rule)| (Defined::Scheme(shelf, i, r), &scheme.name, rule.keys.iter().map(|k| (k.format.clone(), 0)).collect::<Vec<_>>()))
+    });
     let mut out = Vec::new();
-    for (r, name, formats) in reports.chain(views) {
-        let classes = crate::block_format::root_classes(r.root(prj));
+    for (r, name, formats) in reports.chain(views).chain(keys) {
+        let classes = r.classes(prj);
         for (i, (text, start)) in formats.into_iter().enumerate() {
             let d = PropDef { key: name.clone(), ..Default::default() };
             // A text that does not parse reads nothing.
@@ -352,7 +377,7 @@ fn report_texts(prj: &Project, formats: &[(Defined, usize, usize, PropDef)], id:
         after.text[start..after.text.len() - crate::model::forms::ReportDef::AFTER.len()].to_string()
     };
     let renamed = |r: Defined, d: &PropDef| {
-        let classes = crate::block_format::root_classes(r.root(prj));
+        let classes = r.classes(prj);
         crate::block_format::renamed_in(prj, &classes, d, id, old, new_key)
     };
     formats.iter().map(|(r, i, start, d)| renamed(*r, d).map(|f| (*r, *i, own_text(*start, d, f)))).collect()

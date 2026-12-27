@@ -148,6 +148,7 @@ fn a_scheme_that_cannot_hold_is_refused() {
     let mut twice = by(&["page.name"]);
     twice.kinds.push(twice.kinds[0].clone());
     refused(twice);
+    assert!(refused(by(&["page.name", "page.nmae"])).contains("page.nmae"));
     let mut unknown = by(&["page.name"]);
     unknown.kinds[0].properties.push("page.nothing_like_it".into());
     assert!(refused(unknown).contains("page.nothing_like_it"));

@@ -89,6 +89,11 @@ objetos que no se pueden distinguir figuran como ambiguos, no como añadidos o e
 hallazgos de las comprobaciones se siguen reconociendo por los ID: entre proyectos así,
 `verify_incoming` da casi todos como nuevos.
 
+Un proyecto puede guardar esquemas de comparación propios, elementos de biblioteca que también
+puede contener una norma: `set_comparison_scheme` fija para cada tipo de objeto las claves de
+emparejamiento (formatos, probados en orden) y las propiedades comparadas, o elimina un esquema;
+`list_comparison_schemes` lista los que puede nombrar `scheme`.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en

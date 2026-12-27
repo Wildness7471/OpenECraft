@@ -98,6 +98,7 @@ fn with_every_kind() -> Project {
     with_segment_definitions(&mut prj);
     prj.scripts.push(stored_script());
     prj.numbering_schemes.push(numbering_scheme());
+    prj.comparison_schemes.push(comparison_scheme());
     prj.normalize();
     prj.sync_library_ids(&Project::default());
     prj
@@ -198,6 +199,12 @@ fn stored_script() -> crate::model::scripts::Script {
 fn numbering_scheme() -> crate::model::numbering_schemes::ItemScheme {
     use crate::model::numbering_schemes::{ItemScheme, Segment};
     ItemScheme { kind: "symbol".into(), segments: vec![Segment { key: "plant".into(), name: "Plant".into(), step: 10 }, Segment { key: "symbol".into(), ..Segment::default() }] }
+}
+
+/// The kind of folder layout 30 (roadmap 2.25).
+fn comparison_scheme() -> crate::model::comparison::ComparisonScheme {
+    use crate::model::comparison::ComparisonScheme;
+    ComparisonScheme { name: "Retrofit".into(), ..ComparisonScheme::standard() }
 }
 
 /// Gives `prj` two segment definitions, the kind of folder layout 24 (roadmap 2.28), one nesting the other.
@@ -1019,6 +1026,7 @@ fn the_files_of_layout_19_hold_the_import_schemes_and_export_profiles_in_the_int
     without.library_ids.remove("segment_definition");
     without.library_ids.remove("script");
     without.library_ids.remove("numbering_scheme");
+    without.library_ids.remove("comparison_scheme");
     assert!(read == without);
     // The next save moves them into files of their own, with the IDs derived from their names.
     let mut new = storage::split(&read).unwrap();
@@ -1141,6 +1149,7 @@ fn the_files_of_layout_10_hold_the_labeling_schemes_in_the_marking_settings() {
     without.library_ids.remove("segment_definition");
     without.library_ids.remove("script");
     without.library_ids.remove("numbering_scheme");
+    without.library_ids.remove("comparison_scheme");
     assert!(read == without);
     let mut new = storage::split(&read).unwrap();
     extract(&mut new).unwrap();
@@ -1768,12 +1777,28 @@ fn a_numbering_scheme_is_a_file_of_its_own_that_leaves_the_index() {
     assert_eq!((&read.numbering_schemes, &read.library_ids["numbering_scheme"]), (&prj.numbering_schemes, &prj.library_ids["numbering_scheme"]));
 }
 
-/// A project without a scheme names the kind nowhere in its files.
 #[test]
-fn a_project_without_a_numbering_scheme_writes_none() {
+fn a_comparison_scheme_is_a_file_of_its_own_that_leaves_the_index() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let envelope: Envelope = serde_json::from_slice(&files[&item_path("comparison_scheme", "Retrofit")]).unwrap();
+    assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("comparison_scheme", "Retrofit"));
+    assert!(!String::from_utf8_lossy(&files[INDEX]).contains("Retrofit"));
+    let mut back: Files = files.iter().filter(|(p, _)| !is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    restore(&mut back, &library_of(&files)).unwrap();
+    let read = storage::join(&back).unwrap().0;
+    assert_eq!((&read.comparison_schemes, &read.library_ids["comparison_scheme"]), (&prj.comparison_schemes, &prj.library_ids["comparison_scheme"]));
+}
+
+/// A project without a scheme names its kind nowhere in its files.
+#[test]
+fn a_project_without_a_numbering_or_comparison_scheme_writes_none() {
     let mut files = storage::split(&crate::sample::demo_project()).unwrap();
     extract(&mut files).unwrap();
-    assert!(files.iter().all(|(path, content)| !path.contains("numbering_scheme") && !String::from_utf8_lossy(content).contains("numbering_schemes")));
+    for kind in ["numbering_scheme", "comparison_scheme"] {
+        assert!(files.iter().all(|(path, content)| !path.contains(kind) && !String::from_utf8_lossy(content).contains(&format!("{kind}s"))), "{kind}");
+    }
 }
 
 #[test]

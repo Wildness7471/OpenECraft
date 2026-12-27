@@ -1,7 +1,7 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
 //! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
-//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`) are the items of General;
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`, `numbering_schemes`, `comparison_schemes`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -21,6 +21,7 @@ use super::forms::{Form, ReportDef, ReportForm, ReportScheme};
 use super::frame::PlotFrame;
 use super::graphics::PlotTable;
 use super::integration::{ExportProfile, ImportScheme};
+use super::comparison::ComparisonScheme;
 use super::numbering_schemes::ItemScheme;
 use super::marking;
 use super::properties::ReplacementTable;
@@ -46,7 +47,7 @@ pub const GENERAL: &str = "general";
 pub const ONE: &str = "project";
 
 /// The kinds of library items, as `Project::library_keys` and the library files name them.
-pub const KINDS: [&str; 28] = [
+pub const KINDS: [&str; 29] = [
     "part",
     "symbol",
     "title_block",
@@ -75,6 +76,7 @@ pub const KINDS: [&str; 28] = [
     "segment_definition",
     "script",
     "numbering_scheme",
+    "comparison_scheme",
 ];
 
 /// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
@@ -376,6 +378,12 @@ impl Item for ItemScheme {
     }
 }
 
+impl Item for ComparisonScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
 /// The key of the scheme `name` of a report: the reports have names of their own.
 pub fn scheme_key(report: ReportId, name: &str) -> String {
     format!("{}/{name}", report.as_str())
@@ -641,6 +649,7 @@ held_kinds! {
     "import_scheme" import_scheme: Vec<ImportScheme> = |p| &p.integration.import_schemes;
     "export_profile" export_profile: Vec<ExportProfile> = |p| &p.integration.export_profiles;
     "numbering_scheme" numbering_scheme: Vec<ItemScheme> = |p| &p.numbering_schemes;
+    "comparison_scheme" comparison_scheme: Vec<ComparisonScheme> = |p| &p.comparison_schemes;
     "property_scheme" property_scheme: Vec<PropertyScheme> = |p| &p.property_db.schemes;
     "check_scheme" check_scheme: Vec<CheckScheme> = |p| &p.check_settings.schemes;
     "revision_style" revision_style: Vec<RevisionStyle> = |p| &p.revision_marking.styles;
@@ -756,6 +765,7 @@ impl Project {
             "import_scheme" => tr_fmt!("The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "export_profile" => tr_fmt!("The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "numbering_scheme" => tr_fmt!("The numbering scheme of the kind {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "comparison_scheme" => tr_fmt!("The comparison scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "property_scheme" => tr_fmt!("The property arrangement {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "check_scheme" => tr_fmt!("The check scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "revision_style" => tr_fmt!("The revision style {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
@@ -1013,6 +1023,11 @@ impl Project {
     /// none.
     pub fn library_numbering_scheme(&self, kind: &str) -> Option<&ItemScheme> {
         self.resolve_with("numbering_scheme", kind, |s| s.numbering_scheme.iter().find(|x| x.kind == kind)).filter(|s| s.is_valid())
+    }
+
+    /// The comparison scheme `name` of the project's standards.
+    pub fn library_comparison_scheme(&self, name: &str) -> Option<&ComparisonScheme> {
+        self.resolve_with("comparison_scheme", name, |s| s.comparison_scheme.iter().find(|x| x.name == name))
     }
 
     /// The import scheme `name` of the project's standards.

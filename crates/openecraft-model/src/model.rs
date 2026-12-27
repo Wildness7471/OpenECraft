@@ -318,6 +318,10 @@ pub struct Project {
     /// shipped scheme (`openecraft_core::item_numbers::schemes`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub numbering_schemes: Vec<numbering_schemes::ItemScheme>,
+    /// The comparison schemes of the project (roadmap 2.25), beside the shipped one
+    /// (`openecraft_core::compare::matching::scheme`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub comparison_schemes: Vec<comparison::ComparisonScheme>,
     /// The files collected from the links of the project (roadmap 3.23), each name once: a link `document:<name>`
     /// means the one of that name (`openecraft_core::collected_files`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -444,7 +448,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, scripts, numbering_schemes, comparison_schemes, collected_files, record_kinds, records, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -487,6 +491,7 @@ impl Project {
             page_types: page_types.clone(),
             scripts: scripts.clone(),
             numbering_schemes: numbering_schemes.clone(),
+            comparison_schemes: comparison_schemes.clone(),
             collected_files: collected_files.clone(),
             record_kinds: record_kinds.clone(),
             records: records.clone(),
@@ -571,6 +576,7 @@ impl Default for Project {
             page_types: Vec::new(),
             scripts: Vec::new(),
             numbering_schemes: Vec::new(),
+            comparison_schemes: Vec::new(),
             collected_files: Vec::new(),
             record_kinds: Default::default(),
             records: Default::default(),

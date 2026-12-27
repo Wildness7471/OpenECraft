@@ -11,8 +11,8 @@ use openecraft_core::{maintenance, options, subproject, unused_items, verify};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use openecraft_core::compare::changes::{changes, Kind as ChangeKind, ObjectChange};
-use openecraft_core::compare::matching::{matched, Matched};
-use openecraft_core::model::comparison::ComparisonScheme;
+use openecraft_core::compare::matching::{self, matched, Matched};
+use openecraft_core::model::comparison::{self, ComparisonScheme};
 use std::sync::Arc;
 
 pub struct Management;
@@ -77,6 +77,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("scheme", Kind::Str, tr_const!("Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)")),
         ],
         run: |c, a| compare_projects(c.project(), a),
+    },
+    CtxSpec {
+        name: "list_comparison_schemes",
+        help: tr_const!("Lists the comparison schemes compare_projects and verify_incoming can take: those of the project and of its standards and the shipped one, with the matching keys and compared properties of each kind of object and the standard the scheme comes from (general: the project's own, null: shipped)"),
+        params: &[],
+        run: |c, _| Ok(comparison_schemes(c.project())),
+    },
+    CtxSpec {
+        name: "set_comparison_scheme",
+        help: tr_const!("Adds or replaces a comparison scheme of the project, a library item: how the objects of two projects without a common history pair and what is compared; with remove it removes the scheme of the name. A scheme named standard goes before the shipped one"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Name of the scheme")),
+            optional("kinds", Kind::List, tr_const!("The kinds of object compared: objects with kind (page, device, function, cable or part), keys (matching keys tried in order: objects with format, and within to pair only inside the paired page or device), properties (the keys of the properties compared) and added_removed (whether an object only one project has counts, default true); left out: those of the scheme it replaces, else of the shipped one")),
+            optional("settings", Kind::Bool, tr_const!("Compare the project settings too (default: as in the scheme it replaces, else true)")),
+            optional("remove", Kind::Bool, tr_const!("Remove the scheme instead")),
+        ],
+        run: |c, a| c.beside_pages().edit(|p| set_comparison_scheme(p, a)),
     },
     CtxSpec {
         name: "revision_changes",
@@ -330,10 +347,51 @@ fn list_json(prj: &Project, other: &Project, changes: &[ObjectChange], common_id
 /// The changes from `other` to `prj` by the comparison scheme the arguments name; `None` without one.
 fn by_scheme(prj: &Project, other: &Project, a: &Args) -> Result<Option<Matched>, String> {
     let Some(name) = a.str("scheme").map(str::trim).filter(|s| !s.is_empty()) else { return Ok(None) };
-    if name != openecraft_core::model::comparison::STANDARD {
-        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No comparison scheme {}", name)));
+    let scheme = matching::scheme(prj, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No comparison scheme {}", name)))?;
+    matched(other, prj, &scheme).map(Some)
+}
+
+/// A comparison scheme with the standard it comes from; none: it is the shipped one.
+fn scheme_json(prj: &Project, scheme: &ComparisonScheme) -> Value {
+    let mut out = json!(scheme);
+    out["standard"] = json!(prj.library_comparison_scheme(&scheme.name).and_then(|_| prj.resolve(comparison::KIND, &scheme.name)).map(|r| r.standard));
+    out
+}
+
+fn comparison_schemes(prj: &Project) -> Value {
+    let mut schemes: Vec<Value> = prj.resolved_items(comparison::KIND, |s| s.comparison_scheme).into_iter().map(|s| scheme_json(prj, s)).collect();
+    if prj.library_comparison_scheme(comparison::STANDARD).is_none() {
+        schemes.insert(0, scheme_json(prj, &ComparisonScheme::standard()));
     }
-    matched(other, prj, &ComparisonScheme::standard()).map(Some)
+    json!({ "schemes": schemes })
+}
+
+fn set_comparison_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let name = a.req("name").trim();
+    if name.is_empty() {
+        return Err(tr("A comparison scheme needs a name").to_string());
+    }
+    prj.refuse_shadowed(comparison::KIND, name)?;
+    let at = prj.comparison_schemes.iter().position(|s| s.name == name);
+    if a.flag("remove") {
+        let i = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no comparison scheme {}", name)))?;
+        prj.comparison_schemes.remove(i);
+        prj.drop_general_pin(comparison::KIND, name);
+    } else {
+        let mut scheme = ComparisonScheme { name: name.to_string(), ..at.map_or_else(ComparisonScheme::standard, |i| prj.comparison_schemes[i].clone()) };
+        if let Some(kinds) = a.value("kinds").filter(|v| !v.is_null()) {
+            scheme.kinds = serde_json::from_value(kinds.clone()).map_err(|e| tr_fmt!("Kinds of the comparison scheme: {}", e))?;
+        }
+        if a.value("settings").is_some_and(|v| !v.is_null()) {
+            scheme.settings = a.flag("settings");
+        }
+        matching::check_scheme(prj, &scheme)?;
+        match at {
+            Some(i) => prj.comparison_schemes[i] = scheme,
+            None => prj.comparison_schemes.push(scheme),
+        }
+    }
+    Ok(comparison_schemes(prj))
 }
 
 /// Adds what only a comparison by a scheme tells: how many objects it paired and the keys it could not pair by.

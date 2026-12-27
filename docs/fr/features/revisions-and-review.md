@@ -94,6 +94,11 @@ Les objets impossibles à distinguer sont listés comme ambigus, et non comme aj
 Les constats des contrôles restent reconnus par les identifiants : entre de tels projets,
 `verify_incoming` les donne presque tous comme nouveaux.
 
+Un projet peut garder ses propres schémas de comparaison, des éléments de bibliothèque qu'une
+norme peut contenir aussi : `set_comparison_scheme` fixe pour chaque type d'objet les clés
+d'association (des formats, essayés dans l'ordre) et les propriétés comparées, ou supprime un
+schéma ; `list_comparison_schemes` liste ceux que `scheme` peut nommer.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en
