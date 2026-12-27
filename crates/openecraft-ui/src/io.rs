@@ -451,7 +451,7 @@ impl<K> FileIo<K> {
         else {
             return Ok(None);
         };
-        std::fs::write(&path, content).map_err(|e| e.to_string())?;
+        openecraft_base::fsys::save_file(&path, content).map_err(|e| e.to_string())?;
         Ok(Some(path.display().to_string()))
     }
 
@@ -506,7 +506,7 @@ impl<K> FileIo<K> {
     pub fn save_to(&self, path: &str, content: &str) -> Result<(), String> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            std::fs::write(path, content).map_err(|e| e.to_string())
+            openecraft_base::fsys::save_file(path.as_ref(), content.as_bytes()).map_err(|e| e.to_string())
         }
         #[cfg(target_arch = "wasm32")]
         {

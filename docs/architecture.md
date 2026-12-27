@@ -313,8 +313,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    files; it saves every committed change, only the files that changed, and packs the
    folder as an `.oecz` archive of version 16, versions 1 to 15 still read; the files of
    a commit take their places as one step of the save journal `store/fold`
-   (`.save/fold.json`, flushed before the renames, finished by the next open; a full save
-   is not journaled across files yet, unlike the split project's `.oecp-save`);
+   (`.save/fold.json`, flushed before the renames, finished by the next open), as do those of a
+   full save over a folder; only a new folder gets its files one by one, the manifest last;
    there is no database store: the files are the project, ADR 0015; `store/journal` is the
    writer of the operation journal, roadmap 3.26: a thread appends every transaction as a
    line of `engine::journal` to `journal/<client>-<date>-<session>.jsonl`, with its own
