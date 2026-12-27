@@ -1,24 +1,12 @@
-#![allow(unused_imports)]
-use openecraft_core::netlist::queries::*;
 // uses of the parents
 use openecraft_core::netlist::*;
-use openecraft_core::netlist::paths::LocalRoutes;
 use openecraft_core::netlist::queries::NetQueries;
-use openecraft_core::netlist::landing::landings;
 use openecraft_core::geom::P;
-use openecraft_core::device_boxes;
 use openecraft_core::model::{Page, PageKind, Project, SymbolInst};
-use openecraft_core::symbols::{Func, SymbolDef};
-use std::collections::{HashMap, HashSet};
-use std::hash::Hash;
-use std::sync::Arc;
+use openecraft_core::symbols::Func;
+use std::collections::HashSet;
 // uses of the module
-use openecraft_core::netlist::*;
-
 use openecraft_core::changes::ChangeSet;
-
-use openecraft_query::{Db, Durability, Error, Query};
-
 use openecraft_core::geom::p;
 
 /// What the queries give for `prj`.

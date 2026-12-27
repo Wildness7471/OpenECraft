@@ -1,12 +1,7 @@
-#![allow(unused_imports)]
 use openecraft_core::wirenum::*;
 // uses of the module
 use openecraft_core::model::*;
-
-use openecraft_core::netlist::{Net, Netlist, PinRef};
-
-use std::borrow::Cow;
-
+use openecraft_core::netlist::{Net, Netlist};
 use std::collections::{HashMap, HashSet};
 use openecraft_core::sample::demo_project;
 use openecraft_core::symbols::{Func};

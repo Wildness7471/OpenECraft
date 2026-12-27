@@ -1,16 +1,6 @@
-#![allow(unused_imports)]
 use openecraft_core::index::*;
 // uses of the module
-use openecraft_core::geom::P;
-
-use openecraft_core::model::{natural_cmp, DeviceBoxRole, InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
-
-use openecraft_core::structure;
-
-use openecraft_core::symbols::Func;
-
-use std::collections::{BTreeMap, HashMap};
-
+use openecraft_core::model::{InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
 use openecraft_core::index::query::IndexDb;
 use openecraft_core::geom::p;
 use openecraft_core::model::{Page, SymbolInst};

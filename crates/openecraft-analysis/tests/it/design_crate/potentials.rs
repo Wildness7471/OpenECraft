@@ -1,9 +1,7 @@
-#![allow(unused_imports)]
 use openecraft_core::potentials::*;
 // uses of the module
-use openecraft_i18n::{tr_const, tr_fmt};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{Net, Netlist};
+use openecraft_core::netlist::Netlist;
 use openecraft_core::model::potentials::{PotentialDef, PotentialKind, Preset, WireDefaults};
 use openecraft_core::geom::p;
 use openecraft_core::analysis::Analysis;
