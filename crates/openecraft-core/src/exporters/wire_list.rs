@@ -9,7 +9,7 @@ use openecraft_i18n::{tr_const, tr_fmt};
 /// Wire list for production (wire processing machines): one row per connection
 /// with wire number, ends, colour, cross-section, the routed length if the devices
 /// are placed in the panel layout, end treatment of both ends (stripping length,
-/// ferrule or terminal, see [`crate::production::end_at`]) and
+/// ferrule or terminal, see [`crate::production::Ends::end`]) and
 /// cable core. Panel wires come first, sorted by cross-section, colour and length
 /// (machine batches).
 pub fn production_wire_list(prj: &Project, an: &Analysis) -> Table {

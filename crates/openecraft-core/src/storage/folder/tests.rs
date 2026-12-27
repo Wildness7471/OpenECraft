@@ -593,6 +593,12 @@ fn picked_folder(prefix: &str, prj: &Project) -> Vec<(String, Vec<u8>)> {
     split(prj).unwrap().into_iter().map(|(name, content)| (if name == INDEX { format!("{prefix}plant.oecp") } else { format!("{prefix}{name}") }, content)).collect()
 }
 
+/// Opens a picked folder as the web editor does.
+fn open_picked(index: &str, files: Vec<(String, Vec<u8>)>) -> Result<Project, String> {
+    use crate::store::{MemoryStore, ProjectStore};
+    Ok(MemoryStore::of_files(read_picked(index, files)?.1).load()?.project)
+}
+
 #[test]
 fn a_picked_folder_opens_its_split_project() {
     let prj = with_document();
@@ -600,7 +606,7 @@ fn a_picked_folder_opens_its_split_project() {
     files.push(("plant/readme.md".into(), b"notes".to_vec()));
     files.push(("plant/.git/x/y.oecp".into(), b"{}".to_vec()));
     files.push(("plant/backup/plant.oecp".into(), b"{}".to_vec()));
-    let (opened, _) = open_picked("plant.oecp", files.clone()).unwrap();
+    let opened = open_picked("plant.oecp", files.clone()).unwrap();
     assert_eq!(opened.pages.len(), prj.pages.len());
     assert_eq!(opened.to_json(), prj.to_json());
 
@@ -613,7 +619,7 @@ fn a_picked_folder_opens_its_split_project() {
     // The project picked as a file is the one opened, else any at the top.
     let mut two = picked_folder("all/a/", &prj);
     two.extend(picked_folder("all/b/", &demo_project()).into_iter().map(|(path, content)| (path.replace("plant.oecp", "other.oecp"), content)));
-    assert_eq!(open_picked("other.oecp", two.clone()).unwrap().0.pages.len(), demo_project().pages.len());
+    assert_eq!(open_picked("other.oecp", two.clone()).unwrap().pages.len(), demo_project().pages.len());
     let err = open_picked("third.oecp", two).unwrap_err();
     assert!(err.contains("several"), "{err}");
     let err = open_picked("plant.oecp", vec![("docs/readme.md".into(), Vec::new())]).unwrap_err();

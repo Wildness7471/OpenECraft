@@ -686,7 +686,7 @@ fn an_option_condition_with_a_configurator_option_the_target_lacks_is_dropped_an
     let r = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
     assert_eq!(to.model_options.get("Heater").unwrap().condition, "");
     assert_eq!(r.unconditioned, ["Heater"]);
-    assert!(options::apply_conditions(&mut to).is_ok(), "the target's conditions still switch");
+    assert!(options::by_conditions(&to).is_ok(), "the target's conditions still switch");
     // Every name known and the condition holding: it is kept.
     to.configuration.options[0].value = "big".into();
     to.configuration.options.push(ConfigOption { name: "HEAT".into(), value: "yes".into(), ..Default::default() });

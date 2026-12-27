@@ -89,9 +89,10 @@ fn options_follow_configurator_conditions() {
     define(&mut prj, "Heater", "", "HEATER=yes").unwrap();
     let page = prj.pages[1].id;
     assign(&mut prj, "Heater", &[page]).unwrap();
-    assert!(apply_conditions(&mut prj).unwrap().is_empty());
+    assert!(by_conditions(&prj).unwrap().is_empty());
     prj.configuration.options[0].value = "no".into();
-    assert_eq!(apply_conditions(&mut prj).unwrap(), vec![("Heater".to_string(), false)]);
+    assert_eq!(by_conditions(&prj).unwrap(), vec![("Heater".to_string(), false)]);
+    set_active(&mut prj, "Heater", false).unwrap();
     assert_eq!(prj.pages.len(), 1);
     assert_eq!(page_count(&prj, prj.model_options.get("Heater").unwrap()), 1);
     let text = prj.to_json();

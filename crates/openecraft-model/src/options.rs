@@ -654,16 +654,6 @@ pub fn by_conditions(prj: &Project) -> Result<Vec<(String, bool)>, String> {
     Ok(wanted.into_iter().filter(|(name, active)| prj.model_options.get(name).is_some_and(|o| o.active != *active)).collect())
 }
 
-/// Sets the options with a condition by the configurator options. Returns the
-/// options switched with their new state.
-pub fn apply_conditions(prj: &mut Project) -> Result<Vec<(String, bool)>, String> {
-    let wanted = by_conditions(prj)?;
-    for (name, active) in &wanted {
-        set_active(prj, name, *active)?;
-    }
-    Ok(wanted)
-}
-
 /// The id is a page or an item on a page.
 pub fn in_pages(prj: &Project, id: u64) -> bool {
     prj.pages.iter().any(|p| p.id == id || item_ids(p).contains(&id))

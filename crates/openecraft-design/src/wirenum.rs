@@ -290,12 +290,8 @@ pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
 }
 
 /// Different numbers of one connection (e.g. after joining two): those of its points
-/// placed by hand, else those of its points placed for a number, and of its wires.
-pub fn numbers_of(prj: &Project, net: &Net) -> Vec<String> {
-    numbers_in(prj, &crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0)), net)
-}
-
-/// [`numbers_of`] with the definition points of `index` (built once for many).
+/// placed by hand, else those of its points placed for a number, and of its wires. `index`
+/// has the definition points (built once for many).
 #[allow(deprecated)]
 pub fn numbers_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> Vec<String> {
     let points = crate::model::connection::definition_points_of(index, &net.wires);

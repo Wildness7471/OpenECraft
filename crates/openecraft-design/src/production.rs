@@ -1269,17 +1269,6 @@ fn chosen_for<'a>(prj: &'a Project, at: &str, to: &str) -> Option<&'a WireTermin
         })
 }
 
-/// End treatment of the end `at` of the wire of `cross_section` from `at` to `to`: as
-/// chosen ([`termination_of`]), otherwise ferrules or the bare conductor as the layout
-/// sets; without the other wires at `at` (twin ferrules are not paired, see [`Ends`]).
-pub fn end_at(prj: &Project, at: &str, to: &str, cross_section: &str) -> Option<EndTreatment> {
-    let code = prj.layout.ferrule_code;
-    match termination_of(prj, at, to) {
-        Some(kind) => treatment(cross_section, kind, code).map(|e| e.for_opening(0.0, chosen_for(prj, at, to))),
-        None => end_treatment(cross_section, prj.layout.ferrules, code),
-    }
-}
-
 /// Chooses the termination of the wire ends at `at` (a connection point or a device),
 /// only of the wire to `to` where it is given; `None` goes back to the layout setting.
 pub fn set_termination(prj: &mut Project, at: &str, to: &str, kind: Option<Termination>) {

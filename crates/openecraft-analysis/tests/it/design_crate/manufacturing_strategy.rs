@@ -83,7 +83,7 @@ fn limits_of_the_machine() {
     m.tools.retain(|t| t.kind != ToolKind::Mill);
     let p = plan(&prj, 0, Face::Door, &m, &Strategy::default());
     assert_eq!(p.count("manual"), 3);
-    assert_eq!(p.machined(), 0);
+    assert!(p.ops.iter().all(|o| o.tool.is_none()));
     // Working area, thickness and three openings.
     assert_eq!(p.problems.len(), 5, "{:?}", p.problems);
     assert!(!plan(&prj, 0, Face::Plate, &machine("busbar_cnc"), &Strategy::default()).problems.is_empty());

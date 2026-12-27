@@ -63,12 +63,6 @@ pub fn fluid_devices_of<'a>(prj: &'a Project, tag: &str) -> Vec<&'a str> {
     prj.fluid.links.iter().filter(|(_, v)| v.iter().any(|t| t == tag)).map(|(k, _)| k.as_str()).collect()
 }
 
-/// Cross references shown at the main function of `tag` on page `page_i`: the linked
-/// devices of the other discipline with their location, e.g. `-MB1 /3.4`.
-pub fn cross_refs(prj: &Project, idx: &Index, page_i: usize, tag: &str) -> Vec<(String, Option<usize>)> {
-    crate::references::fluid(prj, idx, page_i, tag)
-}
-
 /// Group a fluid device belongs to.
 pub fn group_of<'a>(prj: &'a Project, tag: &str) -> Option<&'a DeviceGroup> {
     prj.fluid.groups.iter().find(|g| g.members.iter().any(|m| m == tag))

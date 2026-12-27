@@ -372,20 +372,6 @@ fn read_cells_limited(bytes: &[u8], limit: usize) -> Result<Vec<Sheet<Cell>>, St
     Ok(out)
 }
 
-/// The rows of a workbook's first sheet as CSV text (`;` separated, like the CSV
-/// exports), so every CSV import also takes `.xlsx` files.
-pub fn first_sheet_csv(bytes: &[u8]) -> Result<String, String> {
-    let sheets = read(bytes)?;
-    let (_, rows) = sheets.into_iter().next().ok_or_else(|| tr("The workbook has no sheet").to_string())?;
-    let esc = |s: &str| if s.contains([';', '"', '\n']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s.to_string() };
-    let mut out = String::new();
-    for r in rows {
-        out.push_str(&r.iter().map(|c| esc(c)).collect::<Vec<_>>().join(";"));
-        out.push('\n');
-    }
-    Ok(out)
-}
-
 /// A CSV text (`;` separated, first row header) as rows for [`write`].
 pub fn rows_of_csv(text: &str) -> Vec<Vec<String>> {
     openecraft_parts::parse_csv(text.trim_start_matches('\u{feff}'))

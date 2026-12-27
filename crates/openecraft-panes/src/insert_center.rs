@@ -335,11 +335,6 @@ impl InsertCenter {
         self.query.split_whitespace().all(|w| crate::commands::wildcard_match(w, &all) || number.as_deref().is_some_and(|n| number_word(w, n)))
     }
 
-    /// Whether every word of the search matches the item number ([`number_word`]).
-    pub fn matches_number(&self, number: &ItemNumber) -> bool {
-        !self.query.trim().is_empty() && self.matches_entry(&[], Some(number))
-    }
-
     /// The favorites, then the recent entries, as entries (unknown keys skipped).
     pub fn favorites(&self) -> Vec<Entry> {
         self.favorites.iter().filter_map(|k| Entry::from_key(k)).collect()

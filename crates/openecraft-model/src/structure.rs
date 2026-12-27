@@ -668,15 +668,9 @@ pub fn scope(page: &Page, q: Pt) -> Dt {
     Here::at(page, q).scope
 }
 
-/// The innermost structure box or region at `q` that gives a structure identifier: the one a
-/// device whose main function lies at `q` belongs to.
-pub fn innermost_giver(page: &Page, q: Pt) -> Option<Giver> {
-    givers_at(page, q).into_iter().find(|(_, dt)| !dt.structure().is_empty()).map(|(g, _)| g)
-}
-
 /// The innermost structure box or region at `q` a device whose main function lies there is listed
-/// under: [`innermost_giver`], except that a box counts before it gives identifiers (a new box
-/// lists what it will take in while its identifiers are still to be set).
+/// under: one that gives a structure identifier, or a box, which counts before it gives any (a new
+/// box lists what it will take in while its identifiers are still to be set).
 pub fn listed_under(page: &Page, q: Pt) -> Option<Giver> {
     givers_at(page, q).into_iter().find(|(g, dt)| matches!(g, Giver::Box(_)) || !dt.structure().is_empty()).map(|(g, _)| g)
 }

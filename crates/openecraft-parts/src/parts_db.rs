@@ -7,7 +7,7 @@
 
 use crate::{natural_cmp, Part};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 /// Reads the whole part of a number: from its part file, with the files beside it.
@@ -280,13 +280,6 @@ impl PartsDb {
             }
             kept
         });
-    }
-
-    /// Removes every part whose number is in `numbers`. Returns how many were removed.
-    pub fn remove_parts(&mut self, numbers: &BTreeSet<String>) -> usize {
-        let before = self.parts.len();
-        self.retain(|p| !numbers.contains(&p.number));
-        before - self.parts.len()
     }
 
     pub fn sort(&mut self) {

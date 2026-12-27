@@ -172,7 +172,7 @@ fn unlocked_changes_skip_owned_and_requested() {
     assert!(sh.holder(Target::Page(a)).is_none());
     sh.requested.insert(Target::Project);
     assert_eq!(sh.unlocked_changes(&prj), vec![Target::Page(b)]);
-    assert!(sh.has_changes(&prj));
+    assert!(!sh.in_sync(&prj));
 }
 
 #[test]
@@ -295,7 +295,7 @@ fn review_records_need_no_lock() {
     let page = prj.pages[0].id;
     crate::review::add_comment(&mut prj, page, crate::geom::p(1.0, 1.0), "me", "", "check fuse");
     assert!(sh.unlocked_changes(&prj).is_empty());
-    assert!(sh.has_changes(&prj));
+    assert!(!sh.in_sync(&prj));
     // Saved without any lock, kept next to a comment of another user.
     let mut theirs = sh.base.clone();
     crate::review::add_comment(&mut theirs, page, crate::geom::p(2.0, 2.0), "ben", "", "other");
@@ -312,7 +312,7 @@ fn inspection_results_need_no_lock() {
     let (sh, mut prj) = shared(Vec::new());
     set(&mut prj, "-F1", Field::Insulation, "250").unwrap();
     assert!(sh.unlocked_changes(&prj).is_empty());
-    assert!(sh.has_changes(&prj) && !sh.in_sync(&prj));
+    assert!(!sh.in_sync(&prj));
     let mut theirs = sh.base.clone();
     set(&mut theirs, "-F2", Field::LoopImpedance, "0.4").unwrap();
     let out = merge(&theirs, &prj, &Owned::default());

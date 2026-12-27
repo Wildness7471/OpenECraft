@@ -219,17 +219,12 @@ fn the_system_dictionary_gives_its_entry_with_placeholders_once() {
 
 #[test]
 fn an_entry_with_a_placeholder_is_told_from_a_literal_one() {
-    let with = |line: &str| {
-        let mut prj = texts("Motor 1");
-        set(&mut prj, line, "de", "Antrieb");
-        prj.languages.holds_newest()
-    };
     for line in ["Motor 1", "Load 50 %", "Load %05", "Load %100"] {
-        assert!(!with(line), "{line}");
+        assert!(!placeholders::has(line), "{line}");
     }
     // Also an entry of an older version that has "%0" as plain text.
     for line in ["Motor %0", "Load 100%0"] {
-        assert!(with(line), "{line}");
+        assert!(placeholders::has(line), "{line}");
     }
 }
 

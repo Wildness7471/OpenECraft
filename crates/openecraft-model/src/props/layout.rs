@@ -1,6 +1,6 @@
 //! Where and how the placed properties of a symbol are drawn: the lines of each text
 //! with their anchor points, the text box, and the docking of texts to each other.
-//! Drawing ([`crate::render`]) and picking ([`crate::render::prop_bounds`]) share it.
+//! Drawing ([`crate::render`]) and picking ([`crate::render::props_bounds`]) share it.
 
 use super::*;
 use crate::format_lang::Run;

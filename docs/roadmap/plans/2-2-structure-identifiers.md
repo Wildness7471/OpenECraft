@@ -37,7 +37,7 @@ Paths are in `crates/openecraft-core/src/` unless a crate is named.
 - **Structure data** (`model/structure.rs`): `Aspect` is an enum of six. `Dt` is a split tag of seven texts.
   `Entry { aspect, id, description }` is a *defined* identifier; its `id` is the whole text `A1.P2`. Identifiers in use
   need no entry. `Structures` is stored through `Stored`, which keeps `==` and `#` in `more_aspects` and `more_entries`
-  for older versions. `uses_newer_data` has no caller. `Structures` has no `extra`: unknown fields are dropped.
+  for older versions. `Structures` has no `extra`: unknown fields are dropped.
 - **Logic** (`structure.rs`): parses and writes tags, `scope`, `sources`, levels computed from the text. `rename`
   rewrites pages, boxes, entries, work areas and, tag by tag through `ops::rename_device`, the devices.
 - **Pages:** six texts each. Most helpers take `&Page` without the project (`page_structure`, `Dt::of_page`).

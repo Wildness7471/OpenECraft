@@ -77,11 +77,6 @@ impl Clients {
         self.0.iter().find(|c| c.number == number)
     }
 
-    /// The client a computer took.
-    pub fn of_computer(&self, computer: &str) -> Option<&Client> {
-        self.0.iter().find(|c| !c.computer.is_empty() && c.computer == computer)
-    }
-
     /// Gives `name` the lowest unused number, so that the high numbers working copies
     /// pick at random do not fill the table.
     pub fn join(&mut self, name: &str) -> Result<u16, String> {

@@ -128,20 +128,5 @@ pub fn mains_of<'a>(parts: impl IntoIterator<Item = &'a Part>, accessory: &Part)
     v
 }
 
-/// Part numbers of the accessories of `main` and of the parts `accessory` fits,
-/// including numbers not found among `parts` (missing parts of a catalog).
-pub fn related_numbers(parts: &[Part], part: &Part) -> (Vec<String>, Vec<String>) {
-    let mut accessories: Vec<String> = part.accessories.clone();
-    accessories.extend(parts.iter().filter(|p| p.fits.contains(&part.number)).map(|p| p.number.clone()));
-    let mut mains: Vec<String> = part.fits.clone();
-    mains.extend(parts.iter().filter(|p| p.accessories.contains(&part.number)).map(|p| p.number.clone()));
-    for list in [&mut accessories, &mut mains] {
-        list.retain(|n| n != &part.number);
-        list.sort_by(|a, b| natural_cmp(a, b));
-        list.dedup();
-    }
-    (accessories, mains)
-}
-
 #[cfg(test)]
 mod tests;

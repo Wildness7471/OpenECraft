@@ -1974,15 +1974,16 @@ mod rights {
     #[test]
     fn a_built_in_command_needs_its_right_per_function() {
         let mut p = Plugins::new(Vec::<String>::new());
+        let of_command = |p: &Plugins, name: &str| p.command(name)?.right.as_deref().and_then(FunctionRight::from_name);
         for (name, right) in [("pin_library_item", FunctionRight::EditLibrary), ("select_part", FunctionRight::EditParts), ("generate_meter_cabinet", FunctionRight::Generate), ("set_revision_marking", FunctionRight::Release), ("export_grid_profiles", FunctionRight::Export)] {
-            assert_eq!((crate::builtin::right(name), p.command_right(name)), (Some(right), Some(right)), "{name}");
+            assert_eq!((crate::builtin::right(name), of_command(&p, name)), (Some(right), Some(right)), "{name}");
             p.set_rights(Rights { project: None, functions: Some(Default::default()) });
             let e = p.allowed(p.command(name).unwrap()).unwrap_err();
             assert_eq!(crate::kind_of(&e), crate::ErrorKind::Refused, "{name}: {e}");
             p.set_rights(Rights { project: None, functions: Some([right].into()) });
             assert_eq!(p.allowed(p.command(name).unwrap()), Ok(()), "{name}");
         }
-        assert!(crate::builtin::right("list_pages").is_none() && p.command_right("list_pages").is_none());
+        assert!(crate::builtin::right("list_pages").is_none() && of_command(&p, "list_pages").is_none());
         p.set_rights(Rights::default());
         assert!(p.commands().all(|c| p.allowed(c).is_ok()), "the default allows every command");
     }

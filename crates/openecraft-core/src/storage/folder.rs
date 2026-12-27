@@ -98,11 +98,6 @@ pub fn pick(index: &str, paths: &[String]) -> Result<Vec<(usize, String)>, Strin
     Ok(picked)
 }
 
-/// The project of the files of a picked folder (path and content, see [`pick`]).
-pub fn open_picked(index: &str, files: Vec<(String, Vec<u8>)>) -> Result<(Project, Conversion), String> {
-    join(&read_picked(index, files)?.1)
-}
-
 /// The path of the index among the files of a picked folder and the files of its
 /// project (see [`pick`]).
 pub fn read_picked(index: &str, files: Vec<(String, Vec<u8>)>) -> Result<(String, Files), String> {

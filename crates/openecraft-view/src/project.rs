@@ -73,14 +73,6 @@ pub fn panel_title(prj: &Project, enclosure: u64) -> String {
 /// (`=A1+CAB1&EFS`), the groups in the order their first page occurs.
 pub use openecraft_core::page_tree::{title as group_title, tree as page_tree, Group};
 
-/// Device tags grouped by their structure (=function+location), the groups in the order
-/// of their identifiers ([`sort_groups`] without a manual order); the tags keep their order.
-pub fn device_groups<'a>(tags: impl IntoIterator<Item = &'a String>) -> Vec<(String, Vec<&'a String>)> {
-    let mut groups = unsorted_groups(tags);
-    sort_groups(&Structures::default(), &mut groups);
-    groups
-}
-
 fn unsorted_groups<'a>(tags: impl IntoIterator<Item = &'a String>) -> Vec<(String, Vec<&'a String>)> {
     let mut groups: Vec<(String, Vec<&String>)> = Vec::new();
     for tag in tags {
@@ -103,8 +95,9 @@ pub fn sort_groups<T>(s: &Structures, groups: &mut [(String, T)]) {
     });
 }
 
-/// [`device_groups`] with every device also in the groups of its further reference
-/// designations (`=B2-K5` puts it under `=B2` as well).
+/// Device tags grouped by their structure (=function+location), the groups in the order of their
+/// identifiers ([`sort_groups`]); the tags keep their order. A device is also in the groups of its
+/// further reference designations (`=B2-K5` puts it under `=B2` as well).
 pub fn device_groups_in<'a>(prj: &Project, tags: impl IntoIterator<Item = &'a String>) -> Vec<(String, Vec<&'a String>)> {
     let tags: Vec<&String> = tags.into_iter().collect();
     let mut groups = unsorted_groups(tags.iter().copied());
@@ -137,7 +130,7 @@ pub struct Node<T> {
     pub children: Vec<Node<T>>,
 }
 
-/// Groups by structure ([`structure_groups`], [`device_groups`]) as a tree of the
+/// Groups by structure ([`structure_groups`], [`device_groups_in`]) as a tree of the
 /// levels of their structures (`=A1` › `.P2` › `+CAB1`), in the order of the groups;
 /// the group without structure is a node with an empty structure.
 pub fn structure_tree<T>(prj: &Project, groups: Vec<(String, Vec<T>)>) -> Vec<Node<T>> {

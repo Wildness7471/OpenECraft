@@ -14,8 +14,6 @@ fn either_side_makes_a_pair() {
     assert_eq!(mains, ["HAG.CCA216D", "HAG.CDA440D"]);
     assert_eq!(accessories_of(&parts, cca).len(), 1);
     assert!(accessories_of(&parts, mbn).is_empty());
-    let (acc, of) = related_numbers(&parts, cz);
-    assert!(acc.is_empty() && of == ["HAG.CCA216D", "HAG.CDA440D"]);
     // A part is never its own accessory.
     assert!(!fits(&part("A", &["A"], &[]), &part("A", &["A"], &[])));
 }

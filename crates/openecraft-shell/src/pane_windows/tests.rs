@@ -115,12 +115,6 @@ fn closing_a_window_puts_its_panes_back() {
     }
     assert!(dock::visible(&main).contains(&Pane::LayoutView), "shown as it was in the window");
     assert_once(&main, &w);
-
-    w.open(&mut main, Pane::LayoutView);
-    w.open(&mut main, Pane::LayoutProperties);
-    w.close_all(&mut main);
-    assert!(w.is_empty());
-    assert_once(&main, &w);
 }
 
 #[test]

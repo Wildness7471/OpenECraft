@@ -37,8 +37,9 @@ fn sequential_numbers_are_unique_per_connection() {
     let n = renumber(&mut prj, &open, &bridged, false);
     assert_eq!(n, numbered(&open).len());
     let mut seen = HashSet::new();
+    let points = openecraft_core::model::connection::Index::all(&prj);
     for net in numbered(&open) {
-        let numbers = numbers_of(&prj, net);
+        let numbers = numbers_in(&prj, &points, net);
         assert_eq!(numbers.len(), 1, "one number for all wires of a connection");
         assert!(seen.insert(numbers[0].clone()), "{} used twice", numbers[0]);
     }

@@ -945,11 +945,6 @@ impl Plugins {
         &self.rights
     }
 
-    /// The right per function `command` needs, if any.
-    pub fn command_right(&self, command: &str) -> Option<FunctionRight> {
-        self.command(command)?.right.as_deref().and_then(FunctionRight::from_name)
-    }
-
     /// Whether the rights allow `command` before it runs: its right per function and, for a command that changes the
     /// project, a right to edit or to review it. What a step changed is checked after it ([`Rights::refused`]), so a command cannot
     /// do more than its caller may.

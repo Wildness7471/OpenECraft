@@ -73,7 +73,7 @@ fn parts_are_mounted_on_whole_rack_units() {
     assert!(mount_in_rack(&mut prj, r, "GEN.NOTHING", None).is_err());
     assert_eq!(prj.layout.enclosures[r].items.len(), n, "refused parts are not left behind");
     assert_eq!(occupied(&prj.layout.enclosures[r]).iter().map(|o| o.0).collect::<Vec<_>>(), [42, 41, 10]);
-    assert_eq!(free_units(&prj.layout.enclosures[r], 2, 0), Some(39));
+    assert_eq!(free_units_on(&prj.layout.enclosures[r], Face::Plate, 2, 0), Some(39));
     // Neighbours on adjacent units do not collide.
     assert!(validate(&prj, &prj.layout.enclosures[r]).is_empty(), "{:?}", validate(&prj, &prj.layout.enclosures[r]));
     // A cabinet is no rack.
@@ -129,7 +129,7 @@ fn parts_are_mounted_from_the_rear_on_the_rear_rails() {
     let e = &prj.layout.enclosures[r];
     assert_eq!(slot(e, e.item(top).unwrap()), Some((42, 1)));
     assert_eq!(free_units_on(e, Face::Rear, 1, 0), Some(41));
-    assert_eq!(free_units(e, 1, 0), Some(42));
+    assert_eq!(free_units_on(e, Face::Plate, 1, 0), Some(42));
     // Dragged on the rear it snaps onto whole units there.
     let mut moved = e.item(rear).unwrap().clone();
     moved.y += RACK_UNIT * 2.3;

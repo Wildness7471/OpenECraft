@@ -77,7 +77,6 @@ fn the_notation_is_kept_in_the_file_by_aspect_id_and_absent_by_default() {
     let text = serde_json::to_string(&s).unwrap();
     assert!(text.contains(r#""notation":[{"aspect":2,"separator":"="},{"aspect":4,"prefix":"@"}]"#), "{text}");
     assert_eq!(serde_json::from_str::<Structures>(&text).unwrap(), s);
-    assert!(s.uses_newer_data());
     // A template takes a notation that passes the rules, not a broken one.
     let mut other = Structures::default();
     other.merge(&s);

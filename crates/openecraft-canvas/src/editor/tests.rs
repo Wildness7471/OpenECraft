@@ -1379,7 +1379,7 @@ fn the_designation_of_a_device_connection_point_is_dragged_into_place() {
     ed.selection.insert(id);
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap().clone();
     let def = prj.symbol(&s.sym).unwrap();
-    let label = render::pin_label_bounds(&def, &s).unwrap();
+    let label = render::pin_label_places(&prj, &openecraft_core::index::Index::build(&prj), 0, &def, &s)[0].bounds;
     drag(&mut ed, &ctx, &mut prj, 0, label.center(), label.center() + p(6.0, 10.0));
     let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
     assert_eq!(s.pos, p(88.0, 80.0), "the point stays");

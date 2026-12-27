@@ -357,15 +357,6 @@ impl PaneWindows {
         }
     }
 
-    /// Closes every window (Reset pane layout, Gather windows of a missing monitor).
-    pub fn close_all(&mut self, main: &mut Tree<Pane>) {
-        for id in self.ids() {
-            if self.get(id).is_some_and(|w| w.project().is_none()) {
-                self.close(main, id);
-            }
-        }
-    }
-
     /// Closes a pane in its window (the close button of its tab); a window left empty
     /// closes.
     pub fn remove(&mut self, pane: Pane) {

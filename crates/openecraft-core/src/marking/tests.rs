@@ -128,7 +128,7 @@ fn cells_with_the_separator_are_quoted() {
     let s = Scheme { columns: vec![Column::Material, Column::Text], separator: ",".into(), header: false, bom: false, ..Scheme::default() };
     assert_eq!(text(&m, &s), "\"A,B\",x\n");
     let xlsx = xlsx(&m, &s);
-    assert_eq!(crate::xlsx::first_sheet_csv(&xlsx).unwrap().lines().next().unwrap(), "A,B;x");
+    assert_eq!(crate::xlsx::read(&xlsx).unwrap()[0].1[0], ["A,B", "x"]);
 }
 
 #[test]

@@ -42,11 +42,6 @@ impl Plan {
     pub fn count(&self, key: &str) -> usize {
         self.ops.iter().filter(|o| o.kind.key() == key).count()
     }
-
-    /// Operations made on the machine (no studs, nothing manual).
-    pub fn machined(&self) -> usize {
-        self.ops.iter().filter(|o| o.tool.is_some()).count()
-    }
 }
 
 /// Sheet thickness of a face: the mounting plate, a mounting plane or the enclosure's

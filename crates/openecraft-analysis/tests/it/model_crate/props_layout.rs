@@ -656,7 +656,8 @@ fn the_bounds_of_all_texts_come_from_one_layout() {
     let all = openecraft_core::render::props_bounds(&prj, 0, s, None);
     assert_eq!(all.len(), 2);
     for (i, r) in all.iter().enumerate() {
-        assert_eq!(*r, openecraft_core::render::prop_bounds(&prj, 0, s, &s.props[i]));
+        let alone = SymbolInst { props: vec![s.props[i].clone()], ..s.clone() };
+        assert_eq!([*r], *openecraft_core::render::props_bounds(&prj, 0, &alone, None));
     }
     assert!(all[0].max.x - all[0].min.x > 5.0);
 }

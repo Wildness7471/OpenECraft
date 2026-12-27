@@ -69,9 +69,9 @@ fn the_view_shows_the_page_tree_with_depths() {
 #[test]
 fn devices_are_grouped_by_structure() {
     let tags = ["=A1-K1", "-K2", "=A1-K3"].map(String::from);
-    let groups = device_groups(&tags);
-    assert_eq!(groups, vec![(String::new(), vec![&tags[1]]), ("=A1".to_string(), vec![&tags[0], &tags[2]])]);
     let mut prj = Project::default();
+    let groups = device_groups_in(&prj, &tags);
+    assert_eq!(groups, vec![(String::new(), vec![&tags[1]]), ("=A1".to_string(), vec![&tags[0], &tags[2]])]);
     assert_eq!(device_title(&prj, "=A1-K1", true), "-K1");
     assert_eq!(device_title(&prj, "=A1-K1", false), "=A1-K1");
     // Shown in the notation of the project, grouped by the stored structure.
@@ -129,7 +129,7 @@ fn structures_form_a_tree_of_their_levels() {
     let mut prj = Project::default();
     prj.structures.define(openecraft_core::structure::Aspect::Function, "A1", "Plant");
     let tags = ["=A1.P2+CAB1-K1", "=A1.P2+CAB1-K2", "=A1+CAB1-F1", "-X1", "=A1.P3-M1"].map(String::from);
-    let tree = structure_tree(&prj, device_groups(&tags));
+    let tree = structure_tree(&prj, device_groups_in(&prj, &tags));
     let outline = |n: &Node<&String>| (n.label.clone(), n.items.iter().map(|t| t.to_string()).collect::<Vec<String>>(), n.children.len());
     assert_eq!(tree.len(), 2);
     assert_eq!(outline(&tree[0]), (String::new(), vec!["-X1".to_string()], 0), "no structure");

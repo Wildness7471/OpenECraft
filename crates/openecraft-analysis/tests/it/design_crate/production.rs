@@ -277,10 +277,10 @@ fn ferrule_colour_codes() {
     }
     // The project setting reaches the ends, the default is not written to the file.
     let mut prj = demo_project();
-    assert_eq!(end_at(&prj, "-X9:1", "-X9:2", "1.5 mm²").unwrap().part(), "GEN.FER-1.5");
+    assert_eq!(Ends::default().end(&prj, "-X9:1", "-X9:2", "1.5 mm²").unwrap().part(), "GEN.FER-1.5");
     assert!(!serde_json::to_string(&prj.layout).unwrap().contains("ferrule_code"));
     prj.layout.ferrule_code = FerruleCode::French;
-    assert_eq!(end_at(&prj, "-X9:1", "-X9:2", "1.5 mm²").unwrap().part(), "GEN.FERF-1.5");
+    assert_eq!(Ends::default().end(&prj, "-X9:1", "-X9:2", "1.5 mm²").unwrap().part(), "GEN.FERF-1.5");
     assert!(serde_json::to_string(&prj.layout).unwrap().contains("\"ferrule_code\":\"french\""));
 }
 
@@ -544,7 +544,7 @@ fn terminations_are_chosen_per_wire_end() {
     let cs = w.cross_section.clone();
     // Without a choice: the layout setting.
     assert_eq!(termination_of(&prj, &w.from, &w.to), None);
-    assert_eq!(end_at(&prj, &w.from, &w.to, &cs).unwrap().kind, Termination::Ferrule);
+    assert_eq!(Ends::default().end(&prj, &w.from, &w.to, &cs).unwrap().kind, Termination::Ferrule);
     // For the device, for the connection point, for the one wire: the nearest counts.
     let device = w.from.rsplit_once(':').unwrap().0.to_string();
     set_termination(&mut prj, &device, "", Some(Termination::Pin));

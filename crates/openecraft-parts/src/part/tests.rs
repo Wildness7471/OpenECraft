@@ -32,7 +32,8 @@ fn reset_and_bulk_delete_of_an_overfilled_database() {
     assert_eq!(db.len(), catalog + 1000);
     // Bulk delete takes exactly the named parts, unknown numbers are ignored.
     let checked: std::collections::BTreeSet<String> = ["IMPORTED.1".into(), "IMPORTED.999".into(), "NOPE".into()].into();
-    assert_eq!(db.remove_parts(&checked), 2);
+    db.retain(|p| !checked.contains(&p.number));
+    assert_eq!(db.len(), catalog + 998);
     assert!(db.get("IMPORTED.1").is_none() && db.get("IMPORTED.2").is_some());
     // Reset drops the import and restores the example catalog a fresh database holds.
     assert_eq!(db.reset(), catalog + 998);

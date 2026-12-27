@@ -1571,12 +1571,6 @@ impl Shared {
             .collect()
     }
 
-    /// `prj` has changes the server takes on saving.
-    pub fn has_changes(&self, prj: &Project) -> bool {
-        let owned = self.owned();
-        self.base.review != prj.review || self.base.inspection != prj.inspection || changes(&self.base, prj).into_iter().any(|t| owned.contains(t))
-    }
-
     /// `prj` with `targets`, and what they cannot be separated from ([`with_tied`]), set back to the server's version.
     pub fn revert(&self, prj: &Project, targets: &[Target]) -> Project {
         merge(&self.base, prj, &Owned::all_but(prj, &with_tied(&self.base, prj, targets)))

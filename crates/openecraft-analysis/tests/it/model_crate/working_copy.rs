@@ -61,6 +61,11 @@ fn clash(ours: &Project, theirs: &Project, own: &str) -> Vec<u16> {
     ours.clone().resolve_clash(&json(theirs), None, own, &BTreeMap::new(), &BTreeSet::new()).unwrap().map(|r| r.from).unwrap_or_default()
 }
 
+/// The number the computer is registered under.
+fn number_of(prj: &Project, computer: &str) -> Option<u16> {
+    prj.clients.0.iter().find(|c| c.computer == computer).map(|c| c.number)
+}
+
 fn unique(prj: &Project) -> bool {
     let ids = prj.object_ids();
     ids.iter().collect::<BTreeSet<_>>().len() == ids.len()
@@ -72,7 +77,7 @@ fn a_working_copy_takes_a_number_of_its_own_and_counts_from_zero() {
     let c = computer(1);
     assert!(prj.work_as(&c, KEY, 41), "registered");
     assert_eq!(prj.client, 42);
-    assert_eq!(prj.clients.of_computer(&c.id_in(KEY)).map(|c| c.number), Some(42));
+    assert_eq!(number_of(&prj, &c.id_in(KEY)), Some(42));
     assert_eq!((prj.new_id(), prj.new_id()), (make(42, 0), make(42, 1)));
     // Opened again on the same computer: the same number, registered once.
     assert!(!prj.work_as(&c, KEY, 999));
@@ -325,7 +330,7 @@ fn a_clash_on_pull_renumbers_the_local_copy_and_the_merge_succeeds() {
     assert_eq!(mounting.kind.enclosure(), Some(enclosure));
     assert!(a.layout.enclosures.iter().any(|e| e.id == enclosure && e.name == "+A"));
     // The computer is registered under the new number; the old one is left to the other side.
-    assert_eq!(a.clients.of_computer(&one.id_in(KEY)).map(|c| c.number), Some(done.to));
+    assert_eq!(number_of(&a, &one.id_in(KEY)), Some(done.to));
     assert!(a.clients.get(number).is_none());
     assert_eq!(openecraft_core::objectid::client_of(a.new_id()), done.to);
     assert_eq!(counter_of(a.new_id()), 7, "goes on after the renumbered ids");

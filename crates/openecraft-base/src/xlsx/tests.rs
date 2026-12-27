@@ -41,9 +41,7 @@ fn round_trip_of_sheets() {
     let mut expected = rows.clone();
     expected[2][1] = String::new();
     assert_eq!(sheets[0].1, expected);
-    let csv = first_sheet_csv(&bytes).unwrap();
-    assert!(csv.starts_with("Key;Description;Length\n-K1;\"Pump & fan <main>\nline 2\";12\n007;;1.5\n"), "{csv}");
-    assert_eq!(rows_of_csv(&csv)[1][1], "Pump & fan <main>\nline 2");
+    assert_eq!(rows_of_csv("Key;Description\n-K1;\"Pump & fan <main>\nline 2\"\n")[1][1], "Pump & fan <main>\nline 2");
     assert!(read(b"not a zip").is_err());
     assert_eq!(sheet_name("Devices", &["devices".into()]), "Devices 2");
 }
