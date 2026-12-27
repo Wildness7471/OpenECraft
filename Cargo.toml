@@ -69,6 +69,24 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 2
 
+# The readers and writers of STEP, IGES and DWG files take long to optimise and little of
+# them runs in a test: measurements in docs/agents/packaging.md. The tests take these
+# profiles too (`test` inherits `dev`).
+[profile.dev.package.cadmpeg-ir]
+opt-level = 0
+
+[profile.dev.package.cadmpeg-codec-iges]
+opt-level = 0
+
+[profile.dev.package.cadmpeg-codec-step]
+opt-level = 0
+
+[profile.dev.package.monstertruck-io]
+opt-level = 0
+
+[profile.dev.package.acadrust]
+opt-level = 0
+
 # The tests run the workspace crates optimised a little; debug assertions and overflow
 # checks stay. `cargo test --workspace`: 36 min instead of 94 min, the rebuild of the
 # tests after an edit of openecraft-model 125 s instead of 148 s (2026-12-18, 32 cores,

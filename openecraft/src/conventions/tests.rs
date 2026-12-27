@@ -845,6 +845,56 @@ fn the_editor_names_core_modules_explicitly() {
 "));
 }
 
+/// The crates `openecraft/Cargo.toml` names only for their features (the comments there).
+const NAMED_FOR_FEATURES: &[&str] = &["cc", "digest", "displaydoc", "futures-channel", "futures-core", "futures-sink", "serde_core", "time"];
+/// Those it names for Windows alone.
+const NAMED_FOR_FEATURES_ON_WINDOWS: &[&str] = &["windows-sys"];
+
+/// The lines of `cargo tree`: depth, crate with its version, features. `None` where the
+/// crates of the whole workspace are not downloaded; every other failure fails the test.
+fn cargo_tree(args: &[&str]) -> Option<Vec<(usize, String, String)>> {
+    let mut cargo = std::process::Command::new(std::env::var_os("CARGO").unwrap_or("cargo".into()));
+    let out = cargo.current_dir(root()).args(["tree", "--locked", "--offline", "--prefix", "depth", "-f", "{p}|{f}|"]).args(args).output().expect("cargo starts");
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("failed to download") && stderr.contains("--offline was specified"), "cargo tree {args:?} failed:\n{stderr}");
+        return None;
+    }
+    let line = |l: &str| {
+        let digits = l.bytes().take_while(u8::is_ascii_digit).count();
+        let (krate, features) = l[digits..].split_once('|')?;
+        Some((l[..digits].parse().ok()?, krate.to_string(), features.split('|').next()?.to_string()))
+    };
+    Some(String::from_utf8(out.stdout).unwrap().lines().filter_map(line).collect())
+}
+
+/// `cargo build -p openecraft` takes these crates from a build of the workspace, with
+/// everything compiled on top of them, only while their features are the same in both.
+/// Only the crates of the lists are compared: another crate whose features differ is not
+/// noticed, nor a feature the editor alone still turns on, as it is a member itself.
+#[test]
+fn the_crates_named_for_their_features_have_those_of_the_workspace() {
+    let editor = cargo_tree(&["-p", "openecraft", "-e", "normal,build"]);
+    let workspace = cargo_tree(&["--workspace", "-e", "normal,build,dev"]);
+    let (Some(editor), Some(workspace)) = (editor, workspace) else {
+        eprintln!("not checked: the crates of the whole workspace are not downloaded");
+        return;
+    };
+    let on_windows = if cfg!(windows) { NAMED_FOR_FEATURES_ON_WINDOWS } else { &[] };
+    let expected: BTreeSet<&str> = NAMED_FOR_FEATURES.iter().chain(on_windows).copied().collect();
+    let name = |krate: &str| krate.split(' ').next().unwrap_or_default().to_string();
+    let direct: Vec<_> = editor.iter().filter(|(depth, krate, _)| *depth == 1 && expected.contains(name(krate).as_str())).collect();
+    let found: BTreeSet<String> = direct.iter().map(|(_, krate, _)| name(krate)).collect();
+    assert!(found.iter().map(String::as_str).eq(expected.iter().copied()), "openecraft/Cargo.toml names {found:?}, the lists here {expected:?}");
+    for (_, krate, features) in direct {
+        let same = workspace.iter().any(|(_, k, f)| k == krate && f == features);
+        let others: BTreeSet<&str> = workspace.iter().filter(|(_, k, _)| k == krate).map(|(_, _, f)| f.as_str()).collect();
+        assert!(same, "{krate} has the features {features} for the editor and {others:?} in the workspace: name the missing ones in openecraft/Cargo.toml");
+        let needed = editor.iter().any(|(depth, k, _)| *depth > 1 && k == krate);
+        assert!(needed, "only openecraft/Cargo.toml names {krate}: remove it there and here, or name the version the other crates use");
+    }
+}
+
 /// Text files of the repository have no UTF-8 byte order mark: tools reading the
 /// manifests or sources (TOML parsers, scripts) need not cope with one.
 #[test]

@@ -6,6 +6,22 @@ the installers, the Docker images, CI and releases.
 - Test profile: `cargo test` builds the workspace crates with `opt-level = 1` (`[profile.test]`
   of the root `Cargo.toml`, debug assertions kept), `cargo build` / `cargo run` with 0: a
   test run after a debug build compiles the workspace crates once more
+- Dependencies in debug and test builds: `opt-level = 2`, except `cadmpeg-ir`, `cadmpeg-codec-iges`,
+  `cadmpeg-codec-step`, `monstertruck-io` and `acadrust` (STEP, IGES and DWG) with 0
+  (`[profile.dev.package.…]` of the root `Cargo.toml`); reading such a file is slower in a debug
+  build, the release profiles do not change
+- One program after the workspace: Cargo resolves the features of the dependencies for the packages it
+  builds, so `cargo build -p openecraft` after a build of the workspace compiles again what differs, with
+  everything above it. `openecraft/Cargo.toml` names the features that made the most of it, for
+  the editor only; the command line still compiles most of its dependencies again. A conventions test
+  compares the features of the crates named there and of no others, and does not notice a named feature
+  that only the editor still turns on
+- Measured for the two points above (2026-12-26, Linux, 4 cores, Rust 1.100.1, `--locked`, nothing else
+  running, one run each). Cold `cargo build --workspace --all-targets`: 24 min before, 19 min with both.
+  `cargo build -p openecraft` straight after that build: 12 min 44 s before, 4 min 42 s with the features
+  named except `parallel` of `cc`; 3 min 3 s with it, in a second run (cold build 20 min 35 s) with other work
+  on the machine. Packages it compiles again: 182 before, 77 without `parallel`, 47 with it (30 of the workspace: tests turn on
+  features of `openecraft-core` and others; 17 external), 22 after a build without `--all-targets`
 - Speed budgets: `cargo bench -p openecraft-analysis --bench speed` measures open, edit + analysis
   refresh, drawing and switching a page and the full checks on the generated 500-page project and exits
   with an error over a limit (`-- 2000`, `-- 5000` or `-- all` for the larger ones, minutes and several

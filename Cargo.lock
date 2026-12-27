@@ -4013,10 +4013,16 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 name = "openecraft"
 version = "0.1.7"
 dependencies = [
+ "cc",
+ "digest 0.11.3",
+ "displaydoc",
  "eframe",
  "egui",
  "egui_tiles",
  "env_logger",
+ "futures-channel",
+ "futures-core",
+ "futures-sink",
  "image",
  "log",
  "openecraft-analysis",
@@ -4044,10 +4050,13 @@ dependencies = [
  "openecraft-step",
  "openecraft-ui",
  "serde",
+ "serde_core",
  "serde_json",
+ "time",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
