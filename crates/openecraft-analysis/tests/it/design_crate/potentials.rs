@@ -703,3 +703,35 @@ fn the_wire_colours_of_a_page_are_those_of_the_project() {
         assert_eq!(wire_colors(&prj, &nl, &open, Some(i)), of_page, "page {}", page.name);
     }
 }
+
+#[test]
+fn the_wire_colours_of_a_page_follow_the_project_while_the_netlist_stays() {
+    // As in a drag: the project changes frame by frame under the netlists of the last analysis.
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.wire_colors = true;
+    // No wire sets a value: each page is known to have none until one is set.
+    for w in prj.pages.iter_mut().flat_map(|pg| &mut pg.wires) {
+        (w.color, w.cross_section, w.class) = Default::default();
+    }
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let of_pages = |prj: &Project, nl: &Netlist, open: &Netlist| (0..prj.pages.len()).map(|i| wire_colors(prj, nl, open, Some(i))).collect::<Vec<_>>();
+    let check = |prj: &Project, what: &str| {
+        assert_eq!(of_pages(prj, &nl, &open), of_pages(prj, &nl.clone(), &open.clone()), "{what}");
+        let all = wire_colors(prj, &nl, &open, None);
+        assert_eq!(of_pages(prj, &nl, &open).into_iter().flatten().collect::<std::collections::HashMap<_, _>>(), all, "{what}");
+    };
+    check(&prj, "as built");
+    let net = open.nets.iter().find(|n| n.wires.windows(2).any(|w| w[0].0 != w[1].0)).expect("a net on several pages").clone();
+    let wire = |prj: &mut Project, (page, id): (usize, u64), f: &dyn Fn(&mut Wire)| f(prj.pages[page].wires.iter_mut().find(|w| w.id == id).unwrap());
+    let last = *net.wires.last().unwrap();
+    wire(&mut prj, last, &|w| w.color = "VT".into());
+    check(&prj, "a colour set on another page");
+    assert_eq!(wire_colors(&prj, &nl, &open, Some(last.0))[&last.1], "VT");
+    wire(&mut prj, last, &|w| w.color.clear());
+    check(&prj, "and taken away");
+    prj.potentials.iter_mut().for_each(|d| d.color = "OG".into());
+    check(&prj, "the colours of the potentials");
+    let gone = net.wires[0];
+    prj.pages[gone.0].wires.retain(|w| w.id != gone.1);
+    check(&prj, "a wire deleted");
+}

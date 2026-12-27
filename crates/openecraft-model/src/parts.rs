@@ -605,15 +605,15 @@ pub fn add_required_accessories(prj: &mut Project, db: &PartsDb, tag: &str, hold
 
 /// Functions placed for a device: (kind, connection designations, symbol id).
 pub fn placed_functions(prj: &Project, tag: &str) -> Vec<(FnKind, Vec<String>, u64)> {
-    all_placed_functions(prj,Some(tag)).into_iter().map(|(_,k,pins,id,_)|(k,pins,id)).collect()
+    all_placed_functions(prj,Some(tag),None).into_iter().map(|(_,k,pins,id,_)|(k,pins,id)).collect()
 }
 
 /// A placed function: tag, kind, pins, symbol id and, for a PLC card, the channel.
 type PlacedRow<'a> = (&'a str, FnKind, Vec<String>, u64, Option<usize>);
 
-fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>)->Vec<PlacedRow<'a>> {
+fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usize]>)->Vec<PlacedRow<'a>> {
     let mut v=Vec::new();
-    for pi in prj.device_pages(tag) {
+    for pi in prj.device_pages(tag,on) {
         for s in prj.pages[pi].symbols.iter().filter(|s|!s.is_placement() && tag.is_none_or(|tag|s.tag==tag)) {
             if prj.symbol(&s.sym).is_some_and(|d|!d.plc_channels.is_empty()) {continue;}
             if let Some(k) = placed_kind(prj, &s.sym) {
@@ -621,7 +621,7 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>)->Vec<PlacedRow<'a>
             }
         }
     }
-    for (pi,si,index) in crate::model::plc_hw::bindings::placed_for(prj,tag) {
+    for (pi,si,index) in crate::model::plc_hw::bindings::placed_for(prj,tag,on) {
         let s=&prj.pages[pi].symbols[si];let Some(def)=prj.symbol(&s.sym) else {continue;};let c=&def.plc_channels[index];
         let kind=match (c.input,c.analog) {
             (Some(true),false)=>FnKind::PlcInput,(Some(false),false)=>FnKind::PlcOutput,
@@ -656,9 +656,14 @@ pub fn reserve_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<
     pair_templates(prj, db, tag).open
 }
 
+/// [`reserve_functions`] with the pages that hold the device known: `on`, their indices in order.
+pub fn reserve_functions_on(prj: &Project, db: Option<&PartsDb>, tag: &str, on: &[usize]) -> Vec<FunctionTemplate> {
+    pairing(prj, db, tag, placed_by_device(prj, Some(tag), Some(on)).remove(tag).unwrap_or_default()).open
+}
+
 /// The [`reserve_functions`] of every device by tag: the pages are read once for all devices.
 pub fn all_reserve_functions<'a>(prj: &'a Project, db: Option<&PartsDb>) -> Vec<(&'a str, Vec<FunctionTemplate>)> {
-    let mut placed = placed_by_device(prj, None);
+    let mut placed = placed_by_device(prj, None, None);
     prj.devices.keys().map(|tag| (tag.as_str(), pairing(prj, db, tag, placed.remove(tag.as_str()).unwrap_or_default()).open)).collect()
 }
 
@@ -697,7 +702,7 @@ struct Placed {
 }
 
 fn placed_in_order(prj: &Project, tag: &str) -> Vec<Placed> {
-    placed_by_device(prj, Some(tag)).remove(tag).unwrap_or_default()
+    placed_by_device(prj, Some(tag), None).remove(tag).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -710,12 +715,12 @@ thread_local! {
 type SymbolPlace = (usize, f32, f32, Option<usize>, u32);
 
 /// The placed functions of every device (of `only`, when given) by tag, each list in the order of
-/// their places.
-fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>) -> HashMap<&'a str, Vec<Placed>> {
+/// their places; read from the pages `on`, when given.
+fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>, on: Option<&'a [usize]>) -> HashMap<&'a str, Vec<Placed>> {
     #[cfg(test)]
     WALKS.with(|n| n.set(n.get() + 1));
     let mut at: HashMap<(&str, u64), SymbolPlace> = HashMap::new();
-    for pi in prj.device_pages(only) {
+    for pi in prj.device_pages(only, on) {
         for s in prj.pages[pi].symbols.iter().filter(|s| only.is_none_or(|t| s.tag == t) && !s.is_placement()) {
             // A PLC channel of a card counts its own connection points, not the card's.
             let points = kind_of_symbol(&s.sym).and_then(|_| prj.symbol(&s.sym)).map(|d| d.pins.len());
@@ -723,7 +728,7 @@ fn placed_by_device<'a>(prj: &'a Project, only: Option<&str>) -> HashMap<&'a str
         }
     }
     let mut out: HashMap<&str, Vec<Placed>> = HashMap::new();
-    for (tag, kind, pins, id, channel) in all_placed_functions(prj, only) {
+    for (tag, kind, pins, id, channel) in all_placed_functions(prj, only, on) {
         let (page, x, y, points, template) = at.get(&(tag, id)).copied().unwrap_or((usize::MAX, 0.0, 0.0, None, 0));
         let points = points.unwrap_or(pins.len());
         let template = if channel.is_some() { 0 } else { template };
@@ -834,7 +839,7 @@ pub fn usage(prj: &Project, db: Option<&PartsDb>, tag: &str) -> BTreeMap<FnKind,
 /// The kinds of the placed functions of every device (one pass over the project).
 pub fn placed_kinds(prj: &Project) -> std::collections::HashMap<&str, Vec<FnKind>> {
     let mut m: std::collections::HashMap<&str, Vec<FnKind>> = std::collections::HashMap::new();
-    for (tag,k,_,_,_) in all_placed_functions(prj,None) {
+    for (tag,k,_,_,_) in all_placed_functions(prj,None,None) {
         m.entry(tag).or_default().push(k);
     }
     m

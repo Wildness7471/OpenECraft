@@ -251,6 +251,21 @@ fn cross_references_lead_to_the_functions_on_pages_of_an_analysed_type() {
 }
 
 #[test]
+fn a_contact_on_another_page_is_not_in_reserve_in_the_contact_image() {
+    use openecraft_core::model::PartRef;
+    use openecraft_core::parts::{FnKind, FunctionTemplate, Part};
+    let mut prj = typed_pages();
+    let functions = ["13 14", "23 24"].map(|pins| FunctionTemplate::new(FnKind::No, pins)).into();
+    prj.parts.push(Part { number: "T.K1".into(), functions, ..Default::default() });
+    prj.devices.entry("-K1".into()).or_default().parts.push(PartRef { number: "T.K1".into(), count: 1, ..Default::default() });
+    // One of the two contacts is drawn, on the third page.
+    prj.pages[1].symbols.retain(|s| s.tag != "-K1");
+    let coil = &prj.pages[0].symbols[0];
+    let image = openecraft_core::render::contact_image(&prj, &Index::build(&prj), 0, &prj.symbol(&coil.sym).unwrap(), coil).expect("two contacts");
+    assert_eq!(image.rows.iter().map(|r| r.reference.as_ref().map(|r| r.1)).collect::<Vec<_>>(), [Some(2), None], "the drawn contact and the one left");
+}
+
+#[test]
 fn the_place_of_a_device_goes_by_the_types_of_its_pages() {
     use openecraft_core::properties::device_place;
     let mut prj = typed_pages();

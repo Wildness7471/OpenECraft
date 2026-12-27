@@ -1986,7 +1986,7 @@ impl Editor {
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
         let cores = OnceCell::new();
-        let cores = || cores.get_or_init(|| openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i));
+        let cores = || cores.get_or_init(|| an.wire_cores(page_i));
         // What this frame wrote has no number yet.
         let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
         if state.is_some() && self.core_labels_from == state {
