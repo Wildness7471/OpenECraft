@@ -24,7 +24,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 pub mod held;
 mod read_only;
 
-pub use read_only::ReadOnly;
+pub use read_only::{kept_symbols, ReadOnly};
 
 /// The project pattern and the working section of the scope `project/section`; none for a scope without a section.
 pub fn section_scope(scope: &str) -> Option<(&str, &str)> {
@@ -475,6 +475,14 @@ impl<'a> Judge<'a> {
             self.device(&self.pages, tag)?;
         }
         if self.was.prj.devices.contains_key(tag) { self.device(&self.data, tag) } else { self.named(tag) }
+    }
+
+    /// The cable `tag` gets another name: its row is data, its wires and definitions (`drawn`: it has some) are of the pages.
+    fn renames_cable(&self, tag: &str, drawn: bool) -> Result<(), String> {
+        if drawn {
+            self.cable(&self.pages, tag)?;
+        }
+        self.cable(&self.data, tag)
     }
 
     fn device_id(&self, tag: &str, id: Option<u64>) -> Result<(), String> {

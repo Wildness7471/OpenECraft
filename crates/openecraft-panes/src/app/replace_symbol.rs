@@ -6,12 +6,14 @@ use crate::editor::symbol_icon;
 use crate::session::Session;
 use egui::{RichText, Vec2};
 use openecraft_api::Plugins;
+use openecraft_core::collab::{kept_symbols, ReadOnly};
 use openecraft_core::model::*;
 use openecraft_core::symbols::Category;
 use openecraft_core::{ops, routing, symlib};
 use openecraft_i18n::{tr, tr_fmt};
 use serde_json::json;
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 /// The size of a tile of the picker and of the preview in it.
 const TILE: Vec2 = Vec2::new(96.0, 84.0);
@@ -53,6 +55,8 @@ pub struct Picker {
     /// The number of editable placements of `current` in the project, with the generation of the project and the
     /// pages held by others it was counted for.
     all: Option<(u64, BTreeSet<u64>, usize)>,
+    /// Those working sections keep, counted with them.
+    outside: Option<Outside>,
 }
 
 /// What the user did in the dialog.
@@ -66,9 +70,32 @@ pub enum Act {
 /// What [`replace_all_step`] did.
 pub use openecraft_core::ops::ReplacedForAll as ReplacedAll;
 
+/// The placements of a symbol on pages that working sections keep: how many, and why the first of them stays.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Outside {
+    pub count: usize,
+    pub why: String,
+}
+
+impl Outside {
+    /// Those of the symbol `key`, by the judges `sections`; none without one.
+    pub fn of(prj: &Project, key: &str, sections: &[Arc<ReadOnly>]) -> Option<Outside> {
+        kept_symbols(prj, key, sections).map(|(count, why)| Outside { count, why })
+    }
+
+    /// Told before the replacement.
+    pub fn label(&self) -> String {
+        format!("{}\n{}", tr_fmt!("{} on pages that working sections keep stay as they are", self.count), self.why)
+    }
+
+    fn done(&self) -> String {
+        format!("{}\n{}", tr_fmt!("{} on pages that working sections keep were left as they are", self.count), self.why)
+    }
+}
+
 /// The message after [`replace_all_step`]: what was replaced with `name`, and what was left on
-/// pages that may not change or are locked by other users.
-pub fn replaced_all_message(name: &str, done: &ReplacedAll) -> String {
+/// pages that may not change, are locked by other users or kept by working sections (`outside`).
+pub fn replaced_all_message(name: &str, done: &ReplacedAll, outside: Option<&Outside>) -> String {
     let mut told = vec![tr_fmt!("Symbols replaced by {}: {}", name, done.replaced)];
     if done.released > 0 {
         told.push(tr_fmt!("{} on released pages were left as they are", done.released));
@@ -76,9 +103,11 @@ pub fn replaced_all_message(name: &str, done: &ReplacedAll) -> String {
     if done.generated > 0 {
         told.push(tr_fmt!("{} on generated pages were left as they are", done.generated));
     }
-    if done.held > 0 {
-        told.push(tr_fmt!("{} on pages locked by other users were left as they are", done.held));
+    let locked = done.held.saturating_sub(outside.map_or(0, |o| o.count));
+    if locked > 0 {
+        told.push(tr_fmt!("{} on pages locked by other users were left as they are", locked));
     }
+    told.extend(outside.map(Outside::done));
     told.join("\n")
 }
 
@@ -106,7 +135,7 @@ impl Picker {
             return Err(tr("No other symbol fits the selected symbols").to_string());
         }
         let same_pins = pins.is_some_and(|n| choices.iter().any(|c| c.pins == n));
-        Ok(Self { page: pg.id, ids, current, pins, tag, choices, query: String::new(), same_pins, chosen: None, focus: true, all: None })
+        Ok(Self { page: pg.id, ids, current, pins, tag, choices, query: String::new(), same_pins, chosen: None, focus: true, all: None, outside: None })
     }
 
     /// The choices the search and the filter of the connection points leave.
@@ -125,13 +154,15 @@ impl Picker {
     }
 
     /// The number of editable placements of the current symbol in the project, not counting those on the pages `held`
-    /// by other users; counted again only when the project (its `generation`) or `held` changed.
-    pub fn count_all(&mut self, prj: &Project, generation: u64, held: &BTreeSet<u64>) -> usize {
+    /// by other users or kept by working sections (`sections`); counted again only when the project (its `generation`) or
+    /// `held` changed.
+    pub fn count_all(&mut self, prj: &Project, generation: u64, held: &BTreeSet<u64>, sections: &[Arc<ReadOnly>]) -> usize {
         let Some(current) = self.current.as_deref() else { return 0 };
         match &self.all {
             Some((g, h, n)) if *g == generation && h == held => *n,
             _ => {
                 let n = ops::of_symbol_type(prj, current, held).placed.len();
+                self.outside = Outside::of(prj, current, sections);
                 self.all = Some((generation, held.clone(), n));
                 n
             }
@@ -172,22 +203,26 @@ pub fn replace_step(session: &mut Session, plugins: &Plugins, picker: &Picker, k
 /// Draws every placement in the project of the symbol type the selected symbols are drawn with (`picker.current`) as
 /// `key`, each at its scale, in one undo step `replace_symbol_for_all` (`ops::replace_symbol_for_all`; an edit still
 /// open committed first). Placements on released pages, generated pages and the pages `held` (ids locked by other
-/// users) are left as they are and counted. A page or a symbol gone meanwhile, a selection of different symbols and a
+/// users or kept by working sections) are left as they are and counted. A page or a symbol gone meanwhile, a selection of different symbols and a
 /// switched off plugin is refused; nothing changes then, nor when a placement cannot take the symbol.
-pub fn replace_all_step(session: &mut Session, plugins: &Plugins, picker: &Picker, key: &str, held: &BTreeSet<u64>) -> Result<ReplacedAll, String> {
+pub fn replace_all_step(session: &mut Session, plugins: &Plugins, picker: &Picker, key: &str, held: &BTreeSet<u64>, sections: &[Arc<ReadOnly>]) -> Result<(ReplacedAll, Option<Outside>), String> {
     plugins.command("replace_symbol_for_all").ok_or_else(|| tr("The plugin of this command is switched off").to_string())?;
     session.prj.pages.iter().find(|pg| pg.id == picker.page).filter(|pg| picker.ids.iter().all(|id| pg.symbols.iter().any(|s| s.id == *id))).ok_or_else(stale)?;
     let current = picker.current.as_deref().ok_or_else(|| tr("The selected symbols are drawn with different symbols").to_string())?;
     let found = ops::of_symbol_type(&session.prj, current, held);
+    let outside = Outside::of(&session.prj, current, sections);
     if found.placed.is_empty() && found.released_pages.is_empty() && found.held > 0 {
+        if let Some(outside) = &outside {
+            return Err(outside.done());
+        }
         return Err(tr_fmt!("{} on pages locked by other users were left as they are", found.held));
     }
-    super::edit_step(session, "replace_symbol_for_all", |prj| routing::replace_symbol_for_all(prj, current, key, held))
+    super::edit_step(session, "replace_symbol_for_all", |prj| routing::replace_symbol_for_all(prj, current, key, held)).map(|done| (done, outside))
 }
 
 /// The body of the dialog: the current symbol, the search, the tiles of the choices by category and the preview of the
 /// chosen one with its buttons. A tile is chosen by a click, taken by a double click or Enter.
-pub fn picker_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, picker: &mut Picker, can_replace: bool, held: &BTreeSet<u64>) -> Option<Act> {
+pub fn picker_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, picker: &mut Picker, can_replace: bool, held: &BTreeSet<u64>, sections: &[Arc<ReadOnly>]) -> Option<Act> {
     let mut act = None;
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Drawn with")).weak());
@@ -273,7 +308,7 @@ pub fn picker_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, picker: &mut
         if button.clicked() {
             act = target.clone().map(Act::Replace);
         }
-        let count = picker.count_all(prj, generation, held);
+        let count = picker.count_all(prj, generation, held, sections);
         let all = ui.add_enabled(target.is_some() && can_replace && count > 0, egui::Button::new(tr_fmt!("Replace all {} symbols of this type", count)));
         let all = if !can_replace {
             all.on_disabled_hover_text(tr("The plugin of this command is switched off"))
@@ -293,6 +328,9 @@ pub fn picker_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, picker: &mut
             act = Some(Act::Cancel);
         }
     });
+    if let Some(outside) = &picker.outside {
+        ui.weak(outside.label());
+    }
     act
 }
 

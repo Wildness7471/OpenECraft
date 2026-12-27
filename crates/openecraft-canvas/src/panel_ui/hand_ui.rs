@@ -842,7 +842,7 @@ impl PanelUi {
 
     /// Selects the control point clicked; true where there was one.
     pub(super) fn click_marker(&mut self, h: Option<&Handle>, prj: &Project, an: &Analysis) -> bool {
-        let Some(h) = h else {
+        let Some(h) = h.filter(|_| self.shut.is_none()) else {
             if self.tool == Tool::Select {
                 self.hand.marker = None;
             }

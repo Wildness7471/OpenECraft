@@ -19,8 +19,16 @@ pub fn layout_view(session: &mut Session, copy: &mut ViewCopy, panel_ui: &mut Pa
     }
 }
 
+/// Why the panel layout is read only, on top of a pane of it ([`PanelUi::shut`]).
+fn kept_note(panel_ui: &PanelUi, ui: &mut egui::Ui) {
+    if let Some(why) = &panel_ui.shut {
+        ui.colored_label(crate::style::lock(), format!("🔒 {why}"));
+    }
+}
+
 pub fn layout_spaces_pane(session: &mut Session, plugins: &Plugins, copy: &mut ViewCopy, panel_ui: &mut PanelUi, db: &PartsDb, ui: &mut egui::Ui) {
     panel_ui.buildings_off = !buildings_on(plugins);
+    kept_note(panel_ui, ui);
     let may_edit = view_may_edit(ui.ctx(), ui.max_rect());
     layout_view(session, copy, panel_ui, db, may_edit, |v, prj, _, db| v.navigator(ui, prj, db));
     // New building runs the command of the buildings plugin, as in the Buildings pane.
@@ -40,6 +48,10 @@ pub fn layout_properties_pane(session: &mut Session, plugins: &Plugins, copy: &m
     // The pane as shown, not the content the scroll area holds.
     let rect = ui.max_rect();
     egui::ScrollArea::vertical().id_salt("panel_props").auto_shrink([false, false]).show(ui, |ui| {
+        kept_note(panel_ui, ui);
+        if panel_ui.shut.is_some() {
+            ui.disable();
+        }
         if !roof_properties(session, plugins, panel_ui, ui) {
             let may_edit = view_may_edit(ui.ctx(), rect);
             layout_view(session, copy, panel_ui, db, may_edit, |v, prj, an, db| v.properties(ui, prj, an, db));
@@ -48,6 +60,11 @@ pub fn layout_properties_pane(session: &mut Session, plugins: &Plugins, copy: &m
 }
 
 pub fn layout_view_pane(session: &mut Session, copy: &mut ViewCopy, panel_ui: &mut PanelUi, db: &PartsDb, ui: &mut egui::Ui) {
+    if let Some(why) = panel_ui.shut.clone() {
+        kept_note(panel_ui, ui);
+        panel_ui.canvas_shut(ui, &session.prj, &session.analysis, db, &why);
+        return;
+    }
     // The active view takes its keys (Delete, Rotate) wherever the pointer is.
     let keys = panel_ui.keys_active && ui.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { .. })));
     // What the ribbon asked for is done as the view is drawn, with the pointer over the ribbon.

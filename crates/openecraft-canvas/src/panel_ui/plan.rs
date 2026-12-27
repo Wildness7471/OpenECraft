@@ -355,7 +355,8 @@ impl PanelUi {
         // Grips: the corners of the room, the ends of the selected inner wall.
         let (off, zoom) = (self.offset, self.zoom);
         let screen = |q: P| rect.min + off + vec2(q.x, q.y) * zoom;
-        let selecting = self.tool == Tool::Select;
+        let open = self.shut.is_none();
+        let selecting = self.tool == Tool::Select && open;
         let corners = if selecting { Handles::new(outline.iter().enumerate().map(|(i, c)| (Grip::Point(i), p(c[0], c[1]))).collect(), None, 0.0, screen) } else { Handles::default() };
         let ends = match inner_walls.iter().find(|w| selecting && Some(w.id) == self.plan_inner) {
             Some(w) => Handles::new(vec![(Grip::Point(0), p(w.a[0], w.a[1])), (Grip::Point(1), p(w.b[0], w.b[1]))], None, 0.0, screen),
@@ -437,7 +438,7 @@ impl PanelUi {
                     });
                     if resp.drag_started_by(PointerButton::Primary) && grip.is_some() {
                         self.plan_drag = grip;
-                    } else if resp.drag_started_by(PointerButton::Primary) {
+                    } else if resp.drag_started_by(PointerButton::Primary) && open {
                         if let Some(q) = pressed {
                             let standing = floor_at(q).and_then(|id| prj.layout.enclosures[ei].item(id).map(|it| (id, p(it.x, it.y))));
                             if let Some((id, at)) = standing {
@@ -563,7 +564,9 @@ impl PanelUi {
                             return;
                         }
                     }
-                    if let Some(w) = hit_inner.and_then(|id| inner_walls.iter().find(|w| w.id == id)) {
+                    if !open {
+                        // Nothing is moved here.
+                    } else if let Some(w) = hit_inner.and_then(|id| inner_walls.iter().find(|w| w.id == id)) {
                         ui.ctx().set_cursor_icon(if (w.a[0] - w.b[0]).abs() < 0.5 { CursorIcon::ResizeHorizontal } else { CursorIcon::ResizeVertical });
                     } else if hit_wall.is_some() || matches!(self.plan_drag, Some(PlanDrag::Wall { .. })) {
                         let wall = match &self.plan_drag {
@@ -892,6 +895,7 @@ impl PanelUi {
             Tool::Opening(Opening::Penetration) => tr("Click on an outer wall where the wall penetration goes; cables, tubes and pipes pass through it into the room behind the wall. Size and height in the properties."),
             Tool::Opening(Opening::Entry) => tr("Click on an outer wall where the building entry goes; cables and pipes from outside the building come in through it. Size and height in the properties."),
             Tool::Opening(_) => tr("Click on a wall where the window goes. Size, position and sill height in the properties."),
+            _ if self.shut.is_some() => "",
             _ => tr("Drag a wall or a corner of the room to move it, drag a cabinet to its place (R turns it); double-click a wall to equip it, a cabinet to open it. Drag the ends of the selected inner wall to change its length, Del removes it."),
         };
         let dragging = match &self.plan_drag {

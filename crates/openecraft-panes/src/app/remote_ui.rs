@@ -883,6 +883,11 @@ impl PageLimits<'_> {
     }
 }
 
+/// Why the judges of `sections` refuse what `ask` asks each of them about, for the lists beside the pages.
+pub fn kept<'a>(sections: &'a [Arc<ReadOnly>], ask: impl Fn(&'a ReadOnly) -> Option<&'a str>) -> Option<&'a str> {
+    sections.iter().find_map(|l| ask(l))
+}
+
 /// Text and colour of a page's lock in the page list; a page working sections keep is marked as a locked one.
 pub fn page_lock_mark(limits: &PageLimits<'_>, id: u64) -> Option<(String, egui::Color32)> {
     if let Some(user) = limits.holder(id) {

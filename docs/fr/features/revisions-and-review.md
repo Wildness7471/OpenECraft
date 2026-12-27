@@ -176,6 +176,11 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
   seule ; la page et ses *Propriétés* nomment la section, dans le projet aussi la branche qui la retient. Sur une telle page, les
   textes d'un appareil qui peut encore changer restent modifiables dans *Propriétés* ; sur une page sans marque, *Propriétés*
   nomme l'appareil retenu.
+- **Les listes à côté des pages** marquent de même par 🔒 avec la raison : un appareil, un câble ou une ligne de *Modifier dans un
+  tableau* dont quelque chose est retenu, avec les commandes et les cellules qui seraient refusées désactivées, et sur une branche
+  ou avec des droits sur une section, les articles du projet et l'implantation de l'armoire en entier. *Remplir* et *Remplacer* dans
+  le tableau et un remplacement de symboles dans tout le projet laissent de côté ce qui est retenu et disent avant combien et
+  pourquoi.
 - **Les modifications du projet depuis** atteignent la branche avec *Reprendre les modifications du projet* : ce qui est hors de la
   section est repris tel quel, ce qui est dedans est fusionné. La branche garde ses objets et ceux qu'elle a créés. Ce que le projet
   a ajouté entre-temps à la section reste en lecture seule sur la branche, car le projet ne le retient pas, et les nouveaux objets

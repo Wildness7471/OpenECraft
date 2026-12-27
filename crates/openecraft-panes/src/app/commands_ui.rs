@@ -75,6 +75,22 @@ pub fn command_icon(ui: &mut egui::Ui, shortcuts: &crate::shortcuts::Shortcuts, 
     r.clicked()
 }
 
+/// Commands that change the panel layout alone. `layout`: Cut, Paste and Delete act on it.
+pub fn changes_layout(cmd: Cmd, layout: bool) -> bool {
+    use Cmd as C;
+    let edits = matches!(cmd, C::Cut | C::Paste | C::Delete | C::DeleteCompletely);
+    layout && edits
+        || matches!(
+            cmd,
+            C::NewEnclosure | C::NewRoom
+                | C::LayoutRail | C::LayoutDuct | C::LayoutBusbar | C::LayoutCutout | C::LayoutPlatePlane | C::LayoutPartition | C::LayoutBarrier | C::LayoutSwingFrame | C::LayoutRoutingPath | C::LayoutReservation
+                | C::LayoutRouteByHand | C::LayoutFollowRoute | C::LayoutSlantRoute | C::LayoutRouteAutomatically
+                | C::LayoutAccessory | C::Layout3dMacro | C::LayoutWallPart | C::LayoutInstallation | C::LayoutRackPart | C::LayoutFloorPart | C::LayoutPipeRun
+                | C::LayoutDrawWalls | C::LayoutInnerWalls | C::LayoutRoomDoor | C::LayoutRoomWindow | C::LayoutRoomPenetration | C::LayoutRoomEntry
+                | C::LayoutPlotBoundary | C::LayoutReferencePoint | C::LayoutMoveBuildings | C::LayoutEarthing | C::LayoutCoversOff
+        )
+}
+
 pub fn close_command_menu(ui: &egui::Ui) {
     // The same buttons appear in Settings, where close() would collapse the window.
     if egui::containers::menu::is_in_menu(ui) {

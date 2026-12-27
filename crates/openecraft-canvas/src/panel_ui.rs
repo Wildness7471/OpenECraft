@@ -764,6 +764,9 @@ pub struct PanelUi {
     pub selected_roof: Option<RoofTarget>,
     /// The buildings plugin is switched off: New building of the navigator is unavailable.
     pub buildings_off: bool,
+    /// Why the panel layout may not change: working sections keep it. The lists, the menus and the views
+    /// ([`PanelUi::canvas_shut`]) offer no change then.
+    pub shut: Option<String>,
     /// New building was clicked in the navigator: the application adds it with the
     /// command of the buildings plugin, then calls [`PanelUi::building_added`].
     pub new_building: bool,
@@ -1059,6 +1062,7 @@ impl Default for PanelUi {
             selected_earthing: None,
             selected_roof: None,
             buildings_off: false,
+            shut: None,
             new_building: false,
             wall_opacity: WALL_OPACITY,
             gpu_3d: false,
@@ -1525,10 +1529,13 @@ impl PanelUi {
     }
 
     fn item_menu(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize, an: &Analysis) {
-        self.control_menu(ui, prj, an);
-        self.fittings_menu(ui, prj, ei);
+        let open = self.shut.is_none();
+        ui.add_enabled_ui(open, |ui| {
+            self.control_menu(ui, prj, an);
+            self.fittings_menu(ui, prj, ei);
+        });
         let any = !self.selection.is_empty();
-        let cut = ui.add_enabled(any, egui::Button::new(tr("Cut")).shortcut_text("Ctrl+X")).on_hover_text(tr("Devices go back to the devices to place"));
+        let cut = ui.add_enabled(open && any, egui::Button::new(tr("Cut")).shortcut_text("Ctrl+X")).on_hover_text(tr("Devices go back to the devices to place"));
         if cut.clicked() {
             self.cut_selection(ui.ctx(), prj.write());
             ui.close();
@@ -1537,12 +1544,12 @@ impl PanelUi {
             self.copy_selection(ui.ctx(), prj);
             ui.close();
         }
-        if ui.add_enabled(self.can_paste(), egui::Button::new(tr("Paste")).shortcut_text("Ctrl+V")).clicked() {
+        if ui.add_enabled(open && self.can_paste(), egui::Button::new(tr("Paste")).shortcut_text("Ctrl+V")).clicked() {
             self.paste();
             ui.close();
         }
         ui.separator();
-        if self.view == View::Front && !self.site && ui.add_enabled(any, egui::Button::new(tr("Text mode")).shortcut_text("Shift+T")).on_hover_text(tr("Shows the labels of the selection to place, turn and format them")).clicked() {
+        if self.view == View::Front && !self.site && ui.add_enabled(open && any, egui::Button::new(tr("Text mode")).shortcut_text("Shift+T")).on_hover_text(tr("Shows the labels of the selection to place, turn and format them")).clicked() {
             self.set_text_mode(prj, !self.text_mode());
             ui.close();
         }
@@ -1551,7 +1558,7 @@ impl PanelUi {
             self.open_properties = true;
             ui.close();
         }
-        let remove = ui.add_enabled(any, egui::Button::new(tr("Remove")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
+        let remove = ui.add_enabled(open && any, egui::Button::new(tr("Remove")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
         if remove.clicked() {
             self.remove_selection(prj.write(), ei);
             ui.close();
@@ -1806,9 +1813,10 @@ impl PanelUi {
 
     pub fn navigator(&mut self, ui: &mut egui::Ui, prj: &mut Project, db: &PartsDb) {
         let mut tree = NavTree::default();
+        let open = self.shut.is_none();
         self.track_dragged_part(ui.ctx(), prj, db);
         // An enclosure dragged (or a part only the parts server has) can be dropped here.
-        let enclosure_dragged = self.dragged.as_ref().is_some_and(|(_, part, _)| part.as_ref().is_none_or(parts::is_enclosure));
+        let enclosure_dragged = open && self.dragged.as_ref().is_some_and(|(_, part, _)| part.as_ref().is_none_or(parts::is_enclosure));
         let tree_max_h = (ui.available_height() * 0.5).max(140.0);
         // Right-clicked or dropped onto outside the rows: the background of the tree.
         let r = ui_kit::card(ui, |ui| {
@@ -1817,12 +1825,14 @@ impl PanelUi {
                     // Not selectable: a right click on it opens the menu of the tree.
                     ui.add(egui::Label::new(RichText::new(tr("Enclosures and rooms")).strong()).selectable(false));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if icons::button(ui, Icon::Wall, tr("New room")).clicked() {
-                            tree.new_room = true;
-                        }
-                        if icons::button(ui, Icon::Plus, tr("New enclosure")).clicked() {
-                            tree.new_enclosure = Some(None);
-                        }
+                        ui.add_enabled_ui(open, |ui| {
+                            if icons::button(ui, Icon::Wall, tr("New room")).clicked() {
+                                tree.new_room = true;
+                            }
+                            if icons::button(ui, Icon::Plus, tr("New enclosure")).clicked() {
+                                tree.new_enclosure = Some(None);
+                            }
+                        });
                     });
                 });
                 egui::ScrollArea::vertical().id_salt("enclosure_tree_scroll").max_height(tree_max_h).auto_shrink([false, true]).show(ui, |ui| {
@@ -1835,35 +1845,37 @@ impl PanelUi {
             .response
         });
         ui.add_space(6.0);
-        let (on, off) = panel::fit::covers(prj, None);
-        r.context_menu(|ui| {
-            if icons::text_button(ui, Icon::Enclosure, tr("New enclosure…")).on_hover_text(tr("Search the enclosures of the parts database and the catalogs for a new one")).clicked() {
-                tree.new_enclosure = Some(None);
-                ui.close();
-            }
-            if icons::text_button(ui, Icon::Wall, tr("New room")).clicked() {
-                tree.new_room = true;
-                ui.close();
-            }
-            // The plastic covers of the panels of every enclosure.
-            let tip = tr("The plastic covers of all panels of the field grids of every enclosure");
-            if on + off > 0 {
-                ui.separator();
-            }
-            if on > 0 && ui.button(tr("Take off all plastic covers")).on_hover_text(tip).clicked() {
-                tree.covers = Some(false);
-                ui.close();
-            }
-            if off > 0 && ui.button(tr("Fit all plastic covers")).on_hover_text(tip).clicked() {
-                tree.covers = Some(true);
-                ui.close();
-            }
-        });
+        if open {
+            let (on, off) = panel::fit::covers(prj, None);
+            r.context_menu(|ui| {
+                if icons::text_button(ui, Icon::Enclosure, tr("New enclosure…")).on_hover_text(tr("Search the enclosures of the parts database and the catalogs for a new one")).clicked() {
+                    tree.new_enclosure = Some(None);
+                    ui.close();
+                }
+                if icons::text_button(ui, Icon::Wall, tr("New room")).clicked() {
+                    tree.new_room = true;
+                    ui.close();
+                }
+                // The plastic covers of the panels of every enclosure.
+                let tip = tr("The plastic covers of all panels of the field grids of every enclosure");
+                if on + off > 0 {
+                    ui.separator();
+                }
+                if on > 0 && ui.button(tr("Take off all plastic covers")).on_hover_text(tip).clicked() {
+                    tree.covers = Some(false);
+                    ui.close();
+                }
+                if off > 0 && ui.button(tr("Fit all plastic covers")).on_hover_text(tip).clicked() {
+                    tree.covers = Some(true);
+                    ui.close();
+                }
+            });
+        }
         if let Some(fitted) = tree.covers {
             let n = panel::fit::set_covers(prj, None, fitted);
             self.status = if fitted { tr_fmt!("{} plastic covers fitted", n) } else { tr_fmt!("{} plastic covers taken off", n) };
         }
-        if let Some(d) = crate::dropped::<PartDrag>(&r) {
+        if let Some(d) = open.then(|| crate::dropped::<PartDrag>(&r)).flatten() {
             tree.dropped = Some((d.number.clone(), None));
         }
         if tree.new_room {
@@ -1903,6 +1915,7 @@ impl PanelUi {
     /// The buildings, rooms and enclosures of the navigator.
     fn enclosure_tree(&mut self, ui: &mut egui::Ui, prj: &mut Project, tree: &mut NavTree) {
         let mut remove = None;
+        let open = self.shut.is_none();
         // Buildings with their levels (the highest first) and the rooms on them, the
         // rooms with the line-ups standing in them, then the other line-ups; bayed
         // enclosures are indented.
@@ -1955,20 +1968,25 @@ impl PanelUi {
                 // The delete button stays visible; a long name is shortened instead.
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let tip = if e.is_room() { tr("Delete room") } else { tr("Delete enclosure") };
-                    if icons::button(ui, Icon::Delete, tip).clicked() {
+                    if ui.add_enabled_ui(open, |ui| icons::button(ui, Icon::Delete, tip)).inner.clicked() {
                         remove = Some(i);
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         // Dragged onto another row to move it there, a room onto a level
                         // of a building.
                         let r = ui.add(egui::Button::selectable(i == self.enclosure && !self.site, label.as_str()).truncate()).on_hover_text(label.as_str()).interact(Sense::drag());
-                        r.dnd_set_drag_payload(DraggedRow(i));
+                        if open {
+                            r.dnd_set_drag_payload(DraggedRow(i));
+                        }
                         if r.clicked() {
                             if e.is_room() {
                                 act = Some(NavAction::Open(i));
                             } else {
                                 self.open_cabinet(i);
                             }
+                        }
+                        if !open {
+                            return;
                         }
                         // A part dropped onto a room, or onto a cabinet standing in one,
                         // goes into that room.
@@ -2049,7 +2067,7 @@ impl PanelUi {
                 let text = format!("{}   {:.0}×{:.0}×{:.0}", d.tag, d.w, d.h, d.d);
                 let clicked = ui
                     .horizontal(|ui| {
-                        let r = ui.selectable_label(active, text).on_hover_text(&d.part).clicked();
+                        let r = ui.add_enabled(self.shut.is_none(), egui::Button::selectable(active, text)).on_hover_text(&d.part).clicked();
                         let part = prj.parts.iter().find(|p| p.number == d.part).or_else(|| db.get(&d.part));
                         if part.is_some_and(|p| p.wall_mountable()) {
                             openecraft_ui::part_editor::wall_badge(ui);
@@ -3405,6 +3423,28 @@ impl PanelUi {
         self.canvas_on(ui, &mut CopyOnWrite::direct(prj), an, db);
     }
 
+    /// The layout view while working sections keep the layout, for the reason `why`: looked at and selected in. What a key
+    /// would change is refused with the reason, and what was selected stays selected.
+    pub fn canvas_shut(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, db: &PartsDb, why: &str) {
+        if self.tool != Tool::Select {
+            self.choose_tool(Tool::Select);
+            self.status = why.to_string();
+        }
+        if !matches!(self.site_tool, SiteTool::Select | SiteTool::Measure) {
+            self.site_tool = SiteTool::Select;
+            self.site_points.clear();
+        }
+        self.set_text_mode(prj, false);
+        self.hand.marker = None;
+        let selected = (self.selection.clone(), self.selected_plane, self.plan_inner);
+        let mut copy = CopyOnWrite::new(prj);
+        self.canvas_on(ui, &mut copy, an, db);
+        if copy.written() {
+            (self.selection, self.selected_plane, self.plan_inner) = selected;
+            self.status = why.to_string();
+        }
+    }
+
     /// The layout view; it writes `prj` only on frames that change it.
     pub fn canvas_on(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis, db: &PartsDb) {
         self.track_dragged_part(ui.ctx(), prj, db);
@@ -3932,7 +3972,7 @@ impl PanelUi {
             // The hint in the room the title and the edit button leave, cut short there.
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let editing = self.site_tool == SiteTool::Move;
-                if ui.add(egui::Button::selectable(editing, tr("Move buildings"))).on_hover_text(tr("Edit mode: drag the buildings to their places in the site plan and turn them; a click on a room no longer opens it")).clicked() {
+                if ui.add_enabled(self.shut.is_none(), egui::Button::selectable(editing, tr("Move buildings"))).on_hover_text(tr("Edit mode: drag the buildings to their places in the site plan and turn them; a click on a room no longer opens it")).clicked() {
                     self.choose_site_tool(SiteTool::Move);
                 }
                 let what = match self.site_plan.building.and_then(|b| prj.layout.buildings.get(b)) {
@@ -4022,6 +4062,9 @@ impl PanelUi {
                 Heading::Site => {
                     let r = ui.add(egui::Button::selectable(self.site && self.site_plan.building.is_none(), RichText::new(text).strong()).truncate()).on_hover_text(tr("Click to show the site plan of the buildings, or all of the plant in the 3D view"));
                     let mut act = r.clicked().then_some(NavAction::Site(None));
+                    if self.shut.is_some() {
+                        return act;
+                    }
                     r.context_menu(|ui| {
                         let add = ui.add_enabled_ui(!self.buildings_off, |ui| icons::text_button(ui, Icon::Plus, tr("New building"))).inner;
                         if add.on_hover_text(tr("A building with one level at ground level, beside what stands in the plant")).on_disabled_hover_text(tr("The plugin Buildings is switched off")).clicked() {
@@ -4041,8 +4084,11 @@ impl PanelUi {
                 }
                 Heading::Building(bi) => {
                     let r = ui.add(egui::Button::selectable(self.site && self.site_plan.building == Some(bi), RichText::new(text).strong()).truncate()).on_hover_text(tr("Click to show the building in the site plan; right-click for new levels")).interact(Sense::drag());
-                    r.dnd_set_drag_payload(DraggedBuilding(bi));
                     let mut act = r.clicked().then_some(NavAction::Site(Some(bi)));
+                    if self.shut.is_some() {
+                        return act;
+                    }
+                    r.dnd_set_drag_payload(DraggedBuilding(bi));
                     if r.dnd_hover_payload::<DraggedBuilding>().is_some_and(|d| d.0 != bi) {
                         let after = drop_line(ui, r.rect);
                         if let Some(d) = crate::dropped::<DraggedBuilding>(&r) {
@@ -4065,6 +4111,9 @@ impl PanelUi {
             };
             let r = ui.add(egui::Button::selectable(self.nav_level == Some(id), RichText::new(text).strong()).truncate()).on_hover_text(tr("Click to put new rooms on this level; drop rooms onto it to move them here"));
             let mut act = r.clicked().then_some(NavAction::Level(id));
+            if self.shut.is_some() {
+                return act;
+            }
             r.context_menu(|ui| {
                 if icons::text_button(ui, Icon::Wall, tr("New room on this level")).clicked() {
                     act = Some(NavAction::NewRoomOn(id));
@@ -5241,7 +5290,7 @@ impl PanelUi {
                 return true;
             }
         }
-        if resp.drag_started_by(PointerButton::Primary) && self.drag.is_none() {
+        if resp.drag_started_by(PointerButton::Primary) && self.drag.is_none() && self.shut.is_none() {
             let origin = ui.input(|i| i.pointer.press_origin()).unwrap_or(rect.center());
             if let (Some(h), Some(key)) = (handle_at(origin), self.control_key(an)) {
                 self.control_drag = Some(routing_ui::ControlDrag { key, index: h.index, at: h.at, from: h.at, view: None, point: None });
@@ -5276,7 +5325,7 @@ impl PanelUi {
             let x = (s.x - rect.min.x - offset.x) / zoom;
             p(mirror.map(|m| m - x).unwrap_or(x) - fm.x, (s.y - rect.min.y - offset.y) / zoom - fm.y)
         };
-        if self.drag.is_none() && resp.hovered() {
+        if self.drag.is_none() && resp.hovered() && self.shut.is_none() {
             if let (Some(ptr), Some(item)) = (resp.hover_pos(), selected_profile(&prj.layout.enclosures[ei], &self.selection, face)) {
                 if !hidden(item) && profile_end_hit(item, to_plate(ptr), 8.0 / zoom).is_some() {
                     ui.ctx().set_cursor_icon(if item.horizontal() {
@@ -5294,7 +5343,7 @@ impl PanelUi {
                 self.select_assembly(e, id);
             }
         }
-        if resp.drag_started_by(PointerButton::Primary) {
+        if resp.drag_started_by(PointerButton::Primary) && self.shut.is_none() {
             let origin = ui.input(|i| i.pointer.press_origin()).unwrap_or(rect.center());
             let q = to_plate(origin);
             let e = &prj.layout.enclosures[ei];

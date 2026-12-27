@@ -9,7 +9,7 @@ fn frame(session: &mut Session, st: &mut TablesUi) -> TablesOut {
     let ctx = egui::Context::default();
     let mut out = TablesOut::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-        out = tables_pane(session, st, ui);
+        out = tables_pane(session, st, &[], ui);
     })
     .drop_without_applying_deltas();
     out

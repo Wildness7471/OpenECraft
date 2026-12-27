@@ -5,7 +5,7 @@ Roadmap item [2.39](../phase-2-object-model.md#2-39) (M, needs 2.41 and 3.12), i
 [ADR 0012](../../adr/0012-sections-as-saved-filters.md); design:
 [collaboration.md](../../architecture/collaboration.md#working-sections-and-subprojects).
 
-**Status.** PRs 1 to 6 built.
+**Status.** PRs 1 to 7 built.
 
 ## Done-when
 
@@ -74,9 +74,8 @@ PR 1 gives the second half, PR 4 the first.
   the device that is kept, and its texts are off where the judge refuses them. A further placement is asked about by its
   function, in which its texts are edited. *Rename device* follows the right on the pages for the symbols of a device and the
   right on the data for its row; a rename refused for other data that names the device is refused when it is made.
-- **Not built:** the lists beside the pages (devices, cables, parts, panel layout) do not mark what is kept, an edit there is
-  refused with the reason; a bulk replacement of symbols does not leave such pages out, it is refused as a whole; grants
-  changed while a project is open show once it is opened again.
+- **Not built:** the lists beside the pages and the bulk replacement of symbols (PR 7); grants changed while a project is open show
+  once it is opened again.
 
 ## What PR 6 built
 
@@ -98,6 +97,35 @@ PR 1 gives the second half, PR 4 the first.
   the merge, and is free of the protection of objects, which the project has already applied.
 - **Not built:** a preview of what an update brings (the dry run lists the conflicts); a side per value instead of per file (3.12);
   what another program has open but not saved in the folder is not asked for.
+
+## What PR 7 built
+
+- **The same judge, one answer per kind of edit.** `ReadOnly` answers for the lists too: the name of a device, whether any of its
+  functions may be placed, the name, data, part, definitions and deletion of a cable, the parts, the panel layout, and
+  `ReadOnly::cell` for the cells of the tables. A test sets every cell of the tables of pages, devices, cables and parts, makes the
+  other edits too and compares the answer with the refusal.
+- **No cost without sections, little with them.** The answers are kept until the project changes; the panes look up the rows on
+  screen, and a project without a section, branch or right on a section passes them nothing to ask.
+- **Devices and Cables:** 🔒 and the reason on the line, the refused commands off. A device with functions inside and outside follows
+  the section of its main function; one without a placement is in no section (and not in these lists): the judge
+  refuses it on a branch and accepts it in the project. A cable from inside to outside is in the section where it is first drawn.
+  The *Cables* window shows the cells of a kept cable as text and turns *Delete* off, also where only a wire on a kept page or a bus connection, field route or harness keeps the cable.
+- **Edit in table** shows a kept cell as text with the reason. *Fill* and *Replace* leave the kept rows out as one step, say how many
+  before (at the button) and after.
+- **Parts and panel layout** are data of the whole project: read only as a whole on a branch and without the right on the project,
+  a part used on both sides too. While a section is held in the project both stay open, also for the item of a held device,
+  because the judge accepts it. The 2D and 3D view and the site plan are there to look and select in then
+  (`PanelUi::canvas_shut`): the menu entries that change the layout are off, nothing is dragged or dropped, and a key that would
+  change it is refused with the reason and leaves the selection.
+- **A replacement of all symbols** (picker, *Bulk replace symbols*, `replace_symbol_for_all`) leaves out the pages that are kept. Only
+  the page decides, since a replacement changes none of the texts that follow the device.
+- **Not built:** the connection, terminal, plug, PLC and inspection tables, the panes of terminal strips, plugs, PLC, potentials,
+  harnesses, field wiring, buildings and unplaced devices, the lighting view and the mounting and wiring assistants mark nothing;
+  an edit there is refused with the reason. A CSV file read into a table, *Copy symbol for all placements*, an update of macro
+  boxes and an edit of a symbol of the project are refused as a whole if they reach something kept. A new name, cable or part, and
+  a symbol or cable definition that brings its device or cable into another section by the page it is drawn on, are judged when
+  they are made, and so are a catalog part that renames the cores of a cable with wires on a kept page and the deletion of a cable
+  that an option switched off or the material of a device names.
 
 ## Later pull requests
 

@@ -176,6 +176,11 @@ Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede and
   schreibgeschützt, und die Seite und ihre *Eigenschaften* nennen den Abschnitt, im Projekt auch den Zweig, der ihn hält. Auf
   einer solchen Seite bleiben die Texte eines Betriebsmittels, das sich noch ändern darf, in *Eigenschaften* bearbeitbar; auf
   einer Seite ohne Markierung nennen *Eigenschaften* das Betriebsmittel, das bleiben muss.
+- **Die Listen neben den Seiten** markieren dasselbe mit 🔒 und dem Grund: ein Betriebsmittel, ein Kabel oder eine Zeile von
+  *In Tabelle bearbeiten*, von denen etwas bleiben muss, wobei die Befehle und Zellen gesperrt sind, die abgelehnt würden, und auf
+  einem Zweig oder mit Rechten an einem Abschnitt die Artikel des Projekts und den Schaltschrankaufbau als Ganzes. *Füllen* und
+  *Ersetzen* in der Tabelle und ein Ersetzen von Symbolen im ganzen Projekt lassen aus, was bleiben muss, und nennen vorher Anzahl
+  und Grund.
 - **Änderungen des Projekts seitdem** erreichen den Zweig mit *Projektänderungen übernehmen*: Was außerhalb des Abschnitts liegt,
   wird übernommen, wie es ist, was darin liegt, wird zusammengeführt. Der Zweig behält seine Objekte und die, die er erzeugt hat.
   Was das Projekt dem Abschnitt inzwischen hinzugefügt hat, bleibt auf dem Zweig schreibgeschützt, weil das Projekt es nicht

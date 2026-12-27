@@ -3,8 +3,9 @@ use super::*;
 pub(crate) use openecraft_panes::app::layout_panes::*;
 
 impl App {
-    /// Before the panes are drawn: the assistants mark what is done in the 3D view.
+    /// Before the panes are drawn: whether the layout may change, and the assistants mark what is done in the 3D view.
     pub(super) fn layout_frame(&mut self) {
+        self.panel_ui.shut = self.layout_outside();
         self.wiring_ui.follow = self.shell.checklist_follows;
         self.mounting_ui.follow = self.shell.checklist_follows;
         let workshop = self.pane_shown(Pane::WiringChecklist) || self.pane_shown(Pane::WiringWorkbench);

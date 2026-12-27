@@ -169,3 +169,158 @@ fn a_shared_project_shows_what_the_user_has_no_rights_to() {
     app.session.page = 1;
     assert!(app.page_editable(), "a local copy has no limit");
 }
+
+/// The texts drawn by `draw` in a few frames of a window.
+fn texts(ctx: &egui::Context, mut draw: impl FnMut(&mut egui::Ui)) -> Vec<String> {
+    let mut texts = Vec::new();
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() };
+        let out = ctx.run_ui(input, &mut draw);
+        texts = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+        out.drop_without_applying_deltas();
+    }
+    texts
+}
+
+/// The locked lines of the Devices and the Cables pane.
+fn locked_lines(app: &mut App, ctx: &egui::Context) -> [Vec<String>; 2] {
+    app.session.analysis_now(&app.plugins);
+    [(LeftTab::Devices, "-K9"), (LeftTab::Cables, "-W1")].map(|(tab, listed)| {
+        // A pane drawn is brought up to date before the next frame.
+        let all = texts(ctx, |ui| {
+            app.devices_pane.update(&ui.ctx().clone(), &mut app.session, &app.plugins, &app.shell.pane_views, "");
+            app.cables_pane.update(&mut app.session, &app.plugins, &app.shell.pane_views);
+            let idx = std::mem::take(&mut app.session.index);
+            app.navigator(ui, &idx, tab);
+            app.session.index = idx;
+        });
+        assert!(all.iter().any(|t| t.contains(listed)), "{all:?}");
+        all.into_iter().filter(|t| t.contains('🔒')).collect()
+    })
+}
+
+/// The plant with the device -K5, which is placed nowhere, the cable -W1 and an enclosure with -K1 in it.
+fn listed() -> Project {
+    use openecraft_core::panel::{Enclosure, PanelItem};
+    let mut prj = plant();
+    prj.devices.entry("-K5".into()).or_default().description = "Spare".into();
+    prj.cables.push(openecraft_core::model::Cable { tag: "-W1".into(), ..Default::default() });
+    prj.layout.enclosures.push(Enclosure { id: 90, name: "E1".into(), items: vec![PanelItem { id: 91, tag: "-K1".into(), ..Default::default() }], ..Default::default() });
+    prj.normalize();
+    prj.sync_device_ids();
+    prj
+}
+
+#[test]
+fn the_lists_of_a_branch_mark_what_is_outside_its_section() {
+    let mut prj = listed();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut app, ctx) = app(prj);
+    let [devices, cables] = locked_lines(&mut app, &ctx);
+    assert!(devices.iter().any(|t| t.contains("-K9")), "{devices:?}");
+    assert!(!devices.iter().any(|t| t.contains("-K1")), "{devices:?}");
+    assert!(cables.iter().any(|t| t.contains("-W1")), "{cables:?}");
+    // Parts and panel layout are data of the whole project; -K5 is placed nowhere, so it is in no section and no list.
+    let limits = app.sections();
+    assert!(limits[0].device("-K5").is_some());
+    assert!(limits[0].parts().is_some() && app.layout_outside().is_some());
+    assert!(!app.cmd_enabled(Cmd::NewEnclosure) && !app.cmd_enabled(Cmd::LayoutRail));
+    app.layout_frame();
+    assert!(app.panel_ui.shut.as_ref().is_some_and(|why| why.contains("Cabinet A")));
+}
+
+/// Clicks the type of the cable -W1 in the Cables window and types into it, then clicks Delete in its row.
+fn edit_cable_row(app: &mut App, ctx: &egui::Context) -> Vec<String> {
+    let sections = app.sections();
+    let mut frame = |events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600., 900.))), events, ..Default::default() };
+        let out = ctx.run_ui(input, |ui| _ = crate::app::cables_ui::cables_pane(&mut app.session, &app.parts_db, &sections, ui));
+        let texts: Vec<(String, egui::Rect)> = out.shapes.iter().filter_map(|s| if let egui::Shape::Text(t) = &s.shape { Some((t.galley.text().to_string(), t.visual_bounding_rect())) } else { None }).collect();
+        out.drop_without_applying_deltas();
+        texts
+    };
+    (0..3).for_each(|_| _ = frame(Vec::new()));
+    let texts = frame(Vec::new());
+    let of = |text: &str| texts.iter().find(|t| t.0 == text).unwrap_or_else(|| panic!("{text}: {texts:?}")).1;
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let kind = of("Old type").center();
+    frame(vec![egui::Event::PointerMoved(kind), button(kind, true)]);
+    frame(vec![button(kind, false)]);
+    frame(vec![egui::Event::Text("X".into())]);
+    // The button is the last cell of the row, right of the cores used.
+    let used = of("0/0");
+    for x in 0..12 {
+        let at = egui::pos2(used.right() + 5. * x as f32, used.center().y);
+        frame(vec![egui::Event::PointerMoved(at), button(at, true)]);
+        frame(vec![button(at, false)]);
+    }
+    texts.into_iter().map(|t| t.0).collect()
+}
+
+#[test]
+fn the_cables_window_offers_no_edit_of_a_cable_that_is_kept() {
+    let mut prj = listed();
+    prj.cables[0].cable_type = "Old type".into();
+    let open = prj.clone();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut kept, ctx) = app(prj);
+    let texts = edit_cable_row(&mut kept, &ctx);
+    assert!(texts.iter().any(|t| t == "🔒"), "{texts:?}");
+    assert!(!kept.session.has_open_ops());
+    assert_eq!(kept.session.prj.cables[0].cable_type, "Old type");
+    // Without a section the same input edits the row and deletes it.
+    let (mut free, ctx) = app(open);
+    let texts = edit_cable_row(&mut free, &ctx);
+    assert!(!texts.iter().any(|t| t == "🔒"), "{texts:?}");
+    assert!(free.session.prj.cables.is_empty());
+    free.session.undo();
+    assert!(free.session.prj.cables[0].cable_type.contains('X'));
+}
+
+#[test]
+fn the_lists_mark_a_held_section_until_it_is_released() {
+    let mut prj = listed();
+    let limit = held::take(&prj, "sub", "Cabinet A").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    let (mut app, ctx) = app(prj);
+    let [devices, cables] = locked_lines(&mut app, &ctx);
+    assert!(devices.iter().any(|t| t.contains("-K1")) && !devices.iter().any(|t| t.contains("-K9")), "{devices:?}");
+    assert!(cables.is_empty(), "{cables:?}");
+    // The judge accepts an edit of the item of the held device in the panel layout, so it is not blocked.
+    assert!(app.layout_outside().is_none() && app.cmd_enabled(Cmd::NewEnclosure));
+    app.session.prj.test_edit().layout.enclosures[0].items[0].x = 40.0;
+    let rev = app.session.history.rev;
+    app.session.commit(true);
+    assert!(app.session.history.rev > rev && app.session.prj.layout.enclosures[0].items[0].x == 40.0);
+    app.session.release_section("sub").unwrap();
+    assert_eq!(locked_lines(&mut app, &ctx), [Vec::<String>::new(), Vec::new()]);
+}
+
+#[test]
+fn a_project_without_sections_asks_no_judge() {
+    let (mut app, ctx) = app(listed());
+    assert!(app.sections().is_empty() && app.layout_outside().is_none());
+    assert_eq!(locked_lines(&mut app, &ctx), [Vec::<String>::new(), Vec::new()]);
+    assert!(app.pages_left_out(&app.sections()).is_empty());
+}
+
+#[test]
+fn filling_many_rows_leaves_out_the_kept_ones() {
+    use openecraft_core::tables::{self, TableKind, ViewUnits};
+    let mut prj = listed();
+    prj.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    let (mut app, ctx) = app(prj);
+    app.session.analysis_now(&app.plugins);
+    let rows = tables::rows_in(&app.session.prj, &app.session.analysis.netlist, &app.session.analysis.open, TableKind::Devices, &ViewUnits::new());
+    let sections = app.sections();
+    let told = openecraft_panes::app::tables_ui::kept_rows(&app.session.prj, TableKind::Devices, &rows.iter().collect::<Vec<_>>(), 2, "", &sections).unwrap();
+    assert!(rows.len() == 2 && told.starts_with("1 rows are read only") && told.contains("Cabinet A"), "{told}");
+    // Filled from the pane: one step, with what stayed told.
+    let mut st = openecraft_panes::app::tables_ui::TablesUi { column: 2, replace: "Filled".into(), ..Default::default() };
+    let steps = app.session.history.undo_steps();
+    let out = crate::app::test_steps::click(&ctx, "Fill", |ui| openecraft_panes::app::tables_ui::tables_pane(&mut app.session, &mut st, &sections, ui));
+    assert!(out.notices.contains(&told), "{:?}", out.notices);
+    assert_eq!(app.session.history.undo_steps(), steps + 1);
+    let description = |tag: &str| app.session.prj.devices.get(tag).map_or("", |d| d.description.as_str());
+    assert_eq!((description("-K1"), description("-K9")), ("Filled", ""));
+}

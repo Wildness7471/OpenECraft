@@ -141,7 +141,7 @@ impl PanelUi {
     pub(super) fn delete_completely_entry(&mut self, ui: &mut egui::Ui) {
         let def = crate::commands::def(Cmd::DeleteCompletely);
         let keys = crate::shortcuts::get(ui.ctx()).cmd_text(Cmd::DeleteCompletely);
-        if ui.add_enabled(!self.selection.is_empty(), egui::Button::new(tr(def.title)).shortcut_text(keys)).on_hover_text(tr(def.tip)).clicked() {
+        if ui.add_enabled(self.shut.is_none() && !self.selection.is_empty(), egui::Button::new(tr(def.title)).shortcut_text(keys)).on_hover_text(tr(def.tip)).clicked() {
             self.request_delete();
             ui.close();
         }

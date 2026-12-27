@@ -6,8 +6,10 @@
 //! each cable its shield rows; changes go through the commands of the plugin `routing`.
 
 use super::pane_views::{self, PaneViews};
+use super::remote_ui::kept;
 use super::*;
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::properties::Object;
 use openecraft_core::model::connection::ConnectionKey;
@@ -16,6 +18,7 @@ use openecraft_core::netlist::{self, Connection};
 use openecraft_core::{ops, structure};
 use serde_json::{json, Value};
 use openecraft_view::ViewParams;
+use std::sync::Arc;
 
 /// A core (cable, designation) and the connections it can carry, each with its label.
 type CoreChoices = (String, String, Vec<(ConnectionKey, String)>);
@@ -78,6 +81,8 @@ pub struct CablesCan<'a> {
     /// The commands on core and shield rows (plugin `routing`).
     pub cores: bool,
     pub target: &'a str,
+    /// What working sections keep off the project.
+    pub sections: &'a [Arc<ReadOnly>],
 }
 
 impl CablesPane {
@@ -159,10 +164,17 @@ impl CablesPane {
                     for c in tags.iter().filter_map(|t| by_tag.get(t.as_str()).copied()) {
                         let used: Vec<(String, usize, u64)> = wires.get(&c.tag).into_iter().flatten().map(|(pi, id, core)| (core.clone(), *pi, *id)).collect();
                         let total = c.core_list().len();
-                        let head = format!("{}   {}/{}  {}", c.tag, used.len(), total, c.cable_type);
+                        // Kept by working sections: the data of the cable, its definitions and its name, each by its own right.
+                        let row = kept(can.sections, |l| l.cable(&c.tag));
+                        let (line, name) = (kept(can.sections, |l| l.lines(&c.tag)), kept(can.sections, |l| l.cable_name(&c.tag)));
+                        let why = row.or(line).or(name);
+                        let cores = can.cores && row.is_none();
+                        let mark = if why.is_some() { "  🔒" } else { "" };
+                        let head = format!("{}   {}/{}  {}{mark}", c.tag, used.len(), total, c.cable_type);
                         let target = can.target == c.tag;
                         let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(head).monospace().strong()), ("cable", &c.tag), |ui| {
-                            if ui.selectable_label(target, tr("Draw cable definition")).on_hover_text(tr("Draw a line across the wires that are cores of this cable")).clicked() {
+                            let draw = ui.add_enabled(line.is_none(), egui::Button::selectable(target, tr("Draw cable definition"))).on_disabled_hover_text(line.unwrap_or_default());
+                            if draw.on_hover_text(tr("Draw a line across the wires that are cores of this cable")).clicked() {
                                 out.draw = Some(c.tag.clone());
                             }
                             let pages = &prj.pages;
@@ -176,10 +188,10 @@ impl CablesPane {
                             let rows = core_wires(&list, &used);
                             for (i, core) in list.iter().enumerate() {
                                 ui.horizontal_wrapped(|ui| {
-                                    if ui.add_enabled_ui(ops::core_step(&list, i, true).is_some(), |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
+                                    if ui.add_enabled_ui(row.is_none() && ops::core_step(&list, i, true).is_some(), |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
                                         out.moved = Some((c.tag.clone(), i, true));
                                     }
-                                    if ui.add_enabled_ui(ops::core_step(&list, i, false).is_some(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
+                                    if ui.add_enabled_ui(row.is_none() && ops::core_step(&list, i, false).is_some(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
                                         out.moved = Some((c.tag.clone(), i, false));
                                     }
                                     if !used.iter().any(|u| &u.0 == core) {
@@ -191,11 +203,11 @@ impl CablesPane {
                                     rows[i].iter().for_each(|w| link(ui, w));
                                     // A repeated designation shares the row of its first core.
                                     if !list[..i].contains(core) {
-                                        ui.add_enabled_ui(can.cores, |ui| core_row(ui, session, drawn, c, core, choices, &mut out.command));
+                                        ui.add_enabled_ui(cores, |ui| core_row(ui, session, drawn, c, core, choices, &mut out.command));
                                     }
                                 });
                             }
-                            ui.add_enabled_ui(can.cores, |ui| shield_rows(ui, c, &mut out.command));
+                            ui.add_enabled_ui(cores, |ui| shield_rows(ui, c, &mut out.command));
                             // Wires with a core the cable does not have come after them.
                             let mut other: Vec<_> = used.iter().filter(|u| !list.contains(&u.0)).collect();
                             other.sort_by(|a, b| natural_cmp(&a.0, &b.0));
@@ -208,12 +220,13 @@ impl CablesPane {
                                 }
                             }
                         });
-                        header.header_response.context_menu(|ui| {
-                            if ui.add_enabled(can.rename, egui::Button::new(tr("Rename cable…"))).clicked() {
+                        let header = if let Some(why) = why { header.header_response.on_hover_text(why) } else { header.header_response };
+                        header.context_menu(|ui| {
+                            if ui.add_enabled(can.rename && name.is_none(), egui::Button::new(tr("Rename cable…"))).on_disabled_hover_text(name.unwrap_or_default()).clicked() {
                                 out.rename = Some(c.id);
                                 ui.close();
                             }
-                            if ui.button(tr("Draw cable definition")).clicked() {
+                            if ui.add_enabled(line.is_none(), egui::Button::new(tr("Draw cable definition"))).on_disabled_hover_text(line.unwrap_or_default()).clicked() {
                                 out.draw = Some(c.tag.clone());
                             }
                         });

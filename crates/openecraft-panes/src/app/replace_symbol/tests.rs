@@ -132,7 +132,7 @@ fn replacing_all_replaces_every_placement_of_the_symbol_type_in_one_undo_step() 
     let picker = Picker::new(&session.prj, 0, &[ids[0]].into()).unwrap();
     let held = BTreeSet::from([session.prj.pages[3].id]);
     let (before, steps) = (Project::clone(&session.prj), session.history.undo_steps());
-    let done = replace_all_step(&mut session, &plugins, &picker, "coil_on", &held).unwrap();
+    let (done, _) = replace_all_step(&mut session, &plugins, &picker, "coil_on", &held, &[]).unwrap();
     assert_eq!(done, ReplacedAll { replaced: 3, released: 1, generated: 1, held: 1 });
     let syms = |prj: &Project| -> Vec<Vec<String>> { prj.pages.iter().map(|pg| pg.symbols.iter().map(|s| s.sym.clone()).collect()).collect() };
     assert_eq!(
@@ -147,7 +147,7 @@ fn replacing_all_replaces_every_placement_of_the_symbol_type_in_one_undo_step() 
     );
     assert_eq!(session.prj.pages[0].symbols[0].tag, "-K1", "the device data stays");
     assert_eq!(
-        replaced_all_message("Timer coil, on-delay", &done),
+        replaced_all_message("Timer coil, on-delay", &done, None),
         "Symbols replaced by Timer coil, on-delay: 3\n1 on released pages were left as they are\n1 on generated pages were left as they are\n1 on pages locked by other users were left as they are"
     );
     assert_eq!(session.history.undo_steps(), steps + 1, "one undo step for all pages");
@@ -175,7 +175,7 @@ fn replacing_all_keeps_the_scale_of_each_placement() {
     let mut session = Session::new(prj, None);
     let picker = Picker::new(&session.prj, 0, &[first].into()).unwrap();
     assert!(picker.choices.iter().any(|c| c.key == "user:new"));
-    let done = replace_all_step(&mut session, &plugins, &picker, "user:new", &Default::default()).unwrap();
+    let (done, _) = replace_all_step(&mut session, &plugins, &picker, "user:new", &Default::default(), &[]).unwrap();
     assert_eq!(done.replaced, 2);
     let syms: Vec<&str> = session.prj.pages[0].symbols.iter().map(|s| s.sym.as_str()).collect();
     assert_eq!(syms, ["user:new@0.5", "user:new"]);
@@ -194,7 +194,7 @@ fn replacing_all_refuses_without_editable_placements_or_a_single_symbol_type() {
     let mut session = Session::new(prj, None);
     let before = Project::clone(&session.prj);
     let picker = Picker::new(&session.prj, 0, &[id].into()).unwrap();
-    let err = replace_all_step(&mut session, &plugins, &picker, "coil_on", &Default::default()).unwrap_err();
+    let err = replace_all_step(&mut session, &plugins, &picker, "coil_on", &Default::default(), &[]).unwrap_err();
     assert!(err.contains("released pages"), "{err}");
     assert_eq!(Project::clone(&session.prj), before);
     // Only a page held by another user.
@@ -203,7 +203,7 @@ fn replacing_all_refuses_without_editable_placements_or_a_single_symbol_type() {
     let held_id = session.prj.pages[0].symbols[0].id;
     let held_picker = Picker::new(&session.prj, 0, &[held_id].into()).unwrap();
     let held = BTreeSet::from([session.prj.pages[0].id]);
-    let err = replace_all_step(&mut session, &plugins, &held_picker, "coil_on", &held).unwrap_err();
+    let err = replace_all_step(&mut session, &plugins, &held_picker, "coil_on", &held, &[]).unwrap_err();
     assert!(err.contains("locked by other users"), "{err}");
     assert_eq!(Project::clone(&session.prj), before);
 
@@ -213,11 +213,11 @@ fn replacing_all_refuses_without_editable_placements_or_a_single_symbol_type() {
     let before = Project::clone(&session.prj);
     let picker = Picker::new(&session.prj, 0, &[ids[0]].into()).unwrap();
     let mixed = Picker { current: None, ..picker };
-    assert!(replace_all_step(&mut session, &plugins, &mixed, "coil_on", &Default::default()).is_err());
+    assert!(replace_all_step(&mut session, &plugins, &mixed, "coil_on", &Default::default(), &[]).is_err());
     assert_eq!(Project::clone(&session.prj), before);
     let picker = Picker::new(&session.prj, 0, &[ids[0]].into()).unwrap();
     let gone = Picker { ids: vec![ids[0], 999_999], ..picker };
-    assert!(replace_all_step(&mut session, &plugins, &gone, "coil_on", &Default::default()).is_err());
+    assert!(replace_all_step(&mut session, &plugins, &gone, "coil_on", &Default::default(), &[]).is_err());
     assert_eq!(Project::clone(&session.prj), before);
 }
 
@@ -228,14 +228,50 @@ fn the_count_of_all_placements_follows_the_project_and_the_held_pages() {
     let mut picker = Picker::new(&session.prj, 0, &[ids[0]].into()).unwrap();
     let none = BTreeSet::new();
     let generation = session.prj.generation();
-    assert_eq!(picker.count_all(&session.prj, generation, &none), 4, "pages 1, 2 and 4; not the released and the cover page");
+    assert_eq!(picker.count_all(&session.prj, generation, &none, &[]), 4, "pages 1, 2 and 4; not the released and the cover page");
     let held = BTreeSet::from([session.prj.pages[3].id]);
-    assert_eq!(picker.count_all(&session.prj, generation, &held), 3);
+    assert_eq!(picker.count_all(&session.prj, generation, &held, &[]), 3);
     let plugins = Plugins::new(Vec::<String>::new());
     let one = Picker::new(&session.prj, 1, &[ids[2]].into()).unwrap();
     replace_step(&mut session, &plugins, &one, "coil_on").unwrap();
-    assert_eq!(picker.count_all(&session.prj, generation, &held), 3, "counted once per generation");
-    assert_eq!(picker.count_all(&session.prj, session.prj.generation(), &held), 2);
+    assert_eq!(picker.count_all(&session.prj, generation, &held, &[]), 3, "counted once per generation");
+    assert_eq!(picker.count_all(&session.prj, session.prj.generation(), &held, &[]), 2);
     let mixed = &mut Picker { current: None, ..Picker::new(&session.prj, 0, &[ids[0]].into()).unwrap() };
-    assert_eq!(mixed.count_all(&session.prj, session.prj.generation(), &held), 0);
+    assert_eq!(mixed.count_all(&session.prj, session.prj.generation(), &held, &[]), 0);
+}
+
+/// Holds the pages named `name` for a branch, as the project keeps them then.
+fn hold(prj: &mut Project, name: &str) {
+    use openecraft_core::{collab::held, forms::{ReportRoot, ViewDef}};
+    prj.sync_device_ids();
+    prj.forms.view_defs.push(ViewDef { name: "Kept".into(), root: ReportRoot::Page, filter: format!("page.name = \"{name}\""), working_section: true, ..Default::default() });
+    let limit = held::take(prj, "sub", "Kept").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+}
+
+#[test]
+fn replacing_all_leaves_out_what_a_section_keeps_and_says_why() {
+    let (mut prj, ids) = project_across_pages();
+    hold(&mut prj, "2");
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(prj, None);
+    let sections = [session.read_only()];
+    // Page 4 is locked by another user besides.
+    let mut held = sections[0].shut_pages(&session.prj);
+    held.insert(session.prj.pages[3].id);
+    let mut picker = Picker::new(&session.prj, 0, &[ids[0]].into()).unwrap();
+    assert_eq!(picker.count_all(&session.prj, session.prj.generation(), &held, &sections), 2);
+    let told = picker.outside.clone().unwrap();
+    assert!(told.label().starts_with("1 on pages that working sections keep") && told.label().contains("Kept (sub)"), "{}", told.label());
+    let steps = session.history.undo_steps();
+    let (done, outside) = replace_all_step(&mut session, &plugins, &picker, "coil_on", &held, &sections).unwrap();
+    assert_eq!((done.replaced, done.held, session.history.undo_steps()), (2, 2, steps + 1));
+    let text = replaced_all_message("X", &done, outside.as_ref());
+    assert!(text.contains("1 on pages locked by other users") && text.contains("1 on pages that working sections keep"), "{text}");
+    assert_eq!(session.prj.pages[1].symbols[0].sym, "coil");
+    // Nothing else left to replace: refused with the reason.
+    let picker = Picker::new(&session.prj, 1, &[ids[2]].into()).unwrap();
+    session.prj.test_edit().pages.retain(|p| p.name != "3");
+    let err = replace_all_step(&mut session, &plugins, &picker, "coil_on", &held, &sections).unwrap_err();
+    assert!(err.contains("Kept (sub)"), "{err}");
 }

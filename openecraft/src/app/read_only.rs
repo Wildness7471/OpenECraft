@@ -10,9 +10,28 @@ use openecraft_panes::app::remote_ui::PageLimits;
 use std::sync::Arc;
 
 impl App {
-    /// The limits of the project in front; those of the project server are about the shared project alone.
+    /// The limits of the project in front, none while nothing is kept; those of the project server are about the shared
+    /// project alone. Each keeps its answers until the project changes.
     pub(super) fn limits(&self) -> impl Iterator<Item = Arc<ReadOnly>> {
-        [Some(self.session.read_only()), self.front_shared().and_then(|_| self.remote.read_only())].into_iter().flatten()
+        let all = [Some(self.session.read_only()), self.front_shared().and_then(|_| self.remote.read_only())];
+        all.into_iter().flatten().filter(|l| !l.is_empty())
+    }
+
+    /// [`App::limits`] for the lists beside the pages.
+    pub(super) fn sections(&self) -> Vec<Arc<ReadOnly>> {
+        self.limits().collect()
+    }
+
+    /// The pages a change throughout the project leaves out: those other users have locked and those `sections` keep.
+    pub(super) fn pages_left_out(&self, sections: &[Arc<ReadOnly>]) -> std::collections::BTreeSet<u64> {
+        let mut out = self.pages_held_by_others();
+        sections.iter().for_each(|l| out.extend(l.shut_pages(&self.session.prj)));
+        out
+    }
+
+    /// Why the panel layout may not change because of working sections.
+    pub(super) fn layout_outside(&self) -> Option<String> {
+        self.limits().find_map(|l| l.layout().map(String::from))
     }
 
     /// Why nothing may be drawn on page `page` because of working sections.
@@ -33,7 +52,7 @@ impl App {
 
     /// What of the pages may not be edited, for the panes that show it.
     pub(super) fn page_limits(&self) -> PageLimits<'_> {
-        PageLimits { shared: self.front_shared(), sections: self.limits().collect() }
+        PageLimits { shared: self.front_shared(), sections: self.sections() }
     }
 
     /// Page `page` may not be deleted: another user has locked it, or working sections keep something on it.
@@ -64,7 +83,7 @@ impl App {
 
     /// Working sections keep the name of the device `tag`.
     pub(super) fn name_outside(&self, tag: &str) -> bool {
-        self.limits().any(|l| l.keeps_name(tag))
+        self.limits().any(|l| l.name(tag).is_some())
     }
 
     /// What working sections keep of the selected items (none: of the page): the reason, and whether nothing of them may
@@ -79,9 +98,9 @@ impl App {
         symbols.find_map(|s| self.limits().find_map(|l| l.data_of(s).map(String::from))).map(|why| (why, false))
     }
 
-    /// Working sections keep the cable with the id `id`.
+    /// Working sections keep the name of the cable with the id `id`.
     pub(super) fn cable_outside(&self, id: u64) -> bool {
-        self.session.prj.cables.iter().find(|c| c.id == id).is_some_and(|c| self.limits().any(|l| l.cable(&c.tag).is_some()))
+        self.session.prj.cables.iter().find(|c| c.id == id).is_some_and(|c| self.limits().any(|l| l.cable_name(&c.tag).is_some()))
     }
 }
 

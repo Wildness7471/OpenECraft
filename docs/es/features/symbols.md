@@ -184,7 +184,8 @@ falta no se intercambian.
 **Reemplazar los N símbolos de este tipo** en ese selector reemplaza todas las
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas
-liberadas y en páginas bloqueadas por otros usuarios permanecen como estaban.
+liberadas, en páginas bloqueadas por otros usuarios y en páginas que retiene una sección de trabajo permanecen como estaban; el
+selector dice antes cuántas retiene una sección.
 Sin seleccionar nada en las páginas, el panel **Reemplazar símbolos en bloque** (cinta
 **Datos maestros**, grupo **Símbolos**, o **Ver › Paneles**) enumera cada símbolo colocado
 en el proyecto con el número de sus colocaciones (`list_symbol_types`). Al elegir uno se

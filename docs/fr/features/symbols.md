@@ -187,8 +187,8 @@ symbole de bibliothèque manque ne sont pas échangés.
 **Remplacer tous les N symboles de ce type** dans ce sélecteur remplace tous les
 placements de ce type de symbole dans le projet (un facteur d'échelle est ignoré),
 chacun gardant son échelle, en une seule étape d'annulation (`replace_symbol_for_all`) ; les placements sur les
-pages libérées et sur les pages verrouillées par d'autres utilisateurs restent
-inchangés.
+pages libérées, sur les pages verrouillées par d'autres utilisateurs et sur les pages qu'une section de travail retient restent
+inchangés ; le sélecteur dit avant combien une section en retient.
 Sans rien sélectionner sur les pages, le panneau **Remplacer des symboles en masse**
 (ruban **Données de base**, groupe **Symboles**, ou **Affichage › Panneaux**) liste chaque
 symbole placé dans le projet avec le nombre de ses placements (`list_symbol_types`). En

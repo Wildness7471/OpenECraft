@@ -369,7 +369,8 @@ impl App {
                 self.reports_asked(ui.ctx(), out);
             }
             T::Tables => {
-                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
+                let sections = self.sections();
+                let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, &sections, ui);
                 let ctx = ui.ctx().clone();
                 if let Some((name, csv)) = out.csv {
                     self.export(&ctx, name, ("CSV", "csv"), csv);
@@ -406,7 +407,8 @@ impl App {
                 self.page_properties_asked(ui.ctx(), out);
             }
             T::Cables => {
-                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
+                let sections = self.sections();
+                let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, &sections, ui);
                 let ctx = ui.ctx().clone();
                 for e in out.errors {
                     self.notify_error(&ctx, e);
@@ -816,8 +818,9 @@ impl App {
             }
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();
-                let held = self.pages_held_by_others();
-                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held);
+                let sections = self.sections();
+                let held = self.pages_left_out(&sections);
+                let out = openecraft_panes::app::bulk_replace::bulk_replace_pane(ui, &mut self.session, &self.plugins, &mut self.bulk_replace, can_replace, &held, &sections);
                 let ctx = ui.ctx().clone();
                 if let Some(n) = out.notice {
                     self.notify(&ctx, n);
@@ -871,6 +874,7 @@ impl App {
                 }
             }
             T::Parts => {
+                self.parts_ui.kept = self.limits().find_map(|l| l.parts().map(String::from));
                 let (actions, refused) = super::windows::parts_pane(&mut self.session, &mut self.view_copy, &mut self.parts_ui, &mut self.parts_db, self.closed, ui);
                 if let Some(e) = refused {
                     self.notify_error(ui.ctx(), e);

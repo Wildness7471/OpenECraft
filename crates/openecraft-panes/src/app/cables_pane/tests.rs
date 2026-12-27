@@ -61,7 +61,7 @@ fn the_pane_lists_the_cables_and_cores_of_before_on_every_sample() {
 fn frame(ctx: &egui::Context, pane: &mut CablesPane, s: &mut Session) {
     pane.update(s, &plugins(), &PaneViews::default());
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() }, |ui| {
-        pane.ui(ui, s, &CablesCan { add: true, rename: true, cores: true, target: "" });
+        pane.ui(ui, s, &CablesCan { add: true, rename: true, cores: true, target: "", sections: &[] });
     })
     .textures_delta
     .clear();

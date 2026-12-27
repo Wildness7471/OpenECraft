@@ -154,6 +154,10 @@ until the branch is merged; both refuse any other edit with the reason.
   section in the project, has 🔒 on its tab and in the page list and is read only, and the page and its *Properties* name the
   section, in the project also the branch that holds it. On such a page the texts of a device that may still change stay
   editable in *Properties*; on a page that is not marked, *Properties* names the device that is kept.
+- **The lists beside the pages** mark the same with 🔒 and the reason: a device, a cable or a row of *Edit in table* of which
+  something is kept, with the commands and cells off that would be refused, and on a branch or with rights on a section the parts
+  of the project and the panel layout as a whole. *Fill* and *Replace* in the table and a replacement of symbols throughout the
+  project leave out what is kept and say before how many and why.
 - **Changes of the project since** reach the branch with *Take project changes*: what is outside the section is taken as it is, what
   is inside is merged. The branch keeps its objects and those it made. What the project added to the section meanwhile stays
   read only on the branch, since the project does not hold it, and new objects follow the filter as the project has it now.

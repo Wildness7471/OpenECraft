@@ -5549,6 +5549,8 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} of {} wires numbered	{} von {} Leitungen nummeriert	{} fils sur {} numérotés	{} de {} hilos numerados
 {} on generated pages were left as they are	{} auf generierten Seiten blieben unverändert	{} sur des pages générées sont restées inchangées	{} en páginas generadas se dejaron como estaban
 {} on pages locked by other users were left as they are	{} auf von anderen Benutzern gesperrten Seiten blieben unverändert	{} sur des pages verrouillées par d'autres utilisateurs sont restées inchangées	{} en páginas bloqueadas por otros usuarios se dejaron como estaban
+{} on pages that working sections keep stay as they are	{} auf Seiten, die Arbeitsabschnitte halten, bleiben unverändert	{} sur des pages retenues par des sections de travail restent inchangés	{} en páginas retenidas por secciones de trabajo se quedan como están
+{} on pages that working sections keep were left as they are	{} auf Seiten, die Arbeitsabschnitte halten, blieben unverändert	{} sur des pages retenues par des sections de travail sont restés inchangés	{} en páginas retenidas por secciones de trabajo se dejaron como estaban
 {} on released or generated pages or on pages locked by other users stay as they are	{} auf freigegebenen oder generierten Seiten oder auf von anderen Benutzern gesperrten Seiten bleiben unverändert	{} sur des pages libérées ou générées ou sur des pages verrouillées par d'autres utilisateurs restent inchangés	{} en páginas liberadas o generadas o en páginas bloqueadas por otros usuarios se quedan como están
 {} on released pages were left as they are	{} auf freigegebenen Seiten blieben unverändert	{} sur des pages libérées sont restées inchangées	{} en páginas liberadas se dejaron como estaban
 {} on {}	{} auf {}	{} sur {}	{} en {}
@@ -5595,6 +5597,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} rooms made with {} doors and {} windows	{} Räume mit {} Türen und {} Fenstern angelegt	{} pièces créées avec {} portes et {} fenêtres	{} salas creadas con {} puertas y {} ventanas
 {} rooms not made: {}	{} Räume nicht angelegt: {}	{} pièces non créées : {}	{} salas no creadas: {}
 {} routes frozen	{} Verlegungen eingefroren	{} tracés figés	{} recorridos congelados
+{} rows are read only and stay as they are: {}	{} Zeilen sind schreibgeschützt und bleiben unverändert: {}	{} lignes sont en lecture seule et restent inchangées : {}	{} filas son de solo lectura y se quedan como están: {}
 {} rows of tables of {} × {} = {}, {}	{} Reihen von Modultischen mit {} × {} = {}, {}	{} rangées de tables de {} × {} = {}, {}	{} filas de mesas de {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} Segmente angelegt, {} Geräte hinzugefügt, {} geändert	{} segments créés, {} appareils ajoutés, {} modifiés	{} segmentos creados, {} equipos añadidos, {} actualizados
 {} selected objects are not of the same symbol and stay as they are	{} ausgewählte Objekte haben ein anderes Symbol und bleiben unverändert	{} objets sélectionnés n'ont pas le même symbole et restent inchangés	{} objetos seleccionados no tienen el mismo símbolo y quedan como están

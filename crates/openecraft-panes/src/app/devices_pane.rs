@@ -5,15 +5,18 @@
 //! and places of a device are made only for its lines on screen.
 
 use super::pane_views::{self, PaneViews};
+use super::remote_ui::kept;
 use super::*;
 use egui::collapsing_header::CollapsingState;
 use egui::{Id, Rect, Response, Sense};
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::properties::Object;
 use openecraft_core::structure;
 use openecraft_ui::tree::TreeKey;
 use openecraft_view::{TreeNode, ViewParams};
+use std::sync::Arc;
 
 /// A line of the pane.
 #[derive(Clone, Debug, PartialEq)]
@@ -141,9 +144,9 @@ impl DevicesPane {
     }
 
     /// The toolbar and the lines on screen. `placing`: the device being placed, `selected` the one
-    /// selected, scrolled to when `scroll`.
+    /// selected, scrolled to when `scroll`; `sections`: what working sections keep, asked for the lines on screen.
     #[allow(clippy::too_many_arguments)]
-    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, idx: &Index, area: &str, placing: Option<&str>, selected: Option<&str>, scroll: bool) -> DevicesOut {
+    pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, idx: &Index, area: &str, placing: Option<&str>, selected: Option<&str>, scroll: bool, sections: &[Arc<ReadOnly>]) -> DevicesOut {
         let mut out = DevicesOut::default();
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             openecraft_ui::ui_kit::row_from_right(ui, |ui| {
@@ -176,7 +179,7 @@ impl DevicesPane {
                 let top = ui.max_rect().top() + (i as f32 - range.start as f32) * step;
                 ui.scroll_to_rect(Rect::from_min_size(egui::pos2(ui.max_rect().left(), top), egui::vec2(ui.max_rect().width(), row_h)), None);
             }
-            let shown = Shown { prj, def: &self.def, idx, tags: &kept.tags, placing, selected };
+            let shown = Shown { prj, def: &self.def, idx, tags: &kept.tags, placing, selected, sections };
             for line in &kept.lines[range] {
                 if let Some(c) = shown.line(ui, row_h, line, &mut out) {
                     changed = Some(c);
@@ -231,6 +234,7 @@ struct Shown<'a> {
     tags: &'a [String],
     placing: Option<&'a str>,
     selected: Option<&'a str>,
+    sections: &'a [Arc<ReadOnly>],
 }
 
 impl Shown<'_> {
@@ -246,6 +250,8 @@ impl Shown<'_> {
                 let title = openecraft_view::object_title(self.prj, self.def, &Object::Device(tag.clone()), *structured);
                 let is_placing = self.placing == Some(tag.as_str());
                 let title = if is_placing { format!("{title}  ✏") } else { title };
+                let why = kept(self.sections, |l| l.device(tag).or_else(|| l.name(tag)).or_else(|| l.symbols(tag)));
+                let title = if why.is_some() { format!("{title}  🔒") } else { title };
                 let mut text = RichText::new(title).monospace().strong();
                 if is_placing {
                     text = text.color(openecraft_shell::style::tones(ui.visuals()).accent_fg);
@@ -257,8 +263,9 @@ impl Shown<'_> {
                 // A device with further designations is shown in several groups.
                 let further = structure::further_designations(self.prj, tag);
                 let response = if further.is_empty() { response } else { response.on_hover_text(format!("{tag}\n{}", further.join("\n"))) };
+                let response = if let Some(why) = why { response.on_hover_text(why) } else { response };
                 response.context_menu(|ui| {
-                    if let Some(a) = drawing_ui::device_menu(ui, is_placing) {
+                    if let Some(a) = drawing_ui::device_menu(ui, is_placing, kept(self.sections, |l| l.symbols(tag)), kept(self.sections, |l| l.name(tag))) {
                         out.menu = Some((tag.clone(), a));
                     }
                 });

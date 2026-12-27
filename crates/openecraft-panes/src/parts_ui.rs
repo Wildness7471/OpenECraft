@@ -158,6 +158,8 @@ pub struct PartsUi {
     model_target: Option<(Source, String)>,
     /// No project is open (the welcome page): its parts and their actions are greyed out.
     pub no_project: bool,
+    /// Why the parts of the project may not change: working sections keep them.
+    pub kept: Option<String>,
     /// The parts database is kept in a parts folder: a reset starts a new one and keeps it.
     pub in_folder: bool,
 }
@@ -184,6 +186,7 @@ impl Default for PartsUi {
             checked: false,
             model_target: None,
             no_project: false,
+            kept: None,
             in_folder: false,
         }
     }
@@ -403,14 +406,19 @@ impl PartsUi {
                     // The database lists its parts by their summaries: a part is read when it is
                     // copied or edited, never to draw the toolbar or the tree.
                     let source = self.source;
-                    if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
+                    let shut = self.kept.clone().filter(|_| source == Source::Project);
+                    let open = shut.is_none();
+                    if let Some(why) = &shut {
+                        ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
+                    }
+                    if ui.add_enabled_ui(open, |ui| icons::text_button(ui, Icon::Plus, tr("New"))).inner.clicked() {
                         let number = parts::unique_number(listed(source, db, prj), "NEW.PART");
                         add(source, db, prj, Part { number: number.clone(), manufacturer: "NEW".into(), ..Default::default() });
                         self.selected = Some(number);
                         self.editor.tab = PartTab::General;
                     }
                     let selected = self.selected.clone().filter(|n| listed(source, db, prj).iter().any(|p| &p.number == n));
-                    if ui.add_enabled_ui(selected.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
+                    if ui.add_enabled_ui(open && selected.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
                         let number = selected.as_deref().unwrap_or_default();
                         let copy = match source {
                             Source::Database => db.get(number).cloned(),
@@ -423,7 +431,7 @@ impl PartsUi {
                         }
                     }
                     if self.checked_parts.is_empty() {
-                        if ui.add_enabled_ui(selected.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
+                        if ui.add_enabled_ui(open && selected.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
                             let number = selected.unwrap_or_default();
                             match source {
                                 Source::Database => {
@@ -438,7 +446,9 @@ impl PartsUi {
                             }
                             self.selected = None;
                         }
-                    } else if icons::text_button(ui, Icon::Delete, &tr_fmt!("Delete ({})", self.checked_parts.len()))
+                    } else if ui
+                        .add_enabled_ui(open, |ui| icons::text_button(ui, Icon::Delete, &tr_fmt!("Delete ({})", self.checked_parts.len())))
+                        .inner
                         .on_hover_text(tr("Deletes every checked part"))
                         .clicked()
                     {
@@ -502,6 +512,11 @@ impl PartsUi {
                     };
                     match part.filter(|_| self.selected.is_some()) {
                         Some(part) => {
+                            let why = self.kept.as_ref().filter(|_| source == Source::Project);
+                            if let Some(why) = why {
+                                ui.colored_label(crate::style::lock(), format!("🔒 {why}"));
+                            }
+                            self.editor.read_only = why.is_some();
                             if let Some(kind) = pe::part_editor(ui, part, &mut self.editor, &numbers, duplicate) {
                                 self.model_target = Some((source, part.number.clone()));
                                 actions.push(PartsAction::ImportModel(kind));
@@ -560,7 +575,9 @@ impl PartsUi {
             }
             ui.separator();
             ui.add_enabled_ui(project, |ui| {
-                if ui.button(tr("Synchronize project parts from database")).on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
+                let (open, why) = (self.kept.is_none(), self.kept.as_deref().unwrap_or_default());
+                let sync = ui.add_enabled(open, egui::Button::new(tr("Synchronize project parts from database"))).on_disabled_hover_text(why);
+                if sync.on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
                     let n = parts::sync_project_from_db(prj, db);
                     actions.push(PartsAction::Message(tr_fmt!("{} project parts updated", n)));
                 }
@@ -568,7 +585,7 @@ impl PartsUi {
                     let n = parts::transfer_project_to_db(prj, db);
                     actions.push(PartsAction::Message(tr_fmt!("{} parts added to the database", n)));
                 }
-                if ui.button(tr("Remove unused project parts")).clicked() {
+                if ui.add_enabled(open, egui::Button::new(tr("Remove unused project parts"))).on_disabled_hover_text(why).clicked() {
                     let n = parts::purge_unused(prj);
                     actions.push(PartsAction::Message(tr_fmt!("{} unused project parts removed", n)));
                 }

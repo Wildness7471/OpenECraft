@@ -107,7 +107,7 @@ fn frame(ctx: &egui::Context, pane: &mut DevicesPane, s: &mut Session, events: V
     let raw = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
     ctx.run_ui(raw, |ui| {
         let idx = std::mem::take(&mut s.index);
-        out = pane.ui(ui, s, &idx, "", None, selected, selected.is_some());
+        out = pane.ui(ui, s, &idx, "", None, selected, selected.is_some(), &[]);
         s.index = idx;
     })
     .textures_delta

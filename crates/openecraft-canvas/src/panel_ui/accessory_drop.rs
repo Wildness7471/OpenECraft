@@ -45,6 +45,9 @@ impl PanelUi {
 
     /// The part dragged over a view, while a part is being dragged.
     fn dragged_now(&self, ctx: &egui::Context) -> Option<(String, Option<Part>)> {
+        if self.shut.is_some() {
+            return None;
+        }
         let d = egui::DragAndDrop::payload::<PartDrag>(ctx)?;
         self.dragged.clone().filter(|x| x.0 == d.number).map(|(number, part, _)| (number, part))
     }

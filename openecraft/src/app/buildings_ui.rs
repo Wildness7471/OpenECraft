@@ -31,7 +31,7 @@ impl App {
             if !on {
                 ui.weak(plugin_off());
             }
-            ui.add_enabled_ui(on, |ui| {
+            ui.add_enabled_ui(on && self.panel_ui.shut.is_none(), |ui| {
                 egui::ScrollArea::vertical().max_height(560.0).auto_shrink([false, true]).show(ui, |ui| {
                     add_listed = pv_summary(ui, &self.session.prj, at);
                     ui.add_space(6.0);
@@ -128,7 +128,7 @@ impl App {
             if !on {
                 ui.weak(plugin_off());
             }
-            ui.add_enabled_ui(on, |ui| {
+            ui.add_enabled_ui(on && self.panel_ui.shut.is_none(), |ui| {
                 egui::ScrollArea::vertical().max_height(560.0).auto_shrink([false, true]).show(ui, |ui| {
                     let row = |ui: &mut egui::Ui, name: String| {
                         ui.label(RichText::new(name).weak());

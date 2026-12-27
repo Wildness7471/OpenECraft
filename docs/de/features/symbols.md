@@ -180,7 +180,8 @@ Bibliothekssymbol fehlt, werden nicht getauscht.
 **Alle N Symbole dieses Typs ersetzen** in dieser Auswahl ersetzt stattdessen alle
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen
-Seiten und auf Seiten, die von anderen Benutzern gesperrt sind, bleiben unverändert.
+Seiten, auf Seiten, die von anderen Benutzern gesperrt sind, und auf Seiten, die ein Arbeitsabschnitt hält, bleiben
+unverändert; die Auswahl nennt vorher, wie viele ein Abschnitt hält.
 Ohne etwas auf den Seiten zu markieren, listet der Bereich **Symbole massenweise ersetzen**
 (Menüband **Stammdaten**, Gruppe **Symbole**, oder **Ansicht › Fenster**) jedes im Projekt
 platzierte Symbol mit der Anzahl seiner Platzierungen (`list_symbol_types`). Wird eines

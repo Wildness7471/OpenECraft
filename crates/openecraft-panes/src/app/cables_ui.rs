@@ -4,11 +4,14 @@
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
+use super::remote_ui::kept;
 use crate::session::Session;
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
 use openecraft_core::engine::{self, FieldValue, Op, TypedOp};
 use openecraft_core::model::*;
 use openecraft_core::{ops, parts::{self, PartsDb}, structure, wirenum};
+use std::sync::Arc;
 
 /// Example format of the wire numbering (a format, not a text to translate).
 pub const FORMAT_HINT: &str = "{page}.{column}.{n}";
@@ -50,8 +53,50 @@ pub enum Step {
     Pick(usize, u64, Box<Part>),
 }
 
-/// Draws the pane; `parts_db` offers the cable parts.
-pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, ui: &mut egui::Ui) -> CablesOut {
+/// The cable parts a row offers.
+struct PartChoices<'a> {
+    prj: &'a Project,
+    parts: Vec<&'a Part>,
+    /// Why no part may be added to the project.
+    no_new: Option<&'a str>,
+}
+
+/// The cells of the cable `c` in the row `i` whose data may change, from its type to its description.
+fn cable_fields(ui: &mut egui::Ui, i: usize, c: &mut Cable, sections: &[Arc<ReadOnly>], choices: &PartChoices, steps: &mut Vec<Step>) {
+    ui.add_sized([120.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cable_type));
+    egui::ComboBox::from_id_salt(("cablebus", i)).width(90.0).selected_text(c.bus.map(|b| b.title()).unwrap_or("–")).show_ui(ui, |ui| {
+        ui.selectable_value(&mut c.bus, None, "–").on_hover_text(tr("Ordinary cable"));
+        for b in openecraft_core::plc_hw::BusKind::ALL {
+            ui.selectable_value(&mut c.bus, Some(b), b.title());
+        }
+    });
+    ui.add_sized([140.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cores)).on_hover_text(tr("Core designations separated by blanks"));
+    ui.add_sized([70.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cross_section));
+    ui.add(egui::DragValue::new(&mut c.length).speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(" m"));
+    if let Some(why) = kept(sections, |l| l.cable_part(&c.tag)) {
+        ui.label(&c.part).on_hover_text(why);
+    } else {
+        ui.horizontal(|ui| {
+            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.part, 120.0));
+            ui.menu_button("…", |ui| {
+                for p in &choices.parts {
+                    // A part the project does not have yet comes into its parts.
+                    let new = choices.no_new.filter(|_| !choices.prj.parts.iter().any(|x| x.number == p.number));
+                    if ui.add_enabled(new.is_none(), egui::Button::new(format!("{}  {}", p.number, p.description))).on_disabled_hover_text(new.unwrap_or_default()).clicked() {
+                        steps.push(Step::Pick(i, c.id, Box::new(Part::clone(p))));
+                    }
+                }
+                if choices.parts.is_empty() {
+                    ui.weak(tr("No parts of the product group Cables in the parts database."));
+                }
+            });
+        });
+    }
+    ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.description));
+}
+
+/// Draws the pane; `parts_db` offers the cable parts. `sections`: what working sections keep off the project, shown read only.
+pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> CablesOut {
     let mut out = CablesOut::default();
     let mut steps = Vec::new();
     let mut used: std::collections::HashMap<String, std::collections::BTreeSet<String>> = Default::default();
@@ -80,38 +125,29 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, ui: &mut egui::Ui)
             });
         });
         let prj = &session.prj;
-        let cable_parts = parts::group_choices(&prj.parts, Some(parts_db), "Cables");
+        let choices = PartChoices { prj, parts: parts::group_choices(&prj.parts, Some(parts_db), "Cables"), no_new: kept(sections, |l| l.parts()) };
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
             openecraft_ui::ui_kit::table("cables").num_columns(10).spacing([8.0, 4.0]).show(ui, |ui| {
                 openecraft_ui::ui_kit::table_header(ui, &[tr("Cable"), tr("Type"), tr("Bus"), tr("Cores"), tr("Cross-section"), tr("Length"), tr("Part"), tr("Description"), tr("Used"), ""]);
                 for (i, c) in cables.iter_mut().enumerate() {
-                    if let Some(tag) = cable_tag_input(ui, c) {
-                        steps.push(Step::Rename(c.id, tag));
-                    }
-                    ui.add_sized([120.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cable_type));
-                    egui::ComboBox::from_id_salt(("cablebus", i)).width(90.0).selected_text(c.bus.map(|b| b.title()).unwrap_or("–")).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut c.bus, None, "–").on_hover_text(tr("Ordinary cable"));
-                        for b in openecraft_core::plc_hw::BusKind::ALL {
-                            ui.selectable_value(&mut c.bus, Some(b), b.title());
+                    let (row, name, gone) = (kept(sections, |l| l.cable(&c.tag)), kept(sections, |l| l.cable_name(&c.tag)), kept(sections, |l| l.cable_row(&c.tag)));
+                    ui.horizontal(|ui| {
+                        if let Some(why) = row.or(name).or(gone) {
+                            ui.label(egui::RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
+                        }
+                        if let Some(why) = name {
+                            ui.monospace(&c.tag).on_hover_text(why);
+                        } else if let Some(tag) = cable_tag_input(ui, c) {
+                            steps.push(Step::Rename(c.id, tag));
                         }
                     });
-                    ui.add_sized([140.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cores)).on_hover_text(tr("Core designations separated by blanks"));
-                    ui.add_sized([70.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.cross_section));
-                    ui.add(egui::DragValue::new(&mut c.length).speed(0.5).range(0.0..=100000.0).clamp_existing_to_range(false).suffix(" m"));
-                    ui.horizontal(|ui| {
-                        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut c.part, 120.0));
-                        ui.menu_button("…", |ui| {
-                            for p in &cable_parts {
-                                if ui.button(format!("{}  {}", p.number, p.description)).clicked() {
-                                    steps.push(Step::Pick(i, c.id, Box::new(Part::clone(p))));
-                                }
-                            }
-                            if cable_parts.is_empty() {
-                                ui.weak(tr("No parts of the product group Cables in the parts database."));
-                            }
-                        });
-                    });
-                    ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut c.description));
+                    if let Some(why) = row {
+                        for text in [c.cable_type.as_str(), c.bus.map_or("–", |b| b.title()), &c.cores, &c.cross_section, &format!("{} m", c.length), &c.part, &c.description] {
+                            ui.label(text).on_hover_text(why);
+                        }
+                    } else {
+                        cable_fields(ui, i, c, sections, &choices, &mut steps);
+                    }
                     let links = bus_links.get(&c.tag).copied().unwrap_or(0);
                     if links > 0 {
                         ui.label(tr_fmt!("{} bus connections", links));
@@ -119,7 +155,8 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, ui: &mut egui::Ui)
                         let n = used.get(&c.tag).map(|s| s.len()).unwrap_or(0);
                         ui.label(format!("{n}/{}", c.core_list().len()));
                     }
-                    if icons::button(ui, Icon::Delete, tr("Delete cable (its wires are removed from it)")).clicked() {
+                    let delete = ui.add_enabled_ui(gone.is_none(), |ui| icons::button(ui, Icon::Delete, tr("Delete cable (its wires are removed from it)"))).inner;
+                    if delete.on_disabled_hover_text(gone.unwrap_or_default()).clicked() {
                         steps.push(Step::Remove(i, c.id));
                     }
                     ui.end_row();

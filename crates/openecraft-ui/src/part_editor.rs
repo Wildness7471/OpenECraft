@@ -119,11 +119,23 @@ pub struct EditorState {
     pub point: Option<usize>,
     /// Shown for parts without a 2D front view of their own.
     pub front_view: Option<FrontView>,
+    /// The part is only looked at: its tabs open, their fields are off.
+    pub read_only: bool,
+}
+
+impl EditorState {
+    /// The tab to draw in `ui`, off for a part only looked at.
+    fn tab_in(&self, ui: &mut egui::Ui) -> PartTab {
+        if self.read_only {
+            ui.disable();
+        }
+        self.tab
+    }
 }
 
 impl Default for EditorState {
     fn default() -> Self {
-        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None }
+        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None, read_only: false }
     }
 }
 
@@ -638,7 +650,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
         }
     });
     ui.separator();
-    egui::ScrollArea::vertical().id_salt("part_editor").auto_shrink([false, false]).show(ui, |ui| match state.tab {
+    egui::ScrollArea::vertical().id_salt("part_editor").auto_shrink([false, false]).show(ui, |ui| match state.tab_in(ui) {
         PartTab::General => {
             egui::Grid::new("pg").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 ui.label(tr("Part number"));

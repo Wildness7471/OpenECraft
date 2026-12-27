@@ -5,11 +5,15 @@
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use super::edit_copy;
+use super::remote_ui::kept;
 use crate::session::Session;
 use openecraft_api::Plugins;
+use openecraft_core::collab::ReadOnly;
+use openecraft_core::model::Project;
 use openecraft_core::tables::{self, TableKind};
 use egui::RichText;
 use std::collections::HashMap;
+use std::sync::Arc;
 
 pub struct TablesUi {
     pub open: bool,
@@ -72,7 +76,23 @@ pub struct TablesOut {
     pub jump: Option<(usize, u64)>,
 }
 
-pub fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egui::Ui) -> TablesOut {
+/// The rows of `rows` whose cell in the column `column` working sections keep, how many and why the first of them is
+/// read only; those a replacement of `find` would not change are not counted.
+pub fn kept_rows(prj: &Project, kind: TableKind, rows: &[&tables::Row], column: usize, find: &str, sections: &[Arc<ReadOnly>]) -> Option<String> {
+    let touched = rows.iter().filter(|r| !r.locked && r.cells.get(column).is_some_and(|c| c.contains(find)));
+    let mut whys = touched.filter_map(|r| kept(sections, |l| l.cell(prj, kind, r, column)));
+    let first = whys.next()?;
+    Some(tr_fmt!("{} rows are read only and stay as they are: {}", 1 + whys.count(), first))
+}
+
+/// The rows of `rows` whose cell in the column `column` may change.
+fn open_rows(prj: &Project, kind: TableKind, rows: &[&tables::Row], column: usize, sections: &[Arc<ReadOnly>]) -> Vec<tables::Row> {
+    rows.iter().filter(|r| !r.locked && kept(sections, |l| l.cell(prj, kind, r, column)).is_none()).map(|r| (*r).clone()).collect()
+}
+
+/// `sections`: what working sections keep off the project; their cells are shown read only and left out of a change of
+/// many rows.
+pub fn tables_pane(session: &mut Session, st: &mut TablesUi, sections: &[Arc<ReadOnly>], ui: &mut egui::Ui) -> TablesOut {
     let kind = st.kind;
     let all = {
         let values = session.values();
@@ -127,10 +147,15 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egui::Ui) 
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.find, 110.0));
                 ui.label(tr("Replace with"));
                 ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.replace, 110.0));
-                if ui.add_enabled(!st.find.is_empty(), egui::Button::new(tr("Replace"))).on_hover_text(tr("In the filtered rows")).clicked() {
+                // Told before the change; the rows are counted only while the text is shown.
+                let tip = |ui: &mut egui::Ui, text: &str, find: &str| {
+                    ui.label(text);
+                    kept_rows(&session.prj, kind, &rows, st.column, find, sections).iter().for_each(|t| drop(ui.label(t)));
+                };
+                if ui.add_enabled(!st.find.is_empty(), egui::Button::new(tr("Replace"))).on_hover_ui(|ui| tip(ui, tr("In the filtered rows"), &st.find)).clicked() {
                     fill = Some(false);
                 }
-                if ui.button(tr("Fill")).on_hover_text(tr("Sets the column of all filtered rows to the replacement")).clicked() {
+                if ui.button(tr("Fill")).on_hover_ui(|ui| tip(ui, tr("Sets the column of all filtered rows to the replacement"), "")).clicked() {
                     fill = Some(true);
                 }
             });
@@ -157,19 +182,24 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egui::Ui) 
                 }
                 ui.end_row();
                 for r in &rows {
-                    match r.target {
-                        Some((page, id)) => {
+                    let why = |c: usize| kept(sections, |l| l.cell(&session.prj, kind, r, c));
+                    ui.horizontal(|ui| {
+                        if let Some((page, id)) = r.target {
                             if icons::button(ui, Icon::Next, tr("Show in the schematic")).clicked() {
                                 actions.push(Action::Jump(page, id));
                             }
                         }
-                        None => {
-                            ui.label("");
+                        if let Some(why) = editable.iter().find_map(|&c| why(c)) {
+                            ui.label(RichText::new("🔒").color(crate::style::lock())).on_hover_text(why);
                         }
-                    }
+                    });
                     for (c, cell) in r.cells.iter().enumerate() {
                         if !column_editable(c) || r.locked {
                             ui.label(cell.replace('\n', " "));
+                            continue;
+                        }
+                        if let Some(why) = why(c) {
+                            ui.label(cell.replace('\n', " ")).on_hover_text(why);
                             continue;
                         }
                         let id = (r.key.clone(), c);
@@ -196,7 +226,9 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egui::Ui) 
     let mut out = TablesOut::default();
     let mut problems: Vec<String> = Vec::new();
     if let Some(fill) = fill {
-        let rows = rows.iter().map(|r| (*r).clone()).filter(|r| !r.locked).collect();
+        let find = if fill { "" } else { &st.find };
+        out.notices.extend(kept_rows(&session.prj, kind, &rows, st.column, find, sections));
+        let rows = open_rows(&session.prj, kind, &rows, st.column, sections);
         steps.push(Step::Replace { rows, column: st.column, find: if fill { String::new() } else { st.find.clone() }, replace: st.replace.clone() });
     }
     run_steps(session, &st.units, kind, steps, &mut out, &mut problems);
