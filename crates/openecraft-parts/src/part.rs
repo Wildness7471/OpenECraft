@@ -357,11 +357,23 @@ pub struct FunctionTemplate {
     /// Connection point designations in symbol order, separated by blanks ("13 14").
     pub pins: String,
     pub description: String,
+    /// The channel of a PLC point (F10.2, E-10-011), offered to the point the template fills.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub channel: String,
+    /// Signal type of a PLC point: DI, DO, AI, AO, or two of them for a multi-function point (DI/DO).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub signal_type: String,
+    /// Signal range of a PLC point, e.g. 4-20 mA (E-10-012).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub signal_range: String,
+    /// Data type of a PLC point, which sets its data length (BOOL, WORD, ...).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub data_type: String,
 }
 
 impl FunctionTemplate {
     pub fn new(kind: FnKind, pins: &str) -> FunctionTemplate {
-        FunctionTemplate { kind: kind.for_points(pins.split_whitespace()), pins: pins.into(), description: String::new() }
+        FunctionTemplate { kind: kind.for_points(pins.split_whitespace()), pins: pins.into(), ..Default::default() }
     }
 
     pub fn pin_list(&self) -> Vec<String> {
@@ -376,11 +388,16 @@ struct StoredTemplate {
     kind: FnKind,
     pins: String,
     description: String,
+    channel: String,
+    signal_type: String,
+    signal_range: String,
+    data_type: String,
 }
 
 impl From<StoredTemplate> for FunctionTemplate {
     fn from(t: StoredTemplate) -> FunctionTemplate {
-        FunctionTemplate { description: t.description, ..FunctionTemplate::new(t.kind, &t.pins) }
+        let StoredTemplate { kind, pins, description, channel, signal_type, signal_range, data_type } = t;
+        FunctionTemplate { description, channel, signal_type, signal_range, data_type, ..FunctionTemplate::new(kind, &pins) }
     }
 }
 

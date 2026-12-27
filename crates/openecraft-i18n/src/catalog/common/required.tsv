@@ -107,6 +107,7 @@ Certificates	Zertifikate	Certificats	Certificados
 Change	Änderung	Modification	Cambio
 Changing the data or the results afterwards takes the signature away.	Werden Daten oder Ergebnisse danach geändert, entfällt die Unterschrift.	Modifier ensuite les données ou les résultats retire la signature.	Cambiar después los datos o los resultados retira la firma.
 Channel	Kanal	Canal	Canal
+Channel designation	Kanalbezeichnung	Désignation du canal	Designación del canal
 Characteristic	Charakteristik	Caractéristique	Característica
 Charging points	Ladepunkte	Points de charge	Puntos de carga
 Check	Prüfung	Contrôle	Revisión
@@ -818,6 +819,7 @@ Remove the level	Ebene entfernen	Supprimer le niveau	Eliminar el nivel
 Remove the lightning protection system	Blitzschutzsystem entfernen	Supprimer le système de protection contre la foudre	Eliminar el sistema de protección contra el rayo
 Remove the reference point	Bezugspunkt entfernen	Supprimer le point de référence	Eliminar el punto de referencia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} Historieneinträge und {} Dateien entfernt; die Datenbank hat {} MB statt {} MB	{} entrées d'historique et {} fichiers supprimés ; la base de données fait {} Mo au lieu de {} Mo	Se eliminaron {} entradas de historial y {} archivos; la base de datos ocupa {} MB en lugar de {} MB
+Removes the point	Entfernt den Punkt	Supprime le point	Elimina el punto
 Rename the devices whose letters do not fit the scheme	Die Betriebsmittel umbenennen, deren Buchstaben nicht zum Schema passen	Renommer les appareils dont les lettres ne conviennent pas au schéma	Renombrar los dispositivos cuyas letras no encajan con el esquema
 Repair	Instandsetzung	Réparation	Reparación
 Report	Bericht	Rapport	Informe
@@ -906,6 +908,7 @@ Sign in with Cloudflare Access in the web browser…	Anmeldung mit Cloudflare Ac
 Sign out	Abmelden	Se déconnecter	Cerrar sesión
 Sign the report	Protokoll unterschreiben	Signer le rapport	Firmar el informe
 Signal lamp	Meldeleuchte	Témoin d'avertissement	Luz de aviso
+Signal range	Signalbereich	Plage du signal	Rango de la señal
 Signal type	Signalart	Type de signal	Tipo de señal
 Signature	Unterschrift	Signature	Firma
 Signed	Unterschrieben	Signé	Firmado

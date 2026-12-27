@@ -725,6 +725,7 @@ Remove the level	Usuń poziom
 Remove the lightning protection system	Usuń ochronę odgromową
 Remove the reference point	Usuń punkt odniesienia
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Usunięto {} wpisów historii i {} plików; baza danych ma {} MB zamiast {} MB
+Removes the point	Usuwa punkt
 Rename the devices whose letters do not fit the scheme	Zmień nazwy urządzeń, których litery nie pasują do systemu
 Repair	Naprawa
 Report	Raport
@@ -805,6 +806,7 @@ Sign in with Cloudflare Access in the web browser…	Logowanie przez Cloudflare 
 Sign out	Wyloguj się
 Sign the report	Podpisz protokół
 Signal lamp	Lampka sygnalizacyjna
+Signal range	Zakres sygnału
 Signal type	Rodzaj sygnału
 Signature	Podpis
 Signed	Podpisany

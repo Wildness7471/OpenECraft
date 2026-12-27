@@ -721,6 +721,7 @@ Remove the level	Odebrat úroveň
 Remove the lightning protection system	Odstranit ochranu před bleskem
 Remove the reference point	Odstranit referenční bod
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Odstraněno {} záznamů historie a {} souborů; databáze má {} MB místo {} MB
+Removes the point	Odebere bod
 Rename the devices whose letters do not fit the scheme	Přejmenovat přístroje, jejichž písmena neodpovídají systému
 Repair	Oprava
 Report	Výkaz
@@ -801,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Přihlášení přes Cloudf
 Sign out	Odhlásit se
 Sign the report	Podepsat zprávu
 Signal lamp	Signálka
+Signal range	Rozsah signálu
 Signal type	Druh signálu
 Signature	Podpis
 Signed	Podepsáno

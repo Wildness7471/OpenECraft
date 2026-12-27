@@ -2448,7 +2448,6 @@ Removes the definitions no page or device uses	Hiçbir sayfanın veya cihazın k
 Removes the list of this kind: its items are looked up in the project's list again	Bu türün listesini kaldırır: öğeleri yeniden projenin listesinde aranır
 Removes the mounting plane with everything mounted on it	Montaj düzlemini üzerine monte edilen her şeyle birlikte kaldırır
 Removes the option; its content stays in the project	Seçeneği kaldırır; içeriği projede kalır
-Removes the point	Noktayı kaldırır
 Rename	Yeniden adlandır
 Rename device	Cihazı yeniden adlandır
 Rename devices	Cihazları yeniden adlandır

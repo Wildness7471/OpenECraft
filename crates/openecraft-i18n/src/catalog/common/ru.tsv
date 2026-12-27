@@ -721,6 +721,7 @@ Remove the level	Удалить уровень
 Remove the lightning protection system	Удалить молниезащиту
 Remove the reference point	Удалить опорную точку
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Удалено записей истории: {}, файлов: {}; база данных занимает {} МБ вместо {} МБ
+Removes the point	Удаляет точку
 Rename the devices whose letters do not fit the scheme	Переименовать устройства, буквы которых не соответствуют системе
 Repair	Ремонт
 Report	Отчёт
@@ -801,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Вход через Cloudfl
 Sign out	Выйти
 Sign the report	Подписать протокол
 Signal lamp	Сигнальная лампа
+Signal range	Диапазон сигнала
 Signal type	Тип сигнала
 Signature	Подпись
 Signed	Подписано

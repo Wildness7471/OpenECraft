@@ -2437,7 +2437,6 @@ Removes the definitions no page or device uses	Удаляет определен
 Removes the list of this kind: its items are looked up in the project's list again	Удаляет список этого вида: его элементы снова ищутся в списке проекта
 Removes the mounting plane with everything mounted on it	Удаляет монтажную плоскость со всем, что на ней смонтировано
 Removes the option; its content stays in the project	Удаляет опцию; её содержимое остаётся в проекте
-Removes the point	Удаляет точку
 Rename	Переименовать
 Rename device	Переименовать устройство
 Rename devices	Переименовать устройства

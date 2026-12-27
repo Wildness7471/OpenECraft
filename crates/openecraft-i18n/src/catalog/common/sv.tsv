@@ -721,6 +721,7 @@ Remove the level	Ta bort nivån
 Remove the lightning protection system	Ta bort åskskyddet
 Remove the reference point	Ta bort referenspunkten
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	Tog bort {} historikposter och {} filer; databasen är {} MB i stället för {} MB
+Removes the point	Tar bort punkten
 Rename the devices whose letters do not fit the scheme	Döp om apparaterna vars bokstäver inte passar schemat
 Repair	Reparation
 Report	Rapport
@@ -801,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Inloggning med Cloudflare A
 Sign out	Logga ut
 Sign the report	Signera protokollet
 Signal lamp	Signallampa
+Signal range	Signalområde
 Signal type	Signaltyp
 Signature	Signatur
 Signed	Signerad

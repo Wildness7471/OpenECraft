@@ -23,6 +23,8 @@ pub enum Tab {
     Descriptions,
     /// The functions by drive (E-10-008).
     Drives,
+    /// The points the cards keep without a placed symbol (F10.2).
+    Points,
 }
 
 #[derive(Default)]
@@ -199,6 +201,7 @@ pub fn plc_hw_pane(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, 
                 (Tab::Bus, tr("Bus topology")),
                 (Tab::Descriptions, tr("Device descriptions")),
                 (Tab::Drives, tr("Drives")),
+                (Tab::Points, tr("Points without symbol")),
             ],
             &mut state.tab,
         );
@@ -228,6 +231,7 @@ pub fn plc_hw_pane(session: &mut Session, plugins: &Plugins, state: &mut PlcUi, 
                 Tab::Bus => plc_bus(session, state, ui, &mut actions),
                 Tab::Descriptions => plc_descriptions(&session.prj, ui, &mut actions),
                 Tab::Drives => plc_drives(&session.prj, ui),
+                Tab::Points => plc_kept_points(&session.prj, ui),
             });
         });
     });
@@ -576,6 +580,29 @@ fn plc_drives(prj: &Project, ui: &mut egui::Ui) {
                 ui.label(&f.tag);
                 ui.label(&f.device_type);
                 ui.label(&prj.pages[f.page].name);
+                ui.end_row();
+            }
+        });
+    });
+}
+
+/// The points the cards keep without a placed symbol (F10.2), with their channel data.
+fn plc_kept_points(prj: &Project, ui: &mut egui::Ui) {
+    let points = plc::unplaced_points(prj);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        if points.is_empty() {
+            ui.weak(tr("No points without symbol: a card keeps one made with the command set_plc_card_point."));
+            return;
+        }
+        egui::Grid::new("plckeptpoints").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
+            for h in [tr("Card"), tr("Designation"), tr("Channel designation"), tr("Signal type"), tr("Signal range"), tr("Data type"), tr("Address"), tr("Function text")] {
+                ui.label(RichText::new(h).strong());
+            }
+            ui.end_row();
+            for (card, p) in &points {
+                for text in [*card, &p.designation, &p.channel, &p.signal_type, &p.signal_range, &p.data_type, &p.address, &p.comment] {
+                    ui.label(text);
+                }
                 ui.end_row();
             }
         });

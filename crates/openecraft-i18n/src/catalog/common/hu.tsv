@@ -723,6 +723,7 @@ Remove the level	Szint eltávolítása
 Remove the lightning protection system	Villámvédelem eltávolítása
 Remove the reference point	Referenciapont eltávolítása
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} előzménybejegyzés és {} fájl eltávolítva; az adatbázis {} MB {} MB helyett
+Removes the point	Eltávolítja a pontot
 Rename the devices whose letters do not fit the scheme	A sémához nem illeszkedő betűjelű készülékek átnevezése
 Repair	Javítás
 Report	Kimutatás
@@ -804,6 +805,7 @@ Sign in with Cloudflare Access in the web browser…	Cloudflare Access-bejelentk
 Sign out	Kijelentkezés
 Sign the report	Jegyzőkönyv aláírása
 Signal lamp	Jelzőlámpa
+Signal range	Jeltartomány
 Signal type	Jeltípus
 Signature	Aláírás
 Signed	Aláírva

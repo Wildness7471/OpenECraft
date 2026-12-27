@@ -721,6 +721,7 @@ Remove the level	Niveau verwijderen
 Remove the lightning protection system	De bliksembeveiliging verwijderen
 Remove the reference point	Referentiepunt verwijderen
 Removed {} history entries and {} files; the database has {} MB instead of {} MB	{} geschiedenisitems en {} bestanden verwijderd; de database is {} MB in plaats van {} MB
+Removes the point	Verwijdert het punt
 Rename the devices whose letters do not fit the scheme	De apparaten hernoemen waarvan de letters niet bij het schema passen
 Repair	Reparatie
 Report	Rapport
@@ -801,6 +802,7 @@ Sign in with Cloudflare Access in the web browser…	Aanmelden met Cloudflare Ac
 Sign out	Afmelden
 Sign the report	Rapport ondertekenen
 Signal lamp	Signaallamp
+Signal range	Signaalbereik
 Signal type	Signaaltype
 Signature	Handtekening
 Signed	Ondertekend

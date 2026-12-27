@@ -2661,6 +2661,7 @@ No pin layout in the technical data of the part: the pins are shown in a row (Pi
 No placement to replace is checked	Keine zu ersetzende Platzierung ist angehakt	Aucun placement à remplacer n'est coché	No hay ninguna colocación marcada para reemplazar
 No plugin adds a pane.	Kein Plugin fügt ein Fenster hinzu.	Aucun plugin n'ajoute de panneau.	Ningún plugin añade un panel.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Keine Stecker: zuerst Steckerstifte (Symbolgruppe Stecker) in einen Schaltplan setzen.	Aucun connecteur : placez d'abord des broches (groupe de symboles Connecteurs) dans un schéma.	No hay conectores: coloque primero pines (grupo de símbolos Conectores) en un esquema.
+No points without symbol: a card keeps one made with the command set_plc_card_point.	Keine Anschlüsse ohne Symbol: Eine Karte behält einen, der mit dem Befehl set_plc_card_point angelegt wurde.	Aucun point sans symbole : une carte garde celui créé avec la commande set_plc_card_point.	Ningún punto sin símbolo: una tarjeta conserva el creado con el comando set_plc_card_point.
 No problems found	Keine Probleme gefunden	Aucun problème trouvé	No se encontraron problemas
 No program: the outputs are what is set by hand.	Kein Programm: Die Ausgänge sind, was von Hand gesetzt wird.	Pas de programme : les sorties sont ce qui est réglé à la main.	Sin programa: las salidas son lo que se fija a mano.
 No project is open	Kein Projekt geöffnet	Aucun projet n'est ouvert	No hay ningún proyecto abierto
@@ -3169,6 +3170,7 @@ Point at a project to see where it is kept.	Zeigen Sie auf ein Projekt, um zu se
 Point {}	Punkt {}	Point {}	Punto {}
 Points	Punkte	Points	Puntos
 Points of the centre line	Punkte der Mittellinie	Points de l'axe	Puntos del eje
+Points without symbol	Anschlüsse ohne Symbol	Points sans symbole	Puntos sin símbolo
 Polygon	Polygon	Polygone	Polígono
 Polyline	Polylinie	Polyligne	Polilínea
 Port	Port	Port	Puerto
@@ -3463,7 +3465,6 @@ Removes the folder and keeps the branch. A work tree with changes that are not c
 Removes the list of this kind: its items are looked up in the project's list again	Entfernt die Liste dieser Art: Ihre Elemente werden wieder in der Liste des Projekts gesucht	Supprime la liste de ce type : ses éléments sont de nouveau cherchés dans la liste du projet	Quita la lista de este tipo: sus elementos se buscan de nuevo en la lista del proyecto
 Removes the mounting plane with everything mounted on it	Entfernt die Montageebene mit allem, was darauf montiert ist	Retire le plan de montage avec tout ce qui y est monté	Quita el plano de montaje con todo lo montado sobre él
 Removes the option; its content stays in the project	Entfernt die Option; ihr Inhalt bleibt im Projekt	Supprime l'option ; son contenu reste dans le projet	Quita la opción; su contenido permanece en el proyecto
-Removes the point	Entfernt den Punkt	Supprime le point	Elimina el punto
 Removes what the project no longer uses and the accepted check messages no finding matches any more	Entfernt, was das Projekt nicht mehr verwendet, und die akzeptierten Prüfmeldungen, zu denen es keinen Befund mehr gibt	Supprime ce que le projet n'utilise plus et les messages de contrôle acceptés auxquels plus aucun résultat ne correspond	Elimina lo que el proyecto ya no usa y los mensajes de comprobación aceptados a los que ya no corresponde ningún hallazgo
 Removing the saved sign-in…	Gespeicherte Anmeldung wird entfernt…	Suppression de la connexion enregistrée…	Eliminando la sesión guardada…
 Removing the work tree	Arbeitsverzeichnis wird entfernt	Suppression du répertoire de travail	Eliminando el árbol de trabajo

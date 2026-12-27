@@ -176,7 +176,7 @@ fn function_template(el: &Element) -> Option<FunctionTemplate> {
     // Several connection points are one designation per line, all of the same plug.
     let plug = attr(el, "terminalNr");
     let pins: Vec<String> = designation.split_whitespace().map(|name| pin_name(plug, name)).collect();
-    Some(FunctionTemplate { kind, pins: pins.join(" "), description })
+    Some(FunctionTemplate { kind, pins: pins.join(" "), description, ..Default::default() })
 }
 
 /// Cross-section in mm² of an AWG size (0 for 1/0, -1 for 2/0, …), rounded to 0.01 mm².

@@ -2877,6 +2877,9 @@ pub struct PlcCard {
     /// Integrated modules with address ranges of their own (E-10-034), at most [`plc_hw::MAX_SUBDEVICES`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub subdevices: Vec<plc_hw::Subdevice>,
+    /// Points of the card kept without a placed symbol (F10.2), by designation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<plc_hw::CardPoint>,
 }
 
 impl PlcCard {
