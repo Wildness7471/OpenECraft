@@ -122,7 +122,7 @@ fn a_line_up_in_a_room_has_its_poses_in_the_room() {
     (first.room, first.site, first.build.plinth) = (room.id, Some(SitePlace { x: 1000.0, z: 2000.0, angle: 90.0 }), 100.0);
     let mut second = cabinet(12, 11, vec![device]);
     second.build.plinth = 100.0;
-    prj.layout.enclosures = vec![room, first, second, cabinet(13, 0, Vec::new())];
+    prj.layout.enclosures = vec![room, first, second, cabinet(13, 0, Vec::new())].into();
     let sites = site_poses(&prj);
     let (e, it) = (&prj.layout.enclosures[2], &prj.layout.enclosures[2].items[0]);
     let own = pose(&prj, e, it).0;

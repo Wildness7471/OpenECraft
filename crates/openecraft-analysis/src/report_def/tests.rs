@@ -1539,7 +1539,7 @@ fn supply_values() -> Project {
     let mut e = openecraft_core::model::panel::Enclosure { name: "+A1".into(), separation: Some(Separation::Form2b), ..Default::default() };
     e.items = ["-Q1", "-F1"].iter().enumerate().map(|(i, tag)| openecraft_core::model::panel::PanelItem { id: 9000 + i as u64, tag: (*tag).into(), ..Default::default() }).collect();
     e.ratings = AssemblyRatings { current: 125.0, diversity: 0.85, icw: 15.5, icw_time: 0.5, ipk: 30.0, icc: 50.0, icc_protection: 160.0, ip: " IP54 ".into() };
-    prj.layout.enclosures = vec![e, openecraft_core::model::panel::Enclosure { name: "+A2".into(), ..Default::default() }];
+    prj.layout.enclosures = vec![e, openecraft_core::model::panel::Enclosure { name: "+A2".into(), ..Default::default() }].into();
     prj
 }
 

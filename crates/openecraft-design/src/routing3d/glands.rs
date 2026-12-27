@@ -235,10 +235,13 @@ pub fn only_added(prj: &Project, before: &panel::Layout, after: &panel::Layout) 
         return None;
     }
     let mut added = Vec::new();
-    for (e, was) in rest.enclosures.iter_mut().zip(&before.enclosures) {
-        if e.items.len() < was.items.len() {
-            return None;
+    for (ei, was) in before.enclosures.iter().enumerate() {
+        match rest.enclosures[ei].items.len().cmp(&was.items.len()) {
+            std::cmp::Ordering::Less => return None,
+            std::cmp::Ordering::Equal => continue,
+            std::cmp::Ordering::Greater => {}
         }
+        let e = &mut rest.enclosures[ei];
         let new = e.items.split_off(was.items.len());
         for it in new {
             let placed = panel::PanelItem { id: it.id, ..panel::accessory(prj, &it.part, it.face, p(it.x, it.y)) };

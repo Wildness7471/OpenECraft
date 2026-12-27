@@ -111,7 +111,7 @@ fn keys_differ_by_input_and_are_stable() {
 #[test]
 fn enclosures_and_pages_without_ids_still_report_an_edit() {
     let (mut prj, mut h, _) = setup();
-    prj.layout.enclosures = vec![Default::default(), Default::default()];
+    prj.layout.enclosures = vec![Default::default(), Default::default()].into();
     super::commit(&mut h, &prj);
     let rev = h.rev;
     prj.layout.enclosures[0].name = "+A".into();

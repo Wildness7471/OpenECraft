@@ -272,10 +272,10 @@ fn delete(prj: &mut Project, tags: &BTreeSet<String>, mut items: BTreeSet<(usize
             done.symbols += n;
         }
     }
-    for (ei, e) in prj.layout.enclosures.iter_mut().enumerate() {
+    for ei in 0..prj.layout.enclosures.len() {
         let ids: Vec<u64> = items.iter().filter(|g| g.0 == ei).map(|g| g.1).collect();
         if !ids.is_empty() {
-            done.items += panel::remove_items(e, &ids);
+            done.items += panel::remove_items(&mut prj.layout.enclosures[ei], &ids);
         }
     }
     for tag in tags {

@@ -13,7 +13,7 @@ use openecraft_i18n::tr_const;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Layout {
-    pub enclosures: Vec<Enclosure>,
+    pub enclosures: super::EnclosureList,
     /// Additional wire length per connection (stripping, reserve loops) in mm.
     pub wire_reserve: f32,
     /// Wire ends get ferrules (production wire list, bill of materials, 3D view), where
@@ -1330,7 +1330,7 @@ impl super::Project {
     /// at their old datum; free or manually offset placements keep their position.
     pub fn refresh_rail_mounts(&mut self) {
         let mounts: std::collections::HashMap<_, _> = self.parts.iter().map(|p| (p.number.as_str(), p.effective_rail_mount())).collect();
-        for e in &mut self.layout.enclosures {
+        self.layout.enclosures.update(|e| {
             for i in 0..e.items.len() {
                 let item = &e.items[i];
                 if item.kind != ItemKind::Device {
@@ -1350,7 +1350,7 @@ impl super::Project {
                 }
                 item.rail_mount = new;
             }
-        }
+        });
     }
 }
 
@@ -1881,7 +1881,7 @@ pub struct ClassRule {
 impl Default for Layout {
     fn default() -> Self {
         Layout {
-            enclosures: Vec::new(),
+            enclosures: super::EnclosureList::new(),
             wire_reserve: 100.0,
             ferrules: true,
             twin_ferrules: false,
@@ -2742,7 +2742,8 @@ impl Layout {
             return true;
         }
         let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, connection_sources, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, route_rules, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather } = self;
-        list(enclosures, &other.enclosures, one)
+        enclosures.len() == other.enclosures.len()
+            && enclosures.as_arcs().iter().zip(other.enclosures.as_arcs()).all(|(a, b)| std::sync::Arc::ptr_eq(a, b) || one(&**a, &**b))
             && one(wire_reserve, &other.wire_reserve)
             && *ferrules == other.ferrules
             && *twin_ferrules == other.twin_ferrules

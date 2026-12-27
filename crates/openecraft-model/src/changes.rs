@@ -4,6 +4,7 @@
 //! beside their area. Found from the patch of the transaction, the one diff of the engine.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
 
 use openecraft_query::{Key, StableKey};
 
@@ -331,9 +332,9 @@ fn page_with(prj: &Project, object: u64, named: u64) -> Option<u64> {
 
 /// Objects of `a` and `b` that exist on one side only or differ, by id; `order` when the ids
 /// are listed in another order or other ids.
-fn by_id<T: PartialEq>(a: &[T], b: &[T], id: impl Fn(&T) -> u64, item: fn(u64) -> Input, order: Input, out: &mut BTreeSet<Input>) {
+fn by_id<T: PartialEq>(a: &[Arc<T>], b: &[Arc<T>], id: impl Fn(&Arc<T>) -> u64, item: fn(u64) -> Input, order: Input, out: &mut BTreeSet<Input>) {
     // Id 0 means "not assigned yet" and ids may repeat in old files: such lists have no usable keys, so any difference is the whole list.
-    let unkeyed = |l: &[T]| l.iter().any(|x| id(x) == 0) || l.iter().map(&id).collect::<BTreeSet<_>>().len() != l.len();
+    let unkeyed = |l: &[Arc<T>]| l.iter().any(|x| id(x) == 0) || l.iter().map(&id).collect::<BTreeSet<_>>().len() != l.len();
     if unkeyed(a) || unkeyed(b) {
         if a != b {
             out.insert(order);
@@ -343,15 +344,15 @@ fn by_id<T: PartialEq>(a: &[T], b: &[T], id: impl Fn(&T) -> u64, item: fn(u64) -
     if a.iter().map(&id).ne(b.iter().map(&id)) {
         out.insert(order);
     }
-    let before: HashMap<u64, &T> = a.iter().map(|x| (id(x), x)).collect();
-    let after: HashMap<u64, &T> = b.iter().map(|x| (id(x), x)).collect();
-    out.extend(after.iter().filter(|(k, v)| before.get(k) != Some(v)).map(|(k, _)| item(*k)));
+    let before: HashMap<u64, &Arc<T>> = a.iter().map(|x| (id(x), x)).collect();
+    let after: HashMap<u64, &Arc<T>> = b.iter().map(|x| (id(x), x)).collect();
+    out.extend(after.iter().filter(|(k, v)| before.get(k).is_none_or(|was| !Arc::ptr_eq(was, v) && was != *v)).map(|(k, _)| item(*k)));
     out.extend(before.keys().filter(|k| !after.contains_key(k)).map(|k| item(*k)));
 }
 
 fn layout(a: &Layout, b: &Layout, out: &mut BTreeSet<Input>) {
-    by_id(&a.enclosures, &b.enclosures, |e| e.id, Input::Enclosure, Input::Layout, out);
-    // shortcut: clones the layout to compare all but the enclosures, upgrade when a layout edit shows in a profile.
+    by_id(a.enclosures.as_arcs(), b.enclosures.as_arcs(), |e| e.id, Input::Enclosure, Input::Layout, out);
+    // shortcut: clones the layout without the enclosures (they are shared) to compare the rest, upgrade when a layout edit shows in a profile.
     let mut rest = a.clone();
     rest.enclosures = b.enclosures.clone();
     if rest != *b {

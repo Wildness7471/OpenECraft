@@ -319,7 +319,7 @@ impl Project {
     /// points and layings (the devices of the ends, or the cable): the references that name a device or a cable by id,
     /// [`crate::model::device_ref`]. The cables are looked up once, and only when a holder asks.
     /// `only` names the one field of the project to walk ([`REF_FIELDS`]); `None` walks them all.
-    /// `unsettled`: a page whose holders are bound as their texts say is left out ([`page_settled`]), as the
+    /// `unsettled`: a page or an enclosure whose holders are bound as their texts say is left out ([`page_settled`], [`enclosure_settled`]), as the
     /// walk would change nothing on it and copy it if it is shared.
     fn each_ref_mut(
         &mut self,
@@ -342,7 +342,7 @@ impl Project {
             }
         };
         if walks("layout") {
-            for e in &mut self.layout.enclosures {
+            for e in self.layout.enclosures.iter_mut().filter(|e| !unsettled || !enclosure_settled(e, names)) {
                 held(&mut e.device_tag, &mut e.device);
                 held(&mut e.owner_device, &mut e.owner);
                 for crate::model::panel::PanelItem { tag, device, owner_device, owner, .. } in &mut e.items {
@@ -1125,6 +1125,15 @@ fn page_settled(pg: &crate::model::Page, names: &crate::model::name_table::NameT
             Item::Page(_) => false,
             _ => true,
         })
+}
+
+/// [`page_settled`] for the devices of an enclosure and its items.
+fn enclosure_settled(e: &crate::model::panel::Enclosure, names: &crate::model::name_table::NameTable) -> bool {
+    let device = |text: &str, r: crate::model::device_ref::DeviceRef| {
+        let id = names.get(text).copied().unwrap_or(0);
+        r.0 == id && (id == 0 || names.tag_of(id) == Some(text))
+    };
+    device(&e.device_tag, e.device) && device(&e.owner_device, e.owner) && e.items.iter().all(|i| device(&i.tag, i.device) && device(&i.owner_device, i.owner))
 }
 
 /// [`page_refs`] of one switched-off item.

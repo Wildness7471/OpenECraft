@@ -316,7 +316,7 @@ fn wires(prj: &Project) -> (&crate::model::potentials::WireDefaults, bool, crate
 }
 
 fn layout_settings(prj: &Project) -> crate::panel::Layout {
-    crate::panel::Layout { enclosures: Vec::new(), ..prj.layout.clone() }
+    crate::panel::Layout { enclosures: Default::default(), ..prj.layout.clone() }
 }
 
 /// An element that differs.
@@ -438,7 +438,7 @@ pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut ids = Vec::new();
     keyed(&crate::properties::cables_with_rows(current), &crate::properties::cables_with_rows(other), |c| c.id.to_string(), |k| Item::Cable(k.parse().unwrap_or(0)), &mut ids);
     keyed(&current.harnesses, &other.harnesses, |h| h.id.to_string(), |k| Item::Harness(k.parse().unwrap_or(0)), &mut ids);
-    keyed(&current.layout.enclosures, &other.layout.enclosures, |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
+    keyed(current.layout.enclosures.as_arcs(), other.layout.enclosures.as_arcs(), |e| e.id.to_string(), |k| Item::Enclosure(k.parse().unwrap_or(0)), &mut ids);
     for mut d in ids {
         d.name = match d.item {
             Item::Cable(id) => Some(cable(current, id)).filter(|t| !t.is_empty()).unwrap_or_else(|| cable(other, id)),
@@ -696,7 +696,7 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
             links.harnesses.push(*id);
         }
         Item::Enclosure(id) => {
-            take_keyed(&mut to.layout.enclosures, &from.layout.enclosures, |e| e.id == *id);
+            take_keyed(to.layout.enclosures.as_arcs_mut(), from.layout.enclosures.as_arcs(), |e| e.id == *id);
             to.bind_devices_of("layout");
         }
         Item::Strip(k) => {

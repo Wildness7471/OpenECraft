@@ -229,8 +229,8 @@ wires: 27 s there, 20 s of it the wiring).
 first. Today each query database keeps its own copy of every page (net, index, panels), `History`'s engine another and
 the session one more, and `Session::snapshot` deep-clones all of them. Test: a snapshot of 2,000 pages allocates no
 page; an edit copies one page.
-Status (2026-12-26): the pages, the tables by device (devices, strips, plugs, PLC cards) and the names are built; the enclosures of the panel layout are left. `Project::pages` is a `PageList`
-(`model/page_list.rs`), and the query inputs, `History`, `Session::snapshot`, the release snapshots and `Reader::view` hold
+Status (2026-12-26): the pages, the tables by device (devices, strips, plugs, PLC cards), the names and the enclosures of the panel layout are built. `Project::pages` is a `PageList`
+(`model/shared_list.rs`; `Layout::enclosures` is the same list), and the query inputs, `History`, `Session::snapshot`, the release snapshots and `Reader::view` hold
 its pages. On 2,000 pages (`--bench reads`) the pages for a declared check take 0.1 ms instead of a copy of 36 ms, and
 comparing them after an unrelated edit under 0.01 ms instead of 21 ms. `ByDevice` and `NameTable` share
 their rows the same way: on 2,000 pages with 25,365 devices (`--bench copies`) a copy of a project without a panel layout takes

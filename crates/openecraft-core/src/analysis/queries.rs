@@ -118,7 +118,7 @@ fn project(db: &Db, pages: &BTreeSet<usize>, real: Option<&dyn Fn(usize) -> bool
     prj.pages = (0..count(db, "pages")?).map(page).collect::<Result<_, Error>>()?;
     if let Some(real) = real {
         for ei in 0..count(db, "enclosures")? {
-            prj.layout.enclosures.push(if real(ei) { Enclosure::clone(&**db.input::<u64, Held>("enclosure", &(ei as u64))?) } else { (*db.get(&STUB, ei as u64)?).clone() });
+            prj.layout.enclosures.extend([if real(ei) { Held::clone(&*db.input::<u64, Held>("enclosure", &(ei as u64))?) } else { db.get(&STUB, ei as u64)? }]);
         }
     }
     Ok(prj)
@@ -461,18 +461,17 @@ impl PanelQueries {
         let enclosures = &prj.layout.enclosures;
         self.enclosures.truncate(enclosures.len());
         self.db.set_input("enclosures", &(), enclosures.len(), low);
-        for (ei, e) in enclosures.iter().enumerate() {
+        for (ei, e) in enclosures.as_arcs().iter().enumerate() {
             if known.is_some_and(|c| !c.enclosure_may_differ(e.id)) {
                 continue;
             }
             self.compared += 1;
-            if self.enclosures.get(ei).is_none_or(|have| **have != *e) {
-                let new = Arc::new(e.clone());
+            if self.enclosures.get(ei).is_none_or(|have| !Arc::ptr_eq(have, e) && have != e) {
                 match self.enclosures.get_mut(ei) {
-                    Some(have) => *have = new.clone(),
-                    None => self.enclosures.push(new.clone()),
+                    Some(have) => *have = e.clone(),
+                    None => self.enclosures.push(e.clone()),
                 }
-                self.db.set_input("enclosure", &(ei as u64), new, low);
+                self.db.set_input("enclosure", &(ei as u64), e.clone(), low);
             }
         }
     }

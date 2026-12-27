@@ -113,14 +113,14 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
             f(Kind::Designations, v);
         }
     }
-    for e in &mut prj.layout.enclosures {
+    prj.layout.enclosures.update(|e| {
         f(Kind::Device, &mut e.device_tag);
         f(Kind::Device, &mut e.owner_device);
         for it in &mut e.items {
             f(Kind::Device, &mut it.tag);
             f(Kind::Device, &mut it.owner_device);
         }
-    }
+    });
     for pl in prj.layout.manufacturing.bars.iter_mut().filter_map(|b| b.place.as_mut()) {
         f(Kind::Device, pl.start_joint.parts_mut().0);
         f(Kind::Device, pl.end_joint.parts_mut().0);

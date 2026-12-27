@@ -108,6 +108,38 @@ fn the_session_and_its_history_share_the_devices_no_step_changed() {
     assert!(s.prj.devices.keys().all(|t| std::sync::Arc::ptr_eq(snapshot.prj.devices.shared(t).unwrap(), s.prj.devices.shared(t).unwrap())));
 }
 
+/// Roadmap 2.4, PR E5: an edit of one enclosure leaves the others shared between the open project, its history and a snapshot.
+#[test]
+fn the_session_and_its_history_share_the_enclosures_no_step_changed() {
+    let mut prj = demo_project();
+    for name in ["+T1", "+T2"] {
+        let id = prj.new_id();
+        prj.layout.enclosures.push(openecraft_core::panel::Enclosure { id, name: name.into(), ..Default::default() });
+    }
+    let mut s = Session::new(prj, None);
+    let copied = |a: &openecraft_core::model::Project, b: &openecraft_core::model::Project| {
+        let (a, b) = (a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs());
+        assert_eq!(a.len(), b.len());
+        a.iter().zip(b).filter(|(a, b)| !std::sync::Arc::ptr_eq(a, b)).map(|(a, _)| a.name.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(copied(&s.prj, s.history.committed()), Vec::<String>::new());
+    let first = (*s.prj).clone();
+    let file = first.to_json();
+    s.prj.test_edit().layout.enclosures.last_mut().unwrap().depth += 50.0;
+    s.commit(true);
+    assert!(copied(&s.prj, s.history.committed()).iter().all(|n| n == "+T2"));
+    assert_eq!(copied(&s.prj, &first), ["+T2"]);
+    let edited = s.prj.to_json();
+    assert_ne!(edited, file);
+    s.undo();
+    assert_eq!(s.prj.to_json(), file);
+    s.redo();
+    assert_eq!(s.prj.to_json(), edited);
+    assert_eq!(copied(&s.prj, &first), ["+T2"]);
+    let snapshot = s.snapshot(&openecraft_api::Plugins::default());
+    assert_eq!(copied(&s.prj, &snapshot.prj), Vec::<String>::new());
+}
+
 /// Roadmap 2.34: an object deleted in the editor takes the accepted message about it along in the same undo step; undo
 /// brings both back.
 #[test]

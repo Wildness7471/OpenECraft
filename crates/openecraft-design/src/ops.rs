@@ -2086,7 +2086,7 @@ fn edit_material_owner_references(prj:&mut Project,old:&str,new:&str) {
     for tag in owned {
         crate::properties::put(prj, &crate::properties::Object::Device(tag), "device.material_owner", new);
     }
-    for enclosure in &mut prj.layout.enclosures {
+    for enclosure in prj.layout.enclosures.iter_mut().filter(|e|e.owner_device==old || e.items.iter().any(|i|i.owner_device==old)) {
         if enclosure.owner_device==old {enclosure.set_owner_device(new);}
         for item in &mut enclosure.items {if item.owner_device==old {item.set_owner_device(new);}}
     }

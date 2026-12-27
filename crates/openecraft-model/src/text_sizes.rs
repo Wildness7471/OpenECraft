@@ -125,10 +125,10 @@ pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
         lib.report_form.values_mut().chain(lib.report_scheme.iter_mut().map(|s| &mut s.form)).for_each(|r| report(r, f));
         lib.page_template.iter_mut().for_each(|t| clip(&mut t.content, f));
     }
-    for e in &mut prj.layout.enclosures {
+    prj.layout.enclosures.update(|e| {
         e.items.iter_mut().filter_map(|i| i.label.size.as_mut()).for_each(&mut *f);
         e.plan_texts.iter_mut().filter_map(|t| t.label.size.as_mut()).for_each(&mut *f);
-    }
+    });
     let fl = &mut prj.field;
     let texts = fl.outlines.iter_mut().map(|o| &mut o.text).chain(fl.segments.iter_mut().map(|s| &mut s.text)).chain(fl.places.iter_mut().map(|p| &mut p.text));
     texts.filter(|t| t.size > 0.0).for_each(|t| f(&mut t.size));

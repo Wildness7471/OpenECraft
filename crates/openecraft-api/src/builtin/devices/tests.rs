@@ -336,7 +336,7 @@ fn a_panel_item_is_a_2d_and_a_3d_placement_with_its_poses() {
     let rail = PanelItem { id: 9001, kind: ItemKind::Rail, x: 50.0, y: 100.0, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
     let device = |id, tag: &str| PanelItem { id, kind: ItemKind::Device, tag: tag.into(), x: 200.0, y: 300.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
     let cabinet = Enclosure { id: 9000, name: "+C1".into(), room: room.id, site: Some(SitePlace { x: 1000.0, z: 500.0, angle: 90.0 }), items: vec![rail, device(9002, "-K1"), device(9003, "-K2")], ..Default::default() };
-    prj.layout.enclosures = vec![room, cabinet];
+    prj.layout.enclosures = vec![room, cabinet].into();
     run(&mut s, "mount_panel_item", json!({ "enclosure": "+C1", "id": 9002, "handle": "start", "receiver": "start" })).unwrap();
     let rows = run(&mut s, "list_placements", json!({ "tag": "-K1" })).unwrap();
     let [flat, solid] = rows.as_array().unwrap().as_slice() else { panic!("{rows}") };

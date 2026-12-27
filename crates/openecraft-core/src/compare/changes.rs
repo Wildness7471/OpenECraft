@@ -96,7 +96,7 @@ pub fn step(a: &Project, b: &Project, i: usize) -> Vec<ObjectChange> {
         3 => {
             listed("Cable", &crate::properties::cables_with_rows(a), &crate::properties::cables_with_rows(b), |c| (Some(c.id), c.tag.clone()), &mut out);
             listed("Harness", &a.harnesses, &b.harnesses, |h| (Some(h.id), h.tag.clone()), &mut out);
-            listed("Enclosure", &a.layout.enclosures, &b.layout.enclosures, |e| (Some(e.id), e.name.clone()), &mut out);
+            listed("Enclosure", a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs(), |e| (Some(e.id), e.name.clone()), &mut out);
         }
         4 => {
             listed("Part", &a.parts, &b.parts, |p| (None, p.number.clone()), &mut out);

@@ -94,7 +94,7 @@ fn weld_studs_in_the_nc_data() {
     let mut prj = demo_project();
     let mut e = Enclosure { name: "+S1".into(), ..Default::default() };
     e.items.push(rail(Face::Rear, Fastening::Stud));
-    prj.layout.enclosures = vec![e];
+    prj.layout.enclosures = vec![e].into();
     let studs = holes_on(&prj.layout.enclosures[0], &prj.parts, Face::Rear);
     assert!(!studs.is_empty() && studs.iter().all(|h| h.fastening == Fastening::Stud));
     let csv = nc_csv(&prj, 0, Face::Rear);

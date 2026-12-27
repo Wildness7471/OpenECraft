@@ -490,7 +490,7 @@ fn a_device_on_a_point_of_a_face_is_not_seated_on_the_rail_under_its_clip_when_t
     e.items[1] = rail(2, at.x - 100.0, at.y - 17.5, 200.0, 35.0);
     assert!(e.items[2].seated_on(&e.items[1]) && !e.items[2].seated_on_rail);
     let mut prj = Project::default();
-    prj.layout.enclosures = vec![e.clone()];
+    prj.layout.enclosures = vec![e.clone()].into();
     prj.refresh_rail_mounts();
     assert_eq!(prj.layout.enclosures[0].items[2], e.items[2]);
 }
@@ -502,7 +502,7 @@ fn a_profile_of_another_width_keeps_the_pair_of_its_centre_line_only() {
         mount(&mut e, &[], 2, Some(1), handle, "top_left", None).unwrap();
         let mut prj = Project::default();
         prj.parts.push(Part { number: "WIDE".into(), height: 75.0, depth: 15.0, ..Default::default() });
-        prj.layout.enclosures = vec![e];
+        prj.layout.enclosures = vec![e].into();
         assert!(crate::panel::change_profile(&mut prj, 0, 2, "WIDE"));
         assert_eq!(!prj.layout.enclosures[0].item(2).unwrap().pair.is_empty(), stays, "{handle}");
     }

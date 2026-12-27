@@ -336,11 +336,11 @@ pub fn buildings_step(session: &mut Session, plugins: &Plugins, step: Step) -> R
             done.added = Some(prj.layout.enclosures[ri].id);
             Ok(())
         })?,
-        Step::PutRoom(room, level) => edit_copy(session, command, |prj| match room.find(&prj.layout.enclosures, |e| e.id) {
+        Step::PutRoom(room, level) => edit_copy(session, command, |prj| match room.find(prj.layout.enclosures.as_arcs(), |e| e.id) {
             Some(ri) => bld::set_room_level(prj, ri, Some(level), None),
             None => Ok(()),
         })?,
-        Step::TakeOutRoom(room) => edit_copy(session, command, |prj| match room.find(&prj.layout.enclosures, |e| e.id) {
+        Step::TakeOutRoom(room) => edit_copy(session, command, |prj| match room.find(prj.layout.enclosures.as_arcs(), |e| e.id) {
             Some(ri) => bld::set_room_level(prj, ri, None, None),
             None => Ok(()),
         })?,
@@ -494,12 +494,12 @@ pub fn buildings_step(session: &mut Session, plugins: &Plugins, step: Step) -> R
         Step::PlaceDevice { circuit, tag, at } => edit_copy(session, command, |prj| match at {
             Target::Item(item) => inst::link_device(prj, &circuit, &tag, item),
             Target::Room { room, part, at } => {
-                let ri = room.find(&prj.layout.enclosures, |e| e.id).ok_or_else(|| tr("Click in a room").to_string())?;
+                let ri = room.find(prj.layout.enclosures.as_arcs(), |e| e.id).ok_or_else(|| tr("Click in a room").to_string())?;
                 inst::place_device(prj, &circuit, &tag, ri, &part, at).map(|_| ())
             }
         })?,
         Step::PutIn { part, room, at, breaker, from } => edit_copy(session, command, |prj| {
-            let ri = room.find(&prj.layout.enclosures, |e| e.id).ok_or_else(|| tr("Click in a room").to_string())?;
+            let ri = room.find(prj.layout.enclosures.as_arcs(), |e| e.id).ok_or_else(|| tr("Click in a room").to_string())?;
             done.note = match breaker {
                 Some(breaker) => {
                     let opts = inst::Options { from, ..Default::default() };

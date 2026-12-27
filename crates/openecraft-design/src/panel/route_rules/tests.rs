@@ -136,7 +136,7 @@ fn a_rule_holds_for_the_wire_either_way_round() {
 fn two_cabinets(rules: Vec<RouteRule>) -> Layout {
     let mut far = Enclosure { id: 102, ..frame() };
     far.items.iter_mut().for_each(|i| i.id += 10);
-    Layout { enclosures: vec![Enclosure { id: 101, ..frame() }, far], route_rules: rules, ..Default::default() }
+    Layout { enclosures: vec![Enclosure { id: 101, ..frame() }, far].into(), route_rules: rules, ..Default::default() }
 }
 
 fn general(id: u64, applies_to: RuleTarget, steps: &[(Take, u64)]) -> RouteRule {

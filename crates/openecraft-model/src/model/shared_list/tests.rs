@@ -86,6 +86,60 @@ fn binding_the_devices_copies_only_the_pages_it_changes() {
     assert_eq!((prj.pages[6].symbols[0].tag.as_str(), prj.pages[6].symbols[0].device.0), ("-K70", id));
 }
 
+fn cabinets(n: u64) -> EnclosureList {
+    use crate::model::panel::{ItemKind, PanelItem};
+    (1..=n)
+        .map(|i| Enclosure { id: i, name: format!("+CAB{i}"), items: vec![PanelItem { id: 100 + i, kind: ItemKind::Device, tag: format!("-K{i}"), ..Default::default() }], ..Default::default() })
+        .collect()
+}
+
+/// The places of the enclosures `a` and `b` do not share.
+fn copied_cabinets(a: &Project, b: &Project) -> Vec<usize> {
+    let (a, b) = (a.layout.enclosures.as_arcs(), b.layout.enclosures.as_arcs());
+    assert_eq!(a.len(), b.len());
+    (0..a.len()).filter(|&i| !Arc::ptr_eq(&a[i], &b[i])).collect()
+}
+
+#[test]
+fn a_clone_of_a_layout_copies_no_enclosure_and_an_edit_copies_one() {
+    let mut prj = Project::default();
+    prj.layout.enclosures = cabinets(40);
+    let mut edited = prj.clone();
+    assert_eq!(copied_cabinets(&prj, &edited), Vec::<usize>::new());
+    edited.layout.enclosures[7].items[0].x = 50.0;
+    assert_eq!(copied_cabinets(&prj, &edited), [7]);
+    assert_eq!(prj.layout.enclosures[7].items[0].x, 0.0);
+    assert!(prj != edited);
+    // The file holds them as a list of enclosures.
+    let list: Vec<Enclosure> = prj.layout.enclosures.iter().cloned().collect();
+    assert_eq!(serde_json::to_string(&prj.layout.enclosures).unwrap(), serde_json::to_string(&list).unwrap());
+}
+
+#[test]
+fn walks_over_the_layout_copy_only_the_enclosures_they_change() {
+    let mut prj = Project::default();
+    prj.layout.enclosures = cabinets(9);
+    prj.sync_device_ids();
+    prj.refresh_rail_mounts();
+    let before = prj.clone();
+    prj.sync_device_ids();
+    prj.settle_device_refs();
+    prj.bind_unbound_devices();
+    prj.refresh_rail_mounts();
+    assert_eq!(copied_cabinets(&before, &prj), Vec::<usize>::new());
+    // A device renamed by its row, and one bound to the device of another tag.
+    let id = prj.names.remove("-K3").unwrap();
+    prj.names.insert("-K30".into(), id);
+    prj.settle_device_refs();
+    assert_eq!(copied_cabinets(&before, &prj), [2]);
+    let item = &prj.layout.enclosures[2].items[0];
+    assert_eq!((item.tag.as_str(), item.device.0), ("-K30", id));
+    prj.layout.enclosures[4].owner_device = "-K1".into();
+    prj.bind_devices();
+    assert_eq!(copied_cabinets(&before, &prj), [2, 4]);
+    assert_eq!(Some(&prj.layout.enclosures[4].owner.0), prj.names.get("-K1"));
+}
+
 /// `page_settled` leaves out no page that still has a holder to bind or to name, whichever kind of holder it is.
 #[test]
 fn every_kind_of_holder_is_bound_and_named_on_a_page_of_its_own() {

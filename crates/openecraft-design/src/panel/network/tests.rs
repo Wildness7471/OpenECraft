@@ -273,7 +273,7 @@ fn a_preferred_duct_counts_in_the_choice_of_the_passage() {
         (e.build.left_open, e.build.right_open) = (true, true);
         e
     };
-    let mut layout = Layout { enclosures: vec![cabinet(1, 0), cabinet(2, 1)], ..Default::default() };
+    let mut layout = Layout { enclosures: vec![cabinet(1, 0), cabinet(2, 1)].into(), ..Default::default() };
     // From the upper duct of the left one down into its lower one beside the right one.
     layout.enclosures[0].items.push(duct(13, 560.0, 100.0, 40.0, 140.0));
     let go = |layout: &Layout| {

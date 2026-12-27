@@ -174,8 +174,8 @@ fn view(prj: &Project, k: u64, of_enclosure: &[u64], keys: &BTreeSet<&str>) -> P
         })
         .collect();
     v.next_id = 0; // nothing the router reads, and every new object raises it
-    for (e, &c) in v.layout.enclosures.iter_mut().zip(of_enclosure) {
-        if c != k {
+    for (ei, _) in of_enclosure.iter().enumerate().filter(|(_, c)| **c != k) {
+        if let Some(e) = v.layout.enclosures.get_mut(ei) {
             e.items.clear();
             e.paths.clear();
             e.reservations.clear();

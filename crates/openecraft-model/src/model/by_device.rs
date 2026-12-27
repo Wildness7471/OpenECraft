@@ -14,7 +14,7 @@
 //! same values under the same tags; that the ids are the project's is the check of
 //! [`ByDevice::ids_agree`] (`verify`).
 //!
-//! The rows are shared and copied on write (roadmap 2.4, PR E5), as the pages are ([`super::PageList`]): a
+//! The rows are shared and copied on write (roadmap 2.4, PR E5), as the pages are ([`super::SharedList`]): a
 //! clone of a table (a snapshot, a query input, the committed project of the history) costs a few
 //! reference counts. The first edit after it copies the list of the rows, but only the row it changes;
 //! the tags are copied when one is added, removed or renamed.

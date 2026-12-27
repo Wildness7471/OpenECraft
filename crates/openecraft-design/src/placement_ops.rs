@@ -230,7 +230,7 @@ pub fn retag(prj: &mut Project, id: u64, new: &str) -> Result<bool, String> {
     let orphan = !placements::every(prj).any(|s| s.tag == old && s.function != function) && !prj.strips.contains_key(&old) && !prj.plugs.contains_key(&old) && !prj.plc_cards.contains_key(&old);
     if orphan {
         prj.devices.remove(&old);
-        for enc in &mut prj.layout.enclosures {
+        for enc in prj.layout.enclosures.iter_mut().filter(|enc| enc.items.iter().any(|it| it.tag == old)) {
             let ids: Vec<u64> = enc.items.iter().filter(|it| it.kind == crate::model::panel::ItemKind::Device && it.tag == old).map(|it| it.id).collect();
             if !ids.is_empty() {
                 panel::remove_items(enc, &ids);

@@ -8,7 +8,7 @@ fn crossing(id: u64, leaf: usize, y: f32, width: f32) -> DoorCrossing {
 
 fn said(e: &Enclosure) -> Vec<String> {
     let mut prj = Project::default();
-    prj.layout.enclosures = vec![e.clone()];
+    prj.layout.enclosures = vec![e.clone()].into();
     problems(&prj).iter().map(|i| i.message()).collect()
 }
 
