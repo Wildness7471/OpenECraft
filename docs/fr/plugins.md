@@ -764,6 +764,9 @@ Les broches de symboles utilisateur peuvent régler `internal: true` pour des no
 rattachement de cavaliers. Elles participent toujours aux ponts locaux mais n'apparaissent
 pas comme extrémités physiques d'appareil. Un fil qui traverse une broche interne s'y
 connecte ; les autres broches ont besoin d'une extrémité de fil à cet endroit.
+`find_shorts` nomme les fils, symboles et ponts qui relient les potentiels dont la
+vérification signale le court-circuit ; `together` indique qu'il faut tous les supprimer
+pour séparer les potentiels.
 `list_nets` expose l'appartenance native par identifiant de symbole et indice de broche à
 partir de zéro ; son tableau `pins` contient les extrémités physiques d'appareil. Le tableau
 supplémentaire `connection_points` comprend les points de rattachement de jonctions et de

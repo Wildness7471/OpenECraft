@@ -742,6 +742,8 @@ already has gets a new id. `set_accept_properties_from_macros` (`value`: `ask`,
 User symbol pins may set `internal: true` for jumper attachment nodes. They still
 participate in local bridges but do not appear as physical device endpoints. A wire
 passing through an internal pin connects to it; other pins need a wire end there.
+`find_shorts` names the wires, symbols and jumpers that join potentials the check reports
+as a short circuit; `together` says that all of them have to go to part the potentials.
 `list_nets` exposes native membership by symbol ID and zero-based pin index;
 its `pins` array contains physical device endpoints. The additional
 `connection_points` array includes junction and internal bridge attachment points

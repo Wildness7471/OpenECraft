@@ -642,9 +642,17 @@ pub fn short_between<'a>(prj: &Project, net: &'a Net) -> Option<(&'a str, &'a st
 /// The potentials a net with a short circuit joins, `+24V / 0V`: its potential symbols and the
 /// interruption points at another voltage. None without a short circuit.
 pub fn short_name(prj: &Project, net: &Net) -> Option<String> {
+    let names = short_names(prj, net);
+    (!names.is_empty()).then(|| names.join(" / "))
+}
+
+/// The names of [`short_name`] one by one; empty without a short circuit.
+pub fn short_names<'a>(prj: &Project, net: &'a Net) -> Vec<&'a str> {
     let pairs = conflicts(prj, net);
-    let shown = |(i, l): (usize, &'_ (String, bool))| (l.1 || pairs.iter().any(|&(a, b)| a == i || b == i)).then(|| l.0.clone());
-    (!pairs.is_empty()).then(|| net.labels.iter().enumerate().filter_map(shown).collect::<Vec<_>>().join(" / "))
+    if pairs.is_empty() {
+        return Vec::new();
+    }
+    net.labels.iter().enumerate().filter(|(i, l)| l.1 || pairs.iter().any(|(a, b)| a == i || b == i)).map(|(_, l)| l.0.as_str()).collect()
 }
 
 /// Two potential symbols on a common net without a short circuit that are often joined by mistake: N with PE or with the

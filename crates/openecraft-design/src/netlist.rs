@@ -10,6 +10,7 @@ pub use paths::LocalRoutes;
 mod contacts;
 pub mod queries;
 pub use queries::NetQueries;
+pub mod shorts;
 pub mod landing;
 pub use landing::landings;
 mod page_edit;
