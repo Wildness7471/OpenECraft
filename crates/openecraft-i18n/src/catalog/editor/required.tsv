@@ -392,6 +392,7 @@ Answer the open question first, then drop the project again	Beantworten Sie zuer
 Answer…	Antworten…	Répondre…	Responder…
 Any	Beliebig	Toutes	Cualquiera
 Any project file: its settings, forms, structure, potentials and pages start the new project	Jede Projektdatei: ihre Einstellungen, Formulare, Struktur, Potenziale und Seiten beginnen das neue Projekt	Tout fichier projet : ses réglages, formulaires, structure, potentiels et pages démarrent le nouveau projet	Cualquier archivo de proyecto: sus ajustes, formularios, estructura, potenciales y páginas inician el nuevo proyecto
+Anywhere along the rail	Beliebige Stelle der Schiene	N'importe où sur le rail	En cualquier lugar del carril
 Appearance	Erscheinungsbild	Apparence	Apariencia
 Append to the open symbol	An das geöffnete Symbol anhängen	Ajouter au symbole ouvert	Añadir al símbolo abierto
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gilt für alle Leitungen dieser Verbindung; die automatische Nummerierung behält manuelle Nummern bei	S'applique à tous les fils de cette liaison ; la numérotation automatique conserve les numéros manuels	Se aplica a todos los hilos de esta conexión; la numeración automática conserva los números manuales
@@ -536,8 +537,10 @@ Both sides changed the project. Found before the merge with {}, nothing was chan
 Both sides gave these tags or numbers to different objects. Nothing was changed yet:	Beide Seiten haben diese Kennzeichen oder Nummern verschiedenen Objekten gegeben. Noch wurde nichts geändert:	Les deux côtés ont donné ces repères ou numéros à des objets différents. Rien n'a encore été modifié :	Los dos lados dieron estas designaciones o números a objetos distintos. Todavía no se ha cambiado nada:
 Bottom edges	Untere Kanten	Bords inférieurs	Bordes inferiores
 Bottom left	Unten links	En bas à gauche	Abajo a la izquierda
+Bottom left corner	Linke untere Ecke	Coin inférieur gauche	Esquina inferior izquierda
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Unterkante des Gehäuses (ohne Sockel) über dem Boden; die Höhen werden geprüft, wenn sie bekannt ist oder das Gehäuse auf einem Sockel steht	Bas de l'armoire (sans socle) au-dessus du sol ; les hauteurs sont contrôlées si elle est connue ou si l'armoire repose sur un socle	Parte inferior del armario (sin zócalo) sobre el suelo; las alturas se comprueban si se conoce o si el armario está sobre un zócalo
 Bottom right	Unten rechts	En bas à droite	Abajo a la derecha
+Bottom right corner	Rechte untere Ecke	Coin inférieur droit	Esquina inferior derecha
 Boundary	Grenze	Limite	Límite
 Bounds	Grenzen	Bornes	Límites
 Box width; the text wraps at it (0: as wide as the text)	Breite des Textkastens; der Text bricht an ihr um (0: so breit wie der Text)	Largeur du cadre ; le texte revient à la ligne à cette largeur (0 : aussi large que le texte)	Ancho del cuadro; el texto se ajusta a él (0: tan ancho como el texto)
@@ -751,6 +754,7 @@ Click in the panel layout: a single item of an assembly	Klick im Schaltschrankau
 Click in the rooms of the site plan below: the part goes into the room (a ceiling light where clicked, anything else on the nearest wall) and into the schematic, on the installation page of the protective device with a cable from the device before it	In die Räume des Lageplans unten klicken: der Artikel kommt in den Raum (eine Deckenleuchte an die geklickte Stelle, alles andere an die nächste Wand) und in den Schaltplan, auf die Installationsseite des Schutzorgans mit einem Kabel vom Betriebsmittel davor	Cliquez dans les pièces du plan de masse ci-dessous : l'article va dans la pièce (un plafonnier à l'endroit cliqué, tout le reste sur le mur le plus proche) et dans le schéma, sur la page d'installation de l'appareil de protection avec un câble depuis l'appareil précédent	Haga clic en las salas del plano de situación de abajo: el artículo va a la sala (una luminaria de techo donde se hace clic, todo lo demás a la pared más cercana) y al esquema, en la página de instalación del dispositivo de protección con un cable desde el dispositivo anterior
 Click into the page to place the image	In die Seite klicken, um das Bild zu platzieren	Cliquer dans la page pour placer l'image	Haga clic en la página para colocar la imagen
 Click into the page to place {}	Klicken Sie in die Seite, um {} zu platzieren	Cliquez dans la page pour placer {}	Haz clic en la página para colocar {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Auf eine Fläche des Schranks klicken: Betriebsmittel platzieren · A: nächster Anfasspunkt · Esc: beenden · Ziehen: Orbit · Mausrad: Zoom	Cliquer sur une face de l'armoire : placer l'appareil · A : point d'accroche suivant · Échap : arrêter · glisser : orbite · molette : zoom	Clic en una cara del armario: colocar el dispositivo · A: siguiente punto de agarre · Esc: terminar · arrastrar: órbita · rueda: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Auf einer Seite klicken, um die Funktion ein weiteres Mal zu zeichnen, z. B. auf einer Einlinien- oder Übersichtsseite · {} drehen · {} spiegeln · Esc oder Rechtsklick bricht ab	Cliquez sur une page pour dessiner la fonction une fois de plus, p. ex. sur une page unifilaire ou de vue d'ensemble · {} pivoter · {} miroir · Échap ou clic droit pour annuler	Haga clic en una página para dibujar la función una vez más, p. ej. en una página unifilar o de vista general · {} girar · {} reflejar · Esc o clic derecho para cancelar
 Click on a roof of building {}	Auf ein Dach von Gebäude {} klicken	Cliquer sur un toit du bâtiment {}	Haga clic en un tejado del edificio {}
 Click on a wall	Auf eine Wand klicken	Cliquez sur un mur	Haga clic en una pared
@@ -1346,6 +1350,7 @@ Drag the name or the cross reference of the selected point to place it.	Namen od
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Quadrat ziehen: Montageebene verschieben · Griff davor: Abstand · Griffe an den Kanten: Größe · Entf: entfernen · Klick daneben: Auswahl aufheben	Glisser le carré : déplacer le plan de montage · la poignée devant : sa distance · les poignées sur ses bords : sa taille · Suppr : le supprimer · clic ailleurs : désélectionner	Arrastrar el cuadrado: mover el plano de montaje · el tirador de delante: su distancia · los tiradores de los bordes: su tamaño · Supr: eliminarlo · clic en otro lugar: deseleccionar
 Drag the tag of the selected symbol to place it.	Kennzeichen des markierten Symbols ziehen, um es zu platzieren.	Glisser le repère du symbole sélectionné pour le placer.	Arrastre la identificación del símbolo seleccionado para colocarla.
 Drag walls and cabinets in the floor plan of the room	Wände und Schaltschränke im Grundriss des Raums ziehen	Faire glisser murs et armoires dans le plan de la salle	Arrastrar paredes y armarios en el plano de la sala
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Auswahl ziehen: auf ihrer Fläche verschieben · A: nächster Anfasspunkt · daneben ziehen: Orbit · Rechts-/Mittel- oder Umschalt+Ziehen: verschieben · Mausrad: Zoom am Mauszeiger	Glisser la sélection : la déplacer sur sa face · A : point d'accroche suivant · glisser ailleurs : orbite · glisser avec clic droit/milieu ou Maj : déplacer la vue · molette : zoom sous le pointeur	Arrastrar la selección: moverla en su cara · A: siguiente punto de agarre · arrastrar en otro lugar: órbita · arrastrar con botón derecho/central o Mayús: desplazar · rueda: zoom en el puntero
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Ziehen: Orbit · Rechts-/Mittel- oder Umschalt+Ziehen: verschieben · Mausrad: Zoom am Mauszeiger · Doppelklick: dorthin blicken · W A S D / Pfeiltasten, Q E: bewegen · Klick: auswählen	Glisser : orbite · glisser avec clic droit/milieu ou Maj : déplacer · molette : zoom sous le pointeur · double-clic : regarder là · W A S D / flèches, Q E : avancer · clic : sélectionner	Arrastrar: órbita · arrastrar con botón derecho/central o Mayús: desplazar · rueda: zoom en el puntero · doble clic: mirar allí · W A S D / flechas, Q E: moverse · clic: seleccionar
 Draw	Zeichnen	Dessiner	Dibujar
 Draw a line across the wires that are cores of a new cable · Esc or right click to finish	Eine Linie über die Verbindungen ziehen, die Adern eines neuen Kabels sind · Esc oder Rechtsklick beendet	Tracer une ligne à travers les fils qui sont des conducteurs d'un nouveau câble · Échap ou clic droit pour terminer	Trace una línea a través de los cables que son conductores de una nueva manguera · Esc o clic derecho para terminar
@@ -1384,6 +1389,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Zeichnet die Leiste mit Klemmen und Brücken, die Kabel mit ihren Adern bzw. die Kupferschienen für die Werkstatt statt einer Tabelle; die Spalten des Formulars werden nicht verwendet	Dessine le bornier avec ses bornes et ponts, les câbles avec leurs conducteurs, ou les barres de cuivre pour l'atelier, au lieu d'un tableau ; les colonnes du formulaire ne sont pas utilisées	Dibuja la regleta con sus bornes y puentes, los cables con sus conductores, o las pletinas de cobre para el taller, en lugar de una tabla; las columnas del formulario no se usan
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Zeichnet das Symbol größer oder kleiner; seine Texte behalten ihre Größe, angeschlossene Leiter folgen	Dessine le symbole plus grand ou plus petit ; ses textes gardent leur taille et les fils raccordés suivent	Dibuja el símbolo más grande o más pequeño; sus textos conservan su tamaño y los cables conectados lo siguen
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Zeichnet blass, was ausgeschaltete Optionen auf den Seiten behalten, sonst ist es ausgeblendet; gedruckt wird es nie	Dessine en pâle ce que les options désactivées gardent sur les pages, sinon c'est masqué ; ce n'est jamais imprimé	Dibuja atenuado lo que las opciones desactivadas conservan en las páginas; si no, queda oculto; nunca se imprime
+Drill hole {}	Bohrung {}	Perçage {}	Taladro {}
 Drilling list (CSV)	Bohrliste (CSV)	Liste de perçage (CSV)	Lista de taladros (CSV)
 Drilling list of this face (CSV)	Bohrliste dieser Fläche (CSV)	Liste de perçage de cette face (CSV)	Lista de taladros de esta cara (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Bohrbild der angezeigten Fläche als DXF, DWG oder CSV	Plan de perçage de la face affichée en DXF, DWG ou CSV	Patrón de taladrado de la cara mostrada como DXF, DWG o CSV
@@ -1821,6 +1827,8 @@ Groups shown (none ticked: all)	Angezeigte Gruppen (keine angehakt: alle)	Groupe
 HEATER=yes	HEIZUNG=ja	CHAUFFAGE=oui	CALEFACCION=si
 Half down	Halb unten	À moitié descendu	Bajada a la mitad
 Halfway up the front or right slope; move it to its place	Auf halber Höhe der vorderen oder rechten Dachfläche; an seinen Platz verschieben	À mi-hauteur du versant avant ou droit ; déplacez-la à sa place	A media altura del faldón delantero o derecho; muévala a su lugar
+Handle	Anfasspunkt	Point d'accroche	Punto de agarre
+Handle: {} · {}: next handle	Anfasspunkt: {} · {}: nächster Anfasspunkt	Point d'accroche : {} · {} : point suivant	Punto de agarre: {} · {}: siguiente punto
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwarekonfiguration und SPS-Variablen für TIA Portal und andere SPS-Werkzeuge	Configuration matérielle et variables automate pour TIA Portal et d'autres outils automate	Configuración de hardware y variables PLC para TIA Portal y otras herramientas PLC
 Harness interface (JSON)…	Kabelbaum-Schnittstelle (JSON)…	Interface faisceau (JSON)…	Interfaz del mazo (JSON)…
 Harness {} cannot be told from another one by its tag: rename it	Kabelbaum {} lässt sich an seinem Kennzeichen nicht von einem anderen unterscheiden: benennen Sie ihn um	Le faisceau {} ne se distingue pas d'un autre par son repère : renommez-le	El mazo {} no se distingue de otro por su designación: cámbiele el nombre
@@ -2109,8 +2117,8 @@ Keyboard cursor to the next point on the right	Tastaturcursor zum nächsten Punk
 Keyboard shortcuts	Tastenkürzel	Raccourcis clavier	Atajos de teclado
 Keyboard shortcuts…	Tastenkürzel…	Raccourcis clavier…	Atajos de teclado…
 Keys and gestures	Tasten und Gesten	Touches et gestes	Teclas y gestos
-Keys of the 3D view	Tasten der 3D-Ansicht	Touches de la vue 3D	Teclas de la vista 3D
 Keys of the page editor	Tasten des Seiteneditors	Touches de l'éditeur de page	Teclas del editor de páginas
+Keys of the panel layout	Tasten des Schaltschrankaufbaus	Touches de l'implantation d'armoire	Teclas de la disposición del armario
 Keywords: {}	Schlagwörter: {}	Mots-clés : {}	Palabras clave: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad-Platine als Betriebsmittel {} auf Seite {} importiert: {} Anschlusspunkte	Carte KiCad importée comme appareil {} sur la page {} : {} points de connexion	Placa de KiCad importada como dispositivo {} en la página {}: {} puntos de conexión
 KiCad import failed: {}	KiCad-Import fehlgeschlagen: {}	Échec de l'import KiCad : {}	Error al importar de KiCad: {}
@@ -2171,6 +2179,7 @@ Left and right	Links und rechts	À gauche et à droite	Izquierda y derecha
 Left button	Linke Taste	Bouton gauche	Botón izquierdo
 Left edges	Linke Kanten	Bords gauches	Bordes izquierdos
 Left leaf	Linker Flügel	Vantail gauche	Hoja izquierda
+Left or top end	Linkes oder oberes Ende	Extrémité gauche ou supérieure	Extremo izquierdo o superior
 Left out when it is empty in every row	Weggelassen, wenn sie in jeder Zeile leer ist	Omise quand elle est vide dans chaque ligne	Se omite cuando está vacía en todas las filas
 Legend	Legende	Légende	Leyenda
 Legend plates (door devices)	Bezeichnungsschilder (Türgeräte)	Plaques de repérage (appareils de porte)	Placas de leyenda (equipos de puerta)
@@ -2353,8 +2362,12 @@ Middle band	Mittelstreifen	Bande centrale	Banda central
 Middle button	Mittlere Taste	Bouton du milieu	Botón central
 Middle of the PV array in the floor plan of the building	Mitte der PV-Anlage im Grundriss des Gebäudes	Milieu du champ photovoltaïque dans le plan du bâtiment	Centro del campo fotovoltaico en la planta del edificio
 Middle of the PV array in the plant	Mitte der PV-Anlage in der Anlage	Milieu du champ photovoltaïque dans l'installation	Centro del campo fotovoltaico en la instalación
+Middle of the bottom edge	Mitte der unteren Kante	Milieu du bord inférieur	Centro del borde inferior
 Middle of the front edge of the lowest step in the building's floor plan, and the direction of the first flight	Mitte der Vorderkante der untersten Stufe im Grundriss des Gebäudes und die Richtung des ersten Laufs	Milieu du nez de la marche la plus basse dans le plan du bâtiment, et la direction de la première volée	Centro del borde delantero del peldaño más bajo en la planta del edificio, y la dirección del primer tramo
+Middle of the left edge	Mitte der linken Kante	Milieu du bord gauche	Centro del borde izquierdo
+Middle of the right edge	Mitte der rechten Kante	Milieu du bord droit	Centro del borde derecho
 Middle of the symbol	Mitte des Symbols	Milieu du symbole	Centro del símbolo
+Middle of the top edge	Mitte der oberen Kante	Milieu du bord supérieur	Centro del borde superior
 Millimetres of the drawing per millimetre of the page	Millimeter der Zeichnung je Millimeter der Seite	Millimètres du dessin par millimètre de la page	Milímetros del dibujo por milímetro de la página
 Min. bend radius	Min. Biegeradius	Rayon de courbure min.	Radio de curvatura mín.
 Minimize	Minimieren	Réduire	Minimizar
@@ -2386,6 +2399,7 @@ Mounting height: {}	Montagehöhe: {}	Hauteur de pose : {}	Altura de montaje: {}
 Mounting panel	Montageplatte	Panneau de montage	Panel de montaje
 Mounting planes	Montageebenen	Plans de montage	Planos de montaje
 Mounting plate: {} holes, {} cutouts	Montageplatte: {} Bohrungen, {} Ausschnitte	Plaque de montage : {} perçages, {} découpes	Placa de montaje: {} taladros, {} recortes
+Mounting point	Montagepunkt	Point de montage	Punto de montaje
 Mounting system	Montagesystem	Système de montage	Sistema de montaje
 Mouse	Maus	Souris	Ratón
 Move	Verschieben	Déplacer	Mover
@@ -2543,6 +2557,7 @@ New, empty placement scheme	Neues, leeres Platzierungsschema	Nouveau schéma de 
 Newer in the source	Neuer in der Quelle	Plus récent dans la source	Más reciente en el origen
 Newer version: {}	Neuere Version: {}	Version plus récente : {}	Versión más reciente: {}
 Next free contact numbers on this device	Nächste freie Kontaktnummern an diesem Betriebsmittel	Prochains numéros de contact libres sur cet appareil	Próximos números de contacto libres en este dispositivo
+Next handle of the layout item being moved or placed	Nächster Anfasspunkt des Layout-Elements, das verschoben oder platziert wird	Point d'accroche suivant de l'élément d'implantation déplacé ou placé	Siguiente punto de agarre del elemento de disposición que se mueve o coloca
 Next item	Nächstes Teil	Élément suivant	Elemento siguiente
 Next open pane	Nächstes offenes Fenster	Panneau ouvert suivant	Siguiente panel abierto
 Next page tab	Nächste Seitenregisterkarte	Onglet de page suivant	Pestaña de página siguiente
@@ -3295,6 +3310,9 @@ Quick guide, tutorial and shortcuts; F1 opens the help of the pane in use	Kurzan
 Quit	Beenden	Quitter	Salir
 R/X of the supply	R/X der Einspeisung	R/X de l'alimentation	R/X de la alimentación
 Radius	Radius	Rayon	Radio
+Rail clip, left or top edge	Schienenrastung, linke oder obere Kante	Clip de rail, bord gauche ou supérieur	Clip de carril, borde izquierdo o superior
+Rail clip, middle	Schienenrastung, Mitte	Clip de rail, milieu	Clip de carril, centro
+Rail clip, right or bottom edge	Schienenrastung, rechte oder untere Kante	Clip de rail, bord droit ou inférieur	Clip de carril, borde derecho o inferior
 Rail raised on standoffs above the plate (devices on it move up)	Tragschiene auf Abstandshaltern über der Platte (Geräte darauf wandern mit)	Rail surélevé sur entretoises au-dessus de la plaque (les appareils montent avec)	Carril elevado sobre distanciadores encima de la placa (los aparatos suben con él)
 Rails, ducts and busbars shorter than this are hard to cut	Schienen, Kanäle und Sammelschienen, die kürzer sind, lassen sich schwer ablängen	Les rails, goulottes et jeux de barres plus courts sont difficiles à couper	Los carriles, canaletas y barras más cortos son difíciles de cortar
 Raised	Hochgezogen	Relevé	Subida
@@ -3554,6 +3572,7 @@ Right click a message in the Messages pane to change its level.	Rechtsklick auf 
 Right click for more	Rechtsklick für mehr	Clic droit pour plus	Clic derecho para más
 Right edges	Rechte Kanten	Bords droits	Bordes derechos
 Right neighbour	Rechter Nachbar	Voisine de droite	Vecino derecho
+Right or bottom end	Rechtes oder unteres Ende	Extrémité droite ou inférieure	Extremo derecho o inferior
 Right-click the route to add a control point, then drag it	Rechtsklick auf die Verlegung fügt einen Stützpunkt hinzu, dann ziehen	Clic droit sur le tracé pour ajouter un point de passage, puis faites-le glisser	Clic derecho en el recorrido para añadir un punto de paso y luego arrástrelo
 Rights	Rechte	Droits	Derechos
 Risers	Steigungen	Contremarches	Contrahuellas
@@ -4389,6 +4408,7 @@ The input reads its connection again, the output follows the program	Der Eingang
 The installation file {} could not be read and switches nothing	Die Installationsdatei {} konnte nicht gelesen werden und schaltet nichts	Le fichier d'installation {} n'a pas pu être lu et ne change rien	No se pudo leer el archivo de instalación {} y no cambia nada
 The installation file {} has a value of update_check OpenECraft does not know: {}	Die Installationsdatei {} hat einen Wert von update_check, den OpenECraft nicht kennt: {}	Le fichier d'installation {} a une valeur de update_check qu'OpenECraft ne connaît pas : {}	El archivo de instalación {} tiene un valor de update_check que OpenECraft no conoce: {}
 The installation file {} has settings OpenECraft does not know: {}	Die Installationsdatei {} enthält Einstellungen, die OpenECraft nicht kennt: {}	Le fichier d'installation {} contient des paramètres qu'OpenECraft ne connaît pas : {}	El archivo de instalación {} tiene ajustes que OpenECraft no conoce: {}
+The item or its support was changed: choose the point again to put the item back on it	Das Element oder sein Träger wurde geändert: den Punkt erneut wählen, um das Element wieder darauf zu setzen	L'élément ou son support a été modifié : choisir à nouveau le point pour y remettre l'élément	Se cambió el elemento o su soporte: elija de nuevo el punto para volver a ponerlo en él
 The items are selected and moved together	Die Elemente werden gemeinsam ausgewählt und verschoben	Les éléments sont sélectionnés et déplacés ensemble	Los elementos se seleccionan y se mueven juntos
 The items selected on the page go along with the request	Die auf der Seite ausgewählten Objekte gehen mit der Anfrage mit	Les éléments sélectionnés sur la page accompagnent la requête	Los elementos seleccionados en la página acompañan a la solicitud
 The journal's value cannot be put there: the object is gone or no longer fits	Der Wert des Journals kann dort nicht gesetzt werden: Das Objekt ist weg oder passt nicht mehr	La valeur du journal ne peut pas y être mise : l'objet n'existe plus ou ne convient plus	El valor del diario no se puede poner ahí: el objeto ya no existe o ya no encaja
@@ -4517,6 +4537,8 @@ The plugin of wiring is switched off	Das Plugin der Verdrahtung ist ausgeschalte
 The plugin {} is switched off	Das Plugin {} ist ausgeschaltet	Le plugin {} est désactivé	El plugin {} está desactivado
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Die aus früheren Sitzungen behaltenen Plugins konnten nicht gelesen werden. Sie bleiben, wie sie sind; jetzt aus einer Datei geladene Plugins gelten nur für diese Sitzung.	Les plugins conservés des sessions précédentes n'ont pas pu être lus. Ils restent tels quels ; les plugins chargés maintenant depuis un fichier ne valent que pour cette session.	No se pudieron leer los plugins conservados de sesiones anteriores. Se quedan como están; los plugins cargados ahora desde un archivo solo valen para esta sesión.
 The plugins of the last session are still being read. Try again in a moment.	Die Plugins der letzten Sitzung werden noch gelesen. Versuchen Sie es gleich noch einmal.	Les plugins de la dernière session sont encore en cours de lecture. Réessayez dans un instant.	Los plugins de la última sesión aún se están leyendo. Inténtelo de nuevo en un momento.
+The point the handle is on; choosing one moves the item there	Der Punkt, auf dem der Anfasspunkt liegt; eine Auswahl verschiebt das Element dorthin	Le point sur lequel se trouve le point d'accroche ; en choisir un y déplace l'élément	El punto en el que está el punto de agarre; al elegir uno, el elemento se mueve allí
+The point the item is held by when it is moved or mounted	Der Punkt, an dem das Element beim Verschieben und Montieren gehalten wird	Le point par lequel l'élément est tenu quand il est déplacé ou monté	El punto por el que se sujeta el elemento al moverlo o montarlo
 The point's coordinates in the coordinate reference system	Die Koordinaten des Punkts im Koordinatenreferenzsystem	Les coordonnées du point dans le système de coordonnées de référence	Las coordenadas del punto en el sistema de referencia de coordenadas
 The post; its accessories are the table beams, rails and clamps	Der Pfosten; sein Zubehör sind Tischträger, Schienen und Klemmen	Le pieu ; ses accessoires sont les poutres de table, les rails et les brides	El poste; sus accesorios son las vigas de mesa, los perfiles y las grapas
 The postcode suggests {}	Die Postleitzahl deutet auf {}	Le code postal suggère {}	El código postal sugiere {}
@@ -4766,6 +4788,7 @@ Top left	Oben links	En haut à gauche	Arriba a la izquierda
 Top left corner	Linke obere Ecke	Coin supérieur gauche	Esquina superior izquierda
 Top level	Oberste Ebene	Premier niveau	Nivel superior
 Top right	Oben rechts	En haut à droite	Arriba a la derecha
+Top right corner	Rechte obere Ecke	Coin supérieur droit	Esquina superior derecha
 Total quantity	Gesamtmenge	Quantité totale	Cantidad total
 Total row	Summenzeile	Ligne de total	Fila de total
 Total selectivity	Vollselektivität	Sélectivité totale	Selectividad total
@@ -5209,6 +5232,7 @@ not in the library	nicht in der Bibliothek	absente de la bibliothèque	no está 
 not in the schematic	nicht im Schaltplan	absent du schéma	no está en el esquema
 not merged	nicht zusammengeführt	non fusionné	sin fusionar
 not numbered	nicht nummeriert	non numéroté	sin numerar
+not on it any more	liegt nicht mehr darauf	n'y est plus	ya no está en él
 not through: {}	nicht durch: {}	sans passer par : {}	sin pasar por: {}
 not translated into {}	nicht übersetzt in {}	non traduit en {}	sin traducir al {}
 not trusted	nicht vertraut	pas de confiance	sin confianza
@@ -5505,6 +5529,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} on released or generated pages or on pages locked by other users stay as they are	{} auf freigegebenen oder generierten Seiten oder auf von anderen Benutzern gesperrten Seiten bleiben unverändert	{} sur des pages libérées ou générées ou sur des pages verrouillées par d'autres utilisateurs restent inchangés	{} en páginas liberadas o generadas o en páginas bloqueadas por otros usuarios se quedan como están
 {} on released pages were left as they are	{} auf freigegebenen Seiten blieben unverändert	{} sur des pages libérées sont restées inchangées	{} en páginas liberadas se dejaron como estaban
 {} on {}	{} auf {}	{} sur {}	{} en {}
+{} on {}: {}	{} auf {}: {}	{} sur {} : {}	{} en {}: {}
 {} options switched	{} Optionen geschaltet	{} options commutées	{} opciones conmutadas
 {} pages copied	{} Seiten kopiert	{} pages copiées	{} páginas copiadas
 {} pages copied to {}	{} Seiten nach {} kopiert	{} pages copiées dans {}	{} páginas copiadas a {}

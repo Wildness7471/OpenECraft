@@ -68,6 +68,17 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   platziert (Schütz + Hilfsschalterblock addieren sich in der Tiefe, Klemmenleisten
   sind so lang wie ihre Klemmen und Reserven) und rasten auf Schienen ein; drehen,
   löschen.
+- **Anfasspunkt und Montagepunkt.** Ein einzeln gezogenes oder platziertes Element wird an
+  einem seiner Punkte gehalten, dem *Anfasspunkt* (rot): den Kanten und der Mitte der
+  Schienenrastung eines Betriebsmittels, den Ecken, Kantenmitten und der Mitte seiner
+  Rückseite oder den Bohrungen seines Artikels. `A` nimmt den nächsten (*Einstellungen ›
+  Tasten und Gesten*). Die Montagepunkte in Reichweite (blau) werden markiert: die Enden und
+  die Mitte einer Schiene, die Punkte einer Fläche, einer Montageplatte oder der Vorderseite
+  eines Elements, Bohrungen. Auf einem abgelegt, wird das Element dort montiert; was darauf
+  montiert ist, wandert mit. Das geht in der Frontansicht und in der 3D-Ansicht, in der das
+  ausgewählte Element auf seiner Fläche gezogen wird und ein zu platzierendes Betriebsmittel
+  auf die angeklickte Fläche kommt. Die Eigenschaften zeigen und ändern *Anfasspunkt* und
+  *Montagepunkt*; die Wahl eines Punktes verschiebt das Element dorthin.
 - Ausschneiden, Kopieren und Einfügen in der Frontansicht: Rechtsklick auf ein Element
   für *Ausschneiden*, *Kopieren*, *Einfügen*, *Eigenschaften* und *Entfernen*
   (Betriebsmittel kommen zurück zu den zu platzierenden Betriebsmitteln), oder

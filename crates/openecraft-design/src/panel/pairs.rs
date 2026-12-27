@@ -6,8 +6,8 @@
 //! any other.
 
 use super::types::{self, AutoPlane, PointKind};
-use super::{can_mount, carry_mounts, mounting::carried_by, mounting_area, support, tech_number, Enclosure, Face, ItemKind, PanelItem};
-use crate::geom::R;
+use super::{can_mount, carry_mounts, mounting::carried_by, mounting_area, snap_to_rail, support, tech_number, Enclosure, Face, ItemKind, PanelItem};
+use crate::geom::{P, R};
 use crate::model::panel::MountPair;
 use crate::parts::Part;
 use openecraft_i18n::{tr, tr_fmt};
@@ -162,7 +162,7 @@ fn check(e: &Enclosure, item: &PanelItem, parts: Option<&[Part]>) -> Option<bool
 }
 
 /// The item was put on a point of its face: a rail that happens to be there does not carry it.
-pub(super) fn on_face_point(item: &PanelItem) -> bool {
+pub fn on_face_point(item: &PanelItem) -> bool {
     item.mounted_on == 0 && kind_of(&item.pair.receiver).is_some_and(|on| on != PointKind::Rail)
 }
 
@@ -295,6 +295,22 @@ pub fn mount(e: &mut Enclosure, parts: &[Part], id: u64, support: Option<u64>, h
     let item = placed(item, support.as_ref().map(|s| s.id), area, on_face, &handle, &receiver).ok_or_else(|| tr("The middle of the item would not be on its support").to_string())?;
     put(e, item);
     Ok(())
+}
+
+/// Puts an item that was moved off the surface it was mounted on back on the face, or on a rail
+/// it lies over now: its middle was on its support at `from` and is beside it. An item its
+/// support only holds at its side stays with it, and so does one on a rail.
+pub fn leave_support(e: &mut Enclosure, parts: &[Part], id: u64, from: P) {
+    let Some(mut item) = e.item(id).cloned() else { return };
+    let Some(on) = e.item(item.mounted_on).filter(|s| s.kind != ItemKind::Rail).map(|s| s.rect().expand(TOLERANCE)) else { return };
+    if !on.contains(from) || on.contains(item.center()) {
+        return;
+    }
+    item.z = on_face(e, &item, parts);
+    (item.mounted_on, item.mounting_explicit) = (0, false);
+    item.pair = MountPair::default();
+    snap_to_rail(e, &mut item);
+    put(e, item);
 }
 
 /// Writes a mounted item; what is mounted on it moves along.

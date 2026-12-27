@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	En anden fane i browseren holder map
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	En anden variant af en eksisterende makro med dette navn (f.eks. B), vælges ved indsættelse
 Answer the open question first, then drop the project again	Besvar først det åbne spørgsmål, og slip derefter projektet igen
 Any project file: its settings, forms, structure, potentials and pages start the new project	Enhver projektfil: dens indstillinger, formularer, struktur, potentialer og sider danner udgangspunkt for det nye projekt
+Anywhere along the rail	Hvor som helst på skinnen
 Appearance	Udseende
 Append to the open symbol	Føj til det åbne symbol
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gælder for alle ledninger i denne forbindelse; automatisk nummerering bevarer manuelle numre
@@ -361,8 +362,10 @@ Border distance (mm)	Kantafstand (mm)
 Both sides are open: the wires need no cutout	Begge sider er åbne: Ledningerne kræver ingen udskæring
 Bottom edges	Nederste kanter
 Bottom left	Nederst til venstre
+Bottom left corner	Nederste venstre hjørne
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Kapslingens underkant (uden sokkel) over gulvet; højderne kontrolleres, når den er kendt, eller kapslingen står på en sokkel
 Bottom right	Nederst til højre
+Bottom right corner	Nederste højre hjørne
 Boundary	Grænse
 Boxes	Dåser
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Brydeevne mod kortslutningsstrømmen ved hver beskyttelsesenhed i forsyningsnettet, udkobling ved den laveste fejlstrøm i slutningen af dens kreds, kablernes kortslutningsstyrke og selektivitet med den foranliggende enhed.
@@ -503,6 +506,7 @@ Click in a room to place {}	Klik i et rum for at placere {}
 Click in the panel layout: a single item of an assembly	Klik i tavlelayoutet: et enkelt element i en samling
 Click into the page to place the image	Klik på siden for at placere billedet
 Click into the page to place {}	Klik på siden for at placere {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Klik på en flade i skabet: placer apparatet · A: næste grebspunkt · Esc: afslut · træk: kredsløb · hjul: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Klik på en side for at tegne funktionen en gang til, f.eks. på en enstreget side eller en oversigtsside · {} rotér · {} spejl · Esc eller højreklik annullerer
 Click on a roof of building {}	Klik på et tag på bygning {}
 Click on a wall	Klik på en væg
@@ -914,6 +918,7 @@ Drag the contact image of the selected symbol to place it.	Træk kontaktspejlet 
 Drag the name or the cross reference of the selected point to place it.	Træk navnet eller krydshenvisningen for det markerede punkt for at placere det.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Træk i kvadratet: flyt monteringsplanet · håndtaget foran: afstanden · håndtagene på kanterne: størrelsen · Del: fjern · klik ved siden af: fravælg
 Drag the tag of the selected symbol to place it.	Træk mærkningen for det markerede symbol for at placere den.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Træk markeringen: flyt den på sin flade · A: næste grebspunkt · træk et andet sted: kredsløb · træk med højre/midterste knap eller Skift: panorer · hjul: zoom ved markøren
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Træk: kredsløb · træk med højre/midterste knap eller Skift: panorer · hjul: zoom ved markøren · dobbeltklik: se derhen · W A S D / pile, Q E: bevæg · klik: vælg
 Draw	Tegn
 Draw a line across the wires that are cores of this cable	Tegn en linje hen over de ledninger, der er ledere i dette kabel
@@ -943,6 +948,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tegner klemrækken med dens klemmer og broer, kablerne med deres ledere eller kobberskinnerne til værkstedet i stedet for en tabel; formularens kolonner bruges ikke
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Tegner symbolet større eller mindre; dets tekster beholder deres størrelse, og tilsluttede ledninger følger med
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Tegner svagt det, som slukkede optioner beholder på siderne, ellers er det skjult; det udskrives aldrig
+Drill hole {}	Borehul {}
 Drilling list (CSV)	Boreliste (CSV)
 Drilling list of this face (CSV)	Boreliste for denne flade (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Boremønster for den viste flade som DXF, DWG eller CSV
@@ -1243,6 +1249,8 @@ Group the devices by their type (%, the type number of their part)	Gruppér enhe
 Groups shown	Viste grupper
 HEATER=yes	VARMER=ja
 Half down	Halvt nede
+Handle	Grebspunkt
+Handle: {} · {}: next handle	Grebspunkt: {} · {}: næste grebspunkt
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwarekonfiguration og PLC-variabler til TIA Portal og andre PLC-værktøjer
 Harness {} cannot be told from another one by its tag: rename it	Ledningsnettet {} kan ikke kendes fra et andet på sin mærkning: omdøb det
 Harness {} has blanks around its tag: remove them	Ledningsnettet {} har mellemrum omkring sin mærkning: fjern dem
@@ -1465,7 +1473,7 @@ Keyboard cursor to the next point on the right	Tastaturmarkøren til næste punk
 Keyboard shortcuts	Tastaturgenveje
 Keyboard shortcuts…	Tastaturgenveje…
 Keys and gestures	Taster og bevægelser
-Keys of the 3D view	Taster i 3D-visningen
+Keys of the panel layout	Taster i tavlelayoutet
 Keywords: {}	Nøgleord: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad-printkort importeret som enhed {} på side {}: {} tilslutningspunkter
 KiCad import failed: {}	KiCad-importen mislykkedes: {}
@@ -1504,6 +1512,7 @@ Left / top edge	Venstre / øverste kant
 Left button	Venstre knap
 Left edges	Venstre kanter
 Left leaf	Venstre fløj
+Left or top end	Venstre eller øverste ende
 Left out when it is empty in every row	Udelades, når den er tom i hver række
 Legend plates (door devices)	Betegnelsesskilte (dørenheder)
 Length from the node to the device	Længde fra knuden til enheden
@@ -1642,6 +1651,10 @@ Middle band	Midterbånd
 Middle button	Midterste knap
 Middle of the PV array in the floor plan of the building	Midten af solcelleanlægget i bygningens plantegning
 Middle of the PV array in the plant	Midten af solcellefeltet i anlægget
+Middle of the bottom edge	Midten af underkanten
+Middle of the left edge	Midten af venstre kant
+Middle of the right edge	Midten af højre kant
+Middle of the top edge	Midten af overkanten
 Millimetres of the drawing per millimetre of the page	Millimeter af tegningen pr. millimeter af siden
 Min. bend radius	Min. bøjningsradius
 Minimize	Minimer
@@ -1667,6 +1680,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Monte
 Mounting height: {}	Monteringshøjde: {}
 Mounting planes	Monteringsplaner
 Mounting plate: {} holes, {} cutouts	Monteringsplade: {} huller, {} udskæringer
+Mounting point	Monteringspunkt
 Mounting system	Monteringssystem
 Mouse	Mus
 Move	Flyt
@@ -1791,6 +1805,7 @@ New zone	Ny zone
 New, empty placement scheme	Nyt, tomt placeringsskema
 Newer version: {}	Nyere version: {}
 Next free contact numbers on this device	Næste ledige kontaktnumre på denne enhed
+Next handle of the layout item being moved or placed	Næste grebspunkt for layoutelementet, der flyttes eller placeres
 Next item	Næste element
 Next open pane	Næste åbne panel
 Next page tab	Næste sidefane
@@ -2319,6 +2334,9 @@ Quick guide	Hurtigvejledning
 Quit	Afslut
 R/X of the supply	Forsyningens R/X
 Radius	Radius
+Rail clip, left or top edge	Skinneclips, venstre eller øverste kant
+Rail clip, middle	Skinneclips, midten
+Rail clip, right or bottom edge	Skinneclips, højre eller nederste kant
 Rail raised on standoffs above the plate (devices on it move up)	Skinne hævet på afstandsstykker over pladen (enheder på den flytter med op)
 Rails, ducts and busbars shorter than this are hard to cut	Skinner, kanaler og samleskinner, der er kortere end dette, er svære at afkorte
 Raised	Hævet
@@ -2501,6 +2519,7 @@ Right button	Højre knap
 Right click for more	Højreklik for flere
 Right edges	Højre kanter
 Right neighbour	Højre nabo
+Right or bottom end	Højre eller nederste ende
 Right-click the route to add a control point, then drag it	Højreklik på føringen for at tilføje et støttepunkt, og træk det derefter
 Rights	Rettigheder
 Risers	Stigninger
@@ -3079,6 +3098,7 @@ The input reads its connection again, the output follows the program	Indgangen l
 The installation file {} could not be read and switches nothing	Installationsfilen {} kunne ikke læses og ændrer intet
 The installation file {} has a value of update_check OpenECraft does not know: {}	Installationsfilen {} har en værdi af update_check, som OpenECraft ikke kender: {}
 The installation file {} has settings OpenECraft does not know: {}	Installationsfilen {} har indstillinger, som OpenECraft ikke kender: {}
+The item or its support was changed: choose the point again to put the item back on it	Elementet eller dets bærer er ændret: vælg punktet igen for at sætte elementet tilbage på det
 The items are selected and moved together	Elementerne markeres og flyttes samlet
 The items selected on the page go along with the request	De elementer, der er markeret på siden, følger med anmodningen
 The key {} cannot be written in a format.	Nøglen {} kan ikke skrives i et format.
@@ -3159,6 +3179,8 @@ The plugin of wiring is switched off	Ledningsføringens plugin er slået fra
 The plugin {} is switched off	Pluginet {} er slået fra
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	De plugins, der er gemt fra tidligere sessioner, kunne ikke læses. De forbliver, som de er; plugins, der indlæses fra en fil nu, gælder kun for denne session.
 The plugins of the last session are still being read. Try again in a moment.	Plugins fra sidste session læses stadig. Prøv igen om et øjeblik.
+The point the handle is on; choosing one moves the item there	Punktet, som grebspunktet ligger på; et valg flytter elementet dertil
+The point the item is held by when it is moved or mounted	Punktet, elementet holdes i, når det flyttes eller monteres
 The point's coordinates in the coordinate reference system	Punktets koordinater i referencesystemet
 The post; its accessories are the table beams, rails and clamps	Stolpen; dens tilbehør er bordbjælker, skinner og klemmer
 The pre-planning plugin is switched off	Forprojekterings-pluginet er slået fra
@@ -3306,7 +3328,9 @@ Too bright	For lyst
 Too dark	For mørkt
 Top edges	Øverste kanter
 Top left	Øverst til venstre
+Top left corner	Øverste venstre hjørne
 Top right	Øverst til højre
+Top right corner	Øverste højre hjørne
 Total row	Sumrække
 Total selectivity	Total selektivitet
 Touch screen	Berøringsskærm
@@ -3631,6 +3655,7 @@ not in the P&ID	ikke i P&ID'et
 not in the library	ikke i biblioteket
 not in the schematic	ikke i diagrammet
 not numbered	ikke nummereret
+not on it any more	ligger ikke længere på det
 not translated into {}	ikke oversat til {}
 only here: taking over removes it	kun her: Overtagelse fjerner det
 only there: taking over adds it	kun der: Overtagelse tilføjer det
@@ -3852,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} på frigivne eller genererede sider eller på sider, som andre brugere har låst, forbliver uændret
 {} on released pages were left as they are	{} på frigivne sider blev ikke ændret
 {} on {}	{} på {}
+{} on {}: {}	{} på {}: {}
 {} options switched	{} optioner skiftet
 {} pages copied to {}	{} sider kopieret til {}
 {} pages copied to {}, with 1 definition it lacked	{} sider kopieret til {}, med 1 definition, som manglede

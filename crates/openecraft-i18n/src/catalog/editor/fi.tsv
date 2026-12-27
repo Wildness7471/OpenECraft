@@ -356,6 +356,7 @@ Another tab of the browser holds the folder	Selaimen toinen välilehti pitää k
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Toinen muunnelma olemassa olevasta samannimisestä makrosta (esim. B), valitaan lisättäessä
 Answer the open question first, then drop the project again	Vastaa ensin avoimeen kysymykseen ja pudota sitten projekti uudelleen
 Any project file: its settings, forms, structure, potentials and pages start the new project	Mikä tahansa projektitiedosto: sen asetukset, lomakkeet, rakenne, potentiaalit ja sivut aloittavat uuden projektin
+Anywhere along the rail	Missä tahansa kiskolla
 Appearance	Ulkoasu
 Append to the open symbol	Liitä avoimeen symboliin
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Koskee kaikkia tämän yhteyden johtoja; automaattinen numerointi säilyttää manuaaliset numerot
@@ -488,8 +489,10 @@ Border distance (mm)	Reunaetäisyys (mm)
 Both sides are open: the wires need no cutout	Molemmat puolet ovat avoimia: johdot eivät tarvitse aukkoa
 Bottom edges	Alareunat
 Bottom left	Vasen alakulma
+Bottom left corner	Vasen alakulma
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Kotelon alareuna (ilman sokkelia) lattiasta; korkeudet tarkistetaan, kun se tiedetään tai kotelo on sokkelin päällä
 Bottom right	Oikea alakulma
+Bottom right corner	Oikea alakulma
 Boundary	Raja
 Bounds	Rajat
 Box width; the text wraps at it (0: as wide as the text)	Tekstikehyksen leveys; teksti rivittyy sen mukaan (0: yhtä leveä kuin teksti)
@@ -683,6 +686,7 @@ Click in the panel layout: a single item of an assembly	Napsautus kaappiasennuks
 Click in the rooms of the site plan below: the part goes into the room (a ceiling light where clicked, anything else on the nearest wall) and into the schematic, on the installation page of the protective device with a cable from the device before it	Napsauta alla olevan asemapiirroksen tiloihin: osa sijoittuu tilaan (kattovalaisin napsautuskohtaan, muut lähimmälle seinälle) ja kytkentäkaavioon suojalaitteen asennussivulle kaapelilla edellisestä laitteesta
 Click into the page to place the image	Napsauta sivua sijoittaaksesi kuvan
 Click into the page to place {}	Napsauta sivua sijoittaaksesi kohteen {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Napsauta kaapin pintaa: sijoita laite · A: seuraava tartuntapiste · Esc: lopeta · veto: kierrä · rulla: zoomaa
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Napsauta sivua piirtääksesi toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle · {} kierrä · {} peilaa · Esc tai oikea napsautus peruuttaa
 Click on a roof of building {}	Napsauta rakennuksen {} kattoa
 Click on a wall	Napsauta seinää
@@ -1221,6 +1225,7 @@ Drag the name or the cross reference of the selected point to place it.	Vedä va
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Vedä neliöstä: siirrä asennustasoa · kahva sen edessä: etäisyys · kahvat reunoilla: koko · Del: poista · napsautus muualle: poista valinta
 Drag the tag of the selected symbol to place it.	Vedä valitun symbolin tunnusta sijoittaaksesi sen.
 Drag walls and cabinets in the floor plan of the room	Vedä seiniä ja keskuskaappeja tilan pohjapiirroksessa
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Valinnan veto: siirrä sitä pinnallaan · A: seuraava tartuntapiste · veto muualla: kierrä · oikean/keskipainikkeen tai Vaihto-näppäimen veto: panoroi · rulla: zoomaa osoittimen kohdalle
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Veto: kierrä · oikean/keskipainikkeen tai Vaihto-näppäimen veto: panoroi · rulla: zoomaa osoittimen kohdalle · kaksoisnapsautus: katso sinne · W A S D / nuolet, Q E: liiku · napsautus: valitse
 Draw	Piirrä
 Draw a line across the wires that are cores of a new cable · Esc or right click to finish	Piirrä viiva niiden johtimien poikki, jotka kuuluvat uuteen kaapeliin · Esc tai oikea napsautus lopettaa
@@ -1258,6 +1263,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen, kaapelit johtimineen tai kuparikiskot työpajaa varten taulukon sijaan; lomakkeen sarakkeita ei käytetä
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Piirtää symbolin suurempana tai pienempänä; sen tekstit säilyttävät kokonsa ja liitetyt johdot seuraavat
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Piirtää himmeänä sen, mitä pois kytketyt vaihtoehdot säilyttävät sivuilla, muuten se on piilotettu; sitä ei koskaan tulosteta
+Drill hole {}	Porausreikä {}
 Drilling list (CSV)	Porausluettelo (CSV)
 Drilling list of this face (CSV)	Tämän pinnan porausluettelo (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Näytetyn pinnan porauskuvio DXF-, DWG- tai CSV-muodossa
@@ -1650,6 +1656,8 @@ Groups shown (none ticked: all)	Näytettävät ryhmät (ei valintoja: kaikki)
 HEATER=yes	LÄMMITIN=kyllä
 Half down	Puoliksi alas
 Halfway up the front or right slope; move it to its place	Etu- tai oikean lappeen puolivälissä; siirrä se paikalleen
+Handle	Tartuntapiste
+Handle: {} · {}: next handle	Tartuntapiste: {} · {}: seuraava piste
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Laitteistokokoonpano ja PLC-muuttujat TIA Portalia ja muita PLC-työkaluja varten
 Harness interface (JSON)…	Johtosarjaliittymä (JSON)…
 Harness {} cannot be told from another one by its tag: rename it	Johtosarjaa {} ei voi erottaa toisesta tunnuksen perusteella: nimeä se uudelleen
@@ -1919,8 +1927,8 @@ Keyboard cursor to the next point on the right	Näppäimistökohdistin seuraavaa
 Keyboard shortcuts	Pikanäppäimet
 Keyboard shortcuts…	Pikanäppäimet…
 Keys and gestures	Näppäimet ja eleet
-Keys of the 3D view	3D-näkymän näppäimet
 Keys of the page editor	Sivueditorin pikanäppäimet
+Keys of the panel layout	Kaappiasennuksen näppäimet
 Keywords: {}	Avainsanat: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad-piirilevy tuotiin laitteeksi {} sivulle {}: {} liitäntäpistettä
 KiCad import failed: {}	KiCad-tuonti epäonnistui: {}
@@ -1971,6 +1979,7 @@ Left and right	Vasemmalla ja oikealla
 Left button	Vasen painike
 Left edges	Vasemmat reunat
 Left leaf	Vasen lehti
+Left or top end	Vasen tai yläpää
 Left out when it is empty in every row	Jätetään pois, kun se on tyhjä jokaisella rivillä
 Legend	Selite
 Legend plates (door devices)	Nimikilvet (ovilaitteet)
@@ -2138,8 +2147,12 @@ Middle band	Keskikaista
 Middle button	Keskipainike
 Middle of the PV array in the floor plan of the building	Aurinkopaneelikentän keskikohta rakennuksen pohjapiirroksessa
 Middle of the PV array in the plant	Aurinkopaneelikentän keskikohta laitoksessa
+Middle of the bottom edge	Alareunan keskikohta
 Middle of the front edge of the lowest step in the building's floor plan, and the direction of the first flight	Alimman askelman etureunan keskikohta rakennuksen pohjapiirroksessa sekä ensimmäisen syöksyn suunta
+Middle of the left edge	Vasemman reunan keskikohta
+Middle of the right edge	Oikean reunan keskikohta
 Middle of the symbol	Symbolin keskikohta
+Middle of the top edge	Yläreunan keskikohta
 Millimetres of the drawing per millimetre of the page	Piirustuksen millimetrit sivun millimetriä kohti
 Min. bend radius	Pienin taivutussäde
 Minimize	Pienennä
@@ -2171,6 +2184,7 @@ Mounting height: {}	Asennuskorkeus: {}
 Mounting panel	Asennuslevy
 Mounting planes	Asennustasot
 Mounting plate: {} holes, {} cutouts	Asennuslevy: {} reikää, {} aukkoa
+Mounting point	Asennuspiste
 Mounting system	Kiinnitysjärjestelmä
 Mouse	Hiiri
 Move	Siirrä
@@ -2321,6 +2335,7 @@ New, empty placement scheme	Uusi, tyhjä sijoitteluskeema
 Newer in the source	Uudempi lähteessä
 Newer version: {}	Uudempi versio: {}
 Next free contact numbers on this device	Laitteen seuraavat vapaat kosketinnumerot
+Next handle of the layout item being moved or placed	Siirrettävän tai sijoitettavan asennusosan seuraava tartuntapiste
 Next item	Seuraava kohde
 Next open pane	Seuraava avoin ruutu
 Next page tab	Seuraava sivuvälilehti
@@ -3000,6 +3015,9 @@ Quick guide, tutorial and shortcuts; F1 opens the help of the pane in use	Pikaop
 Quit	Lopeta
 R/X of the supply	Syötön R/X
 Radius	Säde
+Rail clip, left or top edge	Kiskokiinnike, vasen tai yläreuna
+Rail clip, middle	Kiskokiinnike, keskikohta
+Rail clip, right or bottom edge	Kiskokiinnike, oikea tai alareuna
 Rail raised on standoffs above the plate (devices on it move up)	Asennuskisko korotettu välikkeillä levyn yläpuolelle (sen päällä olevat laitteet nousevat mukana)
 Rails, ducts and busbars shorter than this are hard to cut	Tätä lyhyempiä kiskoja, kouruja ja kokoojakiskoja on vaikea katkaista
 Raised	Nostettu
@@ -3236,6 +3254,7 @@ Right click a message in the Messages pane to change its level.	Vaihda viestin t
 Right click for more	Lisää toimintoja hiiren oikealla painikkeella
 Right edges	Oikeat reunat
 Right neighbour	Oikea naapuri
+Right or bottom end	Oikea tai alapää
 Right-click the route to add a control point, then drag it	Lisää ohjauspiste napsauttamalla reittiä hiiren oikealla painikkeella ja vedä sitä sitten
 Rights	Oikeudet
 Risers	Nousut
@@ -3976,6 +3995,7 @@ The input reads its connection again, the output follows the program	Tulo lukee 
 The installation file {} could not be read and switches nothing	Asennustiedostoa {} ei voitu lukea, eikä se muuta mitään
 The installation file {} has a value of update_check OpenECraft does not know: {}	Asennustiedostossa {} on update_check-arvo, jota OpenECraft ei tunne: {}
 The installation file {} has settings OpenECraft does not know: {}	Asennustiedostossa {} on asetuksia, joita OpenECraft ei tunne: {}
+The item or its support was changed: choose the point again to put the item back on it	Osaa tai sen alustaa on muutettu: valitse piste uudelleen, niin osa palaa siihen
 The items are selected and moved together	Kohteet valitaan ja siirretään yhdessä
 The items selected on the page go along with the request	Sivulla valitut kohteet lähetetään pyynnön mukana
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
@@ -4080,6 +4100,8 @@ The plugin of wiring is switched off	Johdotuksen laajennus on poistettu käytös
 The plugin {} is switched off	Liitännäinen {} on poistettu käytöstä
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Aiemmista istunnoista säilytettyjä laajennuksia ei voitu lukea. Ne jätetään ennalleen; nyt tiedostosta ladatut laajennukset ovat vain tätä istuntoa varten.
 The plugins of the last session are still being read. Try again in a moment.	Viime istunnon laajennuksia luetaan vielä. Yritä hetken kuluttua uudelleen.
+The point the handle is on; choosing one moves the item there	Piste, jolla tartuntapiste on; valinta siirtää osan siihen
+The point the item is held by when it is moved or mounted	Piste, josta osaa pidetään kiinni siirrettäessä tai asennettaessa
 The point's coordinates in the coordinate reference system	Pisteen koordinaatit koordinaattijärjestelmässä
 The post; its accessories are the table beams, rails and clamps	Paalu; sen tarvikkeita ovat pöydän palkit, kiskot ja kiinnittimet
 The postcode suggests {}	Postinumero viittaa verkkoyhtiöön {}
@@ -4280,6 +4302,7 @@ Top left	Vasen yläkulma
 Top left corner	Vasen yläkulma
 Top level	Ylin taso
 Top right	Oikea yläkulma
+Top right corner	Oikea yläkulma
 Total quantity	Kokonaismäärä
 Total row	Summarivi
 Total selectivity	Täydellinen selektiivisyys
@@ -4679,6 +4702,7 @@ not in the P&ID	ei PI-kaaviossa
 not in the library	ei kirjastossa
 not in the schematic	ei piirikaaviossa
 not numbered	ei numeroitu
+not on it any more	ei ole enää siinä
 not translated into {}	ei käännetty kielelle {}
 of the line type	viivatyypin
 of {}	kohteen {}
@@ -4950,6 +4974,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} on released or generated pages or on pages locked by other users stay as they are	{} julkaistuilla tai luoduilla sivuilla tai muiden käyttäjien lukitsemilla sivuilla pysyy ennallaan
 {} on released pages were left as they are	{} vapautetuilla sivuilla jätettiin ennalleen
 {} on {}	{} palvelimella {}
+{} on {}: {}	{} kohteessa {}: {}
 {} options switched	{} vaihtoehtoa kytketty
 {} pages copied	{} sivua kopioitu
 {} pages copied to {}	{} sivua kopioitu kohteeseen {}

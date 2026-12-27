@@ -246,6 +246,7 @@ Another gesture for the same function	同一功能的另一个动作
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	具有此名称的现有宏的另一个变体（例如 B），可在插入时选择
 Answer the open question first, then drop the project again	请先回答未决的问题，然后再次拖放项目
 Any project file: its settings, forms, structure, potentials and pages start the new project	任何项目文件：其设置、表格、结构、电位和页将作为新项目的起点
+Anywhere along the rail	导轨上任意位置
 Appearance	外观
 Applies to all wires of this connection; automatic numbering keeps manual numbers	适用于此连接的所有导线；自动编号会保留手动编号
 Applies to report pages, the PDF and the print export.	适用于报表页、PDF 和打印导出。
@@ -351,8 +352,10 @@ Border distance (mm)	边距 (mm)
 Both sides are open: the wires need no cutout	两侧均开放：导线无需开孔
 Bottom edges	下边缘
 Bottom left	左下
+Bottom left corner	左下角
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	机柜底部（不含底座）离地高度；当该值已知或机柜立于底座上时检查高度
 Bottom right	右下
+Bottom right corner	右下角
 Boundary	边界
 Boxes	接线盒
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	电网中每个保护设备的分断能力与短路电流的对比、其电路末端最小故障电流时的切断、电缆的短路耐受能力以及与上级设备的选择性。
@@ -489,6 +492,7 @@ Click in a room to place {}	点击房间以放置 {}
 Click in the panel layout: a single item of an assembly	在安装板布局中单击：组件中的单个项
 Click into the page to place the image	在页中单击以放置图像
 Click into the page to place {}	在页中单击以放置 {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	单击机柜的一个面：放置设备 · A：下一个固定点 · Esc：结束 · 拖动：环绕 · 滚轮：缩放
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	在页上单击以再次绘制该功能，例如在单线页或概览页上 · {} 旋转 · {} 镜像 · Esc 或右键单击取消
 Click on a roof of building {}	请单击建筑物 {} 的屋顶
 Click on a wall	请点击墙
@@ -889,6 +893,7 @@ Drag the contact image of the selected symbol to place it.	拖动所选符号的
 Drag the name or the cross reference of the selected point to place it.	拖动所选点的名称或交叉引用以放置它。
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	拖动方块：移动安装平面 · 前方的夹点：距离 · 边上的夹点：大小 · Del：删除 · 单击别处：取消选择
 Drag the tag of the selected symbol to place it.	拖动所选符号的标识符以放置它。
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	拖动所选元件：在其面上移动 · A：下一个固定点 · 在其他位置拖动：环绕 · 右键/中键或 Shift 拖动：平移 · 滚轮：在指针处缩放
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	拖动：环绕 · 右键/中键或 Shift 拖动：平移 · 滚轮：在指针处缩放 · 双击：看向该处 · W A S D / 方向键，Q E：移动 · 单击：选择
 Draw	绘制
 Draw a line across the wires that are cores of this cable	画一条线穿过作为此电缆芯线的导线
@@ -917,6 +922,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线、电缆及其芯线，或供车间使用的铜排，而不是绘制成表；不使用表格的列
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	放大或缩小符号；其文字保持大小，连接的导线随之移动
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	以淡色绘制未激活选项在页上的内容，否则将其隐藏；不会打印
+Drill hole {}	孔 {}
 Drilling list (CSV)	钻孔列表 (CSV)
 Drilling list of this face (CSV)	此面的钻孔列表 (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	所示面的钻孔图，格式为 DXF、DWG 或 CSV
@@ -1209,6 +1215,8 @@ Group the devices by their type (%, the type number of their part)	按类型对�
 Groups shown	显示的组
 HEATER=yes	HEATER=yes
 Half down	降一半
+Handle	固定点
+Handle: {} · {}: next handle	固定点：{} · {}：下一个固定点
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	用于 TIA Portal 和其他 PLC 工具的硬件组态和 PLC 变量
 Harness {} cannot be told from another one by its tag: rename it	线束 {} 无法通过标记与另一个线束区分：请重命名
 Harness {} has blanks around its tag: remove them	线束 {} 的标记前后有空格：请删除
@@ -1425,7 +1433,7 @@ Keyboard cursor to the next point on the right	键盘光标移到右侧的下一
 Keyboard shortcuts	键盘快捷方式
 Keyboard shortcuts…	键盘快捷方式…
 Keys and gestures	按键和动作
-Keys of the 3D view	3D 视图的按键
+Keys of the panel layout	安装板布局的按键
 Keywords: {}	关键字: {}
 LM Studio (on this computer)	LM Studio（在此计算机上）
 Label (grey)	标签（灰色）
@@ -1461,6 +1469,7 @@ Left / top edge	左 / 上边缘
 Left button	左键
 Left edges	左边缘
 Left leaf	左门扇
+Left or top end	左端或上端
 Left out when it is empty in every row	若在每一行中均为空则省略
 Legend plates (door devices)	铭牌（柜门设备）
 Length from the node to the device	节点到设备的长度
@@ -1595,6 +1604,10 @@ Middle band	中间带
 Middle button	中键
 Middle of the PV array in the floor plan of the building	光伏阵列在建筑平面图中的中心
 Middle of the PV array in the plant	光伏阵列在设施中的中心
+Middle of the bottom edge	下边中点
+Middle of the left edge	左边中点
+Middle of the right edge	右边中点
+Middle of the top edge	上边中点
 Millimetres of the drawing per millimetre of the page	图纸的毫米数，对应页的每毫米
 Min. bend radius	最小弯曲半径
 Minimize	最小化
@@ -1620,6 +1633,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	并�
 Mounting height: {}	安装高度：{}
 Mounting planes	安装平面
 Mounting plate: {} holes, {} cutouts	安装板：{} 个孔，{} 个开孔
+Mounting point	安装点
 Mounting system	安装系统
 Mouse	鼠标
 Move	移动
@@ -1740,6 +1754,7 @@ New zone	新建安装区
 New, empty placement scheme	新的空放置方案
 Newer version: {}	较新版本：{}
 Next free contact numbers on this device	此设备上的下一个空闲触点编号
+Next handle of the layout item being moved or placed	正在移动或放置的布局元件的下一个固定点
 Next item	下一个元件
 Next open pane	下一个打开的窗格
 Next page tab	下一个页选项卡
@@ -2247,6 +2262,9 @@ Quick guide	快速指南
 Quit	退出
 R/X of the supply	电源 R/X
 Radius	半径
+Rail clip, left or top edge	导轨卡扣，左边或上边
+Rail clip, middle	导轨卡扣，中间
+Rail clip, right or bottom edge	导轨卡扣，右边或下边
 Rail raised on standoffs above the plate (devices on it move up)	安装导轨通过支撑件抬高于安装板之上（其上的设备随之上移）
 Rails, ducts and busbars shorter than this are hard to cut	短于此长度的导轨、线槽和母线难以切割
 Raised	已升起
@@ -2421,6 +2439,7 @@ Right button	右键
 Right click for more	右键单击查看更多
 Right edges	右边缘
 Right neighbour	右侧相邻机柜
+Right or bottom end	右端或下端
 Right-click the route to add a control point, then drag it	右键单击布线以添加控制点，然后拖动它
 Rights	权限
 Risers	踏步数
@@ -2980,6 +2999,7 @@ The input reads its connection again, the output follows the program	输入重�
 The installation file {} could not be read and switches nothing	无法读取安装文件 {}，它不会更改任何设置
 The installation file {} has a value of update_check OpenECraft does not know: {}	安装文件 {} 的 update_check 值 OpenECraft 不认识：{}
 The installation file {} has settings OpenECraft does not know: {}	安装文件 {} 含有 OpenECraft 不认识的设置：{}
+The item or its support was changed: choose the point again to put the item back on it	元件或其支撑已更改：再次选择该点可将元件放回
 The items are selected and moved together	这些元素将一起被选择和移动
 The items selected on the page go along with the request	页上所选对象随请求一起发送
 The key {} cannot be written in a format.	键 {} 无法写入格式。
@@ -3058,6 +3078,8 @@ The plugin of wiring is switched off	接线插件已关闭
 The plugin {} is switched off	插件{}已关闭
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	无法读取以前会话保留的插件。它们保持原样；现在从文件加载的插件仅用于本次会话。
 The plugins of the last session are still being read. Try again in a moment.	仍在读取上次会话的插件。请稍后重试。
+The point the handle is on; choosing one moves the item there	固定点所在的点；选择一个点会将元件移动到该处
+The point the item is held by when it is moved or mounted	移动或安装元件时所用的点
 The point's coordinates in the coordinate reference system	该点在坐标参考系中的坐标
 The post; its accessories are the table beams, rails and clamps	立柱；其附件为支架横梁、导轨和夹具
 The pre-planning plugin is switched off	预规划插件已关闭
@@ -3199,7 +3221,9 @@ Too bright	过亮
 Too dark	过暗
 Top edges	上边缘
 Top left	左上
+Top left corner	左上角
 Top right	右上
+Top right corner	右上角
 Total row	合计行
 Total selectivity	完全选择性
 Touch screen	触摸屏
@@ -3515,6 +3539,7 @@ not in the P&ID	不在 P&ID 中
 not in the library	不在库中
 not in the schematic	不在原理图中
 not numbered	未编号
+not on it any more	已不在该点上
 not translated into {}	未翻译为 {}
 only here: taking over removes it	仅此处有：采用后将移除
 only there: taking over adds it	仅对方有：采用后将添加
@@ -3726,6 +3751,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on generated pages were left as they are	生成页上的 {} 个保持不变
 {} on released pages were left as they are	已发布页上的 {} 个保持不变
 {} on {}	{}（{}）
+{} on {}: {}	{} 位于 {}：{}
 {} options switched	已切换 {} 个选项
 {} pages copied to {}	已将 {} 页复制到 {}
 {} pages copied to {}, with 1 definition it lacked	已将 {} 页复制到 {}，并添加了 1 个缺少的定义

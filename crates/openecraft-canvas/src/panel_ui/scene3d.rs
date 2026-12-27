@@ -1698,10 +1698,10 @@ impl PanelUi {
         self.layouts.collect();
         let state = self.scene_state(prj, an, ei, shown);
         let current = |s: &&Arc<Scene3d>| s.waiting.is_none_or(|k| !self.layouts.outdated(k));
-        if let Some(s) = self.scene.as_ref().filter(|s| !self.busy() && s.analysis == an.id && s.state == state && s.layout == prj.layout).filter(current) {
+        if let Some(s) = self.scene.as_ref().filter(|s| !self.layout_changing() && s.analysis == an.id && s.state == state && s.layout == prj.layout).filter(current) {
             return s.clone();
         }
-        let settled = !self.busy();
+        let settled = !self.layout_changing();
         // The old scene goes first: a large layout does not hold two of them.
         self.scene = None;
         let mut layouts = std::mem::take(&mut self.layouts);

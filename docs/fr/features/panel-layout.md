@@ -68,6 +68,16 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   placer » avec leurs dimensions réelles issues des données d'articles (contacteur +
   bloc auxiliaire s'additionnent en profondeur, les borniers sont aussi longs que
   leurs bornes et leurs réserves) et accrochés sur les rails ; rotation, suppression.
+- **Point d'accroche et point de montage.** Un élément glissé seul ou placé est tenu par l'un
+  de ses points, le *point d'accroche* (rouge) : les bords et le milieu du clip de rail d'un
+  appareil, les coins, les milieux des bords et le milieu de son dos, ou les perçages de son
+  article. `A` prend le suivant (*Paramètres › Touches et gestes*). Les points de montage à
+  portée (bleus) sont marqués : les extrémités et le milieu d'un rail, les points d'une face,
+  d'une plaque de montage ou de l'avant d'un élément, les perçages. Déposé sur l'un d'eux,
+  l'élément y est monté ; ce qui est monté dessus le suit. Cela fonctionne dans la vue de face
+  et dans la vue 3D, où l'élément sélectionné est glissé sur sa face et où un appareil à
+  placer va sur la face cliquée. Les propriétés affichent et modifient *Point d'accroche* et
+  *Point de montage* ; choisir un point y déplace l'élément.
 - Couper, copier et coller dans la vue de face : cliquez du bouton droit sur un élément
   pour *Couper*, *Copier*, *Coller*, *Propriétés* et *Retirer* (les appareils
   retournent dans les appareils à placer), ou `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Les

@@ -246,6 +246,7 @@ Another gesture for the same function	같은 기능의 다른 제스처
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	이 이름을 가진 기존 매크로의 다른 변형(예: B), 삽입 시 선택
 Answer the open question first, then drop the project again	먼저 열린 질문에 답한 다음 프로젝트를 다시 놓으세요
 Any project file: its settings, forms, structure, potentials and pages start the new project	모든 프로젝트 파일: 해당 설정, 양식, 구조, 전위 및 페이지로 새 프로젝트를 시작합니다
+Anywhere along the rail	레일의 임의의 위치
 Appearance	모양
 Applies to all wires of this connection; automatic numbering keeps manual numbers	이 연결의 모든 전선에 적용됩니다. 자동 번호 지정은 수동 번호를 유지합니다
 Applies to report pages, the PDF and the print export.	보고서 페이지, PDF 및 인쇄 내보내기에 적용됩니다.
@@ -353,8 +354,10 @@ Border distance (mm)	테두리 거리(mm)
 Both sides are open: the wires need no cutout	양쪽이 모두 개방됨: 전선에 컷아웃이 필요 없음
 Bottom edges	아래쪽 가장자리
 Bottom left	왼쪽 아래
+Bottom left corner	왼쪽 아래 모서리
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	바닥으로부터 외함 하단(받침대 제외)까지의 높이. 이 값을 알거나 외함이 받침대 위에 있으면 높이를 검사합니다
 Bottom right	오른쪽 아래
+Bottom right corner	오른쪽 아래 모서리
 Boundary	경계
 Boxes	박스
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	전원의 각 보호 장치에서 단락 전류 대비 차단 용량, 회로 끝의 최소 고장 전류에서의 차단, 케이블의 단락 내량 및 상위 장치와의 선택 차단.
@@ -490,6 +493,7 @@ Click in a room to place {}	방을 클릭하여 {} 배치
 Click in the panel layout: a single item of an assembly	패널 레이아웃에서 클릭: 어셈블리의 단일 항목
 Click into the page to place the image	페이지를 클릭하여 이미지를 배치하세요
 Click into the page to place {}	페이지를 클릭하여 {}을(를) 배치하세요
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	패널의 면을 클릭: 기기 배치 · A: 다음 기준점 · Esc: 종료 · 끌기: 궤도 회전 · 휠: 확대/축소
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	페이지를 클릭하여 기능을 한 번 더 그립니다(예: 단선 또는 개요 페이지) · {} 회전 · {} 대칭 · Esc 또는 오른쪽 클릭으로 취소
 Click on a roof of building {}	건물 {}의 지붕을 클릭하세요
 Click on a wire to place the connection definition point	전선을 클릭하여 연결 정의점 배치
@@ -890,6 +894,7 @@ Drag the contact image of the selected symbol to place it.	선택한 심볼의 �
 Drag the name or the cross reference of the selected point to place it.	선택한 점의 이름 또는 상호 참조를 끌어서 배치하세요.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	사각형 끌기: 장착면 이동 · 앞쪽 그립: 거리 · 가장자리 그립: 크기 · Del: 삭제 · 다른 곳 클릭: 선택 해제
 Drag the tag of the selected symbol to place it.	선택한 심볼의 태그를 끌어서 배치하세요.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	선택한 항목 끌기: 면에서 이동 · A: 다음 기준점 · 다른 곳 끌기: 궤도 회전 · 오른쪽/가운데 버튼 또는 Shift 끌기: 이동 · 휠: 포인터 위치에서 확대/축소
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	끌기: 궤도 회전 · 오른쪽/가운데 버튼 또는 Shift 끌기: 이동 · 휠: 포인터 위치에서 확대/축소 · 두 번 클릭: 그곳 보기 · W A S D / 화살표, Q E: 이동 · 클릭: 선택
 Draw	그리기
 Draw a line across the wires that are cores of this cable	이 케이블의 심선인 전선을 가로질러 선을 그리세요
@@ -917,6 +922,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	표 대신 단자와 점퍼가 있는 단자대, 심선이 있는 케이블 또는 작업장용 동바를 그립니다. 양식의 열은 사용되지 않습니다
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	기호를 크게 또는 작게 그립니다. 텍스트 크기는 유지되고 연결된 전선이 따라갑니다
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	비활성 옵션의 내용을 페이지에 흐리게 그립니다. 끄면 숨겨지며 인쇄되지 않습니다
+Drill hole {}	구멍 {}
 Drilling list (CSV)	드릴 목록 (CSV)
 Drilling list of this face (CSV)	이 면의 드릴링 목록(CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	표시된 면의 드릴 패턴 (DXF, DWG 또는 CSV)
@@ -1210,6 +1216,8 @@ Group the devices by their type (%, the type number of their part)	유형별로 
 Groups shown	표시되는 그룹
 HEATER=yes	HEATER=yes
 Half down	절반 내림
+Handle	기준점
+Handle: {} · {}: next handle	기준점: {} · {}: 다음 기준점
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Portal 및 기타 PLC 도구용 하드웨어 구성 및 PLC 태그
 Harness {} cannot be told from another one by its tag: rename it	하네스 {}은(는) 태그로 다른 하네스와 구별할 수 없습니다. 이름을 바꾸세요
 Harness {} has blanks around its tag: remove them	하네스 {}의 태그 앞뒤에 공백이 있습니다. 공백을 제거하세요
@@ -1426,7 +1434,7 @@ Keyboard cursor to the next point on the right	키보드 커서를 오른쪽의 
 Keyboard shortcuts	바로 가기 키
 Keyboard shortcuts…	바로 가기 키…
 Keys and gestures	키와 제스처
-Keys of the 3D view	3D 보기 키
+Keys of the panel layout	패널 레이아웃 키
 Keywords: {}	키워드: {}
 LM Studio (on this computer)	LM Studio(이 컴퓨터)
 Label (grey)	레이블(회색)
@@ -1462,6 +1470,7 @@ Left / top edge	왼쪽 / 위쪽 가장자리
 Left button	왼쪽 단추
 Left edges	왼쪽 가장자리
 Left leaf	왼쪽 날개
+Left or top end	왼쪽 또는 위쪽 끝
 Left out when it is empty in every row	모든 행에서 비어 있으면 생략
 Legend plates (door devices)	명판(도어 장치)
 Length from the node to the device	노드에서 장치까지의 길이
@@ -1596,6 +1605,10 @@ Middle band	중간 띠
 Middle button	가운데 단추
 Middle of the PV array in the floor plan of the building	건물 평면도에서 태양광 어레이의 중심
 Middle of the PV array in the plant	설비 안에서 태양광 어레이의 중심
+Middle of the bottom edge	아래쪽 가장자리의 가운데
+Middle of the left edge	왼쪽 가장자리의 가운데
+Middle of the right edge	오른쪽 가장자리의 가운데
+Middle of the top edge	위쪽 가장자리의 가운데
 Millimetres of the drawing per millimetre of the page	페이지 1밀리미터당 도면의 밀리미터 수
 Min. bend radius	최소 굽힘 반경
 Minimize	최소화
@@ -1621,6 +1634,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	나�
 Mounting height: {}	설치 높이: {}
 Mounting planes	장착면
 Mounting plate: {} holes, {} cutouts	장착 플레이트: 구멍 {}개, 컷아웃 {}개
+Mounting point	장착점
 Mounting system	설치 시스템
 Mouse	마우스
 Move	이동
@@ -1741,6 +1755,7 @@ New zone	새 구역
 New, empty placement scheme	새 빈 배치 스키마
 Newer version: {}	최신 버전: {}
 Next free contact numbers on this device	이 장치의 다음 빈 접점 번호
+Next handle of the layout item being moved or placed	이동하거나 배치하는 레이아웃 항목의 다음 기준점
 Next item	다음 항목
 Next open pane	다음 열린 창
 Next page tab	다음 페이지 탭
@@ -2249,6 +2264,9 @@ Quick guide	빠른 안내
 Quit	종료
 R/X of the supply	전원의 R/X
 Radius	반지름
+Rail clip, left or top edge	레일 장착부, 왼쪽 또는 위쪽 끝
+Rail clip, middle	레일 장착부, 가운데
+Rail clip, right or bottom edge	레일 장착부, 오른쪽 또는 아래쪽 끝
 Rail raised on standoffs above the plate (devices on it move up)	플레이트 위 스탠드오프에 올린 레일(레일 위 장치가 함께 올라감)
 Rails, ducts and busbars shorter than this are hard to cut	이보다 짧은 레일, 덕트 및 부스바는 절단하기 어렵습니다
 Raised	올림
@@ -2423,6 +2441,7 @@ Right button	오른쪽 단추
 Right click for more	마우스 오른쪽 단추를 클릭하여 추가 옵션
 Right edges	오른쪽 가장자리
 Right neighbour	오른쪽 인접 외함
+Right or bottom end	오른쪽 또는 아래쪽 끝
 Right-click the route to add a control point, then drag it	경로를 마우스 오른쪽 단추로 클릭하여 경유점을 추가한 다음 끄십시오
 Rights	권한
 Risers	단 수
@@ -2983,6 +3002,7 @@ The input reads its connection again, the output follows the program	입력은 �
 The installation file {} could not be read and switches nothing	설치 파일 {}을(를) 읽을 수 없어 아무것도 바뀌지 않습니다
 The installation file {} has a value of update_check OpenECraft does not know: {}	설치 파일 {}의 update_check에 OpenECraft가 모르는 값이 있습니다: {}
 The installation file {} has settings OpenECraft does not know: {}	설치 파일 {}에 OpenECraft가 모르는 설정이 있습니다: {}
+The item or its support was changed: choose the point again to put the item back on it	항목 또는 장착 대상이 변경되었습니다: 점을 다시 선택하면 항목이 그 위로 돌아갑니다
 The items are selected and moved together	항목이 함께 선택되고 이동됩니다
 The items selected on the page go along with the request	페이지에서 선택한 항목을 요청과 함께 보냅니다
 The key {} cannot be written in a format.	키 {}은(는) 형식에 쓸 수 없습니다.
@@ -3061,6 +3081,8 @@ The plugin of wiring is switched off	배선 작업 플러그인이 꺼져 있습
 The plugin {} is switched off	플러그인 {}이(가) 꺼져 있습니다
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	이전 세션에서 보관된 플러그인을 읽을 수 없습니다. 그대로 유지됩니다. 지금 파일에서 불러오는 플러그인은 이 세션에만 적용됩니다.
 The plugins of the last session are still being read. Try again in a moment.	마지막 세션의 플러그인을 아직 읽는 중입니다. 잠시 후 다시 시도하세요.
+The point the handle is on; choosing one moves the item there	기준점이 있는 점; 선택하면 항목이 그곳으로 이동합니다
+The point the item is held by when it is moved or mounted	항목을 이동하거나 장착할 때의 기준이 되는 점
 The point's coordinates in the coordinate reference system	좌표 참조계에서의 점의 좌표
 The post; its accessories are the table beams, rails and clamps	말뚝; 부속품은 가대 보, 레일과 클램프입니다
 The pre-planning plugin is switched off	사전 계획 플러그인이 꺼져 있습니다
@@ -3201,7 +3223,9 @@ Too bright	너무 밝음
 Too dark	너무 어두움
 Top edges	위쪽 가장자리
 Top left	왼쪽 위
+Top left corner	왼쪽 위 모서리
 Top right	오른쪽 위
+Top right corner	오른쪽 위 모서리
 Total row	합계 행
 Total selectivity	완전 선택 차단
 Touch screen	터치스크린
@@ -3518,6 +3542,7 @@ not in the P&ID	P&ID에 없음
 not in the library	라이브러리에 없음
 not in the schematic	회로도에 없음
 not numbered	번호 없음
+not on it any more	더 이상 이 점에 있지 않음
 not translated into {}	{}(으)로 번역되지 않음
 only here: taking over removes it	여기에만 있음: 가져오면 제거됨
 only there: taking over adds it	저기에만 있음: 가져오면 추가됨
@@ -3728,6 +3753,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on generated pages were left as they are	생성된 페이지의 {}개는 그대로 두었습니다
 {} on released pages were left as they are	릴리스된 페이지의 {}개는 그대로 두었습니다
 {} on {}	{}({})
+{} on {}: {}	{} - {}: {}
 {} options switched	옵션 {}개를 전환했습니다
 {} pages copied to {}	페이지 {}개를 {}에 복사했습니다
 {} pages copied to {}, with 1 definition it lacked	페이지 {}개를 {}에 복사하고 누락된 정의 1개를 추가했습니다

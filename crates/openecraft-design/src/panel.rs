@@ -1251,7 +1251,8 @@ pub fn snap_to_rail(e: &Enclosure, item: &mut PanelItem) {
 
 fn seat_or_free(e: &Enclosure, item: &mut PanelItem) {
     item.seated_on_rail = false;
-    if let Some(rail)=e.item(item.mounted_on).filter(|i|i.kind==ItemKind::Rail) {item.mounted_on=rail.mounted_on;}
+    let left=e.item(item.mounted_on).filter(|i|i.kind==ItemKind::Rail).map(|rail|rail.mounted_on);
+    if let Some(on)=left {item.mounted_on=on;}
     if rack::snap_into_rack(e, item) {
         return;
     }
@@ -1280,6 +1281,8 @@ fn seat_or_free(e: &Enclosure, item: &mut PanelItem) {
         // Over a busbar system: mounted onto its bars.
         None => {
             item.rail_vertical=false;
+            // Off a rail of the face: on the face, not at the height it had on the rail.
+            if left==Some(0) {item.mounting_explicit=false;}
             let support=e.item(item.mounted_on).filter(|i|i.kind==ItemKind::MountingPlate).map(|i|i.z+i.d)
                 .unwrap_or(if item.mounting_explicit {item.z} else {0.});
             let on = busbars(e, item).next().map_or(support, |b| b.z + b.d);

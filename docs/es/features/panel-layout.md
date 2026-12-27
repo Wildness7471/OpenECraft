@@ -67,6 +67,16 @@ los muestran.
   colocar" con sus dimensiones reales tomadas de los datos de artículos (contactor +
   bloque auxiliar se suman en profundidad, los regleteros son tan largos como sus bornes
   y reservas) y se ajustan a los carriles; girar, eliminar.
+- **Punto de agarre y punto de montaje.** Un elemento arrastrado solo o colocado se sujeta por
+  uno de sus puntos, el *punto de agarre* (rojo): los bordes y el centro del clip de carril de
+  un dispositivo, las esquinas, los centros de los bordes y el centro de su parte trasera, o
+  los taladros de su artículo. `A` toma el siguiente (*Ajustes › Teclas y gestos*). Los puntos
+  de montaje al alcance (azules) se marcan: los extremos y el centro de un carril, los puntos
+  de una cara, de una placa de montaje o del frente de un elemento, los taladros. Soltado
+  sobre uno, el elemento se monta allí; lo que está montado en él se mueve con él. Funciona en
+  la vista frontal y en la vista 3D, donde el elemento seleccionado se arrastra en su cara y
+  un dispositivo por colocar va a la cara en la que se hace clic. Las propiedades muestran y
+  cambian *Punto de agarre* y *Punto de montaje*; elegir un punto mueve el elemento allí.
 - Cortar, copiar y pegar en la vista frontal: haga clic con el botón derecho en un
   elemento para *Cortar*, *Copiar*, *Pegar*, *Propiedades* y *Quitar* (los dispositivos
   vuelven a los dispositivos por colocar), o `Ctrl+X` / `Ctrl+C` / `Ctrl+V`. Los

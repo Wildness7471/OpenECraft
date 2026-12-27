@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	Een ander tabblad van de browser hou
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Een andere variant van een bestaande macro met deze naam (bijv. B), te kiezen bij het invoegen
 Answer the open question first, then drop the project again	Beantwoord eerst de openstaande vraag en zet het project daarna opnieuw neer
 Any project file: its settings, forms, structure, potentials and pages start the new project	Elk projectbestand: de instellingen, formulieren, structuur, potentialen en pagina's ervan vormen het begin van het nieuwe project
+Anywhere along the rail	Overal op de rail
 Appearance	Weergave
 Append to the open symbol	Aan het geopende symbool toevoegen
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Geldt voor alle draden van deze verbinding; automatische nummering behoudt handmatige nummers
@@ -361,8 +362,10 @@ Border distance (mm)	Randafstand (mm)
 Both sides are open: the wires need no cutout	Beide zijden zijn open: de draden hebben geen uitsparing nodig
 Bottom edges	Onderranden
 Bottom left	Linksonder
+Bottom left corner	Hoek linksonder
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Onderkant van de behuizing (zonder sokkel) boven de vloer; de hoogten worden gecontroleerd als deze bekend is of de behuizing op een sokkel staat
 Bottom right	Rechtsonder
+Bottom right corner	Hoek rechtsonder
 Boundary	Grens
 Boxes	Dozen
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Uitschakelvermogen ten opzichte van de kortsluitstroom bij elk beveiligingsapparaat van het net, uitschakeling bij de laagste foutstroom aan het einde van de stroomkring, kortsluitvastheid van de kabels en selectiviteit met het voorgeschakelde apparaat.
@@ -503,6 +506,7 @@ Click in a room to place {}	Klik in een ruimte om {} te plaatsen
 Click in the panel layout: a single item of an assembly	Klik in de kastlay-out: één onderdeel van een samenstelling
 Click into the page to place the image	Klik in de pagina om de afbeelding te plaatsen
 Click into the page to place {}	Klik in de pagina om {} te plaatsen
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Klik op een vlak van de kast: het apparaat plaatsen · A: volgend grijppunt · Esc: stoppen · slepen: draaien · wiel: zoomen
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Klik op een pagina om de functie nog een keer te tekenen, bijv. op een eenlijnige of overzichtspagina · {} draaien · {} spiegelen · Esc of rechtsklik om te annuleren
 Click on a roof of building {}	Klik op een dak van gebouw {}
 Click on a wall	Klik op een wand
@@ -914,6 +918,7 @@ Drag the contact image of the selected symbol to place it.	Sleep de contactspieg
 Drag the name or the cross reference of the selected point to place it.	Sleep de naam of de kruisverwijzing van het geselecteerde punt om deze te plaatsen.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Het vierkant slepen: het montagevlak verplaatsen · de greep ervoor: de afstand · de grepen op de randen: de grootte · Del: verwijderen · klik ernaast: deselecteren
 Drag the tag of the selected symbol to place it.	Sleep de aanduiding van het geselecteerde symbool om deze te plaatsen.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Selectie slepen: op haar vlak verplaatsen · A: volgend grijppunt · elders slepen: draaien · slepen met rechter-/middelste muisknop of Shift: verschuiven · wiel: zoomen bij de aanwijzer
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Slepen: draaien · slepen met rechter-/middelste muisknop of Shift: verschuiven · wiel: zoomen bij de aanwijzer · dubbelklik: daarheen kijken · W A S D / pijltjes, Q E: bewegen · klik: selecteren
 Draw	Tekenen
 Draw a line across the wires that are cores of this cable	Trek een lijn over de draden die aders van deze kabel zijn
@@ -943,6 +948,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Tekent het symbool groter of kleiner; de teksten behouden hun grootte en aangesloten draden volgen
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Tekent vaag wat uitgeschakelde opties op de pagina's bewaren, anders is het verborgen; het wordt nooit afgedrukt
+Drill hole {}	Boorgat {}
 Drilling list (CSV)	Boorlijst (CSV)
 Drilling list of this face (CSV)	Boorlijst van dit vlak (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Boorpatroon van het getoonde vlak als DXF, DWG of CSV
@@ -1243,6 +1249,8 @@ Group the devices by their type (%, the type number of their part)	De apparaten 
 Groups shown	Getoonde groepen
 HEATER=yes	VERWARMING=ja
 Half down	Half omlaag
+Handle	Grijppunt
+Handle: {} · {}: next handle	Grijppunt: {} · {}: volgend grijppunt
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwareconfiguratie en PLC-variabelen voor TIA Portal en andere PLC-tools
 Harness {} cannot be told from another one by its tag: rename it	Kabelboom {} is aan zijn tag niet van een andere te onderscheiden: hernoem hem
 Harness {} has blanks around its tag: remove them	Kabelboom {} heeft spaties rond zijn tag: verwijder ze
@@ -1465,7 +1473,7 @@ Keyboard cursor to the next point on the right	Toetsenbordcursor naar het volgen
 Keyboard shortcuts	Sneltoetsen
 Keyboard shortcuts…	Sneltoetsen…
 Keys and gestures	Toetsen en gebaren
-Keys of the 3D view	Toetsen van de 3D-weergave
+Keys of the panel layout	Toetsen van de kastlay-out
 Keywords: {}	Trefwoorden: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad-printplaat geïmporteerd als apparaat {} op pagina {}: {} aansluitpunten
 KiCad import failed: {}	KiCad importeren mislukt: {}
@@ -1504,6 +1512,7 @@ Left / top edge	Linker- / bovenrand
 Left button	Linkerknop
 Left edges	Linkerranden
 Left leaf	Linkervleugel
+Left or top end	Linker- of bovenuiteinde
 Left out when it is empty in every row	Weggelaten als ze in elke rij leeg is
 Legend plates (door devices)	Tekstplaatjes (deurapparaten)
 Length from the node to the device	Lengte van het knooppunt tot het apparaat
@@ -1642,6 +1651,10 @@ Middle band	Middenband
 Middle button	Middelste knop
 Middle of the PV array in the floor plan of the building	Midden van het PV-veld in de plattegrond van het gebouw
 Middle of the PV array in the plant	Midden van het PV-veld in de installatie
+Middle of the bottom edge	Midden van de onderrand
+Middle of the left edge	Midden van de linkerrand
+Middle of the right edge	Midden van de rechterrand
+Middle of the top edge	Midden van de bovenrand
 Millimetres of the drawing per millimetre of the page	Millimeter van de tekening per millimeter van de pagina
 Min. bend radius	Min. buigradius
 Minimize	Minimaliseren
@@ -1667,6 +1680,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Monta
 Mounting height: {}	Montagehoogte: {}
 Mounting planes	Montagevlakken
 Mounting plate: {} holes, {} cutouts	Montageplaat: {} boringen, {} uitsparingen
+Mounting point	Montagepunt
 Mounting system	Montagesysteem
 Mouse	Muis
 Move	Verplaatsen
@@ -1791,6 +1805,7 @@ New zone	Nieuwe zone
 New, empty placement scheme	Nieuw, leeg plaatsingsschema
 Newer version: {}	Nieuwere versie: {}
 Next free contact numbers on this device	Volgende vrije contactnummers op dit apparaat
+Next handle of the layout item being moved or placed	Volgend grijppunt van het lay-outelement dat wordt verplaatst of geplaatst
 Next item	Volgend element
 Next open pane	Volgend geopend paneel
 Next page tab	Volgend paginatabblad
@@ -2319,6 +2334,9 @@ Quick guide	Snelgids
 Quit	Afsluiten
 R/X of the supply	R/X van de voeding
 Radius	Straal
+Rail clip, left or top edge	Railclip, linker- of bovenrand
+Rail clip, middle	Railclip, midden
+Rail clip, right or bottom edge	Railclip, rechter- of onderrand
 Rail raised on standoffs above the plate (devices on it move up)	Rail op afstandshouders boven de plaat verhoogd (apparaten erop gaan mee omhoog)
 Rails, ducts and busbars shorter than this are hard to cut	Rails, goten en stroomrails die korter zijn, zijn moeilijk op lengte te zagen
 Raised	Omhoog
@@ -2501,6 +2519,7 @@ Right button	Rechterknop
 Right click for more	Klik met de rechtermuisknop voor meer
 Right edges	Rechterranden
 Right neighbour	Rechterbuur
+Right or bottom end	Rechter- of onderuiteinde
 Right-click the route to add a control point, then drag it	Klik met rechts op de route om een steunpunt toe te voegen en sleep het dan
 Rights	Rechten
 Risers	Optreden
@@ -3079,6 +3098,7 @@ The input reads its connection again, the output follows the program	De ingang l
 The installation file {} could not be read and switches nothing	Het installatiebestand {} kon niet worden gelezen en schakelt niets
 The installation file {} has a value of update_check OpenECraft does not know: {}	Het installatiebestand {} heeft een waarde van update_check die OpenECraft niet kent: {}
 The installation file {} has settings OpenECraft does not know: {}	Het installatiebestand {} bevat instellingen die OpenECraft niet kent: {}
+The item or its support was changed: choose the point again to put the item back on it	Het element of zijn drager is gewijzigd: kies het punt opnieuw om het element er weer op te zetten
 The items are selected and moved together	De elementen worden samen geselecteerd en verplaatst
 The items selected on the page go along with the request	De op de pagina geselecteerde elementen gaan mee met de aanvraag
 The key {} cannot be written in a format.	De sleutel {} kan niet in een indeling worden geschreven.
@@ -3159,6 +3179,8 @@ The plugin of wiring is switched off	De plugin van de bedrading is uitgeschakeld
 The plugin {} is switched off	De plugin {} is uitgeschakeld
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	De plugins die van eerdere sessies zijn bewaard, konden niet worden gelezen. Ze blijven zoals ze zijn; plugins die nu uit een bestand worden geladen, gelden alleen voor deze sessie.
 The plugins of the last session are still being read. Try again in a moment.	De plugins van de laatste sessie worden nog gelezen. Probeer het zo meteen opnieuw.
+The point the handle is on; choosing one moves the item there	Het punt waarop het grijppunt ligt; een keuze verplaatst het element daarheen
+The point the item is held by when it is moved or mounted	Het punt waaraan het element wordt vastgehouden bij verplaatsen of monteren
 The point's coordinates in the coordinate reference system	De coördinaten van het punt in het coördinatenreferentiesysteem
 The post; its accessories are the table beams, rails and clamps	De paal; de toebehoren zijn de tafelliggers, rails en klemmen
 The pre-planning plugin is switched off	De voorplanningsplugin is uitgeschakeld
@@ -3306,7 +3328,9 @@ Too bright	Te helder
 Too dark	Te donker
 Top edges	Bovenranden
 Top left	Linksboven
+Top left corner	Hoek linksboven
 Top right	Rechtsboven
+Top right corner	Hoek rechtsboven
 Total row	Totaalrij
 Total selectivity	Volledige selectiviteit
 Touch screen	Touchscreen
@@ -3631,6 +3655,7 @@ not in the P&ID	niet in het P&ID
 not in the library	niet in de bibliotheek
 not in the schematic	niet in het schema
 not numbered	niet genummerd
+not on it any more	ligt er niet meer op
 not translated into {}	niet vertaald in {}
 only here: taking over removes it	alleen hier: overnemen verwijdert het
 only there: taking over adds it	alleen daar: overnemen voegt het toe
@@ -3852,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} op vrijgegeven of gegenereerde pagina's of op pagina's die door andere gebruikers zijn vergrendeld, blijven ongewijzigd
 {} on released pages were left as they are	{} op vrijgegeven pagina's zijn ongewijzigd gelaten
 {} on {}	{} op {}
+{} on {}: {}	{} op {}: {}
 {} options switched	{} opties geschakeld
 {} pages copied to {}	{} pagina's gekopieerd naar {}
 {} pages copied to {}, with 1 definition it lacked	{} pagina's gekopieerd naar {}, met 1 definitie die er ontbrak

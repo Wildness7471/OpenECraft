@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	O altă filă a browserului foloseș
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	O altă variantă a unui macro existent cu acest nume (de ex. B), aleasă la inserare
 Answer the open question first, then drop the project again	Răspundeți mai întâi la întrebarea deschisă, apoi plasați din nou proiectul
 Any project file: its settings, forms, structure, potentials and pages start the new project	Orice fișier de proiect: setările, formularele, structura, potențialele și paginile sale stau la baza noului proiect
+Anywhere along the rail	Oriunde pe șină
 Appearance	Aspect
 Append to the open symbol	Adaugă la simbolul deschis
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Se aplică tuturor conductoarelor acestei conexiuni; numerotarea automată păstrează numerele manuale
@@ -361,8 +362,10 @@ Border distance (mm)	Distanță față de margine (mm)
 Both sides are open: the wires need no cutout	Ambele părți sunt deschise: conductoarele nu necesită decupaj
 Bottom edges	Marginile de jos
 Bottom left	Stânga jos
+Bottom left corner	Colțul din stânga jos
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Partea inferioară a carcasei (fără soclu) deasupra podelei; înălțimile sunt verificate dacă aceasta este cunoscută sau dacă carcasa stă pe un soclu
 Bottom right	Dreapta jos
+Bottom right corner	Colțul din dreapta jos
 Boundary	Limită
 Boxes	Doze
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacitatea de rupere față de curentul de scurtcircuit la fiecare dispozitiv de protecție al rețelei, deconectarea la cel mai mic curent de defect la capătul circuitului său, rezistența la scurtcircuit a cablurilor și selectivitatea față de dispozitivul din amonte.
@@ -503,6 +506,7 @@ Click in a room to place {}	Faceți clic într-o încăpere pentru a plasa {}
 Click in the panel layout: a single item of an assembly	Clic în amplasarea în tablou: un singur element al unui ansamblu
 Click into the page to place the image	Faceți clic în pagină pentru a plasa imaginea
 Click into the page to place {}	Faceți clic în pagină pentru a plasa {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Faceți clic pe o față a tabloului: plasează aparatul · A: următorul punct de prindere · Esc: oprire · glisare: orbitare · rotiță: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Faceți clic pe o pagină pentru a desena funcția încă o dată, de ex. pe o pagină monofilară sau de ansamblu · {} rotire · {} oglindire · Esc sau clic dreapta anulează
 Click on a roof of building {}	Faceți clic pe un acoperiș al clădirii {}
 Click on a wall	Faceți clic pe un perete
@@ -914,6 +918,7 @@ Drag the contact image of the selected symbol to place it.	Glisați imaginea con
 Drag the name or the cross reference of the selected point to place it.	Glisați numele sau referința încrucișată a punctului selectat pentru a-l plasa.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Glisați pătratul: mută planul de montaj · mânerul din față: distanța · mânerele de pe margini: dimensiunea · Del: elimină · clic în altă parte: deselectare
 Drag the tag of the selected symbol to place it.	Glisați identificatorul simbolului selectat pentru a-l plasa.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Glisarea selecției: mutare pe fața ei · A: următorul punct de prindere · glisare în altă parte: orbitare · glisare cu butonul dreapta/din mijloc sau Shift: deplasare · rotiță: zoom la indicator
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Glisare: orbitare · glisare cu butonul dreapta/din mijloc sau Shift: deplasare · rotiță: zoom la indicator · dublu clic: privește acolo · W A S D / săgeți, Q E: mișcare · clic: selectare
 Draw	Desenare
 Draw a line across the wires that are cores of this cable	Trasați o linie peste conductoarele care sunt fire ale acestui cablu
@@ -943,6 +948,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenează simbolul mai mare sau mai mic; textele lui își păstrează mărimea, iar conductoarele conectate îl urmează
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Desenează estompat ce păstrează opțiunile dezactivate pe pagini, altfel este ascuns; nu se tipărește niciodată
+Drill hole {}	Gaură {}
 Drilling list (CSV)	Listă de găuri (CSV)
 Drilling list of this face (CSV)	Listă de găurire a acestei fețe (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Modelul de găurire al feței afișate ca DXF, DWG sau CSV
@@ -1243,6 +1249,8 @@ Group the devices by their type (%, the type number of their part)	Gruparea disp
 Groups shown	Grupuri afișate
 HEATER=yes	ÎNCĂLZIRE=da
 Half down	Pe jumătate coborâtă
+Handle	Punct de prindere
+Handle: {} · {}: next handle	Punct de prindere: {} · {}: punctul următor
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Configurație hardware și variabile PLC pentru TIA Portal și alte instrumente PLC
 Harness {} cannot be told from another one by its tag: rename it	Cablajul {} nu se deosebește de altul după etichetă: redenumiți-l
 Harness {} has blanks around its tag: remove them	Cablajul {} are spații în jurul etichetei: eliminați-le
@@ -1465,7 +1473,7 @@ Keyboard cursor to the next point on the right	Cursorul de tastatură la următo
 Keyboard shortcuts	Comenzi rapide de la tastatură
 Keyboard shortcuts…	Comenzi rapide de la tastatură…
 Keys and gestures	Taste și gesturi
-Keys of the 3D view	Tastele vederii 3D
+Keys of the panel layout	Tastele amplasării în tablou
 Keywords: {}	Cuvinte cheie: {}
 KiCad board imported as device {} on page {}: {} connection points	Placă KiCad importată ca dispozitivul {} pe pagina {}: {} puncte de conexiune
 KiCad import failed: {}	Importul KiCad nu a reușit: {}
@@ -1504,6 +1512,7 @@ Left / top edge	Marginea stângă / de sus
 Left button	Butonul stâng
 Left edges	Marginile din stânga
 Left leaf	Canatul stâng
+Left or top end	Capătul stâng sau de sus
 Left out when it is empty in every row	Omisă când este goală în fiecare rând
 Legend plates (door devices)	Plăcuțe de identificare (dispozitive de ușă)
 Length from the node to the device	Lungimea de la nod la dispozitiv
@@ -1642,6 +1651,10 @@ Middle band	Bandă centrală
 Middle button	Butonul din mijloc
 Middle of the PV array in the floor plan of the building	Mijlocul câmpului fotovoltaic în planul clădirii
 Middle of the PV array in the plant	Mijlocul câmpului PV în instalație
+Middle of the bottom edge	Mijlocul marginii de jos
+Middle of the left edge	Mijlocul marginii din stânga
+Middle of the right edge	Mijlocul marginii din dreapta
+Middle of the top edge	Mijlocul marginii de sus
 Millimetres of the drawing per millimetre of the page	Milimetri ai desenului pe milimetru al paginii
 Min. bend radius	Rază min. de curbură
 Minimize	Minimizare
@@ -1667,6 +1680,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Dista
 Mounting height: {}	Înălțime de montaj: {}
 Mounting planes	Planuri de montaj
 Mounting plate: {} holes, {} cutouts	Placă de montaj: {} găuri, {} decupaje
+Mounting point	Punct de montaj
 Mounting system	Sistem de montaj
 Mouse	Mouse
 Move	Mutare
@@ -1791,6 +1805,7 @@ New zone	Zonă nouă
 New, empty placement scheme	Schemă de plasare nouă, goală
 Newer version: {}	Versiune mai nouă: {}
 Next free contact numbers on this device	Următoarele numere de contact libere ale acestui dispozitiv
+Next handle of the layout item being moved or placed	Următorul punct de prindere al elementului de amplasare mutat sau plasat
 Next item	Elementul următor
 Next open pane	Panoul deschis următor
 Next page tab	Fila de pagină următoare
@@ -2319,6 +2334,9 @@ Quick guide	Ghid rapid
 Quit	Ieșire
 R/X of the supply	R/X al alimentării
 Radius	Rază
+Rail clip, left or top edge	Clemă de șină, marginea stângă sau de sus
+Rail clip, middle	Clemă de șină, mijloc
+Rail clip, right or bottom edge	Clemă de șină, marginea dreaptă sau de jos
 Rail raised on standoffs above the plate (devices on it move up)	Șină ridicată pe distanțiere deasupra plăcii (dispozitivele de pe ea se ridică odată cu ea)
 Rails, ducts and busbars shorter than this are hard to cut	Șinele, canalele și barele colectoare mai scurte decât aceasta sunt greu de tăiat
 Raised	Ridicată
@@ -2501,6 +2519,7 @@ Right button	Butonul drept
 Right click for more	Clic dreapta pentru mai multe
 Right edges	Marginile din dreapta
 Right neighbour	Vecin din dreapta
+Right or bottom end	Capătul drept sau de jos
 Right-click the route to add a control point, then drag it	Faceți clic dreapta pe traseu pentru a adăuga un punct de trecere, apoi trageți-l
 Rights	Drepturi
 Risers	Contratrepte
@@ -3079,6 +3098,7 @@ The input reads its connection again, the output follows the program	Intrarea î
 The installation file {} could not be read and switches nothing	Fișierul de instalare {} nu a putut fi citit și nu comută nimic
 The installation file {} has a value of update_check OpenECraft does not know: {}	Fișierul de instalare {} are o valoare a update_check pe care OpenECraft nu o cunoaște: {}
 The installation file {} has settings OpenECraft does not know: {}	Fișierul de instalare {} are setări pe care OpenECraft nu le cunoaște: {}
+The item or its support was changed: choose the point again to put the item back on it	Elementul sau suportul său a fost modificat: alegeți din nou punctul pentru a repune elementul pe el
 The items are selected and moved together	Elementele se selectează și se mută împreună
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
@@ -3158,6 +3178,8 @@ The plugin of wiring is switched off	Pluginul cablării este dezactivat
 The plugin {} is switched off	Pluginul {} este dezactivat
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Pluginurile păstrate din sesiunile anterioare nu au putut fi citite. Rămân așa cum sunt; pluginurile încărcate acum dintr-un fișier sunt doar pentru această sesiune.
 The plugins of the last session are still being read. Try again in a moment.	Pluginurile ultimei sesiuni sunt încă în curs de citire. Încercați din nou peste un moment.
+The point the handle is on; choosing one moves the item there	Punctul pe care se află punctul de prindere; alegerea unuia mută elementul acolo
+The point the item is held by when it is moved or mounted	Punctul de care este ținut elementul când este mutat sau montat
 The point's coordinates in the coordinate reference system	Coordonatele punctului în sistemul de coordonate de referință
 The post; its accessories are the table beams, rails and clamps	Stâlpul; accesoriile lui sunt grinzile mesei, șinele și clemele
 The pre-planning plugin is switched off	Pluginul de preplanificare este dezactivat
@@ -3305,7 +3327,9 @@ Too bright	Prea luminos
 Too dark	Prea întunecat
 Top edges	Marginile de sus
 Top left	Stânga sus
+Top left corner	Colțul din stânga sus
 Top right	Dreapta sus
+Top right corner	Colțul din dreapta sus
 Total row	Rând de total
 Total selectivity	Selectivitate totală
 Touch screen	Ecran tactil
@@ -3630,6 +3654,7 @@ not in the P&ID	nu este în P&ID
 not in the library	nu este în bibliotecă
 not in the schematic	nu este în schemă
 not numbered	nenumerotat
+not on it any more	nu mai este pe el
 not translated into {}	netradus în {}
 only here: taking over removes it	doar aici: preluarea îl elimină
 only there: taking over adds it	doar acolo: preluarea îl adaugă
@@ -3851,6 +3876,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} pe pagini eliberate sau generate ori pe pagini blocate de alți utilizatori rămân neschimbate
 {} on released pages were left as they are	{} de pe pagini aprobate au fost lăsate neschimbate
 {} on {}	{} pe {}
+{} on {}: {}	{} pe {}: {}
 {} options switched	{} opțiuni comutate
 {} pages copied to {}	{} pagini copiate în {}
 {} pages copied to {}, with 1 definition it lacked	{} pagini copiate în {}, cu 1 definiție care lipsea

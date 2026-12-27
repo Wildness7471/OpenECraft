@@ -246,6 +246,7 @@ Another gesture for the same function	同じ機能の別のジェスチャー
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	この名前の既存マクロの別バリアント (例: B)。挿入時に選択します
 Answer the open question first, then drop the project again	先に未回答の質問に答えてから、プロジェクトをもう一度ドロップしてください
 Any project file: its settings, forms, structure, potentials and pages start the new project	任意のプロジェクトファイル: その設定、フォーム、構造、電位、ページが新しいプロジェクトの初期内容になります
+Anywhere along the rail	レールの任意の位置
 Appearance	外観
 Applies to all wires of this connection; automatic numbering keeps manual numbers	この接続のすべての電線に適用されます。自動番号付けでは手動の番号が保持されます
 Applies to report pages, the PDF and the print export.	レポートページ、PDF、印刷エクスポートに適用されます。
@@ -353,8 +354,10 @@ Border distance (mm)	枠の余白 (mm)
 Both sides are open: the wires need no cutout	両側が開放されています: 電線に切り欠きは不要です
 Bottom edges	下端
 Bottom left	左下
+Bottom left corner	左下の角
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	床面からのエンクロージャー下端の高さ (台座を除く)。この値が既知の場合、またはエンクロージャーが台座に設置されている場合に高さがチェックされます
 Bottom right	右下
+Bottom right corner	右下の角
 Boundary	境界
 Boxes	ボックス
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	電源系統の各保護機器における短絡電流に対する遮断容量、回路末端の最小故障電流での遮断、ケーブルの短絡耐量、上位機器との選択遮断。
@@ -491,6 +494,7 @@ Click in a room to place {}	部屋をクリックして {} を配置
 Click in the panel layout: a single item of an assembly	盤レイアウトでクリック：アセンブリの単一の項目
 Click into the page to place the image	ページ内をクリックして画像を配置します
 Click into the page to place {}	ページ内をクリックして {} を配置します
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	盤の面をクリック: 機器を配置 · A: 次の基準点 · Esc: 終了 · ドラッグ: 回転 · ホイール: ズーム
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	ページをクリックして機能をもう一度描画します (例: 単線ページや概要ページ) · {} 回転 · {} 反転 · Esc または右クリックでキャンセル
 Click on a roof of building {}	建物 {} の屋根をクリックしてください
 Click on a wall	壁をクリック
@@ -891,6 +895,7 @@ Drag the contact image of the selected symbol to place it.	選択したシンボ
 Drag the name or the cross reference of the selected point to place it.	選択したポイントの名前または相互参照をドラッグして配置します。
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	四角をドラッグ: 取付面を移動 · 手前のグリップ: 距離 · 辺のグリップ: サイズ · Del: 削除 · ほかをクリック: 選択解除
 Drag the tag of the selected symbol to place it.	選択したシンボルのタグをドラッグして配置します。
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	選択した部品をドラッグ: 面の上で移動 · A: 次の基準点 · 他の場所をドラッグ: 回転 · 右/中ボタンまたは Shift でドラッグ: パン · ホイール: ポインター位置でズーム
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	ドラッグ: 回転 · 右/中ボタンまたは Shift でドラッグ: パン · ホイール: ポインター位置でズーム · ダブルクリック: そこを見る · W A S D / 矢印キー、Q E: 移動 · クリック: 選択
 Draw	作図
 Draw a line across the wires that are cores of this cable	このケーブルの心線となる電線を横切る線を描画します
@@ -919,6 +924,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	テーブルの代わりに、端子とジャンパーを含む端子台、心線を含むケーブル、または工場向けの銅バーを図として描画します。フォームの列は使用されません
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	シンボルを拡大または縮小します。テキストのサイズは変わらず、接続された電線が追従します
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	無効なオプションの内容をページ上に薄く描画します。オフの場合は非表示になります。印刷はされません
+Drill hole {}	取付穴 {}
 Drilling list (CSV)	穴あけリスト (CSV)
 Drilling list of this face (CSV)	この面の穴あけリスト (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	表示中の面の穴あけパターンを DXF、DWG、CSV で
@@ -1212,6 +1218,8 @@ Group the devices by their type (%, the type number of their part)	デバイス�
 Groups shown	表示するグループ
 HEATER=yes	HEATER=yes
 Half down	半分まで下げる
+Handle	基準点
+Handle: {} · {}: next handle	基準点: {} · {}: 次の基準点
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Portal やその他の PLC ツール用のハードウェア構成と PLC タグ
 Harness {} cannot be told from another one by its tag: rename it	ハーネス {} はタグでほかのハーネスと区別できません。名前を変更してください
 Harness {} has blanks around its tag: remove them	ハーネス {} のタグの前後に空白があります。削除してください
@@ -1428,7 +1436,7 @@ Keyboard cursor to the next point on the right	キーボードカーソルを右
 Keyboard shortcuts	キーボードショートカット
 Keyboard shortcuts…	キーボードショートカット…
 Keys and gestures	キーとジェスチャー
-Keys of the 3D view	3D ビューのキー
+Keys of the panel layout	盤レイアウトのキー
 Keywords: {}	キーワード: {}
 LM Studio (on this computer)	LM Studio (このコンピューター上)
 Label (grey)	ラベル (グレー)
@@ -1464,6 +1472,7 @@ Left / top edge	左 / 上の端
 Left button	左ボタン
 Left edges	左端
 Left leaf	左扉
+Left or top end	左端または上端
 Left out when it is empty in every row	すべての行で空の場合は省略
 Legend plates (door devices)	銘板 (扉取付機器)
 Length from the node to the device	ノードからデバイスまでの長さ
@@ -1598,6 +1607,10 @@ Middle band	中央帯
 Middle button	中ボタン
 Middle of the PV array in the floor plan of the building	建物の平面図におけるPVアレイの中心
 Middle of the PV array in the plant	施設内のPVアレイの中心
+Middle of the bottom edge	下端の中央
+Middle of the left edge	左端の中央
+Middle of the right edge	右端の中央
+Middle of the top edge	上端の中央
 Millimetres of the drawing per millimetre of the page	ページの 1 ミリメートルあたりの図面のミリメートル数
 Min. bend radius	最小曲げ半径
 Minimize	最小化
@@ -1623,6 +1636,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	横�
 Mounting height: {}	取付高さ: {}
 Mounting planes	取付面
 Mounting plate: {} holes, {} cutouts	取付板: 穴 {} 個、切り欠き {} 個
+Mounting point	取付点
 Mounting system	架台システム
 Mouse	マウス
 Move	移動
@@ -1743,6 +1757,7 @@ New zone	新しいゾーン
 New, empty placement scheme	新しい空の配置スキーム
 Newer version: {}	新しいバージョン：{}
 Next free contact numbers on this device	このデバイスの次の空き接点番号
+Next handle of the layout item being moved or placed	移動または配置中のレイアウト部品の次の基準点
 Next item	次のアイテム
 Next open pane	次の開いているペイン
 Next page tab	次のページタブ
@@ -2252,6 +2267,9 @@ Quick guide	クイックガイド
 Quit	終了
 R/X of the supply	電源の R/X
 Radius	半径
+Rail clip, left or top edge	レール取付部、左端または上端
+Rail clip, middle	レール取付部、中央
+Rail clip, right or bottom edge	レール取付部、右端または下端
 Rail raised on standoffs above the plate (devices on it move up)	スタンドオフで板から浮かせたレール (レール上のデバイスも上に移動します)
 Rails, ducts and busbars shorter than this are hard to cut	これより短いレール、ダクト、ブスバーは切断が困難です
 Raised	上げた
@@ -2426,6 +2444,7 @@ Right button	右ボタン
 Right click for more	右クリックでその他の操作
 Right edges	右端
 Right neighbour	右隣
+Right or bottom end	右端または下端
 Right-click the route to add a control point, then drag it	ルートを右クリックして経由点を追加し、ドラッグします
 Rights	権限
 Risers	蹴上げ数
@@ -2986,6 +3005,7 @@ The input reads its connection again, the output follows the program	入力は�
 The installation file {} could not be read and switches nothing	インストールファイル {} を読み込めないため、何も切り替わりません
 The installation file {} has a value of update_check OpenECraft does not know: {}	インストールファイル {} の update_check に OpenECraft の知らない値があります: {}
 The installation file {} has settings OpenECraft does not know: {}	インストールファイル {} に OpenECraft の知らない設定があります: {}
+The item or its support was changed: choose the point again to put the item back on it	部品または取付先が変更されました。点をもう一度選択すると部品がその上に戻ります
 The items are selected and moved together	アイテムはまとめて選択、移動されます
 The items selected on the page go along with the request	ページで選択した項目がリクエストに添付されます
 The key {} cannot be written in a format.	キー {} は書式に書けません。
@@ -3064,6 +3084,8 @@ The plugin of wiring is switched off	配線作業のプラグインがオフに�
 The plugin {} is switched off	プラグイン {} はオフです
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	以前のセッションから保存されているプラグインを読み取れませんでした。そのまま残されます。今ファイルから読み込むプラグインはこのセッションでのみ有効です。
 The plugins of the last session are still being read. Try again in a moment.	前回のセッションのプラグインをまだ読み取っています。少し後でもう一度試してください。
+The point the handle is on; choosing one moves the item there	基準点がある点。選択すると部品がそこに移動します
+The point the item is held by when it is moved or mounted	部品を移動または取り付けるときの基準となる点
 The point's coordinates in the coordinate reference system	座標参照系での点の座標
 The post; its accessories are the table beams, rails and clamps	杭。付属品は架台の梁、レール、クランプです
 The pre-planning plugin is switched off	事前計画のプラグインがオフになっています
@@ -3205,7 +3227,9 @@ Too bright	明るすぎる
 Too dark	暗すぎる
 Top edges	上端
 Top left	左上
+Top left corner	左上の角
 Top right	右上
+Top right corner	右上の角
 Total row	合計行
 Total selectivity	完全選択遮断
 Touch screen	タッチスクリーン
@@ -3522,6 +3546,7 @@ not in the P&ID	P&ID にありません
 not in the library	ライブラリにありません
 not in the schematic	回路図にありません
 not numbered	番号なし
+not on it any more	この点の上にありません
 not translated into {}	{} に未翻訳
 only here: taking over removes it	こちらのみ: 反映すると削除されます
 only there: taking over adds it	相手側のみ: 反映すると追加されます
@@ -3733,6 +3758,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on generated pages were left as they are	生成されるページ上の {} 個は変更されませんでした
 {} on released pages were left as they are	リリース済みページ上の {} 個は変更されませんでした
 {} on {}	{} ({})
+{} on {}: {}	{} - {}: {}
 {} options switched	{} 個のオプションを切り替えました
 {} pages copied to {}	{} ページを {} にコピーしました
 {} pages copied to {}, with 1 definition it lacked	{} ページを {} にコピーし、不足していた定義を 1 個追加しました

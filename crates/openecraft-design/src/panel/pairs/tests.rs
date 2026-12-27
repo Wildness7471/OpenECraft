@@ -523,3 +523,41 @@ fn a_pair_by_a_hole_ends_when_the_device_snaps_onto_a_rail_or_loses_its_support(
     crate::panel::remove_items(&mut e, &[1]);
     assert!(e.items.iter().all(|i| i.pair.is_empty() && i.mounted_on == 0));
 }
+
+#[test]
+fn a_device_once_on_a_plate_is_on_the_face_when_it_leaves_a_rail() {
+    let mut e = surfaces();
+    mount(&mut e, &[], 3, Some(1), "middle", "middle", None).unwrap();
+    let mut item = e.item(3).unwrap().clone();
+    assert!(item.mounting_explicit);
+    (item.x, item.y) = (500.0, 670.0);
+    crate::panel::snap_to_rail(&e, &mut item);
+    assert_eq!((item.mounted_on, item.z), (2, 5.5));
+    (item.x, item.y) = (500.0, 300.0);
+    crate::panel::snap_to_rail(&e, &mut item);
+    assert_eq!((item.mounted_on, item.z, item.mounting_explicit), (0, 0.0, false));
+}
+
+#[test]
+fn an_item_moved_off_the_surface_it_was_mounted_on_is_on_the_face_or_a_rail_again() {
+    let start = || {
+        let mut e = plate();
+        e.items.push(PanelItem { id: 4, kind: ItemKind::MountingPlate, x: 100.0, y: 300.0, w: 200.0, h: 200.0, d: 3.0, ..Default::default() });
+        mount(&mut e, &[], 3, Some(4), "middle", "middle", None).unwrap();
+        assert_eq!((e.item(3).unwrap().mounted_on, e.item(3).unwrap().z), (4, 3.0));
+        e
+    };
+    let from = start().item(3).unwrap().center();
+    let moved = |x: f32, y: f32, from: P| {
+        let mut e = start();
+        let it = e.items.iter_mut().find(|i| i.id == 3).unwrap();
+        (it.x, it.y) = (x, y);
+        leave_support(&mut e, &[], 3, from);
+        let it = e.item(3).unwrap();
+        (it.mounted_on, it.z, it.mounting_explicit)
+    };
+    assert_eq!(moved(400.0, 400.0, from), (0, 0.0, false));
+    assert_eq!(moved(200.0, 70.0, from), (1, 5.5, false), "over the rail");
+    assert_eq!(moved(120.0, 320.0, from), (4, 3.0, true), "still on the plate");
+    assert_eq!(moved(400.0, 400.0, crate::geom::p(400.0, 400.0)), (4, 3.0, true), "held at its side");
+}

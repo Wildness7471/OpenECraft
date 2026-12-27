@@ -8,6 +8,7 @@ use openecraft_core::engine::CopyOnWrite;
 use openecraft_i18n::{tr, tr_fmt};
 use super::gpu3d::{Camera, Frame, NEAR};
 use super::nav3d;
+use super::pairs_ui::Seen3d;
 use crate::commands::Cmd;
 use crate::gestures::{MouseAction, Role};
 use super::routing_ui::{ControlDrag, RouteMenu, RouteRef, PICK};
@@ -57,7 +58,9 @@ impl PanelUi {
     /// 3D view of the current enclosure without the toolbar (wiring assistant).
     pub fn view_3d_current(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis) {
         if let Some(ei) = self.enclosure_index(prj) {
+            self.look_only = true;
             self.view_3d(ui, &mut CopyOnWrite::direct(prj), ei, an);
+            self.look_only = false;
         }
     }
 
@@ -198,6 +201,16 @@ impl PanelUi {
                 self.start_plane_drag(prj, ei, origin);
             }
         }
+        // A selected item dragged moves too, with no modifier held (those pan and orbit).
+        let pose = shown.iter().find(|s| s.0 == ei).map(|s| s.1);
+        if let (true, Some(pose), Some(origin)) = (resp.drag_started_by(PointerButton::Primary) && self.plane_drag.is_none() && !self.look_only && !self.selection.is_empty() && ui.input(|i| i.modifiers.is_none()), pose, ui.input(|i| i.pointer.press_origin())) {
+            let (eye, right, up, fwd) = self.cam.unwrap_or(fitted).basis();
+            let camera = Camera { eye, right, up, fwd, f };
+            let hit = pick_face(&scene, &camera, rect, origin).and_then(|t| Some((t.0?, t.2)));
+            let seen = Seen3d { pose, eye, f, forward: fwd, through: &|q| camera.unproject(q - rect.center(), 1000.0), screen: &|v| camera.project(rect.center(), v) };
+            self.start_drag_3d(prj, ei, &seen, hit, origin);
+        }
+        let hanging = matches!(self.tool, Tool::PlaceDevice(_)) && !self.look_only && !self.whole_site() && !prj.layout.enclosures[ei].is_room();
         // The keys of a control point selected or of a tool go first.
         let marker = self.marker_selected(prj, an).is_some();
         let keys = (self.keys_active || resp.hovered()) && !ui.ctx().egui_wants_keyboard_input();
@@ -219,7 +232,11 @@ impl PanelUi {
                 self.control_drag = Some(ControlDrag { key, index: h.index, at: h.at, from: h.at, view: Some((v, z)), point: None });
             }
         }
-        let drag = if gesture.touch || self.control_drag.is_some() || self.plane_drag.is_some() { None } else { gestures.drag_of(&[MouseAction::Pan3d, MouseAction::Orbit3d], &resp, mods) };
+        if gesture.touch && !self.look_only {
+            // Fingers navigating end a move of the first one: nothing is moved.
+            self.drag_3d = None;
+        }
+        let drag = if gesture.touch || self.drag_3d.is_some() || self.control_drag.is_some() || self.plane_drag.is_some() { None } else { gestures.drag_of(&[MouseAction::Pan3d, MouseAction::Orbit3d], &resp, mods) };
         match drag {
             Some(MouseAction::Pan3d) => nav3d::pan(cam, resp.drag_delta(), f),
             Some(_) => nav3d::orbit(cam, self.prefs_3d.orbit_drag(resp.drag_delta())),
@@ -234,6 +251,8 @@ impl PanelUi {
             let sc = crate::shortcuts::get(ui.ctx());
             let ((dir, fast), home, del) = ui.input(|i| (nav3d::held(i, &sc, gestures.modifier(Role::Faster3d)), sc.cmd_pressed(i, Cmd::FitPage), sc.cmd_pressed(i, Cmd::Delete)));
             delete = del && !taken;
+            // The key of the next handle does not move the eye, nor any while an item is dragged.
+            let dir = if self.drag_3d.is_some() || hanging && ui.input(|i| sc.action_down(i, crate::shortcuts::Action::NextHandle, i.modifiers)) { [0.0; 4] } else { dir };
             let dir = if marker { nav3d::without_arrows(&ui.input(|i| i.clone()), dir) } else { dir };
             if dir.iter().any(|d| *d != 0.0) {
                 nav3d::keys(cam, dir, fast, dt, &surface);
@@ -409,6 +428,20 @@ impl PanelUi {
                 }
             }
         }
+        // The selected item dragged, or the device to place hanging on the pointer.
+        let mut aim = None;
+        if let Some(pose) = pose {
+            let seen = Seen3d { pose, eye, f, forward: fwd, through: &|q| camera.unproject(q - rect.center(), 1000.0), screen: &project_view };
+            // Not in the view of an assistant beside the one the item is dragged in.
+            if self.drag_3d.is_some() && !self.look_only {
+                aim = self.drag_in_3d(ui, &resp, &painter, prj, an, ei, &seen);
+            } else if hanging {
+                aim = self.place_in_3d(ui, &resp, &painter, prj, ei, &seen, picking);
+                if picking {
+                    return;
+                }
+            }
+        }
         // An accessory dragged from the parts management: where it fits.
         if let Some(pose) = shown.iter().find(|s| s.0 == ei).map(|s| s.1) {
             self.accessory_drop_3d(ui, &resp, prj, ei, &pose, &project_view);
@@ -564,7 +597,7 @@ impl PanelUi {
                 self.pick_plane_3d(prj, ei, cab, under(ptr));
             }
         }
-        let help = if self.hand_tool() { self.hand_help(an) } else { self.help_3d(ui, &resp, placing.is_some()) };
+        let help = if self.hand_tool() { self.hand_help(an) } else { self.help_3d(ui, &resp, placing.is_some(), hanging) };
         if (self.hand_tool() || self.hand_marker()) && (resp.hovered() || self.keys_active) && ui.input(|i| i.key_pressed(egui::Key::Escape)) && !egui::Popup::is_any_open(ui.ctx()) {
             self.stop_hand();
         }
@@ -583,11 +616,14 @@ impl PanelUi {
             } else {
                 format!("{}  {:.0} × {:.0} × {:.0} mm", e.name, e.width, e.height, e.depth)
             };
+            if let Some(aim) = aim {
+                self.status = aim;
+            }
         }
     }
 
     /// The help line of the 3D view; Esc stops placing a part or a mounting plane.
-    fn help_3d(&mut self, ui: &egui::Ui, resp: &egui::Response, placing: bool) -> &'static str {
+    fn help_3d(&mut self, ui: &egui::Ui, resp: &egui::Response, placing: bool, hanging: bool) -> &'static str {
         if matches!(self.tool, Tool::Plane(_)) {
             if resp.hovered() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                 self.set_tool(Tool::Select);
@@ -597,6 +633,16 @@ impl PanelUi {
         }
         if self.selected_plane.is_some() {
             return tr("Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect");
+        }
+        if hanging {
+            if (resp.hovered() || self.keys_active) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                self.set_tool(Tool::Select);
+                self.status.clear();
+            }
+            return tr("Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom");
+        }
+        if !placing && !self.selection.is_empty() && !self.look_only {
+            return tr("Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer");
         }
         if !placing {
             return tr("Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select");
@@ -910,7 +956,7 @@ pub(super) struct Target {
 
 /// Part `it` of enclosure `k` (shown at `pose`) drawn see-through on top: its model, or
 /// its box where its part has none.
-fn draw_ghost(painter: &egui::Painter, prj: &Project, k: usize, it: &panel::PanelItem, pose: &SitePose, project_view: &dyn Fn(V3) -> Option<(Pos2, f32)>) {
+pub(super) fn draw_ghost(painter: &egui::Painter, prj: &Project, k: usize, it: &panel::PanelItem, pose: &SitePose, project_view: &dyn Fn(V3) -> Option<(Pos2, f32)>) {
     let e = &prj.layout.enclosures[k];
     let model = openecraft_core::installation::find_part(prj, &it.part).and_then(|p| p.model_3d.clone());
     let tris = match model {

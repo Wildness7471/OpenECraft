@@ -257,3 +257,47 @@ fn the_assistants_mark_what_is_clicked_without_the_app_and_give_back_refusals() 
     .drop_without_applying_deltas();
     assert!(hidden && wiring.details_hidden && mounting.details_hidden);
 }
+
+/// A device dragged onto the end of a rail in the front view: the place and the pair are one undo step.
+#[test]
+fn a_drag_onto_a_mounting_point_is_one_step() {
+    use openecraft_core::panel::{pairs, Enclosure, ItemKind, PanelItem};
+    let (ctx, mut app) = app();
+    let mut prj = openecraft_core::model::Project::default();
+    let rail = PanelItem { id: 101, kind: ItemKind::Rail, x: 100.0, y: 200.0, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
+    let device = PanelItem { id: 102, kind: ItemKind::Device, tag: "-K1".into(), x: 300.0, y: 500.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { id: 109, name: "+C1".into(), width: 700.0, height: 900.0, depth: 300.0, items: vec![rail, device], ..Default::default() });
+    app.replace_project(prj, None);
+    app.panel_ui.view = crate::panel_ui::View::Front;
+    // A frame of the view, then the commit after it as the window does.
+    let frame = |app: &mut App, events: Vec<egui::Event>| {
+        draw(&ctx, app, events, |app, ui| layout_view_pane(&mut app.session, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui));
+        app.session.commit(!app.panel_ui.busy());
+    };
+    for _ in 0..3 {
+        frame(&mut app, Vec::new());
+    }
+    // Where the plate is on the screen, from the coordinates the status bar tells.
+    let probe = egui::pos2(500.0, 500.0);
+    frame(&mut app, vec![egui::Event::PointerMoved(probe)]);
+    let numbers: Vec<f32> = app.panel_ui.status.split_whitespace().filter_map(|w| w.parse().ok()).collect();
+    let zoom = app.panel_ui.zoom_percent().unwrap() / 100.0 * crate::editor::ZOOM_ACTUAL;
+    let screen = |x: f32, y: f32| probe + egui::vec2(x - numbers[0], y - numbers[1]) * zoom;
+    let (before, rev) = (project(&app.session), app.session.history.rev);
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let (from, to) = (screen(320.0, 545.0), screen(122.0, 218.0));
+    frame(&mut app, vec![egui::Event::PointerMoved(from)]);
+    frame(&mut app, vec![button(from, true)]);
+    frame(&mut app, vec![egui::Event::PointerMoved(from + (to - from) / 2.0)]);
+    frame(&mut app, vec![egui::Event::PointerMoved(to)]);
+    frame(&mut app, vec![button(to, false)]);
+    frame(&mut app, Vec::new());
+    let item = app.session.prj.layout.enclosures[0].item(102).unwrap().clone();
+    assert_eq!((item.mounted_on, item.pair.handle.as_str(), item.pair.receiver.as_str(), item.x), (101, pairs::START, pairs::START, 100.0));
+    assert_eq!(app.session.history.rev, rev + 1, "one undo step");
+    let after = project(&app.session);
+    app.session.undo();
+    assert_eq!(project(&app.session), before);
+    app.session.redo();
+    assert_eq!(project(&app.session), after);
+}

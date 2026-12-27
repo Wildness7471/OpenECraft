@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	En annan flik i webbläsaren håller
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Ytterligare en variant av ett befintligt makro med det här namnet (t.ex. B), väljs vid infogning
 Answer the open question first, then drop the project again	Besvara den öppna frågan först och släpp sedan projektet igen
 Any project file: its settings, forms, structure, potentials and pages start the new project	Valfri projektfil: dess inställningar, formulär, struktur, potentialer och sidor blir början på det nya projektet
+Anywhere along the rail	Var som helst på skenan
 Appearance	Utseende
 Append to the open symbol	Lägg till i den öppna symbolen
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gäller alla ledningar i den här förbindelsen; automatisk numrering behåller manuella nummer
@@ -361,8 +362,10 @@ Border distance (mm)	Kantavstånd (mm)
 Both sides are open: the wires need no cutout	Båda sidorna är öppna: ledningarna behöver inget urtag
 Bottom edges	Underkanter
 Bottom left	Nedre vänster
+Bottom left corner	Nedre vänstra hörnet
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Kapslingens underkant (utan sockel) över golvet; höjderna kontrolleras när den är känd eller när kapslingen står på en sockel
 Bottom right	Nedre höger
+Bottom right corner	Nedre högra hörnet
 Boundary	Gräns
 Boxes	Dosor
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Brytförmåga mot kortslutningsströmmen vid varje skyddsdon i nätet, frånkoppling vid den lägsta felströmmen i slutet av dess krets, kablarnas kortslutningshållfasthet och selektivitet mot skyddsdonet före.
@@ -503,6 +506,7 @@ Click in a room to place {}	Klicka i ett rum för att placera {}
 Click in the panel layout: a single item of an assembly	Klick i skåplayouten: en enskild del av en sammansättning
 Click into the page to place the image	Klicka på sidan för att placera bilden
 Click into the page to place {}	Klicka på sidan för att placera {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Klicka på en yta i skåpet: placera apparaten · A: nästa greppunkt · Esc: avsluta · dra: rotera · hjul: zooma
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Klicka på en sida för att rita funktionen en gång till, t.ex. på en enlinje- eller översiktssida · {} rotera · {} spegla · Esc eller högerklick avbryter
 Click on a roof of building {}	Klicka på ett tak på byggnad {}
 Click on a wall	Klicka på en vägg
@@ -914,6 +918,7 @@ Drag the contact image of the selected symbol to place it.	Dra kontaktavbildning
 Drag the name or the cross reference of the selected point to place it.	Dra namnet eller korsreferensen för den markerade punkten för att placera den.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Dra i kvadraten: flytta monteringsplanet · greppet framför: avståndet · greppen på kanterna: storleken · Del: ta bort · klick bredvid: avmarkera
 Drag the tag of the selected symbol to place it.	Dra beteckningen för den markerade symbolen för att placera den.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Dra markeringen: flytta den på sin yta · A: nästa greppunkt · dra någon annanstans: rotera · dra med höger-/mittknappen eller Skift: panorera · hjul: zooma vid pekaren
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Dra: rotera · dra med höger-/mittknappen eller Skift: panorera · hjul: zooma vid pekaren · dubbelklick: titta dit · W A S D / pilar, Q E: förflytta · klick: markera
 Draw	Rita
 Draw a line across the wires that are cores of this cable	Rita en linje tvärs över de ledningar som är ledare i den här kabeln
@@ -943,6 +948,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Ritar plintraden med dess plintar och byglar, kablarna med deras ledare, eller kopparskenorna för verkstaden, i stället för en tabell; formulärets kolumner används inte
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Ritar symbolen större eller mindre; dess texter behåller sin storlek och anslutna ledningar följer med
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Ritar svagt det som avstängda alternativ behåller på sidorna, annars är det dolt; det skrivs aldrig ut
+Drill hole {}	Borrhål {}
 Drilling list (CSV)	Borrlista (CSV)
 Drilling list of this face (CSV)	Borrlista för den här ytan (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Borrmönster för den visade sidan som DXF, DWG eller CSV
@@ -1243,6 +1249,8 @@ Group the devices by their type (%, the type number of their part)	Gruppera appa
 Groups shown	Visade grupper
 HEATER=yes	VÄRMARE=ja
 Half down	Halvt nere
+Handle	Greppunkt
+Handle: {} · {}: next handle	Greppunkt: {} · {}: nästa greppunkt
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hårdvarukonfiguration och PLC-variabler för TIA Portal och andra PLC-verktyg
 Harness {} cannot be told from another one by its tag: rename it	Kabelstammen {} går inte att skilja från en annan på sin beteckning: byt namn på den
 Harness {} has blanks around its tag: remove them	Kabelstammen {} har blanksteg runt sin beteckning: ta bort dem
@@ -1465,7 +1473,7 @@ Keyboard cursor to the next point on the right	Tangentbordsmarkören till nästa
 Keyboard shortcuts	Kortkommandon
 Keyboard shortcuts…	Kortkommandon…
 Keys and gestures	Tangenter och gester
-Keys of the 3D view	Tangenter i 3D-vyn
+Keys of the panel layout	Tangenter i skåplayouten
 Keywords: {}	Nyckelord: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad-kretskort importerat som apparat {} på sida {}: {} anslutningspunkter
 KiCad import failed: {}	KiCad-importen misslyckades: {}
@@ -1504,6 +1512,7 @@ Left / top edge	Vänster / övre kant
 Left button	Vänster knapp
 Left edges	Vänsterkanter
 Left leaf	Vänster blad
+Left or top end	Vänster eller övre ände
 Left out when it is empty in every row	Utelämnas när den är tom i varje rad
 Legend plates (door devices)	Märkskyltar (dörrapparater)
 Length from the node to the device	Längd från noden till apparaten
@@ -1642,6 +1651,10 @@ Middle band	Mittband
 Middle button	Mittenknapp
 Middle of the PV array in the floor plan of the building	Mitten av solcellsfältet i byggnadens planritning
 Middle of the PV array in the plant	Mitten av solcellsfältet i anläggningen
+Middle of the bottom edge	Mitten av nederkanten
+Middle of the left edge	Mitten av vänsterkanten
+Middle of the right edge	Mitten av högerkanten
+Middle of the top edge	Mitten av överkanten
 Millimetres of the drawing per millimetre of the page	Millimeter av ritningen per millimeter av sidan
 Min. bend radius	Min. böjradie
 Minimize	Minimera
@@ -1667,6 +1680,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Monte
 Mounting height: {}	Monteringshöjd: {}
 Mounting planes	Monteringsplan
 Mounting plate: {} holes, {} cutouts	Monteringsplåt: {} hål, {} urtag
+Mounting point	Monteringspunkt
 Mounting system	Monteringssystem
 Mouse	Mus
 Move	Flytta
@@ -1791,6 +1805,7 @@ New zone	Ny zon
 New, empty placement scheme	Nytt, tomt placeringsschema
 Newer version: {}	Nyare version: {}
 Next free contact numbers on this device	Nästa lediga kontaktnummer på den här apparaten
+Next handle of the layout item being moved or placed	Nästa greppunkt för layoutelementet som flyttas eller placeras
 Next item	Nästa objekt
 Next open pane	Nästa öppna panel
 Next page tab	Nästa sidflik
@@ -2319,6 +2334,9 @@ Quick guide	Snabbguide
 Quit	Avsluta
 R/X of the supply	Matningens R/X
 Radius	Radie
+Rail clip, left or top edge	Skenfäste, vänster eller övre kant
+Rail clip, middle	Skenfäste, mitten
+Rail clip, right or bottom edge	Skenfäste, höger eller nedre kant
 Rail raised on standoffs above the plate (devices on it move up)	Skena upphöjd på distanser ovanför plåten (apparater på den flyttas upp)
 Rails, ducts and busbars shorter than this are hard to cut	Skenor, kanaler och samlingsskenor som är kortare än så är svåra att kapa
 Raised	Uppdragen
@@ -2501,6 +2519,7 @@ Right button	Höger knapp
 Right click for more	Högerklicka för mer
 Right edges	Högerkanter
 Right neighbour	Granne till höger
+Right or bottom end	Höger eller nedre ände
 Right-click the route to add a control point, then drag it	Högerklicka på dragningen för att lägga till en stödpunkt och dra den sedan
 Rights	Behörigheter
 Risers	Sättsteg
@@ -3079,6 +3098,7 @@ The input reads its connection again, the output follows the program	Ingången l
 The installation file {} could not be read and switches nothing	Installationsfilen {} kunde inte läsas och ändrar ingenting
 The installation file {} has a value of update_check OpenECraft does not know: {}	Installationsfilen {} har ett värde för update_check som OpenECraft inte känner till: {}
 The installation file {} has settings OpenECraft does not know: {}	Installationsfilen {} har inställningar som OpenECraft inte känner till: {}
+The item or its support was changed: choose the point again to put the item back on it	Elementet eller dess bärare har ändrats: välj punkten igen för att sätta tillbaka elementet på den
 The items are selected and moved together	Objekten markeras och flyttas tillsammans
 The items selected on the page go along with the request	Objekten som är markerade på sidan följer med förfrågan
 The key {} cannot be written in a format.	Nyckeln {} kan inte skrivas i ett format.
@@ -3159,6 +3179,8 @@ The plugin of wiring is switched off	Inkopplingens plugin är avstängt
 The plugin {} is switched off	Tillägget {} är avstängt
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	De plugins som behållits från tidigare sessioner kunde inte läsas. De lämnas som de är; plugins som läses in från en fil nu gäller bara för den här sessionen.
 The plugins of the last session are still being read. Try again in a moment.	Plugins från senaste sessionen läses fortfarande. Försök igen om en stund.
+The point the handle is on; choosing one moves the item there	Punkten som greppunkten ligger på; ett val flyttar elementet dit
+The point the item is held by when it is moved or mounted	Punkten som elementet hålls i när det flyttas eller monteras
 The point's coordinates in the coordinate reference system	Punktens koordinater i referenssystemet
 The post; its accessories are the table beams, rails and clamps	Stolpen; dess tillbehör är bordsbalkar, skenor och klämmor
 The pre-planning plugin is switched off	Förplaneringspluginet är avstängt
@@ -3306,7 +3328,9 @@ Too bright	För ljust
 Too dark	För mörkt
 Top edges	Överkanter
 Top left	Övre vänster
+Top left corner	Övre vänstra hörnet
 Top right	Övre höger
+Top right corner	Övre högra hörnet
 Total row	Summarad
 Total selectivity	Total selektivitet
 Touch screen	Pekskärm
@@ -3631,6 +3655,7 @@ not in the P&ID	inte i P&ID
 not in the library	inte i biblioteket
 not in the schematic	inte i schemat
 not numbered	inte numrerad
+not on it any more	ligger inte längre på den
 not translated into {}	inte översatt till {}
 only here: taking over removes it	bara här: överföring tar bort det
 only there: taking over adds it	bara där: överföring lägger till det
@@ -3852,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} på frisläppta eller genererade sidor eller på sidor som andra användare har låst förblir oförändrade
 {} on released pages were left as they are	{} på frisläppta sidor lämnades oförändrade
 {} on {}	{} på {}
+{} on {}: {}	{} på {}: {}
 {} options switched	{} alternativ växlade
 {} pages copied to {}	{} sidor kopierade till {}
 {} pages copied to {}, with 1 definition it lacked	{} sidor kopierade till {}, med 1 definition som saknades

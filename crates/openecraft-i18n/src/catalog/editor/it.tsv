@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	Un'altra scheda del browser tiene oc
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Un'altra variante di una macro esistente con questo nome (ad es. B), selezionabile durante l'inserimento
 Answer the open question first, then drop the project again	Rispondere prima alla domanda aperta, poi rilasciare di nuovo il progetto
 Any project file: its settings, forms, structure, potentials and pages start the new project	Qualsiasi file di progetto: le sue impostazioni, moduli, struttura, potenziali e pagine costituiscono l'inizio del nuovo progetto
+Anywhere along the rail	In qualsiasi posizione della guida
 Appearance	Aspetto
 Append to the open symbol	Aggiungi al simbolo aperto
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Si applica a tutti i conduttori di questo collegamento; la numerazione automatica mantiene i numeri manuali
@@ -361,8 +362,10 @@ Border distance (mm)	Distanza dal bordo (mm)
 Both sides are open: the wires need no cutout	Entrambi i lati sono aperti: i conduttori non richiedono aperture
 Bottom edges	Bordi inferiori
 Bottom left	In basso a sinistra
+Bottom left corner	Angolo inferiore sinistro
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Bordo inferiore dell'armadio (senza zoccolo) dal pavimento; le altezze vengono verificate se è noto o se l'armadio poggia su uno zoccolo
 Bottom right	In basso a destra
+Bottom right corner	Angolo inferiore destro
 Boundary	Confine
 Boxes	Scatole
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Potere di interruzione rispetto alla corrente di cortocircuito di ogni dispositivo di protezione della rete, interruzione alla corrente di guasto minima alla fine del suo circuito, tenuta al cortocircuito dei cavi e selettività con il dispositivo a monte.
@@ -503,6 +506,7 @@ Click in a room to place {}	Fare clic in un locale per posizionare {}
 Click in the panel layout: a single item of an assembly	Clic nel layout del quadro: un singolo elemento di un gruppo
 Click into the page to place the image	Fai clic nella pagina per posizionare l'immagine
 Click into the page to place {}	Fai clic nella pagina per posizionare {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Fare clic su una faccia del quadro: posiziona il dispositivo · A: punto di presa successivo · Esc: termina · trascina: orbita · rotellina: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Fai clic su una pagina per disegnare ancora una volta la funzione, ad es. su una pagina unifilare o di panoramica · {} ruota · {} specchia · Esc o clic destro per annullare
 Click on a roof of building {}	Fare clic su un tetto dell'edificio {}
 Click on a wall	Fare clic su una parete
@@ -914,6 +918,7 @@ Drag the contact image of the selected symbol to place it.	Trascina l'immagine d
 Drag the name or the cross reference of the selected point to place it.	Trascina il nome o il riferimento incrociato del punto selezionato per posizionarlo.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Trascina il quadrato: sposta il piano di montaggio · la maniglia davanti: la distanza · le maniglie sui bordi: la dimensione · Del: rimuovi · clic altrove: deseleziona
 Drag the tag of the selected symbol to place it.	Trascina la sigla del simbolo selezionato per posizionarla.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Trascina la selezione: spostala sulla sua faccia · A: punto di presa successivo · trascina altrove: orbita · trascinamento destro/centrale o Maiusc: sposta vista · rotellina: zoom sul puntatore
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Trascina: orbita · trascinamento destro/centrale o Maiusc: sposta vista · rotellina: zoom sul puntatore · doppio clic: guarda lì · W A S D / frecce, Q E: muoviti · clic: seleziona
 Draw	Disegna
 Draw a line across the wires that are cores of this cable	Traccia una linea attraverso i conduttori che sono anime di questo cavo
@@ -943,6 +948,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Disegna la morsettiera con i morsetti e i ponticelli, i cavi con le loro anime, o le barre di rame per l'officina, invece di una tabella; le colonne del modulo non vengono utilizzate
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Disegna il simbolo più grande o più piccolo; i suoi testi mantengono la dimensione e i conduttori collegati lo seguono
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Disegna in modo tenue ciò che le opzioni disattivate conservano sulle pagine, altrimenti è nascosto; non viene mai stampato
+Drill hole {}	Foro {}
 Drilling list (CSV)	Elenco forature (CSV)
 Drilling list of this face (CSV)	Lista fori di questa faccia (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Schema di foratura della faccia mostrata come DXF, DWG o CSV
@@ -1243,6 +1249,8 @@ Group the devices by their type (%, the type number of their part)	Raggruppa i d
 Groups shown	Gruppi mostrati
 HEATER=yes	RISCALDAMENTO=sì
 Half down	A metà abbassata
+Handle	Punto di presa
+Handle: {} · {}: next handle	Punto di presa: {} · {}: punto successivo
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Configurazione hardware e variabili PLC per TIA Portal e altri strumenti PLC
 Harness {} cannot be told from another one by its tag: rename it	Il cablaggio {} non si distingue da un altro per la sua sigla: rinominalo
 Harness {} has blanks around its tag: remove them	Il cablaggio {} ha spazi intorno alla sigla: rimuoverli
@@ -1465,7 +1473,7 @@ Keyboard cursor to the next point on the right	Cursore da tastiera al punto succ
 Keyboard shortcuts	Tasti di scelta rapida
 Keyboard shortcuts…	Tasti di scelta rapida…
 Keys and gestures	Tasti e gesti
-Keys of the 3D view	Tasti della vista 3D
+Keys of the panel layout	Tasti del layout del quadro
 Keywords: {}	Parole chiave: {}
 KiCad board imported as device {} on page {}: {} connection points	Scheda KiCad importata come dispositivo {} nella pagina {}: {} punti di connessione
 KiCad import failed: {}	Importazione KiCad non riuscita: {}
@@ -1504,6 +1512,7 @@ Left / top edge	Bordo sinistro / superiore
 Left button	Tasto sinistro
 Left edges	Bordi sinistri
 Left leaf	Anta sinistra
+Left or top end	Estremità sinistra o superiore
 Left out when it is empty in every row	Omessa quando è vuota in ogni riga
 Legend plates (door devices)	Targhette di identificazione (dispositivi sulla porta)
 Length from the node to the device	Lunghezza dal nodo al dispositivo
@@ -1642,6 +1651,10 @@ Middle band	Fascia centrale
 Middle button	Tasto centrale
 Middle of the PV array in the floor plan of the building	Centro del campo fotovoltaico nella pianta dell'edificio
 Middle of the PV array in the plant	Centro del campo FV nell'impianto
+Middle of the bottom edge	Centro del bordo inferiore
+Middle of the left edge	Centro del bordo sinistro
+Middle of the right edge	Centro del bordo destro
+Middle of the top edge	Centro del bordo superiore
 Millimetres of the drawing per millimetre of the page	Millimetri del disegno per millimetro della pagina
 Min. bend radius	Raggio di curvatura min.
 Minimize	Riduci a icona
@@ -1667,6 +1680,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Dista
 Mounting height: {}	Altezza di montaggio: {}
 Mounting planes	Piani di montaggio
 Mounting plate: {} holes, {} cutouts	Piastra di montaggio: {} fori, {} aperture
+Mounting point	Punto di montaggio
 Mounting system	Sistema di montaggio
 Mouse	Mouse
 Move	Sposta
@@ -1791,6 +1805,7 @@ New zone	Nuova zona
 New, empty placement scheme	Nuovo schema di posizionamento vuoto
 Newer version: {}	Versione più recente: {}
 Next free contact numbers on this device	Prossimi numeri di contatto liberi su questo dispositivo
+Next handle of the layout item being moved or placed	Punto di presa successivo dell'elemento del layout spostato o posizionato
 Next item	Elemento successivo
 Next open pane	Riquadro aperto successivo
 Next page tab	Scheda pagina successiva
@@ -2319,6 +2334,9 @@ Quick guide	Guida rapida
 Quit	Esci
 R/X of the supply	R/X dell'alimentazione
 Radius	Raggio
+Rail clip, left or top edge	Aggancio per guida, bordo sinistro o superiore
+Rail clip, middle	Aggancio per guida, centro
+Rail clip, right or bottom edge	Aggancio per guida, bordo destro o inferiore
 Rail raised on standoffs above the plate (devices on it move up)	Guida rialzata su distanziali sopra la piastra (i dispositivi montati su di essa salgono)
 Rails, ducts and busbars shorter than this are hard to cut	Guide, canaline e sbarre più corte di questo sono difficili da tagliare
 Raised	Alzata
@@ -2501,6 +2519,7 @@ Right button	Tasto destro
 Right click for more	Clic destro per altre opzioni
 Right edges	Bordi destri
 Right neighbour	Vicino a destra
+Right or bottom end	Estremità destra o inferiore
 Right-click the route to add a control point, then drag it	Fare clic con il tasto destro sul percorso per aggiungere un punto di passaggio, poi trascinarlo
 Rights	Diritti
 Risers	Alzate
@@ -3079,6 +3098,7 @@ The input reads its connection again, the output follows the program	L'ingresso 
 The installation file {} could not be read and switches nothing	Il file di installazione {} non è stato letto e non cambia nulla
 The installation file {} has a value of update_check OpenECraft does not know: {}	Il file di installazione {} ha un valore di update_check che OpenECraft non conosce: {}
 The installation file {} has settings OpenECraft does not know: {}	Il file di installazione {} contiene impostazioni che OpenECraft non conosce: {}
+The item or its support was changed: choose the point again to put the item back on it	L'elemento o il suo supporto è stato modificato: scegliere di nuovo il punto per rimettervi l'elemento
 The items are selected and moved together	Gli elementi vengono selezionati e spostati insieme
 The items selected on the page go along with the request	Gli elementi selezionati nella pagina accompagnano la richiesta
 The key {} cannot be written in a format.	La chiave {} non può essere scritta in un formato.
@@ -3159,6 +3179,8 @@ The plugin of wiring is switched off	Il plugin della cablatura è disattivato
 The plugin {} is switched off	Il plugin {} è disattivato
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Impossibile leggere i plugin conservati dalle sessioni precedenti. Restano come sono; i plugin caricati ora da un file valgono solo per questa sessione.
 The plugins of the last session are still being read. Try again in a moment.	I plugin dell'ultima sessione sono ancora in lettura. Riprova tra un momento.
+The point the handle is on; choosing one moves the item there	Il punto su cui si trova il punto di presa; sceglierne uno sposta lì l'elemento
+The point the item is held by when it is moved or mounted	Il punto per cui l'elemento è tenuto quando viene spostato o montato
 The point's coordinates in the coordinate reference system	Le coordinate del punto nel sistema di riferimento delle coordinate
 The post; its accessories are the table beams, rails and clamps	Il palo; i suoi accessori sono le travi del tavolo, le guide e i morsetti
 The pre-planning plugin is switched off	Il plugin di preprogettazione è disattivato
@@ -3306,7 +3328,9 @@ Too bright	Troppo luminoso
 Too dark	Troppo buio
 Top edges	Bordi superiori
 Top left	In alto a sinistra
+Top left corner	Angolo superiore sinistro
 Top right	In alto a destra
+Top right corner	Angolo superiore destro
 Total row	Riga di totale
 Total selectivity	Selettività totale
 Touch screen	Touch screen
@@ -3631,6 +3655,7 @@ not in the P&ID	non nel P&ID
 not in the library	non nella libreria
 not in the schematic	non nello schema
 not numbered	non numerato
+not on it any more	non è più su di esso
 not translated into {}	non tradotto in {}
 only here: taking over removes it	solo qui: l'acquisizione lo rimuove
 only there: taking over adds it	solo lì: l'acquisizione lo aggiunge
@@ -3852,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} su pagine rilasciate o generate o su pagine bloccate da altri utenti restano invariati
 {} on released pages were left as they are	{} su pagine rilasciate sono stati lasciati invariati
 {} on {}	{} su {}
+{} on {}: {}	{} su {}: {}
 {} options switched	{} opzioni commutate
 {} pages copied to {}	{} pagine copiate in {}
 {} pages copied to {}, with 1 definition it lacked	{} pagine copiate in {}, con 1 definizione che gli mancava

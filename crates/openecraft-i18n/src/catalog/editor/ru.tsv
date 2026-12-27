@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	Папка занята другой
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Ещё один вариант существующего макроса с этим именем (например, B), выбирается при вставке
 Answer the open question first, then drop the project again	Сначала ответьте на открытый вопрос, затем снова перетащите проект
 Any project file: its settings, forms, structure, potentials and pages start the new project	Любой файл проекта: его настройки, формы, структура, потенциалы и листы становятся основой нового проекта
+Anywhere along the rail	Любое место рейки
 Appearance	Оформление
 Append to the open symbol	Добавить к открытому символу
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Применяется ко всем проводам этого соединения; автоматическая нумерация сохраняет ручные номера
@@ -361,8 +362,10 @@ Border distance (mm)	Отступ рамки (мм)
 Both sides are open: the wires need no cutout	Обе стороны открыты: проводам не нужен вырез
 Bottom edges	По нижнему краю
 Bottom left	Слева снизу
+Bottom left corner	Левый нижний угол
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Нижний край корпуса (без цоколя) над полом; высоты проверяются, если он известен или корпус стоит на цоколе
 Bottom right	Справа снизу
+Bottom right corner	Правый нижний угол
 Boundary	Граница
 Boxes	Коробки
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Отключающая способность по отношению к току короткого замыкания на каждом защитном устройстве сети, отключение при наименьшем токе замыкания в конце его цепи, стойкость кабелей к короткому замыканию и селективность с вышестоящим устройством.
@@ -503,6 +506,7 @@ Click in a room to place {}	Щёлкните в помещении, чтобы �
 Click in the panel layout: a single item of an assembly	Щелчок в компоновке шкафа: отдельный элемент сборки
 Click into the page to place the image	Щёлкните на листе, чтобы разместить изображение
 Click into the page to place {}	Щёлкните на листе, чтобы разместить {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Щёлкните по поверхности шкафа: разместить устройство · A: следующая точка захвата · Esc: завершить · перетаскивание: вращение · колесо: масштаб
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Щёлкните на листе, чтобы начертить функцию ещё раз, например на однолинейном или обзорном листе · {} повернуть · {} отразить · Esc или правый щелчок отменяет
 Click on a roof of building {}	Щёлкните по крыше здания {}
 Click on a wall	Щёлкните по стене
@@ -913,6 +917,7 @@ Drag the contact image of the selected symbol to place it.	Перетащите 
 Drag the name or the cross reference of the selected point to place it.	Перетащите имя или перекрёстную ссылку выбранной точки, чтобы разместить их.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Перетаскивание квадрата: перемещение монтажной плоскости · маркер перед ней: расстояние · маркеры на краях: размер · Del: удалить · щелчок в стороне: снять выбор
 Drag the tag of the selected symbol to place it.	Перетащите обозначение выбранного символа, чтобы разместить его.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Перетаскивание выбранного: перемещение по его поверхности · A: следующая точка захвата · перетаскивание в другом месте: вращение · правой/средней кнопкой или с Shift: сдвиг · колесо: масштаб у указателя
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Перетаскивание: вращение · перетаскивание правой/средней кнопкой или с Shift: сдвиг · колесо: масштаб у указателя · двойной щелчок: посмотреть туда · W A S D / стрелки, Q E: движение · щелчок: выбор
 Draw	Рисовать
 Draw a line across the wires that are cores of this cable	Проведите линию через провода, которые являются жилами этого кабеля
@@ -942,6 +947,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Рисует клеммную колодку с клеммами и перемычками, кабели с их жилами или медные шины для цеха вместо таблицы; столбцы формы не используются
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Рисует символ крупнее или мельче; его тексты сохраняют размер, подключенные провода следуют за ним
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Бледно рисует то, что отключённые опции хранят на листах, иначе оно скрыто; никогда не печатается
+Drill hole {}	Отверстие {}
 Drilling list (CSV)	Список отверстий (CSV)
 Drilling list of this face (CSV)	Список сверления этой поверхности (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Схема сверления показанной стороны в DXF, DWG или CSV
@@ -1242,6 +1248,8 @@ Group the devices by their type (%, the type number of their part)	Группи�
 Groups shown	Показанные группы
 HEATER=yes	НАГРЕВАТЕЛЬ=да
 Half down	Наполовину вниз
+Handle	Точка захвата
+Handle: {} · {}: next handle	Точка захвата: {} · {}: следующая точка
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Аппаратная конфигурация и теги ПЛК для TIA Portal и других средств ПЛК
 Harness {} cannot be told from another one by its tag: rename it	Жгут {} нельзя отличить от другого по обозначению: переименуйте его
 Harness {} has blanks around its tag: remove them	Вокруг обозначения жгута {} есть пробелы: удалите их
@@ -1464,7 +1472,7 @@ Keyboard cursor to the next point on the right	Клавиатурный курс
 Keyboard shortcuts	Сочетания клавиш
 Keyboard shortcuts…	Сочетания клавиш…
 Keys and gestures	Клавиши и жесты
-Keys of the 3D view	Клавиши 3D-вида
+Keys of the panel layout	Клавиши компоновки шкафа
 Keywords: {}	Ключевые слова: {}
 KiCad board imported as device {} on page {}: {} connection points	Плата KiCad импортирована как устройство {} на листе {}: точек подключения: {}
 KiCad import failed: {}	Ошибка импорта KiCad: {}
@@ -1503,6 +1511,7 @@ Left / top edge	Левый / верхний край
 Left button	Левая кнопка
 Left edges	По левому краю
 Left leaf	Левая створка
+Left or top end	Левый или верхний конец
 Left out when it is empty in every row	Опускается, если пуст во всех строках
 Legend plates (door devices)	Шильдики (устройства на двери)
 Length from the node to the device	Длина от узла до устройства
@@ -1641,6 +1650,10 @@ Middle band	Средняя полоса
 Middle button	Средняя кнопка
 Middle of the PV array in the floor plan of the building	Середина фотоэлектрического поля на плане здания
 Middle of the PV array in the plant	Середина фотоэлектрического поля в установке
+Middle of the bottom edge	Середина нижнего края
+Middle of the left edge	Середина левого края
+Middle of the right edge	Середина правого края
+Middle of the top edge	Середина верхнего края
 Millimetres of the drawing per millimetre of the page	Миллиметры чертежа на миллиметр страницы
 Min. bend radius	Мин. радиус изгиба
 Minimize	Свернуть
@@ -1666,6 +1679,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Мо�
 Mounting height: {}	Высота монтажа: {}
 Mounting planes	Монтажные плоскости
 Mounting plate: {} holes, {} cutouts	Монтажная панель: отверстий – {}, вырезов – {}
+Mounting point	Точка монтажа
 Mounting system	Монтажная система
 Mouse	Мышь
 Move	Переместить
@@ -1790,6 +1804,7 @@ New zone	Новая зона
 New, empty placement scheme	Новая пустая схема размещения
 Newer version: {}	Более новая версия: {}
 Next free contact numbers on this device	Следующие свободные номера контактов на этом устройстве
+Next handle of the layout item being moved or placed	Следующая точка захвата перемещаемого или размещаемого элемента компоновки
 Next item	Следующий элемент
 Next open pane	Следующая открытая панель
 Next page tab	Следующая вкладка листа
@@ -2318,6 +2333,9 @@ Quick guide	Краткое руководство
 Quit	Выход
 R/X of the supply	R/X питающей сети
 Radius	Радиус
+Rail clip, left or top edge	Реечное крепление, левый или верхний край
+Rail clip, middle	Реечное крепление, середина
+Rail clip, right or bottom edge	Реечное крепление, правый или нижний край
 Rail raised on standoffs above the plate (devices on it move up)	Рейка, поднятая на стойках над панелью (устройства на ней поднимаются вместе с ней)
 Rails, ducts and busbars shorter than this are hard to cut	Рейки, каналы и сборные шины короче этого значения трудно отрезать
 Raised	Подняты
@@ -2500,6 +2518,7 @@ Right button	Правая кнопка
 Right click for more	Щёлкните правой кнопкой для других действий
 Right edges	По правому краю
 Right neighbour	Сосед справа
+Right or bottom end	Правый или нижний конец
 Right-click the route to add a control point, then drag it	Щёлкните трассу правой кнопкой, чтобы добавить опорную точку, затем перетащите её
 Rights	Права
 Risers	Подъёмы
@@ -3078,6 +3097,7 @@ The input reads its connection again, the output follows the program	Вход с
 The installation file {} could not be read and switches nothing	Файл установки {} не удалось прочитать, он ничего не переключает
 The installation file {} has a value of update_check OpenECraft does not know: {}	Файл установки {} содержит значение update_check, которого OpenECraft не знает: {}
 The installation file {} has settings OpenECraft does not know: {}	Файл установки {} содержит настройки, которых OpenECraft не знает: {}
+The item or its support was changed: choose the point again to put the item back on it	Элемент или его опора изменены: выберите точку снова, чтобы вернуть на неё элемент
 The items are selected and moved together	Элементы выделяются и перемещаются вместе
 The items selected on the page go along with the request	Выделенные на листе элементы прилагаются к запросу
 The key {} cannot be written in a format.	Ключ {} нельзя записать в формате.
@@ -3158,6 +3178,8 @@ The plugin of wiring is switched off	Плагин монтажа проводо�
 The plugin {} is switched off	Плагин «{}» отключён
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Не удалось прочитать плагины, сохранённые из прежних сеансов. Они остаются как есть; плагины, загруженные сейчас из файла, действуют только в этом сеансе.
 The plugins of the last session are still being read. Try again in a moment.	Плагины последнего сеанса ещё считываются. Повторите попытку чуть позже.
+The point the handle is on; choosing one moves the item there	Точка, на которой лежит точка захвата; выбор перемещает элемент туда
+The point the item is held by when it is moved or mounted	Точка, за которую элемент держат при перемещении или монтаже
 The point's coordinates in the coordinate reference system	Координаты точки в системе координат
 The post; its accessories are the table beams, rails and clamps	Стойка; её принадлежности — балки стола, рейки и зажимы
 The pre-planning plugin is switched off	Плагин предварительного планирования отключён
@@ -3305,7 +3327,9 @@ Too bright	Слишком ярко
 Too dark	Слишком темно
 Top edges	По верхнему краю
 Top left	Слева сверху
+Top left corner	Левый верхний угол
 Top right	Справа сверху
+Top right corner	Правый верхний угол
 Total row	Строка итога
 Total selectivity	Полная селективность
 Touch screen	Сенсорный экран
@@ -3630,6 +3654,7 @@ not in the P&ID	нет на P&ID
 not in the library	нет в библиотеке
 not in the schematic	нет на схеме
 not numbered	не пронумеровано
+not on it any more	больше не на ней
 not translated into {}	не переведено на {}
 only here: taking over removes it	только здесь: при переносе удаляется
 only there: taking over adds it	только там: при переносе добавляется
@@ -3851,6 +3876,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} на выпущенных или сгенерированных страницах или на страницах, заблокированных другими пользователями, остаются без изменений
 {} on released pages were left as they are	На выпущенных листах оставлено без изменений: {}
 {} on {}	{} на {}
+{} on {}: {}	{} на {}: {}
 {} options switched	Переключено опций: {}
 {} pages copied to {}	Листы ({}) скопированы в {}
 {} pages copied to {}, with 1 definition it lacked	Листы ({}) скопированы в {} вместе с 1 определением, которого там не было

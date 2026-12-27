@@ -252,6 +252,7 @@ Another tab of the browser holds the folder	Složku drží jiná karta prohlíž
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Další varianta existujícího makra s tímto názvem (např. B), volitelná při vkládání
 Answer the open question first, then drop the project again	Nejprve odpovězte na otevřenou otázku, potom projekt přetáhněte znovu
 Any project file: its settings, forms, structure, potentials and pages start the new project	Libovolný projektový soubor: jeho nastavení, formuláře, struktura, potenciály a stránky tvoří základ nového projektu
+Anywhere along the rail	Kdekoli na liště
 Appearance	Vzhled
 Append to the open symbol	Připojit k otevřenému symbolu
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Platí pro všechny vodiče tohoto spojení; automatické číslování zachová ruční čísla
@@ -361,8 +362,10 @@ Border distance (mm)	Vzdálenost okraje (mm)
 Both sides are open: the wires need no cutout	Obě strany jsou otevřené: vodiče nepotřebují výřez
 Bottom edges	Dolní hrany
 Bottom left	Vlevo dole
+Bottom left corner	Levý dolní roh
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	Spodní hrana skříně (bez soklu) nad podlahou; výšky se kontrolují, když je známa nebo skříň stojí na soklu
 Bottom right	Vpravo dole
+Bottom right corner	Pravý dolní roh
 Boundary	Hranice
 Boxes	Krabice
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Vypínací schopnost vůči zkratovému proudu u každého ochranného přístroje sítě, odpojení při nejnižším poruchovém proudu na konci jeho obvodu, zkratová odolnost kabelů a selektivita s předřazeným přístrojem.
@@ -503,6 +506,7 @@ Click in a room to place {}	Klikněte do místnosti pro umístění {}
 Click in the panel layout: a single item of an assembly	Klepnutí v rozvržení rozváděče: jediná položka sestavy
 Click into the page to place the image	Kliknutím do stránky umístíte obrázek
 Click into the page to place {}	Kliknutím do stránky umístíte {}
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Klikněte na plochu rozváděče: umístit přístroj · A: další úchopový bod · Esc: ukončit · tažení: otáčení · kolečko: zoom
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Kliknutím na stránku nakreslíte funkci ještě jednou, např. na jednopólové nebo přehledové stránce · {} otočit · {} zrcadlit · Esc nebo pravé tlačítko zruší
 Click on a roof of building {}	Klikněte na střechu budovy {}
 Click on a wall	Klikněte na stěnu
@@ -914,6 +918,7 @@ Drag the contact image of the selected symbol to place it.	Přetažením zrcadla
 Drag the name or the cross reference of the selected point to place it.	Přetažením názvu nebo křížového odkazu vybraného bodu jej umístíte.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	Tažení čtverce: přesun montážní roviny · úchyt před ní: vzdálenost · úchyty na hranách: velikost · Del: odstranit · klik jinam: zrušit výběr
 Drag the tag of the selected symbol to place it.	Přetažením označení vybraného symbolu jej umístíte.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	Tažení výběru: posun po jeho ploše · A: další úchopový bod · tažení jinde: otáčení · tažení pravým/prostředním tlačítkem nebo se Shift: posun · kolečko: zoom u ukazatele
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Tažení: otáčení · tažení pravým/prostředním tlačítkem nebo se Shift: posun · kolečko: zoom u ukazatele · dvojklik: podívat se tam · W A S D / šipky, Q E: pohyb · klik: výběr
 Draw	Kreslit
 Draw a line across the wires that are cores of this cable	Nakreslete čáru přes vodiče, které jsou žílami tohoto kabelu
@@ -943,6 +948,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Vykreslí symbol větší nebo menší; jeho texty si zachovají velikost a připojené vodiče se přizpůsobí
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Kreslí bledě to, co vypnuté volby ponechávají na stránkách, jinak je to skryté; nikdy se to netiskne
+Drill hole {}	Otvor {}
 Drilling list (CSV)	Seznam vrtání (CSV)
 Drilling list of this face (CSV)	Seznam otvorů této plochy (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Vrtací obrazec zobrazené plochy jako DXF, DWG nebo CSV
@@ -1243,6 +1249,8 @@ Group the devices by their type (%, the type number of their part)	Seskupit př�
 Groups shown	Zobrazené skupiny
 HEATER=yes	TOPENI=ano
 Half down	Napůl dole
+Handle	Úchopový bod
+Handle: {} · {}: next handle	Úchopový bod: {} · {}: další bod
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Konfigurace hardwaru a proměnné PLC pro TIA Portal a další nástroje PLC
 Harness {} cannot be told from another one by its tag: rename it	Svazek {} nelze podle značky rozlišit od jiného: přejmenujte ho
 Harness {} has blanks around its tag: remove them	Svazek {} má kolem značky mezery: odstraňte je
@@ -1465,7 +1473,7 @@ Keyboard cursor to the next point on the right	Kurzor klávesnice na další bod
 Keyboard shortcuts	Klávesové zkratky
 Keyboard shortcuts…	Klávesové zkratky…
 Keys and gestures	Klávesy a gesta
-Keys of the 3D view	Klávesy 3D pohledu
+Keys of the panel layout	Klávesy rozvržení rozváděče
 Keywords: {}	Klíčová slova: {}
 KiCad board imported as device {} on page {}: {} connection points	Deska KiCad importována jako přístroj {} na stránce {}: připojovací body: {}
 KiCad import failed: {}	Import KiCad se nezdařil: {}
@@ -1504,6 +1512,7 @@ Left / top edge	Levý / horní okraj
 Left button	Levé tlačítko
 Left edges	Levé hrany
 Left leaf	Levé křídlo
+Left or top end	Levý nebo horní konec
 Left out when it is empty in every row	Vynechán, je-li prázdný v každém řádku
 Legend plates (door devices)	Popisné štítky (přístroje ve dveřích)
 Length from the node to the device	Délka od uzlu k přístroji
@@ -1642,6 +1651,10 @@ Middle band	Střední pás
 Middle button	Prostřední tlačítko
 Middle of the PV array in the floor plan of the building	Střed FV pole v půdorysu budovy
 Middle of the PV array in the plant	Střed FV pole v zařízení
+Middle of the bottom edge	Střed dolního okraje
+Middle of the left edge	Střed levého okraje
+Middle of the right edge	Střed pravého okraje
+Middle of the top edge	Střed horního okraje
 Millimetres of the drawing per millimetre of the page	Milimetry výkresu na milimetr stránky
 Min. bend radius	Min. poloměr ohybu
 Minimize	Minimalizovat
@@ -1667,6 +1680,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Mont�
 Mounting height: {}	Montážní výška: {}
 Mounting planes	Montážní roviny
 Mounting plate: {} holes, {} cutouts	Montážní deska: {} otvorů, {} výřezů
+Mounting point	Montážní bod
 Mounting system	Montážní systém
 Mouse	Myš
 Move	Posunout
@@ -1791,6 +1805,7 @@ New zone	Nová zóna
 New, empty placement scheme	Nové prázdné schéma umístění
 Newer version: {}	Novější verze: {}
 Next free contact numbers on this device	Další volná čísla kontaktů na tomto přístroji
+Next handle of the layout item being moved or placed	Další úchopový bod přesouvaného nebo umísťovaného prvku rozvržení
 Next item	Další prvek
 Next open pane	Další otevřený panel
 Next page tab	Další karta stránky
@@ -2319,6 +2334,9 @@ Quick guide	Stručný průvodce
 Quit	Ukončit
 R/X of the supply	R/X napájení
 Radius	Poloměr
+Rail clip, left or top edge	Lištový úchyt, levý nebo horní okraj
+Rail clip, middle	Lištový úchyt, střed
+Rail clip, right or bottom edge	Lištový úchyt, pravý nebo dolní okraj
 Rail raised on standoffs above the plate (devices on it move up)	Lišta zvednutá na distančních sloupcích nad deskou (přístroje na ní se posunou s ní)
 Rails, ducts and busbars shorter than this are hard to cut	Lišty, kanály a přípojnice kratší než tato hodnota se obtížně řežou
 Raised	Zvednuto
@@ -2501,6 +2519,7 @@ Right button	Pravé tlačítko
 Right click for more	Kliknutím pravým tlačítkem další možnosti
 Right edges	Pravé hrany
 Right neighbour	Pravý soused
+Right or bottom end	Pravý nebo dolní konec
 Right-click the route to add a control point, then drag it	Klepněte pravým tlačítkem na trasu, přidejte průchozí bod a pak jej přetáhněte
 Rights	Práva
 Risers	Podstupnice
@@ -3079,6 +3098,7 @@ The input reads its connection again, the output follows the program	Vstup opět
 The installation file {} could not be read and switches nothing	Instalační soubor {} nelze přečíst a nic nepřepíná
 The installation file {} has a value of update_check OpenECraft does not know: {}	Instalační soubor {} má hodnotu update_check, kterou OpenECraft nezná: {}
 The installation file {} has settings OpenECraft does not know: {}	Instalační soubor {} obsahuje nastavení, která OpenECraft nezná: {}
+The item or its support was changed: choose the point again to put the item back on it	Prvek nebo jeho nosič byl změněn: vyberte bod znovu, aby se na něj prvek vrátil
 The items are selected and moved together	Prvky se vybírají a přesouvají společně
 The items selected on the page go along with the request	Prvky vybrané na stránce se odešlou s požadavkem
 The key {} cannot be written in a format.	Klíč {} nelze zapsat do formátu.
@@ -3159,6 +3179,8 @@ The plugin of wiring is switched off	Plugin zapojování je vypnutý
 The plugin {} is switched off	Zásuvný modul {} je vypnutý
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	Pluginy uložené z dřívějších relací nelze přečíst. Zůstanou, jak jsou; pluginy načtené nyní ze souboru platí jen pro tuto relaci.
 The plugins of the last session are still being read. Try again in a moment.	Pluginy z poslední relace se ještě čtou. Zkuste to za okamžik znovu.
+The point the handle is on; choosing one moves the item there	Bod, na kterém leží úchopový bod; výběr tam prvek přesune
+The point the item is held by when it is moved or mounted	Bod, za který se prvek drží při přesunu nebo montáži
 The point's coordinates in the coordinate reference system	Souřadnice bodu v souřadnicovém referenčním systému
 The post; its accessories are the table beams, rails and clamps	Sloupek; jeho příslušenstvím jsou nosníky stolu, lišty a svorky
 The pre-planning plugin is switched off	Plugin předběžného plánování je vypnutý
@@ -3306,7 +3328,9 @@ Too bright	Příliš světlé
 Too dark	Příliš tmavé
 Top edges	Horní hrany
 Top left	Vlevo nahoře
+Top left corner	Levý horní roh
 Top right	Vpravo nahoře
+Top right corner	Pravý horní roh
 Total row	Řádek součtu
 Total selectivity	Úplná selektivita
 Touch screen	Dotyková obrazovka
@@ -3631,6 +3655,7 @@ not in the P&ID	není v P&ID
 not in the library	není v knihovně
 not in the schematic	není ve schématu
 not numbered	nečíslováno
+not on it any more	už na něm není
 not translated into {}	nepřeloženo do jazyka {}
 only here: taking over removes it	jen zde: převzetí jej odebere
 only there: taking over adds it	jen tam: převzetí jej přidá
@@ -3852,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} na uvolněných nebo generovaných stránkách nebo na stránkách uzamčených jinými uživateli zůstává beze změny
 {} on released pages were left as they are	{} na uvolněných stránkách zůstalo beze změny
 {} on {}	{} na {}
+{} on {}: {}	{} na {}: {}
 {} options switched	Přepnuto {} voleb
 {} pages copied to {}	Stránky ({}) zkopírovány do {}
 {} pages copied to {}, with 1 definition it lacked	Stránky ({}) zkopírovány do {} s 1 definicí, která tam chyběla

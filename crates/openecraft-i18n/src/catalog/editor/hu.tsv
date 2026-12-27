@@ -253,6 +253,7 @@ Another tab of the browser holds the folder	A mappát a böngésző egy másik l
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Egy meglévő, ilyen nevű makró további változata (pl. B), beszúráskor választható
 Answer the open question first, then drop the project again	Először válaszoljon a nyitott kérdésre, majd húzza ide újra a projektet
 Any project file: its settings, forms, structure, potentials and pages start the new project	Bármely projektfájl: a beállításai, űrlapjai, struktúrája, potenciáljai és oldalai képezik az új projekt kiindulópontját
+Anywhere along the rail	Bárhol a sínen
 Appearance	Megjelenés
 Append to the open symbol	Hozzáfűzés a megnyitott szimbólumhoz
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Az összeköttetés összes vezetékére vonatkozik; az automatikus számozás megtartja a kézi számokat
@@ -362,8 +363,10 @@ Border distance (mm)	Margó (mm)
 Both sides are open: the wires need no cutout	Mindkét oldal nyitott: a vezetékeknek nem kell kivágás
 Bottom edges	Alsó élek
 Bottom left	Bal alsó
+Bottom left corner	Bal alsó sarok
 Bottom of the enclosure (without plinth) above the floor; heights are checked when it is known or the enclosure stands on a plinth	A szekrény alsó éle (lábazat nélkül) a padló felett; a magasságokat akkor ellenőrzi, ha ez ismert, vagy ha a szekrény lábazaton áll
 Bottom right	Jobb alsó
+Bottom right corner	Jobb alsó sarok
 Boundary	Határ
 Boxes	Dobozok
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Megszakítóképesség a zárlati árammal szemben a hálózat minden védőkészülékénél, lekapcsolás a legkisebb hibaáramnál az áramkör végén, a kábelek zárlati szilárdsága és szelektivitás az előtte kapcsolt készülékkel.
@@ -504,6 +507,7 @@ Click in a room to place {}	Kattintson egy helyiségbe {} elhelyezéséhez
 Click in the panel layout: a single item of an assembly	Kattintás a szekrényelrendezésben: egy szerelvény egyetlen eleme
 Click into the page to place the image	Kattintson az oldalra a kép elhelyezéséhez
 Click into the page to place {}	Kattintson az oldalra a(z) {} elhelyezéséhez
+Click on a face of the cabinet: place the device · A: next handle · Esc: stop · drag: orbit · wheel: zoom	Kattintson a szekrény egy felületére: a készülék elhelyezése · A: következő fogópont · Esc: befejezés · húzás: körbeforgatás · görgő: nagyítás
 Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Kattintson egy oldalra a funkció újbóli megrajzolásához, pl. egyvonalas vagy áttekintő oldalon · {} forgatás · {} tükrözés · Esc vagy jobb kattintás: mégse
 Click on a roof of building {}	Kattintson a(z) {} épület egyik tetejére
 Click on a wall	Kattintson egy falra
@@ -915,6 +919,7 @@ Drag the contact image of the selected symbol to place it.	Húzza a kijelölt sz
 Drag the name or the cross reference of the selected point to place it.	Húzza a kijelölt pont nevét vagy kereszthivatkozását az elhelyezéséhez.
 Drag the square: move the mounting plane · the grip in front of it: its distance · the grips on its edges: its size · Del: remove it · click elsewhere: deselect	A négyzet húzása: a szerelősík mozgatása · az előtte lévő fogantyú: a távolsága · a széleken lévő fogantyúk: a mérete · Del: eltávolítás · kattintás máshová: kijelölés megszüntetése
 Drag the tag of the selected symbol to place it.	Húzza a kijelölt szimbólum azonosítóját az elhelyezéséhez.
+Drag what is selected: move it on its face · A: next handle · drag elsewhere: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer	A kijelölés húzása: mozgatás a felületén · A: következő fogópont · húzás máshol: körbeforgatás · jobb/középső gombos vagy Shift+húzás: mozgatás · görgő: nagyítás a mutatónál
 Drag: orbit · right/middle or Shift+drag: pan · wheel: zoom at the pointer · double-click: look there · W A S D / arrows, Q E: move · click: select	Húzás: körbeforgatás · jobb/középső gombos vagy Shift+húzás: mozgatás · görgő: nagyítás a mutatónál · dupla kattintás: odanézés · W A S D / nyilak, Q E: mozgás · kattintás: kijelölés
 Draw	Rajzolás
 Draw a line across the wires that are cores of this cable	Húzzon egy vonalat a kábel ereit alkotó vezetékeken keresztül
@@ -944,6 +949,7 @@ Draws the selected symbols, texts, pictures and shapes under the others of their
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Nagyobbra vagy kisebbre rajzolja a szimbólumot; szövegei megtartják méretüket, a csatlakozó vezetékek követik
 Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Halványan rajzolja, amit a kikapcsolt opciók az oldalakon tartanak, különben rejtve van; soha nem nyomtatja ki
+Drill hole {}	{}. furat
 Drilling list (CSV)	Furatlista (CSV)
 Drilling list of this face (CSV)	A felület furatlistája (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	A megjelenített felület furatképe DXF, DWG vagy CSV formátumban
@@ -1246,6 +1252,8 @@ Group the devices by their type (%, the type number of their part)	Készülékek
 Groups shown	Megjelenített csoportok
 HEATER=yes	FUTES=igen
 Half down	Félig lent
+Handle	Fogópont
+Handle: {} · {}: next handle	Fogópont: {} · {}: következő fogópont
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardverkonfiguráció és PLC-változók a TIA Portalhoz és más PLC-eszközökhöz
 Harness {} cannot be told from another one by its tag: rename it	A(z) {} kábelköteg a jelölése alapján nem különböztethető meg egy másiktól: nevezze át
 Harness {} has blanks around its tag: remove them	A(z) {} kábelköteg jelölése körül szóközök vannak: távolítsa el őket
@@ -1468,7 +1476,7 @@ Keyboard cursor to the next point on the right	Billentyűzetkurzor a következő
 Keyboard shortcuts	Billentyűparancsok
 Keyboard shortcuts…	Billentyűparancsok…
 Keys and gestures	Billentyűk és kézmozdulatok
-Keys of the 3D view	A 3D nézet billentyűi
+Keys of the panel layout	A szekrényelrendezés billentyűi
 Keywords: {}	Kulcsszavak: {}
 KiCad board imported as device {} on page {}: {} connection points	KiCad NYÁK importálva {} készülékként a(z) {} oldalra: {} csatlakozási pont
 KiCad import failed: {}	Sikertelen KiCad-importálás: {}
@@ -1507,6 +1515,7 @@ Left / top edge	Bal / felső él
 Left button	Bal gomb
 Left edges	Bal élek
 Left leaf	Bal szárny
+Left or top end	Bal vagy felső vég
 Left out when it is empty in every row	Kimarad, ha minden sorban üres
 Legend plates (door devices)	Feliratos táblák (ajtókészülékek)
 Length from the node to the device	Hossz a csomóponttól a készülékig
@@ -1645,6 +1654,10 @@ Middle band	Középső sáv
 Middle button	Középső gomb
 Middle of the PV array in the floor plan of the building	A PV-mező közepe az épület alaprajzán
 Middle of the PV array in the plant	A PV-mező közepe a létesítményben
+Middle of the bottom edge	Az alsó él közepe
+Middle of the left edge	A bal él közepe
+Middle of the right edge	A jobb él közepe
+Middle of the top edge	A felső él közepe
 Millimetres of the drawing per millimetre of the page	A rajz milliméterei az oldal egy milliméterére
 Min. bend radius	Min. hajlítási sugár
 Minimize	Kis méret
@@ -1670,6 +1683,7 @@ Mounting clearance side by side; parts add theirs (Clearance left / right)	Szere
 Mounting height: {}	Szerelési magasság: {}
 Mounting planes	Szerelősíkok
 Mounting plate: {} holes, {} cutouts	Szerelőlap: {} furat, {} kivágás
+Mounting point	Szerelési pont
 Mounting system	Szerelőrendszer
 Mouse	Egér
 Move	Mozgatás
@@ -1794,6 +1808,7 @@ New zone	Új zóna
 New, empty placement scheme	Új, üres elhelyezési séma
 Newer version: {}	Újabb verzió: {}
 Next free contact numbers on this device	A készülék következő szabad érintkezőszámai
+Next handle of the layout item being moved or placed	A mozgatott vagy elhelyezett elrendezési elem következő fogópontja
 Next item	Következő elem
 Next open pane	Következő nyitott panel
 Next page tab	Következő oldallap
@@ -2324,6 +2339,9 @@ Quick guide	Gyors útmutató
 Quit	Kilépés
 R/X of the supply	A betáplálás R/X aránya
 Radius	Sugár
+Rail clip, left or top edge	Sínrögzítő, bal vagy felső él
+Rail clip, middle	Sínrögzítő, közép
+Rail clip, right or bottom edge	Sínrögzítő, jobb vagy alsó él
 Rail raised on standoffs above the plate (devices on it move up)	Távtartókon a lap fölé emelt sín (a rajta lévő készülékek vele emelkednek)
 Rails, ducts and busbars shorter than this are hard to cut	Az ennél rövidebb sínek, csatornák és gyűjtősínek nehezen vághatók
 Raised	Felhúzva
@@ -2506,6 +2524,7 @@ Right button	Jobb gomb
 Right click for more	A jobb gombbal további lehetőségek
 Right edges	Jobb élek
 Right neighbour	Jobb oldali szomszéd
+Right or bottom end	Jobb vagy alsó vég
 Right-click the route to add a control point, then drag it	Kattintson jobb gombbal a nyomvonalra támpont hozzáadásához, majd húzza el
 Rights	Jogosultságok
 Risers	Fellépők
@@ -3085,6 +3104,7 @@ The input reads its connection again, the output follows the program	A bemenet i
 The installation file {} could not be read and switches nothing	A(z) {} telepítési fájl nem olvasható, és semmit sem kapcsol
 The installation file {} has a value of update_check OpenECraft does not know: {}	A(z) {} telepítési fájlban az update_check értéke olyan, amelyet az OpenECraft nem ismer: {}
 The installation file {} has settings OpenECraft does not know: {}	A(z) {} telepítési fájlban olyan beállítások vannak, amelyeket az OpenECraft nem ismer: {}
+The item or its support was changed: choose the point again to put the item back on it	Az elem vagy a hordozója megváltozott: válassza ki újra a pontot, hogy az elem visszakerüljön rá
 The items are selected and moved together	Az elemek kijelölése és mozgatása együtt történik
 The items selected on the page go along with the request	Az oldalon kijelölt elemek a kéréssel együtt mennek
 The key {} cannot be written in a format.	A(z) {} kulcs nem írható formátumba.
@@ -3164,6 +3184,8 @@ The plugin of wiring is switched off	A huzalozás bővítménye ki van kapcsolva
 The plugin {} is switched off	A(z) {} bővítmény ki van kapcsolva
 The plugins kept from earlier sessions could not be read. They are left as they are; plugins loaded from a file now are for this session only.	A korábbi munkamenetekből megőrzött bővítmények nem olvashatók. Változatlanul maradnak; a most fájlból betöltött bővítmények csak erre a munkamenetre szólnak.
 The plugins of the last session are still being read. Try again in a moment.	Az utolsó munkamenet bővítményeinek olvasása még tart. Próbálja újra egy pillanat múlva.
+The point the handle is on; choosing one moves the item there	A pont, amelyen a fogópont van; a választás oda mozgatja az elemet
+The point the item is held by when it is moved or mounted	A pont, amelynél az elemet mozgatáskor vagy szereléskor fogják
 The point's coordinates in the coordinate reference system	A pont koordinátái a koordináta-rendszerben
 The post; its accessories are the table beams, rails and clamps	Az oszlop; tartozékai az asztalgerendák, a sínek és a szorítók
 The pre-planning plugin is switched off	Az előtervezési bővítmény ki van kapcsolva
@@ -3311,7 +3333,9 @@ Too bright	Túl világos
 Too dark	Túl sötét
 Top edges	Felső élek
 Top left	Bal felső
+Top left corner	Bal felső sarok
 Top right	Jobb felső
+Top right corner	Jobb felső sarok
 Total row	Összegsor
 Total selectivity	Teljes szelektivitás
 Touch screen	Érintőképernyő
@@ -3636,6 +3660,7 @@ not in the P&ID	nincs a P&ID-ben
 not in the library	nincs a könyvtárban
 not in the schematic	nincs a kapcsolási rajzon
 not numbered	nincs számozva
+not on it any more	már nincs rajta
 not translated into {}	nincs lefordítva erre: {}
 only here: taking over removes it	csak itt: az átvétel eltávolítja
 only there: taking over adds it	csak ott: az átvétel hozzáadja
@@ -3858,6 +3883,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} on released or generated pages or on pages locked by other users stay as they are	{} a kiadott vagy generált oldalakon, illetve a más felhasználók által zárolt oldalakon változatlan marad
 {} on released pages were left as they are	{} a kiadott oldalakon változatlan maradt
 {} on {}	{} – {}
+{} on {}: {}	{} ezen: {}: {}
 {} options switched	{} opció átkapcsolva
 {} pages copied to {}	{} oldal átmásolva ide: {}
 {} pages copied to {}, with 1 definition it lacked	{} oldal átmásolva ide: {}, 1 ott hiányzó definícióval együtt
