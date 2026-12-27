@@ -944,6 +944,10 @@ The other ways to write a project:
 - **The revision of a project on the server** is in a state file beside it, written after the project. It names a
   fingerprint of the files (`Tracked::fingerprint`): files that are not those of the revision, because the state file was
   not written or another program changed them, get a revision of their own at the next start.
+- **A save on the project server** has three steps (`store::writing`): rights, revision and page locks are judged under the
+  lock of the project (`project_locks`) and that of the server, the files are written under that of the project alone, and
+  the server takes over what came of it. The save is made once its journal is on the disk. One that is broken off by a
+  fault of the program is read again from its files, so that the server never works from a state they do not have.
 - **A project file** (`.oec`) and an archive (`.oecz`) are written beside their place, flushed and renamed
   (`fsys::save_file`). A file whose owner or group cannot be given to a new file, or that cannot be renamed over, is
   written in place, one program at a time and read back, while a copy of the new content lies beside it
