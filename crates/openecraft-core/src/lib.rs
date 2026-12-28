@@ -58,6 +58,7 @@ pub mod review;
 pub mod revision;
 pub mod safety;
 pub mod search;
+pub mod seen_file;
 pub mod page_tree;
 pub mod share;
 pub mod signoff;

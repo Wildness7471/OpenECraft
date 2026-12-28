@@ -132,6 +132,7 @@ Analog input module	Modul analogových vstupů
 Analog output module	Modul analogových výstupů
 Analysis	Analýza
 Another program changed library items of the master library during the send: the contents before that are in {}	Jiný program během odesílání změnil položky hlavní knihovny: předchozí obsah je v {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Jiný program zapisuje složku projektu {} a nekončí: nic nebylo zapsáno. Zkuste to znovu
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Jiný program, který má projekt otevřený, má v deníku operací změny, které ještě nejsou v souborech: jsou ponechány jemu
 Another section here has this number	Jiný oddíl zde už má toto číslo
 Antenna outlet	Anténní zásuvka
@@ -2862,6 +2863,7 @@ yellow	žlutá
 {} is no ID: an ID is a whole number of a client and a counter	{} není ID: ID je celé číslo z klienta a čítače
 {} is no cabinet: only cabinets have mounting planes	{} není rozváděč: montážní roviny mají jen rozváděče
 {} is no input of the symbol	{} není vstup symbolu
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} už neexistuje, jiný program jej přejmenoval, přesunul nebo odstranil: nic nebylo zapsáno
 {} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita

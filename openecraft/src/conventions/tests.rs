@@ -734,6 +734,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
     ("object_history", &["compare", "engine", "fsys", "model", "revision", "store"]),
     ("merge_check", &["allocation", "engine", "model", "netlist", "ops", "placements", "storage", "store", "structure", "wirenum"]),
+    ("seen_file", &["archive", "engine", "error_kind", "fsys"]),
     ("projects", &["archive", "error_kind", "fsys", "index", "issue", "model", "properties", "revision", "signoff", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
@@ -2225,7 +2226,7 @@ fn the_guard_of_the_sign_offs_finds_the_calls() {
 #[test]
 fn every_place_of_a_program_that_writes_a_project_file_is_listed() {
     const PLACES: [(&str, usize, &str); 20] = [
-        ("cli/src/session.rs", 4, "the open project saved as it is: its steps asked the gate, and `may_replace` which file an agent may write over"),
+        ("cli/src/session.rs", 3, "the open project saved as it is: its steps asked the gate, and `may_replace` and `may_overwrite` which file an agent may write over"),
         ("cli/src/session/hosting.rs", 1, "a file of the tests"),
         ("cli/src/tools.rs", 1, "`write_output`: the output of tools, never over a project"),
         ("cli/src/tools/collected_files.rs", 1, "a new file, never over one that exists"),

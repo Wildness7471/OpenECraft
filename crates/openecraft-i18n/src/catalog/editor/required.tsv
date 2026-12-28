@@ -2999,6 +2999,7 @@ Overlaps with	Überschneidet sich mit	Recoupe	Se solapa con
 Overridden: inherited value is {}	Überschrieben: geerbter Wert ist {}	Remplacé : la valeur héritée est {}	Anulado: el valor heredado es {}
 Overwrite	Überschreiben	Écraser	Sobrescribir
 Overwrite from the template: the panes of the built-in workspace at their default places	Aus der Vorlage überschreiben: die Fenster des eingebauten Arbeitsbereichs an ihren Standardplätzen	Écraser depuis le modèle : les volets de l'espace de travail intégré à leur place par défaut	Sobrescribir desde la plantilla: los paneles del espacio de trabajo integrado en sus lugares predeterminados
+Overwrite keeps the version of the other program beside the file, as {} or with the next free number.	Überschreiben behält die Fassung des anderen Programms neben der Datei, als {} oder mit der nächsten freien Nummer.	Écraser conserve la version de l'autre programme à côté du fichier, sous {} ou avec le prochain numéro libre.	Sobrescribir conserva la versión del otro programa junto al archivo, como {} o con el siguiente número libre.
 Overwrite the workspace {} with the panes of the built-in workspace {}?	Den Arbeitsbereich {} mit den Fenstern des eingebauten Arbeitsbereichs {} überschreiben?	Écraser l'espace de travail {} avec les volets de l'espace de travail intégré {} ?	¿Sobrescribir el espacio de trabajo {} con los paneles del espacio de trabajo integrado {}?
 Own arrangement	Eigene Anordnung	Disposition propre	Disposición propia
 Own colour	Eigene Farbe	Couleur propre	Color propio
@@ -3782,6 +3783,7 @@ Save to project server: {} – not available, keep working on a local copy	Auf d
 Save to project server: {} – sign in again first	Auf dem Projektserver speichern: {} – melden Sie sich zuerst erneut an	Enregistrer sur le serveur de projets : {} – reconnectez-vous d'abord	Guardar en el servidor de proyectos: {} – inicie sesión de nuevo primero
 Save to project server: {} – the connection is lost, saving tries again	Auf dem Projektserver speichern: {} – die Verbindung ist verloren, Speichern versucht es erneut	Enregistrer sur le serveur de projets : {} – la connexion est perdue, l'enregistrement réessaie	Guardar en el servidor de proyectos: {} – la conexión se ha perdido, guardar lo vuelve a intentar
 Save to project server: {} – the project is being opened again first	Auf dem Projektserver speichern: {} – das Projekt wird zuerst erneut geöffnet	Enregistrer sur le serveur de projets : {} – le projet est d'abord rouvert	Guardar en el servidor de proyectos: {} – primero se vuelve a abrir el proyecto
+Save under another name…	Unter anderem Namen speichern…	Enregistrer sous un autre nom…	Guardar con otro nombre…
 Save workspace	Arbeitsbereich speichern	Enregistrer l'espace de travail	Guardar espacio de trabajo
 Save workspace…	Arbeitsbereich speichern…	Enregistrer l'espace de travail…	Guardar espacio de trabajo…
 Save {} before closing its window.	{} speichern, bevor sein Fenster geschlossen wird.	Enregistrez {} avant de fermer sa fenêtre.	Guarda {} antes de cerrar su ventana.
@@ -5278,7 +5280,6 @@ computed	berechnet	calculé	calculado
 connection point	Anschluss	point de connexion	punto de conexión
 connection point (generated)	Anschluss (erzeugt)	point de connexion (généré)	punto de conexión (generado)
 current	aktuell	à jour	actual
-deleted	gelöscht	supprimé	eliminado
 description	Beschreibung	description	descripción
 device centre	Gerätemitte	centre de l'appareil	centro del equipo
 different symbols	verschiedenen Symbolen	des symboles différents	símbolos distintos

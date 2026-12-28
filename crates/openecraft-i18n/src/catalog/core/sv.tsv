@@ -132,6 +132,7 @@ Analog input module	Analog ingångsmodul
 Analog output module	Analog utgångsmodul
 Analysis	Analys
 Another program changed library items of the master library during the send: the contents before that are in {}	Ett annat program ändrade objekt i huvudbiblioteket under sändningen: innehållet före det finns i {}
+Another program is writing the project folder {} and does not finish: nothing was written. Try again	Ett annat program skriver projektmappen {} och blir inte klart: inget skrevs. Försök igen
 Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Ett annat program som har projektet öppet har ändringar i operationsjournalen som ännu inte finns i filerna: de lämnas åt det
 Another section here has this number	Ett annat avsnitt här har redan detta nummer
 Antenna outlet	Antennuttag
@@ -2864,6 +2865,7 @@ yellow	gul
 {} is no ID: an ID is a whole number of a client and a counter	{} är inget ID: ett ID är ett heltal av en klient och en räknare
 {} is no cabinet: only cabinets have mounting planes	{} är inget skåp: bara skåp har monteringsplan
 {} is no input of the symbol	{} är ingen ingång i symbolen
+{} is no longer there, another program renamed, moved or removed it: nothing was written	{} finns inte längre, ett annat program har bytt namn på, flyttat eller tagit bort det: inget skrevs
 {} is no luminaire for the ceiling	{} är ingen takarmatur
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} är inget namn på en ingång: små bokstäver, siffror och _, inte ett ord i formatspråket
 {} is no valid library item of the kind {}: it was not applied	{} är inget giltigt biblioteksobjekt av typen {}: det tillämpades inte

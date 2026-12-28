@@ -155,10 +155,14 @@ pub fn with_copies(path: &std::path::Path, error: String) -> String {
     tr_fmt!("{}. A save was stopped; its content is kept in {}: rename the copy to open it", error, copies.join(", "))
 }
 
-/// Tells the copies of unsaved content beside the project file `path`, which holds an older state than they do.
-pub fn copies_note(path: &std::path::Path) -> Option<String> {
-    let copies: Vec<String> = crate::fsys::unsaved_copies(path).iter().map(|copy| copy.display().to_string()).collect();
-    (!copies.is_empty()).then(|| tr_fmt!("A save of {} was stopped. Beside it lies content that may not be in it: {}. Compare it, then delete the copy", path.display(), copies.join(", ")))
+/// Tells the copies beside the project file `path`: of unsaved content, which is newer than the file, and of what other
+/// programs had written before it was overwritten.
+pub fn copies_note(path: &std::path::Path) -> Vec<String> {
+    let names = |copies: Vec<std::path::PathBuf>| copies.iter().map(|copy| copy.display().to_string()).collect::<Vec<_>>();
+    let (copies, replaced) = (names(crate::fsys::unsaved_copies(path)), names(crate::fsys::replaced_copies(path)));
+    let unsaved = (!copies.is_empty()).then(|| tr_fmt!("A save of {} was stopped. Beside it lies content that may not be in it: {}. Compare it, then delete the copy", path.display(), copies.join(", ")));
+    let replaced = (!replaced.is_empty()).then(|| tr_fmt!("{} was once written over although another program had changed it. What that program had written is kept in {}. Compare it, then delete the copy", path.display(), replaced.join(", ")));
+    unsaved.into_iter().chain(replaced).collect()
 }
 
 /// Where the original `bytes` of the file `path` of the format `from` are kept:

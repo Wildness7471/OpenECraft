@@ -154,6 +154,7 @@ impl App {
         if let Some(t) = self.opened.take() {
             session.tracked = Some(t);
         }
+        session.seen_file = self.opened_file.take();
         let mut editor = Editor::default();
         editor.shortcuts = self.editor.shortcuts.clone();
         editor.gestures = self.editor.gestures.clone();

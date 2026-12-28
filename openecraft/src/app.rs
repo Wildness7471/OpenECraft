@@ -132,6 +132,10 @@ pub struct App {
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
     opened: Option<openecraft_core::store::Tracked>,
+    /// The project file just read, for the session that takes its project.
+    opened_file: Option<openecraft_core::seen_file::SeenFile>,
+    /// Projects whose file another program changed: the user is asked before a save writes over it.
+    changed_files: Vec<files::ChangedFile>,
     editor: Editor,
     /// The copy of the project a drag on the page writes, kept between its frames.
     page_copy: crate::session::HeldCopy,
@@ -564,6 +568,7 @@ impl App {
         let mut stored = false;
         let mut recovery = None;
         let mut tracked = None;
+        let mut seen_file: Option<openecraft_core::seen_file::SeenFile> = None;
         let mut foreign_copy = false;
         let mut refused = None;
         if let Some(storage) = cc.storage {
@@ -579,6 +584,7 @@ impl App {
             foreign_copy = packed.is_some() && prj.is_none();
             file_name = stored::get(storage, "file_name").flatten().filter(|_| !foreign_copy);
             tracked = stored::get(storage, TRACKED_KEY).flatten();
+            seen_file = stored::get(storage, SEEN_FILE_KEY).flatten();
             parts_db = stored::get_as(storage, "parts_db", PartsDb::from_json);
             parts_folders = stored::get(storage, crate::parts_folders::KEY);
             let default_parts = openecraft_client::Endpoint::default().url;
@@ -689,6 +695,8 @@ impl App {
             parked: Vec::new(),
             current: crate::projects::MAIN,
             opened: None,
+            opened_file: None,
+            changed_files: Vec::new(),
             editor: {
                 let mut editor = Editor::default();
                 editor.shortcuts = shortcuts;
@@ -908,6 +916,8 @@ impl App {
         // program changed while the app was closed (a `git pull`). Without unsaved
         // changes the project is read again, so that it shows them.
         app.session.restore_tracked(tracked);
+        // Changed while the app was closed: the next save asks.
+        app.session.seen_file = seen_file.filter(|_| app.session.file_name.is_some());
         // Asked once: on an offline network drive every question can take long.
         app.gone_at_start = app.restored_gone();
         let gone = app.gone_at_start.clone();
@@ -1519,7 +1529,7 @@ impl App {
     /// ([`crate::session::Guard::after_save`]).
     pub(super) fn saves_under_way(&self) -> bool {
         // A folder kept in the browser is saved once its worker confirmed the last write.
-        !self.raised.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+        !self.raised.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
             || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
     }
 
@@ -1613,8 +1623,10 @@ impl App {
         // Nor is one about saving the project replaced.
         let current = self.current;
         self.raised.retain(|r| r.project != current);
+        self.changed_files.retain(|c| c.project != current);
         // The files of a split project as they were just read, if this is that project.
         let tracked = self.opened.take();
+        let seen_file = self.opened_file.take();
         self.web_target = None;
         self.web_saving = None;
         // The copy dialog of the project replaced copies no other.
@@ -1626,6 +1638,7 @@ impl App {
             self.browser_read_only = read_only;
         }
         self.session.replace_in(fs, prj, file_name, tracked);
+        self.session.seen_file = seen_file;
         self.library_master_due = !own && !read_only;
         if read_only {
             // Before any edit: its step would be written to the folder the other tab holds.
@@ -2484,6 +2497,7 @@ impl eframe::App for App {
             storage.set_string("project", String::new());
             stored::set(storage, "file_name", &self.session.file_name);
             stored::set(storage, TRACKED_KEY, &self.session.tracked);
+            stored::set(storage, SEEN_FILE_KEY, &self.session.seen_file);
         }
         stored::set(storage, "parts_server_url", &self.parts_ui.server.url_of(PortalKind::OpenECraft));
         stored::set(storage, "eplan_portal_url", &self.parts_ui.server.url_of(PortalKind::Eplan));

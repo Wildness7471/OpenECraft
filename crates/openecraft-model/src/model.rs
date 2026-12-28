@@ -193,9 +193,22 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// one does.
 pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
-/// counter, and the drawn IDs the source of the pages on disk read after the open.
+/// counter, the drawn IDs the source of the pages on disk read after the open, and the counters this program has for itself
+/// ([`crate::objectid::Numbers`]).
 #[derive(Clone, Debug, Default)]
-pub struct IdFloor(pub u64, pub page_graphics::DrawnIds);
+pub struct IdFloor(pub u64, pub page_graphics::DrawnIds, pub Option<std::sync::Arc<dyn crate::objectid::Numbers>>);
+
+impl IdFloor {
+    /// The counter `n` of `client`, or the next one after it that no other program of this computer gives.
+    pub fn fit(&self, client: u16, n: u64) -> u64 {
+        self.2.as_ref().map_or(n, |reserved| reserved.fit(client, n))
+    }
+
+    /// The same for a project edited beside this one (a branch, a program of an agent): counters of its own.
+    pub fn apart(&self) -> Option<std::sync::Arc<dyn crate::objectid::Numbers>> {
+        self.2.as_ref().map(|reserved| reserved.apart())
+    }
+}
 
 impl PartialEq for IdFloor {
     fn eq(&self, _: &IdFloor) -> bool {
@@ -4316,6 +4329,7 @@ impl Project {
     /// builds its ops from the project without changing it.
     pub fn peek_id(&self) -> (u64, u64) {
         let n = self.next_id.max(self.id_floor.0).max(self.id_floor.1.floor(self.client)).max(u64::from(self.client == 0));
+        let n = self.id_floor.fit(self.client, n);
         (crate::objectid::make(self.client, n), n + 1)
     }
 

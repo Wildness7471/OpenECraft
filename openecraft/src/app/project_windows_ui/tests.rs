@@ -198,7 +198,7 @@ fn the_reconnect_offer_belongs_to_the_main_project() {
     let n = second(&mut app, "Second");
     app.activate(n);
     app.replace_project(Project::new_default(), None);
-    app.saved(&ctx, Ok(Some(("second.ecp".into(), 0))));
+    app.saved(&ctx, Ok(Some(("second.ecp".into(), Default::default()))));
     app.activate(MAIN);
     assert!(app.recovery.is_some(), "opening or saving another project keeps it");
 }

@@ -118,6 +118,7 @@ impl Programs {
         let base = prj.clone();
         // Its objects get ids the user's edits meanwhile do not reach.
         prj.id_floor.0 = prj.id_floor.0.max(prj.peek_id().1 + IDS);
+        prj.id_floor.2 = prj.id_floor.apart();
         let job = Job::start_with(tr("Program of the AI agent").to_string(), ctx, move |job: &Ctx| {
             let tools = project_tools(&plugins);
             let mut check = |_: &Project, name: &str, args: &mut Map<String, Value>| -> Result<(), String> {

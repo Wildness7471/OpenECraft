@@ -251,12 +251,13 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     let mut renumbered = 0;
     // The new ids of renumbered symbols, for their further placements.
     let mut new = std::collections::BTreeMap::new();
-    let client = prj.client;
+    let (client, floor) = (prj.client, prj.id_floor.clone());
     for pi in 0..prj.pages.len() {
         let mut fresh = |id: &mut u64, next: &mut u64| {
             if !seen.insert(*id) {
-                *id = crate::objectid::make(client, *next);
-                *next += 1;
+                let n = floor.fit(client, *next);
+                *id = crate::objectid::make(client, n);
+                *next = n + 1;
                 seen.insert(*id);
                 renumbered += 1;
             }
