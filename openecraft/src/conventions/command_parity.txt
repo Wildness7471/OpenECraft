@@ -303,7 +303,7 @@ crates/openecraft-panes/src/app/dock_ui.rs::assign_placed_part	command	assign_pa
 crates/openecraft-panes/src/app/dock_ui.rs::link_placed_channel	follows	the part of a card follows a channel placed
 crates/openecraft-panes/src/app/dock_ui.rs::page_pane	follows	applies what the functions of openecraft-canvas in this list wrote
 crates/openecraft-panes/src/app/drawing_ui/steps.rs::drawing_step	gap	default layers of new items; not certain for the settings of a layer and the translations of a text
-crates/openecraft-panes/src/app/drawing_ui/steps.rs::open_conn_def	command	set_point_property
+crates/openecraft-panes/src/app/drawing_ui/steps.rs::open_conn_defs	command	set_point_property
 crates/openecraft-panes/src/app/drawing_ui/steps.rs::open_line_types	command	set_line_type
 crates/openecraft-panes/src/app/electrical_ui.rs::open_electrical	command	electrical_settings coordination_table safety_functions rule_sets
 crates/openecraft-panes/src/app/engineering/steps.rs::open_edit	gap	set_strip, set_terminal, set_plc_point and set_marking_scheme; not certain for every field
