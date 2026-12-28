@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo и redo работают только в сеансе MCP: командная строка открывает проект заново для каждой команды
 user or group	user или group
 user, workstation or company	user, workstation или company
+{} exists already: give an output to write over it or to choose another file	{} уже существует: укажите output, чтобы перезаписать его или выбрать другой файл
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} – общий проект: командная строка не отправляет изменения на сервер проектов, ничего не изменено. Измените его в редакторе
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} — это архив, он не изменяется: сохраните проект как файл проекта (save_project --path <file>.oec) или преобразуйте архив (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} — это архив: укажите путь, чтобы сохранить проект как файл проекта

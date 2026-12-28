@@ -1238,6 +1238,7 @@ yes	ja	oui	sí
 {} is not a room	{} ist kein Raum	{} n'est pas une salle	{} no es una sala
 {} is not a target language of the project	{} ist keine Zielsprache des Projekts	{} n'est pas une langue cible du projet	{} no es un idioma de destino del proyecto
 {} is not defined	{} ist nicht definiert	{} n'est pas défini	{} no está definido
+{} is open in another program: close it there or choose another place	{} ist in einem anderen Programm geöffnet: Schließen Sie es dort oder wählen Sie einen anderen Ort	{} est ouvert dans un autre programme : fermez-le là-bas ou choisissez un autre emplacement	{} está abierto en otro programa: ciérrelo allí o elija otro lugar
 {} is used by: {}	{} wird verwendet von: {}	{} est utilisé par : {}	{} lo usan: {}
 {} lx	{} lx	{} lx	{} lx
 {} lx, uniformity {}	{} lx, Gleichmäßigkeit {}	{} lx, uniformité {}	{} lx, uniformidad {}

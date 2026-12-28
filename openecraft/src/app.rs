@@ -255,6 +255,8 @@ pub struct App {
     upgrade: crate::session::Guard<files::Upgrade>,
     /// Projects whose save waits for the user to agree to the newest file format.
     raised: Vec<files::Raised>,
+    /// Projects whose Save as waits for the user to give up the project that is in its place.
+    replaces: Vec<files::Replaces>,
     /// Recovery data is ready: the next close request is not cancelled.
     closing: bool,
     /// File › Close project: no project is open, the start page takes the place of the
@@ -770,6 +772,7 @@ impl App {
             discard: Default::default(),
             upgrade: Default::default(),
             raised: Vec::new(),
+            replaces: Vec::new(),
             closing: false,
             closed,
             shutdown: None,
@@ -1538,7 +1541,7 @@ impl App {
     /// ([`crate::session::Guard::after_save`]).
     pub(super) fn saves_under_way(&self) -> bool {
         // A folder kept in the browser is saved once its worker confirmed the last write.
-        !self.raised.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+        !self.raised.is_empty() || !self.replaces.is_empty() || !self.changed_files.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
             || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
     }
 
@@ -1634,6 +1637,7 @@ impl App {
         // Nor is one about saving the project replaced.
         let current = self.current;
         self.raised.retain(|r| r.project != current);
+        self.replaces.retain(|r| r.project != current);
         self.changed_files.retain(|c| c.project != current);
         // The files of a split project as they were just read, if this is that project.
         let tracked = self.opened.take();

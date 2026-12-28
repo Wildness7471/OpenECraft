@@ -424,7 +424,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   que ninguna crezca demasiado; los cables y los mazos en archivos por rangos de 16 ID,
   `data/cables/0.16-31.json`, que contienen pocos cables mientras cada clase toma sus ID de un solo contador, y uno de más de 64 KB en un archivo propio; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `data/parts/SIE/3RT2015-1BB41.json`: el archivo contiene el número exacto, el nombre es ASCII: todo carácter que no sea una letra, una cifra o uno de algunos signos se escribe, byte a byte, como `%` y dos dígitos hexadecimales, y un número con minúsculas recibe un hash corto en su nombre, de modo que dos números que solo difieren en mayúsculas y minúsculas tienen dos archivos) y `files` (los documentos e imágenes incrustados como
   archivos normales). Contiene el mismo proyecto que el archivo `.oec`:
-  `convert_project --path plant.oec --format oecp` escribe `plant/plant.oecp`,
+  `convert_project --path plant.oec --format oecp` escribe `plant/plant.oecp` (un proyecto o archivo que ya exista allí solo se sobrescribe si `--output` lo indica),
   `--format oec` o `--format oecz` lo convierten de vuelta, y `--project
   plant/plant.oecp` trabaja con él como con un archivo de proyecto: un cambio reescribe
   solo los archivos a los que afecta. Cada archivo es JSON con una propiedad por línea (un

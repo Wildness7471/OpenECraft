@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo a redo fungují jen v relaci MCP: příkazový řádek otevírá projekt pro každý příkaz znovu
 user or group	user nebo group
 user, workstation or company	user, workstation nebo company
+{} exists already: give an output to write over it or to choose another file	{} už existuje: zadejte output, chcete-li jej přepsat nebo zvolit jiný soubor
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} je sdílený projekt: příkazový řádek neposílá změny na projektový server, nic nebylo změněno. Změňte jej v editoru
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} je archiv a zůstává beze změny: uložte projekt jako projektový soubor (save_project --path <file>.oec) nebo archiv převeďte (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} je archiv: zadejte cestu pro uložení projektu jako projektového souboru

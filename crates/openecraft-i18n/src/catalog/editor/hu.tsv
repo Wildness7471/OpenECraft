@@ -3079,6 +3079,7 @@ Text contrast	Szövegkontraszt
 Text offset	Szöveg eltolása
 Text size	Szövegméret
 Texts in the page scale	Szövegek az oldal méretarányában
+That project was changed while this question was open.	Az a projekt megváltozott, amíg ez a kérdés nyitva volt.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Az EPLAN Data Portal csak alkatrészek keresését és olvasását kínálja: alkatrészeinek hozzáadásához nyissa meg az adatportál ablakát.
 The EPLAN master data could not be read: {}	Az EPLAN-törzsadatok nem olvashatók: {}
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	A beszúrási központ szimbólumokat, makrókat, készülékeket és el nem helyezett funkciókat talál; a kedvencek és a legutóbb használtak kerülnek előre.
@@ -3274,6 +3275,7 @@ The project of the last session is now kept in the browser's file system.	Az uto
 The project server does not answer: changes are not saved on it until the connection is back	A projektkiszolgáló nem válaszol: a módosítások nem kerülnek oda mentésre, amíg a kapcsolat helyre nem áll
 The project server has confirmed no save of this session yet	A projektszerver még nem erősítette meg ennek a munkamenetnek egyetlen mentését sem
 The project server {} could not open {}.	A(z) {} projektkiszolgáló nem tudta megnyitni ezt: {}.
+The project would be saved as {}. There is a project already, which would be replaced.	A projekt ide kerülne mentésre: {}. Ott már van egy projekt, amely felül lenne írva.
 The project's list; a change here gives the kind a list of its own.	A projekt listája; egy itteni módosítás saját listát ad a fajtának.
 The project's own page templates as a file	A projekt saját oldalsablonjai fájlként
 The project's own title blocks	A projekt saját szövegmezői

@@ -471,6 +471,7 @@ undo and redo work in an MCP session only: the command line opens the project an
 user or group	user tai group
 user, workstation or company	user, workstation tai company
 {} error: {} ({})	{} virhe: {} ({})
+{} exists already: give an output to write over it or to choose another file	{} on jo olemassa: anna output, jos haluat korvata sen tai valita toisen tiedoston
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} on jaettu projekti: komentorivi ei lähetä muutoksia projektipalvelimelle, mitään ei muutettu. Muuta se editorissa
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} on arkisto eikä muutu: tallenna projekti projektitiedostona (save_project --path <file>.oec) tai muunna arkisto (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} on arkisto: anna polku tallentaaksesi projektin projektitiedostona

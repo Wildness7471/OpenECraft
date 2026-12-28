@@ -356,6 +356,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo și redo funcționează doar într-o sesiune MCP: linia de comandă redeschide proiectul pentru fiecare comandă
 user or group	user sau group
 user, workstation or company	user, workstation sau company
+{} exists already: give an output to write over it or to choose another file	{} există deja: indicați output pentru a-l suprascrie sau a alege alt fișier
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} este un proiect partajat: linia de comandă nu trimite modificări la serverul de proiecte, nimic nu a fost modificat. Modificați-l în editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} este o arhivă și rămâne neschimbată: salvați proiectul ca fișier de proiect (save_project --path <file>.oec) sau convertiți arhiva (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} este o arhivă: indicați o cale pentru a salva proiectul ca fișier de proiect

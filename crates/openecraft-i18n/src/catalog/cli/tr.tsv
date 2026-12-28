@@ -358,6 +358,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo ve redo yalnızca bir MCP oturumunda çalışır: komut satırı projeyi her komut için yeniden açar
 user or group	user veya group
 user, workstation or company	user, workstation veya company
+{} exists already: give an output to write over it or to choose another file	{} zaten var: üzerine yazmak veya başka bir dosya seçmek için output değerini verin
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} paylaşılan bir proje: komut satırı proje sunucusuna değişiklik göndermez, hiçbir şey değiştirilmedi. Düzenleyicide değiştirin
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} bir arşiv ve değişmeden kalır: projeyi proje dosyası olarak kaydedin (save_project --path <file>.oec) veya arşivi dönüştürün (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} bir arşiv: projeyi proje dosyası olarak kaydetmek için bir yol belirtin

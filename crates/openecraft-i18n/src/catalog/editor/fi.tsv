@@ -3928,6 +3928,7 @@ Text offset	Tekstin siirtymä
 Text size	Tekstin koko
 Texts in the page scale	Tekstit sivun mittakaavassa
 That of the symbol	Symbolin oma
+That project was changed while this question was open.	Kyseistä projektia muutettiin, kun tämä kysymys oli auki.
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal tarjoaa vain osien haun ja lukemisen: avaa dataportaalin ikkuna lisätäksesi sen osia.
 The EPLAN master data could not be read: {}	EPLAN-perustietoja ei voitu lukea: {}
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Lisäyskeskus löytää symbolit, makrot, laitteet ja sijoittamattomat toiminnot; suosikit ja viimeksi käytetyt tulevat ensin.
@@ -4200,6 +4201,7 @@ The project server {} could not open {}.	Projektipalvelin {} ei voinut avata pro
 The project session has ended (it expired or the server restarted). The project is opened again with your sign-in; your changes are kept.	Projektin istunto on päättynyt (se vanheni tai palvelin käynnistyi uudelleen). Projekti avataan uudelleen kirjautumisellasi; muutoksesi säilyvät.
 The project session has ended: opening the project again…	Projektin istunto on päättynyt: projektia avataan uudelleen…
 The project was not saved.	Projektia ei tallennettu.
+The project would be saved as {}. There is a project already, which would be replaced.	Projekti tallennettaisiin nimellä {}. Siellä on jo projekti, joka korvattaisiin.
 The project's list; a change here gives the kind a list of its own.	Projektin luettelo; muutos tässä antaa lajille oman luettelon.
 The project's own page templates as a file	Projektin omat sivumallit tiedostona
 The project's own title blocks	Projektin omat nimiöt

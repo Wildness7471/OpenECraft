@@ -342,6 +342,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo と redo は MCP セッションでのみ機能します: コマンドラインはコマンドごとにプロジェクトを開き直します
 user or group	user または group
 user, workstation or company	user、workstation または company
+{} exists already: give an output to write over it or to choose another file	{} は既に存在します: 上書きするか別のファイルを選ぶには output を指定してください
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} は共有プロジェクトです: コマンドラインは変更をプロジェクトサーバーに送信しません。何も変更されていません。エディターで変更してください
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} はアーカイブのため変更されません: プロジェクトをプロジェクトファイルとして保存する (save_project --path <file>.oec) か、アーカイブを変換してください (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} はアーカイブです: プロジェクトをプロジェクトファイルとして保存するにはパスを指定してください

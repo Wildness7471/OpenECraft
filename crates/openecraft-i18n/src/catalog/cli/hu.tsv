@@ -357,6 +357,7 @@ openecraft-cli version\n\nShows the version of the command line (also --version 
 undo and redo work in an MCP session only: the command line opens the project anew for every command	Az undo és a redo csak MCP-munkamenetben működik: a parancssor minden parancshoz újra megnyitja a projektet
 user or group	user vagy group
 user, workstation or company	user, workstation vagy company
+{} exists already: give an output to write over it or to choose another file	{} már létezik: adja meg az output értékét a felülíráshoz vagy másik fájl választásához
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} megosztott projekt: a parancssor nem küld módosításokat a projektkiszolgálónak, semmi sem változott. Módosítsa a szerkesztőben
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	A(z) {} archívum, és nem változik: mentse a projektet projektfájlként (save_project --path <file>.oec), vagy alakítsa át az archívumot (convert_project)
 {} is an archive: pass a path to save the project as a project file	A(z) {} archívum: adjon meg egy elérési utat a projekt projektfájlként való mentéséhez
