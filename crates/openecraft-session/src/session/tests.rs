@@ -6800,8 +6800,11 @@ fn batch(s: &mut Session, plugins: &Plugins, steps: &[serde_json::Value]) {
 
 /// Runs a batch that adds a device to the first schematic page.
 fn add_device(s: &mut Session, plugins: &Plugins, tag: &str) {
-    let page = s.prj.pages.iter().find(|p| p.kind == PageKind::Schematic).unwrap().name.clone();
-    batch(s, plugins, &[serde_json::json!({ "command": "place_symbol", "args": { "page": page, "symbol": "coil", "x": 200, "y": 200, "tag": tag } })]);
+    let page = s.prj.pages.iter().find(|p| p.kind == PageKind::Schematic).unwrap();
+    // Beside the ones added before.
+    let x = 200 + 20 * page.symbols.iter().filter(|s| s.pos.y == 200.0).count();
+    let page = page.name.clone();
+    batch(s, plugins, &[serde_json::json!({ "command": "place_symbol", "args": { "page": page, "symbol": "coil", "x": x, "y": 200, "tag": tag } })]);
 }
 
 fn list_pages(s: &Session) -> Vec<u64> {

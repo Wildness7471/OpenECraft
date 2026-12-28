@@ -150,9 +150,11 @@ fn place_part_step(session: &mut Session, editor: &mut Editor, db: &parts::Parts
             missed = Some(PlaceError::NoSymbol);
             return Err(String::new());
         };
-        placed = editor.place_part_at(prj, page_i, symbol, pins, number, at).placed;
+        let out = editor.place_part_at(prj, page_i, symbol, pins, number, at);
+        placed = out.placed;
         let Some(id) = placed else {
-            missed = Some(PlaceError::Nothing);
+            // The message names the symbol that lies there.
+            missed = Some(out.message.map_or(PlaceError::Nothing, PlaceError::Refused));
             return Err(String::new());
         };
         parts::assign_placed_function_part(prj, db, page_i, id, number);

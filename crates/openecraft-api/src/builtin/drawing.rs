@@ -19,7 +19,7 @@ use openecraft_core::symlib::Symbols;
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::store::library_sync::macro_diff;
-use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, render, representation, routing, symbol_inputs};
+use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, symbol_inputs};
 use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -241,15 +241,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")),
             param("x", Kind::Num, tr_const!("X position in mm")),
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
-            ROTATION,
+            optional("rotation", Kind::Int, tr_const!("Rotation in degrees clockwise: 0, 90, 180 or 270; without it a pump or valve on a pipe turns to its flow")),
             MIRROR,
             TAG,
             optional("untagged", Kind::Bool, tr_const!("Places the symbol without a tag, e.g. on a single-line or overview page: it makes no device")),
             LABEL,
             FUNCTION_TEXT,
             PINS,
+            optional("count", Kind::Int, tr_const!("Places a row of so many symbols, each with the next tag, terminal or contact number; a tag names the strip or the device of contacts. The answer lists them as symbols. Not with label or pins; autoconnect joins them")),
+            optional("pitch", Kind::Num, tr_const!("Spacing of the row in mm, in steps of 4 mm; without it the width of the symbol in steps of 8 mm")),
+            optional("down", Kind::Bool, tr_const!("The row runs down the page instead of to the right")),
         ],
-        run: |c, a| c.edit(|p| place_symbol(p, a)),
+        run: |c, a| c.edit(|p| place_symbols(p, a)),
     },
     CtxSpec {
         name: "place_function",
@@ -1364,20 +1367,82 @@ fn entered_tag(prj: &Project, page: usize, pos: P, a: &Args) -> Result<Option<St
     Ok(Some(openecraft_core::structure::complete_at(&prj.pages[page], pos, tag.trim())))
 }
 
+/// `place_symbol` with its row: one symbol, or `count` of them, all or none.
+fn place_symbols(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let Some(count) = a.int("count") else {
+        if a.value("pitch").is_some() || a.flag("down") {
+            return Err(tr("pitch and down are for a row: give count too").to_string());
+        }
+        return place_symbol(prj, a);
+    };
+    if count < 1 || a.str("label").is_some() || a.str("pins").is_some() {
+        return Err(tr("A row needs a count of at least 1 and takes no label or pins: they are of one symbol").to_string());
+    }
+    let page = editable(prj, a.req("page"))?;
+    let def = symbol_def(prj, a.req("symbol"))?;
+    let first = placed_as(prj, page, &def, a, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
+    let down = a.flag("down");
+    let pitch = match num(a, "pitch") {
+        Some(v) if v >= f64::from(GRID) && (v / f64::from(GRID)).fract() == 0.0 => v,
+        Some(_) => return Err(tr("The pitch of a row is a multiple of 4 mm").to_string()),
+        None => f64::from(placing::pitch(&def, &first, down)),
+    };
+    let mut row = Vec::new();
+    // The page ends a row that is too long: `placed_as` refuses the first point outside it.
+    for i in 0..count {
+        let (x, y) = (f64::from(first.pos.x), f64::from(first.pos.y));
+        let d = i as f64 * pitch;
+        row.push(placed_as(prj, page, &def, a, if down { x } else { x + d }, if down { y + d } else { y })?);
+    }
+    if let Some(why) = placing::overlap(prj, page, &row) {
+        return Err(why);
+    }
+    let (mut key, mut symbols) = (def.key, Vec::<Value>::new());
+    for inst in &row {
+        let mut args = a.0.clone();
+        args.extend([("symbol", json!(key)), ("x", json!(inst.pos.x)), ("y", json!(inst.pos.y))].map(|(k, v)| (k.to_string(), v)));
+        if let Some(first) = symbols.first().filter(|_| !a.flag("untagged")) {
+            let given = a.str("tag").is_some_and(|t| !t.trim().is_empty());
+            let tag = placing::next_tag(prj, page, &def, inst.pos, first["tag"].as_str().unwrap_or_default(), given);
+            args.insert("tag".into(), json!(tag));
+        }
+        symbols.push(place_symbol(prj, &Args(&args))?);
+        if def.plc_channel.is_some() {
+            key = prj.next_picker_symbol(key).unwrap_or(key);
+        }
+    }
+    Ok(json!({ "symbols": symbols }))
+}
+
+/// The symbol `def` as `place_symbol` lays it at `x` / `y`: a pump or valve without a rotation
+/// given follows the pipe there.
+fn placed_as(prj: &Project, page: usize, def: &symbols::SymbolDef, a: &Args, x: f64, y: f64) -> Result<SymbolInst, String> {
+    let mut s = SymbolInst { pos: on_page(prj, page, x, y)?, mirror: a.flag("mirror"), ..ops::symbol_preview(prj, def) };
+    s.rot = match rotation(a)? {
+        Some(rot) => rot,
+        None => flow::rotation(&prj.symbol_table(), &prj.pages[page], def, &s, 0.01).unwrap_or(0),
+    };
+    Ok(s)
+}
+
 pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let def = symbol_def(prj, a.req("symbol"))?;
-    let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
+    let new = placed_as(prj, i, &def, a, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
+    let pos = new.pos;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
     let untagged = a.flag("untagged");
     if untagged && tag.is_some() {
         return Err(tr("Give a tag or untagged, not both").to_string());
     }
+    if let Some(why) = placing::overlap(prj, i, std::slice::from_ref(&new)) {
+        return Err(why);
+    }
     let tag = tag.as_deref();
     let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
-    let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
+    let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, new.rot, new.mirror);
     if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
         if def.func == Func::Connection && sym.tag != tag {
             sym.pins = vec![openecraft_core::device_boxes::next_designation(prj, tag)];

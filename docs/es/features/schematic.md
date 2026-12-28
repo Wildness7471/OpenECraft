@@ -610,6 +610,20 @@ puede trazar rodeando símbolos y otros hilos
 (A); los tramos de hilo colineales se pueden unir. También como comandos `route` /
 `autoconnect`.
 
+Arrastrar con un símbolo en el cursor coloca una fila: las copias siguen al puntero a lo
+ancho o a lo largo de la página, separadas por el ancho del símbolo en pasos de 8 mm (los
+bornes a 8 mm, como los polos de un equipo), y al soltar se colocan y se unen todas en un
+solo paso de deshacer. Los bornes siguen la numeración de su regletero, los contactos la de
+su equipo, y los equipos toman el siguiente identificador. La fila termina en el borde de la
+página; Esc la abandona y conserva la herramienta. Un símbolo no se coloca sobre el punto de
+inserción de otro símbolo ni donde un punto de conexión quedaría sobre otro de la misma
+dirección: un mensaje nombra el símbolo que hay allí, y de una fila no se coloca nada. Los
+puntos de conexión enfrentados pueden tocarse y conectan sus símbolos. Una bomba, una válvula
+u otro símbolo con dos conexiones puesto sobre una tubería se gira según el sentido del
+flujo, de una bomba o una alimentación hacia una conexión de aspiración; si la página no
+indica el flujo, solo se gira para quedar en la línea. Comando: `place_symbol` (`count`,
+`pitch`, `down`).
+
 ## Colocación de propiedades
 
 Arrastre el bloque de identificador de un símbolo seleccionado; coloque junto a él otras

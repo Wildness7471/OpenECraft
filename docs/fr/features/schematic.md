@@ -618,6 +618,20 @@ peut contourner les symboles et les autres fils
 (A) ; les tronçons de fil colinéaires peuvent être réunis. Aussi sous forme de commandes
 `route` / `autoconnect`.
 
+Faire glisser avec un symbole au curseur place une rangée : des copies suivent le pointeur
+en travers ou le long de la page, à l'écartement de la largeur du symbole par pas de 8 mm
+(les bornes à 8 mm, comme les pôles d'un appareil), et au relâchement toutes sont placées et
+reliées en une seule étape d'annulation. Les bornes continuent la numérotation de leur
+bornier, les contacts celle de leur appareil, les appareils prennent le repère suivant. La
+rangée s'arrête au bord de la page ; Échap l'abandonne et garde l'outil. Un symbole n'est pas
+placé sur le point d'insertion d'un autre symbole, ni là où un point de connexion tomberait
+sur un autre de même direction : un message nomme le symbole présent, et rien de la rangée
+n'est placé. Des points de connexion qui se font face peuvent se toucher et relient leurs
+symboles. Une pompe, une vanne ou un autre symbole à deux ports placé sur un tuyau se tourne
+dans le sens de l'écoulement, d'une pompe ou d'une alimentation vers un orifice
+d'aspiration ; si la page n'indique pas l'écoulement, il se tourne seulement dans la ligne.
+Commande : `place_symbol` (`count`, `pitch`, `down`).
+
 ## Placement des propriétés
 
 Faites glisser le bloc de repère d'un symbole sélectionné ; placez d'autres propriétés

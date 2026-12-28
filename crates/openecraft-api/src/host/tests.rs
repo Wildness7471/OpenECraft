@@ -1342,20 +1342,20 @@ fn a_symbol_of_a_plugin_goes_into_the_project_library_with_its_first_placement()
     let page = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
     let mut h = History::new(&prj);
     let before = prj.clone();
-    let place = |p: &Plugins, h: &mut History, prj: &mut Project| {
-        p.run_txn(p.command("place_symbol").unwrap(), h, prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "symbol": "user:plugin_lamp", "x": 40, "y": 40 })))
+    let place = |p: &Plugins, h: &mut History, prj: &mut Project, x: i32| {
+        p.run_txn(p.command("place_symbol").unwrap(), h, prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "symbol": "user:plugin_lamp", "x": x, "y": 40 })))
     };
-    place(&p, &mut h, &mut prj).unwrap();
+    place(&p, &mut h, &mut prj, 40).unwrap();
     assert!(prj.symbols.iter().any(|s| s.key == "user:plugin_lamp") && h.undo_steps() == 1, "the definition and the symbol in one step");
     assert!(p.symbols_to_add(&prj, None).is_empty());
-    place(&p, &mut h, &mut prj).unwrap();
+    place(&p, &mut h, &mut prj, 80).unwrap();
     assert_eq!(prj.symbols.iter().filter(|s| s.key == "user:plugin_lamp").count(), 1, "copied once");
     h.undo(&mut prj);
     h.undo(&mut prj);
     assert_eq!(prj, before);
     // Without the plugin the key is unknown again.
     p.set_enabled("lamps", false);
-    assert!(place(&p, &mut h, &mut prj).is_err());
+    assert!(place(&p, &mut h, &mut prj, 40).is_err());
 }
 
 /// A plugin with a symbol that was ordered by hand in the project it was saved from.

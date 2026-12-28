@@ -3511,6 +3511,90 @@ fn added_symbols_of_a_name_in_use_are_named() {
 }
 
 #[test]
+fn place_symbol_places_a_row() {
+    let mut s = new_session();
+    let place = |s: &mut Session, args: Value| {
+        let mut all = json!({ "page": "1", "symbol": "term", "x": 100, "y": 100 });
+        all.as_object_mut().unwrap().extend(args.as_object().unwrap().clone());
+        run(s, "place_symbol", all)
+    };
+    let of = |v: &Value, key: &str| v["symbols"].as_array().unwrap().iter().map(|s| s[key].clone()).collect::<Vec<_>>();
+    // Terminals of one strip side by side, joined by the command for it.
+    let row = place(&mut s, json!({ "count": 3 })).unwrap();
+    assert_eq!((of(&row, "label"), of(&row, "tag")), (vec![json!("1"), json!("2"), json!("3")], vec![json!("-X1"); 3]));
+    let at: Vec<P> = s.project().unwrap().pages[0].symbols.iter().map(|s| s.pos).collect();
+    assert_eq!(at, [p(100.0, 100.0), p(108.0, 100.0), p(116.0, 100.0)]);
+    // Devices number on, down the page at the pitch given.
+    let coils = place(&mut s, json!({ "symbol": "coil", "count": 2, "pitch": 20, "down": true, "x": 200 })).unwrap();
+    assert_eq!(of(&coils, "tag"), [json!("-K1"), json!("-K2")]);
+    assert_eq!(s.project().unwrap().pages[0].symbols.last().unwrap().pos, p(200.0, 120.0));
+    // Contacts of one device.
+    let contacts = place(&mut s, json!({ "symbol": "no", "count": 2, "x": 240, "tag": "-K1" })).unwrap();
+    assert_eq!(of(&contacts, "tag"), vec![json!("-K1"); 2]);
+
+    // All or none: a taken point, the edge of the page, and what a row does not take.
+    let before = s.project().unwrap().to_json();
+    assert!(place(&mut s, json!({ "x": 84, "count": 3 })).unwrap_err().contains("-X1"));
+    assert!(place(&mut s, json!({ "x": 400, "y": 200, "count": 9 })).unwrap_err().contains("outside the page"));
+    for bad in [json!({ "count": 0 }), json!({ "count": 2, "label": "7" }), json!({ "count": 2, "pins": "1,2" }), json!({ "count": 2, "pitch": 6 }), json!({ "count": 2, "pitch": 0 }), json!({ "pitch": 8 })] {
+        let mut args = bad.clone();
+        args["y"] = json!(200);
+        assert!(place(&mut s, args).is_err(), "{bad}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+}
+
+/// A card in one symbol is a device of its own, and a full card is followed by the next.
+#[test]
+fn place_symbol_gives_a_row_of_plc_symbols_new_cards() {
+    use openecraft_core::symbols::{PlcChannel, PlcChannelDef};
+    use openecraft_core::symlib::UserSymbol;
+    let symbol = |key: &str| UserSymbol { key: format!("user:{key}"), letter: "K".into(), func: Func::Plc, ..Default::default() };
+    let channel = |index: u16| UserSymbol {
+        plc_channel: Some(PlcChannel { family: "two".into(), input: true, index, designation: String::new(), address: String::new(), function_text: String::new(), analog: None, digital_terminal: None }),
+        ..symbol(&format!("c{index}"))
+    };
+    let card = UserSymbol { plc_channels: vec![PlcChannelDef { key: "c0".into(), input: Some(true), ..Default::default() }], ..symbol("card") };
+    let mut prj = Project::new_default();
+    *prj.symbols = vec![card, channel(0), channel(1)];
+    let mut s = crate::builtin::testing::with_project(prj);
+    let mut tags = |symbol: &str, y: i32, tag: Option<&str>| {
+        let row = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "count": 3, "tag": tag })).unwrap();
+        row["symbols"].as_array().unwrap().iter().map(|s| s["tag"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    let cards = tags("user:card", 60, None);
+    assert_eq!(cards.iter().collect::<BTreeSet<_>>().len(), 3, "{cards:?}");
+    let row = tags("user:c0", 120, None);
+    assert!(row[0] == row[1] && row[1] != row[2], "{row:?}");
+    let given = tags("user:c0", 180, Some("-K20"));
+    assert!(given[..2] == ["-K20", "-K20"] && given[2] != "-K20", "{given:?}");
+    let row: Vec<_> = s.project().unwrap().pages[0].symbols[3..].iter().map(|s| s.sym.clone()).collect();
+    assert_eq!(row[..3], ["user:c0", "user:c1", "user:c0"]);
+}
+
+#[test]
+fn place_symbol_refuses_a_taken_point_and_follows_a_pipe() {
+    let mut s = new_session();
+    let place = |s: &mut Session, symbol: &str, x: i32, y: i32, rotation: Option<i32>| run(s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": x, "y": y, "rotation": rotation }));
+    place(&mut s, "coil", 100, 60, None).unwrap();
+    assert!(place(&mut s, "no", 100, 60, None).unwrap_err().contains("-K1"));
+    // In line it touches the point that faces it: a direct connection.
+    place(&mut s, "no", 100, 68, None).unwrap();
+
+    // A pipe drawn from the supply to the right, then from right to left.
+    for (y, from, to) in [(120, 100, 240), (160, 240, 100)] {
+        place(&mut s, "fl_source", from, y - 4, None).unwrap();
+        run(&mut s, "add_wire", json!({ "page": "1", "points": [[from, y], [to, y]] })).unwrap();
+        place(&mut s, "pid_pump", 160, y, None).unwrap();
+        let rot = s.project().unwrap().pages[0].symbols.last().unwrap().rot;
+        assert_eq!(rot, if from < to { 0 } else { 2 });
+    }
+    // A rotation given stays.
+    place(&mut s, "pid_valve", 200, 120, Some(180)).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].symbols.last().unwrap().rot, 2);
+}
+
+#[test]
 fn new_wires_take_a_colour() {
     let mut s = new_session();
     run(&mut s, "add_wire", json!({ "page": "1", "points": [[40, 40], [80, 40]], "color": "BU" })).unwrap();

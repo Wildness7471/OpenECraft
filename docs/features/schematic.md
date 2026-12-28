@@ -550,6 +550,18 @@ symbols are placed or moved; while a symbol is placed or moved with the mouse, f
 dotted lines show the wires it would draw; the wire tool can route around symbols and other wires
 (A); collinear wire pieces can be joined. Also as `route` / `autoconnect` commands.
 
+A drag with a symbol on the cursor places a row: copies follow the pointer across or
+down the page, at the width of the symbol in steps of 8 mm (terminals 8 mm apart, like
+the poles of a device), and on release all are placed and joined in one undo step.
+Terminals number on in their strip, contacts in their device, devices take the next tag.
+The row ends at the edge of the page; Esc gives it up and keeps the tool. A symbol is not
+placed on the insertion point of another symbol, nor where a connection point would lie
+on one that leads the same way: a message names the symbol there, and of a row nothing is
+placed. Connection points that face each other may touch and connect their symbols. A
+pump, a valve or another symbol with two ports put on a pipe turns to its flow, from a
+pump or supply towards a suction port; where the page does not tell the flow it only turns
+into the line. Command: `place_symbol` (`count`, `pitch`, `down`).
+
 ## Property placement
 
 Drag the tag block of a selected symbol; place further device
