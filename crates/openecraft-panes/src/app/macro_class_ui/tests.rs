@@ -36,11 +36,21 @@ fn socket() -> Macro {
 }
 
 #[test]
+fn every_kind_of_parameter_has_a_title() {
+    for kind in [ParameterKind::Bool, ParameterKind::Number, ParameterKind::Text, ParameterKind::Part, ParameterKind::Macro] {
+        assert!(KINDS.iter().any(|(k, title)| *k == kind && !title.is_empty()), "{kind:?}");
+    }
+}
+
+#[test]
 fn a_renamed_parameter_takes_what_reads_it_along() {
     let mut m = socket();
     assert_eq!(m.problems(&Project::default()), [""; 0]);
+    m.components = from_value(json!([{"key": "a", "macro": "{outlets}", "count": "outlets", "values": {"outlets": "outlets + 1"}}])).unwrap();
     let mut values = Values::from([("outlets".to_string(), "2".to_string())]);
     apply(&mut m, &mut values, &mut String::new(), Change::SetParameter(0, number("ways"))).unwrap();
+    let c = &m.components[0];
+    assert_eq!((c.macro_name.as_str(), c.count.as_str(), c.values["outlets"].as_str()), ("{ways}", "ways", "ways + 1"), "the name of a value is the child's own");
     assert_eq!(values, Values::from([("ways".to_string(), "2".to_string())]));
     assert_eq!(m.combinations[0].values, Values::from([("variant".to_string(), "A".to_string()), ("ways".to_string(), "1".to_string())]));
     assert_eq!((m.value_sets[0].values["ways"].as_str(), m.bindings[0].value.as_str()), ("3", "ways & \" outlets\""));

@@ -1380,6 +1380,13 @@ gráficos cambiados a mano que quedan como están; bornes, pines de conector y p
 conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
 una macro.
 
+`define_macro` toma también `components`, las macros que contiene una macro, en una matriz
+`items` con `key`, `macro`, `count`, `enable`, `values` y `structure`; `macro` tiene que ser
+entonces la biblioteca con sus macros, salvo que el proyecto las conserve.
+`show_component_tree` los resuelve para los `values` indicados y devuelve `components`, una
+lista desde arriba con `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` o
+`error`) y `error`. No cambia nada.
+
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
 importadores deben comprobar el anfitrión en ejecución además de cualquier CLI de

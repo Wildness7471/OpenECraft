@@ -147,6 +147,14 @@ fn rename(m: &mut Macro, values: &mut Values, from: &str, to: &str) {
     for b in &mut m.bindings {
         b.value = format_lang::renamed(&b.value, from, to);
     }
+    for c in &mut m.components {
+        for rule in [&mut c.count, &mut c.enable].into_iter().chain(c.values.values_mut()).chain(c.structure.values_mut()) {
+            *rule = format_lang::renamed(rule, from, to);
+        }
+        if c.macro_name.trim() == format!("{{{from}}}") {
+            c.macro_name = format!("{{{to}}}");
+        }
+    }
     if has_placeholder(m, from) {
         let new = Values::from([(from.to_string(), format!("{{{to}}}"))]);
         for (clip, page_description, _) in drawings_mut(m) {
@@ -193,11 +201,12 @@ impl Checked {
     }
 }
 
-const KINDS: [(ParameterKind, &str); 4] = [
+const KINDS: [(ParameterKind, &str); 5] = [
     (ParameterKind::Bool, tr_const!("Yes / no")),
     (ParameterKind::Number, tr_const!("Number")),
     (ParameterKind::Text, tr_const!("Text")),
     (ParameterKind::Part, tr_const!("Part number")),
+    (ParameterKind::Macro, tr_const!("Macro")),
 ];
 
 /// The width of a column of the lists.

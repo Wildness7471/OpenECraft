@@ -142,6 +142,42 @@ whose wires stand in the way, is left as it is and named. An input that the macr
 symbol is changed at the macro, not at the symbol. The check *Values of placed macros*
 (`macro_values`) lists macros whose values no longer fit and whose symbols were deleted.
 
+**Components**: a macro can contain other macros. A pump station has a supply, a page for
+each pump and perhaps a heater:
+
+```json
+{
+  "parameters": [
+    {"name": "pumps", "kind": "number", "default": "2", "values": ["1", "2", "3", "4"]},
+    {"name": "power", "kind": "number", "default": "4"},
+    {"name": "heater", "kind": "bool", "default": "false"}
+  ],
+  "components": [
+    {"key": "supply", "macro": "Supply"},
+    {"key": "pump", "macro": "Pump feeder", "count": "pumps",
+     "values": {"number": "index", "variant": "if(power > 5.5, \"SD\", \"DOL\")"},
+     "structure": {"location": "join(\"\", \"P\", index)"}},
+    {"key": "heater", "macro": "Heater", "enable": "heater"}
+  ]
+}
+```
+
+`count`, `enable`, `values` and `structure` (the structure identifiers `assignment`,
+`function`, `installation`, `location`, `other` and `product`) are expressions over the
+parameters of the macro; `index` is the number of the component, from 1. A component knows
+only the values it is given, and takes the structure identifiers it does not set from the
+macro around it. `macro` can also be `{name}`, the choice of a parameter of the kind `macro`,
+which lists the macros there are. A component is a page macro, or a macro without a drawing
+that only contains others.
+
+`define_macro` takes the `components` too. Give it the library that holds their macros; it
+refuses unknown macros and parameters, and a macro that contains itself, also through
+others. `show_component_tree` (`macro`, `name`, `values`) lists what the macro contains with
+these values: each component with its path (`pump[2]`), macro, values, structure identifiers
+and state. One whose rule fails is an `error` with the reason, and the others are still
+resolved; a macro with more than 1,000 components is refused. The tree is only shown so far:
+inserting the macro inserts its own drawing without the components.
+
 **EPLAN macros**: a window macro file (`.ema`, `.ems`) opened in the symbol library, or read
 with `import_ema`, gives one macro for each representation type. Its variants A, B, … are
 the values of `variant`. A placeholder object becomes a parameter that chooses its value

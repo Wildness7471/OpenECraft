@@ -1381,6 +1381,13 @@ bornes, broches de connecteur et points d'API qui gardent leur numéro ou adress
 en a maintenant un autre).
 `set_symbol_inputs` refuse une entrée donnée par une macro.
 
+`define_macro` prend aussi `components`, les macros qu'une macro contient, dans un tableau
+`items` avec `key`, `macro`, `count`, `enable`, `values` et `structure` ; `macro` doit alors
+être la bibliothèque avec leurs macros, sauf si le projet les garde. `show_component_tree`
+les résout pour les `values` données et renvoie `components`, une liste depuis le haut avec
+`path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off` ou `error`) et `error`.
+Elle ne change rien.
+
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
 dessinés. Les importateurs doivent vérifier l'hôte en cours d'exécution ainsi que toute CLI

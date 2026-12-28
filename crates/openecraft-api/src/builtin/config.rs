@@ -2,9 +2,14 @@
 
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
+use super::drawing::input_text;
 use super::{add_ctx_commands, common, info, CtxSpec};
 use openecraft_core::config::{self, ConfigOption, Rule};
 use openecraft_core::macro_boxes::{live_items, MacroBox};
+use openecraft_core::macro_class::components::{component_tree, State};
+use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macros::{self, MacroLibrary};
+use openecraft_core::model::macro_class::Values;
 use openecraft_core::model::{Page, Project};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -46,6 +51,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("rule", Kind::Str, tr_const!("Key of a rule (get_configuration)")),
         ],
         run: |c, a| made_by(c.project(), a),
+    },
+    CtxSpec {
+        name: "show_component_tree",
+        help: tr_const!("Shows the macros a macro contains with the given values (define_macro, components): each with its path, macro, values, structure identifiers, whether it is a page, its state (on, off or error) and the error; the project stays as it is"),
+        params: &[
+            param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
+            optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            optional("values", Kind::Object, tr_const!("Values of the macro's parameters and placeholders by name")),
+        ],
+        run: |c, a| show_component_tree(c.project(), a),
     },
     CtxSpec {
         name: "set_option",
@@ -216,6 +231,30 @@ fn made_by(prj: &Project, a: &Args) -> Result<Value, String> {
         }
         _ => Err(openecraft_i18n::tr("Give one of page, id, device and rule").into()),
     }
+}
+
+fn show_component_tree(prj: &Project, a: &Args) -> Result<Value, String> {
+    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    let root = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
+    let mut values = Values::new();
+    for (name, value) in a.value("values").and_then(Value::as_object).into_iter().flatten() {
+        if !root.takes(name) {
+            return Err(tr_fmt!("{} is no parameter of the macro", name));
+        }
+        values.insert(name.clone(), input_text(value)?.unwrap_or_default());
+    }
+    let tree = component_tree(&|name| lib.get(name).or_else(|| macros::kept(prj, name)), &root, &values)?;
+    let shown = |n: &openecraft_core::macro_class::components::Node| {
+        let (state, error) = match &n.state {
+            State::On => ("on", None),
+            State::Off => ("off", None),
+            State::Failed(e) => ("error", Some(e)),
+        };
+        let mut values = n.given.clone();
+        values.extend(n.completed.values.clone());
+        json!({ "path": n.path, "macro": n.macro_name, "values": values, "structure": n.structure, "page": n.page, "state": state, "error": error })
+    };
+    Ok(json!({ "macro": root.name, "components": tree.iter().map(shown).collect::<Vec<_>>() }))
 }
 
 #[cfg(test)]

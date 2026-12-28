@@ -1302,6 +1302,13 @@ one step; null takes a value back, those not named stay. It returns the ids `add
 hand that stay as they are; terminals, plug pins and PLC points that keep their number or
 address where the macro has another one now). `set_symbol_inputs` refuses an input that a macro gives.
 
+`define_macro` also takes `components`, the macros a macro contains, in an `items` array
+with `key`, `macro`, `count`, `enable`, `values` and `structure`; `macro` then has to be the
+library with their macros, unless the project keeps them. `show_component_tree` resolves
+them for the given `values` and returns `components`, a list from the top with `path`,
+`macro`, `values`, `structure`, `page`, `state` (`on`, `off` or `error`) and `error`. It
+changes nothing.
+
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
 host as well as any separate verification CLI before accepting circuits containing

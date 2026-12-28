@@ -157,6 +157,43 @@ impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo
 macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las
 macros cuyos valores ya no encajan y aquellas cuyos símbolos se borraron.
 
+**Componentes**: una macro puede contener otras macros. Una estación de bombeo tiene una
+alimentación, una página por bomba y quizá una calefacción:
+
+```json
+{
+  "parameters": [
+    {"name": "pumps", "kind": "number", "default": "2", "values": ["1", "2", "3", "4"]},
+    {"name": "power", "kind": "number", "default": "4"},
+    {"name": "heater", "kind": "bool", "default": "false"}
+  ],
+  "components": [
+    {"key": "supply", "macro": "Supply"},
+    {"key": "pump", "macro": "Pump feeder", "count": "pumps",
+     "values": {"number": "index", "variant": "if(power > 5.5, \"SD\", \"DOL\")"},
+     "structure": {"location": "join(\"\", \"P\", index)"}},
+    {"key": "heater", "macro": "Heater", "enable": "heater"}
+  ]
+}
+```
+
+`count`, `enable`, `values` y `structure` (los identificadores de estructura `assignment`,
+`function`, `installation`, `location`, `other` y `product`) son expresiones sobre los
+parámetros de la macro; `index` es el número del componente, desde 1. Un componente solo
+conoce los valores que recibe, y toma de la macro que lo rodea los identificadores de
+estructura que no fija. `macro` también puede ser `{name}`, la elección de un parámetro del
+tipo `macro`, que lista las macros posibles. Un componente es una macro de página, o una
+macro sin dibujo que solo contiene otras.
+
+`define_macro` toma también los `components`. Dele la biblioteca que contiene sus macros;
+rechaza macros y parámetros desconocidos, y una macro que se contiene a sí misma, también a
+través de otras. `show_component_tree` (`macro`, `name`, `values`) lista lo que contiene la
+macro con esos valores: cada componente con su ruta (`pump[2]`), macro, valores,
+identificadores de estructura y estado. Uno cuya regla falla es un `error` con el motivo, y
+los demás se resuelven igualmente; una macro con más de 1000 componentes se rechaza. Por
+ahora el árbol solo se muestra: insertar la macro inserta su propio dibujo sin los
+componentes.
+
 **Macros de EPLAN**: un archivo de macro de ventana (`.ema`, `.ems`) abierto en la biblioteca
 de símbolos, o leído con `import_ema`, da una macro por tipo de representación. Sus variantes
 A, B, … son los valores de `variant`. Un objeto de marcadores de posición se convierte en un

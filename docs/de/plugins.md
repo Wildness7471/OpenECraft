@@ -1381,6 +1381,13 @@ bleiben. Die Antwort enthält die Kennungen `added` und `removed`, `removed_devi
 bleiben, wie sie sind; Klemmen, Steckerstifte und SPS-Punkte, die ihre Nummer oder Adresse
 behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eingabe ab, die ein Makro vorgibt.
 
+`define_macro` nimmt auch `components` an, die Makros, die ein Makro enthält, in einem
+`items`-Array mit `key`, `macro`, `count`, `enable`, `values` und `structure`; `macro` muss
+dann die Bibliothek mit deren Makros sein, wenn das Projekt sie nicht behält.
+`show_component_tree` löst sie für die angegebenen `values` auf und gibt `components` zurück,
+eine Liste von oben mit `path`, `macro`, `values`, `structure`, `page`, `state` (`on`, `off`
+oder `error`) und `error`. Es ändert nichts.
+
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
 laufenden Host ebenso prüfen wie eine getrennte Prüf-CLI, bevor sie Stromkreise mit

@@ -160,6 +160,43 @@ Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das
 Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
 (`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
 
+**Komponenten**: Ein Makro kann andere Makros enthalten. Eine Pumpstation hat eine
+Einspeisung, eine Seite je Pumpe und vielleicht eine Heizung:
+
+```json
+{
+  "parameters": [
+    {"name": "pumps", "kind": "number", "default": "2", "values": ["1", "2", "3", "4"]},
+    {"name": "power", "kind": "number", "default": "4"},
+    {"name": "heater", "kind": "bool", "default": "false"}
+  ],
+  "components": [
+    {"key": "supply", "macro": "Supply"},
+    {"key": "pump", "macro": "Pump feeder", "count": "pumps",
+     "values": {"number": "index", "variant": "if(power > 5.5, \"SD\", \"DOL\")"},
+     "structure": {"location": "join(\"\", \"P\", index)"}},
+    {"key": "heater", "macro": "Heater", "enable": "heater"}
+  ]
+}
+```
+
+`count`, `enable`, `values` und `structure` (die Strukturkennzeichen `assignment`,
+`function`, `installation`, `location`, `other` und `product`) sind Ausdrücke über die
+Parameter des Makros; `index` ist die Nummer der Komponente, ab 1. Eine Komponente kennt nur
+die Werte, die sie bekommt, und übernimmt Strukturkennzeichen, die sie nicht setzt, vom
+Makro um sie herum. `macro` kann auch `{name}` sein, die Wahl eines Parameters der Art `macro`,
+der die möglichen Makros auflistet. Eine Komponente ist ein Seitenmakro oder ein Makro ohne
+Zeichnung, das nur andere enthält.
+
+`define_macro` nimmt auch die `components` an. Geben Sie ihm die Bibliothek mit deren Makros;
+es lehnt unbekannte Makros und Parameter ab und ein Makro, das sich selbst enthält, auch über
+andere. `show_component_tree` (`macro`, `name`, `values`) listet auf, was das Makro mit
+diesen Werten enthält: jede Komponente mit Pfad (`pump[2]`), Makro, Werten,
+Strukturkennzeichen und Zustand. Eine, deren Regel fehlschlägt, ist ein `error` mit dem
+Grund, und die anderen werden trotzdem aufgelöst; ein Makro mit mehr als 1.000 Komponenten
+wird abgelehnt. Der Baum wird bisher nur gezeigt: Einfügen fügt die eigene Zeichnung des
+Makros ohne die Komponenten ein.
+
 **EPLAN-Makros**: Eine Fenstermakrodatei (`.ema`, `.ems`), in der Symbolbibliothek geöffnet
 oder mit `import_ema` gelesen, ergibt ein Makro je Darstellungsart. Seine Varianten A, B, …
 sind die Werte von `variant`. Ein Platzhalterobjekt wird zu einem Parameter, der seinen

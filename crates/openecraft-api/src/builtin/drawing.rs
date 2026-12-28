@@ -20,7 +20,7 @@ use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::store::library_sync::macro_diff;
 use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, symbol_inputs, translation};
-use openecraft_core::macro_class::MacroClassExt;
+use openecraft_core::macro_class::{components, MacroClassExt};
 use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -182,10 +182,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
-            optional("parameters", Kind::Object, tr_const!("All parameters in an items array: name, kind (bool, number, text or part), default and values, the values it takes")),
+            optional("parameters", Kind::Object, tr_const!("All parameters in an items array: name, kind (bool, number, text, part or macro), default and values, the values it takes")),
             optional("combinations", Kind::Object, tr_const!("All allowed combinations in an items array: values by parameter, and part")),
             optional("bindings", Kind::Object, tr_const!("All bindings in an items array: child (key of a symbol or text; empty: the macro), property (input.<name>, part, text, variant or a property key) and value, an expression over the parameters")),
             optional("presets", Kind::Object, tr_const!("All value sets in an items array: name and values")),
+            optional("components", Kind::Object, tr_const!("All macros it contains in an items array: key, macro (a name, or {name} of a parameter of the kind macro), count, enable, values and structure (identifiers by aspect), expressions over the parameters and index, the number of the component; macro then has to be the library with these macros, unless the project keeps them")),
             optional("children", Kind::Object, tr_const!("Keys of symbols and texts of a variant: key to id; null removes the key")),
             optional("variant", Kind::Str, tr_const!("Variant of the children (default: the first)")),
         ],
@@ -1718,7 +1719,7 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
 }
 
 /// The text a symbol keeps for a value given as JSON; `None` for null.
-fn input_text(value: &Value) -> Result<Option<String>, String> {
+pub(super) fn input_text(value: &Value) -> Result<Option<String>, String> {
     match value {
         Value::Null => Ok(None),
         Value::String(text) => Ok(Some(text.clone())),
@@ -1865,8 +1866,7 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     let mut variant = a.str("variant").unwrap_or_default().trim().to_string();
     if whole.is_class() {
-        let known = |name: &String| parameters.iter().any(|p| p.name == *name) || std::iter::once(whole.main_variant()).chain(whole.variants.iter().map(|v| v.name.as_str())).any(|v| whole.drawn(v).is_some_and(|m| m.placeholders().contains(name)));
-        if let Some(name) = values.keys().find(|name| !known(name)) {
+        if let Some(name) = values.keys().find(|name| !whole.takes(name)) {
             return Err(tr_fmt!("{} is no parameter of the macro", name));
         }
     } else if !parameters.is_empty() {
@@ -2021,23 +2021,25 @@ fn macro_items<T: serde::de::DeserializeOwned>(a: &Args, name: &str) -> Result<O
     let Some(given) = a.value(name) else { return Ok(None) };
     let mut items = given.get("items").filter(|v| v.is_array()).ok_or_else(|| tr_fmt!("{} needs an items array", name))?.clone();
     for item in items.as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut) {
-        for key in ["default", "value"] {
+        for key in ["default", "value", "count", "enable"] {
             if let Some(value) = item.get_mut(key) {
                 *value = json!(input_text(value)?);
             }
         }
-        match item.get_mut("values") {
-            Some(Value::Array(list)) => {
-                for value in list {
-                    *value = json!(input_text(value)?.unwrap_or_default());
+        for key in ["values", "structure"] {
+            match item.get_mut(key) {
+                Some(Value::Array(list)) => {
+                    for value in list {
+                        *value = json!(input_text(value)?.unwrap_or_default());
+                    }
                 }
-            }
-            Some(Value::Object(by_name)) => {
-                for value in by_name.values_mut() {
-                    *value = json!(input_text(value)?.unwrap_or_default());
+                Some(Value::Object(by_name)) => {
+                    for value in by_name.values_mut() {
+                        *value = json!(input_text(value)?.unwrap_or_default());
+                    }
                 }
+                _ => {}
             }
-            _ => {}
         }
     }
     serde_json::from_value(items).map(Some).map_err(|e| e.to_string())
@@ -2045,7 +2047,7 @@ fn macro_items<T: serde::de::DeserializeOwned>(a: &Args, name: &str) -> Result<O
 
 fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
     use openecraft_core::model::macro_class::{Child, ChildKind};
-    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    let mut lib = MacroLibrary::from_json(a.req("macro"))?;
     let mut m = lib.get(&lib.pick(a.str("name"), "")?.name).cloned().unwrap_or_default();
     if let Some(list) = macro_items(a, "parameters")? {
         m.parameters = list;
@@ -2058,6 +2060,9 @@ fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
     }
     if let Some(list) = macro_items(a, "presets")? {
         m.value_sets = list;
+    }
+    if let Some(list) = macro_items(a, "components")? {
+        m.components = list;
     }
     let wanted = a.str("variant").map(str::trim).filter(|v| !v.is_empty() && *v != m.main_variant()).map(str::to_string);
     let (clip, children) = match wanted {
@@ -2082,7 +2087,10 @@ fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
         children.insert(key.clone(), child);
     }
     m.name_children();
-    let problems = m.problems(prj);
+    let mut problems = m.problems(prj);
+    // The others may contain the macro as it is now.
+    lib.upsert(m.clone());
+    problems.extend(components::problems(&|name| lib.get(name).or_else(|| macros::kept(prj, name)), &m));
     if !problems.is_empty() {
         return Err(problems.join("\n"));
     }
@@ -2097,7 +2105,7 @@ fn define_macro(prj: &Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     let presets: Vec<&str> = m.value_sets.iter().map(|v| v.name.as_str()).collect();
-    Ok(json!({ "parameters": m.parameter_list(), "combinations": m.combinations, "bindings": m.bindings, "presets": presets, "children": children, "placeholders": m.placeholders(), "macro": m }))
+    Ok(json!({ "parameters": m.parameter_list(), "combinations": m.combinations, "bindings": m.bindings, "components": m.components, "presets": presets, "children": children, "placeholders": m.placeholders(), "macro": m }))
 }
 
 fn make_macro(prj: &Project, a: &Args) -> Result<Value, String> {

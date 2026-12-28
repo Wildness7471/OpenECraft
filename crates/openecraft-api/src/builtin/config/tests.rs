@@ -41,3 +41,42 @@ fn made_by_names_the_rule_of_pages_items_and_devices() {
     run(&mut prj, "delete_rule", json!({ "number": 1 })).unwrap();
     assert_eq!(run(&mut prj, "made_by", json!({ "id": symbol.id })).unwrap()["made_by"][0]["number"], Value::Null);
 }
+
+#[test]
+fn components_are_given_to_a_macro_and_shown_as_a_tree() {
+    let (p, mut prj) = crate::builtin::step_testing::setup();
+    let before = prj.clone();
+    let mut run = |name: &str, args: Value| {
+        let shown = p.run(p.command(name).unwrap(), &mut prj, args.as_object().unwrap());
+        assert_eq!(prj, before);
+        shown
+    };
+    let page = |name: &str| json!({ "name": name, "kind": "Page", "clip": { "texts": [{ "id": 1, "text": "{number}", "size": 2.5 }] } });
+    let lib = json!({ "macros": [{ "name": "Station" }, page("Pump"), page("Heater")] });
+    let define = |components: Value| {
+        json!({
+            "macro": lib.to_string(), "name": "Station",
+            "parameters": { "items": [{ "name": "pumps", "kind": "number", "default": 2 }, { "name": "extra", "kind": "macro", "default": "Heater", "values": ["Heater", "Pump"] }] },
+            "components": { "items": components }
+        })
+    };
+    let pump = json!({ "key": "pump", "macro": "Pump", "count": "pumps", "enable": true, "values": { "number": "index" }, "structure": { "function": "join(\"\", \"P\", index)" } });
+    let extra = json!({ "key": "extra", "macro": "{extra}", "count": 1, "values": { "number": 7 } });
+    let made = run("define_macro", define(json!([pump, extra]))).unwrap();
+    assert_eq!((&made["components"][0]["enable"], &made["components"][1]["count"]), (&json!("true"), &json!("1")));
+    // A macro in itself, an unknown one and the kind macro without a list.
+    assert!(run("define_macro", define(json!([{ "key": "own", "macro": "Station" }]))).unwrap_err().contains("Station / Station"));
+    assert!(run("define_macro", define(json!([{ "key": "x", "macro": "Gone" }]))).unwrap_err().contains("Gone"));
+    // The library with the macro as it was made.
+    let mut whole = lib.clone();
+    whole["macros"][0] = made["macro"].clone();
+    let shown = run("show_component_tree", json!({ "macro": whole.to_string(), "name": "Station", "values": { "pumps": 1 } })).unwrap();
+    let list = shown["components"].as_array().unwrap();
+    assert_eq!(list.iter().map(|c| c["path"].as_str().unwrap()).collect::<Vec<_>>(), ["", "pump[1]", "extra[1]"]);
+    assert_eq!(list[1], json!({ "path": "pump[1]", "macro": "Pump", "values": { "number": "1" }, "structure": { "function": "P1" }, "page": true, "state": "on", "error": null }));
+    assert_eq!((&list[2]["macro"], &list[2]["values"]["number"]), (&json!("Heater"), &json!("7")));
+    let failed = run("show_component_tree", json!({ "macro": whole.to_string(), "name": "Station", "values": { "extra": "Gone" } })).unwrap();
+    assert_eq!((failed["components"].as_array().unwrap().len(), &failed["components"][0]["state"]), (1, &json!("error")));
+    assert!(run("show_component_tree", json!({ "macro": whole.to_string(), "name": "Station", "values": { "colour": "red" } })).unwrap_err().contains("colour"));
+    assert_eq!(crate::builtin::effect("show_component_tree"), crate::Effect::Read);
+}
