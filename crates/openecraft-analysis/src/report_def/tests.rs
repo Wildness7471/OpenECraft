@@ -2443,3 +2443,64 @@ fn a_report_of_the_parts_leaves_out_the_accessory_lists() {
     prj.parts.push(openecraft_core::parts::accessory::new_list("LIST.1".into(), "Contacts"));
     assert_eq!(run(&prj, &Analysis::build(&prj), &def).unwrap().rows, before);
 }
+
+/// The rows of the terminal strips as they were before issue #2342, which went through all pages several times for every
+/// strip and through the whole net for every connection point.
+fn strips_before(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<(Vec<Value>, Target)> {
+    use openecraft_core::strips as of;
+    let count = |n: usize| Value::Num(n as f64);
+    let mut rows = Vec::new();
+    for strip in of::strip_tags(prj) {
+        let terms = of::terminals(prj, &strip);
+        let layout = of::strip_layout(prj, &strip);
+        let spares = prj.strips.get(&strip).map(|d| d.spares).unwrap_or(0);
+        let connected = of::rows(prj, &strip, nl, open).iter().filter(|r| r.terminal.is_some() && !(r.external.is_empty() && r.internal.is_empty())).count();
+        let mut parts: BTreeMap<&str, usize> = BTreeMap::new();
+        for e in layout.iter().filter(|e| !e.part.is_empty()) {
+            *parts.entry(e.part.as_str()).or_default() += 1;
+        }
+        let parts: Vec<String> = parts.iter().map(|(p, n)| if *n > 1 { format!("{n}× {p}") } else { p.to_string() }).collect();
+        let mut pages: Vec<String> = terms.iter().map(|t| prj.pages[t.page].name.clone()).collect();
+        pages.dedup();
+        let enclosure = prj.layout.find_device(&strip).map(|(e, _)| prj.layout.enclosures[e].name.clone()).unwrap_or_default();
+        let length: f32 = layout.iter().map(|e| e.width).sum();
+        let values = vec![
+            text_value(&strip),
+            text_value(&prj.devices.get(&strip).map(|d| d.description.clone()).unwrap_or_default()),
+            text_value(&enclosure),
+            count(terms.len()),
+            Value::Num(f64::from(spares)),
+            count(connected),
+            count(of::strip_jumpers(prj, &strip).len()),
+            measured(length, UnitGroup::Length, "mm"),
+            text_value(&format!("{length:.1}")),
+            text_value(&parts.join(", ")),
+            text_value(&pages.join(", ")),
+        ];
+        rows.push((values, terms.first().map(|t| (t.page, t.id))));
+    }
+    rows
+}
+
+#[test]
+fn the_terminal_strips_are_those_before_on_the_examples() {
+    let examples = EXAMPLES.iter().map(|e| (e.key, (e.build)()));
+    for (name, prj) in examples.chain([("scale", openecraft_core::sample::scale_project(40))]) {
+        let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+        assert_eq!(strips::strips(&prj, &nl, &open).rows, strips_before(&prj, &nl, &open), "{name}");
+    }
+}
+
+/// Issue #2342: every strip went through all pages, so the overview grew with the square of the project.
+#[test]
+fn the_terminal_strips_go_through_the_pages_as_often_for_many_strips_as_for_few() {
+    let walks = |pages: usize| {
+        let prj = openecraft_core::sample::scale_project(pages);
+        let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+        let before = openecraft_core::strips::walks();
+        (strips::strips(&prj, &nl, &open).rows.len(), openecraft_core::strips::walks() - before)
+    };
+    let ((few, small), (many, large)) = (walks(12), walks(48));
+    assert!(many > 2 * few, "{few} and {many} strips");
+    assert_eq!((small, large), (2, 2));
+}

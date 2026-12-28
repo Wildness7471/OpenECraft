@@ -1062,12 +1062,16 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
     ]);
     use openecraft_core::strips::ElementKind;
     let mut phases = None;
-    for strip in openecraft_core::strips::strip_tags(prj) {
-        let mut rows = openecraft_core::strips::rows(prj, &strip, nl, open);
-        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, &strip);
+    // The pages, the nets and the connections are gone through once, not for every strip and terminal.
+    let strips = openecraft_core::strips::strip_tags(prj);
+    let _kept = openecraft_core::strips::keep_strips(prj, &strips.iter().map(String::as_str).collect());
+    let (mut targets, by_pin) = (openecraft_core::strips::NetTargets::new(prj, open), diagrams::ByPin::new(conns));
+    for strip in &strips {
+        let mut rows = openecraft_core::strips::rows_of(strip, nl, &mut targets);
+        let strip_jumpers = openecraft_core::strips::strip_jumpers(prj, strip);
         let phases = phases.get_or_insert_with(|| diagrams::phases_by_net(prj, nl));
         // In the order of the strip on the rail, with its end brackets and end plates.
-        for e in openecraft_core::strips::strip_layout(prj, &strip) {
+        for e in openecraft_core::strips::strip_layout(prj, strip) {
             let accessory = |title: &str| {
                 let mut v = vec![strip.clone(), title.to_string(), String::new(), String::new(), e.part.clone()];
                 v.resize(13, String::new());
@@ -1083,7 +1087,7 @@ fn terminal_diagram(prj: &Project, nl: &Netlist, open: &Netlist, conns: &[Connec
                         let jumper = if r.jumper > 0 { r.jumper.to_string() } else { String::new() };
                         let level = if e.levels.is_empty() { String::new() } else { r.level.to_string() };
                         let name = r.terminal.as_ref().map_or(r.label.clone(), |t| t.key.clone());
-                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, conns, &strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
+                        let [kind, conductor, ext_wired, int_wired] = diagrams::terminal_extras(prj, &by_pin, strip, &r, &strip_jumpers, r.terminal.as_ref().and_then(|t| nl.pin_net.get(&(prj.pages[t.page].symbols[t.sym].id, 0))).and_then(|n| phases.get(n)).map(String::as_str));
                         t.push(vec![strip.clone(), name, level, jumper, r.external, r.internal, r.potential, r.location, r.function_text, kind, conductor, ext_wired, int_wired], target);
                     }
                 }

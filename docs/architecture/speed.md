@@ -78,6 +78,28 @@ terminal diagram and terminal strip overview reports and the inspection reports 
 pages too (12 s, 9 s and 4 s at 2,000 pages). The nightly run skips no case: by these times both sizes should fit
 a runner of CI (4 cores, 16 GB), which no run has confirmed yet.
 
+The goal of phase 2, the page and four open reports (device list, bill of materials, terminal diagram, connection
+list) up to date after an edit, was measured on 2026-12-28 (Windows, release, nothing else running; `-- goal`). This is
+another state of the program than that of the times above, so compare only the two columns with each other. "After" has
+all changes of issue #2342 together: the terminal diagram, the strips and the feeds read the project once, both netlists
+are shared instead of copied, and the cross references of interruption points are cheaper to draw. It was joined with
+other pull requests that waited for their merge. The steps are timed one after the other on one thread, so they do not
+add up to the first two rows.
+
+| 2026-12-28 | 500 pages, before | after | 2,000 pages, before | after |
+| --- | --- | --- | --- | --- |
+| Symbol moved: page and reports up to date | 581 ms | 169 ms | 9,360 ms | 1,262 ms |
+| Device retagged: page and reports up to date | 610 ms | 202 ms | 9,572 ms | 1,474 ms |
+| Steps of the move: analysis | 29 ms | 26 ms | 206 ms | 154 ms |
+| Device list | 36 ms | 36 ms | 494 ms | 512 ms |
+| Bill of materials | 36 ms | 36 ms | 270 ms | 213 ms |
+| Terminal diagram | 361 ms | 20 ms | 8,488 ms | 126 ms |
+| Connection list | 9 ms | 9 ms | 48 ms | 49 ms |
+| Page drawn | 5.2 ms | 2.6 ms | 54 ms | 16 ms |
+
+The target of 100 ms is still missed at both sizes. The device list is now the largest step at 2,000 pages; it takes 14
+times as long for 4 times the pages.
+
 How the canvas meets them, as in a CAD program:
 
 - A retained GPU scene with instanced symbols and a glyph atlas, so a frame redraws only what changed.

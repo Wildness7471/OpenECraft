@@ -871,3 +871,81 @@ fn the_bom_shows_the_chosen_currency_and_never_another_price() {
     prj.parts.pop();
     assert!(rows(&prj).iter().any(|r| r[3] == "B" && r[8] == "? CHF") && rows(&prj).iter().flatten().all(|c| !c.contains("EUR")));
 }
+
+/// The bill of parts as it was before issue #2342, which went through all pages for every strip with parts.
+fn bill_before(prj: &Project, idx: &Index, scope: openecraft_core::bill::Scope) -> Vec<openecraft_core::bill::BillRow> {
+    use openecraft_core::bill::{BillRow, Scope};
+    use openecraft_core::parts;
+    let physical: BTreeSet<(&str, &str)> = prj.layout.enclosures.iter().flat_map(|e| {
+        std::iter::once((e.device_tag.as_str(), e.part.as_str())).filter(|_| !e.is_assembly() && !e.is_room() && !e.bom_excluded && !parts::excluded_from_bom(prj, &e.device_tag))
+            .chain(e.items.iter().filter(|i| i.kind != panel::ItemKind::Device && !i.bom_excluded && !parts::excluded_from_bom(prj, &i.tag)).map(|i| (i.tag.as_str(), i.part.as_str())))
+    }).filter(|(tag, part)| !tag.is_empty() && !part.is_empty()).collect();
+    let mut tags = idx.sorted_tags();
+    tags.extend(prj.devices.iter().filter(|(tag, d)| !idx.devices.contains_key(*tag) && parts::is_material_device(prj, tag, d)).map(|(tag, _)| tag));
+    tags.extend(panel::material_tags(prj));
+    tags.extend(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).filter_map(|(t, _)| prj.devices.get_key_value(t)).map(|(t, _)| t));
+    tags.sort();
+    tags.dedup();
+    tags.sort_by(|a, b| openecraft_core::model::natural_cmp(a, b));
+    if let Scope::Devices(only) = scope {
+        tags.retain(|t| only.contains(t));
+    }
+    let empty = openecraft_core::index::DeviceEntry::default();
+    let mut out = Vec::new();
+    for tag in tags {
+        let Some(data) = prj.devices.get(tag) else { continue };
+        if data.parts.is_empty() || parts::excluded_from_bom(prj, tag) {
+            continue;
+        }
+        let dev = idx.devices.get(tag).unwrap_or(&empty);
+        let terminal = |l: &openecraft_core::index::Loc| prj.pages[l.page].symbols.iter().find(|s| s.id == l.sym_id).and_then(|s| prj.symbol(&s.sym)).is_some_and(|d| d.func == Func::Terminal);
+        let strip = dev.mains.is_empty() && dev.others.iter().any(terminal);
+        let device = prj.devices.id_of(tag).unwrap_or(0);
+        for (row, part, quantity) in openecraft_core::strips::device_part_rows(prj, tag, strip, &|n| physical.contains(&(tag.as_str(), n))) {
+            let components = parts::assembly_rows(prj, &part, quantity);
+            out.push(BillRow { device, tag: tag.clone(), row, part, quantity, within: Vec::new() });
+            out.extend(components.into_iter().map(|(within, part, quantity)| BillRow { device, tag: tag.clone(), row, part, quantity, within }));
+        }
+    }
+    out
+}
+
+/// The benchmark project with the parts of the demo's strip -X1 on every strip: its copies have no device data.
+fn strips_with_parts(pages: usize) -> Project {
+    let mut prj = openecraft_core::sample::scale_project(pages);
+    let parts = prj.devices["-X1"].parts.clone();
+    assert!(!parts.is_empty(), "-X1 has parts");
+    for strip in openecraft_core::strips::strip_tags(&prj) {
+        prj.devices.entry(strip).or_default().parts = parts.clone();
+    }
+    prj.sync_device_ids();
+    prj
+}
+
+#[test]
+fn the_bill_of_parts_is_the_one_before_on_the_examples() {
+    use openecraft_core::bill::{bill_of_parts, Scope};
+    let examples = openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key, (e.build)()));
+    for (name, prj) in examples.chain([("scale", strips_with_parts(40))]) {
+        let idx = Index::build(&prj);
+        assert_eq!(bill_of_parts(&prj, &idx, Scope::Project), bill_before(&prj, &idx, Scope::Project), "{name}");
+        let some: Vec<String> = idx.sorted_tags().into_iter().step_by(3).cloned().collect();
+        assert_eq!(bill_of_parts(&prj, &idx, Scope::Devices(&some)), bill_before(&prj, &idx, Scope::Devices(&some)), "{name}: some devices");
+    }
+}
+
+/// Issue #2342: every strip with parts went through all pages.
+#[test]
+fn the_bill_of_parts_goes_through_the_pages_as_often_for_many_strips_as_for_few() {
+    use openecraft_core::bill::{bill_of_parts, Scope};
+    let walks = |pages: usize| {
+        let prj = strips_with_parts(pages);
+        let idx = Index::build(&prj);
+        let before = openecraft_core::strips::walks();
+        assert!(!bill_of_parts(&prj, &idx, Scope::Project).is_empty());
+        (openecraft_core::strips::strip_tags(&prj).len(), openecraft_core::strips::walks() - before)
+    };
+    let ((few, small), (many, large)) = (walks(12), walks(48));
+    assert!(many > 2 * few, "{few} and {many} strips");
+    assert_eq!((small, large), (2, 2));
+}
