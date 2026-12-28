@@ -1018,6 +1018,9 @@ A harness owns lines (D-AG26): its `lines` (IDs of lines) and its single `wires`
 replace the `connections` of an older file, which are moved onto them when it is opened. `set_harness_line`
 (`harness`, `line`, `remove`) makes a line a member, so that the connections its cores carry are wires of the harness;
 `list_harnesses` lists its `lines`. A connection a core carries goes to a harness with its whole line.
+`create_harness` (`tag`, or the next free one in `structure`), `edit_harness` (`tag`, `description`, `part`, `length`) and
+`delete_harness` make, change and delete a harness; `assign_harness` (`harness`, `connections`) puts connections into it,
+each by its two ends (`-S1:13|-K1:A1`) or by its key and separated by semicolons, and with an empty `harness` takes them out.
 The number of a connection is on its definition points (placed points first: on a
 connection between two connection points the one nearer its source along the wires, else
 the lowest ID), never on its wires; the check `conflicting_definition_points` reports a

@@ -1062,7 +1062,10 @@ Ein Kabelbaum besitzt Leitungen (D-AG26): seine `lines` (IDs von Leitungen) und 
 Verbindungen, die keine Leitung führt) ersetzen die `connections` einer älteren Datei, die beim Öffnen auf sie verschoben
 werden. `set_harness_line` (`harness`, `line`, `remove`) macht eine Leitung zum Mitglied, sodass die Verbindungen ihrer
 Adern Leitungen des Kabelbaums sind; `list_harnesses` listet seine `lines`. Eine Verbindung, die eine Ader führt, kommt
-mit ihrer ganzen Leitung in einen Kabelbaum.
+mit ihrer ganzen Leitung in einen Kabelbaum. `create_harness` (`tag`, sonst das nächste freie Kennzeichen in `structure`),
+`edit_harness` (`tag`, `description`, `part`, `length`) und `delete_harness` legen einen Kabelbaum an, ändern und löschen
+ihn; `assign_harness` (`harness`, `connections`) nimmt Verbindungen in ihn auf, jede mit ihren beiden Enden
+(`-S1:13|-K1:A1`) oder ihrem Schlüssel und durch Semikolon getrennt, und nimmt sie mit leerem `harness` heraus.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,

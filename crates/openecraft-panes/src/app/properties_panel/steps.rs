@@ -479,7 +479,13 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
         })
         .map(|()| None),
         Step::Harness { ends, tag } => {
-            edit_copy(session, "assign_connections_to_harness", |prj| assign_harness(prj, &ends, &tag))?;
+            // The command trims the tag: a harness with blanks around its own is out of its reach.
+            if tag == tag.trim() && plugins.command("assign_harness").is_some() {
+                let keys = openecraft_core::netlist::keys_of(&session.prj, &ends).into_iter().map(|k| k.map(|k| k.to_string())).collect::<Option<Vec<_>>>().ok_or_else(|| tr("Unknown connection").to_string())?;
+                run_named(session, plugins, "assign_harness", serde_json::json!({ "harness": tag, "connections": keys.join(";") }))?;
+            } else {
+                edit_copy(session, "assign_connections_to_harness", |prj| assign_harness(prj, &ends, &tag))?;
+            }
             Ok(Some(if tag.is_empty() { tr_fmt!("{} connections removed from their harness", ends.len()) } else { tr_fmt!("{} connections assigned to {}", ends.len(), tag) }))
         }
         Step::ResetCoreLabels { page, wire } => edit_copy(session, "reset_core_labels", |prj| {

@@ -1065,7 +1065,10 @@ Un faisceau possède des lignes (D-AG26) : ses `lines` (ID de lignes) et ses `wi
 ligne ne porte) remplacent les `connections` d'un fichier plus ancien, qui y sont déplacées à l'ouverture.
 `set_harness_line` (`harness`, `line`, `remove`) fait d'une ligne un membre, de sorte que les liaisons que portent ses
 conducteurs sont des fils du faisceau ; `list_harnesses` liste ses `lines`. Une liaison portée par un conducteur entre
-dans un faisceau avec toute sa ligne.
+dans un faisceau avec toute sa ligne. `create_harness` (`tag`, sinon le prochain repère libre dans `structure`),
+`edit_harness` (`tag`, `description`, `part`, `length`) et `delete_harness` créent, modifient et suppriment un faisceau ;
+`assign_harness` (`harness`, `connections`) y met des liaisons, chacune par ses deux extrémités (`-S1:13|-K1:A1`) ou par
+sa clé, séparées par des points-virgules, et les retire avec un `harness` vide.
 Le numéro d'une liaison est sur ses points de définition (les points placés d'abord : sur
 une liaison entre deux points de raccordement celui qui est le plus près de sa source le
 long des fils, sinon le plus petit ID) ; la vérification `conflicting_definition_points`

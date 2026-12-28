@@ -1061,7 +1061,10 @@ Un mazo posee líneas (D-AG26): sus `lines` (ID de líneas) y sus `wires` suelto
 lleva) sustituyen las `connections` de un archivo más antiguo, que se trasladan a ellos al abrirlo. `set_harness_line`
 (`harness`, `line`, `remove`) hace de una línea un miembro, de modo que las conexiones que llevan sus conductores son
 hilos del mazo; `list_harnesses` lista sus `lines`. Una conexión que lleva un conductor entra en un mazo con toda su
-línea.
+línea. `create_harness` (`tag`, o el siguiente identificador libre en `structure`), `edit_harness` (`tag`, `description`,
+`part`, `length`) y `delete_harness` crean, cambian y eliminan un mazo; `assign_harness` (`harness`, `connections`) pone
+conexiones en él, cada una por sus dos extremos (`-S1:13|-K1:A1`) o por su clave, separadas por punto y coma, y las saca
+con un `harness` vacío.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de
