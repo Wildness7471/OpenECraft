@@ -2204,6 +2204,11 @@ impl App {
                     if let Some(p) = target {
                         app.bring_to_front(p);
                     }
+                    // Another window took the folder while the question about the upgrade was open.
+                    if let Some(p) = app.project_with_folder(&name, (!new_window).then_some(app.current)) {
+                        app.show_project(ctx, p);
+                        return app.notify(ctx, tr_fmt!("{} is open in another window already.", io::short_name(&name)));
+                    }
                     (app.opened, app.opened_file) = (tracked, seen);
                     if let Some(file) = &file {
                         app.check_last_merge(ctx, file);

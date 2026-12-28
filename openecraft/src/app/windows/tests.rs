@@ -552,6 +552,50 @@ fn a_viewer_of_a_shared_project_is_not_asked_about_its_text_heights() {
     assert_eq!(app.text_heights, [app.current + 1].into());
 }
 
+/// The question is drawn in the main window, which a click there brings to the front.
+#[test]
+fn the_text_heights_of_a_project_window_are_answered_in_the_main_window() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.own_windows = true;
+    app.text_heights.clear();
+    let mut old = Project::new_default();
+    old.info.name = "Older".into();
+    old.info.properties.remove(openecraft_core::text_sizes::ISO_TEXT_HEIGHTS);
+    app.open_project_window(old, None);
+    let n = *app.projects.ids().last().unwrap();
+    assert_eq!((app.current, app.text_heights.clone()), (crate::projects::MAIN, [n].into()));
+    let before = app.session.history.rev;
+    let frame = |app: &mut App, events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 800.))), events, ..Default::default() };
+        let output = ctx.run_ui(input, |ui| app.text_heights_window(ui.ctx()));
+        let mut texts = Vec::new();
+        output.shapes.iter().for_each(|clipped| placed(&clipped.shape, &mut texts));
+        output.drop_without_applying_deltas();
+        texts
+    };
+    frame(&mut app, Vec::new());
+    let texts = frame(&mut app, Vec::new());
+    assert!(texts.iter().any(|(text, _)| text == "Older"), "names the project: {texts:?}");
+    let pos = texts.iter().find(|(text, _)| text == "Keep the values").expect("asked").1;
+    let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    frame(&mut app, vec![egui::Event::PointerMoved(pos)]);
+    frame(&mut app, vec![button(true)]);
+    frame(&mut app, vec![button(false)]);
+    assert!(app.text_heights.is_empty(), "answered");
+    assert!(openecraft_core::text_sizes::is_iso(&app.session_of(n).unwrap().prj));
+    assert_eq!((app.current, app.session.history.rev), (crate::projects::MAIN, before), "the main project is as it was");
+}
+
+/// The texts `shape` draws and the middle of each.
+fn placed(shape: &egui::Shape, texts: &mut Vec<(String, egui::Pos2)>) {
+    match shape {
+        egui::Shape::Text(text) => texts.push((text.galley.text().to_string(), text.visual_bounding_rect().center())),
+        egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| placed(shape, texts)),
+        _ => {}
+    }
+}
+
 #[test]
 fn a_request_to_join_that_just_came_is_answered_by_no_click() {
     let ctx = egui::Context::default();

@@ -305,7 +305,7 @@ pub fn moves_text(moved: &Moved) -> String {
 /// The dialog's state in the editor.
 #[derive(Default)]
 pub struct LibrarySyncUi {
-    /// The open project the dialogs are of: with another one in front they are not shown.
+    /// The open project the dialogs are of.
     pub project: u32,
     pub dialog: Option<SyncDialog>,
     /// The dialogs of further standards, shown one after the other.
@@ -314,6 +314,8 @@ pub struct LibrarySyncUi {
     pub error: Option<String>,
     /// The items sent the other way, shown in the place of [`LibrarySyncUi::dialog`].
     pub send: Option<SendDialog>,
+    /// What [`MasterTrust::asking`] holds for the project, while the dialogs of another one are shown.
+    pub asking: Vec<(String, String)>,
 }
 
 impl LibrarySyncUi {

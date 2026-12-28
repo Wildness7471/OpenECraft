@@ -1,3 +1,4 @@
+use super::windows::name_line;
 use super::App;
 use openecraft_core::model::standards::GENERAL;
 use openecraft_i18n::{tr, tr_fmt};
@@ -11,7 +12,7 @@ impl App {
     /// reads those another program changed back as one undo step (roadmap 3.5). Not for a
     /// folder on the app's own file system (the browser's): only the app writes there.
     pub(super) fn watch_library(&mut self, ctx: &egui::Context) {
-        if std::mem::take(&mut self.library_master_due) && openecraft_ui::io::has_file_system() {
+        if self.library_master_due.remove(&self.current) && openecraft_ui::io::has_file_system() {
             self.look_at_library_masters(ctx);
         }
         if self.session.on_own_file_system() || !self.session.saves_per_operation() {
@@ -47,11 +48,40 @@ impl App {
         }
     }
 
+    /// Whether the user has a question or a plan of the sync to answer.
+    fn library_sync_asks(&self) -> bool {
+        self.library_sync.dialog.is_some() || !self.library_masters.asking.is_empty()
+    }
+
+    /// Takes up the dialogs and questions of `project`; those of the project before wait.
+    fn library_sync_of(&mut self, project: u32) {
+        if self.library_sync.project == project {
+            return;
+        }
+        let asks = self.library_sync_asks();
+        let mut next = self.library_syncs.remove(&project).unwrap_or_else(|| LibrarySyncUi { project, ..Default::default() });
+        let asking = std::mem::replace(&mut self.library_masters.asking, std::mem::take(&mut next.asking));
+        let before = LibrarySyncUi { asking, ..std::mem::replace(&mut self.library_sync, next) };
+        if asks {
+            self.library_syncs.insert(before.project, before);
+        }
+    }
+
+    /// The window of `project` was closed.
+    pub(super) fn forget_library_sync(&mut self, project: u32) {
+        if self.library_sync.project == project {
+            self.library_sync_of(crate::projects::MAIN);
+        }
+        self.library_syncs.remove(&project);
+        self.library_master_due.remove(&project);
+    }
+
     /// The master libraries of the project just opened (roadmap 3.5 PR 2), one of each standard that has one, General's
     /// last: the items newer than the project's are offered in the dialog of the sync, with their diff, one standard after
     /// the other; nothing is taken without it. A master that cannot be read is told, not asked again. Only a master
     /// this user trusted is read; another one is asked for ([`MasterTrust`]).
     fn look_at_library_masters(&mut self, ctx: &egui::Context) {
+        self.library_sync_of(self.current);
         self.library_masters.asking.clear();
         self.library_sync = LibrarySyncUi { project: self.current, ..Default::default() };
         let standards = &self.session.prj.standards;
@@ -84,11 +114,7 @@ impl App {
     /// else from a folder the user picks (also with Other folder… of the dialog: `pick`).
     /// A master this user has not trusted yet is asked for first.
     pub(super) fn start_library_sync(&mut self, ctx: &egui::Context, standard: &str, pick: bool) {
-        if self.library_sync.project != self.current {
-            // The dialogs and questions of another open project end.
-            self.library_masters.asking.clear();
-            self.library_sync = LibrarySyncUi { project: self.current, ..Default::default() };
-        }
+        self.library_sync_of(self.current);
         let named = self.session.prj.standards.master(standard).filter(|_| !pick);
         let master = self.library_masters.may_read(standard, named);
         if master.is_none() && named.is_some() {
@@ -135,10 +161,12 @@ impl App {
     /// folder and compares the project with it. Several are asked for one after the other.
     fn library_master_window(&mut self, ctx: &egui::Context) {
         let Some((standard, folder)) = self.library_masters.asking.first().cloned() else { return };
+        let name = self.name_among_others(self.current);
         let (window, esc) = self.dialogs.window(ctx, tr("Master library"), "library_master", None);
         let mut open = !esc;
         let mut check = false;
         window.open(&mut open).resizable(false).show(ctx, |ui| {
+            name_line(ui, name.as_deref());
             if standard != GENERAL {
                 ui.label(tr_fmt!("Standard: {}", standard));
             }
@@ -157,20 +185,32 @@ impl App {
         }
     }
 
-    /// The dialog of the sync while it has a plan.
+    /// The dialogs of the sync, of one project after the other, whichever is in front: they are drawn in the main window,
+    /// which a click there brings to the front.
     pub(super) fn library_sync_window(&mut self, ctx: &egui::Context) {
-        // A plan of one project is not taken into another that came to the front.
-        if self.library_sync.project != self.current {
-            return;
+        if !self.library_sync_asks() {
+            let Some(next) = self.library_syncs.keys().next().copied() else { return };
+            self.library_sync_of(next);
         }
+        // A plan of one project is not taken into another.
+        let project = self.library_sync.project;
+        if self.session_of(project).is_some() {
+            self.with_project(project, |app| app.library_sync_dialogs(ctx));
+        }
+    }
+
+    /// The question or the plan of the project shown.
+    fn library_sync_dialogs(&mut self, ctx: &egui::Context) {
         self.library_master_window(ctx);
         if self.library_sync.dialog.is_none() {
             return;
         }
+        let name = self.name_among_others(self.current);
         let (window, esc) = self.dialogs.window(ctx, tr("Synchronize library"), "library_sync", None);
         let mut open = !esc;
         let mut action = None;
         window.open(&mut open).default_size([820.0, 520.0]).resizable(true).show(ctx, |ui| {
+            name_line(ui, name.as_deref());
             action = library_sync_body(&mut self.library_sync, ui);
         });
         match action {
