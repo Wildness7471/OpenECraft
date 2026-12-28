@@ -1875,8 +1875,13 @@ impl ProjectFolder {
     /// step first: its changes count from the project of this one. The revision line follows
     /// the step: one that did not begin gives none, one to be finished keeps its line pending.
     pub fn commit_folded(&self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry, writer: Option<&mut Writer>) -> Result<Saved, fold::Stopped> {
+        self.commit_keeping(changes, seq, retry, writer, &mut BTreeSet::new())
+    }
+
+    /// [`ProjectFolder::commit_folded`] that names the files of `changes` it kept as another program's in `kept`.
+    fn commit_keeping(&self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry, writer: Option<&mut Writer>, kept: &mut BTreeSet<String>) -> Result<Saved, fold::Stopped> {
         let mut touched = Touched::new(writer.is_some());
-        let result = self.commit_touching(changes, seq, retry, &mut touched);
+        let result = self.commit_touching(changes, seq, retry, &mut touched, kept);
         if let Some(writer) = writer {
             self.give_after(writer, &touched, &result);
         }
@@ -1913,7 +1918,7 @@ impl ProjectFolder {
         Ok(())
     }
 
-    fn commit_touching(&self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry, touched: &mut Touched) -> Result<Saved, fold::Stopped> {
+    fn commit_touching(&self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry, touched: &mut Touched, kept: &mut BTreeSet<String>) -> Result<Saved, fold::Stopped> {
         let (dir, fs) = (self.dir(), &*self.fs);
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
         if !fs.is_file(&self.manifest_path) {
@@ -1941,6 +1946,7 @@ impl ProjectFolder {
         // other program's, and the record of this commit names their hashes.
         if let Some(done) = &repaired {
             see_again(fs, dir, &mut seen, &done.changed, &self.named());
+            kept.extend(done.damaged.iter().cloned());
         }
         let mut saved = Saved { foreign: theirs, ..Saved::default() };
         // The items of the library go to their own files; their record files in `data/`
@@ -1966,6 +1972,7 @@ impl ProjectFolder {
         // Record files of an older layout another program changed (`ungrouped_foreign`).
         let (held, same) = ungrouped_foreign(fs, dir, &seen, removed.iter(), &records, &mut saved);
         let grouped_held = |name: &str| held_kind(name).is_some_and(|kind| held.contains(kind));
+        kept.extend(records.keys().chain(&removed).filter(|name| grouped_held(name)).cloned());
         records.retain(|name, _| !grouped_held(name));
         removed.retain(|name| !grouped_held(name));
         // The index brings the files of all other standards: one that is as it was seen is not written, so that a change of
@@ -1998,6 +2005,7 @@ impl ProjectFolder {
             drawing.before_change(name);
             if beside_their_page(fs, dir, name, &seen, |page| changes.pages.get(page)) {
                 saved.foreign += 1;
+                kept.insert(name.clone());
                 continue;
             }
             // A group file another program changed: merged record by record.
@@ -2008,7 +2016,11 @@ impl ProjectFolder {
                 continue;
             }
             let index = index_as_written(name, content, marked, complete && saved.foreign == 0)?;
+            let before = saved.foreign;
             stage_file(fs, dir, name, index.as_deref().unwrap_or(content), &mut seen, &mut saved, &mut staged);
+            if saved.foreign > before {
+                kept.insert(name.clone());
+            }
         }
         let mut gone = Vec::new();
         for name in &removed {
@@ -2026,6 +2038,7 @@ impl ProjectFolder {
                 gone.push(rel);
             } else if fs.is_file(&path) {
                 saved.foreign += 1;
+                kept.insert(name.clone());
             }
         }
         for rel in &gone {
@@ -3112,6 +3125,7 @@ pub struct ProjectFolderStore {
     folder: ProjectFolder,
     revision: Revision,
     last: Saved,
+    kept: BTreeSet<String>,
 }
 
 impl ProjectFolderStore {
@@ -3122,7 +3136,7 @@ impl ProjectFolderStore {
 
     /// [`ProjectFolderStore::open`] on the file system `fs`.
     pub fn open_in(fs: &Fs, manifest: &Path) -> Result<ProjectFolderStore, String> {
-        Ok(ProjectFolderStore { folder: ProjectFolder::open_in(fs, manifest)?, revision: 0, last: Saved::default() })
+        Ok(ProjectFolderStore { folder: ProjectFolder::open_in(fs, manifest)?, revision: 0, last: Saved::default(), kept: BTreeSet::new() })
     }
 
     /// The folder without the daily backup and the open cache: one nobody opens by hand, which
@@ -3160,7 +3174,7 @@ impl ProjectFolderStore {
 
     /// [`ProjectFolderStore::create`] on the file system `fs`.
     pub fn create_in(fs: &Fs, manifest: &Path, prj: &Project) -> Result<ProjectFolderStore, String> {
-        Ok(ProjectFolderStore { folder: ProjectFolder::create_at_in(fs, manifest, prj)?, revision: 0, last: Saved::default() })
+        Ok(ProjectFolderStore { folder: ProjectFolder::create_at_in(fs, manifest, prj)?, revision: 0, last: Saved::default(), kept: BTreeSet::new() })
     }
 
     /// Saves `prj` as the project of `manifest`: a new folder is created, an existing one
@@ -3269,11 +3283,16 @@ impl ProjectFolderStore {
     /// `journal/seq.json` with the last folded number `seq` as one step
     /// ([`ProjectFolder::commit_folded`]); the library revisions go to `writer`.
     pub fn commit_folded(&mut self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry, writer: Option<&mut Writer>) -> Result<Saved, fold::Stopped> {
-        self.last = Saved::default();
-        self.last = self.folder.commit_folded(changes, seq, retry, writer)?;
+        (self.last, self.kept) = Default::default();
+        self.last = self.folder.commit_keeping(changes, seq, retry, writer, &mut self.kept)?;
         self.folder.manifest.layout = self.folder.manifest.layout.max(FOLDER_LAYOUT);
         let result = super::finished(self.last, &mut self.revision);
         super::counted(result, self.last).map_err(fold::Stopped::from)
+    }
+
+    /// The files of its changes the last [`ProjectFolderStore::commit_folded`] kept as another program's.
+    pub fn kept(&self) -> &BTreeSet<String> {
+        &self.kept
     }
 
     /// The search index of the parts of the folder (`.cache/parts-index.json`), brought up

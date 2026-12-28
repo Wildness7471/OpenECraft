@@ -465,6 +465,8 @@ pub struct Session {
     held: std::sync::Weak<()>,
     /// A merge of git changes the files, or has changed them since they were read ([`Session::hold_for_merge`]).
     merging: Option<Merging>,
+    /// The files another program changed are being read beside the window ([`reading`]).
+    reading: Option<reading::Reading>,
     /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -611,10 +613,12 @@ fn ms(time: std::time::Duration) -> u64 {
 
 /// Files another program changed that the folds since kept ([`Session::settle_foreign`]).
 struct Foreign {
-    /// The project of the last fold that kept none: what changed since is made again on the files.
-    base: Arc<Project>,
+    /// What the folds of this session last wrote into each file (`store::replay::as_written`): what differs from it is made
+    /// again on the files.
+    held: Arc<Project>,
     files: usize,
-    /// git changed the files: nothing is folded into them before they are read ([`Session::take_merged`]).
+    /// git changed the files ([`Session::take_merged`]), or they are being read ([`reading`]): nothing is folded into them
+    /// before the project has them.
     unread: bool,
 }
 
@@ -960,6 +964,7 @@ impl Session {
             share: None,
             foreign: None,
             merging: None,
+            reading: None,
             undecided: false,
             cache_written: None,
             cache_due: None,
@@ -1410,6 +1415,7 @@ impl Session {
         self.stored_checked = false;
         self.fold_retry = None;
         self.unfolded_since = None;
+        self.leave_reading();
         (self.foreign, self.merging) = (None, None);
         self.replayed.clear();
         self.folded_line = 0;
@@ -1851,7 +1857,9 @@ impl Session {
             return false;
         }
         // A host folds, not the session that follows it: one that lost the folder of a share follows the new one too.
-        if self.unfolded_since.is_none() || self.discarded || self.guest.is_some() {
+        // Files of others that only a whole save found: the project counts as unsaved until it has them.
+        let found = self.foreign.is_some() && self.in_folder().is_none();
+        if self.unfolded_since.is_none() && !found || self.discarded || self.guest.is_some() {
             return false;
         }
         self.fold();
@@ -1884,6 +1892,7 @@ impl Session {
         }
         self.fold_committed();
         self.keep_undecided();
+        self.leave_reading();
         if self.discarded {
             self.drop_discarded();
         }
@@ -2035,7 +2044,7 @@ impl Session {
     /// Once a merge has ended, the files are to be read again, with the changes made here since on them.
     fn take_merged(&mut self) {
         if self.merging.is_some() && !self.files_held() {
-            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, files: 0, unread: true });
+            self.foreign = self.merging.take().map(|merging| Foreign { held: merging.base, files: 0, unread: true });
         }
     }
 
@@ -4363,6 +4372,7 @@ fn first_schematic(prj: &Project) -> usize {
 }
 
 mod folding;
+mod reading;
 mod saving_as;
 mod telling;
 mod local;

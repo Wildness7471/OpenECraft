@@ -134,6 +134,8 @@ impl App {
                     self.notify_warning(ctx, tr_fmt!("Save {} before closing its window.", name));
                 }
             } else {
+                // They go with its session.
+                self.with_project(n, |app| app.tell_notes(ctx));
                 // The write of its open cache its last commits left due goes on without it.
                 if let Some(p) = self.parked.iter_mut().find(|p| p.project == n) {
                     p.session.close_cache();

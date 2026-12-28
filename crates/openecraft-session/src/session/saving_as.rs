@@ -325,7 +325,7 @@ impl Session {
         let job = runner.start("", move |_| {
             let (result, mut placed) = openecraft_i18n::with_lang(lang, || work(&mut writer));
             placed.kind = result.as_ref().err().map(|why| kind_of(why));
-            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, failed: None, placed }
+            Folded { result: result.map(|_| None).map_err(Into::into), seq: None, writer, saved: false, kept: 0, held: None, failed: None, placed }
         });
         self.folding = Some(Folding::of_place(job, committed, self.history.rev, place));
         self.take_folded();
@@ -535,7 +535,7 @@ impl Session {
     /// again and the changes made here since are made on it, as after a merge of git ([`Session::take_in_kept`]).
     fn keep_foreign(&mut self, written: Arc<Project>, wrote: &Written) {
         if wrote.foreign > 0 {
-            self.foreign = Some(Foreign { base: written, files: wrote.foreign, unread: true });
+            self.foreign = Some(Foreign { held: written, files: wrote.foreign, unread: true });
         }
     }
 
@@ -642,9 +642,9 @@ impl Session {
     /// The files of the folder the project moved to may have changes of another program: they are read before a fold, or
     /// now for a session that follows it.
     fn read_again(&mut self, files: usize) {
-        let (Some(base), Some(manifest)) = (self.stored.clone(), self.stored_at.clone()) else { return };
+        let (Some(held), Some(manifest)) = (self.stored.clone(), self.stored_at.clone()) else { return };
         if self.guest.is_none() {
-            self.foreign = Some(Foreign { base, files, unread: true });
+            self.foreign = Some(Foreign { held, files, unread: true });
             return;
         }
         let dir = manifest.parent().unwrap_or(Path::new(""));

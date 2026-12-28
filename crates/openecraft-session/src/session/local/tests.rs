@@ -126,8 +126,15 @@ fn another_program_reads_the_files_after_the_fold_it_asked_for() {
 
 #[test]
 fn a_fold_another_program_asks_for_holds_the_change_to_a_file_changed_elsewhere() {
+    for beside in [false, true] {
+        fold_of_a_changed_file(beside);
+    }
+}
+
+fn fold_of_a_changed_file(beside: bool) {
     let (_dir, manifest) = project_folder("fold-foreign");
     let mut s = open_folder(&manifest);
+    s.set_runner(beside.then(crate::session::folding::threads));
     s.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Edited".into());
     let mut theirs = ProjectFolder::open(&manifest).unwrap().peek().unwrap().project;
     theirs.pages[0].description = "Theirs".into();
@@ -1002,6 +1009,26 @@ fn a_host_on_a_share_that_follows_the_new_one_folds_nothing_when_it_closes() {
     drop(first);
     assert_eq!(stored_page_name(&manifest), before);
     serve_until(&mut [&mut third], |s| s[0].prj.pages[1].name == "After the wake");
+}
+
+/// Files a third program changed waited to be read: they are the new host's to take in.
+#[test]
+fn a_host_on_a_share_that_lost_the_lease_takes_in_no_files_of_others() {
+    let (_dir, manifest) = project_folder("share-follows-foreign");
+    let before = stored_page_name(&manifest);
+    let (mut first, mut third, _) = taken_over_in_the_sleep(&manifest);
+    let held = first.stored.clone().unwrap();
+    first.foreign = Some(super::super::Foreign { held, files: 1, unread: false });
+    first.leave_lost_host(ANNOUNCE_TRIES);
+    assert!(first.follows_host() && first.foreign.is_none() && first.reading.is_none());
+    assert_eq!(stored_page_name(&manifest), before);
+    let writes = (first.store_writes(), third.store_writes());
+    serve_until(&mut [&mut first, &mut third], |s| s[1].prj.pages[1].name == "After the wake");
+    // The fold of what it took over is due at once: the new host writes it with the first step it is asked for.
+    let stored = stored_page_name(&manifest);
+    assert_eq!((first.store_writes(), third.store_writes() > writes.1), (writes.0, stored != before), "the new host alone writes the files");
+    drop(first);
+    assert_eq!(stored_page_name(&manifest), stored, "nor does the old one as it closes");
 }
 
 #[test]

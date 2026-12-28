@@ -11,6 +11,7 @@
 //! host's journal holds that it lacks, numbers its lines after every number it saw and
 //! journals what the old host never confirmed; or it follows the program that took over first.
 
+use super::reading::{Files, Read};
 use super::telling::Word;
 use super::Session;
 use openecraft_core::engine::journal::{Line, LineOp};
@@ -1029,10 +1030,12 @@ impl Session {
         let mut followed = self.follow(can_commit) || retried;
         self.take_merged();
         if can_commit && self.foreign_due() {
-            let due = self.save_as_for_foreign();
-            followed |= self.settle_foreign();
-            if let Some(due) = due {
-                self.save_as_settled(due);
+            followed |= self.settle_beside();
+            // Read, or not to be read now; else the Save as waits on.
+            if self.reading.is_none() {
+                if let Some(due) = self.save_as_for_foreign() {
+                    self.save_as_settled(due);
+                }
                 self.start_save_as();
             }
         }
@@ -1118,6 +1121,9 @@ impl Session {
         self.keep_approvals(&host);
         drop(host);
         self.lease = None;
+        // The new host has the files with the lines of this one; a session that follows it writes none.
+        self.leave_reading();
+        self.foreign = None;
         // The new host has the steps or gets them: none is discarded.
         self.discarded = false;
         let dir = self.stored_at.as_deref().and_then(Path::parent).map(Path::to_path_buf);
@@ -1263,30 +1269,35 @@ impl Session {
     /// value the files' stays and the conflict joins those of the replay. Files that cannot be read
     /// change nothing: the lines stay in the journal and the read is tried again after a wait.
     fn read_foreign(&mut self) -> bool {
-        if self.stored.is_none() {
-            return self.read_split();
-        }
-        let (Some(foreign), Some(manifest)) = (&self.foreign, self.stored_at.clone()) else { return false };
-        let mut files = match self.folder(&manifest).and_then(|f| f.load()) {
-            Ok(loaded) => loaded.project,
-            Err(e) => {
-                self.retry_fold(e);
-                return false;
+        match self.read_now() {
+            Some(Ok(read)) => {
+                self.take_read(read);
+                true
             }
-        };
-        files.normalize();
-        openecraft_core::line::migrate(&mut files);
-        let seq = self.journal.as_ref().map_or(0, |j| j.seq());
-        let (project, report) = replay::redo(&files, &foreign.base, self.history.committed(), seq);
-        if foreign.files > 0 {
-            self.replay_notes.push(replay::redone_note(foreign.files));
+            Some(Err(e)) => {
+                self.retry_fold(e);
+                false
+            }
+            None => false,
+        }
+    }
+
+    /// Puts what was read of the files, with the changes made here on it, in place of the project.
+    pub(super) fn take_read(&mut self, read: Read) {
+        let Read { files, project, report, .. } = read;
+        if self.stored.is_none() {
+            return self.take_split(files, project, report);
+        }
+        let changed = self.foreign.as_ref().map_or(0, |foreign| foreign.files);
+        if changed > 0 {
+            self.replay_notes.push(replay::redone_note(changed));
         }
         let (found, waiting) = (report.conflicts.len(), std::mem::take(&mut self.replay_conflicts));
         let listed = waiting.len();
         let list = crate::conflicts::join(waiting, report.conflicts, &self.prj.project, &project);
         self.foreign = None;
-        self.stored = Some(Arc::new(files));
-        (self.folded_rev, self.stored_checked, self.fold_retry) = (None, false, None);
+        self.stored = Some(files.project);
+        (self.folded_rev, self.stored_checked, self.fold_retry, self.fold_error) = (None, false, None, None);
         self.rebase_onto(project, true);
         // No step of this session: the files and the lines in the journal hold it.
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
@@ -1303,24 +1314,12 @@ impl Session {
             self.replay_notes.push(replay::conflicts_note(found));
             self.undecided = true;
         }
-        true
     }
 
-    /// [`Session::read_foreign`] of a split project after a merge of git: a Save writes the changes made here.
-    fn read_split(&mut self) -> bool {
-        let (Some(foreign), Some(index)) = (&self.foreign, self.file_name.as_deref().map(Path::new)) else { return false };
-        let (mut files, tracked) = match super::open_split(index) {
-            Ok(read) => read,
-            Err(e) => {
-                self.retry_fold(e);
-                return false;
-            }
-        };
-        files.normalize();
-        openecraft_core::line::migrate(&mut files);
-        let (project, report) = replay::redo(&files, &foreign.base, self.history.committed(), 0);
-        let same = project == files;
-        (self.foreign, self.fold_retry, self.tracked) = (None, None, Some(tracked));
+    /// [`Session::take_read`] of a split project: a Save writes the changes made here.
+    fn take_split(&mut self, files: Files, project: Project, report: engine_replay::Report) {
+        let same = project == *files.project;
+        (self.foreign, self.fold_retry, self.fold_error, self.tracked) = (None, None, None, files.tracked);
         if !report.conflicts.is_empty() {
             self.replay_notes.push(replay::conflicts_note(report.conflicts.len()));
             self.replay_conflicts = crate::conflicts::join(std::mem::take(&mut self.replay_conflicts), report.conflicts, &self.prj.project, &project);
@@ -1328,7 +1327,6 @@ impl Session {
         }
         self.rebase_onto(project, true);
         self.saved = same.then(|| self.history.state());
-        true
     }
 
     /// Before the session leaves its folder: the conflicts with files another program changed
@@ -1361,8 +1359,8 @@ impl Session {
     }
 
     /// Answers the folds other programs asked for: each has one beside the window that started after it was asked for, so
-    /// that it holds what the program sent before. One that fails is told, not made again here. Files another program
-    /// changed are read in on this thread, as after every fold.
+    /// that it holds what the program sent before. One that fails is told, not made again here. After files another program
+    /// changed were read beside the window it is another one.
     fn answer_folds(&mut self) {
         self.take_folded();
         if self.folds_asked.is_empty() || self.is_folding() {
@@ -1378,8 +1376,14 @@ impl Session {
             }
         }
         if self.foreign.is_some() {
-            self.fold_rest();
-            self.settle_foreign();
+            if self.runner.is_none() {
+                self.fold_rest();
+                self.settle_foreign();
+            } else if (self.reading.is_some() || self.fold_retry.is_none()) && !self.discarded {
+                // Read by the next [`Session::serve_clients`].
+                self.folds_asked.iter_mut().for_each(|asked| asked.since = None);
+                return;
+            }
         }
         let started = self.folds_asked.iter().any(|asked| asked.since.is_some());
         let (over, later) = std::mem::take(&mut self.folds_asked).into_iter().partition::<Vec<_>, _>(|asked| !started || asked.since.is_some());

@@ -358,7 +358,7 @@ fn a_file_changed_by_another_program_is_found_by_a_fold_beside_the_window() {
     s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
     s.finish_fold();
     assert!(s.dirty() && s.foreign.is_some());
-    s.serve_clients(true);
+    taken_in(&mut s);
     s.finish_fold();
     let page = &read(&files).pages[0];
     assert_eq!((page.name.as_str(), page.description.as_str(), s.prj.pages[0].name.as_str()), ("Theirs", "Ours", "Theirs"));
@@ -433,6 +433,16 @@ fn edits_that_keep_coming_beside_the_folds_all_reach_the_files() {
 }
 
 /// Folds only when asked: a save writes what waits.
+/// Frames until the files another program changed are in place.
+pub(in crate::session) fn taken_in(s: &mut Session) {
+    let start = std::time::Instant::now();
+    while s.foreign.is_some() {
+        assert!(start.elapsed() < PATIENCE, "never read");
+        s.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+}
+
 pub(in crate::session) fn rarely(s: &mut Session) {
     s.set_fold_times(FoldTimes { idle: std::time::Duration::from_secs(3600), longest: std::time::Duration::from_secs(3600) });
 }
@@ -516,11 +526,9 @@ fn a_save_beside_the_window_finds_the_files_another_program_changed() {
         s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
         assert!(s.save_beside());
         s.finish_fold();
-        assert_eq!((s.take_saved(), s.foreign.is_some()), (Some(false), page == 0), "{page}");
+        assert_eq!((s.take_saved(), s.foreign.is_some()), (Some(false), true), "{page}");
         assert_eq!(read(&files).pages[page].name, "Theirs", "kept");
-        if page == 0 {
-            assert!(s.dirty() && !s.save_beside(), "they are read first, where the project may change");
-        }
+        assert!(s.dirty());
         s.fold_now();
         let read = read(&files);
         assert_eq!((read.pages[page].name.as_str(), read.pages[0].description.as_str(), s.dirty()), ("Theirs", "Ours", false), "{page}");
@@ -555,12 +563,12 @@ fn a_merge_of_git_and_the_folds_beside_the_window_never_write_at_once() {
     assert!(!s.save_beside() && !s.is_folding());
     files.write(&theirs, merged.as_bytes()).unwrap();
     drop(hold);
-    assert!(!s.save_beside());
+    assert!(s.save_beside());
     s.commit(true);
-    assert!(!s.is_folding());
+    assert!(s.is_saving() && s.folding.is_none(), "they are read first");
     assert_eq!(files.read(&theirs).unwrap(), merged.as_bytes(), "not written before it is read");
 
-    s.serve_clients(true);
+    taken_in(&mut s);
     s.finish_fold();
     let both = |p: &Project| (p.pages[1].name.clone(), p.pages[1].description.clone());
     assert_eq!((both(&read(&files)), s.dirty()), (("Theirs".to_string(), "Ours".to_string()), false));

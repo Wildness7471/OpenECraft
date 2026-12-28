@@ -123,6 +123,37 @@ fn a_window_closed_over_a_failed_save_as_comes_back_with_the_error() {
     }
 }
 
+/// Its last write reads in what another program changed: that is told, though its session is gone.
+#[test]
+fn a_window_closed_over_files_of_another_program_tells_them() {
+    let (mut app, ctx) = app();
+    let dir = std::env::temp_dir().join(format!("openecraft-window-notes-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join("plant").join("plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&file, &openecraft_core::sample::demo_project()).unwrap();
+    let read = || openecraft_core::projects::read_path(&file).unwrap().0;
+    app.open_project_window(read(), Some(file.display().to_string()));
+    let n = *app.projects.ids().last().unwrap();
+    app.activate(n);
+    app.session.attach_store();
+    let page = file.with_file_name("pages").join(format!("{}.json", app.session.prj.pages[0].id));
+    let old = std::fs::read_to_string(&page).unwrap();
+    std::fs::write(&page, old.replace(&format!("\"{}\"", app.session.prj.pages[0].name), "\"Theirs\"")).unwrap();
+    app.session.prj.test_edit().pages[0].description = "Ours".into();
+    app.session.commit(true);
+    app.activate(MAIN);
+    app.shell.windows.remove(Pane::Project(n));
+    let told = app.messages.len();
+    app.close_orphans(&ctx);
+    assert_eq!(app.projects.ids(), [MAIN]);
+    let warned = |m: &crate::app::Message| m.level == crate::style::Level::Warning && m.text.contains("Another program changed files");
+    assert!(app.messages[told..].iter().any(warned), "{:?}", app.messages[told..].iter().map(|m| &m.text).collect::<Vec<_>>());
+    let page = &read().pages[0];
+    assert_eq!((page.name.as_str(), page.description.as_str()), ("Theirs", "Ours"));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn the_window_in_front_can_be_a_project_that_is_swapped_in_for_the_frame() {
     let (mut app, ctx) = app();

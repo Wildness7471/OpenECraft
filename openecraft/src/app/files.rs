@@ -185,6 +185,8 @@ impl App {
                 if project == crate::projects::MAIN {
                     app.recovery = None;
                 }
+                // Files of others it read in: told with it, as the project may be left or a branch shown next.
+                app.tell_notes(ctx);
                 app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
             });
         }
@@ -240,6 +242,7 @@ impl App {
     /// Waits for the saves beside the window and tells them: before the project or its file is replaced.
     pub(super) fn finish_saves(&mut self, ctx: &egui::Context) {
         self.finish_folds();
+        self.tell_notes(ctx);
         self.tell_saves(ctx, true);
         self.finish_again(ctx);
     }

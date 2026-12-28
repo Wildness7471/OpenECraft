@@ -165,6 +165,30 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
     mine.save(Some(dir.join("mine").join("demo.oecp").to_str().unwrap())).unwrap();
 }
 
+/// Values of properties are in files of their own: those another program wrote reach the project of a run that saves over them.
+#[test]
+fn a_save_takes_over_the_property_values_another_program_wrote() {
+    use openecraft_core::model::{prop_value::PropValue, properties::PropId};
+    let dir = temp_dir("session-foreign-values");
+    let index = dir.join("demo.oecp");
+    let mut mine = session();
+    mine.replace(openecraft_core::sample::demo_project(), None);
+    mine.save(Some(index.to_str().unwrap())).unwrap();
+    let page = mine.project().unwrap().pages[1].id;
+    let mut theirs = session();
+    theirs.open(index.to_str().unwrap()).unwrap();
+    theirs.edit("", |p| p.property_rows.set(page, PropId(5), 0, Some(PropValue::Bool(true)))).unwrap();
+    theirs.save(None).unwrap();
+
+    mine.edit("", |p| p.pages[2].description = "Mine".into()).unwrap();
+    mine.save(None).unwrap();
+    let mut check = session();
+    check.open(index.to_str().unwrap()).unwrap();
+    for prj in [mine.project().unwrap(), check.project().unwrap()] {
+        assert_eq!((prj.property_rows.get(page, PropId(5), 0), prj.pages[2].description.as_str()), (Some(&PropValue::Bool(true)), "Mine"));
+    }
+}
+
 #[test]
 fn open_reports_unreadable_and_invalid_files() {
     let dir = temp_dir("session-open");

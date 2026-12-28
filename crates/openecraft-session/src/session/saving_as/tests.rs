@@ -1,5 +1,5 @@
 use super::*;
-use crate::session::folding::{gated, lines, manifest, names, open, rarely, rename_page, root, threads, Gated};
+use crate::session::folding::{gated, lines, manifest, names, open, rarely, rename_page, root, taken_in, threads, Gated};
 use openecraft_core::engine::{Origin, PropRef, Value};
 use openecraft_core::fsys::MemoryFs;
 use openecraft_core::sample::demo_project;
@@ -697,8 +697,8 @@ fn the_new_folder_has_what_another_program_changed_in_the_folder_before() {
             s.wait_folded();
             s.commit(true);
             assert!(s.foreign.is_some() && s.is_saving() && s.folding.is_none(), "waits for the files");
-            s.serve_clients(true);
-            assert!(s.foreign.is_none() && s.folding.is_some());
+            taken_in(&mut s);
+            assert!(s.foreign.is_none() && s.is_saving());
         }
         s.finish_save_as();
         if !readable {

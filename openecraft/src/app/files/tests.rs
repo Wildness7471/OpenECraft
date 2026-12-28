@@ -1734,6 +1734,24 @@ fn a_switch_to_a_branch_tells_the_save_beside_the_window() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Another project opened over one whose last write read in files of another program: told before that project comes.
+#[test]
+fn another_project_opened_tells_the_files_of_others_the_one_before_read_in() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-foreign");
+    app.session.set_runner(None);
+    rename_theirs(&app, &file, 0);
+    app.session.prj.test_edit().pages[0].description = "Ours".into();
+    app.session.commit(true);
+    let told = app.messages.len();
+    app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    assert_eq!(app.session.file_name, None, "replaced");
+    let warned = |m: &crate::app::Message| m.level == crate::style::Level::Warning && m.text.contains("Another program changed files");
+    assert!(app.messages[told..].iter().any(warned), "{:?}", app.messages[told..].iter().map(|m| &m.text).collect::<Vec<_>>());
+    assert_eq!(page_on_disk(&file), "Theirs");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The state of the app stored while a fold is written waits for nothing and keeps no unsaved copy.
 #[test]
 fn storing_the_state_of_the_app_waits_for_no_fold() {
