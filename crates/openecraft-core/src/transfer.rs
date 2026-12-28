@@ -595,6 +595,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         for b in &mut page.macro_boxes {
             b.id = to.new_id();
             b.items = b.items.iter().filter_map(|id| new.get(id)).copied().collect();
+            b.children.retain(|_, c| new.get(&c.item).map(|id| c.item = *id).is_some());
         }
         page.macro_boxes.retain(|b| !b.items.is_empty());
         // Those take the new ids with the placements below (`placements::remap`).

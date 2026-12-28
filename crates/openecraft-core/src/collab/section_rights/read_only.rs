@@ -282,6 +282,37 @@ impl ReadOnly {
             .or_else(|| self.macros().filter(|_| was.component_classes != now.component_classes))
     }
 
+    /// Why the change in place from `was` to `now` is refused for the items it changes, adds or takes away, and the properties
+    /// it sets: the page, the devices and cables whose symbols and lines come and go, and the texts of those that stay.
+    fn rewrites(&self, was: &Project, now: &Project) -> Option<&str> {
+        let lines = |p: &Page| -> BTreeMap<u64, String> {
+            let wires = p.wires.iter().map(|w| (w.id, &w.cable)).chain(p.conn_defs.iter().map(|d| (d.id, &d.cable))).chain(p.cable_defs.iter().map(|d| (d.id, &d.cable)));
+            wires.filter(|(_, cable)| !cable.is_empty()).map(|(id, cable)| (id, cable.clone())).collect()
+        };
+        let drawn = |s: &SymbolInst| if s.is_cable_symbol() { self.lines(&s.tag) } else { self.symbols(&s.tag) };
+        let on_pages = was.pages.iter().zip(&now.pages).filter(|(a, b)| a != b).find_map(|(a, b)| {
+            let (had, has): ([HashMap<u64, &SymbolInst>; 2], _) = ([a, b].map(|p| p.symbols.iter().map(|s| (s.id, s)).collect()), [a, b].map(lines));
+            let symbol = |id: &u64| match (had[0].get(id), had[1].get(id)) {
+                (Some(x), Some(y)) if (&x.tag, x.function) == (&y.tag, y.function) => self.texts(a.id, x).filter(|_| with_texts_of(x, y) != **x),
+                (x, y) => x.or(y).filter(|s| !s.tag.is_empty()).and_then(|s| drawn(s)),
+            };
+            let line = |id: &u64| (has[0].get(id) != has[1].get(id)).then(|| has.iter().find_map(|l| self.lines(l.get(id)?)))?;
+            self.page(a.id).or_else(|| had.iter().flat_map(HashMap::keys).find_map(symbol)).or_else(|| has.iter().flat_map(BTreeMap::keys).find_map(line))
+        });
+        // The rows of properties, each of the object it is about; those of new objects are nobody's yet.
+        let (a, b) = (was.property_rows.group_by(Some), now.property_rows.group_by(Some));
+        let changed: BTreeSet<u64> = a.keys().chain(b.keys()).filter(|id| a.get(id) != b.get(id)).copied().collect();
+        let of = |(id, holder): (&u64, &RowOf)| match holder {
+            RowOf::Page(page) => self.page(*page),
+            RowOf::Item(page, _) => self.page(*page).or_else(|| was.pages.iter().flat_map(|p| &p.symbols).find(|s| s.id == *id).and_then(|s| self.symbol_rows(*page, s))),
+            RowOf::Data(Owner::Device(tag)) => self.device(tag),
+            RowOf::Data(Owner::Cable(tag)) => self.cable(tag),
+            RowOf::Project => None,
+        };
+        let new_row = || now.devices.keys().filter(|tag| !was.devices.contains_key(tag.as_str())).find_map(|tag| self.device(tag));
+        on_pages.or_else(new_row).or_else(|| rows_of(was, &changed).iter().flat_map(|(id, all)| all.iter().map(move |h| (id, h))).find_map(of))
+    }
+
     /// The pages of `prj` on which nothing may be drawn: what a change of many pages leaves out.
     pub fn shut_pages(&self, prj: &Project) -> BTreeSet<u64> {
         prj.pages.iter().map(|p| p.id).filter(|id| self.page(*id).is_some()).collect()
@@ -360,7 +391,8 @@ pub fn kept_symbols(prj: &Project, key: &str, limits: &[impl std::ops::Deref<Tar
 
 /// The outdated macro boxes of the macro `name` (of every one without) that an update leaves out for `limits`: their ids, how
 /// many they are and why the first of them stays. An update draws the content of a box anew, which also changes the cores that end
-/// at its symbols and the harnesses of its wires: it is tried for each box the pages leave open. With [`PROJECT`] among the
+/// at its symbols and the harnesses of its wires, or changes it in place, if its macro has parameters: it is tried for each box
+/// the pages leave open. With [`PROJECT`] among the
 /// ids the macros the project keeps may not change either.
 pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits: &[impl std::ops::Deref<Target = ReadOnly>]) -> (BTreeSet<u64>, Option<(usize, String)>) {
     if limits.is_empty() {
@@ -372,10 +404,15 @@ pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits:
         if name.is_some_and(|n| b.name != n) || macro_boxes::state(prj, lib, b) != macro_boxes::State::Outdated || !page.is_editable() {
             continue;
         }
-        let tried = || macro_boxes::updated(prj, lib, at, b).and_then(|now| limits.iter().find_map(|l| l.reached(prj, &now)));
-        let Some(why) = limits.iter().find_map(|l| l.redraws(prj, page, &macro_boxes::live_items(page, b))).or_else(tried) else { continue };
+        let in_place = macro_boxes::in_place(prj, lib, b);
+        let drawn = |l: &ReadOnly| if in_place { l.page(page.id).map(str::to_string) } else { l.redraws(prj, page, &macro_boxes::live_items(page, b)).map(str::to_string) };
+        let tried = || {
+            let now = macro_boxes::updated(prj, lib, at, b)?;
+            limits.iter().find_map(|l| l.reached(prj, &now).or_else(|| l.rewrites(prj, &now).filter(|_| in_place)).map(str::to_string))
+        };
+        let Some(why) = limits.iter().find_map(|l| drawn(l)).or_else(tried) else { continue };
         ids.insert(b.id);
-        told.get_or_insert_with(|| (0, why.to_string())).0 += 1;
+        told.get_or_insert_with(|| (0, why)).0 += 1;
     }
     let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && lib.get(&k.name).is_some_and(|m| m != k);
     if limits.iter().any(|l| l.macros().is_some()) && prj.component_classes.iter().any(|k| newer(k)) {

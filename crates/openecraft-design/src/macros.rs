@@ -633,7 +633,7 @@ pub fn keep(prj: &mut Project, m: &Macro) {
 }
 
 /// Inserts a page macro as a new schematic page after page `after`, in the structure
-/// of the macro's page. Its single-line drawing, inserted after an overview page or
+/// of the macro's page; one with parameters gets a macro box. Its single-line drawing, inserted after an overview page or
 /// as the macro's own type, becomes an overview page (roadmap 4.2). Returns the index
 /// of the new page; refused for values the macro does not take ([`MacroClassExt::placed`]).
 pub fn insert_page(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<String, String>) -> Result<usize, String> {
@@ -654,8 +654,12 @@ fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<
     let kind = if single.is_some() { PageKind::Overview } else { PageKind::Schematic };
     let m = single.as_ref().unwrap_or(m);
     let crate::macro_class::Placed { clip, page_description, .. } = m.placed(prj, values)?;
-    keep(prj, m);
-    Ok(insert_clip_page(prj, after, &clip, &page_description, kind))
+    let at = insert_clip_page(prj, after, &clip, &page_description, kind);
+    if m.is_class() {
+        let ids = ops::all_ids(&prj.pages[at]).into_iter().collect();
+        crate::macro_boxes::record(prj, at, m, values, &ids);
+    }
+    Ok(at)
 }
 
 /// [`insert_page`] with the items `clip` as they are, on a page of the kind `kind`.

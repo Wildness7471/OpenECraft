@@ -323,8 +323,12 @@ fn an_update_reaches_a_bound_property_stored_as_a_row_and_leaves_released_pages(
     prj.pages.push(other);
     lib.macros[0].combinations[1].part = "SO-3V".into();
     assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
-    assert_eq!(current(&prj).as_deref(), Some("3"));
     assert_eq!(prj.pages[1].symbols[0].template, 2, "a released page stays");
+    // The value set by hand stays until its binding gives another.
+    assert_eq!(current(&prj).as_deref(), Some("7"));
+    lib.macros[0].bindings.last_mut().unwrap().value = "outlets & \"0\"".into();
+    assert_eq!(macro_boxes::update(&mut prj, &lib).updated, 1);
+    assert_eq!(current(&prj).as_deref(), Some("30"));
 }
 
 #[test]
@@ -359,9 +363,10 @@ fn the_project_keeps_a_macro_with_parameters_and_works_without_the_library() {
     macro_boxes::save_to_library(&mut prj, 0, id, &mut empty).unwrap();
     assert_eq!((&empty.macros[0].parameters, &empty.macros[0].combinations), (&lib.macros[0].parameters, &lib.macros[0].combinations));
     assert_eq!(*prj.component_classes[0], empty.macros[0]);
-    // A page macro leaves no box: the project keeps it with the page, and takes the newer one.
+    // The page of a page macro has a box: the project keeps the macro with it, and takes the newer one.
     let mut page = Macro { name: "Page".into(), kind: crate::macros::MacroKind::Page, ..socket() };
     crate::macros::insert_page(&mut prj, 0, &page, &Values::new()).unwrap();
+    assert_eq!(prj.pages[1].macro_boxes[0].children.len(), 2);
     assert_eq!(crate::macros::kept(&prj, "Page"), Some(&page));
     page.description = "Newer".into();
     macro_boxes::update(&mut prj, &MacroLibrary { macros: vec![page.clone()] });

@@ -1326,6 +1326,15 @@ Otro tipo de representación de una macro con parámetros toma sus valores en su
 de posición y en las entradas de sus símbolos; sus enlaces solo llegan a sus propios
 dibujos.
 
+`set_macro_values` (`macro_box`: el identificador de `insert_macro` o `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) cambia en su sitio los valores de una macro colocada con
+parámetros, en un paso; null retira un valor, los no nombrados se conservan. Devuelve los
+identificadores `added` y `removed`, `removed_devices`, `overwritten` (valores puestos a mano que
+la macro sobrescribió, con `id` o `device`, `property` y el `value` anterior) y `left` (hilos y
+gráficos cambiados a mano que quedan como están; bornes, pines de conector y puntos de PLC que
+conservan su número o dirección donde la macro tiene ahora otro). `set_symbol_inputs` rechaza una entrada que da
+una macro.
+
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
 importadores deben comprobar el anfitrión en ejecución además de cualquier CLI de

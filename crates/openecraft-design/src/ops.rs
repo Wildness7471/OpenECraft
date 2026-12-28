@@ -1379,7 +1379,7 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
 }
 
 /// Whether an item of a page refers to cable `tag`, switched off or not.
-fn cable_in_use(prj:&Project,tag:&str)->bool {
+pub(crate) fn cable_in_use(prj:&Project,tag:&str)->bool {
     prj.whole_project().pages.iter().any(|pg| pg.wires.iter().any(|w|w.cable==tag) || pg.conn_defs.iter().any(|x|x.cable==tag)
         || pg.cable_defs.iter().any(|x|x.cable==tag) || pg.symbols.iter().any(|s|s.tag==tag || s.values.get("function.cable").is_some_and(|c|c==tag)))
 }

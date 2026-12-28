@@ -124,10 +124,16 @@ the macro library has another version of such a macro, the box is *changed in th
 resting the pointer on that text lists the differences, and so does `update_macro` with
 `dry_run` (`differences`), which changes nothing. The update puts the new version into the project.
 
-A placed macro box keeps the values that were given. When the macro changes, *Update
-changed macros* gives its devices the part and the bound properties that follow now, also
-in place of ones changed by hand; a box whose values the macro no longer takes is left as
-it is and named.
+A placed macro box keeps the values that were given, and `set_macro_values` changes them in
+place, also the variant: a single socket outlet becomes a triple one with USB and keeps its
+device tag, its wires and the texts edited by hand. A page inserted from a page macro with
+parameters has a macro box too. Only what the values change is written, over a change made
+by hand as well, which the answer lists. The change is refused when a wire that is not the
+macro's would lose its connection point, and the message names the wire. *Update changed macros*
+works the same way when the macro changes; a box whose values the macro no longer takes, or
+whose wires stand in the way, is left as it is and named. An input that the macro gives a
+symbol is changed at the macro, not at the symbol. The check *Values of placed macros*
+(`macro_values`) lists macros whose values no longer fit and whose symbols were deleted.
 
 ## Configurator
 

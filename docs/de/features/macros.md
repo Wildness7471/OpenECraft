@@ -141,10 +141,17 @@ Makros, gilt der Kasten als in der Bibliothek geändert; der Mauszeiger auf dies
 die Unterschiede, ebenso `update_macro` mit `dry_run` (`differences`), das nichts ändert. Die
 Aktualisierung übernimmt die neue Fassung in das Projekt.
 
-Ein platzierter Makrokasten behält die angegebenen Werte. Ändert sich das Makro, gibt die
-Aktualisierung seinen Betriebsmitteln den Artikel und die gebundenen Eigenschaften, die
-jetzt folgen, auch anstelle von Hand geänderter; ein Kasten, dessen Werte das Makro nicht
-mehr annimmt, bleibt unverändert und wird genannt.
+Ein platzierter Makrokasten behält die angegebenen Werte, und `set_macro_values` ändert sie an
+Ort und Stelle, auch die Variante: Aus einer einfachen Steckdose wird eine dreifache mit USB,
+die ihr Betriebsmittelkennzeichen, ihre Drähte und die von Hand geänderten Texte behält. Auch
+eine aus einem Seitenmakro mit Parametern eingefügte Seite hat einen Makrokasten. Geschrieben
+wird nur, was die Werte ändern, auch über eine Änderung von Hand, die die Antwort dann nennt.
+Die Änderung wird abgelehnt, wenn ein Draht, der nicht zum Makro gehört, seinen Anschluss
+verlöre; die Meldung nennt den Draht. *Geänderte Makros aktualisieren* geht ebenso vor, wenn
+sich das Makro ändert; ein Kasten, dessen Werte das Makro nicht mehr annimmt oder dessen
+Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das Makro einem
+Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
+(`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
 
 ## Konfigurator
 

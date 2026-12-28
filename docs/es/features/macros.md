@@ -139,10 +139,16 @@ figura como cambiada en la biblioteca; el puntero sobre ese texto muestra las di
 que `update_macro` con `dry_run` (`differences`), que no cambia nada. La actualización pone la
 versión nueva en el proyecto.
 
-Una caja de macro colocada conserva los valores indicados. Cuando la macro cambia, la
-actualización da a sus dispositivos el artículo y las propiedades enlazadas que resultan
-ahora, también en lugar de los cambiados a mano; una caja cuyos valores la macro ya no
-acepta queda como está y se nombra.
+Una caja de macro colocada conserva los valores indicados, y `set_macro_values` los cambia en su
+sitio, también la variante: una toma simple pasa a ser triple con USB y conserva su designación,
+sus hilos y los textos editados a mano. Una página insertada desde una macro de página con
+parámetros también tiene una caja de macro. Solo se escribe lo que los valores cambian, también
+sobre un cambio hecho a mano, que la respuesta nombra. El cambio se rechaza cuando un hilo ajeno
+a la macro perdería su punto de conexión, y el mensaje nombra el hilo. La actualización funciona
+igual cuando la macro cambia; una caja cuyos valores la macro ya no acepta, o cuyos hilos lo
+impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo se cambia en la
+macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las
+macros cuyos valores ya no encajan y aquellas cuyos símbolos se borraron.
 
 ## Configurador
 

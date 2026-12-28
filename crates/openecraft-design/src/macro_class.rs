@@ -4,6 +4,7 @@
 //! combinations when it lists some, which also gives the part. [`MacroClassExt::placed`] makes the plain
 //! items of it. A macro without any of these is inserted as it always was.
 
+use crate::geom::P;
 use crate::macros::{fill, Macro, MacroExt, MacroVariant};
 use crate::model::macro_class::{Binding, Child, ChildKind, Children, Combination, Parameter, ParameterKind, Values};
 use crate::model::properties::{ObjectClass, PropDef, ValueMap};
@@ -30,8 +31,8 @@ pub struct Placed {
     /// The description of the page of a macro inserted as one.
     pub page_description: String,
     pub variant: String,
-    /// The device properties its values gave: tag in the clip and property ([`PART`]: the main part).
-    given: Vec<(String, String)>,
+    /// The key of every symbol and text of `clip`: that of the macro, else one made for it ([`all_children`]).
+    pub(crate) children: Children,
 }
 
 /// The values of an insertion with those that follow from them.
@@ -199,7 +200,7 @@ impl MacroClassExt for Macro {
 
     fn placed(&self, prj: &Project, given: &Values) -> Result<Placed, String> {
         if !self.is_class() {
-            return Ok(Placed { clip: self.resolve(given), page_description: fill(&self.page_description, given), variant: self.main_variant().into(), given: Vec::new() });
+            return Ok(Placed { clip: self.resolve(given), page_description: fill(&self.page_description, given), variant: self.main_variant().into(), children: all_children(&self.clip, &self.children) });
         }
         self.placed_class(prj, given).map_err(|e| tr_fmt!("Macro {}: {}", self.name, e))
     }
@@ -215,13 +216,7 @@ impl MacroClassExt for Macro {
         let mut all: Vec<(&Clip, &mut Children)> = vec![(&self.clip, &mut self.children)];
         all.extend(self.variants.iter_mut().map(|v| (&v.clip, &mut v.children)));
         for (clip, children) in all {
-            let named: BTreeSet<u64> = children.values().filter(|c| c.kind == ChildKind::Symbol).map(|c| c.item).collect();
-            for s in clip.symbols.iter().filter(|s| !named.contains(&s.id)) {
-                let base = key_of(s);
-                let free = |key: &String| !children.contains_key(key);
-                let key = std::iter::once(base.clone()).chain((2..).map(|n| format!("{base}_{n}"))).find(free).unwrap_or(base);
-                children.insert(key, Child { kind: ChildKind::Symbol, item: s.id });
-            }
+            name_symbols(clip, children);
         }
     }
 
@@ -368,10 +363,9 @@ impl Steps for Macro {
         // The drawing of a further representation type is one for all variants, and has no children to bind.
         let further = self.further();
         let mut clip = Macro { clip: further.unwrap_or(drawing.clip).clone(), ..Default::default() }.resolve(&texts);
-        let further = further.is_some();
         let mut set_inputs: BTreeMap<u64, Values> = BTreeMap::new();
         let mut writes = Vec::new();
-        for b in self.bindings.iter().filter(|b| !b.child.is_empty() && !further) {
+        for b in self.bindings.iter().filter(|b| !b.child.is_empty() && further.is_none()) {
             let Some(child) = drawing.children.get(&b.child).filter(|c| exists(&clip, **c)) else {
                 if self.drawings().any(|d| d.name != drawing.name && d.children.contains_key(&b.child)) {
                     continue; // A child of another variant.
@@ -387,22 +381,15 @@ impl Steps for Macro {
             }
         }
         draw_inputs(prj, &mut clip, &completed.values, &set_inputs)?;
-        let mut device_properties = Vec::new();
         for (child, target, key, text) in writes {
-            if matches!(target, Target::Part | Target::Device(_)) {
-                device_properties.extend(clip.symbols.iter().find(|s| s.id == child.item).map(|s| (s.tag.clone(), key.to_string())));
-            }
             write(&mut clip, child, &target, key, &text)?;
         }
         // A binding to a child of another variant gives this one no part.
-        let binds_part = self.bindings.iter().any(|b| b.property == PART && (further || drawing.children.contains_key(&b.child)));
+        let binds_part = self.bindings.iter().any(|b| b.property == PART && (further.is_some() || drawing.children.contains_key(&b.child)));
         if !completed.part.is_empty() && !binds_part {
             match sole_device(&clip) {
-                Some(tag) => {
-                    set_part(&mut clip, &tag, &completed.part);
-                    device_properties.push((tag, PART.to_string()));
-                }
-                None if further => {}
+                Some(tag) => set_part(&mut clip, &tag, &completed.part),
+                None if further.is_some() => {}
                 None => return Err(tr("The combinations have parts, but the macro has not exactly one device: bind part to the device that takes it").into()),
             }
         } else if let Some(tag) = sole_device(&clip).filter(|_| completed.part.is_empty() && !binds_part) {
@@ -413,7 +400,8 @@ impl Steps for Macro {
             }
         }
         self.keep_parts(prj, &mut clip);
-        Ok(Placed { clip, page_description: fill(drawing.page_description, &texts), variant, given: device_properties })
+        let children = further.map_or_else(|| all_children(drawing.clip, drawing.children), |clip| all_children(clip, &Children::new()));
+        Ok(Placed { clip, page_description: fill(drawing.page_description, &texts), variant, children })
     }
 
     fn binds_part(&self) -> bool {
@@ -537,7 +525,7 @@ fn set_part(clip: &mut Clip, tag: &str, number: &str) {
 }
 
 /// [`set_part`] for a device; a part it had none of gets the row `id`. Returns whether it changed.
-fn set_main_part(device: &mut DeviceData, number: &str, id: u64) -> bool {
+pub(crate) fn set_main_part(device: &mut DeviceData, number: &str, id: u64) -> bool {
     let number = number.trim();
     device.part.clear();
     let at = device.parts.iter().position(|p| p.role.is_main());
@@ -553,61 +541,31 @@ fn set_main_part(device: &mut DeviceData, number: &str, id: u64) -> bool {
     true
 }
 
-/// Gives the devices of a placed macro that is updated what its values give them now: they were there before, and keep
-/// the rest of their own data. `ids` are the items pasted at `at` for `placed`.
-pub(crate) fn update_devices(prj: &mut Project, page: usize, ids: &BTreeSet<u64>, at: crate::geom::P, placed: &Placed, held: &BTreeSet<u64>) {
-    let origin = placed.clip.bounds().min;
-    for (tag, key) in &placed.given {
-        let Some(from) = placed.clip.devices.get(tag.as_str()) else { continue };
-        let there = |s: &SymbolInst| {
-            let near = |c: &SymbolInst| (c.pos.x - origin.x - s.pos.x + at.x).abs() < 1.0 && (c.pos.y - origin.y - s.pos.y + at.y).abs() < 1.0;
-            ids.contains(&s.id) && !s.tag.is_empty() && placed.clip.symbols.iter().any(|c| c.tag == *tag && near(c))
-        };
-        let own: Vec<&SymbolInst> = prj.pages[page].symbols.iter().filter(|s| there(s)).collect();
-        let Some(to) = own.first().map(|s| s.tag.clone()) else { continue };
-        if key == PART {
-            // A lone contact brings no part, as when it is pasted.
-            if !own.iter().any(|s| crate::placements::draws_main(prj, s)) {
-                continue;
-            }
-            let number = from.parts.iter().find(|p| p.role.is_main()).map_or("", |p| p.number.as_str());
-            let id = prj.new_id();
-            if prj.devices.get_mut(&to).is_some_and(|d| set_main_part(d, number, id)) {
-                // Released pages and those another user holds stay as they are, the others are not copied.
-                let chosen = |p: &crate::model::Page| !p.locked && !held.contains(&p.id) && p.symbols.iter().any(|s| s.tag == to && s.template != 0);
-                for p in prj.pages.iter_mut().filter(|p| chosen(p)) {
-                    p.symbols.iter_mut().filter(|s| s.tag == to).for_each(|s| s.template = 0);
-                }
-            }
-            continue;
-        }
-        if key == "device.description" {
-            if let Some(device) = prj.devices.get_mut(&to) {
-                device.description.clone_from(&from.description);
-            }
-        } else {
-            // A row of the device would hide the text in its map.
-            let value = properties::map_text(prj, &from.values, key).map(|v| v.into_owned()).unwrap_or_default();
-            properties::put(prj, &properties::Object::Device(to), key, &value);
-        }
-    }
-}
-
 /// The fields of a function a binding can write.
 const FUNCTION_FIELDS: [&str; 4] = ["function.label", "function.function_text", "terminal.number", "plc.address"];
 
-/// Writes `text` into a property of the child.
+/// Writes `text` into a property of the child, checked as when it is typed.
 fn write(clip: &mut Clip, child: Child, target: &Target, key: &str, text: &str) -> Result<(), String> {
+    let value = match target {
+        Target::Function(d) | Target::Device(d) => d.check(text)?,
+        _ => text.to_string(),
+    };
+    store(clip, child, target, key, &value);
+    Ok(())
+}
+
+/// [`write`] without the check.
+fn store(clip: &mut Clip, child: Child, target: &Target, key: &str, text: &str) {
     if child.kind == ChildKind::Text {
         clip.texts.iter_mut().filter(|t| t.id == child.item).for_each(|t| t.text = text.to_string());
-        return Ok(());
+        return;
     }
-    let Some(i) = clip.symbols.iter().position(|s| s.id == child.item) else { return Ok(()) };
+    let Some(i) = clip.symbols.iter().position(|s| s.id == child.item) else { return };
     let tag = clip.symbols[i].tag.clone();
     match target {
         Target::Part => set_part(clip, &tag, text),
         Target::Function(d) => {
-            let value = d.check(text)?;
+            let value = text.to_string();
             let s = &mut clip.symbols[i];
             match key {
                 "function.function_text" => s.function_text = value,
@@ -619,10 +577,10 @@ fn write(clip: &mut Clip, child: Child, target: &Target, key: &str, text: &str) 
             }
         }
         Target::Device(d) => {
-            let value = d.check(text)?;
+            let value = text.to_string();
             if key == "device.function_text" {
                 clip.symbols[i].function_text = value;
-                return Ok(());
+                return;
             }
             let device = clip.devices.entry(tag).or_default();
             match key {
@@ -637,7 +595,68 @@ fn write(clip: &mut Clip, child: Child, target: &Target, key: &str, text: &str) 
         }
         Target::Input(_) | Target::Text => {}
     }
-    Ok(())
+}
+
+/// Gives every symbol of `clip` without a key one, made of its tag.
+fn name_symbols(clip: &Clip, children: &mut Children) {
+    let named: BTreeSet<u64> = children.values().filter(|c| c.kind == ChildKind::Symbol).map(|c| c.item).collect();
+    for s in clip.symbols.iter().filter(|s| !named.contains(&s.id)) {
+        insert_named(children, key_of(s), Child { kind: ChildKind::Symbol, item: s.id });
+    }
+}
+
+fn insert_named(children: &mut Children, base: String, child: Child) {
+    let free = |key: &String| !children.contains_key(key);
+    let key = std::iter::once(base.clone()).chain((2..).map(|n| format!("{base}_{n}"))).find(free).unwrap_or(base);
+    children.insert(key, child);
+}
+
+/// `children` with a key for every other symbol and text of `clip` too: how a placed macro knows its items. The same
+/// drawing always gives the same ones.
+pub(crate) fn all_children(clip: &Clip, children: &Children) -> Children {
+    let mut all = children.clone();
+    all.retain(|_, c| exists(clip, *c));
+    name_symbols(clip, &mut all);
+    let named: BTreeSet<u64> = all.values().filter(|c| c.kind == ChildKind::Text).map(|c| c.item).collect();
+    for t in clip.texts.iter().filter(|t| !named.contains(&t.id)) {
+        insert_named(&mut all, format!("text_{}", t.id), Child { kind: ChildKind::Text, item: t.id });
+    }
+    all
+}
+
+/// The inputs of the symbol `item` of the variant `variant` that a parameter of the same name or a binding gives.
+pub(crate) fn fed_inputs(m: &Macro, variant: &str, item: u64) -> BTreeSet<String> {
+    let mut fed: BTreeSet<String> = m.parameter_list().into_iter().filter(|_| m.is_class()).map(|p| p.name).collect();
+    if let Some(d) = m.drawing(variant).filter(|_| m.further().is_none()) {
+        let here = |b: &&Binding| d.children.get(&b.child).is_some_and(|c| c.kind == ChildKind::Symbol && c.item == item);
+        fed.extend(m.bindings.iter().filter(here).filter_map(|b| b.property.strip_prefix(INPUT)).map(String::from));
+    }
+    fed
+}
+
+/// The drawing of `placed` before its values were put in, with a text no value gives in every property they write:
+/// stands for the former drawing of a box whose values or macro of that time are not known any more.
+pub(crate) fn unset(prj: &Project, m: &Macro, placed: &Placed) -> Clip {
+    const OPEN: &str = "{}";
+    let Some(drawing) = m.drawing(&placed.variant) else { return Clip::default() };
+    let mut clip = m.further().unwrap_or(drawing.clip).clone();
+    for s in &mut clip.symbols {
+        let fed = fed_inputs(m, &placed.variant, s.id);
+        let mut values = inputs::values_of(&s.sym);
+        values.retain(|name, _| !fed.contains(name));
+        s.sym = inputs::with_values(&s.sym, &values);
+    }
+    for b in m.bindings.iter().filter(|_| m.further().is_none()) {
+        let Some(child) = drawing.children.get(&b.child).filter(|c| exists(drawing.clip, **c)) else { continue };
+        match m.target(prj, drawing.clip, *child, &b.property) {
+            Ok(target) => store(&mut clip, *child, &target, &b.property, OPEN),
+            Err(_) => continue,
+        }
+    }
+    if let Some(tag) = sole_device(&clip).filter(|_| m.combinations.iter().any(|c| !c.part.is_empty()) && !m.binds_part()) {
+        set_part(&mut clip, &tag, OPEN);
+    }
+    clip
 }
 
 /// Draws the symbols of `clip` with their inputs: a bound one (`bound`, by symbol) as its binding gives it, else
@@ -691,10 +710,14 @@ fn draw_inputs(prj: &Project, clip: &mut Clip, values: &Values, bound: &BTreeMap
 /// the same place, else any at that place, else the only one of the symbol that is left. A child that is not found has
 /// no key.
 pub fn rematch(old: &Clip, children: &Children, new: &Clip) -> Children {
-    type Item = (ChildKind, u64, String, crate::geom::P);
-    let items = |clip: &Clip| -> Vec<Item> {
-        let bounds = clip.bounds();
-        let at = if bounds.is_valid() { bounds.min } else { Default::default() };
+    let origin = |clip: &Clip| Some(clip.bounds()).filter(|b| b.is_valid()).map_or(P::default(), |b| b.min);
+    rematch_at((old, origin(old)), children, (new, origin(new)))
+}
+
+/// [`rematch`] with the point of each drawing that lies on that of the other.
+pub(crate) fn rematch_at(old: (&Clip, P), children: &Children, new: (&Clip, P)) -> Children {
+    type Item = (ChildKind, u64, String, P);
+    let items = |(clip, at): (&Clip, P)| -> Vec<Item> {
         let symbols = clip.symbols.iter().map(|s| (ChildKind::Symbol, s.id, library_key(&s.sym).to_string(), s.pos - at));
         symbols.chain(clip.texts.iter().map(|t| (ChildKind::Text, t.id, String::new(), t.pos - at))).collect()
     };

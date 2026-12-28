@@ -141,10 +141,17 @@ version d'une telle macro, la boîte est signalée comme modifiée dans la bibli
 pointeur sur ce texte montre les différences, tout comme `update_macro` avec `dry_run`
 (`differences`), qui ne change rien. La mise à jour reprend la nouvelle version dans le projet.
 
-Une boîte de macro placée garde les valeurs données. Quand la macro change, la mise à jour
-donne à ses appareils l'article et les propriétés liées qui en découlent maintenant, aussi
-à la place de ceux modifiés à la main ; une boîte dont la macro n'accepte plus les valeurs
-reste telle quelle et est nommée.
+Une boîte de macro placée garde les valeurs données, et `set_macro_values` les modifie sur place,
+la variante aussi : une prise simple devient triple avec USB et garde son repère d'appareil, ses
+fils et les textes modifiés à la main. Une page insérée depuis une macro de page avec des
+paramètres a aussi une boîte de macro. Seul ce que les valeurs changent est écrit, aussi par-dessus
+une modification manuelle, que la réponse nomme. La modification est refusée quand un fil qui
+n'est pas de la macro perdrait son point de connexion, et le message nomme le fil. La mise à jour
+procède de même quand la macro change ; une boîte dont la macro n'accepte plus les valeurs, ou
+que ses fils empêchent de changer, reste telle quelle et est nommée. Une entrée que la macro donne
+à un symbole se modifie dans la macro, pas dans le symbole. La vérification *Valeurs des macros
+placées* (`macro_values`) liste les macros dont les valeurs ne conviennent plus et celles dont des
+symboles ont été supprimés.
 
 ## Configurateur
 

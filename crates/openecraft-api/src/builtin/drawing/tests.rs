@@ -3532,3 +3532,44 @@ fn own_symbols_are_renamed_and_deleted_while_not_placed() {
     assert!(s.project().unwrap().symbols.is_empty());
     assert!(run(&mut s, "delete_symbol_definition", json!({ "symbol": "coil" })).is_err(), "a built-in symbol stays");
 }
+
+#[test]
+fn the_values_of_a_placed_macro_are_changed_by_command() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let m = json!({
+        "name": "Socket",
+        "clip": {
+            "symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}],
+            "parts": [{"number": "SO-1"}, {"number": "SO-3U"}]
+        },
+        "parameters": [{"name": "outlets", "kind": "number", "default": "1", "values": ["1", "3"]}, {"name": "usb", "kind": "bool", "default": "false"}],
+        "combinations": [{"values": {"outlets": "1", "usb": "false"}, "part": "SO-1"}, {"values": {"outlets": "3", "usb": "true"}, "part": "SO-3U"}]
+    });
+    let placed = run(&mut s, "insert_macro", json!({"page": page, "macro": m.to_string(), "x": 40, "y": 40})).unwrap();
+    let (id, symbol) = (placed["macro_box"].clone(), placed["ids"][0].clone());
+    let find = |s: &Session| s.project().unwrap().pages[1].symbols.iter().find(|x| json!(x.id) == symbol).unwrap().clone();
+    let (first, before) = (find(&s), s.project().unwrap().clone());
+    let done = run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).unwrap();
+    let now = find(&s);
+    assert_eq!((&now.tag, now.sym.as_str()), (&first.tag, "inst_socket_outlet?outlets=3&usb=true"));
+    assert_eq!(s.project().unwrap().devices[&now.tag].parts[0].number, "SO-3U");
+    assert_eq!((&done["values"], &done["overwritten"]), (&json!({"outlets": "3"}), &json!([])));
+    let listed = run(&mut s, "list_macro_boxes", json!({})).unwrap();
+    assert!(listed.as_array().unwrap().iter().any(|b| b["id"] == id && b["values"] == done["values"]), "{listed}");
+    // The macro gives its inputs: they are not set at the symbol.
+    let e = run(&mut s, "set_symbol_inputs", json!({"id": symbol, "values": {"usb": false}})).unwrap_err();
+    assert!(e.contains("Socket"), "{e}");
+    run(&mut s, "set_symbol_inputs", json!({"id": symbol, "values": {"ip44": true}})).unwrap();
+    // One step, which undo takes back whole.
+    let (p, _) = crate::builtin::step_testing::setup();
+    crate::builtin::step_testing::step(&p, &before, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}}), true, &[before.pages[1].id]);
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": 999_999, "values": {}})).is_err());
+    // The page is that of the box, whatever others are called.
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].name = prj.pages[1].name.clone();
+    prj.pages[0].locked = true;
+    run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 1}})).unwrap();
+    s.project_mut().unwrap().pages[1].locked = true;
+    assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).is_err());
+}

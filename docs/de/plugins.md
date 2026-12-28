@@ -1328,6 +1328,15 @@ Eine weitere Darstellungsart eines Makros mit Parametern nimmt deren Werte in ih
 Platzhalter und in die Eingänge ihrer Symbole; seine Bindungen erreichen nur seine eigenen
 Zeichnungen.
 
+`set_macro_values` (`macro_box`: die Kennung aus `insert_macro` oder `list_macro_boxes`,
+`values`: `{"outlets": 3, "usb": null}`) ändert die Werte eines platzierten Makros mit
+Parametern an Ort und Stelle, in einem Schritt; null nimmt einen Wert zurück, nicht genannte
+bleiben. Die Antwort enthält die Kennungen `added` und `removed`, `removed_devices`,
+`overwritten` (von Hand gesetzte Werte, die das Makro überschrieb, mit `id` oder `device`,
+`property` und dem früheren `value`) und `left` (von Hand geänderte Drähte und Grafiken, die
+bleiben, wie sie sind; Klemmen, Steckerstifte und SPS-Punkte, die ihre Nummer oder Adresse
+behalten, wo das Makro nun eine andere hat). `set_symbol_inputs` lehnt eine Eingabe ab, die ein Makro vorgibt.
+
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
 laufenden Host ebenso prüfen wie eine getrennte Prüf-CLI, bevor sie Stromkreise mit

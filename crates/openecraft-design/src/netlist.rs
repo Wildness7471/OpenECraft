@@ -361,6 +361,41 @@ impl PageScan {
     }
 }
 
+/// Whether nothing can be connected to any of `points`, seen without a netlist: `false` where only one tells, as for a
+/// terminal, a potential or a device point shown again.
+pub(crate) fn plainly_free(prj: &Project, points: &[PinRef]) -> bool {
+    let own: HashSet<(u64, usize)> = points.iter().filter_map(|x| Some((prj.pages[x.page].symbols.get(x.sym)?.id, x.pin))).collect();
+    let mut tags: HashSet<&str> = HashSet::new();
+    for (pi, page) in prj.pages.iter().enumerate() {
+        let here: Vec<&PinRef> = points.iter().filter(|x| x.page == pi).collect();
+        if here.is_empty() {
+            continue;
+        }
+        if contacts::enabled(prj, page) {
+            return false;
+        }
+        let mut at: HashMap<(i64, i64), usize> = HashMap::new();
+        for s in &page.symbols {
+            let Some(def) = prj.symbol(&s.sym) else { continue };
+            for i in 0..def.pins.len() {
+                *at.entry(def.pin_world(i, s.pos, s.rot, s.mirror).key()).or_default() += 1;
+            }
+        }
+        for x in here {
+            let (Some(s), Some(q)) = (page.symbols.get(x.sym), x.world(prj)) else { return false };
+            let plain = prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Main { .. } | Func::Aux(_) | Func::Auxiliary) && !d.pins[x.pin].internal);
+            let touched = page.wires.iter().any(|w| crate::geom::dist_to_segment(q, w.a, w.b) < 0.1) || page.junctions.iter().any(|j| j.pos.same(q));
+            if !plain || s.is_placement() || touched || at.get(&q.key()) != Some(&1) {
+                return false;
+            }
+            tags.insert(&s.tag);
+        }
+    }
+    let shown = |s: &SymbolInst| tags.contains(s.tag.as_str()) && (s.is_placement() || prj.symbol(&s.sym).is_none_or(|d| s.func(&d) == Func::Connection));
+    let planned = |c: &crate::model::ConnDef| c.planned().is_some_and(|(a, b)| own.contains(&(a.0, a.1)) || own.contains(&(b.0, b.1)));
+    !prj.pages.iter().any(|pg| pg.symbols.iter().any(shown) || pg.conn_defs.iter().any(planned))
+}
+
 /// End points of all wires on a page plus the number of wires ending at each point.
 pub fn wire_ends(page: &Page) -> HashMap<(i64, i64), (P, usize)> {
     let mut ends: HashMap<(i64, i64), (P, usize)> = HashMap::new();
