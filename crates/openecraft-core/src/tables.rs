@@ -7,7 +7,6 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::index::Index;
 use crate::model::*;
 use crate::netlist::{pin_designation, Connection, Net, Netlist};
-use crate::parts::PartRef;
 use crate::symbols::Func;
 use crate::xlsx::{self, Cell};
 use std::collections::HashMap;
@@ -266,7 +265,7 @@ pub fn rows_of(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[Conne
                         tag.clone(),
                         target.and_then(|t| symbol(prj, t)).map(|s| s.function_text.clone()).unwrap_or_default(),
                         data.map(|d| d.description.clone()).unwrap_or_default(),
-                        data.and_then(|d| d.parts.first()).map(|r| r.number.clone()).unwrap_or_default(),
+                        data.and_then(|d| d.first_part()).map(|r| r.number.clone()).unwrap_or_default(),
                         pages_text(prj, locs.iter().map(|l| l.page)),
                     ],
                     target,
@@ -550,18 +549,17 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                 }
                 _ => {
                     let d = prj.devices.entry(key.to_string()).or_default();
-                    match (d.parts.first().map(|r| r.number.as_str()), value.is_empty()) {
-                        (Some(n), _) if n == value => return Ok(false),
+                    match (d.first_part_at().map(|i| (i, d.parts[i].number.as_str())), value.is_empty()) {
+                        (Some((_, n)), _) if n == value => return Ok(false),
                         (None, true) => return Ok(false),
-                        (Some(_), true) => {
+                        (Some((i, _)), true) => {
                             // The row goes with its accessories (roadmap 2.22).
-                            match d.parts[0].id {
-                                0 => drop(d.parts.remove(0)),
+                            match d.parts[i].id {
+                                0 => drop(d.parts.remove(i)),
                                 id => drop(crate::model::part_refs::remove(&mut d.parts, id)),
                             }
                         }
-                        (Some(_), false) => d.parts[0].number = value.to_string(),
-                        (None, false) => d.parts.push(PartRef { number: value.to_string(), count: 1, total:false, ..Default::default() }),
+                        (_, false) => d.set_first_part(value),
                     }
                 }
             }

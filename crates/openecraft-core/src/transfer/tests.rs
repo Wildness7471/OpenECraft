@@ -1142,3 +1142,27 @@ fn objects_dragged_into_another_project_are_moved_by_as_much_on_the_grid() {
     to.pages[0].locked = true;
     assert_eq!(copy_objects_by(&src, page, &sel, &mut to, onto, p(0.0, 0.0)).unwrap_err(), takes_objects(&to.pages[0]).unwrap_err());
 }
+
+/// A page copied into another project brings the definition of its plug with it; where the tag is
+/// that of a plug without a placed pin there, the copy is a plug of its own.
+#[test]
+fn a_copied_page_brings_the_definition_of_its_plug() {
+    use crate::plugs::{add_pins, define, definition, Definition};
+    let mut src = Project::default();
+    define(&mut src, "-X90", Definition::default()).unwrap();
+    add_pins(&mut src, "-X90", &["1".into(), "2".into()], None).unwrap();
+    let id = src.new_id();
+    src.pages[0].symbols.push(SymbolInst { id, sym: "plug_pair".into(), tag: "-X90".into(), label: "1".into(), ..Default::default() });
+    src.sync_device_ids();
+    let page = src.pages[0].id;
+    let mut free = Project::default();
+    copy_pages(&src, &[page], &mut free, 1).unwrap();
+    assert_eq!(definition(&free, "-X90"), definition(&src, "-X90"));
+    let mut taken = Project::default();
+    define(&mut taken, "-X90", Definition::default()).unwrap();
+    copy_pages(&src, &[page], &mut taken, 1).unwrap();
+    assert_eq!(definition(&taken, "-X90").unwrap().pins.len(), 0);
+    let copy = taken.pages[1].symbols[0].tag.clone();
+    assert_ne!(copy, "-X90");
+    assert_eq!(definition(&taken, &copy), definition(&src, "-X90"));
+}

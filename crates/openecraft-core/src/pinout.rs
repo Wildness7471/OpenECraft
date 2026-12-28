@@ -95,7 +95,7 @@ fn plug_pins(part: &Part) -> Vec<String> {
 
 /// Connector parts of a plug, the part with a pin layout and the most pins first.
 fn connector_parts<'a>(prj: &'a Project, plug: &str) -> Vec<std::borrow::Cow<'a, Part>> {
-    let mut v: Vec<std::borrow::Cow<Part>> = prj.devices.get(plug).map(|d| d.parts.iter().filter_map(|r| part(prj, &r.number)).filter(|p| !plug_pins(p).is_empty()).collect()).unwrap_or_default();
+    let mut v: Vec<std::borrow::Cow<Part>> = prj.devices.get(plug).map(|d| d.parts.iter().filter(|r| r.of_device()).filter_map(|r| part(prj, &r.number)).filter(|p| !plug_pins(p).is_empty()).collect()).unwrap_or_default();
     v.sort_by_key(|p| (PinLayout::of_part(p).is_none(), std::cmp::Reverse(plug_pins(p).len())));
     v
 }
@@ -161,7 +161,7 @@ fn named_potential(prj: &Project, nl: &Netlist, pins: &[Pin]) -> Option<String> 
 pub fn pinout(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist, connections: &[Connection]) -> Pinout {
     let cores = crate::netlist::wire_cores(connections);
     let parts = connector_parts(prj, plug);
-    let rows: Vec<crate::plugs::Row> = crate::plugs::rows(prj, plug, nl, open).into_iter().filter(|r| !r.pins.is_empty()).collect();
+    let rows: Vec<crate::plugs::Row> = crate::plugs::rows(prj, plug, nl, open).into_iter().filter(|r| !r.pins.is_empty() || r.open.is_some()).collect();
     let mut labels: Vec<String> = parts.first().map(|p| plug_pins(p)).unwrap_or_default();
     // Pins the part does not have get no place on its face.
     let own = if labels.is_empty() { usize::MAX } else { labels.len() };

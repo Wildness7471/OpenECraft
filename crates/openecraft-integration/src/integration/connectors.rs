@@ -125,7 +125,7 @@ fn devices(prj: &Project) -> Vec<Row> {
     prj.devices
         .iter()
         .map(|(tag, d)| {
-            let number = d.parts.first().map(|r| r.number.clone()).unwrap_or_default();
+            let number = d.first_part().map(|r| r.number.clone()).unwrap_or_default();
             let p = part(prj, &number).unwrap_or_default();
             vec![
                 (Field::Tag, tag.clone()),

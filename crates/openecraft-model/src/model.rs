@@ -181,7 +181,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// as they would the connection point a line was left from ([`MovedLine::symbol`], roadmap 1.25).
 /// A text of a symbol can have a width factor ([`crate::symbols::Prim::Text`], roadmap 1.22), left out when it is 1.
 /// The project can hold files collected from its links ([`Project::collected_files`], roadmap 3.23), which the builds
-/// before would drop on a save.
+/// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
+/// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15).
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
@@ -4217,6 +4218,35 @@ pub struct DeviceData {
     pub extra: extra::Extra,
 }
 
+impl DeviceData {
+    /// The place of the first part of the device as a whole: contacts on pins of a plug are none.
+    pub fn first_part_at(&self) -> Option<usize> {
+        self.parts.iter().position(PartRef::of_device)
+    }
+
+    /// The first part of the device as a whole, of a plug its housing ([`Self::first_part_at`]).
+    pub fn first_part(&self) -> Option<&PartRef> {
+        self.parts.iter().find(|r| r.of_device())
+    }
+
+    /// Gives the first part of the device the number `number`; a device without one gets it.
+    pub fn set_first_part(&mut self, number: &str) {
+        match self.first_part_at() {
+            Some(i) => self.parts[i].number = number.to_string(),
+            None => {
+                self.add_part(PartRef { number: number.to_string(), ..Default::default() });
+            }
+        }
+    }
+
+    /// Adds a part of the device as a whole behind the others, before the contacts on pins; gives its place.
+    pub fn add_part(&mut self, row: PartRef) -> usize {
+        let at = self.parts.iter().position(|r| !r.of_device()).unwrap_or(self.parts.len());
+        self.parts.insert(at, row);
+        at
+    }
+}
+
 impl PropKind {
     pub const ALL: [PropKind; 7] =
         [PropKind::Description, PropKind::PartNumber, PropKind::TypeNumber, PropKind::Manufacturer, PropKind::Label, PropKind::Pins, PropKind::Structure];
@@ -4748,7 +4778,7 @@ impl Project {
         self.devices
             .keys()
             .chain(self.strips.keys())
-            .chain(self.plugs.iter().filter(|(_, d)| !d.order.is_empty()).map(|(t, _)| t))
+            .chain(self.plugs.iter().filter(|(_, d)| !d.order.is_empty() || d.definition.is_some()).map(|(t, _)| t))
             .chain(self.plc_cards.keys())
             .map(String::as_str)
             .chain(self.layout.enclosures.iter().flat_map(|e| e.items.iter()).map(|i| i.tag.as_str()))

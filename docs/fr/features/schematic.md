@@ -759,7 +759,7 @@ tracer une définition de câble), calques et le contrôle.
 L'onglet *Non placés* liste ce que les données du projet possèdent mais pas le schéma :
 les canaux des cartes API ayant une description d'appareil qui n'ont pas de symbole
 d'entrée / de sortie (avec leur adresse), les fonctions des articles affectés qu'aucun
-symbole n'utilise (bobines, contacts avec leurs désignations), et les potentiels définis
+symbole n'utilise (bobines, contacts avec leurs désignations), les broches définies des connecteurs sans symbole, et les potentiels définis
 dans le projet qu'aucun point de connexion de potentiel ne porte encore ; faites-en
 glisser un dans la page (ou cliquez dessus, puis dans la page) pour le placer avec
 repère, adresse et désignations. Commande :

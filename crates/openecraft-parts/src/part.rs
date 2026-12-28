@@ -849,6 +849,10 @@ pub struct PartRef {
     /// The id of the row this accessory accompanies; 0 for none.
     #[serde(skip_serializing_if = "is_no_id")]
     pub accessory_of: u64,
+    /// The pins of a plug the part is on, by their designations (a contact, F08.15): it is
+    /// counted once for each. Empty for a part of the whole device.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pins: Vec<String>,
 }
 
 fn is_no_id(id: &u64) -> bool {
@@ -885,7 +889,7 @@ impl PartRole {
 
 impl Default for PartRef {
     fn default() -> Self {
-        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0 }
+        PartRef { number: String::new(), count: 1, total: false, id: 0, role: PartRole::Main, accessory_of: 0, pins: Vec::new() }
     }
 }
 
@@ -897,7 +901,17 @@ impl PartRef {
     }
 
     pub fn quantity(&self)->u32 {
-        if self.total {self.count} else {self.count.max(1)}
+        if self.total {self.pieces()} else {self.pieces().max(1)}
+    }
+
+    /// The count as entered, of a part on the pins of a plug times the pins.
+    pub fn pieces(&self) -> u32 {
+        self.count.saturating_mul(self.pins.len().max(1) as u32)
+    }
+
+    /// Whether the part belongs to the device as a whole, not to pins of a plug.
+    pub fn of_device(&self) -> bool {
+        self.pins.is_empty()
     }
 }
 

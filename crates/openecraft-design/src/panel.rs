@@ -977,6 +977,7 @@ pub fn device_size(prj: &Project, tag: &str) -> Option<DeviceSize> {
     let parts: Vec<_> = data
         .parts
         .iter()
+        .filter(|r| r.of_device())
         .filter_map(|r| project_part(prj, &r.number).map(|pd| (pd, r.quantity())))
         .collect();
     let parts: Vec<(&crate::parts::Part, u32)> = parts.iter().map(|(pd, n)| (&**pd, *n)).collect();

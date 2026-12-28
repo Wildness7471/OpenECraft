@@ -1388,7 +1388,7 @@ fn travel_of(sym: &str, part: Option<&Part>) -> bool {
 
 /// The part of device `tag`.
 fn part_of_device<'a>(prj: &'a Project, tag: &str) -> Option<std::borrow::Cow<'a, Part>> {
-    prj.devices.get(tag).and_then(|d| d.parts.first()).and_then(|r| find_part(prj, &r.number))
+    prj.devices.get(tag).and_then(|d| d.first_part()).and_then(|r| find_part(prj, &r.number))
 }
 
 /// The switches of the two-way circuit before `tag` (itself first, back to the one fed

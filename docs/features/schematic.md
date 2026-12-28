@@ -680,7 +680,7 @@ their order with their wires, *Move up* / *Move down*, cable definitions, draw a
 The *Unplaced* tab lists what the project data has but the schematic does not: the
 channels of PLC cards with a device description that have no input / output symbol
 (with their address), and the functions of the assigned parts that no symbol uses
-(coils, contacts with their designations), and the potentials defined in the project
+(coils, contacts with their designations), the defined pins of plugs that have no symbol, and the potentials defined in the project
 that no potential connection point carries yet; drag one into the page (or click it, then
 into the page) to place it with tag, address and designations. Command:
 `list_unplaced`.

@@ -167,6 +167,7 @@ Connector	Steckverbinder	Connecteur	Conector
 Contact image	Kontaktspiegel	Image de contacts	Imagen de contactos
 Contact voltage UB (V)	Berührungsspannung UB (V)	Tension de contact UB (V)	Tensión de contacto UB (V)
 Contactor	Schütz	Contacteur	Contactor
+Contacts	Kontakte	Contacts	Contactos
 Contacts bounce when they close	Kontakte prellen beim Schließen	Les contacts rebondissent à la fermeture	Los contactos rebotan al cerrarse
 Content	Inhalt	Contenu	Contenido
 Control	Steuerung	Commande	Control
@@ -204,6 +205,7 @@ Date	Datum	Date	Fecha
 Daylight factor	Tageslichtquotient	Facteur de lumière du jour	Factor de luz diurna
 Default	Vorgabe	Par défaut	Predeterminado
 Default value	Vorgabewert	Valeur par défaut	Valor por defecto
+Definition	Definition	Définition	Definición
 Degree of protection	Schutzart	Indice de protection	Grado de protección
 Delete	Löschen	Supprimer	Eliminar
 Deletes a working section; the objects it selects stay	Löscht einen Arbeitsabschnitt; die Objekte, die er auswählt, bleiben	Supprime une section de travail ; les objets qu'elle sélectionne restent	Elimina una sección de trabajo; los objetos que selecciona se conservan
@@ -629,6 +631,7 @@ Not applicable	Entfällt	Sans objet	No aplicable
 Not in the file	Nicht in der Datei	Absent du fichier	No está en el archivo
 Not in the schematic	Nicht im Schaltplan	Pas dans le schéma	No está en el esquema
 Not passed	Nicht bestanden	Non conforme	No aprobado
+Not placed	Nicht platziert	Non placé	No colocado
 Not rated	Nicht bewertet	Non évalué	No evaluado
 Not signed	Nicht unterschrieben	Non signé	Sin firmar
 Not tested	Nicht geprüft	Non vérifié	No verificado

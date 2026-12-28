@@ -390,7 +390,6 @@ Contactor coil KM (GOST)	Катушка контактора KM (ГОСТ)
 Contactor main contacts KM (GB)	Главные контакты контактора KM (GB)
 Contactor main contacts KM (GOST)	Главные контакты контактора KM (ГОСТ)
 Contactor main contacts MC (JIS)	Главные контакты контактора MC (JIS)
-Contacts	Контакты
 Contacts of relays, contactors and timers	Контакты реле, контакторов и реле времени
 Contents	Содержимое
 Continued on the next page	Продолжение на следующем листе
@@ -499,7 +498,6 @@ Default folder of libraries	Папка библиотек по умолчани�
 Default folder of projects	Папка проектов по умолчанию
 Default folder of templates	Папка шаблонов по умолчанию
 Default {} ({})	По умолчанию {} ({})
-Definition	Определение
 Definition points on no line	Точки определения вне линии
 Definition points that contradict each other	Противоречащие друг другу точки определения
 Degree	Градус

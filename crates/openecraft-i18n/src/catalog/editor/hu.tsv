@@ -1886,7 +1886,6 @@ No parts: assign the housings in the properties of a pin (parts with the functio
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Az alkatrész műszaki adataiban nincs lábelrendezés: a lábak egy sorban jelennek meg (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
 No placement to replace is checked	Nincs bejelölve cserélendő elhelyezés
 No plugin adds a pane.	Egyetlen bővítmény sem ad hozzá panelt.
-No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nincsenek csatlakozódugók: először helyezzen el csatlakozódugó-tűket (Csatlakozódugók szimbólumcsoport) egy kapcsolási rajzon.
 No problems found	Nem található probléma
 No program: the outputs are what is set by hand.	Nincs program: a kimenetek értéke az, amit kézzel beállítanak.
 No projects. Add a folder with project files.	Nincsenek projektek. Adjon hozzá egy projektfájlokat tartalmazó mappát.
@@ -1935,7 +1934,6 @@ Not known until the project is checked again	Nem ismert, amíg a projektet újra
 Not led through its control points: see the messages	Nem halad át a támpontjain: lásd az üzeneteket
 Not on a wire	Nincs vezetéken
 Not paired, the matching key is not unique ({})	Nincs párosítva, a kulcs nem egyértelmű ({})
-Not placed	Nincs elhelyezve
 Not saved yet	Még nincs mentve
 Not saved, locked or changed by another user	Nincs mentve, egy másik felhasználó zárolta vagy módosította
 Not set	Nincs beállítva

@@ -759,12 +759,15 @@ impl<'a> Change<'a> {
         symbols.chain(wires).chain(points).chain(lines).filter(|t| !t.is_empty()).map(String::from).collect()
     }
 
-    /// The device of a child that went has no place any more, unless it is drawn or mounted elsewhere.
+    /// The device of a child that went has no place any more, unless it is drawn or mounted elsewhere, or is a plug with
+    /// a definition the macro did not bring: that one exists without a placed pin.
     fn drop_devices(&mut self, prj: &mut Project, tags: BTreeSet<String>) {
+        let brought = self.was.plugs.values().any(|d| d.definition.is_some());
         for tag in tags {
+            let defined = !brought && prj.plugs.get(&tag).is_some_and(|d| d.definition.is_some());
             let mounted = prj.layout.enclosures.iter().any(|e| e.device_tag == tag || e.items.iter().any(|i| i.tag == tag));
             let drawn = prj.whole_project().pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == tag);
-            if mounted || drawn {
+            if mounted || drawn || defined {
                 continue;
             }
             prj.devices.remove(&tag);

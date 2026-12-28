@@ -569,7 +569,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
     ("search", &["model", "properties", "schema", "symbols"]),
-    ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
+    ("unplaced", &["model", "parts", "plc", "plc_hw", "plugs", "symbols"]),
     ("unused_items", &["block_format", "forms", "frame", "functions", "marking", "model", "preplanning", "properties"]),
     ("mounting", &["model"]),
     ("wirenum", &["frame", "model", "netlist"]),
@@ -603,7 +603,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // ops, pinout, cabledef, conndef, tables, text_fields, epj: the core given to a wire goes onto the core row of its
     // cable (`line::assign`), the core a wire shows is read from the rows (`line::cores_of`, `potentials::row_core`;
     // roadmap 2.29 PR 3b-2)
-    ("ops", &["device_boxes", "document", "electrofluid", "engine", "functions", "geom", "graphics", "harness", "letter_codes", "line", "model", "placements", "plc_hw", "properties", "sections", "structure", "symbol_inputs", "symbols", "symlib", "text"]),
+    // plugs: a placed or pasted pin takes the next open pin of the definition of its plug (F08.15)
+    ("ops", &["device_boxes", "document", "electrofluid", "engine", "functions", "geom", "graphics", "harness", "letter_codes", "line", "model", "placements", "plc_hw", "plugs", "properties", "sections", "structure", "symbol_inputs", "symbols", "symlib", "text"]),
     ("letter_codes", &["issue", "model", "ops", "parts", "structure", "symbols", "symlib"]),
     // panel, installation, electrical, inspection, loads, emc: the kind of a placed symbol by its
     // function definition (`functions::kind_of`, `functions::residual_release`, #1065)
@@ -618,7 +619,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("strips", &["frame", "model", "netlist", "parts", "potentials", "symbols", "text"]),
     // the bill of parts: the parts of the devices as the bill of materials counts them (roadmap 2.22)
     ("bill", &["index", "model", "panel", "parts", "strips", "symbols"]),
-    ("plugs", &["frame", "model", "netlist", "parts", "potentials", "symbols", "text"]),
+    // plugs: the tag of a new plug and the released pages of a renamed pin (F08.15)
+    ("plugs", &["frame", "model", "netlist", "ops", "parts", "placement_ops", "potentials", "symbols", "text"]),
     ("pinout", &["geom", "issue", "line", "model", "netlist", "parts", "plugs", "potentials", "render", "structure", "svg", "symbols"]),
     ("harness", &["analysis", "geom", "model", "netlist", "panel", "plugs", "production", "routing3d", "symbols"]),
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),

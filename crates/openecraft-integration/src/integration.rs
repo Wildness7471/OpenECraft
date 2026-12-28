@@ -6,7 +6,7 @@
 //! sides since (conflicts). Imports never change the project directly: they give a
 //! list of [`Change`]s that is reviewed and then applied.
 
-use crate::model::{natural_cmp, PartRef, Project};
+use crate::model::{natural_cmp, Project};
 use crate::analysis::Analysis;
 use crate::issue::{Issue, Severity};
 use crate::wiring::{self, Mark};
@@ -436,7 +436,7 @@ pub fn current(prj: &Project, an: &Analysis, target: Target, key: &str, field: F
         Target::Device => {
             let d = prj.devices.get(key)?;
             match field {
-                Field::PartNumber => d.parts.first().map(|r| r.number.clone()).unwrap_or_default(),
+                Field::PartNumber => d.first_part().map(|r| r.number.clone()).unwrap_or_default(),
                 Field::Description => d.description.clone(),
                 _ => return None,
             }
@@ -799,10 +799,7 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change, priced: (Option<&str>, boo
         Target::Device => {
             let Some(d) = prj.devices.get_mut(&ch.key) else { return false };
             match ch.field {
-                Field::PartNumber => match d.parts.first_mut() {
-                    Some(r) => r.number = ch.new.clone(),
-                    None => d.parts.push(PartRef { number: ch.new.clone(), count: 1, total:false, ..Default::default() }),
-                },
+                Field::PartNumber => d.set_first_part(&ch.new),
                 Field::Description => d.description = ch.new.clone(),
                 _ => return false,
             }

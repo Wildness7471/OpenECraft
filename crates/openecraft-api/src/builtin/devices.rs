@@ -349,7 +349,7 @@ fn next_device_tag(prj: &Project, a: &Args) -> Result<Value, String> {
 
 /// The parts accessories are looked up in: the generic catalog and the manufacturer
 /// catalogs shipped with OpenECraft.
-fn accessory_db() -> PartsDb {
+pub(super) fn accessory_db() -> PartsDb {
     PartsDb::new(parts::bundled::default_parts())
 }
 
@@ -363,9 +363,9 @@ fn add_device_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if count==0 && !total {return Err(tr("Zero quantity requires total counting mode").into());}
     if !prj.parts.iter().any(|p|p.number==number) {prj.parts.push(part);}
     let data=prj.devices.entry(tag.into()).or_default();
-    let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total) {
+    let index=if let Some(index)=data.parts.iter().position(|p|p.number==number && p.total==total && p.of_device()) {
         data.parts[index].count=data.parts[index].count.checked_add(count).ok_or_else(||tr("Part quantity exceeds the supported range").to_string())?;index
-    } else {data.parts.push(parts::PartRef {number:number.into(),count,total, ..Default::default()});data.parts.len()-1};
+    } else {data.add_part(parts::PartRef {number:number.into(),count,total, ..Default::default()})};
     // The new row gets its id and role now, so that the answer names them.
     prj.settle_part_refs();
     let mut answer=json!({"tag":tag,"index":index+1,"part":prj.devices[tag].parts[index]});
@@ -733,6 +733,7 @@ fn list_unplaced(prj: &Project, _: &Args) -> Result<Value, String> {
     let item = |kind: &str, u: openecraft_core::unplaced::Unplaced| json!({ "kind": kind, "tag": u.tag, "symbol": u.symbol, "label": u.label, "pins": u.pins, "title": u.title });
     let mut v: Vec<Value> = openecraft_core::unplaced::plc_channels(prj).into_iter().map(|u| item("plc_channel", u)).collect();
     v.extend(openecraft_core::unplaced::device_functions(prj, None).into_iter().map(|u| item("function", u)));
+    v.extend(openecraft_core::unplaced::plug_pins(prj).into_iter().map(|u| item("function", u)));
     v.extend(openecraft_core::unplaced::potentials(prj).into_iter().map(|u| item("potential", u)));
     Ok(Value::Array(v))
 }
@@ -867,6 +868,9 @@ fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
                     .iter()
                     .map(|r| {
                         let mut v = json!({ "id": r.id, "number": r.number, "count": r.count, "total": r.total, "role": r.role.name() });
+                        if !r.of_device() {
+                            v["pins"] = json!(r.pins);
+                        }
                         if let Some(main) = d.parts.iter().find(|m| r.role == parts::PartRole::Accessory && m.id == r.accessory_of) {
                             v["accessory_of"] = main.number.clone().into();
                         }

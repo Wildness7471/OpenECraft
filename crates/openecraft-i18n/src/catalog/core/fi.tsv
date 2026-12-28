@@ -530,7 +530,6 @@ Contactor coil KM (GOST)	Kontaktorin kela KM (GOST)
 Contactor main contacts KM (GB)	Kontaktorin pääkoskettimet KM (GB)
 Contactor main contacts KM (GOST)	Kontaktorin pääkoskettimet KM (GOST)
 Contactor main contacts MC (JIS)	Kontaktorin pääkoskettimet MC (JIS)
-Contacts	Koskettimet
 Contacts of relays, contactors and timers	Releiden, kontaktorien ja aikareleiden koskettimet
 Contents	Sisältö
 Continued on the next page	Jatkuu seuraavalla sivulla
@@ -652,7 +651,6 @@ Default folder of libraries	Kirjastojen oletuskansio
 Default folder of projects	Projektien oletuskansio
 Default folder of templates	Mallien oletuskansio
 Default {} ({})	Oletus {} ({})
-Definition	Määritelmä
 Definition points on no line	Määrityspisteet ilman johtoa
 Definition points that contradict each other	Toisensa kanssa ristiriitaiset määrityspisteet
 Degree	Aste

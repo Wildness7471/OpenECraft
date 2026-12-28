@@ -14,7 +14,7 @@ use crate::charset::Charset;
 use crate::model::integration::{ExportProfile, ImportScheme, Missing};
 use openecraft_base::params::{Args, Param};
 use serde_json::{Map, Value};
-use crate::model::{DeviceData, PartRef, Project};
+use crate::model::{DeviceData, Project};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -522,7 +522,7 @@ fn device_field(d: Option<&DeviceData>, field: &str) -> String {
     let Some(d) = d else { return String::new() };
     match field {
         "description" => d.description.clone(),
-        "part" => d.parts.first().map(|p| p.number.clone()).unwrap_or_else(|| d.part.clone()),
+        "part" => d.first_part().map(|p| p.number.clone()).unwrap_or_else(|| d.part.clone()),
         _ => String::new(),
     }
 }
@@ -708,10 +708,7 @@ pub fn apply(prj: &mut Project, proposal: &Proposal) {
         for c in &row.changes {
             match c.field.as_str() {
                 "description" => d.description = c.new.clone(),
-                "part" => match d.parts.first_mut() {
-                    Some(p) => p.number = c.new.clone(),
-                    None => d.parts.push(PartRef { number: c.new.clone(), count: 1, total: false, ..Default::default() }),
-                },
+                "part" => d.set_first_part(&c.new),
                 _ => {}
             }
         }

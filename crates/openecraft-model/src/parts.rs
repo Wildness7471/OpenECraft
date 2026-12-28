@@ -147,9 +147,11 @@ fn has_rule(part: &Part) -> bool {
 pub fn add_to_device(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, count: u32) {
     ensure_in_project(prj, db, number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
-    match dev.parts.iter_mut().find(|r| r.number == number && !r.total) {
+    match dev.parts.iter_mut().find(|r| r.number == number && !r.total && r.of_device()) {
         Some(r) => r.count += count,
-        None => dev.parts.push(PartRef { number: number.into(), count, total:false, ..Default::default() }),
+        None => {
+            dev.add_part(PartRef { number: number.into(), count, total:false, ..Default::default() });
+        }
     }
     // The new row gets its id and role now (roadmap 2.22).
     prj.settle_part_refs();
@@ -222,7 +224,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
                 (r.role, r.accessory_of) = (PartRole::Further, 0);
             }
         }
-        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total) {
+        match rows.iter_mut().find(|x| x.number == r.number && x.total == r.total && x.of_device() && r.of_device()) {
             Some(x) => {
                 x.count += r.count;
                 if r.id != 0 {
@@ -662,11 +664,12 @@ fn all_placed_functions<'a>(prj:&'a Project,tag:Option<&str>,on:Option<&'a [usiz
     v
 }
 
-/// Functions available from the parts of a device (templates × count).
+/// Functions available from the parts of a device (templates × count); contacts on pins of a plug
+/// bring none.
 pub fn available_functions(prj: &Project, db: Option<&PartsDb>, tag: &str) -> Vec<FunctionTemplate> {
     let Some(dev) = prj.devices.get(tag) else { return Vec::new() };
     let mut v = Vec::new();
-    for r in &dev.parts {
+    for r in dev.parts.iter().filter(|r| r.of_device()) {
         // A variant fills the functions of its base (roadmap 2.22); the parts read stay those of
         // the project and the database, so the numbers of kept templates do not shift.
         if let Some(p) = lookup(prj, db, &r.number).map(|p| variant::resolve(p, &|n| stored_part(prj, db, n))) {
@@ -944,10 +947,16 @@ pub struct Selection {
     pub replaced: Vec<(u64, Vec<String>)>,
 }
 
-/// The main part of device `tag`: its first part that is not an accessory or counted in total.
+/// Whether the row can be the main part of its device: not an accessory, counted in total or on
+/// pins of a plug.
+fn is_main_row(prj: &Project, db: Option<&PartsDb>, r: &PartRef) -> bool {
+    !r.total && r.of_device() && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)
+}
+
+/// The main part of device `tag`: its first part that is not an accessory, counted in total or on pins.
 pub fn main_part<'a>(prj: &'a Project, db: Option<&PartsDb>, tag: &str) -> Option<&'a str> {
     let refs = prj.devices.get(tag)?.parts.as_slice();
-    refs.iter().find(|r| !r.total && !find_part(prj, db, &r.number).is_some_and(|p| p.accessory)).map(|r| r.number.as_str())
+    refs.iter().find(|r| is_main_row(prj, db, r)).map(|r| r.number.as_str())
 }
 
 /// Device selection: makes `number` the main part of device `tag` (in place of its first
@@ -963,8 +972,8 @@ pub fn select_part(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, req
     ensure_in_project(prj, db, number);
     // Accessories of the device, wherever their part data is (project, database, catalog).
     let refs = prj.devices.get(tag).map(|d| d.parts.as_slice()).unwrap_or_default();
-    let main = refs.iter().position(|r| !r.total && !find_part(prj, Some(db), &r.number).is_some_and(|p| p.accessory));
-    let again = refs.iter().position(|r| !r.total && r.number == number);
+    let main = refs.iter().position(|r| is_main_row(prj, Some(db), r));
+    let again = refs.iter().position(|r| !r.total && r.of_device() && r.number == number);
     let dev = prj.devices.entry(tag.to_string()).or_default();
     // The replaced part keeps its place and quantity; a part assigned already is not
     // assigned twice.

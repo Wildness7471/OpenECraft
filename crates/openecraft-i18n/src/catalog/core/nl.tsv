@@ -391,7 +391,6 @@ Contactor coil KM (GOST)	Magneetschakelaarspoel KM (GOST)
 Contactor main contacts KM (GB)	Hoofdcontacten magneetschakelaar KM (GB)
 Contactor main contacts KM (GOST)	Hoofdcontacten magneetschakelaar KM (GOST)
 Contactor main contacts MC (JIS)	Hoofdcontacten magneetschakelaar MC (JIS)
-Contacts	Contacten
 Contacts of relays, contactors and timers	Contacten van relais, magneetschakelaars en tijdrelais
 Contents	Inhoud
 Continued on the next page	Vervolg op de volgende pagina
@@ -500,7 +499,6 @@ Default folder of libraries	Standaardmap van bibliotheken
 Default folder of projects	Standaardmap van projecten
 Default folder of templates	Standaardmap van sjablonen
 Default {} ({})	Standaard {} ({})
-Definition	Definitie
 Definition points on no line	Definitiepunten op geen lijn
 Definition points that contradict each other	Tegenstrijdige definitiepunten
 Degree	Graad

@@ -140,6 +140,7 @@ Connector	Konnektör
 Contact image	Kontak görüntüsü
 Contact voltage UB (V)	Dokunma gerilimi UB (V)
 Contactor	Kontaktör
+Contacts	Kontaklar
 Contacts bounce when they close	Kontaklar kapanırken sıçrar
 Content	İçerik
 Control	Kumanda
@@ -176,6 +177,7 @@ Date	Tarih
 Daylight factor	Gün ışığı faktörü
 Default	Varsayılan
 Default value	Varsayılan değer
+Definition	Tanım
 Degree of protection	Koruma derecesi
 Delete	Sil
 Density	Yoğunluk
@@ -538,6 +540,7 @@ Not a valid rule set file: {}	Geçerli bir kural seti dosyası değil: {}
 Not applicable	Uygulanamaz
 Not in the schematic	Şemada değil
 Not passed	Geçmedi
+Not placed	Yerleştirilmedi
 Not rated	Değerlendirilmedi
 Not signed	İmzalanmadı
 Not tested	Test edilmedi

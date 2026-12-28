@@ -391,7 +391,6 @@ Contactor coil KM (GOST)	Bobina de contator KM (GOST)
 Contactor main contacts KM (GB)	Contatos principais do contator KM (GB)
 Contactor main contacts KM (GOST)	Contatos principais do contator KM (GOST)
 Contactor main contacts MC (JIS)	Contatos principais do contator MC (JIS)
-Contacts	Contatos
 Contacts of relays, contactors and timers	Contatos de relés, contatores e temporizadores
 Contents	Conteúdo
 Continued on the next page	Continua na próxima página
@@ -500,7 +499,6 @@ Default folder of libraries	Pasta padrão de bibliotecas
 Default folder of projects	Pasta padrão de projetos
 Default folder of templates	Pasta padrão de modelos
 Default {} ({})	Padrão {} ({})
-Definition	Definição
 Definition points on no line	Pontos de definição fora de uma linha
 Definition points that contradict each other	Pontos de definição contraditórios
 Degree	Grau

@@ -1087,7 +1087,9 @@ impl PropertiesState<'_> {
                             let known = self.session.prj.parts.iter().find(|p| p.number == r.number).map(|p| parts::shown(&self.session.prj, std::borrow::Cow::Borrowed(p)));
                             // Accessories show the part they are attached to.
                             let on = known.as_deref().filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            // A contact is on pins of the plug, which are counted.
                             let link = match &on {
+                                None if !r.of_device() => ui.link(RichText::new(format!("{}  [{}]", r.number, r.pins.join(", "))).monospace()),
                                 Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
                                 Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
                                 None => ui.link(RichText::new(&r.number).monospace()),

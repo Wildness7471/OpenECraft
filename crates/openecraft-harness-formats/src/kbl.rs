@@ -369,7 +369,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
 
     // ------------------------------------------------------------ connector housings
     let plug_tags = crate::plugs::plug_tags(prj);
-    let housing_number = |dev: &str| prj.devices.get(dev).and_then(|d| d.parts.first()).map(|r| r.number.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| dev.to_string());
+    let housing_number = |dev: &str| prj.devices.get(dev).and_then(|d| d.first_part()).map(|r| r.number.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| dev.to_string());
     let housing_of: Vec<String> = cons.iter().map(|con| housings.id(&housing_number(&con.device))).collect();
     // Cavities of a housing: the pins of its parts and every pin used at it.
     let mut cavities: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -711,7 +711,7 @@ pub fn container(prj: &Project, an: &Analysis, h: &Harness) -> String {
     let housing_mass: f32 = cons
         .iter()
         .filter(|c| plug_tags.contains(&c.device))
-        .filter_map(|c| prj.devices.get(&c.device)?.parts.first())
+        .filter_map(|c| prj.devices.get(&c.device)?.first_part())
         .filter_map(|r| find_part(prj, &r.number))
         .map(|p| p.weight * 1000.0)
         .sum();

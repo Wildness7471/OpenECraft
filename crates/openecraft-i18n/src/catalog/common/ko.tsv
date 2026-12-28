@@ -135,6 +135,7 @@ Connector	커넥터
 Contact image	접점 이미지
 Contact voltage UB (V)	접촉 전압 UB (V)
 Contactor	접촉기
+Contacts	접점
 Contacts bounce when they close	접점을 닫을 때 바운스함
 Content	내용
 Control	제어
@@ -171,6 +172,7 @@ Date	날짜
 Daylight factor	주광률
 Default	기본
 Default value	기본값
+Definition	정의
 Degree of protection	보호 등급
 Delete	삭제
 Density	밀도
@@ -530,6 +532,7 @@ Not a valid rule set file: {}	유효한 규칙 세트 파일이 아님: {}
 Not applicable	해당 없음
 Not in the schematic	회로도에 없음
 Not passed	불합격
+Not placed	배치 안 됨
 Not rated	평가 안 함
 Not signed	서명 안 됨
 Not tested	시험 안 함

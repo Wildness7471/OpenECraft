@@ -140,6 +140,7 @@ Connector	Conector
 Contact image	Espelho de contatos
 Contact voltage UB (V)	Tensão de contato UB (V)
 Contactor	Contator
+Contacts	Contatos
 Contacts bounce when they close	Os contatos repicam ao fechar
 Content	Conteúdo
 Control	Comando
@@ -176,6 +177,7 @@ Date	Data
 Daylight factor	Fator de luz do dia
 Default	Padrão
 Default value	Valor padrão
+Definition	Definição
 Degree of protection	Grau de proteção
 Delete	Excluir
 Density	Densidade
@@ -538,6 +540,7 @@ Not a valid rule set file: {}	Não é um arquivo de conjunto de regras válido: 
 Not applicable	Não aplicável
 Not in the schematic	Não está no esquema elétrico
 Not passed	Reprovado
+Not placed	Não posicionado
 Not rated	Não avaliado
 Not signed	Não assinado
 Not tested	Não verificado

@@ -79,7 +79,7 @@ pub fn harness_data(prj: &Project, an: &Analysis, h: &Harness) -> Value {
                 .collect();
             json!({
                 "device": c.device,
-                "part": prj.devices.get(&c.device).and_then(|d| d.parts.first()).map(|r| r.number.clone()).unwrap_or_default(),
+                "part": prj.devices.get(&c.device).and_then(|d| d.first_part()).map(|r| r.number.clone()).unwrap_or_default(),
                 "description": prj.devices.get(&c.device).map(|d| d.description.clone()).unwrap_or_default(),
                 "plug": plugs.contains(&c.device),
                 "usage": device_end.map(|e| e.usage.clone()).unwrap_or_default(),

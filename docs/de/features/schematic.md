@@ -764,7 +764,7 @@ Kabeldefinitionen, eine Kabeldefinition zeichnen), Ebenen und die Prüfung.
 Die Registerkarte *Nicht platziert* listet, was die Projektdaten haben, der Schaltplan
 aber nicht: die Kanäle von SPS-Karten mit einer Gerätebeschreibung, die kein Ein- /
 Ausgangssymbol haben (mit ihrer Adresse), die Funktionen der zugewiesenen Artikel, die
-kein Symbol verwendet (Spulen, Kontakte mit ihren Bezeichnungen), und die im Projekt
+kein Symbol verwendet (Spulen, Kontakte mit ihren Bezeichnungen), die definierten Pins der Stecker ohne Symbol und die im Projekt
 definierten Potenziale, die noch kein Potenzialanschlusspunkt trägt; eines davon in die
 Seite ziehen (oder anklicken, dann in die Seite klicken), um es mit Kennzeichen, Adresse
 und Bezeichnungen zu platzieren. Befehl:

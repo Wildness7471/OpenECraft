@@ -156,6 +156,7 @@ Connector	Liitin
 Contact image	Kosketinkuvio
 Contact voltage UB (V)	Kosketusjännite UB (V)
 Contactor	Kontaktori
+Contacts	Koskettimet
 Contacts bounce when they close	Koskettimet värähtelevät sulkeutuessaan
 Content	Sisältö
 Control	Ohjaus
@@ -193,6 +194,7 @@ Date	Päivämäärä
 Daylight factor	Päivänvalokerroin
 Default	Oletus
 Default value	Oletusarvo
+Definition	Määritelmä
 Degree of protection	Kotelointiluokka
 Delete	Poista
 Density	Tiheys
@@ -604,6 +606,7 @@ Not applicable	Ei sovellu
 Not in the file	Ei tiedostossa
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
+Not placed	Ei sijoitettu
 Not rated	Ei arvioitu
 Not signed	Ei allekirjoitettu
 Not tested	Ei testattu

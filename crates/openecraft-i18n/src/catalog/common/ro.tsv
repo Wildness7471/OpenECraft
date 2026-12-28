@@ -140,6 +140,7 @@ Connector	Conector
 Contact image	Imaginea contactelor
 Contact voltage UB (V)	Tensiune de atingere UB (V)
 Contactor	Contactor
+Contacts	Contacte
 Contacts bounce when they close	Contactele vibrează la închidere
 Content	Conținut
 Control	Comandă
@@ -176,6 +177,7 @@ Date	Dată
 Daylight factor	Factor de lumină naturală
 Default	Implicit
 Default value	Valoare implicită
+Definition	Definiție
 Degree of protection	Grad de protecție
 Delete	Ștergere
 Density	Densitate
@@ -538,6 +540,7 @@ Not a valid rule set file: {}	Nu este un fișier valid de set de reguli: {}
 Not applicable	Nu se aplică
 Not in the schematic	Nu este în schemă
 Not passed	Respins
+Not placed	Neplasat
 Not rated	Neevaluat
 Not signed	Nesemnat
 Not tested	Neverificat

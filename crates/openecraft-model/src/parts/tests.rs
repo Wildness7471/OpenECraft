@@ -451,6 +451,29 @@ fn the_reserve_of_all_devices_reads_the_pages_a_fixed_number_of_times() {
     assert_eq!(all_reserve_functions(&prj, None)[4].1, vec![FunctionTemplate::new(FnKind::Nc, "21 22")]);
 }
 
+/// A contact on pins of a plug (roadmap F08.15) is no main part: the housing chosen gets a row of its own.
+#[test]
+fn selecting_a_part_leaves_the_contacts_on_pins() {
+    let db = PartsDb::default();
+    let mut prj = Project::default();
+    let pin = Part { number: "T.PIN".into(), functions: vec![FunctionTemplate::new(FnKind::PlugPin, "1")], ..Default::default() };
+    prj.parts.extend([pin, Part { number: "T.HOUSING".into(), ..Default::default() }, Part { number: "T.LID".into(), ..Default::default() }]);
+    let contact = PartRef { number: "T.PIN".into(), role: PartRole::Further, pins: vec!["1".into(), "2".into()], ..Default::default() };
+    prj.devices.entry("-X10".into()).or_default().parts.push(contact);
+    prj.settle_part_refs();
+    let rows = |prj: &Project| prj.devices["-X10"].parts.iter().map(|r| (r.number.clone(), r.role, r.pins.len())).collect::<Vec<_>>();
+    assert_eq!(main_part(&prj, None, "-X10"), None);
+    assert!(available_functions(&prj, None, "-X10").is_empty(), "a contact brings no functions");
+    select_part(&mut prj, &db, "-X10", "T.HOUSING", true).unwrap();
+    let contact = ("T.PIN".to_string(), PartRole::Further, 2);
+    assert_eq!(rows(&prj), [("T.HOUSING".to_string(), PartRole::Main, 0), contact.clone()]);
+    assert_eq!(main_part(&prj, None, "-X10"), Some("T.HOUSING"));
+    // The part of the contacts as the main part takes no contact away, and a further part comes before them.
+    select_part(&mut prj, &db, "-X10", "T.PIN", true).unwrap();
+    add_to_device(&mut prj, &db, "-X10", "T.LID", 1);
+    assert_eq!(rows(&prj), [("T.PIN".to_string(), PartRole::Main, 0), ("T.LID".to_string(), PartRole::Further, 0), contact]);
+}
+
 /// Roadmap 4.4: the variants chosen by rule and their base come together, so that the rules can be followed later.
 #[test]
 fn the_variants_chosen_by_rule_come_with_their_base_and_stay() {

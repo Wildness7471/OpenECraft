@@ -136,6 +136,7 @@ Connector	コネクター
 Contact image	接点イメージ
 Contact voltage UB (V)	接触電圧 UB (V)
 Contactor	電磁接触器
+Contacts	接点
 Contacts bounce when they close	接点は閉じるときにバウンスする
 Content	内容
 Control	制御
@@ -172,6 +173,7 @@ Date	日付
 Daylight factor	昼光率
 Default	既定
 Default value	既定値
+Definition	定義
 Degree of protection	保護等級
 Delete	削除
 Density	密度
@@ -531,6 +533,7 @@ Not a valid rule set file: {}	有効なルールセットファイルではあ�
 Not applicable	該当なし
 Not in the schematic	回路図にありません
 Not passed	不合格
+Not placed	未配置
 Not rated	評価なし
 Not signed	未サイン
 Not tested	未試験

@@ -140,6 +140,7 @@ Connector	Connector
 Contact image	Contactspiegel
 Contact voltage UB (V)	Aanraakspanning UB (V)
 Contactor	Magneetschakelaar
+Contacts	Contacten
 Contacts bounce when they close	Contacten denderen bij het sluiten
 Content	Inhoud
 Control	Besturing
@@ -176,6 +177,7 @@ Date	Datum
 Daylight factor	Daglichtfactor
 Default	Standaard
 Default value	Standaardwaarde
+Definition	Definitie
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
 Density	Dichtheid
@@ -538,6 +540,7 @@ Not a valid rule set file: {}	Geen geldig regelsetbestand: {}
 Not applicable	Niet van toepassing
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
+Not placed	Niet geplaatst
 Not rated	Niet beoordeeld
 Not signed	Niet ondertekend
 Not tested	Niet getest

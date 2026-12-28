@@ -140,6 +140,7 @@ Connector	Złącze
 Contact image	Obraz styków
 Contact voltage UB (V)	Napięcie dotykowe UB (V)
 Contactor	Stycznik
+Contacts	Styki
 Contacts bounce when they close	Styki drgają przy zamykaniu
 Content	Zawartość
 Control	Sterowanie
@@ -177,6 +178,7 @@ Date	Data
 Daylight factor	Współczynnik światła dziennego
 Default	Domyślne
 Default value	Wartość domyślna
+Definition	Definicja
 Degree of protection	Stopień ochrony
 Delete	Usuń
 Density	Gęstość
@@ -542,6 +544,7 @@ Not a valid rule set file: {}	To nie jest prawidłowy plik zestawu reguł: {}
 Not applicable	Nie dotyczy
 Not in the schematic	Nie na schemacie
 Not passed	Negatywny
+Not placed	Nie umieszczono
 Not rated	Nieoceniane
 Not signed	Niepodpisany
 Not tested	Nie badano

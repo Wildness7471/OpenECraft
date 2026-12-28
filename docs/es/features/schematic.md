@@ -754,7 +754,7 @@ dibujar una definición de cable), capas y la comprobación.
 La pestaña *No colocados* lista lo que los datos del proyecto tienen y el esquema no:
 los canales de las tarjetas de PLC con descripción de dispositivo que no tienen símbolo
 de entrada / salida (con su dirección), las funciones de los artículos asignados que
-ningún símbolo usa (bobinas, contactos con sus designaciones) y los potenciales
+ningún símbolo usa (bobinas, contactos con sus designaciones), los pines definidos de los conectores sin símbolo y los potenciales
 definidos en el proyecto que ningún punto de conexión de potencial lleva todavía;
 arrastre uno a la página (o haga clic en él y después en la página) para colocarlo con
 identificador, dirección y designaciones. Comando:

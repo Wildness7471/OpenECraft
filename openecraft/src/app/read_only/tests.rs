@@ -392,6 +392,23 @@ fn a_kept_strip_is_neither_sorted_nor_renumbered() {
     }
 }
 
+/// The definition of a plug with pins outside the section is shown, not changed: *Delete* does nothing there.
+#[test]
+fn a_kept_plug_is_not_defined_or_deleted() {
+    use crate::app::plugs_ui::plugs_pane;
+    let mut prj = engineered();
+    openecraft_core::plugs::define(&mut prj, "-XP1", Default::default()).unwrap();
+    let mut branch = prj.clone();
+    branch.subprojects.limit = Some(held::take(&prj, "sub", "Cabinet A").unwrap());
+    for (prj, left) in [(prj, 0), (branch, 1)] {
+        let (mut app, ctx) = app(prj);
+        app.session.analysis_now(&app.plugins);
+        let sections = app.sections();
+        let out = crate::app::test_steps::click(&ctx, "Delete", |ui| plugs_pane(&mut app.session, &app.plugins, &mut app.plugs_ui, &sections, ui));
+        assert_eq!((out.error, openecraft_core::plugs::plug_tags(&app.session.prj).len()), (None, left));
+    }
+}
+
 #[test]
 fn a_file_read_into_a_table_leaves_out_the_kept_cells_after_asking() {
     use openecraft_core::tables::TableKind;

@@ -731,6 +731,25 @@ fn a_device_at_a_line_that_would_go_is_named() {
     assert_eq!(prj.pages[0].wires.len(), 0);
 }
 
+/// A pin of the macro that joined a plug defined before leaves it again: the plug exists without a placed pin.
+#[test]
+fn a_defined_plug_stays_when_the_pin_of_the_macro_goes() {
+    use crate::plugs::{add_pins, define, definition, open_pins, Definition};
+    let lamp = drawn_at(1, "lamp", "-P1", "", p(10.0, 25.0));
+    let a = Clip { symbols: vec![lamp.clone(), drawn_at(2, "plug_pair", "-X10", "1", p(60.0, 25.0))], ..Default::default() };
+    let m = two_drawings(a, Clip { symbols: vec![lamp], ..Default::default() });
+    let mut prj = Project::default();
+    define(&mut prj, "-X10", Definition::default()).unwrap();
+    add_pins(&mut prj, "-X10", &["1".to_string()], None).unwrap();
+    macro_boxes::place(&mut prj, 0, &m, &Values::new(), p(50.0, 50.0)).unwrap();
+    assert_eq!((prj.pages[0].symbols[1].tag.as_str(), open_pins(&prj, "-X10").len()), ("-X10", 0));
+    let id = prj.pages[0].macro_boxes[0].id;
+    let done = to_b(&mut prj, id).unwrap();
+    assert_eq!((prj.pages[0].symbols.len(), &done.removed_devices[..]), (1, &[] as &[String]));
+    assert!(definition(&prj, "-X10").is_some());
+    assert_eq!(open_pins(&prj, "-X10").len(), 1);
+}
+
 #[test]
 fn a_blank_placeholder_stays_blank() {
     let (mut prj, id) = placed(&outlet(), &[("ROOM", "")]);

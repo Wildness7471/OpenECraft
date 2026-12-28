@@ -2148,13 +2148,18 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     routing::orient(prj, i, id, rot.unwrap_or(s.rot), mirror);
     let symbols = if a.value("scale").is_some() { prj.symbol_table() } else { symbols };
     // The function moves to the device of the tag with what is set on it (issue #1132).
-    if let Some(tag) = tag {
-        placement_ops::retag(prj, id, &tag)?;
-    }
+    let retagged = match tag {
+        Some(tag) => placement_ops::retag(prj, id, &tag)?,
+        None => false,
+    };
     let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     apply_symbol_params(sym, a)?;
     if !placement {
+        let label = sym.label.clone();
         apply_function_params(sym, a, terminal);
+        if !retagged {
+            openecraft_core::model::plugs::relabelled(prj, id, &label);
+        }
     } else if let Some(function) = function {
         let (page, at) = prj.pages.iter().enumerate().find_map(|(page, p)| p.symbols.iter().position(|x| x.id == function).map(|at| (page, at))).expect("the function is on a page");
         let terminal = symbols.get(&prj.pages[page].symbols[at].sym).is_some_and(|d| d.func == Func::Terminal);

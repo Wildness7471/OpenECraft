@@ -58,11 +58,13 @@ fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
     v
 }
 
-/// Device tags something in the project refers to.
+/// Device tags something in the project refers to, and those of the plugs with a definition, which
+/// need no symbol.
 fn used_tags(prj: &Project) -> BTreeSet<String> {
     let mut tags: BTreeSet<String> = prj.pages.iter().flat_map(|p| p.symbols.iter()).map(|s| s.tag.clone()).collect();
     tags.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.clone()));
     tags.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter()).map(|i| i.tag.clone()));
+    tags.extend(prj.plugs.iter().filter(|(_, d)| d.definition.is_some()).map(|(t, _)| t.clone()));
     tags.remove("");
     tags
 }
