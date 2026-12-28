@@ -246,6 +246,7 @@ Drives	Käytöt
 EMC clearance	EMC-etäisyys
 EPLAN macro	EPLAN-makro
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ja muut nimet ovat omistajiensa tavaramerkkejä. OpenECraft on itsenäinen projekti.
+ERP number	ERP-numero
 Earth electrode resistance RA (Ω)	Maadoituselektrodin resistanssi RA (Ω)
 Edit	Muokkaa
 Editor	Muokkaaja
@@ -646,6 +647,7 @@ Overview	Yleiskatsaus
 Own item of the visual inspection	Oma silmämääräisen tarkastuksen kohta
 PCT loop	Instrumentointipiiri
 PCT loop overview	Instrumentointipiirien yleiskatsaus
+PDM number	PDM-numero
 PELV	PELV
 PL	PL
 PLC	PLC

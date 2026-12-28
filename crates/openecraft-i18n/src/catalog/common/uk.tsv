@@ -223,6 +223,7 @@ Drive	Привод
 Drives	Приводи
 EMC clearance	Відстань ЕМС
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal та інші назви є торговельними марками їхніх власників. OpenECraft — незалежний проєкт.
+ERP number	Номер ERP
 Earth electrode resistance RA (Ω)	Опір заземлювача RA (Ом)
 Edit	Редагувати
 Editor	Редактор
@@ -578,6 +579,7 @@ Overview	Огляд
 Own item of the visual inspection	Власний пункт огляду
 PCT loop	Контур КВПіА
 PCT loop overview	Огляд контурів КВПіА
+PDM number	Номер PDM
 PELV	ЗННН
 PL	PL
 PLC	ПЛК

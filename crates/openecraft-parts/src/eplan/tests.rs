@@ -650,3 +650,23 @@ fn an_accessory_list_is_exported_as_the_accessories_of_its_parts() {
     // One of the list to choose from is not required by itself.
     assert_eq!((flat.len(), flat[0].accessories.join(" "), flat[0].required_accessories.join(" ")), (3, "A B".into(), "A".into()));
 }
+
+#[test]
+fn the_erp_number_goes_out_and_comes_back() {
+    let back = |part: Part| from_eplan_xml(&to_eplan_xml(&[part])).unwrap().remove(0);
+    let numbered = back(Part { number: "ACME.1".into(), identifier: "K".into(), erp_number: "4711".into(), ..Default::default() });
+    assert_eq!((numbered.erp_number.as_str(), numbered.identifier.as_str()), ("4711", ""));
+    // A file of an earlier version holds the identifying letter there.
+    let lettered = back(Part { number: "ACME.2".into(), identifier: "K".into(), ..Default::default() });
+    assert_eq!((lettered.erp_number.as_str(), lettered.identifier.as_str()), ("", "K"));
+}
+
+#[test]
+fn the_erp_number_of_a_part_with_variants_is_the_one_of_its_base() {
+    // The attributes of the `<part>` count for every variant; one ERP number belongs to one part.
+    let xml = r#"<r><part P_ARTICLE_PARTNR="ACME.1" P_ARTICLE_ERPNR="4711"><variant P_ARTICLE_VARIANT="1"/><variant P_ARTICLE_VARIANT="2"/><variant P_ARTICLE_VARIANT="3" P_ARTICLE_ERPNR="4713"/></part></r>"#;
+    let numbers = |parts: &[Part]| parts.iter().map(|p| p.erp_number.clone()).collect::<Vec<_>>();
+    let parts = from_eplan_xml(xml).unwrap();
+    assert_eq!(numbers(&parts), ["4711", "", "4713"]);
+    assert_eq!(numbers(&from_eplan_xml(&to_eplan_xml(&parts)).unwrap()), ["4711", "", "4713"]);
+}

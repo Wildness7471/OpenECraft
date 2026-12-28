@@ -2582,6 +2582,8 @@ pub fn part_field(p: &Part, key: &str) -> String {
         "part.group" => p.group.clone(),
         "part.subgroup" => p.subgroup.clone(),
         "part.identifier" => p.identifier.clone(),
+        "part.erp_number" => p.erp_number.clone(),
+        "part.pdm_number" => p.pdm_number.clone(),
         "part.price" => n(p.price),
         "part.currency" => p.currency.clone(),
         "part.price_unit" => p.price_unit.to_string(),

@@ -471,6 +471,8 @@ fn check_part(part: &Part) -> Result<()> {
         ("product group", &part.group),
         ("product subgroup", &part.subgroup),
         ("identifier", &part.identifier),
+        ("ERP number", &part.erp_number),
+        ("PDM number", &part.pdm_number),
         ("currency", &part.currency),
         ("quantity unit", &part.quantity_unit),
         ("voltage", &part.voltage),

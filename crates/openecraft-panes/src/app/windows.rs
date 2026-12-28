@@ -774,6 +774,7 @@ pub fn page_step(session: &mut Session, page: PageAt, step: PageStep) -> Result<
 /// `closed`: no project is open.
 pub fn parts_pane(session: &mut Session, copy: &mut ViewCopy, parts_ui: &mut PartsUi, db: &mut PartsDb, closed: bool, ui: &mut egui::Ui) -> (Vec<PartsAction>, Option<String>) {
     parts_ui.no_project = closed;
+    parts_ui.marks = crate::parts_ui::part_marks(&session.analysis.issues);
     // Built only for a search, so that an edit does not read the part files.
     // Kept per state, built again when the pane edited the text of a part between commits.
     let narrowing = if parts_ui.filters_project_text() { session.parts_narrowing() } else { None };

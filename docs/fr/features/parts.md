@@ -292,6 +292,13 @@ pièce.
   ligne dans l'ordre du schéma.
 - **Numéros d'article qui ne diffèrent que par la casse** (`SIE.3RT2015` et
   `Sie.3rt2015`) : le contrôle `part_number_case` les signale.
+- **Contrôles des articles :** le contrôle du projet examine chaque article du projet, utilisé ou non : un numéro
+  d'article attribué deux fois (`part_number_twice`), une propriété manquante ou erronée comme une dimension négative
+  ou une tension sans unité (`part_properties`), un *Numéro ERP* ou *Numéro PDM* sur plusieurs articles
+  (`part_system_numbers` ; le numéro qu'un import ERP a donné à l'article compte aussi) et les articles arrêtés avec
+  leur successeur (`part_lifecycle`). Le schéma de contrôle dit lesquels sont exécutés et à quel niveau, et un message
+  accepté comme contrôlé le reste à l'exécution suivante. L'arborescence des articles du projet marque ceux qui ont
+  des messages ouverts, et un clic sur le message dans le volet Messages ouvre l'article.
 
 ## Import et export
 

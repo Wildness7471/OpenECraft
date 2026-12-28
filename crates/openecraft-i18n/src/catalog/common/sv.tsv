@@ -223,6 +223,7 @@ Drive	Drivenhet
 Drives	Drivsystem
 EMC clearance	EMC-avstånd
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal och andra namn är varumärken som tillhör sina ägare. OpenECraft är ett fristående projekt.
+ERP number	ERP-nummer
 Earth electrode resistance RA (Ω)	Jordtagsresistans RA (Ω)
 Edit	Redigera
 Editor	Redigerare
@@ -578,6 +579,7 @@ Overview	Översikt
 Own item of the visual inspection	Egen punkt i den okulära besiktningen
 PCT loop	Instrumentslinga
 PCT loop overview	Översikt över instrumentslingor
+PDM number	PDM-nummer
 PELV	PELV
 PL	PL
 PLC	PLC

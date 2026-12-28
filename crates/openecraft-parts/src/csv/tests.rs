@@ -243,3 +243,15 @@ fn a_whole_variant_comes_back_whole() {
     let whole = crate::variant::resolve(&back[1], &|n| back.iter().find(|p| p.number == n));
     assert!(whole.accessories.is_empty() && whole.weight == 0.0, "nothing is taken from the base");
 }
+
+#[test]
+fn erp_and_pdm_numbers_have_columns_only_when_a_part_has_one() {
+    let plain = Part { number: "ACME.1".into(), ..Default::default() };
+    assert!(!to_csv(std::slice::from_ref(&plain)).contains("ERP number"), "a file without them is written as before");
+    let numbered = Part { number: "ACME.2".into(), erp_number: "100-200".into(), pdm_number: "D 7".into(), ..Default::default() };
+    let back = from_csv(&to_csv(&[plain.clone(), numbered.clone()])).unwrap();
+    assert_eq!(back.iter().map(|p| (p.erp_number.as_str(), p.pdm_number.as_str())).collect::<Vec<_>>(), [("", ""), ("100-200", "D 7")]);
+    let json = serde_json::to_string(&plain).unwrap();
+    assert!(!json.contains("erp_number") && !json.contains("pdm_number"), "{json}");
+    assert_eq!(serde_json::from_str::<Part>(&serde_json::to_string(&numbered).unwrap()).unwrap(), numbered);
+}

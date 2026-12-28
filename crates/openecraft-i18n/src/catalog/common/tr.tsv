@@ -223,6 +223,7 @@ Drive	Sürücü
 Drives	Sürücüler
 EMC clearance	EMC mesafesi
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal ve diğer adlar sahiplerinin ticari markalarıdır. OpenECraft bağımsız bir projedir.
+ERP number	ERP numarası
 Earth electrode resistance RA (Ω)	Topraklama elektrodu direnci RA (Ω)
 Edit	Düzen
 Editor	Düzenleyici
@@ -578,6 +579,7 @@ Overview	Genel bakış
 Own item of the visual inspection	Gözle muayenenin kendi maddesi
 PCT loop	PCT döngüsü
 PCT loop overview	PCT döngüsü genel bakışı
+PDM number	PDM numarası
 PELV	PELV
 PL	PL
 PLC	PLC

@@ -454,6 +454,12 @@ pub struct Part {
     pub subgroup: String,
     /// Identifying letter of devices using this part (device selection).
     pub identifier: String,
+    /// The number of the part in the ERP system (roadmap F13.9); one number belongs to one part.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub erp_number: String,
+    /// The number of the part in the PDM system; one number belongs to one part.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub pdm_number: String,
     // Commercial
     pub price: f32,
     pub currency: String,
@@ -652,6 +658,8 @@ impl Default for Part {
             group: String::new(),
             subgroup: String::new(),
             identifier: String::new(),
+            erp_number: String::new(),
+            pdm_number: String::new(),
             price: 0.0,
             currency: "EUR".into(),
             price_unit: 1,

@@ -259,6 +259,7 @@ Drives	Antriebe	Entraînements	Accionamientos
 EMC clearance	EMV-Abstand	Distance CEM	Distancia CEM
 EPLAN macro	EPLAN-Makro	Macro EPLAN	Macro de EPLAN
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal und andere Namen sind Marken ihrer Inhaber. OpenECraft ist ein unabhängiges Projekt.	EPLAN, TIA Portal et les autres noms sont des marques de leurs propriétaires. OpenECraft est un projet indépendant.	EPLAN, TIA Portal y otros nombres son marcas de sus propietarios. OpenECraft es un proyecto independiente.
+ERP number	ERP-Nummer	Numéro ERP	Número ERP
 Earth electrode resistance RA (Ω)	Erdungswiderstand RA (Ω)	Résistance de la prise de terre RA (Ω)	Resistencia del electrodo de tierra RA (Ω)
 Edit	Bearbeiten	Édition	Edición
 Editor	Bearbeiter	Éditeur	Editor
@@ -675,6 +676,7 @@ Overview	Übersicht	Vue d'ensemble	Vista general
 Own item of the visual inspection	Eigener Punkt der Besichtigung	Point propre de l'examen visuel	Punto propio de la inspección visual
 PCT loop	PLT-Stelle	Boucle CCP	Lazo PCT
 PCT loop overview	PLT-Stellenübersicht	Vue d'ensemble des boucles CCP	Resumen de lazos PCT
+PDM number	PDM-Nummer	Numéro PDM	Número PDM
 PELV	PELV	TBTP	MBTP
 PL	PL	PL	PL
 PLC	SPS	API	PLC

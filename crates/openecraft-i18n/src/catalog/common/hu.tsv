@@ -225,6 +225,7 @@ Drives	Hajtások
 EMC clearance	EMC-távolság
 EPLAN macro	EPLAN makró
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	Az EPLAN, a TIA Portal és más nevek a tulajdonosaik védjegyei. Az OpenECraft független projekt.
+ERP number	ERP-szám
 Earth electrode resistance RA (Ω)	Földelési ellenállás RA (Ω)
 Edit	Szerkesztés
 Editor	Szerkesztő
@@ -580,6 +581,7 @@ Overview	Áttekintés
 Own item of the visual inspection	A szemrevételezés saját pontja
 PCT loop	PCT-kör
 PCT loop overview	PCT-kör-áttekintés
+PDM number	PDM-szám
 PELV	PELV
 PL	PL
 PLC	PLC

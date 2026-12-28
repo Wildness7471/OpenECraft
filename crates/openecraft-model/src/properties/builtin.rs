@@ -644,4 +644,6 @@ pub(super) const ROWS: &[Row] = &[
     r("plc.channel_designation", tr_const!("Channel designation"), PlcPoint, Plc, Text, ""),
     // The prices are never converted: a part without one in this currency has none (roadmap 4.4).
     r("project.part_currency", tr_const!("Currency of the part prices"), Project, Commercial, Text, "").setting(),
+    r("part.erp_number", tr_const!("ERP number"), Part, Commercial, Text, "").ro(),
+    r("part.pdm_number", tr_const!("PDM number"), Part, Commercial, Text, "").ro(),
 ];

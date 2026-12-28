@@ -282,6 +282,13 @@ importierte nehmen die Farbe, die die 3D-Ansicht dem Betriebsmittel gibt. Bodens
   Schaltplanreihenfolge.
 - **Artikelnummern, die sich nur in der Groß-/Kleinschreibung unterscheiden**
   (`SIE.3RT2015` und `Sie.3rt2015`): die Prüfung `part_number_case` warnt vor ihnen.
+- **Prüfungen der Artikel:** die Projektprüfung sieht jeden Artikel des Projekts an, ob verwendet oder nicht: eine
+  doppelt vergebene Artikelnummer (`part_number_twice`), eine fehlende oder fehlerhafte Eigenschaft wie ein negatives
+  Maß oder eine Spannung ohne Einheit (`part_properties`), eine *ERP-Nummer* oder *PDM-Nummer* an mehreren Artikeln
+  (`part_system_numbers`; auch die Nummer, die ein ERP-Import dem Artikel gab, zählt) und abgekündigte Artikel mit
+  ihrem Nachfolger (`part_lifecycle`). Das Prüfschema sagt, welche davon laufen und mit welcher Stufe, und eine als
+  geprüft akzeptierte Meldung bleibt beim nächsten Lauf akzeptiert. Der Artikelbaum der Projektartikel markiert die
+  Artikel mit offenen Meldungen, und ein Klick auf die Meldung im Bereich Meldungen öffnet den Artikel.
 
 ## Import und Export
 

@@ -92,7 +92,7 @@ fn fake(log: Arc<Mutex<Vec<Value>>>) -> External {
                 }
                 ("check", _) => json!({ "issues": [
                     { "severity": "error", "message": "no title", "page": 0, "item": 7 },
-                    { "message": "hint" },
+                    { "message": "hint", "parts": ["ACME.1"] },
                     { "message": "page only", "page": 1 },
                     { "message": "no such page", "page": 999 },
                     { "message": "pair 12", "page": 0, "item": 7, "objects": [3], "discriminator": "pair", "fix": { "title": "Name it", "command": "set_title", "args": { "title": "T" } } },
@@ -144,6 +144,7 @@ fn external_plugins_answer_json_requests() {
     assert_eq!(issues[0].severity, Severity::Error);
     assert_eq!(issues[0].target, Some((0, 7)));
     assert_eq!((issues[1].severity, issues[1].target), (Severity::Warning, None));
+    assert_eq!(issues[1].parts, ["ACME.1"]);
     // A page without item points at the page; a page the project lacks at nothing.
     assert_eq!(issues[2].target, Some((1, 0)));
     assert_eq!(issues[3].target, None);

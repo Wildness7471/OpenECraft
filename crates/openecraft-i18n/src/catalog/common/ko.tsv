@@ -217,6 +217,7 @@ Drive	드라이브
 Drives	드라이브
 EMC clearance	EMC 이격 거리
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal 및 기타 이름은 해당 소유자의 상표입니다. OpenECraft는 독립적인 프로젝트입니다.
+ERP number	ERP 번호
 Earth electrode resistance RA (Ω)	접지 전극 저항 RA (Ω)
 Edit	편집
 Editor	편집자
@@ -570,6 +571,7 @@ Overview	개요
 Own item of the visual inspection	외관 검사의 자체 항목
 PCT loop	PCT 루프
 PCT loop overview	PCT 루프 개요
+PDM number	PDM 번호
 PELV	PELV
 PL	PL
 PLC	PLC

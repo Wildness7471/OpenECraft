@@ -223,6 +223,7 @@ Drive	Acionamento
 Drives	Acionamentos
 EMC clearance	Distância EMC
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN, TIA Portal e outros nomes são marcas de seus proprietários. O OpenECraft é um projeto independente.
+ERP number	Número ERP
 Earth electrode resistance RA (Ω)	Resistência do eletrodo de aterramento RA (Ω)
 Edit	Editar
 Editor	Editor
@@ -578,6 +579,7 @@ Overview	Visão geral
 Own item of the visual inspection	Item próprio da inspeção visual
 PCT loop	Malha de instrumentação
 PCT loop overview	Visão geral das malhas de instrumentação
+PDM number	Número PDM
 PELV	PELV
 PL	PL
 PLC	CLP

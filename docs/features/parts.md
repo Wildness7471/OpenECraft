@@ -253,6 +253,13 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
   schematic order.
 - **Part numbers that differ only in case** (`SIE.3RT2015` and `Sie.3rt2015`): the check
   `part_number_case` warns about them.
+- **Checks of the parts:** the project check looks at every part of the project, used or not: a part number given
+  twice (`part_number_twice`), a missing or faulty property such as a negative size or a voltage without its
+  unit (`part_properties`), one *ERP number* or *PDM number* on several parts (`part_system_numbers`; the number an
+  ERP import gave the part counts too) and discontinued parts with their successor (`part_lifecycle`). The check
+  scheme says which of them run and at what level, and a message accepted as checked stays accepted in the next run.
+  The part tree of the project parts marks the parts with open messages, and a click on the message in the
+  Messages pane opens the part.
 
 ## Import and export
 

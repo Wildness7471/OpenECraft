@@ -3,6 +3,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
+use openecraft_base::issue::Severity;
 use crate::io::{short_name, FileKind};
 use egui::{vec2, Color32, Pos2, RichText, Sense, Shape, Stroke};
 use crate::view_cube::{Action, ViewCube};
@@ -261,11 +262,16 @@ pub fn part_tree(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilt
 
 /// [`part_tree`] whose parts can be dragged out of it as [`PartDrag`] (`drag`).
 pub fn part_tree_with(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, order: &CategoryOrder, selected: &mut Option<String>, drag: bool) -> Option<String> {
-    part_tree_checked(ui, id, parts, filter, order, selected, drag, None)
+    part_tree_checked(ui, id, parts, filter, order, selected, drag, None, &PartMarks::new())
 }
 
+/// The findings of the checks by part number (roadmap F13.9): the worst severity and the messages, for the marks of the
+/// part tree.
+pub type PartMarks = BTreeMap<String, (Severity, Vec<String>)>;
+
 /// [`part_tree_with`] with a checkbox before every part, for acting on several parts
-/// at once (bulk delete); the checked part numbers collect in `checked`.
+/// at once (bulk delete); the checked part numbers collect in `checked`. The parts of
+/// `marks` get a mark that shows what the checks found.
 #[allow(clippy::too_many_arguments)]
 pub fn part_tree_checked(
     ui: &mut egui::Ui,
@@ -276,6 +282,7 @@ pub fn part_tree_checked(
     selected: &mut Option<String>,
     drag: bool,
     mut checked: Option<&mut BTreeSet<String>>,
+    marks: &PartMarks,
 ) -> Option<String> {
     let tree = part_groups(parts, filter, order);
     let open = if filter.is_active() { Some(true) } else { None };
@@ -291,6 +298,16 @@ pub fn part_tree_checked(
                     }
                 }
                 let r = drag_row(ui, drag, &p.number, |ui| ui.selectable_label(is_sel, if p.is_accessory_list() { &p.description } else { &p.number })).on_hover_text(&p.description);
+                if let Some((severity, messages)) = marks.get(&p.number) {
+                    let (icon, color) = match severity {
+                        Severity::Error => (Icon::Error, crate::style::error()),
+                        Severity::Warning => (Icon::Warning, crate::style::warning()),
+                        Severity::Info => (Icon::Info, ui.visuals().weak_text_color()),
+                    };
+                    let (rect, mark) = ui.allocate_exact_size(vec2(14.0, 14.0), egui::Sense::hover());
+                    icons::paint(ui.painter(), rect, icon, color);
+                    mark.on_hover_text(messages.join("\n"));
+                }
                 if p.wall_mountable() {
                     wall_badge(ui);
                 }
@@ -773,6 +790,8 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
                 ui.add(egui::TextEdit::singleline(&mut part.identifier).desired_width(50.0))
                     .on_hover_text(tr("Identifying letter of devices using this part (K, Q, S …)"));
                 ui.end_row();
+                text_row(ui, tr("ERP number"), &mut part.erp_number);
+                text_row(ui, tr("PDM number"), &mut part.pdm_number);
                 ui.label(tr("Note"));
                 ui.add(egui::TextEdit::multiline(&mut part.note).desired_rows(2).desired_width(f32::INFINITY));
                 ui.end_row();

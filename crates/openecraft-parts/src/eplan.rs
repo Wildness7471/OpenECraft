@@ -517,7 +517,13 @@ fn part_from<'a>(get: &dyn Fn(&str) -> Option<&'a str>, templates: Vec<&Element>
     let values = |names: &[&str]| names.iter().filter_map(|n| get(n)).collect::<Vec<_>>();
     part.descriptions = language_texts(&values(&["P_ARTICLE_DESCR1"]), &part.description);
     part.notes = language_texts(&values(&["P_ARTICLE_DESCR2", "P_ARTICLE_DESCR3", "P_ARTICLE_NOTE"]), &part.note);
-    part.identifier = text("P_ARTICLE_ERPNR");
+    // Files written before parts had an ERP number hold the identifying letters here.
+    let erp = text("P_ARTICLE_ERPNR");
+    if erp.chars().count() <= 3 && erp.chars().all(|c| c.is_ascii_uppercase()) {
+        part.identifier = erp;
+    } else {
+        part.erp_number = erp;
+    }
     part.price = num(get("P_ARTICLE_SALESPRICE_1").or_else(|| get("P_ARTICLE_PURCHASEPRICE_1")));
     part.price_unit = num(get("P_ARTICLE_PRICEUNIT")).max(0.0) as u32;
     part.pack_quantity = num(get("P_ARTICLE_PACKAGINGQUANTITY")).max(0.0) as u32;
@@ -768,15 +774,18 @@ fn read_components(part: &mut Part, el: &Element, variant: Option<&Element>, num
 }
 
 /// Groups the parts `read` from one `<part>` (each with its variant id): the one with the number `partnr`, otherwise the
-/// first, is the part and the others are its variants ([`Part::variant_of`]). They stay whole parts. An id met before
-/// becomes what the number adds to that of the part.
+/// first, is the part and the others are its variants ([`Part::variant_of`]). They stay whole parts, without the ERP number
+/// of the part, which belongs to it alone. An id met before becomes what the number adds to that of the part.
 fn group_variants(read: &mut [(String, Part)], partnr: &str) {
     let Some(base) = read.iter().position(|(_, p)| p.number == partnr).or((!read.is_empty()).then_some(0)) else { return };
-    let number = read[base].1.number.clone();
+    let (number, erp) = (read[base].1.number.clone(), read[base].1.erp_number.clone());
     let mut met: Vec<String> = Vec::new();
     for (_, (id, part)) in read.iter_mut().enumerate().filter(|(i, (_, p))| *i != base && p.number != number) {
         part.variant = if met.contains(id) { crate::variant::id_of(&number, &part.number) } else { id.clone() };
         part.variant_of = number.clone();
+        if part.erp_number == erp {
+            part.erp_number.clear();
+        }
         met.push(part.variant.clone());
     }
 }
@@ -930,7 +939,7 @@ fn attributes(p: &Part) -> Vec<(String, String)> {
         ("P_ARTICLE_SUPPLIER", p.supplier.clone()),
         ("P_ARTICLE_DESCR1", texts(&p.description, &p.descriptions)),
         ("P_ARTICLE_NOTE", texts(&p.note, &p.notes)),
-        ("P_ARTICLE_ERPNR", p.identifier.clone()),
+        ("P_ARTICLE_ERPNR", if p.erp_number.is_empty() { p.identifier.clone() } else { p.erp_number.clone() }),
         ("P_ARTICLE_SALESPRICE_1", n(p.price)),
         ("P_ARTICLE_PRICEUNIT", if p.price_unit > 0 { p.price_unit.to_string() } else { String::new() }),
         ("P_ARTICLE_PACKAGINGQUANTITY", if p.pack_quantity > 0 { p.pack_quantity.to_string() } else { String::new() }),

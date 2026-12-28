@@ -606,6 +606,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "routing_3d" => check_routing(&an.routing),
         "harnesses" => check_harnesses(prj, an),
         "moved_lines" => check_moved_lines(prj),
+        "part_properties" => super::parts::check_properties(prj),
         _ => unreachable!("{name}"),
     }
 }
@@ -619,6 +620,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
 /// for a wire that does not exist and a crossing of a door leaf that does not exist.
 fn odd_demo() -> Project {
     let mut odd = demo_project();
+    odd.parts.push(openecraft_core::model::Part { number: "ODD.1".into(), width: -1.0, ..Default::default() });
     let an = Analysis::build(&odd);
     let at = an.ends.points().find(|p| an.ends.wires_at(p).len() == 2).expect("a point with two wires").to_string();
     odd.layout.ferrules = true;

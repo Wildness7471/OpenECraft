@@ -218,6 +218,7 @@ Drive	ドライブ
 Drives	駆動
 EMC clearance	EMC クリアランス
 EPLAN, TIA Portal and other names are trademarks of their owners. OpenECraft is an independent project.	EPLAN、TIA Portal、その他の名称は各所有者の商標です。OpenECraft は独立したプロジェクトです。
+ERP number	ERP 番号
 Earth electrode resistance RA (Ω)	接地極抵抗 RA (Ω)
 Edit	編集
 Editor	編集者
@@ -571,6 +572,7 @@ Overview	概要
 Own item of the visual inspection	目視点検の独自項目
 PCT loop	計装ループ
 PCT loop overview	計装ループ概要
+PDM number	PDM 番号
 PELV	PELV
 PL	PL
 PLC	PLC

@@ -291,6 +291,13 @@ una sala.
   en el orden del esquema.
 - **Números de artículo que solo difieren en mayúsculas y minúsculas** (`SIE.3RT2015` y
   `Sie.3rt2015`): la comprobación `part_number_case` avisa de ellos.
+- **Comprobaciones de los artículos:** la comprobación del proyecto examina cada artículo del proyecto, usado o no: un
+  número de artículo asignado dos veces (`part_number_twice`), una propiedad que falta o es errónea, como una medida
+  negativa o una tensión sin unidad (`part_properties`), un *Número ERP* o *Número PDM* en varios artículos
+  (`part_system_numbers`; también cuenta el número que una importación ERP dio al artículo) y los artículos
+  descatalogados con su sucesor (`part_lifecycle`). El esquema de comprobación dice cuáles se ejecutan y con qué
+  nivel, y un mensaje aceptado como comprobado sigue aceptado en la siguiente ejecución. El árbol de artículos del
+  proyecto marca los que tienen mensajes abiertos, y un clic en el mensaje del panel Mensajes abre el artículo.
 
 ## Importación y exportación
 

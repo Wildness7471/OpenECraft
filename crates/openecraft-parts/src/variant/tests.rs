@@ -152,3 +152,11 @@ fn pushing_a_part_brings_its_accessory_lists() {
 fn part_named(number: &str) -> Part {
     Part { number: number.into(), ..Default::default() }
 }
+
+#[test]
+fn a_variant_has_erp_and_pdm_numbers_of_its_own() {
+    let base = Part { number: "T.A".into(), voltage: "24 V".into(), erp_number: "100".into(), pdm_number: "7".into(), ..Default::default() };
+    let variant = Part { number: "T.B".into(), variant_of: "T.A".into(), ..Default::default() };
+    let whole = resolve(&variant, &|n| (n == "T.A").then_some(&base));
+    assert_eq!((whole.voltage.as_str(), whole.erp_number.as_str(), whole.pdm_number.as_str()), ("24 V", "", ""));
+}

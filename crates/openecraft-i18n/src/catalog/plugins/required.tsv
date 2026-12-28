@@ -1939,6 +1939,8 @@ Part of the rod (empty: the one of its material and diameter)	Artikel der Stange
 Part quantity exceeds the supported range	Die Bauteilmenge überschreitet den unterstützten Bereich	La quantité d’articles dépasse la plage prise en charge	La cantidad de artículos supera el rango admitido
 Part {} has no drilling pattern {}	Artikel {} hat kein Bohrbild {}	L'article {} n'a pas de plan de perçage {}	El artículo {} no tiene el patrón de taladrado {}
 Part {} has no function with a symbol	Artikel {} hat keine Funktion mit Symbol	L'article {} n'a pas de fonction avec symbole	El artículo {} no tiene ninguna función con símbolo
+Part {} is discontinued	Artikel {} ist abgekündigt	L'article {} est arrêté	El artículo {} está descatalogado
+Part {} is discontinued, successor {}	Artikel {} ist abgekündigt, Nachfolger {}	L'article {} est arrêté, successeur {}	El artículo {} está descatalogado, sucesor {}
 Part {} is not a cable	Artikel {} ist kein Kabel	La pièce {} n'est pas un câble	La pieza {} no es un cable
 Part {} is not a mounting rail, cable duct or busbar system	Artikel {} ist keine Tragschiene, kein Kabelkanal und kein Sammelschienensystem	L'article {} n'est ni un rail de montage, ni une goulotte, ni un système de jeu de barres	El artículo {} no es un carril de montaje, una canaleta ni un sistema de embarrado
 Parts nothing in the project names (default: true)	Artikel, die nichts im Projekt nennt (Standard: true)	Articles que rien dans le projet ne nomme (par défaut : true)	Artículos que nada en el proyecto nombra (por defecto: true)
