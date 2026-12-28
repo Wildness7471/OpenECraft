@@ -165,7 +165,8 @@ Sperren zusammengeführt.
 anderer Viewer: Notizen, Textfelder, Hervorhebungen, Formen, Antworten), werden in die
 Kommentarebene importiert (*Kommentare › PDF-Kommentare importieren…*, Befehl
 `import_pdf_comments`); Rechtecke und Linien werden zusätzlich zu Redline-Markierungen,
-bereits importierte Kommentare werden übersprungen.
+bereits importierte Kommentare werden übersprungen. Ein Kommentar kommt auf die Seite, auf der er
+gemacht wurde, auch wenn nur einige Seiten exportiert oder Seiten seither verschoben wurden.
 
 Der Name an Kommentaren, Antworten, Markierungen, Freigaben und neuen Revisionen, der
 auch mit den Freigebenden verglichen wird, ist ein Name, den der Projektserver kennt

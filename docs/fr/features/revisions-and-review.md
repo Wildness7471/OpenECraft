@@ -166,7 +166,8 @@ Les **commentaires PDF** qu'un relecteur a faits dans un export PDF (Acrobat ou 
 autre visionneuse : notes, zones de texte, surlignages, formes, réponses) sont importés
 dans le calque de revue (*Révision › Importer des commentaires PDF…*, commande
 `import_pdf_comments`) ; les rectangles et les lignes deviennent aussi des annotations
-redline, les commentaires déjà importés sont ignorés.
+redline, les commentaires déjà importés sont ignorés. Un commentaire va sur la page où il a été fait, même
+si seules certaines pages ont été exportées, ou si des pages ont été déplacées depuis.
 
 Le nom des commentaires, réponses, annotations, approbations et nouvelles révisions, qui
 est aussi le nom comparé aux approbateurs, est un nom que le serveur de projets connaît

@@ -147,7 +147,8 @@ locked. On the project server they are merged record by record without locks.
 **PDF comments** a reviewer made in a PDF export (Acrobat or another viewer: notes,
 text boxes, highlights, shapes, replies) are imported into the review layer
 (*Review › Import PDF comments…*, command `import_pdf_comments`); rectangles and
-lines also become redline markup, comments imported before are skipped.
+lines also become redline markup, comments imported before are skipped. A comment goes to the page it was made on, also when
+only some pages were exported, or pages were moved since.
 
 The name on comments, replies, markups, approvals and new revisions, which is also the
 name checked against the approvers, is a name the project server knows (the user of the

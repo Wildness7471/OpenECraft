@@ -161,7 +161,8 @@ Los **comentarios PDF** que un revisor ha hecho en una exportación PDF (Acrobat
 visor: notas, cuadros de texto, resaltados, formas, respuestas) se importan en la capa de
 comentarios (*Comentarios › Importar comentarios PDF…*, comando `import_pdf_comments`);
 los rectángulos y las líneas se convierten además en marcado redline, y los comentarios
-importados anteriormente se omiten.
+importados anteriormente se omiten. Un comentario va a la página en la que se hizo, también si solo se
+exportaron algunas páginas, o si desde entonces se movieron páginas.
 
 El nombre de los comentarios, respuestas, marcas, aprobaciones y revisiones nuevas, que
 también se compara con los aprobadores, es un nombre que el servidor de proyectos conoce
