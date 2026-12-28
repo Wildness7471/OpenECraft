@@ -1621,6 +1621,7 @@ Luminance of the background	Bakgrundens luminans
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Ljusflöde som denna armatur ger vid nöddrift med en egen nödljusenhet, oavsett vad dess artikel anger; 0: som dess artikel anger
 Macro boxes	Makrorutor
 Macro boxes ({})	Makrorutor ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makrot sparat endast i projektet: det är fäst vid General, och makrobiblioteket har ett annat med detta namn
 Macro saved to the library	Makrot sparat i biblioteket
 Macro {} inserted as page {}	Makro {} infogat som sida {}
 Macro {} saved	Makro {} sparat
@@ -3320,6 +3321,7 @@ The share of the light the slats reflect	Den andel av ljuset som lamellerna refl
 The share of the opening its frame and bars take	Den andel av öppningen som dess karm och spröjs tar
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel av arbetsplanet där enbart dagsljuset räcker under minst hälften av användningstimmarna
 The side of {} is open	Sidan av {} är öppen
+The standard {} has a macro of this name: that one is inserted.	Standarden {} har ett makro med detta namn: det är det som infogas.
 The standard {} has a template of this name: choose another name	Standarden {} har en mall med detta namn: välj ett annat namn
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Sparningens tillstånd visas i statusfältet och i panelen Projektserver: sparat, inte sparat ännu, sparar, väntar på servern, misslyckades eller delvis sparat. Den lokala återställningskopian förs dessutom; den är ingen sparning på projektservern.
 The states of the devices and the values at the probes over the time of the simulation	Apparaternas tillstånd och värdena vid mätpunkterna över simuleringens tid

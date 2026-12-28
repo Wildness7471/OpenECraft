@@ -1620,6 +1620,7 @@ Luminance of the background	Яркость фона
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Световой поток, который этот светильник даёт в аварийном режиме с собственным аварийным блоком, независимо от его изделия; 0: как у его изделия
 Macro boxes	Рамки макросов
 Macro boxes ({})	Рамки макросов ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Макрос сохранён только в проекте: он закреплён за General, а в библиотеке макросов есть другой с этим именем
 Macro saved to the library	Макрос сохранён в библиотеке
 Macro {} inserted as page {}	Макрос {} вставлен как лист {}
 Macro {} saved	Макрос {} сохранён
@@ -3319,6 +3320,7 @@ The share of the light the slats reflect	Доля света, которую о�
 The share of the opening its frame and bars take	Доля проёма, которую занимают рама и переплёты
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Доля рабочей плоскости, где одного дневного света достаточно не менее чем в половине часов использования
 The side of {} is open	Сторона {} открыта
+The standard {} has a macro of this name: that one is inserted.	В стандарте {} есть макрос с этим именем: вставляется он.
 The standard {} has a template of this name: choose another name	В стандарте {} есть шаблон с этим именем: выберите другое имя
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Состояние сохранения показано в строке состояния и на панели «Сервер проектов»: сохранено, ещё не сохранено, сохранение, ожидание сервера, сбой или сохранено частично. Локальная копия восстановления ведётся дополнительно; она не является сохранением на сервере проектов.
 The states of the devices and the values at the probes over the time of the simulation	Состояния устройств и значения в точках измерения по времени симуляции

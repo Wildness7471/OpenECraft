@@ -1621,6 +1621,7 @@ Luminance of the background	Luminanța fundalului
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Fluxul luminos pe care îl dă acest corp de iluminat în funcționare de siguranță cu un modul de siguranță propriu, indiferent ce spune articolul său; 0: ca în articolul său
 Macro boxes	Casete macro
 Macro boxes ({})	Casete macro ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Macro salvat doar în proiect: este fixat la General, iar biblioteca de macro-uri are altul cu acest nume
 Macro saved to the library	Macro salvat în bibliotecă
 Macro {} inserted as page {}	Macro-ul {} a fost inserat ca pagina {}
 Macro {} saved	Macro-ul {} a fost salvat
@@ -3319,6 +3320,7 @@ The share of the light the slats reflect	Ponderea luminii pe care o reflectă la
 The share of the opening its frame and bars take	Ponderea golului pe care o ocupă rama și traversele sale
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Ponderea planului util în care lumina naturală singură este suficientă în cel puțin jumătate din orele de utilizare
 The side of {} is open	Partea lui {} este deschisă
+The standard {} has a macro of this name: that one is inserted.	Standardul {} are un macro cu acest nume: acela este inserat.
 The standard {} has a template of this name: choose another name	Standardul {} are un șablon cu acest nume: alegeți alt nume
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Starea salvării apare în bara de stare și în panoul Server de proiecte: salvat, încă nesalvat, se salvează, se așteaptă serverul, eșuat sau salvat parțial. Copia locală de recuperare este ținută separat; ea nu este o salvare pe serverul de proiecte.
 The states of the devices and the values at the probes over the time of the simulation	Stările dispozitivelor și valorile din punctele de măsurare de-a lungul timpului simulării

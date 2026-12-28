@@ -468,6 +468,7 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Bir yapı seviyesindeki ve altındaki rapor bloklarının sayfalarını yeniden oluşturur; diğer bloklar ve sabit sayfalar olduğu gibi kalır
 Generates the program of the busbar machine: cuts, punched holes and bends	Bara işleme makinesinin programını oluşturur: kesimler, zımbalanmış delikler ve bükümler
 Give a device tag or a part number	Bir cihaz etiketi veya parça numarası girin
+Give a macro or the name of one the project has	Bir makro ya da projedeki bir makronun adını verin
 Give a tag or untagged, not both	tag veya untagged verin, ikisini birden değil
 Give either a page or a building and a level	Ya bir sayfa ya da bir bina ve bir seviye verin
 Give either view or definition	view veya definition parametrelerinden yalnızca birini verin
@@ -759,6 +760,7 @@ Machine of that face (empty: the sheet machine)	Bu yüzeyin makinesi (boş: sac 
 Machine of the copper bars	Bakır baraların makinesi
 Machine of the sheet metal faces	Sac yüzeylerin makinesi
 Machine {} is in use	{} makinesi kullanımda
+Macro of the library (default: its only macro) or of the project; one the standards of the project have under this name comes first	Kütüphanenin (varsayılan: tek makrosu) veya projenin makrosu; projenin standartlarında bu adda bir makro varsa önce o gelir
 Macro that generates its schematic	Şemasını oluşturan makro
 Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Bakım faktörü: yaşlanmış lambalar ve kirli yüzeylerle geriye kalan ışık payı, 0'ın üzerinde 1'e kadar (varsayılan 0,8)
 Makes a function the main function of its device: its other symbols of a main function become auxiliary	Bir fonksiyonu cihazının ana fonksiyonu yapar: cihazın diğer ana fonksiyon sembolleri yardımcı fonksiyon olur
@@ -857,6 +859,7 @@ Name, e.g. the location +M1	Ad, ör. +M1 konumu
 Name, parameters, formulas and page conditions of a project template	Bir proje şablonunun adı, parametreleri, formülleri ve sayfa koşulları
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Ad: saatin tersi yönde derece cinsinden dönüş (90 aşağıdan yukarı okunur); kaydırma olmadan dikey bir noktada 90 veya 270 metni iletken boyunca yerleştirir, başka bir açı onu çapası etrafında döndürür
 Native macro JSON, or a macro library (JSON) with the macro given by name	JSON biçiminde yerel makro veya makronun adıyla belirtildiği bir makro kütüphanesi (JSON)
+Native macro JSON, or a macro library (JSON) with the macro given by name; without it the macro the project has under that name	JSON biçiminde yerel makro veya makronun adıyla belirtildiği bir makro kütüphanesi (JSON); verilmezse projedeki bu addaki makro
 Navigators and lists of objects as definitions	Tanım olarak gezginler ve nesne listeleri
 New corners of the outline in mm	Dış hattın mm cinsinden yeni köşeleri
 New device tag	Yeni cihaz etiketi

@@ -316,7 +316,9 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   (`component_classes`). They are written as the macro library has them, tags as text, so their hash is that of the same
   macro in any other project. The first save or commit of a folder of layout 30 only raises its layout; a project
   without such a macro gets no other file or key. Older builds refuse a folder of layout 31 by its layout and an archive
-  of it by the archive version 22.
+  of it by the archive version 22. Those of the other standards (plan 3.6 PR 9) are the files
+  `library/<standard>/component_class/<stem>.json` of the same layout and archive version: no release and no build of
+  layout 31 wrote any before, and one that finds them leaves them alone.
 - Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
   `Project::standards`, kept in the index
   (`project.json`; none while General is alone); General's items stay the project's own

@@ -1621,6 +1621,7 @@ Luminance of the background	Baggrundens luminans
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Lysstrøm, som denne armatur giver i nøddrift med et eget nødlysmodul, uanset hvad dens artikel siger; 0: som dens artikel siger
 Macro boxes	Makrobokse
 Macro boxes ({})	Makrobokse ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makroen er kun gemt i projektet: den er fastgjort til General, og makrobiblioteket har en anden med dette navn
 Macro saved to the library	Makro gemt i biblioteket
 Macro {} inserted as page {}	Makroen {} er indsat som side {}
 Macro {} saved	Makroen {} er gemt
@@ -3320,6 +3321,7 @@ The share of the light the slats reflect	Den andel af lyset, lamellerne reflekte
 The share of the opening its frame and bars take	Den andel af åbningen, dets ramme og sprosser optager
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	Den andel af arbejdsplanet, hvor dagslyset alene rækker i mindst halvdelen af brugstimerne
 The side of {} is open	Siden af {} er åben
+The standard {} has a macro of this name: that one is inserted.	Standarden {} har en makro med dette navn: det er den, der indsættes.
 The standard {} has a template of this name: choose another name	Standarden {} har en skabelon med dette navn: vælg et andet navn
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Lagringens tilstand vises i statuslinjen og i ruden Projektserver: gemt, ikke gemt endnu, gemmer, venter på serveren, mislykkedes eller delvist gemt. Den lokale gendannelseskopi føres ved siden af; den er ikke en lagring på projektserveren.
 The states of the devices and the values at the probes over the time of the simulation	Enhedernes tilstande og værdierne ved målepunkterne over simuleringens tid

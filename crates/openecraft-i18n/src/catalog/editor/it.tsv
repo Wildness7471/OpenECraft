@@ -1621,6 +1621,7 @@ Luminance of the background	Luminanza dello sfondo
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Flusso luminoso fornito da questo apparecchio di illuminazione in funzionamento di emergenza con un proprio modulo di emergenza, indipendentemente da ciò che dice il suo articolo; 0: come dice il suo articolo
 Macro boxes	Riquadri macro
 Macro boxes ({})	Riquadri macro ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Macro salvata solo nel progetto: è fissata a General e la libreria macro ne ha un'altra con questo nome
 Macro saved to the library	Macro salvata nella libreria
 Macro {} inserted as page {}	Macro {} inserita come pagina {}
 Macro {} saved	Macro {} salvata
@@ -3320,6 +3321,7 @@ The share of the light the slats reflect	La quota di luce che le lamelle riflett
 The share of the opening its frame and bars take	La quota dell'apertura occupata dal suo telaio e dai suoi montanti
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	La quota del piano di lavoro in cui la sola luce diurna è sufficiente in almeno metà delle ore di utilizzo
 The side of {} is open	Il lato di {} è aperto
+The standard {} has a macro of this name: that one is inserted.	La norma {} ha una macro con questo nome: viene inserita quella.
 The standard {} has a template of this name: choose another name	La norma {} ha un modello con questo nome: scegli un altro nome
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Lo stato del salvataggio è indicato nella barra di stato e nel riquadro Server di progetto: salvato, non ancora salvato, salvataggio in corso, in attesa del server, non riuscito o salvato in parte. La copia di ripristino locale viene tenuta in più; non è un salvataggio sul server di progetto.
 The states of the devices and the values at the probes over the time of the simulation	Gli stati dei dispositivi e i valori nei punti di misura lungo il tempo della simulazione

@@ -6,7 +6,7 @@ use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::config::{self, ConfigOption, Configuration, Generated, Rule};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::macros::{MacroKind, MacroLibrary};
+use openecraft_core::macros::{available, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use egui::RichText;
@@ -93,8 +93,8 @@ pub struct ConfigOut {
 pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary, ui: &mut egui::Ui) -> ConfigOut {
     let mut out = ConfigOut::default();
     let page_macros: Vec<(String, Vec<String>)> =
-        lib.macros.iter().filter(|m| m.kind == MacroKind::Page).map(|m| (m.name.clone(), m.variant_names())).collect();
-    let problems = config::problems(&session.prj.configuration, lib);
+        available(&session.prj, lib).into_iter().filter(|m| m.kind == MacroKind::Page).map(|m| (m.name.clone(), m.variant_names())).collect();
+    let problems = config::problems(&session.prj, lib);
     let generated = session.prj.pages.iter().filter(|p| p.generated).count();
     let mut generate = false;
     let mut steps = Vec::new();

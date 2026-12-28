@@ -2102,6 +2102,7 @@ Machine translation: editing it marks it reviewed	Konekäännös: muokkaaminen m
 Macro box	Makrolaatikko
 Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Makro tallennettiin vain projektiin: se on kiinnitetty kohteeseen General, ja makrokirjastossa on toinen samanniminen
 Macro saved to the library	Makro tallennettiin kirjastoon
 Macro {} inserted as page {}	Makro {} lisätty sivuksi {}
 Macro {} saved	Makro {} tallennettu
@@ -4267,6 +4268,7 @@ The share of the working plane where the daylight alone is enough in at least ha
 The side of {} is open	Kohteen {} puoli on avoin
 The simulation is to start this program to reach a PLC outside it:	Simulaation tulee käynnistää tämä ohjelma tavoittaakseen ulkopuolisen PLC:n:
 The simulation is {} ms behind the clock	Simulaatio on {} ms jäljessä kelloa
+The standard {} has a macro of this name: that one is inserted.	Standardissa {} on tämänniminen makro: se lisätään.
 The standard {} has a template of this name: choose another name	Standardissa {} on tämänniminen malli: valitse toinen nimi
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Tallennuksen tila näkyy tilarivillä ja Projektipalvelin-ruudussa: tallennettu, ei vielä tallennettu, tallennetaan, odotetaan palvelinta, epäonnistui tai tallennettu osittain. Paikallista palautuskopiota pidetään lisäksi; se ei ole tallennus projektipalvelimelle.
 The states of the devices and the values at the probes over the time of the simulation	Laitteiden tilat ja mittauspisteiden arvot simulaation ajan kuluessa

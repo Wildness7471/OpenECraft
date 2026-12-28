@@ -1621,6 +1621,7 @@ Luminance of the background	Luminância do fundo
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Fluxo luminoso que esta luminária fornece em operação de emergência com uma unidade de emergência própria, seja qual for o que sua peça indica; 0: como sua peça indica
 Macro boxes	Caixas de macro
 Macro boxes ({})	Caixas de macro ({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	Macro salva apenas no projeto: está fixada em General, e a biblioteca de macros tem outra com este nome
 Macro saved to the library	Macro salva na biblioteca
 Macro {} inserted as page {}	Macro {} inserida como página {}
 Macro {} saved	Macro {} salva
@@ -3320,6 +3321,7 @@ The share of the light the slats reflect	A parcela da luz que as lamelas reflete
 The share of the opening its frame and bars take	A parcela da abertura que seu caixilho e suas barras ocupam
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	A parcela do plano de trabalho em que apenas a luz do dia é suficiente em pelo menos metade das horas de uso
 The side of {} is open	O lado de {} está aberto
+The standard {} has a macro of this name: that one is inserted.	A norma {} tem uma macro com este nome: é essa que é inserida.
 The standard {} has a template of this name: choose another name	A norma {} tem um modelo com este nome: escolha outro nome
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	O estado do salvamento aparece na barra de status e no painel Servidor de projetos: salvo, ainda não salvo, salvando, aguardando o servidor, com falha ou salvo em parte. A cópia de recuperação local é mantida à parte; ela não é um salvamento no servidor de projetos.
 The states of the devices and the values at the probes over the time of the simulation	Os estados dos dispositivos e os valores nos pontos de medição ao longo do tempo da simulação

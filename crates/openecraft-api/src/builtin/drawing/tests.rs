@@ -3493,6 +3493,63 @@ fn a_macro_with_parameters_is_defined_and_inserted() {
 }
 
 #[test]
+fn a_macro_is_inserted_by_its_name_from_the_first_standard_that_has_it() {
+    let mut s = demo_session();
+    let page = s.project().unwrap().pages[1].name.clone();
+    let socket = |part: &str| {
+        json!({
+            "name": "installation/socket",
+            "clip": {"symbols": [{"id": 1, "sym": "inst_socket_outlet", "tag": "-X90", "pins": ["1"]}]},
+            "parameters": [{"name": "outlets", "kind": "number", "default": "1"}],
+            "combinations": [{"values": {"outlets": "1"}, "part": part}]
+        })
+        .to_string()
+    };
+    let part = |s: &Session, answer: &Value| {
+        let prj = s.project().unwrap();
+        let sym = prj.pages[1].symbols.iter().find(|x| answer["ids"].as_array().unwrap().contains(&json!(x.id))).unwrap();
+        prj.devices[&sym.tag].parts[0].number.clone()
+    };
+    let by_name = json!({"page": page, "name": "installation/socket", "x": 40, "y": 40});
+    assert!(run(&mut s, "insert_macro", json!({"page": page})).unwrap_err().contains("name"));
+    assert!(run(&mut s, "insert_macro", by_name.clone()).unwrap_err().contains("installation/socket"));
+    // The one given, then the copy the project keeps of it.
+    let given = run(&mut s, "insert_macro", json!({"page": page, "macro": socket("SO-1"), "x": 80, "y": 40})).unwrap();
+    assert_eq!((given["standard"].clone(), part(&s, &given)), (Value::Null, "SO-1".to_string()));
+    let kept = run(&mut s, "insert_macro", by_name.clone()).unwrap();
+    assert_eq!((kept["standard"].clone(), part(&s, &kept)), (json!("general"), "SO-1".to_string()));
+    // Copied into acme and changed there: acme's comes first, also before the one given.
+    run(&mut s, "set_standards", json!({"order": "acme"})).unwrap();
+    run(&mut s, "copy_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "acme"})).unwrap();
+    let acme = serde_json::from_str(&socket("SO-A")).unwrap();
+    s.project_mut().unwrap().standards.libraries.get_mut("acme").unwrap().put("component_class", "installation/socket", Some(acme)).unwrap();
+    for args in [by_name.clone(), json!({"page": page, "macro": socket("SO-1"), "x": 120, "y": 40})] {
+        let placed = run(&mut s, "insert_macro", args).unwrap();
+        assert_eq!((placed["standard"].clone(), part(&s, &placed)), (json!("acme"), "SO-A".to_string()));
+    }
+    let general = s.project().unwrap().component_classes.clone();
+    assert_eq!(general[0].combinations[0].part, "SO-1");
+    // The boxes of before follow by an update by name; it tells the difference and leaves General's copy.
+    let done = run(&mut s, "update_macro", json!({"name": "installation/socket"})).unwrap();
+    assert_eq!((done["updated"].clone(), done["differences"][0]["path"].clone()), (json!(2), json!("combinations[0].part")), "{done}");
+    assert_eq!((&done["standard"], part(&s, &given_again(&s, &given))), (&json!("acme"), "SO-A".to_string()));
+    assert_eq!(s.project().unwrap().component_classes, general);
+    // Neither the one given nor General's copy says what a further update does.
+    let again = run(&mut s, "update_macro", json!({"macro": socket("SO-9"), "name": "installation/socket"})).unwrap();
+    assert_eq!((&again["standard"], &again["updated"], &again["differences"]), (&json!("acme"), &json!(0), &json!([])));
+    // Pinned to General, its copy comes before acme's.
+    run(&mut s, "pin_library_item", json!({"kind": "component_class", "key": "installation/socket", "standard": "general"})).unwrap();
+    let pinned = run(&mut s, "insert_macro", by_name).unwrap();
+    assert_eq!((pinned["standard"].clone(), part(&s, &pinned)), (json!("general"), "SO-1".to_string()));
+}
+
+/// The items the macro box of the answer `placed` has now.
+fn given_again(s: &Session, placed: &Value) -> Value {
+    let b = s.project().unwrap().pages[1].macro_boxes.iter().find(|b| json!(b.id) == placed["macro_box"]).unwrap();
+    json!({ "ids": b.items })
+}
+
+#[test]
 fn a_symbol_can_be_placed_without_a_tag() {
     let mut s = new_session();
     let bare = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb3", "x": 100, "y": 100, "untagged": true })).unwrap();

@@ -1573,6 +1573,7 @@ Luminance of the background	배경 휘도
 Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	이 조명기구가 자체 비상 유닛으로 비상 운전 시 내는 광속. 부품의 값과 무관; 0: 부품의 값을 따름
 Macro boxes	매크로 박스
 Macro boxes ({})	매크로 박스({})
+Macro saved in the project only: it is pinned to General, and the macro library has another one of this name	매크로를 프로젝트에만 저장했습니다. General에 고정되어 있고 매크로 라이브러리에 같은 이름의 다른 매크로가 있습니다
 Macro saved to the library	매크로를 라이브러리에 저장했습니다
 Macro {} inserted as page {}	매크로 {0}이(가) 페이지 {1}(으)로 삽입됨
 Macro {} saved	매크로 {} 저장됨
@@ -3208,6 +3209,7 @@ The share of the light the slats reflect	슬랫이 반사하는 빛의 비율
 The share of the opening its frame and bars take	프레임과 창살이 차지하는 개구부의 비율
 The share of the working plane where the daylight alone is enough in at least half of the hours of use	사용 시간의 절반 이상에서 주광만으로 충분한 작업면의 비율
 The side of {} is open	{}의 측면이 개방되어 있습니다
+The standard {} has a macro of this name: that one is inserted.	표준 {}에 이 이름의 매크로가 있습니다. 그 매크로가 삽입됩니다.
 The standard {} has a template of this name: choose another name	표준 {}에 이 이름의 템플릿이 있습니다. 다른 이름을 선택하십시오
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	저장 상태는 상태 표시줄과 프로젝트 서버 창에 표시됩니다: 저장됨, 아직 저장되지 않음, 저장 중, 서버 대기 중, 실패 또는 일부 저장됨. 로컬 복구 사본은 별도로 보관되며 프로젝트 서버에 저장한 것이 아닙니다.
 The states of the devices and the values at the probes over the time of the simulation	시뮬레이션 시간에 따른 장치의 상태와 측정점의 값

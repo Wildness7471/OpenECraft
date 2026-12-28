@@ -279,7 +279,7 @@ impl PropertiesState<'_> {
             }
         }
         if let Some((b, m)) = super::macro_values_ui::placed_macro(&self.session.prj, pi, &self.editor.selection) {
-            if let Some(values) = super::macro_values_ui::values_card(ui, b, m) {
+            if let Some(values) = super::macro_values_ui::values_card(ui, &self.session.prj, b, m) {
                 out.steps.push(Step::MacroValues { macro_box: b.id, values });
             }
             ui.add_space(6.0);

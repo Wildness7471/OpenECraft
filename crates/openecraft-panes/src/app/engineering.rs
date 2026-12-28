@@ -154,9 +154,11 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                         None => button,
                     }
                 };
-                let outdated = boxes.iter().filter(|b| b.3 == macro_boxes::State::Outdated).count();
                 ui.menu_button(tr_fmt!("Macro boxes ({})", boxes.len()), |ui| {
-                    let update = ui.add_enabled(outdated > 0, egui::Button::new(tr_fmt!("Update {} changed macros", outdated))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library"));
+                    // Also those that are current while the project has another macro of the name; looked up only while the list is open.
+                    let offered: std::collections::BTreeSet<u64> =
+                        macro_boxes::all(&session.prj).into_iter().filter(|(_, b)| macro_boxes::to_update(&session.prj, lib, b)).map(|(_, b)| b.id).collect();
+                    let update = ui.add_enabled(!offered.is_empty(), egui::Button::new(tr_fmt!("Update {} changed macros", offered.len()))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library"));
                     if told(update, lib, None).clicked() {
                         out.action = Some(MacroAction::UpdateBoxes(None));
                         ui.close();
@@ -179,15 +181,17 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                                 }
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
                                 let label = ui.colored_label(color, state);
-                                let kept = macros::kept(&session.prj, name).zip(lib.get(name)).filter(|(kept, m)| *st == macro_boxes::State::Outdated && kept != m);
-                                if let Some((kept, m)) = kept {
+                                // What the box was placed from, looked up only while the text is shown.
+                                let b = session.prj.pages[*pi].macro_boxes.iter().find(|b| b.id == *id).filter(|_| *st == macro_boxes::State::Outdated && label.hovered());
+                                let had = b.and_then(|b| macro_boxes::origin(&session.prj, b)).zip(macros::find(&session.prj, lib, name)).filter(|(had, m)| had != m);
+                                if let Some((had, m)) = had {
                                     label.on_hover_ui(|ui| {
                                         // A tooltip does not scroll.
-                                        let fields = library_sync::macro_diff(kept, m);
+                                        let fields = library_sync::macro_diff(had, m);
                                         super::library_sync_ui::diff_grid(ui, &fields[..fields.len().min(20)], [tr("Project"), tr("Source")]);
                                     });
                                 }
-                                let update = (*st == macro_boxes::State::Outdated).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
+                                let update = offered.contains(id).then(|| icons::button(ui, Icon::Download, tr("Update every placement of this macro")));
                                 if update.is_some_and(|b| told(b, lib, Some(name)).clicked()) {
                                     out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
                                 }
@@ -209,7 +213,7 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                 egui::ScrollArea::vertical().id_salt("macrolist").auto_shrink([false, false]).show(ui, |ui| {
                     // The tree of the Insert center: category levels split at " / ", the same search.
                     let search = crate::insert_center::InsertCenter { query: st.macro_filter.clone(), ..Default::default() };
-                    let tree = st.macro_tree.macros(lib, &search);
+                    let tree = st.macro_tree.macros(&lib.macros.iter().collect::<Vec<_>>(), &search);
                     let searching = !search.query.trim().is_empty();
                     for node in &tree.children {
                         macro_node(ui, lib, st.macro_sel.as_deref(), node, searching, &mut pick);
@@ -288,6 +292,9 @@ pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut Engineeri
                             ui.weak(tr("Save a selection under this name with another variant to add one."));
                         }
                     });
+                    if let Some(standard) = session.prj.shadowed(macros::LIBRARY_KIND, &m.name) {
+                        ui.label(tr_fmt!("The standard {} has a macro of this name: that one is inserted.", standard));
+                    }
                     ui.weak(shown.summary());
                     out.take = representations::card(ui, m, source).map(|key| (i, key));
                 });

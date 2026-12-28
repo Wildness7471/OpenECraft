@@ -9,7 +9,7 @@ use egui::{Color32, RichText};
 use openecraft_api::Plugins;
 use openecraft_core::engine::{self, FieldValue, Op, Origin, TypedOp};
 use openecraft_core::index::Index;
-use openecraft_core::macros::{MacroKind, MacroLibrary};
+use openecraft_core::macros::{self, MacroKind, MacroLibrary};
 use openecraft_core::model::Project;
 use openecraft_core::preplanning::{self as pp, Preplanning, State};
 use openecraft_i18n::{tr, tr_fmt};
@@ -249,11 +249,11 @@ pub fn preplanning_action(session: &mut Session, plugins: &Plugins, st: &mut Pre
 }
 
 /// Runs `insert_macro` of the drawing plugin with the macro `name` into the segment `path` as one undo step.
-fn insert_macro(session: &mut Session, plugins: &Plugins, macros: &MacroLibrary, path: &str, name: &str) -> Result<Value, String> {
+fn insert_macro(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary, path: &str, name: &str) -> Result<Value, String> {
     if plugins.command("insert_macro").is_none() {
         return Err(tr("The plugin of this command is switched off").into());
     }
-    let m = macros.get(name).ok_or_else(|| tr("Unknown macro").to_string())?;
+    let m = macros::find(&session.prj, lib, name).ok_or_else(|| tr("Unknown macro").to_string())?;
     let text = serde_json::to_string(m).map_err(|e| e.to_string())?;
     super::plugins_ui::run_named(session, plugins, "insert_macro", json!({ "segment": path, "macro": text }))
 }
@@ -332,14 +332,15 @@ fn unsigned(t: &str) -> String {
 }
 
 /// Draws the selected segment into `pre`, the pre-planning as edited; buttons add to `actions`.
-pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, macros: &MacroLibrary, pre: &mut Preplanning, edited: &mut Edited, actions: &mut Vec<Action>, ui: &mut egui::Ui) {
+pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, lib: &MacroLibrary, pre: &mut Preplanning, edited: &mut Edited, actions: &mut Vec<Action>, ui: &mut egui::Ui) {
     let Some(id) = st.selected.filter(|id| pp::segment(&session.prj, *id).is_some()) else {
         ui.weak(tr("Select a segment."));
         return;
     };
     let prj = &session.prj;
     let idx = Index::build(prj);
-    let page_macros: Vec<String> = macros.macros.iter().filter(|m| m.kind == MacroKind::Page).map(|m| m.name.clone()).collect();
+    let available = macros::available(prj, lib);
+    let page_macros: Vec<String> = available.iter().filter(|m| m.kind == MacroKind::Page).map(|m| m.name.clone()).collect();
     let tags: Vec<(String, State)> = pp::segment(prj, id)
         .map(|s| {
             s.devices
@@ -460,7 +461,7 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, macros: &M
             });
         });
         // The macros with a pre-planning representation (roadmap 4.2).
-        let planned: Vec<&str> = macros.macros.iter().filter(|m| m.representation_keys().contains(&openecraft_core::macros::PREPLANNING)).map(|m| m.name.as_str()).collect();
+        let planned: Vec<&str> = available.iter().filter(|m| m.representation_keys().contains(&macros::PREPLANNING)).map(|m| m.name.as_str()).collect();
         if !planned.is_empty() {
             ui.add_space(6.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
