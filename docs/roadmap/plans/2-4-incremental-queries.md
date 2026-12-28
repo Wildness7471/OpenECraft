@@ -241,8 +241,9 @@ Status (2026-12-26): the pages, the tables by device (devices, strips, plugs, PL
 its pages. On 2,000 pages (`--bench reads`) the pages for a declared check take 0.1 ms instead of a copy of 36 ms, and
 comparing them after an unrelated edit under 0.01 ms instead of 21 ms. `ByDevice` and `NameTable` share
 their rows the same way: on 2,000 pages with 25,365 devices (`--bench copies`) a copy of a project without a panel layout takes
-0.1 ms instead of 12.7 ms. The first edit of a device after a copy takes 0.6 to 1 ms, since it copies the list of the rows. With a
-panel layout a copy still takes about 7 ms, 6 ms of it the layout. The cables take under 0.1 ms and stay a list.
+0.1 ms instead of 12.7 ms. The first edit of a device after a copy takes 0.6 to 1 ms, since it copies the list of the rows. With all
+of these devices in a panel layout a copy takes 0.1 ms instead of 7 to 9 ms since the enclosures are shared (#1876), and the first
+edit of an enclosure after a copy 0.014 ms instead of at most 0.003 ms, since it copies the list and that enclosure. The cables take under 0.1 ms and stay a list.
 
 **PR E6 (M). Results cache keyed by file hashes** (with 2.11 and 3.27, one cache layer). The results of each page (its
 scan, index entries, local findings) are stored in `.cache/results/` keyed by the hashes of every input the query read (its engineering file from the
