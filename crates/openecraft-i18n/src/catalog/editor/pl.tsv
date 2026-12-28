@@ -13,7 +13,6 @@
 (project default)	(domyślne projektu)
 (repairable)	(do naprawienia)
 (set, type to replace)	(ustawiony, wpisz, aby zastąpić)
-(several)	(różne)
 (standard columns)	(kolumny standardowe)
 (top level)	(najwyższy poziom)
 (whole project)	(cały projekt)
@@ -276,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Zatwierdzać może tylko zatwierdza
 Arc	Łuk
 Archive and version	Archiwum i wersja
 Archive project…	Archiwizuj projekt…
-Arms	Ramiona
 Arrange	Rozmieść
 Array	Pole
 Arrow at the end	Strzałka na końcu
@@ -1283,7 +1281,6 @@ Header row	Wiersz nagłówka
 Heat map	Mapa cieplna
 Heated to {} % of what trips it	Nagrzanie: {} % progu wyzwolenia
 Heating elements, heating circuit manifolds and control boxes	Elementy grzejne, rozdzielacze ogrzewania i skrzynki regulacyjne
-Height (mm)	Wysokość (mm)
 Height above sea level	Wysokość nad poziomem morza
 Height above the floor	Wysokość nad podłogą
 Height above the plate	Wysokość nad płytą

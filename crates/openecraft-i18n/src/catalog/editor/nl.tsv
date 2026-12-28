@@ -13,7 +13,6 @@
 (project default)	(projectstandaard)
 (repairable)	(herstelbaar)
 (set, type to replace)	(ingesteld, typ om te vervangen)
-(several)	(meerdere)
 (standard columns)	(standaardkolommen)
 (top level)	(hoogste niveau)
 (whole project)	(hele project)
@@ -276,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Alleen een goedkeurder kan goedkeur
 Arc	Boog
 Archive and version	Archief en versie
 Archive project…	Project archiveren…
-Arms	Armen
 Arrange	Rangschikken
 Array	Veld
 Arrow at the end	Pijl aan het eind
@@ -1283,7 +1281,6 @@ Header row	Koprij
 Heat map	Warmtekaart
 Heated to {} % of what trips it	Opgewarmd tot {} % van de uitschakelgrens
 Heating elements, heating circuit manifolds and control boxes	Verwarmingselementen, verdelers voor vloerverwarming en regelboxen
-Height (mm)	Hoogte (mm)
 Height above sea level	Hoogte boven zeeniveau
 Height above the floor	Hoogte boven de vloer
 Height above the plate	Hoogte boven de plaat

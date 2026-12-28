@@ -13,7 +13,6 @@
 (project default)	（项目默认值）
 (repairable)	（可修复）
 (set, type to replace)	（已设置，输入以替换）
-(several)	（多个）
 (standard columns)	（标准列）
 (top level)	（顶层）
 (whole project)	（整个项目）
@@ -268,7 +267,6 @@ Approving needs an approver; you are \"{}\".	只有审批人才能批准；你�
 Arc	圆弧
 Archive and version	归档和版本
 Archive project…	归档项目…
-Arms	分支
 Arrange	排列
 Array	阵列
 As a click on the page: a switch changes over, a push button is pressed for a moment	如同在页上单击：开关切换，按钮被短时按下
@@ -1247,7 +1245,6 @@ Header row	标题行
 Heat map	热分布图
 Heated to {} % of what trips it	已发热至脱扣值的 {} %
 Heating elements, heating circuit manifolds and control boxes	加热元件、供暖分配器和控制盒
-Height (mm)	高度 (mm)
 Height above sea level	海拔高度
 Height above the floor	离地高度
 Height above the plate	板以上高度

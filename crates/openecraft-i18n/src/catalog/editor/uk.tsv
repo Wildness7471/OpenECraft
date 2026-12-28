@@ -13,7 +13,6 @@
 (project default)	(стандарт проєкту)
 (repairable)	(можна виправити)
 (set, type to replace)	(задано, введіть для заміни)
-(several)	(різні)
 (standard columns)	(стандартні стовпці)
 (top level)	(верхній рівень)
 (whole project)	(увесь проєкт)
@@ -276,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Погоджувати може л�
 Arc	Дуга
 Archive and version	Архів і версія
 Archive project…	Архівувати проєкт…
-Arms	Плечі
 Arrange	Розташувати
 Array	Поле
 Arrow at the end	Стрілка в кінці
@@ -1282,7 +1280,6 @@ Header row	Рядок заголовка
 Heat map	Теплова карта
 Heated to {} % of what trips it	Нагрів: {} % від порога спрацювання
 Heating elements, heating circuit manifolds and control boxes	Нагрівальні елементи, розподільники опалення та регулювальні коробки
-Height (mm)	Висота (мм)
 Height above sea level	Висота над рівнем моря
 Height above the floor	Висота над підлогою
 Height above the plate	Висота над панеллю

@@ -13,7 +13,6 @@
 (project default)	(projekt alapértelmezése)
 (repairable)	(javítható)
 (set, type to replace)	(beállítva, írjon be a cseréhez)
-(several)	(több)
 (standard columns)	(szabványos oszlopok)
 (top level)	(legfelső szint)
 (whole project)	(teljes projekt)
@@ -277,7 +276,6 @@ Approving needs an approver; you are \"{}\".	Jóváhagyni csak jóváhagyó tud;
 Arc	Ív
 Archive and version	Archívum és verzió
 Archive project…	Projekt archiválása…
-Arms	Karok
 Arrange	Elrendezés
 Array	Mező
 Arrow at the end	Nyíl a végén
@@ -1286,7 +1284,6 @@ Header row	Fejlécsor
 Heat map	Hőtérkép
 Heated to {} % of what trips it	A kioldási határ {} %-áig melegedett
 Heating elements, heating circuit manifolds and control boxes	Fűtőelemek, fűtőköri osztók és szabályozódobozok
-Height (mm)	Magasság (mm)
 Height above sea level	Tengerszint feletti magasság
 Height above the floor	Padló feletti magasság
 Height above the plate	Magasság a lap fölött

@@ -13,7 +13,6 @@
 (project default)	(projektstandard)
 (repairable)	(kan repareres)
 (set, type to replace)	(angivet, skriv for at erstatte)
-(several)	(flere)
 (standard columns)	(standardkolonner)
 (top level)	(øverste niveau)
 (whole project)	(hele projektet)
@@ -276,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Kun en godkender kan godkende; du e
 Arc	Bue
 Archive and version	Arkiv og version
 Archive project…	Arkivér projekt…
-Arms	Arme
 Arrange	Arranger
 Array	Felt
 Arrow at the end	Pil i slutningen
@@ -1283,7 +1281,6 @@ Header row	Overskriftsrække
 Heat map	Varmekort
 Heated to {} % of what trips it	Opvarmet til {} % af udløsegrænsen
 Heating elements, heating circuit manifolds and control boxes	Varmelegemer, gulvvarmefordelere og reguleringsbokse
-Height (mm)	Højde (mm)
 Height above sea level	Højde over havet
 Height above the floor	Højde over gulvet
 Height above the plate	Højde over pladen

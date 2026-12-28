@@ -13,7 +13,6 @@
 (project default)	(プロジェクトの既定値)
 (repairable)	(修復可能)
 (set, type to replace)	(設定済み、入力して置き換え)
-(several)	(複数)
 (standard columns)	(標準の列)
 (top level)	（最上位）
 (whole project)	(プロジェクト全体)
@@ -268,7 +267,6 @@ Approving needs an approver; you are \"{}\".	承認できるのは承認者の�
 Arc	円弧
 Archive and version	アーカイブとバージョン
 Archive project…	プロジェクトをアーカイブ…
-Arms	側
 Arrange	配置
 Array	アレイ
 Arrow at the end	終点の矢印
@@ -1250,7 +1248,6 @@ Header row	ヘッダー行
 Heat map	ヒートマップ
 Heated to {} % of what trips it	トリップレベルの {} % まで加熱
 Heating elements, heating circuit manifolds and control boxes	発熱体、暖房ヘッダーと制御ボックス
-Height (mm)	高さ (mm)
 Height above sea level	標高
 Height above the floor	床面からの高さ
 Height above the plate	板からの高さ

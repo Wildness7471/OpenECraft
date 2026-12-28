@@ -13,7 +13,6 @@
 (project default)	(predefinito del progetto)
 (repairable)	(riparabile)
 (set, type to replace)	(impostata, digita per sostituirla)
-(several)	(diversi)
 (standard columns)	(colonne standard)
 (top level)	(livello superiore)
 (whole project)	(intero progetto)
@@ -276,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Solo un approvatore può approvare;
 Arc	Arco
 Archive and version	Archivio e versione
 Archive project…	Archivia progetto…
-Arms	Bracci
 Arrange	Disponi
 Array	Campo
 Arrow at the end	Freccia alla fine
@@ -1283,7 +1281,6 @@ Header row	Riga di intestazione
 Heat map	Mappa termica
 Heated to {} % of what trips it	Riscaldato al {} % della soglia di intervento
 Heating elements, heating circuit manifolds and control boxes	Elementi riscaldanti, collettori di riscaldamento e scatole di regolazione
-Height (mm)	Altezza (mm)
 Height above sea level	Quota sul livello del mare
 Height above the floor	Altezza dal pavimento
 Height above the plate	Altezza sopra la piastra

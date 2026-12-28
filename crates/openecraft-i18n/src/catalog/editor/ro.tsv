@@ -13,7 +13,6 @@
 (project default)	(implicit proiect)
 (repairable)	(reparabil)
 (set, type to replace)	(setată, tastați pentru a înlocui)
-(several)	(diverse)
 (standard columns)	(coloane standard)
 (top level)	(nivelul superior)
 (whole project)	(tot proiectul)
@@ -276,7 +275,6 @@ Approving needs an approver; you are \"{}\".	Doar un avizator poate aviza; sunte
 Arc	Arc
 Archive and version	Arhivă și versiune
 Archive project…	Arhivare proiect…
-Arms	Brațe
 Arrange	Aranjare
 Array	Câmp
 Arrow at the end	Săgeată la sfârșit
@@ -1283,7 +1281,6 @@ Header row	Rând de antet
 Heat map	Hartă termică
 Heated to {} % of what trips it	Încălzit la {} % din pragul de declanșare
 Heating elements, heating circuit manifolds and control boxes	Elemente de încălzire, distribuitoare de încălzire și cutii de reglare
-Height (mm)	Înălțime (mm)
 Height above sea level	Altitudine
 Height above the floor	Înălțime deasupra podelei
 Height above the plate	Înălțime deasupra plăcii
