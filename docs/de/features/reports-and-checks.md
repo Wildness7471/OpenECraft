@@ -375,6 +375,9 @@ Einstellungen ist sie wieder offen, sobald sie etwas anderes sagt (ein Gerät od
 umbenannt, ein Wert geändert), und ihr Tooltip sagt, wie sie lautete.
 Die Registerkarte filtert nach Stufe, Seite und Text und exportiert die
 Meldungen als CSV.
+Der Hinweistext einer Meldung sagt, was sie bedeutet und wie man sie behebt. Wo nur eine Behebung richtig ist, bietet
+ihr Menü sie als Schnellkorrektur an, und *Alle … dieser Art beheben* führt die aller offenen Meldungen dieser Art im
+Projekt als einen Rückgängig-Schritt aus; die übrigen Meldungen sagen, warum sie keine Schnellkorrektur haben.
 Die Einstellungen werden mit dem Projekt gespeichert; die abgeschalteten Prüfungen und die
 geänderten
 Stufen werden als **Prüfschema**-Datei (JSON) zwischen Projekten ausgetauscht. Ein Prüfschema

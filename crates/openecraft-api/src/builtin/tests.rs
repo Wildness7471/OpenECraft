@@ -907,12 +907,20 @@ fn every_message_found_has_an_explanation_of_its_kind_or_its_check() {
     for (code, i) in &kinds {
         assert!(p.explanation(i).is_some(), "{code} of {}: {}", i.check, i.message());
     }
+    // Each kind has a quick fix or says why it has none.
+    let reasons: std::collections::BTreeMap<&str, String> = p.checks().filter_map(|c| Some((c.name.as_str(), crate::params::text(c.unfixed.as_ref()?).to_string()))).collect();
+    let silent: Vec<&str> = p.checks().map(|c| c.name.as_str()).filter(|c| !reasons.contains_key(c)).collect();
+    assert!(silent.is_empty(), "checks without a reason: {silent:?}");
+    for (code, i) in &kinds {
+        let says = p.explanation(i).unwrap().ends_with(&reasons[i.check.as_str()]);
+        assert_eq!(says, i.fix.is_none(), "{code} of {}: {}", i.check, i.message());
+    }
     // A kind has its own text, another message of the check that of the check.
     let general = |check: &str| p.checks().find(|c| c.name == check).and_then(|c| c.explanation.clone()).unwrap();
     let twice = kinds.values().find(|i| i.check == "devices" && i.message().contains("main function placed")).unwrap();
-    assert_ne!(p.explanation(twice).unwrap(), general("devices"));
+    assert!(!p.explanation(twice).unwrap().starts_with(general("devices").as_ref()));
     let plain = Issue { text: openecraft_core::issue::IssueText::Plain("Anything".into()), ..twice.clone() };
-    assert_eq!(p.explanation(&plain).unwrap(), general("devices"));
+    assert!(p.explanation(&plain).unwrap().starts_with(general("devices").as_ref()));
 }
 
 /// Projects with a message each quick fix of the built-in checks removes: what the case is, the check and the project.

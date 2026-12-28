@@ -212,6 +212,8 @@ pub struct Check {
     /// The explanations of single kinds of its messages, for a check that finds several; [`Check::explanation`] is
     /// the one of the others.
     pub kinds: Kinds,
+    /// Why its messages have no quick fix, shown with the explanation of a message without one.
+    pub unfixed: Option<Text>,
     /// The trade of the check (F15.2): `electrical`, `fluid`, `installation`, `process`, …; empty: every trade. A
     /// check scheme that keeps other trades only ([`CheckScheme::trades`](crate::model::checks::CheckScheme::trades))
     /// does not run it.
@@ -382,7 +384,7 @@ impl Check {
             run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
             scope: Scope::Global,
             pages: None,
-            explanation: None, kinds: &[],
+            explanation: None, kinds: &[], unfixed: None,
             trade: String::new(),
             stored: false,
             stored_while: None,
@@ -400,7 +402,7 @@ impl Check {
             run: Arc::new(move |prj, an| whole(&Reader::plain(prj, an))),
             scope: Scope::Global,
             pages: None,
-            explanation: None, kinds: &[],
+            explanation: None, kinds: &[], unfixed: None,
             trade: String::new(),
             stored: false,
             stored_while: None,
@@ -426,6 +428,12 @@ impl Check {
     /// Gives kinds of its messages explanations of their own ([`Check::kinds`]).
     pub fn explain_kinds(mut self, kinds: Kinds) -> Check {
         self.kinds = kinds;
+        self
+    }
+
+    /// Says why messages of the check have no quick fix ([`Check::unfixed`]).
+    pub fn without_fix(mut self, reason: impl Into<Text>) -> Check {
+        self.unfixed = Some(reason.into());
         self
     }
 
@@ -960,7 +968,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, kinds: &[], trade: String::new(), stored: false, stored_while: None });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None, explanation: None, kinds: &[], unfixed: None, trade: String::new(), stored: false, stored_while: None });
         self
     }
 
@@ -968,6 +976,14 @@ impl Registry {
     pub fn explain(&mut self, text: impl Into<Text>) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
             c.explanation = Some(text.into());
+        }
+        self
+    }
+
+    /// Says why messages of the check added last have no quick fix ([`Check::unfixed`]).
+    pub fn without_fix(&mut self, reason: impl Into<Text>) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.unfixed = Some(reason.into());
         }
         self
     }

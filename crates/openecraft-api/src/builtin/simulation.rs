@@ -90,7 +90,7 @@ fn report(reg: &mut Registry, models: &Models, name: &str, title: &'static str, 
 fn check(reg: &mut Registry, models: &Models, name: &str, title: &'static str, issues: fn(&Project, &Netlist, &[Model]) -> Vec<Issue>, explanation: &'static str) {
     use openecraft_core::report_queries::Area;
     let (m, stamp) = (models.clone(), models.clone());
-    let mut check = Check::reading(name, title, &[Area::Pages, Area::Rest, Area::Netlist], move |rd| Ok(issues(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m)))).comparing(move |_| models_stamp(&stamp)).explained(explanation);
+    let mut check = Check::reading(name, title, &[Area::Pages, Area::Rest, Area::Netlist], move |rd| Ok(issues(&rd.view(&[Area::Pages, Area::Rest]), rd.netlist(), &current(&m)))).comparing(move |_| models_stamp(&stamp)).explained(explanation).without_fix(openecraft_analysis::checks::unfixed::DESIGN);
     let m = models.clone();
     check.run = Arc::new(move |prj, an| Ok(issues(prj, &an.netlist, &current(&m))));
     let m = models.clone();

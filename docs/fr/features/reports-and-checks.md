@@ -355,6 +355,9 @@ nouveau les messages acceptés quand leur texte change* dans les réglages, il r
 dès qu'il dit autre chose (un appareil ou une broche renommé, une valeur modifiée), et son
 infobulle indique ce qu'il disait. L'onglet
 filtre par niveau, page et texte et exporte les messages en CSV.
+L'infobulle d'un message dit ce qu'il signifie et comment le corriger. Là où une seule correction est juste, son menu la
+propose comme correction rapide, et *Corriger les … de ce type* exécute celles de tous les messages ouverts de ce type
+dans le projet en une seule étape d'annulation ; les autres messages disent pourquoi ils n'en ont pas.
 Les réglages sont enregistrés avec le projet ; les vérifications désactivées et les
 niveaux modifiés s'échangent sous forme de fichier de **schéma de vérification** (JSON)
 entre projets. Un schéma de vérification est un élément de bibliothèque du projet : pour chaque

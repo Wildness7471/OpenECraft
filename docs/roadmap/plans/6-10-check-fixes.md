@@ -22,7 +22,9 @@ whose repair is a choice of the engineer (which of two devices keeps a tag) says
   unused one of two part numbers that differ in case (`delete_project_part`), a page name used twice (`renumber_page`),
   the direction of the first and last interruption point (`set_properties`), missing required accessories
   (`add_accessories`) and old wiring and mounting marks. A message whose repair would lose data of the user, needs a
-  choice or is on a released page has none.
+  choice or is on a released page has none; its explanation ends with the reason (`Check::unfixed`,
+  `checks/unfixed.rs`, PR 5). *Fix all of this kind* in the Messages pane (`Step::FixAll`) runs the quick fixes of a kind as
+  one step; scripts and AI agents give the `fix` commands the tool `check` answers to the tool `batch`.
 - Explanations: PR 1 (#1285) added the extension point, PR 2 a text for every built-in check, PR 3 one for
   each kind of message of the checks with several kinds (`Check::kinds`, `crates/openecraft-analysis/src/checks/kinds.rs`,
   by the English template of the message; `Check::explanation_of` finds the text). A check has a name and a title (`openecraft_core::ext::Check`); a message has a code
@@ -38,7 +40,7 @@ whose repair is a choice of the engineer (which of two devices keeps a tag) says
 | 2 (done) | **Every built-in check explained** (four languages), `UNEXPLAINED` empty and removed | The test requires an explanation, with a "Fix:" sentence, of every built-in check |
 | 3 (done) | **Explanations per message kind**: `Check` gains explanations keyed by message template (so by code), the check's explanation is the fallback; the checks with several kinds of messages (`devices`, `wires`, `potentials`, `readability`, …) explain each | Every message code of the built-in checks found on the examples and test projects resolves to an explanation of its own or of its check, in a test |
 | 4 (done) | **Proposed fixes, first batch**: quick fixes for messages with one unambiguous repair (open wire ends, orphan definition points, unused property arrangements, interruption point directions, duplicate page names, part numbers that differ in case), each a command with a context body | A test runs every quick fix of the built-in checks through `Plugins`: the message is gone after it, one undo brings it back |
-| 5 | **Fix coverage**: every message kind has a fix or a reason in its explanation why it has none; the Messages pane offers "Fix all of this kind" for one code (one undo step) | The coverage test lists no message kind without fix or reason, and fixing all of a kind is one undo step |
+| 5 (done) | **Fix coverage**: every message kind has a fix or a reason in its explanation why it has none; the Messages pane offers "Fix all of this kind" for one code (one undo step) | The coverage test lists no message kind without fix or reason, and fixing all of a kind is one undo step |
 
 Out of scope: fixes in the areas of the other computer (terminal strips, plugs, jumpers, revisions, compound devices);
 their checks get explanations only.

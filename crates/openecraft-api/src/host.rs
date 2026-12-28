@@ -663,9 +663,14 @@ impl Plugins {
     }
 
     /// The explanation of an issue in the current language: that of its kind of message, else that of the
-    /// check that found it (roadmap 6.10).
+    /// check that found it, with the reason why it has no quick fix when it has none (roadmap 6.10).
     pub fn explanation(&self, issue: &Issue) -> Option<String> {
-        self.checks().find(|c| c.name == issue.check)?.explanation_of(issue).map(|t| params::text(&t).to_string())
+        let check = self.checks().find(|c| c.name == issue.check)?;
+        let explanation = check.explanation_of(issue).map(|t| params::text(&t).to_string())?;
+        Some(match check.unfixed.as_ref().filter(|_| issue.fix.is_none()) {
+            Some(reason) => format!("{explanation}\n\n{}", params::text(reason)),
+            None => explanation,
+        })
     }
 
     pub fn reports(&self) -> impl Iterator<Item = &Report> {

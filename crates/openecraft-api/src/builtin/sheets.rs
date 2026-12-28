@@ -7,6 +7,7 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_dxf::dxf_import::title_block;
+use openecraft_analysis::checks::unfixed;
 use openecraft_core::forms::{self, Form};
 use openecraft_core::frame::{self, ColumnNumbering, Labels, Paper, PlotFrame};
 use openecraft_core::issue::{Issue, Severity};
@@ -31,7 +32,7 @@ impl Plugin for Sheets {
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         reg.check("title_blocks", tr_const!("Title blocks and plot frames"), |prj, _| Ok(title_block_issues(prj)))
             .check_reads(TITLE_BLOCK_READS, |rd| Ok(title_block_issues(&rd.view(TITLE_BLOCK_READS))))
-            .explain(tr_const!("A title block is higher than the space its plot frame keeps for it, so its lower rows lie over the drawing area. Fix: make the title block lower, or give the plot frame more height for it."));
+            .explain(tr_const!("A title block is higher than the space its plot frame keeps for it, so its lower rows lie over the drawing area. Fix: make the title block lower, or give the plot frame more height for it.")).without_fix(unfixed::of("title_blocks"));
         add_ctx_commands(reg, CTX_COMMANDS)
     }
 }

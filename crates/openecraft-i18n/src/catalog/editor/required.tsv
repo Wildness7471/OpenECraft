@@ -1698,6 +1698,7 @@ Fitted	Angebracht	Montée	Montada
 Fitted into the rectangle keeping its aspect ratio (PNG, JPEG)	In das Rechteck eingepasst, Seitenverhältnis bleibt erhalten (PNG, JPEG)	Ajustée au rectangle en conservant ses proportions (PNG, JPEG)	Ajustada al rectángulo manteniendo su relación de aspecto (PNG, JPEG)
 Fitted to the text	An den Text angepasst	Ajustée au texte	Ajustado al texto
 Fitting the terminal ({} mm)	Passend zur Klemme ({} mm)	Adapté à la borne ({} mm)	Adecuada para la borna ({} mm)
+Fix all {} of this kind	Alle {} dieser Art beheben	Corriger les {} de ce type	Corregir los {} de este tipo
 Fixed page output from another project	Feste Seite aus einem anderen Projekt	Page figée issue d'un autre projet	Página fija de otro proyecto
 Fixing	Befestigung	Fixation	Fijación
 Float	Abdocken	Détacher	Desacoplar
@@ -4796,6 +4797,7 @@ The project's own title blocks and report schemes	Die eigenen Schriftfelder und 
 The properties of the open project; changing them locks the project data	Die Eigenschaften des geöffneten Projekts; eine Änderung sperrt die Projektdaten	Les propriétés du projet ouvert ; les modifier verrouille les données du projet	Las propiedades del proyecto abierto; cambiarlas bloquea los datos del proyecto
 The properties of the selection in a window beside the page	Die Eigenschaften der Auswahl in einem Fenster neben der Seite	Les propriétés de la sélection dans une fenêtre à côté de la page	Las propiedades de la selección en una ventana junto a la página
 The properties were changed on the project server meanwhile. Reload shows them; your entries are replaced.	Die Eigenschaften wurden inzwischen auf dem Projektserver geändert. Neu laden zeigt sie; Ihre Eingaben werden ersetzt.	Les propriétés ont été modifiées entre-temps sur le serveur de projets. Recharger les affiche ; vos saisies sont remplacées.	Las propiedades se han cambiado entretanto en el servidor de proyectos. Recargar las muestra; sus entradas se reemplazan.
+The quick fixes of all open messages of this kind in the project: one undo step	Die Schnellkorrekturen aller offenen Meldungen dieser Art im Projekt: ein Rückgängig-Schritt	Les corrections rapides de tous les messages ouverts de ce type dans le projet : une étape d'annulation	Las correcciones rápidas de todos los mensajes abiertos de este tipo en el proyecto: un paso de deshacer
 The rail or mounting base; its accessories are the hooks, clamps and ballast	Die Schiene oder Unterkonstruktion; ihr Zubehör sind Haken, Klemmen und Ballast	Le rail ou le support ; ses accessoires sont les crochets, les brides et le lest	El perfil o soporte; sus accesorios son los ganchos, las grapas y el lastre
 The recalculation keeps frozen routes as long as they are still possible	Die Neuberechnung behält eingefrorene Verlegungen bei, solange sie möglich sind	Le recalcul conserve les tracés figés tant qu'ils restent possibles	El recálculo mantiene los recorridos congelados mientras sigan siendo posibles
 The recovery copy of the last session could not be opened; it is kept until the open project changes.	Die Wiederherstellungskopie der letzten Sitzung konnte nicht geöffnet werden; sie bleibt erhalten, bis sich das geöffnete Projekt ändert.	La copie de récupération de la dernière session n'a pas pu être ouverte ; elle est conservée jusqu'à ce que le projet ouvert change.	No se pudo abrir la copia de recuperación de la última sesión; se conserva hasta que cambie el proyecto abierto.
@@ -5745,6 +5747,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} of {} entries shown: search to narrow the list	{} von {} Einträgen angezeigt: suchen, um die Liste einzugrenzen	{} entrées sur {} affichées : recherchez pour réduire la liste	{} de {} entradas mostradas: busque para acotar la lista
 {} of {} items	{} von {} Teilen	{} sur {} éléments	{} de {} elementos
 {} of {} items chosen	{} von {} Elementen gewählt	{} éléments choisis sur {}	{} de {} elementos elegidos
+{} of {} messages could not be fixed: {}	{} von {} Meldungen konnten nicht behoben werden: {}	{} messages sur {} n'ont pas pu être corrigés : {}	No se pudieron corregir {} de {} mensajes: {}
 {} of {} pages locked	{} von {} Seiten gesperrt	{} pages sur {} verrouillées	{} de {} páginas bloqueadas
 {} of {} parts · double-click: place	{} von {} Artikeln · Doppelklick: platzieren	{} sur {} articles · double-clic : placer	{} de {} artículos · doble clic: colocar
 {} of {} pins used	{} von {} Stiften belegt	{} broches utilisées sur {}	{} de {} pines usados
