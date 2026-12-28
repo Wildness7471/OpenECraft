@@ -457,6 +457,8 @@ Check ({} errors)	Ellenőrzés ({} hiba)
 Check again	Újraellenőrzés
 Check all	Összes bejelölése
 Check cancelled: the results shown are those of an earlier state	Ellenőrzés megszakítva: a megjelenített eredmények egy korábbi állapotra vonatkoznak
+Check findings that this project does not have: {}	Ellenőrzési üzenetek, amelyek ebben a projektben nincsenek: {}
+Check findings: {}	Ellenőrzési üzenetek: {}
 Check for updates	Frissítések keresése
 Check in project as new version of {}	Projekt beadása {} új verziójaként
 Check in to Vault	Bejelentkeztetés a Vaultba
@@ -470,6 +472,7 @@ Check settings: checks, message levels, accepted messages	Ellenőrzési beállí
 Check settings…	Ellenőrzési beállítások…
 Check the entire project	A teljes projekt ellenőrzése
 Check the project as it is now	A projekt ellenőrzése a jelenlegi állapotában
+Check the project of the file	A fájl projektjének ellenőrzése
 Check the selection	A kijelölés ellenőrzése
 Check this page	Ennek az oldalnak az ellenőrzése
 Checked in {} as version {}	{} beadva {} verzióként
@@ -478,6 +481,7 @@ Checklist	Ellenőrzőlista
 Checklist with the mounting state	Ellenőrzőlista a szerelési állapottal
 Checklist with the wiring state	Ellenőrzőlista a huzalozás állapotával
 Checks switched off and message levels as a file for other projects	Kikapcsolt ellenőrzések és üzenetszintek fájlként más projektek számára
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Ellenőrzi a fájlban lévő projekt adatait, és felsorolja azokat az ellenőrzési üzeneteit, amelyek ebben a projektben nincsenek, valamint a megsértett tervezési szabályokat. Egyik projekt sem változik.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Ellenőrzi a projektadatokat (azonosítók, hivatkozások, készülékadatok, opciók, alprojektek) a mérnöki ellenőrzésekkel együtt.
 Choices	Választható értékek
 Choices (separated by commas)	Választható értékek (vesszővel elválasztva)
@@ -749,6 +753,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importálva {}. oldal
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importálva {}. oldalként: {} rajzelem, {} szöveg (nem importált: {})
 Dash-dot	Pontvonalas
 Dashed	Szaggatott
+Data of the project: {}	A projekt adatai: {}
 Day	Nap
 Daylight	Nappali fény
 Daylight at the moment	Nappali fény az időpontban
@@ -3095,6 +3100,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	A böngésző fájlrendszere nem használható
 The change request is gone	A módosítási kérelem már nincs meg
 The changes are written in English.	A változások angolul vannak leírva.
+The check failed: {}	Az ellenőrzés nem sikerült: {}
+The check found errors in the project of the file	Az ellenőrzés hibákat talált a fájl projektjében
+The check found no errors in the project of the file	Az ellenőrzés nem talált hibát a fájl projektjében
+The check found no new errors in the project of the file	Az ellenőrzés nem talált új hibát a fájl projektjében
 The check warns about cable ducts filled above this level	Az ellenőrzés figyelmeztet az e szint fölött telített kábelcsatornákra
 The checkpoints changed meanwhile	Az ellenőrzőpontok időközben megváltoztak
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Az ellenőrzések betartják az osztályok közötti távolságokat, és az Elrendezési ellenőrzésekben beállítottak szerint engedik az osztályok átfedését
@@ -3329,6 +3338,7 @@ The text has an error: correct it on the Text tab to edit its elements.	A szöve
 The time on the clocks of the place: drag it through the day	A hely óráin mért idő: húzza végig a napon
 The timing diagram follows this value now	Az idődiagram mostantól ezt az értéket követi
 The title block comes from the standard {}: copy it to change it	A szövegmező a(z) {} szabványból származik: a módosításhoz másolja le
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	A két projektnek nincs közös azonosítója, ezért az ellenőrzési üzenetek nincsenek összehasonlítva: a fájl projektjének összes üzenete látható
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	A lámpatestek egységes káprázási értéke (UGR) azon az ülésen, ahol a legjobban kápráztatnak
 The unified glare rating (UGR) of the luminaires the observer sees, as new	A megfigyelő által látott lámpatestek egységes káprázási értéke (UGR), újállapotban
 The update failed	A frissítés nem sikerült
@@ -3363,6 +3373,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Ez az oldal szimulált állapotban (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Ez a bővítmény nem indul el, amíg Ön nem engedélyezi. Amit magáról állít, nem bizonyított.
 This project folder looks like a copy of {}. Give it a new project ID?	Ez a projektmappa a következő másolatának tűnik: {}. Kapjon új projektazonosítót?
+This project has changed since the check	Ez a projekt az ellenőrzés óta megváltozott
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Ez a projekt a(z) {} alprojekt, szülőprojekt: {} (kiemelve: {}). Mentse, és a munka végeztével illessze be a főprojektbe.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Ez a projekt azelőtt készült, hogy a szövegméretek a nagybetűk magasságai lettek volna (ISO 3098): szövegei most kb. 11 %-kal nagyobban nyomtatódnak. Mi legyen a szövegméreteivel?
 This value is no longer followed	Ennek az értéknek a követése megszűnt
@@ -3502,6 +3513,7 @@ View back	Előző nézet
 View buttons	Nézetgombok
 View forward	Következő nézet
 View {}	{}. nézet
+Violated planning rules: {}	Megsértett tervezési szabályok: {}
 Visible	Látható
 Voltage (line to line)	Feszültség (vonali)
 Voltage at maximum power	Feszültség maximális teljesítménynél

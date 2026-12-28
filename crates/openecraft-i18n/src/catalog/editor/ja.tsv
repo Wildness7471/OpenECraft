@@ -444,6 +444,8 @@ Check ({} errors)	チェック ({} 件のエラー)
 Check again	再チェック
 Check all	すべて選択
 Check cancelled: the results shown are those of an earlier state	チェックを取り消しました：表示中の結果は以前の状態のものです
+Check findings that this project does not have: {}	このプロジェクトにないチェック結果: {}
+Check findings: {}	チェック結果: {}
 Check for updates	更新を確認
 Check in project as new version of {}	プロジェクトを {} の新しいバージョンとしてチェックイン
 Check in to Vault	Vault にチェックイン
@@ -457,6 +459,7 @@ Check settings: checks, message levels, accepted messages	チェックの設定:
 Check settings…	チェックの設定…
 Check the entire project	プロジェクト全体をチェック
 Check the project as it is now	現在の状態でプロジェクトをチェック
+Check the project of the file	ファイルのプロジェクトをチェック
 Check the selection	選択をチェック
 Check this page	このページをチェック
 Checked in {} as version {}	{} をバージョン {} としてチェックインしました
@@ -465,6 +468,7 @@ Checklist	チェックリスト
 Checklist with the mounting state	取付状況付きのチェックリスト
 Checklist with the wiring state	配線状態付きのチェックリスト
 Checks switched off and message levels as a file for other projects	オフにしたチェックとメッセージレベルを他のプロジェクト用のファイルとして保存
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	ファイル内のプロジェクトのデータをチェックし、このプロジェクトにないチェック結果と、違反している設計ルールを一覧表示します。どちらのプロジェクトも変更されません。
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	プロジェクトデータ (ID、参照、デバイスデータ、オプション、サブプロジェクト) をエンジニアリングチェックとともにチェックします。
 Choices	選択肢
 Choices (separated by commas)	選択肢 (カンマ区切り)
@@ -728,6 +732,7 @@ DXF import failed: {}	DXF のインポートに失敗しました: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個 (インポートされなかったもの: {})
 Dashed	破線
+Data of the project: {}	プロジェクトのデータ: {}
 Day	日
 Daylight	昼光
 Daylight at the moment	その時刻の昼光
@@ -2991,6 +2996,10 @@ The browser keeps no settings file: the environment keeps the program default.	�
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	ブラウザーは設定ファイルを保持しません: 名前と最近のプロジェクトはプログラムの既定値のままです。元に戻す回数はプロジェクトまたはプログラムの既定値から取られます。
 The change request is gone	変更依頼はもうありません
 The changes are written in English.	変更内容は英語で書かれています。
+The check failed: {}	チェックに失敗しました: {}
+The check found errors in the project of the file	ファイルのプロジェクトにエラーが見つかりました
+The check found no errors in the project of the file	ファイルのプロジェクトにエラーは見つかりませんでした
+The check found no new errors in the project of the file	ファイルのプロジェクトに新しいエラーは見つかりませんでした
 The check warns about cable ducts filled above this level	この充填率を超えた配線ダクトについてチェックで警告します
 The checkpoints changed meanwhile	その間にチェックポイントが変更されました
 The checks keep the distances between classes and let classes overlap as set in Layout checks	チェックでは、レイアウトチェックの設定に従ってクラス間の距離を確保し、クラスの重なりを許可します
@@ -3215,6 +3224,7 @@ The text has an error: correct it on the Text tab to edit its elements.	テキ�
 The time on the clocks of the place: drag it through the day	その場所の時計の時刻: 1日の中でドラッグして動かします
 The timing diagram follows this value now	タイムチャートでこの値の追跡を開始しました
 The title block comes from the standard {}: copy it to change it	表題欄は規格 {} からのものです: 変更するにはコピーしてください
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	2つのプロジェクトに共通のIDがないため、チェック結果は比較されません。ファイルのプロジェクトの結果をすべて表示します
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	照明器具が最もまぶしい席での統一グレア評価(UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	観測者に見える照明器具の統一グレア評価(UGR)、新規として
 The update failed	更新に失敗しました
@@ -3249,6 +3259,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	シミュレーション状態のこのページ (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	このプラグインは、許可するまで起動しません。プラグイン自身の説明は証明されていません。
 This project folder looks like a copy of {}. Give it a new project ID?	このプロジェクトフォルダーは {} のコピーのようです。新しいプロジェクト ID を付けますか？
+This project has changed since the check	このプロジェクトはチェック後に変更されました
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	このプロジェクトは {1} のサブプロジェクト {0} です ({2} に切り出し)。作業が完了したら保存して、メインプロジェクトに挿入してください。
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	このプロジェクトは、テキストサイズが大文字の高さ (ISO 3098) になる前に作成されました。そのテキストは現在、約 11 % 大きく印刷されます。テキストサイズをどうしますか？
 This value is no longer followed	この値は追跡されなくなりました
@@ -3386,6 +3397,7 @@ View back	前のビュー
 View buttons	表示ボタン
 View forward	次のビュー
 View {}	ビュー {}
+Violated planning rules: {}	違反している設計ルール: {}
 Visible	表示
 Voltage (line to line)	電圧 (線間)
 Voltage at maximum power	最大出力時の電圧

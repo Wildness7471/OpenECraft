@@ -456,6 +456,8 @@ Check ({} errors)	Controle ({} fouten)
 Check again	Opnieuw controleren
 Check all	Alles aanvinken
 Check cancelled: the results shown are those of an earlier state	Controle geannuleerd: de getoonde resultaten zijn die van een eerdere toestand
+Check findings that this project does not have: {}	Controlemeldingen die dit project niet heeft: {}
+Check findings: {}	Controlemeldingen: {}
 Check for updates	Controleren op updates
 Check in project as new version of {}	Project inchecken als nieuwe versie van {}
 Check in to Vault	Inchecken in Vault
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Controle-instellingen:
 Check settings…	Controle-instellingen…
 Check the entire project	Het hele project controleren
 Check the project as it is now	Het project in de huidige toestand controleren
+Check the project of the file	Project van het bestand controleren
 Check the selection	De selectie controleren
 Check this page	Deze pagina controleren
 Checked in {} as version {}	{} ingecheckt als versie {}
@@ -477,6 +480,7 @@ Checklist	Checklist
 Checklist with the mounting state	Checklist met de montagestatus
 Checklist with the wiring state	Checklist met de bedradingsstatus
 Checks switched off and message levels as a file for other projects	Uitgeschakelde controles en meldingsniveaus als bestand voor andere projecten
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Controleert de gegevens van het project in het bestand en toont de controlemeldingen die dit project niet heeft en de ontwerpregels die het overtreedt. Geen van beide projecten wordt gewijzigd.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Controleert de projectgegevens (ID's, verwijzingen, apparaatgegevens, opties, deelprojecten) samen met de engineeringcontroles.
 Choices	Keuzes
 Choices (separated by commas)	Keuzes (gescheiden door komma's)
@@ -748,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF geïmporteerd als pag
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
 Dash-dot	Streep-punt
 Dashed	Gestreept
+Data of the project: {}	Gegevens van het project: {}
 Day	Dag
 Daylight	Daglicht
 Daylight at the moment	Daglicht op het moment
@@ -3089,6 +3094,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Het bestandssysteem van de browser kan niet worden gebruikt
 The change request is gone	Het wijzigingsverzoek bestaat niet meer
 The changes are written in English.	De wijzigingen zijn in het Engels geschreven.
+The check failed: {}	De controle is mislukt: {}
+The check found errors in the project of the file	De controle vond fouten in het project van het bestand
+The check found no errors in the project of the file	De controle vond geen fouten in het project van het bestand
+The check found no new errors in the project of the file	De controle vond geen nieuwe fouten in het project van het bestand
 The check warns about cable ducts filled above this level	De controle waarschuwt voor kabelgoten die boven deze waarde gevuld zijn
 The checkpoints changed meanwhile	De controlepunten zijn intussen gewijzigd
 The checks keep the distances between classes and let classes overlap as set in Layout checks	De controles houden de afstanden tussen klassen aan en laten klassen overlappen zoals ingesteld in Lay-outcontroles
@@ -3324,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	De tekst
 The time on the clocks of the place: drag it through the day	De tijd op de klokken van de plaats: sleep hem door de dag
 The timing diagram follows this value now	Het tijddiagram volgt nu deze waarde
 The title block comes from the standard {}: copy it to change it	Het titelblok komt uit norm {}: kopieer het om het te wijzigen
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	De twee projecten hebben geen gemeenschappelijke ID's, dus de controlemeldingen worden niet vergeleken: alle meldingen van het project van het bestand worden getoond
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	De verenigde verblindingswaarde (UGR) van de armaturen op de zitplaats waar ze het meest verblinden
 The unified glare rating (UGR) of the luminaires the observer sees, as new	De verenigde verblindingswaarde (UGR) van de armaturen die de waarnemer ziet, zoals nieuw
 The update failed	De update is mislukt
@@ -3358,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Deze pagina in de gesimuleerde toestand (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Deze plugin wordt niet gestart voordat u het toestaat. Wat hij over zichzelf zegt, is niet bewezen.
 This project folder looks like a copy of {}. Give it a new project ID?	Deze projectmap lijkt een kopie van {}. Een nieuwe project-ID geven?
+This project has changed since the check	Dit project is sinds de controle gewijzigd
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Dit project is deelproject {} van {} (afgesplitst {}). Sla het op en voeg het in het hoofdproject in wanneer het werk klaar is.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Dit project is gemaakt voordat tekstgrootten hoogten van de hoofdletters waren (ISO 3098): de teksten worden nu ongeveer 11 % groter afgedrukt. Wat gebeurt er met de tekstgrootten?
 This value is no longer followed	Deze waarde wordt niet meer gevolgd
@@ -3497,6 +3508,7 @@ View back	Vorige weergave
 View buttons	Weergaveknoppen
 View forward	Volgende weergave
 View {}	Aanzicht {}
+Violated planning rules: {}	Overtreden ontwerpregels: {}
 Visible	Zichtbaar
 Voltage (line to line)	Spanning (fase-fase)
 Voltage at maximum power	Spanning bij maximaal vermogen

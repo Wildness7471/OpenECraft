@@ -456,6 +456,8 @@ Check ({} errors)	Проверка (ошибок: {})
 Check again	Проверить снова
 Check all	Отметить все
 Check cancelled: the results shown are those of an earlier state	Проверка отменена: показаны результаты для более раннего состояния
+Check findings that this project does not have: {}	Сообщения проверок, которых нет в этом проекте: {}
+Check findings: {}	Сообщения проверок: {}
 Check for updates	Проверить обновления
 Check in project as new version of {}	Вернуть проект как новую версию {}
 Check in to Vault	Поместить в Vault
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Настройки п�
 Check settings…	Настройки проверки…
 Check the entire project	Проверить весь проект
 Check the project as it is now	Проверить проект в текущем состоянии
+Check the project of the file	Проверить проект из файла
 Check the selection	Проверить выделение
 Check this page	Проверить этот лист
 Checked in {} as version {}	{} возвращён как версия {}
@@ -477,6 +480,7 @@ Checklist	Контрольный список
 Checklist with the mounting state	Контрольный список с состоянием монтажа
 Checklist with the wiring state	Контрольный список с состоянием монтажа
 Checks switched off and message levels as a file for other projects	Отключённые проверки и уровни сообщений в виде файла для других проектов
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Проверяет данные проекта в файле и показывает его сообщения проверок, которых нет в этом проекте, и нарушенные правила проектирования. Ни один из проектов не изменяется.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Проверяет данные проекта (идентификаторы, ссылки, данные устройств, опции, подпроекты) вместе с инженерными проверками.
 Choices	Варианты выбора
 Choices (separated by commas)	Варианты выбора (через запятую)
@@ -747,6 +751,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF импортиров�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {} (не импортировано: {})
 Dash-dot	Штрихпунктирная
 Dashed	Штриховая
+Data of the project: {}	Данные проекта: {}
 Day	День
 Daylight	Дневной свет
 Daylight at the moment	Дневной свет в момент времени
@@ -3088,6 +3093,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Файловую систему браузера нельзя использовать
 The change request is gone	Запроса на изменение больше нет
 The changes are written in English.	Изменения описаны на английском языке.
+The check failed: {}	Проверка не удалась: {}
+The check found errors in the project of the file	Проверка нашла ошибки в проекте из файла
+The check found no errors in the project of the file	Проверка не нашла ошибок в проекте из файла
+The check found no new errors in the project of the file	Проверка не нашла новых ошибок в проекте из файла
 The check warns about cable ducts filled above this level	Проверка предупреждает о кабельных каналах, заполненных сверх этого уровня
 The checkpoints changed meanwhile	Контрольные точки тем временем изменились
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Проверки соблюдают расстояния между классами и допускают перекрытие классов, как задано в «Проверках компоновки»
@@ -3323,6 +3332,7 @@ The text has an error: correct it on the Text tab to edit its elements.	В те�
 The time on the clocks of the place: drag it through the day	Время по часам места: перетащите его по дню
 The timing diagram follows this value now	Временная диаграмма теперь отслеживает это значение
 The title block comes from the standard {}: copy it to change it	Основная надпись взята из стандарта {}: скопируйте её, чтобы изменить
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	У двух проектов нет общих ID, поэтому сообщения проверок не сравниваются: показаны все сообщения проекта из файла
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Унифицированная оценка блескости (UGR) светильников на месте, где они слепят сильнее всего
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Унифицированная оценка блескости (UGR) светильников, которые видит наблюдатель, как новая
 The update failed	Не удалось выполнить обновление
@@ -3357,6 +3367,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Этот лист с состоянием симуляции (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Этот плагин не запускается, пока вы не разрешите. То, что он сообщает о себе, не подтверждено.
 This project folder looks like a copy of {}. Give it a new project ID?	Эта папка проекта похожа на копию {}. Присвоить ей новый ID проекта?
+This project has changed since the check	Этот проект изменился после проверки
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Этот проект – подпроект {} проекта {} (вынесен {}). Сохраните его и после завершения работы вставьте в основной проект.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Этот проект создан до того, как размеры текстов стали высотами прописных букв (ISO 3098): его тексты теперь печатаются примерно на 11 % крупнее. Что сделать с размерами его текстов?
 This value is no longer followed	Это значение больше не отслеживается
@@ -3496,6 +3507,7 @@ View back	Предыдущий вид
 View buttons	Кнопки вида
 View forward	Следующий вид
 View {}	Вид {}
+Violated planning rules: {}	Нарушенные правила проектирования: {}
 Visible	Видимый
 Voltage (line to line)	Напряжение (линейное)
 Voltage at maximum power	Напряжение при максимальной мощности

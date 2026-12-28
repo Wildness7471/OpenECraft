@@ -74,7 +74,8 @@ Comparing two projects lists added, changed and removed objects by ID, and an in
    the comparison as a job with partial results (one kind after the other), cancellable ([2.5](../phase-2-object-model.md#2-5)).
    The comparison schemes in the pane (issue #1796): a choice beside pairing by ID, compared as the same kind of job, with
    the ambiguous objects listed and without taking over. An object deleted since the other state is shown with who deleted
-   it and when, once the changes are saved. Still open: the verification of an incoming project from a file.
+   it and when, once the changes are saved. The project of a file is
+   checked as an incoming one on request: the data check, the findings this project does not have and the planning rules.
 
 PR 1 meets the done-when and closes the item; PRs 2 to 4 go beyond it and become follow-ups of their own once
 2.6, 2.7 and 3.26 allow them.

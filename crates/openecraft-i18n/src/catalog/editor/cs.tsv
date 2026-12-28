@@ -456,6 +456,8 @@ Check ({} errors)	Kontrola (chyby: {})
 Check again	Zkontrolovat znovu
 Check all	Zaškrtnout vše
 Check cancelled: the results shown are those of an earlier state	Kontrola zrušena: zobrazené výsledky odpovídají dřívějšímu stavu
+Check findings that this project does not have: {}	Nálezy kontrol, které tento projekt nemá: {}
+Check findings: {}	Nálezy kontrol: {}
 Check for updates	Zkontrolovat aktualizace
 Check in project as new version of {}	Vrátit projekt se změnami jako novou verzi {}
 Check in to Vault	Vrátit do Vaultu
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Nastavení kontroly: k
 Check settings…	Nastavení kontroly…
 Check the entire project	Zkontrolovat celý projekt
 Check the project as it is now	Zkontrolovat projekt v aktuálním stavu
+Check the project of the file	Zkontrolovat projekt ze souboru
 Check the selection	Zkontrolovat výběr
 Check this page	Zkontrolovat tuto stránku
 Checked in {} as version {}	{} vráceno se změnami jako verze {}
@@ -477,6 +480,7 @@ Checklist	Kontrolní seznam
 Checklist with the mounting state	Kontrolní seznam se stavem montáže
 Checklist with the wiring state	Kontrolní seznam se stavem zapojení
 Checks switched off and message levels as a file for other projects	Vypnuté kontroly a úrovně hlášení jako soubor pro jiné projekty
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Zkontroluje data projektu v souboru a vypíše jeho nálezy kontrol, které tento projekt nemá, a pravidla projektování, která porušuje. Žádný z projektů se nezmění.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Zkontroluje data projektu (ID, odkazy, data přístrojů, volby, podprojekty) společně s inženýrskými kontrolami.
 Choices	Možnosti výběru
 Choices (separated by commas)	Možnosti výběru (oddělené čárkami)
@@ -748,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importováno jako str
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {} (neimportováno: {})
 Dash-dot	Čerchovaná
 Dashed	Čárkovaná
+Data of the project: {}	Data projektu: {}
 Day	Den
 Daylight	Denní světlo
 Daylight at the moment	Denní světlo v okamžiku
@@ -3089,6 +3094,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Souborový systém prohlížeče nelze použít
 The change request is gone	Požadavek na změnu už neexistuje
 The changes are written in English.	Změny jsou popsány anglicky.
+The check failed: {}	Kontrola se nezdařila: {}
+The check found errors in the project of the file	Kontrola našla v projektu ze souboru chyby
+The check found no errors in the project of the file	Kontrola nenašla v projektu ze souboru žádné chyby
+The check found no new errors in the project of the file	Kontrola nenašla v projektu ze souboru žádné nové chyby
 The check warns about cable ducts filled above this level	Kontrola upozorní na kabelové kanály zaplněné nad tuto mez
 The checkpoints changed meanwhile	Kontrolní body se mezitím změnily
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontroly dodržují vzdálenosti mezi třídami a nechávají třídy překrývat podle nastavení v Kontrolách rozvržení
@@ -3324,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Text obs
 The time on the clocks of the place: drag it through the day	Čas na hodinách místa: přetáhněte ho během dne
 The timing diagram follows this value now	Časový diagram nyní sleduje tuto hodnotu
 The title block comes from the standard {}: copy it to change it	Rohové razítko pochází z normy {}: pro změnu je zkopírujte
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Oba projekty nemají žádná společná ID, proto se nálezy kontrol neporovnávají: jsou vypsány všechny z projektu ze souboru
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Jednotné hodnocení oslnění (UGR) od svítidel na místě, kde oslňují nejvíce
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Jednotné hodnocení oslnění (UGR) od svítidel, která pozorovatel vidí, v novém stavu
 The update failed	Aktualizace se nezdařila
@@ -3358,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Tato stránka v simulovaném stavu (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Tento plugin se nespustí, dokud to nepovolíte. Co o sobě uvádí, není ověřeno.
 This project folder looks like a copy of {}. Give it a new project ID?	Tato složka projektu vypadá jako kopie {}. Přidělit jí nové ID projektu?
+This project has changed since the check	Tento projekt se od kontroly změnil
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Tento projekt je podprojekt {} projektu {} (vyčleněn {}). Uložte jej a po dokončení práce jej vložte do hlavního projektu.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Tento projekt vznikl dříve, než velikosti textů byly výšky velkých písmen (ISO 3098): jeho texty se nyní tisknou asi o 11 % větší. Co se má stát s velikostmi jeho textů?
 This value is no longer followed	Tato hodnota se již nesleduje
@@ -3497,6 +3508,7 @@ View back	Předchozí pohled
 View buttons	Tlačítka zobrazení
 View forward	Další pohled
 View {}	Pohled {}
+Violated planning rules: {}	Porušená pravidla projektování: {}
 Visible	Viditelná
 Voltage (line to line)	Napětí (sdružené)
 Voltage at maximum power	Napětí při maximálním výkonu

@@ -443,6 +443,8 @@ Check ({} errors)	검사(오류 {}개)
 Check again	다시 검사
 Check all	모두 선택
 Check cancelled: the results shown are those of an earlier state	검사가 취소되었습니다: 표시된 결과는 이전 상태의 것입니다
+Check findings that this project does not have: {}	이 프로젝트에 없는 검사 결과: {}
+Check findings: {}	검사 결과: {}
 Check for updates	업데이트 확인
 Check in project as new version of {}	프로젝트를 {}의 새 버전으로 체크 인
 Check in to Vault	Vault에 체크인
@@ -456,6 +458,7 @@ Check settings: checks, message levels, accepted messages	검사 설정: 검사,
 Check settings…	검사 설정…
 Check the entire project	전체 프로젝트 검사
 Check the project as it is now	현재 상태의 프로젝트 검사
+Check the project of the file	파일의 프로젝트 검사
 Check the selection	선택 항목 검사
 Check this page	이 페이지 검사
 Checked in {} as version {}	{}을(를) 버전 {}(으)로 체크 인했습니다
@@ -464,6 +467,7 @@ Checklist	체크리스트
 Checklist with the mounting state	장착 상태가 포함된 체크리스트
 Checklist with the wiring state	배선 작업 상태가 포함된 체크리스트
 Checks switched off and message levels as a file for other projects	다른 프로젝트용 파일로 저장한 꺼진 검사 및 메시지 수준
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	파일에 있는 프로젝트의 데이터를 검사하고 이 프로젝트에 없는 검사 결과와 위반한 설계 규칙을 표시합니다. 두 프로젝트 모두 변경되지 않습니다.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	프로젝트 데이터(ID, 참조, 장치 데이터, 옵션, 하위 프로젝트)를 엔지니어링 검사와 함께 검사합니다.
 Choices	선택 항목
 Choices (separated by commas)	선택 항목(쉼표로 구분)
@@ -727,6 +731,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF를 페이지 {}(으)�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF를 페이지 {}(으)로 가져옴: 도면 요소 {}개, 텍스트 {}개(가져오지 않음: {})
 Dash-dot	일점쇄선
 Dashed	파선
+Data of the project: {}	프로젝트 데이터: {}
 Day	일
 Daylight	주광
 Daylight at the moment	특정 시점의 주광
@@ -2988,6 +2993,10 @@ The browser keeps no settings file: the environment keeps the program default.	�
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	브라우저는 설정 파일을 보관하지 않습니다: 이름과 최근 프로젝트는 프로그램 기본값을 유지하고, 실행 취소 단계 수는 프로젝트 또는 프로그램 기본값에서 가져옵니다.
 The change request is gone	변경 요청이 더 이상 없습니다
 The changes are written in English.	변경 내용은 영어로 작성되어 있습니다.
+The check failed: {}	검사에 실패했습니다: {}
+The check found errors in the project of the file	파일의 프로젝트에서 오류를 찾았습니다
+The check found no errors in the project of the file	파일의 프로젝트에서 오류를 찾지 못했습니다
+The check found no new errors in the project of the file	파일의 프로젝트에서 새 오류를 찾지 못했습니다
 The check warns about cable ducts filled above this level	이 한계를 초과하여 채워진 케이블 덕트에 대해 검사가 경고합니다
 The checkpoints changed meanwhile	그동안 체크포인트가 변경되었습니다
 The checks keep the distances between classes and let classes overlap as set in Layout checks	검사는 레이아웃 검사에 설정된 대로 클래스 간 거리를 유지하고 클래스 간 겹침을 허용합니다
@@ -3212,6 +3221,7 @@ The text has an error: correct it on the Text tab to edit its elements.	텍스�
 The time on the clocks of the place: drag it through the day	그 장소 시계의 시각: 하루 동안 끌어서 이동합니다
 The timing diagram follows this value now	이제 타임 차트에서 이 값을 추적합니다
 The title block comes from the standard {}: copy it to change it	표제란은 표준 {}에서 왔습니다. 변경하려면 복사하십시오
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	두 프로젝트에 공통 ID가 없어 검사 결과를 비교하지 않습니다. 파일의 프로젝트에 있는 모든 결과를 표시합니다
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 통일 눈부심 등급(UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	관찰자가 보는 조명기구의 통일 눈부심 등급(UGR), 새로
 The update failed	업데이트에 실패했습니다
@@ -3245,6 +3255,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	시뮬레이션 상태의 이 페이지(SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	이 플러그인은 허용하기 전에는 시작되지 않습니다. 플러그인이 자신에 대해 밝힌 내용은 증명되지 않았습니다.
 This project folder looks like a copy of {}. Give it a new project ID?	이 프로젝트 폴더는 {}의 복사본으로 보입니다. 새 프로젝트 ID를 부여할까요?
+This project has changed since the check	검사 이후 이 프로젝트가 변경되었습니다
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	이 프로젝트는 {1}의 하위 프로젝트 {0}입니다({2}에 반출). 작업이 끝나면 저장한 후 주 프로젝트에 삽입하세요.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	이 프로젝트는 텍스트 크기가 대문자 높이(ISO 3098)가 되기 전에 만든 것입니다. 이제 텍스트가 약 11 % 더 크게 인쇄됩니다. 텍스트 크기 처리 방법을 선택하십시오.
 This value is no longer followed	이 값은 더 이상 추적되지 않습니다
@@ -3382,6 +3393,7 @@ View back	이전 보기
 View buttons	보기 버튼
 View forward	다음 보기
 View {}	뷰 {}
+Violated planning rules: {}	위반한 설계 규칙: {}
 Visible	표시
 Voltage (line to line)	전압(선간)
 Voltage at maximum power	최대 전력 시 전압

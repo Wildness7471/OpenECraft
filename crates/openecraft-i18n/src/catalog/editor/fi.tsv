@@ -608,6 +608,8 @@ Check ({} errors)	Tarkistus ({} virhettä)
 Check again	Tarkista uudelleen
 Check all	Valitse kaikki
 Check cancelled: the results shown are those of an earlier state	Tarkistus peruttu: näytetyt tulokset ovat aiemmasta tilasta
+Check findings that this project does not have: {}	Tarkistusilmoitukset, joita tässä projektissa ei ole: {}
+Check findings: {}	Tarkistusilmoitukset: {}
 Check for updates	Tarkista päivitykset
 Check in project as new version of {}	Kirjaa projekti sisään tiedoston {} uutena versiona
 Check in to Vault	Kirjaa sisään Vaultiin
@@ -624,6 +626,7 @@ Check settings…	Tarkistusasetukset…
 Check shown	Valitse näytetyt
 Check the entire project	Tarkista koko projekti
 Check the project as it is now	Tarkista projekti nykyisessä tilassaan
+Check the project of the file	Tarkista tiedoston projekti
 Check the selection	Tarkista valinta
 Check this page	Tarkista tämä sivu
 Checked against the supply, the incoming and outgoing circuits and the short-circuit currents at the incoming terminals (check Assembly ratings)	Tarkistettu syöttöä, tulevia ja lähteviä virtapiirejä sekä tuloriviliittimien oikosulkuvirtoja vasten (tarkistus Keskuksen nimellisarvot)
@@ -639,6 +642,7 @@ Checkpoint {} created	Tarkistuspiste {} luotu
 Checkpoints ({})	Tarkistuspisteet ({})
 Checks every part the filter shows, for deleting them together	Valitsee kaikki suodattimen näyttämät osat yhdessä poistettavaksi
 Checks switched off and message levels as a file for other projects	Käytöstä poistetut tarkistukset ja ilmoitustasot tiedostona muita projekteja varten
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Tarkistaa tiedoston projektin tiedot ja luettelee sen tarkistusilmoitukset, joita tässä projektissa ei ole, sekä suunnittelusäännöt, joita se rikkoo. Kumpikaan projekti ei muutu.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Tarkistaa projektitiedot (tunnukset, viittaukset, laitetiedot, vaihtoehdot, aliprojektit) yhdessä suunnittelutarkistusten kanssa.
 Choices	Valinnat
 Choices (separated by commas)	Valinnat (pilkuin erotettuina)
@@ -1003,6 +1007,7 @@ DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF tu
 Dash-dot	Pistekatkoviiva
 Dash-dot-dot	Viiva-piste-piste
 Dashed	Katkoviiva
+Data of the project: {}	Projektin tiedot: {}
 Date format	Päivämäärämuoto
 Day	Päivä
 Day.month.year	Päivä.kuukausi.vuosi
@@ -3958,6 +3963,10 @@ The cable changed while this dialog was open. Reopen it to rename the cable.	Kaa
 The change request is gone	Muutospyyntöä ei enää ole
 The changes are written in English.	Muutokset on kirjoitettu englanniksi.
 The changes could not be saved: {}	Muutoksia ei voitu tallentaa: {}
+The check failed: {}	Tarkistus epäonnistui: {}
+The check found errors in the project of the file	Tarkistus löysi virheitä tiedoston projektista
+The check found no errors in the project of the file	Tarkistus ei löytänyt virheitä tiedoston projektista
+The check found no new errors in the project of the file	Tarkistus ei löytänyt uusia virheitä tiedoston projektista
 The check scheme the project uses: which checks run, the level and the category of their messages	Projektin käyttämä tarkistusmalli: mitkä tarkistukset ajetaan sekä niiden viestien taso ja luokka
 The check warns about cable ducts filled above this level	Tarkistus varoittaa johtokouruista, joiden täyttö ylittää tämän tason
 The checkpoints changed meanwhile	Tarkistuspisteet ovat muuttuneet sillä välin
@@ -4275,6 +4284,7 @@ The title block comes from the standard {}: copy it to change it	Nimiö tulee st
 The town suggests {}	Paikkakunta viittaa verkkoyhtiöön {}
 The tutorial goes on with terminals, PLC, the panel layout, revisions and automation.	Opastus jatkuu riviliittimillä, PLC:llä, keskusasettelulla, revisioilla ja automaatiolla.
 The tutorial in 13 chapters, from the first project to the automation	13-lukuinen opastus ensimmäisestä projektista automaatioon
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Projekteilla ei ole yhteisiä tunnuksia, joten tarkistusilmoituksia ei verrata: kaikki tiedoston projektin ilmoitukset luetellaan
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Valaisimien yhtenäinen häikäisyluku (UGR) paikalla, jossa ne häikäisevät eniten
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Valaisimien yhtenäinen häikäisyluku (UGR), jotka tarkkailija näkee, uutena
 The update failed	Päivitys epäonnistui
@@ -4313,6 +4323,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Tämä sivu simuloidussa tilassa (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Tätä laajennusta ei käynnistetä, ennen kuin sallit sen. Sen itsestään antamia tietoja ei ole todistettu.
 This project folder looks like a copy of {}. Give it a new project ID?	Tämä projektikansio näyttää kopiolta kohteesta {}. Annetaanko sille uusi projektitunnus?
+This project has changed since the check	Tämä projekti on muuttunut tarkistuksen jälkeen
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Tämä projekti on projektin {1} aliprojekti {0} (irrotettu {2}). Tallenna se ja liitä se pääprojektiin, kun työ on valmis.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Tämä projekti on tehty ennen kuin tekstikoot olivat versaalikorkeuksia (ISO 3098): sen tekstit tulostuvat nyt noin 11 % suurempina. Mitä sen tekstikoille tehdään?
 This server cannot validate a saved sign-in. Sign in with your password.	Tämä palvelin ei voi tarkistaa tallennettua kirjautumista. Kirjaudu salasanalla.
@@ -4489,6 +4500,7 @@ View back	Edellinen näkymä
 View buttons	Näkymäpainikkeet
 View forward	Seuraava näkymä
 View {}	Näkymä {}
+Violated planning rules: {}	Rikotut suunnittelusäännöt: {}
 Visibility	Näkyvyys
 Visible	Näkyvä
 Voltage (line to line)	Jännite (pääjännite)

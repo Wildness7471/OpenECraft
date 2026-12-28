@@ -456,6 +456,8 @@ Check ({} errors)	Kontrola (błędy: {})
 Check again	Sprawdź ponownie
 Check all	Zaznacz wszystkie
 Check cancelled: the results shown are those of an earlier state	Sprawdzanie anulowane: pokazane wyniki dotyczą wcześniejszego stanu
+Check findings that this project does not have: {}	Komunikaty kontroli, których ten projekt nie ma: {}
+Check findings: {}	Komunikaty kontroli: {}
 Check for updates	Sprawdź aktualizacje
 Check in project as new version of {}	Zaewidencjonuj projekt jako nową wersję {}
 Check in to Vault	Zaewidencjonuj w Vault
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Ustawienia kontroli: k
 Check settings…	Ustawienia kontroli…
 Check the entire project	Sprawdź cały projekt
 Check the project as it is now	Sprawdź projekt w obecnym stanie
+Check the project of the file	Sprawdź projekt z pliku
 Check the selection	Sprawdź zaznaczenie
 Check this page	Sprawdź tę stronę
 Checked in {} as version {}	Zaewidencjonowano {} jako wersję {}
@@ -477,6 +480,7 @@ Checklist	Lista kontrolna
 Checklist with the mounting state	Lista kontrolna ze stanem montażu
 Checklist with the wiring state	Lista kontrolna ze stanem okablowania
 Checks switched off and message levels as a file for other projects	Wyłączone kontrole i poziomy komunikatów jako plik dla innych projektów
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Sprawdza dane projektu w pliku i wyświetla jego komunikaty kontroli, których ten projekt nie ma, oraz naruszone reguły projektowania. Żaden z projektów nie jest zmieniany.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Sprawdza dane projektu (identyfikatory, odwołania, dane urządzeń, opcje, podprojekty) wraz z kontrolami projektowymi.
 Choices	Wartości do wyboru
 Choices (separated by commas)	Wartości do wyboru (oddzielone przecinkami)
@@ -748,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	Zaimportowano DXF jako st
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	Zaimportowano DXF jako stronę {}: elementy rysunku: {}, teksty: {} (nie zaimportowano: {})
 Dash-dot	Kreska-kropka
 Dashed	Kreskowana
+Data of the project: {}	Dane projektu: {}
 Day	Dzień
 Daylight	Światło dzienne
 Daylight at the moment	Światło dzienne w danym momencie
@@ -3090,6 +3095,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Nie można użyć systemu plików przeglądarki
 The change request is gone	Wniosek o zmianę już nie istnieje
 The changes are written in English.	Zmiany są opisane po angielsku.
+The check failed: {}	Kontrola nie powiodła się: {}
+The check found errors in the project of the file	Kontrola znalazła błędy w projekcie z pliku
+The check found no errors in the project of the file	Kontrola nie znalazła błędów w projekcie z pliku
+The check found no new errors in the project of the file	Kontrola nie znalazła nowych błędów w projekcie z pliku
 The check warns about cable ducts filled above this level	Kontrola ostrzega przed kanałami kablowymi wypełnionymi powyżej tego poziomu
 The checkpoints changed meanwhile	Punkty kontrolne zmieniły się w międzyczasie
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrole zachowują odstępy między klasami i pozwalają klasom nakładać się zgodnie z ustawieniami w Kontrolach zabudowy
@@ -3325,6 +3334,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Tekst za
 The time on the clocks of the place: drag it through the day	Godzina na zegarach miejsca: przeciągnij ją przez dzień
 The timing diagram follows this value now	Wykres czasowy śledzi teraz tę wartość
 The title block comes from the standard {}: copy it to change it	Tabliczka rysunkowa pochodzi z normy {}: skopiuj ją, aby ją zmienić
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Oba projekty nie mają wspólnych identyfikatorów, więc komunikaty kontroli nie są porównywane: wyświetlane są wszystkie z projektu z pliku
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Ujednolicony wskaźnik olśnienia (UGR) opraw na miejscu, na którym olśniewają najbardziej
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Ujednolicony wskaźnik olśnienia (UGR) opraw, które widzi obserwator, w stanie nowym
 The update failed	Aktualizacja nie powiodła się
@@ -3359,6 +3369,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Ta strona w stanie symulowanym (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Ta wtyczka nie zostanie uruchomiona, dopóki na to nie zezwolisz. To, co podaje o sobie, nie jest potwierdzone.
 This project folder looks like a copy of {}. Give it a new project ID?	Ten folder projektu wygląda na kopię {}. Nadać mu nowy identyfikator projektu?
+This project has changed since the check	Ten projekt zmienił się od czasu kontroli
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Ten projekt jest podprojektem {} projektu {} (wydzielonym {}). Zapisz go i wstaw do projektu głównego po zakończeniu pracy.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Ten projekt powstał, zanim rozmiary tekstów stały się wysokościami wielkich liter (ISO 3098): jego teksty drukują się teraz o około 11 % większe. Co ma się stać z rozmiarami jego tekstów?
 This value is no longer followed	Ta wartość nie jest już śledzona
@@ -3499,6 +3510,7 @@ View back	Poprzedni widok
 View buttons	Przyciski widoku
 View forward	Następny widok
 View {}	Widok {}
+Violated planning rules: {}	Naruszone reguły projektowania: {}
 Visible	Widoczna
 Voltage (line to line)	Napięcie (międzyfazowe)
 Voltage at maximum power	Napięcie przy mocy maksymalnej

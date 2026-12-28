@@ -456,6 +456,8 @@ Check ({} errors)	Verifica ({} errori)
 Check again	Verifica di nuovo
 Check all	Seleziona tutto
 Check cancelled: the results shown are those of an earlier state	Verifica annullata: i risultati mostrati sono quelli di uno stato precedente
+Check findings that this project does not have: {}	Messaggi di controllo che questo progetto non ha: {}
+Check findings: {}	Messaggi di controllo: {}
 Check for updates	Cerca aggiornamenti
 Check in project as new version of {}	Esegui il check-in del progetto come nuova versione di {}
 Check in to Vault	Archivia in Vault
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Impostazioni della ver
 Check settings…	Impostazioni della verifica…
 Check the entire project	Verifica l'intero progetto
 Check the project as it is now	Verifica il progetto nello stato attuale
+Check the project of the file	Controlla il progetto del file
 Check the selection	Verifica la selezione
 Check this page	Verifica questa pagina
 Checked in {} as version {}	Check-in di {} eseguito come versione {}
@@ -477,6 +480,7 @@ Checklist	Lista di controllo
 Checklist with the mounting state	Lista di controllo con lo stato di montaggio
 Checklist with the wiring state	Elenco di controllo con lo stato di cablatura
 Checks switched off and message levels as a file for other projects	Verifiche disattivate e livelli dei messaggi come file per altri progetti
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Controlla i dati del progetto nel file ed elenca i suoi messaggi di controllo che questo progetto non ha e le regole di progettazione che viola. Nessuno dei due progetti viene modificato.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Verifica i dati del progetto (ID, riferimenti, dati dei dispositivi, opzioni, sottoprogetti) insieme alle verifiche di progettazione.
 Choices	Scelte
 Choices (separated by commas)	Scelte (separate da virgole)
@@ -748,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importato come pagina
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importato come pagina {}: {} elementi di disegno, {} testi (non importati: {})
 Dash-dot	Tratto-punto
 Dashed	Tratteggiato
+Data of the project: {}	Dati del progetto: {}
 Day	Giorno
 Daylight	Luce diurna
 Daylight at the moment	Luce diurna nel momento
@@ -3089,6 +3094,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Il file system del browser non può essere utilizzato
 The change request is gone	La richiesta di modifica non esiste più
 The changes are written in English.	Le modifiche sono scritte in inglese.
+The check failed: {}	Il controllo non è riuscito: {}
+The check found errors in the project of the file	Il controllo ha trovato errori nel progetto del file
+The check found no errors in the project of the file	Il controllo non ha trovato errori nel progetto del file
+The check found no new errors in the project of the file	Il controllo non ha trovato nuovi errori nel progetto del file
 The check warns about cable ducts filled above this level	La verifica avvisa per le canaline riempite oltre questo livello
 The checkpoints changed meanwhile	I punti di controllo sono cambiati nel frattempo
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Le verifiche mantengono le distanze tra le classi e consentono alle classi di sovrapporsi come impostato in Verifiche del layout
@@ -3324,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Il testo
 The time on the clocks of the place: drag it through the day	L'ora sugli orologi del luogo: trascinarla lungo la giornata
 The timing diagram follows this value now	Il diagramma temporale ora segue questo valore
 The title block comes from the standard {}: copy it to change it	Il cartiglio viene dalla norma {}: copialo per modificarlo
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	I due progetti non hanno ID in comune, quindi i messaggi di controllo non vengono confrontati: sono elencati tutti quelli del progetto del file
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	L'indice unificato di abbagliamento (UGR) degli apparecchi di illuminazione nel posto in cui abbagliano di più
 The unified glare rating (UGR) of the luminaires the observer sees, as new	L'indice unificato di abbagliamento (UGR) degli apparecchi di illuminazione che l'osservatore vede, allo stato nuovo
 The update failed	L'aggiornamento non è riuscito
@@ -3358,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Questa pagina nello stato simulato (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Questo plugin non viene avviato prima che tu lo consenta. Ciò che dice di sé non è dimostrato.
 This project folder looks like a copy of {}. Give it a new project ID?	Questa cartella di progetto sembra una copia di {}. Assegnarle un nuovo ID progetto?
+This project has changed since the check	Questo progetto è cambiato dopo il controllo
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Questo progetto è il sottoprogetto {} di {} (estratto {}). Salvalo e inseriscilo nel progetto principale al termine del lavoro.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Questo progetto è stato creato prima che le dimensioni dei testi fossero altezze delle maiuscole (ISO 3098): i suoi testi ora vengono stampati circa l'11 % più grandi. Che cosa succede alle dimensioni dei suoi testi?
 This value is no longer followed	Questo valore non viene più seguito
@@ -3497,6 +3508,7 @@ View back	Vista precedente
 View buttons	Pulsanti di visualizzazione
 View forward	Vista successiva
 View {}	Vista {}
+Violated planning rules: {}	Regole di progettazione violate: {}
 Visible	Visibile
 Voltage (line to line)	Tensione (concatenata)
 Voltage at maximum power	Tensione alla potenza massima

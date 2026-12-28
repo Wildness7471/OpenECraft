@@ -442,6 +442,8 @@ Check ({} errors)	检查（{} 个错误）
 Check again	重新检查
 Check all	全部勾选
 Check cancelled: the results shown are those of an earlier state	检查已取消：显示的结果属于较早的状态
+Check findings that this project does not have: {}	此项目没有的检查结果：{}
+Check findings: {}	检查结果：{}
 Check for updates	检查更新
 Check in project as new version of {}	将项目签入为 {} 的新版本
 Check in to Vault	签入到 Vault
@@ -455,6 +457,7 @@ Check settings: checks, message levels, accepted messages	检查设置：检查�
 Check settings…	检查设置…
 Check the entire project	检查整个项目
 Check the project as it is now	按当前状态检查项目
+Check the project of the file	检查文件中的项目
 Check the selection	检查选择
 Check this page	检查此页
 Checked in {} as version {}	已将 {} 签入为版本 {}
@@ -463,6 +466,7 @@ Checklist	检查清单
 Checklist with the mounting state	带安装状态的检查清单
 Checklist with the wiring state	包含接线状态的检查清单
 Checks switched off and message levels as a file for other projects	已关闭的检查和消息级别，保存为文件供其他项目使用
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	检查文件中项目的数据，并列出此项目没有的检查结果和违反的设计规则。两个项目都不会更改。
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	校验项目数据（ID、引用、设备数据、选项、子项目），并同时运行工程检查。
 Choices	选项值
 Choices (separated by commas)	选项值（以逗号分隔）
@@ -726,6 +730,7 @@ DXF imported as page {}: {} drawing elements, {} texts	已将 DXF 导入为页 {
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 Dash-dot	点划线
 Dashed	虚线
+Data of the project: {}	项目数据：{}
 Day	日
 Daylight	日光
 Daylight at the moment	当前时刻的日光
@@ -2985,6 +2990,10 @@ The browser keeps no settings file: the environment keeps the program default.	�
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	浏览器不保存设置文件：名称和最近的项目保持程序默认值；撤销步数来自项目或程序默认值。
 The change request is gone	变更请求已不存在
 The changes are written in English.	更改内容用英文编写。
+The check failed: {}	检查失败：{}
+The check found errors in the project of the file	检查发现文件中的项目有错误
+The check found no errors in the project of the file	检查未发现文件中的项目有错误
+The check found no new errors in the project of the file	检查未发现文件中的项目有新错误
 The check warns about cable ducts filled above this level	线槽填充率超过此值时检查会发出警告
 The checkpoints changed meanwhile	检查点在此期间已更改
 The checks keep the distances between classes and let classes overlap as set in Layout checks	检查会保持类别之间的距离，并按“布局检查”中的设置允许类别重叠
@@ -3209,6 +3218,7 @@ The text has an error: correct it on the Text tab to edit its elements.	文本�
 The time on the clocks of the place: drag it through the day	当地时钟的时间：拖动它即可贯穿一天
 The timing diagram follows this value now	时序图现在跟踪此值
 The title block comes from the standard {}: copy it to change it	标题栏来自标准 {}：复制后再更改
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	两个项目没有共同的 ID，因此不比较检查结果：列出文件中项目的所有检查结果
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的统一眩光评级 (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	观察者所见灯具的统一眩光评级 (UGR)，新灯具时
 The update failed	更新失败
@@ -3243,6 +3253,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	仿真状态下的此页 (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	在您允许之前，此插件不会启动。它对自身的说明未经证实。
 This project folder looks like a copy of {}. Give it a new project ID?	此项目文件夹可能是 {} 的副本。是否为其分配新的项目 ID？
+This project has changed since the check	此项目在检查后已更改
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	此项目是 {1} 的子项目 {0}（移出于 {2}）。完成工作后，请保存并将其插入主项目。
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	此项目创建于文本尺寸采用大写字母高度 (ISO 3098) 之前：其文本现在打印时约大 11 %。如何处理其文本尺寸？
 This value is no longer followed	不再跟踪此值
@@ -3380,6 +3391,7 @@ View back	上一视图
 View buttons	视图按钮
 View forward	下一视图
 View {}	视图 {}
+Violated planning rules: {}	违反的设计规则：{}
 Visible	可见
 Voltage (line to line)	电压（线电压）
 Voltage at maximum power	最大功率点电压

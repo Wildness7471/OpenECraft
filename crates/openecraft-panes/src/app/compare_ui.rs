@@ -5,6 +5,7 @@
 //! about each other, so nothing can be taken over then.
 //! In a project folder an object only the other state has is shown with who deleted it and when
 //! (`object_history::deletions`), once the changes are saved.
+//! The project of a file is checked as an incoming one on request ([`incoming`]).
 //! The comparison runs as a job beside the window, one kind of object after the other,
 //! and can be stopped. Checkpoints are created and deleted here.
 
@@ -24,6 +25,8 @@ use openecraft_i18n::{tr, tr_fmt};
 use openecraft_jobs::{Ctx, Handle, Outcome, Progress, Runner};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
+
+pub mod incoming;
 
 /// The comparison running beside the window, with the change records as partial results; an error is why its scheme cannot
 /// be used.
@@ -77,6 +80,8 @@ pub struct CompareUi {
     /// The revision whose comparison was stopped or failed, with the error: not started again by itself.
     stopped: Option<(u64, String)>,
     deleted: Deleted,
+    /// The check of the project of a file.
+    pub incoming: incoming::Incoming,
     /// The rows with the differences their ticks take over, built once per state of `changes` and `diffs`.
     layout: Option<Vec<(At, Vec<Item>)>>,
     /// The differences ticked, by the element: a tick follows its difference when the differences are found again.
@@ -111,6 +116,7 @@ impl CompareUi {
     pub fn set_source(&mut self, name: String, prj: Project) {
         self.source = Some((name, Arc::new(prj)));
         self.own = false;
+        self.incoming = Default::default();
         self.show = None;
         self.forget();
     }
@@ -119,6 +125,8 @@ impl CompareUi {
     /// read again.
     pub fn project_replaced(&mut self, same: bool) {
         self.forget();
+        // A check took the project before as its reference.
+        self.incoming = Default::default();
         if !same {
             (self.source, self.own, self.scheme, self.show) = (None, false, None, None);
         }
@@ -592,11 +600,14 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             });
         });
         ui.add_space(6.0);
-        let Some((name, _)) = &st.source else {
+        let Some((name, other)) = &st.source else {
             ui.weak(tr("Choose a revision, a checkpoint or a project file to compare the project with."));
             return;
         };
         let name = name.clone();
+        if !st.own {
+            st.incoming.show(other, &session.prj, session.history.rev, st.runner.as_ref(), ui);
+        }
         if let Some(p) = st.progress() {
             ui.horizontal_wrapped(|ui| {
                 ui.add(egui::ProgressBar::new(p.fraction).desired_width(160.0).text(p.label));

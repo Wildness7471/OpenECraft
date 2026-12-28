@@ -466,3 +466,59 @@ fn a_deleted_object_is_shown_with_who_deleted_it_once_it_is_saved() {
     drop(session);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// Roadmap 2.25: the project of a file is checked with the open project as its reference, and neither changes.
+#[test]
+fn the_project_of_a_file_is_checked_against_the_open_one() {
+    use openecraft_core::issue::Severity;
+    use openecraft_core::model::{DeviceData, TextItem};
+    let prj = openecraft_core::sample::demo_project();
+    let mut file = prj.clone();
+    // Data without a device, an id used twice and a page name used twice.
+    let id = file.pages[1].symbols[0].id;
+    file.devices.insert("-Q99".into(), DeviceData { description: "gone".into(), ..Default::default() });
+    file.pages[2].texts.push(TextItem { id, text: "dup".into(), ..Default::default() });
+    let name = file.pages[1].name.clone();
+    file.pages[2].name = name;
+    let mut session = Session::new(prj, None);
+    let (before, rev) = (project(&session), session.history.rev);
+    let mut st = CompareUi::default();
+    st.set_file("sound.oec", before.clone());
+    frame(&mut session, &mut st);
+    assert!(st.incoming.report.is_none(), "only when it is asked for");
+    let check = |st: &mut CompareUi, session: &Session| {
+        let source = st.source.clone().unwrap().1;
+        st.incoming.start(&source, &session.prj, session.history.rev, &openecraft_jobs::Runner::inline());
+        st.incoming.report.clone().unwrap()
+    };
+    let (of, sound) = check(&mut st, &session);
+    assert!(of == rev && sound.passed && sound.compared && sound.findings.is_empty(), "{sound:?}");
+
+    st.set_file("broken.oec", file.clone());
+    assert!(st.incoming.report.is_none(), "another file, nothing checked yet");
+    check(&mut st, &session);
+    st.project_replaced(true);
+    assert!(st.incoming.report.is_none() && st.source.is_some(), "checked against the project before");
+    let (_, broken) = check(&mut st, &session);
+    assert!(!broken.passed && broken.data.iter().any(|l| l.severity == Severity::Error), "{broken:?}");
+    assert!(broken.data.iter().any(|l| l.text.contains("-Q99")), "{:?}", broken.data);
+    assert!(!broken.findings.is_empty());
+    frame(&mut session, &mut st);
+    assert_eq!((project(&session), session.history.rev, &*st.source.as_ref().unwrap().1), (before.clone(), rev, &file));
+
+    // The faults are those of the file: with the broken project open, a sound file passes.
+    let mut session = Session::new(file, None);
+    st.set_file("sound.oec", before);
+    frame(&mut session, &mut st);
+    assert!(check(&mut st, &session).1.passed);
+
+    // Without an id in common no finding could be recognised: all are listed, and the report says so.
+    let (a, b) = (unrelated(3), unrelated(7));
+    let all = openecraft_analysis::checked_analysis(&b).issues.len();
+    let mut session = Session::new(a, None);
+    st.set_file("unrelated.oec", b);
+    frame(&mut session, &mut st);
+    let (_, report) = check(&mut st, &session);
+    assert_eq!((report.compared, report.findings.len()), (false, all));
+    frame(&mut session, &mut st);
+}

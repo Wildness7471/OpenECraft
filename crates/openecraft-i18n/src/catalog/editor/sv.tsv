@@ -456,6 +456,8 @@ Check ({} errors)	Kontroll ({} fel)
 Check again	Kontrollera igen
 Check all	Markera alla
 Check cancelled: the results shown are those of an earlier state	Kontrollen avbröts: resultaten som visas gäller ett tidigare tillstånd
+Check findings that this project does not have: {}	Kontrollmeddelanden som det här projektet inte har: {}
+Check findings: {}	Kontrollmeddelanden: {}
 Check for updates	Sök efter uppdateringar
 Check in project as new version of {}	Checka in projektet som ny version av {}
 Check in to Vault	Checka in i Vault
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Kontrollinställningar
 Check settings…	Kontrollinställningar…
 Check the entire project	Kontrollera hela projektet
 Check the project as it is now	Kontrollera projektet som det är nu
+Check the project of the file	Kontrollera filens projekt
 Check the selection	Kontrollera markeringen
 Check this page	Kontrollera denna sida
 Checked in {} as version {}	{} incheckad som version {}
@@ -477,6 +480,7 @@ Checklist	Checklista
 Checklist with the mounting state	Checklista med monteringsstatus
 Checklist with the wiring state	Checklista med inkopplingsstatus
 Checks switched off and message levels as a file for other projects	Avstängda kontroller och meddelandenivåer som en fil för andra projekt
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Kontrollerar data i filens projekt och listar de kontrollmeddelanden som det här projektet inte har och de konstruktionsregler som det bryter mot. Inget av projekten ändras.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Kontrollerar projektdata (ID:n, referenser, apparatdata, alternativ, delprojekt) tillsammans med de tekniska kontrollerna.
 Choices	Val
 Choices (separated by commas)	Val (åtskilda med kommatecken)
@@ -748,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importerad som sida {
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
 Dash-dot	Streckprickad
 Dashed	Streckad
+Data of the project: {}	Projektets data: {}
 Day	Dag
 Daylight	Dagsljus
 Daylight at the moment	Dagsljus vid tidpunkten
@@ -3089,6 +3094,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Webbläsarens filsystem kan inte användas
 The change request is gone	Ändringsbegäran finns inte längre
 The changes are written in English.	Ändringarna är skrivna på engelska.
+The check failed: {}	Kontrollen misslyckades: {}
+The check found errors in the project of the file	Kontrollen hittade fel i filens projekt
+The check found no errors in the project of the file	Kontrollen hittade inga fel i filens projekt
+The check found no new errors in the project of the file	Kontrollen hittade inga nya fel i filens projekt
 The check warns about cable ducts filled above this level	Kontrollen varnar för kabelkanaler som är fyllda över den här nivån
 The checkpoints changed meanwhile	Kontrollpunkterna har ändrats under tiden
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrollerna håller avstånden mellan klasser och låter klasser överlappa enligt inställningarna i Layoutkontroller
@@ -3324,6 +3333,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Texten h
 The time on the clocks of the place: drag it through the day	Tiden enligt platsens klockor: dra den genom dagen
 The timing diagram follows this value now	Tidsdiagrammet följer nu det här värdet
 The title block comes from the standard {}: copy it to change it	Namnrutan kommer från standarden {}: kopiera den för att ändra den
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	De två projekten har inga gemensamma ID:n, så kontrollmeddelandena jämförs inte: alla från filens projekt listas
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armaturernas enhetliga bländningsvärdering (UGR) vid den plats där de bländar mest
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Enhetlig bländningsvärdering (UGR) för de armaturer observatören ser, som nya
 The update failed	Uppdateringen misslyckades
@@ -3358,6 +3368,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Den här sidan i simulerat tillstånd (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Detta plugin startas inte förrän du tillåter det. Det som det säger om sig självt är inte bevisat.
 This project folder looks like a copy of {}. Give it a new project ID?	Den här projektmappen ser ut som en kopia av {}. Ge den ett nytt projekt-ID?
+This project has changed since the check	Det här projektet har ändrats sedan kontrollen
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Det här projektet är delprojekt {} av {} (utlyft {}). Spara det och infoga det i huvudprojektet när arbetet är klart.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Det här projektet gjordes innan textstorlekar var versalhöjder (ISO 3098): dess texter skrivs nu ut cirka 11 % större. Vad ska hända med dess textstorlekar?
 This value is no longer followed	Det här värdet följs inte längre
@@ -3497,6 +3508,7 @@ View back	Föregående vy
 View buttons	Visningsknappar
 View forward	Nästa vy
 View {}	Vy {}
+Violated planning rules: {}	Överträdda konstruktionsregler: {}
 Visible	Synligt
 Voltage (line to line)	Spänning (huvudspänning)
 Voltage at maximum power	Spänning vid maximal effekt

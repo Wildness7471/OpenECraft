@@ -461,6 +461,8 @@ Check ({} errors)	Kontrol ({} hata)
 Check again	Yeniden kontrol et
 Check all	Tümünü işaretle
 Check cancelled: the results shown are those of an earlier state	Kontrol iptal edildi: gösterilen sonuçlar önceki bir duruma ait
+Check findings that this project does not have: {}	Bu projede olmayan denetim iletileri: {}
+Check findings: {}	Denetim iletileri: {}
 Check for updates	Güncellemeleri denetle
 Check in project as new version of {}	Projeyi {} öğesinin yeni sürümü olarak iade et
 Check in to Vault	Vault'a teslim et
@@ -474,6 +476,7 @@ Check settings: checks, message levels, accepted messages	Kontrol ayarları: kon
 Check settings…	Kontrol ayarları…
 Check the entire project	Tüm projeyi kontrol et
 Check the project as it is now	Projeyi şu anki haliyle kontrol et
+Check the project of the file	Dosyadaki projeyi denetle
 Check the selection	Seçimi kontrol et
 Check this page	Bu sayfayı kontrol et
 Checked in {} as version {}	{} sürüm {} olarak iade edildi
@@ -482,6 +485,7 @@ Checklist	Kontrol listesi
 Checklist with the mounting state	Montaj durumunu içeren kontrol listesi
 Checklist with the wiring state	Kablolama durumunu içeren kontrol listesi
 Checks switched off and message levels as a file for other projects	Diğer projeler için dosya olarak kapatılan kontroller ve mesaj seviyeleri
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Dosyadaki projenin verilerini denetler, bu projede olmayan denetim iletilerini ve ihlal ettiği tasarım kurallarını listeler. Projelerin hiçbiri değiştirilmez.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Proje verilerini (kimlikler, referanslar, cihaz verileri, seçenekler, alt projeler) mühendislik kontrolleriyle birlikte kontrol eder.
 Choices	Seçenekler
 Choices (separated by commas)	Seçenekler (virgülle ayrılmış)
@@ -756,6 +760,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF, {} sayfası olarak i
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
 Dash-dot	Çizgi-nokta
 Dashed	Kesik çizgili
+Data of the project: {}	Projenin verileri: {}
 Day	Gün
 Daylight	Gün ışığı
 Daylight at the moment	Ankinin gün ışığı
@@ -3104,6 +3109,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Tarayıcının dosya sistemi kullanılamıyor
 The change request is gone	Değişiklik talebi artık yok
 The changes are written in English.	Değişiklikler İngilizce yazılmıştır.
+The check failed: {}	Denetim başarısız oldu: {}
+The check found errors in the project of the file	Denetim, dosyadaki projede hatalar buldu
+The check found no errors in the project of the file	Denetim, dosyadaki projede hata bulmadı
+The check found no new errors in the project of the file	Denetim, dosyadaki projede yeni hata bulmadı
 The check warns about cable ducts filled above this level	Kontrol, bu düzeyin üzerinde dolu kablo kanalları için uyarır
 The checkpoints changed meanwhile	Kontrol noktaları bu arada değişti
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontroller, Yerleşim kontrollerinde ayarlandığı gibi sınıflar arasındaki mesafeleri korur ve sınıfların üst üste binmesine izin verir
@@ -3340,6 +3349,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Metinde 
 The time on the clocks of the place: drag it through the day	Yerin saatlerindeki zaman: gün boyunca sürükleyin
 The timing diagram follows this value now	Zaman diyagramı artık bu değeri izliyor
 The title block comes from the standard {}: copy it to change it	Antet {} standardından geliyor: değiştirmek için kopyalayın
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	İki projenin ortak kimliği yok, bu nedenle denetim iletileri karşılaştırılmaz: dosyadaki projenin tüm iletileri listelenir
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki birleşik kamaşma değerlendirmesi (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Gözlemcinin gördüğü armatürlerin birleşik kamaşma değerlendirmesi (UGR), yeni durumda
 The update failed	Güncelleme başarısız oldu
@@ -3374,6 +3384,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Simüle edilen durumdaki bu sayfa (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Bu eklenti siz izin vermeden başlatılmaz. Kendisi hakkında söyledikleri kanıtlanmış değildir.
 This project folder looks like a copy of {}. Give it a new project ID?	Bu proje klasörü {} klasörünün bir kopyası gibi görünüyor. Yeni bir proje kimliği verilsin mi?
+This project has changed since the check	Bu proje denetimden sonra değişti
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Bu proje, {1} projesinin {0} alt projesidir ({2} tarihinde dışarı alındı). İş bittiğinde kaydedin ve ana projeye ekleyin.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Bu proje, metin boyutları büyük harf yükseklikleri olmadan önce oluşturuldu (ISO 3098): metinleri artık yaklaşık %11 daha büyük basılıyor. Metin boyutlarına ne olsun?
 This value is no longer followed	Bu değer artık izlenmiyor
@@ -3514,6 +3525,7 @@ View back	Önceki görünüm
 View buttons	Görünüm düğmeleri
 View forward	Sonraki görünüm
 View {}	Görünüş {}
+Violated planning rules: {}	İhlal edilen tasarım kuralları: {}
 Visible	Görünür
 Voltage (line to line)	Gerilim (fazlar arası)
 Voltage at maximum power	Maksimum güçteki gerilim

@@ -456,6 +456,8 @@ Check ({} errors)	Verificare ({} erori)
 Check again	Verifică din nou
 Check all	Bifare totală
 Check cancelled: the results shown are those of an earlier state	Verificare anulată: rezultatele afișate sunt ale unei stări anterioare
+Check findings that this project does not have: {}	Mesaje de verificare pe care acest proiect nu le are: {}
+Check findings: {}	Mesaje de verificare: {}
 Check for updates	Caută actualizări
 Check in project as new version of {}	Check-in proiect ca versiune nouă a {}
 Check in to Vault	Depunere în Vault
@@ -469,6 +471,7 @@ Check settings: checks, message levels, accepted messages	Setări de verificare:
 Check settings…	Setări de verificare…
 Check the entire project	Verificare a întregului proiect
 Check the project as it is now	Verifică proiectul în starea actuală
+Check the project of the file	Verifică proiectul din fișier
 Check the selection	Verificare a selecției
 Check this page	Verificare a acestei pagini
 Checked in {} as version {}	{} a fost înregistrat (check-in) ca versiunea {}
@@ -477,6 +480,7 @@ Checklist	Listă de verificare
 Checklist with the mounting state	Listă de verificare cu stadiul montajului
 Checklist with the wiring state	Listă de verificare cu starea cablării
 Checks switched off and message levels as a file for other projects	Verificările dezactivate și nivelurile de mesaj ca fișier pentru alte proiecte
+Checks the data of the project in the file and lists its check findings that this project does not have and the planning rules it violates. Neither project is changed.	Verifică datele proiectului din fișier și afișează mesajele de verificare pe care acest proiect nu le are și regulile de proiectare încălcate. Niciunul dintre proiecte nu este modificat.
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Verifică datele proiectului (ID-uri, referințe, date de dispozitiv, opțiuni, subproiecte) împreună cu verificările de inginerie.
 Choices	Opțiuni de alegere
 Choices (separated by commas)	Opțiuni de alegere (separate prin virgule)
@@ -748,6 +752,7 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF importat ca pagina {}
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importat ca pagina {}: {} elemente de desen, {} texte (neimportate: {})
 Dash-dot	Linie-punct
 Dashed	Întrerupt
+Data of the project: {}	Datele proiectului: {}
 Day	Zi
 Daylight	Lumină naturală
 Daylight at the moment	Lumina naturală la momentul ales
@@ -3089,6 +3094,10 @@ The browser keeps no settings file: the name and the recent projects keep the pr
 The browser's file system cannot be used	Sistemul de fișiere al browserului nu poate fi folosit
 The change request is gone	Cererea de modificare nu mai există
 The changes are written in English.	Modificările sunt scrise în engleză.
+The check failed: {}	Verificarea a eșuat: {}
+The check found errors in the project of the file	Verificarea a găsit erori în proiectul din fișier
+The check found no errors in the project of the file	Verificarea nu a găsit erori în proiectul din fișier
+The check found no new errors in the project of the file	Verificarea nu a găsit erori noi în proiectul din fișier
 The check warns about cable ducts filled above this level	Verificarea avertizează despre canalele de cablu umplute peste acest nivel
 The checkpoints changed meanwhile	Punctele de control s-au schimbat între timp
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Verificările respectă distanțele dintre clase și permit suprapunerea claselor conform setărilor din Verificări de amplasare
@@ -3323,6 +3332,7 @@ The text has an error: correct it on the Text tab to edit its elements.	Textul a
 The time on the clocks of the place: drag it through the day	Ora de pe ceasurile locului: trageți-o de-a lungul zilei
 The timing diagram follows this value now	Diagrama de timp urmărește acum această valoare
 The title block comes from the standard {}: copy it to change it	Cartușul provine din standardul {}: copiați-l pentru a-l modifica
+The two projects have no IDs in common, so the check findings are not compared: all of the project of the file are listed	Cele două proiecte nu au ID-uri comune, deci mesajele de verificare nu sunt comparate: sunt afișate toate cele ale proiectului din fișier
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Indicele unificat de orbire (UGR) al corpurilor de iluminat la locul unde orbesc cel mai tare
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Indicele unificat de orbire (UGR) al corpurilor de iluminat pe care le vede observatorul, în stare nouă
 The update failed	Actualizarea a eșuat
@@ -3357,6 +3367,7 @@ This page contains schematic content which is not evaluated on non-schematic pag
 This page in the simulated state (SVG)	Această pagină în starea simulată (SVG)
 This plugin is not started before you allow it. What it says about itself is not proven.	Acest plugin nu este pornit înainte să permiteți. Ceea ce spune despre sine nu este dovedit.
 This project folder looks like a copy of {}. Give it a new project ID?	Acest dosar de proiect pare o copie a {}. Îi dați un ID de proiect nou?
+This project has changed since the check	Acest proiect s-a schimbat de la verificare
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Acest proiect este subproiectul {} al {} (extras la {}). Salvați-l și inserați-l în proiectul principal când lucrul este terminat.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Acest proiect a fost creat înainte ca dimensiunile textelor să fie înălțimi ale majusculelor (ISO 3098): textele sale se tipăresc acum cu aproximativ 11 % mai mari. Ce se întâmplă cu dimensiunile textelor sale?
 This value is no longer followed	Această valoare nu mai este urmărită
@@ -3496,6 +3507,7 @@ View back	Vizualizarea anterioară
 View buttons	Butoane de vizualizare
 View forward	Vizualizarea următoare
 View {}	Vedere {}
+Violated planning rules: {}	Reguli de proiectare încălcate: {}
 Visible	Vizibil
 Voltage (line to line)	Tensiune (între faze)
 Voltage at maximum power	Tensiune la putere maximă
