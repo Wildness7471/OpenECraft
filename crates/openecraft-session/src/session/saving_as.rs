@@ -57,8 +57,7 @@ pub struct Known {
 /// after it. How many files of a split project another program changed and were kept, and what the user has to know.
 pub type WriteFile = Box<dyn FnOnce(&Path, &Project, &mut Known) -> Result<(usize, Option<String>), String> + Send>;
 
-/// Looks at the project in the place of a Save as in the job, right before it is written over; an error: it stays as it is.
-pub type LastLook = Box<dyn FnOnce() -> Result<(), String> + Send>;
+pub use openecraft_core::store::layout::LastLook;
 
 /// What the job of a Save as does.
 type Work = Box<dyn FnOnce(&mut Writer) -> (Result<(), String>, Written) + Send>;
@@ -287,14 +286,11 @@ impl Session {
                 Box::new(move |_| (write_new(&folder, &manifest, &project).map(|_| ()), Written::default()))
             }
             Kind::Over(look) => {
-                let look = look.take();
+                let look = look.take().unwrap_or_else(|| Box::new(|| Ok(())));
                 Box::new(move |writer| {
-                    if let Err(why) = look.map_or(Ok(()), |look| look()) {
-                        return (Err(why), Written::default());
-                    }
                     writer.set_origin(Origin::Editor);
                     writer.command = "save".into();
-                    match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_over(&project, Some(writer))) {
+                    match open_folder(&fs, &manifest, own_fs).and_then(|mut folder| folder.save_over_if(&project, Some(writer), look)) {
                         Ok(saved) => (Ok(()), Written { foreign: saved.foreign, seen: Some(Seen::of(&*fs, &manifest)), ..Written::default() }),
                         Err(why) => (Err(why), Written::default()),
                     }

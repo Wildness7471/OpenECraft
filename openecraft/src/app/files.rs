@@ -98,7 +98,7 @@ fn open_elsewhere(file: &std::path::Path) -> Option<String> {
     (local::is_hosted(&Native, dir) || local::is_leased(&Native, dir)).then(|| tr_fmt!("{} is open in another program: close it there or choose another place", file.display()))
 }
 
-/// The look at the project `path` right before the job writes over it: it is still the one the user gave up (`seen`).
+/// The look at the project `path` right before it is written over: it is still the one the user gave up (`seen`).
 fn last_look(path: &str, seen: FilesThere) -> LastLook {
     let file = std::path::PathBuf::from(path);
     Box::new(move || match open_elsewhere(&file) {
@@ -316,7 +316,7 @@ impl App {
         let result = match (&self.session.file_name, save_as) {
             (Some(path), false) if FileIo::can_save_in_place() => {
                 let path = path.clone();
-                self.write_with_id(&path, false).map(|foreign| Some((path, foreign)))
+                self.write_with_id(&path, false, None).map(|foreign| Some((path, foreign)))
             }
             // On the desktop the file name decides: an index file saves a split project.
             _ if FileIo::can_save_in_place() => match self.io.pick_save_in(io::projects_folder().as_deref(), &self.save_name(ext), filter) {
@@ -347,12 +347,13 @@ impl App {
     /// Saves the project to the place `path` ([`App::place_for`]).
     fn save_placed(&mut self, ctx: &egui::Context, path: String, seen: Option<FilesThere>) {
         // Written beside the window where that can be ([`App::tell_saves`]).
-        let look = seen.map(|seen| last_look(&path, seen));
+        let look = seen.clone().map(|seen| last_look(&path, seen));
         if self.write_beside(&path, look) {
             return;
         }
         self.session.fold_now();
-        let result = self.write_to(path).map(Some);
+        let look = seen.map(|seen| last_look(&path, seen));
+        let result = self.write_to(path, look).map(Some);
         self.saved(ctx, result);
     }
 
@@ -599,7 +600,7 @@ impl App {
     #[cfg(test)]
     pub(super) fn write_project_as(&mut self, path: String) -> Result<(String, io::Saved), String> {
         let path = self.place_for(path)?;
-        self.write_to(path)
+        self.write_to(path, None)
     }
 
     /// Where the project goes for the path `path` the user chose; an error where another window or program has that folder.
@@ -636,26 +637,27 @@ impl App {
         Ok(path)
     }
 
-    /// Writes the project to the place `path` ([`App::place_for`]).
-    fn write_to(&mut self, path: String) -> Result<(String, io::Saved), String> {
+    /// Writes the project to the place `path` ([`App::place_for`]); `look`: as for [`App::write_beside`].
+    fn write_to(&mut self, path: String, look: Option<LastLook>) -> Result<(String, io::Saved), String> {
         // Chosen again as the place to save to: the original is kept as Save does.
         if self.session.file_name.as_deref() == Some(path.as_str()) {
             if let Some(from) = self.session.raised_from() {
                 openecraft_core::store::keep_original(std::path::Path::new(&path), from)?;
             }
         }
-        self.write_with_id(&path, false).map(|foreign| (path, foreign))
+        self.write_with_id(&path, false, look).map(|foreign| (path, foreign))
     }
 
     /// Writes the project to `path` ([`io::write_project`]) with the project ID it has there:
     /// saved as another file, a project of its own with a new ID; a project without one gets
     /// one with its first file. A failed write keeps the ID of before.
-    /// `overwrite`: also when another program changed the project file, whose version is kept beside it.
-    fn write_with_id(&mut self, path: &str, overwrite: bool) -> Result<io::Saved, String> {
+    /// `overwrite`: also when another program changed the project file, whose version is kept beside it. `look`: at another
+    /// project there, right before it is written over.
+    fn write_with_id(&mut self, path: &str, overwrite: bool, look: Option<LastLook>) -> Result<io::Saved, String> {
         // Changes made while the place was picked may be written to the folder of before.
         self.session.finish_fold();
         let before = self.session.id_for_save(path);
-        let replaces = !self.session.is_own_folder(std::path::Path::new(path));
+        let replaces = (!self.session.is_own_folder(std::path::Path::new(path))).then(|| look.unwrap_or_else(|| Box::new(|| Ok(()))));
         let written = io::write_project_at(path, &self.session.prj, &mut self.session.tracked, &mut self.session.seen_file, overwrite, Some(&mut self.session.writer), replaces);
         if written.is_err() {
             self.session.take_project_id(before);
@@ -753,7 +755,7 @@ impl App {
             // Told, or asked again, once it is written ([`App::tell_saves`]).
             ChangedAnswer::Overwrite if app.save_file_beside(&path, true, None) => {}
             ChangedAnswer::Overwrite => {
-                let written = app.write_with_id(&path, true).map(|saved| Some((path, saved)));
+                let written = app.write_with_id(&path, true, None).map(|saved| Some((path, saved)));
                 app.saved(ctx, written);
             }
             ChangedAnswer::Cancel => app.notify_warning(ctx, tr("The project was not saved.")),

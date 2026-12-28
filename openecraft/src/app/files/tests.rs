@@ -803,7 +803,7 @@ fn a_save_to_the_own_folder_keeps_the_steps_left_in_its_journal() {
             assert_eq!(app.place_for(other_case).unwrap(), path, "the own place, a Save");
         }
         assert!(!app.session.has_folder_of(&manifest) && app.session.is_own_folder(&manifest) == own);
-        let written = app.write_with_id(&path, false).unwrap();
+        let written = app.write_with_id(&path, false, None).unwrap();
         let left = || replay::pending(&openecraft_core::fsys::Native, &dir).unwrap().seqs().count();
         assert_eq!(left(), usize::from(own), "own folder: {own}");
         // The session writes the folder from now on: its first fold holds the step, not only its number.
@@ -2235,5 +2235,49 @@ fn a_project_changed_while_its_question_was_open_is_asked_about_again() {
     assert_eq!((app.replaces.len(), app.changed_files.len()), (0, 1));
     assert_eq!(openecraft_core::projects::read_path(&own).unwrap().0.info.name, "Theirs");
     drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Where no job can save, the window writes itself: it looks at the project given up as a job does.
+#[test]
+fn a_project_changed_before_a_save_without_a_job_is_not_written_over() {
+    use openecraft_core::store::{FolderStore, ProjectFolderStore};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-no-job-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    for folder in ["folder", "split"] {
+        std::fs::create_dir_all(dir.join(folder)).unwrap();
+    }
+    let demo = openecraft_core::sample::demo_project;
+    let own = dir.join("own.oec");
+    let (file, folder, split) = (dir.join("plant.oec"), dir.join("folder").join("folder.oecproj"), dir.join("split").join("split.oecp"));
+    std::fs::write(&own, demo().to_json()).unwrap();
+    std::fs::write(&file, demo().to_json()).unwrap();
+    ProjectFolderStore::create(&folder, &demo()).unwrap();
+    FolderStore::create(&split, &demo()).unwrap();
+    let mut theirs = demo();
+    theirs.info.name = "A longer name of theirs".into();
+    let name = |there: &std::path::Path| openecraft_core::projects::read_path(there).unwrap().0.info.name;
+    for there in [&file, &folder, &split] {
+        let path = there.display().to_string();
+        let (mut app, ctx) = editor_on(&own);
+        rename_project(&mut app, "Ours");
+        app.session.set_runner(None);
+        let given_up = files_there(there);
+        if there == &file {
+            std::fs::write(there, theirs.to_json()).unwrap();
+        } else if there == &folder {
+            ProjectFolderStore::save_to(there, &theirs, None).unwrap();
+        } else {
+            FolderStore::save_to(there, &theirs, &mut None).unwrap();
+        }
+        app.save_placed(&ctx, path.clone(), Some(given_up));
+        assert!(errors(&app).iter().any(|e| e.contains("was changed while this question was open")), "{path}: {:?}", errors(&app));
+        assert_eq!((name(there).as_str(), app.session.file_name.as_deref()), ("A longer name of theirs", own.to_str()), "{path}");
+        // As it is now it may be replaced.
+        app.messages.clear();
+        app.save_placed(&ctx, path.clone(), Some(files_there(there)));
+        assert!(errors(&app).is_empty(), "{path}: {:?}", errors(&app));
+        assert_eq!((name(there).as_str(), app.session.file_name.as_deref()), ("Ours", Some(path.as_str())));
+    }
     let _ = std::fs::remove_dir_all(dir);
 }

@@ -697,6 +697,10 @@ pub struct Beside {
     pub left_out: Vec<String>,
 }
 
+/// Looks at the project a save is to replace, right before it is written over ([`ProjectFolder::save_over_if`]); an error: it
+/// stays as it is.
+pub type LastLook = Box<dyn FnOnce() -> Result<(), String> + Send>;
+
 /// An open project folder.
 #[derive(Clone, Debug)]
 pub struct ProjectFolder {
@@ -1587,7 +1591,7 @@ impl ProjectFolder {
     /// removed to `writer` as a revision line (`store::history`); none writes no line.
     /// A save whose step stopped after its journal was written still gives their line, kept pending.
     pub fn save_with(&self, prj: &Project, writer: Option<&mut Writer>) -> Result<Saved, String> {
-        self.save_as_step(prj, writer, false)
+        self.save_as_step(prj, writer, None)
     }
 
     /// [`ProjectFolder::save_with`] of another project than the folder has: the lines of the replaced one that no fold
@@ -1595,10 +1599,16 @@ impl ProjectFolder {
     /// project with its lines or the new one without them. Refused, with nothing written, when the journal cannot be read
     /// or a program that runs now has lines there. Not for the folder's own project: its lines may be missing in the files.
     pub fn save_over(&self, prj: &Project, writer: Option<&mut Writer>) -> Result<Saved, String> {
-        self.save_as_step(prj, writer, true)
+        self.save_over_if(prj, writer, Box::new(|| Ok(())))
     }
 
-    fn save_as_step(&self, prj: &Project, writer: Option<&mut Writer>, over: bool) -> Result<Saved, String> {
+    /// [`ProjectFolder::save_over`] once `look` allows it: taken when no other program can write the folder any more
+    /// (`store::fold::turn`) and before this save changes anything, a stopped step included.
+    pub fn save_over_if(&self, prj: &Project, writer: Option<&mut Writer>, look: LastLook) -> Result<Saved, String> {
+        self.save_as_step(prj, writer, Some(look))
+    }
+
+    fn save_as_step(&self, prj: &Project, writer: Option<&mut Writer>, over: Option<LastLook>) -> Result<Saved, String> {
         let mut touched = Touched::new(writer.is_some());
         let result = self.save_touching(prj, &mut touched, over);
         if let Some(writer) = writer {
@@ -1658,11 +1668,12 @@ impl ProjectFolder {
         tr_fmt!("{} is open in another program: close it there or choose another place", self.manifest_path.display())
     }
 
-    /// `replaces`: the folder has another project ([`ProjectFolder::save_over`]).
-    fn save_touching(&self, prj: &Project, touched: &mut Touched, replaces: bool) -> Result<Saved, fold::Stopped> {
+    /// `replaces`: the folder has another project ([`ProjectFolder::save_over`]), replaced once this look allows it.
+    fn save_touching(&self, prj: &Project, touched: &mut Touched, replaces: Option<LastLook>) -> Result<Saved, fold::Stopped> {
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
         // A new folder is nobody else's yet.
         let turn = self.fs.is_file(&self.manifest_path).then(|| self.turn()).transpose()?.unwrap_or_default();
+        let replaces = replaces.map(|look| look()).transpose()?.is_some();
         // A step a crash or a refused rename stopped is finished first, also a staged one of this
         // host: later it would take its files over those of this save.
         let repaired = turn.recover_as(&*self.fs, self.dir(), under, &fold::Retry::default())?;
@@ -3165,11 +3176,13 @@ impl ProjectFolderStore {
         }
     }
 
-    /// [`ProjectFolderStore::save_to`] over the folder of another project ([`ProjectFolder::save_over`]).
-    pub fn replace_at(manifest: &Path, prj: &Project, writer: Option<&mut Writer>) -> Result<Saved, String> {
+    /// [`ProjectFolderStore::save_to`] over the folder of another project once `look` allows it
+    /// ([`ProjectFolder::save_over_if`]).
+    pub fn replace_at(manifest: &Path, prj: &Project, writer: Option<&mut Writer>, look: LastLook) -> Result<Saved, String> {
         if fsys::Native.is_file(manifest) {
-            ProjectFolderStore::open(manifest)?.save_over(prj, writer)
+            ProjectFolderStore::open(manifest)?.save_over_if(prj, writer, look)
         } else {
+            look()?;
             ProjectFolderStore::create(manifest, prj).map(|_| Saved::default())
         }
     }
@@ -3190,6 +3203,12 @@ impl ProjectFolderStore {
     /// [`ProjectFolderStore::save_with`] over another project ([`ProjectFolder::save_over`]).
     pub fn save_over(&mut self, prj: &Project, writer: Option<&mut Writer>) -> Result<Saved, String> {
         let result = self.folder.save_over(prj, writer);
+        self.count(result)
+    }
+
+    /// [`ProjectFolderStore::save_over`] once `look` allows it ([`ProjectFolder::save_over_if`]).
+    pub fn save_over_if(&mut self, prj: &Project, writer: Option<&mut Writer>, look: LastLook) -> Result<Saved, String> {
+        let result = self.folder.save_over_if(prj, writer, look);
         self.count(result)
     }
 

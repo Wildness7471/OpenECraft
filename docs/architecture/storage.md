@@ -1582,7 +1582,10 @@ it runs at once on the calling thread; the command line and the servers do not u
   project. It has a manifest at once: another program may open it before the session moves. What every program changes that
   writes or opens a folder (the manifest, the index, the hashes, the list of the journal) is looked at when the job ends
   and at the move; after a change the files are read before the next fold. Where the editor asked whether the project there
-  may be replaced, the job looks at it once more before it writes (`LastLook`): one changed since stays as it is.
+  may be replaced, the save looks at it once more (`LastLook`): one changed since stays as it is. A folder is looked at
+  once the save has its turn (`.save/turn`) and before it changes anything (`ProjectFolder::save_over_if`), a file or
+  split project before its new content is written beside it. A save on the thread of the window, where no job can save,
+  takes the same look.
 - **Save as a file,** and Save of a project in one (`Session::save_file_beside`, `Kind::File`): the front end gives the
   function that writes it (backup, check for a newer format, a file beside it renamed over; a split project only its
   changed files), the job runs it. The record of the counter is kept before the file is written. The edits made meanwhile
