@@ -287,7 +287,7 @@ fn a_strip_of_three_level_blocks_jumpers_and_a_coupled_plug_are_stored_and_reloa
     // scans a page alone, and keyed `1-` of the block `1` as `1-@3`, which no jumper names.
     let mut q = openecraft_core::netlist::queries::NetQueries::default();
     q.sync(&prj);
-    assert!(q.netlists(&prj).0 == openecraft_core::netlist::Netlist::build(&prj, true));
+    assert!(*q.netlists(&prj).0 == openecraft_core::netlist::Netlist::build(&prj, true));
     assert_eq!(blocks(&prj), [["1", "1+", "1-"], ["2", "2+", "2-"]]);
     assert_eq!(coupled(&prj), [("-X2".to_string(), "-X3".to_string())]);
     assert!(level_problems(&prj, "-X1").is_empty(), "{:?}", level_problems(&prj, "-X1"));

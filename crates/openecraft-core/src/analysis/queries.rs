@@ -620,12 +620,9 @@ impl PanelQueries {
         }
     }
 
-    /// [`Ends::new`] of the project last synced.
-    pub fn ends(&self, prj: &Project, conns: &[Connection]) -> Ends {
-        match self.db.get(&ENDS, ()) {
-            Ok(e) => (*e).clone(),
-            Err(_) => Ends::new(prj, conns),
-        }
+    /// [`Ends::new`] of the project last synced: the same `Arc` as the call before while they stay equal.
+    pub fn ends(&self, prj: &Project, conns: &[Connection]) -> Arc<Ends> {
+        self.db.get(&ENDS, ()).unwrap_or_else(|_| Arc::new(Ends::new(prj, conns)))
     }
 
     /// [`field::plan`] of the project last synced.

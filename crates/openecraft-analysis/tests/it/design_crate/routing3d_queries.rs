@@ -14,7 +14,7 @@ fn inputs(prj: &Project) -> (Vec<RoutedWire>, Vec<Connection>, Netlist) {
     let (nl, open) = q.netlists(prj);
     let conns = Vec::clone(&q.connections(prj, &nl, &open));
     let (wiring, _) = panel::virtual_wiring(prj, &conns);
-    (wiring, conns, open)
+    (wiring, conns, Netlist::clone(&open))
 }
 
 /// The routing by components and by the router on the whole project, with the wires.

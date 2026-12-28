@@ -313,7 +313,7 @@ whoever builds them before A1 merges. 2.11 (results cache) needs the stable inpu
   agree owners; 1.3 should build on A1's token rather than invent its own.
 - **WASM.** No threads in the browser until 1.6; queries must run single threaded and without `std::thread`; keep
   `cfg(target_arch)` out of the crate (AGENTS.md rule).
-- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages and device tables done) and the eviction rule (E7).
+- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages, device tables, connections, netlists and wire ends done) and the eviction rule (E7).
 
 ## Tests per step (summary)
 

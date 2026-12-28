@@ -487,11 +487,11 @@ impl Areas {
                 }
                 Area::Forms => keep(&mut c.forms, |(f, s)| *f == prj.forms && *s == prj.standards, || (prj.forms.clone(), prj.standards.clone())),
                 Area::Template => keep(&mut c.template, |t| *t == prj.template, || prj.template.clone()),
-                Area::Netlist => keep(&mut c.netlist, |v| *v == an.netlist, || an.netlist.clone()),
-                Area::Open => keep(&mut c.open, |v| *v == an.open, || an.open.clone()),
+                Area::Netlist => keep_shared(&mut c.netlist, &an.netlist),
+                Area::Open => keep_shared(&mut c.open, &an.open),
                 Area::Connections => keep_shared(&mut c.connections, &an.connections),
                 Area::Index => keep(&mut c.index, |v| *v == an.index, || an.index.clone()),
-                Area::Ends => keep(&mut c.ends, |v| *v == an.ends, || an.ends.clone()),
+                Area::Ends => keep_shared(&mut c.ends, &an.ends),
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
                 Area::Printing => keep(
                     &mut c.printing,
