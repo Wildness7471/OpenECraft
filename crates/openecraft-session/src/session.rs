@@ -2806,6 +2806,8 @@ impl Session {
         }
         // Committed changes are known by the history; writes not yet committed (a drag) are not: their pages are compared.
         let changes = (self.index_writes.is_some() && writes == self.committed_writes && self.prj.open.is_empty()).then(|| self.history.changes_since(self.index_rev));
+        // Given up first: what changed is written into the index kept, not into a copy of it (every frame of a drag).
+        self.index = Default::default();
         self.index = self.index_db.build_changed(&self.prj, changes.as_ref());
         self.views.index_changed(self.index_db.changed_tags());
         self.index_rev = self.history.rev;

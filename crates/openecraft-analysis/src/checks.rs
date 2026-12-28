@@ -770,7 +770,7 @@ pub fn check(prj: &Project, idx: &Index, nl: &Netlist) -> Vec<Issue> {
             v.push(openecraft_core::issue!(Severity::Info, t(l), "{}: no part assigned", tag).discriminated(""));
         }
     }
-    for (name, locs) in &idx.interruptions {
+    for (name, locs) in idx.interruptions.iter() {
         let label = &prj.pages[locs[0].page].symbols.iter().find(|s| s.id == locs[0].sym_id).unwrap().label;
         if locs.len() == 1 {
             v.push(openecraft_core::issue!(Severity::Warning, Some((locs[0].page, locs[0].sym_id)), "Interruption point '{}' has no counterpart", label).discriminated(""));

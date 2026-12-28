@@ -712,11 +712,13 @@ one on a page of 50,000 objects; the 95th percentile of each stays under 1 ms (r
 headless `egui::Context` of 1920 × 1080 points on the middle page of the 1,000- or 5,000-page project or on a page of
 100,000 entities (`sample::big_page_project`: 10,000 symbols, 50,000 wires, 20,000 texts and a reference drawing of
 20,000 elements on an A0 page), then egui's tessellation. Its scenarios are 120 frames panning, 60 zooming, 120
-dragging a symbol one grid step each (the session's refresh after each frame, as the app runs it, reported apart) and
+dragging a symbol one grid step each (the session's commit and refresh after each frame, as the app runs them, reported apart
+with their parts, the commit, the look for a new analysis and the device index, and together with the canvas as the whole frame) and
 60 alternating between 1.0 and 1.5 pixels per point; a frame of the big page takes seconds with today's painter, so
 there each scenario runs a twelfth of these frames and its times are checked by their median, not a 95th percentile
 of ten frames. The drag zooms in until a grid step is 16 points (as a user would on a page fitted to the window), and
-its session part is the commit of finished edits and the refresh, the release included. Per frame it takes the
+its session part is the commit of finished edits and the refresh, the release included. The project of 5,000 pages is opened
+without the checks, which are no part of a frame and take hours on it. Per frame it takes the
 processor time of the canvas (median and 95th percentile), the bytes the glow painter would upload (vertices, indices, texture updates), its draw calls (the
 tessellated meshes) and the rebuilds of the font atlas. It draws the page from the retained scene (below), as the
 editor does, whose bytes, draw calls and texts laid out it takes from `SceneStats`; `OEC_GPU_PAGES=0` measures the

@@ -1487,6 +1487,33 @@ mod queries {
     }
 }
 
+/// Roadmap 1.4: every frame of a drag brings the device index up to date without a copy of it.
+#[test]
+fn a_drag_writes_each_step_into_the_index_kept() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(openecraft_core::sample::bench_project(20, 1), None);
+    s.refresh(&plugins, false);
+    let place = |s: &Session| std::ptr::from_ref(&*s.index.devices);
+    let (first, before) = (place(&s), s.index.clone());
+    let (pi, si) = s.prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.tag.starts_with("-K")).map(|si| (pi, si))).unwrap();
+    let from = s.prj.pages[pi].symbols[si].pos;
+    let to = |s: &mut Session, x: f32| {
+        s.prj.test_edit().pages[pi].symbols[si].pos.x = x;
+        assert!(!s.commit(false));
+        s.refresh(&plugins, true);
+        assert_eq!(s.index, Index::build(&s.prj));
+        place(s)
+    };
+    // `before` is held: the first step copies the index once, the others do not.
+    let copy = to(&mut s, from.x + 4.0);
+    assert_ne!(copy, first);
+    assert_eq!(to(&mut s, from.x + 8.0), copy);
+    assert_ne!(s.index, before);
+    // Dragged back to where it was.
+    assert_eq!(to(&mut s, from.x), copy);
+    assert_eq!(s.index, before);
+}
+
 /// Roadmap 1.2: a frame without a write compares nothing, and the index reads again only
 /// the pages an edit changed.
 #[test]
