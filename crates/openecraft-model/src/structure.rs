@@ -599,6 +599,12 @@ pub fn find_page(prj: &Project, name: &str) -> Result<Option<usize>, PageNameErr
     Err(PageNameError::Ambiguous { name: name.into(), pages: several.iter().map(|&i| page_full_name(&prj.pages[i])).collect() })
 }
 
+/// The full name of page `pi` when it finds that page ([`find_page`]), as a command takes it; none when another page has it too.
+pub fn name_of_page(prj: &Project, pi: usize) -> Option<String> {
+    let name = page_full_name(&prj.pages[pi]);
+    matches!(find_page(prj, &name), Ok(Some(i)) if i == pi).then_some(name)
+}
+
 /// Complete tag of a tag entered on a page: missing aspects come from the page.
 pub fn complete(page: &Page, entered: &str) -> String {
     Dt::of_page(page).complete(entered)

@@ -65,7 +65,6 @@ delete_form_element	gap	set_title_block for title blocks; the drawn standard for
 delete_layout_completely	gap	delete_device: not certain for several items and what is no device	crates/openecraft-panes/src/app/cross_select_ui.rs website/src/views.rs
 delete_markup	gap	reviews	crates/openecraft-panes/src/app/review_ui.rs
 delete_page_items_completely	gap	delete_device: not certain for items that are no device	crates/openecraft-panes/src/app/cross_select_ui.rs
-delete_property_scheme	gap	property schemes: none removes a scheme	crates/openecraft-panes/src/app/properties_ui.rs
 delete_report_block	command	remove_report_block
 delete_report_scheme	gap	set_report_scheme makes and replaces only	crates/openecraft-panes/src/app/forms_ui.rs
 delete_template_formula	command	remove_template_parameter

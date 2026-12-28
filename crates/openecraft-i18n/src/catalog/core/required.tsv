@@ -215,6 +215,7 @@ Active representation types	Aktive Darstellungsarten	Types de représentation ac
 Actuated by	Betätigt durch	Actionné par	Accionado por
 Actuation	Betätigung	Actionnement	Accionamiento
 Actuator type	Betätigerart	Type d'actionneur	Tipo de actuador
+Add the required accessories to {}	Erforderliches Zubehör zu {} hinzufügen	Ajouter les accessoires obligatoires à {}	Añadir los accesorios obligatorios a {}
 Additional page description	Zusätzliche Seitenbeschreibung	Description de page supplémentaire	Descripción adicional de la página
 Additional protection by RCDs of at most 30 mA where required	Zusätzlicher Schutz durch RCDs mit höchstens 30 mA, wo gefordert	Protection complémentaire par DDR de 30 mA au plus là où elle est exigée	Protección adicional mediante diferenciales de 30 mA como máximo donde se exige
 Address ranges of {} and {} overlap	Adressbereiche von {} und {} überschneiden sich	Les plages d'adresses de {} et {} se chevauchent	Los rangos de direcciones de {} y {} se solapan
@@ -777,6 +778,10 @@ Degree	Grad	Degré	Grado
 Degree Celsius	Grad Celsius	Degré Celsius	Grado Celsius
 Degree Fahrenheit	Grad Fahrenheit	Degré Fahrenheit	Grado Fahrenheit
 Delete projects	Projekte löschen	Supprimer des projets	Eliminar proyectos
+Delete the connection definition point	Verbindungsdefinitionspunkt löschen	Supprimer le point de définition de liaison	Eliminar el punto de definición de conexión
+Delete the line, which reaches no connection point	Linie löschen, die keinen Anschluss erreicht	Supprimer la ligne, qui n'atteint aucun point de connexion	Eliminar la línea, que no llega a ningún punto de conexión
+Delete the part {} from the project, which nothing uses	Artikel {} aus dem Projekt löschen, den nichts verwendet	Supprimer du projet l'article {}, que rien n'utilise	Eliminar del proyecto el artículo {}, que nada utiliza
+Delete the property arrangement {} from the project	Eigenschaftsanordnung {} aus dem Projekt löschen	Supprimer la disposition de propriétés {} du projet	Eliminar la disposición de propiedades {} del proyecto
 Delivery date	Liefertermin	Date de livraison	Fecha de entrega
 Delta	Dreieck	Triangle	Triángulo
 Demand (diversity factor {})	Bedarf (Gleichzeitigkeitsfaktor {})	Demande (facteur de simultanéité {})	Demanda (factor de simultaneidad {})
@@ -1204,6 +1209,7 @@ Git took it for a renamed file	Git hielt sie für eine umbenannte Datei	Git l'a 
 Git would change files of {}, which is open here too: close that project first	Git würde Dateien von {} ändern, das hier auch geöffnet ist: Schließen Sie zuerst dieses Projekt	Git modifierait des fichiers de {}, qui est aussi ouvert ici : fermez d'abord ce projet	Git cambiaría archivos de {}, que también está abierto aquí: cierre primero ese proyecto
 GitHub does not know the repository, or your sign-in may not see it	GitHub kennt das Repository nicht, oder Ihre Anmeldung darf es nicht sehen	GitHub ne connaît pas le dépôt, ou votre compte n'a pas le droit de le voir	GitHub no conoce el repositorio, o su cuenta no puede verlo
 GitHub or gh refused: {}	GitHub oder gh hat abgelehnt: {}	GitHub ou gh a refusé : {}	GitHub o gh lo rechazó: {}
+Give the page the next free page number	Der Seite die nächste freie Seitennummer geben	Donner à la page le prochain numéro de page libre	Dar a la página el siguiente número de página libre
 Give the property to compare	Die zu vergleichende Eigenschaft angeben	Indiquez la propriété à comparer	Indique la propiedad que se va a comparar
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Die Blendung wird nicht bewertet: Eine Leuchte hat eine leuchtende Fläche über 1,5 m², größer als die, für die die Bewertung gedacht ist	L'éblouissement n'est pas évalué : un luminaire a une surface lumineuse supérieure à 1,5 m², plus grande que celles pour lesquelles l'indice est prévu	El deslumbramiento no se evalúa: una luminaria tiene una superficie luminosa superior a 1,5 m², mayor que aquellas para las que está pensado el índice
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Die Blendung wird nicht bewertet: Eine Leuchte hat eine leuchtende Fläche unter 0,005 m², kleiner als die, für die die Bewertung gedacht ist	L'éblouissement n'est pas évalué : un luminaire a une surface lumineuse inférieure à 0,005 m², plus petite que celles pour lesquelles l'indice est prévu	El deslumbramiento no se evalúa: una luminaria tiene una superficie luminosa inferior a 0,005 m², menor que aquellas para las que está pensado el índice
@@ -2529,7 +2535,9 @@ Releasing a revision is left to a person: release it in the Revisions pane of th
 Remote I/O	Dezentrale Peripherie	E/S déportées	E/S remotas
 Remote I/O {} has no controller	Dezentrale Peripherie {} hat keine Steuerung	Les E/S déportées {} n'ont pas de contrôleur	Las E/S remotas {} no tienen controlador
 Remove an approval	Eine Genehmigung entfernen	Supprimer une approbation	Eliminar una aprobación
+Remove the mounting marks of items that no longer exist	Montagemarkierungen von Teilen entfernen, die es nicht mehr gibt	Supprimer les marques de montage des éléments qui n'existent plus	Quitar las marcas de montaje de elementos que ya no existen
 Remove the property values at levels no longer allowed	Eigenschaftswerte auf nicht mehr erlaubten Ebenen entfernen	Supprimer les valeurs de propriétés à des niveaux qui ne sont plus autorisés	Eliminar los valores de propiedades en niveles que ya no se permiten
+Remove the wiring marks of wires that no longer exist	Verdrahtungsmarkierungen von Drähten entfernen, die es nicht mehr gibt	Supprimer les marques de câblage des fils qui n'existent plus	Quitar las marcas de cableado de cables que ya no existen
 Reopen the last project at start	Beim Start das letzte Projekt wieder öffnen	Rouvrir le dernier projet au démarrage	Volver a abrir el último proyecto al iniciar
 Replace needs the text to find	Ersetzen braucht den zu suchenden Text	Remplacer nécessite le texte à rechercher	Reemplazar necesita el texto a buscar
 Replacement part number	Ersatzartikelnummer	Référence de remplacement	Número de artículo de sustitución
@@ -2744,6 +2752,8 @@ Serial number	Seriennummer	Numéro de série	Número de serie
 Series switch (installation)	Serienschalter (Installation)	Interrupteur double allumage (installation)	Interruptor doble (instalación)
 Service unit	Wartungseinheit	Unité de conditionnement	Unidad de mantenimiento
 Service unit (filter, regulator, lubricator)	Wartungseinheit (Filter, Regler, Öler)	Unité de conditionnement (filtre, régulateur, lubrificateur)	Unidad de mantenimiento (filtro, regulador, lubricador)
+Set the interruption point to incoming	Unterbrechungspunkt auf eingehend setzen	Définir le point d'interruption comme entrant	Definir el punto de interrupción como entrante
+Set the interruption point to outgoing	Unterbrechungspunkt auf ausgehend setzen	Définir le point d'interruption comme sortant	Definir el punto de interrupción como saliente
 Setpoint	Sollwert	Consigne	Consigna
 Setting range	Einstellbereich	Plage de réglage	Rango de ajuste
 Setting range of the motor protection switch	Einstellbereich des Motorschutzschalters	Plage de réglage du disjoncteur moteur	Rango de ajuste del guardamotor
