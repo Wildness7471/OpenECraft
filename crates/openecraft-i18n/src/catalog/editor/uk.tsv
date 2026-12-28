@@ -444,6 +444,7 @@ Changes	Зміни
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Зміни ще не збережено на сервері проєктів: завершені зміни зберігаються автоматично протягом {} с
 Changes not saved on the project server: save them when the server answers again.	Зміни не збережено на сервері проєктів: збережіть їх, коли сервер знову відповість.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Зміни не збережено на сервері проєктів: їх буде збережено, щойно сервер знову відповість.
+Changes not written	Зміни не записано
 Changes of agents run without asking	Виконувати зміни агентів без запиту
 Changes since revision {}	Зміни після ревізії {}
 Changes the page order; the name stays	Змінює порядок сторінок; ім'я залишається
@@ -1936,6 +1937,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Це не спільний проєкт: зміни зберігаються локально, доки його знову не відкрито на сервері проєктів
 Not this time	Не зараз
 Not working	Не працює
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	До папки проєкту нічого не можна записати: зміни є лише в пам'яті цієї програми. Не закривайте її та звільніть місце на диску, дозвольте запис у папку або відновіть з'єднання з нею: програма сама повторює спроби. Або збережіть проєкт в іншому місці командою «Зберегти як»; якщо для цього не вдається прочитати креслення, не закривайте програму, доки папка знову не стане доступною.
 Nothing exchanged yet.	Обміну ще не було.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Поки що нічого не змінилося. Приведіть пристрій у дію або клацніть з Alt по проводу чи символу на сторінці, щоб відстежувати його напругу або струм.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ніщо в проєкті не посилається на ці елементи, але вони використовуються вручну або замінюють вбудований елемент.
@@ -3077,6 +3079,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помічник використовує підключену вами ШІ-службу з вашим власним ключем. Ключі зберігаються у сховищі облікових даних системи (Windows) або лише протягом цього сеансу; ніколи в параметрах чи в проєкті.
 The assistant wants to change the project: {}	Помічник хоче змінити проєкт: {}
 The band of 500 mm around the task area, as far as it lies in the room	Смуга 500 mm навколо зони зорової задачі, наскільки вона лежить у приміщенні
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Браузер більше не може зберегти проєкт, і спроби не повторюються: зміни є лише в пам'яті цієї сторінки. Не закривайте її та скористайтеся командою «Зберегти», яка завантажує проєкт як файл.
 The browser keeps no settings file: the environment keeps the program default.	Браузер не зберігає файл налаштувань: середовище зберігає типові значення програми.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Браузер не зберігає файл налаштувань: ім’я та нещодавні проєкти зберігають значення програми за замовчуванням; кількість кроків скасування береться з проєкту або зі значення програми за замовчуванням.
 The browser's file system cannot be used	Файлову систему браузера не можна використати
@@ -3190,6 +3193,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Відкритий проєкт – локальна копія відновлення. Його зміни не збережено на сервері проєктів; перед відкриттям спільного проєкту ви вирішуєте, зберегти їх локально чи відкинути.
 The open project keeps its own number of undo steps: {}	Відкритий проєкт має власну кількість кроків скасування: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Відкритий символ містить об'єкти: імпортувати креслення як новий символ чи додати його до відкритого символу?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Журнал операцій проєкту не можна записати, а файли проєкту чекають: на вашу відповідь про найновіший формат файлу або на завершення завдання чи злиття в папці. До того часу зміни є лише в пам'яті цієї програми. Не закривайте її; команда «Зберегти» повідомляє, на що чекають файли.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядковані стандарти, у яких шукаються елементи бібліотеки проєкту, списки окремих видів і кожен елемент з його стандартом і закріпленням
 The page belongs to a switched-off option – read only	Сторінка належить до вимкненої опції – лише читання
 The page has changed	Сторінка змінилася

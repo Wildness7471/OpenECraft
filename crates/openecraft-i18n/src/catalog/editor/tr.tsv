@@ -449,6 +449,7 @@ Changes	Değişiklikler
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Değişiklikler henüz proje sunucusuna kaydedilmedi: tamamlanan değişiklikler {} sn içinde otomatik olarak kaydedilir
 Changes not saved on the project server: save them when the server answers again.	Değişiklikler proje sunucusuna kaydedilmedi: sunucu yeniden yanıt verdiğinde kaydedin.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Değişiklikler proje sunucusuna kaydedilmedi: sunucu yeniden yanıt verir vermez kaydedilir.
+Changes not written	Değişiklikler yazılmadı
 Changes of agents run without asking	Ajanların değişikliklerini sormadan uygula
 Changes since revision {}	{} revizyonundan bu yana değişiklikler
 Changes the page order; the name stays	Sayfa sırasını değiştirir; ad aynı kalır
@@ -1948,6 +1949,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Paylaşılan proje değil: proje sunucusunda yeniden açılana kadar değişiklikler yerel olarak kaydedilir
 Not this time	Bu sefer değil
 Not working	Çalışmıyor
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Proje klasörüne hiçbir şey yazılamıyor: değişiklikler yalnızca bu programın belleğinde. Programı açık tutun ve sürücüde yer açın, klasöre yazmaya izin verin ya da bağlantıyı yeniden kurun: program kendiliğinden yeniden dener. Veya projeyi Farklı kaydet ile başka bir yere kaydedin; bunun için bir çizim okunamıyorsa klasör yeniden kullanılabilir olana kadar programı açık tutun.
 Nothing exchanged yet.	Henüz hiçbir şey değiş tokuş edilmedi.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Henüz hiçbir şey değişmedi. Bir cihaza kumanda edin veya gerilimini ya da akımını izlemek için sayfadaki bir tele veya sembole Alt+tıklayın.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Projede hiçbir şey bu öğelere başvurmuyor, ancak elle kullanılıyorlar veya yerleşik bir öğenin yerini alıyorlar.
@@ -3093,6 +3095,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asistan, bağladığınız yapay zeka hizmetini kendi anahtarınızla kullanır. Anahtarlar sistemin kimlik bilgisi deposunda (Windows) veya yalnızca bu oturum için tutulur; asla ayarlarda veya projede tutulmaz.
 The assistant wants to change the project: {}	Asistan projeyi değiştirmek istiyor: {}
 The band of 500 mm around the task area, as far as it lies in the room	Görev alanının etrafındaki 500 mm'lik şerit, odanın içinde kaldığı kadarıyla
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Tarayıcı projeyi artık kaydedemiyor ve yeniden denenmiyor: değişiklikler yalnızca bu sayfanın belleğinde. Sayfayı açık tutun ve projeyi dosya olarak indiren Kaydet komutunu kullanın.
 The browser keeps no settings file: the environment keeps the program default.	Tarayıcı ayar dosyası tutmaz: ortam programın varsayılanını korur.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Tarayıcı ayar dosyası tutmaz: ad ve son projeler programın varsayılanını korur; geri alma adımı sayısı projeden veya programın varsayılanından gelir.
 The browser's file system cannot be used	Tarayıcının dosya sistemi kullanılamıyor
@@ -3207,6 +3210,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Açık proje yerel bir kurtarma kopyasıdır. Değişiklikleri proje sunucusuna kaydedilmedi; paylaşılan proje açılmadan önce bunları yerel olarak kaydetmeye veya atmaya siz karar verirsiniz.
 The open project keeps its own number of undo steps: {}	Açık proje kendi geri alma adımı sayısını tutar: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Açık sembolde nesneler var: çizim yeni bir sembol olarak mı içe aktarılsın, yoksa açık sembole mi eklensin?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Projenin işlem günlüğü yazılamıyor ve projenin dosyaları bekliyor: en yeni dosya biçimiyle ilgili yanıtınızı ya da klasördeki bir işin veya birleştirmenin bitmesini. O zamana kadar değişiklikler yalnızca bu programın belleğinde. Programı açık tutun; Kaydet, dosyaların neyi beklediğini söyler.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Projenin kütüphane öğelerinin arandığı sıralı standartlar, tek tek türlerin listeleri ve standardı ile sabitlemesiyle her öğe
 The page belongs to a switched-off option – read only	Sayfa kapalı bir seçeneğe ait – salt okunur
 The page has changed	Sayfa değişti

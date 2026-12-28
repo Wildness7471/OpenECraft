@@ -444,6 +444,7 @@ Changes	Ändringar
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	Ändringarna är inte sparade på projektservern ännu: avslutade ändringar sparas automatiskt inom {} s
 Changes not saved on the project server: save them when the server answers again.	Ändringarna är inte sparade på projektservern: spara dem när servern svarar igen.
 Changes not saved on the project server: they are saved as soon as the server answers again.	Ändringarna är inte sparade på projektservern: de sparas så snart servern svarar igen.
+Changes not written	Ändringar inte skrivna
 Changes of agents run without asking	Utför agenternas ändringar utan att fråga
 Changes since revision {}	Ändringar sedan revision {}
 Changes the page order; the name stays	Ändrar sidordningen; namnet består
@@ -1937,6 +1938,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Inte det delade projektet: ändringar sparas lokalt tills det öppnas på projektservern igen
 Not this time	Inte den här gången
 Not working	Inte i drift
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	Inget kan skrivas i projektmappen: ändringarna finns bara i det här programmets minne. Låt det vara öppet och frigör utrymme på enheten, tillåt skrivning i mappen eller återställ anslutningen till den: programmet försöker igen av sig självt. Eller spara projektet på en annan plats med Spara som; om en ritning inte kan läsas för det, låt programmet vara öppet tills mappen är tillbaka.
 Nothing exchanged yet.	Inget har utbytts ännu.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Ingenting har ändrats ännu. Manövrera en apparat, eller Alt+klicka på en ledning eller en symbol på sidan för att följa dess spänning eller ström.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Inget i projektet hänvisar till dessa objekt, men de används för hand eller ersätter ett inbyggt objekt.
@@ -3078,6 +3080,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Assistenten använder den AI-tjänst du ansluter, med din egen nyckel. Nycklar sparas i systemets autentiseringsarkiv (Windows) eller bara för den här sessionen; aldrig i inställningarna eller projektet.
 The assistant wants to change the project: {}	Assistenten vill ändra projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Bandet på 500 mm runt synuppgiftsområdet, så långt det ligger i rummet
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	Webbläsaren kan inte längre spara projektet och inget nytt försök görs: ändringarna finns bara i den här sidans minne. Låt den vara öppen och använd Spara, som laddar ned projektet som en fil.
 The browser keeps no settings file: the environment keeps the program default.	Webbläsaren har ingen inställningsfil: miljön behåller programmets standard.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Webbläsaren har ingen inställningsfil: namnet och de senaste projekten behåller programmets standard; antalet ångra-steg kommer från projektet eller programmets standard.
 The browser's file system cannot be used	Webbläsarens filsystem kan inte användas
@@ -3191,6 +3194,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Det öppna projektet är en lokal återställningskopia. Dess ändringar är inte sparade på projektservern; innan det delade projektet öppnas bestämmer du om de ska sparas lokalt eller förkastas.
 The open project keeps its own number of undo steps: {}	Det öppna projektet har ett eget antal ångra-steg: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Den öppna symbolen innehåller objekt: importera ritningen som en ny symbol eller lägg till den i den öppna symbolen?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	Projektets operationsjournal kan inte skrivas och projektets filer väntar: på ditt svar om det nyaste filformatet, eller på att ett jobb eller en sammanslagning i mappen blir klar. Till dess finns ändringarna bara i det här programmets minne. Låt det vara öppet; Spara säger vad filerna väntar på.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	De ordnade standarder som projektets biblioteksobjekt söks i, listorna för enskilda slag och varje objekt med sin standard och fästning
 The page belongs to a switched-off option – read only	Sidan hör till ett avstängt alternativ – skrivskyddad
 The page has changed	Sidan har ändrats

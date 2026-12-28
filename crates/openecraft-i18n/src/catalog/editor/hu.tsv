@@ -445,6 +445,7 @@ Changes	Változások
 Changes not saved on the project server yet: finished changes are saved automatically within {} s	A módosítások még nincsenek mentve a projektszerverre: a befejezett módosítások {} mp-en belül automatikusan mentésre kerülnek
 Changes not saved on the project server: save them when the server answers again.	A módosítások nincsenek mentve a projektszerverre: mentse őket, amikor a szerver újra válaszol.
 Changes not saved on the project server: they are saved as soon as the server answers again.	A módosítások nincsenek mentve a projektszerverre: mentésre kerülnek, amint a szerver újra válaszol.
+Changes not written	Módosítások nincsenek kiírva
 Changes of agents run without asking	Az ügynökök módosításainak végrehajtása kérdés nélkül
 Changes since revision {}	Változások a(z) {} revízió óta
 Changes the page order; the name stays	Megváltoztatja az oldalak sorrendjét; a név marad
@@ -1942,6 +1943,7 @@ Not taken: the left button alone selects, draws and moves; hold a modifier or us
 Not the shared project: changes are saved locally until it is opened on the project server again	Nem a megosztott projekt: a módosítások helyben mentődnek, amíg újra meg nem nyitják a projektkiszolgálón
 Not this time	Most nem
 Not working	Nem üzemel
+Nothing can be written to the project folder: the changes are only in the memory of this program. Keep it open and free space on the drive, allow writing to the folder or restore the connection to it: the program tries again by itself. Or save the project in another place with Save as; if a drawing cannot be read for that, keep the program open until the folder is back.	A projektmappába semmi sem írható: a módosítások csak ennek a programnak a memóriájában vannak. Hagyja nyitva, és szabadítson fel helyet a meghajtón, engedélyezze az írást a mappába, vagy állítsa helyre a kapcsolatot vele: a program magától újra próbálkozik. Vagy mentse a projektet máshová a Mentés másként paranccsal; ha ehhez egy rajz nem olvasható, hagyja nyitva a programot, amíg a mappa újra elérhető nem lesz.
 Nothing exchanged yet.	Még nem történt adatcsere.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Még semmi sem változott. Működtessen egy készüléket, vagy Alt+kattintással válasszon egy vezetéket vagy szimbólumot az oldalon a feszültsége vagy árama követéséhez.
 Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	A projektben semmi sem hivatkozik ezekre az elemekre, de kézzel használják őket, vagy beépített elemet helyettesítenek.
@@ -3084,6 +3086,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Az asszisztens az Ön által csatlakoztatott MI-szolgáltatást használja, az Ön saját kulcsával. A kulcsok a rendszer hitelesítőadat-tárolójában (Windows) vagy csak erre a munkamenetre maradnak meg; soha nem a beállításokban vagy a projektben.
 The assistant wants to change the project: {}	Az asszisztens módosítani szeretné a projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Az 500 mm-es sáv a látási feladat területe körül, amennyire a helyiségben fekszik
+The browser cannot store the project any more, and it is not tried again: the changes are only in the memory of this page. Keep it open and use Save, which downloads the project as a file.	A böngésző már nem tudja menteni a projektet, és nem próbálja újra: a módosítások csak ennek az oldalnak a memóriájában vannak. Hagyja nyitva, és használja a Mentés parancsot, amely fájlként letölti a projektet.
 The browser keeps no settings file: the environment keeps the program default.	A böngészőnek nincs beállításfájlja: a környezet a program alapértékét tartja meg.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	A böngésző nem tárol beállításfájlt: a név és a legutóbbi projektek a program alapértelmezését tartják meg; a visszavonási lépések száma a projektből vagy a program alapértelmezéséből jön.
 The browser's file system cannot be used	A böngésző fájlrendszere nem használható
@@ -3197,6 +3200,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	A megnyitott projekt helyi helyreállítási másolat. A módosításai nincsenek mentve a projektkiszolgálón; mielőtt a megosztott projekt megnyílik, eldöntheti, hogy helyben menti vagy elveti őket.
 The open project keeps its own number of undo steps: {}	A megnyitott projektnek saját visszavonási lépésszáma van: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	A megnyitott szimbólum objektumokat tartalmaz: új szimbólumként importálja a rajzot, vagy hozzáfűzi a megnyitott szimbólumhoz?
+The operation journal of the project cannot be written, and the files of the project wait: for your answer about the newest file format, or for the end of a job or a merge in the folder. The changes are only in the memory of this program until then. Keep it open; Save says what the files wait for.	A projekt műveletnaplója nem írható, és a projekt fájljai várnak: az Ön válaszára a legújabb fájlformátumról, vagy egy feladat vagy egyesítés végére a mappában. Addig a módosítások csak ennek a programnak a memóriájában vannak. Hagyja nyitva; a Mentés megmondja, mire várnak a fájlok.
 The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	A rendezett szabványok, amelyekben a projekt könyvtárelemeit keresik, az egyes fajták listái és minden elem a szabványával és rögzítésével
 The page belongs to a switched-off option – read only	Az oldal egy kikapcsolt opcióhoz tartozik – csak olvasható
 The page has changed	Az oldal megváltozott

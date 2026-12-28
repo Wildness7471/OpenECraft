@@ -203,6 +203,7 @@ impl App {
         if !save_as && self.web_target.is_some() {
             return self.write_back(ctx);
         }
+        self.session.retry_drawings();
         let ext = self.project_ext();
         let filter = (tr("OpenECraft project"), ext);
         let result = match (&self.session.file_name, save_as) {
@@ -419,8 +420,9 @@ impl App {
         self.write_to(path)
     }
 
-    /// Where the project goes for the path `path` the user chose; an error where another window has that folder.
-    fn place_for(&self, path: String) -> Result<String, String> {
+    /// Where the project goes for the path `path` the user chose; an error where another window has that folder. Drawings
+    /// that could not be read are tried again, as the copy needs them all.
+    fn place_for(&mut self, path: String) -> Result<String, String> {
         let path = if io::is_split(&path) {
             openecraft_core::store::split_place(std::path::Path::new(&path)).display().to_string()
         } else if openecraft_core::store::layout::is_manifest(std::path::Path::new(&path)) {
@@ -437,6 +439,7 @@ impl App {
         if let Some(name) = self.session.branch_name().filter(|_| self.session.has_folder_of(std::path::Path::new(&path))) {
             return Err(tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name));
         }
+        self.session.retry_drawings();
         Ok(path)
     }
 

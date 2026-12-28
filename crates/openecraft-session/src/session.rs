@@ -359,6 +359,8 @@ pub struct Session {
     journal_unopened: Option<std::io::Error>,
     /// The error of the journal that lasts was told ([`Session::take_journal_error`]).
     journal_told: bool,
+    /// It was told while the files took the changes: told again once they wait ([`Session::folds_wait`]).
+    journal_told_kept: bool,
     /// The number of the last entry of the history's log handed to the journal.
     journaled: u64,
     /// The segments of the journal of other sessions replayed on opening the folder: they go
@@ -891,6 +893,7 @@ impl Session {
             journal: None,
             journal_unopened: None,
             journal_told: false,
+            journal_told_kept: false,
             journaled: 0,
             replayed: Vec::new(),
             folded_line: 0,
@@ -1335,6 +1338,12 @@ impl Session {
         self.lost || self.fold_retry.is_some()
     }
 
+    /// The file system of the folder lost a change (the worker of the browser): nothing is written there any more, and
+    /// nothing is tried again.
+    pub fn folder_lost(&self) -> bool {
+        self.lost
+    }
+
     /// The project folder of `manifest` on the file system of the project file. One of its own has
     /// no daily backup, which nobody could reach there, and no open cache until the times of its
     /// files are checked in browsers (plan 3.30).
@@ -1757,7 +1766,12 @@ impl Session {
     /// journal does not have (a project restored with unsaved changes, a client number registered).
     /// Never while the session follows a host, which folds.
     fn unfolded(&self) -> bool {
-        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
+        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && self.files_lack()
+    }
+
+    /// The files of the folder lack something of the project, or the journal does.
+    fn files_lack(&self) -> bool {
+        self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some()
     }
 
     /// The history state the folder holds (or the file of the last Save), confirmed by its file system or not yet.
@@ -2041,10 +2055,36 @@ impl Session {
         }
     }
 
-    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage.
+    /// Changes wait to be written to the files of the folder, and no fold is due: the newest file format waits for the user's
+    /// answer, or a job or a merge of git holds the files.
+    pub fn folds_wait(&self) -> bool {
+        self.files_wait() && self.files_lack()
+    }
+
+    /// [`Session::folds_wait`], also without a change that waits.
+    fn files_wait(&self) -> bool {
+        self.stored.is_some() && self.guest.is_none() && !self.lost && (self.raise.held || self.files_held())
+    }
+
+    /// The journal cannot be written, and whether the files take the changes is not known yet: a fold is due or being
+    /// written, or the files wait and lack nothing so far. What it means for the user depends on that.
+    pub fn journal_in_doubt(&self) -> bool {
+        !self.journal_told && self.journal_error().is_some() && !self.folder_failed() && (self.folding.is_some() || self.unfolded() || (self.files_wait() && !self.files_lack()))
+    }
+
+    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage, and not while it is
+    /// [in doubt](Session::journal_in_doubt); once more when the files, which took the changes, [wait](Session::folds_wait) now.
     pub fn take_journal_error(&mut self) -> Option<String> {
+        if self.journal_in_doubt() {
+            return None;
+        }
         let error = self.journal_error();
-        let told = std::mem::replace(&mut self.journal_told, error.is_some());
+        let waits = self.folds_wait();
+        let told = self.journal_told && !(waits && self.journal_told_kept);
+        if error.is_none() || !told {
+            self.journal_told_kept = error.is_some() && !waits && !self.folder_failed();
+        }
+        self.journal_told = error.is_some();
         error.filter(|_| !told)
     }
 
@@ -2090,8 +2130,9 @@ impl Session {
     /// A fold failed with `error`: the next try waits longer every time.
     fn retry_fold(&mut self, error: String) {
         let (at, failed) = self.fold_retry.unwrap_or((0, 0));
-        // Shown once per transaction, not at every try.
-        if at == 0 {
+        // Shown once per transaction, not at every try; once per outage where the journal takes nothing either: every
+        // edit would tell the same again.
+        if at == 0 && (failed == 0 || self.journal_error().is_none()) {
             self.save_error = Some(error);
         }
         let wait = FOLD_RETRY_MS.saturating_mul(1 << failed.min(5)).min(FOLD_RETRY_MAX_MS);
@@ -2788,6 +2829,27 @@ impl Session {
         self.views.evaluated()
     }
 
+    /// Lets the drawing of `page` be read again if it could not be, in the project, its history and the copy of the folder.
+    fn retry_drawing(&mut self, page: u64) {
+        if !self.prj.retry_graphics(page) {
+            return;
+        }
+        self.history.retry_graphics(page);
+        if let Some(stored) = &mut self.stored {
+            Arc::make_mut(stored).retry_graphics(page);
+        }
+        if let Some(folding) = &mut self.folding {
+            folding.retry_graphics(page);
+        }
+    }
+
+    /// Before a save: the drawings that could not be read are tried again, as the folder may be back.
+    pub fn retry_drawings(&mut self) {
+        for page in self.prj.pages.iter().map(|pg| pg.id).collect::<Vec<_>>() {
+            self.retry_drawing(page);
+        }
+    }
+
     /// Keeps the drawings of the pages shown last loaded and drops those of the others that
     /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent), in the project, its
     /// history and the copy of the folder (`stored`, which shares the pages' cells). A page shown
@@ -2797,14 +2859,8 @@ impl Session {
         openecraft_core::model::page_graphics::load_requested();
         let Some(id) = self.prj.pages.get(self.page).map(|pg| pg.id) else { return };
         let Some(drawings) = self.drawings.clone() else { return };
-        if self.shown_pages.last() != Some(id) && self.prj.retry_graphics(id) {
-            self.history.retry_graphics(id);
-            if let Some(stored) = &mut self.stored {
-                Arc::make_mut(stored).retry_graphics(id);
-            }
-            if let Some(folding) = &mut self.folding {
-                folding.retry_graphics(id);
-            }
+        if self.shown_pages.last() != Some(id) {
+            self.retry_drawing(id);
         }
         let mut dropped = false;
         for page in self.shown_also.iter().copied().chain([id]) {

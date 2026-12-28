@@ -962,7 +962,7 @@ fn save_on_a_folder_kept_in_the_browser_keeps_it_there() {
 fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
     use openecraft_core::fsys::mirror::MirrorFs;
     use openecraft_core::fsys::FileSystem;
-    let (mut app, _ctx) = app();
+    let (mut app, ctx) = app();
     let mirror = std::sync::Arc::new(MirrorFs::new(1));
     mirror.load(mirror.id(), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
     let fs: openecraft_core::fsys::Fs = mirror.clone();
@@ -978,6 +978,9 @@ fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
     mirror.fail(batch.mirror, batch.first, "QuotaExceededError");
     assert!(app.session.poll_disk());
     assert!(!app.kept_in_browser() && app.session.dirty());
+    // Nothing is tried again there: the message names Save.
+    app.tell_session_notes(&ctx);
+    assert!(app.messages.iter().any(|m| m.text == status_bar::Outage::Browser.text() && m.detail.contains("QuotaExceededError")));
 }
 
 /// Saved as a file elsewhere (a download in the browser): the folder kept is no longer the
@@ -1499,9 +1502,134 @@ fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
     app.session.fold_now();
     app.tell_session_notes(&ctx);
     app.tell_session_notes(&ctx);
-    let told = app.messages.iter().filter(|m| m.text == status_bar::journal_lost()).count();
+    let told = app.messages.iter().filter(|m| m.text == status_bar::Outage::Journal.text()).count();
     assert_eq!(told, 1, "{:?}", app.session.journal_error());
     assert!(shown(&mut app));
+}
+
+/// Neither the journal nor the project files can be written (roadmap 3.26): the status bar and one message say that
+/// nothing is on the disk and what to do, not that the files have the changes; both go once it works again.
+#[test]
+fn changes_that_cannot_be_written_anywhere_are_told_as_such() {
+    let (mut app, ctx, fs) = app_on_own_file_system();
+    let dir = std::path::PathBuf::from(app.session.file_name.clone().unwrap()).parent().unwrap().to_path_buf();
+    let shown = |app: &mut App, text: &str| {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| _ = app.source_segment(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().contains(text)))
+    };
+    // A file where the folder was: nothing can be written below it.
+    let away = dir.with_file_name("away");
+    fs.rename(&dir, &away).unwrap();
+    fs.write(&dir, b"in the way").unwrap();
+    for name in ["Edited", "Edited again"] {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+        // Before the files were tried.
+        app.tell_session_notes(&ctx);
+        app.session.fold_now();
+        app.tell_session_notes(&ctx);
+        app.tell_session_notes(&ctx);
+    }
+    assert!(app.session.folder_failed() && app.session.journal_error().is_some());
+    assert!(shown(&mut app, "Changes not written") && !shown(&mut app, "Journal not written"));
+    let told = |app: &App, text: &str| app.messages.iter().filter(|m| m.text == text).count();
+    assert_eq!(told(&app, status_bar::Outage::Folder.text()), 1, "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
+    assert_eq!(told(&app, status_bar::Outage::Journal.text()), 0, "the files do not have the changes");
+    fs.remove_file(&dir).unwrap();
+    fs.rename(&away, &dir).unwrap();
+    app.session.fold_now();
+    assert!(!app.session.folder_failed(), "{:?}", app.session.take_save_error());
+    assert!(!shown(&mut app, "Changes not written"));
+}
+
+/// A job holds the files while the journal cannot be written: the message does not say that the files take the changes, and
+/// nothing is told anew before a change waits.
+#[test]
+fn a_failed_journal_while_a_job_holds_the_files_is_told_as_such() {
+    use openecraft_core::store::{journal, layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-journal-held-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    // A file where the folder of the journal belongs.
+    let lines = manifest.parent().unwrap().join(journal::DIR);
+    let _ = std::fs::remove_dir_all(&lines);
+    std::fs::create_dir_all(lines.parent().unwrap()).unwrap();
+    std::fs::write(&lines, b"in the way").unwrap();
+    let (mut app, ctx) = app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    let edit = |app: &mut App, name: &str| {
+        app.session.prj.test_edit().info.name = name.into();
+        app.session.commit(true);
+        for _ in 0..1000 {
+            if app.session.journal_error().is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(app.session.journal_error().is_some());
+    };
+    // How often the failure was told as `Waiting` and as `Journal` now.
+    let told = |app: &mut App, ctx: &egui::Context| {
+        app.messages.clear();
+        app.tell_session_notes(ctx);
+        [status_bar::Outage::Waiting, status_bar::Outage::Journal].map(|o| app.messages.iter().filter(|m| m.text == o.text()).count())
+    };
+    let hold = app.session.hold_files().unwrap();
+    edit(&mut app, "Edited");
+    assert!(app.session.dirty());
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    assert_eq!(told(&mut app, &ctx), [1, 0]);
+    drop(hold);
+    assert_ne!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    drop(app);
+    // The files took the changes, and that was told: a job without an edit is nothing to tell.
+    let (mut app, ctx) = self::app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    edit(&mut app, "Edited again");
+    app.session.fold_now();
+    assert!(!app.session.dirty());
+    assert_eq!(told(&mut app, &ctx), [0, 1]);
+    let hold = app.session.hold_files().unwrap();
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Journal);
+    assert_eq!(told(&mut app, &ctx), [0, 0], "nothing waits");
+    edit(&mut app, "Edited during the job");
+    assert_eq!(status_bar::Outage::of(&app.session), status_bar::Outage::Waiting);
+    assert_eq!(told(&mut app, &ctx), [1, 0]);
+    assert_eq!(told(&mut app, &ctx), [0, 0], "once");
+    drop(hold);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Save as split project reads a drawing again that could not be read while the folder was gone.
+#[test]
+fn a_split_project_is_saved_once_the_drawings_can_be_read_again() {
+    let (mut app, _ctx) = app();
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/plant.oecproj");
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    prj.pages[2].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
+    let (folder, away) = (manifest.parent().unwrap(), std::path::Path::new("/openecraft/projects/away"));
+    fs.rename(folder, away).unwrap();
+    assert!(app.session.prj.pages[2].graphics().shapes().is_empty());
+    assert!(app.session.prj.pages[2].graphics_on_disk().is_some_and(|cell| cell.failed().is_some()), "not loaded before");
+    fs.rename(away, folder).unwrap();
+    let dir = std::env::temp_dir().join(format!("openecraft-app-split-again-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let result = app.write_project_as(dir.join("copy").with_extension(io::INDEX_EXT).display().to_string());
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(app.session.prj.pages[2].graphics().shapes().len(), 1);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
 }
 
 #[test]
