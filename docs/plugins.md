@@ -816,6 +816,10 @@ key: `user:socket?outlets=3&usb=true`. A condition that cannot be decided shows 
 `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphics`) the inputs and conditions of a user
 symbol; both refuse to take a connection point away that has a wire. The check `symbol_inputs`
 reports missing and wrong values and conditions that do not work.
+A user symbol with `retired` (left out when false) is no longer offered: `retire_symbol_definition` (`symbol`, `retired`,
+default true) sets it, `list_symbols` leaves it out unless `query` is its exact key or name and then marks it `retired`, and
+`list_symbol_replacements` leaves it out like the symbols with more connection points than the placed ones. Every command
+still takes its key. `same_category` in `list_symbol_replacements` tells the symbols of the same function category.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side

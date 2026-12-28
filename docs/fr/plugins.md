@@ -847,6 +847,11 @@ d'un symbole placé, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphi
 conditions d'un symbole utilisateur ; les deux refusent de retirer un point de connexion qui a un fil.
 La vérification `symbol_inputs` signale les valeurs manquantes ou fausses et les conditions qui ne
 fonctionnent pas.
+Un symbole utilisateur avec `retired` (omis lorsqu'il est false) n'est plus proposé : `retire_symbol_definition` (`symbol`,
+`retired`, par défaut true) le définit, `list_symbols` l'omet sauf si `query` est exactement sa clé ou son nom et le marque
+alors `retired`, et `list_symbol_replacements` l'omet comme les symboles ayant plus de points de connexion que les symboles
+placés. Chaque commande accepte toujours sa clé. `same_category` dans `list_symbol_replacements` indique les symboles de la
+même catégorie de fonction.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes

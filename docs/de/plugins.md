@@ -842,6 +842,11 @@ eines platzierten Symbols, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `
 und Bedingungen eines Benutzersymbols; beide lehnen es ab, einen Anschluss mit einer Leitung
 wegzunehmen. Die Prüfung `symbol_inputs` meldet fehlende und falsche Werte und Bedingungen, die nicht
 funktionieren.
+Ein Benutzersymbol mit `retired` (weggelassen, wenn false) wird nicht mehr angeboten: `retire_symbol_definition` (`symbol`,
+`retired`, Standard true) setzt es, `list_symbols` lässt es weg, außer `query` ist genau sein Schlüssel oder Name, und
+kennzeichnet es dann mit `retired`, und `list_symbol_replacements` lässt es weg wie die Symbole mit mehr Anschlüssen als die
+platzierten. Jeder Befehl nimmt seinen Schlüssel weiterhin an. `same_category` in `list_symbol_replacements` nennt die
+Symbole der gleichen Funktionskategorie.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne
