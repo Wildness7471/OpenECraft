@@ -117,6 +117,13 @@ the configurator passes its values the same way; pre-planning takes the defaults
 library; saving a selection over such a macro keeps its parameters. OpenECraft 0.1.7 and
 older drop them when they save the library.
 
+All of this is edited in the macros pane, below the preview of the selected macro: *Add
+parameter*, *Add combination* and *Add binding*. The preview shows the macro with the values
+below *Insert with*, and the eye beside a combination takes its values there. An empty cell
+of a combination leaves the parameter free. What does not fit is listed below *Parameters*,
+and the macro is not inserted with it. Another name of a parameter goes into the
+combinations, value sets, bindings and placeholders too.
+
 The project keeps each macro with parameters it uses, as an item of the kind `component_class`
 of its library: on a computer without the macro library, *Update changed macros* and saving a
 box back still work, and `sync_library` takes a newer one from another project. When

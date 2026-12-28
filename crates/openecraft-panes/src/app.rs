@@ -124,6 +124,7 @@ pub mod report_designer_ui;
 pub mod report_page_ui;
 pub mod symbol_editor;
 pub mod symbol_inputs_ui;
+pub mod macro_class_ui;
 pub mod update_ui;
 pub mod vault_ui;
 pub mod whats_new;

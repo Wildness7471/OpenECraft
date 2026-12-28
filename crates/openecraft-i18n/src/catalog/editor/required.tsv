@@ -238,7 +238,9 @@ Add a spare terminal	Reserveklemme hinzufügen	Ajouter une borne de réserve	Añ
 Add a standard	Norm hinzufügen	Ajouter une norme	Añadir una norma
 Add a target language to translate the project texts.	Fügen Sie eine Zielsprache hinzu, um die Projekttexte zu übersetzen.	Ajoutez une langue cible pour traduire les textes du projet.	Añada un idioma de destino para traducir los textos del proyecto.
 Add an AI service	KI-Dienst hinzufügen	Ajouter un service IA	Añadir un servicio de IA
+Add binding	Bindung hinzufügen	Ajouter une liaison	Añadir enlace
 Add column	Spalte hinzufügen	Ajouter une colonne	Añadir columna
+Add combination	Kombination hinzufügen	Ajouter une combinaison	Añadir combinación
 Add control point	Stützpunkt hinzufügen	Ajouter un point de passage	Añadir punto de paso
 Add default property	Standardeigenschaft hinzufügen	Ajouter une propriété par défaut	Añadir propiedad predeterminada
 Add dimension	Bemaßung hinzufügen	Ajouter une cote	Añadir cota
@@ -253,6 +255,7 @@ Add missing parts of the example catalog	Fehlende Artikel des Beispielkatalogs h
 Add node	Knoten hinzufügen	Ajouter un nœud	Añadir nodo
 Add observer	Beobachter hinzufügen	Ajouter un observateur	Añadir observador
 Add pane	Fenster hinzufügen	Ajouter un panneau	Añadir panel
+Add parameter	Parameter hinzufügen	Ajouter un paramètre	Añadir parámetro
 Add part…	Artikel hinzufügen…	Ajouter un article…	Añadir artículo…
 Add pins	Pins hinzufügen	Ajouter des broches	Añadir pines
 Add plugin symbols	Plugin-Symbole hinzufügen	Ajouter les symboles des plugins	Añadir símbolos de plugins
@@ -532,6 +535,7 @@ Bend radius wires	Biegeradius Drähte	Rayon de courbure fils	Radio de curvatura 
 Bends without an emergency luminaire within {} m: {}	Knicke ohne Notleuchte innerhalb von {} m: {}	Coudes sans bloc de secours à moins de {} m : {}	Giros sin luminaria de emergencia a menos de {} m: {}
 Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	Neben denen der IEC 60757, z. B. LBU hellblau und DBU dunkelblau; gelten überall, wo eine Aderfarbe angegeben wird.	En plus de ceux de l'IEC 60757, p. ex. LBU bleu clair et DBU bleu foncé ; acceptés partout où une couleur de fil l'est.	Además de los de IEC 60757, p. ej. LBU azul claro y DBU azul oscuro; se aceptan allí donde se indica un color de hilo.
 Between section and page number	Zwischen Abschnitt und Seitennummer	Entre section et numéro de page	Entre sección y número de página
+Bindings	Bindungen	Liaisons	Enlaces
 Blinds	Sonnenschutz	Stores	Persianas
 Blinds as set	Sonnenschutz wie eingestellt	Stores comme réglés	Persianas como ajustadas
 Blinds lowered	Sonnenschutz unten	Stores descendus	Persianas bajadas
@@ -748,6 +752,7 @@ Choose the symbol to replace	Wählen Sie das Symbol, das ersetzt wird	Choisissez
 Choose view	Ansicht wählen	Choisir la vue	Elegir vista
 Chooses the pages whose structure starts with this	Wählt die Seiten, deren Struktur damit beginnt	Choisit les pages dont la structure commence par ceci	Elige las páginas cuya estructura empieza por esto
 Choose…	Auswählen…	Choisir…	Elegir…
+Chosen when the macro is inserted, such as the number of outlets. A symbol input of the same name takes the value; the values of a list are separated by ;	Beim Einfügen des Makros gewählt, z. B. die Anzahl der Auslässe. Ein Symboleingang mit demselben Namen nimmt den Wert an; die Werte einer Liste werden durch ; getrennt	Choisis à l'insertion de la macro, par exemple le nombre de socles. Une entrée de symbole du même nom prend la valeur ; les valeurs d'une liste sont séparées par ;	Se eligen al insertar la macro, por ejemplo el número de salidas. Una entrada de símbolo con el mismo nombre toma el valor; los valores de una lista se separan con ;
 Chosen: the item is removed from the project, as in the source	Gewählt: das Element wird wie in der Quelle aus dem Projekt entfernt	Choisi : l'élément est supprimé du projet, comme dans la source	Elegido: el elemento se elimina del proyecto, como en el origen
 Chosen: the item is written into the target with its revisions	Gewählt: Das Element wird mit seinen Revisionen in das Ziel geschrieben	Choisi : l'élément est écrit dans la cible avec ses révisions	Elegido: el elemento se escribe en el destino con sus revisiones
 Chosen: the source's item replaces the project's (or is added)	Gewählt: das Element der Quelle ersetzt das des Projekts (oder wird hinzugefügt)	Choisi : l'élément de la source remplace celui du projet (ou est ajouté)	Elegido: el elemento del origen reemplaza al del proyecto (o se añade)
@@ -924,6 +929,7 @@ Columns × rows	Spalten × Zeilen	Colonnes × lignes	Columnas × filas
 Columns, filter, sort order and rows of the report pages	Spalten, Filter, Sortierung und Zeilen der Auswertungsseiten	Colonnes, filtre, tri et lignes des pages de rapport	Columnas, filtro, orden y filas de las páginas de informe
 Columns: left edge / width (mm)	Spalten: linke Kante / Breite (mm)	Colonnes : bord gauche / largeur (mm)	Columnas: borde izquierdo / ancho (mm)
 Columns: {}	Spalten: {}	Colonnes : {}	Columnas: {}
+Combinations	Kombinationen	Combinaisons	Combinaciones
 Comma	Komma	Virgule	Coma
 Command	Befehl	Commande	Comando
 Command line	Befehlszeile	Ligne de commande	Línea de comandos
@@ -1187,6 +1193,7 @@ Delete node	Knoten löschen	Supprimer le nœud	Eliminar nodo
 Delete page	Seite löschen	Supprimer la page	Eliminar página
 Delete page {}? It holds 1 item.	Seite {} löschen? Sie enthält 1 Element.	Supprimer la page {} ? Elle contient 1 élément.	¿Eliminar la página {}? Contiene 1 elemento.
 Delete page {}? It holds {} items.	Seite {} löschen? Sie enthält {} Elemente.	Supprimer la page {} ? Elle contient {} éléments.	¿Eliminar la página {}? Contiene {} elementos.
+Delete parameter	Parameter löschen	Supprimer le paramètre	Eliminar parámetro
 Delete report definition	Auswertungsdefinition löschen	Supprimer la définition de rapport	Eliminar la definición de informe
 Delete request	Antrag löschen	Supprimer la demande	Eliminar solicitud
 Delete revision	Revision löschen	Supprimer la révision	Eliminar revisión
@@ -1465,6 +1472,7 @@ Each example builds on the one before and shows more of the features.	Jedes Beis
 Each point-to-point connection can belong to a harness	Jede Punkt-zu-Punkt-Verbindung kann zu einem Kabelbaum gehören	Chaque liaison point à point peut appartenir à un faisceau	Cada conexión punto a punto puede pertenecer a un mazo
 Each request can still be taken back with one undo or Restore	Jede Anfrage lässt sich weiterhin mit einem Rückgängig oder Wiederherstellen zurücknehmen	Chaque requête peut toujours être annulée par une annulation ou Restaurer	Cada solicitud se puede seguir deshaciendo con un deshacer o Restaurar
 Each side names only what a wire connects to the terminal there (device and connection point, cable and core) instead of every device of its potential	Jede Seite nennt nur, was ein Draht dort an die Klemme anschließt (Betriebsmittel und Anschluss, Kabel und Ader), statt aller Betriebsmittel ihres Potentials	Chaque côté ne nomme que ce qu'un fil y raccorde à la borne (appareil et point de raccordement, câble et conducteur) au lieu de tous les appareils de son potentiel	Cada lado nombra solo lo que un hilo conecta allí al borne (dispositivo y punto de conexión, cable y conductor) en lugar de todos los dispositivos de su potencial
+Each writes a property of a symbol or text from an expression over the parameters, e.g. if(usb, \"With USB\", \"\")	Jede schreibt eine Eigenschaft eines Symbols oder Texts aus einem Ausdruck über die Parameter, z. B. if(usb, \"Mit USB\", \"\")	Chacune écrit une propriété d'un symbole ou d'un texte à partir d'une expression sur les paramètres, p. ex. if(usb, \"Avec USB\", \"\")	Cada uno escribe una propiedad de un símbolo o texto a partir de una expresión sobre los parámetros, p. ej. if(usb, \"Con USB\", \"\")
 Earlier in the order of the pages	Früher in der Reihenfolge der Seiten	Plus tôt dans l'ordre des pages	Antes en el orden de las páginas
 Earlier state of the target	Früherer Stand des Ziels	État antérieur de la cible	Estado anterior del destino
 Earth electrodes	Erder	Prises de terre	Electrodos de tierra
@@ -4014,6 +4022,7 @@ Show the floor plan on paper (scan or drawing) of the room's level under the flo
 Show the frame time and the frames per second	Bildzeit und Bilder pro Sekunde anzeigen	Afficher le temps par image et les images par seconde	Mostrar el tiempo por fotograma y los fotogramas por segundo
 Show the installation zones of the rooms see-through: on the walls in the 3D view and the views of the walls, in the floor in the floor plan	Die Installationszonen der Räume durchsichtig zeigen: an den Wänden in der 3D-Ansicht und den Wandansichten, im Fußboden im Grundriss	Afficher les zones d'installation des salles en transparence : sur les murs dans la vue 3D et les vues des murs, dans le sol dans le plan	Mostrar las zonas de instalación de las salas en transparencia: en las paredes en la vista 3D y las vistas de las paredes, en el suelo en la planta
 Show the levels below	Ebenen darunter einblenden	Afficher les niveaux en dessous	Mostrar los niveles inferiores
+Show the macro with these values	Makro mit diesen Werten anzeigen	Afficher la macro avec ces valeurs	Mostrar la macro con estos valores
 Show the messages accepted as checked	Als geprüft akzeptierte Meldungen anzeigen	Afficher les messages acceptés comme vérifiés	Mostrar los mensajes aceptados como revisados
 Show the modules of the PV arrays see-through in the 3D view: the wiring of the modules to each other under them is seen	Module der PV-Anlagen in der 3D-Ansicht durchsichtig zeigen: die Verdrahtung der Module untereinander darunter wird sichtbar	Afficher les modules des champs photovoltaïques en transparence dans la vue 3D : le câblage des modules entre eux en dessous devient visible	Mostrar transparentes los módulos de los campos fotovoltaicos en la vista 3D: se ve el cableado de los módulos entre sí bajo ellos
 Show the old and the new values in the Compare pane	Die alten und die neuen Werte im Vergleich anzeigen	Afficher les anciennes et les nouvelles valeurs dans la comparaison	Mostrar los valores anteriores y nuevos en la comparación
@@ -4600,6 +4609,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The low eaves at the rear or left instead of the front or right	Die niedrige Traufe hinten oder links statt vorne oder rechts	L'égout bas à l'arrière ou à gauche au lieu de l'avant ou de la droite	El alero bajo detrás o a la izquierda en lugar de delante o a la derecha
 The lower side of the terminals is the external one in the terminal diagram and the terminal connections, e.g. for a strip between the devices above and the field below	Die untere Seite der Klemmen ist im Klemmenplan und in den Klemmenverbindungen die externe, z. B. bei einer Leiste zwischen den Geräten darüber und dem Feld darunter	Le côté inférieur des bornes est le côté externe dans le plan de bornes et les liaisons des bornes, p. ex. pour un bornier entre les appareils au-dessus et le terrain en dessous	El lado inferior de los bornes es el externo en el plano de bornes y en las conexiones de bornes, p. ej. en una regleta entre los aparatos de arriba y el campo de abajo
 The machine translation runs beside the window; the Languages pane shows when it is done	Die maschinelle Übersetzung läuft neben dem Fenster; der Bereich Sprachen zeigt, wann sie fertig ist	La traduction automatique s'exécute à côté de la fenêtre ; le volet Langues indique quand elle est terminée	La traducción automática se ejecuta junto a la ventana; el panel Idiomas muestra cuándo ha terminado
+The macro itself	Das Makro selbst	La macro elle-même	La propia macro
 The macro library has no page macros (Macros › Save page as macro…).	Die Makrobibliothek hat keine Seitenmakros (Makros › Seite als Makro speichern…).	La bibliothèque de macros n'a pas de macros de page (Macros › Enregistrer la page comme macro…).	La biblioteca de macros no tiene macros de página (Macros › Guardar página como macro…).
 The macro {} is not a page macro	Das Makro {} ist kein Seitenmakro	La macro {} n'est pas une macro de page	La macro {} no es una macro de página
 The macro {} uses {} property definitions the project does not have:	Das Makro {} verwendet {} Eigenschaftsdefinitionen, die das Projekt nicht hat:	La macro {} utilise {} définitions de propriétés que le projet n'a pas :	La macro {} usa {} definiciones de propiedades que el proyecto no tiene:
@@ -4862,6 +4872,7 @@ The update failed	Das Update ist fehlgeschlagen	La mise à jour a échoué	La ac
 The user is known, the computer was not met before. Compare the code if unsure.	Der Benutzer ist bekannt, der Computer bisher nicht. Vergleichen Sie im Zweifel den Code.	L'utilisateur est connu, l'ordinateur n'a jamais été rencontré. En cas de doute, comparez le code.	El usuario es conocido, el equipo no lo es hasta ahora. Si tiene dudas, compare el código.
 The users and computers met over a project folder on a share, with their keys, and the readers this computer lets in without asking: remove a key, a user or a reader	Die Benutzer und Computer, die über einen Projektordner auf einer Freigabe bekannt sind, mit ihren Schlüsseln, und die Leser, die dieser Computer ohne Rückfrage zulässt: einen Schlüssel, einen Benutzer oder einen Leser entfernen	Les utilisateurs et ordinateurs rencontrés via un dossier de projet sur un partage, avec leurs clés, et les lecteurs que cet ordinateur admet sans demande : supprimer une clé, un utilisateur ou un lecteur	Los usuarios y equipos conocidos a través de una carpeta de proyecto en un recurso compartido, con sus claves, y los lectores que este equipo admite sin preguntar: quitar una clave, un usuario o un lector
 The values are texts in the source language: the dictionary translates them and the missing words list them	Die Werte sind Texte in der Quellsprache: das Wörterbuch übersetzt sie und die Liste der fehlenden Wörter zeigt sie	Les valeurs sont des textes dans la langue source : le dictionnaire les traduit et la liste des mots manquants les affiche	Los valores son textos en el idioma de origen: el diccionario los traduce y la lista de palabras que faltan los muestra
+The values that exist together, each with its part. Without a combination every value can be inserted.	Die Werte, die es zusammen gibt, jeweils mit ihrem Artikel. Ohne Kombination kann jeder Wert eingefügt werden.	Les valeurs qui existent ensemble, chacune avec son article. Sans combinaison, toute valeur peut être insérée.	Los valores que existen juntos, cada uno con su artículo. Sin combinaciones se puede insertar cualquier valor.
 The vertical wire	Die senkrechte Leitung	Le fil vertical	El cable vertical
 The web version is updated on its server.	Die Webversion wird auf ihrem Server aktualisiert.	La version web est mise à jour sur son serveur.	La versión web se actualiza en su servidor.
 The wire tool routes around symbols and other wires	Das Verbindungswerkzeug führt um Symbole und andere Verbindungen herum	L'outil fil contourne les symboles et les autres fils	La herramienta de cable rodea los símbolos y otros cables

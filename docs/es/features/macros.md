@@ -131,6 +131,13 @@ comando `define_macro` (`macro`, con `parameters`, `combinations`, `bindings`, `
 macros; una selección guardada sobre una macro así conserva sus parámetros. OpenECraft 0.1.7
 y anteriores los pierden al guardar la biblioteca.
 
+Todo esto se edita en el panel de macros, debajo de la vista previa de la macro elegida:
+*Añadir parámetro*, *Añadir combinación* y *Añadir enlace*. La vista previa muestra la macro
+con los valores bajo *Insertar con*, y el ojo junto a una combinación lleva allí sus valores.
+Una celda vacía de una combinación deja libre el parámetro. Lo que no encaja figura bajo
+*Parámetros*, y la macro no se inserta así. Un nombre nuevo de un parámetro pasa también a
+las combinaciones, conjuntos de valores, enlaces y marcadores de posición.
+
 El proyecto conserva cada macro con parámetros que usa, como elemento del tipo
 `component_class` de su biblioteca: en un ordenador sin la biblioteca de macros se pueden
 seguir actualizando y guardando las cajas, y `sync_library` toma una más reciente de

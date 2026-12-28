@@ -133,6 +133,13 @@ Platzhaltern, und der Konfigurator gibt seine Werte ebenso weiter; die Vorplanun
 geöffnet wird; eine über ein solches Makro gespeicherte Auswahl behält seine Parameter.
 OpenECraft 0.1.7 und älter lassen sie beim Speichern der Bibliothek weg.
 
+Das alles wird im Fenster Makros unter der Vorschau des gewählten Makros bearbeitet:
+*Parameter hinzufügen*, *Kombination hinzufügen* und *Bindung hinzufügen*. Die Vorschau zeigt
+das Makro mit den Werten unter *Einfügen mit*, und das Auge neben einer Kombination übernimmt
+deren Werte dorthin. Eine leere Zelle einer Kombination lässt den Parameter frei. Was nicht
+passt, steht unter *Parameter*, und das Makro wird damit nicht eingefügt. Ein neuer Name eines
+Parameters gilt auch in den Kombinationen, Wertesätzen, Bindungen und Platzhaltern.
+
 Das Projekt behält jedes Makro mit Parametern, das es verwendet, als Element der Art
 `component_class` seiner Bibliothek: auch auf einem Rechner ohne die Makrobibliothek lassen
 sich Kästen aktualisieren und zurückspeichern, und `sync_library` übernimmt ein

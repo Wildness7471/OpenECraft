@@ -173,6 +173,7 @@ impl App {
 
     /// Does what the Macros pane asked.
     pub(super) fn macros_asked(&mut self, ctx: &egui::Context, out: MacrosOut) {
+        out.refused.into_iter().for_each(|e| self.notify_warning(ctx, e));
         if let Some(whole_page) = out.save {
             self.save_as_macro(whole_page);
         }

@@ -133,6 +133,13 @@ comme bibliothèque de macros ; une sélection enregistrée sur une telle macro 
 paramètres. OpenECraft 0.1.7 et les versions antérieures les perdent en enregistrant la
 bibliothèque.
 
+Tout cela se modifie dans le volet des macros, sous l'aperçu de la macro choisie : *Ajouter
+un paramètre*, *Ajouter une combinaison* et *Ajouter une liaison*. L'aperçu montre la macro
+avec les valeurs sous *Insérer avec*, et l'œil à côté d'une combinaison y reprend ses valeurs.
+Une cellule vide d'une combinaison laisse le paramètre libre. Ce qui ne convient pas est
+listé sous *Paramètres*, et la macro n'est pas insérée ainsi. Un nouveau nom d'un paramètre
+passe aussi dans les combinaisons, jeux de valeurs, liaisons et espaces réservés.
+
 Le projet garde chaque macro à paramètres qu'il utilise, comme élément du type
 `component_class` de sa bibliothèque : sur un ordinateur sans la bibliothèque de macros, la
 mise à jour des boîtes et leur enregistrement fonctionnent toujours, et `sync_library`
