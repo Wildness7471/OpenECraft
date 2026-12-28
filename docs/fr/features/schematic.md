@@ -811,6 +811,14 @@ dictionnaire et *Ne pas traduire*) ; `OEC-%0` représente chaque numéro d'une s
 de la liste reste inchangé dans chaque langue, même si le dictionnaire en a une traduction,
 n'est pas signalé comme manquant et n'est pas envoyé à une traduction automatique.
 
+Une partie du projet se traduit par ses pages (ou une section de travail) dans la même fenêtre :
+*Aperçu de la traduction* cherche les textes ouverts dans le dictionnaire système, demande le
+reste au traducteur d'un plugin et montre le résultat ; *Appliquer* le reprend en une étape
+d'annulation. Un texte utilisé aussi sur d'autres pages y est traduit également, et l'aperçu le
+dit. Pour un traducteur externe, les mots manquants de ces pages sortent en CSV ou Excel avec une
+colonne par langue, et *Importer la liste…* montre ce que la liste remplie changerait. La
+corbeille à côté d'une langue cible la retire avec toutes ses traductions.
+
 ## Modèles de projet
 
 **Modèles de projet** (dans l'esprit des projets de base d'EPLAN) : *Fichier › Nouveau ›

@@ -4245,7 +4245,6 @@ The share of the working plane where the daylight alone is enough in at least ha
 The side of {} is open	Kohteen {} puoli on avoin
 The simulation is to start this program to reach a PLC outside it:	Simulaation tulee käynnistää tämä ohjelma tavoittaakseen ulkopuolisen PLC:n:
 The simulation is {} ms behind the clock	Simulaatio on {} ms jäljessä kelloa
-The source language changed meanwhile	Lähdekieli on muuttunut sillä välin
 The standard {} has a template of this name: choose another name	Standardissa {} on tämänniminen malli: valitse toinen nimi
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Tallennuksen tila näkyy tilarivillä ja Projektipalvelin-ruudussa: tallennettu, ei vielä tallennettu, tallennetaan, odotetaan palvelinta, epäonnistui tai tallennettu osittain. Paikallista palautuskopiota pidetään lisäksi; se ei ole tallennus projektipalvelimelle.
 The states of the devices and the values at the probes over the time of the simulation	Laitteiden tilat ja mittauspisteiden arvot simulaation ajan kuluessa
@@ -4952,7 +4951,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} is not a project file: drop a project file (.oec, .oecz) to open it, a folder opens with File › Open	{} ei ole projektitiedosto: avaa projektitiedosto (.oec, .oecz) pudottamalla se; kansio avataan kohdasta Tiedosto › Avaa
 {} is not a project kept in the browser	{} ei ole selaimessa säilytettävä projekti
 {} is not a project: drop a project file or folder to open it	{} ei ole projekti: avaa projekti pudottamalla projektitiedosto tai -kansio
-{} is not a target language of the project	{} ei ole projektin kohdekieli
 {} is not an OpenECraft project template.	{} ei ole OpenECraft-projektimalli.
 {} is not an enclosure: only enclosures can be dropped here	{} ei ole kotelo: tähän voi pudottaa vain koteloita
 {} is not available now	{} ei ole nyt käytettävissä

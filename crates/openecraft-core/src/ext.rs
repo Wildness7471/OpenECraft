@@ -501,6 +501,9 @@ pub struct Exporter {
     /// block names); `None` if it takes every name as it is. The export maps the rest
     /// and lists every name it changed ([`Exported::changed`]).
     pub accepts: Option<Charset>,
+    /// The export reads the project texts in their source language: a host gives it the project untranslated whatever
+    /// language is asked for.
+    pub source_texts: bool,
     pub run: Arc<ExportFn>,
 }
 
@@ -1069,7 +1072,7 @@ impl Registry {
         run: impl Fn(&Project, &Analysis, &Args) -> Result<R, String> + Send + Sync + 'static,
     ) -> &mut Self {
         let run = move |prj: &Project, an: &Analysis, args: &Args| run(prj, an, args).map(Into::into);
-        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, run: Arc::new(run) });
+        self.exporters.push(Exporter { name: name.into(), title: title.into(), extension: extension.into(), binary, params, accepts: None, source_texts: false, run: Arc::new(run) });
         self
     }
 
@@ -1077,6 +1080,14 @@ impl Registry {
     pub fn accepts(&mut self, charset: Charset) -> &mut Self {
         if let Some(e) = self.exporters.last_mut() {
             e.accepts = Some(charset);
+        }
+        self
+    }
+
+    /// Makes the exporter added last read the project texts in their source language ([`Exporter::source_texts`]).
+    pub fn source_texts(&mut self) -> &mut Self {
+        if let Some(e) = self.exporters.last_mut() {
+            e.source_texts = true;
         }
         self
     }

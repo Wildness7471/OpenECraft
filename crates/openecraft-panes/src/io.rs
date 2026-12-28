@@ -55,6 +55,8 @@ pub enum Purpose {
     Table(openecraft_core::tables::TableKind),
     /// Translation dictionary (CSV) of the project texts.
     Dictionary,
+    /// The missing words of the project texts filled in by a translator (CSV, Excel).
+    MissingWords,
     /// Another project that gets report pages of this one.
     OutputTarget,
     /// PLC hardware configuration (AutomationML).
@@ -156,11 +158,11 @@ impl FileKind for Purpose {
             Purpose::Image | Purpose::FormImage | Purpose::Logo | Purpose::SymbolPicture => (tr("Images (PNG, JPEG)"), &["png", "jpg", "jpeg"]),
             Purpose::SymbolImage => (tr("Drawings and images (DXF, DWG, SVG, PNG, JPEG)"), &["dxf", "dwg", "svg", "png", "jpg", "jpeg"]),
             Purpose::Document => (tr("Documents"), &["pdf", "docx", "doc", "xlsx", "xls", "pptx", "odt", "ods", "png", "jpg", "jpeg", "txt", "*"]),
-            Purpose::Table(_) => (tr("CSV or Excel"), &["csv", "txt", "xlsx"]),
+            Purpose::Table(_) | Purpose::MissingWords => (tr("CSV or Excel"), &["csv", "txt", "xlsx"]),
             Purpose::Dictionary => ("CSV", &["csv", "txt"]),
             // The importers of plugins read further files.
             Purpose::ImportProject => (tr("Project of another program"), &["epr", "epj", "*"]),
-            Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "json", "net", "FCStd", "fcstd", "*"]),
+            Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "xlsx", "json", "net", "FCStd", "fcstd", "*"]),
             Purpose::Drawing | Purpose::InsertDrawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),

@@ -728,6 +728,14 @@ are not translated* of the same window (or right-click a line of the dictionary 
 unchanged in every language, even if the dictionary has a translation for it, is not
 reported as missing and is not sent to a machine translation.
 
+A part of the project is translated by its pages (or a working section) in the same window:
+*Preview translation* looks the open texts up in the system dictionary, asks the translator of
+a plugin for the rest and shows the result; *Apply* takes it as one undo step. A text used on
+other pages too is translated there as well, and the preview says so. For a translator outside,
+the missing words of these pages go out as CSV or Excel with a column per language, and *Import
+list…* shows what the filled list would change. The bin beside a target language removes it with
+all its translations.
+
 ## Project templates
 
 **Project templates** (in the spirit of EPLAN's basic projects): *File › New › New project

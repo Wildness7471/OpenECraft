@@ -817,6 +817,15 @@ Wörterbuchs und *Nicht übersetzen*); `OEC-%0` steht für jede Nummer einer Rei
 Liste bleibt in jeder Sprache unverändert, auch wenn das Wörterbuch eine Übersetzung hat,
 wird nicht als fehlend gemeldet und geht an keine maschinelle Übersetzung.
 
+Ein Teil des Projekts wird über seine Seiten (oder einen Arbeitsabschnitt) im selben Fenster
+übersetzt: *Übersetzung ansehen* schlägt die offenen Texte im Systemwörterbuch nach, fragt den
+Übersetzer eines Plugins nach dem Rest und zeigt das Ergebnis; *Übernehmen* übernimmt es als
+einen Rückgängig-Schritt. Ein Text, der auch auf anderen Seiten steht, wird dort ebenfalls
+übersetzt, und die Vorschau sagt es. Für einen Übersetzer außer Haus gehen die fehlenden Wörter
+dieser Seiten als CSV oder Excel mit einer Spalte je Sprache hinaus, und *Liste importieren…*
+zeigt, was die ausgefüllte Liste ändern würde. Der Papierkorb neben einer Zielsprache entfernt
+sie mit allen ihren Übersetzungen.
+
 ## Projektvorlagen
 
 **Projektvorlagen** (im Sinne der Basisprojekte von EPLAN): *Datei › Neu › Neues Projekt

@@ -136,6 +136,7 @@ fn what_cannot_run_is_refused_with_its_step() {
         (&|d| d["steps"] = json!([]), "no steps"),
         (&|d| d["steps"][0]["command"] = json!("no_such"), "Step 0"),
         (&|d| d["steps"][0]["command"] = json!("machine_translate"), "Step 0"),
+        (&|d| d["steps"][0] = json!({ "command": "run_translation", "args": { "translator": "deepl" } }), "Step 0"),
         (&|d| d["steps"][0]["command"] = json!("script_describe"), "Step 0"),
         (&|d| d["steps"][1]["args"]["page"] = json!(7), "Step 1"),
         (&|d| d["steps"][1]["args"] = json!({ "description": "x" }), "page"),

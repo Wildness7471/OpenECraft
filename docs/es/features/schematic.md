@@ -805,6 +805,14 @@ y *No traducir*); `OEC-%0` representa cada número de una serie. Un texto de la 
 cambios en todos los idiomas, aunque el diccionario tenga una traducción, no se señala como
 pendiente y no se envía a una traducción automática.
 
+Una parte del proyecto se traduce por sus páginas (o una sección de trabajo) en la misma ventana:
+*Vista previa de la traducción* busca los textos pendientes en el diccionario del sistema, pide el
+resto al traductor de un plugin y muestra el resultado; *Aplicar* lo toma como un paso de
+deshacer. Un texto usado también en otras páginas se traduce allí también, y la vista previa lo
+dice. Para un traductor externo, las palabras que faltan en estas páginas salen como CSV o Excel
+con una columna por idioma, e *Importar lista…* muestra lo que cambiaría la lista rellenada. La
+papelera junto a un idioma de destino lo quita con todas sus traducciones.
+
 ## Plantillas de proyecto
 
 **Plantillas de proyecto** (en el espíritu de los proyectos básicos de EPLAN):

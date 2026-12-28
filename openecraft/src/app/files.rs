@@ -1296,6 +1296,12 @@ impl App {
         }
     }
 
+    /// The filled list of missing words in the import preview, read by its own import.
+    fn missing_words_loaded(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+        self.import_into_loaded(ctx, loaded);
+        self.import_preview.choose_merger("missing_words");
+    }
+
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
         if matches!(loaded.purpose, Purpose::ProjectTemplate | Purpose::Compare | Purpose::Subproject) {
@@ -1353,6 +1359,7 @@ impl App {
             Purpose::Forms => self.import_forms(ctx, &loaded.text()),
             Purpose::ImportProject => self.import_project(ctx, &loaded),
             Purpose::ImportInto => self.import_into_loaded(ctx, &loaded),
+            Purpose::MissingWords => self.missing_words_loaded(ctx, &loaded),
             Purpose::Drawing => self.import_drawing(ctx, &loaded),
             Purpose::RefDrawing(target) => self.ref_drawing_file(ctx, target, &loaded),
             Purpose::KicadBoard => self.import_kicad_board(ctx, &loaded),

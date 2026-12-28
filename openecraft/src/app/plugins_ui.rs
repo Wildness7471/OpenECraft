@@ -50,7 +50,14 @@ impl App {
             self.plugins_ui.result = Some(result);
             return;
         }
-        let result = form_args(&c.params, texts).and_then(|args| {
+        let args = form_args(&c.params, texts);
+        if let Some(args) = args.as_ref().ok().filter(|args| openecraft_api::builtin::languages::asks_translator(&c.name, args)) {
+            self.languages_ui.asked_run = Some(args.clone());
+            self.languages_ui.open = true;
+            self.plugins_ui.result = Some(Ok(tr("The translation runs beside the window; the Languages pane shows it before it is applied").to_string()));
+            return;
+        }
+        let result = args.and_then(|args| {
             let done = self.session.run_command(&self.plugins, c, openecraft_core::engine::Origin::Editor, &args)?;
             // The user named this master here: it is read without asking.
             if let (true, Some(folder)) = (c.name == "set_library_master", args.get("folder").and_then(|v| v.as_str())) {
