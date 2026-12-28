@@ -135,6 +135,16 @@ whose wires stand in the way, is left as it is and named. An input that the macr
 symbol is changed at the macro, not at the symbol. The check *Values of placed macros*
 (`macro_values`) lists macros whose values no longer fit and whose symbols were deleted.
 
+**EPLAN macros**: a window macro file (`.ema`, `.ems`) opened in the symbol library, or read
+with `import_ema`, gives one macro for each representation type. Its variants A, B, … are
+the values of `variant`. A placeholder object becomes a parameter that chooses its value
+set, and one parameter for each of its variables; the value sets are the combinations and
+also the presets, and the set it was saved with is the default. What it assigns becomes
+bindings: function text, mounting site, technical characteristics and first part number of
+a function, free texts, and every text that shows an assigned property. Other assignments
+are listed with the warnings of the variant and keep the saved value. The channels of a PLC
+card stay symbols, which find their card when they are placed.
+
 ## Configurator
 
 **Configurator** (*Project data › Configurator…*): options with their choices (e.g.

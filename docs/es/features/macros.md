@@ -150,6 +150,17 @@ impiden, queda como está y se nombra. Una entrada que la macro da a un símbolo
 macro, no en el símbolo. La comprobación *Valores de macros colocadas* (`macro_values`) lista las
 macros cuyos valores ya no encajan y aquellas cuyos símbolos se borraron.
 
+**Macros de EPLAN**: un archivo de macro de ventana (`.ema`, `.ems`) abierto en la biblioteca
+de símbolos, o leído con `import_ema`, da una macro por tipo de representación. Sus variantes
+A, B, … son los valores de `variant`. Un objeto de marcadores de posición se convierte en un
+parámetro que elige su conjunto de valores, y en un parámetro por variable; los conjuntos de
+valores son las combinaciones y también los preajustes, y el conjunto guardado es el valor
+predeterminado. Lo que asigna se convierte en enlaces: texto de función, lugar de montaje,
+características técnicas y primer número de artículo de una función, textos libres y todo
+texto que muestre una propiedad asignada. Las demás asignaciones figuran entre los avisos de
+la variante y conservan el valor guardado. Los canales de una tarjeta PLC siguen siendo
+símbolos, que encuentran su tarjeta al colocarse.
+
 ## Configurador
 
 **Configurador** (*Datos de proyecto › Configurador…*): opciones con sus elecciones

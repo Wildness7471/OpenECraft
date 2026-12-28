@@ -1745,7 +1745,7 @@ fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String
 fn import_ema(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let variants = openecraft_core::symlib::ema::decode_with_library(a.req("xml"), &prj.symbols)?;
     let added = openecraft_core::symlib::ema::import_project(prj, &variants);
-    let windows: Vec<_> = variants.iter().filter_map(openecraft_core::macros::eplan_window).collect();
+    let windows = openecraft_core::macros::eplan_macros(&variants);
     Ok(json!({"added":added,"variants":variants,"macros":windows}))
 }
 

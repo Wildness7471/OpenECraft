@@ -153,6 +153,16 @@ Drähte im Weg sind, bleibt unverändert und wird genannt. Eine Eingabe, die das
 Symbol vorgibt, wird am Makro geändert, nicht am Symbol. Die Prüfung *Werte platzierter Makros*
 (`macro_values`) nennt Makros, deren Werte nicht mehr passen oder deren Symbole gelöscht wurden.
 
+**EPLAN-Makros**: Eine Fenstermakrodatei (`.ema`, `.ems`), in der Symbolbibliothek geöffnet
+oder mit `import_ema` gelesen, ergibt ein Makro je Darstellungsart. Seine Varianten A, B, …
+sind die Werte von `variant`. Ein Platzhalterobjekt wird zu einem Parameter, der seinen
+Wertesatz wählt, und einem Parameter je Variable; die Wertesätze sind die Kombinationen und
+auch die Voreinstellungen, und der gespeicherte Satz ist die Vorgabe. Was es zuweist, wird
+zu Bindungen: Funktionstext, Montageort, technische Kenngrößen und erste Artikelnummer einer
+Funktion, freie Texte und jeder Text, der eine zugewiesene Eigenschaft zeigt. Andere
+Zuweisungen stehen bei den Warnungen der Variante und behalten den gespeicherten Wert. Die
+Kanäle einer SPS-Karte bleiben Symbole, die beim Platzieren ihre Karte finden.
+
 ## Konfigurator
 
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.

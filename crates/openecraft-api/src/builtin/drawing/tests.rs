@@ -3573,3 +3573,28 @@ fn the_values_of_a_placed_macro_are_changed_by_command() {
     s.project_mut().unwrap().pages[1].locked = true;
     assert!(run(&mut s, "set_macro_values", json!({"macro_box": id, "values": {"outlets": 3}})).is_err());
 }
+
+#[test]
+fn the_variants_and_value_sets_of_an_eplan_macro_are_inserted_by_value() {
+    let mut s = new_session();
+    let drawing = |id: u32| {
+        format!(
+            r#"<MacroVariant MacroFuncType="1" VariantId="{id}" ReferencePoint="0/0/0"><ESymLib ID="0" Name="SPECIAL"/>
+<O17 A1="17/1" A185="1" A1261="0" A1262="13" A1263="0"><P11 P20006="-K1" P20100_1="F.1"/><S61x183 A1061="1"/><S40x1201 A762="{id}/-8"/></O17>
+<O106 A1="106/1" A1892="Load" A1896="Number"><P11 P19301="Fan"/><S114x1894 A2011="Pump" A2012="P.1"/><S114x1894 A2011="Fan" A2012="F.1"/>
+<S109x1895 R1906="17/1"><S115x1904 A1911="20100" A1912="1" A1913="&lt;Number&gt;"/></S109x1895></O106></MacroVariant>"#
+        )
+    };
+    let xml = format!(r#"<EplanPxfRoot Name="Motor" Type="WindowMacro">{}</EplanPxfRoot>"#, (0..4).map(drawing).collect::<String>());
+    let imported = run(&mut s, "import_ema", json!({"xml": xml})).unwrap();
+    let macros = imported["macros"].as_array().unwrap();
+    assert_eq!((macros.len(), macros[0]["combinations"].as_array().unwrap().len()), (1, 2));
+    let text = macros[0].to_string();
+    let listed = run(&mut s, "define_macro", json!({"macro": text})).unwrap();
+    assert_eq!(listed["parameters"][0]["values"], json!(["A", "B", "C", "D"]));
+    let inserted = run(&mut s, "insert_macro", json!({"page": "1", "macro": text, "values": {"variant": "C", "load": "Pump"}, "x": 80, "y": 80})).unwrap();
+    assert_eq!(inserted["variant"], "C");
+    let prj = s.project().unwrap();
+    let placed = &prj.pages[0].symbols[0];
+    assert_eq!((placed.sym.as_str(), prj.devices[&placed.tag].parts[0].number.as_str()), ("user:ema:Motor:1:2", "P.1"));
+}

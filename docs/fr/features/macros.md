@@ -153,6 +153,17 @@ que ses fils empêchent de changer, reste telle quelle et est nommée. Une entr�
 placées* (`macro_values`) liste les macros dont les valeurs ne conviennent plus et celles dont des
 symboles ont été supprimés.
 
+**Macros EPLAN** : un fichier de macro de fenêtre (`.ema`, `.ems`) ouvert dans la
+bibliothèque de symboles, ou lu avec `import_ema`, donne une macro par type de
+représentation. Ses variantes A, B, … sont les valeurs de `variant`. Un objet à espaces
+réservés devient un paramètre qui choisit son jeu de valeurs, et un paramètre par variable ;
+les jeux de valeurs sont les combinaisons et aussi les préréglages, et le jeu enregistré est
+la valeur par défaut. Ce qu'il affecte devient des liaisons : texte de fonction, lieu de
+montage, caractéristiques techniques et premier numéro d'article d'une fonction, textes
+libres et tout texte qui montre une propriété affectée. Les autres affectations figurent
+parmi les avertissements de la variante et gardent la valeur enregistrée. Les canaux d'une
+carte API restent des symboles, qui trouvent leur carte au placement.
+
 ## Configurateur
 
 **Configurateur** (*Données de projet › Configurateur…*) : des options avec leurs choix
