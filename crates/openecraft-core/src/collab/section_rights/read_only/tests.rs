@@ -670,7 +670,8 @@ fn an_update_in_place_leaves_out_the_kept_boxes() {
         m.clip.symbols.push(other);
         m.name_children();
     };
-    let changes: [(&str, &dyn Fn(&mut Macro)); 4] = [("turned", &turned), ("described", &described), ("texts", &texts), ("a symbol more", &more)];
+    type Change<'a> = (&'a str, &'a dyn Fn(&mut Macro));
+    let changes: [Change; 4] = [("turned", &turned), ("described", &described), ("texts", &texts), ("a symbol more", &more)];
     for (what, change) in changes {
         let mut lib = old.clone();
         lib.macros.iter_mut().for_each(change);

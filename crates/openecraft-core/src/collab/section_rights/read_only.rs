@@ -412,7 +412,7 @@ pub fn kept_boxes(prj: &Project, lib: &MacroLibrary, name: Option<&str>, limits:
         };
         let Some(why) = limits.iter().find_map(|l| drawn(l)).or_else(tried) else { continue };
         ids.insert(b.id);
-        told.get_or_insert_with(|| (0, why)).0 += 1;
+        told.get_or_insert((0, why)).0 += 1;
     }
     let newer = |k: &crate::macros::Macro| name.is_none_or(|n| k.name == n) && lib.get(&k.name).is_some_and(|m| m != k);
     if limits.iter().any(|l| l.macros().is_some()) && prj.component_classes.iter().any(|k| newer(k)) {
