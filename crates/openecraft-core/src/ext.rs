@@ -13,6 +13,7 @@ use crate::charset::{Changed, Charset};
 use crate::interchange::Proposal;
 use crate::issue::Issue;
 use crate::model::forms::ViewDef;
+use crate::model::numbering_schemes::ItemScheme;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::plc::{PlcError, PlcLink, PlcProgram, PlcSetup};
 use crate::simulation::Model;
@@ -813,6 +814,18 @@ impl PlcBackend {
     }
 }
 
+/// A numbering scheme of the item numbers of a kind that a project can take
+/// (`set_numbering_scheme`): the project keeps a copy, so it needs the plugin no longer.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NumberingScheme {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    #[serde(flatten)]
+    pub scheme: ItemScheme,
+}
+
 /// What one plugin adds. Names are snake_case and unique among all plugins (commands
 /// also among the built-in commands of the front ends), see `openecraft_api::Plugins::add`.
 #[derive(Clone, Default)]
@@ -831,6 +844,8 @@ pub struct Registry {
     pub mergers: Vec<Merger>,
     /// Letter codes of device tags a project can choose (`crate::letter_codes`).
     pub letter_schemes: Vec<LetterScheme>,
+    /// Numbering schemes of item numbers a project can take (roadmap 3.7).
+    pub numbering_schemes: Vec<NumberingScheme>,
     /// Navigators and lists of objects, listed before those of the project by
     /// `openecraft_api::Plugins::views_of`.
     pub views: Vec<ViewDef>,
@@ -1101,6 +1116,13 @@ impl Registry {
         self
     }
 
+    /// A numbering scheme of item numbers a project can take ([`NumberingScheme`]); `Plugins::add`
+    /// refuses one of a kind that keeps no numbers or without valid segments.
+    pub fn numbering_scheme(&mut self, scheme: NumberingScheme) -> &mut Self {
+        self.numbering_schemes.push(scheme);
+        self
+    }
+
     /// A navigator or list of objects as a definition ([`ViewDef`]).
     pub fn view(&mut self, def: ViewDef) -> &mut Self {
         self.views.push(def);
@@ -1246,7 +1268,7 @@ impl Registry {
         let r = self.reports.iter().map(|x| ("report", x.name.as_str()));
         let e = self.exporters.iter().map(|x| ("exporter", x.name.as_str()));
         let i = self.importers.iter().map(|x| ("importer", x.name.as_str())).chain(self.mergers.iter().map(|x| ("merger", x.name.as_str())));
-        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
+        let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str())).chain(self.numbering_schemes.iter().map(|x| ("numbering_scheme", x.name.as_str())));
         let w = self.views.iter().map(|x| ("view", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));

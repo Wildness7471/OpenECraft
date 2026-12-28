@@ -840,6 +840,7 @@ Give the latitude and the longitude: the reference point of the plot has none	Br
 Give the month and the day together	Monat und Tag zusammen angeben	Indiquez le mois et le jour ensemble	Indique el mes y el día juntos
 Give the name and the text of the file, or remove	Namen und Text der Datei angeben, oder remove	Indiquez le nom et le texte du fichier, ou remove	Indique el nombre y el texto del archivo, o remove
 Give the object class (kind) to search	Objektklasse (kind) zum Durchsuchen angeben	Indiquer la classe d'objet (kind) à rechercher	Indique la clase de objeto (kind) que buscar
+Give the segments or the scheme of a plugin, not both	Entweder die Segmente oder das Schema eines Plugins angeben, nicht beides	Indiquez les segments ou le schéma d'un plugin, pas les deux	Indique los segmentos o el esquema de un plugin, no ambos
 Give the settings to change	Die zu ändernden Einstellungen angeben	Indiquez les réglages à modifier	Indique los ajustes que se cambian
 Give the text of a weather file (epw), synthetic or remove	Den Text einer Wetterdatei (epw), synthetic oder remove angeben	Indiquez le texte d'un fichier météo (epw), synthetic ou remove	Indique el texto de un archivo meteorológico (epw), synthetic o remove
 Give the window (id) or the room	Das Fenster (id) oder den Raum angeben	Indiquez la fenêtre (id) ou la salle	Indique la ventana (id) o la sala
@@ -1492,6 +1493,7 @@ Name of a grid operator without a profile: the project gets a profile of its own
 Name of a revision or checkpoint of the project to compare with instead	Name einer Revision oder eines Zwischenstands des Projekts, mit dem stattdessen verglichen wird	Nom d'une révision ou d'un point de contrôle du projet avec lequel comparer à la place	Nombre de una revisión o un punto de control del proyecto con el que comparar en su lugar
 Name of a revision or checkpoint of the project to use as the reference instead	Name einer Revision oder eines Zwischenstands des Projekts, der stattdessen als Referenz dient	Nom d'une révision ou d'un point de contrôle du projet à utiliser comme référence à la place	Nombre de una revisión o un punto de control del proyecto que se usa como referencia en su lugar
 Name of a scenario of the project to play	Name eines Szenarios des Projekts, das abgespielt wird	Nom d'un scénario du projet à jouer	Nombre de un escenario del proyecto que se reproduce
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Name eines Schemas, das ein Plugin für die Art anbietet (offered von list_numbering_schemes); es wird anstelle von segments in das Projekt kopiert	Nom d'un schéma qu'un plugin propose pour le type (offered de list_numbering_schemes), copié dans le projet à la place de segments	Nombre de un esquema que un plugin ofrece para el tipo (offered de list_numbering_schemes), copiado en el proyecto en lugar de segments
 Name of a segment, tag of any other object (default: the name of the definition)	Name eines Abschnitts, Kennzeichen jedes anderen Objekts (Vorgabe: der Name der Definition)	Nom d'un tronçon, repère de tout autre objet (par défaut : le nom de la définition)	Nombre de un tramo, identificación de cualquier otro objeto (por defecto: el nombre de la definición)
 Name of the assembly	Name der Baugruppe	Nom de l'ensemble	Nombre del conjunto
 Name of the bar, e.g. L1 -Q1	Name der Schiene, z. B. L1 -Q1	Nom de la barre, p. ex. L1 -Q1	Nombre de la pletina, p. ej. L1 -Q1
@@ -1632,6 +1634,7 @@ No part reference {} on device {}	Keine Artikelreferenz {} am Gerät {}	Aucune r
 No place {} in the list of routing rules	Kein Platz {} in der Liste der Verlegeregeln	Aucune place {} dans la liste des règles de routage	Ningún lugar {} en la lista de reglas de tendido
 No plot frame named {}	Kein Plotrahmen namens {}	Aucun cadre nommé {}	Ningún marco llamado {}
 No plugin declares the record kind {}	Kein Plugin legt die Datensatzart {} fest	Aucun plugin ne déclare le type d'enregistrement {}	Ningún complemento declara el tipo de registro {}
+No plugin offers a numbering scheme {} for the kind {}	Kein Plugin bietet ein Nummerierungsschema {} für die Art {} an	Aucun plugin ne propose de schéma de numérotation {} pour le type {}	Ningún plugin ofrece un esquema de numeración {} para el tipo {}
 No plugin offers a translator	Kein Plugin bietet einen Übersetzer an	Aucun plugin ne propose de traducteur	Ningún plugin ofrece un traductor
 No plugin {} is installed	Kein Plugin {} ist installiert	Aucun plugin {} n'est installé	No hay ningún plugin {} instalado
 No point {} (1 to {})	Kein Punkt {} (1 bis {})	Pas de point {} (1 à {})	No hay punto {} (1 a {})

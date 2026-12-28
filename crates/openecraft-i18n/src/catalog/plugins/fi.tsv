@@ -717,6 +717,7 @@ Give the latitude and the longitude: the reference point of the plot has none	An
 Give the month and the day together	Anna kuukausi ja päivä yhdessä
 Give the name and the text of the file, or remove	Anna tiedoston nimi ja teksti tai poista
 Give the object class (kind) to search	Anna haettava kohdeluokka (kind)
+Give the segments or the scheme of a plugin, not both	Anna segmentit tai laajennuksen kaavio, ei molempia
 Give the settings to change	Anna muutettavat asetukset
 Give the text of a weather file (epw), synthetic or remove	Anna säätiedoston (epw) teksti, synteettinen tai poista
 Give the window (id) or the room	Anna ikkuna (tunnus) tai tila
@@ -1286,6 +1287,7 @@ Name of a grid operator without a profile: the project gets a profile of its own
 Name of a revision or checkpoint of the project to compare with instead	Projektin revision tai tarkistuspisteen nimi, johon verrataan sen sijaan
 Name of a revision or checkpoint of the project to use as the reference instead	Projektin revision tai tarkistuspisteen nimi, jota käytetään vertailukohtana
 Name of a scenario of the project to play	Toistettavan projektin skenaarion nimi
+Name of a scheme a plugin offers for the kind (offered of list_numbering_schemes), copied into the project in place of segments	Laajennuksen lajille tarjoaman kaavion nimi (list_numbering_schemes: offered), kopioidaan projektiin segments-arvon sijaan
 Name of a segment, tag of any other object (default: the name of the definition)	Segmentin nimi, minkä tahansa muun objektin tunnus (oletus: määrityksen nimi)
 Name of the assembly	Kokoonpanon nimi
 Name of the bar, e.g. L1 -Q1	Kiskon nimi, esim. L1 -Q1
@@ -1408,6 +1410,7 @@ No panel item with id {}	Asennusosaa tunnuksella {} ei ole
 No part assignment {} on device {}	Laitteella {1} ei ole osan määritystä {0}
 No part reference {} on device {}	Laitteella {1} ei ole osaviittausta {0}
 No plot frame named {}	Ei piirustuskehystä nimeltä {}
+No plugin offers a numbering scheme {} for the kind {}	Mikään laajennus ei tarjoa numerointikaaviota {} lajille {}
 No plugin offers a translator	Mikään laajennus ei tarjoa kääntäjää
 No point {} (1 to {})	Pistettä {} ei ole (1–{})
 No potential definition {}	Ei potentiaalin määritystä {}

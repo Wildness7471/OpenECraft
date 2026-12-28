@@ -312,6 +312,8 @@ pub struct Plugins {
     translators: crate::builtin::languages::Translators,
     /// The property gallery of the enabled plugins, for the built-in commands of it.
     gallery: crate::builtin::properties::Gallery,
+    /// The numbering schemes the enabled plugins offer, for the built-in commands of item numbers.
+    numbering: crate::builtin::numbering::Offered,
     /// The commands of the enabled plugins, for the built-in `define_script`.
     known: crate::builtin::scripts::Commands,
     /// The record kinds of the enabled plugins, for the built-in commands of records.
@@ -352,7 +354,7 @@ impl Plugins {
         // A format can read them before anything builds an index.
         openecraft_core::references::install();
         let mut p = Plugins { reserved: reserved.into_iter().map(Into::into).collect(), ..Default::default() };
-        for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone(), p.gallery.clone()) {
+        for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone(), p.gallery.clone(), p.numbering.clone()) {
             if let Err(e) = p.add(plugin.as_ref(), Origin::BuiltIn) {
                 p.errors.push(e);
             }
@@ -413,6 +415,9 @@ impl Plugins {
                 return Err(tr_fmt!("Plugin {}: the name '{}' is invalid or already taken", info.id, bad));
             }
         }
+        for s in &registry.numbering_schemes {
+            crate::builtin::numbering::check(&s.scheme).map_err(|e| tr_fmt!("Plugin {}: {}", info.id, e))?;
+        }
         for s in &registry.symbols {
             let taken = registry.symbols.iter().filter(|o| o.key == s.key).count() > 1 || self.loaded.iter().any(|l| l.registry.symbols.iter().any(|o| o.key == s.key));
             // A key like `user:lamp@2` is the symbol `user:lamp` drawn larger.
@@ -461,6 +466,9 @@ impl Plugins {
         }
         if let Ok(mut gallery) = self.gallery.write() {
             *gallery = self.gallery().cloned().collect();
+        }
+        if let Ok(mut numbering) = self.numbering.write() {
+            *numbering = self.numbering_schemes().cloned().collect();
         }
         if let Ok(mut kinds) = self.record_kinds.write() {
             *kinds = self.loaded.iter().filter(|l| l.enabled).flat_map(|l| l.registry.record_kinds.iter().map(|(name, kind)| (format!("{}.{name}", l.info.id), kind.clone()))).collect();
@@ -880,6 +888,11 @@ impl Plugins {
 
     pub fn letter_scheme(&self, name: &str) -> Option<&LetterScheme> {
         self.letter_schemes().find(|s| s.name == name)
+    }
+
+    /// The numbering schemes of item numbers the plugins offer.
+    pub fn numbering_schemes(&self) -> impl Iterator<Item = &crate::NumberingScheme> {
+        self.enabled().flat_map(|r| &r.numbering_schemes)
     }
 
     /// The views the plugins register (the built-in ones first).

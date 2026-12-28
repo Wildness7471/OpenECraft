@@ -165,6 +165,8 @@ struct Description {
     mergers: Vec<ImporterDesc>,
     /// Data only: the codes of the object classes, no requests.
     letter_schemes: Vec<LetterScheme>,
+    /// Data only: numbering schemes of item numbers, no requests.
+    numbering_schemes: Vec<crate::NumberingScheme>,
     /// Data only: navigators and lists of objects the host evaluates, no requests.
     views: Vec<openecraft_core::forms::ViewDef>,
     prompts: Vec<PromptDesc>,
@@ -1256,6 +1258,9 @@ impl Plugin for External {
         }
         for s in desc.letter_schemes {
             reg.letter_scheme(s);
+        }
+        for s in desc.numbering_schemes {
+            reg.numbering_scheme(s);
         }
         for v in desc.views {
             openecraft_view::check(&v)?;
