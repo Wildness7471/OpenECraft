@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Číslovaný oddíl, který obsahuje stránky jako složka; názvy stránek začínají jeho číslem (2.3.1)
 A page for every level that has none yet	Stránka pro každé podlaží, které ji ještě nemá
 A page without rows while no group has any	Stránka bez řádků, dokud žádná skupina žádné nemá
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Část historie je poškozená nebo ji nelze přečíst, proto není jisté, kdo objekt smazal
 A picture kept in the form, e.g. the company logo	Obrázek uložený ve formuláři, např. logo firmy
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profil mapuje neutrální pole na názvy sloupců konkrétního systému (např. MATNR pro číslo ERP v SAP). Bez mapování se rozpoznají běžné anglické a německé názvy.
 A profile needs a name that no other profile has	Profil potřebuje název, který nemá žádný jiný profil
@@ -799,8 +800,10 @@ Delete this workspace	Odstranit tento pracovní prostor
 Delete variant	Odstranit variantu
 Delete zone	Smazat zónu
 Deleted	Odstraněno
+Deleted by {} on {}	Smazal(a) {} {}
 Deleted completely: {} items of the layout, {} functions on the pages	Úplně odstraněno: {} prvků rozvržení, {} funkcí na stránkách
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Úplně odstraněno: {} prvků rozvržení, {} funkcí na stránkách; {} funkcí zůstává na stránkách, které nelze upravovat
+Deleted on {}	Smazáno {}
 Deletes the report blocks at and below this level with the pages they generated	Odstraní bloky výkazů na této úrovni a pod ní se stránkami, které vygenerovaly
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Odstraní vybraná zařízení z celého projektu: jejich funkce na všech stránkách, jejich místa v rozvržení rozvaděče a ve 3D zobrazení, jejich data zařízení; vybraná svorka se odstraní sama
 Deletes this copy of your changes for good	Trvale odstraní tuto kopii vašich změn
@@ -3134,6 +3137,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Formul
 The format changed while this dialog was open. Reopen it to edit the format.	Formát se změnil, když byl tento dialog otevřený. Otevřete ho znovu a upravte formát.
 The format is empty: add its first part.	Formát je prázdný: přidejte jeho první část.
 The glare rating of the luminaires at the seat where they glare most	Hodnocení oslnění od svítidel na místě, kde oslňují nejvíce
+The history could not be read: {}	Historii nelze načíst: {}
 The horizontal wire	Vodorovný vodič
 The hours of a year the room is in use, by its use	Hodiny roku, kdy je místnost využívána, podle jejího využití
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Hodiny roku, kdy slunce svítí na pracovní rovinu přes nezastíněná okna: v průměru přes její body a v bodě s nejvíce
@@ -3542,6 +3546,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Zda sloupce začínají znovu na každé stránce, nebo pokračují přes stránky projektu nebo stejné struktury
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Když nástroj čeká na bod: zadejte jej v mm jako x y od základního bodu, @dx dy nebo @délka<úhel od posledního bodu, nebo !x y na stránce; působí jako kliknutí
 Who created the project on the project server and when; not the drawing author below	Kdo a kdy vytvořil projekt na projektovém serveru; nejde o autora výkresu níže
+Who deleted an object is shown once the changes are saved	Kdo objekt smazal, se zobrazí po uložení změn
 Whole accessory list: {}	Celý seznam příslušenství: {}
 Whole building	Celá budova
 Whole line-up	Celá řada
@@ -3778,6 +3783,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (podprojekt projektu {})
 {} (template of the user)	{} (šablona uživatele)
+{} (uncertain)	{} (nejisté)
 {} ({} open)	{} ({} otevřených)
 {} / {} mm  (column {})	{} / {} mm  (sloupec {})
 {} PLC function texts updated	Aktualizováno textů funkcí PLC: {}

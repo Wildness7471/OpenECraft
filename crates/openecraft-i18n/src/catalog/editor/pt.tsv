@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Uma seção numerada que contém páginas como um diretório; os nomes das páginas começam com o seu número (2.3.1)
 A page for every level that has none yet	Uma página para cada nível que ainda não tem
 A page without rows while no group has any	Uma página sem linhas enquanto nenhum grupo tiver alguma
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Uma parte do histórico está danificada ou não pode ser lida, por isso não é certo quem eliminou um objeto
 A picture kept in the form, e.g. the company logo	Uma imagem guardada no formulário, p. ex. o logotipo da empresa
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Um perfil mapeia os campos neutros para os nomes de coluna de um sistema específico (por exemplo, MATNR para o número ERP no SAP). Sem mapeamento, nomes comuns em inglês e alemão são reconhecidos.
 A profile needs a name that no other profile has	Um perfil precisa de um nome que nenhum outro perfil tenha
@@ -799,8 +800,10 @@ Delete this workspace	Excluir este espaço de trabalho
 Delete variant	Excluir variante
 Delete zone	Excluir zona
 Deleted	Excluído
+Deleted by {} on {}	Eliminado por {} em {}
 Deleted completely: {} items of the layout, {} functions on the pages	Excluído por completo: {} itens do layout, {} funções nas páginas
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Excluído por completo: {} itens do layout, {} funções nas páginas; {} funções ficam em páginas que não podem ser editadas
+Deleted on {}	Eliminado em {}
 Deletes the report blocks at and below this level with the pages they generated	Exclui os blocos de relatório deste nível e dos níveis abaixo com as páginas que geraram
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Exclui os dispositivos selecionados de todo o projeto: suas funções em todas as páginas, suas posições no layout do painel e na vista 3D, seus dados de dispositivo; um borne selecionado é excluído sozinho
 Deletes this copy of your changes for good	Exclui definitivamente esta cópia das suas alterações
@@ -3134,6 +3137,7 @@ The form comes from the standard {}: make a new scheme of it to change it	O form
 The format changed while this dialog was open. Reopen it to edit the format.	O formato mudou enquanto esta caixa de diálogo estava aberta. Abra-a novamente para editá-lo.
 The format is empty: add its first part.	O formato está vazio: adicione a primeira parte.
 The glare rating of the luminaires at the seat where they glare most	O índice de ofuscamento das luminárias no assento onde mais ofuscam
+The history could not be read: {}	Não foi possível ler o histórico: {}
 The horizontal wire	O fio horizontal
 The hours of a year the room is in use, by its use	As horas de um ano em que a sala está em uso, conforme seu uso
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	As horas de um ano em que o sol brilha sobre o plano de trabalho através das janelas sem proteção: em média sobre seus pontos e no ponto com mais horas
@@ -3542,6 +3546,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Se as colunas recomeçam em cada página ou continuam pelas páginas do projeto ou da mesma estrutura
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Enquanto uma ferramenta espera um ponto: digite-o em mm como x y a partir do ponto base, @dx dy ou @comprimento<ângulo a partir do último ponto, ou !x y na página; atua como um clique
 Who created the project on the project server and when; not the drawing author below	Quem criou o projeto no servidor de projetos e quando; não é o autor do desenho abaixo
+Who deleted an object is shown once the changes are saved	Quem eliminou um objeto é mostrado assim que as alterações são guardadas
 Whole accessory list: {}	Lista de acessórios inteira: {}
 Whole building	Edifício inteiro
 Whole line-up	Fila inteira
@@ -3778,6 +3783,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (norma {})
 {} (subproject of {})	{} (subprojeto de {})
 {} (template of the user)	{} (modelo do usuário)
+{} (uncertain)	{} (incerto)
 {} ({} open)	{} ({} abertos)
 {} / {} mm  (column {})	{} / {} mm  (coluna {})
 {} PLC function texts updated	{} textos de função de CLP atualizados

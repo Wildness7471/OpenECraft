@@ -152,6 +152,8 @@ la fenêtre indique que la liste n'est pas complète.
 Pour un projet dans un dossier de projet, `list_deletions` (ligne de commande, MCP) nomme, d'après
 l'historique du dossier, qui a supprimé les objets qu'une révision ou un point de contrôle possède
 encore, et quand.
+La fenêtre de comparaison affiche la même chose à côté de chaque objet supprimé, dès que les modifications sont enregistrées.
+Si une partie de l'historique est endommagée, la fenêtre indique que les noms sont incertains.
 
 ## Revue : commentaires et annotations redline
 

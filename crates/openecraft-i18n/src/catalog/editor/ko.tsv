@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	폴더처럼 페이지를 담는 번호 매긴 구역입니다. 페이지 이름은 그 번호로 시작합니다 (2.3.1)
 A page for every level that has none yet	아직 페이지가 없는 층마다 한 페이지
 A page without rows while no group has any	어느 그룹에도 행이 없는 동안 행 없는 페이지
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	기록의 일부가 손상되었거나 읽을 수 없어 개체를 삭제한 사람이 확실하지 않습니다
 A picture kept in the form, e.g. the company logo	양식에 저장되는 이미지(예: 회사 로고)
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	프로필은 중립 필드를 특정 시스템의 열 이름에 매핑합니다(예: SAP에서 ERP 번호의 MATNR). 매핑이 없으면 일반적인 영어 및 독일어 이름이 인식됩니다.
 A profile needs a name that no other profile has	프로필에는 다른 프로필에 없는 이름이 필요합니다
@@ -775,8 +776,10 @@ Delete this workspace	이 작업 공간 삭제
 Delete variant	변형 삭제
 Delete zone	구역 삭제
 Deleted	삭제됨
+Deleted by {} on {}	{}이(가) 삭제함: {}
 Deleted completely: {} items of the layout, {} functions on the pages	완전히 삭제됨: 레이아웃 요소 {}개, 페이지의 기능 {}개
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	완전히 삭제됨: 레이아웃 요소 {}개, 페이지의 기능 {}개. 기능 {}개는 편집할 수 없는 페이지에 남습니다
+Deleted on {}	삭제됨: {}
 Deletes the report blocks at and below this level with the pages they generated	이 수준과 그 하위의 보고서 블록을 생성한 페이지와 함께 삭제합니다
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	선택한 장치를 전체 프로젝트에서 삭제합니다: 모든 페이지의 기능, 패널 레이아웃과 3D 뷰의 위치, 장치 데이터. 선택한 단자는 그것만 삭제됩니다
 Deletes this copy of your changes for good	이 변경 내용의 사본을 영구히 삭제합니다
@@ -3030,6 +3033,7 @@ The form comes from the standard {}: make a new scheme of it to change it	양식
 The format changed while this dialog was open. Reopen it to edit the format.	이 대화 상자가 열려 있는 동안 형식이 변경되었습니다. 형식을 편집하려면 다시 여십시오.
 The format is empty: add its first part.	형식이 비어 있습니다. 첫 부분을 추가하십시오.
 The glare rating of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 눈부심 등급
+The history could not be read: {}	기록을 읽을 수 없습니다: {}
 The horizontal wire	가로 전선
 The hours of a year the room is in use, by its use	방이 사용되는 연간 시간, 용도에 따름
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	블라인드 없는 창문을 통해 작업면에 햇빛이 드는 연간 시간: 점 평균과 가장 많은 점
@@ -3427,6 +3431,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	열을 페이지마다 다시 시작할지, 프로젝트 또는 같은 구조의 페이지에 걸쳐 이어갈지 여부
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	도구가 점을 기다리는 동안: mm 로 기준점에서 x y, 마지막 점에서 @dx dy 또는 @길이<각도, 페이지에서 !x y 를 입력; 클릭처럼 작동
 Who created the project on the project server and when; not the drawing author below	프로젝트 서버에서 프로젝트를 만든 사람과 시간입니다. 아래의 도면 작성자가 아닙니다
+Who deleted an object is shown once the changes are saved	변경 사항을 저장하면 개체를 삭제한 사람이 표시됩니다
 Whole building	건물 전체
 Whole line-up	전체 열
 Whole words	단어 단위로
@@ -3652,6 +3657,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (표준 {})
 {} (subproject of {})	{}({}의 하위 프로젝트)
 {} (template of the user)	{}(사용자 템플릿)
+{} (uncertain)	{} (불확실)
 {} ({} open)	{}(미번역 {}개)
 {} / {} mm  (column {})	{} / {} mm  (열 {})
 {} PLC function texts updated	PLC 기능 텍스트 {}개 업데이트됨

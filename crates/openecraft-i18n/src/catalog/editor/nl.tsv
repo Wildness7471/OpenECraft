@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Een genummerde sectie die pagina's bevat zoals een map; de paginanamen beginnen met het nummer ervan (2.3.1)
 A page for every level that has none yet	Een pagina voor elk niveau dat er nog geen heeft
 A page without rows while no group has any	Een pagina zonder rijen zolang geen groep er heeft
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Een deel van de geschiedenis is beschadigd of onleesbaar, dus het is onzeker wie een object heeft verwijderd
 A picture kept in the form, e.g. the company logo	Een afbeelding die in het formulier wordt bewaard, bijv. het bedrijfslogo
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Een profiel wijst de neutrale velden toe aan de kolomnamen van een bepaald systeem (bijv. MATNR voor het ERP-nummer in SAP). Zonder toewijzing worden gangbare Engelse en Duitse namen herkend.
 A profile needs a name that no other profile has	Een profiel heeft een naam nodig die geen ander profiel heeft
@@ -799,8 +800,10 @@ Delete this workspace	Deze werkruimte verwijderen
 Delete variant	Variant verwijderen
 Delete zone	Zone verwijderen
 Deleted	Verwijderd
+Deleted by {} on {}	Verwijderd door {} op {}
 Deleted completely: {} items of the layout, {} functions on the pages	Volledig verwijderd: {} elementen van de indeling, {} functies op de pagina's
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Volledig verwijderd: {} elementen van de indeling, {} functies op de pagina's; {} functies blijven op pagina's die niet bewerkt kunnen worden
+Deleted on {}	Verwijderd op {}
 Deletes the report blocks at and below this level with the pages they generated	Verwijdert de rapportblokken op en onder dit niveau met de pagina's die ze hebben gegenereerd
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Verwijdert de geselecteerde apparaten uit het hele project: hun functies op alle pagina's, hun plaatsen in de kastindeling en de 3D-weergave, hun apparaatgegevens; een geselecteerde klem wordt alleen verwijderd
 Deletes this copy of your changes for good	Verwijdert deze kopie van je wijzigingen definitief
@@ -3134,6 +3137,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Het fo
 The format changed while this dialog was open. Reopen it to edit the format.	De indeling is gewijzigd terwijl dit venster open was. Open het opnieuw om de indeling te bewerken.
 The format is empty: add its first part.	De indeling is leeg: voeg het eerste deel toe.
 The glare rating of the luminaires at the seat where they glare most	De verblindingswaarde van de armaturen op de zitplaats waar ze het meest verblinden
+The history could not be read: {}	De geschiedenis kon niet worden gelezen: {}
 The horizontal wire	De horizontale draad
 The hours of a year the room is in use, by its use	De uren van een jaar dat de ruimte in gebruik is, naar zijn gebruik
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	De uren van een jaar dat de zon door de kale ramen op het werkvlak schijnt: gemiddeld over zijn punten, en in het punt met de meeste
@@ -3542,6 +3546,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Of de kolommen op elke pagina opnieuw beginnen of doorlopen over de pagina's van het project of van dezelfde structuur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Terwijl een gereedschap op een punt wacht: typ het in mm als x y vanaf het basispunt, @dx dy of @lengte<hoek vanaf het laatste punt, of !x y op de pagina; werkt als een klik
 Who created the project on the project server and when; not the drawing author below	Wie het project op de projectserver heeft aangemaakt en wanneer; niet de auteur van de tekening hieronder
+Who deleted an object is shown once the changes are saved	Wie een object heeft verwijderd, wordt getoond zodra de wijzigingen zijn opgeslagen
 Whole accessory list: {}	Hele accessoirelijst: {}
 Whole building	Heel gebouw
 Whole line-up	Hele rij
@@ -3778,6 +3783,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (norm {})
 {} (subproject of {})	{} (deelproject van {})
 {} (template of the user)	{} (sjabloon van de gebruiker)
+{} (uncertain)	{} (onzeker)
 {} ({} open)	{} ({} open)
 {} / {} mm  (column {})	{} / {} mm  (kolom {})
 {} PLC function texts updated	{} PLC-functieteksten bijgewerkt

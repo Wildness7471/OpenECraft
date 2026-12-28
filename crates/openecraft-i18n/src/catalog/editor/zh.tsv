@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	像目录一样包含页的编号分节；页名称以其编号开头 (2.3.1)
 A page for every level that has none yet	为每个还没有页的楼层添加一页
 A page without rows while no group has any	所有组都没有行时保留一个空页
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	部分历史记录已损坏或无法读取，因此无法确定是谁删除了对象
 A picture kept in the form, e.g. the company logo	保存在表单中的图像，例如公司标志
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	配置文件将中性字段映射到特定系统的列名（例如 SAP 中 ERP 编号对应的 MATNR）。没有映射时，可识别常见的英文和德文名称。
 A profile needs a name that no other profile has	配置文件需要一个其他配置文件没有使用的名称
@@ -774,8 +775,10 @@ Delete this workspace	删除此工作区
 Delete variant	删除变体
 Delete zone	删除安装区
 Deleted	已删除
+Deleted by {} on {}	由 {} 删除：{}
 Deleted completely: {} items of the layout, {} functions on the pages	已完全删除：布局中的 {} 个元素，页面上的 {} 个功能
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	已完全删除：布局中的 {} 个元素，页面上的 {} 个功能；{} 个功能保留在无法编辑的页面上
+Deleted on {}	删除时间：{}
 Deletes the report blocks at and below this level with the pages they generated	删除此层级及其下层的报表块及其生成的页面
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	从整个项目中删除所选设备：它们在所有页面上的功能、在柜体布局和3D视图中的位置以及设备数据；所选端子单独删除
 Deletes this copy of your changes for good	永久删除你的更改的此副本
@@ -3027,6 +3030,7 @@ The form comes from the standard {}: make a new scheme of it to change it	表单
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
 The glare rating of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的眩光评级
+The history could not be read: {}	无法读取历史记录：{}
 The horizontal wire	水平导线
 The hours of a year the room is in use, by its use	房间一年中的使用小时数，按其用途
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	一年中阳光通过无遮阳的窗照到工作面的小时数：其各点的平均值，以及最多处的点
@@ -3424,6 +3428,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	列是在每页重新开始，还是在项目或同一结构的页面上连续编号
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	工具等待点时：以 mm 输入相对基点的 x y、相对上一点的 @dx dy 或 @长度<角度，或页面上的 !x y；效果同单击
 Who created the project on the project server and when; not the drawing author below	谁在何时在项目服务器上创建了该项目；不是下方的图纸作者
+Who deleted an object is shown once the changes are saved	保存更改后会显示是谁删除了对象
 Whole building	整个建筑
 Whole line-up	整排
 Whole words	全字匹配
@@ -3649,6 +3654,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{}（标准 {}）
 {} (subproject of {})	{}（{} 的子项目）
 {} (template of the user)	{}（用户模板）
+{} (uncertain)	{}（不确定）
 {} ({} open)	{}（{} 个待翻译）
 {} / {} mm  (column {})	{} / {} mm  （列 {}）
 {} PLC function texts updated	已更新 {} 个 PLC 功能文本

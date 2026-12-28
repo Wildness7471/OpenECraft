@@ -103,6 +103,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	フォルダーのようにページを含む番号付きセクション。ページ名はその番号で始まります (2.3.1)
 A page for every level that has none yet	まだページがないレベルごとに 1 ページ
 A page without rows while no group has any	どのグループにも行がない間、行のないページ
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	履歴の一部が破損しているか読み込めないため、オブジェクトを削除した人は確実ではありません
 A picture kept in the form, e.g. the company logo	フォームに保存される画像（例: 会社のロゴ）
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	プロファイルは、ニュートラルフィールドを特定のシステムの列名に対応付けます (例: SAP の ERP 番号には MATNR)。マッピングがない場合は、一般的な英語名とドイツ語名が認識されます。
 A profile needs a name that no other profile has	プロファイルには、他のプロファイルにない名前が必要です
@@ -776,8 +777,10 @@ Delete this workspace	このワークスペースを削除
 Delete variant	バリアントを削除
 Delete zone	ゾーンを削除
 Deleted	削除
+Deleted by {} on {}	{} が削除しました: {}
 Deleted completely: {} items of the layout, {} functions on the pages	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個。{} 個の機能は編集できないページに残ります
+Deleted on {}	削除日時: {}
 Deletes the report blocks at and below this level with the pages they generated	このレベルとその下位のレポートブロックを、生成したページと共に削除します
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	選択したデバイスをプロジェクト全体から削除します：すべてのページ上の機能、盤レイアウトと3Dビューでの位置、デバイスデータ。選択した端子はそれだけが削除されます
 Deletes this copy of your changes for good	この変更のコピーを完全に削除します
@@ -3033,6 +3036,7 @@ The form comes from the standard {}: make a new scheme of it to change it	フォ
 The format changed while this dialog was open. Reopen it to edit the format.	このダイアログを開いている間に書式が変更されました。書式を編集するには開き直してください。
 The format is empty: add its first part.	書式は空です。最初の部分を追加してください。
 The glare rating of the luminaires at the seat where they glare most	照明器具が最もまぶしい席でのグレア評価
+The history could not be read: {}	履歴を読み込めませんでした: {}
 The horizontal wire	水平の配線
 The hours of a year the room is in use, by its use	部屋が使われる1年の時間数(用途による)
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	窓がむき出しのとき太陽が作業面に当たる1年の時間数: その点の平均と、最も多い点
@@ -3431,6 +3435,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	列をページごとに最初から数えるか、プロジェクトまたは同じ構造のページにわたって続けるか
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	ツールが点を待っている間：mm で基点からの x y、前の点からの @dx dy または @長さ<角度、ページ上の !x y を入力；クリックと同じ働き
 Who created the project on the project server and when; not the drawing author below	プロジェクトサーバーでプロジェクトを作成したユーザーと日時。下の図面作成者ではありません
+Who deleted an object is shown once the changes are saved	オブジェクトを削除した人は、変更を保存すると表示されます
 Whole building	建物全体
 Whole line-up	列全体
 Whole words	単語単位
@@ -3656,6 +3661,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{}（規格 {}）
 {} (subproject of {})	{} ({} のサブプロジェクト)
 {} (template of the user)	{} (ユーザーテンプレート)
+{} (uncertain)	{} (不確実)
 {} ({} open)	{} (未翻訳 {})
 {} / {} mm  (column {})	{} / {} mm  (列 {})
 {} PLC function texts updated	{} 件の PLC 機能テキストを更新しました

@@ -383,7 +383,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   révision ou un point de contrôle (`--revision B1`, sinon la dernière révision diffusée) ou une
   copie antérieure du projet (`--other @file`) possède et que le projet n'a plus : chacun avec
   son ID, son nom et sa page, et avec l'heure (UTC), l'auteur, le client, la session,
-  l'interface et la commande de sa suppression d'après `history/`. Ces valeurs sont `null`
+  l'interface et la commande de sa suppression d'après `history/`. `incomplete` vaut `true` quand une partie de
+  l'historique est endommagée ou illisible : une suppression ultérieure peut alors manquer, et celles qui sont nommées sont incertaines. L'heure, l'auteur et les autres indications sont `null`
   quand l'historique ne les nomme pas : la ligne a été nettoyée, l'objet a disparu sans
   suppression propre, par exemple quand une option de modèle est désactivée, ou une étape
   ultérieure a remplacé le projet ou tous les objets du type. Elles sont aussi `null` pour un

@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Sayfaları bir klasör gibi içeren numaralı bir bölüm; sayfa adları onun numarasıyla başlar (2.3.1)
 A page for every level that has none yet	Henüz sayfası olmayan her kat için bir sayfa
 A page without rows while no group has any	Hiçbir grupta satır yokken satırsız bir sayfa
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Geçmişin bir bölümü hasarlı veya okunamıyor, bu nedenle bir nesneyi kimin sildiği kesin değil
 A picture kept in the form, e.g. the company logo	Formda saklanan bir görüntü, ör. şirket logosu
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Profil, nötr alanları belirli bir sistemin sütun adlarıyla eşler (ör. SAP'de ERP numarası için MATNR). Eşleme yoksa İngilizce ve Almanca yaygın adlar tanınır.
 A profile needs a name that no other profile has	Bir profilin, başka hiçbir profilde olmayan bir adı olmalıdır
@@ -807,8 +808,10 @@ Delete this workspace	Bu çalışma alanını sil
 Delete variant	Varyantı sil
 Delete zone	Bölgeyi sil
 Deleted	Silindi
+Deleted by {} on {}	Silen: {}, {}
 Deleted completely: {} items of the layout, {} functions on the pages	Tamamen silindi: yerleşimin {} öğesi, sayfalardaki {} fonksiyon
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Tamamen silindi: yerleşimin {} öğesi, sayfalardaki {} fonksiyon; {} fonksiyon düzenlenemeyen sayfalarda kalır
+Deleted on {}	Silinme zamanı: {}
 Deletes the report blocks at and below this level with the pages they generated	Bu seviyedeki ve altındaki rapor bloklarını oluşturdukları sayfalarla birlikte siler
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Seçili cihazları tüm projeden siler: tüm sayfalardaki fonksiyonlarını, pano yerleşimindeki ve 3D görünümdeki yerlerini, cihaz verilerini; seçili bir klemens tek başına silinir
 Deletes this copy of your changes for good	Değişikliklerinizin bu kopyasını kalıcı olarak siler
@@ -3149,6 +3152,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Form {
 The format changed while this dialog was open. Reopen it to edit the format.	Bu pencere açıkken biçim değişti. Biçimi düzenlemek için pencereyi yeniden açın.
 The format is empty: add its first part.	Biçim boş: ilk parçasını ekleyin.
 The glare rating of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki kamaşma değerlendirmesi
+The history could not be read: {}	Geçmiş okunamadı: {}
 The horizontal wire	Yatay tel
 The hours of a year the room is in use, by its use	Odanın kullanıma açık olduğu yıl saatleri, kullanımına göre
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Güneşin çıplak pencerelerden çalışma düzlemine vurduğu yıl saatleri: noktaları üzerinde ortalama olarak ve en çok olan noktada
@@ -3559,6 +3563,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Sütunların her sayfada yeniden mi başladığı yoksa projenin veya aynı yapının sayfaları boyunca mı devam ettiği
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Bir araç nokta beklerken: mm cinsinden temel noktadan x y, son noktadan @dx dy veya @uzunluk<açı ya da sayfada !x y yazın; tıklama gibi davranır
 Who created the project on the project server and when; not the drawing author below	Projeyi proje sunucusunda kimin ne zaman oluşturduğu; aşağıdaki çizim yazarı değildir
+Who deleted an object is shown once the changes are saved	Bir nesneyi kimin sildiği, değişiklikler kaydedildiğinde gösterilir
 Whole accessory list: {}	Tüm aksesuar listesi: {}
 Whole building	Tüm bina
 Whole line-up	Tüm sıra
@@ -3796,6 +3801,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (standart {})
 {} (subproject of {})	{0} ({1} alt projesi)
 {} (template of the user)	{} (kullanıcı şablonu)
+{} (uncertain)	{} (belirsiz)
 {} ({} open)	{} ({} açık)
 {} / {} mm  (column {})	{} / {} mm  (sütun {})
 {} PLC function texts updated	{} PLC fonksiyon metni güncellendi

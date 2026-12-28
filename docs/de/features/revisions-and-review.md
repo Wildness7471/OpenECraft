@@ -150,6 +150,8 @@ Fenster, dass die Liste nicht vollständig ist.
 Bei einem Projekt in einem Projektordner nennt `list_deletions` (Befehlszeile, MCP) aus dem
 Verlauf des Ordners, wer die Objekte gelöscht hat, die eine Revision oder ein Zwischenstand noch
 hat, und wann.
+Das Fenster Vergleichen zeigt dasselbe neben jedem gelöschten Objekt, sobald die Änderungen gespeichert sind.
+Ist ein Teil des Verlaufs beschädigt, sagt das Fenster, dass die Namen unsicher sind.
 
 ## Kommentierung: Kommentare und Redlining
 

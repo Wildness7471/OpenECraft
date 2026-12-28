@@ -350,7 +350,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or checkpoint (`--revision B1`, else the last released revision) or an earlier copy of the
   project (`--other @file`) has and the project no longer has: each with its ID, name and page,
   and with the time (UTC), author, client, session, front end and command of its deletion from
-  `history/`. These are `null` when the history does not tell: the line was cleaned up,
+  `history/`. `incomplete` is `true` when a part of the history is damaged or cannot be read: a later
+  deletion can be missing then, so those named are uncertain. The time, author and the rest are `null` when the history does not tell: the line was cleaned up,
   the object went without a deletion of its own, as when a model option is switched off, or
   a later step replaced the project or all objects of the kind. They are also `null` for a
   terminal strip, plug or PLC card that was removed while its device stays. A deleted page

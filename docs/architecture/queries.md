@@ -154,7 +154,7 @@ a, key in b, property ID, old value, new value). Kinds of change are added, dele
   overview list deleted pages without a table of their own. The revision overview takes them from the snapshot of the
   revision; who deleted an object and when is in the history of the project folder, which a report cannot read:
   `list_deletions` looks it up there by the ID of each object the comparison misses
-  (`openecraft_core::object_history::deletions`).
+  (`openecraft_core::object_history::deletions`), and the Compare pane shows it beside such an object once the changes are saved.
 - **Cost.** Matching is a hash join on the keys, linear in objects; property comparison is per matched pair on the
   scheme's properties only. It runs as a job with partial results (one kind after the other), cancellable.
 

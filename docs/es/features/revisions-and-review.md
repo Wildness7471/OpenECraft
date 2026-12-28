@@ -147,6 +147,8 @@ ventana indica que la lista no está completa.
 En un proyecto de una carpeta de proyecto, `list_deletions` (línea de comandos, MCP) nombra, según
 el historial de la carpeta, quién eliminó los objetos que una revisión o un punto de control aún
 tiene, y cuándo.
+La ventana de comparación muestra lo mismo junto a cada objeto eliminado en cuanto se guardan los cambios.
+Si una parte del historial está dañada, la ventana indica que los nombres son inciertos.
 
 ## Revisión: comentarios y marcado en rojo
 

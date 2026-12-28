@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Нумерованный раздел, содержащий листы как папка; имена листов начинаются с его номера (2.3.1)
 A page for every level that has none yet	Лист для каждого уровня, у которого его ещё нет
 A page without rows while no group has any	Лист без строк, пока ни в одной группе их нет
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	Часть истории повреждена или не читается, поэтому неясно, кто удалил объект
 A picture kept in the form, e.g. the company logo	Изображение, хранящееся в форме, например логотип компании
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	Профиль сопоставляет нейтральные поля с именами столбцов конкретной системы (например, MATNR для номера ERP в SAP). Без сопоставления распознаются распространенные английские и немецкие имена.
 A profile needs a name that no other profile has	Профилю нужно имя, которого нет ни у одного другого профиля
@@ -798,8 +799,10 @@ Delete this workspace	Удалить это рабочее пространст�
 Delete variant	Удалить вариант
 Delete zone	Удалить зону
 Deleted	Удалено
+Deleted by {} on {}	Удалил(а) {} {}
 Deleted completely: {} items of the layout, {} functions on the pages	Удалено полностью: {} элементов компоновки, {} функций на страницах
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Удалено полностью: {} элементов компоновки, {} функций на страницах; {} функций остаются на страницах, которые нельзя редактировать
+Deleted on {}	Удалено {}
 Deletes the report blocks at and below this level with the pages they generated	Удаляет блоки отчётов на этом уровне и ниже вместе с созданными ими страницами
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Удаляет выбранные устройства из всего проекта: их функции на всех страницах, их места в компоновке шкафа и в 3D-виде, их данные устройства; выбранная клемма удаляется отдельно
 Deletes this copy of your changes for good	Окончательно удаляет эту копию ваших изменений
@@ -3133,6 +3136,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Фор
 The format changed while this dialog was open. Reopen it to edit the format.	Формат изменился, пока это окно было открыто. Откройте его снова, чтобы изменить формат.
 The format is empty: add its first part.	Формат пуст: добавьте его первую часть.
 The glare rating of the luminaires at the seat where they glare most	Оценка блескости светильников на месте, где они слепят сильнее всего
+The history could not be read: {}	Не удалось прочитать историю: {}
 The horizontal wire	Горизонтальный провод
 The hours of a year the room is in use, by its use	Часы года, в которые помещение используется, по его назначению
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Часы года, в которые солнце светит на рабочую плоскость через голые окна: в среднем по её точкам и в точке с наибольшим значением
@@ -3541,6 +3545,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Начинаются ли столбцы заново на каждой странице или продолжаются по страницам проекта или одной структуры
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Пока инструмент ждёт точку: введите её в мм как x y от базовой точки, @dx dy или @длина<угол от последней точки либо !x y на странице; действует как щелчок
 Who created the project on the project server and when; not the drawing author below	Кто и когда создал проект на сервере проектов; это не автор чертежа ниже
+Who deleted an object is shown once the changes are saved	Кто удалил объект, показывается после сохранения изменений
 Whole accessory list: {}	Весь список принадлежностей: {}
 Whole building	Всё здание
 Whole line-up	Весь ряд
@@ -3777,6 +3782,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (стандарт {})
 {} (subproject of {})	{} (подпроект {})
 {} (template of the user)	{} (пользовательский шаблон)
+{} (uncertain)	{} (неточно)
 {} ({} open)	{} (открыто: {})
 {} / {} mm  (column {})	{} / {} мм  (столбец {})
 {} PLC function texts updated	Обновлено текстов функций ПЛК: {}

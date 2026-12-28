@@ -104,6 +104,7 @@ A new release is shown in the status bar; Install update downloads and installs 
 A numbered section that holds pages like a directory; the page names start with its number (2.3.1)	Ett numrerat avsnitt som innehåller sidor som en mapp; sidnamnen börjar med dess nummer (2.3.1)
 A page for every level that has none yet	En sida för varje våning som ännu inte har någon
 A page without rows while no group has any	En sida utan rader så länge ingen grupp har några
+A part of the history is damaged or cannot be read, so who deleted an object is uncertain	En del av historiken är skadad eller kan inte läsas, så det är osäkert vem som tog bort ett objekt
 A picture kept in the form, e.g. the company logo	En bild som sparas i formuläret, t.ex. företagets logotyp
 A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.	En profil mappar de neutrala fälten till kolumnnamnen i ett visst system (t.ex. MATNR för ERP-numret i SAP). Utan mappning identifieras vanliga engelska och tyska namn.
 A profile needs a name that no other profile has	En profil behöver ett namn som ingen annan profil har
@@ -799,8 +800,10 @@ Delete this workspace	Ta bort den här arbetsytan
 Delete variant	Ta bort variant
 Delete zone	Ta bort zon
 Deleted	Borttagen
+Deleted by {} on {}	Borttaget av {} {}
 Deleted completely: {} items of the layout, {} functions on the pages	Helt borttaget: {} element i layouten, {} funktioner på sidorna
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Helt borttaget: {} element i layouten, {} funktioner på sidorna; {} funktioner stannar på sidor som inte kan redigeras
+Deleted on {}	Borttaget {}
 Deletes the report blocks at and below this level with the pages they generated	Tar bort rapportblocken på och under den här nivån med sidorna de genererade
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Tar bort de markerade enheterna från hela projektet: deras funktioner på alla sidor, deras platser i skåplayouten och i 3D-vyn, deras enhetsdata; en markerad plint tas bort ensam
 Deletes this copy of your changes for good	Tar bort den här kopian av dina ändringar för gott
@@ -3134,6 +3137,7 @@ The form comes from the standard {}: make a new scheme of it to change it	Formul
 The format changed while this dialog was open. Reopen it to edit the format.	Formatet ändrades medan dialogrutan var öppen. Öppna den igen för att redigera formatet.
 The format is empty: add its first part.	Formatet är tomt: lägg till dess första del.
 The glare rating of the luminaires at the seat where they glare most	Armaturernas bländningsvärdering vid den plats där de bländar mest
+The history could not be read: {}	Historiken kunde inte läsas: {}
 The horizontal wire	Den vågräta ledningen
 The hours of a year the room is in use, by its use	De timmar under ett år som rummet används, efter dess användning
 The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	De timmar under ett år som solen lyser på arbetsplanet genom de bara fönstren: som medelvärde över dess punkter, och i den punkt som har flest
@@ -3542,6 +3546,7 @@ Where the wire starts and ends: a connection point from the part data, one gener
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Om kolumnerna börjar om på varje sida eller fortsätter över projektets sidor eller sidorna i samma struktur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Medan ett verktyg väntar på en punkt: skriv den i mm som x y från baspunkten, @dx dy eller @längd<vinkel från senaste punkten, eller !x y på sidan; fungerar som ett klick
 Who created the project on the project server and when; not the drawing author below	Vem som skapade projektet på projektservern och när; inte ritningens författare nedan
+Who deleted an object is shown once the changes are saved	Vem som tog bort ett objekt visas när ändringarna har sparats
 Whole accessory list: {}	Hela tillbehörslistan: {}
 Whole building	Hela byggnaden
 Whole line-up	Hela raden
@@ -3778,6 +3783,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (standard {})	{} (standard {})
 {} (subproject of {})	{} (delprojekt av {})
 {} (template of the user)	{} (användarens mall)
+{} (uncertain)	{} (osäkert)
 {} ({} open)	{} ({} öppna)
 {} / {} mm  (column {})	{} / {} mm  (kolumn {})
 {} PLC function texts updated	{} PLC-funktionstexter uppdaterade

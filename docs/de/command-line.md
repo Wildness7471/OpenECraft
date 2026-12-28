@@ -387,7 +387,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Revision oder ein Zwischenstand (`--revision B1`, sonst die letzte freigegebene Revision)
   oder eine frühere Kopie des Projekts (`--other @file`) hat und das Projekt nicht mehr: jedes
   mit ID, Name und Seite sowie mit Zeit (UTC), Autor, Client, Sitzung, Oberfläche und Befehl
-  seiner Löschung aus `history/`. Diese sind `null`, wenn der Verlauf sie nicht nennt: Die
+  seiner Löschung aus `history/`. `incomplete` ist `true`, wenn ein Teil des Verlaufs beschädigt oder nicht
+  lesbar ist: Dann kann eine spätere Löschung fehlen, und die genannten sind unsicher. Zeit, Autor und die übrigen Angaben sind `null`, wenn der Verlauf sie nicht nennt: Die
   Zeile wurde bereinigt, das Objekt verschwand ohne eigene Löschung, etwa wenn eine
   Modelloption ausgeschaltet wird, oder ein späterer Schritt ersetzte das Projekt oder alle
   Objekte der Art. `null` sind sie auch bei einer Klemmenleiste, einem Stecker oder einer
