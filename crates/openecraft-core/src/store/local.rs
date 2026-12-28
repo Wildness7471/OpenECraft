@@ -1348,7 +1348,7 @@ impl Client {
             if share::peer::device_key(&self.host.device).as_deref() != Some(host.key.as_str()) {
                 return Err(Failed::OtherKey(tr("Another computer or user than the one of the session file answers as the host of the project: nothing is sent to it").to_string()));
             }
-            sealed.stream().set_read_timeout(Some(wait)).map_err(no_answer)?;
+            sealed.wait_at_most(wait).map_err(no_answer)?;
             if let Ok(mut met) = self.peers.met.lock() {
                 *met = Some(host.clone());
             }
