@@ -803,6 +803,19 @@ por idioma – los textos del proyecto a partir del diccionario, los informes y 
 cajetines en ese idioma (inglés, alemán, francés, español; los demás idiomas reciben
 los encabezados de informe en inglés).
 
+**Los idiomas de visualización** muestran un proyecto en varios idiomas a la vez: elíjalos en *Datos de proyecto ›
+Idiomas del proyecto…*, en el orden de las páginas (línea de comandos: `set_project_languages` con `display`).
+Los textos de función, los textos libres, las descripciones de página y de proyecto, los campos del cajetín y los
+encabezados de los informes aparecen entonces en el primer idioma con los demás debajo, o en una línea con un separador.
+Un texto sin traducción se muestra en el idioma de origen, los textos iguales una sola vez; las marcas de dispositivos y
+otras designaciones quedan como están. Un campo del cajetín conserva su sitio: sus idiomas se escriben más pequeños
+alrededor de la línea que había. Un texto libre o una propiedad colocada puede mostrar un solo idioma (*Idiomas* en
+sus propiedades): uno del proyecto, el idioma de la interfaz o el idioma de visualización 1 a 5, que sigue el orden
+elegido. Una exportación en un idioma omite los demás, salvo en los textos limitados a otro idioma y en las
+páginas de informe congeladas, que conservan lo que muestran. Las palabras que un informe escribe en sus filas (tipos,
+estados) quedan en el idioma de la interfaz, en una exportación en el de esta. Sin idiomas de visualización, las páginas muestran el idioma de
+origen como antes.
+
 Una entrada cubre todos los textos que solo difieren en sus números: en la línea de origen
 y su traducción, `%0` a `%99` representan cada uno una serie de dígitos. `Motor %0` traduce
 «Motor 1» y «Motor 40», y «1.3kw» es `%0.%1kw`, pues un número decimal son dos; así el texto

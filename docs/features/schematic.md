@@ -724,6 +724,18 @@ with `language`) puts out the documentation per language – project texts from 
 dictionary, reports and title blocks in that language (English, German, French,
 Spanish; other languages get English report headings).
 
+**Display languages** show a project in several languages at once: choose them in *Project data ›
+Project languages…*, in the order of the pages (command line: `set_project_languages` with `display`).
+Function texts, free texts, page and project descriptions, the fields of the title block and the headings of the
+reports then stand in the first language with the others below it, or on one line with a separator. A text without a
+translation is shown in the source language, equal texts once; device tags and other designations stay as they are.
+A field of the title block keeps to its place: its languages are written smaller around the line there was. A free text
+or a placed property can show one language only (*Languages* in its properties): one of the project, the
+language of the user interface, or display language 1 to 5, which follows the order chosen. An export in one language
+leaves the others out, except in texts limited to another language and on frozen report pages, which keep what they
+show. The words a report writes into its rows (types, states) stay in the language of the user interface, in an export
+in its language. Without display languages the pages show the source language as before.
+
 One entry covers all texts that differ only in their numbers: in the source line and its
 translation, `%0` to `%99` each stand for one run of digits. `Motor %0` translates
 "Motor 1" and "Motor 40", and "1.3kw" is `%0.%1kw`, a decimal number being two, so that the

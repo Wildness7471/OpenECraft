@@ -960,7 +960,6 @@ Label: terminal number, PLC address or potential name; for a terminal 3@2 is num
 Landscape (true) or portrait (false)	Vaakasuunta (true) tai pystysuunta (false)
 Language of the project texts and reports (a project language, default the source language)	Projektin tekstien ja raporttien kieli (projektin kieli, oletus lähdekieli)
 Language the project texts are written in, e.g. en	Kieli, jolla projektin tekstit on kirjoitettu, esim. en
-Languages shown: source, stacked, side_by_side, neutral or a language code	Näytettävät kielet: source, stacked, side_by_side, neutral tai kielikoodi
 Larger round holes are milled, mm	Suuremmat pyöreät reiät jyrsitään, mm
 Largest difference between hole and tool, mm	Suurin ero reiän ja työkalun välillä, mm
 Largest rated current of the short-circuit protective device the Icc holds for, in A (0: any)	Suurin oikosulkusuojalaitteen nimellisvirta ampeereina, jolle Icc on voimassa (0: mikä tahansa)

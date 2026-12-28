@@ -256,6 +256,50 @@ fn a_translation_of_numbered_texts_is_one_typed_step_of_each_command() {
     }
 }
 
+#[test]
+fn the_display_languages_are_set_in_order_and_are_languages_of_the_project() {
+    let mut s = demo();
+    let v = run(&mut s, "set_project_languages", json!({ "source": "en", "targets": "de fr", "display": "FR, en fr", "separator": " / " })).unwrap();
+    assert_eq!((&v["display"], &v["separator"]), (&json!(["fr", "en"]), &json!(" / ")));
+    let v = run(&mut s, "set_project_languages", json!({ "display": "en fr", "separator": "" })).unwrap();
+    assert_eq!((&v["display"], &v["separator"]), (&json!(["en", "fr"]), &json!("")));
+    assert!(run(&mut s, "set_project_languages", json!({ "display": "it" })).unwrap_err().contains("it"));
+    let v = run(&mut s, "set_project_languages", json!({ "targets": "de" })).unwrap();
+    assert_eq!(v["display"], json!(["en"]), "a language that goes is not shown any more");
+    assert_eq!(run(&mut s, "set_project_languages", json!({ "display": "" })).unwrap()["display"], json!([]));
+}
+
+#[test]
+fn an_export_without_a_language_shows_the_display_languages_and_one_with_it_that_alone() {
+    let mut s = demo();
+    run(&mut s, "set_project_languages", json!({ "source": "en", "targets": "de fr", "display": "de fr" })).unwrap();
+    for (lang, t) in [("de", "Einspeisung"), ("fr", "Alimentation")] {
+        run(&mut s, "set_translation", json!({ "text": "Power supply conveyor motor", "language": lang, "translation": t })).unwrap();
+    }
+    let page = s.project().unwrap().pages.iter().find(|p| p.description == "Power supply conveyor motor").unwrap().name.clone();
+    let plugins = crate::Plugins::new(Vec::<String>::new());
+    let svg = |s: &mut Session, args: Value| {
+        let Value::Object(args) = args else { unreachable!() };
+        crate::output::export_content(&plugins, None, s.project().unwrap(), &Args(&args), None).unwrap().content.text().unwrap().to_string()
+    };
+    let both = svg(&mut s, json!({ "format": "svg", "page": page }));
+    assert!(both.contains("Einspeisung") && both.contains("Alimentation") && !both.contains("Power supply conveyor motor"));
+    let de = svg(&mut s, json!({ "format": "svg", "page": page, "language": "de" }));
+    assert!(de.contains("Einspeisung") && !de.contains("Alimentation"));
+}
+
+#[test]
+fn a_free_text_is_limited_to_a_language() {
+    let mut s = new_session();
+    let v = run(&mut s, "add_text", json!({ "page": "1", "x": 100, "y": 100, "text": "Pump", "languages": "DE" })).unwrap();
+    assert_eq!(v["languages"], "de");
+    let id = v["id"].clone();
+    for l in ["display2", "dialog", "stacked", "source"] {
+        assert_eq!(run(&mut s, "update_text", json!({ "page": "1", "id": id, "languages": l })).unwrap()["languages"], l);
+    }
+    assert!(run(&mut s, "update_text", json!({ "page": "1", "id": id, "languages": "german" })).unwrap_err().contains("german"));
+}
+
 /// The texts `missing_words` lists for `language` with `args`.
 fn open_texts(s: &mut Session, language: &str, mut args: Value) -> Vec<String> {
     args["language"] = language.into();

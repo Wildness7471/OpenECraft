@@ -29,8 +29,13 @@ fn language_key<'a>(texts: &'a BTreeMap<String, String>, lang: &str) -> Option<&
     filled().find(|k| k.eq_ignore_ascii_case(lang)).or_else(|| filled().find(|k| primary(k) == primary(lang)))
 }
 
+/// The text of `texts` for the language `lang`; none when the part has no text of its own in it.
+pub fn text_in<'a>(texts: &'a BTreeMap<String, String>, lang: &str) -> Option<&'a str> {
+    language_key(texts, lang).map(|k| texts[k].as_str())
+}
+
 fn in_language<'a>(text: &'a str, texts: &'a BTreeMap<String, String>, lang: &str) -> &'a str {
-    language_key(texts, lang).map_or(text, |k| &texts[k])
+    text_in(texts, lang).unwrap_or(text)
 }
 
 impl Part {

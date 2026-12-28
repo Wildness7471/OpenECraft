@@ -19,7 +19,7 @@ use openecraft_core::symlib::Symbols;
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
 use openecraft_core::store::library_sync::macro_diff;
-use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, symbol_inputs};
+use openecraft_core::{cabledef, conndef, flow, graphics, macro_boxes, placement_ops, placing, render, representation, routing, symbol_inputs, translation};
 use openecraft_core::macro_class::MacroClassExt;
 use openecraft_core::macros::{self, MacroExt, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -506,6 +506,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("background", Kind::Bool, tr_const!("Opaque background in the paper colour")),
             optional("link", Kind::Str, tr_const!("Hyperlink (URL)")),
             optional("path_function", Kind::Bool, tr_const!("Path function text: function text of the functions in its column that have none")),
+            optional("languages", Kind::Str, crate::builtin::languages::TEXT_LANGUAGES),
         ],
         run: |c, a| c.edit(|p| add_text(p, a)),
     },
@@ -531,6 +532,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("background", Kind::Bool, tr_const!("Opaque background in the paper colour")),
             optional("link", Kind::Str, tr_const!("Hyperlink (URL)")),
             optional("path_function", Kind::Bool, tr_const!("Path function text: function text of the functions in its column that have none")),
+            optional("languages", Kind::Str, crate::builtin::languages::TEXT_LANGUAGES),
         ],
         run: |c, a| c.edit(|p| update_text(p, a)),
     },
@@ -2624,6 +2626,14 @@ fn text_style_args(t: &mut TextItem, a: &Args) -> Result<(), String> {
     if let Some(l) = a.str("link") {
         t.link = l.trim().to_string();
     }
+    if let Some(l) = a.str("languages") {
+        t.languages = match crate::builtin::languages::text_languages(l) {
+            PropLanguages::One(l) if l != translation::DIALOG && !translation::DISPLAY.contains(&l.as_str()) => {
+                PropLanguages::One(translation::normalize_code(&l).ok_or_else(|| tr_fmt!("Not a language code: {}", l))?)
+            }
+            l => l,
+        };
+    }
     Ok(())
 }
 
@@ -2645,7 +2655,7 @@ fn text_json(t: &TextItem) -> Value {
     json!({
         "id": t.id, "x": t.pos.x, "y": t.pos.y, "text": t.text, "size": t.size, "angle": t.angle, "align": align, "valign": valign,
         "width": t.width, "width_factor": t.factor(), "bold": t.bold, "italic": t.italic, "underline": t.underline, "frame": t.frame, "background": t.background,
-        "link": t.link, "path_function": t.path_function
+        "link": t.link, "path_function": t.path_function, "languages": crate::builtin::languages::text_languages_name(&t.languages)
     })
 }
 

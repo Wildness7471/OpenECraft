@@ -5,7 +5,7 @@ use crate::params::{optional, param, Args, Kind, Param};
 use crate::{Ctx, Info, Plugin, Registry, Translator};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::exporters::missing_words::scope;
-use openecraft_core::model::Project;
+use openecraft_core::model::{Project, PropLanguages};
 use openecraft_core::translation::{self, normalize_code, run::Run};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
@@ -140,6 +140,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             optional("source", Kind::Str, tr_const!("Language the project texts are written in, e.g. en")),
             optional("targets", Kind::Str, tr_const!("Target languages separated by commas or blanks, e.g. de, fr")),
+            optional("display", Kind::Str, tr_const!("Languages of the project the pages show together, in this order, separated by commas or blanks; empty: the source language alone")),
+            optional("separator", Kind::Str, tr_const!("Puts the display languages of a text on one line with this text between them, e.g. \" / \"; empty: one below the other")),
         ],
         run: set_languages,
     },
@@ -193,7 +195,7 @@ fn code(raw: &str) -> Result<String, String> {
 
 pub fn list(prj: &Project) -> Result<Value, String> {
     let targets: Vec<Value> = translation::missing_counts(prj).into_iter().map(|(l, n)| json!({ "code": l, "untranslated": n })).collect();
-    Ok(json!({ "source": prj.languages.source, "targets": targets, "dictionary_entries": prj.languages.dictionary.len() }))
+    Ok(json!({ "source": prj.languages.source, "targets": targets, "display": prj.languages.display, "separator": prj.languages.separator, "dictionary_entries": prj.languages.dictionary.len() }))
 }
 
 fn list_languages(prj: &Project, _: &Args) -> Result<Value, String> {
@@ -202,8 +204,9 @@ fn list_languages(prj: &Project, _: &Args) -> Result<Value, String> {
 
 fn set_languages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
+        let codes = |name: &str| a.str(name).map(|t| crate::builtin::common::words(t).into_iter().map(code).collect::<Result<Vec<_>, _>>()).transpose();
         let source = a.str("source").map(code).transpose()?;
-        let targets = a.str("targets").map(|t| crate::builtin::common::words(t).into_iter().map(code).collect::<Result<Vec<_>, _>>()).transpose()?;
+        let (targets, display) = (codes("targets")?, codes("display")?);
         if let Some(src) = source {
             prj.languages.source = src;
         }
@@ -213,8 +216,51 @@ fn set_languages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let src = prj.languages.source.clone();
         prj.languages.targets.retain(|l| *l != src);
+        if let Some(chosen) = display {
+            let all = prj.languages.all();
+            if let Some(l) = chosen.iter().find(|l| !all.contains(l)) {
+                return Err(tr_fmt!("{} is not a language of the project", l));
+            }
+            prj.languages.display.clear();
+            for l in chosen {
+                if !prj.languages.display.contains(&l) {
+                    prj.languages.display.push(l);
+                }
+            }
+        }
+        prj.languages.retain_display();
+        if let Some(s) = a.str("separator") {
+            prj.languages.separator = s.to_string();
+        }
         list(prj)
     })
+}
+
+/// Help of the parameter [`text_languages`] reads.
+pub const TEXT_LANGUAGES: &str = tr_const!("Languages shown: source (as the project says: its display languages), stacked, side_by_side, neutral, a language code, dialog (the language of the user interface) or display1 to display5 (a display language)");
+
+/// The languages a text shows, from the parameter `languages`.
+pub fn text_languages(raw: &str) -> PropLanguages {
+    let raw = raw.trim();
+    match raw.to_ascii_lowercase().as_str() {
+        "" | "source" => PropLanguages::Source,
+        "stacked" => PropLanguages::Stacked,
+        "side_by_side" => PropLanguages::SideBySide,
+        "neutral" => PropLanguages::Neutral,
+        l if l == translation::DIALOG || translation::DISPLAY.contains(&l) => PropLanguages::One(l.into()),
+        _ => PropLanguages::One(raw.into()),
+    }
+}
+
+/// What [`text_languages`] reads as `l`.
+pub fn text_languages_name(l: &PropLanguages) -> &str {
+    match l {
+        PropLanguages::Source => "source",
+        PropLanguages::Stacked => "stacked",
+        PropLanguages::SideBySide => "side_by_side",
+        PropLanguages::Neutral => "neutral",
+        PropLanguages::One(code) => code,
+    }
 }
 
 fn list_dictionary(prj: &Project, a: &Args) -> Result<Value, String> {

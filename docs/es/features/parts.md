@@ -153,7 +153,8 @@ rápido.
 - **Textos por idioma**: la descripción y la nota pueden tener un texto para cada idioma (pestaña
   *General*, *Otros idiomas*). Los informes, la lista de materiales y las exportaciones muestran el
   del idioma de origen del proyecto, una salida en otro idioma el de su idioma; si no lo hay, valen
-  la descripción y la nota del artículo. Los archivos XML de EPLAN y EDZ traen y conservan todos sus
+  la descripción y la nota del artículo. Las páginas con idiomas de visualización muestran el texto
+  de cada uno; el que el artículo no tiene se toma del diccionario de traducción. Los archivos XML de EPLAN y EDZ traen y conservan todos sus
   idiomas. Columnas CSV `Descriptions` y `Notes` (un objeto JSON por código de idioma).
 - **Precios en varias monedas**: además de su precio, un artículo puede tener uno para cada otra
   moneda, cada uno con su propia unidad de precio (pestaña *Precios / otros*, *Otros precios*). El ajuste

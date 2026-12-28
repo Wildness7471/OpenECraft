@@ -131,7 +131,8 @@ used, so a large database opens quickly.
 - **Texts per language**: description and note can have a text for every language (tab *General*,
   *Other languages*). Reports, the bill of materials and exports show that of the source language
   of the project, an output in another language that of its language; without one the description
-  and the note of the part stand for it. EPLAN XML and EDZ files bring and keep all their
+  and the note of the part stand for it. Pages with display languages show the text of each of them,
+  one the part does not have from the translation dictionary. EPLAN XML and EDZ files bring and keep all their
   languages. CSV columns `Descriptions` and `Notes` (a JSON object by language code).
 - **Prices in several currencies**: besides its price a part can have one for every further
   currency, each with its own price unit (tab *Prices / other*, *Further prices*). The project setting

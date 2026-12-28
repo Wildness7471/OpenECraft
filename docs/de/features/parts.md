@@ -147,7 +147,8 @@ wird, so öffnet sich auch eine große Datenbank schnell.
 - **Texte je Sprache**: Beschreibung und Hinweis können für jede Sprache einen Text haben
   (Registerkarte *Allgemein*, *Weitere Sprachen*). Auswertungen, die Stückliste und Exporte zeigen
   den der Quellsprache des Projekts, eine Ausgabe in einer anderen Sprache den ihrer Sprache; ohne
-  einen stehen Beschreibung und Hinweis des Artikels dafür. EPLAN-XML- und EDZ-Dateien bringen und
+  einen stehen Beschreibung und Hinweis des Artikels dafür. Seiten mit Anzeigesprachen zeigen den Text
+  in jeder davon, einen, den der Artikel nicht hat, aus dem Übersetzungswörterbuch. EPLAN-XML- und EDZ-Dateien bringen und
   behalten alle ihre Sprachen. CSV-Spalten `Descriptions` und `Notes` (ein JSON-Objekt nach
   Sprachcode).
 - **Preise in mehreren Währungen**: Neben seinem Preis kann ein Artikel für jede weitere Währung

@@ -1301,6 +1301,8 @@ Discard the changes made since text mode began	Änderungen seit Beginn des Textm
 Disconnection of distribution circuits	Abschaltung von Verteilerstromkreisen	Coupure des circuits de distribution	Desconexión de circuitos de distribución
 Disconnection of final circuits	Abschaltung von Endstromkreisen	Coupure des circuits terminaux	Desconexión de circuitos finales
 Dismiss the suggestion	Vorschlag verwerfen	Rejeter la proposition	Descartar la propuesta
+Display language {}	Anzeigesprache {}	Langue d'affichage {}	Idioma de visualización {}
+Display languages	Anzeigesprachen	Langues d'affichage	Idiomas de visualización
 Display unit; values are stored in SI	Anzeigeeinheit; die Werte werden in SI gespeichert	Unité d'affichage ; les valeurs sont enregistrées en SI	Unidad de visualización; los valores se guardan en SI
 Distance	Abstand	Distance	Distancia
 Distance from devices, rails and busbars	Abstand zu Geräten, Schienen und Sammelschienen	Distance aux appareils, rails et jeux de barres	Distancia a aparatos, carriles y barras colectoras
@@ -1320,6 +1322,7 @@ Diversity factor	Gleichzeitigkeitsfaktor	Facteur de simultanéité	Factor de sim
 Divider	Trennsteg	Séparateur	Separador
 Do not allow	Nicht erlauben	Ne pas autoriser	No permitir
 Do not look for updates	Nicht nach Updates suchen	Ne pas rechercher de mises à jour	No buscar actualizaciones
+Do not show this language on the pages	Diese Sprache nicht auf den Seiten zeigen	Ne pas afficher cette langue sur les pages	No mostrar este idioma en las páginas
 Do not take over	Nicht übernehmen	Ne pas reprendre	No adoptar
 Do not translate	Nicht übersetzen	Ne pas traduire	No traducir
 Do not trust	Nicht vertrauen	Ne pas faire confiance	No confiar
@@ -2180,6 +2183,7 @@ Labeling scheme	Beschriftungsschema	Schéma de repérage	Esquema de marcado
 Labels	Beschriftungen	Étiquettes	Etiquetas
 Ladder rungs	Leitersprossen	Barreaux d'échelle	Peldaños de escalera
 Landscape	Querformat	Paysage	Horizontal
+Language of the user interface	Sprache der Bedienoberfläche	Langue de l'interface	Idioma de la interfaz
 Language-neutral	Sprachneutral	Neutre quant à la langue	Neutro en idioma
 Large dot	Großer Punkt	Gros point	Punto grande
 Larger texts and buttons for a touch screen at the workbench	Größere Texte und Schaltflächen für einen Touchscreen an der Werkbank	Textes et boutons plus grands pour un écran tactile à l'établi	Textos y botones más grandes para una pantalla táctil en el banco de trabajo
@@ -2847,6 +2851,7 @@ On a touch screen; trackpads leave three-finger gestures to the system.	Auf dem 
 On a wall: it is moved in the layout space	An einer Wand: Sie wird im Layoutbereich verschoben	Sur un mur : il se déplace dans l'espace de montage	En una pared: se mueve en el espacio de montaje
 On half of the working plane	Auf der Hälfte der Nutzebene	Sur la moitié du plan utile	En la mitad del plano de trabajo
 On its own clock	Mit eigener Uhr	Sur sa propre horloge	Con su propio reloj
+On one line, separated by	In einer Zeile, getrennt durch	Sur une ligne, séparées par	En una línea, separados por
 On schematic pages the texts of the box are drawn in the scale of the page: at 1 : 2 half as large. On other pages they keep their size	Auf Schaltplanseiten werden die Texte der Box im Maßstab der Seite gezeichnet: bei 1 : 2 halb so groß. Auf anderen Seiten behalten sie ihre Größe	Sur les pages de schéma, les textes de la boîte sont dessinés à l'échelle de la page : à 1 : 2 deux fois plus petits. Sur les autres pages, ils gardent leur taille	En las páginas de esquema los textos de la caja se dibujan a la escala de la página: a 1 : 2 la mitad de grandes. En las demás páginas conservan su tamaño
 On startup	Beim Start	Au démarrage	Al iniciar
 On the centre line, straight from the luminaires that shine in emergency operation	Auf der Mittellinie, direkt von den Leuchten, die im Notbetrieb leuchten	Sur l'axe, directement des luminaires allumés en fonctionnement de secours	Sobre el eje, directamente de las luminarias que lucen en funcionamiento de emergencia
@@ -2977,6 +2982,7 @@ Other values ({})	Weitere Werte ({})	Autres valeurs ({})	Otros valores ({})
 Otherwise along its way from entry to entry	Sonst entlang ihres Wegs von Einführung zu Einführung	Sinon le long de son tracé d'entrée à entrée	Si no, a lo largo de su recorrido de entrada a entrada
 Otherwise characters beyond ASCII are written as codes, which programs read from AutoCAD 2004 on	Sonst werden Zeichen außerhalb von ASCII als Codes geschrieben, die Programme ab AutoCAD 2004 lesen	Sinon, les caractères hors ASCII sont écrits sous forme de codes, que les programmes lisent à partir d'AutoCAD 2004	De lo contrario, los caracteres fuera de ASCII se escriben como códigos, que los programas leen a partir de AutoCAD 2004
 Otherwise from the plant layout, or next to the other line-ups	Sonst aus dem Anlagenlayout oder neben den anderen Anreihungen	Sinon d'après le plan d'installation, ou à côté des autres juxtapositions	Si no, según el plano de la instalación o junto a las demás alineaciones
+Otherwise the languages are one below the other	Sonst stehen die Sprachen untereinander	Sinon les langues sont l'une sous l'autre	Si no, los idiomas van uno debajo del otro
 Out since {} (pages locked)	Ausgelagert seit {} (Seiten gesperrt)	Extrait depuis le {} (pages verrouillées)	Extraído desde {} (páginas bloqueadas)
 Outer diameter (e.g. 8 mm) or DN	Außendurchmesser (z. B. 8 mm) oder DN	Diamètre extérieur (p. ex. 8 mm) ou DN	Diámetro exterior (p. ej. 8 mm) o DN
 Outer walls	Außenwände	Murs extérieurs	Paredes exteriores
@@ -3315,7 +3321,6 @@ Project folder reorganised: {} files written or removed. The data check found {}
 Project folder reorganised: {} files written or removed. The folder as it was: {}	Projektordner reorganisiert: {} Dateien geschrieben oder entfernt. Der Ordner, wie er war: {}	Dossier de projet réorganisé : {} fichiers écrits ou supprimés. Le dossier tel qu'il était : {}	Carpeta del proyecto reorganizada: {} archivos escritos o eliminados. La carpeta tal como estaba: {}
 Project folders you open in the browser are kept here.	Projektordner, die Sie im Browser öffnen, werden hier aufbewahrt.	Les dossiers de projet que vous ouvrez dans le navigateur sont conservés ici.	Las carpetas de proyecto que abra en el navegador se guardan aquí.
 Project information	Projektinformationen	Informations sur le projet	Información del proyecto
-Project language	Projektsprache	Langue du projet	Idioma del proyecto
 Project maintenance	Projektpflege	Maintenance du projet	Mantenimiento del proyecto
 Project maintenance…	Projektpflege…	Maintenance du projet…	Mantenimiento del proyecto…
 Project margin	Rand des Projekts	Marge du projet	Margen del proyecto
@@ -4542,6 +4547,7 @@ The journal's value of conflict {} cannot be put there: the object is gone or no
 The key of this computer, for others to compare:	Der Schlüssel dieses Computers, zum Vergleichen für andere:	La clé de cet ordinateur, à comparer par les autres :	La clave de este equipo, para que otros la comparen:
 The key {} cannot be written in a format.	Der Schlüssel {} kann in einem Format nicht geschrieben werden.	La clé {} ne peut pas être écrite dans un format.	La clave {} no puede escribirse en un formato.
 The labeling scheme comes from the standard {}: copy it to change it	Das Beschriftungsschema kommt aus der Norm {}: zum Ändern kopieren	Le schéma de repérage vient de la norme {} : copiez-le pour le modifier	El esquema de marcado viene de la norma {}: cópielo para cambiarlo
+The languages the pages show the project texts in, in this order; without any the source language alone	Die Sprachen, in denen die Seiten die Projekttexte zeigen, in dieser Reihenfolge; ohne eine nur die Quellsprache	Les langues dans lesquelles les pages affichent les textes du projet, dans cet ordre ; sans aucune, la langue source seule	Los idiomas en que las páginas muestran los textos del proyecto, en este orden; sin ninguno, solo el idioma de origen
 The last changes are not in the files of the project: save it and commit them, then pull	Die letzten Änderungen stehen nicht in den Dateien des Projekts: Speichern Sie es und committen Sie sie, dann machen Sie den Pull	Les dernières modifications ne sont pas dans les fichiers du projet : enregistrez-le, faites leur commit, puis le pull	Los últimos cambios no están en los archivos del proyecto: guárdelo, haga el commit y después el pull
 The last changes are not in the files of the project: save it, then commit	Die letzten Änderungen sind nicht in den Dateien des Projekts: Speichern Sie es, dann committen Sie	Les dernières modifications ne sont pas dans les fichiers du projet : enregistrez-le, puis faites le commit	Los últimos cambios no están en los archivos del proyecto: guárdelo y después haga el commit
 The last save failed: {}. Your changes are not saved on the project server.	Das letzte Speichern ist fehlgeschlagen: {}. Ihre Änderungen sind nicht auf dem Projektserver gespeichert.	Le dernier enregistrement a échoué : {}. Vos modifications ne sont pas enregistrées sur le serveur de projets.	El último guardado falló: {}. Sus cambios no están guardados en el servidor de proyectos.

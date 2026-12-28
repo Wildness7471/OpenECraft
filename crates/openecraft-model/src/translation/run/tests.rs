@@ -95,8 +95,10 @@ fn removing_a_language_takes_its_translations_and_marks_and_leaves_the_others() 
     set(&mut prj, "Motor", "de", "Motor");
     set(&mut prj, "Motor", "fr", "Moteur");
     fill(&mut prj, "de", &[("Valve".to_string(), "Ventil".to_string())].into());
+    prj.languages.display = vec!["de".into(), "fr".into()];
     assert_eq!(remove_language(&mut prj, "de"), 2);
     assert_eq!(prj.languages.targets, ["fr"]);
+    assert_eq!(prj.languages.display, ["fr"], "the pages do not show it any more");
     assert!(prj.languages.machine.is_empty());
     assert_eq!(prj.languages.dictionary["Motor"], [("fr".to_string(), "Moteur".to_string())].into());
     assert!(prj.languages.dictionary["Valve"].is_empty(), "the source line stays");

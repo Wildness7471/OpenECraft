@@ -814,6 +814,20 @@ Projekttexte aus dem Wörterbuch, Berichte und Schriftfelder in dieser Sprache (
 Deutsch, Französisch, Spanisch; andere Sprachen erhalten englische
 Berichtsüberschriften).
 
+**Anzeigesprachen** zeigen ein Projekt in mehreren Sprachen zugleich: Man wählt sie in *Projektdaten ›
+Projektsprachen…* in der Reihenfolge der Seiten (Befehlszeile: `set_project_languages` mit `display`).
+Funktionstexte, freie Texte, Seiten- und Projektbeschreibungen, die Felder des Schriftfelds und die Überschriften der
+Berichte stehen dann in der ersten Sprache mit den anderen darunter oder in einer Zeile mit einem Trenntext. Ein Text
+ohne Übersetzung erscheint in der Quellsprache, gleiche Texte einmal; Betriebsmittelkennzeichen und andere
+Bezeichnungen bleiben, wie sie sind. Ein Feld des Schriftfelds behält seinen Platz: Seine Sprachen stehen kleiner um
+die bisherige Zeile herum. Ein freier Text oder eine platzierte Eigenschaft kann nur eine Sprache zeigen (*Sprachen*
+in seinen Eigenschaften): eine des Projekts, die Sprache der Bedienoberfläche oder Anzeigesprache 1 bis 5, die der
+gewählten Reihenfolge folgt. Ein Export in einer Sprache lässt die anderen weg, außer in Texten, die auf
+eine andere Sprache beschränkt sind, und auf eingefrorenen Berichtsseiten, die behalten, was sie zeigen. Die Wörter,
+die ein Bericht in seine Zeilen schreibt (Arten, Zustände), bleiben in der Sprache der Bedienoberfläche, in einem
+Export in dessen Sprache. Ohne Anzeigesprachen zeigen die
+Seiten wie bisher die Quellsprache.
+
 Ein Eintrag deckt alle Texte ab, die sich nur in ihren Zahlen unterscheiden: In der
 Quellzeile und ihrer Übersetzung stehen `%0` bis `%99` für je eine Ziffernfolge. `Motor %0`
 übersetzt „Motor 1“ und „Motor 40“, und „1.3kw“ ist `%0.%1kw`, denn eine Dezimalzahl sind

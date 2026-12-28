@@ -93,6 +93,8 @@ pub enum Step {
     AddTarget(String),
     /// Removes the language from the target languages (its translations stay in the dictionary).
     RemoveTarget(String),
+    /// Shows the pages in these languages, in this order.
+    Display(Vec<String>),
     /// Removes the language with all its translations.
     DeleteLanguage(String),
     /// Puts a text on the list of the texts that are not translated.
@@ -133,6 +135,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                 if resp.changed() {
                     if let Some(c) = normalize_code(&src) {
                         langs.source = c;
+                        langs.retain_display();
                     }
                 }
                 ui.separator();
@@ -163,6 +166,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
                     steps.extend(code.map(Step::AddTarget));
                 }
             });
+            ui.horizontal_wrapped(|ui| display_languages(ui, &mut langs, &mut steps));
             ui.horizontal_wrapped(|ui| {
                 if ui.button(tr("Collect texts from the project")).on_hover_text(tr("Adds all lines of the project texts to the dictionary")).clicked() {
                     steps.push(Step::Collect);
@@ -235,6 +239,53 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, translators: 
         out.csv = Some(translation::to_csv(&session.prj));
     }
     out
+}
+
+/// The display languages in the order of the pages, each with buttons that move it forward and take it off, a list to add
+/// one, and whether they share a line.
+fn display_languages(ui: &mut egui::Ui, langs: &mut translation::Languages, steps: &mut Vec<Step>) {
+    ui.label(tr("Display languages")).on_hover_text(tr("The languages the pages show the project texts in, in this order; without any the source language alone"));
+    for (i, l) in langs.display.iter().enumerate() {
+        ui.label(RichText::new(language_name(l)).strong());
+        if i > 0 && icons::button(ui, Icon::Upload, tr("Move up")).clicked() {
+            let mut display = langs.display.clone();
+            display.swap(i, i - 1);
+            steps.push(Step::Display(display));
+        }
+        if icons::button(ui, Icon::Close, tr("Do not show this language on the pages")).clicked() {
+            steps.push(Step::Display(langs.display.iter().filter(|d| *d != l).cloned().collect()));
+        }
+    }
+    let free: Vec<String> = langs.all().into_iter().filter(|l| !langs.display.contains(l)).collect();
+    ui.add_enabled_ui(!free.is_empty(), |ui| {
+        egui::ComboBox::from_id_salt("display_add").selected_text(tr("Add")).show_ui(ui, |ui| {
+            for l in &free {
+                if ui.selectable_label(false, language_name(l)).clicked() {
+                    steps.push(Step::Display(langs.display.iter().chain([l]).cloned().collect()));
+                }
+            }
+        });
+    });
+    if langs.display.len() > 1 {
+        let mut one_line = !langs.separator.is_empty();
+        if ui.checkbox(&mut one_line, tr("On one line, separated by")).on_hover_text(tr("Otherwise the languages are one below the other")).changed() {
+            langs.separator = if one_line { " / ".into() } else { String::new() };
+        }
+        if one_line {
+            // An emptied field is no separator yet: the last one stays until another is typed.
+            let id = egui::Id::unique("languages_separator_edit");
+            let mut typed = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| langs.separator.clone());
+            let resp = ui.add(egui::TextEdit::singleline(&mut typed).id(id).desired_width(40.0));
+            if resp.changed() && !typed.is_empty() {
+                langs.separator = typed.clone();
+            }
+            if resp.has_focus() {
+                ui.data_mut(|d| d.insert_temp(id, typed));
+            } else {
+                ui.data_mut(|d| d.remove_temp::<String>(id));
+            }
+        }
+    }
 }
 
 /// The clicks of the row of the pages to translate and of the preview of a run.
@@ -537,6 +588,13 @@ pub fn languages_step(session: &mut Session, st: &mut LanguagesUi, step: Step) -
                 return Err(tr("The target languages changed meanwhile").to_string());
             }
             prj.languages.targets.retain(|x| *x != code);
+            prj.languages.retain_display();
+            Ok(())
+        })
+        .map(|()| None),
+        Step::Display(display) => edit_copy(session, "set_project_languages", |prj| {
+            prj.languages.display = display;
+            prj.languages.retain_display();
             Ok(())
         })
         .map(|()| None),

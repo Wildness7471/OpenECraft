@@ -154,7 +154,9 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
 - **Textes par langue** : la description et la remarque peuvent avoir un texte pour chaque langue
   (onglet *Général*, *Autres langues*). Les rapports, la nomenclature et les exports montrent celui
   de la langue source du projet, une sortie dans une autre langue celui de sa langue ; sinon la
-  description et la remarque de l'article en tiennent lieu. Les fichiers XML EPLAN et EDZ apportent
+  description et la remarque de l'article en tiennent lieu. Les pages avec des langues
+  d'affichage montrent le texte de chacune, un texte que l'article n'a pas venant du dictionnaire de
+  traduction. Les fichiers XML EPLAN et EDZ apportent
   et gardent toutes leurs langues. Colonnes CSV `Descriptions` et `Notes` (un objet JSON par code
   de langue).
 - **Prix en plusieurs devises** : outre son prix, un article peut en avoir un pour chaque autre
