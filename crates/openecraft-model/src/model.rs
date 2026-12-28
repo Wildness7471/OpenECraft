@@ -4441,6 +4441,7 @@ impl Project {
         crate::phases::time("normalise", || {
             self.take_baselines();
             self.standards.normalize_names();
+            self.repair_dxf_keys();
             crate::phases::time("ids", || {
                 self.fix_next_id();
                 self.settle_options();
