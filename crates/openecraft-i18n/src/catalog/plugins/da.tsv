@@ -197,6 +197,7 @@ Columns of the pattern	Mønstrets kolonner
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolonner pr. side (page), fortsat over projektet (project) eller over siderne i samme struktur (nøglen for et aspekt: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolonner, kommasepareret: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Sammenligningsskema til et projekt uden fælles historik: objekter parres efter dets tilordningsnøgler, ikke efter id (standard: det medfølgende skema)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Afsluttede planlægningsdata: planlagte enheder, der er forfinet til en enhed med deres værdier, og de containere og segmenter, som ikke indeholder andet; deres planlagte effekt og spænding forsvinder også (standard: false)
 Conductive frame that needs equipotential bonding	Ledende ramme, der kræver potentialudligning
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration af en kapsling til kapslingsproducentens konfigurator: system, størrelse, komponenter, tilbehør og bearbejdning
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Konfiguratorbetingelse, f.eks. HEATER=yes (tom: skiftes manuelt)
@@ -974,6 +975,7 @@ Only these pages (names separated by commas)	Kun disse sider (navne adskilt af k
 Only this block	Kun denne blok
 Only this part number	Kun dette artikelnummer
 Only those of this page	Kun dem på denne side
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Kun det, der ligger inden for denne struktur, f.eks. =A1+CAB1 eller =A*: kendetegn, planlægningsdata og egenskabsværdier for sider, symboler, enheder og kabler; dele, oversættelser, egenskabsopstillinger og sidekoder har ingen plads i strukturen og bliver
 Only wire, cable or tube	Kun wire, cable eller tube
 Only wires with this state: open, wired, changed or problem	Kun ledninger med denne tilstand: open, wired, changed eller problem
 Opaque background in the paper colour	Uigennemsigtig baggrund i papirfarven

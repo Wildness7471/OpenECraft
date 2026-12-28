@@ -1145,3 +1145,43 @@ fn no_output_is_written_over_a_project() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn reorganize_project_refuses_a_folder_whose_journal_waits() {
+    use openecraft_core::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value, PROJECT};
+    use openecraft_core::store::{journal::Journal, ProjectFolder};
+    let dir = temp_dir("mgmt-reorganize-waiting");
+    let manifest = dir.join("plant").join("plant.oecproj");
+    let path = manifest.display().to_string();
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": path })).unwrap();
+    drop(s);
+    let page = ProjectFolder::open(&manifest).unwrap().load().unwrap().project.pages[0].clone();
+    let mut journal = Journal::open(openecraft_core::fsys::native(), &dir.join("plant"), 0).unwrap();
+    let op = TypedOp::SetProp { object: page.id, page: PROJECT, prop: PropRef::PageName, before: Value::Text(page.name.clone()), after: Value::Text("Waiting".into()) };
+    journal.record(&Txn::new(ClientId(0), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)])).unwrap();
+    journal.flush().unwrap();
+    // The program ended before its fold.
+    drop(journal);
+    assert!(run(&mut session(), "reorganize_project", json!({ "path": path })).is_err());
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "no copy is left behind");
+    // A run that opens the project and saves it brings the changes into the files.
+    let mut s = session();
+    s.open(&path).unwrap();
+    run(&mut s, "define_structure", json!({ "aspect": "function", "id": "Z9" })).unwrap();
+    s.write_back().unwrap();
+    drop(s);
+    run(&mut session(), "reorganize_project", json!({ "path": path })).unwrap();
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().load().unwrap().project.pages[0].name, "Waiting");
+}
+
+#[test]
+fn compress_project_is_limited_to_a_structure() {
+    let mut s = demo_session();
+    for id in ["Z9.OLD", "Z8"] {
+        run(&mut s, "define_structure", json!({ "aspect": "function", "id": id })).unwrap();
+    }
+    let listed = run(&mut s, "compress_project", json!({ "within": "=Z9", "planning": true })).unwrap();
+    assert_eq!((listed["removed"]["structure"].clone(), listed["dry_run"].clone()), (json!(["=Z9.OLD"]), json!(true)));
+    assert!(run(&mut s, "compress_project", json!({ "within": "Z9" })).is_err());
+}

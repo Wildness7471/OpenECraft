@@ -2733,6 +2733,7 @@ yellow	黄色
 {} is no ID: an ID is a whole number of a client and a counter	{} 不是 ID：ID 是由客户端和计数器组成的整数
 {} is no cabinet: only cabinets have mounting planes	{} 不是机柜：只有机柜有安装平面
 {} is no luminaire for the ceiling	{} 不是天花板灯具
+{} is no structure: enter it as =A1+CAB1	{} 不是结构：请按 =A1+CAB1 的形式输入
 {} is no valid name: letters, digits and _, not starting with a digit	{} 不是有效名称：只能使用字母、数字和 _，且不能以数字开头
 {} is not a busbar machine	{} 不是母线加工机
 {} is not a column of the report	{} 不是报表的列
@@ -2897,6 +2898,7 @@ yellow	黄色
 {}: not placed in the panel layout	{}：未在安装板布局中放置
 {}: only a single-line or overview symbol can be a further placement	{}: 只有单线符号或概览符号可以作为附加放置
 {}: only terminals on schematic pages have levels ({})	{}：只有原理图页上的端子才有层（{}）
+{}: open the project and save it before the folder is reorganised	{}：重新组织文件夹之前，请打开项目并保存
 {}: operations per year needed for the B10d of {}	{}：计算 {} 的 B10d 需要每年操作次数
 {}: part {} is not in the project parts	{}：部件 {} 不在项目部件中
 {}: part {} is not in the project parts (Parts management › synchronize)	{}：部件 {} 不在项目部件中（部件管理 › 同步）

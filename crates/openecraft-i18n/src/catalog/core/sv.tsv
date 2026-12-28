@@ -2880,6 +2880,7 @@ yellow	gul
 {} is no longer there, another program renamed, moved or removed it: nothing was written	{} finns inte längre, ett annat program har bytt namn på, flyttat eller tagit bort det: inget skrevs
 {} is no luminaire for the ceiling	{} är ingen takarmatur
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} är inget namn på en ingång: små bokstäver, siffror och _, inte ett ord i formatspråket
+{} is no structure: enter it as =A1+CAB1	{} är ingen struktur: ange den som =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} är inget giltigt biblioteksobjekt av typen {}: det tillämpades inte
 {} is no valid name: letters, digits and _, not starting with a digit	{} är inget giltigt namn: bokstäver, siffror och _, får inte börja med en siffra
 {} is not a busbar machine	{} är inte en skenbearbetningsmaskin
@@ -3048,6 +3049,7 @@ yellow	gul
 {}: not placed in the panel layout	{}: inte placerad i skåplayouten
 {}: only a single-line or overview symbol can be a further placement	{}: bara en enlinjesymbol eller översiktssymbol kan vara en ytterligare placering
 {}: only terminals on schematic pages have levels ({})	{}: bara plintar på schemasidor har våningar ({})
+{}: open the project and save it before the folder is reorganised	{}: öppna projektet och spara det innan mappen omorganiseras
 {}: operations per year needed for the B10d of {}	{}: antal manövrer per år krävs för B10d för {}
 {}: part {} is not in the project parts	{}: artikel {} finns inte bland projektets artiklar
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: artikel {} finns inte bland projektartiklarna (Artikelhantering › synkronisera)

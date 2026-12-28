@@ -2743,6 +2743,7 @@ yellow	노랑
 {} is no ID: an ID is a whole number of a client and a counter	{}은(는) ID가 아닙니다: ID는 클라이언트와 카운터로 이루어진 정수입니다
 {} is no cabinet: only cabinets have mounting planes	{}은(는) 외함이 아님: 외함에만 장착면이 있음
 {} is no luminaire for the ceiling	{}은(는) 천장용 조명기구가 아닙니다
+{} is no structure: enter it as =A1+CAB1	{}은(는) 구조가 아닙니다. =A1+CAB1 형식으로 입력하십시오
 {} is no valid name: letters, digits and _, not starting with a digit	{}은(는) 올바른 이름이 아닙니다: 문자, 숫자 및 _만 사용할 수 있으며 숫자로 시작할 수 없습니다
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
@@ -2907,6 +2908,7 @@ yellow	노랑
 {}: not placed in the panel layout	{}: 패널 레이아웃에 배치되지 않음
 {}: only a single-line or overview symbol can be a further placement	{}: 단선 심볼 또는 개요 심볼만 추가 배치가 될 수 있습니다
 {}: only terminals on schematic pages have levels ({})	{}: 회로도 페이지의 단자만 단이 있습니다({})
+{}: open the project and save it before the folder is reorganised	{}: 폴더를 재구성하기 전에 프로젝트를 열고 저장하십시오
 {}: operations per year needed for the B10d of {}	{0}: {1}의 B10d에 연간 동작 횟수가 필요합니다
 {}: part {} is not in the project parts	{}: 부품 {}이(가) 프로젝트 부품에 없습니다
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: 부품 {}이(가) 프로젝트 부품에 없습니다(부품 관리 › 동기화)

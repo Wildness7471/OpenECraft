@@ -624,6 +624,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Schemat porównania {}
 Compartments: {}	Przedziały: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Pełne oznaczenie: {}\nBrakujące tu aspekty są przejmowane ze strony (=funkcja +miejsce montażu) lub z ramki struktury, w której leży symbol.
+Completed planning data ({})	Zakończone dane planowania ({})
 Concrete base	Podstawa betonowa
 Condition (OPTION=value & …)	Warunek (OPTION=wartość & …)
 Conductive frame	Rama przewodząca
@@ -2003,6 +2004,7 @@ Only rows that pass all filters are shown	Wyświetlane są tylko wiersze spełni
 Only the largest body	Tylko największa bryła
 Only when filled	Tylko gdy wypełnione
 Only while the messages are of an earlier state and the project as it is now is analysed	Tylko dopóki komunikaty pochodzą z wcześniejszego stanu, a projekt w obecnej postaci jest przeanalizowany
+Only within the structure	Tylko w obrębie struktury
 Open a specific project	Otwórz określony projekt
 Open and save shared projects, lock pages	Otwieraj i zapisuj projekty współdzielone, blokuj strony
 Open archive…	Otwórz archiwum…
@@ -2248,6 +2250,7 @@ Places	Miejsca
 Placing symbols	Umieszczanie symboli
 Placing {}	Umieszczanie {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planuj urządzenia na schemacie jednokreskowym, generuj schemat elektryczny i utrzymuj ich synchronizację
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Planowane urządzenia uszczegółowione do urządzenia, które ma ich wartości, oraz kontenery i segmenty, w których nie ma nic innego. Urządzenia pozostają; planowana moc i napięcie również zostają usunięte.
 Plant layout	Plan instalacji
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Plan instalacji, sieć tras, planowanie kabli obiektowych, połączenia wyrównawcze i akcesoria kablowe
 Plant segments with planned devices before the schematic	Segmenty instalacji z zaplanowanymi urządzeniami przed schematem
@@ -2980,6 +2983,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Zapisano podpr
 Subproject {} inserted: {} pages replaced by {}	Wstawiono podprojekt {}: {} stron zastąpiono przez {}
 Subprojects	Podprojekty
 Subsystem {}	Podsystem {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Na przykład =A1+CAB1 lub =A*, wraz z niższymi poziomami. Części, tłumaczenia, układy właściwości i kody stron nie mają miejsca w strukturze i wtedy pozostają.
 Suggested texts	Proponowane teksty
 Sum of the prices	Suma cen
 Sums the column in a row below the last row of the report	Sumuje kolumnę w wierszu pod ostatnim wierszem raportu

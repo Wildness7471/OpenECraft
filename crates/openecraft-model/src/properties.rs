@@ -1104,6 +1104,19 @@ pub fn remove_unknown_rows(prj: &mut Project) -> usize {
     prj.property_rows.remove_unknown(|id| known.contains(&id))
 }
 
+/// [`unknown_rows`] of the objects `pick` takes alone.
+pub fn unknown_rows_of(prj: &Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    prj.property_rows.unknown_of(|id| schema.by_id(id).is_some(), pick)
+}
+
+/// Removes the rows [`unknown_rows_of`] counts. Returns how many.
+pub fn remove_unknown_rows_of(prj: &mut Project, pick: impl Fn(u64) -> bool) -> usize {
+    let schema = crate::schema::Schema::of(prj);
+    let known: std::collections::BTreeSet<_> = prj.property_rows.props().into_iter().filter(|id| schema.by_id(*id).is_some()).collect();
+    prj.property_rows.remove_unknown_of(|id| known.contains(&id), pick)
+}
+
 /// Values of user defined properties kept at a level their definition no longer allows (roadmap 2.14):
 /// key, level and number of values. The walk does not read them ([`provide`]); they apply again when the
 /// level is allowed again. Region values count as the object level, which they stand in for.

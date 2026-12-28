@@ -2874,6 +2874,7 @@ yellow	жёлтый
 {} is no input of the symbol	{} не является входом символа
 {} is no luminaire for the ceiling	{} не является светильником для потолка
 {} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} не является именем входа: строчные латинские буквы, цифры и _, не слово языка форматов
+{} is no structure: enter it as =A1+CAB1	{} не является структурой: введите её в виде =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} не является допустимым элементом библиотеки вида {}: он не применён
 {} is no valid name: letters, digits and _, not starting with a digit	{} – недопустимое имя: буквы, цифры и _, не начиная с цифры
 {} is not a busbar machine	{} не является станком для обработки шин
@@ -3042,6 +3043,7 @@ yellow	жёлтый
 {}: not placed in the panel layout	{}: не размещено в компоновке шкафа
 {}: only a single-line or overview symbol can be a further placement	{}: дополнительным размещением может быть только однолинейный или обзорный символ
 {}: only terminals on schematic pages have levels ({})	{}: ярусы есть только у клемм на страницах схемы ({})
+{}: open the project and save it before the folder is reorganised	{}: откройте проект и сохраните его перед реорганизацией папки
 {}: operations per year needed for the B10d of {}	{}: для B10d {} нужно число срабатываний в год
 {}: part {} is not in the project parts	{}: изделия {} нет среди изделий проекта
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: изделия {} нет в изделиях проекта (Управление изделиями › синхронизировать)

@@ -3642,6 +3642,7 @@ yellow	keltainen
 {} is no protective device of a final circuit in the schematic	{} ei ole piirikaavion ryhmäpiirin suojalaite
 {} is no socket outlet, switch, light or heating element	{} ei ole pistorasia, kytkin, valaisin eikä lämmityselementti
 {} is no socket outlet, switch, light or heating element of circuit {}	{} ei ole pistorasia, kytkin, valaisin eikä lämmityselementti piirissä {}
+{} is no structure: enter it as =A1+CAB1	{} ei ole rakenne: anna se muodossa =A1+CAB1
 {} is no valid library item of the kind {}: it was not applied	{} ei ole kelvollinen tyypin {} kirjastokohde: sitä ei otettu käyttöön
 {} is no valid name: letters, digits and _, not starting with a digit	{} ei ole kelvollinen nimi: kirjaimet, numerot ja _, ei saa alkaa numerolla
 {} is not a PNG, JPEG or SVG image	{} ei ole PNG-, JPEG- tai SVG-kuva
@@ -3897,6 +3898,7 @@ yellow	keltainen
 {}: not placed in the panel layout	{}: ei sijoitettu kaappiasennukseen
 {}: only a single-line or overview symbol can be a further placement	{}: vain yksinapainen symboli tai yleiskatsaussymboli voi olla lisäsijoitus
 {}: only terminals on schematic pages have levels ({})	{}: vain kaaviosivujen riviliittimillä on kerroksia ({})
+{}: open the project and save it before the folder is reorganised	{}: avaa projekti ja tallenna se ennen kansion uudelleenjärjestämistä
 {}: operations per year needed for the B10d of {}	{}: tarvitaan kytkentäkerrat vuodessa kohteen {} B10d-arvoa varten
 {}: part {} is not in the project parts	{}: osa {} ei ole projektin osissa
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: osa {} ei ole projektin osissa (Osien hallinta › synkronoi)

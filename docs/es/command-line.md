@@ -391,7 +391,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nada usa, entradas del diccionario de textos que ya no existen, disposiciones de
   propiedades que nada usa y valores de propiedades que ninguna definición explica (también los de una versión más reciente y de propiedades eliminadas);
   `--dry_run false` los elimina en un solo paso de deshacer, y `--parts`, `--structure`,
-  `--translations`, `--schemes` y `--unknown false` dejan fuera un tipo. Lo que muestran las
+  `--translations`, `--schemes` y `--unknown false` dejan fuera un tipo. `--planning true` toma también los datos de
+  planificación terminados: los dispositivos planificados refinados en un dispositivo que tiene sus valores, y los contenedores
+  y segmentos en los que no hay nada más; los dispositivos se quedan, la potencia y la tensión planificadas también se van.
+  `--within =A1+CAB1` (o `=A*`) lo limita a lo que está dentro de esa estructura: identificadores, datos de planificación y
+  valores de propiedades de páginas, símbolos, dispositivos y cables. Los artículos, traducciones, disposiciones de
+  propiedades y códigos de página no tienen lugar en la estructura y entonces se quedan. Lo que muestran las
   páginas de una revisión se queda y se lista (`kept_for_revisions`).
   `remove_resolved_state` elimina los mensajes de comprobación aceptados a los que ya no
   corresponde ningún hallazgo de las comprobaciones integradas (los de comprobaciones
@@ -414,7 +419,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` guarda una copia de la carpeta
   de proyecto a su lado (`<folder>.reorganized-<date>.bak`), reescribe cada archivo con la
   organización y el formato actuales, elimina los archivos de páginas y registros que el
-  proyecto ya no tiene y ejecuta la comprobación de datos de `check_project_data`. En el
+  proyecto ya no tiene y ejecuta la comprobación de datos de `check_project_data`. Rechaza una carpeta cuyo diario de operaciones
+  todavía contiene cambios: abra primero el proyecto y guárdelo. En el
   editor: Datos de proyecto › Mantenimiento del proyecto.
 - Un **proyecto dividido** guarda el proyecto en muchos archivos pequeños para el control
   de versiones (git): el índice `<name>.oecp` y, junto a él, una carpeta `pages` (un

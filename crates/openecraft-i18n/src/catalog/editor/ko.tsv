@@ -606,6 +606,7 @@ Compare with	비교 대상
 Compare with a revision, a checkpoint or another project file and take differences over	개정, 체크포인트 또는 다른 프로젝트 파일과 비교하고 차이점 가져오기
 Comparison scheme {}	비교 스키마 {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	전체 태그: {}\n여기에 없는 측면은 페이지(=기능 +위치) 또는 기호가 있는 구조 박스에서 가져옵니다.
+Completed planning data ({})	완료된 계획 데이터({})
 Concrete base	콘크리트 받침
 Condition (OPTION=value & …)	조건(OPTION=값 & …)
 Conductive frame	도전성 프레임
@@ -1938,6 +1939,7 @@ Only parts whose function template provides the device's main function	기능 �
 Only rows that pass all filters are shown	모든 필터를 통과한 행만 표시됩니다
 Only when filled	채워진 경우에만
 Only while the messages are of an earlier state and the project as it is now is analysed	메시지가 이전 상태의 것이고 프로젝트의 현재 상태가 분석된 경우에만
+Only within the structure	이 구조 안에서만
 Open a specific project	특정 프로젝트 열기
 Open and save shared projects, lock pages	공유 프로젝트 열기 및 저장, 페이지 잠금
 Open archive…	아카이브 열기…
@@ -2177,6 +2179,7 @@ Places	자리
 Placing symbols	심볼 배치
 Placing {}	{} 배치 중
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	단선도에서 장치를 계획하고, 회로도를 생성하며 둘을 동기화합니다
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	값을 가진 장치로 구체화된 계획 장치와 다른 내용이 없는 컨테이너 및 세그먼트입니다. 장치는 남고 계획된 전력과 전압도 제거됩니다.
 Plant layout	플랜트 레이아웃
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	플랜트 레이아웃, 경로 네트워크, 필드 케이블 계획, 등전위 본딩 및 케이블 부속품
 Plant segments with planned devices before the schematic	회로도 작성 전 계획된 장치가 포함된 플랜트 세그먼트
@@ -2882,6 +2885,7 @@ Subproject saved as {}: its pages are locked until it is inserted	하위 프로�
 Subproject {} inserted: {} pages replaced by {}	하위 프로젝트 {}을(를) 삽입했습니다. 페이지 {}개를 {}개로 대체했습니다
 Subprojects	하위 프로젝트
 Subsystem {}	하위 시스템 {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	예: =A1+CAB1 또는 =A*(하위 수준 포함). 부품, 번역, 속성 배열, 페이지 코드는 구조에 위치가 없으므로 그대로 남습니다.
 Suggested texts	추천 텍스트
 Sum of the prices	가격 합계
 Sums the column in a row below the last row of the report	보고서 마지막 행 아래 행에 열의 합계를 표시합니다

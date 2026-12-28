@@ -197,6 +197,7 @@ Columns of the pattern	Coloanele modelului
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Coloane pe pagină (page), continuate pe proiect (project) sau pe paginile aceleiași structuri (cheia unui aspect: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Coloane, separate prin virgulă: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Schemă de comparare pentru un proiect fără istoric comun: obiectele se împerechează după cheile sale de potrivire, nu după ID (standard: schema livrată)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Date de planificare finalizate: dispozitive planificate rafinate într-un dispozitiv care are valorile lor, precum și containerele și segmentele în care nu mai este nimic altceva; puterea și tensiunea lor planificate dispar și ele (implicit: false)
 Conductive frame that needs equipotential bonding	Cadru conductor care necesită legătură echipotențială
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configurația unei carcase pentru configuratorul producătorului de carcase: sistem, mărime, componente, accesorii și prelucrare
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Condiție de configurator, de ex. ÎNCĂLZIRE=da (gol: comutată manual)
@@ -973,6 +974,7 @@ Only these pages (names separated by commas)	Numai aceste pagini (nume separate 
 Only this block	Doar acest bloc
 Only this part number	Numai acest număr de articol
 Only those of this page	Doar cele ale acestei pagini
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Numai ce se află în această structură, de exemplu =A1+CAB1 sau =A*: identificatori, date de planificare și valori ale proprietăților paginilor, simbolurilor, dispozitivelor și cablurilor; articolele, traducerile, aranjamentele de proprietăți și codurile de pagină nu au loc în structură și rămân
 Only wire, cable or tube	Doar wire, cable sau tube
 Only wires with this state: open, wired, changed or problem	Doar conductoarele cu această stare: open, wired, changed sau problem
 Opaque background in the paper colour	Fundal opac în culoarea hârtiei

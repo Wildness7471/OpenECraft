@@ -624,6 +624,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Sammenligningsskema {}
 Compartments: {}	Rum: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Fuldstændig mærkning: {}\nAspekter, der mangler her, overtages fra siden (=funktion +placering) eller fra den strukturboks, symbolet ligger i.
+Completed planning data ({})	Afsluttede planlægningsdata ({})
 Concrete base	Betonfod
 Condition (OPTION=value & …)	Betingelse (OPTION=værdi & …)
 Conductive frame	Ledende ramme
@@ -2002,6 +2003,7 @@ Only rows that pass all filters are shown	Kun rækker, der opfylder alle filtre,
 Only the largest body	Kun det største legeme
 Only when filled	Kun hvis udfyldt
 Only while the messages are of an earlier state and the project as it is now is analysed	Kun mens meddelelserne hører til en tidligere tilstand, og projektet, som det er nu, er analyseret
+Only within the structure	Kun inden for strukturen
 Open a specific project	Åbn et bestemt projekt
 Open and save shared projects, lock pages	Åbn og gem delte projekter, lås sider
 Open archive…	Åbn arkiv…
@@ -2247,6 +2249,7 @@ Places	Pladser
 Placing symbols	Placering af symboler
 Placing {}	Placerer {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Planlæg enheder i enstregsdiagrammet, generer diagrammet, og hold begge synkroniseret
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Planlagte enheder, der er forfinet til en enhed med deres værdier, og de containere og segmenter, som ikke indeholder andet. Enhederne bliver; den planlagte effekt og spænding forsvinder også.
 Plant layout	Anlægslayout
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Anlægslayout, føringsnet, planlægning af feltkabler, potentialudligning og kabeltilbehør
 Plant segments with planned devices before the schematic	Anlægssegmenter med planlagte enheder før diagrammet
@@ -2979,6 +2982,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Delprojekt gem
 Subproject {} inserted: {} pages replaced by {}	Delprojekt {} indsat: {} sider erstattet af {}
 Subprojects	Delprojekter
 Subsystem {}	Delsystem {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	For eksempel =A1+CAB1 eller =A*, med niveauerne under. Dele, oversættelser, egenskabsopstillinger og sidekoder har ingen plads i strukturen og bliver så stående.
 Suggested texts	Foreslåede tekster
 Sum of the prices	Sum af priserne
 Sums the column in a row below the last row of the report	Summerer kolonnen i en række under rapportens sidste række

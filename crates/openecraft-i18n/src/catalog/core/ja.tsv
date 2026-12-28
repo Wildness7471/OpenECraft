@@ -2762,6 +2762,7 @@ yellow	黄
 {} is no ID: an ID is a whole number of a client and a counter	{} は ID ではありません: ID はクライアントとカウンターから成る整数です
 {} is no cabinet: only cabinets have mounting planes	{} はエンクロージャーではありません: 取付面があるのはエンクロージャーだけです
 {} is no luminaire for the ceiling	{} は天井用の照明器具ではありません
+{} is no structure: enter it as =A1+CAB1	{} は構造ではありません。=A1+CAB1 のように入力してください
 {} is no valid name: letters, digits and _, not starting with a digit	{} は有効な名前ではありません: 英字、数字、_ のみ使用でき、数字で始めることはできません
 {} is not a busbar machine	{} はブスバー加工機ではありません
 {} is not a column of the report	{} はレポートの列ではありません
@@ -2926,6 +2927,7 @@ yellow	黄
 {}: not placed in the panel layout	{}: 盤レイアウトに配置されていません
 {}: only a single-line or overview symbol can be a further placement	{}: 追加の配置にできるのは単線シンボルまたは概要シンボルだけです
 {}: only terminals on schematic pages have levels ({})	{}: 段があるのは回路図ページの端子だけです（{}）
+{}: open the project and save it before the folder is reorganised	{}: フォルダーを再編成する前にプロジェクトを開いて保存してください
 {}: operations per year needed for the B10d of {}	{}: {} の B10d に必要な年間動作回数
 {}: part {} is not in the project parts	{}: 部品 {} はプロジェクトの部品にありません
 {}: part {} is not in the project parts (Parts management › synchronize)	{}: 部品 {} がプロジェクト部品にありません (部品管理 › 同期)

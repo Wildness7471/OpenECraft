@@ -403,7 +403,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   verwendet, Wörterbucheinträge von Texten, die es nicht mehr gibt, Eigenschaftsanordnungen,
   die nichts verwendet, und Eigenschaftswerte, die keine Definition erklärt (auch die einer neueren Version und entfernter Eigenschaften); `--dry_run
   false` entfernt sie in einem Rückgängig-Schritt, `--parts`, `--structure`,
-  `--translations`, `--schemes` und `--unknown false` lassen eine Art aus. Was die Seiten
+  `--translations`, `--schemes` und `--unknown false` lassen eine Art aus. `--planning true` nimmt auch die
+  abgeschlossenen Planungsdaten: geplante Betriebsmittel, die zu einem Betriebsmittel mit ihren Werten verfeinert sind, und
+  die Container und Segmente, in denen sonst nichts ist; die Betriebsmittel bleiben, geplante Leistung und Spannung gehen mit.
+  `--within =A1+CAB1` (oder `=A*`) beschränkt es auf das, was in dieser Struktur liegt: Kennzeichen, Planungsdaten und
+  Eigenschaftswerte von Seiten, Symbolen, Betriebsmitteln und Kabeln. Artikel, Übersetzungen, Eigenschaftsanordnungen und
+  Seitenkennungen haben keinen Platz in der Struktur und bleiben dann. Was die Seiten
   einer Revision zeigen, bleibt und wird aufgelistet (`kept_for_revisions`).
   `remove_resolved_state` entfernt die akzeptierten Prüfmeldungen, zu denen keine
   eingebaute Prüfung mehr einen Befund liefert (die abgeschalteter Prüfungen und von
@@ -426,7 +431,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` legt eine Kopie des Projektordners daneben ab
   (`<folder>.reorganized-<date>.bak`), schreibt jede Datei im aktuellen Aufbau und Format
   neu, entfernt die Dateien von Seiten und Datensätzen, die das Projekt nicht mehr hat, und
-  führt die Datenprüfung von `check_project_data` aus. Im Editor: Projektdaten › Projektpflege.
+  führt die Datenprüfung von `check_project_data` aus. Einen Ordner, dessen Operationsjournal noch Änderungen enthält,
+  lehnt es ab: das Projekt zuerst öffnen und speichern. Im Editor: Projektdaten › Projektpflege.
 - Ein **geteiltes Projekt** hält das Projekt als viele kleine Dateien für die
   Versionsverwaltung (git): den Index `<name>.oecp` mit einem Ordner `pages` (eine Datei
   je Seite und eine zweite, `<id>.graphics.json`, für die Linien, Formen, Bemaßungen und

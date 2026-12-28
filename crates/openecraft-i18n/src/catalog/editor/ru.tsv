@@ -623,6 +623,7 @@ Compare with a revision, a checkpoint or another project file and take differenc
 Comparison scheme {}	Схема сравнения {}
 Compartments: {}	Отсеки: {}
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Полное обозначение: {}\nНедостающие аспекты берутся из листа (=функц. назначение +место установки) или из рамки структуры, в которой лежит символ.
+Completed planning data ({})	Завершённые данные планирования ({})
 Concrete base	Бетонное основание
 Condition (OPTION=value & …)	Условие (OPTION=значение & …)
 Conductive frame	Проводящая конструкция
@@ -2001,6 +2002,7 @@ Only rows that pass all filters are shown	Показываются только 
 Only the largest body	Только самое большое тело
 Only when filled	Только если заполнено
 Only while the messages are of an earlier state and the project as it is now is analysed	Только пока сообщения относятся к прежнему состоянию, а проект в нынешнем виде проанализирован
+Only within the structure	Только в пределах структуры
 Open a specific project	Открыть определённый проект
 Open and save shared projects, lock pages	Открытие и сохранение общих проектов, блокировка листов
 Open archive…	Открыть архив…
@@ -2246,6 +2248,7 @@ Places	Места
 Placing symbols	Размещение символов
 Placing {}	Размещение {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Планирование устройств на однолинейной схеме, создание схемы и их синхронизация
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Запланированные устройства, уточнённые до устройства с их значениями, а также контейнеры и сегменты, в которых больше ничего нет. Устройства остаются; запланированные мощность и напряжение также удаляются.
 Plant layout	План установки
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	План установки, сеть трасс, планирование полевых кабелей, уравнивание потенциалов и кабельные принадлежности
 Plant segments with planned devices before the schematic	Сегменты установки с запланированными устройствами до создания схемы
@@ -2978,6 +2981,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Подпрое
 Subproject {} inserted: {} pages replaced by {}	Подпроект {0} вставлен: листы ({1}) заменены на {2}
 Subprojects	Подпроекты
 Subsystem {}	Подсистема {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Например, =A1+CAB1 или =A*, вместе с нижними уровнями. Изделия, переводы, наборы свойств и коды страниц не имеют места в структуре и поэтому остаются.
 Suggested texts	Предлагаемые тексты
 Sum of the prices	Сумма цен
 Sums the column in a row below the last row of the report	Суммирует столбец в строке под последней строкой отчёта

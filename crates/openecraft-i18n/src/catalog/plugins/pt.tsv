@@ -197,6 +197,7 @@ Columns of the pattern	Colunas do padrão
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Colunas por página (page), continuadas pelo projeto (project) ou pelas páginas da mesma estrutura (a chave de um aspecto: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Colunas, separadas por vírgula: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Esquema de comparação para um projeto sem histórico comum: os objetos são emparelhados pelas suas chaves de correspondência, não por ID (standard: o esquema fornecido)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Dados de planeamento concluídos: dispositivos planeados refinados num dispositivo que tem os seus valores, e os contentores e segmentos que não contêm mais nada; a sua potência e tensão planeadas também são eliminadas (predefinição: false)
 Conductive frame that needs equipotential bonding	Estrutura condutora que precisa de equipotencialização
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configuração de um gabinete para o configurador do fabricante de gabinetes: sistema, tamanho, componentes, acessórios e usinagem
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Condição do configurador, por exemplo, HEATER=yes (vazio: comutada manualmente)
@@ -974,6 +975,7 @@ Only these pages (names separated by commas)	Somente estas páginas (nomes separ
 Only this block	Apenas este bloco
 Only this part number	Somente este número de peça
 Only those of this page	Somente os desta página
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Apenas o que está dentro desta estrutura, por exemplo =A1+CAB1 ou =A*: identificadores, dados de planeamento e valores de propriedades de páginas, símbolos, dispositivos e cabos; os artigos, traduções, disposições de propriedades e códigos de página não têm lugar na estrutura e permanecem
 Only wire, cable or tube	Somente wire, cable ou tube
 Only wires with this state: open, wired, changed or problem	Apenas fios com este estado: open, wired, changed ou problem
 Opaque background in the paper colour	Plano de fundo opaco na cor do papel

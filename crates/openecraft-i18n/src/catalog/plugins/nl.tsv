@@ -197,6 +197,7 @@ Columns of the pattern	Kolommen van het patroon
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolommen per pagina (page), doorlopend over het project (project) of over de pagina's van dezelfde structuur (de sleutel van een aspect: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolommen, gescheiden door komma's: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Vergelijkingsschema voor een project zonder gemeenschappelijke geschiedenis: objecten worden gekoppeld via zijn koppelsleutels, niet via ID (standard: het meegeleverde schema)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Voltooide planningsgegevens: geplande apparaten die zijn verfijnd tot een apparaat met hun waarden, en de containers en segmenten waar verder niets in zit; ook hun geplande vermogen en spanning verdwijnen (standaard: false)
 Conductive frame that needs equipotential bonding	Geleidend frame dat in de potentiaalvereffening moet worden opgenomen
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configuratie van een behuizing voor de configurator van de behuizingsfabrikant: systeem, maat, componenten, toebehoren en bewerking
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Configuratorvoorwaarde, bijv. HEATER=yes (leeg: handmatig geschakeld)
@@ -974,6 +975,7 @@ Only these pages (names separated by commas)	Alleen deze pagina's (namen geschei
 Only this block	Alleen dit blok
 Only this part number	Alleen dit artikelnummer
 Only those of this page	Alleen die van deze pagina
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Alleen wat binnen deze structuur ligt, bijvoorbeeld =A1+CAB1 of =A*: aanduidingen, planningsgegevens en eigenschapswaarden van pagina's, symbolen, apparaten en kabels; artikelen, vertalingen, eigenschapsindelingen en paginacodes hebben geen plaats in de structuur en blijven
 Only wire, cable or tube	Alleen wire, cable of tube
 Only wires with this state: open, wired, changed or problem	Alleen draden met deze status: open, wired, changed of problem
 Opaque background in the paper colour	Dekkende achtergrond in de papierkleur

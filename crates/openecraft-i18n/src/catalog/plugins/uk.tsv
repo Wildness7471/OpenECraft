@@ -197,6 +197,7 @@ Columns of the pattern	Стовпці масиву
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Стовпці на сторінку (page), продовжені по проєкту (project) або сторінками тієї самої структури (ключ аспекту: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Стовпці через кому: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Схема порівняння для проєкту без спільної історії: об'єкти зіставляються за її ключами зіставлення, а не за ID (standard: схема з постачання)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Завершені дані планування: заплановані пристрої, уточнені до пристрою з їхніми значеннями, а також контейнери й сегменти, у яких більше нічого немає; їхні заплановані потужність і напруга також видаляються (типово: false)
 Conductive frame that needs equipotential bonding	Струмопровідна рама, яку потрібно включити у вирівнювання потенціалів
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Конфігурація корпусу для конфігуратора виробника корпусів: система, розмір, компоненти, аксесуари й обробка
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Умова конфігуратора, напр. HEATER=yes (порожньо: перемикається вручну)
@@ -973,6 +974,7 @@ Only these pages (names separated by commas)	Лише ці сторінки (н�
 Only this block	Лише цей блок
 Only this part number	Лише цей номер виробу
 Only those of this page	Лише з цієї сторінки
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Лише те, що лежить у цій структурі, наприклад =A1+CAB1 або =A*: позначення, дані планування та значення властивостей сторінок, символів, пристроїв і кабелів; вироби, переклади, набори властивостей і коди сторінок не мають місця в структурі й залишаються
 Only wire, cable or tube	Лише wire, cable або tube
 Only wires with this state: open, wired, changed or problem	Лише проводи з цим станом: open, wired, changed або problem
 Opaque background in the paper colour	Непрозорий фон кольору паперу

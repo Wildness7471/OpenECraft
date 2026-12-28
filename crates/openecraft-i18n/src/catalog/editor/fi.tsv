@@ -844,6 +844,7 @@ Comparison scheme {}	Vertailukaavio {}
 Compartments: {}	Osastot: {}
 Complete harness data for machines and tools	Täydelliset johtosarjatiedot koneille ja työkaluille
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Täydellinen tunnus: {}\nTästä puuttuvat aspektit otetaan sivulta (=toiminto +sijainti) tai rakennelaatikosta, jossa symboli on.
+Completed planning data ({})	Valmiit suunnittelutiedot ({})
 Compress project	Pakkaa projekti
 Concrete base	Betonijalka
 Condition (OPTION=value & …)	Ehto (OPTION=arvo & …)
@@ -2585,6 +2586,7 @@ Only the largest body	Vain suurin kappale
 Only when filled	Vain kun täytetty
 Only while the messages are of an earlier state and the project as it is now is analysed	Vain kun ilmoitukset ovat aiemmasta tilasta ja projekti nykyisessä muodossaan on analysoitu
 Only with {} connection points	Vain {} liitäntäpisteellä
+Only within the structure	Vain rakenteen sisällä
 Open a model view page first	Avaa ensin mallinäkymäsivu
 Open a specific project	Avaa tietty projekti
 Open and save shared projects, lock pages	Avaa ja tallenna jaettuja projekteja, lukitse sivuja
@@ -2878,6 +2880,7 @@ Places the devices not placed yet one after the other: a click in the site plan 
 Placing symbols	Symbolien sijoittaminen
 Placing {}	Sijoitetaan {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Suunnittele laitteet yksinapaisessa kaaviossa, luo piirikaavio ja pidä molemmat synkronoituina
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Suunnitellut laitteet, jotka on tarkennettu niiden arvot sisältäväksi laitteeksi, sekä säiliöt ja segmentit, joissa ei ole muuta. Laitteet säilyvät; myös suunniteltu teho ja jännite poistuvat.
 Planning object	Suunnitteluobjekti
 Plant layout	Laitoksen sijoituskuva
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Laitoksen sijoituskuva, reittiverkko, kenttäkaapelisuunnittelu, potentiaalintasaus ja kaapelitarvikkeet
@@ -3812,6 +3815,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Aliprojekti ta
 Subproject {} inserted: {} pages replaced by {}	Aliprojekti {} liitettiin: {} sivua korvattiin {} sivulla
 Subprojects	Aliprojektit
 Subsystem {}	Osajärjestelmä {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Esimerkiksi =A1+CAB1 tai =A*, alemmat tasot mukaan lukien. Osilla, käännöksillä, ominaisuusasetteluilla ja sivukoodeilla ei ole paikkaa rakenteessa, joten ne säilyvät.
 Suggested texts	Ehdotetut tekstit
 Sum of the prices	Hintojen summa
 Sums the column in a row below the last row of the report	Laskee sarakkeen summan raportin viimeisen rivin alle

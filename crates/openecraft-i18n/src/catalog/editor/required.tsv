@@ -961,6 +961,7 @@ Comparison scheme {}	Vergleichsschema {}	Schéma de comparaison {}	Esquema de co
 Compartments: {}	Abteile: {}	Compartiments : {}	Compartimentos: {}
 Complete harness data for machines and tools	Vollständige Kabelbaumdaten für Maschinen und Werkzeuge	Données complètes du faisceau pour machines et outils	Datos completos del mazo para máquinas y herramientas
 Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.	Vollständiges Kennzeichen: {}\nFehlende Aspekte werden von der Seite (=Funktion +Ort) oder dem Strukturkasten übernommen, in dem das Symbol liegt.	Repère complet : {}\nLes aspects manquants sont repris de la page (=fonction +emplacement) ou du cadre de structure dans lequel se trouve le symbole.	Designación completa: {}\nLos aspectos que faltan se toman de la página (=función +ubicación) o del recuadro de estructura en el que está el símbolo.
+Completed planning data ({})	Abgeschlossene Planungsdaten ({})	Données de planification achevées ({})	Datos de planificación terminados ({})
 Compress project	Projekt komprimieren	Compresser le projet	Comprimir proyecto
 Computer, as it says:	Computer, nach eigener Angabe:	Ordinateur, selon ses dires :	Equipo, según dice:
 Concrete base	Betonsockel	Socle béton	Base de hormigón
@@ -2909,6 +2910,7 @@ Only the largest body	Nur der größte Körper	Seulement le plus grand corps	Sol
 Only when filled	Nur wenn gefüllt	Uniquement si rempli	Solo si está lleno
 Only while the messages are of an earlier state and the project as it is now is analysed	Nur solange die Meldungen von einem früheren Stand sind und das Projekt, wie es jetzt ist, analysiert ist	Seulement tant que les messages sont d'un état antérieur et que le projet tel qu'il est maintenant est analysé	Solo mientras los mensajes son de un estado anterior y el proyecto tal como está ahora está analizado
 Only with {} connection points	Nur mit {} Anschlüssen	Seulement avec {} points de connexion	Solo con {} puntos de conexión
+Only within the structure	Nur innerhalb der Struktur	Uniquement dans la structure	Solo dentro de la estructura
 Open a model view page first	Zuerst eine Seite mit Modellansicht öffnen	Ouvrir d'abord une page de vue du modèle	Abra primero una página de vista del modelo
 Open a specific project	Ein bestimmtes Projekt öffnen	Ouvrir un projet précis	Abrir un proyecto concreto
 Open and save shared projects, lock pages	Gemeinsame Projekte öffnen und speichern, Seiten sperren	Ouvrir et enregistrer des projets partagés, verrouiller des pages	Abrir y guardar proyectos compartidos, bloquear páginas
@@ -3227,6 +3229,7 @@ Places the texts of every entry of the list, one row per entry; texts placed alr
 Placing symbols	Symbole platzieren	Placer des symboles	Colocar símbolos
 Placing {}	Platzieren: {}	Placement de {}	Colocando {}
 Plan devices in the single-line diagram, generate the schematic and keep both in sync	Geräte im Übersichtsschaltplan planen, den Stromlaufplan erzeugen und beide synchron halten	Planifier les appareils dans le schéma unifilaire, générer le schéma développé et garder les deux synchronisés	Planificar los equipos en el esquema unifilar, generar el esquema desarrollado y mantener ambos sincronizados
+Planned devices refined into a device that has their values, and the containers and segments with nothing else in them. The devices stay; the planned power and voltage go too.	Geplante Betriebsmittel, die zu einem Betriebsmittel mit ihren Werten verfeinert sind, und die Container und Segmente, in denen sonst nichts ist. Die Betriebsmittel bleiben; geplante Leistung und Spannung gehen mit.	Appareils planifiés affinés en un appareil qui a leurs valeurs, et conteneurs et segments qui ne contiennent rien d'autre. Les appareils restent ; la puissance et la tension planifiées disparaissent aussi.	Dispositivos planificados refinados en un dispositivo que tiene sus valores, y contenedores y segmentos en los que no hay nada más. Los dispositivos se quedan; la potencia y la tensión planificadas también se van.
 Planning object	Planungsobjekt	Objet de planification	Objeto de planificación
 Plant layout	Anlagenlayout	Plan d'installation	Plano de la instalación
 Plant layout, route network, field cable planning, equipotential bonding and cable accessories	Anlagenlayout, Trassennetz, Feldkabelplanung, Potentialausgleich und Kabelzubehör	Plan d'installation, réseau de cheminement, planification des câbles de terrain, liaison équipotentielle et accessoires de câble	Plano de la instalación, red de recorridos, planificación de cables de campo, conexión equipotencial y accesorios de cable
@@ -4284,6 +4287,7 @@ Subproject saved as {}: its pages are locked until it is inserted	Teilprojekt al
 Subproject {} inserted: {} pages replaced by {}	Teilprojekt {} eingefügt: {} Seiten durch {} ersetzt	Sous-projet {} inséré : {} pages remplacées par {}	Subproyecto {} insertado: {} páginas sustituidas por {}
 Subprojects	Teilprojekte	Sous-projets	Subproyectos
 Subsystem {}	Teilsystem {}	Sous-système {}	Subsistema {}
+Such as =A1+CAB1 or =A*, with the levels below. Parts, translations, property arrangements and page codes have no place in the structure and stay then.	Zum Beispiel =A1+CAB1 oder =A*, mit den Ebenen darunter. Artikel, Übersetzungen, Eigenschaftsanordnungen und Seitenkennungen haben keinen Platz in der Struktur und bleiben dann.	Par exemple =A1+CAB1 ou =A*, avec les niveaux inférieurs. Les articles, traductions, dispositions des propriétés et codes de page n'ont pas de place dans la structure et restent alors.	Por ejemplo =A1+CAB1 o =A*, con los niveles inferiores. Los artículos, traducciones, disposiciones de propiedades y códigos de página no tienen lugar en la estructura y entonces se quedan.
 Suggested texts	Vorgeschlagene Texte	Textes suggérés	Textos sugeridos
 Suggestions ({})	Vorschläge ({})	Propositions ({})	Propuestas ({})
 Sum of the prices	Summe der Preise	Somme des prix	Suma de los precios

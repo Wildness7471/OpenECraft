@@ -400,7 +400,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   n'utilise, entrées du dictionnaire de textes disparus, dispositions des propriétés que
   rien n'utilise et valeurs de propriétés qu'aucune définition n'explique (y compris celles d'une version plus récente et de propriétés supprimées) ; `--dry_run
   false` les supprime en une seule étape d'annulation, et `--parts`, `--structure`,
-  `--translations`, `--schemes` et `--unknown false` laissent une catégorie de côté. Ce que
+  `--translations`, `--schemes` et `--unknown false` laissent une catégorie de côté. `--planning true` prend aussi les
+  données de planification achevées : les appareils planifiés affinés en un appareil qui a leurs valeurs, et les conteneurs et
+  segments qui ne contiennent rien d'autre ; les appareils restent, la puissance et la tension planifiées disparaissent aussi.
+  `--within =A1+CAB1` (ou `=A*`) limite la commande à ce qui se trouve dans cette structure : identifiants, données de
+  planification et valeurs de propriétés des pages, symboles, appareils et câbles. Les articles, traductions, dispositions des
+  propriétés et codes de page n'ont pas de place dans la structure et restent alors. Ce que
   montrent les pages d'une révision reste et est listé (`kept_for_revisions`).
   `remove_resolved_state` supprime les messages de contrôle acceptés auxquels plus aucun
   résultat des contrôles intégrés ne correspond (ceux des contrôles désactivés ou des
@@ -423,7 +428,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` garde une copie du dossier de projet à côté
   (`<folder>.reorganized-<date>.bak`), réécrit chaque fichier dans l'organisation et le
   format actuels, supprime les fichiers des pages et enregistrements que le projet n'a plus
-  et exécute la vérification des données de `check_project_data`. Dans l'éditeur : Données
+  et exécute la vérification des données de `check_project_data`. Elle refuse un dossier dont le journal des opérations
+  contient encore des modifications : ouvrez d'abord le projet et enregistrez-le. Dans l'éditeur : Données
   de projet › Maintenance du projet.
 - Un **projet fractionné** conserve le projet sous forme de nombreux petits fichiers pour la
   gestion de versions (git) : l'index `<name>.oecp` avec, à côté de lui, un dossier `pages`

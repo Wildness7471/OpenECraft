@@ -197,6 +197,7 @@ Columns of the pattern	A minta oszlopai
 Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Oszlopok oldalanként (page), a projekten át folytatva (project) vagy ugyanazon struktúra oldalain (egy aspektus kulcsa: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Oszlopok, vesszővel elválasztva: Material, Category, Text, Count, Enclosure, Group, No
 Comparison scheme for a project without a common history: objects pair by its matching keys, not by id (standard: the shipped scheme)	Összehasonlítási séma közös előzmény nélküli projekthez: az objektumokat a párosítási kulcsai párosítják, nem az azonosító (standard: a szállított séma)
+Completed planning data: planned devices refined into a device that has their values, and the containers and segments with nothing else in them; their planned power and voltage go too (default: false)	Befejezett tervezési adatok: tervezett készülékek, amelyekből az értékeiket tartalmazó készülék lett, valamint a tárolók és szegmensek, amelyekben nincs más; a tervezett teljesítményük és feszültségük is törlődik (alapértelmezés: false)
 Conductive frame that needs equipotential bonding	Vezetőképes váz, amelyet be kell kötni a potenciálkiegyenlítésbe
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Egy szekrény konfigurációja a szekrénygyártó konfigurátorához: rendszer, méret, komponensek, tartozékok és megmunkálás
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Konfigurátorfeltétel, pl. HEATER=yes (üres: kézi kapcsolás)
@@ -973,6 +974,7 @@ Only these pages (names separated by commas)	Csak ezek az oldalak (nevek vessző
 Only this block	Csak ez a blokk
 Only this part number	Csak ez a cikkszám
 Only those of this page	Csak az ehhez az oldalhoz tartozók
+Only what lies within this structure, such as =A1+CAB1 or =A*: identifiers, planning data and property values of pages, symbols, devices and cables; parts, translations, property arrangements and page codes have no place in the structure and stay	Csak ami ebben a struktúrában van, például =A1+CAB1 vagy =A*: azonosítók, tervezési adatok, valamint oldalak, szimbólumok, készülékek és kábelek tulajdonságértékei; az alkatrészeknek, fordításoknak, tulajdonság-elrendezéseknek és oldalkódoknak nincs helyük a struktúrában, ezért megmaradnak
 Only wire, cable or tube	Csak wire, cable vagy tube
 Only wires with this state: open, wired, changed or problem	Csak az ilyen állapotú vezetékek: open, wired, changed vagy problem
 Opaque background in the paper colour	Fedő háttér papírszínben

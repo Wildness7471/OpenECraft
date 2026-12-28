@@ -363,7 +363,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
   entries of texts that are gone, property arrangements nothing takes and property values
   no definition explains (also those of a newer version and of removed properties); `--dry_run false` removes them in one undo step, and `--parts`,
-  `--structure`, `--translations`, `--schemes` and `--unknown false` leave a kind out. What
+  `--structure`, `--translations`, `--schemes` and `--unknown false` leave a kind out. `--planning true` also takes the
+  completed planning data: planned devices refined into a device that has their values, and the containers and segments with
+  nothing else in them; the devices stay, the planned power and voltage go too. `--within =A1+CAB1` (or `=A*`) limits it to
+  what lies within that structure: identifiers, planning data and property values of pages, symbols, devices and cables.
+  Parts, translations, property arrangements and page codes have no place in the structure and stay then. What
   the pages of a revision show stays and is listed (`kept_for_revisions`).
   `remove_resolved_state` drops the accepted check messages that no finding of the
   built-in checks matches any more (those of checks switched off or of plugins stay).
@@ -383,7 +387,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `reorganize_project` keeps a copy of a project folder beside it
   (`<folder>.reorganized-<date>.bak`), writes every file again in the current layout and
   format, removes the files of pages and records the project no longer has and runs the
-  data check of `check_project_data`. In the editor: Project data › Project maintenance.
+  data check of `check_project_data`. It refuses a folder whose operation journal still holds changes: open the project
+  and save it first. In the editor: Project data › Project maintenance.
 - A **split project** keeps the project as many small files for version control (git):
   the index `<name>.oecp` with a folder `pages` (one file per page, and a second one,
   `<id>.graphics.json`, for the lines, shapes, dimensions and pictures and the document
