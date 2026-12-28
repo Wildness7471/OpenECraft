@@ -2374,6 +2374,9 @@ Route {}	Reitti {}
 Route {} has no control point {}	Reitillä {} ei ole ohjauspistettä {}
 Routing cables and pipes in 3D	Reititetään kaapeleita ja putkia 3D-tilassa
 Routing list (3D)	Reititysluettelo (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	Reitityssääntö {}: mikään, jota se koskee, ei kulje saranan yli kohdassa: {}. Vaihe {} ohitetaan
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	Reitityssääntö {}: vaiheen {} johtokourua, reitityspolkua tai oven ylitystä ei enää ole, vaihe ohitetaan
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	Reitityssääntö {}: johdin {} ei kulje saranan yli kohdassa: {}. Vaihe {} ohitetaan
 Row {} not found	Riviä {} ei löytynyt
 Row {}: no job	Rivi {}: ei työtä
 Row {}: unknown status {}	Rivi {}: tuntematon tila {}
@@ -3375,6 +3378,7 @@ direct (no ducts)	suora (ei kouruja)
 disturbing	häiritsevä
 does not contain	ei sisällä
 does not equal	ei ole yhtä kuin
+door crossing {} ({})	oven ylitys {} ({})
 draft	luonnos
 eHZ on BKE-I	eHZ BKE-I-alustalla
 enclosures not bayed	koteloita ei ole rivitetty

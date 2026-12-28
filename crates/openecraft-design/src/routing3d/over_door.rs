@@ -7,7 +7,7 @@ use crate::geom::P;
 use crate::model::routing3d::RouteControl;
 use crate::model::Project;
 use crate::netlist::{Connection, Netlist};
-use crate::panel::{self, doors, Carried, Enclosure, Face, Layout, Networks, Route, WireEnd};
+use crate::panel::{self, doors, Carried, Crosser, Enclosure, Face, Layout, Networks, Route, WireEnd};
 use std::collections::BTreeMap;
 
 /// An end of a cable, or of a core of one, on the door.
@@ -247,7 +247,9 @@ fn lead(prj: &Project, pos: &[V3], networks: &Networks, j: &mut Job, on: OnDoor,
     for (i, place) in on.into_iter().enumerate() {
         let Some((k, at)) = place else { continue };
         let axis = axis(j, i);
-        let (route, inside, length) = panel::cable_over_door(&prj.layout.enclosures[k], at, axis, (control, i == 1, class), looped, radius, &|s, t| on_door(networks, class, k, s, t));
+        let who = Crosser { carried: Carried { kind: RouteKind::Cable, class }, steps: &j.crossing };
+        let (route, inside, length, by) = panel::cable_over_door(&prj.layout.enclosures[k], at, axis, (control, i == 1, who), looped, radius, &|s, t| on_door(networks, class, k, s, t));
+        j.crossed.add(by);
         j.extra += length;
         let end = &mut j.ends[i];
         (end.point, end.leave) = (Some(add(inside, pos[k])), None);

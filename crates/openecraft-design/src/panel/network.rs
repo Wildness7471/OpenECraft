@@ -63,6 +63,11 @@ pub fn class_of_cable(prj: &Project, c: &Cable, conns: &[&Connection]) -> Class 
     conns.iter().map(|x| class_of_net(prj, &x.net)).min().unwrap_or(Class::Control)
 }
 
+/// The potential all cores of a cable carry; empty for several.
+pub fn potential_of_cable<'a>(cores: &[&'a Connection]) -> &'a str {
+    cores.first().map(|x| x.potential.as_str()).filter(|p| cores.iter().all(|x| x.potential == *p)).unwrap_or_default()
+}
+
 /// A duct or path run along on the way: its nodes, each with the edge to it from the one before,
 /// and where it was entered for each node it is left at.
 struct Along {

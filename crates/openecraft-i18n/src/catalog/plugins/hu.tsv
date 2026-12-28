@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Az oldaltípus kulcsa ki
 A page type that connects automatically must be analysed	Az automatikusan kapcsoló oldaltípust ki kell értékelni
 A pipe run keeps its corners: remove it and add it anew	A csővezeték-nyomvonal megtartja sarkait: távolítsa el, és adja hozzá újra
 A report definition named {} exists already	Már létezik {} nevű kimutatásdefiníció
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	A nyomvonalvezetési szabályhoz kell egy kábelcsatorna, fektetési út vagy ajtóátvezetés, amelyen áthalad vagy amelyet elkerül
 A segment cannot be moved below itself	Egy szegmens nem helyezhető át önmaga alá
 A segment needs two different nodes	A szakaszhoz két különböző csomópont szükséges
 A standard cannot hold {} yet: only {}	Egy szabvány még nem tartalmazhat {} elemet: csak {}
@@ -531,6 +532,8 @@ Identifier, e.g. A1 or CAB1	Azonosító, pl. A1 vagy CAB1
 Ids of interruption points	Megszakítási pontok azonosítói
 Ids of page items	Oldalelemek azonosítói
 Ids of symbols and connection symbols (default: all symbols of the page)	Szimbólumok és kapcsolati szimbólumok azonosítói (alapértelmezés: a lap minden szimbóluma)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	Azoknak a kábelcsatornáknak és fektetési utaknak az azonosítói, amelyeken sorban áthalad, és a használandó ajtóátvezetéseké, vesszővel elválasztva
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	Az elkerülendő kábelcsatornák, fektetési utak és ajtóátvezetések azonosítói, vesszővel elválasztva
 Ids of the kept content (default: all of it)	A megőrzött tartalom azonosítói (alapértelmezés: az összes)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	A mezőnek elérendő megvilágítás a munkasíkon lx-ben; megadás nélkül: amit a helyiség előír
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	A kinti megvilágítás, amelyet egy év nappali óráinak fele elér, lx-ben; 0: nem ismert
@@ -852,6 +855,7 @@ No air-termination rod {} on building {}	Nincs {} felfogórúd a(z) {} épülete
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Nincs {} nevű beépített ellenőrzés: a beállítás egy ilyen nevű bővítmény ellenőrzésére vonatkozik (list_checks)
 No built-in page type {}	Nincs {} beépített oldaltípus
 No bus system {}	Nincs {} buszrendszer
+No cable duct, routing path or door crossing {}	Nincs {} kábelcsatorna, fektetési út vagy ajtóátvezetés
 No checkpoint {}	Nincs ellenőrzőpont: {}
 No comparison scheme {}	Nincs ilyen összehasonlítási séma: {}
 No connection class {}	Nincs {} összeköttetési osztály

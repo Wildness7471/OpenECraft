@@ -1562,6 +1562,17 @@ franchit à la hauteur de son dernier point sur celle-ci. Les passages des tuyau
 leur longueur calculée ; le trajet d'un tuyau en 3D ne les suit pas encore (feuille de route
 2.27).
 
+Une règle de routage peut nommer un passage comme une goulotte : *par* lui ou *pas par* lui, pour
+un fil, un potentiel, une classe, tous les câbles ou tous les fils. Elle choisit parmi les
+passages du vantail qui admettent le fil ou le câble : de plusieurs dans une règle, celui prévu
+pour lui ou le plus proche est pris, et la règle la plus haute l'emporte. Si une règle évite tous
+les passages, le fil franchit la charnière comme sur une porte sans passages. Les conducteurs
+d'un câble suivent les règles de leur câble, et un trajet mené à la main sur la porte la franchit
+là où il est posé. Le contrôle *Règles de routage* nomme une étape qui n'a pas pu être suivie. La
+vue de face de la porte montre chaque passage comme une zone hachurée à la charnière avec son nom,
+en tirets parce qu'il se trouve à l'intérieur ; la vue 3D, les pages imprimées et les vues du
+modèle 3D avec portes le montrent aussi. Les modèles 3D exportés (STEP, IFC et autres) omettent les passages.
+
 Les fils d'une armoire ayant des goulottes sur sa plaque de montage passent par les
 goulottes (le paramètre d'implantation *Router les fils en 3D* les route plutôt comme
 des câbles). Dans une armoire sans goulottes, et dans une salle, il n'y a rien pour

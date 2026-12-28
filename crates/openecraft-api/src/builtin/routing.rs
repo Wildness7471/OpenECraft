@@ -520,8 +520,8 @@ const RULE_WIRE: &str = tr_const!("The two ends of the wire, from|to, e.g. -K1:2
 const RULE_POTENTIAL: Param = optional("potential", Kind::Str, tr_const!("Potential whose wires the rule applies to, e.g. 24V (and the cables all of whose cores carry it)"));
 const RULE_CLASS: Param = optional("class", Kind::Str, tr_const!("Class whose wires and cables the rule applies to: power, control or signal"));
 const RULE_ALL: Param = optional("all", Kind::Str, tr_const!("cables or wires: the rule applies to all of them"));
-const RULE_THROUGH: Param = optional("through", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to run through, in order, comma separated"));
-const RULE_AVOID: Param = optional("avoid", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to avoid, comma separated"));
+const RULE_THROUGH: Param = optional("through", Kind::Str, tr_const!("Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated"));
+const RULE_AVOID: Param = optional("avoid", Kind::Str, tr_const!("Ids of the cable ducts, routing paths and door crossings to avoid, comma separated"));
 const CONTROL_X: &str = tr_const!("X of the point in mm from the left of the enclosure");
 const CONTROL_Y: &str = tr_const!("Y of the point in mm from the top of the enclosure");
 const CONTROL_Z: &str = tr_const!("Z of the point in mm from the rear wall of the enclosure; on a face: how far it is lifted off it (0 if missing)");
@@ -926,14 +926,14 @@ fn rule_steps(prj: &Project, a: &Args, name: &str, take: Take) -> Result<Option<
     let Some(list) = a.value(name).and_then(Value::as_str) else { return Ok(None) };
     let step = |w: &str| {
         let object = w.parse::<u64>().ok().filter(|&id| openecraft_core::panel::route_rules::object_name(&prj.layout, id).is_some());
-        object.map(|object| RouteStep::Object { take, object }).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable duct or routing path {}", w)))
+        object.map(|object| RouteStep::Object { take, object }).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable duct, routing path or door crossing {}", w)))
     };
     crate::builtin::common::words(list).into_iter().map(step).collect::<Result<_, _>>().map(Some)
 }
 
 fn checked_steps(steps: Vec<RouteStep>) -> Result<Vec<RouteStep>, String> {
     if steps.is_empty() {
-        return Err(tr("A routing rule needs a cable duct or routing path to run through or to avoid").into());
+        return Err(tr("A routing rule needs a cable duct, routing path or door crossing to run through or to avoid").into());
     }
     let objects: Vec<u64> = steps.iter().filter_map(|s| if let RouteStep::Object { object, .. } = s { Some(*object) } else { None }).collect();
     match objects.iter().enumerate().find(|(n, o)| objects[..*n].contains(o)) {

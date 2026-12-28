@@ -3150,6 +3150,23 @@ fn draw_tag_legend(d: &mut dyn Draw, list: &[String], at: P, rows: usize, column
     }
 }
 
+/// The crossings at the hinges of the door ([`panel::crossings`]) with their names: hatched areas at the hinge edge, from
+/// the front dashed like the cable ducts behind the door. `tf`: the page position of a point of the door.
+fn draw_door_crossings(d: &mut dyn Draw, e: &Enclosure, inside: bool, tf: &dyn Fn(f32, f32) -> P, k: f32, marked: &dyn Fn(u64) -> Ink) {
+    for c in &e.door_crossings {
+        let Some((lo, hi)) = panel::crossings::place(e, c) else { continue };
+        let (a, b, ink) = (tf(lo[0], lo[1]), tf(hi[0], hi[1]), marked(c.id));
+        hatch(d, R::from_points(a, b), 6.0 * k, false);
+        for (s, t) in [(a, p(b.x, a.y)), (p(b.x, a.y), b), (b, p(a.x, b.y)), (p(a.x, b.y), a)] {
+            d.line(s, t, 0.25, ink, !inside);
+        }
+        // Beside it, towards the middle of the leaf.
+        let right = panel::doors::leaves(e)[c.leaf].hinge == panel::DoorHinge::Right;
+        let (x, anchor) = if right { (lo[0] - 4.0, Anchor::Right) } else { (hi[0] + 4.0, Anchor::Left) };
+        d.text(tf(x, (lo[1] + hi[1]) / 2.0), &c.name, 8.0 * k, anchor, VAnchor::Middle, Ink::Text);
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 #[allow(clippy::too_many_lines)]
 fn draw_enclosure_tagged(
@@ -3329,17 +3346,23 @@ fn draw_enclosure_tagged(
             }
         }
     }
+    let marked = |id: u64| {
+        if selected.contains(&id) {
+            Ink::Selected
+        } else if problems.contains(&id) {
+            Ink::Error
+        } else {
+            Ink::Line
+        }
+    };
+    if face == Face::Door {
+        draw_door_crossings(d, e, inside, &tf, k, &marked);
+    }
     // Cutouts first, then rails, ducts, busbars, devices on top.
     let mut items: Vec<&PanelItem> = e.items.iter().filter(|i| i.face == face).collect();
     items.sort_by_key(|i| i.kind.layer());
     for it in items {
-        let ink = if selected.contains(&it.id) {
-            Ink::Selected
-        } else if problems.contains(&it.id) {
-            Ink::Error
-        } else {
-            Ink::Line
-        };
+        let ink = marked(it.id);
         let (a, b) = (tf(it.x, it.y), tf(it.x + it.w, it.y + it.h));
         let horizontal = it.horizontal();
         let len = it.length();

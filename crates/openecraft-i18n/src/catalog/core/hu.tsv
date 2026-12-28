@@ -1920,6 +1920,9 @@ Round punch	Kerek lyukasztó
 Route {}	Nyomvonal {}
 Route {} has no control point {}	A(z) {} nyomvonalnak nincs {}. támpontja
 Routing list (3D)	Nyomvonallista (3D)
+Routing rule {}: nothing it applies to runs over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: semmi, amire vonatkozik, nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
+Routing rule {}: the cable duct, routing path or door crossing of step {} is gone, the step is skipped	{}. nyomvonalvezetési szabály: a(z) {}. lépés kábelcsatornája, fektetési útja vagy ajtóátvezetése már nem létezik, a lépés kimarad
+Routing rule {}: the wire {} does not run over the door hinge of the {}, step {} is skipped	{}. nyomvonalvezetési szabály: a(z) {} vezeték nem halad át azon a zsanéron, ahol ez van: {}. A(z) {}. lépés kimarad
 Row {} not found	A(z) {} sor nem található
 Row {}: no job	{}. sor: nincs megbízás
 Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
@@ -2697,6 +2700,7 @@ direct (no ducts)	közvetlen (csatornák nélkül)
 disturbing	zavaró
 does not contain	nem tartalmazza
 does not equal	nem egyenlő
+door crossing {} ({})	{} ajtóátvezetés ({})
 draft	piszkozat
 enclosures not bayed	a szekrények nincsenek sorolva
 equals	egyenlő

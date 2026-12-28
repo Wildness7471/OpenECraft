@@ -1530,6 +1530,17 @@ llevado a mano por la puerta cruza a la altura de su último punto en ella. Los 
 tubos cuentan en su longitud calculada; el camino de un tubo en 3D todavía no los sigue (hoja
 de ruta 2.27).
 
+Una regla de tendido puede nombrar un paso como una canaleta: *por* él o *no por* él, para un
+hilo, un potencial, una clase, todos los cables o todos los hilos. Elige entre los pasos de la
+hoja que admiten el hilo o el cable: de varios en una regla se toma el previsto para él o el más
+cercano, y gana la regla más alta. Si una regla evita todos los pasos, el hilo cruza como en una
+puerta sin pasos. Los conductores de un cable siguen las reglas de su cable, y un camino llevado a
+mano por la puerta cruza donde está tendido. La comprobación *Reglas de tendido* nombra un paso de
+la regla que no se pudo seguir. La vista frontal de la puerta muestra cada paso como una zona
+rayada en la bisagra con su nombre, a trazos porque está en el interior; la vista 3D, las páginas
+impresas y las vistas del modelo 3D con puertas también lo muestran. Los modelos 3D exportados (STEP, IFC y
+otros) omiten los pasos.
+
 Los hilos de un armario con canaletas en su placa de montaje discurren por las canaletas
 (el ajuste de diseño *Tender los cables en 3D* los tiende como cables en su lugar). En un
 armario sin canaletas, y en una sala, no hay nada donde alojarlos: cada hilo se tiende en

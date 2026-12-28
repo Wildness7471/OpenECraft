@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Klucz typu strony skład
 A page type that connects automatically must be analysed	Typ strony, który łączy automatycznie, musi być analizowany
 A pipe run keeps its corners: remove it and add it anew	Trasa rurociągu zachowuje swoje narożniki: usuń ją i dodaj ponownie
 A report definition named {} exists already	Definicja raportu o nazwie {} już istnieje
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Reguła prowadzenia wymaga kanału kablowego, ścieżki prowadzenia lub przejścia drzwiowego, którym ma prowadzić lub które ma omijać
 A segment cannot be moved below itself	Segmentu nie można przenieść pod niego samego
 A segment needs two different nodes	Odcinek wymaga dwóch różnych węzłów
 A standard cannot hold {} yet: only {}	Norma nie może jeszcze zawierać {}: tylko {}
@@ -533,6 +534,8 @@ Identifier, e.g. A1 or CAB1	Identyfikator, np. A1 lub CAB1
 Ids of interruption points	Identyfikatory punktów przerwania
 Ids of page items	Identyfikatory elementów stron
 Ids of symbols and connection symbols (default: all symbols of the page)	Id symboli i symboli połączeń (domyślnie: wszystkie symbole strony)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID kanałów kablowych i ścieżek prowadzenia do przejścia w kolejności oraz przejść drzwiowych do użycia, rozdzielone przecinkami
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID kanałów kablowych, ścieżek prowadzenia i przejść drzwiowych do ominięcia, rozdzielone przecinkami
 Ids of the kept content (default: all of it)	Identyfikatory zachowanej zawartości (domyślnie: cała)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Natężenie oświetlenia na płaszczyźnie roboczej, które pole ma osiągnąć, w lx; bez: to, czego wymaga pomieszczenie
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Natężenie oświetlenia na zewnątrz, które osiąga połowa godzin dziennych w roku, w lx; 0: nieznane
@@ -854,6 +857,7 @@ No air-termination rod {} on building {}	Brak iglicy odgromowej {} na budynku {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Żadne wbudowane sprawdzenie nie nazywa się {}: ustawienie dotyczy sprawdzenia wtyczki o tej nazwie (list_checks)
 No built-in page type {}	Brak wbudowanego typu strony {}
 No bus system {}	Brak systemu magistrali {}
+No cable duct, routing path or door crossing {}	Brak kanału kablowego, ścieżki prowadzenia lub przejścia drzwiowego {}
 No checkpoint {}	Brak punktu kontrolnego {}
 No comparison scheme {}	Brak schematu porównania {}
 No connection class {}	Brak klasy połączenia {}

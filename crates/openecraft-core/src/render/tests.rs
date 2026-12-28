@@ -1876,6 +1876,31 @@ fn the_door_shows_its_hinges_on_the_hinge_side() {
 }
 
 #[test]
+fn the_door_shows_its_crossings_with_their_names() {
+    let prj = Project::default();
+    let mut e = Enclosure { width: 600.0, height: 800.0, ..Default::default() };
+    e.door_crossings.push(crate::model::routing3d::DoorCrossing { id: 5, name: "Signals".into(), y: 300.0, width: 60.0, ..Default::default() });
+    let drawn = |e: &Enclosure, face: Face, inside: bool, selected: &[u64]| {
+        let mut d = Rec::default();
+        draw_enclosure(&mut d, e, face, inside, p(0.0, 0.0), 1.0, &selected.iter().copied().collect(), &BTreeSet::new(), &prj);
+        d
+    };
+    for hinge in [panel::DoorHinge::Left, panel::DoorHinge::Right] {
+        e.door_hinge = hinge;
+        for inside in [false, true] {
+            let d = drawn(&e, Face::Door, inside, &[]);
+            let at = d.texts.iter().find(|t| t.1 == "Signals").map(|t| t.0).expect("its name");
+            assert!((at.y - 300.0).abs() < 1.0 && (at.x < 60.0) == (hinge == panel::DoorHinge::Left), "{at:?}");
+            // Its edges along the hinge.
+            let edge = if hinge == panel::DoorHinge::Left { 0.0 } else { 600.0 };
+            assert!(d.line_positions.iter().any(|(a, b)| a.x == edge && b.x == edge && (a.y - b.y).abs() == 60.0), "{hinge:?}");
+        }
+    }
+    assert!(drawn(&e, Face::Door, false, &[5]).lines.contains(&Ink::Selected));
+    assert!(drawn(&e, Face::Plate, false, &[]).texts.iter().all(|t| t.1 != "Signals"));
+}
+
+#[test]
 fn curve_dash_phase_continues_over_short_segments() {
     let path: Vec<_> = (0..=16).map(|i| p(i as f32 * 0.25, 0.)).collect();
     let mut record = Rec::default();

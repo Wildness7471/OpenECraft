@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Klíč typu stránky tvo
 A page type that connects automatically must be analysed	Typ stránky, který spojuje automaticky, musí být vyhodnocován
 A pipe run keeps its corners: remove it and add it anew	Potrubní trasa si ponechává své rohy: odstraňte ji a přidejte znovu
 A report definition named {} exists already	Definice výkazu s názvem {} již existuje
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Pravidlo vedení potřebuje kabelový kanál, trasu vedení nebo přechod dveří, kterým má vést nebo kterému se má vyhnout
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
 A standard cannot hold {} yet: only {}	Norma zatím nemůže obsahovat {}: pouze {}
@@ -532,6 +533,8 @@ Identifier, e.g. A1 or CAB1	Identifikátor, např. A1 nebo CAB1
 Ids of interruption points	ID bodů přerušení
 Ids of page items	ID prvků stránky
 Ids of symbols and connection symbols (default: all symbols of the page)	Id symbolů a symbolů spojení (výchozí: všechny symboly strany)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID kabelových kanálů a tras vedení, kterými má v tomto pořadí vést, a přechodů dveří, které má použít, oddělená čárkou
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID kabelových kanálů, tras vedení a přechodů dveří, kterým se má vyhnout, oddělená čárkou
 Ids of the kept content (default: all of it)	Id uchovaného obsahu (výchozí: veškerý)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Osvětlenost na pracovní rovině, kterou má pole dosáhnout, v lx; bez zadání: co místnost požaduje
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Venkovní osvětlenost, kterou dosáhne polovina denních hodin roku, v lx; 0: neznámá
@@ -853,6 +856,7 @@ No air-termination rod {} on building {}	Žádná jímací tyč {} na budově {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Žádná vestavěná kontrola se nejmenuje {}: nastavení platí pro kontrolu pluginu s tímto názvem (list_checks)
 No built-in page type {}	Žádný vestavěný typ stránky {}
 No bus system {}	Žádný sběrnicový systém {}
+No cable duct, routing path or door crossing {}	Žádný kabelový kanál, trasa vedení ani přechod dveří {}
 No checkpoint {}	Žádný kontrolní bod {}
 No comparison scheme {}	Žádné schéma porovnání {}
 No connection class {}	Žádná třída spojení {}

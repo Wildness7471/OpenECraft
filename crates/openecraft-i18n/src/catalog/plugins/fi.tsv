@@ -34,6 +34,7 @@ A polygon needs at least three points	Monikulmio tarvitsee vähintään kolme pi
 A polyline needs at least two points	Murtoviiva tarvitsee vähintään kaksi pistettä
 A project table asks the global table of the same name for the values it does not list; without it a value it lacks stays as it is	Projektitaulukko kysyy samannimisestä yleisestä taulukosta arvot, joita se ei luettele; ilman tätä puuttuva arvo jää ennalleen
 A report definition named {} exists already	Raporttimääritys nimeltä {} on jo olemassa
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Reitityssääntö tarvitsee johtokourun, reitityspolun tai oven ylityksen, jonka kautta kuljetaan tai jota vältetään
 A segment cannot be moved below itself	Segmenttiä ei voi siirtää itsensä alle
 A segment needs two different nodes	Osuus tarvitsee kaksi eri solmua
 A shape draws dash-dot through its layer: put it on a layer with the line type dash-dot	Muoto piirretään pisteviivana tasonsa kautta: aseta se tasolle, jonka viivatyyppi on pisteviiva
@@ -841,6 +842,8 @@ Identifying letters whose own format letter_format sets (e.g. Q)	Tunnuskirjaimet
 Ids of interruption points	Katkospisteiden tunnisteet
 Ids of page items	Sivun kohteiden tunnukset
 Ids of symbols and connection symbols (default: all symbols of the page)	Symbolien ja liitossymbolien tunnukset (oletus: sivun kaikki symbolit)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	Järjestyksessä kuljettavien johtokourujen ja reitityspolkujen sekä käytettävien oven ylitysten tunnukset pilkuin erotettuina
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	Vältettävien johtokourujen, reitityspolkujen ja oven ylitysten tunnukset pilkuin erotettuina
 Ids of the kept content (default: all of it)	Säilytetyn sisällön id:t (oletus: kaikki)
 Ids of the symbols that take its settings	Niiden symbolien tunnukset (ID), jotka ottavat sen asetukset
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Työtason valaistusvoimakkuus, jonka kentän on saavutettava, lx:nä; ilman: tilan vaatima
@@ -1372,6 +1375,7 @@ No built-in check is named {}: it applies to a check of a plugin of that name (l
 No built-in page type {}	Ei sisäänrakennettua sivutyyppiä {}
 No bus system {}	Ei väyläjärjestelmää {}
 No cable definition {}	Kaapelimääritystä {} ei ole
+No cable duct, routing path or door crossing {}	Ei johtokourua, reitityspolkua tai oven ylitystä {}
 No check scheme is named {}	Tarkistuskaaviota nimeltä {} ei ole
 No checkpoint {}	Ei tarkistuspistettä {}
 No comparison scheme {}	Ei vertailukaaviota {}

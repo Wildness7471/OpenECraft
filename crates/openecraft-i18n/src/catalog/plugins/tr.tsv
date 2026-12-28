@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Bir sayfa tipi anahtarı
 A page type that connects automatically must be analysed	Otomatik bağlayan bir sayfa tipi analiz edilmelidir
 A pipe run keeps its corners: remove it and add it anew	Bir boru güzergâhı köşelerini korur: kaldırıp yeniden ekleyin
 A report definition named {} exists already	{} adlı bir rapor tanımı zaten var
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Bir yönlendirme kuralı, içinden geçilecek veya kaçınılacak bir kablo kanalı, yönlendirme yolu veya kapı geçişi gerektirir
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
@@ -542,6 +543,8 @@ Identifier, e.g. A1 or CAB1	Tanımlayıcı, ör. A1 veya CAB1
 Ids of interruption points	Kesinti noktalarının kimlikleri
 Ids of page items	Sayfa öğelerinin kimlikleri
 Ids of symbols and connection symbols (default: all symbols of the page)	Sembol ve bağlantı sembolü kimlikleri (varsayılan: sayfanın tüm sembolleri)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	Sırayla geçilecek kablo kanallarının ve yönlendirme yollarının ve kullanılacak kapı geçişlerinin kimlikleri, virgülle ayrılmış
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	Kaçınılacak kablo kanallarının, yönlendirme yollarının ve kapı geçişlerinin kimlikleri, virgülle ayrılmış
 Ids of the kept content (default: all of it)	Saklanan içeriğin id değerleri (varsayılan: tümü)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Alanın çalışma düzleminde ulaşması gereken aydınlık şiddeti, lx cinsinden; verilmezse: odanın istediği
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Bir yılın gün ışığı saatlerinin yarısının ulaştığı dış aydınlık şiddeti, lx cinsinden; 0: bilinmiyor
@@ -868,6 +871,7 @@ No air-termination rod {} on building {}	{1} binasında {0} paratoner çubuğu y
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{} adlı yerleşik bir kontrol yok: ayar, bu adı taşıyan bir eklenti kontrolü için geçerlidir (list_checks)
 No built-in page type {}	Yerleşik sayfa tipi {} yok
 No bus system {}	{} bus sistemi yok
+No cable duct, routing path or door crossing {}	{} kablo kanalı, yönlendirme yolu veya kapı geçişi yok
 No checkpoint {}	Kontrol noktası yok: {}
 No comparison scheme {}	{} adlı karşılaştırma şeması yok
 No connection class {}	{} bağlantı sınıfı yok

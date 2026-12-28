@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	En sidetypenøgle bestå
 A page type that connects automatically must be analysed	En sidetype, der forbinder automatisk, skal analyseres
 A pipe run keeps its corners: remove it and add it anew	Et rørtracé beholder sine hjørner: fjern det, og tilføj det igen
 A report definition named {} exists already	Der findes allerede en rapportdefinition med navnet {}
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	En føringsregel kræver en kabelkanal, føringsvej eller dørovergang, der skal bruges eller undgås
 A segment cannot be moved below itself	Et segment kan ikke flyttes ind under sig selv
 A segment needs two different nodes	Et afsnit skal have to forskellige knuder
 A standard cannot hold {} yet: only {}	En standard kan endnu ikke indeholde {}: kun {}
@@ -532,6 +533,8 @@ Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
 Ids of page items	Id'er for sideelementer
 Ids of symbols and connection symbols (default: all symbols of the page)	Id'er for symboler og forbindelsessymboler (standard: alle symboler på siden)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID'er på kabelkanaler og føringsveje, der skal gennemløbes i rækkefølge, og på dørovergange, der skal bruges, kommasepareret
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID'er på kabelkanaler, føringsveje og dørovergange, der skal undgås, kommasepareret
 Ids of the kept content (default: all of it)	Id'er for det bevarede indhold (standard: det hele)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrke på arbejdsplanet, som feltet skal nå, i lx; uden: det, rummet kræver
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrke udenfor, som halvdelen af et års dagslystimer når, i lx; 0: ikke kendt
@@ -853,6 +856,7 @@ No air-termination rod {} on building {}	Ingen fangstang {} på bygning {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Ingen indbygget kontrol hedder {}: indstillingen gælder en kontrol i et plugin med det navn (list_checks)
 No built-in page type {}	Ingen indbygget sidetype {}
 No bus system {}	Intet bussystem {}
+No cable duct, routing path or door crossing {}	Ingen kabelkanal, føringsvej eller dørovergang {}
 No checkpoint {}	Intet kontrolpunkt {}
 No comparison scheme {}	Intet sammenligningsskema {}
 No connection class {}	Ingen forbindelsesklasse {}

@@ -1354,6 +1354,16 @@ crossing admits it, it crosses as on a door without crossings. A route led by ha
 crosses at the height of its last point there. The crossings of hoses count in their
 calculated length; the way of a hose in 3D does not follow them yet (roadmap 2.27).
 
+A routing rule can name a crossing like a cable duct: *through* it or *not through* it, for one
+wire, a potential, a class, all cables or all wires. It chooses among the crossings of the leaf
+that admit the wire or cable: of several in one rule the one meant for it or the nearest is
+taken, and a higher rule wins. Where a rule avoids every crossing, the wire crosses as on a door
+without crossings. The cores of a cable follow the rules of their cable, and a route led by hand
+on the door crosses where it is laid. The check *Routing rules* names a step that could not be
+followed. The front view of the door shows each crossing as a hatched area at the hinge with its
+name, dashed because it lies on the inside; the 3D view, printed pages and 3D model views with doors
+show it too. Exported 3D models (STEP, IFC and others) leave the crossings out.
+
 The wires of a cabinet with cable ducts on its mounting plate run through the ducts
 (layout setting *Route wires in 3D* routes them like cables instead). In a cabinet
 without cable ducts, and in a room, there is nothing to lay them in: every wire is

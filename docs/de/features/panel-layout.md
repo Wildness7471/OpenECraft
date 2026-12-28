@@ -1526,6 +1526,18 @@ von Hand geführter Weg überquert es auf der Höhe seines letzten Punkts dort. 
 Schläuche zählen zu ihrer berechneten Länge; der Weg eines Schlauchs in 3D folgt ihnen noch
 nicht (Roadmap 2.27).
 
+Eine Verlegeregel kann einen Übergang nennen wie einen Kabelkanal: *durch* ihn oder *nicht durch*
+ihn, für einen Draht, ein Potenzial, eine Klasse, alle Kabel oder alle Drähte. Sie wählt unter den
+Übergängen des Flügels, die den Draht oder das Kabel zulassen: Von mehreren in einer Regel wird
+der dafür gedachte oder der nächste genommen, und eine höhere Regel gewinnt. Meidet eine Regel
+alle Übergänge, überquert der Draht das Scharnier wie an einer Tür ohne Übergänge. Die Adern eines
+Kabels folgen den Regeln ihres Kabels, und ein auf der Tür von Hand geführter Weg überquert es
+dort, wo er liegt. Die Prüfung *Verlegeregeln* nennt einen Schritt, der nicht befolgt werden
+konnte. Die Vorderansicht der Tür zeigt jeden Übergang als schraffierte Fläche am Scharnier mit
+seinem Namen, gestrichelt, weil er innen liegt; die 3D-Ansicht, gedruckte Seiten und
+3D-Modellansichten mit Türen zeigen ihn auch. Exportierte 3D-Modelle (STEP, IFC und andere) lassen die
+Übergänge weg.
+
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die
 Kanäle (die Layout-Einstellung *Drähte in 3D verlegen* verlegt sie stattdessen wie
 Kabel). In einem Schrank ohne Kabelkanäle und in einem Raum gibt es nichts, worin sie

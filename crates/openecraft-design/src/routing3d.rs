@@ -826,6 +826,10 @@ pub struct Job {
     core: Option<CoreOf>,
     /// The steps of the routing rules for it, in whichever line-up or room.
     steps: Vec<Step>,
+    /// Those that name crossings of a door hinge; the cores of a cable have the ones of the cable.
+    crossing: Vec<Step>,
+    /// What the rules made of the crossings it takes.
+    crossed: panel::Ruled,
 }
 
 impl Job {
@@ -1152,6 +1156,8 @@ fn core_jobs(prj: &Project, pos: &[V3], c: &Cable, cores: &[&Connection], tags: 
                 laying: Laying::Surface,
                 core: Some(CoreOf { cable: c.tag.clone(), core: name, color: x.color.clone(), end: i }),
                 steps: Vec::new(),
+                crossing: Vec::new(),
+                crossed: panel::Ruled::default(),
             });
         }
         if jobs.len() > before {
@@ -1218,6 +1224,7 @@ fn stripped_lengths(items: &mut [RoutedItem], rules: &RoutingRules) {
 
 /// The cables to be routed, the thickest first.
 fn cable_jobs(prj: &Project, conns: &[Connection], pos: &[V3], glands: &mut Glands, jobs: &mut Vec<Job>) {
+    let rules = panel::WireRules::new(&prj.layout);
     let mut cables: Vec<&Cable> = prj.cables.iter().collect();
     cables.sort_by(|a, b| cable_diameter(b).total_cmp(&cable_diameter(a)).then(a.tag.cmp(&b.tag)));
     for c in cables {
@@ -1228,10 +1235,12 @@ fn cable_jobs(prj: &Project, conns: &[Connection], pos: &[V3], glands: &mut Glan
             end.apart = cores_apart(prj, pos, &cores, [&a, &b], i, end);
         }
         let class = class_of_cable(prj, c, &cores);
-        let potential = cores.first().map(|x| x.potential.as_str()).filter(|p| cores.iter().all(|x| x.potential == *p)).unwrap_or_default();
+        let potential = panel::network::potential_of_cable(&cores);
         let steps = panel::route_rules::cable_steps(&prj.layout, &c.tag, potential, class);
+        let crossing = rules.crossing_steps(panel::route_rules::Laying::Cable, potential, class);
         let shielded = is_shielded(c);
-        let stripped = core_jobs(prj, pos, c, &cores, [&a, &b], &mut ends);
+        let mut stripped = core_jobs(prj, pos, c, &cores, [&a, &b], &mut ends);
+        stripped.iter_mut().for_each(|j| j.crossing.clone_from(&crossing));
         let whole = (0..2).filter(|i| !stripped.iter().any(|j| j.core.as_ref().is_some_and(|x| x.end == *i))).count();
         jobs.push(Job {
             kind: RouteKind::Cable,
@@ -1252,6 +1261,8 @@ fn cable_jobs(prj: &Project, conns: &[Connection], pos: &[V3], glands: &mut Glan
             laying: Laying::Surface,
             core: None,
             steps,
+            crossing,
+            crossed: panel::Ruled::default(),
         });
         jobs.extend(stripped);
     }
@@ -1308,6 +1319,8 @@ pub fn jobs(prj: &Project, wiring: &[RoutedWire], conns: &[Connection], open: &N
             laying: Laying::Surface,
             core: None,
             steps: Vec::new(),
+            crossing: Vec::new(),
+            crossed: panel::Ruled::default(),
         });
     }
     // Wires: cable cores run in their cable, links of one device are not laid.
@@ -1389,6 +1402,8 @@ pub fn jobs(prj: &Project, wiring: &[RoutedWire], conns: &[Connection], open: &N
             laying: Laying::Surface,
             core: None,
             steps: Vec::new(),
+            crossing: Vec::new(),
+            crossed: panel::Ruled::default(),
         });
     }
     over_door::lead_jobs(prj, &pos, wiring, &mut jobs);
@@ -1842,7 +1857,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             missed: Vec::new(),
             follows: by_hand.get(job.key.as_str()).and_then(|h| h.leader.clone()),
             core: job.core.clone(),
-            ruled: panel::Ruled::default(),
+            ruled: job.crossed.clone(),
             stripped: [0.0; 2],
         };
         // Wires through the cable ducts are routed already (also those on the door).

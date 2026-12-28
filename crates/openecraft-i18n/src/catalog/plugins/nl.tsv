@@ -15,6 +15,7 @@ A page type key is lower case letters, digits and _: {}	Een sleutel van een pagi
 A page type that connects automatically must be analysed	Een paginatype dat automatisch verbindt, moet geanalyseerd worden
 A pipe run keeps its corners: remove it and add it anew	Een leidingtracé behoudt zijn hoeken: verwijder het en voeg het opnieuw toe
 A report definition named {} exists already	Er bestaat al een rapportdefinitie met de naam {}
+A routing rule needs a cable duct, routing path or door crossing to run through or to avoid	Een routeringsregel heeft een kabelgoot, routeringspad of deurovergang nodig om doorheen te lopen of te vermijden
 A segment cannot be moved below itself	Een segment kan niet onder zichzelf worden verplaatst
 A segment needs two different nodes	Een segment heeft twee verschillende knooppunten nodig
 A standard cannot hold {} yet: only {}	Een norm kan {} nog niet bevatten: alleen {}
@@ -532,6 +533,8 @@ Identifier, e.g. A1 or CAB1	Aanduiding, bijv. A1 of CAB1
 Ids of interruption points	Id's van onderbrekingspunten
 Ids of page items	ID's van pagina-elementen
 Ids of symbols and connection symbols (default: all symbols of the page)	Ids van symbolen en verbindingssymbolen (standaard: alle symbolen van de pagina)
+Ids of the cable ducts and routing paths to run through, in order, and of the door crossings to take, comma separated	ID's van de kabelgoten en routeringspaden om op volgorde doorheen te lopen en van de te nemen deurovergangen, gescheiden door komma's
+Ids of the cable ducts, routing paths and door crossings to avoid, comma separated	ID's van de te vermijden kabelgoten, routeringspaden en deurovergangen, gescheiden door komma's
 Ids of the kept content (default: all of it)	Id's van de bewaarde inhoud (standaard: alles)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Verlichtingssterkte op het werkvlak die het veld moet halen, in lx; zonder: wat de ruimte vraagt
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Verlichtingssterkte buiten die de helft van de daglichturen van een jaar haalt, in lx; 0: niet bekend
@@ -853,6 +856,7 @@ No air-termination rod {} on building {}	Geen opvangstaaf {} op gebouw {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Geen ingebouwde controle heet {}: de instelling geldt voor een controle van een plugin met die naam (list_checks)
 No built-in page type {}	Geen ingebouwd paginatype {}
 No bus system {}	Geen bussysteem {}
+No cable duct, routing path or door crossing {}	Geen kabelgoot, routeringspad of deurovergang {}
 No checkpoint {}	Geen controlepunt {}
 No comparison scheme {}	Geen vergelijkingsschema {}
 No connection class {}	Geen verbindingsklasse {}
