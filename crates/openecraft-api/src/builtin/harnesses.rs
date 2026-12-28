@@ -319,6 +319,7 @@ fn parse_points(s: &str) -> Result<Vec<[f32; 3]>, String> {
         .map(|p| {
             let v: Vec<f32> = p.split(',').map(|c| c.trim().parse::<f32>()).collect::<Result<_, _>>().map_err(|_| tr_fmt!("Not a point: {}", p))?;
             match v.as_slice() {
+                v if v.iter().any(|c| !c.is_finite()) => Err(tr_fmt!("Not a point: {}", p)),
                 [x, y, z] => Ok([*x, *y, *z]),
                 [x, y] => Ok([*x, *y, 0.0]),
                 _ => Err(tr_fmt!("Not a point: {}", p)),

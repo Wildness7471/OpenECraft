@@ -2276,8 +2276,9 @@ The assembly manufacturer must be named (IEC 61439-1, 6.1)	Il costruttore del qu
 The board has no outline on the layer Edge.Cuts	La scheda non ha un contorno sul livello Edge.Cuts
 The cabinet line-up in its room: L-shaped floor plan, inner wall, door and window, the line-up at its place, a mounting rail with a socket outlet on a wall, a wall-mounted emergency light and a cable tray under the ceiling.	Gli armadi affiancati nel loro locale: pianta a L, parete interna, porta e finestra, gli armadi al loro posto, una guida con una presa su una parete, una lampada di emergenza a parete e una passerella portacavi sotto il soffitto.
 The cable of {} needs at least {} cores	Il cavo di {} richiede almeno {} anime
-The change gives object {} on page {} a value that is not a number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero
-The change gives page {} a value that is not a number	La modifica dà alla pagina {} un valore che non è un numero
+The change gives object {} on page {} a value that is not a finite number	La modifica dà all'oggetto {} della pagina {} un valore che non è un numero finito
+The change gives page {} a value that is not a finite number	La modifica dà alla pagina {} un valore che non è un numero finito
+The change gives {} a value that is not a finite number	La modifica dà a {} un valore che non è un numero finito
 The change would change what {} stands for in another element	La modifica cambierebbe ciò che {} rappresenta in un altro elemento
 The check scheme chosen is in no standard of the project any more and does not apply: choose another one, or restore its file	Lo schema di controllo scelto non è più in nessuna norma del progetto e non si applica: scegline un altro o ripristina il suo file
 The codes set class by class for this project; a project template passes them on	I codici impostati classe per classe per questo progetto; un modello di progetto li trasmette

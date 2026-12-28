@@ -580,6 +580,9 @@ parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so de
 `"file": true` for a file under another name and `"file": false` for a text that is
 only called like one. A host before it ignores `file`.
 
+A number beyond the range of a 32-bit float (about ±3.4e38) is refused, at any depth of a
+parameter: most fields of a project could not hold it.
+
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
 `hand`, `sensor`, `overload`, `protection` or `coil`: its loads are the coil that moves

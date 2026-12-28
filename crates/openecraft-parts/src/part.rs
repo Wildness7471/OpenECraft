@@ -425,7 +425,7 @@ pub fn components_from_text(s: &str) -> Vec<Component> {
         .map(str::trim)
         .filter(|x| !x.is_empty())
         .map(|x| match x.rsplit_once(':') {
-            Some((n, q)) if q.trim().replace(',', ".").parse::<f32>().is_ok() => Component { number: n.trim().to_string(), quantity: q.trim().replace(',', ".").parse().unwrap_or(1.0) },
+            Some((n, q)) if q.trim().replace(',', ".").parse::<f32>().is_ok_and(f32::is_finite) => Component { number: n.trim().to_string(), quantity: q.trim().replace(',', ".").parse().unwrap_or(1.0) },
             _ => Component { number: x.to_string(), quantity: 1.0 },
         })
         .collect()

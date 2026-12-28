@@ -866,7 +866,7 @@ fn positions_are_named_as_given_and_items_stay_on_the_page() {
     let err = run(&mut s, "add_wire", json!({ "page": "1", "points": [[10, 10], [900, 10]] })).unwrap_err();
     assert!(err.contains("900 / 10 mm"), "{err}");
     let err = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 1e308, "y": 100 })).unwrap_err();
-    assert!(err.contains("1e308") && !err.contains("inf"), "{err}");
+    assert!(err.contains("x: 1e+308 is too large"), "{err}");
     let coil = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100 })).unwrap();
     let ids = json!([coil["id"]]);
     let before = s.project().unwrap().clone();
@@ -2262,7 +2262,7 @@ fn shape_commands_refuse_invalid_input_without_a_change() {
         ("add_shape", add(json!({ "points": [] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40]] })), "Two points needed"),
         ("add_shape", add(json!({ "points": [[20, 40], [21, 41]] })), "no size"),
-        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "outside the page"),
+        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "too large"),
         ("add_shape", add(json!({ "points": [[20, 40], [500, 80]] })), "outside the page"),
         ("add_shape", add(json!({ "kind": "polyline", "points": [[20, 40], [20, 40]] })), "at least two points"),
         ("add_shape", add(json!({ "kind": "polygon", "points": [[20, 40], [40, 40]] })), "at least three points"),

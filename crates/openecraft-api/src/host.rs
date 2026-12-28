@@ -255,11 +255,11 @@ impl<'a> DynamicBatch<'a> {
         }
         if !ops.is_empty() {
             let own = std::mem::replace(&mut self.history.origin, self.origin);
-            let done = self.history.track_ops(self.prj, ops, name);
+            let done = self.history.track_told(self.prj, ops, name);
             self.history.origin = own;
-            if !done {
+            if let Err(e) = done {
                 *self.prj = before;
-                return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+                return Err(e);
             }
         }
         if self.history.state() != state {
@@ -1237,17 +1237,17 @@ impl Plugins {
         let undo: Vec<_> = ops.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
         let own = std::mem::replace(&mut history.origin, origin);
         history.operation = command.operation.as_ref().map(|o| openecraft_core::engine::Operation { kind: o.key.clone(), params: args.clone() });
-        let done = ops.is_empty() || history.track_ops(prj, ops, &command.name);
+        let done = if ops.is_empty() { Ok(()) } else { history.track_told(prj, ops, &command.name) };
         history.operation = None;
         history.origin = own;
-        // The ops do not fit the committed project (an edit still pending, which the front ends commit first): the
-        // command is taken back, so that no change is left without a step.
-        if !done {
+        // The ops do not fit the committed project (an edit still pending, which the front ends commit first) or bring a number
+        // no file can hold: the command is taken back, so that no change is left without a step.
+        if let Err(e) = done {
             match before {
                 Some(before) => *prj = before,
                 None => prj.apply_step(&undo).map_err(|e| e.to_string())?,
             }
-            return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+            return Err(e);
         }
         Ok((value, kept))
     }

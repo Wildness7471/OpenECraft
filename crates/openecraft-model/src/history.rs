@@ -176,6 +176,16 @@ impl History {
         self.try_track_ops(prj, ops, command).unwrap_or(false)
     }
 
+    /// [`History::track_ops`] for a change that has to be a step: why it is none, for the user. A number that is not finite is
+    /// named with its place.
+    pub fn track_told(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> Result<(), String> {
+        match self.try_track_ops(prj, ops, command) {
+            Ok(true) => Ok(()),
+            Err(crate::engine::EngineError::NotFinite(message)) => Err(message),
+            _ => Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string()),
+        }
+    }
+
     /// [`History::track_ops`] that tells a step that does not fit (its ops are stale for the committed
     /// project) from one that changes nothing (`Ok(false)`).
     pub fn try_track_ops(&mut self, prj: &Project, ops: Vec<Op>, command: &str) -> Result<bool, crate::engine::EngineError> {

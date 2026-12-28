@@ -152,3 +152,11 @@ fn a_line_member_makes_the_connections_of_its_cores_wires_of_the_harness() {
     assert!(run(&mut s, "set_harness_line", json!({ "harness": "-WH1", "line": "-W99" })).unwrap_err().contains("No cable -W99"));
     assert!(run(&mut s, "set_harness_line", json!({ "harness": "-WH9", "line": "-W1" })).unwrap_err().contains("-WH9"));
 }
+
+#[test]
+fn a_point_of_a_harness_is_finite() {
+    assert_eq!(parse_points("1,2; 3,4,5").unwrap(), [[1.0, 2.0, 0.0], [3.0, 4.0, 5.0]]);
+    for text in ["nan,2", "1,2,inf", "1,1e39"] {
+        assert!(parse_points(text).unwrap_err().contains("Not a point"), "{text}");
+    }
+}

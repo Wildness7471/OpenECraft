@@ -3843,6 +3843,29 @@ fn a_kill_after_an_operation_loses_nothing_on_reopening() {
     assert_eq!(s.prj.info.name, "Killed");
 }
 
+/// A refused step leaves no line in the journal: the folder opens after a kill with the steps around it, and they are undone.
+#[test]
+fn a_refused_number_is_not_in_the_journal_of_a_folder_opened_again() {
+    let (_dir, manifest) = project_folder("not-finite");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    let first = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "Before");
+    s.edit(openecraft_core::engine::Origin::Editor, "stretch", |p| p.cables[0].length = f32::INFINITY);
+    assert!(s.take_notes().iter().any(|n| n.contains("cables[0].length")));
+    rename_page(&mut s, 1, "After");
+    let shown = s.prj.to_json();
+    s.journal.as_mut().unwrap().flush().unwrap();
+    assert_eq!(journaled(&manifest), ["rename_page", "rename_page"]);
+    kill(s);
+    let mut s = open_folder_timed(&manifest);
+    assert!(s.replay_conflicts().is_empty() && s.prj.to_json() == shown);
+    s.undo();
+    s.undo();
+    assert!(s.refused.is_empty(), "{:?}", s.refused);
+    assert_eq!(s.prj.pages[0].name, first);
+}
+
 #[test]
 fn an_own_step_of_an_earlier_session_is_undone_after_reopening() {
     let (_dir, manifest) = project_folder("resume");
@@ -4877,7 +4900,7 @@ fn an_edit_whose_ops_do_not_fit_is_taken_back_and_told_and_undo_loses_nothing() 
     let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(f32::NAN, 7.0))).unwrap();
     s.apply_ops(vec![Op::Typed(op)]).unwrap();
     assert!(s.commit(true), "the refusal is shown");
-    let named = format!("on page {} a value that is not a number", s.prj.pages[page].full_name());
+    let named = format!("on page {} a value that is not a finite number", s.prj.pages[page].full_name());
     let notes = s.take_notes();
     assert!(notes.iter().any(|n| n.contains(&named) && n.contains(&other.to_string())), "the user is told which object it is: {notes:?}");
     assert!(!s.has_open_ops());
@@ -4940,7 +4963,7 @@ fn an_edit_taken_back_tells_of_no_device_kept_out_of_a_structure_box() {
     assert!(s.commit(true), "the refusal is shown");
     let notes = s.take_notes();
     assert_eq!(notes.len(), 1, "only the edit taken back, no device kept out by it: {notes:?}");
-    assert!(notes[0].contains("a value that is not a number"), "{notes:?}");
+    assert!(notes[0].contains("a value that is not a finite number"), "{notes:?}");
     assert!(!s.history.can_undo());
     assert_eq!(json(&s.prj), opened);
 }
@@ -6965,6 +6988,89 @@ fn report_blocks_are_generated_again_after_the_answer_of_an_event_handler_to_the
         assert!(regenerated(&s, &hash), "beside {beside}");
         assert_eq!(s.history.undo_steps(), steps + 2, "beside {beside}: the batch, and the answer with the pages");
     }
+}
+
+/// The text of a project, with the numbers that are not finite told apart and without the ids it keeps from new objects.
+fn whole(prj: &Project) -> String {
+    let text = format!("{prj:?}");
+    let (before, rest) = text.split_once("id_floor: ").unwrap();
+    before.to_string() + rest.split_once("symbol_cache: ").unwrap().1
+}
+
+/// While the mouse is down nothing is refused and nothing told; at its end the edit is taken back whole and told once, with
+/// its place, in the language shown, and the next edit is a step.
+#[test]
+fn a_drag_to_no_finite_place_is_taken_back_and_told_once() {
+    use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
+    use openecraft_i18n::{with_lang, Lang};
+    let mut s = Session::new(demo_project(), None);
+    s.commit(true);
+    let page = s.prj.pages.iter().position(|p| p.symbols.iter().any(|s| !s.tag.is_empty())).unwrap();
+    let (id, tag, name) = {
+        let pg = &s.prj.pages[page];
+        let symbol = pg.symbols.iter().find(|s| !s.tag.is_empty()).unwrap();
+        (symbol.id, symbol.tag.clone(), pg.full_name())
+    };
+    let (before, steps) = (whole(&s.prj), s.history.undo_steps());
+    let drag = |s: &mut Session, x: f32| {
+        let op = TypedOp::set(&s.prj, id, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(x, 7.0))).unwrap();
+        s.apply_ops(vec![Op::Typed(op)]).unwrap();
+    };
+    for (lang, text) in [(Lang::En, "not a finite number"), (Lang::De, "keine endliche Zahl"), (Lang::Fr, "pas un nombre fini"), (Lang::Es, "no es un número finito")] {
+        with_lang(lang, || {
+            for x in [5.0, f32::INFINITY, f32::INFINITY] {
+                drag(&mut s, x);
+                assert!(!s.commit(false) && s.take_notes().is_empty(), "nothing is told while the drag goes on");
+            }
+            assert!(s.commit(true));
+            let notes = s.take_notes();
+            assert!(notes.len() == 1 && [text, tag.as_str(), name.as_str()].iter().all(|t| notes[0].contains(t)), "{notes:?}");
+            assert!(!s.commit(true) && s.take_notes().is_empty(), "told once");
+        });
+        assert!(whole(&s.prj) == before && whole(s.history.committed()) == before);
+        assert_eq!(s.history.undo_steps(), steps);
+    }
+    drag(&mut s, 9.0);
+    assert!(s.commit(true) && s.take_notes().is_empty() && s.history.undo_steps() == steps + 1, "the work goes on");
+}
+
+/// What others changed in a shared project is taken as it is, else this program would hold another project than they do: only
+/// a new step made here is refused. Undo and redo of the steps before go on.
+#[test]
+fn a_number_that_is_not_finite_from_others_is_taken_and_can_be_repaired() {
+    let mut prj = demo_project();
+    let mut cable = prj.cables[0].clone();
+    cable.tag = "-W77".into();
+    prj.cables.push(cable);
+    let mut s = Session::new(prj, None);
+    s.commit(true);
+    s.prj.test_edit().cables[1].length = 12.0;
+    assert!(s.commit(true));
+    s.sync(|p| {
+        let mut p = p.clone();
+        p.cables[0].length = f32::INFINITY;
+        p
+    });
+    assert!(s.prj.cables[0].length.is_infinite() && s.history.committed().cables[0].length.is_infinite());
+    let shared = whole(&s.prj);
+    s.undo();
+    assert!(s.prj.cables[1].length != 12.0 && s.prj.cables[0].length.is_infinite());
+    s.redo();
+    assert!(whole(&s.prj) == shared);
+    // Another edit of the same list, and one that would bring a second such number.
+    s.prj.test_edit().cables[1].length = 13.0;
+    assert!(s.commit(true) && s.take_notes().is_empty());
+    s.prj.test_edit().cables[1].length = f32::INFINITY;
+    s.commit(true);
+    assert!(s.take_notes().iter().any(|n| n.contains("cables[1].length")));
+    assert_eq!(s.prj.cables[1].length, 13.0);
+    // Repaired, taken back and made again.
+    s.prj.test_edit().cables[0].length = 4.0;
+    assert!(s.commit(true) && s.take_notes().is_empty());
+    s.undo();
+    assert!(s.prj.cables[0].length.is_infinite(), "undo gives back what was there");
+    s.redo();
+    assert_eq!(s.prj.cables[0].length, 4.0);
 }
 
 /// An edit whose op finds another value in the committed project (a write past the operations) cannot be a step: it is taken

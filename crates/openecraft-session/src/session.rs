@@ -2620,12 +2620,12 @@ impl Session {
         self.history.set_known(named.is_some());
         let changed = match self.history.try_track_ops(&self.prj, ops, command) {
             Ok(changed) => changed,
-            // The ops do not fit the committed project or bring a value that is not a number (named in the message): an edit
+            // The ops do not fit the committed project or bring a number that is not finite (named in the message): an edit
             // kept without a step would be lost by the next undo and never saved, so it is taken back.
             Err(e) => {
                 self.drop_open();
                 return Err(match e {
-                    openecraft_core::engine::EngineError::NoNumber(message) => message,
+                    openecraft_core::engine::EngineError::NotFinite(message) => message,
                     _ => openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string(),
                 });
             }
