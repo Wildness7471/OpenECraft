@@ -3051,7 +3051,7 @@ pub struct CrossRefs {
     #[serde(skip_serializing_if = "is_zero")]
     pub interruptions: InterruptionMode,
     /// Text of the cross references of interruption points, with placeholders
-    /// (`{ref}`, `{device}:{pin}`, see [`crate::references::interruption_text`]);
+    /// (`{ref}`, `{device}:{pin}`, see [`crate::references::interruption_texts`]);
     /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
     #[serde(skip_serializing_if = "is_default_interruption_text")]
     pub interruption_text: String,
