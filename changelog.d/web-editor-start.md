@@ -1,0 +1,1 @@
+- **The web editor starts again:** in 0.1.8 it stayed at the loading screen, as it called a function of the system that browsers do not have. The web files of 0.1.8 were replaced on 2026-12-29.
