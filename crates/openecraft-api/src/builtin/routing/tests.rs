@@ -421,6 +421,16 @@ fn a_route_is_laid_in_one_step_and_tells_how_it_came_out() {
     // What it answers with can be given back.
     let again = run(&mut s, "lay_route", json!({ "key": l, "points": out["control_points"] })).unwrap();
     assert_eq!((&again["control_points"], &again["route"]["length_mm"]), (&out["control_points"], &route["length_mm"]));
+    // Between its points and on from the last one by the automatic routing, as in the editor; slanted goes before that.
+    let points = json!([{ "x": 300, "y": 460, "auto": true }, { "x": 300, "y": 560, "auto": true, "slant": true }]);
+    let auto = run(&mut s, "lay_route", json!({ "key": l, "points": points, "auto_end": true })).unwrap();
+    assert_eq!((&auto["control_points"][0]["auto"], &auto["control_points"][1]["auto"]), (&json!(true), &Value::Null));
+    let laid = |s: &Session| s.project().unwrap().layout.control(l).unwrap();
+    assert!(laid(&s).auto_end && laid(&s).points[0].auto && !laid(&s).points[1].auto);
+    let again = run(&mut s, "lay_route", json!({ "key": l, "points": auto["control_points"], "auto_end": true })).unwrap();
+    assert_eq!(again["control_points"], auto["control_points"]);
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    assert!(rules["rules"].as_array().unwrap().iter().any(|r| r["route"] == json!(l) && r["auto_end"] == json!(true)), "{rules}");
     let exact = run(&mut s, "lay_route", json!({ "key": l, "points": [{ "x": 300.5, "y": 460 }], "exact": true })).unwrap();
     assert_eq!(exact["control_points"][0]["at"], json!([300.5, 460.0, 0.0]));
     let by_hand = run(&mut s, "list_routing", json!({ "by_hand": true })).unwrap();

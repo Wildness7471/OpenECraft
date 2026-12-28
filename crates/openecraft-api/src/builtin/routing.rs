@@ -270,9 +270,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Lays a wire, cable or tube by hand in one step: through the points given in their order, with two bends at most from one to the next, and others beside it that follow it. Replaces the control points it had. The answer shows the way that came out and the points and stretches that could not be laid like that"),
         params: &[
             param("key", Kind::Str, ROUTE_KEY),
-            param("points", Kind::List, tr_const!("The points from the first end of the route on: [{\"face\": \"plate\", \"x\": 300, \"y\": 460}, {\"duct\": 12, \"side\": 1, \"x\": 120}, …] with enclosure, x, y, z, face, duct, side and slant as in add_control_point; without face, duct and z on the mounting plate, without y in the slot of a duct at the height of the nearer end of the route")),
+            param("points", Kind::List, tr_const!("The points from the first end of the route on: [{\"face\": \"plate\", \"x\": 300, \"y\": 460}, {\"duct\": 12, \"side\": 1, \"x\": 120}, …] with enclosure, x, y, z, face, duct, side and slant as in add_control_point, and auto (true: the automatic routing lays the stretch to the point); without face, duct and z on the mounting plate, without y in the slot of a duct at the height of the nearer end of the route")),
             optional("enclosure", Kind::Str, tr_const!("Enclosure of the points that name none (if missing the first one the route runs through)")),
             optional("slant_end", Kind::Bool, tr_const!("The stretch from the last point to the end runs straight at any angle")),
+            optional("auto_end", Kind::Bool, tr_const!("The automatic routing lays the stretch from the last point to the end, through the cable ducts where it takes them")),
             optional("exact", Kind::Bool, tr_const!("Leave the points where they are given instead of putting them on the control point grid")),
             optional("followers", Kind::List, tr_const!("Keys of the routes laid beside it, which go along with it from now on")),
         ],
@@ -860,6 +861,9 @@ fn rule_json(prj: &Project, n: usize, r: &RouteRule) -> Value {
     if r.slant_end {
         v["slant_end"] = json!(true);
     }
+    if r.auto_end {
+        v["auto_end"] = json!(true);
+    }
     let (key, value) = match &r.applies_to {
         RuleTarget::Route(key) => (if r.lays() { "route" } else { "wire" }, key.as_str()),
         RuleTarget::Potential(p) => ("potential", p.as_str()),
@@ -1144,6 +1148,9 @@ fn point_json(prj: &Project, p: &ControlPoint) -> Value {
     if p.slant {
         v["slant"] = json!(true);
     }
+    if p.auto {
+        v["auto"] = json!(true);
+    }
     if let Some(j) = p.joint {
         v["follows"] = json!(match j {
             Joint::From => "from",
@@ -1300,10 +1307,10 @@ fn show_route(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 /// The fields of a point of `lay_route`.
-const POINT_FIELDS: [&str; 11] = ["enclosure", "x", "y", "z", "at", "face", "duct", "side", "slant", "in_enclosure", "follows"];
+const POINT_FIELDS: [&str; 12] = ["enclosure", "x", "y", "z", "at", "face", "duct", "side", "slant", "auto", "in_enclosure", "follows"];
 
 /// The types of those a caller gives.
-const POINT_TYPES: [Param; 9] = [
+const POINT_TYPES: [Param; 10] = [
     optional("enclosure", Kind::Str, ""),
     optional("x", Kind::Num, ""),
     optional("y", Kind::Num, ""),
@@ -1313,6 +1320,7 @@ const POINT_TYPES: [Param; 9] = [
     optional("duct", Kind::Int, ""),
     optional("side", Kind::Int, ""),
     optional("slant", Kind::Bool, ""),
+    optional("auto", Kind::Bool, ""),
 ];
 
 /// The coordinate `name` of a point, 0 where it is left out.
@@ -1371,9 +1379,10 @@ fn point_of(prj: &Project, v: &Value, home: &str, ends: &[[f32; 3]], exact: bool
         Some(point) => point,
         None => {
             let at = [coordinate(&args, "x")?, coordinate(&args, "y")?, coordinate(&args, "z")?];
-            ControlPoint { enclosure: e.id, at, on: None, slant: args.flag("slant"), joint: None }
+            ControlPoint { enclosure: e.id, at, on: None, slant: args.flag("slant"), ..Default::default() }
         }
     };
+    let point = ControlPoint { auto: args.flag("auto") && !point.slant, ..point };
     if exact {
         return Ok(point);
     }
@@ -1412,6 +1421,9 @@ fn lay_route(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let ends = ways_out(prj, an, it);
         let laid = points.iter().enumerate().map(|(n, v)| point_of(prj, v, home, &ends, a.flag("exact")).map_err(|e| tr_fmt!("Point {}: {}", n + 1, e))).collect::<Result<Vec<_>, _>>()?;
         routing3d::manual::lay(prj, &an.routing, key, laid, a.flag("slant_end"))?;
+        if a.flag("auto_end") && !a.flag("slant_end") {
+            prj.edit_control(key, |c| c.auto_end = true);
+        }
         let beside = followers.iter().map(|f| key_of(an, f.as_str().unwrap_or_default())).collect::<Result<Vec<_>, _>>()?;
         for f in &beside {
             routing3d::manual::follow(prj, &an.routing, &an.wiring, f, key)?;
@@ -1466,11 +1478,11 @@ fn control_on(prj: &Project, a: &Args) -> Result<Option<ControlPoint>, String> {
                 return Ok(Some(ControlPoint { slant: a.flag("slant"), ..routing3d::manual::in_door_duct(e, duct, side, x) }));
             }
             let along = routing3d::manual::slot_near(length, x);
-            return Ok(Some(ControlPoint { enclosure: e.id, at: [along, y, 0.0], on: Some(Surface::Duct(duct.id, side)), slant: a.flag("slant"), joint: None }));
+            return Ok(Some(ControlPoint { enclosure: e.id, at: [along, y, 0.0], on: Some(Surface::Duct(duct.id, side)), slant: a.flag("slant"), ..Default::default() }));
         }
         (None, None) => return Ok(None),
     };
-    Ok(Some(ControlPoint { enclosure: e.id, at: [x, y, z], on: Some(on), slant: a.flag("slant"), joint: None }))
+    Ok(Some(ControlPoint { enclosure: e.id, at: [x, y, z], on: Some(on), slant: a.flag("slant"), ..Default::default() }))
 }
 
 /// The number (from 1) of `index`.
