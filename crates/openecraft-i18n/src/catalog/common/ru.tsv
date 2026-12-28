@@ -601,6 +601,7 @@ Page templates	Шаблоны листов
 Page to put it under	Страница, под которую его поместить
 Page type	Тип листа
 Page {}	Страница {}
+Page {} is generated and cannot be edited	Лист {} создаётся автоматически и не может быть изменён
 Page {} of {}	Страница {} из {}
 Page {}: {}	Лист {}: {}
 Pages	Листы

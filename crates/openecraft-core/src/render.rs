@@ -232,7 +232,7 @@ fn draw_page_texts(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
         crate::review::draw(d, prj, page_i, opts.review_selected);
     }
     if opts.screen && opts.macro_boxes {
-        for b in &page.macro_boxes {
+        for b in page.macro_boxes.iter().filter(|b| b.made_by.is_none()) {
             if let Some(r) = crate::macro_boxes::bounds(prj, page_i, b) {
                 let (a, c) = (p(r.min.x - 2.0, r.min.y - 4.5), p(r.max.x + 2.0, r.max.y + 2.0));
                 d.poly(&[a, p(c.x, a.y), c, p(a.x, c.y)], true, 0.2, Ink::Ghost, false);

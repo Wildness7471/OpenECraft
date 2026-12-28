@@ -2495,7 +2495,7 @@ Replace with	Zastąp przez
 Replace {}	Zastąp {}
 Replace {} symbols	Zastąp symbole: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Zastąpiono wersją z serwera projektów: {}. Twoja wersja jest przechowywana w panelu Serwer projektów.
-Replaced when the configurator generates again; switch off to keep the page	Zastępowana przy ponownym generowaniu przez konfigurator; wyłącz, aby zachować stronę
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Zastępowana przy ponownym generowaniu przez konfigurator, gdy jej reguła daje coś innego; wyłącz, aby zachować stronę
 Replaced while you held no lock	Zastąpiono, gdy nie miałeś blokady
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Zamienia w tekstach swobodnych, tekstach funkcji, opisach stron, urządzeń i kabli; wydane strony pozostają bez zmian
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Zastępuje artykuły GEN.* w bazie danych aktualnym katalogiem przykładowym (łącznie z modelami)
@@ -2616,7 +2616,7 @@ Rule libraries	Biblioteki reguł
 Rule set {}	Zestaw reguł {}
 Rule sets and verification	Zestawy reguł i weryfikacja
 Rules	Reguły
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Reguły wstawiają makra stron, gdy ich warunek jest spełniony. Generowanie zastępuje wcześniej wygenerowane strony; wartości opcji wypełniają symbole zastępcze {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Reguły wstawiają makra stron, gdy ich warunek jest spełniony. Generowanie zastępuje wygenerowane strony, których reguła daje teraz coś innego; wartości opcji wypełniają symbole zastępcze {OPTION}.
 Run	Uruchom
 Run every change of the assistant without asking	Wykonuj każdą zmianę asystenta bez pytania
 Run the simulation first	Najpierw uruchom symulację
@@ -3884,7 +3884,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	Znaleziono: {}
 {} from {} to {} o'clock: {} lx	{} od {} do {}: {} lx
 {} function texts copied	Skopiowano teksty funkcji: {}
-{} generated pages in the project (changes on them are replaced)	Wygenerowane strony w projekcie: {} (zmiany na nich zostaną zastąpione)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Wygenerowane strony w projekcie: {} (strona, której reguła daje teraz coś innego, zostanie zastąpiona wraz ze zmianami na niej)
 {} grants on the project	Przydziały dla projektu: {}
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h nasłonecznienia, {} kWh/m² w roku na gruncie

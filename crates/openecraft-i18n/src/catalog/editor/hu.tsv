@@ -2499,7 +2499,7 @@ Replace with	Csere erre
 Replace {}	{} cseréje
 Replace {} symbols	{} szimbólum cseréje
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Lecserélve a projektszerveren lévő változatra: {}. Az Ön változata megmarad a Projektszerver panelen.
-Replaced when the configurator generates again; switch off to keep the page	A konfigurátor következő generálásakor lecserélődik; kapcsolja ki az oldal megtartásához
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	A konfigurátor következő generálásakor lecserélődik, ha a szabálya mást ad; kapcsolja ki az oldal megtartásához
 Replaced while you held no lock	Lecserélve, amikor nem volt zárolása
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Csere a szabad szövegekben, funkciószövegekben, valamint az oldal-, készülék- és kábelleírásokban; a kiadott oldalak változatlanok maradnak
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Lecseréli az adatbázis GEN.* alkatrészeit az aktuális példakatalógusra (a modellekkel együtt)
@@ -2620,7 +2620,7 @@ Rule libraries	Szabálykönyvtárak
 Rule set {}	{} szabálykészlet
 Rule sets and verification	Szabálykészletek és ellenőrzés
 Rules	Szabályok
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	A szabályok oldalmakrókat szúrnak be, ha a feltételük teljesül. A generálás lecseréli a korábban generált oldalakat; az opcióértékek kitöltik az {OPTION} helyőrzőket.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	A szabályok oldalmakrókat szúrnak be, ha a feltételük teljesül. A generálás lecseréli azokat a generált oldalakat, amelyek szabálya most mást ad; az opcióértékek kitöltik az {OPTION} helyőrzőket.
 Run	Futtatás
 Run every change of the assistant without asking	Az asszisztens minden módosításának végrehajtása kérdés nélkül
 Run the simulation first	Előbb indítsa el a szimulációt
@@ -3885,7 +3885,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} találat
 {} from {} to {} o'clock: {} lx	{} {}–{} óra között: {} lx
 {} function texts copied	{} funkciószöveg másolva
-{} generated pages in the project (changes on them are replaced)	{} generált oldal a projektben (a rajtuk végzett módosítások lecserélődnek)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} generált oldal a projektben (az az oldal, amelynek szabálya most mást ad, a rajta végzett módosításokkal együtt lecserélődik)
 {} grants on the project	{} hozzárendelés a projekten
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h napsütés, {} kWh/m² évente a talajon

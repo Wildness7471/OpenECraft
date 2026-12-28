@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	M
 Further parameters of the export as name=value, separated by commas	Yderligere parametre for eksporten som navn=værdi, adskilt af kommaer
 GSDML or ESI file	GSDML- eller ESI-fil
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genererer en diagramside pr. planlagt enhed, der har en sidemakro og endnu ikke er i diagrammet
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genererer siderne for de konfiguratorregler, hvis betingelse er opfyldt: en genereret side, hvis regel stadig giver det samme, forbliver uændret, de andre erstattes eller fjernes
 Git revision of the other side (default: the upstream branch of the current one)	Git-revision for den anden side (standard: upstream-grenen for den aktuelle)
 Give a device tag	Angiv en enhedsmærkning
 Give either template or path	Angiv enten template eller path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Erstat filen på path, hvis den findes
 Replace the project parts by their newer server versions	Erstat projektartiklerne med deres nyere serverversioner
 Replacement text	Erstatningstekst
 Replaces the content of the macro boxes whose macro changed in a macro library file	Erstatter indholdet af de makrobokse, hvis makro er ændret i en makrobiblioteksfil
-Replaces the pages generated before by the page macros of the rules whose condition holds	Erstatter de tidligere genererede sider med sidemakroerne fra de regler, hvis betingelse er opfyldt
 Return all part data instead of a summary	Returner alle artikeldata i stedet for et resumé
 Revision of the change; returns the part as it was	Ændringens revision; returnerer artiklen, som den var
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Rettigheder adskilt af kommaer: read, edit_parts, delete_parts, edit_catalogs, administer

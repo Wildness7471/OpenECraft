@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	C
 Further parameters of the export as name=value, separated by commas	Altri parametri dell'esportazione come nome=valore, separati da virgole
 GSDML or ESI file	File GSDML o ESI
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genera una pagina di schema per ogni dispositivo pianificato che ha una macro di pagina e non è ancora nello schema
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genera le pagine delle regole del configuratore la cui condizione è soddisfatta: una pagina generata la cui regola dà ancora lo stesso risultato resta com'è, le altre vengono sostituite o rimosse
 Git revision of the other side (default: the upstream branch of the current one)	Revisione git dell'altro lato (predefinita: il ramo upstream di quello attuale)
 Give a device tag	Indicare una sigla di dispositivo
 Give either template or path	Indica template oppure path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Sostituire il file in path se esiste
 Replace the project parts by their newer server versions	Sostituisci gli articoli del progetto con le loro versioni più recenti del server
 Replacement text	Testo sostitutivo
 Replaces the content of the macro boxes whose macro changed in a macro library file	Sostituisce il contenuto dei riquadri macro la cui macro è cambiata in un file di libreria delle macro
-Replaces the pages generated before by the page macros of the rules whose condition holds	Sostituisce le pagine generate in precedenza con le macro di pagina delle regole la cui condizione è soddisfatta
 Return all part data instead of a summary	Restituisci tutti i dati dell'articolo invece di un riepilogo
 Revision of the change; returns the part as it was	Revisione della modifica; restituisce l'articolo com'era
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Diritti separati da virgole: read, edit_parts, delete_parts, edit_catalogs, administer

@@ -157,9 +157,16 @@ card stay symbols, which find their card when they are placed.
 **Configurator** (*Project data › Configurator…*): options with their choices (e.g.
 `STARTER` = DOL / SD) and rules that insert a page macro in a variant with
 placeholder values (`NAME=Pump; POWER={POWER}`) when their condition holds
-(`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Generate pages* replaces the pages generated
-before (marked in the page properties, switch off to keep one); option values fill
-`{OPTION}` placeholders; problems (unknown macro, variant or option) stop it.
+(`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Generate pages* keeps a generated page,
+with what was changed on it, while its rule gives the same macro, variant and values and the
+macro is the same in the library; it replaces the others and removes those no rule asks for
+(generated pages are marked in the page properties, switch off to keep one); option values
+fill `{OPTION}` placeholders; problems (unknown macro, variant or option) stop it.
+
+Every rule has a key (`get_configuration`) that stays when other rules are added or removed.
+A generated page and its items name their rule: the command `made_by` gives the rule of a
+page (`page`), an item (`id`) or a device (`device`), or everything a rule generated
+(`rule`). A copy of such a page is a page of your own.
 
 ## Editing in tables
 

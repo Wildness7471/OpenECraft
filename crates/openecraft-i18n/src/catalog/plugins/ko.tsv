@@ -995,7 +995,6 @@ Page template (list_page_templates) instead of kind	kind 대신 페이지 템플
 Page to move it to (default: its page)	이동할 대상 페이지(기본값: 심볼이 있는 페이지)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	페이지 {0}은(는) 페이지 유형 {1}을(를) 가질 수 없습니다: 그 종류의 유형({2})을 기반으로 하지 않습니다
 Page {} holds functions, which a graphic page type does not take: {}	페이지 {}에 그래픽 페이지 유형이 받지 않는 기능이 있습니다: {}
-Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	접미사(3.a)가 있는 페이지는 이전 페이지의 하위 페이지로 유지(기본값 true)
 Panel layout checks	패널 레이아웃 검사
 Panel manufacturing	패널 제조

@@ -2507,7 +2507,7 @@ Replace with	Şununla değiştir
 Replace {}	{} öğesini değiştir
 Replace {} symbols	{} sembolü değiştir
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Proje sunucusundaki sürümle değiştirildi: {}. Sizin sürümünüz Proje sunucusu bölmesinde saklanır.
-Replaced when the configurator generates again; switch off to keep the page	Yapılandırıcı yeniden oluşturduğunda değiştirilir; sayfayı korumak için kapatın
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Yapılandırıcı yeniden oluşturduğunda kuralı başka bir sonuç verirse değiştirilir; sayfayı korumak için kapatın
 Replaced while you held no lock	Kilidiniz yokken değiştirildi
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Serbest metinlerde, fonksiyon metinlerinde, sayfa, cihaz ve kablo açıklamalarında değiştirir; yayımlanmış sayfalar olduğu gibi kalır
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Veritabanındaki GEN.* parçalarını geçerli örnek katalogla değiştirir (modeller dahil)
@@ -2629,7 +2629,7 @@ Rule libraries	Kural kütüphaneleri
 Rule set {}	Kural seti {}
 Rule sets and verification	Kural setleri ve doğrulama
 Rules	Kurallar
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Kurallar, koşulları sağlandığında sayfa makroları ekler. Oluşturma, daha önce oluşturulan sayfaları değiştirir; seçenek değerleri {OPTION} yer tutucularını doldurur.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Kurallar, koşulları sağlandığında sayfa makroları ekler. Oluşturma, kuralı artık başka bir sonuç veren oluşturulmuş sayfaları değiştirir; seçenek değerleri {OPTION} yer tutucularını doldurur.
 Run	Çalıştır
 Run every change of the assistant without asking	Asistanın her değişikliğini sormadan uygula
 Run the simulation first	Önce simülasyonu başlatın
@@ -3897,7 +3897,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} bulundu
 {} from {} to {} o'clock: {} lx	{} {} ile {} arası: {} lx
 {} function texts copied	{} fonksiyon metni kopyalandı
-{} generated pages in the project (changes on them are replaced)	Projede {} oluşturulmuş sayfa (bunlardaki değişikliklerin üzerine yazılır)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Projede {} oluşturulmuş sayfa (kuralı artık başka bir sonuç veren sayfa, üzerindeki değişikliklerle birlikte değiştirilir)
 {} grants on the project	Projede {} yetki ataması
 {} h	{} sa
 {} h of sunshine, {} kWh/m² a year on the ground	{} sa güneşlenme, zeminde yılda {} kWh/m²

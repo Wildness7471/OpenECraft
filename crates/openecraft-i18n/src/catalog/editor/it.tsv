@@ -2494,7 +2494,7 @@ Replace with	Sostituisci con
 Replace {}	Sostituisci {}
 Replace {} symbols	Sostituisci {} simboli
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Sostituito dalla versione sul server di progetto: {}. La tua versione resta nel pannello Server di progetto.
-Replaced when the configurator generates again; switch off to keep the page	Viene sostituita quando il configuratore genera di nuovo; disattiva per mantenere la pagina
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Viene sostituita quando il configuratore genera di nuovo e la sua regola dà un altro risultato; disattiva per mantenere la pagina
 Replaced while you held no lock	Sostituito mentre non avevi alcun blocco
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Sostituisce in testi liberi, testi di funzione, descrizioni di pagine, dispositivi e cavi; le pagine rilasciate restano invariate
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Sostituisce gli articoli GEN.* nel database con il catalogo di esempio attuale (modelli inclusi)
@@ -2615,7 +2615,7 @@ Rule libraries	Librerie di regole
 Rule set {}	Set di regole {}
 Rule sets and verification	Set di regole e verifica
 Rules	Regole
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Le regole inseriscono macro di pagina quando la loro condizione è soddisfatta. La generazione sostituisce le pagine generate in precedenza; i valori delle opzioni compilano i segnaposto {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Le regole inseriscono macro di pagina quando la loro condizione è soddisfatta. La generazione sostituisce le pagine generate la cui regola ora dà un altro risultato; i valori delle opzioni compilano i segnaposto {OPTION}.
 Run	Esegui
 Run every change of the assistant without asking	Esegui ogni modifica dell'assistente senza chiedere
 Run the simulation first	Avvia prima la simulazione
@@ -3879,7 +3879,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} trovati
 {} from {} to {} o'clock: {} lx	{} dalle {} alle {}: {} lx
 {} function texts copied	{} testi di funzione copiati
-{} generated pages in the project (changes on them are replaced)	{} pagine generate nel progetto (le modifiche su di esse vengono sostituite)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} pagine generate nel progetto (una pagina la cui regola ora dà un altro risultato viene sostituita, con le modifiche su di essa)
 {} grants on the project	{} assegnazioni sul progetto
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h di insolazione, {} kWh/m² all'anno al suolo

@@ -603,6 +603,7 @@ Page templates	Oldalsablonok
 Page to put it under	Az oldal, amely alá kerül
 Page type	Oldaltípus
 Page {}	Oldal {}
+Page {} is generated and cannot be edited	A(z) {} oldal generált, nem szerkeszthető
 Page {} of {}	{}. oldal (összesen: {})
 Page {}: {}	{} oldal: {}
 Pages	Oldalak

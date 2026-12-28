@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	F
 Further parameters of the export as name=value, separated by commas	Alți parametri ai exportului ca nume=valoare, separați prin virgule
 GSDML or ESI file	Fișier GSDML sau ESI
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Generează o pagină de schemă pentru fiecare dispozitiv planificat care are un macro de pagină și nu este încă în schemă
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Generează paginile regulilor configuratorului a căror condiție este îndeplinită: o pagină generată a cărei regulă dă în continuare același rezultat rămâne neschimbată, celelalte sunt înlocuite sau eliminate
 Git revision of the other side (default: the upstream branch of the current one)	Revizia git a celeilalte părți (implicit: ramura upstream a celei curente)
 Give a device tag	Indicați un identificator de dispozitiv
 Give either template or path	Indicați fie template, fie path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Înlocuiește fișierul din path dacă exi
 Replace the project parts by their newer server versions	Înlocuirea articolelor proiectului cu versiunile lor mai noi de pe server
 Replacement text	Text de înlocuire
 Replaces the content of the macro boxes whose macro changed in a macro library file	Înlocuiește conținutul casetelor macro al căror macro s-a modificat într-un fișier de bibliotecă de macro-uri
-Replaces the pages generated before by the page macros of the rules whose condition holds	Înlocuiește paginile generate anterior cu macro-urile de pagină ale regulilor a căror condiție este îndeplinită
 Return all part data instead of a summary	Returnează toate datele articolului în locul unui rezumat
 Revision of the change; returns the part as it was	Revizia modificării; returnează articolul așa cum era atunci
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Drepturi separate prin virgule: read, edit_parts, delete_parts, edit_catalogs, administer

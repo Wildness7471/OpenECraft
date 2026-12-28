@@ -601,6 +601,7 @@ Page templates	Paginasjablonen
 Page to put it under	Pagina waaronder hij wordt geplaatst
 Page type	Paginatype
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
 Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's

@@ -104,6 +104,7 @@ Folder with project files (instead of a database; default: the current folder)	P
 Further parameters of the export as name=value, separated by commas	Dışa aktarımın ek parametreleri ad=değer biçiminde, virgülle ayrılmış
 GSDML or ESI file	GSDML veya ESI dosyası
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Sayfa makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası oluşturur
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Koşulu sağlanan yapılandırıcı kurallarının sayfalarını oluşturur: kuralı hâlâ aynı sonucu veren oluşturulmuş sayfa olduğu gibi kalır, diğerleri değiştirilir veya kaldırılır
 Git revision of the other side (default: the upstream branch of the current one)	Diğer tarafın git revizyonu (varsayılan: geçerli dalın upstream dalı)
 Give a device tag	Bir cihaz etiketi belirtin
 Give either template or path	template veya path parametrelerinden birini verin
@@ -253,7 +254,6 @@ Replace the file at path if it exists	path konumundaki dosya varsa değiştir
 Replace the project parts by their newer server versions	Proje parçalarını daha yeni sunucu sürümleriyle değiştir
 Replacement text	Yeni metin
 Replaces the content of the macro boxes whose macro changed in a macro library file	Makrosu bir makro kütüphanesi dosyasında değişen makro kutularının içeriğini değiştirir
-Replaces the pages generated before by the page macros of the rules whose condition holds	Daha önce oluşturulan sayfaları, koşulu sağlanan kuralların sayfa makrolarıyla değiştirir
 Return all part data instead of a summary	Özet yerine tüm parça verilerini döndür
 Revision of the change; returns the part as it was	Değişikliğin revizyonu; parçayı o andaki haliyle döndürür
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Virgülle ayrılmış haklar: read, edit_parts, delete_parts, edit_catalogs, administer

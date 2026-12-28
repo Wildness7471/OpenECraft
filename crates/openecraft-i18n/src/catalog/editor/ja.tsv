@@ -2415,7 +2415,7 @@ Replace text	テキストを置換
 Replace with	置換後の文字列
 Replace {}	{} を置換
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	プロジェクトサーバーの版に置き換えられました: {}。あなたの版はプロジェクトサーバーのペインに保管されています。
-Replaced when the configurator generates again; switch off to keep the page	コンフィギュレーターで再生成すると置き換えられます。ページを保持するにはオフにしてください
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	コンフィギュレーターで再生成したときにルールの結果が変わっていると置き換えられます。ページを保持するにはオフにしてください
 Replaced while you held no lock	ロックを持っていない間に置き換えられました
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	フリーテキスト、機能テキスト、ページ・デバイス・ケーブルの説明を置換します。リリース済みのページは変更されません
 Replaces the GEN.* parts in the database with the current example catalog (including models)	データベース内の GEN.* 部品を現在のサンプルカタログで置換します (モデルを含む)
@@ -2533,7 +2533,7 @@ Rule libraries	ルールライブラリ
 Rule set {}	ルールセット {}
 Rule sets and verification	ルールセットと検証
 Rules	ルール
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	ルールは条件が満たされたときにページマクロを挿入します。生成すると以前に生成されたページが置き換えられます。オプションの値は {OPTION} プレースホルダーに入ります。
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	ルールは条件が満たされたときにページマクロを挿入します。生成すると、ルールの結果が変わった生成ページが置き換えられます。オプションの値は {OPTION} プレースホルダーに入ります。
 Run	実行
 Run every change of the assistant without asking	アシスタントのすべての変更を確認なしで実行
 Run the simulation first	先にシミュレーションを開始してください
@@ -3755,7 +3755,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} 件見つかりました
 {} from {} to {} o'clock: {} lx	{} {} ～ {} 時: {} lx
 {} function texts copied	機能テキストを {} 件コピーしました
-{} generated pages in the project (changes on them are replaced)	プロジェクト内の生成されたページ {} 件 (ページ上の変更は置き換えられます)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	プロジェクト内の生成されたページ {} 件 (ルールの結果が変わったページは、ページ上の変更も含めて置き換えられます)
 {} grants on the project	プロジェクトに対する付与 {} 件
 {} h	{} 時間
 {} h of sunshine, {} kWh/m² a year on the ground	日照 {} 時間、地面で年間 {} kWh/m²

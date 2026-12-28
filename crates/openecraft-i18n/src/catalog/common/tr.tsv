@@ -601,6 +601,7 @@ Page templates	Sayfa şablonları
 Page to put it under	Altına konulacak sayfa
 Page type	Sayfa tipi
 Page {}	Sayfa {}
+Page {} is generated and cannot be edited	Sayfa {} otomatik oluşturulur ve düzenlenemez
 Page {} of {}	Sayfa {} / {}
 Page {}: {}	Sayfa {}: {}
 Pages	Sayfalar

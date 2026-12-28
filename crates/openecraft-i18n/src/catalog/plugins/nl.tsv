@@ -1012,7 +1012,6 @@ Page template (list_page_templates) instead of kind	Paginasjabloon (list_page_te
 Page to move it to (default: its page)	Pagina waarnaar het wordt verplaatst (standaard: zijn eigen pagina)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Pagina {} kan het paginatype {} niet aannemen: het is niet gebaseerd op het type van haar soort ({})
 Page {} holds functions, which a graphic page type does not take: {}	Pagina {} bevat functies, die een grafisch paginatype niet aanneemt: {}
-Page {} is generated and cannot be edited	Pagina {} wordt gegenereerd en kan niet worden bewerkt
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Pagina's met een achtervoegsel (3.a) blijven subpagina's van de vorige pagina (standaard true)
 Panel layout checks	Controles van de kastlay-out
 Panel manufacturing	Kastbouw

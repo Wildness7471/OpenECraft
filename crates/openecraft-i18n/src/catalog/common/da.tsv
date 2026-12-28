@@ -601,6 +601,7 @@ Page templates	Sideskabeloner
 Page to put it under	Side, den lægges under
 Page type	Sidetype
 Page {}	Side {}
+Page {} is generated and cannot be edited	Side {} genereres og kan ikke redigeres
 Page {} of {}	Side {} af {}
 Page {}: {}	Side {}: {}
 Pages	Sider

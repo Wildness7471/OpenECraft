@@ -117,6 +117,7 @@ Function kind for parts and function templates, e.g. Coil, No or Motor3 (default
 Further parameters of the export as name=value, separated by commas	Viennin muut parametrit muodossa nimi=arvo pilkuilla erotettuina
 GSDML or ESI file	GSDML- tai ESI-tiedosto
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Luo piirikaaviosivun jokaiselle suunnitellulle laitteelle, jolla on sivumakro ja joka ei vielä ole piirikaaviossa
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Luo niiden konfiguraattorin sääntöjen sivut, joiden ehto täyttyy: luotu sivu, jonka sääntö tuottaa yhä saman, pysyy ennallaan, muut korvataan tai poistetaan
 Git revision of the other side (default: the upstream branch of the current one)	Toisen puolen git-revisio (oletus: nykyisen haaran upstream-haara)
 Give a device tag	Anna laitetunnus
 Give either path or project	Anna joko path tai project
@@ -303,7 +304,6 @@ Replace the project parts by their newer server versions	Korvaa projektin osat n
 Replacement text	Korvaava teksti
 Replaces the content of the macro boxes whose macro changed in a macro library file	Korvaa niiden makrolaatikoiden sisällön, joiden makro on muuttunut makrokirjastotiedostossa
 Replaces the open project with the project the design specification of a file yields (JSON, CSV or an Excel workbook, as generate_from_specification); one step to undo	Korvaa avoimen projektin tiedoston suunnittelumäärittelyn tuottamalla projektilla (JSON, CSV tai Excel-työkirja, kuten generate_from_specification); kumottavissa yhdellä askeleella
-Replaces the pages generated before by the page macros of the rules whose condition holds	Korvaa aiemmin luodut sivut niiden sääntöjen sivumakroilla, joiden ehto täyttyy
 Return all part data instead of a summary	Palauta kaikki osan tiedot yhteenvedon sijaan
 Revision of the change; returns the part as it was	Muutoksen revisio; palauttaa osan sellaisena kuin se oli
 Rewrites every file of a project folder in the current layout after keeping a copy of the folder beside it, removes the files of pages and records the project no longer has, and checks the project data	Kirjoittaa projektikansion jokaisen tiedoston uudelleen nykyisessä rakenteessa säilyttäen kansiosta kopion sen vieressä, poistaa sellaisten sivujen ja tietueiden tiedostot, joita projektissa ei enää ole, ja tarkistaa projektin tiedot

@@ -592,6 +592,7 @@ Page templates	페이지 템플릿
 Page to put it under	아래에 놓을 페이지
 Page type	페이지 유형
 Page {}	페이지 {}
+Page {} is generated and cannot be edited	페이지 {}은(는) 생성된 페이지이므로 편집할 수 없습니다
 Page {} of {}	{}/{} 페이지
 Page {}: {}	{} 페이지: {}
 Pages	페이지

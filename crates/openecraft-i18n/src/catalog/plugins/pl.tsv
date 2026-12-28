@@ -1013,7 +1013,6 @@ Page template (list_page_templates) instead of kind	Szablon strony (list_page_te
 Page to move it to (default: its page)	Strona, na którą ma zostać przeniesiony (domyślnie: jego strona)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Strona {} nie może przyjąć typu strony {}: nie opiera się on na typie jej rodzaju ({})
 Page {} holds functions, which a graphic page type does not take: {}	Strona {} zawiera funkcje, których graficzny typ strony nie przyjmuje: {}
-Page {} is generated and cannot be edited	Strona {} jest generowana i nie można jej edytować
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Strony z przyrostkiem (3.a) pozostają podstronami poprzedniej strony (domyślnie true)
 Panel layout checks	Kontrole zabudowy szafy
 Panel manufacturing	Produkcja szaf sterowniczych

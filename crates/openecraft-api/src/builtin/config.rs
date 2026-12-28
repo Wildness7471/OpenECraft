@@ -1,10 +1,11 @@
-//! Configurator commands: options, rules and generating pages from a macro library file.
+//! Configurator commands: options, rules and what the rules generated.
 
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
-use super::{add_ctx_commands, info, CtxSpec};
-use openecraft_core::config::{ConfigOption, Rule};
-use openecraft_core::model::Project;
+use super::{add_ctx_commands, common, info, CtxSpec};
+use openecraft_core::config::{self, ConfigOption, Rule};
+use openecraft_core::macro_boxes::{live_items, MacroBox};
+use openecraft_core::model::{Page, Project};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -34,6 +35,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Shows the options and rules of the configurator"),
         params: &[],
         run: |c, a| get_configuration(c.project(), a),
+    },
+    CtxSpec {
+        name: "made_by",
+        help: tr_const!("Names the configurator rule that generated a page, an item or the symbols of a device, or lists what a rule generated (give one of page, id, device and rule)"),
+        params: &[
+            optional("page", Kind::Str, tr_const!("Page name as shown by list_pages")),
+            optional("id", Kind::Int, tr_const!("Item id")),
+            optional("device", Kind::Str, tr_const!("Device tag")),
+            optional("rule", Kind::Str, tr_const!("Key of a rule (get_configuration)")),
+        ],
+        run: |c, a| made_by(c.project(), a),
     },
     CtxSpec {
         name: "set_option",
@@ -74,7 +86,7 @@ fn configuration(prj: &Project) -> Result<Value, String> {
     let cfg = &prj.configuration;
     Ok(json!({
         "options": cfg.options.iter().map(|o| json!({ "name": o.name, "choices": o.choices, "value": o.value })).collect::<Vec<_>>(),
-        "rules": cfg.rules.iter().enumerate().map(|(i, r)| json!({ "number": i + 1, "macro": r.macro_name, "variant": r.variant, "values": r.values, "condition": r.condition })).collect::<Vec<_>>(),
+        "rules": cfg.rules.iter().enumerate().map(|(i, r)| json!({ "number": i + 1, "key": r.key, "macro": r.macro_name, "variant": r.variant, "values": r.values, "condition": r.condition })).collect::<Vec<_>>(),
     }))
 }
 
@@ -124,6 +136,7 @@ fn add_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("Missing parameter: {}", "macro"));
         }
         let rule = Rule {
+            key: prj.new_rule_key(),
             macro_name: a.req("macro").into(),
             variant: a.str("variant").unwrap_or("").into(),
             values: a.str("values").unwrap_or("").into(),
@@ -155,6 +168,54 @@ fn list_macro_boxes(prj: &Project, _: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(Value::Array(boxes))
+}
+
+/// The rule of a generated page with what it was generated from.
+fn source_json(prj: &Project, page: &Page, b: &MacroBox) -> Value {
+    let by = b.made_by.clone().unwrap_or_default();
+    json!({
+        "rule": by.path, "number": prj.configuration.rule(&by).map(|(n, _)| n),
+        "page": page.name, "macro": b.name, "variant": b.variant, "values": b.values,
+    })
+}
+
+fn made_by(prj: &Project, a: &Args) -> Result<Value, String> {
+    let sources = |found: Vec<(&Page, &MacroBox)>| found.into_iter().map(|(p, b)| source_json(prj, p, b)).collect::<Vec<_>>();
+    let not_found = |e: String| crate::coded(crate::ErrorKind::NotFound, e);
+    match (a.str("page"), a.int("id"), a.str("device"), a.str("rule")) {
+        (Some(name), None, None, None) => {
+            let page = &prj.pages[common::page_index(prj, name)?];
+            Ok(json!({ "page": page.name, "generated": page.generated, "made_by": sources(page.generated_box().map(|b| (page, b)).into_iter().collect()) }))
+        }
+        (None, Some(id), None, None) => {
+            let found = u64::try_from(id).ok().and_then(|id| config::made_by(prj, id)).ok_or_else(|| not_found(tr_fmt!("No item with id {}", id)))?;
+            Ok(json!({ "id": id, "made_by": sources(found.into_iter().collect()) }))
+        }
+        (None, None, Some(tag), None) => {
+            let tag = tag.trim();
+            let on = |p: &Page, b: Option<&MacroBox>| p.symbols.iter().any(|s| s.tag == tag && b.is_none_or(|b| b.items.contains(&s.id)));
+            if !prj.pages.iter().any(|p| on(p, None)) && !prj.unplaced_tags().any(|t| t == tag) {
+                return Err(not_found(tr_fmt!("No device {}", tag)));
+            }
+            let found = prj.pages.iter().filter_map(|p| p.generated_box().map(|b| (p, b))).filter(|(p, b)| on(p, Some(b))).collect();
+            Ok(json!({ "device": tag, "made_by": sources(found) }))
+        }
+        (None, None, None, Some(key)) => {
+            let key = key.trim();
+            let of_rule = |b: &MacroBox| b.made_by.as_ref().is_some_and(|by| by.instance == 0 && by.path == key);
+            let found: Vec<(&Page, &MacroBox)> = prj.pages.iter().filter_map(|p| p.generated_box().map(|b| (p, b))).filter(|(_, b)| of_rule(b)).collect();
+            let number = prj.configuration.rules.iter().position(|r| r.key == key && !key.is_empty()).map(|i| i + 1);
+            if found.is_empty() && number.is_none() {
+                return Err(not_found(tr_fmt!("No rule {}", key)));
+            }
+            let mut devices: Vec<&str> = found.iter().flat_map(|(p, b)| p.symbols.iter().filter(|s| !s.tag.is_empty() && b.items.contains(&s.id))).map(|s| s.tag.as_str()).collect();
+            devices.sort_by(|a, b| openecraft_core::model::natural_cmp(a, b));
+            devices.dedup();
+            let pages: Vec<Value> = found.iter().map(|(p, b)| json!({ "page": p.name, "id": p.id, "macro": b.name, "variant": b.variant, "values": b.values, "items": live_items(p, b) })).collect();
+            Ok(json!({ "rule": key, "number": number, "pages": pages, "devices": devices }))
+        }
+        _ => Err(openecraft_i18n::tr("Give one of page, id, device and rule").into()),
+    }
 }
 
 #[cfg(test)]

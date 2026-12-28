@@ -108,7 +108,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
             ui.label(tr_fmt!("The plugin {} is switched off", tr("Configurator")));
         }
         egui::ScrollArea::vertical().id_salt("config_pane").auto_shrink([false, false]).show(ui, |ui| {
-            ui.weak(tr("Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders."));
+            ui.weak(tr("Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders."));
             ui.add_space(4.0);
             openecraft_ui::ui_kit::card(ui, |ui| {
                 openecraft_ui::ui_kit::card_header_with(ui, tr("Options"), |ui| {
@@ -192,7 +192,7 @@ pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary,
                 }
                 ui.horizontal_wrapped(|ui| {
                     generate = ui.add_enabled_ui(problems.is_empty() && !cfg.rules.is_empty(), |ui| icons::text_button(ui, Icon::Settings, tr("Generate pages"))).inner.clicked();
-                    ui.weak(tr_fmt!("{} generated pages in the project (changes on them are replaced)", generated));
+                    ui.weak(tr_fmt!("{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)", generated));
                 });
             });
         });

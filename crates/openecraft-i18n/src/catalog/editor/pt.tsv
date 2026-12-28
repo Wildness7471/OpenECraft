@@ -2494,7 +2494,7 @@ Replace with	Substituir por
 Replace {}	Substituir {}
 Replace {} symbols	Substituir {} símbolos
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Substituído pela versão do servidor de projetos: {}. Sua versão fica guardada no painel Servidor de projetos.
-Replaced when the configurator generates again; switch off to keep the page	Substituída quando o configurador gerar novamente; desative para manter a página
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Substituída quando o configurador gerar novamente e a regra der outro resultado; desative para manter a página
 Replaced while you held no lock	Substituído enquanto você não tinha bloqueio
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Substitui em textos livres, textos de função, descrições de páginas, dispositivos e cabos; páginas liberadas permanecem
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Substitui as peças GEN.* do banco de dados pelo catálogo de exemplo atual (incluindo modelos)
@@ -2615,7 +2615,7 @@ Rule libraries	Bibliotecas de regras
 Rule set {}	Conjunto de regras {}
 Rule sets and verification	Conjuntos de regras e verificação
 Rules	Regras
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	As regras inserem macros de página quando sua condição é atendida. A geração substitui as páginas geradas anteriormente; os valores das opções preenchem os espaços reservados {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	As regras inserem macros de página quando sua condição é atendida. A geração substitui as páginas geradas cuja regra agora dá outro resultado; os valores das opções preenchem os espaços reservados {OPTION}.
 Run	Executar
 Run every change of the assistant without asking	Executar todas as alterações do assistente sem perguntar
 Run the simulation first	Inicie a simulação primeiro
@@ -3879,7 +3879,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} encontrados
 {} from {} to {} o'clock: {} lx	{} das {} às {} horas: {} lx
 {} function texts copied	{} textos de função copiados
-{} generated pages in the project (changes on them are replaced)	{} páginas geradas no projeto (as alterações nelas são substituídas)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} páginas geradas no projeto (uma página cuja regra agora dá outro resultado é substituída, com as alterações nela)
 {} grants on the project	{} concessões no projeto
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h de insolação, {} kWh/m² por ano no solo

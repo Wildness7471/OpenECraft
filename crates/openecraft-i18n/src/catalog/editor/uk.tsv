@@ -2493,7 +2493,7 @@ Replace with	Замінити на
 Replace {}	Замінити {}
 Replace {} symbols	Замінити символи: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Замінено версією із сервера проєктів: {}. Вашу версію збережено на панелі «Сервер проєктів».
-Replaced when the configurator generates again; switch off to keep the page	Замінюється під час наступного генерування конфігуратором; вимкніть, щоб зберегти сторінку
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Замінюється під час наступного генерування конфігуратором, якщо правило сторінки дає інший результат; вимкніть, щоб зберегти сторінку
 Replaced while you held no lock	Замінено, коли у вас не було блокування
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Замінює у вільних текстах, текстах функцій, описах сторінок, пристроїв і кабелів; затверджені сторінки не змінюються
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Замінює вироби GEN.* у базі даних поточним прикладом каталогу (разом із моделями)
@@ -2614,7 +2614,7 @@ Rule libraries	Бібліотеки правил
 Rule set {}	Набір правил {}
 Rule sets and verification	Набори правил і перевірка
 Rules	Правила
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Правила вставляють макроси сторінок, коли їхня умова виконується. Генерування замінює раніше згенеровані сторінки; значення параметрів заповнюють заповнювачі {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляють макроси сторінок, коли їхня умова виконується. Генерування замінює згенеровані сторінки, правило яких тепер дає інший результат; значення параметрів заповнюють заповнювачі {OPTION}.
 Run	Виконати
 Run every change of the assistant without asking	Виконувати кожну зміну помічника без запиту
 Run the simulation first	Спочатку запустіть симуляцію
@@ -3878,7 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	Знайдено: {}
 {} from {} to {} o'clock: {} lx	{} з {} до {} год: {} lx
 {} function texts copied	Скопійовано текстів функцій: {}
-{} generated pages in the project (changes on them are replaced)	Згенерованих сторінок у проєкті: {} (зміни в них буде замінено)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Згенерованих сторінок у проєкті: {} (сторінку, правило якої тепер дає інший результат, буде замінено разом зі змінами на ній)
 {} grants on the project	Призначень для проєкту: {}
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h сонячного сяйва, {} kWh/m² на рік на землі

@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	M
 Further parameters of the export as name=value, separated by commas	Ytterligare parametrar för exporten som namn=värde, kommaavgränsade
 GSDML or ESI file	GSDML- eller ESI-fil
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genererar en schemasida för varje planerad apparat som har ett sidmakro och ännu inte finns i kretsschemat
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genererar sidorna för de konfiguratorregler vars villkor är uppfyllt: en genererad sida vars regel fortfarande ger samma resultat förblir som den är, de andra ersätts eller tas bort
 Git revision of the other side (default: the upstream branch of the current one)	Git-revision för den andra sidan (standard: uppströmsgrenen för den aktuella)
 Give a device tag	Ange en apparatbeteckning
 Give either template or path	Ange antingen template eller path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Ersätt filen på path om den finns
 Replace the project parts by their newer server versions	Ersätt projektartiklarna med deras nyare serverversioner
 Replacement text	Ersättningstext
 Replaces the content of the macro boxes whose macro changed in a macro library file	Ersätter innehållet i de makrorutor vars makro har ändrats i en makrobiblioteksfil
-Replaces the pages generated before by the page macros of the rules whose condition holds	Ersätter de tidigare genererade sidorna med sidmakrona från de regler vars villkor är uppfyllt
 Return all part data instead of a summary	Returnera alla artikeldata i stället för en sammanfattning
 Revision of the change; returns the part as it was	Ändringens revision; returnerar artikeln som den var då
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Behörigheter åtskilda med kommatecken: read, edit_parts, delete_parts, edit_catalogs, administer

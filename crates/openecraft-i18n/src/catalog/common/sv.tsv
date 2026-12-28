@@ -601,6 +601,7 @@ Page templates	Sidmallar
 Page to put it under	Sida som den läggs under
 Page type	Sidtyp
 Page {}	Sida {}
+Page {} is generated and cannot be edited	Sida {} genereras och kan inte redigeras
 Page {} of {}	Sida {} av {}
 Page {}: {}	Sida {}: {}
 Pages	Sidor

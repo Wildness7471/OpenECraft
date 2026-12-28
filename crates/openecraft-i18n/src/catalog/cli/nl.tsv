@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	M
 Further parameters of the export as name=value, separated by commas	Verdere parameters van de export als naam=waarde, gescheiden door komma's
 GSDML or ESI file	GSDML- of ESI-bestand
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Genereert een schemapagina per gepland apparaat dat een paginamacro heeft en nog niet in het schema staat
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Genereert de pagina's van de configuratorregels waarvan aan de voorwaarde is voldaan: een gegenereerde pagina waarvan de regel nog hetzelfde oplevert, blijft zoals ze is, de andere worden vervangen of verwijderd
 Git revision of the other side (default: the upstream branch of the current one)	Git-revisie van de andere kant (standaard: de upstream-branch van de huidige)
 Give a device tag	Geef een apparaataanduiding op
 Give either template or path	Geef template of path op
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Het bestand op path vervangen als het best
 Replace the project parts by their newer server versions	De projectartikelen vervangen door hun nieuwere serverversies
 Replacement text	Vervangende tekst
 Replaces the content of the macro boxes whose macro changed in a macro library file	Vervangt de inhoud van de macrokaders waarvan de macro in een macrobibliotheekbestand is gewijzigd
-Replaces the pages generated before by the page macros of the rules whose condition holds	Vervangt de eerder gegenereerde pagina's door de paginamacro's van de regels waarvan aan de voorwaarde is voldaan
 Return all part data instead of a summary	Alle artikelgegevens retourneren in plaats van een samenvatting
 Revision of the change; returns the part as it was	Revisie van de wijziging; retourneert het artikel zoals het toen was
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Rechten gescheiden door komma's: read, edit_parts, delete_parts, edit_catalogs, administer

@@ -601,6 +601,7 @@ Page templates	Șabloane de pagină
 Page to put it under	Pagina sub care se plasează
 Page type	Tip pagină
 Page {}	Pagina {}
+Page {} is generated and cannot be edited	Pagina {} este generată și nu poate fi editată
 Page {} of {}	Pagina {} din {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagini

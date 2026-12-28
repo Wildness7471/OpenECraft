@@ -2494,7 +2494,7 @@ Replace with	Nahradit čím
 Replace {}	Nahradit {}
 Replace {} symbols	Nahradit symboly: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Nahrazeno verzí z projektového serveru: {}. Vaše verze zůstává v podokně Projektový server.
-Replaced when the configurator generates again; switch off to keep the page	Při dalším generování se nahradí; vypněte, chcete-li stránku zachovat
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Při dalším generování se nahradí, dává-li její pravidlo něco jiného; vypněte, chcete-li stránku zachovat
 Replaced while you held no lock	Nahrazeno, když jste nedrželi zámek
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Nahradí ve volných textech, textech funkcí, popisech stránek, přístrojů a kabelů; uvolněné stránky zůstanou beze změny
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Nahradí artikly GEN.* v databázi aktuálním ukázkovým katalogem (včetně modelů)
@@ -2615,7 +2615,7 @@ Rule libraries	Knihovny pravidel
 Rule set {}	Sada pravidel {}
 Rule sets and verification	Sady pravidel a ověření
 Rules	Pravidla
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Pravidla vkládají makra stránek, je-li splněna jejich podmínka. Generování nahradí dříve vytvořené stránky; hodnoty voleb vyplní zástupné symboly {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Pravidla vkládají makra stránek, je-li splněna jejich podmínka. Generování nahradí vytvořené stránky, jejichž pravidlo nyní dává něco jiného; hodnoty voleb vyplní zástupné symboly {OPTION}.
 Run	Spustit
 Run every change of the assistant without asking	Provádět každou změnu asistenta bez ptaní
 Run the simulation first	Nejprve spusťte simulaci
@@ -3879,7 +3879,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	Nalezeno: {}
 {} from {} to {} o'clock: {} lx	{} od {} do {} h: {} lx
 {} function texts copied	Zkopírováno {} textů funkcí
-{} generated pages in the project (changes on them are replaced)	Vytvořené stránky v projektu: {} (změny na nich budou nahrazeny)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Vytvořené stránky v projektu: {} (stránka, jejíž pravidlo nyní dává něco jiného, bude nahrazena i se změnami na ní)
 {} grants on the project	Přidělení k projektu: {}
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h slunečního svitu, {} kWh/m² ročně na zemi

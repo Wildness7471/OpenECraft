@@ -995,7 +995,6 @@ Page template (list_page_templates) instead of kind	kind の代わりのペー�
 Page to move it to (default: its page)	移動先のページ (既定: シンボルのあるページ)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	ページ {0} はページタイプ {1} を取れません：その種類のタイプ ({2}) に基づいていません
 Page {} holds functions, which a graphic page type does not take: {}	ページ {} には、グラフィックページタイプが受け付けない機能があります：{}
-Page {} is generated and cannot be edited	ページ {} は生成されたページのため編集できません
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	サフィックス付きのページ (3.a) は前のページのサブページのままにする (既定 true)
 Panel layout checks	盤レイアウトチェック
 Panel manufacturing	盤製造

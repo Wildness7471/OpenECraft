@@ -1012,7 +1012,6 @@ Page template (list_page_templates) instead of kind	Sidmall (list_page_templates
 Page to move it to (default: its page)	Sida att flytta den till (standard: dess sida)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Sida {} kan inte ta sidtypen {}: den bygger inte på typen för sidans slag ({})
 Page {} holds functions, which a graphic page type does not take: {}	Sida {} innehåller funktioner, som en grafisk sidtyp inte tar emot: {}
-Page {} is generated and cannot be edited	Sida {} genereras och kan inte redigeras
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Sidor med tillägg (3.a) förblir undersidor till föregående sida (standard true)
 Panel layout checks	Kontroller av skåplayout
 Panel manufacturing	Skåptillverkning

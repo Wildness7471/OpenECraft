@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	�
 Further parameters of the export as name=value, separated by commas	Додаткові параметри експорту у вигляді назва=значення через кому
 GSDML or ESI file	Файл GSDML або ESI
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Генерує сторінку схеми для кожного запланованого пристрою, що має макрос сторінки й ще не є на схемі
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Генерує сторінки правил конфігуратора, умова яких виконується: згенерована сторінка, правило якої дає той самий результат, лишається без змін, інші замінюються або вилучаються
 Git revision of the other side (default: the upstream branch of the current one)	Ревізія git іншої сторони (типово: upstream-гілка поточної)
 Give a device tag	Вкажіть позначення пристрою
 Give either template or path	Вкажіть або template, або path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Замінити файл path, якщо �
 Replace the project parts by their newer server versions	Замінити вироби проєкту їхніми новішими версіями із сервера
 Replacement text	Текст заміни
 Replaces the content of the macro boxes whose macro changed in a macro library file	Замінює вміст рамок макросів, макрос яких змінився у файлі бібліотеки макросів
-Replaces the pages generated before by the page macros of the rules whose condition holds	Замінює раніше згенеровані сторінки макросами сторінок тих правил, умова яких виконується
 Return all part data instead of a summary	Повертати всі дані виробу замість зведення
 Revision of the change; returns the part as it was	Ревізія зміни; повертає виріб у тому стані
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Права через кому: read, edit_parts, delete_parts, edit_catalogs, administer

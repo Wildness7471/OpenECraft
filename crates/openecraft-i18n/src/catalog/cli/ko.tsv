@@ -97,6 +97,7 @@ Folder with project files (instead of a database; default: the current folder)	�
 Further parameters of the export as name=value, separated by commas	name=value 형식의 추가 내보내기 매개 변수(쉼표로 구분)
 GSDML or ESI file	GSDML 또는 ESI 파일
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	페이지 매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지를 생성합니다
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	조건이 충족되는 컨피규레이터 규칙의 페이지를 생성합니다. 규칙의 결과가 같은 생성 페이지는 그대로 유지되고 다른 페이지는 교체되거나 제거됩니다
 Give a device tag	장치 태그를 지정하십시오
 Give either template or path	template 또는 path 중 하나를 지정하세요
 Give the folder the copies go into	사본이 저장될 폴더를 지정하세요
@@ -240,7 +241,6 @@ Replace the file at path if it exists	path에 파일이 있으면 바꾸기
 Replace the project parts by their newer server versions	프로젝트 부품을 최신 서버 버전으로 대체
 Replacement text	대체 텍스트
 Replaces the content of the macro boxes whose macro changed in a macro library file	매크로 라이브러리 파일에서 매크로가 변경된 매크로 박스의 내용을 대체합니다
-Replaces the pages generated before by the page macros of the rules whose condition holds	이전에 생성된 페이지를 조건이 충족되는 규칙의 페이지 매크로로 교체합니다
 Return all part data instead of a summary	요약 대신 모든 부품 데이터 반환
 Revision of the change; returns the part as it was	변경의 개정. 해당 시점의 부품을 반환합니다
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	쉼표로 구분된 권한: read, edit_parts, delete_parts, edit_catalogs, administer

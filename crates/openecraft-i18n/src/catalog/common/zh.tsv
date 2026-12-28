@@ -592,6 +592,7 @@ Page templates	页模板
 Page to put it under	放置在其下方的页
 Page type	页类型
 Page {}	页 {}
+Page {} is generated and cannot be edited	页 {} 是生成的页，无法编辑
 Page {} of {}	第 {} 页，共 {} 页
 Page {}: {}	页 {}：{}
 Pages	页

@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	P
 Further parameters of the export as name=value, separated by commas	Outros parâmetros da exportação como nome=valor, separados por vírgulas
 GSDML or ESI file	Arquivo GSDML ou ESI
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Gera uma página de esquema elétrico por dispositivo planejado que tem uma macro de página e ainda não está no esquema elétrico
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Gera as páginas das regras do configurador cuja condição é atendida: uma página gerada cuja regra ainda dá o mesmo resultado permanece como está, as outras são substituídas ou removidas
 Git revision of the other side (default: the upstream branch of the current one)	Revisão git do outro lado (padrão: o ramo upstream do atual)
 Give a device tag	Indique um identificador de dispositivo
 Give either template or path	Informe template ou path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Substituir o arquivo em path se existir
 Replace the project parts by their newer server versions	Substituir as peças do projeto por suas versões mais recentes do servidor
 Replacement text	Texto de substituição
 Replaces the content of the macro boxes whose macro changed in a macro library file	Substitui o conteúdo das caixas de macro cuja macro foi alterada em um arquivo de biblioteca de macros
-Replaces the pages generated before by the page macros of the rules whose condition holds	Substitui as páginas geradas anteriormente pelas macros de página das regras cuja condição é atendida
 Return all part data instead of a summary	Retornar todos os dados da peça em vez de um resumo
 Revision of the change; returns the part as it was	Revisão da alteração; retorna a peça como ela era
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Direitos separados por vírgulas: read, edit_parts, delete_parts, edit_catalogs, administer

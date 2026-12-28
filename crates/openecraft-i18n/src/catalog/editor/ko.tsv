@@ -2412,7 +2412,7 @@ Replace text	텍스트 바꾸기
 Replace with	바꿀 텍스트
 Replace {}	{} 바꾸기
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	프로젝트 서버의 버전으로 교체됨: {}. 내 버전은 프로젝트 서버 창에 보관됩니다.
-Replaced when the configurator generates again; switch off to keep the page	컨피규레이터가 다시 생성하면 교체됩니다. 페이지를 유지하려면 끄세요
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	컨피규레이터가 다시 생성할 때 규칙의 결과가 달라지면 교체됩니다. 페이지를 유지하려면 끄세요
 Replaced while you held no lock	잠금이 없는 동안 교체됨
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	자유 텍스트, 기능 텍스트, 페이지, 장치 및 케이블 설명에서 바꿉니다. 릴리스된 페이지는 그대로 유지됩니다
 Replaces the GEN.* parts in the database with the current example catalog (including models)	데이터베이스의 GEN.* 부품을 현재 예제 카탈로그로 교체합니다(모델 포함)
@@ -2530,7 +2530,7 @@ Rule libraries	규칙 라이브러리
 Rule set {}	규칙 세트 {}
 Rule sets and verification	규칙 세트 및 검증
 Rules	규칙
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	규칙은 조건이 충족되면 페이지 매크로를 삽입합니다. 생성하면 이전에 생성된 페이지가 교체되며, 옵션 값이 {OPTION} 자리 표시자를 채웁니다.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	규칙은 조건이 충족되면 페이지 매크로를 삽입합니다. 생성하면 규칙의 결과가 달라진 생성 페이지가 교체되며, 옵션 값이 {OPTION} 자리 표시자를 채웁니다.
 Run	실행
 Run every change of the assistant without asking	어시스턴트의 모든 변경을 묻지 않고 실행
 Run the simulation first	먼저 시뮬레이션을 시작하세요
@@ -3751,7 +3751,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{}개 찾음
 {} from {} to {} o'clock: {} lx	{} {}시부터 {}시까지: {} lx
 {} function texts copied	기능 텍스트 {}개를 복사했습니다
-{} generated pages in the project (changes on them are replaced)	프로젝트에 생성된 페이지 {}개(해당 페이지의 변경 내용은 교체됨)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	프로젝트에 생성된 페이지 {}개(규칙의 결과가 달라진 페이지는 변경 내용과 함께 교체됨)
 {} grants on the project	프로젝트에 대한 권한 부여 {}개
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	일조 {} h, 지상 {} kWh/m² 연간

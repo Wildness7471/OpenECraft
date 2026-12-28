@@ -1012,7 +1012,6 @@ Page template (list_page_templates) instead of kind	Sideskabelon (list_page_temp
 Page to move it to (default: its page)	Side, det skal flyttes til (standard: dets side)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	Side {} kan ikke tage sidetypen {}: den bygger ikke på typen for sidens art ({})
 Page {} holds functions, which a graphic page type does not take: {}	Side {} indeholder funktioner, som en grafisk sidetype ikke tager: {}
-Page {} is generated and cannot be edited	Side {} genereres og kan ikke redigeres
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Sider med suffiks (3.a) forbliver undersider af den forrige side (standard true)
 Panel layout checks	Kontroller af tavlelayout
 Panel manufacturing	Tavleproduktion

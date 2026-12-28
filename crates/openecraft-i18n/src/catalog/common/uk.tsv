@@ -601,6 +601,7 @@ Page templates	Шаблони сторінок
 Page to put it under	Сторінка, під яку його розмістити
 Page type	Тип сторінки
 Page {}	Сторінка {}
+Page {} is generated and cannot be edited	Сторінка {} генерується, її не можна редагувати
 Page {} of {}	Сторінка {} з {}
 Page {}: {}	Сторінка {}: {}
 Pages	Сторінки

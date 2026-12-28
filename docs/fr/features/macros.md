@@ -176,10 +176,17 @@ carte API restent des symboles, qui trouvent leur carte au placement.
 **Configurateur** (*Données de projet › Configurateur…*) : des options avec leurs choix
 (par exemple `STARTER` = DOL / SD) et des règles qui insèrent une macro de page dans une
 variante avec des valeurs d'espaces réservés (`NAME=Pump; POWER={POWER}`) quand leur
-condition est remplie (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Générer les pages* remplace
-les pages générées auparavant (marquées dans les propriétés de la page, à désactiver pour
-en garder une) ; les valeurs des options remplissent les espaces réservés `{OPTION}` ;
+condition est remplie (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Générer les pages* garde
+une page générée, avec ce qui y a été modifié, tant que sa règle donne la même macro, la même
+variante et les mêmes valeurs et que la macro est la même dans la bibliothèque ; les autres
+sont remplacées, et celles qu'aucune règle ne demande plus supprimées (les pages générées sont
+marquées dans les propriétés de la page, à désactiver pour en garder une) ; les valeurs des options remplissent les espaces réservés `{OPTION}` ;
 les problèmes (macro, variante ou option inconnue) l'arrêtent.
+
+Chaque règle a une clé (`get_configuration`) qui reste quand d'autres règles sont ajoutées ou
+supprimées. Une page générée et ses éléments nomment leur règle : la commande `made_by` donne
+la règle d'une page (`page`), d'un élément (`id`) ou d'un appareil (`device`), ou tout ce
+qu'une règle a généré (`rule`). La copie d'une telle page est une page à vous.
 
 ## Édition en tableaux
 

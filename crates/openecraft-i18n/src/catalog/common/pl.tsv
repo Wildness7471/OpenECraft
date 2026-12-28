@@ -605,6 +605,7 @@ Page templates	Szablony stron
 Page to put it under	Strona, pod którą go umieścić
 Page type	Typ strony
 Page {}	Strona {}
+Page {} is generated and cannot be edited	Strona {} jest generowana i nie można jej edytować
 Page {} of {}	Strona {} z {}
 Page {}: {}	Strona {}: {}
 Pages	Strony

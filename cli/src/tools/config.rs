@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 pub static TOOLS: &[Tool] = &[
     Tool {
         name: "generate_pages",
-        help: tr_const!("Replaces the pages generated before by the page macros of the rules whose condition holds"),
+        help: tr_const!("Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed"),
         params: &[param("macros", Kind::Str, tr_const!("Macro library file (JSON, exported by the editor)"))],
         needs_project: true,
         run: generate_pages,
@@ -349,7 +349,7 @@ fn generate_pages(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("macros");
     let lib = read_library(path)?;
     let g = edit_copy(s, "generate_pages", |prj| config::generate(prj, &lib))?;
-    Ok(json!({ "removed": g.removed, "pages": g.pages }))
+    Ok(json!({ "removed": g.removed, "kept": g.kept, "pages": g.pages }))
 }
 
 #[cfg(test)]

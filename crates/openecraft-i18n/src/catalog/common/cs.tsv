@@ -601,6 +601,7 @@ Page templates	Šablony stránek
 Page to put it under	Stránka, pod kterou se umístí
 Page type	Typ stránky
 Page {}	Stránka {}
+Page {} is generated and cannot be edited	Stránka {} je generovaná a nelze ji upravit
 Page {} of {}	Stránka {} z {}
 Page {}: {}	Stránka {}: {}
 Pages	Stránky

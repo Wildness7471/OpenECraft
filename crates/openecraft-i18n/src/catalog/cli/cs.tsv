@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	S
 Further parameters of the export as name=value, separated by commas	Další parametry exportu jako název=hodnota, oddělené čárkami
 GSDML or ESI file	Soubor GSDML nebo ESI
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Vygeneruje stránku schématu pro každý plánovaný přístroj, který má makro stránky a ještě není ve schématu
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Vytvoří stránky pravidel konfigurátoru, jejichž podmínka je splněna: vytvořená stránka, jejíž pravidlo dává stále totéž, zůstane beze změny, ostatní se nahradí nebo odstraní
 Git revision of the other side (default: the upstream branch of the current one)	Revize gitu druhé strany (výchozí: upstream větev té aktuální)
 Give a device tag	Zadejte označení přístroje
 Give either template or path	Zadejte buď template, nebo path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Nahradit soubor v path, pokud existuje
 Replace the project parts by their newer server versions	Nahradit artikly projektu jejich novějšími verzemi ze serveru
 Replacement text	Náhradní text
 Replaces the content of the macro boxes whose macro changed in a macro library file	Nahradí obsah rámečků maker, jejichž makro se změnilo v souboru knihovny maker
-Replaces the pages generated before by the page macros of the rules whose condition holds	Nahradí dříve vytvořené stránky makry stránek z pravidel, jejichž podmínka je splněna
 Return all part data instead of a summary	Vrátit všechna data artiklu místo souhrnu
 Revision of the change; returns the part as it was	Revize změny; vrátí artikl v tomto stavu
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Práva oddělená čárkami: read, edit_parts, delete_parts, edit_catalogs, administer

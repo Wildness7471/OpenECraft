@@ -1012,7 +1012,6 @@ Page template (list_page_templates) instead of kind	Modello di pagina (list_page
 Page to move it to (default: its page)	Pagina su cui spostarlo (predefinito: la sua pagina)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	La pagina {} non può assumere il tipo di pagina {}: non si basa sul tipo della sua specie ({})
 Page {} holds functions, which a graphic page type does not take: {}	La pagina {} contiene funzioni, che un tipo di pagina grafico non accetta: {}
-Page {} is generated and cannot be edited	La pagina {} è generata e non può essere modificata
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Le pagine con un suffisso (3.a) restano sottopagine della pagina precedente (predefinito true)
 Panel layout checks	Verifiche del layout del quadro
 Panel manufacturing	Produzione quadri

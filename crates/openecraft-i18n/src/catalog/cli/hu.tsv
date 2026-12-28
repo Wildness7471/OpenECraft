@@ -104,6 +104,7 @@ Folder with project files (instead of a database; default: the current folder)	P
 Further parameters of the export as name=value, separated by commas	Az export további paraméterei név=érték formában, vesszővel elválasztva
 GSDML or ESI file	GSDML- vagy ESI-fájl
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Oldalmakróval rendelkező, a kapcsolási rajzon még nem szereplő tervezett készülékenként generál egy kapcsolásirajz-oldalt
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Létrehozza azon konfigurátorszabályok oldalait, amelyek feltétele teljesül: az a generált oldal, amelynek szabálya továbbra is ugyanazt adja, változatlan marad, a többi lecserélődik vagy törlődik
 Git revision of the other side (default: the upstream branch of the current one)	A másik oldal git-revíziója (alapértelmezés: az aktuális ág upstream ága)
 Give a device tag	Adjon meg egy készülékazonosítót
 Give either template or path	Adja meg vagy a template, vagy a path paramétert
@@ -252,7 +253,6 @@ Replace the file at path if it exists	A path helyén lévő fájl cseréje, ha l
 Replace the project parts by their newer server versions	A projektalkatrészek lecserélése újabb szerververzióikra
 Replacement text	Csereszöveg
 Replaces the content of the macro boxes whose macro changed in a macro library file	Lecseréli azoknak a makródobozoknak a tartalmát, amelyek makrója megváltozott egy makrókönyvtár-fájlban
-Replaces the pages generated before by the page macros of the rules whose condition holds	A korábban generált oldalakat azon szabályok oldalmakróira cseréli, amelyek feltétele teljesül
 Return all part data instead of a summary	Az összes alkatrészadat visszaadása összefoglaló helyett
 Revision of the change; returns the part as it was	A módosítás revíziója; az alkatrészt az akkori állapotában adja vissza
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Jogosultságok vesszővel elválasztva: read, edit_parts, delete_parts, edit_catalogs, administer

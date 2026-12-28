@@ -2494,7 +2494,7 @@ Replace with	Vervangen door
 Replace {}	{} vervangen
 Replace {} symbols	{} symbolen vervangen
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Vervangen door de versie op de projectserver: {}. Je versie blijft bewaard in het deelvenster Projectserver.
-Replaced when the configurator generates again; switch off to keep the page	Wordt vervangen wanneer de configurator opnieuw genereert; schakel uit om de pagina te behouden
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Wordt vervangen wanneer de configurator opnieuw genereert en de regel iets anders oplevert; schakel uit om de pagina te behouden
 Replaced while you held no lock	Vervangen terwijl je geen vergrendeling had
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Vervangt in vrije teksten, functieteksten, pagina-, apparaat- en kabelbeschrijvingen; vrijgegeven pagina's blijven ongewijzigd
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Vervangt de GEN.*-artikelen in de database door de huidige voorbeeldcatalogus (inclusief modellen)
@@ -2615,7 +2615,7 @@ Rule libraries	Regelbibliotheken
 Rule set {}	Regelset {}
 Rule sets and verification	Regelsets en verificatie
 Rules	Regels
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Regels voegen paginamacro's in als aan hun voorwaarde is voldaan. Genereren vervangt de eerder gegenereerde pagina's; optiewaarden vullen tijdelijke aanduidingen {OPTION} in.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regels voegen paginamacro's in als aan hun voorwaarde is voldaan. Genereren vervangt de gegenereerde pagina's waarvan de regel nu iets anders oplevert; optiewaarden vullen tijdelijke aanduidingen {OPTION} in.
 Run	Uitvoeren
 Run every change of the assistant without asking	Elke wijziging van de assistent zonder vragen uitvoeren
 Run the simulation first	Start eerst de simulatie
@@ -3879,7 +3879,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} gevonden
 {} from {} to {} o'clock: {} lx	{} van {} tot {} uur: {} lx
 {} function texts copied	{} functieteksten gekopieerd
-{} generated pages in the project (changes on them are replaced)	{} gegenereerde pagina's in het project (wijzigingen daarop worden vervangen)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} gegenereerde pagina's in het project (een pagina waarvan de regel nu iets anders oplevert, wordt vervangen, met de wijzigingen erop)
 {} grants on the project	{} toekenningen voor het project
 {} h	{} uur
 {} h of sunshine, {} kWh/m² a year on the ground	{} uur zonneschijn, {} kWh/m² per jaar op de grond

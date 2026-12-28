@@ -2494,7 +2494,7 @@ Replace with	Erstat med
 Replace {}	Erstat {}
 Replace {} symbols	Erstat {} symboler
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Erstattet af versionen på projektserveren: {}. Din version gemmes i ruden Projektserver.
-Replaced when the configurator generates again; switch off to keep the page	Erstattes, når konfiguratoren genererer igen; slå fra for at beholde siden
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Erstattes, når konfiguratoren genererer igen, og dens regel giver noget andet; slå fra for at beholde siden
 Replaced while you held no lock	Erstattet, mens du ikke havde nogen lås
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Erstatter i frie tekster, funktionstekster, side-, enheds- og kabelbeskrivelser; frigivne sider bevares
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Erstatter GEN.*-artiklerne i databasen med det aktuelle eksempelkatalog (inklusive modeller)
@@ -2615,7 +2615,7 @@ Rule libraries	Regelbiblioteker
 Rule set {}	Regelsæt {}
 Rule sets and verification	Regelsæt og verifikation
 Rules	Regler
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Regler indsætter sidemakroer, når deres betingelse er opfyldt. Generering erstatter de tidligere genererede sider; indstillingsværdier udfylder {OPTION}-pladsholdere.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regler indsætter sidemakroer, når deres betingelse er opfyldt. Generering erstatter de genererede sider, hvis regel nu giver noget andet; indstillingsværdier udfylder {OPTION}-pladsholdere.
 Run	Kør
 Run every change of the assistant without asking	Udfør hver ændring fra assistenten uden at spørge
 Run the simulation first	Start simuleringen først
@@ -3879,7 +3879,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} fundet
 {} from {} to {} o'clock: {} lx	{} fra kl. {} til {}: {} lx
 {} function texts copied	{} funktionstekster kopieret
-{} generated pages in the project (changes on them are replaced)	{} genererede sider i projektet (ændringer på dem erstattes)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} genererede sider i projektet (en side, hvis regel nu giver noget andet, erstattes sammen med ændringerne på den)
 {} grants on the project	{} tildelinger for projektet
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h solskin, {} kWh/m² om året på jorden

@@ -97,6 +97,7 @@ Folder with project files (instead of a database; default: the current folder)	�
 Further parameters of the export as name=value, separated by commas	导出的其他参数，格式为 name=value，以逗号分隔
 GSDML or ESI file	GSDML 或 ESI 文件
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	为每个具有页宏且尚未在原理图中的已规划设备生成一个原理图页
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	生成条件成立的配置器规则的页：规则结果相同的生成页保持不变，其他页将被替换或删除
 Give a device tag	请指定设备标识符
 Give either template or path	请指定 template 或 path 之一
 Give the folder the copies go into	请指定副本所在的文件夹
@@ -240,7 +241,6 @@ Replace the file at path if it exists	如果 path 处的文件已存在则替换
 Replace the project parts by their newer server versions	用服务器上的更新版本替换项目部件
 Replacement text	替换文本
 Replaces the content of the macro boxes whose macro changed in a macro library file	替换其宏在宏库文件中已更改的宏边框的内容
-Replaces the pages generated before by the page macros of the rules whose condition holds	用条件成立的规则的页宏替换之前生成的页
 Return all part data instead of a summary	返回全部部件数据而不是摘要
 Revision of the change; returns the part as it was	更改的修订；返回该部件当时的状态
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	权限，以逗号分隔：read, edit_parts, delete_parts, edit_catalogs, administer

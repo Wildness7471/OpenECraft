@@ -3210,7 +3210,7 @@ Replace with	Korvaa tekstillä
 Replace {}	Korvaa {}
 Replace {} symbols	Korvaa {} symbolia
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Korvattu projektipalvelimen versiolla: {}. Versiosi säilyy Projektipalvelin-ruudussa.
-Replaced when the configurator generates again; switch off to keep the page	Korvataan, kun konfiguraattori luo uudelleen; poista käytöstä säilyttääksesi sivun
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Korvataan, kun konfiguraattori luo uudelleen ja sivun sääntö tuottaa jotain muuta; poista käytöstä säilyttääksesi sivun
 Replaced while you held no lock	Korvattu, kun sinulla ei ollut lukitusta
 Replaces every placement of this symbol type in the project as one undo step; released pages and pages locked by other users stay as they are	Korvaa projektissa kaikki tämän symbolityypin sijoitukset yhtenä kumoamisvaiheena; julkaistut sivut ja muiden käyttäjien lukitsemat sivut jäävät ennalleen
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Korvaa vapaissa teksteissä, toimintoteksteissä sekä sivujen, laitteiden ja kaapelien kuvauksissa; vapautetut sivut säilyvät ennallaan
@@ -3353,7 +3353,7 @@ Rule libraries	Sääntökirjastot
 Rule set {}	Sääntökokoelma {}
 Rule sets and verification	Sääntökokoelmat ja validointi
 Rules	Säännöt
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Säännöt lisäävät sivumakroja, kun niiden ehto täyttyy. Luonti korvaa aiemmin luodut sivut; vaihtoehtojen arvot täyttävät {OPTION}-paikkamerkit.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Säännöt lisäävät sivumakroja, kun niiden ehto täyttyy. Luonti korvaa ne luodut sivut, joiden sääntö tuottaa nyt jotain muuta; vaihtoehtojen arvot täyttävät {OPTION}-paikkamerkit.
 Rules that apply here	Tässä voimassa olevat säännöt
 Run	Suorita
 Run every change of the assistant without asking	Suorita jokainen avustajan muutos kysymättä
@@ -4949,7 +4949,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} from {}	{} lähteestä {}
 {} from {} to {} o'clock: {} lx	{} klo {}–{}: {} lx
 {} function texts copied	{} toimintotekstiä kopioitiin
-{} generated pages in the project (changes on them are replaced)	{} luotua sivua projektissa (niihin tehdyt muutokset korvataan)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} luotua sivua projektissa (sivu, jonka sääntö tuottaa nyt jotain muuta, korvataan siihen tehtyine muutoksineen)
 {} grants on the project	{} myöntöä projektiin
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h auringonpaistetta, {} kWh/m² vuodessa maassa

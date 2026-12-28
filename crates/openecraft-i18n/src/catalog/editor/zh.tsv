@@ -2410,7 +2410,7 @@ Replace text	替换文本
 Replace with	替换为
 Replace {}	替换 {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	已被项目服务器上的版本替换：{}。你的版本保留在项目服务器窗格中。
-Replaced when the configurator generates again; switch off to keep the page	配置器再次生成时将被替换；关闭此选项可保留该页
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	配置器再次生成且其规则结果改变时将被替换；关闭此选项可保留该页
 Replaced while you held no lock	在你没有锁定时被替换
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	在自由文本、功能文本、页描述、设备描述和电缆描述中替换；已发布页保持不变
 Replaces the GEN.* parts in the database with the current example catalog (including models)	用当前示例目录（包括模型）替换数据库中的 GEN.* 部件
@@ -2528,7 +2528,7 @@ Rule libraries	规则库
 Rule set {}	规则集 {}
 Rule sets and verification	规则集和验证
 Rules	规则
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	规则在条件成立时插入页宏。生成操作会替换之前生成的页；选项值填充 {OPTION} 占位符。
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	规则在条件成立时插入页宏。生成操作会替换规则结果已改变的生成页；选项值填充 {OPTION} 占位符。
 Run	运行
 Run every change of the assistant without asking	不经询问执行助手的每项更改
 Run the simulation first	请先运行仿真
@@ -3748,7 +3748,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	找到 {} 个
 {} from {} to {} o'clock: {} lx	{}，{} 点到 {} 点：{} lx
 {} function texts copied	已复制 {} 个功能文本
-{} generated pages in the project (changes on them are replaced)	项目中有 {} 个生成的页（对其所做的更改将被替换）
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	项目中有 {} 个生成的页（规则结果已改变的页将连同对其所做的更改一起被替换）
 {} grants on the project	项目上的 {} 项授权
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	日照 {} h，地面全年 {} kWh/m²

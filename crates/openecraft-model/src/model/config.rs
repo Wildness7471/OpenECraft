@@ -1,7 +1,8 @@
 //! Data of `crate::config` that the project file holds (see `docs/architecture.md`).
 
 
-use crate::model::BTreeMap;
+use crate::model::macro_box::MadeBy;
+use crate::model::{BTreeMap, Project};
 use serde::{Deserialize, Serialize};
 use openecraft_i18n::tr_fmt;
 
@@ -16,6 +17,10 @@ pub struct Configuration {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Rule {
+    /// Names the rule in what it generates; stays when rules are added or removed. Empty until the
+    /// first run in projects of older versions.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub key: String,
     #[serde(rename = "macro")]
     pub macro_name: String,
     /// Variant of the macro; empty: its first variant.
@@ -45,6 +50,11 @@ impl Configuration {
         self.options.iter().find(|o| o.name == name)
     }
 
+    /// The rule that generated something, with its number from 1; none once it is deleted.
+    pub fn rule(&self, by: &MadeBy) -> Option<(usize, &Rule)> {
+        self.rules.iter().enumerate().find(|(_, r)| by.instance == 0 && r.key == by.path).map(|(i, r)| (i + 1, r))
+    }
+
     /// Option values by name.
     pub fn values(&self) -> BTreeMap<String, String> {
         self.options.iter().map(|o| (o.name.clone(), o.value.clone())).collect()
@@ -71,5 +81,23 @@ impl Configuration {
             }
         }
         Ok(true)
+    }
+}
+
+impl Project {
+    /// A key for a new rule: none a rule has, nor one of a deleted rule whose page is still there.
+    pub fn new_rule_key(&self) -> String {
+        let used = |key: &str| self.configuration.rules.iter().any(|r| r.key == key) || self.whole_pages().filter_map(|p| p.made_by.as_ref()).any(|by| by.instance == 0 && by.path == key);
+        (1..).map(|n| format!("rule{n}")).find(|key| !used(key)).unwrap_or_default()
+    }
+
+    /// Gives the rules without a key one, and the later of two rules that have the same (merged projects).
+    pub fn name_rules(&mut self) {
+        for i in 0..self.configuration.rules.len() {
+            let key = &self.configuration.rules[i].key;
+            if key.is_empty() || self.configuration.rules[..i].iter().any(|r| r.key == *key) {
+                self.configuration.rules[i].key = self.new_rule_key();
+            }
+        }
     }
 }

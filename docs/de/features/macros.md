@@ -175,11 +175,19 @@ Kanäle einer SPS-Karte bleiben Symbole, die beim Platzieren ihre Karte finden.
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.
 `STARTER` = DOL / SD) und Regeln, die ein Seitenmakro in einer Variante mit
 Platzhalterwerten (`NAME=Pump; POWER={POWER}`) einfügen, wenn ihre Bedingung zutrifft
-(`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Seiten erzeugen* ersetzt die zuvor erzeugten
-Seiten (in den Seiteneigenschaften markiert, abschalten, um eine zu behalten);
-Optionswerte füllen
+(`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Seiten erzeugen* behält eine erzeugte
+Seite mit dem, was darauf geändert wurde, solange ihre Regel dasselbe Makro, dieselbe
+Variante und dieselben Werte ergibt und das Makro in der Bibliothek dasselbe ist; die
+anderen werden ersetzt, und Seiten, die keine Regel mehr verlangt, entfernt (erzeugte Seiten
+sind in den Seiteneigenschaften markiert, abschalten, um eine zu behalten); Optionswerte füllen
 `{OPTION}`-Platzhalter; Probleme (unbekanntes Makro, unbekannte Variante oder Option)
 halten es an.
+
+Jede Regel hat einen Schlüssel (`get_configuration`), der bleibt, wenn andere Regeln
+hinzukommen oder entfernt werden. Eine erzeugte Seite und ihre Elemente nennen ihre Regel:
+Der Befehl `made_by` gibt die Regel einer Seite (`page`), eines Elements (`id`) oder eines
+Betriebsmittels (`device`) an oder alles, was eine Regel erzeugt hat (`rule`). Eine Kopie
+einer solchen Seite ist eine eigene Seite.
 
 ## Bearbeiten in Tabellen
 

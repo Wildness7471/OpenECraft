@@ -97,6 +97,7 @@ Folder with project files (instead of a database; default: the current folder)	�
 Further parameters of the export as name=value, separated by commas	エクスポートの追加パラメーター (名前=値、カンマ区切り)
 GSDML or ESI file	GSDML または ESI ファイル
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	ページマクロを持ち、まだ回路図にない計画済みデバイスごとに回路図ページを生成します
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	条件が満たされたコンフィギュレーターのルールのページを生成します。ルールの結果が同じ生成ページはそのまま残り、他のページは置き換えまたは削除されます
 Give a device tag	デバイスタグを指定してください
 Give either template or path	template または path のいずれかを指定してください
 Give the folder the copies go into	コピーの保存先フォルダーを指定してください
@@ -240,7 +241,6 @@ Replace the file at path if it exists	path のファイルが存在する場合�
 Replace the project parts by their newer server versions	プロジェクト部品をサーバーの新しいバージョンに置き換える
 Replacement text	置換後のテキスト
 Replaces the content of the macro boxes whose macro changed in a macro library file	マクロライブラリファイル内でマクロが変更されたマクロボックスの内容を置き換えます
-Replaces the pages generated before by the page macros of the rules whose condition holds	以前に生成されたページを、条件が満たされたルールのページマクロで置き換えます
 Return all part data instead of a summary	概要ではなくすべての部品データを返す
 Revision of the change; returns the part as it was	変更のリビジョン。その時点の部品を返します
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	権限 (カンマ区切り): read、edit_parts、delete_parts、edit_catalogs、administer

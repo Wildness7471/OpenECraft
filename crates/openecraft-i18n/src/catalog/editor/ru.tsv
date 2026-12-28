@@ -2493,7 +2493,7 @@ Replace with	Заменить на
 Replace {}	Заменить {}
 Replace {} symbols	Заменить символы: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Заменено версией с сервера проектов: {}. Ваша версия сохранена на панели «Сервер проектов».
-Replaced when the configurator generates again; switch off to keep the page	Заменяется при следующем создании конфигуратором; выключите, чтобы сохранить лист
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Заменяется при следующем создании конфигуратором, если правило листа даёт другой результат; выключите, чтобы сохранить лист
 Replaced while you held no lock	Заменено, пока у вас не было блокировки
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Заменяет в свободных текстах, текстах функций, описаниях листов, устройств и кабелей; выпущенные листы не изменяются
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Заменяет изделия GEN.* в базе данных текущим примером каталога (включая модели)
@@ -2614,7 +2614,7 @@ Rule libraries	Библиотеки правил
 Rule set {}	Набор правил {}
 Rule sets and verification	Наборы правил и проверка
 Rules	Правила
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Правила вставляют макросы листов, если их условие выполнено. Создание заменяет ранее созданные листы; значения параметров заполняют заполнители {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Правила вставляют макросы листов, если их условие выполнено. Создание заменяет созданные листы, правило которых теперь даёт другой результат; значения параметров заполняют заполнители {OPTION}.
 Run	Выполнить
 Run every change of the assistant without asking	Выполнять каждое изменение помощника без запроса
 Run the simulation first	Сначала запустите симуляцию
@@ -3878,7 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	Найдено: {}
 {} from {} to {} o'clock: {} lx	{} с {} до {} ч: {} lx
 {} function texts copied	Скопировано текстов функций: {}
-{} generated pages in the project (changes on them are replaced)	Созданных листов в проекте: {} (изменения на них будут заменены)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	Созданных листов в проекте: {} (лист, правило которого теперь даёт другой результат, будет заменён вместе с изменениями на нём)
 {} grants on the project	Назначений для проекта: {}
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h солнечного сияния, {} kWh/m² в год на земле

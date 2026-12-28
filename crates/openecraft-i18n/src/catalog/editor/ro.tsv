@@ -2494,7 +2494,7 @@ Replace with	Înlocuire cu
 Replace {}	Înlocuire {}
 Replace {} symbols	Înlocuiește {} simboluri
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Înlocuit cu versiunea de pe serverul de proiecte: {}. Versiunea dvs. este păstrată în panoul Server de proiecte.
-Replaced when the configurator generates again; switch off to keep the page	Se înlocuiește când configuratorul generează din nou; dezactivați pentru a păstra pagina
+Replaced when the configurator generates again and its rule gives something else; switch off to keep the page	Se înlocuiește când configuratorul generează din nou și regula ei dă altceva; dezactivați pentru a păstra pagina
 Replaced while you held no lock	Înlocuit în timp ce nu dețineați nicio blocare
 Replaces in free texts, function texts, page, device and cable descriptions; released pages stay	Înlocuiește în textele libere, textele de funcție, descrierile paginilor, dispozitivelor și cablurilor; paginile aprobate rămân neschimbate
 Replaces the GEN.* parts in the database with the current example catalog (including models)	Înlocuiește articolele GEN.* din baza de date cu catalogul exemplu actual (inclusiv modelele)
@@ -2615,7 +2615,7 @@ Rule libraries	Biblioteci de reguli
 Rule set {}	Setul de reguli {}
 Rule sets and verification	Seturi de reguli și verificare
 Rules	Reguli
-Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders.	Regulile inserează macro-uri de pagină când condiția lor este îndeplinită. Generarea înlocuiește paginile generate anterior; valorile opțiunilor completează substituenții {OPTION}.
+Rules insert page macros when their condition holds. Generating replaces the generated pages whose rule gives something else now; option values fill {OPTION} placeholders.	Regulile inserează macro-uri de pagină când condiția lor este îndeplinită. Generarea înlocuiește paginile generate a căror regulă dă acum altceva; valorile opțiunilor completează substituenții {OPTION}.
 Run	Executare
 Run every change of the assistant without asking	Execută fiecare modificare a asistentului fără a întreba
 Run the simulation first	Porniți mai întâi simularea
@@ -3878,7 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} found	{} găsite
 {} from {} to {} o'clock: {} lx	{} de la {} la {}: {} lx
 {} function texts copied	{} texte de funcție copiate
-{} generated pages in the project (changes on them are replaced)	{} pagini generate în proiect (modificările de pe ele se înlocuiesc)
+{} generated pages in the project (one whose rule gives something else now is replaced, with the changes on it)	{} pagini generate în proiect (o pagină a cărei regulă dă acum altceva se înlocuiește, cu modificările de pe ea)
 {} grants on the project	{} atribuiri pentru proiect
 {} h	{} h
 {} h of sunshine, {} kWh/m² a year on the ground	{} h de strălucire a soarelui, {} kWh/m² pe an la sol

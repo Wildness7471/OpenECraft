@@ -103,6 +103,7 @@ Folder with project files (instead of a database; default: the current folder)	F
 Further parameters of the export as name=value, separated by commas	Dalsze parametry eksportu jako nazwa=wartość, rozdzielone przecinkami
 GSDML or ESI file	Plik GSDML lub ESI
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Generuje stronę schematu dla każdego zaplanowanego urządzenia, które ma makro strony i nie występuje jeszcze na schemacie
+Generates the pages of the configurator rules whose condition holds: a generated page whose rule still gives the same stays as it is, the others are replaced or removed	Generuje strony reguł konfiguratora, których warunek jest spełniony: wygenerowana strona, której reguła nadal daje to samo, pozostaje bez zmian, pozostałe są zastępowane lub usuwane
 Git revision of the other side (default: the upstream branch of the current one)	Rewizja git drugiej strony (domyślnie: gałąź upstream bieżącej)
 Give a device tag	Podaj oznaczenie urządzenia
 Give either template or path	Podaj template lub path
@@ -251,7 +252,6 @@ Replace the file at path if it exists	Zastąp plik w path, jeśli istnieje
 Replace the project parts by their newer server versions	Zastąp artykuły projektu ich nowszymi wersjami z serwera
 Replacement text	Tekst zastępczy
 Replaces the content of the macro boxes whose macro changed in a macro library file	Zastępuje zawartość ramek makr, których makro zmieniło się w pliku biblioteki makr
-Replaces the pages generated before by the page macros of the rules whose condition holds	Zastępuje wcześniej wygenerowane strony makrami stron z reguł, których warunek jest spełniony
 Return all part data instead of a summary	Zwróć wszystkie dane artykułu zamiast podsumowania
 Revision of the change; returns the part as it was	Rewizja zmiany; zwraca artykuł w tym stanie
 Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, administer	Uprawnienia rozdzielone przecinkami: read, edit_parts, delete_parts, edit_catalogs, administer

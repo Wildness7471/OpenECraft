@@ -173,10 +173,17 @@ símbolos, que encuentran su tarjeta al colocarse.
 **Configurador** (*Datos de proyecto › Configurador…*): opciones con sus elecciones
 (p. ej. `STARTER` = DOL / SD) y reglas que insertan una macro de página en una variante
 con valores de marcadores de posición (`NAME=Pump; POWER={POWER}`) cuando se cumple su
-condición (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Generar páginas* sustituye las páginas
-generadas antes (marcadas en las propiedades de la página; desactívelo para conservar
-una); los valores de las opciones rellenan los marcadores de posición `{OPTION}`; los
+condición (`STARTER=DOL & LINE!=2`, `LINE=1|2`). *Generar páginas* conserva una página
+generada, con lo que se cambió en ella, mientras su regla dé la misma macro, la misma variante
+y los mismos valores y la macro sea la misma en la biblioteca; las demás se sustituyen y las
+que ninguna regla pide ya se eliminan (las páginas generadas están marcadas en las
+propiedades de la página; desactívelo para conservar una); los valores de las opciones rellenan los marcadores de posición `{OPTION}`; los
 problemas (macro, variante u opción desconocidas) lo detienen.
+
+Cada regla tiene una clave (`get_configuration`) que se mantiene cuando se añaden o eliminan
+otras reglas. Una página generada y sus elementos nombran su regla: el comando `made_by` da
+la regla de una página (`page`), de un elemento (`id`) o de un dispositivo (`device`), o todo
+lo que generó una regla (`rule`). La copia de una página así es una página propia.
 
 ## Edición en tablas
 

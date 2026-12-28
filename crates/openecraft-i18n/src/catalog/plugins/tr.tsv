@@ -1029,7 +1029,6 @@ Page template (list_page_templates) instead of kind	kind yerine sayfa şablonu (
 Page to move it to (default: its page)	Taşınacağı sayfa (varsayılan: bulunduğu sayfa)
 Page {} cannot take the page type {}: it is not based on the type of its kind ({})	{} sayfası {} sayfa tipini alamaz: türünün tipine dayanmıyor ({})
 Page {} holds functions, which a graphic page type does not take: {}	{} sayfası, grafik sayfa tipinin kabul etmediği fonksiyonlar içeriyor: {}
-Page {} is generated and cannot be edited	Sayfa {} otomatik oluşturulur ve düzenlenemez
 Page {} is no mounting layout	{} sayfası bir montaj yerleşimi değil
 Pages with a suffix (3.a) stay sub-pages of the page before (default true)	Ekli sayfalar (3.a) önceki sayfanın alt sayfaları olarak kalır (varsayılan true)
 Panel layout checks	Pano yerleşimi kontrolleri
