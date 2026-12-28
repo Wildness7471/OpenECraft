@@ -112,7 +112,13 @@ fn a_window_closed_over_a_failed_save_as_comes_back_with_the_error() {
             app.activate(MAIN);
         }
         app.shell.windows.remove(Pane::Project(n));
-        app.close_orphans(&ctx);
+        loop {
+            app.close_orphans(&ctx);
+            if app.folders_settled() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         assert!(app.projects.ids().contains(&n) && app.shell.windows.of_project(n).is_some(), "{front}");
         assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "{:?}", app.messages.last().map(|m| &m.text));
         app.shell.windows.remove(Pane::Project(n));
@@ -121,6 +127,65 @@ fn a_window_closed_over_a_failed_save_as_comes_back_with_the_error() {
         drop(app);
         let _ = std::fs::remove_dir_all(&dir);
     }
+}
+
+/// The share of its folder does not answer: the other projects are folded as ever, and the window can be had back.
+#[test]
+fn a_closed_window_that_waits_for_its_folder_holds_up_no_other_project() {
+    let (mut app, ctx) = app();
+    let dir = std::env::temp_dir().join(format!("openecraft-window-waits-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let folder = |name: &str| {
+        let file = dir.join(name).join("plant.oecproj");
+        openecraft_core::store::ProjectFolderStore::create(&file, &openecraft_core::sample::demo_project()).unwrap();
+        file
+    };
+    let read = |file: &std::path::Path| openecraft_core::projects::read_path(file).unwrap().0;
+    let threads = || openecraft_jobs::Runner::new(|work| drop(std::thread::spawn(work)), || {});
+    let (own, other) = (folder("own"), folder("other"));
+    app.replace_project(read(&own), Some(own.display().to_string()));
+    app.session.set_runner(Some(threads()));
+    app.open_project_window(read(&other), Some(other.display().to_string()));
+    let n = *app.projects.ids().last().unwrap();
+    app.activate(n);
+    // Saved with every change, as after a Save in the window.
+    app.session.attach_store();
+    assert!(app.session.saves_per_operation());
+    app.session.set_runner(Some(threads()));
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, other.parent().unwrap()).unwrap();
+    app.session.prj.test_edit().pages[0].name = "Other".into();
+    app.session.commit(true);
+    app.activate(MAIN);
+    app.shell.windows.remove(Pane::Project(n));
+    app.close_orphans(&ctx);
+    assert!(app.projects.ids().contains(&n), "not closed yet");
+    assert!(app.is_waiting(), "its window did not come back either");
+    assert!(!app.is_leaving());
+    // Its folds are due as ever.
+    app.session.set_clock(|| 1);
+    app.session.prj.test_edit().pages[0].name = "Own".into();
+    app.session.commit(true);
+    app.session.set_clock(|| 60_000);
+    app.session.commit(true);
+    app.session.finish_fold();
+    assert_eq!(read(&own).pages[0].name, "Own");
+    app.close_orphans(&ctx);
+    app.take_back();
+    assert!(!app.is_waiting() && app.shell.windows.of_project(n).is_some());
+    drop(held);
+    app.close_orphans(&ctx);
+    assert!(app.projects.ids().contains(&n), "it stays");
+    // Closed again, it goes with its last edit.
+    app.shell.windows.remove(Pane::Project(n));
+    let start = std::time::Instant::now();
+    while app.projects.ids().contains(&n) {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        app.close_orphans(&ctx);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(read(&other).pages[0].name, "Other");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Its last write reads in what another program changed: that is told, though its session is gone.

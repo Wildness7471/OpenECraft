@@ -139,6 +139,13 @@ impl App {
                 if !self.closed && self.source_segment(ui) {
                     self.show_pane(Pane::Tool(ToolPane::ProjectServer));
                 }
+                // An action waits for the project folders, perhaps for a share that does not answer: it can be taken back.
+                if self.is_waiting() {
+                    ui.weak(tr("Saving…"));
+                    if ui.small_button(tr("Cancel")).clicked() {
+                        self.take_back();
+                    }
+                }
                 ui.separator();
                 let lang = openecraft_i18n::lang();
                 let r = ui.add(egui::Button::new(lang.native_name()).frame(false)).on_hover_text(tr("Language"));

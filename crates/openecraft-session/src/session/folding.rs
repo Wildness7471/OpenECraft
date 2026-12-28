@@ -126,6 +126,11 @@ impl Folding {
         self.save
     }
 
+    /// A Save, or a Save as.
+    pub(super) fn is_asked_for(&self) -> bool {
+        self.save || self.place.is_some()
+    }
+
     /// `Project::retry_graphics` of the project the folder holds once the fold is over.
     pub(super) fn retry_graphics(&mut self, page: u64) {
         Arc::make_mut(&mut self.committed).retry_graphics(page);
@@ -295,7 +300,7 @@ impl Session {
     /// [`Session::is_saving`] without a save the host this session follows makes: nothing here waits for that one, as the
     /// host may be a window of this program, and it has the steps.
     pub fn saves_here(&self) -> bool {
-        self.save_due || self.save_unmade() || self.saving_to().is_some() || self.folding.as_ref().is_some_and(Folding::is_save)
+        self.save_due || self.save_unmade() || self.kept.is_some() || self.saving_to().is_some() || self.folding.as_ref().is_some_and(Folding::is_save)
     }
 
     /// [`Session::take_saved`] has a false to give: the caller saves again itself, best with no edit open.
@@ -545,6 +550,7 @@ impl Session {
             let (files, unread) = self.foreign.as_ref().map_or((0, false), |foreign| (foreign.files, foreign.unread));
             self.foreign = Some(Foreign { held: held.or(base).unwrap_or_default(), files: files.max(saved.foreign), unread });
             // Unsaved at any state until the files have the changes.
+            self.lined = (self.lined || self.in_folder().is_some()) && since != Some(0) && self.unfolded_since != Some(0);
             (self.saved, self.unconfirmed) = (None, None);
             self.unfolded_since = since.or(self.unfolded_since).or(Some(0));
             self.save_after_foreign(save);
@@ -565,7 +571,8 @@ impl Session {
         if kept > 0 {
             // Files the fold had no change for: the save found them.
             self.foreign = Some(Foreign { held: written_of, files: kept, unread: true });
-            (self.saved, self.unconfirmed) = (None, None);
+            // The fold before wrote all lines.
+            (self.saved, self.unconfirmed, self.lined) = (None, None, true);
             self.save_after_foreign(save);
             return;
         }

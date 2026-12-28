@@ -1342,6 +1342,127 @@ fn page_on_disk(file: &std::path::Path) -> String {
     openecraft_core::projects::read_path(file).unwrap().0.pages[0].name.clone()
 }
 
+/// Frames until what waits for the project folders went on.
+fn until_left(app: &mut App, ctx: &egui::Context) {
+    let start = std::time::Instant::now();
+    while app.leaving.is_some() || app.reorganizing.is_some() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        app.go_on_leaving(ctx);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+/// Another program writes the folder: neither what leaves the project nor a reorganisation waits for it on the window's thread.
+#[test]
+fn leaving_and_reorganising_wait_for_the_folder_beside_the_window() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-beside");
+    let turn = || openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+    let held = turn();
+    rename_page(&mut app, "Reorganised");
+    app.start_reorganize(&ctx);
+    assert!(app.jobs.is_empty() && app.reorganizing.is_some());
+    app.go_on_leaving(&ctx);
+    assert!(app.jobs.is_empty() && app.reorganizing.is_some());
+    drop(held);
+    until_left(&mut app, &ctx);
+    assert_eq!(app.jobs.len(), 1);
+    while !app.jobs.is_empty() {
+        app.poll_jobs(&ctx);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(page_on_disk(&file), "Reorganised");
+    let held = turn();
+    rename_page(&mut app, "Left");
+    app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    app.go_on_leaving(&ctx);
+    assert!(app.leaving.is_some() && app.session.prj.pages[0].name == "Left", "it stays until the files are written");
+    drop(held);
+    until_left(&mut app, &ctx);
+    assert!(app.discard.pending().is_none() && app.session.file_name.is_none());
+    assert_eq!(page_on_disk(&file), "Left");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// It is the way out too when a share does not answer.
+#[test]
+fn an_action_that_waits_for_the_folder_can_be_taken_back() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-stay");
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+    rename_page(&mut app, "Stays");
+    app.request_replace(&ctx, crate::app::Replace::Close { restart: false });
+    app.go_on_leaving(&ctx);
+    assert!(app.is_leaving() && app.session.is_left());
+    app.stay();
+    assert!(!app.is_leaving() && !app.session.is_left());
+    drop(held);
+    app.session.finish_fold();
+    app.go_on_leaving(&ctx);
+    assert!(app.shutdown.is_none() && app.session.prj.pages[0].name == "Stays");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// One call of `logic` in the minimised window, the first one with the request to close; what it sends to the window.
+fn hidden_logic(app: &mut App, ctx: &egui::Context, close: bool) -> Vec<egui::ViewportCommand> {
+    let mut hidden = egui::RawInput::default();
+    let root = hidden.viewports.entry(egui::ViewportId::ROOT).or_default();
+    root.minimized = Some(true);
+    root.events.extend(close.then_some(egui::ViewportEvent::Close));
+    let out = ctx.run_logic(&hidden, |ctx| {
+        app.go_on_leaving(ctx);
+        app.leave_hidden(ctx);
+    });
+    out.viewport_commands.get(&egui::ViewportId::ROOT).cloned().unwrap_or_default()
+}
+
+/// A Save as that failed keeps the window: it is shown with the error, and asked for once.
+#[test]
+fn a_minimised_window_that_cannot_close_is_shown() {
+    let (mut app, ctx, dir, _file) = app_with_folder("leave-hidden-copy");
+    let copy = dir.join("copy").join("copy.oecproj");
+    assert!(app.session.save_as_beside(&copy.display().to_string()));
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(copy.with_file_name("notes.txt"), b"theirs").unwrap();
+    let mut sent = hidden_logic(&mut app, &ctx, true);
+    assert!(sent.contains(&egui::ViewportCommand::CancelClose));
+    let start = std::time::Instant::now();
+    while !sent.contains(&egui::ViewportCommand::Minimized(false)) {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        sent = hidden_logic(&mut app, &ctx, false);
+    }
+    assert!(app.shutdown.is_none() && !app.is_leaving());
+    assert!(app.messages.iter().any(|m| m.level == crate::style::Level::Error));
+    assert!(hidden_logic(&mut app, &ctx, false).is_empty(), "once");
+    // The question about unsaved changes is open: the program does not end over it.
+    app.discard.request(true, crate::app::Replace::Close { restart: false });
+    assert!(hidden_logic(&mut app, &ctx, true).contains(&egui::ViewportCommand::CancelClose));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Only `logic` runs then: the window is not closed over the question, and the wait goes on.
+#[test]
+fn a_minimised_window_is_closed_without_being_shown_first() {
+    let (mut app, ctx, dir, file) = app_with_folder("leave-hidden");
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
+    rename_page(&mut app, "Closed");
+    assert!(hidden_logic(&mut app, &ctx, true).contains(&egui::ViewportCommand::CancelClose));
+    assert!(app.is_leaving() && app.shutdown.is_none());
+    drop(held);
+    let start = std::time::Instant::now();
+    while app.shutdown.is_none() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        hidden_logic(&mut app, &ctx, false);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(page_on_disk(&file), "Closed");
+    assert!(hidden_logic(&mut app, &ctx, false).contains(&egui::ViewportCommand::RequestPaintWhileHidden), "the last steps are drawn");
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The question about unsaved changes waits for a Save beside the window, which is told once it is over.
 #[test]
 fn save_of_a_project_folder_runs_beside_the_window_and_the_question_waits_for_it() {
@@ -1365,6 +1486,7 @@ fn save_of_a_project_folder_runs_beside_the_window_and_the_question_waits_for_it
     app.save(&ctx, false);
     let told = app.messages.len();
     app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    until_left(&mut app, &ctx);
     assert!(app.discard.pending().is_none() && app.messages.len() > told);
     assert_eq!(page_on_disk(&file), "Switched");
     drop(app);
@@ -1675,6 +1797,7 @@ fn closing_stays_open_with_the_error_of_a_save_as() {
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
     std::fs::write(copy.with_file_name("notes.txt"), b"theirs").unwrap();
     app.request_replace(&ctx, Replace::Close { restart: false });
+    until_left(&mut app, &ctx);
     assert!(app.shutdown.is_none() && app.discard.pending().is_none());
     assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "{:?}", app.messages.last().map(|m| &m.text));
     app.request_replace(&ctx, Replace::Close { restart: false });
@@ -1769,6 +1892,7 @@ fn storing_the_state_of_the_app_waits_for_no_fold() {
         fn flush(&mut self) {}
     }
     let (mut app, _ctx, dir, file) = app_with_folder("store-beside-fold");
+    let held = openecraft_core::store::fold::turn(&openecraft_core::fsys::Native, file.parent().unwrap()).unwrap();
     rename_page(&mut app, "Beside");
     app.session.suspend();
     assert!(app.session.is_folding());
@@ -1777,6 +1901,7 @@ fn storing_the_state_of_the_app_waits_for_no_fold() {
     assert!(app.session.is_folding() && app.session.dirty(), "the fold goes on");
     let shell: ShellState = stored::get(&kept, UI_KEY).unwrap();
     assert!(!shell.dirty, "the journal has the edit");
+    drop(held);
     app.session.finish_fold();
     assert_eq!(page_on_disk(&file), "Beside");
     drop(app);

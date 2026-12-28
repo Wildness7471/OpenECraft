@@ -51,6 +51,12 @@ pub(super) struct Reading {
     redone: u32,
 }
 
+/// The read of the files a Save of a split project kept ([`Session::read_kept_beside`]), so many.
+pub(super) enum Kept {
+    Due(usize),
+    Over(usize, Result<(), String>),
+}
+
 /// What a job needs of the session to make its changes again.
 struct Changes {
     held: Arc<Project>,
@@ -181,8 +187,52 @@ impl Session {
     /// The files could not be read: tried again after a wait. A Save that waits for them is told why.
     fn not_read(&mut self, why: String) {
         self.retry_fold(why.clone());
+        self.kept_over(Err(why.clone()));
         if std::mem::take(&mut self.save_due) {
             (self.saved_beside, self.save_refused, self.save_error) = (Some(false), Some(why), None);
+        }
+    }
+
+    /// [`Session::take_in_kept`] beside the window for the `files` files the last save kept: [`Session::take_kept_read`]
+    /// tells what came of it. False, with nothing done, where the caller has to do it.
+    pub fn read_kept_beside(&mut self, files: usize) -> bool {
+        if self.foreign.is_none() || self.runner.is_none() {
+            return false;
+        }
+        if self.has_open_ops() {
+            self.commit(true);
+        }
+        self.kept = Some(Kept::Due(files));
+        self.settle_beside();
+        true
+    }
+
+    /// What came of [`Session::read_kept_beside`], once: how many files the save kept, and why they could not be read.
+    pub fn take_kept_read(&mut self) -> Option<(usize, Result<(), String>)> {
+        match self.kept.take() {
+            Some(Kept::Over(files, read)) => Some((files, read)),
+            due => {
+                self.kept = due;
+                None
+            }
+        }
+    }
+
+    /// Waits for the read of [`Session::read_kept_beside`]. Call it only where the project may change under the front end.
+    pub fn finish_kept(&mut self) {
+        if matches!(self.kept, Some(Kept::Due(_))) {
+            let read = self.take_in_kept();
+            self.kept_over(read);
+        }
+    }
+
+    pub(super) fn kept_over(&mut self, read: Result<(), String>) {
+        if let Some(Kept::Due(files)) = self.kept {
+            if read.is_err() {
+                // Told with it, not as an error of a fold.
+                self.save_error = None;
+            }
+            self.kept = Some(Kept::Over(files, read));
         }
     }
 

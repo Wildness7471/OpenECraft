@@ -183,6 +183,82 @@ fn steps_since_the_fold_on_what_it_wrote_are_kept_without_a_conflict() {
     }
 }
 
+/// The state of the app is stored without waiting for the read: the journal has what the files lack.
+#[test]
+fn keeping_the_edits_for_the_next_start_does_not_wait_for_the_files_of_others() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    s.serve_clients(true);
+    rename_page(&mut s, 1, "Meanwhile");
+    s.keep_committed();
+    // A copy would be written over the files of others at the next start.
+    assert!(s.reading.is_some() && s.foreign.is_some() && s.dirty() && !s.needs_copy());
+    s.journal.as_mut().unwrap().flush().unwrap();
+    gated.set(|g| (g.killed, g.stuck) = (true, false));
+    s.leave_reading();
+    std::mem::forget(s);
+    let again = crate::session::folding::open(gated.fs.clone());
+    assert_eq!((names(&again.prj), again.prj.pages[0].description.as_str()), (["Theirs", "Meanwhile"], "Ours"));
+}
+
+/// Changes without a line are only in the project: the copy stored has to have them.
+#[test]
+fn a_project_restored_with_unsaved_changes_needs_its_copy_while_the_files_wait() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    rename_theirs(&gated, &s, 0);
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+    s.mark_unsaved();
+    s.fold_beside();
+    s.wait_folded();
+    s.commit(true);
+    assert!(s.foreign.is_some() && s.needs_copy());
+}
+
+/// It is in memory only, also once the files are read, until the next fold is over.
+#[test]
+fn a_change_without_a_line_needs_the_copy_until_the_fold_after_the_read() {
+    for before_the_fold in [true, false] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        rename_theirs(&gated, &s, 0);
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+        s.commit(true);
+        if before_the_fold {
+            s.unfolded_since = Some(0);
+        }
+        s.fold_beside();
+        s.wait_folded();
+        s.take_folded();
+        assert!(s.foreign.is_some());
+        if !before_the_fold {
+            s.unfolded_since = Some(0);
+        }
+        gated.set(|g| g.pass = Some(0));
+        taken_in(&mut s);
+        assert!(s.folding.is_some() && s.needs_copy(), "{before_the_fold}");
+        gated.set(|g| g.pass = None);
+        s.wait_folded();
+        s.commit(true);
+        assert!(!s.needs_copy() && !s.dirty());
+    }
+}
+
+#[test]
+fn before_the_project_is_left_the_files_of_others_are_read_beside_the_window() {
+    let (gated, mut s) = found();
+    gated.set(|g| g.stuck = true);
+    assert!(!s.settle(true, true) && s.reading.is_some());
+    rename_page(&mut s, 1, "Meanwhile");
+    gated.set(|g| g.stuck = false);
+    let start = Instant::now();
+    while !s.settle(true, true) {
+        assert!(start.elapsed() < PATIENCE, "waited in vain");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert_eq!((s.dirty(), names(&on_disk(&gated)), names(&s.prj)), (false, ["Theirs", "Meanwhile"], ["Theirs", "Meanwhile"]));
+}
+
 /// Another program changes a second file after a fold: that file holds the state of this fold, the others that of the next one.
 #[test]
 fn a_file_changed_by_others_between_two_folds_is_compared_with_the_fold_that_wrote_it() {

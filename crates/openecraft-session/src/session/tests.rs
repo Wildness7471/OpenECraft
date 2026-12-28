@@ -268,6 +268,22 @@ fn a_failed_write_keeps_the_project_unsaved_and_the_next_one_writes_everything()
     assert_eq!(stored_name(&manifest), "Second", "the edit of the failed write is not lost");
 }
 
+/// Also once the failed write was told, and at the tries after it.
+#[test]
+fn what_needs_the_files_written_first_tells_why_they_are_not() {
+    let (dir, manifest) = project_folder("failed-hold");
+    let mut s = open_folder(&manifest);
+    std::fs::remove_file(&manifest).unwrap();
+    s.edit(openecraft_core::engine::Origin::Editor, "rename", |p| p.info.name = "First".into());
+    let why = s.take_save_error().unwrap();
+    for _ in 0..2 {
+        assert_eq!(s.hold_files().err(), Some(why.clone()));
+        assert_eq!(s.hold_for_merge().err(), Some(why.clone()));
+    }
+    drop(s);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn files_of_another_program_are_kept_and_counted_by_a_commit() {
     let (dir, manifest) = project_folder("foreign-commit");

@@ -1564,7 +1564,7 @@ it runs at once on the calling thread; the command line and the servers do not u
   open. After steps made meanwhile a further job makes the changes again on the files read, three times at most, then the
   window does. Where both changed one value the files keep theirs and the conflict is listed. A Save that met such files
   goes on by itself afterwards, also when only the comparison of the whole project found them, and a fold a guest asked for
-  is answered after it. What leaves the project waits for the read and puts the result in place itself. After a panic of the
+  is answered after it. After a panic of the
   job nothing is folded until the files are read. A host that lost the lease of a share meanwhile leaves them to the new one.
 
   Each file is compared with what this program last wrote into it (`Foreign::held`, `replay::as_written`): the project at the
@@ -1634,16 +1634,27 @@ it runs at once on the calling thread; the command line and the servers do not u
   function that writes it (backup, check for a newer format, a file beside it renamed over; a split project only its
   changed files), the job runs it. The record of the counter is kept before the file is written. The edits made meanwhile
   are not in the file: the project counts as changed. Files of a split project that another program changed are kept;
-  then the whole project is read on the window's thread and what was edited since the job started is made on it again, as
-  after a merge of git (`Session::take_in_kept`). Where both changed one value, theirs stays and the conflict is listed.
+  then the whole project is read by a job (`Session::read_kept_beside`) and what was edited since the first job started is
+  made on it again, as after a merge of git. Where both changed one value, theirs stays and the conflict is listed.
   After an error the session keeps the stamps of the files the job wrote: the next access may finish such a save.
   The job makes the comparison of `seen_file` with what the session knew at its start (`Known`) and hands back what it
   wrote. For a file another program changed the window asks in the next frame, and a close with Save waits for the answer;
   Overwrite is the same job again.
 - **The lock of the folder** (`fold::turn`) is taken by the jobs that write it, those of a host for its guests too, so
-  the window does not wait for another program that writes. It still may, up to 10 s, where it folds itself: before a job that
-  rewrites the folder, and when the project is left. When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
+  the window does not wait for another program that writes. It still may, up to 10 s, where a function of the window folds
+  itself (below). When a Save got no turn, or files kept changing under it, its reason is told and the window does not try
   itself (`Session::take_save_refused`); the changes stay in the journal and the next fold writes them.
+- **Before the project is left or its folder reorganised** (`Session::settle`, `session/settling.rs`) the editor asks in its
+  frames whether every project folder is written and the files of other programs are read; the action goes on once they are
+  (`App::go_on_leaving`), and the status bar shows "Saving…" with Cancel, which takes the action back. What is waited for is
+  the project as it was when this was asked for: what the user, a guest or an agent changes since goes with the last fold, on
+  the window's thread, so that nobody can hold up the close. An edit under way ends once, in the projects that are left only.
+  A project window that was closed goes then too; only its folder is waited for, the other projects are folded as ever, and
+  Cancel brings the window back. In a minimised window `App::logic` goes on with it (`App::leave_hidden`), which gets the
+  request to close once: the window is shown only for a question or an error. A fold that failed a moment ago is not tried again on the window's thread (`Session::failed_just_now`): the question about unsaved changes
+  comes at once, and the last try is made as the session ends.
+- **The lease of a share** is read by a job before the steps of guests are taken (`Session::lease_read`); they wait for it. It is
+  a second old at most, else it is read again: what fences a confirmation is the check after the flush, as before.
 - **Save as of a branch** takes any of these ways. The branch is written as ever while the job runs, has every step made
   meanwhile, and is left when the project moves.
 - **Telling the guests** (`session/telling.rs`): the lines of the host's steps and the answers to its guests wait in one
@@ -1666,9 +1677,12 @@ it runs at once on the calling thread; the command line and the servers do not u
   change of both writes: the next open has the branch before or after.
 - **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
   (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
-  so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
-  journal refused), folds that fail or wait for the user's answer about the file format, and a session without a runner
-  are folded first, as before.
+  so that the next start reads the folder and replays the journal, also while files of another program wait to be read. It
+  does not wait for the flush, and stores no copy for it: the next start would write the copy over the folder, with all that
+  was changed there until then. A power cut within that moment can cost these lines. An error of the journal asks for a copy.
+  Changes
+  without a line (a restored project, a line the journal refused) and a session without a runner are folded first, as before.
+  After a fold or read that failed nothing is tried here: the copy stored has the changes.
 - **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, the start of a Save as, the
   switch to a branch, an archive, a copy, a new project ID, the project database, a project read to compare or insert,
   the library sync, the assistant's reads of the folder, a fold another program asks for
@@ -1686,16 +1700,20 @@ What still runs on the window's thread:
 - the copy of the project the autosave takes when the state of the app is stored: the same copy, under 1 ms. It waits
   for the write of the autosave before, 30 seconds earlier, should that still run;
 - putting the files another program changed in place once they are read: the changes are made on the steps for undo too;
-- the read of such files (`Session::settle_foreign`) after the Save of a split project, and where something waits for the
-  folder on the window's thread: leaving the project, a job that rewrites the folder, the state of the app stored while such
-  files wait. Its folds wait for the lock of the folder there;
+- the folds of functions that need the files at once (`Session::fold_now`, `Session::fold_committed`), with the read of files
+  another program changed: a commit, pull, merge or switch in the Git pane, the library sync and sending items back to a library,
+  the import of forms and of property definitions, the assistant's reads of the library history, a Save made while files of a
+  split project are read or that cannot be made beside the window, and what was edited while the project was about to be left. They wait for the lock of the folder, up to 10 s;
+- the last write of a branch, and a job that holds the files while the project is left: a merge of git is asked to stop;
 - the second try of a Save whose job failed for another reason than the lock;
-- for a guest's request, the check of the lease on a share before its step is applied: the step must not be made without
-  it, so the request itself would have to wait for a job, and those after it, in their order;
-- a session that takes the place of a host that went: it reads the folder (`Session::take_over_files`).
+- a session that takes the place of a host that went (`Session::take_over`): the claim of the lease, the connection to the
+  next host and the read of the folder. Between the claim and the end of the read the session would be the host with a
+  project that lacks the last steps of the host before, and its own steps could get no numbers yet: in a job, that needs a
+  state in which steps, requests and folds wait. A host that closes writes the open cache, so the read mostly comes from
+  that (188 ms at 1,000 pages, about 1 s at 5,000, measured for an open, below).
 
 While the user works, the window is to wait for no write. Leaving the project and closing the window wait for the last one,
-so that nothing is lost: without a limit for a share that stops answering during a write.
+so that nothing is lost, in the frames: the window goes on being drawn, also when a share stops answering during a write.
 
 Measured on 2026-12-23 (Windows 11 on NTFS with Defender, 32 threads, release build, the machine loaded with other builds,
 so the order of magnitude only). The parts of a fold are those of `cargo bench -p openecraft-core --bench storage -- journal

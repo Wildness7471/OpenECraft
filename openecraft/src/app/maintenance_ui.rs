@@ -148,10 +148,15 @@ impl App {
     }
 
     /// Rewrites the files of the project folder beside the window; edits go on meanwhile.
-    fn start_reorganize(&mut self, ctx: &egui::Context) {
+    pub(super) fn start_reorganize(&mut self, ctx: &egui::Context) {
         // The button says that older versions cannot open the folder afterwards.
         if self.session.raised_from().is_some() {
             self.session.agree_raise();
+        }
+        // Its last changes are written beside the window first ([`App::go_on_leaving`]).
+        if !self.session.files_held() && !self.folders_settled() {
+            self.reorganizing = Some(self.current);
+            return ctx.request_repaint();
         }
         let hold = match self.session.hold_files() {
             Ok(hold) => hold,
@@ -189,7 +194,7 @@ impl App {
             m.library = None;
             m.state = state;
         }
-        let held = self.session.files_held();
+        let held = self.session.files_held() || self.reorganizing == Some(self.current);
         let (project, refused) = (self.project_key(), self.may_not_collect());
         let folder = self.session.saves_per_operation() && !self.session.on_own_file_system();
         let Some(m) = &mut self.maintenance else { return };

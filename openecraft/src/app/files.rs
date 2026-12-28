@@ -219,6 +219,19 @@ impl App {
                 }
             });
         }
+        self.tell_kept(ctx);
+    }
+
+    /// Tells what came of the reads after a save of a split project that kept files of others ([`App::read_kept`]).
+    fn tell_kept(&mut self, ctx: &egui::Context) {
+        let mut read: Vec<_> = self.session.take_kept_read().map(|read| (self.current, read)).into_iter().collect();
+        read.extend(self.parked.iter_mut().filter_map(|p| p.session.take_kept_read().map(|read| (p.project, read))));
+        for (project, (foreign, read)) in read {
+            self.with_project(project, |app| {
+                let path = app.session.file_name.clone().unwrap_or_default();
+                app.kept_read(ctx, &path, foreign, read);
+            });
+        }
     }
 
     /// Before the project shown, or with `close` every open one, is left: waits a few seconds for a Save as beside the
@@ -239,6 +252,138 @@ impl App {
         done && !(close && failed)
     }
 
+    /// Whether no project folder of the open projects is to be written or read first ([`crate::session::Session::is_settled`]).
+    pub(super) fn folders_settled(&self) -> bool {
+        self.session.is_settled() && self.parked.iter().all(|p| p.session.is_settled())
+    }
+
+    /// Goes on beside the window with what [`App::folders_settled`] lacks, and gives that. At the start of a frame, where the
+    /// projects may change.
+    /// `leaves`: which projects are left; an edit under way in one of the others goes on. Of the projects `waits` leaves out
+    /// nothing is waited for, and their folds are made when they are due.
+    pub(super) fn settle_folders(&mut self, ctx: &egui::Context, waits: impl Fn(u32) -> bool, leaves: impl Fn(u32) -> bool) -> bool {
+        let mut settled = true;
+        // As for other programs ([`App::serve_other_programs`]): nobody edits in a hidden window.
+        let hidden = ctx.input(|i| i.viewport().minimized == Some(true));
+        let free = hidden || !self.input_busy(ctx);
+        // A field only has the focus.
+        let still = !ctx.input(|i| i.pointer.any_down()) && !self.panel_ui.busy() && !self.symed.busy() && !self.forms_ui.busy();
+        let plugins = &self.plugins;
+        let sessions = std::iter::once((self.current, &mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (p.project, &mut p.session, &mut p.editor)));
+        for (project, session, editor) in sessions.filter(|(project, ..)| waits(*project)) {
+            let rev = session.history.rev;
+            let can_commit = !editor.busy() && (free || still && !session.has_open_ops());
+            // What was begun in a project that is left ends, once.
+            let ends = leaves(project) && !session.is_left() && !session.is_settled();
+            settled &= session.settle(leaves(project), can_commit);
+            if session.history.rev != rev || ends {
+                editor.cancel();
+                session.refresh_analysis(plugins);
+            }
+        }
+        if !settled {
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
+        settled
+    }
+
+    /// Whether an action waits for the project folders ([`App::go_on_leaving`]).
+    pub(super) fn is_leaving(&self) -> bool {
+        self.leaving.is_some() || self.reorganizing.is_some()
+    }
+
+    /// The action that waits is taken back, or goes on now.
+    pub(super) fn stay(&mut self) {
+        (self.leaving, self.reorganizing) = (None, None);
+        self.session.stop_settling();
+        self.parked.iter_mut().for_each(|p| p.session.stop_settling());
+    }
+
+    /// Whether the user can take back what waits ([`App::take_back`]): an action, or the close of a project window
+    /// ([`App::close_orphans`]).
+    pub(super) fn is_waiting(&self) -> bool {
+        self.is_leaving() || !self.projects.orphans(&self.shell.windows).is_empty()
+    }
+
+    /// Nothing is left: a project window that was closed comes back.
+    pub(super) fn take_back(&mut self) {
+        for project in self.projects.orphans(&self.shell.windows) {
+            self.shell.windows.open(&mut self.dock, crate::dock::Pane::Project(project));
+        }
+        self.stay();
+    }
+
+    /// Asks about unsaved changes when the window is to be closed, and keeps it until recovery is ready.
+    pub(super) fn close_asked(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().close_requested()) && !self.closing {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            if self.shutdown.is_none() && !matches!(self.leaving, Some((_, Replace::Close { .. }))) {
+                self.request_replace(ctx, Replace::Close { restart: false });
+            }
+        }
+    }
+
+    /// Closing goes on in a minimised window, where only [`eframe::App::logic`] runs, once with the request to close: the window
+    /// is shown for a question or a warning, and its last steps are drawn hidden.
+    pub(super) fn leave_hidden(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().minimized != Some(true)) {
+            return;
+        }
+        if ctx.input(|i| i.viewport().close_requested()) {
+            self.close_asked(ctx);
+            self.show_unless_closing(ctx);
+        }
+        if self.shutdown.is_some() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
+            ctx.request_repaint_after(std::time::Duration::from_millis(50));
+        }
+    }
+
+    /// A minimised window that was to close and neither does nor waits has something to tell.
+    fn show_unless_closing(&self, ctx: &egui::Context) {
+        let closes = self.closing || self.shutdown.is_some() || matches!(self.leaving, Some((_, Replace::Close { .. })));
+        if !closes && ctx.input(|i| i.viewport().minimized == Some(true)) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        }
+    }
+
+    /// Goes on with what waits for the project folders: an action that leaves a project ([`App::request_replace`]), a folder to
+    /// reorganise. From `logic`, which runs also while the window is minimised.
+    pub(super) fn go_on_leaving(&mut self, ctx: &egui::Context) {
+        if !self.is_leaving() {
+            return;
+        }
+        let closes = matches!(self.leaving, Some((_, Replace::Close { .. })));
+        let left = [self.leaving.as_ref().map(|(project, _)| *project), self.reorganizing];
+        if !self.settle_folders(ctx, |_| true, |project| closes || left.contains(&Some(project))) {
+            return;
+        }
+        // What was edited since goes too.
+        let sessions = std::iter::once((self.current, &mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (p.project, &mut p.session, &mut p.editor)));
+        for (_, session, editor) in sessions.filter(|(project, ..)| closes || left.contains(&Some(*project))) {
+            if session.commit(true) {
+                editor.cancel();
+            }
+        }
+        if let Some(project) = self.reorganizing.take().filter(|project| self.session_of(*project).is_some()) {
+            self.with_project(project, |app| app.start_reorganize(ctx));
+        }
+        let Some((project, action)) = self.leaving.take().filter(|(project, _)| closes || self.session_of(*project).is_some()) else {
+            if !self.is_leaving() {
+                self.stay();
+            }
+            return;
+        };
+        if !closes {
+            // The one it was asked for, whichever came to the front since.
+            self.bring_to_front(project);
+        }
+        self.request_replace(ctx, action);
+        if closes {
+            self.show_unless_closing(ctx);
+        }
+    }
+
     /// Waits for the saves beside the window and tells them: before the project or its file is replaced.
     pub(super) fn finish_saves(&mut self, ctx: &egui::Context) {
         self.finish_folds();
@@ -256,6 +401,8 @@ impl App {
                 return;
             }
             self.finish_folds();
+            self.session.finish_kept();
+            self.parked.iter_mut().for_each(|p| p.session.finish_kept());
             self.tell_saves(ctx, true);
         }
         if saving(self) {
@@ -711,9 +858,17 @@ impl App {
         }
     }
 
-    /// The files of others in the split project at `path`, kept by a save, are read in; the undo steps keep them.
+    /// The files of others in the split project at `path`, kept by a save, are read in, beside the window where that can be;
+    /// the undo steps keep them.
     fn read_kept(&mut self, ctx: &egui::Context, path: &str, foreign: usize) {
+        if self.session.read_kept_beside(foreign) {
+            return self.tell_kept(ctx);
+        }
         let read = self.session.take_in_kept();
+        self.kept_read(ctx, path, foreign, read);
+    }
+
+    fn kept_read(&mut self, ctx: &egui::Context, path: &str, foreign: usize, read: Result<(), String>) {
         self.tell_file_notes(ctx);
         match read {
             Ok(()) => {

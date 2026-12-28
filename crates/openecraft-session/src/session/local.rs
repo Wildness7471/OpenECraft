@@ -20,7 +20,7 @@ use openecraft_core::model::Project;
 use openecraft_core::store::local::guest::{Event, Guest};
 use openecraft_core::store::{journal, journal_history, layout, local, replay, share, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
-use openecraft_jobs::Runner;
+use openecraft_jobs::{Outcome, Runner};
 use std::collections::{BTreeMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -237,6 +237,9 @@ const UNHOSTED_RETRY: u64 = 2_000;
 /// The host's transactions a guest keeps for files read again ([`Joined::recent`]).
 const RECENT: usize = 4096;
 
+/// So old is what was read of the lease of a share at most when a step of a guest is taken.
+const LEASE_READ_MS: u64 = 1_000;
+
 /// How often a session asks for the host that holds the lock of the folder but has not
 /// written its session file yet ([`Session::host_or_join`]), and how long it waits between.
 pub(super) const ANNOUNCE_TRIES: usize = 250;
@@ -379,6 +382,7 @@ impl Session {
             host.approvals().take_editors(&before);
         }
         self.host = Some(host);
+        self.leased = None;
     }
 
     /// Follows the host `client` joined, sending it `resend` first.
@@ -1052,7 +1056,16 @@ impl Session {
         }
         // The other program heard that a withdrawn request is not done.
         self.requests.retain(|r| !r.reply.withdrawn());
+        let steps = self.requests.iter().any(|r| matches!(r.request, local::Request::Apply(_)));
+        if !steps {
+            self.leased = None;
+        }
         if self.requests.is_empty() && self.folds_asked.is_empty() || !can_commit || self.has_open_ops() {
+            return followed;
+        }
+        let beside = steps && self.runner.is_some() && self.host.as_ref().is_some_and(local::Host::on_share);
+        let lease = if beside { self.lease_read() } else { None };
+        if beside && lease.is_none() {
             return followed;
         }
         // Every edit of this program is committed (no op is open): this writes what the files lack before them.
@@ -1072,6 +1085,9 @@ impl Session {
                     self.folds_asked.push(FoldAsked { reply, since: None });
                     continue;
                 }
+                // As a host that lost the lease: not known for a moment.
+                local::Request::Apply(_) if lease == Some(false) => None,
+                local::Request::Apply(txn) if lease == Some(true) => Some(self.take_from_client(txn, &author)),
                 local::Request::Apply(txn) => self.apply_for_client(txn, &author),
                 // Answered by the listener.
                 _ => Some(local::Answer::Refused(String::new())),
@@ -1159,14 +1175,14 @@ impl Session {
         self.leave_guest();
         if self.host.is_some() {
             self.answer_last_requests();
-            self.fold_committed();
+            self.fold_left();
             // Another program took the share over and nobody noticed yet: what it did not read goes
             // to it, unless the user discards it; the steps it read are its own.
             let lost = self.host.as_ref().is_some_and(local::Host::on_share) && self.lease_lost();
             if lost && !std::mem::take(&mut self.discarded) && self.unfolded_since.is_some() {
                 self.leave_lost_host(ANNOUNCE_TRIES);
                 self.leave_guest();
-                self.fold_committed();
+                self.fold_left();
             }
         }
         self.requests.clear();
@@ -1302,6 +1318,8 @@ impl Session {
         // No step of this session: the files and the lines in the journal hold it.
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
         let now = (self.clock)();
+        // A change without a line is only in the project until the next fold.
+        self.lined &= self.unfolded_since != Some(0);
         (self.unfolded_since, self.last_edit) = (Some(now), now);
         if let Some(seq) = self.journal.as_ref().map(journal::Journal::seq) {
             self.tell(Word::Reset(seq));
@@ -1327,6 +1345,7 @@ impl Session {
         }
         self.rebase_onto(project, true);
         self.saved = same.then(|| self.history.state());
+        self.kept_over(Ok(()));
     }
 
     /// Before the session leaves its folder: the conflicts with files another program changed
@@ -1413,6 +1432,26 @@ impl Session {
         }
     }
 
+    /// Whether this host of a folder on a share holds its lease, read from the share by a job: none until it did. The steps
+    /// of guests wait for it. It may be a moment old, [`LEASE_READ_MS`] at most (the computer may have slept since): what counts
+    /// is the check once the line is on the disk ([`super::telling`]).
+    fn lease_read(&mut self) -> Option<bool> {
+        for _ in 0..2 {
+            if self.leased.is_none() {
+                let teller = self.host.as_ref()?.teller();
+                self.leased = Some(self.runner.as_ref()?.start("", move |_| (teller.confirm().is_ok(), openecraft_core::uuid::now_ms())));
+            }
+            let read = self.leased.as_ref()?.take()?;
+            self.leased = None;
+            match read {
+                Outcome::Done((held, at)) if openecraft_core::uuid::now_ms().abs_diff(at) <= LEASE_READ_MS => return Some(held),
+                Outcome::Done(_) => {}
+                Outcome::Failed(_) | Outcome::Cancelled => return Some(false),
+            }
+        }
+        None
+    }
+
     /// Applies a transaction of another program as one step, journaled, and flushed before
     /// it is confirmed (others act on it: [`Session::tell_answer`]), its line naming `author`. An op whose value changed here meanwhile refuses it
     /// whole. On a share only while this session holds the lease: one that
@@ -1425,6 +1464,11 @@ impl Session {
         if self.host.as_ref().is_some_and(|host| host.confirm().is_err()) {
             return None;
         }
+        Some(self.take_from_client(txn, author))
+    }
+
+    /// [`Session::apply_for_client`] once the lease is known to be held.
+    fn take_from_client(&mut self, txn: openecraft_core::engine::Txn, author: &str) -> local::Answer {
         let mut before_now = false;
         let apply = |s: &mut Self| -> Result<u64, String> {
             if let Some(seq) = s.journal.as_ref().and_then(|j| j.number_of(&txn.sent)) {
@@ -1452,11 +1496,11 @@ impl Session {
             s.confirmed.extend(before + 1..=seq);
             Ok(seq)
         };
-        Some(match apply(self) {
+        match apply(self) {
             Ok(seq) if before_now => local::Answer::AppliedBefore { seq },
             Ok(seq) => local::Answer::Applied { seq },
             Err(why) => local::Answer::Refused(why),
-        })
+        }
     }
 
     /// The window has the focus (`focused`) in this frame. When it loses it (another program

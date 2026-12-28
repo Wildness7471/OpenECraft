@@ -808,6 +808,38 @@ fn a_second_editor_on_a_share_follows_the_host_over_the_network_and_takes_over_w
 }
 
 #[test]
+fn the_lease_of_a_share_is_read_beside_the_window_before_the_step_of_a_guest() {
+    let (_dir, manifest) = project_folder("share-lease-beside");
+    let mut first = open_on_share(&manifest);
+    let (runner, jobs) = held();
+    first.set_runner(Some(runner));
+    let mut second = open_on_share(&manifest);
+    assert!(first.is_host() && second.follows_host());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].leased.is_some());
+    first.serve_clients(true);
+    assert!(first.has_requests() && first.prj.pages[0].name != "From the second", "not before the lease is known");
+    // Read long ago: the computer slept since, and another one may have taken over.
+    let old = first.runner.as_ref().unwrap().start::<_, ()>("", |_| (true, 0));
+    run(&jobs);
+    first.leased = Some(old);
+    first.serve_clients(true);
+    assert!(first.leased.is_some() && first.prj.pages[0].name != "From the second", "read again");
+    let start = std::time::Instant::now();
+    while first.prj.pages[0].name != "From the second" || second.dirty() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "waited in vain");
+        run(&jobs);
+        first.serve_clients(true);
+        second.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    first.serve_clients(true);
+    assert!(first.leased.is_none(), "nothing kept for a later step");
+    first.set_runner(None);
+    run(&jobs);
+}
+
+#[test]
 fn a_guest_keeps_its_admission_and_a_host_its_editors_until_they_leave_the_folder() {
     use share::peer::Device;
     let (_dir, manifest) = project_folder("share-stay");

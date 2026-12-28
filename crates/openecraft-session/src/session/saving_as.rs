@@ -516,7 +516,7 @@ impl Session {
 
     /// What came of a save beside the window waits to be told ([`Session::take_saved`], [`Session::take_saved_as`]).
     pub fn save_untold(&self) -> bool {
-        self.saved_as.is_some() || self.saved_beside.is_some()
+        self.saved_as.is_some() || self.saved_beside.is_some() || matches!(self.kept, Some(reading::Kept::Over(..)))
     }
 
     /// The last Save as beside the window failed, and nobody took that yet ([`Session::take_saved_as`]).
@@ -625,7 +625,7 @@ impl Session {
             return;
         }
         // No state of the project is in the files; the fold compares the whole project.
-        self.saved = None;
+        (self.saved, self.lined) = (None, false);
         if self.guest.is_some() {
             return;
         }

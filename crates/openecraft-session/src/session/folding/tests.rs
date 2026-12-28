@@ -40,6 +40,8 @@ pub(in crate::session) struct Gate {
     /// A file read by a job does not come back; or it fails, as the share is out of reach, and is counted.
     pub(in crate::session) stuck: bool,
     pub(in crate::session) lost: Option<usize>,
+    /// The flush of the journal does not return.
+    pub(in crate::session) unflushed: bool,
     /// This folder cannot be listed.
     pub(in crate::session) unlisted: Option<PathBuf>,
 }
@@ -178,6 +180,9 @@ impl FileSystem for Gated {
         self.fs.stat(path)
     }
     fn flush(&self, path: &Path) -> io::Result<()> {
+        if path.extension().is_some_and(|ext| ext == "jsonl") {
+            drop(self.moved.wait_timeout_while(self.gate.lock().unwrap(), PATIENCE, |g| g.unflushed && !g.killed).unwrap());
+        }
         self.fs.flush(path)
     }
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
@@ -675,11 +680,31 @@ fn keeping_the_edits_for_the_next_start_waits_for_no_fold() {
     assert!(gated.stopped(&s));
     rename_page(&mut s, 1, "Second");
     s.keep_committed();
-    assert!(s.is_folding() && s.dirty() && !s.needs_copy());
+    assert!(s.is_folding() && s.dirty());
+    assert!(!s.needs_copy());
+    s.journal.as_mut().unwrap().flush().unwrap();
     gated.set(|g| (g.killed, g.pass) = (true, None));
     s.wait_folded();
     std::mem::forget(s);
     assert_eq!(names(&open(gated.fs.clone()).prj), ["First", "Second"]);
+}
+
+/// The state is stored before the lines are flushed: a copy stored for that would be written over the folder at the next start,
+/// with what was changed until then.
+#[test]
+fn lines_not_flushed_yet_ask_for_no_copy_of_the_project() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    gated.set(|g| g.unflushed = true);
+    rename_page(&mut s, 0, "First");
+    s.keep_committed();
+    assert!(s.dirty() && !s.needs_copy());
+    gated.set(|g| g.unflushed = false);
+    rename_page(&mut s, 1, "Later");
+    s.journal.as_mut().unwrap().flush().unwrap();
+    gated.set(|g| g.killed = true);
+    std::mem::forget(s);
+    assert_eq!(names(&open(gated.fs.clone()).prj), ["First", "Later"]);
 }
 
 #[test]
