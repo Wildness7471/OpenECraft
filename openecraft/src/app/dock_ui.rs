@@ -1242,6 +1242,9 @@ impl App {
             }
             if editable && self.cmd_enabled(Cmd::TextMode) {
                 self.cmd_button(ui, Cmd::TextMode);
+                if self.cmd_enabled(Cmd::ResetTextPosition) {
+                    self.cmd_button(ui, Cmd::ResetTextPosition);
+                }
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {

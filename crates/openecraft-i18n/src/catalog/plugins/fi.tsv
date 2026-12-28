@@ -2266,7 +2266,7 @@ Take the light distribution away	Poista valonjako
 Take the year of weather away	Poista säävuosi
 Takes a piece of furniture out of its room	Poistaa kalusteen sen tilasta
 Takes a task area out of its room	Poistaa tehtäväalueen sen tilasta
-Takes a text of a symbol or wire back to its automatic place and settings	Palauttaa symbolin tai johdon tekstin automaattiselle paikalleen ja automaattisiin asetuksiinsa
+Takes a text of a symbol or wire back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol	Palauttaa symbolin tai johdon tekstin automaattiselle paikalleen ja automaattisiin asetuksiinsa; ilman kenttää vain symbolin tunnuksen, nimen, ristiviittauksen ja grafiikan tekstien paikat
 Takes an escape route off its level	Poistaa poistumisreitin sen kerroksesta
 Takes an observer out of its room	Poistaa tarkkailijan sen tilasta
 Takes grid operator profiles (JSON: one profile or a list) into the project, in the place of those of the same id	Tuo verkkoyhtiöprofiilit (JSON: yksi profiili tai luettelo) projektiin samalla ID:llä olevien tilalle

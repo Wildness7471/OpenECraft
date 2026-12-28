@@ -916,8 +916,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "reset_text",
-        help: tr_const!("Takes a text of a symbol or wire back to its automatic place and settings"),
-        params: &[PAGE, TEXT_OWNER, TEXT_FIELD],
+        help: tr_const!("Takes a text of a symbol or wire back to its automatic place and settings; without a field only the places of the tag, the label or name, the cross reference and the texts of the graphics of a symbol"),
+        params: &[PAGE, TEXT_OWNER, optional("field", Kind::Str, tr_const!("Text field as list_text_fields names it; without it the places of the tag, label and cross reference of the symbol"))],
         run: |c, a| on_its_page!(c, a, reset_text),
     },
     CtxSpec {

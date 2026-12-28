@@ -1813,7 +1813,10 @@ pub struct SymbolInst {
     /// Logic attributes set on connection points, by point number (`points::ATTRIBUTES`).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub point_values: BTreeMap<u32, properties::Values>,
-    /// Tag block placed by hand: position of its top-left corner relative to `pos`.
+    /// Tag block placed by hand: position of its top-left corner relative to `pos`. A symbol that
+    /// writes its tag in a field (a terminal, a PLC point) writes it there instead, unless its tag
+    /// block shows a function text: then the block alone is placed. A place of the field in
+    /// `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_offset: Option<P>,
     /// Place of the contact image of a coil or another main function; None: the one
@@ -1831,7 +1834,8 @@ pub struct SymbolInst {
     /// Interruption points: side of the name and the cross reference.
     #[serde(skip_serializing_if = "TextSide::is_auto")]
     pub text_side: TextSide,
-    /// Interruption points: name placed by hand.
+    /// Name of an interruption point placed by hand, or the text of the label field of another
+    /// symbol (terminal number, PLC address); a place of the field in `user_defined` goes before it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label_place: Option<TextPlace>,
     /// Interruption points: cross reference placed by hand.

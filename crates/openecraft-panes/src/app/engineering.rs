@@ -390,7 +390,7 @@ pub fn clip_preview(ui: &mut egui::Ui, prj: &Project, clip: &Clip, size: egui::V
     }
     for s in &clip.symbols {
         if let Some(def) = clip.symbol(prj,&s.sym) {
-            render::draw_symbol(&mut d, &def, s, Ink::Line);
+            render::draw_placed_symbol(&mut d, prj, &def, s, Ink::Line);
         }
     }
     for t in &clip.texts {

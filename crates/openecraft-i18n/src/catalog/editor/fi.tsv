@@ -3240,6 +3240,7 @@ Reset base point	Palauta peruspiste
 Reset database	Palauta tietokanta
 Reset pane layout	Palauta paneelien asettelu
 Reset parts database…	Palauta osatietokanta…
+Reset text position	Palauta tekstin paikka
 Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Palautetaanko osatietokanta? Sen {} osaa poistetaan ja esimerkkiluettelo palautetaan.
 Reset the ribbon	Palauta valintanauha
 Reset to automatic placement	Palauta automaattinen sijoittelu
