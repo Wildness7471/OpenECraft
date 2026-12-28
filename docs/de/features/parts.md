@@ -170,6 +170,17 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   funktionieren weiterhin; Importe und der mitgelieferte Katalog verschieben solche
   Zeilen in die typisierten Felder, der Artikeleditor bietet es für vorhandene Artikel
   an.
+- **Montagepunkte und Platzierungsflächen** des Herstellers (Registerkarte *Montage*, *Montagepunkte*;
+  CSV-Spalte `Mounting points`): `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. Ein `handle` ist ein
+  Anfasspunkt, an dem der Artikel gehalten wird, ein `receiver` ein Montagepunkt, der den Anfasspunkt eines anderen
+  Artikels aufnimmt, jeweils mit einem Namen und dem Ort von der linken oberen Kante der Rückseite des Artikels
+  (x nach rechts, y nach unten, z nach vorn, mm); einer mit einer Größe ist eine Platzierungsfläche mit ihren Ecken,
+  Kantenmitten und ihrer Mitte. Der Schaltschrankaufbau bietet sie neben den eingebauten Punkten an (Befehl
+  `set_part_mounting`).
+- **Makro des Herstellers** (Registerkarte *Grafik*, *Makro*): eine Makrodatei mit einem Fenstermakro. Wird der
+  Artikel auf einer Seite platziert, wird das Makro gezeichnet, als neues Gerät mit dem Artikel und seinem
+  erforderlichen Zubehör. Hat das Makro einen Schaltschrankaufbau, sind dessen Elemente das 3D-Makro des Artikels: In ein
+  Gehäuse platziert, bringt der Artikel die übrigen in einer Gruppe mit (Befehl `set_part_macro`).
 - **Anschlusspunkte** je Artikel (Bezeichnung, Position in der Frontansicht, die
   Richtung, in der der Draht abgeht); Artikel ohne eigene erhalten sie aus den
   Funktionsvorlagen nach der IEC-Konvention (ungerade Bezeichnungen oben, gerade unten,

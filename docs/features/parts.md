@@ -150,6 +150,16 @@ used, so a large database opens quickly.
   parts with these values as `Key: value` lines in the technical data still work;
   imports and the built-in catalog move such lines into the typed fields, the part
   editor offers it for existing parts.
+- **Mounting points and placement areas** of the manufacturer (tab *Mounting*, *Mounting points*;
+  CSV column `Mounting points`): `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. A `handle` is a point the
+  part is held by, a `receiver` one that takes the handle of another part, each with a name and its place from the
+  left top edge of the back of the part (x to the right, y down, z to the front, mm); one with a size is a placement
+  area with its corners, edge middles and middle. The panel layout offers them beside the built-in points (command
+  `set_part_mounting`).
+- **Macro of the manufacturer** (tab *Graphics*, *Macro*): a macro file with one window macro. Placing the part on a
+  page draws the macro, as a new device with the part and its required accessories. When the macro has a panel
+  layout, its items are the 3D macro of the part: placed in an enclosure, the part brings the other items of it in one
+  group (command `set_part_macro`).
 - **Connection points** per part (designation, position in the front view, the
   direction the wire leaves); parts without their own get them from the function
   templates by the IEC convention (odd designations at the top, even at the bottom, door

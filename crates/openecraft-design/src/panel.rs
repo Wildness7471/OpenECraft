@@ -43,6 +43,7 @@ pub mod network;
 pub mod order;
 pub mod constraints;
 pub mod pairs;
+pub mod part_points;
 pub mod poses;
 pub mod planes;
 pub mod plot;

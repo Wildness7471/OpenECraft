@@ -184,6 +184,7 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// before would drop on a save, as they would the definition of a plug ([`plugs::PlugData::definition`]) and the pins a
 /// part is on ([`crate::parts::PartRef::pins`], roadmap F08.15).
 /// A report block can keep a page for an empty result ([`report_blocks::ReportBlock::empty_page`], roadmap 2.33).
+/// A part can have mounting points and a macro of its maker (roadmap 4.5), which the builds before would drop on a save.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own

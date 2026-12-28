@@ -175,6 +175,17 @@ rápido.
   más antiguos con estos valores como líneas `Key: value` en los datos técnicos siguen
   funcionando; las importaciones y el catálogo integrado pasan tales líneas a los campos
   tipificados, y el editor de artículos lo ofrece para los artículos existentes.
+- **Puntos de montaje y superficies de colocación** del fabricante (pestaña *Montaje*, *Puntos de montaje*;
+  columna CSV `Mounting points`): `handle foot 10/95/0; receiver front 0/0/60 45 x 90`. Un `handle` es un punto de
+  agarre por el que se sujeta el artículo, un `receiver` un punto de montaje que recibe el punto de agarre de otro
+  artículo, cada uno con un nombre y su lugar desde la arista superior izquierda del dorso del artículo (x a la
+  derecha, y hacia abajo, z hacia delante, mm); uno con tamaño es una superficie de colocación con sus esquinas, los
+  centros de sus bordes y su centro. El diseño del armario los ofrece junto a los puntos integrados (comando
+  `set_part_mounting`).
+- **Macro del fabricante** (pestaña *Gráficos*, *Macro*): un archivo de macro con una macro de ventana. Al
+  colocar el artículo en una página se dibuja la macro, como dispositivo nuevo con el artículo y sus accesorios
+  obligatorios. Si la macro tiene una disposición de armario, sus elementos son la macro 3D del artículo: colocado en un
+  armario, el artículo trae los demás en un grupo (comando `set_part_macro`).
 - **Puntos de conexión** por artículo (designación, posición en la vista frontal, la
   dirección por la que sale el hilo); los artículos que no tienen propios los reciben de
   las plantillas de función según la convención IEC (designaciones impares arriba, pares

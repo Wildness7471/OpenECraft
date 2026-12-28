@@ -364,7 +364,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "place_part",
-        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to with its required accessories; lists the accessories still to choose (project parts and the example catalog)"),
+        help: tr_const!("Places a part on a page: the symbol of its main function with its connection point designations, as a new device the part is assigned to with its required accessories, or the schematic macro of the part when it has one and neither variant nor tag is given; lists the accessories still to choose (project parts and the example catalog)"),
         params: &[
             PAGE,
             param("part", Kind::Str, tr_const!("Part number, e.g. GEN.LMP-GN-24")),
@@ -1813,11 +1813,17 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Ok(json!({ "page": prj.pages[at].name, "macro_box": macro_box, "variant": variant, "symbol_definitions": definitions }));
     }
     let page = editable(prj, page)?;
+    place_window(prj, page, &m, &values, at, |_| ())
+}
+
+/// A window macro put on the page at `at` as a macro box, its drawing changed by `edit`.
+fn place_window(prj: &mut Project, page: usize, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, at: P, edit: impl FnOnce(&mut ops::Clip)) -> Result<Value, String> {
     let m = m.for_page(&prj.pages[page]);
-    let placed = m.placed(prj, &values)?;
+    let mut placed = m.placed(prj, values)?;
+    edit(&mut placed.clip);
     let definitions = placed.clip.symbol_defs.len();
     let ids = ops::paste(prj, page, &placed.clip, at);
-    let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
+    let macro_box = macro_boxes::record(prj, page, &m, values, &ids);
     let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
     Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": placed.variant, "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
 }
@@ -2036,6 +2042,20 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let rot = rotation(a)?.unwrap_or(0);
     let tag = entered_tag(prj, i, pos, a)?;
     let tag = tag.as_deref();
+    // The maker's macro has its own tags: with a tag the function of that device is placed.
+    if let Some(m) = (key.is_none() && tag.is_none()).then(|| openecraft_core::part_macros::schematic(prj, &db, &number)).flatten() {
+        openecraft_core::macros::import_properties(prj, &m, false);
+        let mut out = place_window(prj, i, &m, &Default::default(), pos, |clip| clip.transform(rot, a.flag("mirror")))?;
+        out["part"] = json!(number);
+        out["macro"] = json!(m.name);
+        let device = prj.pages[i].symbols.iter().filter(|s| out["ids"].as_array().is_some_and(|ids| ids.contains(&json!(s.id)))).find(|s| parts::main_row(prj, &s.tag, &number).is_some()).map(|s| s.tag.clone());
+        if let Some(device) = device {
+            out["accessories"] = json!(super::devices::accessories_added(prj, &device, &[]));
+            out["offered_accessories"] = json!(super::devices::offered(prj, &db, &device));
+            out["tag"] = json!(device);
+        }
+        return Ok(out);
+    }
     let selected = part.eplan_variants.iter().find(|v| match key {
         Some(key) => v["symbol"]["key"].as_str() == Some(key),
         None => v["function_type"].as_u64() == Some(1),

@@ -73,6 +73,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     if !new.components.is_empty() {
         old.components.clone_from(&new.components);
     }
+    if new.native_macro.is_some() {
+        old.native_macro.clone_from(&new.native_macro);
+    }
     if new.has_eplan_representations() {
         old.eplan_variants.clone_from(&new.eplan_variants);
     } else {

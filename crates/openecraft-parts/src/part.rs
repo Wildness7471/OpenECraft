@@ -510,6 +510,11 @@ pub struct Part {
     /// Portable EPLAN representations including the native graphics and conversion diagnostics.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub eplan_variants: Vec<Shared<serde_json::Value>>,
+    /// The maker's macro of the part (roadmap 4.5), a macro of this program (`openecraft_design::macros`)
+    /// as JSON: what is drawn when the part is placed on a page and, as its panel layout
+    /// representation, its 3D macro: the items that come with the part in an enclosure.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub native_macro: Option<Shared<serde_json::Value>>,
     /// Product picture: a small JPEG in base64 ([`crate::base64`]), shown with the
     /// part's data (imported from the picture of an EDZ file).
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -685,6 +690,7 @@ impl Default for Part {
             source_data: None,
             eplan_macro: String::new(),
             eplan_variants: Vec::new(),
+            native_macro: None,
             picture: String::new(),
             accessories: Vec::new(),
             required_accessories: Vec::new(),

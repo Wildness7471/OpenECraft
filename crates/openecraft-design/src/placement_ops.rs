@@ -136,7 +136,9 @@ pub fn place_in_panel(prj: &mut Project, id: u64, enclosure: usize, face: Face, 
     if let Some((e, _)) = panel::locate(prj, &tag).filter(|(_, it)| it.tag != tag) {
         return Err(tr_fmt!("{}: the function is already placed as {} in enclosure {}", tag, ty.key, prj.layout.enclosures[e].name));
     }
-    panel::place_device_on(prj, enclosure, &tag, at, face).ok_or_else(|| tr_fmt!("No enclosure {}", enclosure + 1))
+    let item = panel::place_device_on(prj, enclosure, &tag, at, face).ok_or_else(|| tr_fmt!("No enclosure {}", enclosure + 1))?;
+    crate::part_macros::place_panel_items(prj, enclosure, item);
+    Ok(item)
 }
 
 /// Removes the device item `id` from the panel layout; what is mounted on it stays. Gives its tag and the function it showed.
