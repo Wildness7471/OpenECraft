@@ -962,10 +962,11 @@ The other ways to write a project:
   (`<file>.unsaved-copy-<n>`) until it is on the disk. A crash then can leave the project file damaged; the message of an
   open that fails names the copy. In a folder that lets the user make no file, it is written in place without a copy.
   A save compares the hash of the file with the one it had when this program read or last wrote it (`seen_file`, kept
-  between runs of the editor), again just before the new content takes its place. A file another program changed is not
+  between runs of the editor), again before every try of the rename, which another program that holds the file can refuse
+  for a moment, and before a write in place, once the lock is held. A file another program changed is not
   written over: the editor asks, the command line and the MCP server end with `changed_elsewhere`. Overwriting on purpose
-  keeps the other content as `<file>.replaced-<n>` first. A change in the instant between the last look and the rename
-  is not noticed.
+  keeps the other content as `<file>.replaced-<n>` first and looks again: a version written meanwhile is kept in place of
+  that one. A change in the instant between the last look and the rename is not noticed.
 - **One program at a time writes a project folder:** a commit, a save, a new project ID, a repair, `fmt`, the end of a git
   merge and the finish of a stopped step hold the lock `.save/turn` of the operating system (`fold::turn`) from their
   look at the files to the last rename. Others wait up to 10 s, then end with `locked`; the lock goes with a program
