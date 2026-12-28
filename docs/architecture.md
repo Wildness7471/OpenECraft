@@ -664,6 +664,15 @@ targets yet, so a limit is the time measured ×1.5 (roadmap 1.1, decision D-R8: 
 and on the `scale` projects on a desktop where that was less, until the first times of CI replace them; a case not yet measured keeps a wide margin); limits are only ever lowered, to the new
 measurement ×1.5 as work lands, never raised to make a change pass.
 
+    cargo bench -p openecraft-analysis --bench speed -- goal     # the goal of phase 2 only
+
+Measures the goal of [phase 2](roadmap/phase-2-object-model.md) on 500 and 2,000 pages, in a session with a runner as the
+editor has it: the time from an edit (one symbol moved, one device retagged) until the visible page is drawn from the
+analysis of the edited project, and until the tables of four open reports (device list, bill of materials, terminal
+diagram, connection list) are of it as well. Target 100 ms for both. The checks of an edit run on beside it and are not
+waited for. Before that it prints where the time of each edit goes, step by step on one thread: the analysis with its own
+steps, each of the four reports and the page drawn. It runs only when named, also not in CI: opening the 2,000 pages runs every check once.
+
     cargo bench -p openecraft-analysis --bench speed -- block    # the block properties only
 
 Before the projects it measures 10,000 block properties of devices that read their device and the project (roadmap
